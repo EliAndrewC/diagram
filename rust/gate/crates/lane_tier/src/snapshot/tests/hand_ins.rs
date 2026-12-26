@@ -159,8 +159,13 @@ fn a_red_the_merge_s_prefix_lacks_is_the_hand_ins_own_repair_at_staging() {
     assert!(said[0].contains("staging's tip"), "{}", said[0]);
     let placed = format!("placed on 479 T15 ({})", &shas[1][..10]);
     assert!(said[0].contains(&placed), "{}", said[0]);
-    // the next snapshot's same red joins it: no second entry
+    // no snapshot is run while it stands on the tip, where it was asked
     w.hand_in("c.txt");
+    assert!(!step_with(&w, &suites(SUITE)));
+    assert_eq!(of(&w, "snapshot").len(), 1);
+    // where it was not, the next snapshot's same red joins it: no second entry
+    unasked(&w);
+    w.hand_in("d.txt");
     assert!(step_with(&w, &suites(SUITE)));
     assert_eq!(entries(&w, HAND_INS).len(), 1);
     let last = of(&w, "owed").pop().unwrap();

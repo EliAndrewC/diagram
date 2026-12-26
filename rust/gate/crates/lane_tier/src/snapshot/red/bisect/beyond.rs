@@ -5,17 +5,25 @@
 //
 // So `develop` is run first, with the cures the snapshot itself holds. The cure is not run there: it may have been built on a change
 // since ejected, and be red for that absence alone.
+//
+// That run may show only some of the snapshot's red units. The others may be a change's, which the next snapshot holds too, so they go on
+// through the steps of `red.rs` without the cure's (its step 4a). A red run that names nothing is taken as the whole red.
+
+use std::time::SystemTime;
 
 use l7r_gate_land_base::branches::{short, STAGING};
 use serde_json::{json, Value};
 
-use super::{asked, cures, ejectable, fixed, spans, End, Ran, Runs, Snap, Tier, With};
+use super::{
+    asked, attempt_of, cures, ejectable, fixed, now_stamp, spans, units_of, End, Ran, Runs, Snap,
+    Tier, With,
+};
 use crate::log;
 use crate::snapshot::{chain, direct, RED};
 use crate::tier::line;
 
-// Whether the snapshot's red `units` end here, nothing ejected and the one line said: a cure stands past its end and `develop` is red
-// in them too, or a fix on `staging` names them.
+// Those of the snapshot's red `units` that end here, nothing ejected for them and the one line said: a cure stands past its end and `develop`
+// is red in them too, or a fix on `staging` names them. None where no cure stands there or `develop` is green.
 //
 // `develop` is asked with none of the chain's repairs: they mend changes it does not hold. And it is run, never answered as known: a
 // bisection's store of answers begins with `develop` green (`known.rs`), which is what is asked here.
@@ -25,10 +33,10 @@ pub(in crate::snapshot::red) fn stands(
     snap: &Snap,
     (lane, hand_ins): (&[Value], &[log::HandIn]),
     units: &[String],
-) -> Result<bool, String> {
+) -> Result<Option<Vec<String>>, String> {
     let past = beyond(snap, lane, hand_ins);
     if past.is_empty() {
-        return Ok(false);
+        return Ok(None);
     }
     let with = With {
         lane,
@@ -39,12 +47,26 @@ pub(in crate::snapshot::red) fn stands(
         checks: t.checks,
         known: &Runs::default(),
     };
-    match asked(t, snap, &with, 0) {
-        Ok(((Ran::Red, ..), _)) => said(t, snap, &past).map(|()| true),
-        Ok(_) => Ok(false),
-        Err(End::Fixed(f)) => fixed::said(t, snap, &f).map(|()| true),
-        Err(End::Failed(e)) => Err(e),
+    let t0 = now_stamp(SystemTime::now());
+    let (tree, judged) = match asked(t, snap, &with, 0) {
+        Ok(((Ran::Red, tree, ..), judged)) => (tree, judged),
+        Ok(_) => return Ok(None),
+        Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| Some(units.to_vec())),
+        Err(End::Failed(e)) => return Err(e),
+    };
+    let t1 = now_stamp(SystemTime::now());
+    let now = std::fs::read_to_string(attempt_of(snap, 0, judged)).unwrap_or_default();
+    let here = units_of(t, &tree, (&t0, &t1), &now);
+    let mut own = units.to_vec();
+    // where either run names nothing, no part can be told from the whole
+    if units.is_empty() || here.is_empty() {
+        return said(t, snap, &past, snap.red).map(|()| Some(own));
     }
+    own.retain(|u| here.contains(u));
+    if !own.is_empty() {
+        said(t, snap, &past, &own)?;
+    }
+    Ok(Some(own))
 }
 
 // The `[blocking]` hand-ins on `staging` after the snapshot's end, as `staging` stands now, each its `<feature> <tasks>` and commit. One
@@ -56,8 +78,8 @@ fn beyond(snap: &Snap, lane: &[Value], hand_ins: &[log::HandIn]) -> Vec<(String,
     past
 }
 
-// The one line of a red that is `develop`'s own while its cure stands past the snapshot, owing nothing.
-fn said(t: &Tier, snap: &Snap, past: &[(String, String)]) -> Result<(), String> {
+// The one line of the red units `own` that are `develop`'s own while their cure stands past the snapshot, owing nothing.
+fn said(t: &Tier, snap: &Snap, past: &[(String, String)], own: &[String]) -> Result<(), String> {
     let cures: Vec<String> = past
         .iter()
         .map(|(tasks, c)| format!("{tasks} ({})", short(c)))
@@ -66,7 +88,7 @@ fn said(t: &Tier, snap: &Snap, past: &[(String, String)]) -> Result<(), String> 
         "lane: the correctness tier's snapshot {} ({}) is red in {}, and so is develop {}: not bisected, nothing ejected - the [blocking] {} stands on staging past the snapshot, and the snapshot that holds it judges the red; its output {}",
         snap.id,
         short(snap.s),
-        snap.red.join(", "),
+        own.join(", "),
         short(snap.d),
         cures.join(", "),
         snap.attempt.display()

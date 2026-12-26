@@ -152,3 +152,19 @@
 - **Taken**: `mend_tried_before_ejection`, and quick checks in `mended_red_ends_search` and `mended_red_starts_no_builder`. The line of a search
   now says where no short run answers its red.
 - **Reopens**: a change kept this way whose own red the next set shows.
+
+## A red that is only partly `develop`'s (2026-12-26, S2032)
+
+- **Weighed**: a further attempt after 519 T31, 526 T35 and 526 T46, not enough because a plain bug: `develop`'s own red answered, the rest of the red
+  was dropped unsaid; and after 477 T500, 497 T61, 519 T29 and S23
+  (`LANE_CARRIED_PAST_A_STICK`), whose rules reach one and the same cut, an unreverted change, a red already mended, and a red read as answered
+  by the green of one part. Dropped as before, searched for with the snapshot's whole checks, or by its own crates' runs; and the next snapshot
+  run at once, or held while the red stands on the tip.
+- **Rejected**: as before: `check-4204` ran 14.8 minutes to the red that `check-4203` had shown, 22 with its probe and recheck.
+- **Rejected**: the whole checks: `develop`'s part is red in every prefix, so the search would end on the chain's first change.
+- **Rejected**: held until the repair is handed in: a mend by another commit would wait for a builder with nothing to build.
+- **Rejected**: asked again only when `staging` moves in the red's crates, as S1788's repairs are: these hold every snapshot, and a mend may lie in a
+  crate or a setting theirs reads. One crate's run costs less than the snapshot it stands for.
+- **Taken**: `develop_asked_first`, widened, and `known_red_not_run_again`.
+- **Reopens**: a snapshot red in a unit that the one before it was red in, with no ejection, repair or mend of it between; or promotion held an
+  hour by a red that a snapshot then does not show.

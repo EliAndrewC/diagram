@@ -99,6 +99,7 @@ fn a_red_develop_shows_alone_ejects_nothing_and_owes_one_repair() {
     let d = w.tip(DEVELOP);
     let one = w.hand_in("crate_b/t1.rs");
     assert!(stepped(&w));
+    unasked(&w);
     let two = w.hand_in("crate_b/t2.rs");
     assert!(stepped(&w));
     // nothing ejected: staging keeps both changes, develop unmoved
@@ -191,6 +192,7 @@ fn a_red_whose_develop_repair_was_handed_in_since_the_snapshot_joins_it() {
     w.hand_in("crate_b/t1.rs");
     assert!(stepped(&w));
     assert_eq!(crate::repairs::read(&w.common).len(), 1);
+    unasked(&w);
     w.hand_in("crate_b/t2.rs");
     let meanwhile = || answered(&w, "r1", &mended(&w));
     assert!(stepped_while(&w, "test", &["crate_b"], &meanwhile));
@@ -233,6 +235,7 @@ fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
     );
     lacks.hand_in("crate_b/t1.rs");
     assert!(stepped(&lacks));
+    unasked(&lacks);
     lacks.hand_in("crate_b/t2.rs");
     let gone = || answered(&lacks, "r1", &"f".repeat(40));
     assert!(stepped_while(&lacks, "test", &["crate_b"], &gone));
@@ -244,6 +247,7 @@ fn a_develop_repair_the_snapshot_holds_or_staging_lacks_joins_no_red() {
     );
     out.hand_in("crate_b/t1.rs");
     assert!(stepped(&out));
+    unasked(&out);
     out.hand_in("crate_b/t2.rs");
     let ejected = || {
         let sha = out.hand_in("crate_b/t3.rs");

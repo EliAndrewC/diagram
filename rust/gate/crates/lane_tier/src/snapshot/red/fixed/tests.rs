@@ -33,6 +33,11 @@ fn a_repair_answers_the_red_it_was_filed_for_and_one_it_mends_on_top_but_no_othe
         entry("r4", "integrate", "check-8", "hooks other.sh"),
     ];
     let units = ["hooks l7r-gate.sh".to_owned()];
-    let answered = ["r1", "r2", "r3", "r4", "r5"].map(|r| answers(&entries, r, "check-9", &units));
+    let answered =
+        ["r1", "r2", "r3", "r4", "r5"].map(|r| answers(&entries, r, Some("check-9"), &units));
+    // a part of the snapshot's red is mended by no repair of the snapshot's other part
+    let part = ["r1", "r2", "r3", "r4", "r5"].map(|r| answers(&entries, r, None, &units));
+    assert!(part.iter().zip(&answered).all(|(p, a)| *a || !p));
+    assert_ne!(part, answered);
     assert_eq!(answered, [true, true, false, false, false]);
 }

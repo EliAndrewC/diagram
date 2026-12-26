@@ -57,6 +57,7 @@ pub(in crate::snapshot) fn mended(
         unrun: &list("unrun"),
         chain: &[],
         since: None,
+        part: None,
     };
     Ok(tip::mends(t, &snap)?.is_some())
 }
@@ -74,9 +75,15 @@ pub(in crate::snapshot) fn unanswered<'a>(
     })?;
     let run = &own[i];
     let s = run["snapshot"].as_str()?;
+    // a part of the red that no search told the change of (`unsearched`), which the repair of the other part does not mend
+    let left = own[i..]
+        .iter()
+        .any(|l| l["id"] == run["id"] && !l["left"].is_null());
     let green = own[i..].iter().filter(|l| l["code"] == 0).any(|l| {
         let ran = l["prefix"].as_str().or_else(|| l["snapshot"].as_str());
         let recheck = l["event"] == crate::moot::RECHECK && l["snapshot"] == s;
+        // the green of one part says nothing of the rest of the red
+        let recheck = recheck && l["part"] != true && !left;
         recheck || (l["event"] == "run" && ran.is_some_and(|c| holds(tree, c, s)))
     });
     let charged = || {
@@ -87,7 +94,7 @@ pub(in crate::snapshot) fn unanswered<'a>(
                 .iter()
                 .any(|e| e["batch"] == run["id"])
     };
-    (!green && (holds(tree, d, s) || !charged())).then_some(run)
+    (!green && (left || holds(tree, d, s) || !charged())).then_some(run)
 }
 
 // Whether `commit` holds `held`, itself or an ancestor of it; false for a commit git does not know.

@@ -42,13 +42,13 @@ fn says(text: &str, word: &str) -> bool {
     })
 }
 
-// Whether the repair `id` was filed for the snapshot `batch`, or mends one of `units` on top (the module's doc).
-fn answers(entries: &[Value], id: &str, batch: &str, units: &[String]) -> bool {
+// Whether the repair `id` was filed for the snapshot `batch`, where one is given, or mends one of `units` on top (the module's doc).
+fn answers(entries: &[Value], id: &str, batch: Option<&str>, units: &[String]) -> bool {
     entries.iter().filter(|e| e["repair"] == id).any(|e| {
         let shares = e["units"]
             .as_array()
             .is_some_and(|us| us.iter().any(|u| units.iter().any(|x| u == x.as_str())));
-        e["batch"] == batch || (e["kind"] == INTEGRATE && shares)
+        batch.is_some_and(|b| e["batch"] == b) || (e["kind"] == INTEGRATE && shares)
     })
 }
 
@@ -61,6 +61,8 @@ pub(super) fn on_staging(common: &Path, snap: &Snap, units: &[String]) -> Option
     if since.is_empty() {
         return None;
     }
+    // the snapshot's name is no mend of a part of its red: `develop`'s repair of the other part names it too
+    let whole = snap.part.is_none().then_some(snap.id);
     let (pool, lane, entries) = (
         log::pool(common),
         log::read(common),
@@ -76,9 +78,9 @@ pub(super) fn on_staging(common: &Path, snap: &Snap, units: &[String]) -> Option
                     && l["commit"].as_str().is_some_and(|c| names(commit, c))
             })?;
             let repair = done["repair_of"].as_str();
-            let named = says(subject, snap.id)
+            let named = whole.is_some_and(|id| says(subject, id))
                 || units.iter().any(|u| says(subject, u))
-                || repair.is_some_and(|r| answers(&entries, r, snap.id, units));
+                || repair.is_some_and(|r| answers(&entries, r, whole, units));
             (named && !ejected(commit, &lane)).then(|| Fixed {
                 commit: commit.to_owned(),
                 how: format!(

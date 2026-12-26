@@ -12,8 +12,9 @@
 //
 // 1a. Before step 1's placement, where a `[blocking]` hand-in stands on `staging` past the snapshot's end, the checks are run on
 //     `develop` (`check-<n>-p0.log`). The red the hand-in mends is `develop`'s own and in every prefix, and no run of the snapshot can
-//     hold the mend. Where `develop` is red in the snapshot's red too, nothing is placed, bisected or ejected, and one line that owes
-//     nothing says so: the snapshot that holds the hand-in judges the red (`red/bisect/beyond.rs`).
+//     hold the mend. Where `develop` is red in the snapshot's red too, nothing is placed, bisected or ejected for what it shows, and one line
+//     that owes nothing says so: the snapshot that holds the hand-in judges the red (`red/bisect/beyond.rs`). Units `develop` does not show go on
+//     from here, searched for as in step 4a.
 //
 // 2. Else bisected by prefix over the first-parent chain `develop`..S (`crate::bisect`, `red/bisect.rs`). Each prefix is run as
 //    the snapshot was, with its own `run` line (`prefix`, `k`) and attempt file (`check-<n>-p<k>.log`), and a green prefix moves
@@ -89,9 +90,8 @@
 //    line that owes nothing; else one is filed. Its builder hands the fix in on `staging`, and the next snapshot holds it with
 //    every staging change.
 //
-//    A placed change is ejected for its other units alone. With any unit `develop`'s own nothing is bisected, since a bisection
-//    rests on a green `develop`. Only a crate `develop` holds is probed. A failing test's file, which the record charges in place of its
-//    crate, is `develop`'s own where the crate's probe fails the same case of it.
+//    A placed change is ejected for its other units alone. Only a crate `develop` holds is probed. A failing test's file, which the
+//    record charges in place of its crate, is `develop`'s own where the crate's probe fails the same case of it.
 //
 //    A unit the record places that no probe answers and that is no hook suite's (a shell check's finding, say) is asked of `develop` before
 //    the charge: the snapshot's red checks are run there once, and a unit named there too is `develop`'s own, owed as the same one repair,
@@ -100,6 +100,11 @@
 //    Any other red is asked of `develop` where the bisection would rest on it unrun: where the search ends on the first change, or on
 //    one after commits that took `develop`'s answer. The snapshot's red checks are run there, and a red found is owed as the same one
 //    repair, with nothing ejected (`red/bisect/base.rs`).
+//
+// 4a. The part of a red that no change was placed on and that `develop` does not show is searched for by itself, as in step 2, with its own
+//    crates' and suites' runs in place of the snapshot's checks: `develop`'s part is in every prefix, and would end the search on the first change.
+//    `develop` is not moved, since no prefix is asked the whole. Where no such run answers it, or the search strays, a line that owes
+//    nothing says it was left (`unsearched`), and the next snapshot, which waits for `develop`'s mend, is asked the whole.
 //
 // 5. Before the builder of a repair whose red code stands on `staging` is started (a revert that could not be made, develop's own red, the
 //    hand-ins' red), its red tests are run afresh on `staging`'s tip, and the repair is answered moot where they pass (`red/tip.rs`).
@@ -138,6 +143,17 @@ pub(super) struct Snap<'a> {
     pub chain: &'a [String],
     // the commit its Rust tests are taken from in place of `develop` (`untested.rs`)
     pub since: Option<&'a str>,
+    // where `red` is the units of one part of the snapshot's red, the rest `develop`'s own: the runs that answer them (step 4a)
+    pub part: Option<&'a tip::Runs>,
+}
+
+impl Snap<'_> {
+    // Whether a red run with the output `now` is red in the part of the red searched for (`attribute::shown`); true of the whole red.
+    fn shown(&self, now: &str) -> bool {
+        let whole = std::fs::read_to_string(self.attempt).unwrap_or_default();
+        let shows = |u: &String| attribute::shown(&whole, now, u);
+        self.part.is_none() || self.red.iter().any(shows)
+    }
 }
 
 // A span of the chain: the indexes of an ejected commit and of its revert.
@@ -263,9 +279,16 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         return Ok(false);
     }
     let units: Vec<String> = reds.iter().map(|r| r.unit.clone()).collect();
-    if bisect::beyond::stands(t, snap, (&lane, &hand_ins), &units)? {
-        return Ok(false);
+    // the part of it that a cure past the snapshot's end mends is answered, and the rest goes on without it
+    let cured = bisect::beyond::stands(t, snap, (&lane, &hand_ins), &units)?;
+    if let Some(cured) = &cured {
+        reds.retain(|r| !cured.contains(&r.unit));
+        if reds.is_empty() {
+            return Ok(false);
+        }
     }
+    // a whole run of a prefix is red in `develop`'s part, so what is left of the red is searched for by its own runs
+    let mut own_part = cured.is_some();
     let held: Vec<(String, String)> =
         waits::all(t.common, snap.tree, snap.s, snap.chain, &pool, &lane)?
             .into_iter()
@@ -294,13 +317,15 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
         owe_develop(t, snap, o)?;
     }
     let mut mine = own.map_or_else(Vec::new, |o| o.units);
+    own_part |= !mine.is_empty();
+    mine.extend(cured.into_iter().flatten());
     let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane)?;
     // a red that the record placed but that stands before its change too: bisected for, that change not ejected
     let mut spared: Vec<String> = Vec::new();
     if let Verdict::Placed(placed) = verdict {
         // a failing test placed on several changes is charged to the one it turns red at (`red/contested.rs`); not asked where develop
         // is red itself, the units then its own
-        let mut placed = if mine.is_empty() {
+        let mut placed = if !own_part {
             contested::settled(t, snap, &attribute::contested(&reds, &changes), placed)?
         } else {
             placed
@@ -314,6 +339,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
             return Ok(false);
         };
         spare(&mut placed, &theirs);
+        own_part |= !theirs.is_empty();
         mine.extend(theirs);
         let (moved, before) = charge(
             t,
@@ -336,23 +362,85 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
             None => bisect::stands_before(t, snap, (&lane, &hand_ins, &repairs), 0, &spared)?,
         };
         if !on_develop.is_empty() {
-            return develop_suites(t, snap, &on_develop).map(|()| false);
+            develop_suites(t, snap, &on_develop)?;
+            own_part = true;
+            mine.extend(on_develop);
         }
     }
-    // a bisection rests on a green develop: with develop red in the snapshot's red unit it would charge the chain's first change
-    if !mine.is_empty() {
+    let units = if spared.is_empty() { units } else { spared };
+    let ctx = (&lane[..], &hand_ins[..], &repairs[..], &held[..]);
+    if !own_part {
+        return searched(t, snap, ctx, (&units, unplaced));
+    }
+    rest(t, snap, ctx, (units, &mine, unplaced))
+}
+
+// The red `units` but `mine`, which are `develop`'s own, searched for alone (step 4a): true where `staging` moved by an ejection.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
+fn rest(
+    t: &Tier,
+    snap: &Snap,
+    ctx: Known,
+    (units, mine, unplaced): (Vec<String>, &[String], bool),
+) -> Result<bool, String> {
+    // a bisection rests on a green develop: the part of the red it does not show is searched for alone
+    let left: Vec<String> = units.into_iter().filter(|u| !mine.contains(u)).collect();
+    if left.is_empty() {
         return Ok(false);
     }
+    let Some(runs) = tip::answering(t, snap, &left) else {
+        return unsearched(t, snap, &left).map(|()| false);
+    };
+    let part = Snap {
+        red: &left,
+        part: Some(&runs),
+        ..*snap
+    };
+    searched(t, &part, ctx, (&left, unplaced))
+}
+
+// What a search reads: the lane's log, the hand-ins, the repairs the chain holds, and the changes that wait, each with its repair.
+type Known<'a> = (
+    &'a [Value],
+    &'a [log::HandIn],
+    &'a [Repair],
+    &'a [(String, String)],
+);
+
+// The line of the part `left` of a red that was not searched for (step 4a), owing nothing.
+fn unsearched(t: &Tier, snap: &Snap, left: &[String]) -> Result<(), String> {
+    let said = format!(
+        "lane: the correctness tier's snapshot {} ({}) is red in {} too, which develop does not show, and no short run tells which change brought it: nothing ejected for it, and the next snapshot after develop's mend is asked it; its output {}",
+        snap.id,
+        short(snap.s),
+        left.join(", "),
+        snap.attempt.display()
+    );
+    line(
+        t.common,
+        "owed",
+        &json!({"id": snap.id, "snapshot": snap.s, "why": RED, "left": left, "line": said, "info": true}),
+    )
+}
+
+// The search for the change that brought the red `units` (steps 2 to 2c), which the record placed on none (`unplaced`: it named none
+// either): true where `staging` moved by its ejection. Nothing is searched for where the red is mended, or the chain cannot be.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
+fn searched(
+    t: &Tier,
+    snap: &Snap,
+    (lane, hand_ins, repairs, held): Known,
+    (units, unplaced): (&[String], bool),
+) -> Result<bool, String> {
     // a chain that holds a change an earlier bisection was stuck on is not bisected again (`stuck.rs`)
-    if let Some(stuck) = stuck::standing(&lane, snap.chain) {
-        return stuck::again(t, snap, &hand_ins, &stuck).map(|()| false);
+    if let Some(stuck) = stuck::standing(lane, snap.chain) {
+        return stuck::again(t, snap, hand_ins, &stuck).map(|()| false);
     }
     if !held.is_empty() {
-        return on_top::held(t, snap, &held).map(|()| false);
+        return on_top::held(t, snap, held).map(|()| false);
     }
     // a red mended on `staging` since the snapshot was cut is the next snapshot's to judge, and nothing is bisected
-    let units = if spared.is_empty() { units } else { spared };
-    if let Some(f) = fixed::on_staging(t.common, snap, &units) {
+    if let Some(f) = fixed::on_staging(t.common, snap, units) {
         return fixed::said(t, snap, &f).map(|()| false);
     }
     // nor where the mend names nothing and the red's tests pass on `staging`'s tip: asked before the session is told of a bisection
@@ -363,7 +451,7 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     if unplaced {
         unnamed::said(t, snap)?;
     }
-    bisect::bisect(t, snap, &lane, &hand_ins, &repairs, &units)
+    bisect::bisect(t, snap, lane, hand_ins, repairs, units)
 }
 
 // The units placed on each change, by its index in the chain.
@@ -444,6 +532,7 @@ fn charge(
 
 // A suite's red that stands on `develop` itself, found where the chain's first change was spared it or by running the spared
 // suites on `develop`. It is develop's own red (step 4), owed as its one repair, with nothing ejected or bisected for it.
+// The spared units that are not among them are searched for alone (step 4a).
 fn develop_suites(t: &Tier, snap: &Snap, units: &[String]) -> Result<(), String> {
     let own = Own {
         units: units.to_vec(),

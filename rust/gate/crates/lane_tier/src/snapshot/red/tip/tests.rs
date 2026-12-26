@@ -44,6 +44,7 @@ impl World {
             unrun: &[],
             chain: &[],
             since: None,
+            part: None,
         }
     }
 

@@ -3,8 +3,12 @@ A red puts out the changes that caused it and no others, and nothing where the c
 Promotion checks a snapshot of `staging` before `develop` moves to it; validation checks a batch before `main` does. Either may search a red
 set by running prefixes of it.
 
-- `develop_asked_first`: before a change is put out, `develop` is asked for the red. One it has is owed as one repair of `develop`.
+- `develop_asked_first`: before a change is put out, `develop` is asked for the red. One it has is owed as one repair of `develop`, and
+  promotion searches for the rest of the red alone, by its own crates' and suites' runs.
   Validation asks `origin/main` the same of a crate's or a hook suite's red.
+- `known_red_not_run_again`: promotion runs no snapshot while a red with an open repair, `develop`'s own or the hand-ins', stands on
+  `staging`'s tip. Its tests are run there again when `staging` moves in more than specs, while a builder works on the repair too, and a
+  pass lets the snapshots go on. A red that no short run answers holds nothing.
 - `prefix_before_asked`: promotion and validation run a red the record places on a change just before that change too. Red there, the change
   is spared it, and the search finds which earlier change brought it. Validation asks a refusal's row the same.
 - `asked_afresh`: a run that asks whether a red is there without the changes charged stands on no kept green.

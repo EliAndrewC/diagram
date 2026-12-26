@@ -527,6 +527,15 @@ fn prefix_runs(w: &World, id: &str) -> Vec<Value> {
         .collect()
 }
 
+// The `recheck` lines taken out of the lane's log, as where no run of the tip was made: a later snapshot is then not held for the red.
+fn unasked(w: &World) {
+    let log = crate::log::path(&w.common);
+    let text = std::fs::read_to_string(&log).unwrap();
+    let kept = text.lines().filter(|l| !l.contains("\"recheck\""));
+    let kept: String = kept.flat_map(|l| [l, "\n"]).collect();
+    std::fs::write(&log, kept).unwrap();
+}
+
 // Whether `rev` holds `file`.
 fn holds(w: &World, rev: &str, file: &str) -> bool {
     l7r_gate_core::spawn::output(
@@ -837,6 +846,7 @@ mod mended;
 mod mends;
 mod on_top;
 mod order;
+mod part;
 mod pin;
 mod placed;
 mod promoted;

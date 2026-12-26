@@ -32,25 +32,32 @@
 // (r724's stood 8 minutes until a moot by hand, 2026-12-26). It is not asked while a builder works on the repair, whose hand-in answers it.
 // Where a stop of the lane fell between a green line and its moot, the next step asks again.
 //
+// `develop`'s own red and the hand-ins' are asked so too, wherever `staging` has moved in more than specs, since they hold every snapshot
+// ([`stands`]) and a mend may lie in a crate theirs is built on. They are asked while a builder works on the repair as well: a green then lets the
+// snapshots go on, and the repair is left to its builder.
+//
 // The repair's turn (`one_path`) is held from the first look to the moot, so that the run list starts no builder on it meanwhile.
 
 use std::path::Path;
 
 use l7r_gate_land_base::branches::{short, STAGING};
+use l7r_gate_land_filing::fast_track::spec_only;
+use l7r_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::fixed::Fixed;
-use super::{events, git, line, named, Snap, Tier, REPORTED_STEPS};
+use super::{events, git, hand_ins, held, line, named, Snap, Tier, REPORTED_STEPS};
 use crate::attribute::afresh::Afresh;
 use crate::attribute::{self, Red};
 use crate::dispatch::builder::tier;
 use crate::dispatch::run::one_path;
 use crate::place::Place;
 use crate::snapshot::{order, unreverted, untested};
+use crate::tier::DEVELOP_RED;
 
 // What a red is asked again by.
-#[derive(Debug, Default, PartialEq, Eq)]
-struct Runs {
+#[derive(Debug, Default, Clone, PartialEq, Eq)]
+pub(in crate::snapshot) struct Runs {
     // the checks run whole, as the tier's `make` is given them
     checks: Vec<String>,
     afresh: Afresh,
@@ -58,7 +65,7 @@ struct Runs {
 
 impl Runs {
     // The `make` targets, the whole checks first.
-    fn targets(&self) -> Vec<String> {
+    pub(super) fn targets(&self) -> Vec<String> {
         [self.checks.clone(), self.afresh.targets()].concat()
     }
 
@@ -127,12 +134,21 @@ fn closed(t: &Tier, asked: &Asked, runs: &Runs, repair: &str) -> Result<Option<S
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_starts_no_builder
 pub(in crate::snapshot) fn reasked(t: &Tier, tree: &Path, chain: &[String]) -> Result<(), String> {
     let (pool, lane) = (crate::log::pool(t.common), crate::log::read(t.common));
-    let mut open = unreverted::standing(t.common, chain, &pool, &lane);
-    open.retain(|u| u.fixed.is_none());
-    for u in open {
-        let of =
-            |l: &&Value| l["event"] == crate::moot::RECHECK && l["repair"] == u.repair.as_str();
-        let Some(last) = lane.iter().rfind(of) else {
+    let unreverted = unreverted::standing(t.common, chain, &pool, &lane);
+    let unreverted = unreverted.into_iter().filter(|u| u.fixed.is_none());
+    // each repair, the red it is of in words, and whether it holds every snapshot
+    let mut open: Vec<(String, String, bool)> = unreverted
+        .map(|u| {
+            (
+                u.repair,
+                format!("the red change {}", short(&u.change)),
+                false,
+            )
+        })
+        .collect();
+    open.extend(holding(t.common).map(|r| (r.id, format!("the red ({})", r.why), true)));
+    for (repair, what, holds) in open {
+        let Some(last) = last_of(&lane, &repair) else {
             continue;
         };
         let runs = runs_of(last);
@@ -146,33 +162,88 @@ pub(in crate::snapshot) fn reasked(t: &Tier, tree: &Path, chain: &[String]) -> R
                 STAGING,
             ];
             let paths = git(tree, &since).unwrap_or_default();
-            paths.lines().any(|p| runs.touched_by(p))
+            paths
+                .lines()
+                .any(|p| runs.touched_by(p) || (holds && !spec_only(p)))
         };
         if runs.targets().is_empty() || !(last["code"] == 0 || moved()) {
             continue;
         }
-        let turn = one_path::turn(t.common, &u.repair, 0.0);
-        let free = turn.is_some() && !worked(t.common, Path::new("/proc"), &u.repair);
+        let turn = one_path::turn(t.common, &repair, 0.0);
+        let free = turn.is_some() && !worked(t.common, Path::new("/proc"), &repair);
         let asked = Asked {
             id: text("id"),
             s: text("snapshot"),
             beside: Path::new(text("attempt")),
+            part: None,
         };
-        let close = || closed(t, &asked, &runs, &u.repair);
+        // its builder answers the repair: only whether the snapshots may go on is asked
+        if holds && !free && last["code"] != 0 {
+            passes(t, &asked, &runs, Some(&repair))?;
+        }
+        let close = || closed(t, &asked, &runs, &repair);
         if let Some(said) = free.then(close).transpose()?.flatten() {
-            let words = format!(
-                "lane: the red change {} of {} is mended on staging - {said}",
-                short(&u.change),
-                asked.id
-            );
+            let words = format!("lane: {what} of {} is mended on staging - {said}", asked.id);
             line(
                 t.common,
                 "owed",
-                &json!({"id": asked.id, "snapshot": asked.s, "why": super::RED, "repair": u.repair, "line": words, "info": true}),
+                &json!({"id": asked.id, "snapshot": asked.s, "why": super::RED, "repair": repair, "line": words, "info": true}),
             )?;
         }
     }
     Ok(())
+}
+
+// The last `recheck` line of `repair`.
+fn last_of<'a>(lane: &'a [Value], repair: &str) -> Option<&'a Value> {
+    let of = |l: &&Value| l["event"] == crate::moot::RECHECK && l["repair"] == repair;
+    lane.iter().rfind(of)
+}
+
+// The open repairs of promotion's whose red is in every snapshot: `develop`'s own, and the hand-ins'.
+fn holding(common: &Path) -> impl Iterator<Item = repairs::Repair> {
+    repairs::open(common).into_iter().filter(|r| {
+        [DEVELOP_RED, hand_ins::WHY].contains(&r.why.as_str()) && r.batch.starts_with("check-")
+    })
+}
+
+// Whether a snapshot of `at` would be red in a red that is known: one of [`holding`]'s, red when it was last run on `staging`'s tip. The hand-ins'
+// is only in a snapshot that holds the one it was found in. A line that owes nothing says so, once a repair. A red that no short run answers,
+// or whose repair is closed, holds nothing.
+//
+// # Errors
+//
+// A line that could not be written.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again
+pub(in crate::snapshot) fn stands(
+    t: &Tier,
+    tree: &Path,
+    own: &[Value],
+    at: &str,
+) -> Result<bool, String> {
+    let standing = holding(t.common).find(|r| {
+        last_of(own, &r.id).is_some_and(|l| {
+            let found = l["snapshot"].as_str().unwrap_or_default();
+            l["code"] != 0 && (r.why == DEVELOP_RED || held::holds(tree, at, found))
+        })
+    });
+    let Some(r) = standing else {
+        return Ok(false);
+    };
+    if !own.iter().any(|l| l["holds"] == r.id.as_str()) {
+        let said = format!(
+            "lane: no snapshot is run while the red of {} stands on staging's tip ({}) - it is run there again each time staging moves, and ends with repair {}",
+            r.batch,
+            r.units.join(", "),
+            r.id
+        );
+        line(
+            t.common,
+            "owed",
+            &json!({"id": r.batch, "why": super::RED, "repair": r.id, "holds": r.id, "line": said, "info": true}),
+        )?;
+    }
+    Ok(true)
 }
 
 // Whether a builder of `repair` lives under `proc`, the run list's or one the tier's runner started.
@@ -212,7 +283,9 @@ pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
     let lane = crate::log::read(t.common);
     let tried = lane
         .iter()
-        .rfind(|l| l["event"] == crate::moot::RECHECK && l["id"] == snap.id)
+        .filter(|l| l["event"] == crate::moot::RECHECK && l["id"] == snap.id)
+        // the runs of `develop`'s part tried nothing of this one
+        .rfind(|l| snap.part.is_none() || l["part"] == true)
         .and_then(|l| l["staging"].as_str())
         .unwrap_or(snap.s);
     let since = ["diff", "--no-renames", "--name-only", tried, tip.trim()];
@@ -220,7 +293,7 @@ pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
     if moved.is_empty() {
         return Ok(None);
     }
-    let Some(runs) = again(t, snap, snap.red, None) else {
+    let Some(runs) = answering(t, snap, snap.red) else {
         return Ok(None);
     };
     if !moved.lines().any(|p| runs.touched_by(p)) {
@@ -235,9 +308,14 @@ pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
     )
 }
 
+// The runs that answer the red `units`, short of the snapshot's whole checks; those a part of the red is searched by, where it is one.
+pub(super) fn answering(t: &Tier, snap: &Snap, units: &[String]) -> Option<Runs> {
+    snap.part.cloned().or_else(|| again(t, snap, units, None))
+}
+
 // Whether a run short of the snapshot's whole red checks answers its red, so that [`mends`] can ask it.
 pub(super) fn askable(t: &Tier, snap: &Snap) -> bool {
-    again(t, snap, snap.red, None).is_some()
+    answering(t, snap, snap.red).is_some()
 }
 
 // The tip of `staging` where the change `sha`, red in `units` and about to be ejected, passes with a commit that came after the snapshot
@@ -274,13 +352,18 @@ pub(super) fn beside(
         .into_iter()
         .filter(|u| units.contains(u) || snap.red.contains(u))
         .collect();
-    let runs = again(t, snap, &own, output.as_deref()).unwrap_or_else(|| whole(t, snap, &own));
+    let runs = snap
+        .part
+        .cloned()
+        .or_else(|| again(t, snap, &own, output.as_deref()))
+        .unwrap_or_else(|| whole(t, snap, &own));
     let tip = git(snap.tree, &["rev-parse", STAGING]).unwrap_or_default();
     let known = lane.iter().any(|l| {
         l["event"] == crate::moot::RECHECK
             && l["id"] == snap.id
             && l["staging"] == tip.trim()
             && l["code"] != 0
+            && (l["part"] == true) == snap.part.is_some()
             && runs_of(l).targets() == runs.targets()
     });
     if known {
@@ -345,14 +428,17 @@ struct Asked<'a> {
     id: &'a str,
     s: &'a str,
     beside: &'a Path,
+    // the part of the red alone that is asked, where it is one
+    part: Option<&'a Snap<'a>>,
 }
 
 impl<'a> Asked<'a> {
-    fn of(snap: &Snap<'a>) -> Self {
+    fn of(snap: &'a Snap<'a>) -> Self {
         Self {
             id: snap.id,
             s: snap.s,
             beside: snap.attempt,
+            part: snap.part.map(|_| snap),
         }
     }
 }
@@ -381,7 +467,12 @@ fn passes(
     let (mut code, mut left) = (0, false);
     let mut ran = Vec::new();
     for target in &targets {
+        let read = || std::fs::read_to_string(&attempt).unwrap_or_default();
+        let before = read().len();
         let (c, said) = crate::snapshot::timed(t, &tree, target, &attempt);
+        // red in `develop`'s part alone, which has its repair
+        let other = |p: &Snap| !p.shown(read().get(before..).unwrap_or_default());
+        let c = if asked.part.is_some_and(other) { 0 } else { c };
         // tests left in promotion are no pass: the repair stays open
         left |= !said[untested::UNTESTED].is_null();
         ran.push(said);
@@ -393,7 +484,7 @@ fn passes(
     line(
         t.common,
         crate::moot::RECHECK,
-        &json!({"id": asked.id, "snapshot": asked.s, "repair": repair, "staging": tip, "whole": runs.checks, "crates": runs.afresh.crates, "suites": runs.afresh.suites, "checks": ran, "code": code,
+        &json!({"id": asked.id, "snapshot": asked.s, "repair": repair, "staging": tip, "whole": runs.checks, "crates": runs.afresh.crates, "suites": runs.afresh.suites, "checks": ran, "code": code, "part": asked.part.is_some(),
                 "minutes": crate::snapshot::minutes_since(t, began), "attempt": attempt.to_string_lossy()}),
     )?;
     if code != 0 || left {

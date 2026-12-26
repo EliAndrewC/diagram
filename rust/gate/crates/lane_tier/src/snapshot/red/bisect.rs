@@ -100,13 +100,14 @@ pub(super) fn bisect(
     let spans = spans(snap.chain, lane);
     let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let known = Runs::of(snap);
+    let part = snap.part.map(tip::Runs::targets);
     let with = With {
         lane,
         spans: &spans,
         cures: &cures,
         repairs,
         units,
-        checks: t.checks,
+        checks: part.as_deref().unwrap_or(t.checks),
         known: &known,
     };
     let mut develop = Develop {
@@ -115,6 +116,10 @@ pub(super) fn bisect(
     };
     let (found, instead) = match search(t, snap, &with, &mut develop) {
         Ok(Found::Red(found, instead)) => (found, instead),
+        // the snapshot's checks run again would be red in `develop`'s part
+        Ok(Found::Stray(_)) if snap.part.is_some() => {
+            return super::unsearched(t, snap, snap.red).map(|()| false)
+        }
         Ok(Found::Stray(s)) => return stray::again(t, snap, &develop.tip, units, &s),
         Ok(Found::Untold(among)) => {
             let d = develop.tip.as_str();
@@ -175,7 +180,9 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
             }
         }
         // at staged-to-develop a prefix has no review, so it moves no develop: the bisection only finds the red change
+        // nor does one whose part of the red alone was asked
         if ran == Ran::Green
+            && snap.part.is_none()
             && !crate::snapshot::review::asked_here(t.common)
             && inside(with.spans, k - 1).is_empty()
             && lacking(with.cures, k).is_empty()
@@ -436,6 +443,14 @@ fn prefix(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Pref
         let t1 = now_stamp(SystemTime::now());
         let came = match c.code {
             0 => Ran::Green,
+            _ if snap.part.is_some() => {
+                let now = std::fs::read_to_string(&attempt).unwrap_or_default();
+                if snap.shown(&now) {
+                    Ran::Red
+                } else {
+                    Ran::Another
+                }
+            }
             // red in no check the snapshot is red in: the snapshot passes it, or its run ended before it (`early.rs`) and the next one asks it
             _ if !c.red.iter().any(|r| snap.red.contains(r)) => Ran::Another,
             _ if !c.silent && other(t, snap, with, (&tree, &attempt), (&t0, &t1)) => Ran::Another,
@@ -575,7 +590,7 @@ fn checked(
     let mut silent = false;
     let read = || std::fs::read_to_string(attempt).unwrap_or_default();
     let order = order::of(t, tree, with.checks);
-    let wanted = order.slow.iter().any(|c| snap.red.contains(c));
+    let wanted = snap.part.is_some() || order.slow.iter().any(|c| snap.red.contains(c));
     for (nth, target) in order.quick.iter().chain(&order.slow).enumerate() {
         if nth >= order.quick.len() && !red.is_empty() && !wanted {
             break;

@@ -40,7 +40,7 @@ pub(super) fn past(
     let p = chain.iter().position(|c| c == to)?;
     let greens: Vec<&Value> = own
         .iter()
-        .filter(|l| l["event"] == crate::moot::RECHECK && l["code"] == 0)
+        .filter(|l| l["event"] == crate::moot::RECHECK && l["code"] == 0 && l["part"] != true)
         .collect();
     let (pool, lane) = (crate::log::pool(common), log::read(common));
     let reds = unreverted::entries(common, &chain, &pool, &lane);

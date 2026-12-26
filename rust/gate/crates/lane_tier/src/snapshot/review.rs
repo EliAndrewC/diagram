@@ -171,6 +171,7 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
                 unrun: &[],
                 chain: &chain,
                 since: since.as_deref(),
+                part: None,
             };
             red(t, &snap, &reviewed, &open).map(|()| Poll::Ended)
         }

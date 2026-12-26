@@ -3,6 +3,7 @@
   "summary": "A red puts out the changes that caused it and no others, and nothing where the cause is elsewhere or already mended",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2032", "rule": "known_red_not_run_again", "figures": {"works": {"by_hand": "the session: red snapshots of l7r-lane/lane.jsonl since the last look that are red in a crate the snapshot before was red in, no eject, repair or green recheck of that crate between; 1 on 2026-12-26 (check-4204 after check-4203), above 0 is a miss"}, "unbroken": {"by_hand": "the session: wait-to-develop-min of make pace-report, 31.5 at the look of 2026-12-26T20:39Z, above 31.5 is a miss", "ongoing": true}, "used": {"by_hand": "the session: recheck lines of l7r-lane/lane.jsonl with part true, and owed lines with holds; 0 before S2032, below 1 at the third look is a miss"}}},
     {
       "kind": "event",
       "case": "a change put out for a red that develop, a lack of the prefix, the machine or another change explains, or with its mend on staging"

@@ -141,8 +141,10 @@ fn develop_s_repair_handed_in_while_its_red_is_read_again_is_joined_and_the_next
     assert_eq!(repairs().len(), 1, "{:?}", repairs());
     assert_eq!(repairs()[0]["why"], "develop");
     onto_staging(&w, "notes/two.txt");
+    // once, though the red is run on the tip and then on develop
+    let once = std::cell::Cell::new(false);
     assert!(w.promote_by(&|tree, target| {
-        if target != "rust-test" {
+        if target != "rust-test" && !once.replace(true) {
             repair_handed_in(&w, "r1");
         }
         notes_red(&w, tree, target)

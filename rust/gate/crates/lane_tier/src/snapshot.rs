@@ -21,6 +21,9 @@
 // 2b2. Before a cut is run, a red it holds that nothing answered, on the chain or in `develop`, is asked on `staging`'s tip, and mended there
 //     carries the cut to that tip (`red/held.rs`).
 //
+// 2b3. Nothing is run while a red whose repair is open, `develop`'s own or the hand-ins', was last seen standing on `staging`'s tip. Its tests are
+//     run there again each time `staging` moves in more than specs (`red/tip.rs`).
+//
 // 2c. After a step that ran nothing, the runner's polls are skipped until a branch tip or a log moves (`rest.rs`).
 //
 // 3. The tree is brought to S and each of `check-tier-checks` run there, as `make --no-print-directory check-tier <target>`.
@@ -276,6 +279,10 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
             (s, d) = (tip_of(&tree, STAGING)?, tip_of(&tree, DEVELOP)?);
             continue;
         }
+        // a red known to stand at the tip is in this snapshot too: it waits for the mend
+        if red::tip::stands(t, &tree, &own, &at)? {
+            return Ok(ran);
+        }
         ran = true;
         // the tier's lines are not held through the run's checks, which take minutes
         let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
@@ -400,6 +407,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             unrun: &ran.unrun,
             chain: &changes,
             since: since.as_deref(),
+            part: None,
         };
         return red::red(t, &snap);
     }

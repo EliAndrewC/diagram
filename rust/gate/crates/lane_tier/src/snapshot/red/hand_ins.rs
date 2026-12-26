@@ -57,7 +57,9 @@ pub(super) fn merge_red(
     }
     let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
     let place = Place::read(snap.tree, &[]);
-    let all = attribute::reds(&[], ("", ""), &place, &output);
+    let mut all = attribute::reds(&[], ("", ""), &place, &output);
+    // `develop`'s own part of the red has its repair
+    all.retain(|r| snap.part.is_none() || snap.red.contains(&r.unit));
     // a merge last in the chain: its prefix is the snapshot itself, never run apart (`bisect::first_red` knows it red)
     let whole = k == snap.chain.len();
     let at = if whole {

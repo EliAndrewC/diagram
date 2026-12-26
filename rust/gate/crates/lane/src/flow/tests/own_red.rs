@@ -1,0 +1,68 @@
+// A RED THAT IS `develop`'S IN ONE CRATE AND A CHANGE'S IN ANOTHER (check-4203, 2026-12-26): `develop`'s is one repair, the change is found by its
+// own crate's runs and put out, and no snapshot is run again until the mend of `develop`'s is on `staging`, which then goes through whole.
+
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::{git, put};
+use serde_json::json;
+
+use super::promotion::onto_staging;
+use super::repair::MENDED;
+use super::{World, DEVELOP, STAGING};
+
+// The change that breaks the crate `other`.
+const BAD: &str = "other/bad.txt";
+
+// The exit of `target` in `tree`: `notes` red while it lacks [`MENDED`], `other` red while it holds [`BAD`], a crate's own run in it alone. The
+// snapshot's run writes each red Phase line.
+fn red(w: &World, tree: &Path, target: &str) -> i32 {
+    let has = |f: &str| tree.join(f).exists();
+    let mut crates = Vec::new();
+    crates.extend((!has(MENDED)).then_some("notes"));
+    crates.extend(has(BAD).then_some("other"));
+    if target != "rust-test" {
+        crates.retain(|c| target.contains(&format!("CRATE={c} ")));
+        return 2 * i32::from(!crates.is_empty());
+    }
+    let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
+    let lines: String = crates
+        .iter()
+        .map(|c| {
+            let line = json!({"ev": "Phase", "step": "test", "code": 1, "t0": at, "t1": at,
+                "clone": tree.to_string_lossy(), "crates": [c]});
+            format!("{line}\n")
+        })
+        .collect();
+    put(&w.common, "l7r-events/_unassigned.jsonl", &lines);
+    2 * i32::from(!crates.is_empty())
+}
+
+// Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first, RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again.
+#[test]
+fn a_change_s_red_beside_develop_s_own_is_put_out_and_develop_s_is_waited_for() {
+    let w = World::new("flow-own-red");
+    let base = onto_staging(&w, &["notes/a.txt", "other/a.txt"], "both crates");
+    git(&w.root, &["update-ref", DEVELOP, &base]);
+    onto_staging(&w, &["x/one.txt"], "a change of neither");
+    let bad = onto_staging(&w, &[BAD], "a change that breaks other");
+    onto_staging(&w, &["x/two.txt"], "another of neither");
+
+    let code = |tree: &Path, target: &str| red(&w, tree, target);
+    assert!(w.promote_by(&code));
+    let count = |event: &str| {
+        let log = crate::log::read(&w.common);
+        log.iter().filter(|l| l["event"] == event).count()
+    };
+    let log = crate::log::read(&w.common).to_vec();
+    let put_out: Vec<_> = log.iter().filter(|l| l["event"] == "eject").collect();
+    assert_eq!(put_out.len(), 1, "{put_out:?}");
+    assert_eq!(put_out[0]["change"], bad.as_str());
+    assert_eq!((count("snapshot"), w.tip(DEVELOP)), (1, base));
+
+    onto_staging(&w, &["x/three.txt"], "a third");
+    assert!(!w.promote_by(&code));
+    assert_eq!(count("snapshot"), 1);
+    onto_staging(&w, &[MENDED], "develop's red mended");
+    assert!(w.promote_by(&code));
+    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
+}
