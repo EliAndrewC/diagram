@@ -836,6 +836,7 @@ mod look;
 mod mended;
 mod mends;
 mod on_top;
+mod order;
 mod pin;
 mod placed;
 mod promoted;

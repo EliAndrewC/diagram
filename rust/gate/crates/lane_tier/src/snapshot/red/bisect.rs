@@ -35,7 +35,7 @@ use super::{
 use crate::attribute::{self, cases};
 use crate::log;
 use crate::place::Place;
-use crate::snapshot::{closes, untested};
+use crate::snapshot::{closes, order, untested};
 use crate::tier::line;
 
 // Why a search stopped short of its first red change: the red mended on `staging`, or an error.
@@ -433,6 +433,8 @@ fn prefix(t: &Tier, snap: &Snap, with: &With, k: usize, run: Run) -> Result<Pref
         let t1 = now_stamp(SystemTime::now());
         let came = match c.code {
             0 => Ran::Green,
+            // red in no check the snapshot is red in: the snapshot passes it, or its run ended before it (`early.rs`) and the next one asks it
+            _ if !c.red.iter().any(|r| snap.red.contains(r)) => Ran::Another,
             _ if !c.silent && other(t, snap, with, (&tree, &attempt), (&t0, &t1)) => Ran::Another,
             _ => Ran::Red,
         };
@@ -553,7 +555,9 @@ impl Checked {
 }
 
 // `with`'s checks run in `tree`, their output to `attempt`, each hook suite of its units by name (`named.rs`): the first red
-// check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes.
+// check's exit (0 for none), the red checks, as `with` holds them, and each check run with its exit and minutes. They run in a
+// snapshot's order, the quick ones first (`order.rs`). Where one of those is red, the ones that can compile are asked only if the snapshot
+// is red in one of them: the prefix is not green, and its answer is known without them.
 fn checked(
     t: &Tier,
     snap: &Snap,
@@ -567,7 +571,12 @@ fn checked(
     let mut ran = Vec::new();
     let mut silent = false;
     let read = || std::fs::read_to_string(attempt).unwrap_or_default();
-    for target in with.checks {
+    let order = order::of(t, tree, with.checks);
+    let wanted = order.slow.iter().any(|c| snap.red.contains(c));
+    for (nth, target) in order.quick.iter().chain(&order.slow).enumerate() {
+        if nth >= order.quick.len() && !red.is_empty() && !wanted {
+            break;
+        }
         // the red mended on `staging` meanwhile ends the search, the tree left clean
         if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
             let _ = git(tree, &["reset", "-q", "--hard"]);

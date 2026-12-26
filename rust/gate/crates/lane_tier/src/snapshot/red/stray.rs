@@ -1,12 +1,12 @@
 // A prefix red on another case of the snapshot's suite ends its bisection. Where a prefix runs red in a hook suite (`hooks <guard
 // file>`) the snapshot was red in, and none of the snapshot's failing cases of that suite fails there while another of its cases
 // does ([`strayed`]), the bisection stops: a red that moves from case to case blames no change, since the suite is then reading
-// something of its surroundings. The snapshot's red checks are run once more on the snapshot itself ([`again`],
-// `check-<n>-again.log`, one `rerun` line), and the snapshot is:
+// something of its surroundings. The snapshot's red checks, and any its run ended before, are run once more on the snapshot itself
+// ([`again`], `check-<n>-again.log`, one `rerun` line), and the snapshot is:
 //
 // - Held, where one of its failing cases fails again (the same case red twice), or where a check of the run again is red in
 //   anything that is not a case of the snapshot's red suites (a lint, a build, a test, another suite: no case read says it
-//   moved), or where the snapshot is held for a task id taken twice, a standing revert or a closing that owes (`snapshot.rs`'s `TAKEN`, `REVERTS`, `CLOSES`).
+//   moved).
 //   One `owed` line `why` [`WHY`] is written, nothing is ejected, and `develop` stays where the bisection left it. A held
 //   snapshot is not run again until `staging` moves (`ran_red`).
 // - Not reproducing otherwise: green, or red only in other cases of its red suites. The snapshot ends as a green one does
@@ -21,8 +21,7 @@ use serde_json::json;
 
 use super::{line, short, Snap, Tier};
 use crate::attribute::{cases, Case};
-use crate::snapshot::{review, untested::words, REVERTS};
-use crate::tier::{CLOSES, TAKEN};
+use crate::snapshot::{review, untested::words};
 
 // The `why` of a snapshot held after a stray prefix, its `owed` line's.
 pub(super) const WHY: &str = "stray";
@@ -69,12 +68,13 @@ struct Ran {
     cases: Vec<Case>,
 }
 
-// Each of the snapshot's red checks run once more in `tree`, its output appended to `attempt`.
+// Each of the snapshot's red checks run once more in `tree`, and each its run ended before, since a green end moves `develop` to it. The
+// output is appended to `attempt`.
 fn run_again(t: &Tier, snap: &Snap, tree: &Path, attempt: &Path) -> Result<Vec<Ran>, String> {
     std::fs::File::create(attempt).map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     let read = || std::fs::read_to_string(attempt).unwrap_or_default();
     let mut out = Vec::new();
-    for target in snap.red {
+    for target in snap.red.iter().chain(snap.unrun) {
         let before = read().len();
         let code = crate::snapshot::waited(t, tree, &words(target, snap.since), attempt);
         let text = read();
@@ -106,17 +106,8 @@ fn holds(snap: &Snap, units: &[String], ran: &[Ran]) -> Option<String> {
         .filter(|r| r.code != 0 && (r.cases.is_empty() || !r.cases.iter().all(suite)))
         .map(|r| r.target.as_str())
         .collect();
-    if !other.is_empty() {
-        return Some(format!(
-            "red in more than its suites' cases: {}",
-            other.join(", ")
-        ));
-    }
-    let output = std::fs::read_to_string(snap.attempt).unwrap_or_default();
-    [TAKEN, REVERTS, CLOSES]
-        .into_iter()
-        .find(|h| output.contains(&format!("== {h} ==")))
-        .map(|h| format!("{h} held as well"))
+    let other = other.join(", ");
+    (!other.is_empty()).then(|| format!("red in more than its suites' cases: {other}"))
 }
 
 // The snapshot's red checks run once more after `stray` (the module's doc), `develop` at `d` as the bisection left it: false, nothing

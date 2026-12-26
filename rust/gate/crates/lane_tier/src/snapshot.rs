@@ -23,11 +23,12 @@
 // 3. The tree is brought to S and each of `check-tier-checks` run there, as `make --no-print-directory check-tier <target>`.
 //    Every target's output goes to the attempt's one file (`l7r-lane/attempts/check-<n>.log`). The goal `check-tier` does
 //    nothing; it stands first because `l7r_base::make::outermost_goal` reads a run's first goal, so the checks' Phase lines carry
-//    `make=check-tier` and their time is counted as the tier's. Every target runs, also after a red one, so that the `run` line
-//    names each red target.
+//    `make=check-tier` and their time is counted as the tier's. The quick checks run first, all of them, in an order read from the
+//    lane's log (`order.rs`), then the ones that can compile, all of them too, so that the `run` line names each red target. A
+//    quick check that fails is asked of `develop` at once, and ends the run where `develop` does not fail alike (`early.rs`).
 //
-// 3a. Beside the checks, the snapshot is asked whether it puts a task id on a second task line that `develop` did not have
-//     (`l7r_gate_land_base::taken_ids`), which the landing gate would refuse. That is a red of its own ([`TAKEN`] on the `run`
+// 3a. Before the checks, the snapshot is asked (`questions.rs`) whether it puts a task id on a second task line that `develop` did not have
+//     (`l7r_gate_land_base::taken_ids`), which the landing gate would refuse. That ends the run, no check asked: a red of its own ([`TAKEN`] on the `run`
 //     line) with one `owed` line naming each id. Nothing is ejected for it: an ejection's revert keeps `specs/`, so it could not
 //     take the line out. The snapshot is not run again until `staging` moves. A feature the snapshot closes without what closing
 //     owes is held the same way (`closes.rs`).
@@ -81,12 +82,15 @@ mod carry;
 mod checkout;
 mod closes;
 pub mod direct;
+mod early;
 mod first;
 mod kept;
 mod later;
 mod look;
 mod mended;
+mod order;
 pub mod promoted;
+mod questions;
 mod red;
 mod rest;
 mod reverts;
@@ -120,7 +124,7 @@ pub struct Tier<'a> {
     pub now: &'a dyn Fn() -> f64,
     // `check-tier-wait-s`: the seconds a new tip of `staging` waits before it is frozen.
     pub wait_s: f64,
-    // `check-tier-checks`: the make targets run on a snapshot, in order.
+    // `check-tier-checks`: the make targets run on a snapshot, in the order `order.rs` puts them in.
     pub checks: &'a [String],
     // The tier's tree brought to a commit (`""`: `staging`'s tip), its path: `builder-tree check` in production.
     pub tree: &'a dyn Fn(&str) -> Result<PathBuf, String>,
@@ -318,10 +322,6 @@ fn tip_of(tree: &Path, name: &str) -> Result<String, String> {
 
 // Steps 2 to 4 over the snapshot `s` of `develop` `d`: true where a red's ejection moved `staging`, to be run again. `nth` is its
 // place among the log's snapshots; `first` is the blocking hand-in whose prefix `s` is, taken first, named on the `snapshot` line.
-#[expect(
-    clippy::too_many_lines,
-    reason = "steps 2 to 4 of one snapshot in their order, each outcome read in place (468 T44)"
-)]
 fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bool, String> {
     let began = (t.now)();
     let id = format!("check-{nth}");
@@ -343,112 +343,41 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
         .and_then(|()| std::fs::File::create(&attempt).map(drop))
         .map_err(|e| format!("lane: {}: {e}", attempt.display()))?;
     let t0 = now_stamp(SystemTime::now());
-    let mut red = Vec::new();
-    let mut reported = Vec::new();
-    let mut code = 0;
-    // the minutes before the first check (the tree brought, the chain read, a review owed), told apart from each check's own
-    let setup = minutes_since(t, began);
-    let mut ran = Vec::new();
+    let questions = questions::ask(&tree, &attempt, (s, d), &changes)?;
     let since = untested::since(&lines(t.common));
-    for target in t.checks {
-        let words = untested::words(target, since.as_deref());
-        let (exit, said) = timed(t, &tree, &words, &attempt);
-        ran.push(said);
-        if exit != 0 && REPORTED.contains(&target.as_str()) {
-            reported.push(target.clone());
-        } else if exit != 0 {
-            red.push(target.clone());
-            if code == 0 {
-                code = exit;
-            }
-        }
-    }
-    // a task id on a second task line that `develop` did not have is placed on no change and ejected by no revert (an ejection
-    // keeps `specs/`): the snapshot is held red, with one owed line naming each id
-    let taken = l7r_gate_land_base::taken_ids::introduced(&tree, d, s)?;
-    if !taken.is_empty() {
-        append_to(&attempt, &format!("== {TAKEN} ==\n{}\n", taken.join("\n")))?;
-        red.push(TAKEN.to_owned());
-        if code == 0 {
-            code = 1;
-        }
-    }
-    // a lane eject still reverting a hand-in develop holds is held as a taken id is: one owed line, nothing ejected
-    let reading = reverts::standing(&tree, d, s, &changes);
-    // an eject that a later repair of its task cancels: its net change against develop, as information alone
-    if !reading.repaired.is_empty() {
-        append_to(
-            &attempt,
-            &format!(
-                "== {REVERTS}: cancelled by a repair (information) ==\n{}\n",
-                reading.repaired.join("\n")
-            ),
-        )?;
-    }
-    let reverting = reading.held.clone();
-    if !reverting.is_empty() {
-        append_to(
-            &attempt,
-            &format!("== {REVERTS} ==\n{}\n", reverting.join("\n")),
-        )?;
-        red.push(REVERTS.to_owned());
-        code = if code == 0 { 1 } else { code };
-    }
-    // a feature closed without what closing owes, held the same way (`closes.rs`)
-    let closing = closes::owing(&tree, d, s, &changes);
-    if !closing.is_empty() {
-        closes::noted(&attempt, &closing)?;
-        red.push(CLOSES.to_owned());
-        code = if code == 0 { 1 } else { code };
-    }
-    let t1 = now_stamp(SystemTime::now());
+    let at = early::At {
+        id: &id,
+        s,
+        d,
+        tree: &tree,
+        attempt: &attempt,
+        since: since.as_deref(),
+        began,
+    };
+    // the minutes before the first check (the tree brought, the chain read, a review owed, the questions), told apart from each check's own
+    let setup = minutes_since(t, began);
+    let held = questions.red();
+    let ran = if held.is_empty() {
+        early::checks(t, &at)?
+    } else {
+        early::Ran::held(t, &held)
+    };
+    let t1 = ran
+        .until
+        .clone()
+        .unwrap_or_else(|| now_stamp(SystemTime::now()));
     let minutes = (((t.now)() - began) / 6.0).round() / 10.0;
-    let at = attempt.to_string_lossy().into_owned();
-    line(
-        t.common,
-        "run",
-        &json!({"id": id, "snapshot": s, "code": code, "red": red, "reported": reported, "minutes": minutes,
-                "setup_minutes": setup, "checks": ran, "attempt": at}),
-    )?;
-    if !taken.is_empty() {
-        let said = format!(
-            "lane: the correctness tier's snapshot {id} ({}) puts a task id on a second task line, which the landing gate refuses (spec-lint's 'task id ... is taken'): {} - develop stays at {}; remove the second line in the coordinator's tree, {}, and make file-staged MSG=\"<subject>\"",
-            branches::short(s),
-            taken.join("; "),
-            branches::short(d),
-            l7r_text::layout::Layout::from_common(t.common)
-                .coordinator()
-                .display()
-        );
-        line(
-            t.common,
-            "owed",
-            &json!({"id": id, "snapshot": s, "why": TAKEN, "line": said}),
-        )?;
-        red.retain(|r| r != TAKEN);
+    let mut said = json!({"id": id, "snapshot": s, "code": ran.code, "red": ran.red, "reported": ran.reported, "minutes": minutes,
+                "setup_minutes": setup, "checks": ran.checks, "attempt": attempt.to_string_lossy()});
+    if let Some(by) = &ran.ended {
+        said["ended"] = json!(by);
+        said["unrun"] = json!(ran.unrun);
     }
-    if !reverting.is_empty() {
-        // said once a state, then hourly
-        let state = reverts::state(t.common, d, &reading);
-        let at = (t.now)();
-        if !reverts::quiet(&lines(t.common), REVERTS, &state, at) {
-            let said = reverts::said(&id, s, d, &reverting);
-            line(
-                t.common,
-                "owed",
-                &json!({"id": id, "snapshot": s, "why": REVERTS, "line": said, "state": state, "said_at": at}),
-            )?;
-        }
-        red.retain(|r| r != REVERTS);
+    line(t.common, "run", &said)?;
+    if !held.is_empty() {
+        return questions.owe(t, (&id, s, d)).map(|()| false);
     }
-    if !closing.is_empty() {
-        closes::owe(t, (&id, s, d), &closing)?;
-        red.retain(|r| r != CLOSES);
-    }
-    if !(taken.is_empty() && reverting.is_empty() && closing.is_empty()) && red.is_empty() {
-        return Ok(false);
-    }
-    if code != 0 {
+    if ran.code != 0 {
         let snap = red::Snap {
             id: &id,
             s,
@@ -456,13 +385,21 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             tree: &tree,
             attempt: &attempt,
             span: (&t0, &t1),
-            red: &red,
+            red: &ran.red,
+            unrun: &ran.unrun,
             chain: &changes,
             since: since.as_deref(),
         };
         return red::red(t, &snap);
     }
-    green(t, &tree, (&id, s, d), &changes, (minutes, &reported), asked)
+    green(
+        t,
+        &tree,
+        (&id, s, d),
+        &changes,
+        (minutes, &ran.reported),
+        asked,
+    )
 }
 
 // A green snapshot's end (step 4), for snapshot `id` (`s`, over `develop` `d`, its chain `changes`) in `tree`: held for its

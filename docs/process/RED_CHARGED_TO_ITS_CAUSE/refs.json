@@ -126,6 +126,7 @@
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/why.md",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
@@ -272,6 +273,10 @@
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
       "name": "525 T01"
+    },
+    {
+      "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+      "name": "525 T02"
     },
     {
       "file": "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",

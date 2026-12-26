@@ -983,6 +983,7 @@ pub fn attribute(reds: &[Red], changes: &[Change]) -> Verdict {
 }
 
 pub mod afresh;
+pub mod alike;
 mod another;
 mod cases;
 mod contested;

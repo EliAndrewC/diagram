@@ -86,6 +86,7 @@ fn settled(w: &World, sha: &str) -> (String, String) {
         attempt: Path::new("/attempts/check-9.log"),
         span: (&d, &revert),
         red: &units,
+        unrun: &[],
         chain: &chain,
         since: None,
     };

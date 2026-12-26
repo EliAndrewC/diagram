@@ -29,28 +29,7 @@ Historical grounding, the GM's setting, placed right and never repaired: N/A - n
 
 ## Decisions
 
-<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-12-25 (feature 375 FR-044) -->
-### D4 The runner's order (T02; FR-007, FR-008)
-
-- **Order**: a new `lane_tier/src/snapshot/order.rs`. The median is taken from `checks[].minutes` of the last 20 (GUESS) `run` rows that hold the check, by
-  its first word. No row: first of its kind. `knobs` still adds `builder-steps`, and its place is no longer the last.
-- **What can compile**: `make -n <check>` in the snapshot's tree prints the commands without running them, as `make builder-steps` reads the
-  builders' own (`checks/src/checks/builder_steps/ran.rs`, `expanded`). A check is slow where they call `l7r-gate.sh rust`, `mode-a` or `hamlet`,
-  or `cargo`, or name a script of ours whose text does. One that `make -n` cannot read is slow too: a wrong guess then costs lateness and
-  never a compile before the quick checks. The log of past compiles says nothing of a new check: turned down.
-- **`run`**: the questions on ids, reverts and closed features move before the checks; then the quick checks all run; then the slow ones. A
-  failure of the questions always ends the run: they are counted against `develop`, which cannot have it.
-- **`develop` asked at once**: the one tree goes to `develop`, runs the failed quick check and comes back. The files this touches are the
-  batch's own changed ones, whose crates compile anyway, so it costs two checkouts and the check. The same finding: the run goes on. Not the
-  same: the run ends, and `red` deals with it as today.
-- **Told at once**: a `failed` row in the lane's log as the check ends, and an `asked-develop` row with `develop`'s answer, both before any
-  compiling and also when the run goes on. D6 reads the second.
-- **The same finding**: a new `lane_base/src/attribute/alike.rs`. The check's own lines, figures and the tree's path taken out: each line of the
-  batch must be among `develop`'s.
-- **A search**: `red/bisect.rs`, `checked`, takes the same order and early end for a prefix.
-- **What runs `builder-steps` with nothing built**: `develop`'s kept tools, by `UNBUILT` in its recipe. So since a209f79190, at a
-  median 0.01 minutes (observed 2026-12-25, method: `checks[].minutes` of the lane's log).
-
+<!-- plan-archive: T01 to T02 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
 ### D5 Programs that stand built run while the rest compiles (T03; FR-009)
 
 - `side.rs`, `family_by_family`: before the first group's build, every crate that `once.rs` is told has nothing to compile

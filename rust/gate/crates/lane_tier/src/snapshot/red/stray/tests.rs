@@ -50,6 +50,7 @@ fn held(output: &str, ran: &[Ran]) -> Option<String> {
         attempt: &attempt,
         span: ("", ""),
         red: &red,
+        unrun: &[],
         chain: &chain,
         since: None,
     };
@@ -66,7 +67,7 @@ fn ran(output: &str, code: i32) -> Ran {
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
 #[test]
-fn a_run_again_holds_on_a_case_twice_a_red_beyond_its_suites_or_a_taken_id_or_revert() {
+fn a_run_again_holds_on_a_case_twice_or_a_red_beyond_its_suites() {
     assert_eq!(
         held(SUITE_1, &[ran(SUITE_1, 1)]).unwrap(),
         "the same case red twice: case 1"
@@ -76,11 +77,48 @@ fn a_run_again_holds_on_a_case_twice_a_red_beyond_its_suites_or_a_taken_id_or_re
         let why = held(SUITE_1, &[ran(again, code)]).unwrap();
         assert_eq!(why, "red in more than its suites' cases: hooks-test");
     }
-    for h in ["taken-ids", crate::snapshot::REVERTS, "closing-owed"] {
-        let why = held(&format!("{SUITE_1}== {h} ==\nx\n"), &[ran("", 0)]).unwrap();
-        assert_eq!(why, format!("{h} held as well"));
-    }
     // green, or red only in another case of its suite: not reproducing
     assert!(held(SUITE_1, &[ran("", 0)]).is_none());
     assert!(held(SUITE_1, &[ran(SUITE_12, 1)]).is_none());
+}
+
+// A run again that finds the red gone ends its snapshot as green, so it asks the checks the snapshot's run ended before as well. Catches
+// `develop` moved over a check that nothing ever ran.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.moving_suite_red_run_again.
+#[test]
+fn a_run_again_asks_the_checks_its_snapshot_was_ended_before() {
+    let dir = l7r_os::tempdir::TempDir::new("stray-unrun");
+    let attempt = dir.join("check-1-again.log");
+    let (red, unrun) = (
+        vec!["hooks-test".to_owned()],
+        vec!["rust-changed".to_owned()],
+    );
+    let snap = Snap {
+        id: "check-1",
+        s: "s",
+        d: "d",
+        tree: dir.path(),
+        attempt: &attempt,
+        span: ("", ""),
+        red: &red,
+        unrun: &unrun,
+        chain: &[],
+        since: None,
+    };
+    let make = |_: &Path, target: &str, _: &Path| i32::from(target == "rust-changed");
+    let tier = crate::snapshot::Tier {
+        common: dir.path(),
+        now: &|| 100.0,
+        wait_s: 0.0,
+        checks: &[],
+        tree: &|_| Err(String::new()),
+        make: &make,
+        push: &|_, _| Ok(()),
+        mirror: &|_| Ok(()),
+        refresh: &|_| (),
+        env: &|_| None,
+    };
+    let ran = super::run_again(&tier, &snap, dir.path(), &attempt).unwrap();
+    let why = holds(&snap, &units(), &ran).unwrap();
+    assert_eq!(why, "red in more than its suites' cases: rust-changed");
 }

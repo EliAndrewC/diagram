@@ -46,6 +46,26 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.quick_engine_last`"
     },
     {
+      "file": "rust/gate/crates/lane_base/src/attribute/alike.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/early.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/order.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/order.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first - GUESS"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/measure/src/preflight.rs",
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.cheap_first`"
     },
@@ -93,6 +113,7 @@
   "named_by": [
     "Makefile",
     "docs/generated/make-targets.html",
+    "docs/process/BUILDER_STEP_WEIGHED/history.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/ident.json",
@@ -105,8 +126,12 @@
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
+    "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/ident.json",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
+    "docs/process/TASK_TICK_BRANCH/ident.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/conversion-sites.md",
@@ -125,6 +150,13 @@
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-33.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
+    "rust/gate/crates/lane/src/flow/tests/order.rs",
+    "rust/gate/crates/lane_base/src/attribute/alike.rs",
+    "rust/gate/crates/lane_base/src/attribute/alike/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/early.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/order.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/order.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
@@ -157,10 +189,6 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "375 T23"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "405 T41"
     },
     {
@@ -174,14 +202,6 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "449 T070"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "449 T071"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "449 T222"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -245,11 +265,11 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "485 T25"
+      "name": "497 T36"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
-      "name": "497 T36"
+      "name": "516 T08"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -257,11 +277,51 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "525 T02"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "528 T62"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "375 T23"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "405 T41"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "405 T47"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "449 T070"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "449 T071"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "449 T222"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "477 T409"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/01.md",
+      "name": "485 T25"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/order.rs"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -494,6 +554,14 @@
       "rule": "GATE_PREFLIGHT_FIRST.verified_skips"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
     },
@@ -504,6 +572,34 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/order.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/alike.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_base/src/attribute/alike/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/early.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/order.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/order.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {
       "file": "rust/gate/crates/measure/src/preflight.rs",

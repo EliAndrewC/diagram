@@ -11,7 +11,7 @@ set by running prefixes of it.
 - `absence_not_charged`: a prefix that lacks a revert, a repair or a `[blocking]` fix of the set runs with it applied, and a red owed to
   what it lacks charges no change. Where no run tells which change brought a red, one repair is filed that names those it lies among, none is
   put out, and `develop` stays until a snapshot that holds the repair passes.
-- `cured_red_passed_over`: a prefix red only in tests that the whole set passes is no hit, and the search goes on.
+- `cured_red_passed_over`: a prefix red only in tests, or in checks, that the whole set is not red in is no hit, and the search goes on.
 - `moving_suite_red_run_again`: where a prefix fails other cases of a hook suite than the snapshot did, the search stops and the red checks
   run once more on the snapshot: held if a case fails twice or anything else is red, else promoted.
 - `failed_test_run_again_alone`: in promotion a Rust test that fails is run once more at once, by name and alone, in the program already

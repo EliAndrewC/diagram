@@ -168,6 +168,7 @@ pub(super) fn poll(t: &Tier) -> Result<Poll, String> {
                 attempt: Path::new(attempt),
                 span: ("", ""),
                 red: &[],
+                unrun: &[],
                 chain: &chain,
                 since: since.as_deref(),
             };

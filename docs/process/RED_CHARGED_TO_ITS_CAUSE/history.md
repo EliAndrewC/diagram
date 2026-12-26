@@ -132,3 +132,11 @@
 - **Taken**: `mended_red_starts_no_builder`, for an open repair too, and
   `mended_red_ends_search`, asked before the search begins.
 - **Reopens**: a repair closed this way whose red came back.
+
+## A prefix red in another check than the batch's (2026-12-26, 525 T02)
+
+- **Weighed**: a prefix's red in a check the batch is not red in read as the batch's own, as before, or passed over as a test's is.
+- **Taken**: passed over, `cured_red_passed_over` widened, and `develop` not moved to that prefix. A batch may now end before its slower checks
+  (`GATE_PREFLIGHT_FIRST`), so a change that does not compile would else be put out for the quick check another one fails.
+- **Rejected**: only for the checks the batch never asked: one that it passed was mended by a later change, which is this rule's own reason.
+- **Reopens**: a check whose red hides the one the search is for.

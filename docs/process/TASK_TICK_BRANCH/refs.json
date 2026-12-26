@@ -146,6 +146,7 @@
     "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
+    "docs/process/GATE_PREFLIGHT_FIRST/refs.json",
     "docs/process/HOOK_AND_GUARD_BRANCH/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/CLAUDE.md",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
@@ -583,6 +584,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/on_top.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/order.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

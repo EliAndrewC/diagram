@@ -85,15 +85,15 @@ fn a_feature_develop_holds_closed_is_not_asked_again() {
     assert!(owed(&w).is_empty());
 }
 
-// A red in a check beside the hold still goes to its placement, and the green prefix the search finds does not move `develop` where it
-// closes the feature.
+// A closing that a later change takes back holds no snapshot, but a green prefix that ends between the two still closes the feature: the
+// search for another change's red does not move `develop` to it.
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.
 #[test]
 fn a_bisection_s_green_prefix_that_closes_a_feature_with_no_report_moves_no_develop() {
     let w = holding("check-closes-prefix", OPEN);
-    let before = w.tip(DEVELOP);
     let closed = w.hand_in_files(&[(SPEC, SHUT)]);
     w.hand_in("bad.txt");
+    w.hand_in_files(&[(SPEC, OPEN)]);
     let checks = checks();
     let t = |c: &str| brought(&w.common, c);
     // red where the bad change stands
@@ -119,8 +119,8 @@ fn a_bisection_s_green_prefix_that_closes_a_feature_with_no_report_moves_no_deve
         |l: &&Value| l["event"] == "run" && l["prefix"] == closed.as_str() && l["code"] == 0;
     assert!(own.iter().any(|l| green(&l)), "{own:#?}");
     assert!(own.iter().any(|l| l["repair"] == "r1"), "{own:#?}");
-    assert_eq!(w.tip(DEVELOP), before, "{own:#?}");
-    assert!(!owed(&w).is_empty());
+    let to_it = |l: &Value| l["event"] == "moved" && l["snapshot"] == closed.as_str();
+    assert!(!own.iter().any(to_it), "{own:#?}");
 }
 
 // Asserts FEATURE_CLOSES_WITH_REPORT.every_route_asks.

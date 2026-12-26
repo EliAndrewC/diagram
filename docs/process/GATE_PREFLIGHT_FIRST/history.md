@@ -1,92 +1,3 @@
-## The cheap checks: before the gate, or inside it; and a tree check (2026-10-10, 375 FR-004, plan D14)
-
-- **Weighed**: the cheap checks left to the session before it runs the gate, against a phase inside `make done` that runs them
-  first and stops there, from 372's wave 106, whose gate went red about six times on causes a cheap check finds.
-- **Taken**: the phase inside the gate, `cheap_first`, and the tree check, `tree_still`, for the reasons why.md gives (375 T23,
-  commit 598a79e663); its steps the derived files, the research pointers and the quick tier with coverage on the changed
-  engine files, the spec lint run as `make quick`'s line (the next entry); the files the gate writes itself measured on a
-  gate run and excluded by name.
-- **Weighed**: keeping the record build in the phase, 43 of its 51 s at load 7.4 (`m:preflight-cost`), against dropping it.
-- **Taken**: keeping it (plan amendment 2), for the reason why.md's `cheap_first` gives.
-- **Weighed**: the phase with an escape, against none.
-- **Taken**: `PREFLIGHT_OK` the phase's escape, its reason required and logged (amendment 2), its case not stated there;
-  amendment 2 gives no reason of its own.
-- **Reopens**: a slower step kept in the phase, which plan D14 puts to an exception check.
-
-## The spec lint: a step of the phase, or `make quick`'s line (2026-10-10, 375 T23)
-
-- **Weighed**: the spec lint on the delta's spec directories as a step of the phase of its own, as plan D14 and 375 T23's
-  line list it, against the `make quick` line that already ran it (`spec-lint.py --delta`, added 2026-10-08 by commit
-  551c4969c9 at feature 328 wave 54's close, which no task line records).
-- **Taken**: `make quick`'s line: 375 T23's preflight (commit 598a79e663) runs no spec lint of its own, its docstring
-  listing spec-lint on the delta inside the quick tier. No task line records the choice and no source gives its reason; the
-  line stands in `_quick` still (477 T409's plan lists `spec-lint --delta` among its lines).
-- **Reopens**: a spec-lint red found at the gate that `make quick` did not run.
-
-## A probe test left in the tree: run, or refused first (2026-10-17, feature 385's tooling fix)
-
-- **Weighed**: a probe test file a diagnosis left under `tests/` running in the full suite, against the preflight refusing
-  to start while one stands; the round arbiter found four in pytest's failure list on red-gate@2026-10-17T17:21:08Z, its
-  tooling fix for feature 385 (commit 34831ef151, which no task line records).
-- **Taken**: the refusal, first in `cheap_first`, for the reason why.md gives.
-- **Reopens**: a gate turned red by a probe file the pattern `test_zz_probe*.py` misses.
-
-## Every change in the tree check, or only the changes the gate reads (2026-10-21, 405 T41, plan D15)
-
-- **Weighed**: failing the gate on any tracked change while it runs, against passing a change no phase of the gate reads.
-- **Rejected**: any change: the gate could not run beside the claims round, whose records it does not read (405 T41's line).
-- **Weighed**: a change unseen by its semantic id (a docstring or comment edit) for a `.py` file outside the byte-hashed
-  `page` and `browser` areas alone, as the gate stamp's own semantic id reads it, against widening that to any file whose
-  semantic id is unchanged.
-- **Rejected**: any file: the stamp's own semantic id decides, so the gate's tree check and its stamp cannot disagree (405
-  T41's plan, its exits).
-- **Taken**: `unseen_changes`, asked by the gate-write guard too (commit b9663cb511): the claims round's records, the review
-  ledger among them, and the active feature's `found.jsonl`, `arbiter.jsonl`, `claims-carried.jsonl` and `tasks.md`, the
-  last the claims carry's box; a `.py` change of an unchanged semantic id outside those areas; no feature's `plan.md` (D15),
-  for the reason why.md's `unseen_changes` gives; what the gate-write guard refuses on that answer, and its escape, are its own
-  decision's (485 T25).
-- **Reopens**: a gate voided by a record it does not read, or a change it reads passed.
-
-## A HEAD move during the gate: the whole tree a move, or each file it changes (2026-10-21, 405 T41, plan D15)
-
-- **Weighed**: a HEAD move while the gate runs failing it, against reading the before and after trees across the move and
-  calling the run moved only where a changed path is not unseen.
-- **Taken**: across the move, file by file (commit b9663cb511, D15), for the reason why.md's `tree_still` gives; a running
-  gate voided by the claims round's edits and killed, 5 minutes of machine time (measured 2026-10-21, as 405 T41's plan
-  records it).
-- **Reopens**: a gate voided by a commit of only unseen changes, or a commit of a seen change passed.
-
-## The coverage step: in every gate, or on demand (2026-10-21, 405 T47, plan D25)
-
-- **Weighed**: the changed lines' coverage in every gate's preflight, against only in `make preflight`.
-- **Rejected**: every gate: it was 98 s of T19's 5-minute gate, the gate's own run measured coverage again, and the quick tests ran twice
-  (13 s); since 2026-10-20 the preflight ran 46 times and refused 8, of which the coverage step refused about 2, one of them wrong
-  (measured 2026-10-21, 405 T47's plan, its item 4), the question 405 T47's line set, how often the step refuses a gap the gate would find
-  later; the gate's own 100% floor judges every changed line minutes later (D25).
-- **Weighed**: reusing the step's coverage pass inside the gate, against the gate's own coverage run alone.
-- **Rejected**: the reuse: the gate measures coverage over the full suite, a different run (405 T47's plan, its exits).
-- **Taken**: on demand, `make done` passing `--no-coverage` (commit 177098da7c); 449 T071's plan kept the step a Python door
-  for `make preflight` and put it in phase 4 with pytest, and the Rust preflight holds no coverage step.
-- **Reopens**: more than 10% of the last 50 landed tasks with a gap the gate's floor found that the step would have found in
-  seconds; the share and the window a GUESS.
-
-## The preflight on a verified tree: run first, or stand aside (2026-11-10, 449 T070)
-
-- **Weighed**: the preflight ahead of the reuse path, as plan D14 of 375 set it since a stale derived file is invisible to
-  the reuse key, against standing aside on a tree the gate has verified.
-- **Taken**: `verified_skips` (commit 919438218b), by 449 T070's plan item "AN UNCHANGED TREE RUNS NO TEST": the preflight
-  stands aside on a verified tree, so `make done`'s already-verified path starts no test (449 SC-002's second half,
-  `m:done-unchanged-after`).
-- **Reopens**: a stale derived file landed through the reuse path.
-
-## A map file the gate's roll rewrote: excused, or a move (2026-11-19, 449 T222)
-
-- **Weighed**: a tracked map file rewritten mid-gate excused where the roll census `_census.py` wrote named it, against every
-  tracked move counted.
-- **Taken**: every tracked move counted (commit 888d20fd9d), 449 T222's line removing the preflight's roll-census read since
-  nothing writes the census; the rule's reason is why.md's `tree_still`.
-- **Reopens**: a gate's own phase that writes a tracked file again.
-
 ## A docstring-only `.py` edit: unseen, or a move (2026-11-22, 449 T247)
 
 - **Weighed**: keeping the docstring-blind `.py` test, asked of `codeid.py`, against a change unseen on its path and bytes
@@ -246,3 +157,18 @@
   at their green alone. Read one after the other, the two were most of a median 47 s before a compile.
 - **Rejected**: the slot taken beside them: a slot would stand idle for the checks, and the tests to build are known only after the pick.
 - **Reopens**: the cheap checks outlasting the pick by more than a slot's usual wait.
+
+## Promotion's quick checks before its compiling (2026-12-26, 525 T02)
+
+- **Weighed**: an order written in the setting; one read from the log's times alone; one read from the times and from what each check calls.
+- **Taken**: the last, `GATE_PREFLIGHT_FIRST.promotion_cheap_first`, on the GM's "Running the checks that take seconds first does seem good" (525's `request.md`,
+  2026-12-25). A check's median is over its last 20 runs (GUESS), and `make -n` shows whether it can compile.
+- **Rejected**: a listed order: 516 T08's put `builder-steps` last for a reason that ended with a209f79190, and nobody moved it.
+- **Rejected**: the times alone, or the log of past compiles: `rust-changed` has had a median under a minute and then a run of 14, and
+  a new check has neither.
+- **Rejected**: ending the run at every quick failure: in check-3925 `develop` had the same fault, and no change of the batch brought it.
+- **Measurements**: a quick check's failure was told a median 6.8 minutes after its snapshot (observed 2026-12-25, method: the tier's `run`
+  rows). It works where the `failed` rows' `minutes` stay under one, it is used where a `run` row holds `ended`, and it broke nothing while few
+  failures show only in the batch after such a run. Looked at once 20 runs hold an `ended` (GUESS). `make watchdog` tells the session of a run
+  past three times the usual.
+- **Reopens**: more than 2 of those first 20 (GUESS) hid a failure that the next batch then met: the early end is weighed again.

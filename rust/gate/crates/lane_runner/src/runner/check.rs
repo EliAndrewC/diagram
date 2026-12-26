@@ -326,8 +326,9 @@ pub fn work(run: &mut Run) -> Result<String, String> {
     }
 }
 
-// What the tier runs after the knob's checks, whatever the knob names: the list of what builders pay for (`make builder-steps`). It is
-// asked here once for all because no builder may be made to ask it, and last because it then uses the program the checks have built.
+// What the tier runs beside the knob's checks, whatever the knob names: the list of what builders pay for (`make builder-steps`). It is
+// asked here once for all because no builder may be made to ask it. Its place among them is the tier's to find (`snapshot/order.rs`): it
+// runs on `develop`'s kept tools and compiles nothing, so it is a quick one, run before any compile.
 // PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
 pub const STEPS: &str = "builder-steps";
 

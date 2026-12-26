@@ -102,6 +102,7 @@ fn a_bisection_s_prefix_run_lines_name_each_check_with_its_minutes() {
     step_timed(&w, &[("hooks-test", 30.0)], &|a, b, c| m.run(a, b, c));
     let runs = prefix_runs(&w, "check-1");
     assert!(!runs.is_empty());
+    // the shorter check first, by the snapshot's own run
     for r in &runs {
         let red = if r["code"] == 0 {
             0
@@ -111,8 +112,8 @@ fn a_bisection_s_prefix_run_lines_name_each_check_with_its_minutes() {
         assert_eq!(
             r["checks"],
             json!([
-                {"target": "rust-test", "code": red, "minutes": 1.0},
                 {"target": "hooks-test", "code": 0, "minutes": 0.5},
+                {"target": "rust-test", "code": red, "minutes": 1.0},
             ]),
             "{r}"
         );

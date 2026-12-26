@@ -57,6 +57,7 @@ mod new_files;
 mod old_history;
 mod one_id;
 mod onto_staging;
+mod order;
 mod owed_pass;
 mod own_home;
 mod priority;
@@ -194,7 +195,15 @@ impl World {
 
     // [`World::promote_saying`] with `check` the tier's one check: a hook suite's red cases are read from its own target's output.
     pub fn promote_check(&self, check: &str, code: &dyn Fn(&Path, &str) -> (i32, String)) -> bool {
-        let checks = vec![check.to_owned()];
+        self.promote_checks(&[check.to_owned()], code)
+    }
+
+    // [`World::promote_check`] with `checks` the tier's.
+    pub fn promote_checks(
+        &self,
+        checks: &[String],
+        code: &dyn Fn(&Path, &str) -> (i32, String),
+    ) -> bool {
         let tree = |c: &str| snapshot::tree(&self.common, c);
         let make = |tree: &Path, target: &str, attempt: &Path| {
             let text = std::fs::read_to_string(attempt).unwrap_or_default();
@@ -206,7 +215,7 @@ impl World {
             common: &self.common,
             now: &|| 100.0,
             wait_s: 0.0,
-            checks: &checks,
+            checks,
             tree: &tree,
             make: &make,
             push: &|_: &Path, _: &str| Err("the flow test pushes nothing to main".to_owned()),

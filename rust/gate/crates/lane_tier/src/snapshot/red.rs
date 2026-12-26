@@ -134,6 +134,8 @@ pub(super) struct Snap<'a> {
     pub attempt: &'a Path,
     pub span: (&'a str, &'a str),
     pub red: &'a [String],
+    // the checks its run ended before (`early.rs`), so neither red nor green
+    pub unrun: &'a [String],
     pub chain: &'a [String],
     // the commit its Rust tests are taken from in place of `develop` (`untested.rs`)
     pub since: Option<&'a str>,

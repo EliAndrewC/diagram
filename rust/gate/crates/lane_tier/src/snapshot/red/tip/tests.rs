@@ -41,6 +41,7 @@ impl World {
             attempt: &self.attempt,
             span: ("", ""),
             red,
+            unrun: &[],
             chain: &[],
             since: None,
         }

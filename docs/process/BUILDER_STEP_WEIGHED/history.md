@@ -29,3 +29,10 @@
   time one RN-243 has a parallel step judged on. Taking a step for parallel because it was built to run so: most plan reviews were
   dispatched with nothing left to do beside them.
 - **Reopens**: a ruling of the GM's, or a day's figures that show a parallel step slowing the builders by its load.
+
+## 2026-12-26: asked first at promotion, not last (525 T02)
+
+- **Weighed**: the check left after the others, or placed by `GATE_PREFLIGHT_FIRST.promotion_cheap_first`.
+- **Taken**: placed so, which puts it before anything compiles. `asked_at_promotion` stands: it is promotion's and no builder's.
+- **Rejected**: last, where it stood to use the program the checks had built: it runs on `develop`'s kept tools since a209f79190.
+- **Reopens**: the check needing a program that only the batch's own build gives.

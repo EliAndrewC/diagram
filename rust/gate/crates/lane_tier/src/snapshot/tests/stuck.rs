@@ -35,14 +35,14 @@ fn hand_in_as(w: &World, feature: &str, task: &str, file: &str) -> String {
     sha
 }
 
-// The checks: `rust-test` red on T02's own file until its fix lands (T02 alone red, the whole tip not), and `hooks-test` red on the
+// The check `hooks-test`: red on T02's own file until its fix lands (T02 alone red, the whole tip not), and red on the
 // pipe-race line of `tests/hooks/race.sh` until `race-fix.txt` lands, the line naming its file.
 fn run(tree: &Path, target: &str, attempt: &Path) -> i32 {
     let has = |f: &str| tree.join(f).exists();
     let mut text = std::fs::read_to_string(attempt).unwrap_or_default();
     let _ = writeln!(text, "ran {target}");
     let code = match target {
-        "rust-test" if has("t02.txt") && !has("t02-fix.txt") => {
+        "hooks-test" if has("t02.txt") && !has("t02-fix.txt") => {
             text.push_str("HOOK TESTS FAILED: make-only-hooks.sh\n");
             2
         }

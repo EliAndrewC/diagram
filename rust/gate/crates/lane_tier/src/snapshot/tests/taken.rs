@@ -74,9 +74,10 @@ fn a_snapshot_putting_a_task_id_on_a_second_line_is_held_red_and_owed_once() {
     assert_eq!(w.tip(DEVELOP), mended);
 }
 
-// A snapshot red in a check AND putting an id on a second line: owed for the id, the check's red placed and ejected.
+// A snapshot that puts an id on a second line is held for it before any check: none is run, so nothing compiles, and nothing is ejected
+// for a red the next snapshot will show. It catches a question asked after the checks again.
 #[test]
-fn a_check_red_beside_a_taken_id_still_goes_to_its_placement() {
+fn a_taken_id_ends_the_run_before_any_check() {
     let w = World::new("check-taken-red");
     let m = Make {
         codes: vec![("rust-test", 2)],
@@ -88,9 +89,15 @@ fn a_check_red_beside_a_taken_id_still_goes_to_its_placement() {
     one_step(&w, &m, 0.0, 100.0, &mut seen);
     let own = lines(&w.common);
     let first_run = own.iter().find(|l| l["event"] == "run").unwrap();
-    assert_eq!(first_run["red"], serde_json::json!(["rust-test", TAKEN]));
+    assert_eq!(first_run["red"], serde_json::json!([TAKEN]));
+    assert_eq!(first_run["ended"], serde_json::json!([TAKEN]));
+    assert_eq!(
+        first_run["unrun"],
+        serde_json::json!(["rust-test", "hooks-test"])
+    );
+    assert!(m.calls.borrow().is_empty());
     assert!(own
         .iter()
         .any(|l| l["event"] == "owed" && l["why"] == TAKEN));
-    assert!(own.iter().any(|l| l["event"] == "owed" && l["why"] == RED));
+    assert!(!own.iter().any(|l| l["event"] == "eject"));
 }
