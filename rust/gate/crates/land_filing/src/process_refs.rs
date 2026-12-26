@@ -9,39 +9,38 @@
 // `rust/gate/crates/process_checks/src/checks/process_idents/refs/refresh.rs`. A conflict in one (two hand-ins, or a hand-in and a filing,
 // both regenerating it) is settled by regenerating it, never by merging (`rust/gate/crates/land_carry/src/carry/resolve.rs`).
 
-use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_gate_process_checks::checks::process_idents::{
-    refresh_refs, refresh_since, regenerate_refs, Refreshed,
-};
+use l7r_gate_process_checks::checks::process_idents::{refresh_since, refs_reached};
 
 use super::must;
-use super::unfinished::lines;
 
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone
-// What changed between `base` and `tree`'s HEAD (`base...HEAD`, a rename as its two paths): each new-layout ident it touches is given its
-// `refs.json` again where it differs, and those are committed on HEAD alone (`git commit -- <paths>`: nothing else staged or changed in the
-// tree is taken), the commit's subject naming them and `why`. An ident whose references an uncommitted or untracked change of the tree
-// would move is written from a clean checkout of HEAD ([`from_head`]). The line to say, none where nothing was written.
+// What changed between `base` and `tree`'s HEAD (since the commit both come from, a rename as its two paths): each new-layout ident it
+// touches is given its `refs.json` again where it differs, and those are committed on HEAD alone (`git commit -- <paths>`: nothing else
+// staged or changed in the tree is taken), the commit's subject naming them and `why`. Each list is told from the one `base` holds and the
+// changed files, not from the whole tree (S1582). The line to say, none where nothing was written.
+//
+// It is written from the tree where that is HEAD alone, else in a clean checkout of HEAD ([`from_head`]).
 // PROCESS: LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in
 pub fn refreshed(tree: &Path, base: &str, why: &str) -> Result<Option<String>, String> {
-    let range = format!("{base}...HEAD");
-    let out = must(tree, &["diff", "--name-only", "--no-renames", &range])?;
-    let Refreshed { mut written, held } = refresh_refs(tree, &lines(&out))?;
-    let clean = from_head(tree, &held)?;
-    written.extend(clean.iter().cloned());
+    let from = must(tree, &["merge-base", base, "HEAD"])?;
+    let drafts = Drafts::of(tree)?;
+    let written = match drafts {
+        Drafts::None => refresh_since(tree, &from)?,
+        // no file of the commit differs in the tree, so what the change reaches is told there, and most reach no ident
+        Drafts::Untracked if !refs_reached(tree, &from)? => Vec::new(),
+        _ => from_head(tree, &from)?,
+    };
     if written.is_empty() {
         return Ok(None);
     }
     let paths: Vec<&str> = written.iter().map(String::as_str).collect();
     let mut subject = format!("{} regenerated {why} (483 T32)", paths.join(", "));
-    if !clean.is_empty() {
-        let _ = write!(
-            subject,
-            ", {} from a clean checkout of HEAD, the tree's uncommitted change left out (483 T35)",
-            clean.join(", ")
+    if !matches!(drafts, Drafts::None) {
+        subject.push_str(
+            " from a clean checkout of HEAD, the tree's uncommitted change left out (483 T35)",
         );
     }
     let mut add = vec!["add", "--"];
@@ -53,19 +52,33 @@ pub fn refreshed(tree: &Path, base: &str, why: &str) -> Result<Option<String>, S
     Ok(Some(subject))
 }
 
-// `held` regenerated in a standing scratch tree, a clean detached checkout of `tree`'s HEAD ([`super::scratch_tree::standing`]), each
-// `refs.json` that differs copied into `tree` and returned for [`refreshed`]'s commit. No checkout where none is held.
-//
-// Written from the working tree, another agent's draft there - in an ident's directory, or a path its files name - would enter the
-// committed `names`, and `staging`'s check would refuse the ident as stale once filed; skipping the ident would file it stale where the
-// commit moved it.
-fn from_head(tree: &Path, held: &[String]) -> Result<Vec<String>, String> {
-    if held.is_empty() {
-        return Ok(Vec::new());
+// What a tree holds beyond its HEAD: nothing, untracked files alone, or a change to a file git tracks.
+enum Drafts {
+    None,
+    Untracked,
+    Tracked,
+}
+
+impl Drafts {
+    fn of(tree: &Path) -> Result<Self, String> {
+        let said = must(tree, &["status", "--porcelain", "--no-renames"])?;
+        Ok(match said.lines().find(|l| !l.starts_with("??")) {
+            Some(_) => Self::Tracked,
+            None if said.is_empty() => Self::None,
+            None => Self::Untracked,
+        })
     }
+}
+
+// The lists written in a standing scratch tree, a clean detached checkout of `tree`'s HEAD ([`super::scratch_tree::standing`]), each
+// `refs.json` that differs copied into `tree` and returned for [`refreshed`]'s commit.
+//
+// Written from the working tree, another agent's draft there - in an ident's directory, a path its files name, or a line naming it -
+// would enter the committed lists: `staging`'s check would refuse the ident as stale once filed, or an entry for a line nobody
+// committed would stay, since no later change would hold that file.
+fn from_head(tree: &Path, from: &str) -> Result<Vec<String>, String> {
     let aside = super::scratch_tree::standing(tree, "HEAD")?;
-    let names: Vec<&str> = held.iter().map(String::as_str).collect();
-    let written = regenerate_refs(aside.at(), &names)?;
+    let written = refresh_since(aside.at(), from)?;
     for rel in &written {
         copy_in(aside.at(), tree, rel)?;
     }

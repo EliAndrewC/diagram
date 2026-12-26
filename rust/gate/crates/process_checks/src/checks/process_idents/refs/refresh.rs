@@ -1,7 +1,8 @@
 // The references written again where a change moved them. `refs.json` is stored, and is regenerated only for the idents a change
 // touches, so that a change touching none costs no scan of the tree. The hand-in and the filings onto `staging`
-// (`rust/gate/crates/land_filing/src/process_refs.rs`) give [`refresh`] the paths their change holds. It finds the new-layout idents
-// those paths touch without reading the whole tree, and writes their `refs.json` from one [`Scan`], as `make process-refs` writes one.
+// (`rust/gate/crates/land_filing/src/process_refs.rs`) give [`since`] the paths their change holds. It finds the new-layout idents
+// those paths touch without reading the whole tree, and writes their `refs.json` from one [`Scan`], as `make process-refs` writes one. The lists
+// are written from the tree as it stands, so it must hold nothing its commit will not.
 // An old-layout ident has none.
 //
 // An ident is touched by a changed path that is
@@ -16,10 +17,6 @@
 // To find them, each changed file is read once, and each new-layout ident's `refs.json` and own files, but none of the tree's other
 // files; where nothing is touched there is no `git grep`.
 //
-// Where the caller commits on HEAD alone (`hold`), an ident is held if an uncommitted or untracked change would move its `names`, since
-// the lists are written from the working tree. It is left as it stands and returned, and the caller writes it from a clean checkout of
-// HEAD. A hand-in commits the whole tree and holds none.
-//
 // The writing goes on until no list moves ([`settle`]). A `refs.json` is itself a file naming idents, so writing one moves the lists of
 // the idents it begins or stops naming. Those are written again, each from the scan brought up to the files just written, still with one
 // grep; written once only, a list could lack its line for a `refs.json` written after it. It ends, because an ident just written agrees
@@ -33,9 +30,8 @@ use serde_json::Value;
 
 use super::super::{cite, place, DIR};
 use super::{
-    assemble, held as words, named_paths, names, new_layout, paths_of, text, Scan, FILE, SPECS,
+    assemble, each, held as words, named_paths, new_layout, paths_of, text, Scan, FILE, SPECS,
 };
-use crate::checks::git_z;
 
 // The tree's new-layout idents, by name.
 fn idents(root: &Path) -> Vec<String> {
@@ -151,21 +147,23 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
     let all = idents(root);
     let known: BTreeSet<&str> = all.iter().map(String::as_str).collect();
     let named: BTreeSet<&str> = texts.iter().flat_map(|t| words(t, &known)).collect();
+    // side by side: some 2,400 small files, most of the time spent waiting on the disk where they are not in memory
+    let reached = each(&all, |name| {
+        let own = place(name);
+        let stored = std::fs::read_to_string(root.join(&own).join(FILE))
+            .ok()
+            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
+            .unwrap_or(Value::Null);
+        let listed = listed(&stored);
+        changed
+            .iter()
+            .any(|f| f.starts_with(&own) || listed.contains(f))
+            || named.contains(name.as_str())
+            || names_one(root, name, &paths)
+    });
     all.iter()
-        .filter(|name| {
-            let own = place(name);
-            let stored = std::fs::read_to_string(root.join(&own).join(FILE))
-                .ok()
-                .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-                .unwrap_or(Value::Null);
-            let listed = listed(&stored);
-            changed
-                .iter()
-                .any(|f| f.starts_with(&own) || listed.contains(f))
-                || named.contains(name.as_str())
-                || names_one(root, name, &paths)
-        })
-        .cloned()
+        .zip(reached)
+        .filter_map(|(name, hit)| hit.then(|| name.clone()))
         .collect()
 }
 
@@ -186,53 +184,30 @@ fn names_one(root: &Path, name: &str, paths: &BTreeSet<String>) -> bool {
     })
 }
 
-// What [`refresh`] did: each `refs.json` written, and each touched ident held - left as it stands, because its references cannot be told
-// from the working tree.
-#[derive(Debug, Default, PartialEq, Eq)]
-pub struct Refreshed {
-    // Each `refs.json` written, from the tree's top.
-    pub written: Vec<String>,
-    // Each touched ident whose `names` the tree's uncommitted or untracked change would move, by name.
-    pub held: Vec<String>,
+// The `refs.json` of each new-layout ident `changed` touches, and of each those move in turn ([`settle`]), written where it differs, from
+// the whole tree. The files written.
+pub(in super::super) fn refresh(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
+    settle(root, touched(root, changed, changed))
 }
 
-// The `refs.json` of each new-layout ident `changed` touches, and of each those move in turn ([`settle`]), written where it differs.
-// Where `hold`, an ident is held if the tree's uncommitted or untracked change would enter what its HEAD commits ([`held`]).
-pub(in super::super) fn refresh(
-    root: &Path,
-    changed: &[String],
-    hold: bool,
-) -> Result<Refreshed, String> {
-    settle(root, touched(root, changed, changed), hold)
+// Whether `changed` touches any new-layout ident, `placed` those of its paths added or deleted.
+pub(in super::super) fn reached(root: &Path, changed: &[String], placed: &[String]) -> bool {
+    !touched(root, changed, placed).is_empty()
 }
 
 // The `refs.json` of each ident of `start` written where it differs, and of each ident a written one moves, until none moves; nothing
 // is read where `start` is empty. The scan is of every new-layout ident, any of which may move.
-pub(in super::super) fn settle(
-    root: &Path,
-    start: Vec<String>,
-    hold: bool,
-) -> Result<Refreshed, String> {
+pub(in super::super) fn settle(root: &Path, start: Vec<String>) -> Result<Vec<String>, String> {
     if start.is_empty() {
-        return Ok(Refreshed::default());
+        return Ok(Vec::new());
     }
     let all = idents(root);
-    let barred = if hold {
-        held(root, all.clone()).1
-    } else {
-        Vec::new()
-    };
     let cited = cite::read(root);
     let each: Vec<&str> = all.iter().map(String::as_str).collect();
-    settled(
-        root,
-        start,
-        (&all, &barred),
-        Scan::read(root, &cited, &each, None),
-    )
+    settled(root, start, &all, Scan::read(root, &cited, &each, None))
 }
 
-// [`refresh`] at a hand-in, `changed` every path the tree holds otherwise than `base` and `placed` those added or deleted: each list told
+// [`refresh`] at a hand-in or a filing, `changed` every path the tree holds otherwise than `base` and `placed` those added or deleted: each list told
 // from the base's and the changed files (`kept.rs`), the tree read whole only where a list is missing at the base. The files written.
 pub(in super::super) fn since(
     root: &Path,
@@ -246,27 +221,22 @@ pub(in super::super) fn since(
     }
     let all = idents(root);
     let each: Vec<&str> = all.iter().map(String::as_str).collect();
-    let done = match super::kept::scan(root, base, &each, changed) {
-        Some(scan) => settled(root, start, (&all, &[]), scan),
-        None => settle(root, start, false),
-    };
-    Ok(done?.written)
+    match super::kept::scan(root, base, &each, changed) {
+        Some(scan) => settled(root, start, &all, scan),
+        None => settle(root, start),
+    }
 }
 
-// [`settle`]'s writing, from `scan`: `all` the tree's new-layout idents, `barred` those held.
+// [`settle`]'s writing, from `scan`: `all` the tree's new-layout idents.
 fn settled(
     root: &Path,
     start: Vec<String>,
-    (all, barred): (&[String], &[String]),
+    all: &[String],
     mut scan: Scan<'_>,
-) -> Result<Refreshed, String> {
+) -> Result<Vec<String>, String> {
     let mut owed: BTreeSet<String> = start.into_iter().collect();
-    let (mut written, mut left) = (BTreeSet::new(), BTreeSet::new());
+    let mut written = BTreeSet::new();
     while let Some(name) = owed.pop_first() {
-        if barred.contains(&name) {
-            left.insert(name);
-            continue;
-        }
         let Some((rel, body)) = write(root, &name, &scan)? else {
             continue;
         };
@@ -278,10 +248,7 @@ fn settled(
         }
         written.insert(rel);
     }
-    Ok(Refreshed {
-        written: written.into_iter().collect(),
-        held: left.into_iter().collect(),
-    })
+    Ok(written.into_iter().collect())
 }
 
 // Whether the file at `rel` holds `body`.
@@ -312,48 +279,6 @@ fn write(root: &Path, name: &str, scan: &Scan<'_>) -> Result<Option<(String, Str
     std::fs::write(root.join(&rel), &body)
         .map_err(|e| format!("{rel} could not be written: {e}"))?;
     Ok(Some((rel, body)))
-}
-
-// The `touched` idents parted into those to write and those held. An ident is held where a change that is uncommitted or in an
-// untracked file (an ignored one never) stands in its directory, its `refs.json` aside; or where its own files name a path that the
-// working tree holds and HEAD does not, or the other way round, each word told against both trees' paths as `names` tells it.
-//
-// The lists are written from the working tree and committed on HEAD alone, so without this another agent's draft in the same tree, or an
-// untracked file that an ident names, would enter the committed `names`, and the check would refuse that ident as stale once the
-// commit stood without them. Where git shows no such change there is no `ls-tree`.
-fn held(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
-    l7r_base::untracked::held(|| parted(root, touched))
-}
-
-fn parted(root: &Path, touched: Vec<String>) -> (Vec<String>, Vec<String>) {
-    let status = [
-        "status",
-        "--porcelain=v1",
-        "-z",
-        "--untracked-files=no",
-        "--no-renames",
-    ];
-    let mut dirty: Vec<String> = git_z(root, &status)
-        .unwrap_or_default()
-        .iter()
-        .filter_map(|e| e.get(3..).map(str::to_owned))
-        .collect();
-    dirty.extend(l7r_base::untracked::under(root, &[]));
-    if dirty.is_empty() {
-        return (touched, Vec::new());
-    }
-    let working = paths_of(&l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default());
-    let head = ["ls-tree", "-r", "-z", "--name-only", "HEAD"];
-    let committed = paths_of(&git_z(root, &head).unwrap_or_default());
-    touched.into_iter().partition(|name| {
-        let own = place(name);
-        let refs = format!("{own}{FILE}");
-        !dirty.iter().any(|d| d.starts_with(&own) && *d != refs)
-            && own_files(&root.join(&own)).iter().all(|f| {
-                let text = std::fs::read_to_string(f).unwrap_or_default();
-                names(&text, &working, &own) == names(&text, &committed, &own)
-            })
-    })
 }
 
 // The `refs.json` of each of `names` that is a new-layout ident, written where it differs, from one scan of the tree for them all;

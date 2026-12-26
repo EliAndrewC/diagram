@@ -66,10 +66,6 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked, TASK_IS_ITS_OWN_FILE.tokens_asked"
     },
     {
-      "file": "rust/gate/crates/task_add/src/task_add/speed_up.rs",
-      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.speed_up_asked, TASK_IS_ITS_OWN_FILE.tokens_asked"
-    },
-    {
       "file": "rust/gate/crates/task_add/src/task_add/subject.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.subject_asked"
     },

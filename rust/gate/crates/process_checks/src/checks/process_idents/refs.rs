@@ -38,8 +38,9 @@ use crate::checks::Outcome;
 mod kept;
 mod refresh;
 use refresh::listed_in;
-pub use refresh::Refreshed;
-pub(super) use refresh::{moved, placed_named, refresh, regenerate, settle, shared, since, stands};
+pub(super) use refresh::{
+    moved, placed_named, reached, refresh, regenerate, settle, shared, since, stands,
+};
 
 // The generated file's name in an ident's directory.
 pub(super) const FILE: &str = "refs.json";
@@ -413,8 +414,8 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
         ));
     }
     let path = format!("{own}{FILE}");
-    let mut written = match settle(root, vec![name.to_owned()], false) {
-        Ok(done) => done.written,
+    let mut written = match settle(root, vec![name.to_owned()]) {
+        Ok(done) => done,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
     let body = std::fs::read_to_string(root.join(&path)).unwrap_or_default();

@@ -72,7 +72,6 @@ mod view;
 
 pub use exits::owed as exits_owed;
 pub use landed::landed;
-pub use refs::Refreshed;
 pub use untested::merged as merge_ident_json;
 
 pub const USAGE_LOG_TOOL: &str = "check-process-idents";
@@ -131,23 +130,9 @@ pub(crate) fn write_refs(root: &Path, name: &str) -> Outcome {
 }
 
 // The `refs.json` of each new-layout ident `changed` (paths from the tree's top) touches, and of each ident a written one moves in
-// turn, written again where it differs, for `make file-staged` to commit (`land_filing`'s `process_refs`). Which idents, and why no
-// full scan: `refs/refresh.rs`. An ident whose references the tree's uncommitted or untracked change would move is held, not
-// written.
-//
-// # Errors
-// A `refs.json` that could not be written.
-pub fn refresh_refs(root: &Path, changed: &[String]) -> Result<Refreshed, String> {
-    refs::refresh(root, changed, true)
-}
-
-// [`refresh_refs`] where the tree is the commit - a hand-in's work, applied uncommitted, every file of it taken by its one commit -
-// so no ident is held; the files written are returned.
-//
-// # Errors
-// A `refs.json` that could not be written.
-pub fn refresh_work(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
-    Ok(refs::refresh(root, changed, false)?.written)
+// turn, written again where it differs, from the whole tree. The files written. Which idents: `refs/refresh.rs`.
+fn refresh_work(root: &Path, changed: &[String]) -> Result<Vec<String>, String> {
+    refs::refresh(root, changed)
 }
 
 // Whether a new-layout ident is touched both by a hand-in's `work` and by `moved`, what its base gained since its lists were
@@ -161,8 +146,8 @@ pub fn refs_shared(root: &Path, work: &[String], moved: &[String], placed: &[Str
 pub const WRITTEN: &str = "check-process-idents: written: ";
 
 // The lists of each ident that `root`'s change against `base` touches written again - its uncommitted work and its untracked files, the
-// tree being the hand-in's commit - and the files written. `land_filing`'s `process_refs::written` asks it in process, and it reads
-// the base's lists and the changed files, never the whole tree (`refs/kept.rs`).
+// tree being the commit to come, a hand-in's, or the commit filed, with no draft in it - and the files written. `land_filing` asks it in
+// process, and it reads the base's lists and the changed files, never the whole tree (`refs/kept.rs`).
 //
 // # Errors
 // A base git cannot read, or a `refs.json` that could not be written.
@@ -171,6 +156,17 @@ pub fn refresh_since(root: &Path, base: &str) -> Result<Vec<String>, String> {
     l7r_base::untracked::held(|| {
         let (changed, placed) = changed_since(root, base)?;
         refs::since(root, base, &changed, &placed)
+    })
+}
+
+// Whether `root`'s change against `base`, its untracked files too, touches any new-layout ident, so that [`refresh_since`] could write.
+//
+// # Errors
+// A base git cannot read.
+pub fn refs_reached(root: &Path, base: &str) -> Result<bool, String> {
+    l7r_base::untracked::held(|| {
+        let (changed, placed) = changed_since(root, base)?;
+        Ok(refs::reached(root, &changed, &placed))
     })
 }
 
@@ -469,8 +465,8 @@ fn delta(root: &Path) -> Outcome {
     let tests = l7r_gate_comments::test_files::of(root, &files);
     let stated = format::rule("tested_behaviors_stated");
     let own = refs::moved(root, &verdict.unwritten, &changed);
-    let wrote = match refs::settle(root, own.clone(), false) {
-        Ok(done) => done.written,
+    let wrote = match refs::settle(root, own.clone()) {
+        Ok(done) => done,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
     let left = verdict.problems.iter().filter(|p| {
@@ -504,6 +500,19 @@ fn delta(root: &Path) -> Outcome {
         mine.len()
     ));
     Outcome::refuse(wrote + &refused.join("\n") + "\n")
+}
+
+// What a clean run too says of `lists`, the idents whose stored `refs.json` is not what the whole tree writes; none where all are. No
+// problem is made of it where `names`, the compared list, stands: a hand-in and a filing tell the others from their base's
+// (`refs/kept.rs`), so a wrong entry there stays until someone is told.
+fn out_of_step(lists: &[String]) -> Option<String> {
+    (!lists.is_empty()).then(|| {
+        format!(
+            "check-process-idents: {} stored refs.json not as the whole tree writes it: {} - `make process-refs IDENT=<each>`",
+            lists.len(),
+            lists.join(", ")
+        )
+    })
 }
 
 // The modes `cli` takes as its first argument (beside the review's `--format-owed` and `--format-bundle`).
@@ -643,6 +652,7 @@ fn judged(root: &Path, owed_flag: bool) -> Outcome {
     } else {
         format!("{} owed", verdict.owed.len())
     };
+    lines.extend(out_of_step(&verdict.unwritten));
     lines.push(format!("check-process-idents: {}; {owed}", verdict.summary));
     let out = lines.join("\n") + "\n";
     if verdict.problems.is_empty() {

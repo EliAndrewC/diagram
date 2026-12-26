@@ -6,10 +6,6 @@
       "citation": "# PROCESS: FAILED_MAP_STOPS_NO_OTHER.later_steps_run, FAILED_MAP_STOPS_NO_OTHER.failure_kept"
     },
     {
-      "file": "Makefile",
-      "citation": "# PROCESS: FAILED_MAP_STOPS_NO_OTHER.later_steps_run, FAILED_MAP_STOPS_NO_OTHER.failure_kept"
-    },
-    {
       "file": "rust/gate/crates/pool/src/map.rs",
       "citation": "// PROCESS: FAILED_MAP_STOPS_NO_OTHER.others_drawn"
     }

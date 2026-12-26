@@ -2,7 +2,7 @@
 // `refs.json` to write again - a file under its directory, a file its stored lists name, a file that names it now, a path its own
 // files name - and only those are written, from one scan of the tree for them.
 
-use super::super::{refresh_refs, refresh_work, refs_stand, regenerate_refs, ASKED, DIR};
+use super::super::{refresh_work, refs_reached, refs_stand, regenerate_refs, ASKED, DIR};
 use super::layouts::new_ident;
 use super::{ident, GOOD};
 use crate::checks::tests::{based, commit, git, held as repo, put};
@@ -37,22 +37,17 @@ fn a_file_that_begins_or_stops_naming_an_ident_writes_its_refs_and_no_other_s() 
     // a file that begins to name NEW_RULE, and one naming SECOND_RULE the change does not hold: only NEW_RULE is written
     put(&root, "docs/a.md", "held by NEW_RULE.\n");
     put(&root, "docs/b.md", "and SECOND_RULE.\n");
-    let written = refresh_refs(&root, &changed(&["docs/a.md"]))
-        .unwrap()
-        .written;
+    let written = refresh_work(&root, &changed(&["docs/a.md"])).unwrap();
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(refs(&root, "NEW_RULE").contains("\"docs/a.md\""));
     assert_eq!(refs(&root, "SECOND_RULE"), second);
     // the same change again writes nothing: the file is current
-    assert!(refresh_refs(&root, &changed(&["docs/a.md"]))
+    assert!(refresh_work(&root, &changed(&["docs/a.md"]))
         .unwrap()
-        .written
         .is_empty());
     // a file that stops naming it - deleted - is found from the stored list, the file read no more
     std::fs::remove_file(root.join("docs/a.md")).unwrap();
-    let written = refresh_refs(&root, &changed(&["docs/a.md"]))
-        .unwrap()
-        .written;
+    let written = refresh_work(&root, &changed(&["docs/a.md"])).unwrap();
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(!refs(&root, "NEW_RULE").contains("\"docs/a.md\""));
 }
@@ -75,9 +70,7 @@ fn its_own_files_and_a_path_they_name_touch_an_ident() {
     // the path added: NEW_RULE's `names` gains it, though no changed file names the ident
     put(&root, "rust/gate/tool.rs", "fn tool() {}\n");
     commit(&root);
-    let written = refresh_refs(&root, &changed(&["rust/gate/tool.rs"]))
-        .unwrap()
-        .written;
+    let written = refresh_work(&root, &changed(&["rust/gate/tool.rs"])).unwrap();
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(refs(&root, "NEW_RULE").contains("rust/gate/tool.rs"));
     assert_ne!(refs(&root, "NEW_RULE"), before);
@@ -88,9 +81,7 @@ fn its_own_files_and_a_path_they_name_touch_an_ident() {
         "Built in 461 T129.\n",
     );
     commit(&root);
-    let written = refresh_refs(&root, &changed(&[&format!("{DIR}/SECOND_RULE/why.md")]))
-        .unwrap()
-        .written;
+    let written = refresh_work(&root, &changed(&[&format!("{DIR}/SECOND_RULE/why.md")])).unwrap();
     assert_eq!(written, vec![path("SECOND_RULE")]);
     assert!(refs(&root, "SECOND_RULE").contains("461 T129"));
 }
@@ -105,11 +96,7 @@ fn nothing_touched_asks_no_grep_and_an_old_layout_ident_is_never_written() {
     commit(&root);
     let mut written = None;
     let asked = greps(|| {
-        written = Some(
-            refresh_refs(&root, &changed(&["docs/c.md"]))
-                .unwrap()
-                .written,
-        );
+        written = Some(refresh_work(&root, &changed(&["docs/c.md"])).unwrap());
     });
     assert_eq!(written, Some(Vec::new()));
     assert_eq!(asked, 0, "no ident touched, so the tree is not read");
@@ -124,11 +111,7 @@ fn nothing_touched_asks_no_grep_and_an_old_layout_ident_is_never_written() {
     put(&root, "docs/e.md", "SECOND_RULE\n");
     commit(&root);
     let asked = greps(|| {
-        written = Some(
-            refresh_refs(&root, &changed(&["docs/d.md", "docs/e.md"]))
-                .unwrap()
-                .written,
-        );
+        written = Some(refresh_work(&root, &changed(&["docs/d.md", "docs/e.md"])).unwrap());
     });
     assert_eq!(written, Some(vec![path("NEW_RULE"), path("SECOND_RULE")]));
     assert_eq!(asked, 1);
@@ -158,57 +141,9 @@ fn a_file_a_stored_citation_lists_touches_its_ident() {
         "{\"citations\": [{\"file\": \"rust/gone.rs\"}], \"rules\": [{}]}\n",
     );
     commit(&root);
-    let written = refresh_refs(&root, &changed(&["rust/gone.rs"]))
-        .unwrap()
-        .written;
+    let written = refresh_work(&root, &changed(&["rust/gone.rs"])).unwrap();
     assert_eq!(written, vec![path("NEW_RULE")]);
     assert!(!refs(&root, "NEW_RULE").contains("rust/gone.rs"));
-}
-
-// The refs are written from the working tree and committed on HEAD alone, so a touched ident whose `names` an uncommitted
-// or untracked change would move is held, never written - and one whose references that change leaves alone is written.
-// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
-#[test]
-fn an_ident_whose_names_an_uncommitted_change_would_move_is_held() {
-    let root = repo("pi-refresh-held");
-    for name in ["GONE_RULE", "DRAFT_RULE", "DIR_RULE", "OWN_RULE"] {
-        new_ident(&root, name);
-    }
-    put(
-        &root,
-        &format!("{DIR}/GONE_RULE/why.md"),
-        "Its tool is rust/a.rs.\n",
-    );
-    put(
-        &root,
-        &format!("{DIR}/DIR_RULE/why.md"),
-        "Its tools are in docs/tools.\n",
-    );
-    put(&root, "rust/a.rs", "fn a() {}\n");
-    put(&root, "docs/tools/one.md", "one\n");
-    put(
-        &root,
-        "docs/x.md",
-        "GONE_RULE DRAFT_RULE DIR_RULE OWN_RULE\n",
-    );
-    commit(&root);
-    let stood = (refs(&root, "GONE_RULE"), refs(&root, "DRAFT_RULE"));
-    // a committed path removed from the index (`git rm`; a file gone from the tree alone stays listed, as the scan lists it), and a
-    // draft in DRAFT_RULE's own directory: both held
-    git(&root, &["rm", "-q", "rust/a.rs"]);
-    put(
-        &root,
-        &format!("{DIR}/DRAFT_RULE/draft.md"),
-        "Built in 461 T77.\n",
-    );
-    // an untracked file in a directory that stands committed moves no `names`; nor does a changed refs.json of the ident's own
-    put(&root, "docs/tools/two.md", "two\n");
-    put(&root, &path("OWN_RULE"), "{}\n");
-    let done = refresh_refs(&root, &changed(&["docs/x.md"])).unwrap();
-    assert_eq!(done.held, vec!["DRAFT_RULE", "GONE_RULE"]);
-    assert_eq!(done.written, vec![path("DIR_RULE"), path("OWN_RULE")]);
-    // the held left as they stood
-    assert_eq!((refs(&root, "GONE_RULE"), refs(&root, "DRAFT_RULE")), stood);
 }
 
 // Three idents, SECOND_RULE's and THIRD_RULE's history naming NEW_RULE, their two lists current and NEW_RULE's `refs.json` not
@@ -249,9 +184,9 @@ fn the_lists_a_new_refs_json_names_are_written_again_until_none_moves() {
     let root = a_new_list_naming_two("pi-refresh-settled");
     let of_new = changed(&[&format!("{DIR}/NEW_RULE/why.md")]);
     let mut done = None;
-    let asked = greps(|| done = Some(refresh_refs(&root, &of_new).unwrap()));
+    let asked = greps(|| done = Some(refresh_work(&root, &of_new).unwrap()));
     let want = ["NEW_RULE", "SECOND_RULE", "THIRD_RULE"].map(path).to_vec();
-    assert_eq!(done.map(|d| d.written), Some(want));
+    assert_eq!(done, Some(want));
     assert_eq!(asked, 1);
     settled(&root);
 }
@@ -286,30 +221,11 @@ fn two_lists_out_of_step_with_each_other_settle() {
     put(&root, &path("NEW_RULE"), &body);
     commit(&root);
     let both = changed(&[&path("NEW_RULE"), &path("SECOND_RULE")]);
-    assert!(!refresh_refs(&root, &both).unwrap().written.is_empty());
+    assert!(!refresh_work(&root, &both).unwrap().is_empty());
     assert_eq!(
         regenerate_refs(&root, &["NEW_RULE", "SECOND_RULE"]),
         Ok(Vec::new())
     );
-}
-
-// A list moved by one just written is held where the tree's uncommitted change would enter it, and returned held.
-// Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
-#[test]
-fn a_list_a_written_one_moves_is_held_for_a_draft() {
-    let root = a_new_list_naming_two("pi-refresh-settled-held");
-    let draft = format!("{DIR}/SECOND_RULE/draft.md");
-    put(&root, &draft, "Built in 461 T77.\n");
-    let before = refs(&root, "SECOND_RULE");
-    put(&root, "docs/x.md", "NEW_RULE\n");
-    let done = refresh_refs(&root, &changed(&["docs/x.md"])).unwrap();
-    assert_eq!(done.written, ["NEW_RULE", "THIRD_RULE"].map(path).to_vec());
-    assert_eq!(done.held, vec!["SECOND_RULE"]);
-    assert_eq!(refs(&root, "SECOND_RULE"), before);
-    // a hand-in commits the draft with its work, so the list held above is now written, and so is NEW_RULE's, which it moves
-    let want = ["NEW_RULE", "SECOND_RULE"].map(path).to_vec();
-    assert_eq!(refresh_work(&root, &changed(&[&draft])), Ok(want));
-    settled(&root);
 }
 
 // A change under `specs/` alone that names an ident touches none, so no tree is read; a path there an ident's own files
@@ -331,14 +247,14 @@ fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
     let mut written = None;
     let asked = greps(|| {
         let change = changed(&["specs/495-x/tasks.md"]);
-        written = Some(refresh_refs(&root, &change).unwrap().written);
+        written = Some(refresh_work(&root, &change).unwrap());
     });
     assert_eq!(written, Some(Vec::new()));
     assert_eq!(asked, 0, "no ident touched, so the tree is not read");
     put(&root, "specs/495-x/request.md", "his words\n");
     commit(&root);
     let change = changed(&["specs/495-x/request.md"]);
-    let written = refresh_refs(&root, &change).unwrap().written;
+    let written = refresh_work(&root, &change).unwrap();
     assert_eq!(written, vec![path("SECOND_RULE")]);
     assert!(refs(&root, "SECOND_RULE").contains("specs/495-x/request.md"));
 }
@@ -504,8 +420,8 @@ fn the_lists_the_delta_touches_are_written_in_the_one_run() {
     assert!(now.contains("docs/b.md") && !now.contains("docs/a.md"));
 }
 
-// The hand-in's lists, told from its base's and the files the work changed, are byte for byte those a reading of the whole tree writes,
-// and the tree is not read. The work begins and stops naming an ident, cites one, drops a citation, names a rule, deletes a file, moves
+// The hand-in's and a filing's lists, told from the base's and the files the work changed, are byte for byte those a reading of the whole tree writes,
+// and the tree is not read. The work begins and stops naming an ident, cites one, cites two rules of one on a line, drops a citation, names a rule, deletes a file, moves
 // another, adds a path an ident's own file names, and leaves a stale copy of a list the base has since moved. Would catch a changed
 // file's old entry kept, a new one missed, and a list told from the work's copy and not the base's.
 // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
@@ -548,7 +464,7 @@ fn a_hand_in_s_lists_told_from_its_base_are_what_the_whole_tree_says() {
     put(
         &root,
         "scripts/a.sh",
-        "# PROCESS: THIRD_RULE\n  # PROCESS: NEW_RULE\necho\n",
+        "# PROCESS: THIRD_RULE.first, THIRD_RULE.second\n  # PROCESS: NEW_RULE\necho\n",
     );
     put(&root, "rust/gate/tool.rs", "// PROCESS: SECOND_RULE\n");
     put(&root, "specs/open/1-a/tasks.md", "NEW_RULE\n");
@@ -557,6 +473,7 @@ fn a_hand_in_s_lists_told_from_its_base_are_what_the_whole_tree_says() {
         &path("NEW_RULE"),
         &refs(&root, "NEW_RULE").replace("docs/stays.md", "docs/lost.md"),
     );
+    assert_eq!(refs_reached(&root, "HEAD"), Ok(true));
     let asked = greps(|| {
         let written = super::super::refresh_since(&root, "HEAD").unwrap();
         assert_eq!(written, idents.map(path));
@@ -598,4 +515,21 @@ fn a_list_the_base_lacks_has_the_whole_tree_read() {
         assert_eq!(asked, 1, "{broken}");
         assert!(refs(&root, "NEW_RULE").contains("docs/a.md"));
     }
+}
+
+// A stored list that lacks a file naming its ident is no refusal, and the check over the whole tree says which it is: a hand-in and a
+// filing tell each list from the one before it, so nothing else would show one gone wrong.
+#[test]
+fn a_list_out_of_step_is_named_by_the_check_over_the_whole_tree() {
+    let root = repo("pi-refresh-out-of-step");
+    new_ident(&root, "NEW_RULE");
+    new_ident(&root, "SECOND_RULE");
+    commit(&root);
+    let said = "check-process-idents: 1 stored refs.json not as the whole tree writes it: NEW_RULE - `make process-refs IDENT=<each>`\n";
+    let out = super::run(&root, &[]);
+    assert!(!out.stdout.contains("not as the whole"), "{}", out.stdout);
+    put(&root, "docs/a.md", "NEW_RULE\n");
+    let out = super::run(&root, &[]);
+    assert!(out.stdout.contains(said), "{}", out.stdout);
+    assert!(!out.stderr.contains("refs.json"), "{}", out.stderr);
 }

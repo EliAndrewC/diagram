@@ -131,3 +131,15 @@
 - **Rejected**: the same for the filings, `make process-refs` and a hand-in that changes the lists' writer: these read the whole tree and mend a list
   that lacks a file.
 - **Reopens**: a stored list found to differ from a whole reading, `make process-refs IDENT=` writing one that no change had touched.
+
+## A filing's lists told from its base's (2026-12-25, S1582)
+
+- **Weighed**: S166's refusal, the same day, since a whole reading mends a list that lacks a file; against the seconds each filing waited on it.
+- **Taken**: `touched_lists_alone` as it stands, a filing's lists written as a hand-in's are, onto `staging` and onto `develop`. The refusal's
+  reopening case had come true: 7 of 244 stored lists differed from a whole reading. All 7 differed only in a citation written twice, where one line
+  names two rules of a decision, which S166's own way of telling a list had done. That is mended; no list lacked a file.
+- **Taken**: the check over the whole tree names each list that is not as it would write it, since no filing now mends one.
+- **Taken**: with any draft in the clone, the lists written in a clean checkout of HEAD. Before, a draft's line could enter every list but `names`, and
+  an entry told from the base would stay there.
+- **Rejected**: refusing such a list at the landing: it is generated, and a batch would stop for what one command writes.
+- **Reopens**: the check over the whole tree naming a list that no command run by hand had touched.

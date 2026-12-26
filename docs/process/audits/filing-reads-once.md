@@ -15,5 +15,12 @@ covers: EVERY
 ---
 
 `EVERY` = 60 s (`rust/gate/crates/land_filing/src/file_staged/steps.rs`), the minute the task asks for. Not taken: a limit that ends a
-filing, since both that were stopped were at work. The seconds are rough, the machine being busy; the built gate has not been timed. Take the step line out if no filing
+filing, since both that were stopped were at work. The seconds are rough, the machine being busy.
+
+The decisions' `refs.json` are told from the base's lists too, not from the whole tree (S1582): in a replay of five closed features (486 files,
+measured 2026-12-25, load 42, debug builds by turns) that step took 9.5 s, 12.6 s and over 20 s before, and 2.9, 4.5 and 3.0 s after. The built gate,
+timed then without that change, was stopped at 165 s still at work, 55 s of it making two scratch trees that stand already in the real clone; S1825
+goes on with the rest.
+
+Take the step line out if no filing
 passes a minute in 30 days.

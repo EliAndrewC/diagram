@@ -3,12 +3,12 @@
 // list stale; `staging`'s copy, made from `staging`'s tree, would be wrong on `develop`.
 //
 // `ours`, the side laid on, passed its checks with its lists as they stand, so only an ident that the change from it touches is written
-// (`process_idents/refs/refresh.rs` says which). That holds for a list both sides changed too, for which the merge takes `ours`' copy
+// (`process_idents/refs/refresh.rs` says which), its list told from `ours`' own and the changed files, never the whole tree (S1582). That holds for a list both sides changed too, for which the merge takes `ours`' copy
 // (`spec_files.rs`).
 
 use std::path::Path;
 
-use l7r_gate_process_checks::checks::process_idents::refresh_work;
+use l7r_gate_process_checks::checks::process_idents::refresh_since;
 
 use super::super::scratch_tree::standing;
 use super::{commit, must, spec_files};
@@ -35,9 +35,8 @@ pub(super) fn fresh(tree: &Path, ours: &str, of: &str) -> Result<String, String>
     // a commit no branch holds, made only to be checked out
     let at = commit(tree, of, &[ours], "the tree whose refs are written")?;
     let aside = standing(tree, &at)?;
-    let paths: Vec<String> = changed.iter().map(|(_, p)| (*p).to_owned()).collect();
     let mut files = Vec::new();
-    for path in refresh_work(aside.at(), &paths)? {
+    for path in refresh_since(aside.at(), ours)? {
         let text = std::fs::read_to_string(aside.at().join(&path)).map_err(super::super::io)?;
         files.push(("100644".to_owned(), path, text));
     }

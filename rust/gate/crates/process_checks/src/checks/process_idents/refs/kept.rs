@@ -1,13 +1,13 @@
-// A tree's references told from the lists its base holds, for a hand-in. Reading the whole tree for them takes 290 MB off the disk where
-// its files are not in memory, whatever the work changed, and a builder waited tens of seconds on it (S166).
+// A tree's references told from the lists its base holds, for a hand-in or a filing. Reading the whole tree for them takes 290 MB off the
+// disk where its files are not in memory, whatever the change, and a builder waited tens of seconds on it (S166), a filing 4 to 16 (S1582).
 //
 // What `citations`, `named_by` and `rules` hold of a file is read from that file's text alone, so a file the work leaves as the base has it
 // is listed at the base as it would be now. So each list is the base's, less every entry of a changed file, with what the changed files
 // say now. `names` is read from the ident's own files, as ever.
 //
 // It stands on the base's lists being in step with its files, which every hand-in and filing keeps ([`super::refresh`]). An entry a base
-// lacks stays out until a whole reading of the tree writes that list: `make process-refs`, a filing that touches the ident, or a hand-in
-// that changes the lists' writer.
+// lacks stays out until a whole reading of the tree writes that list: `make process-refs`, or a hand-in that changes the lists' writer.
+// The check over the whole tree names each list that is not as it would write it (`process_idents.rs`'s `out_of_step`).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -116,7 +116,8 @@ impl Scan<'_> {
         };
         let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
         for c in cite::of(file, &text) {
-            for name in &c.names {
+            // a citation naming two rules of an ident is one of its citations
+            for name in c.names.iter().collect::<BTreeSet<_>>() {
                 if let Some(cited) = kept.get_mut(name) {
                     cited.push((file.to_owned(), super::cited_line(&text, c.line)));
                 }
