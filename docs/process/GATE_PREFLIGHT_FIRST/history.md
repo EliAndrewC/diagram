@@ -161,7 +161,7 @@
 ## Promotion's quick checks before its compiling (2026-12-26, 525 T02)
 
 - **Weighed**: an order written in the setting; one read from the log's times alone; one read from the times and from what each check calls.
-- **Taken**: the last, `GATE_PREFLIGHT_FIRST.promotion_cheap_first`, on the GM's "Running the checks that take seconds first does seem good" (525's `request.md`,
+- **Taken**: the last, `promotion_cheap_first`, on the GM's "Running the checks that take seconds first does seem good" (525's `request.md`,
   2026-12-25). A check's median is over its last 20 runs (GUESS), and `make -n` shows whether it can compile.
 - **Rejected**: a listed order: 516 T08's put `builder-steps` last for a reason that ended with a209f79190, and nobody moved it.
 - **Rejected**: the times alone, or the log of past compiles: `rust-changed` has had a median under a minute and then a run of 14, and
