@@ -143,3 +143,16 @@ fn rebuilt(world: &World, cmd: &str, manifest: &Path, verdict: &mut Verdict) -> 
     verdict.built = ran.code == 0;
     (!verdict.built).then_some(ran)
 }
+
+// The lints of `owed` for a critical run, in turn on one place, which the first pass that compiles takes and the last lets go: each
+// crate's answer, its `lint` line written. `lint.rs`'s header has why.
+// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run
+pub(super) fn lints(
+    world: &World,
+    owed: &[&PathBuf],
+    inputs: Option<&Kept>,
+) -> BTreeMap<PathBuf, Ran> {
+    let _place = world.stay.open();
+    let lint = |m: &PathBuf| stepped(world, "lint", m, false, (false, &Told::wide()), inputs);
+    owed.iter().map(|m| ((*m).clone(), lint(m))).collect()
+}

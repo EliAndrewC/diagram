@@ -221,3 +221,16 @@
   eight, is reckoned at 7 minutes a day at most.
 - **Reopens**: a day in which promotion's checks still wait 40 minutes or more for a place (GUESS, half of this day's), looked at on
   2026-12-27; or refreshes taking a seventh longer.
+
+## 2026-12-25: a critical run's lints keep their place (S1781)
+
+- **Weighed**: validation's lint ended after the coverage beside it in 49 of 74 landing runs of 2026-12-18 to 12-22, and there up to 35% of
+  its seconds, 5,547 of 16,016, went to 368 waits for a place that it had just given back.
+- **Rejected**: one strict clippy call a crate family, as the lint fix makes, which the task line suggested: with one place held for both it
+  took 143 and 164 s where a crate at a time took 115 and 130, and with most crates red 293 against 172 (one run each, on an
+  earlier form of the tried build).
+- **Rejected**: an ordinary run's lints on one place too: they stand in the short builds' lane, two wide, and would keep others out of it.
+- **Taken**: `one_wait_a_run`, over a critical run's lints too. At the most it gives back 18 minutes a day of validation.
+- **Measurements**: `docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`.
+- **Reopens**: over validation's first 20 runs once it is back on (a GUESS), the lint still ending after the coverage by a mean 5 minutes or
+  more (a GUESS; it was 5.4), or promotion's checks waiting longer for a place while a lint holds one.

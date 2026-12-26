@@ -78,6 +78,10 @@
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/once.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_wait_a_run"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.short_builds_apart"
     },
@@ -304,6 +308,8 @@
     "docs/process/audits/build-slot/part-3.md",
     "docs/process/audits/builder-cpu-priority.md",
     "docs/process/container.md",
+    "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md",
+    "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/tried.patch",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-150.md",
@@ -408,11 +414,19 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/settings/switches.json"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1716"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S1781"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -721,6 +735,10 @@
       "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
     },
     {
+      "file": "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/tried.patch",
+      "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
       "file": "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
       "rule": "COMPILER_PLACES_SHARED.every_cargo_joins"
     },
@@ -755,6 +773,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/once.rs",
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/once.rs",
+      "rule": "COMPILER_PLACES_SHARED.one_wait_a_run"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot.rs",

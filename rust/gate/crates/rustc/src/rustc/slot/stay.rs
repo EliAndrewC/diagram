@@ -4,6 +4,7 @@
 // (`once.rs`) its stay is OPEN: the place its first compiling call takes is kept, and each call after it compiles on that place,
 // with no wait. The place is let go when the last of those builds ends, before any test runs.
 //
+// - A CRITICAL RUN'S LINTS keep their place in the same way, from the first crate's first pass to the last's (`once.rs`'s `lints`).
 // - ONLY WHILE BUILDS FOLLOW ONE ANOTHER. Nothing is taken ahead of a build, and what compiles nothing - the asks of crates a joined
 //   build made, the tests, reading the tree for the next run - comes after the stay is closed.
 // - THE TOKENS: the calls share the first one's join (`pool.rs`), as the passes of a joined lint do (`lint/joined.rs`). Between two

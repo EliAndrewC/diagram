@@ -27,6 +27,15 @@
 // Each telling writes a `slot-tell` line and each pass in the lane a `slot-small` line, as a test build's do; a lint's are told
 // from a test build's by the span they lie in - the crate's `lint` line, where a test build's lie in its `build` line.
 //
+// ON THE CRITICAL PATH, where the lane's validation runs, no pass takes the lane: it takes a critical build's place, and the run keeps
+// that one from its first pass to its last (`once.rs`'s `lints`, `slot/stay.rs`). Given back at each pass it was waited for again: over
+// 2026-12-18 to 12-22 the landing's lint stood 368 such waits after the coverage beside it had ended, 35% of its seconds there
+// (`docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`). An ordinary run gives its lane place back at
+// each pass, since the lane is two wide and other trees' short builds stand in it.
+//
+// ONE CALL FOR A WHOLE FAMILY, as `lint --fix` makes, was tried there and turned down (the same page): under one held place it was no
+// faster than a crate at a time, and it was slower where most crates are red.
+//
 // VALIDATION'S LINT CAN TAKE ONE WIDE SLOT ([`wide`]): `rust lint --wide`, `make static`'s, runs every owed crate's passes under one
 // wide slot, as many at once as `L7R_LINT_WIDE` asks (none by default), each place with a target directory of its own; every other lint
 // keeps the lane, as above.

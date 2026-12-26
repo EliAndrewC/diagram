@@ -38,6 +38,7 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
 - `longest_waiter_first`: it moves waiting between trees and takes none off the total. A line holds only builds that may take the same
   places, so it leaves none idle.
 - `one_wait_a_run`: a run of many builds stood in line again at each. Another tree's single wait can be longer for it.
+  An ordinary run's lints give their place back at each pass, since the short builds' lane they stand in is two wide.
 - `builds_joined_by_family`: a crate's build of its own stood in line for a place each time, and those waits were most of a check over
   several crates; the compile itself takes about as long joined.
   - Each crate is judged and named by its own check after the joined call.

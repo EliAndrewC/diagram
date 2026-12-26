@@ -1,0 +1,648 @@
+diff --git a/rust/gate/crates/lane_base/src/attribute.rs b/rust/gate/crates/lane_base/src/attribute.rs
+index 71b855aa79..a31ff9e9c2 100644
+--- a/rust/gate/crates/lane_base/src/attribute.rs
++++ b/rust/gate/crates/lane_base/src/attribute.rs
+@@ -9,9 +9,9 @@
+ //   crates is one unit over all of them (`<dir> <dir> <step>`, the first [`NAMED`] dirs and `(+<k> more)`) and names every change
+ //   under any of them. It is a unit a line and not a unit a crate because a `cover-build` compiles a whole crate family, and its
+ //   red says only that one of them failed: with a unit a crate, an innocent change under another crate of the family would be
+-//   ejected beside the culprit. A `build` line naming several crates is no unit at all: it is the test builds joined ahead of
+-//   each crate's own (`rust/gate/crates/rustc/src/rustc/kept/joined.rs`), and the crate that does not compile has a red line of
+-//   its own after it.
++//   ejected beside the culprit. A `build` or a `lint` line naming several crates is no unit at all: it is the test builds or the
++//   lints joined ahead of each crate's own (`rust/gate/crates/rustc/src/rustc/kept/joined.rs`, `lint/families.rs` beside it), and
++//   the crate that does not compile, or is red in lint, has a red line of its own after it.
+ // - A file with lines no test reaches, from the cover step's `<path> - lines no test reaches: <lines>` line in the output, one
+ //   unit a file, `<file> cover-run`. The crate's `cover-run` Phase line is green then, so without this the record would hold no
+ //   unit. The path is read from the tree's root, and one outside the tree is kept whole. A failed cover run names its crate on a
+@@ -89,6 +89,9 @@ pub const STEPS: [&str; 6] = [
+     "build",
+     "format",
+ ];
++// The steps whose line over several crates is a joined call's.
++const JOINED: [&str; 2] = ["build", "lint"];
++
+ // The steps whose crate red one pass of a fix-up builder fixes.
+ const ONE_PASS: [&str; 2] = ["lint", "format"];
+ // `make hooks-test`'s line for a red suite (the Makefile's `hooks-test` recipe).
+@@ -435,8 +438,8 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
+             .flatten()
+             .filter_map(Value::as_str)
+             .collect();
+-        // no crate, or a joined test build's, where each crate's own line follows
+-        if crates.is_empty() || (step == "build" && crates.len() > 1) {
++        // no crate, or a joined test build's or lint's, where each crate's own line follows
++        if crates.is_empty() || (JOINED.contains(&step) && crates.len() > 1) {
+             continue;
+         }
+         let mut shown = crates[..crates.len().min(NAMED)].join(" ");
+diff --git a/rust/gate/crates/lane_base/src/attribute/tests/phases.rs b/rust/gate/crates/lane_base/src/attribute/tests/phases.rs
+index 6a9ec1be6c..9812660807 100644
+--- a/rust/gate/crates/lane_base/src/attribute/tests/phases.rs
++++ b/rust/gate/crates/lane_base/src/attribute/tests/phases.rs
+@@ -66,22 +66,29 @@ fn a_red_suite_is_named_once_by_its_kept_log_a_shard_its_own() {
+     assert_eq!(suites(&text), ["hooks g.sh.5 (log /c/a.log)", "hooks h.sh"]);
+ }
+ 
+-// Catches a red joined test build naming every change under its family, where the red crate's own line after it names the culprit
+-// alone.
++// Catches a red joined test build or lint naming every change under its family, where the red crate's own line after it names the
++// culprit alone.
+ #[test]
+ fn a_red_joined_build_is_no_unit_and_the_red_crate_s_own_line_places_its_change() {
++    for step in ["build", "lint"] {
++        red_joined(step);
++    }
++}
++
++fn red_joined(step: &str) {
+     let (a, b) = ("2026-11-28T03:01:00.000Z", "2026-11-28T03:02:00.000Z");
+-    let red = |crates: &[&str]| super::phase("build", 101, a, b, "/lane", crates);
++    let red = |crates: &[&str]| super::phase(step, 101, a, b, "/lane", crates);
+     let events = [
+         red(&["rust/gate/crates/land", "rust/gate/crates/lane"]),
+         red(&["rust/gate/crates/lane"]),
+     ];
+     let read = super::reds(&events, super::SPAN, &super::at("/lane"), "");
+     let units: Vec<&str> = read.iter().map(|r| r.unit.as_str()).collect();
+-    assert_eq!(units, ["rust/gate/crates/lane build"]);
++    let unit = format!("rust/gate/crates/lane {step}");
++    assert_eq!(units, [&unit]);
+     let innocent = super::change(&["rust/gate/crates/land/src/x.rs"], &["T01"]);
+     let culprit = super::change(&["rust/gate/crates/lane/src/y.rs"], &["T02"]);
+-    let placed = vec![(1, vec!["rust/gate/crates/lane build".to_owned()])];
++    let placed = vec![(1, vec![unit])];
+     assert_eq!(
+         super::attribute(&read, &[innocent, culprit]),
+         super::Verdict::Placed(placed)
+diff --git a/rust/gate/crates/measure_time/src/measure/task_time/lints.rs b/rust/gate/crates/measure_time/src/measure/task_time/lints.rs
+index 766248780a..d850a0cda7 100644
+--- a/rust/gate/crates/measure_time/src/measure/task_time/lints.rs
++++ b/rust/gate/crates/measure_time/src/measure/task_time/lints.rs
+@@ -99,6 +99,10 @@ pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<Lints, Raised> {
+                 .join(" "),
+             _ => String::new(),
+         };
++        // a family's joined lint, which each crate's own line follows
++        if crates.contains(' ') {
++            continue;
++        }
+         by.entry((or_s(e, "clone"), crates))
+             .or_default()
+             .push((ts(&or_s(e, "t1"))?, e));
+diff --git a/rust/gate/crates/measure_time/src/measure/task_time/tests.rs b/rust/gate/crates/measure_time/src/measure/task_time/tests.rs
+index d4c5c57c8a..e9647dfcd8 100644
+--- a/rust/gate/crates/measure_time/src/measure/task_time/tests.rs
++++ b/rust/gate/crates/measure_time/src/measure/task_time/tests.rs
+@@ -387,6 +387,7 @@ fn the_window_hand_ins_are_tabled_by_step() {
+ }
+ 
+ // The command reads the window's red lint lines into the lint reds' table, a red's seconds to its crate's next lint line in its tree.
++// A family's joined lint names no lint and no crate of its own, so its red line is not counted.
+ #[test]
+ fn the_window_lint_reds_are_tabled_by_lint() {
+     let (d, root) = world();
+@@ -396,10 +397,13 @@ fn the_window_lint_reds_are_tabled_by_lint() {
+         json!({"t": t1, "ev": "Phase", "src": "rust", "step": "lint", "t0": t1, "t1": t1, "code": code, "make": "rust-lint",
+             "clone": "/c/a", "crates": ["rust/x"], "lints": {"similar_names": 2}})
+     };
++    let mut joined = lint("2026-11-25T10:00:30Z", 101);
++    joined["crates"] = json!(["rust/x", "rust/y"]);
+     let mut text = std::fs::read_to_string(&log).unwrap();
+     for l in [
+         lint("2026-11-25T10:01:00Z", 101),
+         lint("2026-11-25T10:01:45Z", 0),
++        joined,
+     ] {
+         let _ = writeln!(text, "{l}");
+     }
+diff --git a/rust/gate/crates/rustc/src/rustc.rs b/rust/gate/crates/rustc/src/rustc.rs
+index 8af8912fe2..e88b50cfca 100644
+--- a/rust/gate/crates/rustc/src/rustc.rs
++++ b/rust/gate/crates/rustc/src/rustc.rs
+@@ -379,8 +379,8 @@ fn keep_green(
+     }
+ }
+ 
+-// The runs of every owed crate that go together rather than a crate at a time: the coverage, the tests (`side.rs`), and, where `wide`
+-// is not 0, the lint, `wide` passes at once in one wide slot (`lint/wide.rs`). A counting-free run (`test-no-counters`) keeps no
++// The runs of every owed crate that go together rather than a crate at a time: the coverage, the tests (`side.rs`), and the lint, a
++// family a call (`lint/families.rs`) or, where `wide` is not 0, `wide` passes at once in one wide slot (`lint/wide.rs`). A counting-free run (`test-no-counters`) keeps no
+ // result, and goes a crate at a time.
+ fn owed_together(
+     world: &World,
+@@ -390,6 +390,7 @@ fn owed_together(
+ ) -> BTreeMap<PathBuf, Ran> {
+     match cmd {
+         "lint" if wide > 0 => lint::wide::linted_side_by_side(world, &owed_of(asked), wide),
++        "lint" => lint::families::linted(world, &owed_of(asked), inputs),
+         "cover" => owed_coverage(world, asked, inputs)
+             .into_iter()
+             .map(|(m, got)| (m, cover_ran(&got)))
+diff --git a/rust/gate/crates/rustc/src/rustc/lint.rs b/rust/gate/crates/rustc/src/rustc/lint.rs
+index 734c3452c0..91e393c78d 100644
+--- a/rust/gate/crates/rustc/src/rustc/lint.rs
++++ b/rust/gate/crates/rustc/src/rustc/lint.rs
+@@ -1,4 +1,4 @@
+-// THE LINT'S PASSES, each in the small lane. Clippy with `-D warnings`, twice a crate - its default features and every feature - and a
++// THE LINT'S PASSES, a crate's own each in the small lane. Clippy with `-D warnings`, twice a crate - its default features and every feature - and a
+ // third time for a crate that names itself in its `[dev-dependencies]`.
+ //
+ // EVERY PASS TAKES THE SMALL LANE and queues for none of the wide build slots (`Told::lane_with`), as a test build of one crate does
+@@ -20,7 +20,10 @@
+ // Told alone or wide, a pass takes the lane, and its `slot-tell` line says which; only one told nothing is left to compile takes none.
+ //
+ // A PASS TOLD NOTHING IS LEFT TO COMPILE takes no slot and no token, as a test build so told: its key stands, as after a fix's joined
+-// passes (`lint/joined.rs`).
++// passes (`lint/joined.rs`) or a run's (`lint/families.rs`).
++//
++// A CRITICAL RUN THAT OWES SEVERAL CRATES of a family, validation's, lints them by one call a pass first ([`families`]), on a critical
++// build's place, not the small lane's.
+ //
+ // Outside a repository no content id is read, so a key would hold no file and stand whatever moved: nothing is told there.
+ // A fresh run's lint (`FRESH=1`) is told like any other: cargo's fingerprints know nothing of it.
+@@ -40,6 +43,7 @@ use std::path::Path;
+ 
+ use super::{names_itself, phase, Kept, Ran, Told, World};
+ 
++pub(super) mod families;
+ pub(super) mod fix;
+ mod joined;
+ pub(super) mod rewrite;
+diff --git a/rust/gate/crates/rustc/src/rustc/lint/families.rs b/rust/gate/crates/rustc/src/rustc/lint/families.rs
+new file mode 100644
+index 0000000000..779d74e1b7
+--- /dev/null
++++ b/rust/gate/crates/rustc/src/rustc/lint/families.rs
+@@ -0,0 +1,198 @@
++// A LINT RUN'S PASSES JOINED: the crates a plain `rust lint` owes are linted by one strict cargo call a pass and a family
++// (`joined.rs`'s `strict`, which `lint --fix` makes too) before any crate is asked for its own. Each crate's own lint after a green
++// joined one compiles nothing and takes no place, so a crate's green is given by its own lint.
++//
++// WHY: a crate a call set validation's length. Over 2026-12-18 to 12-22 the lint ended after the coverage beside it in 46 of the
++// landing's 74 runs that had both, and up to 44% of its seconds lay beside a wait for a place, of which it asked two a crate
++// (`docs/records/measurements/2026-12-25/standalone-s1778-landing-runs/results.md`). What joining them gave:
++// `docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md`.
++//
++// A RED JOINED PASS ANSWERS FOR ITS RED CRATES. Cargo is asked for its diagnostics as JSON, which names the crate of each, so a crate
++// with an error of its own is red by it ([`reds`]) and is not linted a second time. The others are asked the same pass again without
++// it, until one is green: a red crate stops cargo short of those built on it, which are then linted beside it as a dependency, whose
++// lints are not asked. A red that no crate of the family bears (a dependency that does not compile, a cargo that failed) leaves those
++// still asked to their own lints, one after another on the place the joined call took (`slot/stay.rs`).
++//
++// WHY NOT EACH RED CRATE'S OWN LINT, as the joined test builds and the lint fix leave it: over half of the landing's lints are red, many
++// in most of their crates, and there every red crate was compiled twice and the run took longer than one crate after another.
++//
++// THE JOINED LINE: a family's `lint` line names all its crates and holds the seconds; where it is red the lane reads it as no red unit
++// (`lane_base`'s `attribute.rs`). Each red crate has a line of its own at that call's end, with no length, and its lints.
++//
++// ON THE CRITICAL PATH ALONE, where the lane's validation runs. A joined lint stands in the common line, not the small lane a crate's own
++// passes take: critical, it is first in it, but an ordinary run's was seen to wait there 48 and 191 s. Every other lint goes a crate at a
++// time (`lint.rs`), as does a fresh run's, one outside a repository and one that owes one crate.
++// PROCESS: COMPILER_PLACES_SHARED.builds_joined_by_family
++
++use std::collections::BTreeMap;
++use std::path::{Path, PathBuf};
++use std::time::SystemTime;
++
++use serde_json::Value;
++
++use super::super::cover::package_name;
++use super::super::{cargo_call, family, phase, slot, stepped, Kept, Ran, Told, World};
++use super::joined::{asked, called, strict, Call, Member};
++use super::{named, too_long};
++
++// The message format that names each diagnostic's crate, in place of `phase::JSON`, under which cargo prints them all as one text.
++const EACH: &str = "--message-format=json";
++
++// The lints of `owed` that compile, made on one place, for a critical run. Returns the answers of the crates linted in turn and of the red ones; every
++// other crate's own lint is still to be asked, and compiles nothing.
++pub(in crate::rustc) fn linted(
++    world: &World,
++    owed: &[&PathBuf],
++    inputs: Option<&Kept>,
++) -> BTreeMap<PathBuf, Ran> {
++    let mut done = BTreeMap::new();
++    let Some(inputs) = inputs.filter(|k| !world.no_reuse && !k.git_dir.is_empty()) else {
++        return done;
++    };
++    if owed.len() < 2 || world.critical.count == 0 {
++        return done;
++    }
++    let place = world.stay.open();
++    for m in in_turn(world, owed, inputs, &mut done) {
++        let lane = (false, &Told::wide());
++        let ran = stepped(world, "lint", m, false, lane, Some(inputs));
++        done.insert(m.clone(), ran);
++    }
++    drop(place);
++    done
++}
++
++// The crates of `owed` left to be linted in turn, once each family of several has had its joined lint, whose red crates' answers go to
++// `done`: those alone of their family and those a joined lint could not judge.
++fn in_turn<'a>(
++    world: &World,
++    owed: &[&'a PathBuf],
++    inputs: &Kept,
++    done: &mut BTreeMap<PathBuf, Ran>,
++) -> Vec<&'a PathBuf> {
++    let mut families: BTreeMap<PathBuf, Vec<&PathBuf>> = BTreeMap::new();
++    for &m in owed {
++        families.entry(family(m)).or_default().push(m);
++    }
++    let mut left = Vec::new();
++    for group in families.into_values() {
++        if group.len() < 2 {
++            left.extend(group);
++            continue;
++        }
++        let members: Vec<Member<'_>> = group
++            .iter()
++            .map(|m| (m.as_path(), package_name(m).unwrap_or_default()))
++            .collect();
++        if !together(world, &members, inputs, done) {
++            left.extend(group.into_iter().filter(|m| !done.contains_key(*m)));
++        }
++    }
++    left
++}
++
++// One family's strict passes under one hold of a slot, the red crates' answers put in `done`. Returns whether every other crate is
++// green in each of its passes.
++fn together(
++    world: &World,
++    members: &[Member<'_>],
++    inputs: &Kept,
++    done: &mut BTreeMap<PathBuf, Ran>,
++) -> bool {
++    let crates: Vec<&Path> = members.iter().map(|(m, _)| *m).collect();
++    let (words, mut env) = cargo_call(world, &["clippy"], crates[0], &[], None);
++    let _slot = slot::around_as(world, "lint", &crates, &words, &mut env);
++    let began = SystemTime::now();
++    let mut call = |args: &[&str], of: &[&Member<'_>], after: &[&str]| {
++        called(world, (args, of, after), crates[0], &env)
++    };
++    let mut red = BTreeMap::new();
++    let mut count = Vec::new();
++    let mut judged = true;
++    for (words, mut of) in asked(members) {
++        of.retain(|m| !red.contains_key(m.0));
++        judged = judged && green(world, words, of, inputs, &mut call, (&mut red, &mut count));
++    }
++    let code = i32::from(!judged || !red.is_empty());
++    let count = count.into_iter().reduce(phase::Compiled::and);
++    phase::wrote_compiled(
++        world,
++        "lint",
++        &crates,
++        (began, code),
++        &count.unwrap_or_default(),
++    );
++    for (m, mut ran) in red {
++        ran.stderr.push_str(&too_long(&ran));
++        let lints = named(&ran.stderr);
++        let at = (SystemTime::now(), ran.code);
++        phase::wrote_lint(world, &m, at, &phase::Compiled::default(), Some(&lints));
++        done.insert(m, ran);
++    }
++    judged
++}
++
++// The pass `words` asked of the crates `of` until it is green, those it finds red going to `red` and out of the next call; what each
++// call compiled goes to `count`. Returns whether it came out green: not where a red one names no crate of `of`.
++fn green(
++    world: &World,
++    words: &[&str],
++    mut of: Vec<&Member<'_>>,
++    inputs: &Kept,
++    call: &mut Call<'_>,
++    (red, count): (&mut BTreeMap<PathBuf, Ran>, &mut Vec<phase::Compiled>),
++) -> bool {
++    while !of.is_empty() {
++        let ran = strict(world, (words, EACH), &of, inputs, call);
++        count.push(phase::Compiled::of(&ran));
++        if ran.code == 0 {
++            return true;
++        }
++        let found = reds(&ran, &of);
++        if found.is_empty() {
++            return false;
++        }
++        of.retain(|m| !found.contains_key(m.0));
++        red.extend(found);
++    }
++    true
++}
++
++// The crates of `of` that the red pass `ran` holds an error of, each with what cargo would have printed for it alone: its diagnostics
++// in order, each once (`--all-targets` lints a lib twice), then cargo's own line for it.
++fn reds(ran: &Ran, of: &[&Member<'_>]) -> BTreeMap<PathBuf, Ran> {
++    let messages: Vec<Value> = ran
++        .stdout
++        .lines()
++        .filter_map(|l| serde_json::from_str(l).ok())
++        .filter(|v: &Value| v["reason"] == "compiler-message")
++        .collect();
++    let mut found = BTreeMap::new();
++    for (manifest, name) in of {
++        let own = || {
++            let at = manifest.to_str();
++            messages
++                .iter()
++                .filter(move |v| v["manifest_path"].as_str() == at)
++                .map(|v| &v["message"])
++        };
++        if !own().any(|m| m["level"] == "error") {
++            continue;
++        }
++        let mut said: Vec<&str> = Vec::new();
++        for text in own().filter_map(|m| m["rendered"].as_str()) {
++            if !said.contains(&text) {
++                said.push(text);
++            }
++        }
++        let cargo_s = format!("error: could not compile `{name}`");
++        said.extend(ran.stderr.lines().filter(|l| l.starts_with(&cargo_s)));
++        let answer = Ran {
++            code: ran.code,
++            stdout: String::new(),
++            stderr: said.join("\n") + "\n",
++        };
++        found.insert(manifest.to_path_buf(), answer);
++    }
++    found
++}
+diff --git a/rust/gate/crates/rustc/src/rustc/lint/joined.rs b/rust/gate/crates/rustc/src/rustc/lint/joined.rs
+index 77eaca5872..3b87c3d166 100644
+--- a/rust/gate/crates/rustc/src/rustc/lint/joined.rs
++++ b/rust/gate/crates/rustc/src/rustc/lint/joined.rs
+@@ -11,6 +11,8 @@
+ // no key and says nothing: each crate's own lint does.
+ //
+ // A fresh run, one outside a repository and a family with one crate to fix join nothing.
++//
++// A PLAIN LINT'S STRICT PASSES are joined by the same calls (`families.rs`), which reads a red one crate by crate.
+ 
+ use std::collections::BTreeMap;
+ use std::path::{Path, PathBuf};
+@@ -30,9 +32,9 @@ const STEP: &str = "lint-joined";
+ // A crate's files with their bytes, as the call found them.
+ type Files = Vec<(PathBuf, Vec<u8>)>;
+ // A crate to fix: its manifest and its package's name.
+-type Member<'a> = (&'a Path, String);
++pub(super) type Member<'a> = (&'a Path, String);
+ // One cargo call under the family's hold: its words, the crates it names, the words after `--`.
+-type Call<'a> = dyn FnMut(&[&str], &[&Member<'_>], &[&str]) -> Ran + 'a;
++pub(super) type Call<'a> = dyn FnMut(&[&str], &[&Member<'_>], &[&str]) -> Ran + 'a;
+ 
+ // The crates of `group` fixed by their family's joined call, each with its files as that call found them. Where a call was made,
+ // `inputs` is read again over every crate `found`, since the fixes moved the sources.
+@@ -78,10 +80,7 @@ fn together(
+     // one hold over every pass, so the family waits once
+     let _slot = slot::around_as(world, "lint", &crates, &words, &mut env);
+     let mut call = |args: &[&str], of: &[&Member<'_>], after: &[&str]| {
+-        let named = of.iter().flat_map(|(_, name)| ["-p", name]);
+-        let all: Vec<&str> = args.iter().copied().chain(named).collect();
+-        let (words, _) = cargo_call(world, &all, crates[0], after, None);
+-        run_in(Some(&world.root), &world.cargo, &words, &env)
++        called(world, (args, of, after), crates[0], &env)
+     };
+     let code = machine(world, members, &pre, &mut call);
+     if code != 0 {
+@@ -91,12 +90,25 @@ fn together(
+     *inputs = Kept::read(world, "lint", Reads::Source, found);
+     let mut code = 0;
+     for (words, of) in asked(members) {
+-        code = code.max(strict(world, words, &of, inputs, &mut call).code);
++        code = code.max(strict(world, (words, phase::JSON), &of, inputs, &mut call).code);
+     }
+     phase::wrote(world, STEP, &crates, began, code);
+     pre
+ }
+ 
++// The cargo call `args` over the crates `of`, `after` handed on to clippy, in the environment `env` of the slot held for it.
++pub(super) fn called(
++    world: &World,
++    (args, of, after): (&[&str], &[&Member<'_>], &[&str]),
++    at: &Path,
++    env: &BTreeMap<String, String>,
++) -> Ran {
++    let named = of.iter().flat_map(|(_, name)| ["-p", name]);
++    let all: Vec<&str> = args.iter().copied().chain(named).collect();
++    let (words, _) = cargo_call(world, &all, at, after, None);
++    run_in(Some(&world.root), &world.cargo, &words, env)
++}
++
+ // The fix passes, then each crate's format. Returns 0 where every one passed; else the code of the first that failed, with every file
+ // put back as `pre` holds it.
+ fn machine(
+@@ -130,28 +142,28 @@ fn machine(
+     })
+ }
+ 
+-// One strict pass over the crates `of`, each one's key kept where it passed.
+-fn strict(
++// One strict pass over the crates `of`, each one's key kept where it passed; `format` is the message format cargo is asked for.
++pub(super) fn strict(
+     world: &World,
+-    words: &[&str],
++    (words, format): (&[&str], &str),
+     of: &[&Member<'_>],
+     inputs: &Kept,
+     call: &mut Call<'_>,
+ ) -> Ran {
+     let told = |m: &&Member<'_>| super::told(world, words, m.0, inputs);
+     let tolds: Vec<Told> = of.iter().map(told).collect();
+-    let args = [words, &["--keep-going", phase::JSON]].concat();
++    let args = [words, &["--keep-going", format]].concat();
+     keeping(&tolds.iter().collect::<Vec<_>>(), &mut || {
+         call(&args, of, &STRICT)
+     })
+ }
+ 
+ // A pass's words and the crates that take it.
+-type Pass<'a> = (&'static [&'static str], Vec<&'a Member<'a>>);
++pub(super) type Pass<'a> = (&'static [&'static str], Vec<&'a Member<'a>>);
+ 
+ // Each pass the lint runs ([`passes`]) with the crates of `members` that take it. Only a crate that names itself in its
+ // `[dev-dependencies]` takes the third.
+-fn asked<'a>(members: &'a [Member<'a>]) -> Vec<Pass<'a>> {
++pub(super) fn asked<'a>(members: &'a [Member<'a>]) -> Vec<Pass<'a>> {
+     let mut out: Vec<Pass<'a>> = Vec::new();
+     for member in members {
+         for (i, words) in passes(member.0).into_iter().enumerate() {
+diff --git a/rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs b/rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs
+index ac29af0ea1..658413fde4 100644
+--- a/rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs
++++ b/rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs
+@@ -250,6 +250,169 @@ fn a_fresh_run_joins_nothing() {
+     assert!(!asked(&world).iter().any(|c| c.contains('+')));
+ }
+ 
++// `world` on the critical path, as validation's runs are.
++fn critical(world: &mut World) {
++    world.critical = quick(&world.slots.dir, 1);
++}
++
++// A plain lint's reply over the family of two and the guard, alone of its own.
++fn plain(world: &World) -> crate::Reply {
++    let crates = [LAND, LANE, "rust/guard"].join(" ");
++    dispatch(world, &own(&["lint", "--crate", &crates]))
++}
++
++// A plain lint's calls after the family's joined ones: `strict` of each, both passes.
++fn each(crates: &[&str]) -> Vec<String> {
++    let of = |c: &&str| [format!("strict {c}"), format!("strict all {c}")];
++    crates.iter().flat_map(of).collect()
++}
++
++// Catches a run's lint waiting a place a crate a pass, a crate's own lint after a green joined one compiling or taking a place, and a
++// crate kept on its family's word.
++// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
++#[test]
++fn a_run_s_lint_is_one_strict_call_a_pass_and_a_family_and_then_each_crate_s_own() {
++    let (root, mut world, _slots) = shape(|_, c| passes(c));
++    critical(&mut world);
++    let done = plain(&world);
++    assert_eq!(done.code, 0, "{}", done.stderr);
++    let expected = [
++        each(&["pkg-land+pkg-lane"]),
++        each(&["guard"]),
++        each(&["land", "lane"]),
++    ];
++    assert_eq!(asked(&world), expected.concat());
++    let lines = phases(&root);
++    let lints = lines.iter().filter(|l| l["step"] == "lint");
++    let named: Vec<_> = lints.map(|l| l["crates"].clone()).collect();
++    let expected = [
++        json!([LAND, LANE]),
++        json!(["rust/guard"]),
++        json!([LAND]),
++        json!([LANE]),
++    ];
++    assert_eq!(named, expected);
++    // the crates of the family told nothing to compile, two passes each
++    let nothing = lines
++        .iter()
++        .filter(|l| l["step"] == "slot-tell" && l["code"] == 2);
++    assert_eq!(nothing.count(), 4);
++    // every crate's green is kept: nothing is asked again
++    let before = calls(&world).len();
++    let again = plain(&world);
++    assert_eq!(
++        again.stdout.matches("unchanged on").count(),
++        3,
++        "{}",
++        again.stdout
++    );
++    assert!(!calls(&world)[before..].iter().any(|c| c.contains("clippy")));
++}
++
++// One diagnostic of `krate`'s as cargo's JSON has it.
++fn told(root: &Path, krate: &str, level: &str, text: &str) -> String {
++    let at = root.join(krate).join("Cargo.toml");
++    let message = json!({"level": level, "rendered": text});
++    format!(
++        "{}\n",
++        json!({"reason": "compiler-message", "manifest_path": at, "message": message})
++    )
++}
++
++// Catches a red joined lint blaming its whole family, a red crate linted twice, its diagnostic said twice, and the crates that the
++// red one stopped cargo short of going unlinted.
++// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
++#[test]
++fn a_red_joined_lint_of_a_run_answers_for_its_red_crate_and_asks_the_others_again() {
++    let (root, mut world, _slots) = shape(|root, c| {
++        if !c.is("", &["pkg-land"]) {
++            return passes(c);
++        }
++        let link = "error: too many lines\n  = help: for further information visit https://x/index.html#too_many_lines\n";
++        let own = told(root, LAND, "error", link);
++        let beside = told(root, LANE, "warning", "a warning of lane's\n");
++        Ran {
++            stderr: "error: could not compile `pkg-land` (lib) due to 1 previous error\n".into(),
++            ..says(101, &format!("{own}{own}{beside}not json\n"))
++        }
++    });
++    critical(&mut world);
++    let done = plain(&world);
++    assert_eq!(done.code, 1);
++    assert_eq!(done.stderr.matches("FAILED on").count(), 1);
++    let red = format!("rust-checks: lint FAILED on {LAND}\nerror: too many lines\n");
++    assert!(done.stderr.contains(&red), "{}", done.stderr);
++    assert_eq!(done.stderr.matches("error: too many lines").count(), 1);
++    for said in [
++        "error: could not compile `pkg-land` (lib)",
++        "1 function(s) too long",
++    ] {
++        assert!(done.stderr.contains(said), "{}", done.stderr);
++    }
++    assert!(!done.stderr.contains("lane's"), "{}", done.stderr);
++    let first = vec!["strict pkg-land+pkg-lane".to_owned()];
++    let expected = [first, each(&["pkg-lane", "guard", "lane"])];
++    assert_eq!(asked(&world), expected.concat());
++    // the family's line and the red crate's own, which names its lint
++    let lines = phases(&root);
++    let reds: Vec<_> = lines
++        .iter()
++        .filter(|l| l["step"] == "lint" && l["code"] != 0)
++        .map(|l| (l["crates"].clone(), l["lints"].clone()))
++        .collect();
++    let own = (json!([LAND]), json!({"too_many_lines": 1}));
++    assert_eq!(reds, [(json!([LAND, LANE]), json!(null)), own]);
++}
++
++// Catches a red that no crate of the family bears taken for a green, and the lints after it each standing in line again.
++// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
++#[test]
++fn a_red_joined_lint_that_names_no_crate_leaves_each_to_its_own_on_the_place_it_took() {
++    let (root, mut world, _slots) = shape(|_, c| {
++        if c.is("", &["pkg-lane"]) || c.is("", &["/lane/Cargo.toml"]) {
++            return errs(101, "error: could not compile `far`\n");
++        }
++        passes(c)
++    });
++    critical(&mut world);
++    let done = plain(&world);
++    assert_eq!(done.code, 1);
++    assert_eq!(done.stderr.matches("FAILED on").count(), 1);
++    assert!(done.stderr.contains(&format!("lint FAILED on {LANE}")));
++    let joined = vec!["strict pkg-land+pkg-lane".to_owned()];
++    let expected = [
++        joined,
++        each(&["land"]),
++        vec!["strict lane".to_owned()],
++        each(&["guard"]),
++    ];
++    assert_eq!(asked(&world), expected.concat());
++    // one place for them all
++    assert!(!phases(&root).iter().any(|l| l["step"] == "slot-small"));
++}
++
++// Catches an ordinary run's lint sent to the common line, where it would wait behind long builds.
++// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
++#[test]
++fn a_lint_off_the_critical_path_goes_a_crate_at_a_time_in_the_small_lane() {
++    let (root, world, _slots) = shape(|_, c| passes(c));
++    assert_eq!(plain(&world).code, 0);
++    assert_eq!(asked(&world), each(&["land", "lane", "guard"]));
++    let lines = phases(&root);
++    let lanes = lines.iter().filter(|l| l["step"] == "slot-small");
++    assert_eq!(lanes.count(), 6);
++}
++
++// Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
++#[test]
++fn a_fresh_run_s_lint_joins_nothing() {
++    let (_root, mut world, _slots) = shape(|_, c| passes(c));
++    critical(&mut world);
++    world.no_reuse = true;
++    assert_eq!(plain(&world).code, 0);
++    assert!(!asked(&world).iter().any(|c| c.contains('+')));
++}
++
+ #[test]
+ fn the_crates_the_held_repair_s_gate_found_red_in_lint_are_fixed_first() {
+     let (root, world, _slots) = shape(|_, c| passes(c));

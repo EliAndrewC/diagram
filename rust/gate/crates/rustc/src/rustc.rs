@@ -378,9 +378,9 @@ fn keep_green(
     }
 }
 
-// The runs of every owed crate that go together rather than a crate at a time: the coverage, the tests (`side.rs`), and, where `wide`
-// is not 0, the lint, `wide` passes at once in one wide slot (`lint/wide.rs`). A counting-free run (`test-no-counters`) keeps no
-// result, and goes a crate at a time.
+// The runs of every owed crate that go together rather than a crate at a time: the coverage, the tests (`side.rs`), and the lint: where
+// `wide` is not 0, `wide` passes at once in one wide slot (`lint/wide.rs`), else on the critical path, in turn on one place
+// (`once.rs`). A counting-free run (`test-no-counters`) keeps no result, and goes a crate at a time.
 fn owed_together(
     world: &World,
     cmd: &str,
@@ -389,6 +389,7 @@ fn owed_together(
 ) -> BTreeMap<PathBuf, Ran> {
     match cmd {
         "lint" if wide > 0 => lint::wide::linted_side_by_side(world, &owed_of(asked), wide),
+        "lint" if world.critical.count > 0 => once::lints(world, &owed_of(asked), inputs),
         "cover" => owed_coverage(world, asked, inputs)
             .into_iter()
             .map(|(m, got)| (m, cover_ran(&got)))

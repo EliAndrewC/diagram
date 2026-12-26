@@ -1,0 +1,15 @@
+lint runs 74, with a coverage step and ending after it 49
+their lint after the coverage: 16016 s, waiting for a place 5547 s (35%), in 368 waits over 731 crates
+the largest: lint s, waiting s, waits, crates, red
+3490 1553 56 65 True
+1389 867 27 42 True
+1271 690 40 31 True
+939 411 37 34 False
+828 231 11 37 True
+713 142 14 39 True
+703 214 54 48 True
+553 10 5 34 True
+531 75 19 21 True
+507 107 10 39 True
+427 124 16 25 True
+413 124 10 44 True

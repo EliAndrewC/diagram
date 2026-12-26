@@ -20,8 +20,8 @@ A place is one compiler running at once (a `token` in the code). A build starts 
   room.
 - `gate_build_first`: a builder's `l7r-gate` build goes before every build but a critical or a short one.
 - `longest_waiter_first`: among builds that may start on the same places, the longest waiter goes first.
-- `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test; it gives it up where a critical build
-  waits.
+- `one_wait_a_run`: a run keeps its place from one build it owes to the next, before any test, and a critical run over its lints too; an
+  ordinary run gives it up where a critical build waits.
 - `builds_joined_by_family`: the builds a run owes, and each pass of a lint fix, are made by one cargo call a family - the gate's
   crates, or the guard's. Up to 8 crates (a GUESS), each told to compile alone, are built in turn in the short lane instead.
 - `no_place_held_idle`: a build keeps a place only with its target directory's turn; where another holds that directory it waits with

@@ -283,3 +283,46 @@ fn two_runs_that_each_keep_a_lane_place_and_want_a_wide_one_both_get_it() {
         .iter()
         .all(|l| l["step"] != STEP || l["code"] == 0));
 }
+
+// The jobservers that the four passes of a lint over two crates were given, `critical` or not, the first crate's first one red where
+// `red`; and the reply.
+fn lint_joins(critical: bool, red: bool) -> (crate::Reply, Vec<String>) {
+    let (root, _) = fixture();
+    let world = fakes::world_of(&root, move |c| {
+        if !c.opens("clippy ") {
+            return fakes::passes(c);
+        }
+        fakes::noted(c.beside, "joins", c.var("CARGO_MAKEFLAGS"));
+        let code = i32::from(red && c.is("", &["/rust/a/"]));
+        fakes::errs(code, "")
+    });
+    let [slots, small, off] = sets(&root);
+    let own = pooled(&root.join(".git/slots"), 1);
+    let world = world.map(|w| World {
+        slots,
+        small,
+        critical: if critical { own } else { off },
+        ..w
+    });
+    let done = dispatch(&world, &["lint".to_owned()]);
+    (done, joins(&world))
+}
+
+// Catches validation's lint standing in line again at each pass of each crate, a red crate's place let go before the next crate's,
+// and an ordinary run's lint keeping one of the lane's two places from other trees' short builds.
+// Asserts COMPILER_PLACES_SHARED.one_wait_a_run.
+#[test]
+fn a_critical_run_s_lints_keep_one_place_and_an_ordinary_run_s_take_one_a_pass() {
+    let (done, joins) = lint_joins(true, false);
+    assert_eq!((done.code, joins.len()), (0, 4), "{}", done.stderr);
+    assert!(one_place(&joins), "{joins:?}");
+    // the red crate runs no second pass, and is the one named
+    let (done, joins) = lint_joins(true, true);
+    assert_eq!((done.code, joins.len()), (1, 3), "{}", done.stderr);
+    assert!(one_place(&joins), "{joins:?}");
+    assert!(done.stderr.contains("lint FAILED on rust/a"));
+    assert!(!done.stderr.contains("FAILED on rust/b"));
+    let (done, joins) = lint_joins(false, false);
+    assert_eq!((done.code, joins.len()), (0, 4), "{}", done.stderr);
+    assert!(!one_place(&joins), "{joins:?}");
+}
