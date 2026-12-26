@@ -551,13 +551,14 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     }
 }
 
-// THE JOINED FAMILIES' ONE COVERAGE BUILD: the families `L7R_COVER_JOINED` names (by default browser, embed, gate and `mode_a`)
-// share one cover directory and one cargo call, and a family it does not name - the guard - keeps its own; the knob empty gives every family its own again.
+// THE JOINED FAMILIES' ONE COVERAGE BUILD: the families `L7R_COVER_JOINED` names (by default browser, embed, gate, guard and `mode_a`)
+// share one cover directory and one cargo call, so a crate two of them build on is compiled once; a family it does not name keeps its own,
+// and the knob empty gives every family its own again.
 #[test]
-fn the_joined_families_build_in_one_call_and_the_guard_apart() {
+fn the_joined_families_the_guard_among_them_build_in_one_call_and_another_apart() {
     use super::super::cover::{cover_dir, JOINED};
     let root = scratch("rustc-cover-joined");
-    for name in ["browser", "embed", "guard"] {
+    for name in ["browser", "embed", "guard", "other"] {
         std::fs::create_dir_all(root.join(format!("rust/{name}/src"))).unwrap();
         let manifest = format!("[package]\nname = \"l7r_{name}\"\n");
         std::fs::write(root.join(format!("rust/{name}/Cargo.toml")), manifest).unwrap();
@@ -565,7 +566,8 @@ fn the_joined_families_build_in_one_call_and_the_guard_apart() {
     }
     std::fs::write(root.join("rust/Cargo.toml"), "[workspace]\n").unwrap();
     let m = |d: &str| root.join(format!("rust/{d}/Cargo.toml"));
-    let (browser, embed, guard) = (m("browser"), m("embed"), m("guard"));
+    let (browser, embed) = (m("browser"), m("embed"));
+    let (guard, other) = (m("guard"), m("other"));
     let builds = |world: &super::World| -> Vec<String> {
         calls(world)
             .into_iter()
@@ -576,18 +578,19 @@ fn the_joined_families_build_in_one_call_and_the_guard_apart() {
     let joined = world.target.join("cover-joined");
     assert_eq!(cover_dir(&world, &browser), joined);
     assert_eq!(cover_dir(&world, &embed), joined);
-    assert_eq!(cover_dir(&world, &guard), world.target.join("cover-guard"));
-    let _ = uncovered_each(&world, &[&browser, &embed, &guard]);
+    assert_eq!(cover_dir(&world, &guard), joined);
+    assert_eq!(cover_dir(&world, &other), world.target.join("cover-other"));
+    let _ = uncovered_each(&world, &[&browser, &embed, &guard, &other]);
     let got = builds(&world);
     assert_eq!(got.len(), 2, "{got:?}");
     assert!(
         got.iter()
-            .any(|c| c.ends_with("-p l7r_browser -p l7r_embed")),
+            .any(|c| c.ends_with("-p l7r_browser -p l7r_embed -p l7r_guard")),
         "{got:?}"
     );
     assert!(
         got.iter()
-            .any(|c| c.ends_with("guard/Cargo.toml -p l7r_guard")),
+            .any(|c| c.ends_with("other/Cargo.toml -p l7r_other")),
         "{got:?}"
     );
     let apart = world_with(&root, "exit 0").map(|w| super::World {
@@ -598,6 +601,6 @@ fn the_joined_families_build_in_one_call_and_the_guard_apart() {
         cover_dir(&apart, &browser),
         apart.target.join("cover-browser")
     );
-    let _ = uncovered_each(&apart, &[&browser, &embed, &guard]);
-    assert_eq!(builds(&apart).len(), 3, "{:?}", builds(&apart));
+    let _ = uncovered_each(&apart, &[&browser, &embed, &guard, &other]);
+    assert_eq!(builds(&apart).len(), 4, "{:?}", builds(&apart));
 }

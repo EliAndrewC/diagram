@@ -176,3 +176,17 @@
 - **Taken**: `one_feature_set`, its held-apart rows (`APART`) and the refusal of the feature outside the guard (S1628) gone with the
   feature. A test harness is known by the name cargo gives it, `deps/<crate>-<hash>`; anything else is a program.
 - **Reopens**: a test that reads what the session exported, or a program that reads an empty environment.
+
+## The guard joins the coverage build of the other families (2026-12-26, S1869)
+
+- **Weighed**: the guard's coverage in a directory of its own, or in the one browser, embed, gate and `mode_a` share. It stood apart for the
+  test feature that S1867 took out.
+- **Weighed**: the compiles, by cargo's own list of what each build compiles (`--unit-graph`, nothing built). Over every
+  guard and gate crate, 253 compiles apart and 210 joined; over one crate of each, 117 and 78. The 43 and 39 saved are the shared crates and the outside libraries, whose
+  features are the same in both families. Not timed.
+- **Rejected**: the scan of outside libraries judging the guard and the gate together: no split between them has been seen, and one would
+  cost those compiles again and break nothing.
+- **Rejected**: waiting until `embed` and `mode_a` match too. They turn on more features in five outside libraries, so a run that
+  covers one of them beside the guard compiles the guard's crates in a second form, as it already did the gate's.
+- **Taken**: the guard named in `JOINED_DEFAULT` (`cover.rs`); no rule changes. `L7R_COVER_JOINED` still sets any family apart.
+- **Reopens**: a coverage build short of memory, or an outside library whose features differ between the guard and the gate.

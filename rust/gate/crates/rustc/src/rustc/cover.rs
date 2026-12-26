@@ -105,12 +105,12 @@ fn cover_env(world: &World, manifest: &Path, work: &Path) -> BTreeMap<String, St
 
 // The joined families: a TRIAL, on a knob (`L7R_COVER_JOINED`, family names apart by spaces). In a directory of its own, each family
 // compiles the shared crates again for itself. The families named here share one coverage directory (`cover-joined`), so `covered_each`
-// builds their owed crates in one cargo call under one slot, and each shared crate is compiled once. The guard stays apart, as
-// it was while its tests compiled the shared crates with a feature of their own (gone since S1867). An
-// empty value gives every family its own directory again, which is right if the joined build proves no faster than the separate ones,
-// moves a crate's verdict, or takes too much memory.
+// builds their owed crates in one cargo call under one slot, and each shared crate is compiled once. The guard is among them: its tests
+// and the gate's compile the shared crates and every outside library with the same features. An empty value gives every family its own
+// directory again, which is right if the joined build proves no faster than the separate ones, moves a crate's verdict, or takes too
+// much memory.
 pub(super) const JOINED: &str = "L7R_COVER_JOINED";
-const JOINED_DEFAULT: &str = "browser embed gate mode_a";
+const JOINED_DEFAULT: &str = "browser embed gate guard mode_a";
 
 // The directory a crate's coverage build is kept in (a test shares one over its copies of a fixture): one a family of crates
 // (`family`), so the gate's crates build their shared dependencies once - one for every family `L7R_COVER_JOINED` names ([`JOINED`]).
