@@ -3,6 +3,7 @@
 // asked of it.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use super::asks::{by_hand, laid, last, ANSWERS};
@@ -22,7 +23,7 @@ fn feature_of(
         let mark = if i % 2 == 0 { "x" } else { " " };
         let _ = writeln!(boxes, "- [{mark}] T{i:02} task {i}");
     }
-    put(&root, "specs/open/features/9001-x/tasks.md", &boxes);
+    task_files(&root.join("specs/open/features/9001-x"), &boxes);
     put(&root, "specs/open/features/9001-x/plan.md", "");
     put(&root, "specs/open/features/9001-x/spec.md", spec);
     landed(&root);
@@ -192,11 +193,7 @@ fn a_close_out_is_filed_under_the_cap_or_in_the_last_successor_with_room() {
     let why = file(&root).unwrap_err();
     assert!(why.starts_with("the close-out of 9001 T01 has nowhere to be filed - task-add: refused, nothing written"), "{why}");
     put(&root, "specs/open/features/9002-y/spec.md", "# Y\n");
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9002-y"), "- [ ] T01 one\n");
     put(
         &root,
         "specs/open/features/9003-z/spec.md",
@@ -230,7 +227,7 @@ fn a_feature_that_takes_no_task_prints_the_standalone_filing_and_it_files() {
     }
     let spec = "# Z\n\n**Status**: Open\n";
     put(&root, "specs/open/features/9003-z/spec.md", spec);
-    put(&root, "specs/open/features/9003-z/tasks.md", &boxes);
+    task_files(&root.join("specs/open/features/9003-z"), &boxes);
     landed(&root);
     let before = changed(&root);
     let title = "(waits: T07 lands) mend the hook's refusal";

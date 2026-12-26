@@ -1,5 +1,6 @@
 // What a small change is, and what its plan section owes and is still asked.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_text::builder_pool::{write as write_pool, Tree};
@@ -224,7 +225,7 @@ const LIST: &str = "### T05 Questions: Measurement, quick count (docs/process/qu
 fn a_small_change_s_section_owes_what_changed_and_why_alone() {
     let section = format!("## T05 the bath\n\n- **Approach**: it takes 48 s, for a fault in 7 files.\n\n{LIST}\n### T06 Approach (checklist part A)\n\n1. **The goal.** x\n");
     let (root, dir) = held(&section);
-    std::fs::write(dir.join("tasks.md"), "- [ ] T05 the bath\n").unwrap();
+    task_files(&dir, "- [ ] T05 the bath\n");
     put(
         &root,
         "docs/process/approach-checklist.md",

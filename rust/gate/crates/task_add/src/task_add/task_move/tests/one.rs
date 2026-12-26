@@ -20,14 +20,12 @@ fn task(id: &str, title: &str, more: &str) -> String {
 fn world(tag: &str) -> (Told, PathBuf) {
     let dir = repo(tag);
     let root = crate::tests::root_of(&dir);
-    put(
-        &root.join("specs/open/features/9001-x/tasks.md"),
-        "# Tasks\n",
-    );
-    put(
-        &root.join("specs/open/features/9002-y/tasks.md"),
-        "# Tasks\n",
-    );
+    for home in ["9001-x", "9002-y"] {
+        l7r_gate_core::ci::fixtures::task_files(
+            &root.join("specs/open/features").join(home),
+            "# Tasks\n",
+        );
+    }
     put(
         &root.join("specs/open/features/9002-y/spec.md"),
         "# Y\n\n**Status**: Draft\n",

@@ -6,6 +6,7 @@ use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{ident, refused, run, GOOD};
 use crate::checks::tests::{held as repo, put};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // The history entry `new_ident` writes names `483 T06`; this one names `483 T11, T12` beside it, a bare id after a comma
 // continuing its feature.
@@ -35,9 +36,8 @@ fn a_finished_task_s_field_is_read_as_the_marker_is() {
         let at = format!("specs/open/features/483-some-feature/tasks/closed/F483.T{n}.md");
         put(&root, &at, &text);
     };
-    put(
-        &root,
-        "specs/open/features/483-some-feature/tasks.md",
+    task_files(
+        &root.join("specs/open/features/483-some-feature"),
         "# Tasks\n",
     );
     file(30, "serves NEW_RULE.the_rule");
@@ -60,9 +60,8 @@ fn a_ticked_line_changing_a_rule_wants_its_task_in_the_ident_s_history() {
     new_ident(&root, "NEW_RULE");
     ident(&root, "OLD_RULE", GOOD);
     history(&root);
-    put(
-        &root,
-        "specs/open/features/483-some-feature/tasks.md",
+    task_files(
+        &root.join("specs/open/features/483-some-feature"),
         concat!(
             "- [x] T06 the first, changes `NEW_RULE.the_rule`\n",
             "- [x] T12 a continued id, changes NEW_RULE.the_rule\n",
@@ -75,14 +74,12 @@ fn a_ticked_line_changing_a_rule_wants_its_task_in_the_ident_s_history() {
         ),
     );
     // a directory of no feature's form, and a feature's tasks with no marker, are passed over
-    put(
-        &root,
-        "specs/notes/tasks.md",
+    task_files(
+        &root.join("specs/notes"),
         "- [x] T1 changes `NEW_RULE.the_rule`\n",
     );
-    put(
-        &root,
-        "specs/open/features/484-other/tasks.md",
+    task_files(
+        &root.join("specs/open/features/484-other"),
         "- [x] T1 nothing changed\n",
     );
     let out = run(&root, &[]);
@@ -114,9 +111,8 @@ fn a_bundle_carries_the_text_each_history_entry_names() {
     let root = repo("pi-capture-bundle");
     new_ident(&root, "NEW_RULE");
     history(&root);
-    put(
-        &root,
-        "specs/open/features/483-some-feature/tasks.md",
+    task_files(
+        &root.join("specs/open/features/483-some-feature"),
         "- [x] T06 the first task's words\n- [ ] T110 not T11\n",
     );
     put(
@@ -149,7 +145,7 @@ fn a_bundle_carries_the_text_each_history_entry_names() {
     );
     assert!(
         sources.contains(
-            "- 483 T06 (specs/open/features/483-some-feature/tasks.md): - [x] T06 the first task's words"
+            "- 483 T06 (specs/open/features/483-some-feature/tasks/closed/F483.T06.md): - [x] T06 [touches: none] the first task's words"
         ),
         "{sources}"
     );

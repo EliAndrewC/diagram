@@ -3,6 +3,7 @@
 // landing is refused by the open fix. `LANDING=<task>` takes a fix whose files and test are committed in the clone and leaves it open
 // with a pending row that names the task; a hand-in's fix has its done row.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -21,11 +22,10 @@ fn fixture(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
         "{\"trigger\": \"ask:e1\", \"fix\": \"open\", \"tooling_fix\": \"e\"}\n",
     )
     .unwrap();
-    std::fs::write(
-        root.join("specs/open/features/999-x/tasks.md"),
+    task_files(
+        &root.join("specs/open/features/999-x"),
         "# Tasks\n\n- [ ] T01 a\n- [x] T02 b\n",
-    )
-    .unwrap();
+    );
     std::fs::create_dir_all(root.join("rust/x/src")).unwrap();
     std::fs::write(root.join(FIX), "fn x() {}\n").unwrap();
     std::fs::write(root.join(TEST), "fn t() {}\n").unwrap();
@@ -211,11 +211,10 @@ fn across(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     committed(&root, FIX);
     committed(&root, TEST);
     std::fs::create_dir_all(root.join("specs/open/features/998-y")).unwrap();
-    std::fs::write(
-        root.join("specs/open/features/998-y/tasks.md"),
+    task_files(
+        &root.join("specs/open/features/998-y"),
         "# Tasks\n\n- [ ] T05 open\n",
-    )
-    .unwrap();
+    );
     std::fs::write(
         root.join("specs/open/features/998-y/tasks-done.md"),
         "# Done\n\n- [x] T06 ticked\n",

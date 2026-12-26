@@ -1,6 +1,8 @@
 // A filing whose title or `FILES=` names a path that an open task of its feature names, by its box line, is told of
 // that task and the way to fold it there, and is never refused.
 
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -19,7 +21,7 @@ const TASKS: &str = "- [x] T01 done in rust/gate/crates/task_tick/src/tick.rs\n\
 #[test]
 fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let (_dir, root) = quick_repo("task-add-fold");
-    put(&root, "specs/open/features/9001-x/tasks.md", TASKS);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), TASKS);
     landed(&root);
     let file = |title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(env))
@@ -82,7 +84,7 @@ fn a_refused_filing_or_one_naming_no_path_is_said_as_before_and_a_long_list_is_c
     for n in 1..=7 {
         let _ = writeln!(boxes, "- [ ] T0{n} edits scripts/gates/a.sh");
     }
-    put(&root, "specs/open/features/9001-x/tasks.md", &boxes);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &boxes);
     let said = |code| crate::reply("filed\n".to_owned(), String::new(), code);
     let told = |title: &str, code| super::told(&root, &d, "T07", title, &env_of(&[]), said(code));
     assert_eq!(told("edits scripts/gates/a.sh", 2).stdout, "filed\n");
@@ -143,11 +145,7 @@ fn a_note_takes_no_section_and_a_file_gone_while_quick_ran_is_said() {
 fn a_finding_is_folded_into_a_task_s_own_file() {
     let (_dir, root) = quick_repo("task-add-fold-file");
     let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\ntype: Lane\n---\n\nWhy.\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     put(
         &root,
         "specs/open/features/9001-x/tasks/F9001.T02.md",
@@ -228,11 +226,7 @@ fn a_standalone_task_takes_a_note_and_what_a_note_wrote_is_named() {
     let own = "---\nid: S1\ntitle: a step\ntype: Lane\n---\n\nWhy.\n";
     let s1 = root.join(home).join("S1.md");
     put(&root, &format!("{home}/S1.md"), own);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     landed(&root);
     let fold = |of: &[&str], into: &str| {
         let env = [("TASK_FOLD_INTO", into)];

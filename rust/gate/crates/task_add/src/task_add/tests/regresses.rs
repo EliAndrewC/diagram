@@ -2,6 +2,7 @@
 // mark by which `make task-time` and `make feature-report` count a regression.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -9,11 +10,7 @@ use super::{landed, quick_repo, words};
 #[test]
 fn regresses_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     let (_dir, root) = quick_repo("task-add-regresses");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
@@ -33,7 +30,7 @@ fn regresses_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
         "{}",
         r.stderr
     );
-    assert_eq!(tasks(), "- [x] T01 done\n");
+    assert_eq!(tasks(), "# Tasks\n");
     // given beside a title carrying its own tag: refused, one asked for
     let r = add(
         &["9001"],

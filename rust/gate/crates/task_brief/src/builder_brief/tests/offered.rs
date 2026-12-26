@@ -3,6 +3,7 @@
 // runner's own brief still ranks it).
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::{common_of, env, run, words, world};
 
@@ -11,11 +12,7 @@ const KEY: &str = "ff8983905809d86d";
 // The world with feature 9002 given every builder: T05 first, its line naming a guard message key the record holds PASS, T06 after.
 fn given(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = world(tag);
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n"),
-    );
+    task_files(&root.join("specs/open/features/9002-y"), &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n"));
     put(
         &common_of(&root),
         "pool-features.txt",
@@ -125,11 +122,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     let (dir, root) = given("offered-runner-built");
     dir.real_locks();
     let common = common_of(&root);
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n- [ ] T07 the rest\n"),
-    );
+    task_files(&root.join("specs/open/features/9002-y"), &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n- [ ] T07 the rest\n"));
     let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06 9002 T07").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let by = l7r_lane::tiers::By {

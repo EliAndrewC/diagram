@@ -16,10 +16,10 @@ fn features() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
         ("plan.md", "# Plan\n"),
         ("spec.md", "# Spec\n"),
         ("request.md", "> our own GM's words\n"),
-        ("tasks.md", TASKS),
     ] {
         std::fs::write(dir.join(name), text).unwrap();
     }
+    l7r_gate_core::ci::fixtures::task_files(&dir, TASKS);
     let other = root.join("specs/open/features/998-other");
     std::fs::create_dir_all(&other).unwrap();
     std::fs::write(

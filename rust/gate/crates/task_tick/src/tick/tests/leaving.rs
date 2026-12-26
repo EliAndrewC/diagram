@@ -1,5 +1,6 @@
 // A tick that leaves its feature only lookups: judged as if they were gone, and moved once the tick is written.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::cell::RefCell;
 use std::path::{Path, PathBuf};
 
@@ -54,8 +55,8 @@ fn world(tag: &str, more: &str, reported: bool) -> (TempDir, PathBuf, PathBuf) {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let lookup = "---\nid: F9001.T08\ntitle: how long a hut ran\ntype: Research\nresearch: physical\n---\n\nWhy.\n";
+    task_files(&d, &format!("- [x] T01 a\n- [ ] T02 b\n{more}"));
     put(&d, LOOKUP, lookup);
-    put(&d, "tasks.md", &format!("- [x] T01 a\n- [ ] T02 b\n{more}"));
     if reported {
         put(&d, "report.md", "# r\n");
     }
@@ -124,8 +125,7 @@ fn a_move_that_fails_after_the_tick_is_said_with_what_finishes_it() {
     let said = cli_letting(&words, &root, &env_of(&env), Some(&lookups));
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert_eq!(said.stderr, "tick: T02 stands ticked, nothing committed; 9001-x's last open tasks only look something up, and could not be made standalone:\nthe lock is held\nanswer it, then: make task-move F=9001 TO=standalone, and make file-staged MSG=\"<subject>\" files both\n");
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert!(tasks.contains("- [x] T02"), "{tasks}");
+    assert!(d.join("tasks/closed/F9001.T02.md").is_file());
     assert_eq!(*lookups.asked.borrow(), ["T02"]);
 }
 

@@ -1,5 +1,6 @@
 // The plan gate's command line, and what the other test modules share.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::Held;
@@ -10,8 +11,7 @@ use super::sections::digest;
 use crate::checks::scratch;
 
 pub(super) const PLAN: &str = "# plan\n\n**P1 - a decision.**\n";
-pub(super) const TASKS: &str =
-    "# Tasks\n\n- [ ] T01 plan review\n      verify:\n- [ ] T02 build it\n      verify:\n";
+pub(super) const TASKS: &str = "# Tasks\n\n- [ ] T01 plan review\n- [ ] T02 build it\n";
 pub(super) const PLAN_TASKS: &str = "# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## T05 the bath (amendment 1)\n\n- the bath 10 x 8 ft (GUESS)\n\n## T06 the wells\n\n- a well by the kitchen\n";
 
 pub(super) fn narrow_bad() -> Value {
@@ -41,7 +41,7 @@ pub(super) fn feature_at(
     quiet_census();
     let dir = root.join("specs/open/features").join(name);
     std::fs::create_dir_all(&dir).unwrap();
-    std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
+    task_files(&dir, TASKS);
     std::fs::write(
         dir.join("request.md"),
         "# the request\n\n> the GM's words\n",
@@ -249,11 +249,7 @@ fn the_task_and_block_verdict_verbs() {
 fn the_decide_commands_and_the_guard_that_waits_for_them() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T05 the bath\n- [ ] T06 the wells\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [ ] T05 the bath\n- [ ] T06 the wells\n");
     let decided = run(&root, &["decide", "375", "T05"]);
     assert!(
         decided
@@ -286,25 +282,17 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
         assert!(decided.stderr.contains(said), "{said}: {}", decided.stderr);
     }
     // the GM's words on the task's own line, in no request.md, refuse it before any dispatch
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T05 the bath (the GM, 2026-11-26: 'the bath should stand where the well is')\n- [ ] T06 the wells\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [ ] T05 the bath (the GM, 2026-11-26: 'the bath should stand where the well is')\n- [ ] T06 the wells\n");
     let unheld = run(&root, &["decide", "375", "T05"]);
     assert_eq!(unheld.code, 2, "{}", unheld.stdout);
     assert!(
-        unheld
-            .stderr
-            .contains("\n  tasks.md:1: T05's line: 'the bath should stand where the well is'"),
+        unheld.stderr.contains(
+            "\n  tasks/F375.T05.md:3: T05's line: 'the bath should stand where the well is'"
+        ),
         "{}",
         unheld.stderr
     );
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T05 the bath\n- [ ] T06 the wells\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [ ] T05 the bath\n- [ ] T06 the wells\n");
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
@@ -487,11 +475,7 @@ fn archive_and_accept_verbs() {
     assert!(run(&root, &["archive", "375"])
         .stdout
         .contains("0 task section(s) moved"));
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [x] T05 the bath\n- [ ] T06 the wells\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [x] T05 the bath\n- [ ] T06 the wells\n");
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", PLAN_TASKS));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
@@ -514,7 +498,7 @@ fn archive_and_accept_verbs() {
     );
     std::fs::remove_dir_all(dir.join("archive")).unwrap();
     std::fs::remove_file(dir.join("tasks-done.md")).unwrap();
-    std::fs::write(dir.join("tasks.md"), "- [ ] T06 the wells\n").unwrap();
+    task_files(&dir, "- [ ] T06 the wells\n");
     assert_eq!(run(&root, &["arbiter-accept", "999", "x"]).code, 2);
     let trigger = "round:spec-fidelity|plan:375-x#T06@3";
     assert_eq!(run(&root, &["arbiter-accept", "375", trigger]).code, 2);
@@ -538,11 +522,7 @@ fn the_push_verb_lists_what_it_owes() {
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let dir = feature_at(&root, Some(PLAN), None, "001-a");
-    std::fs::write(
-        dir.join("tasks.md"),
-        TASKS.replace("- [ ] T01", "- [x] T01"),
-    )
-    .unwrap();
+    task_files(&dir, TASKS.replace("- [ ] T01", "- [x] T01"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "work"]);
     let owed = run(&root, &["push"]);
@@ -623,12 +603,11 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
         run(&root, &["record", &spec, &src, "--as", "spec-fidelity"]).code,
         0
     );
-    std::fs::write(
-        dir.join("tasks.md"),
+    task_files(
+        &dir,
         "- [x] T05 the bath
 ",
-    )
-    .unwrap();
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "reviewed"]);
     let range = format!("{base}..HEAD");
@@ -865,7 +844,7 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     let dir = feature_at(&root, Some(&template), None, "375-x");
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &template));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
@@ -928,15 +907,11 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     let (ok, why) = ask("T06");
     assert!(!ok && why.contains("T06 the wells"), "{why}");
     // T06 ticked: its section answers to the push, and a later tick that cites none of it names it unasked
-    std::fs::write(
-        dir.join("tasks.md"),
-        boxes.replace("- [ ] T06", "- [x] T06"),
-    )
-    .unwrap();
+    task_files(&dir, boxes.replace("- [ ] T06", "- [x] T06"));
     let (ok, said) = ask("T05");
     let named = said.contains("not asked of T05") && said.contains("T06 the wells");
     assert!(ok && named, "{said}");
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     // a block outside every task's section, changed: named to every tick, which none refuses on
     std::fs::write(
         dir.join("plan.md"),

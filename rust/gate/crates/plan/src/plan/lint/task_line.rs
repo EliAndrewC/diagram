@@ -66,6 +66,24 @@ fn single_quoted(line: &str) -> Vec<String> {
     out
 }
 
+// Where the title of `task`'s own file in the feature directory `d` stands (`tasks/F451.T3.md:3`), and that line; none where the task is
+// a line of `tasks.md`. A standalone task's own file is its request, so its title is held to none.
+fn title_of(d: &Path, task: &str) -> Option<(String, String)> {
+    use l7r_records::features::{lookup::is_home_dir, task_view};
+    if is_home_dir(d) {
+        return None;
+    }
+    let files = super::super::once::files(d);
+    let path = task_view::on_disk(d, task_view::holding(&files, task)?);
+    let text = l7r_base::held::read(&path)?;
+    let at = text.lines().position(|l| l.starts_with("title: "))?;
+    let rel = path.strip_prefix(d).unwrap_or(&path).display();
+    Some((
+        format!("{rel}:{}", at + 1),
+        text.lines().nth(at)?.to_owned(),
+    ))
+}
+
 // (its file and line, the task, the quote) for each span of the GM's words on a task's line of `tasks.md` that `request.md` does not
 // hold. The
 // same words quoted twice on one line are one finding: their place is the same.
@@ -80,11 +98,15 @@ pub(super) fn missing(spec_dir: &Path, tasks: &[String]) -> Vec<(String, String,
     let text = l7r_base::held::read(&spec_dir.join(name)).unwrap_or_default();
     let mut out = Vec::new();
     for task in tasks {
-        let Some(line) = line_of(&text, task) else {
+        let own = title_of(spec_dir, task);
+        let (at, line) = if let Some((at, title)) = &own {
+            (at.clone(), title.as_str())
+        } else if let Some(line) = line_of(&text, task) {
+            let (start, _) = trimmed_span(&text, line);
+            (format!("{name}:{}", line_at(&text, start)), line)
+        } else {
             continue;
         };
-        let (start, _) = trimmed_span(&text, line);
-        let at = format!("{name}:{}", line_at(&text, start));
         let double = gm_quotes(line).into_iter().map(|(_, q)| q);
         for quote in single_quoted(line).into_iter().chain(double) {
             let found = (at.clone(), task.clone(), quote);

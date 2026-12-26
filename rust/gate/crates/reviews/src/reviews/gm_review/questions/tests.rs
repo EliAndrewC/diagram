@@ -1,5 +1,6 @@
 // The commands on the GM's questions: each, and each of its refusals, on a list of the test's own.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::Held;
@@ -129,9 +130,8 @@ fn an_answer_closes_its_question_only_where_his_words_now_stand() {
         "specs/open/standalone-tasks/S7.md",
         "---\nid: S7\n---\nthe west wall\n",
     );
-    put(
-        &d,
-        "specs/open/features/449-x/tasks.md",
+    task_files(
+        &d.join("specs/open/features/449-x"),
         "- [ ] T4 a wall: the west wall\n",
     );
     commit(&d, "a world");
@@ -172,12 +172,12 @@ fn an_answer_closes_its_question_only_where_his_words_now_stand() {
         (q.closed["where"].as_str(), q.closed["words"].as_str()),
         (Some("docs/a.md"), Some(words))
     );
-    // a task's own file, and a feature's task without one by its tasks.md
+    // a standalone task's own file, and a feature's task's
     done(&d, &ASKED);
     assert!(done(&d, &["answered", "Q2", "the west wall", "S7"]).contains("standalone-tasks/S7.md"));
     done(&d, &ASKED);
     assert!(done(&d, &["answered", "Q3", "the west wall", "F449.T4"])
-        .contains("open/features/449-x/tasks.md"));
+        .contains("open/features/449-x/tasks/F449.T4.md"));
 }
 
 // Asserts GM_REVIEW_AFTER_LANDING.seen_by_his_word.

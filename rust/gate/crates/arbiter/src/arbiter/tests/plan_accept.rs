@@ -1,6 +1,7 @@
 // `make arbiter-ruled` on one task's plan round records that task's blocks and its task verdict, never the whole plan's, and says
 // which they were; and a batch's plan accept is applied too.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::{clone_at, owe, python_tools, rule_file, run};
@@ -23,7 +24,7 @@ fn an_accept_on_one_task_s_round_names_that_task_s_blocks_and_verdict() {
     let root = clone_at("plan-task");
     python_tools(&root);
     std::fs::write(root.join("specs/open/features/999-x/plan.md"), PLAN).unwrap();
-    std::fs::write(root.join("specs/open/features/999-x/tasks.md"), TASKS).unwrap();
+    task_files(&root.join("specs/open/features/999-x"), TASKS);
     owe(
         &root,
         &json!({"ask:999-T01-third-round": {"kind": "ask", "unit": "", "feature": "999-x", "t": 1, "review": "plan", "detail": "why"}}),
@@ -55,7 +56,7 @@ fn a_batch_s_plan_accept_stands_as_that_review_s_verdict() {
     let root = clone_at("plan-batch");
     python_tools(&root);
     std::fs::write(root.join("specs/open/features/999-x/plan.md"), PLAN).unwrap();
-    std::fs::write(root.join("specs/open/features/999-x/tasks.md"), TASKS).unwrap();
+    task_files(&root.join("specs/open/features/999-x"), TASKS);
     owe(
         &root,
         &json!({
@@ -106,7 +107,7 @@ fn a_process_fault_on_an_unwritten_section_s_round_records_no_verdict() {
         format!("# p\n\n{stub}"),
     )
     .unwrap();
-    std::fs::write(root.join("specs/open/features/999-x/tasks.md"), TASKS).unwrap();
+    task_files(&root.join("specs/open/features/999-x"), TASKS);
     let trigger = "round:spec-fidelity|plan:999-x#T02@3";
     owe(
         &root,

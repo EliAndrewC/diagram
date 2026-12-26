@@ -2,6 +2,7 @@
 // tree is taken, refusing a scope past one decision's directory, and carries the procedure in place of the default's opening steps
 // (its plan section, `make decide` and plan review); a default task's block holds nothing of it.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -31,7 +32,7 @@ fn filed(root: &Path) {
         "rust/x/src/guard.rs",
         "// PROCESS: `NO_POLLING_TOO`\nfn g() {}\n",
     );
-    put(root, "specs/open/features/9001-x/tasks.md", TASKS);
+    task_files(&root.join("specs/open/features/9001-x"), TASKS);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the conversion filed"]);
 }
@@ -665,8 +666,9 @@ fn a_verdict_apply_line_is_refused_as_no_builder_s_task() {
     filed(&root);
     let tasks =
         format!("{TASKS}- [ ] T31 [procedure: verdict-apply] apply the format verdict by hand\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
-    git(&root, &["commit", "-qam", "a verdict-apply line by hand"]);
+    task_files(&root.join("specs/open/features/9001-x"), &tasks);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a verdict-apply line by hand"]);
     let why = "procedure verdict-apply is no task's: the close-out cycle dispatches the verdict-apply agent on a process-format verdict (docs/process/procedures/verdict-apply.md), nothing filed or briefed";
     let ask = |t: &str| past(&words(&[t, "9001", "fix"]), &root, &e, "");
     for t in ["T31", "T01,T31"] {
@@ -725,7 +727,7 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
         own("T20"),
         own("T99")
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
+    task_files(&root.join("specs/open/features/9001-x"), &tasks);
     put(&root, "docs/process/procedures/close-out.md", CONVERSION);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the close-outs filed"]);

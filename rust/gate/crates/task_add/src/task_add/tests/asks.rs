@@ -1,5 +1,6 @@
 // `make task-add` says all that a filing lacks in one refusal, with the line to run again.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -15,7 +16,7 @@ pub(super) fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, std::path::Pat
     let spec = "# Y\n\n**Status**: Open\n";
     put(&root, "specs/open/features/9002-y/spec.md", spec);
     let tasks = "- [ ] T01 one\n";
-    put(&root, "specs/open/features/9002-y/tasks.md", tasks);
+    task_files(&root.join("specs/open/features/9002-y"), tasks);
     put_lists(&root);
     landed(&root);
     (dir, root)

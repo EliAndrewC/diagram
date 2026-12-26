@@ -1,5 +1,6 @@
 // The file on a task's process rule that its brief names: what it holds of the rule, of what has changed since the filing, and what it asks.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git as run_git, put};
@@ -42,7 +43,7 @@ fn world(tag: &str, fields: &str) -> (TempDir, PathBuf) {
         "src/a.rs",
         &format!("// {}: B.old, B.new\n// {}: A.six\n", "PROCESS", "PROCESS"),
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", "# Tasks\n");
+    task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n");
     filed(&root, fields);
     landed(&root);
     (dir, root)

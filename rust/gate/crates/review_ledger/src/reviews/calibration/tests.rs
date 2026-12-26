@@ -4,6 +4,7 @@
 
 use super::super::tests::{dir, put};
 use super::{cli, figures, read, report, wording, Figures, Reading};
+use l7r_gate_core::ci::fixtures::task_files;
 
 const HEAD: &str = "## Review checks, measured (feature 294 on)\n\n| date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |\n|---|---|---|---|---|---|---|---|---|---|\n";
 // A table above the measured one: its header and rule are no rows, and its two data rows are counted but never read.
@@ -139,9 +140,8 @@ fn clone(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
         "specs/open/features/471-y/arbiter.jsonl",
         "{\"trigger\": \"round:quote-check|q:0104@3\", \"kind\": \"round\", \"ruling\": \"accept\"}\n",
     );
-    put(
-        &d,
-        "specs/open/features/471-y/tasks.md",
+    task_files(
+        &d.join("specs/open/features/471-y"),
         "# tasks\n- [ ] T1 [bugfix] [regresses: 470 T5] the well moved\n\
          - [ ] T2 [regresses: 3f2a9c1d4e] the privy\n\
          - [ ] T3 [regresses: T9] nobody reviewed it\n\

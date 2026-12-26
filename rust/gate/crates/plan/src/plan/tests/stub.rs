@@ -2,6 +2,7 @@
 // on nothing. It is left out of every bundle `make plan-delta` writes, and the arbiter's accept or process-fault on its round records no
 // verdict for it: it owes its first review once written, whatever was recorded before.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -22,7 +23,7 @@ fn feature_at(
     name: &str,
 ) -> std::path::PathBuf {
     let dir = super::feature_at(root, plan, review, name);
-    std::fs::write(dir.join("tasks.md"), BOXES).unwrap();
+    task_files(&dir, BOXES);
     dir
 }
 

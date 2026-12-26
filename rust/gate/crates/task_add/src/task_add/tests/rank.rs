@@ -4,6 +4,7 @@
 // nothing written.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -22,11 +23,7 @@ fn world(
     impl Fn() -> String,
 ) {
     let (dir, root) = quick_repo(name);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     super::own_file::put_lists(&root);
     landed(&root);

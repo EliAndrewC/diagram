@@ -1,6 +1,7 @@
 // What the task gate's tests share: a repository holding a feature whose every task answers its approach block, an `origin/main`,
 // the guard census kept off the live log; and the crate's own helpers.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -113,7 +114,7 @@ fn make(dir: &Path) {
 // (`rust/gate/crates/task_tree/src/told.rs`), so it calls this too.
 pub fn written(root: &Path) {
     put(root, "specs/open/features/9001-x/spec.md", SPEC);
-    put(root, "specs/open/features/9001-x/tasks.md", TASKS);
+    task_files(&root.join("specs/open/features/9001-x"), TASKS);
     put(
         root,
         "specs/open/features/9001-x/plan.md",

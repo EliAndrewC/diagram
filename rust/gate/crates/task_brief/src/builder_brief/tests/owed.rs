@@ -2,6 +2,7 @@
 // path and outranks every class, `[blocking]` included. Two owed entries stand here - a fix repair r1 and a fix-up r2 - beside a
 // `[blocking]` box: either brief is taken with no ground, and a task's brief departs from them.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, pool_of, run, words, world};
@@ -9,11 +10,7 @@ use super::{common_of, env, pool_of, run, words, world};
 #[test]
 fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
     let (dir, root) = world("brief-owed");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 the plain work\n- [ ] T02 the ejected work\n- [ ] T03 [bugfix] [blocking] the runner stops\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 the plain work\n- [ ] T02 the ejected work\n- [ ] T03 [bugfix] [blocking] the runner stops\n");
     let tree_of = git(&root, &["rev-parse", "HEAD^{tree}"]);
     let base = git(
         &root,
@@ -56,9 +53,8 @@ fn an_owed_repair_s_brief_is_no_departure_and_other_work_departs_from_it() {
 #[test]
 fn a_repair_spanning_features_is_briefed_with_the_other_feature_s_task_qualified() {
     let (dir, root) = world("brief-span");
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9002-y"),
         "- [ ] T07 the other feature's work\n",
     );
     git(&root, &["add", "-A"]);

@@ -43,7 +43,9 @@ fn sources(root: &Path, ident: &str) -> [Vec<String>; 4] {
     .unwrap_or_default();
     for file in found.lines() {
         let name = file.rsplit('/').next().unwrap_or(file);
-        let k = if name.starts_with("tasks") || file.contains("/tasks-done/") {
+        let list = name.starts_with("tasks") || file.contains("/tasks-done/");
+        // a task that is a file of its own stands in `tasks/`, or in `tasks/closed/` once finished
+        let k = if list || file.contains("/tasks/") {
             0
         } else if file.contains("/request") {
             1

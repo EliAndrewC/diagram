@@ -1,5 +1,6 @@
 // Each filing says whether the GM's words call it a priority (`PRIORITY=`), and its task takes its place on the list as it is filed.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
@@ -20,7 +21,7 @@ struct World {
 impl World {
     fn new(name: &str) -> Self {
         let (dir, root) = quick_repo(name);
-        put(&root, "specs/open/features/9001-x/tasks.md", "# Tasks\n");
+        task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n");
         let own = "---\nid: F9001.T01\ntitle: an open one\nresearch: rendering\n---\n";
         put(&root, "specs/open/features/9001-x/tasks/F9001.T01.md", own);
         put(&root, "specs/open/features/9001-x/plan.md", "");

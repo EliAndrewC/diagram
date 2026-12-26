@@ -2,6 +2,7 @@
 // session's escalation-check (a pass naming no task). A hand landing in the clone, the push from that tree, and a tree the registry
 // does not hold for that task each still refuse on the session's pass.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::super::super::tests::put;
@@ -36,9 +37,8 @@ fn pool_world(tag: &str, tree: Option<&str>, feature: &str, tasks: Option<&[&str
         ),
     ];
     let (d, env) = world(tag, &log);
-    put(
-        &env.cwd,
-        "specs/open/features/449-x/tasks.md",
+    task_files(
+        &env.cwd.join("specs/open/features/449-x"),
         "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n",
     );
     if let Some(tasks) = tasks {

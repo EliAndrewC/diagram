@@ -197,8 +197,11 @@ fn a_full_feature_s_successor_s_records_are_in_scope() {
         "specs/open/features/449-x/spec.md",
         "# X\n\n**Successors**: 450\n",
     );
-    put("specs/open/features/449-x/tasks.md", "- [ ] T1 one\n");
-    put("specs/open/features/450-y/tasks.md", "- [ ] T1 its own\n");
+    let tasks = |home: &str, list: &str| {
+        l7r_gate_core::ci::fixtures::task_files(&dir.path().join(home), list)
+    };
+    tasks("specs/open/features/449-x", "- [ ] T1 one\n");
+    tasks("specs/open/features/450-y", "- [ ] T1 its own\n");
     let next = super::super::successors(dir.path(), "449-x");
     assert_eq!(next, ["450-y"]);
     let takes = |path: &str| super::super::of_successor(&next, path);

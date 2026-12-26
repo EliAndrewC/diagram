@@ -1,6 +1,7 @@
 // The described repository held to what `git` says: every question it answers asked of a real repository taken through the same
 // steps, the answers compared; and what it has no answer for refused aloud.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -171,9 +172,8 @@ impl Asked {
 // A feature filed onto `staging` alone with a setting and a ref of its own; then a file of notes staged, committed and changed.
 fn filed(a: &mut Asked, root: &Path) {
     a.all(root, "");
-    put(
-        root,
-        "specs/open/features/9002-y/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9002-y"),
         "- [ ] T01 filed\n",
     );
     put(
@@ -573,7 +573,7 @@ fn stood(a: &mut Asked, root: &Path, common: &Path) {
     a.then(&at, &format!("cherry-pick -n {change}"));
     put(&at, "staged.txt", "s\n");
     a.steps(&at, "add staged.txt");
-    put(&at, "specs/open/features/9001-x/tasks.md", "edited\n");
+    task_files(&at.join("specs/open/features/9001-x"), "edited\n");
     put(&at, "left/by/one.txt", "u\n");
     let letters = "diff --cached --name-status --no-renames";
     a.steps(&at, letters);
@@ -691,17 +691,9 @@ fn briefed(a: &mut Asked, root: &Path) {
         "specs/open/features/9001-x/notes.txt",
         "T01 files=rust/x/src/cites.rs\n",
     );
-    put(
-        &dir,
-        "specs/open/features/9003-z/tasks.md",
-        "- [ ] T50 one\n",
-    );
+    task_files(&dir.join("specs/open/features/9003-z"), "- [ ] T50 one\n");
     a.steps(&dir, "add -A\ncommit -qm cited");
-    put(
-        &dir,
-        "specs/open/features/9003-z/tasks.md",
-        "- [x] T50 one\n",
-    );
+    task_files(&dir.join("specs/open/features/9003-z"), "- [x] T50 one\n");
     put(&dir, "docs/process/X_Y/why.md", "X_Y\n\nno more\n");
     a.steps(&dir, "add -A");
     let dated = ["commit", "-qm", "dated", "--date", "2099-01-02T12:00:00Z"];

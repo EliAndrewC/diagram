@@ -1,6 +1,7 @@
 // The round arbiter's accept on one task's plan round is that task's verdict and no other's: it clears no block outside the task's
 // section, and it does write the task's own verdict, the one the tick, the push and `l7r-gate plan decided` read.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -146,11 +147,7 @@ fn the_question_names_its_scope_and_an_archived_section_clears_nothing() {
     );
     // a task of this feature with no section anywhere is judged by the plan-stage review, as `plan decided` reads it: the whole
     // plan
-    std::fs::write(
-        dir.join("tasks.md"),
-        "# Tasks\n\n- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 c\n",
-    )
-    .unwrap();
+    task_files(&dir, "# Tasks\n\n- [ ] T01 a\n- [ ] T02 b\n- [ ] T09 c\n");
     let trigger = "ask:243-T09-third-round";
     std::fs::write(
         dir.join("arbiter.jsonl"),

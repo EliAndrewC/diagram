@@ -7,20 +7,14 @@ fn a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept() {
     use crate::ci::fixtures::{put, scratch};
     let dir = scratch("change-kind-lines");
     let root = dir.path();
-    put(
-        root,
-        "specs/open/features/477-x/tasks.md",
+    crate::ci::fixtures::task_files(
+        &root.join("specs/open/features/477-x"),
         "# x\n- [ ] T05 [kind: speed/map] open\n  - [ ] T9 nested\n",
     );
     put(
         root,
         "specs/open/features/477-x/tasks-done.md",
         "- [x] T6 done\n",
-    );
-    put(
-        root,
-        "specs/open/features/477-x/tasks/001.md",
-        "- [ ] T7 rolled\n",
     );
     put(
         root,
@@ -32,17 +26,19 @@ fn a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept() {
         "specs/open/features/477-x/archive/tasks-done/002-T1-T2.md",
         "- [x] T1 [kind: local/map] again\n- [x] T2 untagged\n",
     );
-    put(
-        root,
-        "specs/open/features/4770-y/tasks.md",
+    crate::ci::fixtures::task_files(
+        &root.join("specs/open/features/4770-y"),
         "- [ ] T8 another feature\n",
     );
     let read = super::lines(root, "477");
     let keys: Vec<&str> = read.keys().map(String::as_str).collect();
-    assert_eq!(keys, ["T1", "T2", "T5", "T6", "T7"]);
+    assert_eq!(keys, ["T1", "T2", "T5", "T6"]);
     assert_eq!(read["T1"], "- [x] T1 [kind: local/map] again");
     assert_eq!(read["T2"], "- [x] T2 [kind: docs/tooling] twice");
-    assert_eq!(read["T5"], "- [ ] T05 [kind: speed/map] open");
+    assert_eq!(
+        read["T5"],
+        "- [ ] T05 [kind: speed/map] [touches: none] open"
+    );
     assert!(super::lines(root, "999").is_empty());
 }
 
@@ -54,9 +50,8 @@ fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
     use crate::ci::fixtures::{put, scratch};
     let dir = scratch("change-kind-carried");
     let root = dir.path();
-    put(
-        root,
-        "specs/open/features/477-x/tasks.md",
+    crate::ci::fixtures::task_files(
+        &root.join("specs/open/features/477-x"),
         "- [ ] T4 untagged\n- [ ] T5 [kind: speed/map] x\n- [ ] T6 [kind: soon/x] bad\n",
     );
     put(

@@ -5,6 +5,7 @@ fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
     l7r_text::env::Rooted::with(root.to_path_buf(), &[])
 }
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::json;
@@ -27,9 +28,8 @@ fn feature(root: &Path) {
     );
     l7r_records::features::testkit::review(&root.join("specs/open/features/500-f"), &json!({"block_reviews": [{"blocks": ["### T1 a"], "verdict": "BLOCKED", "reviewed": "d", "decisions": []}, {"blocks": ["### T1 a"], "verdict": "CLEAR", "reviewed": "d", "decisions": []}]}).to_string());
     put(root, "specs/open/features/500-f/plan.md", "the plan");
-    put(
-        root,
-        "specs/open/features/500-f/tasks.md",
+    task_files(
+        &root.join("specs/open/features/500-f"),
         "# Tasks\n\n- [ ] T1 the plan's task\n",
     );
 }

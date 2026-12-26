@@ -2,6 +2,8 @@
 // of the feature names; a plain note stays; a note no letter is left for stays, and that is said.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 
 use std::path::Path;
@@ -70,7 +72,7 @@ fn a_note_is_marked_late_only_against_a_hand_in_s_commit_that_holds_the_box() {
     std::fs::create_dir_all(&root).unwrap();
     crate::tests::held_at(&root);
     let commit = |tasks: &str| {
-        put(&d, "tasks.md", tasks);
+        tasks_as_lines(&d, tasks);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "x"]);
         git(&root, &["rev-parse", "HEAD"])
@@ -110,7 +112,7 @@ fn a_late_note_of_a_task_that_is_a_file_becomes_a_file_beside_it() {
             "---\nid: F9001.T02\ntitle: two\ntype: Lane\n---\n\n{FOLDED}a lint\n{notes}\nWhy.\n"
         )
     };
-    put(&d, "tasks.md", "- [ ] T01 one\n");
+    task_files(&d, "- [ ] T01 one\n");
     put(
         &d,
         "tasks/F9001.T02.md",

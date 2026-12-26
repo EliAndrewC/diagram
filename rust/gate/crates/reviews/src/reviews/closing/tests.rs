@@ -1,6 +1,7 @@
 // The closing check's reasons on scratch trees: every branch and every error. The implementation check is a function handed in, so these
 // hand in stand-ins; its own answers are tested in the `claims` crate.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -193,7 +194,7 @@ fn a_feature_closed_before_the_report_existed_is_not_asked() {
         "closed/features/051-with",
         "open/features/052-open",
     ] {
-        put(&d, &format!("specs/{at}/tasks.md"), "- [x] T1\n");
+        task_files(&d.join(format!("specs/{at}")), "- [x] T1\n");
     }
     put(&d, "specs/closed/features/051-with/report.md", "r");
     // let off, the implementation check not asked

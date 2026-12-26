@@ -3,6 +3,7 @@
 // agent's own dispatches of agents whose briefs name none; a bare id that several features have, which the dispatch's prompt names with
 // its feature; and a repair's own lines already in its feature's log.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
@@ -42,30 +43,18 @@ fn line(id: &str, by: &str, task: &str, extra: &str) -> String {
 }
 
 fn world(d: &Path) {
-    put(
-        &d.join("specs/open/features/464-d/tasks.md"),
+    task_files(
+        &d.join("specs/open/features/464-d"),
         "- [ ] T03 x\n- [ ] T62 y\n",
     );
     put(
         &d.join("specs/open/features/463-c/tasks-done.md"),
         "- [x] T127 x\n- [x] T144 y\n",
     );
-    put(
-        &d.join("specs/open/features/462-e/tasks.md"),
-        "- [ ] T144 x\n",
-    );
-    put(
-        &d.join("specs/open/features/449-b/tasks.md"),
-        "- [ ] T144 x\n",
-    );
-    put(
-        &d.join("specs/open/features/474-f/tasks.md"),
-        "- [ ] T24 x\n",
-    );
-    put(
-        &d.join("specs/open/features/475-g/tasks.md"),
-        "- [ ] T01 x\n",
-    );
+    task_files(&d.join("specs/open/features/462-e"), "- [ ] T144 x\n");
+    task_files(&d.join("specs/open/features/449-b"), "- [ ] T144 x\n");
+    task_files(&d.join("specs/open/features/474-f"), "- [ ] T24 x\n");
+    task_files(&d.join("specs/open/features/475-g"), "- [ ] T01 x\n");
     put(
         &d.join(".git/l7r-lane/repairs.jsonl"),
         concat!(

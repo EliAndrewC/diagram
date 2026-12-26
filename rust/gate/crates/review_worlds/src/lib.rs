@@ -5,6 +5,7 @@ mod layout;
 
 pub use layout::{coordinator_of, name_coordinator};
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
@@ -357,7 +358,7 @@ pub fn feature(root: &Path, name: &str, tasks: &str) {
         &format!("specs/open/features/{name}/spec.md"),
         "# x\n\n**Status**: Draft\n",
     );
-    put(root, &format!("specs/open/features/{name}/tasks.md"), tasks);
+    task_files(&root.join(format!("specs/open/features/{name}")), tasks);
     put(
         root,
         ".tooling/feature.json",

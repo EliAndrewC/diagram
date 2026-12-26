@@ -3,6 +3,7 @@
 // section and every block outside a task's section would be refused though each landing task's own section is CLEAR. The tick is scoped the
 // same way.
 
+use l7r_gate_core::ci::fixtures::{relist, task_files};
 use std::path::{Path, PathBuf};
 
 use super::super::super::status::{judge_held, push_scope};
@@ -18,7 +19,7 @@ fn base_of(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf, String) {
     let plan = format!("# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## Summary\n\n- the baths of one house\n\n## T04 the drain\n\n- one drain a tub\n\n## T05 the bath\n\n{t05}\n\n## T06 the wells\n\n- a well by the kitchen\n");
     let dir = feature_at(&root, Some(&plan), None, "375-x");
     let boxes = "# Tasks\n\n- [x] T04 the drain\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &plan));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
@@ -47,12 +48,7 @@ fn base_of(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf, String) {
 
 // T05 ticked, and `plan` applied to plan.md, committed: the push's range from `base`. The rules the push refused on, each feature's.
 fn landed(root: &Path, dir: &Path, base: &str, plan: impl Fn(&str) -> String) -> Vec<String> {
-    let boxes = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
-    std::fs::write(
-        dir.join("tasks.md"),
-        boxes.replace("- [ ] T05", "- [x] T05"),
-    )
-    .unwrap();
+    relist(dir, "- [ ] T05", "- [x] T05");
     let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
     std::fs::write(dir.join("plan.md"), plan(&text)).unwrap();
     git(root, &["add", "-A"]);
@@ -150,8 +146,9 @@ fn a_range_s_base_is_its_merge_base_its_left_side_or_itself() {
 fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     let (_root, dir, _) = base_of(T05);
     let read = |f: &str| std::fs::read_to_string(dir.join(f)).unwrap();
+    let open = l7r_records::features::task_view::open_tasks(&dir);
     let (tasks, plan, review) = (
-        read("tasks.md"),
+        open,
         read("plan.md"),
         l7r_records::features::review_record::text(&dir).unwrap(),
     );
@@ -175,13 +172,8 @@ fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
 fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
     let moved = |map: &str| {
         let (root, dir, base) = base_of(T05);
-        let boxes = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
-        let ticked = "- [x] T06 the wells Withdrawn 2026-12-17: moved to 376 T01";
-        std::fs::write(
-            dir.join("tasks.md"),
-            boxes.replace("- [ ] T06 the wells", ticked),
-        )
-        .unwrap();
+        let ticked = "- [x] T06 [withdrawn: 2026-12-17: moved to 376 T01] the wells";
+        relist(&dir, "- [ ] T06 the wells", ticked);
         let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
         let cut = "\n## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
         std::fs::write(dir.join("plan.md"), text.replace(cut, "")).unwrap();

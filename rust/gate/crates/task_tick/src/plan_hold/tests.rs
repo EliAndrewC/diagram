@@ -1,6 +1,8 @@
 // A held feature's task: the hold read beside the pool, the engine task told from the sure non-engine one, and `HOLD_OK`.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use l7r_lane::pool_hold;
 
 use super::{engine_modules, holder, is_engine_task, refusal, task_lines};
@@ -43,7 +45,7 @@ fn the_engine_s_module_names_are_read_from_the_tree() {
 fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
     let dir = held_repo("lines");
     let d = root_of(&dir).join("specs/open/features/9001-x");
-    put(&d, "tasks.md", "- [ ] T01 a\n  one\n\ttwo\n  - [ ] sub\n- [ ] T02 b\n   - [x] T02 again\n- [ ] T03 c\nafter\n- [ ] T03 d\n");
+    tasks_as_lines(&d, "- [ ] T01 a\n  one\n\ttwo\n  - [ ] sub\n- [ ] T02 b\n   - [x] T02 again\n- [ ] T03 c\nafter\n- [ ] T03 d\n");
     assert_eq!(task_lines(&d, "T01").unwrap(), "- [ ] T01 a\n  one\n\ttwo");
     assert_eq!(task_lines(&d, "T02").unwrap(), "   - [x] T02 again");
     assert_eq!(task_lines(&d, "T03").unwrap(), "- [ ] T03 c");
@@ -59,7 +61,7 @@ fn an_engine_task_is_one_not_sure_to_be_outside_the_engine() {
     put(&tree, "map-data/knots.py", "");
     let d = tree.join("specs/open/features/9001-x");
     let engine = |tasks: &str, section: Option<&str>| {
-        put(&d, "tasks.md", tasks);
+        task_files(&d, tasks);
         is_engine_task(&tree, &d, "T01", section).unwrap()
     };
     assert!(engine("- [ ] T02 x\n", None), "a task not found is unsure");
@@ -85,11 +87,7 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
     let tree = root_of(&dir);
     let d = tree.join("specs/open/features/9001-x");
     let ask = |task: &str, ok: &str| refusal(&tree, &d, task, None, ok).unwrap();
-    put(
-        &d,
-        "tasks.md",
-        "- [ ] T01 edit scripts/x\n- [ ] T02 edit map-data/y\n",
-    );
+    task_files(&d, "- [ ] T01 edit scripts/x\n- [ ] T02 edit map-data/y\n");
     put(
         &d,
         "spec.md",
@@ -100,9 +98,8 @@ fn a_held_feature_refuses_an_engine_task_and_admits_another_with_a_reason() {
         "specs/open/features/9003-holder/spec.md",
         "**Status**: In progress\n",
     );
-    put(
-        &tree,
-        "specs/open/features/9003-holder/tasks.md",
+    task_files(
+        &tree.join("specs/open/features/9003-holder"),
         "- [ ] T01 a\n",
     );
     assert_eq!(ask("T01", ""), "", "a spec's words hold nothing");

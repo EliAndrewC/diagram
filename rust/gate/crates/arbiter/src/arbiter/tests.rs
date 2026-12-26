@@ -1,3 +1,4 @@
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 // A root carrying an empty environment, so that a test never reads the session's exports.
@@ -859,9 +860,9 @@ fn a_spec_owes_its_verdict_but_where_the_review_gate_exempts_it() {
     }
     // a question for the GM gives it his box alone, which plans nothing (523 T56)
     let boxed = "# Tasks\n\n- [ ] GM review (make gm-reviewed F=1) [lands-open]\n";
-    std::fs::write(d.join("tasks.md"), boxed).unwrap();
+    task_files(&d, boxed);
     assert!(!spec_owes(d));
-    std::fs::write(d.join("tasks.md"), "# Tasks\n").unwrap();
+    task_files(&d, "# Tasks\n");
     assert!(spec_owes(d));
     // a brief of the dropped trial form (502 T20) owes it as any spec does, still running
     std::fs::write(

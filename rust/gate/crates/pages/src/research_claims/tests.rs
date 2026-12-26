@@ -1,6 +1,7 @@
 // The claims sheet over a scratch checkout and its tree: what is live, a claim recorded or refused, a release, the sweep of closed features,
 // and every refusal and raise of the command.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use super::{
@@ -39,17 +40,9 @@ fn world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     };
     l7r_text::builder_pool::write(&mirror.join(".git"), &[coordinator]).unwrap();
     let top = mirror.join(".worktrees/me");
-    put(
-        &mirror,
-        "specs/open/features/376-done/tasks.md",
-        "- [x] T1\n",
-    );
-    put(&top, "specs/open/features/377-open/tasks.md", "- [ ] T1\n");
-    put(
-        &top,
-        "specs/open/features/378-closed/tasks.md",
-        "- [x] T1\n",
-    );
+    task_files(&mirror.join("specs/open/features/376-done"), "- [x] T1\n");
+    task_files(&top.join("specs/open/features/377-open"), "- [ ] T1\n");
+    task_files(&top.join("specs/open/features/378-closed"), "- [x] T1\n");
     put(&top, "specs/open/features/379-file", "");
     put(&top, "specs/notes.md", "");
     put(&top, "scripts/gates/l7r-gate.sh", "#!/bin/sh\n");

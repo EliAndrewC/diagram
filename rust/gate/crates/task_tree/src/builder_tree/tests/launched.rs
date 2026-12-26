@@ -1,9 +1,8 @@
 // A free tree that a launched builder still works in is not handed out. A builder whose task was withdrawn can live on in its freed
 // tree for some minutes, and a second one launched there would be refused for it each time.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
-
-use l7r_gate_core::ci::fixtures::put;
 
 use super::{common_of, env, layout_world, pool_of, words};
 use crate::builder_tree::{pool, run};
@@ -92,9 +91,11 @@ fn a_busy_light_tree_does_not_hold_back_a_new_one() {
     let mut e = env(&dir);
     e.lights = 2;
     let tasks = "# Tasks\n\n- [ ] T02 [kind: docs/tooling] a guide\n- [ ] T03 [kind: docs/tooling] another\n";
-    put(
-        &pool(&root).unwrap().clone,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &pool(&root)
+            .unwrap()
+            .clone
+            .join("specs/open/features/9001-x"),
         tasks,
     );
     let light1 = dir.join("repo/.worktrees/light1");

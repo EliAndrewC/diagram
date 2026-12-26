@@ -3,6 +3,7 @@
 // commit's `Occasion:` line - answering the delta.
 
 use super::*;
+use l7r_gate_core::ci::fixtures::{relist, task_files};
 
 // A Rust stage outside the drawing code `redrawn` reads: the seat's gap, a test module beside it, and a compound's layout.
 const SEAT: &str = "// the seat\nconst GAP_FT: f64 = 7.0;\n\npub fn seat(n: usize) -> f64 {\n    n as f64 * GAP_FT\n}\n\n\
@@ -274,15 +275,13 @@ fn only_a_line_naming_the_started_task_answers_the_delta() {
         "// the dike",
         "// the dike's face",
     );
-    swap(
-        &r,
-        "specs/open/features/444-w/tasks.md",
+    relist(
+        &r.join("specs/open/features/444-w"),
         "- [ ] T17",
         "- [x] T17",
     );
-    swap(
-        &r,
-        "specs/open/features/451-t/tasks.md",
+    relist(
+        &r.join("specs/open/features/451-t"),
         "- [ ] T26",
         "- [x] T26",
     );
@@ -431,7 +430,7 @@ fn a_moved_feature_s_declarations_are_the_base_s() {
     gits(&r, "git add -A");
     assert_eq!(check_declared(&r), None);
     let more = format!("{old}- new-form: elsewhere - T236: new\n");
-    put(&r, &format!("{new}/tasks.md"), &more);
+    task_files(&r.join(new), &more);
     let refusal = check_declared(&r).unwrap();
     assert!(refusal.contains("`elsewhere`"), "{refusal}");
     assert!(!refusal.contains("`nowhere`"), "{refusal}");
@@ -745,11 +744,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     commit(&r, "base");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
-    put(
-        &r,
-        "specs/open/features/449-r/tasks.md",
-        "- [ ] T236 the strip\n- [ ] T239 the seat\n\n## Occasions\n\n- none: T236 - the strip's gap\n",
-    );
+    task_files(&r.join("specs/open/features/449-r"), "- [ ] T236 the strip\n- [ ] T239 the seat\n\n## Occasions\n\n- none: T236 - the strip's gap\n");
     let verify = |bundle: &str| {
         let env = Rooted::with(&*r, &[("L7R_VERIFY_STARTED", bundle)]);
         let args = [
@@ -775,9 +770,8 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     assert!(verify("").1.contains(none));
     assert_eq!(verify("449 T236"), (0, String::new()));
     // another active feature's tasks, the mark's or not, are passed over for the bundle's
-    put(
-        &r,
-        "specs/open/features/300-o/tasks.md",
+    task_files(
+        &r.join("specs/open/features/300-o"),
         "- [ ] T1 another builder's\n",
     );
     gits(&r, "git add specs/open/features/300-o");
@@ -800,9 +794,8 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     started(&r, "451-t", "T90");
     assert!(verify("999 T1").1.contains(none));
     // a task ticked at the base is refused as the mark's is
-    put(
-        &r,
-        "specs/open/features/449-r/tasks.md",
+    task_files(
+        &r.join("specs/open/features/449-r"),
         "- [x] T236 the strip\n- [ ] T239 the seat\n",
     );
     commit(&r, "ticked");

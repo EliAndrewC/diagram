@@ -2,6 +2,7 @@
 // tasks filed under it named, back in the ranking); setting it lifts a pause and the listed tasks' holds; refused for a bad `FOLLOW=`, words
 // naming no task, a knob that does not read, and outside a repository; unwritable, said.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_lane::pool_hold;
 
 use super::{ended, run, Words};
@@ -266,7 +267,7 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
 // The fixture's tasks file with each task's kind tag: T01 structural, T02 a local fix, T03 none.
 fn kinded(root: &std::path::Path) {
     let tasks = "# Tasks\n\n- [ ] T01 [kind: structural/tooling] the first\n- [ ] T02 [kind: local/tooling] the second\n- [ ] T03 physical\n";
-    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), tasks).unwrap();
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
 }
 
 // A listed task's depth is its kind's (`change_kind::follow`), the system-wide knob's only for a task with no kind, a task's own `:<n>`

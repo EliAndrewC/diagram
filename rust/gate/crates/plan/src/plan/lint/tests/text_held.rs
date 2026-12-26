@@ -2,6 +2,7 @@
 // bundle's item 4, a wrapped quotation, a count with words before its noun, a number joined to a letter or a hyphen in item 4 and a
 // multiple after a bare "to".
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use super::super::{decide_findings, decide_refusal, has_label};
@@ -57,11 +58,7 @@ fn a_measurement_s_label_is_its_word_date_and_method_together() {
 fn a_task_line_s_fault_is_placed_in_the_file_holding_it() {
     let dir = scratch("t56-task-place");
     std::fs::write(dir.join("request.md"), "words\n").unwrap();
-    std::fs::write(
-        dir.join("tasks.md"),
-        "# Tasks\n\n- [ ] T01 a (the GM: 'words that stand in the part')\n- [ ] T02 b (the GM: 'words that stand in the head')\n",
-    )
-    .unwrap();
+    task_files(&dir, "# Tasks\n\n- [ ] T01 a (the GM: 'words that stand in the part')\n- [ ] T02 b (the GM: 'words that stand in the head')\n");
     let section = "### T01, T02 (why)\n\nplain\n";
     let members = ["T01".to_owned(), "T02".to_owned()];
     let found = decide_findings(&dir, section, &members);
@@ -70,8 +67,8 @@ fn a_task_line_s_fault_is_placed_in_the_file_holding_it() {
         &told,
         &[
             "2 findings",
-            "\n  tasks.md:3: T01's line: 'words that stand in the part'",
-            "\n  tasks.md:4: T02's line: 'words that stand in the head'",
+            "\n  tasks/F1.T01.md:3: T01's line: 'words that stand in the part'",
+            "\n  tasks/F1.T02.md:3: T02's line: 'words that stand in the head'",
         ],
     );
     assert!(!told.contains("plan.md:"), "{told}");

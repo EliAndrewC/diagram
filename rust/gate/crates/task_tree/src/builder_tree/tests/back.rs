@@ -1,6 +1,7 @@
 // A light task turned back, its work kept at a ref and its tree freed, goes to a Rust builder, whose tree starts with that work. A
 // conflict is left for the builder, an apply that fails refuses the handout, and a task handed in since starts as usual.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git, put};
@@ -22,11 +23,7 @@ fn back(tag: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply) {
 fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply) {
     let (dir, root) = layout_world(tag);
     let p = pool(&root).unwrap();
-    put(
-        &p.clone,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a guide\n",
-    );
+    task_files(&p.clone.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a guide\n");
     put(&p.clone, "specs/task-map.tsv", map);
     let mut e = Env {
         develop: false,
@@ -250,9 +247,11 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
 // A world whose light task T01 holds light1, clean at its start: the tree, and the start's commit.
 fn lit(tag: &str) -> (Told, PathBuf, Env, PathBuf, String) {
     let (dir, root) = layout_world(tag);
-    put(
-        &pool(&root).unwrap().clone,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &pool(&root)
+            .unwrap()
+            .clone
+            .join("specs/open/features/9001-x"),
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n",
     );
     let mut e = Env {

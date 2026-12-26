@@ -1,5 +1,7 @@
 // The checks of a spec, each case written by breaking its rule.
 
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::{Path, PathBuf};
 
 use super::super::scratch;
@@ -26,7 +28,7 @@ fn feature(
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("spec.md"), spec).unwrap();
     if let Some(text) = tasks {
-        std::fs::write(dir.join("tasks.md"), text).unwrap();
+        task_files(&dir, text);
     }
     if let Some(text) = research {
         std::fs::write(dir.join("research.md"), text).unwrap();
@@ -257,10 +259,15 @@ fn a_criterion_under_a_sub_heading_counts() {
 #[test]
 fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
     let (_dir, dir) = feature("## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n", Some("- [ ] T01 carried by the claims gate (385 FR-013) and feature 385's FR-014, F385 FR-015 (FR-001)\n- [ ] T02 bare (FR-013)\n"), None);
-    let (spec, tasks) = (dir.join("spec.md"), dir.join("tasks.md"));
-    let got = check_stale_tasks(&spec, &defined(&read(&spec)), &tasks, &read(&tasks));
+    let spec = dir.join("spec.md");
+    let stale = |id: &str| {
+        let task = dir.join(format!("tasks/F999.{id}.md"));
+        check_stale_tasks(&spec, &defined(&read(&spec)), &task, &read(&task))
+    };
+    assert_eq!(stale("T01"), Vec::<String>::new());
+    let got = stale("T02");
     assert_eq!(got.len(), 1);
-    assert!(got[0].contains(":2: cites FR-013") && got[0].contains("spec.md does not define"));
+    assert!(got[0].contains(":3: cites FR-013") && got[0].contains("spec.md does not define"));
 }
 
 // A line and a task's own file of one id are two tasks to every reader, the file open or closed: 528's T92 stood so and no check named it.
@@ -268,7 +275,8 @@ fn check_4_a_task_citing_a_lost_id_and_another_feature_s_requirement() {
 #[test]
 fn check_7_a_line_and_a_task_s_own_file_of_one_id() {
     let line = "- [ ] T92 a figure\n      research: rendering\n";
-    let (_dir, dir) = feature(GOOD, Some(line), None);
+    let (_dir, dir) = feature(GOOD, None, None);
+    tasks_as_lines(&dir, line);
     let named = || -> Vec<String> {
         let found = lint(&dir, &dir).into_iter();
         found.filter(|b| b.contains(" is taken (")).collect()
@@ -294,12 +302,10 @@ fn check_7_a_line_and_a_task_s_own_file_of_one_id() {
 // Asserts SPEC_WORKING_FILES_WHOLE.task_id_on_one_line.
 #[test]
 fn check_7_a_task_id_taken_twice() {
-    let (_dir, dir) = feature(
-        GOOD,
-        Some(
-            "- [ ] T93 a figure\n      research: rendering\n- [x] T94 a page\n- [ ] T93 a carry\n",
-        ),
-        None,
+    let (_dir, dir) = feature(GOOD, None, None);
+    tasks_as_lines(
+        &dir,
+        "- [ ] T93 a figure\n      research: rendering\n- [x] T94 a page\n- [ ] T93 a carry\n",
     );
     let got = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert!(
@@ -316,11 +322,10 @@ fn check_7_a_task_id_taken_twice() {
         .any(|b| b.contains("tasks-done.md:1: cites FR-404")));
     // split into parts, each part is linted as tasks-done.md is, and an id filed again is taken there too
     l7r_records::features::archive::fold(&dir, true).unwrap();
-    std::fs::write(
-        dir.join("tasks.md"),
+    tasks_as_lines(
+        &dir,
         "- [ ] T93 a figure\n      research: rendering\n- [ ] T95 again\n",
-    )
-    .unwrap();
+    );
     let split = lint(&dir, &dir);
     let part = "archive/tasks-done/001-T95-T95.md:3: ";
     assert!(split
@@ -330,31 +335,19 @@ fn check_7_a_task_id_taken_twice() {
         .iter()
         .any(|b| b.contains(&format!("{part}task id T95 is taken"))));
     std::fs::remove_dir_all(dir.join("archive")).unwrap();
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T93 a figure\n- [ ] T93a its half\n",
-    )
-    .unwrap();
+    tasks_as_lines(&dir, "- [ ] T93 a figure\n- [ ] T93a its half\n");
     assert_eq!(
         check_duplicate_tasks(&texts(&[dir.join("tasks.md")])),
         Vec::<String>::new()
     );
     // T076 and T76 are one id
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [x] T076 a unit\n- [ ] T76 a follow-up\n",
-    )
-    .unwrap();
+    tasks_as_lines(&dir, "- [x] T076 a unit\n- [ ] T76 a follow-up\n");
     let widths = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert_eq!(widths.len(), 1);
     assert!(widths[0].contains(":2: task id T76 is taken (line 1, as T076)"));
     // the same box twice is a carry's copy, not a second filing: named so, and no `make task-add` advised
     let boxed = "- [ ] T27 claims: two decisions\n      research: rendering\n";
-    std::fs::write(
-        dir.join("tasks.md"),
-        format!("{boxed}- [ ] T25 a page\n{boxed}"),
-    )
-    .unwrap();
+    tasks_as_lines(&dir, format!("{boxed}- [ ] T25 a page\n{boxed}"));
     let laid = check_duplicate_tasks(&texts(&[dir.join("tasks.md")]));
     assert!(laid[0].contains(":4: task id T27 is taken (line 1) - the same box twice: a carry (a pick or merge) laid it again"), "{laid:?}");
     assert!(!laid[0].contains("task-add"), "{laid:?}");
@@ -372,10 +365,10 @@ fn check_10_an_open_line_s_waits_clause_no_tool_can_read() {
         .filter(|b| b.contains("(waits:"))
         .collect();
     assert_eq!(bad.len(), 2, "{bad:?}");
-    let trailing = bad[1].contains("tasks.md:5: T05's `(waits: T01 soon)`");
+    let trailing = bad[1].contains("tasks/F999.T05.md:1: T05's `(waits: T01 soon)`");
     assert!(trailing, "{bad:?}");
     for said in [
-        "tasks.md:2: T02's `(waits: T01 soon)`",
+        "tasks/F999.T02.md:1: T02's `(waits: T01 soon)`",
         "(waits: T1, T3-T5 land)",
     ] {
         assert!(bad[0].contains(said), "{said}: {bad:?}");
@@ -461,9 +454,8 @@ fn the_multiset_of_what_a_push_introduced() {
 fn a_landed_spec_is_judged_on_what_the_push_introduces() {
     let root = scratch("landed");
     let dir = root.join("specs/open/features/200-landed");
-    put(
-        &root,
-        "specs/open/features/200-landed/tasks.md",
+    task_files(
+        &root.join("specs/open/features/200-landed"),
         "- [x] T01 do the thing (FR-001)\n",
     );
     put(&root, "specs/open/features/200-landed/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-002** Old, named by nothing.\n");
@@ -511,9 +503,8 @@ fn a_landed_spec_is_judged_on_what_the_push_introduces() {
 fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
     let root = scratch("spec-lint-hand-in");
     let spec = "specs/open/features/200-landed/spec.md";
-    put(
-        &root,
-        "specs/open/features/200-landed/tasks.md",
+    task_files(
+        &root.join("specs/open/features/200-landed"),
         "- [x] T01 do the thing (FR-001)\n",
     );
     put(
@@ -530,7 +521,8 @@ fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
         put(&root, spec, &(text + line));
     };
     grow("\n**FR-003** Staged, named by nothing.\n");
-    git(&root, &["commit", "-qam", "another task's staged batch"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "another task's staged batch"]);
     let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     let args = owned(&["--delta", &root.display().to_string()]);
     let at = || l7r_gate_core::delta_base::with(base.trim(), || cli(&args));
@@ -549,9 +541,8 @@ fn at_a_hand_in_a_spec_is_judged_on_what_the_work_introduces() {
 fn a_delta_narrowed_to_one_feature_judges_its_every_changed_file() {
     let root = scratch("spec-lint-one");
     for n in ["200-ours", "201-other"] {
-        put(
-            &root,
-            &format!("specs/open/features/{n}/tasks.md"),
+        task_files(
+            &root.join(format!("specs/open/features/{n}")),
             "- [ ] T01 do the thing (FR-001)\n",
         );
         put(&root, &format!("specs/open/features/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
@@ -657,9 +648,8 @@ fn a_lint_reads_each_file_once_flat_and_split() {
 fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     let root = scratch("spec-lint-touched");
     for n in ["200-ours", "201-other"] {
-        put(
-            &root,
-            &format!("specs/open/features/{n}/tasks.md"),
+        task_files(
+            &root.join(format!("specs/open/features/{n}")),
             "- [ ] T01 do the thing (FR-001)\n",
         );
         put(&root, &format!("specs/open/features/{n}/spec.md"), "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
@@ -676,9 +666,8 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
     let top = root.display().to_string();
     let at = |args: &[&str]| l7r_gate_core::delta_base::with(base.trim(), || cli(&owned(args)));
     // the work edits only ours' tasks.md: its research.md is not the work's
-    put(
-        &root,
-        "specs/open/features/200-ours/tasks.md",
+    task_files(
+        &root.join("specs/open/features/200-ours"),
         "- [ ] T01 do the thing (FR-001)\n- [ ] T02 another (FR-001)\n",
     );
     assert_eq!(at(&["--touched", &top]).code, 0);
@@ -713,9 +702,8 @@ fn touched_judges_the_whole_of_each_spec_file_the_work_touches() {
 #[test]
 fn touched_subtracts_what_develop_already_holds() {
     let root = scratch("spec-lint-touched-main");
-    put(
-        &root,
-        "specs/open/features/200-ours/tasks.md",
+    task_files(
+        &root.join("specs/open/features/200-ours"),
         "- [ ] T01 do the thing (FR-001)\n",
     );
     put(&root, "specs/open/features/200-ours/spec.md", "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n\n**Approved**: the GM, 2026-10-10, \"please file it then\"\n");
@@ -730,7 +718,8 @@ fn touched_subtracts_what_develop_already_holds() {
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let figure = "# R\n\nThe gate ran 40 s.\n";
     put(&root, "specs/open/features/200-ours/research.md", figure);
-    git(&root, &["commit", "-qam", "develop, its figure unlabeled"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "develop, its figure unlabeled"]);
     git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
     let top = root.display().to_string();
     let touched = || cli(&owned(&["--touched", &top]));
@@ -958,7 +947,7 @@ fn check_2_reaches_the_whole_tree_from_the_new_layout() {
     let root = scratch("spec-lint-new-layout");
     let home = "specs/open/features/999-a-feature";
     put(&root, &format!("{home}/spec.md"), GOOD);
-    put(&root, &format!("{home}/tasks.md"), TASK);
+    task_files(&root.join(home), TASK);
     put(
         &root,
         &format!("{home}/research.md"),
@@ -980,7 +969,7 @@ fn a_moved_feature_is_judged_against_the_folder_it_left() {
     let root = scratch("spec-lint-moved");
     let spec = "# x\n\n## Functional requirements\n\n**FR-001** A thing.\n\n**FR-002** Old, named by nothing.\n";
     put(&root, "specs/open/features/200-ours/spec.md", spec);
-    put(&root, "specs/open/features/200-ours/tasks.md", TASK);
+    task_files(&root.join("specs/open/features/200-ours"), TASK);
     let withdrawn = "# R\n\nWITHDRAWN: the 22 ft clearance\n";
     put(&root, "specs/open/features/200-ours/research.md", withdrawn);
     put(

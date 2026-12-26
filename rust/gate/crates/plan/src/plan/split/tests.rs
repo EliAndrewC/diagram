@@ -1,5 +1,6 @@
 // `plan split` over scratch features: a closed feature's finished sections moved, its review left whole, its report cut; an open feature's open section left; a rerun moves nothing.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use serde_json::{json, Value};
@@ -42,11 +43,10 @@ fn read(dir: &std::path::Path, name: &str) -> String {
 fn a_closed_feature_s_split_moves_its_sections_cuts_its_report_and_leaves_its_review() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), Some(&record()), "451-x");
-    std::fs::write(
-        dir.join("tasks.md"),
+    task_files(
+        &dir,
         "# tasks\n\n- [x] T04 four\n- [x] T05 five\n- [x] T06 six\n- [x] T07 seven\n",
-    )
-    .unwrap();
+    );
     let mut report = String::from(
         "# Feature report - 451-x\n\n## Small\n\n- one\n\n## Rows\n\n| task | n |\n|---|---|\n",
     );
@@ -86,7 +86,7 @@ fn a_closed_feature_s_split_moves_its_sections_cuts_its_report_and_leaves_its_re
 fn an_open_feature_keeps_its_open_section_and_a_failed_part_is_named() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), None, "451-x");
-    std::fs::write(dir.join("tasks.md"), "- [x] T05 five\n- [ ] T06 six\n").unwrap();
+    task_files(&dir, "- [x] T05 five\n- [ ] T06 six\n");
     std::fs::write(dir.join("report.md"), "# small\n").unwrap();
     assert_eq!(run(&root, &["split", "451"]).code, 0);
     assert!(read(&dir, "plan.md").contains("### T06 part B"));
@@ -107,7 +107,7 @@ fn a_heading_s_example_ids_hold_no_section_back() {
     let root = repo();
     let plan = "### T05 (`T=\"T1,T2\"` read as one task)\n\nfive\n";
     let dir = feature_at(&root, Some(plan), None, "375-x");
-    std::fs::write(dir.join("tasks.md"), "- [x] T05 five\n- [ ] T06 six\n").unwrap();
+    task_files(&dir, "- [x] T05 five\n- [ ] T06 six\n");
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", plan));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,

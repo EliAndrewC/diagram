@@ -4,6 +4,7 @@
 
 use super::super::tick_gate;
 use super::{current, feature_at, repo, run, write_json, PLAN_TASKS};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
@@ -14,7 +15,7 @@ fn a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section() {
     let template = PLAN_TASKS.replace("## T06 the wells", "## T06 (<why: the finding>)");
     let dir = feature_at(&root, Some(&template), None, "375-x");
     let boxes = "# Tasks\n\n- [x] T04 the drain\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &template));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,

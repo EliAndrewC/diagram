@@ -1,5 +1,6 @@
 // The wait a builder writes in its own task's file, over the file `staging` holds.
 
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{asked, with, written};
@@ -39,7 +40,7 @@ fn the_wait_is_written_in_the_file_staging_holds() {
     let p = crate::builder_tree::pool(&root).unwrap();
     let was = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let more = format!("{was}- [ ] T10 the first\n- [ ] T12 a line alone\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &more);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &more);
     let at = "specs/open/features/9001-x/tasks/F9001.T11.md";
     let own = "---\nid: F9001.T11\ntitle: the second\ntype: Lane\n---\n\nWhy.\n";
     put(&root, at, own);

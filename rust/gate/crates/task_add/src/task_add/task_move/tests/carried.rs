@@ -354,6 +354,7 @@ fn a_general_feature_s_tasks_become_standalone_but_a_held_one() {
     let env = super::super::super::tests::env_of(&[]);
     let cli = || super::super::cli_with(&words(&["9001", "standalone"]), &root, &env);
     let d = root.join("specs/open/features/9001-x");
+    l7r_gate_core::ci::fixtures::task_files(&d, "# Tasks\n");
     for (t, title) in [
         ("T07", "seven, after T08"),
         ("T08", "eight"),

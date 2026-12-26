@@ -1,6 +1,7 @@
 // SC-009 (feature 498): a claim, a hold, a release and a change of the order write nothing that git keeps, for a feature's task and for
 // a standalone one. HEAD is compared beside the status: a command that commits what it writes leaves the status clean.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -25,9 +26,8 @@ fn kept(root: &Path) -> String {
 #[test]
 fn a_claim_a_hold_a_release_and_a_new_order_leave_git_as_it_was() {
     let (dir, root) = layout_world("status-out-of-git");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 the reader misreads a quoted path\n",
     );
     let own = "---\nid: S2\ntitle: a bath\ntype: Lane\nkind: local/tooling\n---\n\nWhy.\n";

@@ -1,5 +1,6 @@
 // The bundle of a scratch clone's hour: its events, transcripts and guard log, and the command line.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 use std::process::Command;
 
@@ -238,9 +239,8 @@ fn clone_with_an_hour(r: &Path) -> (PathBuf, Env) {
         .map(|i| format!("- [ ] T{i:02}\n"))
         .collect::<Vec<_>>()
         .concat();
-    put(
-        &root,
-        "specs/open/features/9-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9-x"),
         &format!("- [x] T99\n{open}"),
     );
     let home = r.join("home");

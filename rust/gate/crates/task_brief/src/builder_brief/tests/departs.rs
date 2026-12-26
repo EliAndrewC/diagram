@@ -2,6 +2,7 @@
 // and the refusal says how a pick that waits is quieted.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_text::builder_pool;
 
 use super::{common_of, env, pool_of, run, words, world};
@@ -14,9 +15,8 @@ use crate::builder_tree::Env;
 #[test]
 fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let (dir, root) = world("brief-departs");
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
     put(
@@ -28,7 +28,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
     let brief = |e: &Env, t: &str, f: &str| run(&words(&[t, f, "fix"]), &root, e, "");
     let no = brief(&e, "T01", "9001");
     assert_eq!(no.code, 2);
-    let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now, two words or more>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9002 T05\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
+    let said = "builder-brief: refused - 9001 T01 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9002 T05 (feature 9002 (all: every builder it can use)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T05 F=9002 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now: 2+ words, 8+ characters>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9002 T05\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
     assert_eq!(no.stderr, said);
     // a departure clears as its pick is taken, so the runner tries it again
     assert!(!l7r_lane_facts::builder_brief::stands(&no.stderr));
@@ -113,9 +113,8 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
 #[test]
 fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     let (dir, root) = world("brief-departs-waits");
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
     put(
@@ -126,7 +125,7 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     let e = env(&dir);
     let brief = |t: &str, f: &str| run(&words(&[t, f, "fix"]), &root, &e, "");
     let no = brief("T01", "9001").stderr;
-    let quiet = "Or, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now, two words or more>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9002 T05\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
+    let quiet = "Or, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01 past 9002 T05: <why that pick cannot run now: 2+ words, 8+ characters>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9002 T05\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01 first of all: make prioritize T=T01 F=9001\n";
     assert!(no.ends_with(quiet), "{no}");
     // the command run, the pick is held on the question with its line as it was, and the next is named
     let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05?\"}\n";
@@ -150,9 +149,8 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
 #[test]
 fn a_bundle_s_brief_is_asked_member_by_member() {
     let (dir, root) = world("brief-bundle-departs");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 the plain work\n- [ ] T02 [bugfix] the pick\n- [ ] T03 [bugfix] another\n",
     );
     put(
@@ -164,7 +162,7 @@ fn a_bundle_s_brief_is_asked_member_by_member() {
     let brief = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
     let no = brief("T01,T03");
     assert_eq!(no.code, 2, "{}", no.stderr);
-    let said = "builder-brief: refused - 9001 T01,T03 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9001 T02 (class bugfix first, then feature 9001 (share)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T02 F=9001 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01,T03 past 9001 T02: <why that pick cannot run now, two words or more>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9001 T02\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01,T03 first of all: make prioritize T=T01,T03 F=9001\n";
+    let said = "builder-brief: refused - 9001 T01,T03 departs from the scheduling policy (docs/settings/builder-policy.txt, FR-011): its pick is 9001 T02 (class bugfix first, then feature 9001 (share)), and 9001 T01 ranks below it (feature 9001 (share)). Brief it instead:\n  make builder-brief T=T02 F=9001 KIND=fix\nOr, where the pick cannot be worked yet for a reason the tool cannot see: SCHED_OK=\"9001 T01,T03 past 9001 T02: <why that pick cannot run now: 2+ words, 8+ characters>\"; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"9001 T02\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"\nTo put 9001 T01,T03 first of all: make prioritize T=T01,T03 F=9001\n";
     assert_eq!(no.stderr, said);
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
     let one = brief("T03");
@@ -183,7 +181,7 @@ fn a_dated_task_first_in_the_priority_is_the_pick_only_once_its_time_has_come() 
     for (time, waits) in [("2999-01-01T00:00Z", true), ("2026-01-01T00:00Z", false)] {
         let (dir, root) = world("brief-departs-dated");
         let tasks = format!("- [ ] T05 [kind: mechanism/tooling] (waits: {time}) counted first\n- [ ] T06 the next of it\n");
-        put(&root, "specs/open/features/9002-y/tasks.md", &tasks);
+        task_files(&root.join("specs/open/features/9002-y"), &tasks);
         let common = common_of(&root);
         let record = "9002 all note=the GM, 2026-11-28, a test's words\n";
         put(&common, "pool-features.txt", record);

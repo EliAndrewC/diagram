@@ -1,6 +1,7 @@
 // The filings kept on the real `git`, `make`, `sh` and `flock`: one whole filing on them, which also holds what `held.rs` says of the
 // fixture's quick to the real one, and the filings made at once, whose wait for the real lock is the thing tested.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
@@ -160,11 +161,7 @@ fn two_trees_filing_at_once_never_get_one_id() {
         "specs/open/features/9001-x/spec.md",
         "# X\n\n**Status**: Open\n",
     );
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     landed(&root);
     let other = tree(&root, "b1");
     for args in [&[][..], &["9001"]] {
@@ -208,7 +205,7 @@ fn two_trees_filing_at_once_never_get_one_id() {
     assert_eq!(free("S8").unwrap_err(), format!("S8 is taken at refs/heads/staging ({STANDALONE}/S8.md): an id is never given twice (498 D2)"));
     assert!(free("F9001.T01")
         .unwrap_err()
-        .contains("is taken in this tree (specs/open/features/9001-x/tasks.md)"));
+        .contains("is taken in this tree (specs/open/features/9001-x/tasks/"));
     put(&root, "specs/closed/standalone-tasks/S9.md", "x");
     assert!(free("S9").unwrap_err().contains("found twice"));
 }
@@ -220,13 +217,12 @@ fn the_quick_held_in_memory_answers_as_the_real_one() {
     let asked = |root: &Path| {
         put(root, "early-red", "");
         let tasks = "- [ ] T01 FR-4x\n- [ ] T02 cite FR-401 and FR-402\n- [ ] T03 FR-403, FR-4\n";
-        put(root, "specs/open/features/9001-x/tasks.md", tasks);
+        task_files(&root.join("specs/open/features/9001-x"), tasks);
         let listed = lines(root).unwrap();
         let red = run(root, &listed);
         std::fs::remove_file(root.join("early-red")).unwrap();
-        put(
-            root,
-            "specs/open/features/9001-x/tasks.md",
+        task_files(
+            &root.join("specs/open/features/9001-x"),
             "- [ ] T01 clean\n",
         );
         (listed.clone(), red, run(root, &listed))

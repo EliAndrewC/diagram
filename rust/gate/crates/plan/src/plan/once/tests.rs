@@ -24,7 +24,7 @@ const TICKED: &str = "# Tasks done\n\n- [x] T01 the gate\n";
 fn changed(root: &Path) -> std::path::PathBuf {
     let review = json!({"blocks": {"### T04 (the shed)": {"sha256": "0", "verdict": "CLEAR", "text": "### T04 (the shed)\n"}}, "tasks": {}});
     let dir = feature_at(root, Some(PLAN), Some(&review), "375-x");
-    std::fs::write(dir.join("tasks.md"), BOXES).unwrap();
+    l7r_gate_core::ci::fixtures::task_files(&dir, BOXES);
     std::fs::write(dir.join("spec.md"), "# spec\n\n**FR-001** a bath.\n").unwrap();
     std::fs::write(dir.join("plan-done.md"), DONE).unwrap();
     std::fs::write(dir.join("tasks-done.md"), TICKED).unwrap();

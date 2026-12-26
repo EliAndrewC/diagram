@@ -2,6 +2,7 @@
 // `staging`, so a filing is briefable at once - `develop` red or not yet promoted. A task the clone holds that `staging` does not
 // is refused as not yet filed, naming `make file-staged`.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{env, pool_of, run, words, world, TASKS};
@@ -17,7 +18,7 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed in the clone\n      research: rendering\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(
         (said.code, said.stdout.as_str()),
@@ -25,7 +26,7 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
         "{}",
         said.stdout
     );
-    assert!(said.stderr.contains("builder-brief: refused - T50 is in the clone's specs/open/features/9001-x/tasks.md but not on refs/heads/staging"), "{}", said.stderr);
+    assert!(said.stderr.contains("builder-brief: refused - T50 is in the clone's specs/open/features/9001-x/tasks/F9001.T50.md but not on refs/heads/staging"), "{}", said.stderr);
     assert!(
         said.stderr.contains("make file-staged MSG=\"<subject>\""),
         "{}",
@@ -41,7 +42,8 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
     );
     assert!(pool_of(&root).is_empty());
     // filed and promoted: both hold it, and it is briefed with no line saying where to read it
-    git(&root, &["commit", "-qam", "T50 filed"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
@@ -63,14 +65,15 @@ fn a_filing_made_while_develop_is_red_is_briefed_from_staging_at_once() {
     // develop held at the fixture's commit, as a red snapshot leaves it
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed while develop is red\n      research: rendering\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
-    git(&root, &["commit", "-qam", "T50 filed"]);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("git show refs/heads/staging:specs/open/features/9001-x/tasks.md"),
+            .contains("git show refs/heads/staging:specs/open/features/9001-x/tasks/F9001.T50.md"),
         "{}",
         said.stdout
     );
@@ -91,8 +94,9 @@ fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_re
     e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 [blocking] staging is red\n      research: rendering\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
-    git(&root, &["commit", "-qam", "T50 filed"]);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "T50 filed"]);
     let tip = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &tip]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
@@ -124,8 +128,9 @@ fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wai
     e.develop = true;
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed onto staging\n      research: rendering\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
-    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "file-staged: T50 filed"]);
     let tip = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &tip]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
@@ -150,8 +155,9 @@ fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_
     e.staged = true;
     e.develop = true;
     let filed = format!("{TASKS}- [ ] T50 filed and promoted\n      research: rendering\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
-    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "file-staged: T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     // no develop: no refusal for the line, whatever the handout then says
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
@@ -173,14 +179,16 @@ fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is
     e.develop = true;
     let filed =
         format!("{TASKS}- [ ] T50 make lane-eject's refusal reworded\n      research: rendering\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
-    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "file-staged: T50 filed"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     // the hand-in on staging alone: the clone (the tree on main) lacks it
     git(&root, &["checkout", "-q", "--detach"]);
     let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap();
     put(&root, "Makefile", &format!("{makefile}lane-eject:\n"));
-    git(&root, &["commit", "-qam", "477 T146: make lane-eject"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "477 T146: make lane-eject"]);
     let tip = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", STAGING, &tip]);
     git(&root, &["checkout", "-q", "main"]);
@@ -218,14 +226,16 @@ fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
     git(&root, &["checkout", "-q", "--detach"]);
     let makefile = std::fs::read_to_string(root.join("Makefile")).unwrap();
     put(&root, "Makefile", &format!("{makefile}lane-eject:\n"));
-    git(&root, &["commit", "-qam", "477 T146: make lane-eject"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "477 T146: make lane-eject"]);
     let built = git(&root, &["rev-parse", "HEAD"]);
     let filed = format!(
         "{TASKS}- [ ] T50 make lane-eject's refusal reworded ({})\n      research: rendering\n",
         &built[..10]
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
-    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "file-staged: T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(&root, &["checkout", "-q", "main"]);
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
@@ -289,8 +299,9 @@ fn a_light_task_whose_wait_the_tools_build_lacks_is_refused_and_no_tree_taken() 
     e.develop = true;
     let filed =
         format!("{TASKS}- [ ] T50 [kind: docs/tooling] the moves\n      research: rendering\n");
-    put(&root, "specs/open/features/9001-x/tasks.md", &filed);
-    git(&root, &["commit", "-qam", "file-staged: T50 filed"]);
+    task_files(&root.join("specs/open/features/9001-x"), &filed);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "file-staged: T50 filed"]);
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     git(&root, &["checkout", "-q", "--detach"]);
     put(&root, "scripts/x.sh", "moved\n");

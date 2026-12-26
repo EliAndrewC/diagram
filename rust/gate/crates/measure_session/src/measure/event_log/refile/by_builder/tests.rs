@@ -4,6 +4,7 @@
 // reading names another feature, and a session with no `subagents` directory. A dry run writes nothing, a second run changes nothing, and
 // the plain re-file (no `--by-builder`) re-tasks none.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
@@ -62,14 +63,11 @@ const LOG: &str = concat!(
 );
 
 fn world(d: &Path) -> std::path::PathBuf {
-    put(
-        &d.join("specs/open/features/449-b/tasks.md"),
+    task_files(
+        &d.join("specs/open/features/449-b"),
         "- [ ] T300 a\n- [ ] T312 b\n- [ ] T313 c\n- [ ] T317 d\n",
     );
-    put(
-        &d.join("specs/open/features/451-a/tasks.md"),
-        "- [ ] T26 y\n",
-    );
+    task_files(&d.join("specs/open/features/451-a"), "- [ ] T26 y\n");
     put(
         &d.join(".git/task-starts.jsonl"),
         concat!(

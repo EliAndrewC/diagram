@@ -1,5 +1,6 @@
 // What a closing feature lets go: its open tasks that only look something up, where nothing else stands open.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -11,6 +12,7 @@ use l7r_gate_core::ci::fixtures::put;
 // A feature 9001 whose tasks are the files `(id, header)`, with the GM's box open.
 fn feature(root: &Path, tasks: &[(&str, &str)]) -> PathBuf {
     let d = root.join("specs/open/features/9001-x");
+    task_files(&d, "# Tasks\n");
     for (id, header) in tasks {
         let text =
             format!("---\nid: F9001.{id}\ntitle: {id}\n{header}---\n\n### {id} (why)\n\nIt.\n");
@@ -88,7 +90,7 @@ fn a_box_with_no_id_keeps_them_all() {
     let dir = crate::held::repo("lookups-no-id");
     let root = root_of(&dir);
     let d = feature(&root, &[("T07", BUILD), ("T08", LOOKUP)]);
-    put(&d, "tasks.md", "# Tasks\n\n- [ ] a step by hand\n");
+    task_files(&d, "# Tasks\n\n- [ ] a step by hand\n");
     let went = let_go(&root, "9001", &["T07".to_owned()], &env_of(&[]));
     assert_eq!(went, Ok(None));
 }

@@ -1,6 +1,7 @@
 // `make procedure-take` brings `staging`'s tip into the close-out's tree where it lacks the task's hand-in, the tree's uncommitted
 // edit kept, and names a commit carrying the task that `staging` lacks.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use super::super::tests::{ended, feature_at, git, repo, run, told};
@@ -139,11 +140,7 @@ fn procedure_take_passes_the_tree_held_for_the_close_out_task_alone() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
     let own = l7r_records::procedure::close_out::title("375", "T06", "SOME_RULE");
-    std::fs::write(
-        dir.join("tasks.md"),
-        format!("- [ ] T06 a conversion\n- [ ] T07 {own}\n"),
-    )
-    .unwrap();
+    task_files(&dir, format!("- [ ] T06 a conversion\n- [ ] T07 {own}\n"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "base"]);
     git(&root, &["branch", "staging"]);

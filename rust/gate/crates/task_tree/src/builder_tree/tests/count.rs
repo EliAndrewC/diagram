@@ -6,6 +6,7 @@ use super::{common_of, env, pool_of, words};
 use crate::builder_tree::run;
 use crate::told::layout_world;
 use crate::world::{append, owe, runner_knob};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // Asserts MEASURED_MAX_BUILDERS.refused_at_count.
 #[test]
@@ -237,11 +238,7 @@ fn a_light_task_s_owed_repair_takes_a_light_tree_past_the_light_count() {
     let (dir, root) = layout_world("pool-count-light");
     let mut e = env(&dir);
     (e.builders, e.lights) = (1, 1);
-    l7r_gate_core::ci::fixtures::put(
-        &crate::builder_tree::pool(&root).unwrap().clone,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] another\n",
-    );
+    task_files(&crate::builder_tree::pool(&root).unwrap().clone.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] another\n");
     let take = |t: &str| run(&words(&["take", t, "9001"]), &root, &e);
     assert_eq!(take("T01").code, 0);
     assert_eq!(take("T02").code, 2);

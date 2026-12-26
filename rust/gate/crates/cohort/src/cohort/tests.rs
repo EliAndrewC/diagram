@@ -1,6 +1,7 @@
 // The landing cohort, the seeds' standing and the seed report, on real repositories. Some tests here are parts of one story, kept
 // apart because each test must end within a tenth of a second and every git question takes part of it.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
@@ -642,7 +643,7 @@ fn a_cohort_with_a_newly_failing_seed_owes_part_b_and_a_fit_failure_the_room_tab
         "## A. x\n\n1. a\n\n## B. y\n\n1. b\n",
     );
     put(&root, "specs/open/features/999-x/plan.md", "## T01 x\n");
-    put(&root, "specs/open/features/999-x/tasks.md", "- [ ] T01 x\n");
+    task_files(&root.join("specs/open/features/999-x"), "- [ ] T01 x\n");
     put(&root, "scripts/gates/room_table.json", &json!({"rows": [{"knob": "grow_gap", "where": "w", "value": 5, "label": "GUESS", "measures": "m", "ceiling": "c", "band": "grows"}]}).to_string());
     commit(
         &root,

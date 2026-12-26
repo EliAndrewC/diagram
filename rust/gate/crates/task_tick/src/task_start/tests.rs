@@ -2,6 +2,8 @@
 // task's hold cleared.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 
 use super::{cli, cli_with, task_block};
 use crate::tests::{env_of, held_repo, root_of};
@@ -77,11 +79,7 @@ fn a_held_feature_s_task_is_refused_and_a_raise_keeps_what_was_printed() {
         "specs/open/features/9003-y/spec.md",
         "**Status**: In progress\n",
     );
-    put(
-        &root,
-        "specs/open/features/9003-y/tasks.md",
-        "- [ ] T01 a\n",
-    );
+    task_files(&root.join("specs/open/features/9003-y"), "- [ ] T01 a\n");
     let held = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(held.code, 2);
     assert!(held
@@ -120,11 +118,7 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
         "map-data/frame.py",
         "def stage_water_frame(x):\n    return x\n",
     );
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n",
-    );
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
     let said = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
@@ -139,9 +133,8 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
     assert_eq!(other.code, 0);
     assert!(!root.join(".git/phase-sources.json").exists());
     // the sources' raise after the mark: what was printed is kept
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    tasks_as_lines(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 x\n      phase: water_frame\n      old-code: /abs\n",
     );
     let raised = cli_with(&words(&["9001", "T01"]), &root, &env);
@@ -204,16 +197,12 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
     // a `[perf]` quoted in the prose of T01 marks nothing, T02's tag after its id does
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 the first, a [perf] tag quoted\n- [ ] T02 [perf] the faster gate\n- [x] T09 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 the first, a [perf] tag quoted\n- [ ] T02 [perf] the faster gate\n- [x] T09 done\n");
     let refused = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(refused.code, 2, "{}", refused.stdout);
     assert!(
         refused.stderr.contains(
-            "9001-x T01 ranks below the scheduling policy's pick, 9001 T02 (T02 [perf] the faster gate)"
+            "9001-x T01 ranks below the scheduling policy's pick, 9001 T02 (T02 [perf] [touches: none] the faster gate)"
         ),
         "{}",
         refused.stderr
@@ -228,7 +217,7 @@ fn a_task_that_is_not_performance_work_waits_for_an_open_one() {
     assert!(
         refused
             .stderr
-            .contains("SCHED_OK=\"9001 T01 past 9001 T02: <why that pick cannot run now, two words or more>\" make task-start F=9001 T=T01. To put 9001 T01 first of all: make prioritize T=T01 F=9001"),
+            .contains("SCHED_OK=\"9001 T01 past 9001 T02: <why that pick cannot run now: 2+ words, 8+ characters>\" make task-start F=9001 T=T01. To put 9001 T01 first of all: make prioritize T=T01 F=9001"),
         "{}",
         refused.stderr
     );
@@ -289,9 +278,8 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
         "specs/open/features/9002-y/spec.md",
         "**Status**: In progress\n",
     );
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9002-y"),
         "- [ ] T05 [perf] split the suite\n",
     );
     put(
@@ -340,11 +328,7 @@ fn a_parked_stage_s_task_is_refused_until_the_gm_s_words_resume_it() {
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
     put(&root, "rust/parked/src/homesteads.rs", "");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T30 phase: homesteads - every household seated\n- [ ] T31 [perf] the faster gate\n- [ ] T29 phase: seat - the seat\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T30 phase: homesteads - every household seated\n- [ ] T31 [perf] the faster gate\n- [ ] T29 phase: seat - the seat\n");
     // the stop comes first: no PERF_LATER_OK is asked of a parked stage's task
     let refused = cli_with(&words(&["9001", "T30"]), &root, &env);
     let err = refused.stderr.as_str();
@@ -403,9 +387,8 @@ fn a_resume_the_record_cannot_keep_is_raised_naming_the_record() {
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     put(&root, "rust/parked/src/homesteads.rs", "");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T30 phase: homesteads - every household seated\n",
     );
     // the record's path is a directory, so its append fails
@@ -437,15 +420,14 @@ fn a_start_below_the_scheduling_policy_s_class_pick_is_refused_naming_it() {
     let root = root_of(&dir);
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n",
     );
     let refused = cli_with(&words(&["9001", "T01"]), &root, &env);
     assert_eq!(refused.code, 2, "{}", refused.stdout);
     let err = refused.stderr.as_str();
-    let named = err.contains("9001 T02 (T02 [bugfix] the wrong count)");
+    let named = err.contains("9001 T02 (T02 [bugfix] [touches: none] the wrong count)");
     assert!(named, "{err}");
     assert!(err.contains("class bugfix first"), "{err}");
     assert!(err.contains("make task-start F=9001 T=T02"), "{err}");
@@ -475,7 +457,7 @@ fn a_start_of_the_task_its_own_tree_is_held_for_is_not_ranked_again() {
     let tree = root.to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_TREE", &tree)]);
     let boxes = "- [ ] T01 the plain one\n- [ ] T02 [bugfix] the wrong count\n- [ ] T03 another\n";
-    put(&root, "specs/open/features/9001-x/tasks.md", boxes);
+    task_files(&root.join("specs/open/features/9001-x"), boxes);
     let common = root.join(".git");
     let hold = |at: &str, feature: &str, tasks: &[&str]| {
         let held = Tree {

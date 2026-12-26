@@ -6,6 +6,7 @@ use super::super::{refresh_work, refs_reached, refs_stand, regenerate_refs, ASKE
 use super::layouts::new_ident;
 use super::{ident, GOOD};
 use crate::checks::tests::{based, commit, git, held as repo, put};
+use l7r_gate_core::ci::fixtures::task_files;
 
 fn refs(root: &std::path::Path, name: &str) -> String {
     std::fs::read_to_string(root.join(format!("{DIR}/{name}/refs.json"))).unwrap()
@@ -242,11 +243,7 @@ fn a_change_under_specs_touches_an_ident_only_by_a_path_its_own_files_name() {
         "His words: specs/open/features/495-x/request.md.\n",
     );
     regenerate_refs(&root, &["SECOND_RULE"]).unwrap();
-    put(
-        &root,
-        "specs/open/features/495-x/tasks.md",
-        "under NEW_RULE\n",
-    );
+    task_files(&root.join("specs/open/features/495-x"), "under NEW_RULE\n");
     commit(&root);
     let mut written = None;
     let asked = greps(|| {
@@ -327,9 +324,8 @@ fn a_move_shares_an_ident_with_the_work_only_where_it_touches_one_the_work_does(
     put(&root, "docs/a.md", "held by NEW_RULE.\n");
     put(&root, "docs/b.md", "and SECOND_RULE.\n");
     put(&root, "docs/c.md", "NEW_RULE again.\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T02 NEW_RULE\n",
     );
     commit(&root);
@@ -475,7 +471,7 @@ fn a_hand_in_s_lists_told_from_its_base_are_what_the_whole_tree_says() {
         "# PROCESS: THIRD_RULE.first, THIRD_RULE.second\n  # PROCESS: NEW_RULE\necho\n",
     );
     put(&root, "rust/gate/tool.rs", "// PROCESS: SECOND_RULE\n");
-    put(&root, "specs/open/1-a/tasks.md", "NEW_RULE\n");
+    task_files(&root.join("specs/open/1-a"), "NEW_RULE\n");
     put(
         &root,
         &path("NEW_RULE"),

@@ -2,6 +2,7 @@
 // a task lands no code, and the checklist takes the place of a plan review.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::own_file::{file, refused, KIND};
 use super::questions::{laid, text};
@@ -20,7 +21,7 @@ const BLOCK: &str = "### T02 Filing checklist (in place of the plan review)\n\n1
 // What filing `title` with `env` says, and the tasks and plan it leaves; `section` a file to file it with, "" for none.
 fn filed(title: &str, env: &[(&str, &str)], section: &str) -> (crate::Reply, String, String) {
     let (_dir, root) = quick_repo("task-add-checklist");
-    put(&root, "specs/open/features/9001-x/tasks.md", "# Tasks\n");
+    task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n");
     let own = "---\nid: F9001.T01\ntitle: open\ntype: Lane\nresearch: rendering\n---\n";
     put(&root, "specs/open/features/9001-x/tasks/F9001.T01.md", own);
     put(&root, "specs/open/features/9001-x/plan.md", "");

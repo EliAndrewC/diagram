@@ -1,5 +1,7 @@
 // Plans and open tasks rolled over into parts are read whole by the tick, and each change is made in the part that holds it.
 
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -23,9 +25,8 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
         let _ = write!(plan, "## T{n} the task\n\n- {}\n\n", "a word ".repeat(285));
     }
     put(&root, "specs/open/features/9001-x/plan.md", &plan);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 host\n- [ ] T05 absorbed\n",
     );
     let sec = l7r_os::plan_text::task_sections(&plan)
@@ -59,9 +60,8 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
     let d = root.join("specs/open/features/9001-x");
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    tasks_as_lines(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 one\n- [ ] T02 two\n",
     );
     let text = "---\nid: F9001.T07\ntitle: seven\ntype: Lane\n---\n\nWhy.\n";

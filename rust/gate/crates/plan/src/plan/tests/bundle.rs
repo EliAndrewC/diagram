@@ -1,6 +1,7 @@
 // A bundle's one plan section: `make decide T=a,b,c` reads it and prints one MODE 4 dispatch judging every task in it, its one verdict is
 // recorded under each task, and the tick, `plan decided` and the builder-stop guard read it as each task's.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::super::tick_gate;
@@ -13,7 +14,7 @@ const BOXES: &str =
 fn bundle_feature(plan: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
-    std::fs::write(dir.join("tasks.md"), BOXES).unwrap();
+    task_files(&dir, BOXES);
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     (root, dir)
 }

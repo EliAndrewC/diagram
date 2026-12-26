@@ -1,6 +1,7 @@
 // Every reason the tick refuses: the plan gate unescaped, a spec waiting on an open feature, an open tooling fix, several together, and a
 // "landed" note over work not on main.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
@@ -46,18 +47,16 @@ fn a_spec_that_waits_on_an_open_feature_refuses() {
         "specs/open/features/9003-other/spec.md",
         "**Status**: In progress\n",
     );
-    put(
-        &root,
-        "specs/open/features/9003-other/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9003-other"),
         "- [ ] T01 a\n",
     );
     assert_eq!(
         waits(&root, &d).unwrap(),
         "9001-x waits on feature 9003 (9003-other), which is still open - its spec says `**Waits on**: 9003`; take its tasks once that one has closed"
     );
-    put(
-        &root,
-        "specs/open/features/9003-other/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9003-other"),
         "- [x] T01 a\n",
     );
     put(
@@ -100,6 +99,7 @@ fn every_refusal_is_said_together_numbered() {
     );
     assert_eq!(message, "");
     // no plan, no tasks: nothing but the fix
+    std::fs::remove_dir_all(d.join("tasks")).unwrap();
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(d.join("tasks.md")).unwrap();
     let (fix, _) = refusal(&ask(&root, &d, "T03", "n"), true, false).unwrap();

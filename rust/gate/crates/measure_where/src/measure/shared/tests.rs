@@ -1,6 +1,7 @@
 // The names shared with the reports above: a time as text, a tick read from a task list's history, the `SINCE=last` marker, the samples'
 // files, and the category a run, an agent or a turn is booked to.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 
@@ -64,7 +65,7 @@ fn the_samples_files_are_listed_oldest_first() {
 fn a_tick_is_a_box_that_left_the_open_list_with_its_done_line() {
     let d = crate::checks::scratch("shared-ticks");
     let commit = |at: &str, open: &str, done: &str| {
-        put(&d, "specs/open/features/451-x/tasks.md", open);
+        task_files(&d.join("specs/open/features/451-x"), open);
         put(&d, "specs/open/features/451-x/tasks-done.md", done);
         git_at(&d, at, &["add", "-A"]);
         git_at(&d, at, &["commit", "-q", "-m", "x"]);

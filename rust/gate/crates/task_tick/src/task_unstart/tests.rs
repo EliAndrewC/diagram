@@ -2,6 +2,7 @@
 // its start as no start; another tree's mark, no mark and a bundle's member refused.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_records::features::marks;
 
 use super::cli;
@@ -126,7 +127,7 @@ fn another_tree_s_mark_is_refused_and_a_phase_hold_is_lifted() {
         "map-data/frame.py",
         "def stage_water_frame(x):\n    return x\n",
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 the frame\n      phase: water_frame\n      old-code: scripts/*.py\n- [ ] T02 other\n");
     assert_eq!(start(&words(&["9001", "T01"]), &root, &env).code, 0);
     assert!(common.join("phase-sources.json").exists());
     let phase = cli(&words(&["9001", "T01"]), &root);

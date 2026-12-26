@@ -3,6 +3,7 @@
 // for a hand-in mixing it with a default task). Once `make procedure-close` writes its row the tick passes it.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::{checks, refusal::Section};
@@ -20,9 +21,8 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n",
     );
     put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
@@ -61,9 +61,8 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n",
     );
     put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
@@ -102,9 +101,8 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n- [ ] T08 left open\n",
     );
     let stub = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
@@ -153,9 +151,8 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     let dir = held_repo("procedure-also");
     let root = root_of(&dir);
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n- [ ] T08 d\n- [ ] T09 e\n- [x] T10 f\n",
     );
     let stub = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
@@ -197,9 +194,8 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
         l7r_records::features::tasks::all_text(&root.join("specs/open/features/9001-x")).unwrap();
     assert!(text.contains("built inside T06"), "{text}");
     // the carried task's own section filled: refused after its host's tick, the host ticked
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T08 [procedure: conv] d\n- [ ] T09 e\n",
     );
     let rows = json!({"tasks": {"T06": {"verdict": "CLEAR", "as": "procedure"}, "T08": {"verdict": "CLEAR", "as": "procedure"}}});
@@ -224,9 +220,8 @@ fn make_tick_of_a_conversion_ticks_its_close_out_task_after_it() {
         put(&root, &format!("docs/process/procedures/{name}.md"), "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
     }
     let own = l7r_records::procedure::close_out::title("9001", "T06", "X_Y");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         &format!("- [ ] T06 [procedure: conv] b\n- [ ] T07 {own}\n- [ ] T08 d\n"),
     );
     let row = json!({"verdict": "CLEAR", "as": "procedure"});
@@ -254,11 +249,7 @@ fn a_task_s_unanswered_questions_hold_its_tick_at_every_tier() {
     let dir = held_repo("questions-tick");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T06 b\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T06 b\n");
     let list = "# plan\n\n### T06 Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: Yes.\n";
     put(&root, "specs/open/features/9001-x/plan.md", list);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);

@@ -7,6 +7,7 @@ use super::super::DIR;
 use super::layouts::new_ident;
 use super::{cite, ident, run, GOOD};
 use crate::checks::tests::{commit, held as repo, put};
+use l7r_gate_core::ci::fixtures::task_files;
 
 const GUARD: &str = "rust/guard/src/guards/some_hooks.rs";
 
@@ -55,10 +56,9 @@ fn each_id_its_citing_code_and_tests_name_and_its_history_does_not_is_listed() {
         "docs/process/loop.md",
         &format!("{}477 T1\n", cite("<!--", "NEW_RULE -->")),
     );
-    put(
-        &root,
-        "specs/open/features/461-some-feature/tasks.md",
-        "- [x] T148 the wait widened\n      to files\n- [ ] T255 open\n",
+    task_files(
+        &root.join("specs/open/features/461-some-feature"),
+        "- [x] T148 the wait widened to files\n- [ ] T255 open\n",
     );
     // the uncited ident is no citer of this one
     ident(&root, "OTHER_RULE", GOOD);
@@ -71,8 +71,8 @@ fn each_id_its_citing_code_and_tests_name_and_its_history_does_not_is_listed() {
         out.stdout,
         format!(
             "check-process-idents: NEW_RULE: 5 task id(s) its citing code names that {DIR}/NEW_RULE/history.md does not, of 6 named there (1 in history.md) - weigh each that changed a rule in an entry, call the rest no change in the source notes (history_on_change); read 3 file(s), left out 3: Makefile, docs/process/loop.md, scripts/make/x.mk\n\
-             - 461 T148 ({GUARD}): specs/open/features/461-some-feature/tasks.md: - [x] T148 the wait widened to files\n\
-             - 461 T255 ({GUARD}): specs/open/features/461-some-feature/tasks.md: - [ ] T255 open\n\
+             - 461 T148 ({GUARD}): specs/open/features/461-some-feature/tasks/closed/F461.T148.md: - [x] T148 [touches: none] the wait widened to files verify: DONE.\n\
+             - 461 T255 ({GUARD}): specs/open/features/461-some-feature/tasks/F461.T255.md: - [ ] T255 [touches: none] open\n\
              - 464 T84 ({GUARD}, rust/guard/src/guards/some_hooks/tests.rs): no task line found\n\
              - 481 T9 (rust/guard/src/guards/some_hooks/tests.rs): no task line found\n\
              - 481 T10 (rust/guard/src/guards/some_hooks/tests/more.rs): no task line found\n"

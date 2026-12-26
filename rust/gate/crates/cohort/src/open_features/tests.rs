@@ -1,6 +1,7 @@
 // `l7r-gate open-features` over scratch trees: every flag, the report's groupings, a session clone left unread, the check's two
 // refusals and the work budget's view.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, SystemTime};
 
@@ -32,19 +33,14 @@ fn tree(root: &Path) {
         "specs/open/features/2-planned/spec.md",
         "# Planned\n**Affects**: every tier\n",
     );
-    put(
-        root,
-        "specs/open/features/2-planned/tasks.md",
-        "- [ ] T1 a\n",
-    );
+    task_files(&root.join("specs/open/features/2-planned"), "- [ ] T1 a\n");
     put(
         root,
         "specs/open/features/3-going/spec.md",
         "# Going\n**Affects**: town\n",
     );
-    put(
-        root,
-        "specs/open/features/3-going/tasks.md",
+    task_files(
+        &root.join("specs/open/features/3-going"),
         "- [x] T1 a\n- [ ] T2 b\n- [ ] T3 c\n",
     );
     put(
@@ -57,19 +53,14 @@ fn tree(root: &Path) {
         "specs/open/features/4-done/spec.md",
         "# Done\n**Status**: Done (2026-10-10)\n",
     );
-    put(
-        root,
-        "specs/open/features/5-ticked/tasks.md",
-        "- [x] T1 a\n",
-    );
+    task_files(&root.join("specs/open/features/5-ticked"), "- [x] T1 a\n");
     put(
         root,
         "specs/open/features/6-review/spec.md",
         "# Review\n**Affects**: tooling\n",
     );
-    put(
-        root,
-        "specs/open/features/6-review/tasks.md",
+    task_files(
+        &root.join("specs/open/features/6-review"),
         "- [x] T1 a\n- [ ] GM review\n",
     );
     put(
@@ -106,7 +97,7 @@ fn the_report_groups_the_open_by_stage_and_lists_the_closed() {
         .contains("PLANNED (1)\n  affects hamlet (1)\n    2-planned"));
     assert!(by.stdout.contains("  affects village (1)\n    380-village"));
     let bare = scratch("todo-bare");
-    put(&bare, "specs/open/features/9-x/tasks.md", "- [ ] T1\n");
+    task_files(&bare.join("specs/open/features/9-x"), "- [ ] T1\n");
     let by = run(&bare, &["--root", &bare.to_string_lossy(), "--by-affects"]);
     assert!(by
         .stdout
@@ -140,7 +131,7 @@ fn the_check_names_the_missing_tags_and_the_features_outside_their_placeholder()
     let dir = repo("todo-check");
     let root = dir.to_string_lossy().into_owned();
     assert_eq!(run(&dir, &["--root", &root, "--check"]).code, 0);
-    put(&dir, "specs/open/features/7-x/tasks.md", "- [ ] T1\n");
+    task_files(&dir.join("specs/open/features/7-x"), "- [ ] T1\n");
     // no vocabulary: nothing to check
     assert_eq!(run(&dir, &["--root", &root, "--check"]).code, 0);
     tree(&dir);
@@ -201,7 +192,7 @@ fn the_single_answers_come_first_in_mains_order() {
     let held = run(&dir, &["--holding", &at, "--check", "--state", &at]);
     assert_eq!(
         held.stdout,
-        "T2 b  <- the active task (make task-start), open: hand it in with make builder-done F=3 T=T2\n"
+        "T2 [touches: none] b  <- the active task (make task-start), open: hand it in with make builder-done F=3 T=T2\n"
     );
     assert_eq!(run(&dir, &["--closed-by-status", &at]).stdout, "no\n");
     let done = dir
@@ -276,7 +267,7 @@ fn clone(dir: &Path, name: &str, hours: u64) -> PathBuf {
     git(&c, &["config", "user.email", "t@t"]);
     git(&c, &["config", "user.name", "t"]);
     tree(&c);
-    put(&c, "specs/open/features/4-done/tasks.md", "- [x] T1\n");
+    task_files(&c.join("specs/open/features/4-done"), "- [x] T1\n");
     commit(&c, "x", "x\n");
     git(&c, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     put(&c, ".git/l7r-events/f.jsonl", "{}\n");
@@ -313,9 +304,8 @@ fn layout(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
     };
     l7r_text::builder_pool::write(&common, &[entry]).unwrap();
     tree(&coordinator);
-    put(
-        &coordinator,
-        "specs/open/features/4-done/tasks.md",
+    task_files(
+        &coordinator.join("specs/open/features/4-done"),
         "- [x] T1\n",
     );
     (world, checkout, coordinator)
@@ -327,9 +317,8 @@ fn layout(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf, PathBuf) {
 fn a_session_clone_holding_a_feature_differently_is_not_read() {
     let (_world, checkout, root) = layout("todo-clones");
     let b = clone(&checkout, "b", 1);
-    put(
-        &b,
-        "specs/open/features/3-going/tasks.md",
+    task_files(
+        &b.join("specs/open/features/3-going"),
         "- [x] T1\n- [x] T2\n- [x] T3\n",
     );
     put(
@@ -337,9 +326,8 @@ fn a_session_clone_holding_a_feature_differently_is_not_read() {
         "specs/open/features/4-done/spec.md",
         "# Done\n**Status**: Implemented\n",
     );
-    put(
-        &b,
-        "specs/open/features/4-done/tasks.md",
+    task_files(
+        &b.join("specs/open/features/4-done"),
         "- [x] T1\n- [ ] T2 reopened\n",
     );
     let r = run(&root, &["--root", &root.to_string_lossy(), "--all"]);
@@ -360,11 +348,7 @@ fn a_session_clone_holding_a_feature_differently_is_not_read() {
 #[test]
 fn feature_444s_row_carries_the_work_budgets_view() {
     let dir = repo("todo-444");
-    put(
-        &dir,
-        "specs/open/features/444-hamlet/tasks.md",
-        "- [ ] T1\n",
-    );
+    task_files(&dir.join("specs/open/features/444-hamlet"), "- [ ] T1\n");
     let root = dir.to_string_lossy().into_owned();
     let r = run(&dir, &["--root", &root]);
     assert!(r.stdout.contains(
@@ -534,9 +518,8 @@ fn a_gm_box_feature_owing_its_close_check_lists_in_progress_saying_what_it_owes(
             "# It\n**Affects**: tooling\n",
         );
         put(&dir, &format!("specs/open/features/{name}/report.md"), "r");
-        put(
-            &dir,
-            &format!("specs/open/features/{name}/tasks.md"),
+        task_files(
+            &dir.join(format!("specs/open/features/{name}")),
             "- [x] T1 a\n- [ ] GM review (make gm-reviewed F=7) [lands-open]\n",
         );
     }
@@ -602,7 +585,7 @@ fn the_check_names_a_moved_feature_where_it_stands() {
         "specs/open/features/8-y/spec.md",
         "# Y\n**Affects**: castles\n",
     );
-    put(&dir, "specs/open/features/8-y/tasks.md", "- [ ] T1\n");
+    task_files(&dir.join("specs/open/features/8-y"), "- [ ] T1\n");
     let r = run(&dir, &["--root", &root, "--check"]);
     assert_eq!(r.code, 1);
     assert!(

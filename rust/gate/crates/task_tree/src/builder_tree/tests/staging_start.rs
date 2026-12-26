@@ -3,6 +3,7 @@
 // the commits they repair. A close-out's fix round starts there too, on what its close-out filed. Any other task still starts at
 // `develop`.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{commit, git};
@@ -36,7 +37,7 @@ fn filed(root: &Path, parent: &str, tasks: &str) -> String {
     let head = git(root, &["rev-parse", "HEAD"]);
     git(root, &["checkout", "-q", "--detach", parent]);
     std::fs::create_dir_all(root.join("specs/open/features/9001-x")).unwrap();
-    std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), tasks).unwrap();
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
     commit(root, "scripts/staged.py", "staged = 1\n");
     let sha = git(root, &["rev-parse", "HEAD"]);
     git(root, &["update-ref", STAGING, &sha]);

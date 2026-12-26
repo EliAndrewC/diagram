@@ -1,5 +1,6 @@
 // The glyph hour on scratch repositories: the active feature, its start and reopening, the landing mark, the batch.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::super::readings::tests::{stub, HAMLET};
@@ -301,13 +302,9 @@ mod e2e {
     fn a_reopening_is_read_from_the_history_once_and_kept_by_its_newest_commit() {
         let r = real_repo("reopen");
         assert_eq!(last_reopening(&r, "900-x", 0.0), None, "no commit to it");
-        put(&r, "specs/open/features/900-x/tasks.md", "- [x] T1\n");
+        task_files(&r.join("specs/open/features/900-x"), "- [x] T1\n");
         commit(&r, "closed");
-        put(
-            &r,
-            "specs/open/features/900-x/tasks.md",
-            "- [x] T1\n- [ ] T2\n",
-        );
+        task_files(&r.join("specs/open/features/900-x"), "- [x] T1\n- [ ] T2\n");
         commit(&r, "reopened");
         let older = r#"{"900-x": {"reopened": {"key": "an older commit", "at": 1}}}"#;
         put(&r, ".git/glyph-clock.json", older);

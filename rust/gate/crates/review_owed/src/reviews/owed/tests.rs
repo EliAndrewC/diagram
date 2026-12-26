@@ -1,6 +1,7 @@
 // What a delta owes, on scratch repositories: detected occasions, declared ones, the dedupe, the refusal for undeclared code, the
 // command line.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::json;
@@ -447,15 +448,13 @@ fn a_feature_declares_its_occasions() {
     // the lines the base already had were judged when they landed
     commit(&r, "declared");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
-    put(
-        &r,
-        "specs/open/features/900-x/tasks.md",
+    task_files(
+        &r.join("specs/open/features/900-x"),
         &(OCCASIONS.to_owned() + "\n## Occasions\n\n- gm-fix: other\n"),
     );
     assert!(owed_slugs(&r).is_empty());
-    put(
-        &r,
-        "specs/open/features/900-x/tasks.md",
+    task_files(
+        &r.join("specs/open/features/900-x"),
         &OCCASIONS.replace("- gm-fix: m", "- gm-fix: m - again"),
     );
     assert_eq!(owed_slugs(&r), ["fix-check--m"]);
@@ -487,9 +486,8 @@ fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
     put(&r, "specs/open/features/903-notasks/x.md", "x");
     commit(&r, "features");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
-    put(
-        &r,
-        "specs/open/features/902-open/tasks.md",
+    task_files(
+        &r.join("specs/open/features/902-open"),
         "- [ ] T1\n\n## Occasions\n\n- gm-fix: m - open\n",
     );
     // the pointer names a closed feature, a later record written into its folder is no work of it
@@ -509,9 +507,8 @@ fn the_active_features_are_the_open_pointer_and_the_touched_unlanded_ones() {
         "declared gm-fix (specs/open/features/902-open): open"
     );
     // the pointer, open, declares; a pointer that is not JSON names none
-    put(
-        &r,
-        "specs/open/features/901-landed/tasks.md",
+    task_files(
+        &r.join("specs/open/features/901-landed"),
         "- [ ] T2\n\n## Occasions\n\n- new-tier: m\n",
     );
     assert_eq!(owed_slugs(&r).len(), 2);

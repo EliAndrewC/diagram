@@ -2,6 +2,8 @@
 // and a second filing is refused.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use l7r_gate_reviews::reviews::tier_review::{self, Change};
 
 use super::{has_word, line, named, refusal};
@@ -36,7 +38,7 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_o
     let root = root_of(&dir);
     let common = root.join(".git");
     found(&common);
-    put(&root, "specs/open/features/468-x/tasks.md", "- [ ] T01 a\n");
+    tasks_as_lines(&root.join("specs/open/features/468-x"), "- [ ] T01 a\n");
     crate::git(&root, &["add", "-A"]);
     crate::git(&root, &["commit", "-qm", "base"]);
     crate::git(&root, &["branch", "staging"]);
@@ -47,9 +49,8 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_o
         &root,
         &["worktree", "add", "-q", &wt.to_string_lossy(), "staging"],
     );
-    put(
-        &wt,
-        "specs/open/features/468-x/tasks.md",
+    tasks_as_lines(
+        &wt.join("specs/open/features/468-x"),
         &format!("- [ ] T01 a\n{}", T114.replace("f180", "f2")),
     );
     crate::git(&wt, &["commit", "-qam", "carried"]);
@@ -61,16 +62,14 @@ fn a_carried_finding_is_found_by_its_deferral_then_by_an_open_line_of_the_tree_o
     assert_eq!(line(Some(&common), &root, "lane-126", "f2"), None);
     let withdrawn =
         "- [x] T116 lane-125 review f1 Withdrawn 2026-12-03: duplicates T114\n- note lane-125 f1\n";
-    put(
-        &root,
-        "specs/open/features/468-x/tasks.md",
+    tasks_as_lines(
+        &root.join("specs/open/features/468-x"),
         &format!("- [ ] T01 a\n{withdrawn}"),
     );
     assert_eq!(line(Some(&common), &root, "lane-125", "f1"), None);
     // the tree's own uncommitted line, and the deferral above every line
-    put(
-        &root,
-        "specs/open/features/468-x/tasks.md",
+    tasks_as_lines(
+        &root.join("specs/open/features/468-x"),
         "- [ ] T117 measure it (lane-125 review f1, scope)\n",
     );
     assert_eq!(
@@ -155,11 +154,11 @@ fn a_title_naming_a_carried_finding_is_refused_naming_its_line_and_an_escape_fil
     let given = env_of(&[("DUPLICATE_OK", "a second measurement, different window")]);
     assert!(refusal(&root, title, &given).is_none());
     // through make task-add itself: nothing written
-    put(&root, "specs/open/features/468-x/tasks.md", "- [ ] T01 a\n");
+    task_files(&root.join("specs/open/features/468-x"), "- [ ] T01 a\n");
     let words = vec!["468".to_owned()];
     let r = super::super::cli_with(&words, &root, title, &none);
     let out = format!("{}{}", r.stdout, r.stderr);
     assert!(r.code == 2 && r.stderr.contains(said), "{out}");
-    let tasks = std::fs::read_to_string(root.join("specs/open/features/468-x/tasks.md")).unwrap();
-    assert_eq!(tasks, "- [ ] T01 a\n");
+    let tasks = std::fs::read_dir(root.join("specs/open/features/468-x/tasks")).unwrap();
+    assert_eq!(tasks.count(), 1);
 }

@@ -1,7 +1,7 @@
 // The light builders' trees: a task whose tags say it compiles nothing takes one, by a count of its own, whatever the Rust set
 // holds; no Rust task ever does; and at a light count of 0 no light tree is handed out, and such a task takes a Rust one.
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_text::builder_pool;
 
 use super::{env, layout_world, pool_of, words};
@@ -16,9 +16,11 @@ fn a_light_task_takes_a_light_tree_by_its_own_count_and_a_rust_task_never_does()
     let (dir, root) = layout_world("pool-light");
     let mut e = env(&dir);
     (e.cap, e.builders, e.lights) = (1, 1, 1);
-    put(
-        &pool(&root).unwrap().clone,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &pool(&root)
+            .unwrap()
+            .clone
+            .join("specs/open/features/9001-x"),
         TASKS,
     );
     let at = |name: &str| dir.join("repo/.worktrees").join(name);

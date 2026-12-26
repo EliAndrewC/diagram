@@ -4,6 +4,7 @@
 use super::super::status::judged;
 use super::super::{tick_gate, tick_gate_in, Shared};
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // Three asks through one [`Shared`] judge the plan once and answer as three asks alone; a [`Shared`] made after the plan changed judges it
 // again.
@@ -14,7 +15,7 @@ fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", PLAN_TASKS));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,

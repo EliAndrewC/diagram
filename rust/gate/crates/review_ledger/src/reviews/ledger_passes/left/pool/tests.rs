@@ -2,6 +2,7 @@
 // T281 is not refused on it and does not write its row; the landing of T295 owes it and writes it; a pass no task can be tied to
 // refuses.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::super::super::tests::put;
@@ -25,9 +26,8 @@ fn day(
     super::super::super::Env,
 ) {
     let (d, env) = world(tag, log);
-    put(
-        &env.cwd,
-        "specs/open/features/451-y/tasks.md",
+    task_files(
+        &env.cwd.join("specs/open/features/451-y"),
         "- [ ] T281 a\n- [ ] T295 b\n- [ ] T303 c\n- [x] T284 d\n",
     );
     let tree = d.join("pool-t270");
@@ -229,9 +229,8 @@ fn a_pass_with_no_first_record_and_a_ticked_holder_s_pass_still_refuse() {
     put(&sub, "agent-n1.jsonl", "");
     put(&sub, "agent-n1.meta.json", &by("ba").to_string());
     // T303 is ticked: its landing is past, so the pass its builder left unrowed holds the next push, as any ticked task's does
-    put(
-        &env.cwd,
-        "specs/open/features/451-y/tasks.md",
+    task_files(
+        &env.cwd.join("specs/open/features/451-y"),
         "- [x] T303 c\n- [x] T284 d\n- [ ] T281 a\n",
     );
     let got = cli(

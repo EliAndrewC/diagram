@@ -1,7 +1,8 @@
 // A tick keeps a late note open as a box of its own: one marked late at its filing, and one its task's last hand-in's commit does not hold,
 // filed after it.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 
 use super::super::cli_with;
 use super::words;
@@ -19,7 +20,7 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
         "- [ ] T02 the second\n",
         &format!("- [ ] T02 the second\n{FOLDED}a lint\n{FOLDED}a quote{LATE}b4 held T02]\n"),
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &tasks);
     let env = crate::tests::env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),
@@ -55,7 +56,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
         "- [ ] T02 the second\n",
         &format!("- [ ] T02 the second\n{FOLDED}a lint\n"),
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", &held);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &held);
     git(&root, &["commit", "-qam", "9001 T02: built"]);
     let sha = git(&root, &["rev-parse", "HEAD"]);
     let done = format!("{{\"event\": \"done\", \"tree\": \"/t\", \"detail\": \"9001 T01,T02\", \"commit\": \"{sha}\", \"handed_in\": true}}\n");
@@ -65,7 +66,7 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
         &format!("{FOLDED}a lint\n"),
         &format!("{FOLDED}a lint\n{FOLDED}a slip\n"),
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", &after);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &after);
     let env = env_of(&[
         ("PLAN_REVIEW_OK", REASON),
         ("L7R_GATE_TREE", &root.to_string_lossy()),

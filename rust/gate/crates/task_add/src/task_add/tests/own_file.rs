@@ -1,6 +1,8 @@
 // `make task-add` - a task of one file, a feature's or a standalone one: what the file holds, that nothing else tracked
 // changes, ids no two filings share, and each way it is refused with nothing left behind.
 
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
@@ -42,11 +44,7 @@ pub(super) fn world(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
         "specs/open/features/9001-x/spec.md",
         "# X\n\n**Status**: Open\n",
     );
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     landed(&root);
     (dir, root)
 }
@@ -302,7 +300,7 @@ fn a_feature_s_task_is_a_file_and_nothing_writes_a_line() {
     let asked = |w: &[&str], env| form(&super::words(w), env).unwrap();
     assert_eq!(asked(&["9001"], &none), Form::File(nine.clone()));
     assert_eq!(asked(&["--performance"], &none), Form::Homeless);
-    let fold = env_of(&[("TASK_FOLD_INTO", "T01")]);
+    let fold = env_of(&[("TASK_FOLD_INTO", "T77")]);
     assert_eq!(asked(&["9001"], &fold), Form::Note(nine.clone()));
     let (said, wrote) = super::super::cli_wrote_with(&nine, &root, "a carried find", &none);
     let named = "task-add: T10 filed in specs/open/features/9001-x/tasks/F9001.T10.md\n";
@@ -314,7 +312,7 @@ fn a_feature_s_task_is_a_file_and_nothing_writes_a_line() {
     let (usage, _) = super::super::cli_wrote_with(&bare, &root, "no feature named", &none);
     assert!(usage.stderr.starts_with("usage: "), "{}", usage.stderr);
     let (said, _) = super::super::cli_wrote_with(&nine, &root, "a note", &fold);
-    let why = "FOLD_INTO=T01 is no open task of 9001-x";
+    let why = "FOLD_INTO=T77 is no open task of 9001-x";
     assert!(
         said.code == 2 && said.stderr.contains(why),
         "{}",
@@ -331,11 +329,7 @@ fn a_filing_with_no_feature_for_it_or_red_in_quick_leaves_nothing() {
         "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Withdrawn\n",
     );
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        "- [x] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9002-y"), "- [x] T01 one\n");
     let before = changed(&root);
     let two = ["9001", "9002"];
     refused(&root, &two, "t", &[KIND], "usage: make task-add");
@@ -350,7 +344,6 @@ fn a_filing_with_no_feature_for_it_or_red_in_quick_leaves_nothing() {
     assert_eq!(changed(&root), before);
     // no folder left for a file withdrawn, and its id the next one's
     assert!(!root.join(STANDALONE).exists());
-    assert!(!root.join("specs/open/features/9001-x/tasks").exists());
     let env = [KIND, ("QUICK_OK", "the cite is another feature's")];
     let (said, _) = file(&root, &[], red, &env);
     let kept = said.stdout.contains("S1 filed") && said.stderr.contains("S1 kept");
@@ -383,9 +376,8 @@ fn a_file_another_writer_edited_while_quick_ran_is_left() {
 #[test]
 fn a_file_gets_the_waits_the_hint_and_the_hold_a_line_gets() {
     let (_dir, root) = world("own-file-ends");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    tasks_as_lines(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 mend rust/a/b.rs\n",
     );
     let common = l7r_text::layout::common_dir(&root).unwrap();
@@ -443,11 +435,7 @@ fn a_filing_gives_its_type() {
         "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Open\n",
     );
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9002-y"), "- [ ] T01 one\n");
     put(&root, "typed.md", "---\ntype: map\n---\n\nWhy.\n");
     put(&root, "odd.md", "---\ntype: Other\n---\n");
     put(&root, "open.md", "---\ncolor: red\n");

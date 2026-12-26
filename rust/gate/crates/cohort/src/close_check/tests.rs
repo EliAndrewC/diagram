@@ -1,6 +1,7 @@
 // `l7r-gate close-check` on scratch repositories: every form, the usage log and every error. The implementation check is handed in,
 // so these tests hand in stand-ins; the real one's tests are `claims::impl_check`'s.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 use std::process::Command;
 
@@ -40,7 +41,7 @@ fn repo(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let root = std::fs::canonicalize(&tmp).unwrap();
     // held in memory, the files on disk
     l7r_os::testkit::git::run(&root.to_string_lossy(), &["init", "-q", "-b", "main"]);
-    put(&root, "specs/open/features/100-old/tasks.md", "- [x] T1\n");
+    task_files(&root.join("specs/open/features/100-old"), "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -149,9 +150,9 @@ fn the_usage_text_and_the_carries() {
 #[test]
 fn the_push_asks_every_touched_feature_that_reads_closed() {
     let root = repo("close-push");
-    put(&root, "specs/open/features/200-a/tasks.md", "- [x] T1\n");
-    put(&root, "specs/open/features/201-b/tasks.md", "- [ ] T1\n");
-    put(&root, "specs/open/features/202-c/tasks.md", "- [x] T1\n");
+    task_files(&root.join("specs/open/features/200-a"), "- [x] T1\n");
+    task_files(&root.join("specs/open/features/201-b"), "- [ ] T1\n");
+    task_files(&root.join("specs/open/features/202-c"), "- [x] T1\n");
     put(&root, "specs/open/features/202-c/report.md", "r");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "touch"]);
@@ -173,14 +174,14 @@ fn the_push_asks_every_touched_feature_that_reads_closed() {
 #[test]
 fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
     let root = repo("close-hand-in");
-    put(&root, "specs/open/features/200-a/tasks.md", "- [x] T1\n");
+    task_files(&root.join("specs/open/features/200-a"), "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "another task's staged batch"]);
     let base = l7r_gate_core::record::repo::git(&root, &["rev-parse", "HEAD"]);
     let at = |w: &[&str]| l7r_gate_core::delta_base::with(base.trim(), || run(&root, w));
     assert_eq!(run(&root, &["--push"]).code, 1);
     assert_eq!(at(&["--push"]).code, 0);
-    put(&root, "specs/open/features/203-d/tasks.md", "- [x] T1\n");
+    task_files(&root.join("specs/open/features/203-d"), "- [x] T1\n");
     git(&root, &["add", "-A"]);
     let want = "203-d has no report.md - `make feature-report F=203 WRITE=1` writes it (FR-009)\n";
     assert_eq!(at(&["--push"]).stdout, want);
@@ -194,16 +195,8 @@ fn at_a_hand_in_the_push_asks_the_features_the_work_touches() {
 #[test]
 fn the_push_lets_off_only_what_closed_before_the_report() {
     let root = repo("close-old");
-    put(
-        &root,
-        "specs/closed/features/101-old/tasks.md",
-        "- [x] T1\n",
-    );
-    put(
-        &root,
-        "specs/closed/features/400-new/tasks.md",
-        "- [x] T1\n",
-    );
+    task_files(&root.join("specs/closed/features/101-old"), "- [x] T1\n");
+    task_files(&root.join("specs/closed/features/400-new"), "- [x] T1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "both closed"]);
     let got = run(&root, &["--push"]);
@@ -255,9 +248,9 @@ fn the_process_form_reads_its_working_directory() {
 #[test]
 fn what_each_closed_directory_owes_is_the_push_s_reasons() {
     let root = repo("close-owed");
-    put(&root, "specs/open/features/200-a/tasks.md", "- [x] T1\n");
-    put(&root, "specs/open/features/201-b/tasks.md", "- [ ] T1\n");
-    put(&root, "specs/open/features/202-c/tasks.md", "- [x] T1\n");
+    task_files(&root.join("specs/open/features/200-a"), "- [x] T1\n");
+    task_files(&root.join("specs/open/features/201-b"), "- [ ] T1\n");
+    task_files(&root.join("specs/open/features/202-c"), "- [x] T1\n");
     put(&root, "specs/open/features/202-c/report.md", "r");
     let dirs: Vec<_> = ["200-a", "201-b", "202-c"]
         .iter()

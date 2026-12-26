@@ -1,5 +1,6 @@
 // The GM-review queue's commands on scratch features: every verb, refusal and fault, and the writing of the queue.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -140,11 +141,7 @@ fn a_feature_by_number_or_name() {
 #[test]
 fn accept_adds_a_row_and_no_box() {
     let d = dir("gm-accept");
-    put(
-        &d,
-        "specs/open/features/500-x/tasks.md",
-        "- [ ] T01 open\n\n\n",
-    );
+    task_files(&d.join("specs/open/features/500-x"), "- [ ] T01 open\n\n\n");
     let got = run(&d, &["accept", "500", "a finding", "one"]);
     assert_eq!(
         got.stderr,
@@ -156,10 +153,7 @@ fn accept_adds_a_row_and_no_box() {
         "accept: recorded with its task, or by its words in rulings/ (it asks the GM nothing)\n"
     );
     let _ = run(&d, &["accept", "500", "a finding", "three more words"]);
-    assert_eq!(
-        read(&d, "specs/open/features/500-x/tasks.md"),
-        "- [ ] T01 open\n\n\n"
-    );
+    assert_eq!(read(&d, "specs/open/features/500-x/tasks.md"), "# Tasks\n");
     let rs = written(&d, "specs/open/features/500-x/rulings/a-finding.jsonl");
     assert_eq!(rs.len(), 2);
     assert_eq!(rs[0]["kind"], json!("accepted"));
@@ -173,9 +167,8 @@ fn accept_adds_a_row_and_no_box() {
         "specs/open/features/501-y/gm-review.jsonl",
         &jl(&[json!({"reviewed": "x"})]),
     );
-    put(
-        &d,
-        "specs/open/features/501-y/tasks.md",
+    task_files(
+        &d.join("specs/open/features/501-y"),
         "- [x] GM review (make gm-reviewed F=501) [lands-open]\r\nend\r\n",
     );
     assert!(!ensure_box(&d.join("specs/open/features/501-y")).unwrap());
@@ -398,9 +391,8 @@ fn the_gm_reviews_a_feature_and_his_box_is_ticked() {
             json!({"kind": "accepted", "why": 5}),
         ]),
     );
-    put(
-        &d,
-        "specs/open/features/530-x/tasks.md",
+    task_files(
+        &d.join("specs/open/features/530-x"),
         "- [x] T01\n- [ ] GM review (make gm-reviewed F=530)\n",
     );
     put(&d, "specs/open/features/531-to/x", "");
@@ -449,7 +441,7 @@ fn an_overturned_row_goes_only_to_another_open_feature() {
     let d = dir("gm-overturn-to");
     let queue = jl(&[json!({"kind": "accepted", "why": "a why"})]);
     put(&d, "specs/open/features/530-x/gm-review.jsonl", &queue);
-    put(&d, "specs/open/features/531-done/tasks.md", "- [x] T01\n");
+    task_files(&d.join("specs/open/features/531-done"), "- [x] T01\n");
     put(
         &d,
         "specs/open/features/532-status/spec.md",
@@ -494,7 +486,7 @@ fn an_owed_implementation_check_goes_to_a_task_and_the_box_is_ticked() {
     let d = dir("gm-reviewed-follow-up");
     let at = "specs/open/features/530-x";
     let boxed = "- [x] T01\n- [ ] GM review (make gm-reviewed F=530)\n";
-    put(&d, &format!("{at}/tasks.md"), boxed);
+    task_files(&d.join(at), boxed);
     put(&d, "specs/open/standalone-tasks/S4.md", "no task\n");
     // another reason refuses still, and files nothing
     let got = run_with(&d, &["reviewed", "530"], "", 100, a_question);
@@ -514,7 +506,7 @@ fn an_owed_implementation_check_goes_to_a_task_and_the_box_is_ticked() {
     assert!(task.contains(line), "{task}");
     assert!(read(&d, &format!("{at}/tasks.md")).contains("- [x] GM review"));
     // held already, it is not filed again
-    put(&d, &format!("{at}/tasks.md"), boxed);
+    task_files(&d.join(at), boxed);
     let got = run_with(&d, &["reviewed", "530"], "", 100, a_question);
     assert_eq!(got.stdout, "gm-reviewed: 0 row(s) of 530-x reviewed\n");
 }
@@ -523,9 +515,8 @@ fn an_owed_implementation_check_goes_to_a_task_and_the_box_is_ticked() {
 #[test]
 fn the_closing_check_stands_before_the_gms_last_box() {
     let d = dir("gm-reviewed-close");
-    put(
-        &d,
-        "specs/open/features/530-x/tasks.md",
+    task_files(
+        &d.join("specs/open/features/530-x"),
         "- [x] T01\n- [ ] GM review (make gm-reviewed F=530)\n",
     );
     put(&d, "specs/open/features/531-to/x", "");
@@ -549,7 +540,7 @@ fn the_closing_check_stands_before_the_gms_last_box() {
     assert_eq!(got.stdout, "gm-reviewed: 2 row(s) of 530-x reviewed\n");
     assert_eq!(
         read(&d, "specs/open/features/530-x/tasks.md"),
-        "- [x] T01\n- [x] GM review (make gm-reviewed F=530)\n"
+        "- [x] GM review (make gm-reviewed F=530)\n"
     );
     let rs = written(&d, "specs/open/features/530-x/gm-review.jsonl");
     assert_eq!(rs[0]["gm_words"], json!("his own words"));
@@ -675,9 +666,8 @@ fn a_queue_with_no_ranking_and_nothing_for_the_gm() {
 #[test]
 fn an_open_task_file_keeps_the_gms_box_from_closing_the_feature() {
     let d = dir("gm-reviewed-parts");
-    put(
-        &d,
-        "specs/open/features/530-x/tasks.md",
+    task_files(
+        &d.join("specs/open/features/530-x"),
         "# Tasks\n\n- [x] T02\n- [ ] GM review (make gm-reviewed F=530)\n",
     );
     put(

@@ -2,6 +2,7 @@
 // the holder's. Two shapes are tried: lines filed under no feature (`_unassigned.jsonl`, marked `fallback`), and lines in one feature's
 // log under a stale task while the tree was held for another feature.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
@@ -38,12 +39,12 @@ fn phase(tree: &str, t0: &str, step: &str, task: Option<&str>, fallback: bool) -
 }
 
 fn world(d: &Path) {
-    put(
-        &d.join("specs/open/features/451-a/tasks.md"),
+    task_files(
+        &d.join("specs/open/features/451-a"),
         "- [ ] T285 x\n- [ ] T274 y\n",
     );
-    put(
-        &d.join("specs/open/features/461-b/tasks.md"),
+    task_files(
+        &d.join("specs/open/features/461-b"),
         "- [ ] T08 x\n- [ ] T43 y\n- [ ] T44 z\n",
     );
     put(

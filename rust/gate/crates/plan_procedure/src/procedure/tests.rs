@@ -1,5 +1,6 @@
 // The command line, and what the three verbs' test modules share: a scratch repository and a feature in it.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Output};
@@ -14,7 +15,7 @@ pub(super) fn feature_at(root: &Path, plan: Option<&str>, name: &str) -> PathBuf
     let dir = root.join("specs/open/features").join(name);
     std::fs::create_dir_all(&dir).unwrap();
     let tasks = "# Tasks\n\n- [ ] T01 plan review\n- [ ] T02 build it\n";
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    task_files(&dir, tasks);
     std::fs::write(
         dir.join("request.md"),
         "# the request\n\n> the GM's words\n",

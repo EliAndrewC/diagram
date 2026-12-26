@@ -1,10 +1,9 @@
 // `make task-add` beside other writers (two filings at once are in `e2e.rs`): a withdrawal that keeps another writer's lines, the lock, and an id no
 // other tree or branch holds.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::cell::Cell;
 use std::path::Path;
-
-use l7r_gate_core::ci::fixtures::put;
 
 use super::super::next_id;
 use super::{archived_first, bytes, cli, common_of, landed, quick_repo, tree, words};
@@ -186,11 +185,7 @@ fn a_tree_outside_git_locks_in_its_own_git_directory() {
     let outside = l7r_gate_core::codeid::common_git_dir(&root).is_none();
     assert!(outside, "the scratch is inside a repository");
     one_check("true", |_| (0, String::new()));
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     super::own_file::put_lists(&root);
     let filed = cli(&words(&["9001"]), &root, "a line");
     assert_eq!(filed.code, 0, "{}", filed.stderr);
@@ -274,17 +269,13 @@ fn a_tree_outside_git_reserves_nothing_and_an_unwritable_reservation_is_named() 
 fn the_next_id_is_past_staging_s_and_develop_s_ids() {
     let (_dir, root) = quick_repo("task-add-staging");
     let d = root.join("specs/open/features/9001-x");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 a\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 a\n");
     landed(&root);
     // the fixture's plan.md holds T09: the tree and main alone give T10
     assert_eq!(next_id(&d).unwrap(), "T10");
     let on = |branch: &str, tasks: &str| {
         crate::git(&root, &["checkout", "-q", "-b", branch]);
-        put(&root, "specs/open/features/9001-x/tasks.md", tasks);
+        task_files(&root.join("specs/open/features/9001-x"), tasks);
         crate::git(&root, &["commit", "-qam", branch]);
         crate::git(&root, &["checkout", "-q", "main"]);
     };

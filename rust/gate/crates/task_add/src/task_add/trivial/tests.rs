@@ -1,7 +1,7 @@
 // A trivial finding is no task: titles that open with a lint are refused through `make task-add`, nothing written; a real defect
 // that names a lint past its head is filed; and the escape files a trivial one. The titles are ones that were filed.
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::{class, refusal, ESCAPE};
 use crate::held::repo;
@@ -48,7 +48,7 @@ fn a_title_opening_on_a_lint_a_wording_or_a_prose_finding_is_trivial_and_one_nam
 fn make_task_add_refuses_a_trivial_title_writing_nothing_and_its_escape_files_it() {
     let dir = repo("trivial-refusal");
     let root = root_of(&dir);
-    put(&root, "specs/open/features/468-x/tasks.md", "- [ ] T01 a\n");
+    task_files(&root.join("specs/open/features/468-x"), "- [ ] T01 a\n");
     let words = vec!["468".to_owned()];
     let none = env_of(&[]);
     for title in [T96, T36] {
@@ -58,8 +58,8 @@ fn make_task_add_refuses_a_trivial_title_writing_nothing_and_its_escape_files_it
         assert!(r.stderr.contains("reads as a trivial finding"), "{out}");
         assert!(r.stderr.contains("TRIVIAL_TASK_OK=\"<why>\""), "{out}");
     }
-    let tasks = std::fs::read_to_string(root.join("specs/open/features/468-x/tasks.md")).unwrap();
-    assert_eq!(tasks, "- [ ] T01 a\n");
+    let tasks = std::fs::read_dir(root.join("specs/open/features/468-x/tasks")).unwrap();
+    assert_eq!(tasks.count(), 1);
     let short = env_of(&[(ESCAPE, "x")]);
     assert!(refusal(T96, &short).is_some());
     let given = env_of(&[(ESCAPE, "the lint sits in another feature's frozen file")]);

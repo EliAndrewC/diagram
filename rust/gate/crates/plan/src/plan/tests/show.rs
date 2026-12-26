@@ -4,6 +4,7 @@
 use super::super::sections::parses;
 use super::super::show::cited;
 use super::{feature_at, git, repo, run, write_json};
+use l7r_gate_core::ci::fixtures::task_files;
 
 const PLAN: &str = "# plan\n\n**D1 - a decision.**\n\n## Tasks\n\n### T05 (the bath)\n\n- the bath, beside T06, 451 T08 and 449 T92; T11 and T99 too\n\n### T05 Approach (checklist part A)\n\n1. **The goal.** a bath\n\n### T06 (the wells, left by T05)\n\n- a well, by T11 and 449\n  T92\n\n### T07, T08 Approach (checklist part A)\n\n1. **Shared.** both\n\n### T08 (its own)\n\n- eight\n\n### T09 (mentions T10 only)\n\n- nine\n\n### T92 (this feature's own T92)\n\n- not 449's\n\n### T05 part B (2026-11-27T07:20Z)\n\n- the bath again\n";
 const DONE: &str = "# the plan's finished sections\n\n<!-- plan-archive: archived 2026-11-20 -->\n### T11 (archived)\n\n- eleven\n<!-- plan-archive: archived 2026-11-21 -->\n";
@@ -385,7 +386,7 @@ fn a_task_s_folded_findings_print_with_its_section() {
         "- [ ] T02 build it\n",
         "- [ ] T02 build it\n      folded in: a quote drops its mark\n",
     );
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    task_files(&dir, tasks);
     let out = run(&root, &["section", "451", "T02,T05"]).stdout;
     let line = "T02: folded in under its box, build it with the task: a quote drops its mark\n";
     assert!(out.contains(line), "{out}");

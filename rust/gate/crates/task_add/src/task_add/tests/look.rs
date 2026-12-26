@@ -3,6 +3,7 @@
 // close-out script gives its own filings, which the first look found wrong.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_measure_where::measure::filing_look::{answers, TEXT};
 
 use super::close_out_filings::{filed, rendered_in};
@@ -46,11 +47,7 @@ fn a_code_fault_s_filing_is_typed_by_the_file_it_is_in() {
     let home = "specs/open/features/9001-x";
     std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
     std::fs::rename(root.join("specs/open/features/9001-x"), root.join(home)).unwrap();
-    put(
-        &root,
-        &format!("{home}/tasks.md"),
-        "- [ ] T05 the close-out\n",
-    );
+    task_files(&root.join(home), "- [ ] T05 the close-out\n");
     put(&root, &format!("{home}/plan.md"), "");
     put_lists(&root);
     landed(&root);

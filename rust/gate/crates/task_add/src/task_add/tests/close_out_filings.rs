@@ -2,6 +2,7 @@
 // workflow's dry run (`wait_reply`'s `close_out_dry.rs`) gives its filings canned replies, so it stays green when `make task-add`
 // begins to ask for an answer the workflow does not give, and a close-out would then stop at its first filing.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::collections::BTreeSet;
 use std::io::Write as _;
 use std::path::PathBuf;
@@ -144,9 +145,8 @@ fn every_filing_the_close_out_makes_passes_task_add_s_own_checks() {
         assert!(commands.iter().any(|c| c.contains(rank)), "{commands:?}");
     }
     let (_dir, root) = quick_repo("task-add-close-out-filings");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T05 the close-out\n",
     );
     put(&root, "specs/open/features/9001-x/plan.md", "");

@@ -2,6 +2,7 @@
 // the tree to another feature between the bundle and the record.
 
 use super::{claims, fixture, owed_units, put, reply};
+use l7r_gate_core::ci::fixtures::task_files;
 
 #[test]
 fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
@@ -11,7 +12,7 @@ fn a_note_is_kept_in_the_feature_named_never_the_active_one() {
         "specs/open/features/449-rust",
         "specs/open/features/479-idents",
     ] {
-        put(&root, &format!("{d}/tasks.md"), "- [ ] T01 x\n");
+        task_files(&root.join(d), "- [ ] T01 x\n");
     }
     put(
         &root,
@@ -76,7 +77,7 @@ fn the_bundle_names_its_feature_and_the_record_reads_it() {
         "specs/open/features/449-rust",
         "specs/open/features/479-idents",
     ] {
-        put(&root, &format!("{d}/tasks.md"), "- [ ] T01 x\n");
+        task_files(&root.join(d), "- [ ] T01 x\n");
     }
     let active = |d: &str| {
         put(
@@ -161,11 +162,7 @@ fn the_bundle_names_its_feature_and_the_record_reads_it() {
 fn a_bundle_naming_no_feature_is_refused() {
     let root = fixture("claims-cmd-noted-gone");
     owed_units(&root);
-    put(
-        &root,
-        "specs/open/features/449-rust/tasks.md",
-        "- [ ] T01 x\n",
-    );
+    task_files(&root.join("specs/open/features/449-rust"), "- [ ] T01 x\n");
     let units = "rust/phases/src/owed.rs::TABLE#table";
     let gone = root.join("gone");
     let g = gone.to_string_lossy().into_owned();
@@ -198,9 +195,8 @@ fn a_bundle_naming_no_feature_is_refused() {
 fn a_record_no_feature_names_is_refused() {
     let root = fixture("claims-cmd-noted-none");
     owed_units(&root);
-    put(
-        &root,
-        "specs/open/features/479-idents/tasks.md",
+    task_files(
+        &root.join("specs/open/features/479-idents"),
         "- [ ] T01 x\n",
     );
     put(

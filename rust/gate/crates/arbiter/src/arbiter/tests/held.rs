@@ -119,7 +119,7 @@ fn a_plan_round_is_ruled_in_the_builder_s_tree_that_holds_its_task() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout.contains(&format!(
-            "recorded in specs/open/features/489-next/rulings/round-spec-fidelity-plan-489-next-T78.jsonl of {}",
+            "recorded in specs/open/features/489-next/tasks/F489.T78.md of {}",
             b1.display()
         )),
         "{}",
@@ -166,10 +166,8 @@ fn a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there() {
     let r = run(&coord, &["ruled", ask, &file, "--as", "round-arbiter"]);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
-        r.stdout.contains(&format!(
-            "rulings/489-t78-third-round.jsonl of {}",
-            b1.display()
-        )),
+        r.stdout
+            .contains(&format!("tasks/F489.T78.md of {}", b1.display())),
         "{}",
         r.stdout
     );

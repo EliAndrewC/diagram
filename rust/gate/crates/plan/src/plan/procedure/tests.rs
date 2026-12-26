@@ -2,6 +2,7 @@
 // pass) and the push hold it until `make procedure-close` writes its row, and a CLEAR verdict on its section stands for nothing. No
 // judgment owes its own blocks, and no `make plan-delta` bundle holds them; `make decide` names the close-out and passes.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -26,7 +27,7 @@ fn reviewed(tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     std::fs::write(procedures.join("conv.md"), procedure_file("plan review")).unwrap();
     std::fs::write(procedures.join("keep.md"), procedure_file("nothing")).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    task_files(&dir, tasks);
     let src = write_json(&root, "v.json", &current(&[], "CLEAR", PLAN_TASKS));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
@@ -93,11 +94,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_not_its_review() {
     edit_t06(&dir);
     assert_eq!(tick_gate(&dir, &root, None, "T06"), (true, String::new()));
     // untagged, the changed section is owed as any task's
-    std::fs::write(
-        dir.join("tasks.md"),
-        TAGGED.replace("[procedure: conv] ", ""),
-    )
-    .unwrap();
+    task_files(&dir, TAGGED.replace("[procedure: conv] ", ""));
     let (ok, why) = tick_gate(&dir, &root, None, "T06");
     assert!(!ok && why.contains("## T06 the wells"), "{why}");
 }
@@ -134,11 +131,7 @@ fn plan_delta_leaves_out_a_procedure_task_s_blocks() {
     edit_t06(&dir);
     let history = History::new(&dir.join("plan.md"), "HEAD");
     assert!(delta_keys(&dir, &history).is_empty());
-    std::fs::write(
-        dir.join("tasks.md"),
-        TAGGED.replace("[procedure: conv] ", ""),
-    )
-    .unwrap();
+    task_files(&dir, TAGGED.replace("[procedure: conv] ", ""));
     assert_eq!(
         delta_keys(&dir, &history),
         vec!["## T06 the wells".to_owned()]
@@ -204,14 +197,14 @@ fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_
         "# Tasks\n\n- [ ] T05 [procedure: conv] the bath\n- [ ] T06 [procedure: conv] the wells\n",
     );
     let base = git(&root, &["rev-parse", "HEAD"]);
-    std::fs::write(
-        dir.join("tasks.md"),
+    task_files(
+        &dir,
         "# Tasks\n\n- [x] T05 [procedure: conv] the bath\n- [x] T06 [procedure: conv] the wells\n",
-    )
-    .unwrap();
+    );
     let plan = PLAN_TASKS.replace("## T06 the wells\n\n- a well by the kitchen\n", "");
     std::fs::write(dir.join("plan.md"), plan).unwrap();
-    git(&root, &["commit", "-qam", "both landed"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "both landed"]);
     let found: Vec<String> =
         super::super::task::push_owed(&root, &format!("{}...HEAD", base.trim()), "HEAD")
             .into_iter()
@@ -233,11 +226,7 @@ fn plan_delta_owes_no_approach_block_of_a_procedure_task() {
         "# Plan\n\n### T05 Approach (checklist part A)\n\n1. x\n\n### T06 repair r1 (a red)\n\nx\n";
     let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &str::is_empty, &|_| true);
     assert_eq!(refusal, "");
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T05 the bath\n- [ ] T06 the wells\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [ ] T05 the bath\n- [ ] T06 the wells\n");
     let refusal = super::super::lint::plan_refusal(&dir, plan, &[], &str::is_empty, &|_| true);
     let owed = refusal.contains("no `### Txx Approach (checklist part A)` block");
     assert!(owed, "{refusal}");
@@ -256,8 +245,9 @@ fn past_the_builder_s_tier_the_push_holds_a_procedure_task_on_its_close_out() {
     git(&root, &["commit", "-qm", "the tier"]);
     let base = git(&root, &["rev-parse", "HEAD"]);
     let range = format!("{}...HEAD", base.trim());
-    std::fs::write(dir.join("tasks.md"), TAGGED).unwrap();
-    git(&root, &["commit", "-qam", "T06 ticked by hand"]);
+    task_files(&dir, TAGGED);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "T06 ticked by hand"]);
     let held = run(&root, &["push", &range]);
     assert_eq!(held.code, 1, "{}", held.stdout);
     assert!(

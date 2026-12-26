@@ -1,5 +1,6 @@
 // A tick whose commit `land --tick` files onto `staging` writes the box alone; the archive move is the filing's.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -9,7 +10,7 @@ use crate::ask::ask;
 use crate::tests::{env_of, held_repo, root_of, REASON};
 
 // The environment word set, T01's tick finishes its section yet nothing moves: no tasks-done.md or plan-done.md is written, and
-// tasks.md holds the ticked box where it stood.
+// the task's file is in `tasks/closed/`.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_filed_onto_staging_leaves_its_archive_to_the_filing() {
@@ -23,17 +24,12 @@ fn a_tick_filed_onto_staging_leaves_its_archive_to_the_filing() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("archived"), "{}", said.stdout);
     assert!(!d.join("tasks-done.md").exists() && !d.join("plan-done.md").exists());
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert!(tasks.contains("- [x] T01"), "{tasks}");
+    assert!(d.join("tasks/closed/F9001.T01.md").is_file());
 }
 
 // The feature 9001 in the open folder, T02 its last open box and its report written.
 fn shelved(root: &Path) {
-    put(
-        root,
-        &format!("{OPEN}/tasks.md"),
-        "- [x] T01 a\n- [ ] T02 b\n",
-    );
+    task_files(&root.join(OPEN), "- [x] T01 a\n- [ ] T02 b\n");
     put(root, &format!("{OPEN}/report.md"), "# r\n");
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "its last box"]);

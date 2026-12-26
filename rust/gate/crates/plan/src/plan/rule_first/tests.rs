@@ -26,12 +26,12 @@ pub(in crate::plan) fn world() -> (TempDir, PathBuf) {
     let criteria = "## The rule named is the rule that fits\n\nJudge it.\n";
     for (at, text) in [
         ("plan.md", plan.as_str()),
-        ("tasks.md", &tasks),
         ("spec.md", "# Spec\n"),
         ("request.md", "rule: changes A.one\n> quieter\n"),
     ] {
         put(&dir, at, text);
     }
+    l7r_gate_core::ci::fixtures::task_files(&dir, &tasks);
     for (at, text) in [
         (
             "A/CLAUDE.md",

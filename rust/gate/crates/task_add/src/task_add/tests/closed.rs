@@ -3,6 +3,7 @@
 // sit open unseen.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -11,11 +12,7 @@ use super::{landed, quick_repo, words};
 #[test]
 fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     let (_dir, root) = quick_repo("task-add-closed");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     put(
         &root,
@@ -28,7 +25,7 @@ fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     assert_eq!(said.code, 2, "{}", said.stdout);
     assert_eq!(said.stderr, "task-add: refused, nothing written - 9001-x's spec Status closes it (Done 2026-12-04 - every task ticked or moved): a Closed feature takes no task, whatever its count (489 FR-010). File it in a successor its spec's **Successors**: line names - 9002 - `make task-add F=9002` (the last one whose spec is not Closed, 489 D1)\n");
     let tasks = super::listed(&root);
-    assert_eq!(tasks, "- [x] T01 done\n");
+    assert_eq!(tasks, "# Tasks\n");
     // none named: one claimed and recorded first
     put(
         &root,

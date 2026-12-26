@@ -1,5 +1,6 @@
 // The decision quiz from its writer's bundle to its recorded run, on a scratch repository.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use super::{cli, latest, readers_of, stamp_form, step, Reader, Step, PILOT};
@@ -56,9 +57,8 @@ fn ident(root: &Path, name: &str) {
         &format!("{DIR}/{name}/measurements/results/2026-12-09T08-13-54Z/counts.tsv"),
         "a\t1\n",
     );
-    put(
-        root,
-        "specs/open/features/461-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/461-x"),
         &format!("- [x] T129 {name} built\n"),
     );
     put(
@@ -161,7 +161,7 @@ fn a_quiz_runs_from_its_writer_to_its_recorded_run_and_reruns_on_a_changed_histo
     assert!(typed, "{said}");
     let bundle = std::fs::read_to_string(out.join("writer/bundle.md")).unwrap();
     let order: Vec<usize> = [
-        "specs/open/features/461-x/tasks.md",
+        "specs/open/features/461-x/tasks/closed/F461.T129.md",
         "specs/open/features/461-x/request.md",
         "specs/open/features/461-x/arbiter.jsonl",
         "specs/open/features/461-x/plan.md",

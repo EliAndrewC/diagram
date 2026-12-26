@@ -5,6 +5,7 @@ fn own(root: &std::path::Path) -> l7r_text::env::Rooted {
     l7r_text::env::Rooted::with(root.to_path_buf(), &[])
 }
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::*;
@@ -251,7 +252,7 @@ fn the_round_counters() {
         round_counter(&root, "u")[0].contains("epoch: never (nothing landed)")
             && round_counter(&root, "u")[0].contains("Rounds counted after it: 3 of the 3 kept")
     );
-    put(&root, "specs/open/features/500-f/tasks.md", "x");
+    task_files(&root.join("specs/open/features/500-f"), "x");
     let at = commit(&root, "landed");
     git(&root, &["update-ref", "refs/remotes/origin/main", &at]);
     let counted = &round_counter(&root, "u")[0];

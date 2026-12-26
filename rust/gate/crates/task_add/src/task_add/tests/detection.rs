@@ -3,15 +3,15 @@
 // `make lane`.
 
 use super::*;
+use l7r_gate_core::ci::fixtures::task_files;
 
 #[test]
 fn detection_1_tags_the_box_and_no_filing_hold_holds_it() {
     use l7r_lane::pool_hold;
     use l7r_queue::builder_queue::policy::{blocking, detection};
     let (_dir, root) = quick_repo("task-add-detection");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 listed\n",
     );
     landed(&root);

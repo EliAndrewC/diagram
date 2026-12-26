@@ -1,5 +1,6 @@
 // `make task-add` writes the questions of a task's types into its file, by the sort of work the filing says it is.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
@@ -20,11 +21,7 @@ pub(super) fn laid(tag: &str) -> (l7r_gate_task_tree::told::Told, PathBuf) {
         "specs/open/features/9002-y/spec.md",
         "# Y\n\n**Status**: Open\n",
     );
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9002-y"), "- [ ] T01 one\n");
     put_lists(&root);
     landed(&root);
     (dir, root)

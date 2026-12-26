@@ -2,6 +2,7 @@
 // section alone, so the feature's other blocks - the preamble, its summary, another task's section - stay owed while builders write in
 // parallel, and a tick that asked them would be refused though its own section is CLEAR.
 
+use l7r_gate_core::ci::fixtures::{relist, task_files};
 use std::path::PathBuf;
 
 use super::super::tick_gate;
@@ -17,7 +18,7 @@ fn edited(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let plan = format!("# plan\n\n**D1 - a decision.** Each tub by a door.\n\n## Summary\n\n- the baths of one house\n\n## T04 the drain\n\n- one drain a tub\n\n## T05 the bath\n\n{t05}\n\n## T06 the wells\n\n- a well by the kitchen\n");
     let dir = feature_at(&root, Some(&plan), None, "375-x");
     let boxes = "# Tasks\n\n- [x] T04 the drain\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &plan));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
@@ -55,18 +56,13 @@ fn a_tick_asks_its_own_section_and_what_it_cites_never_the_rest_of_the_plan() {
         "{said}"
     );
     // past three, the rest counted; T06 ticked is one more unasked
-    let boxes = std::fs::read_to_string(dir.join("tasks.md")).unwrap();
-    std::fs::write(
-        dir.join("tasks.md"),
-        boxes.replace("- [ ] T06", "- [x] T06"),
-    )
-    .unwrap();
+    relist(&dir, "- [ ] T06", "- [x] T06");
     let (ok, said) = tick_gate(&dir, &root, None, "T05");
     assert!(
         ok && said.contains("4 other block(s)") && said.contains(" and 1 more)"),
         "{said}"
     );
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    relist(&dir, "- [x] T06", "- [ ] T06");
     // T06's own section still holds its own tick, and T05's own edit holds T05's
     let (ok, why) = tick_gate(&dir, &root, None, "T06");
     assert!(

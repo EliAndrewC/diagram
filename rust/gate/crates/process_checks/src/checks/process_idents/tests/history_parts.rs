@@ -5,6 +5,7 @@ use super::super::DIR;
 use super::layouts::{new_ident, NEW_SUMMARY};
 use super::{cite, refused, run};
 use crate::checks::tests::{commit, held as repo, put};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // `NEW_RULE` with `new_ident`'s entry (483 T06, its run under Measurements) rolled into `history/01.md` and a newer entry
 // (483 T11) left in history.md.
@@ -34,9 +35,8 @@ fn rolled(tag: &str) -> l7r_os::tempdir::TempDir {
 fn an_ident_s_history_rolled_into_parts_is_read_as_one() {
     let root = rolled("pi-history-parts");
     // `history_on_change`: a task named in a part alone is named
-    put(
-        &root,
-        "specs/open/features/483-some-feature/tasks.md",
+    task_files(
+        &root.join("specs/open/features/483-some-feature"),
         "- [x] T06 the first, changes `NEW_RULE.the_rule`\n",
     );
     let out = run(&root, &[]);

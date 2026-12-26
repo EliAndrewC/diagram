@@ -1,5 +1,7 @@
 // The carry record, the switch, the known drifts and the push's verdict at `report` and at `clean`.
 
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -12,15 +14,14 @@ use crate::claims::tests::{claims, commit_as_origin, fixture};
 use crate::record::testkit::{git, put};
 
 fn feature(root: &Path) {
-    put(root, "specs/open/features/405-claims/tasks.md", "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n");
+    tasks_as_lines(&root.join("specs/open/features/405-claims"), "# Tasks\n\n- [ ] T01 fix `reach` [lands-open]\n- [x] T02 done\n- [ ] T03 open one\n\n- [ ] GM review (make gm-reviewed F=405) [lands-open]\n");
     put(
         root,
         "specs/open/features/405-claims/arbiter.jsonl",
         "{\"trigger\": \"ask:x\"}\nnot json\n",
     );
-    put(
-        root,
-        "specs/open/features/406-other/tasks.md",
+    tasks_as_lines(
+        &root.join("specs/open/features/406-other"),
         "- [x] T01 done\n",
     );
     put(
@@ -202,9 +203,8 @@ fn a_delta_with_engine_code_files_into_the_active_feature() {
     assert!(carry_to(&root, "405", "", &["k".into()], "")
         .unwrap_err()
         .contains("filed only into the active task's (406-other), not 405"));
-    put(
-        &root,
-        "specs/open/features/406-other/tasks.md",
+    task_files(
+        &root.join("specs/open/features/406-other"),
         "- [ ] T01 open\n",
     );
     assert!(carry_to(&root, "406", "", &["k".into()], "")
@@ -290,7 +290,8 @@ fn pushed_naming(tag: &str, task: &str) -> l7r_os::tempdir::TempDir {
         lib.replace("within GAP", &format!("within GAP ({task})")),
     )
     .unwrap();
-    git(&root, &["commit", "-qam", "named its task"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "named its task"]);
     root
 }
 
@@ -336,11 +337,7 @@ fn at_clean(tag: &str) -> l7r_os::tempdir::TempDir {
 // [`at_clean`] with the known drift recorded for the GM, as `make claims-known` records it.
 fn known_recorded(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = at_clean(tag);
-    put(
-        &root,
-        "specs/open/features/405-claims/tasks.md",
-        KNOWN_TASKS,
-    );
+    tasks_as_lines(&root.join("specs/open/features/405-claims"), KNOWN_TASKS);
     put(
         &root,
         "specs/open/features/405-claims/gm-review.jsonl",
@@ -492,9 +489,8 @@ fn a_carry_is_filed_into_the_active_feature_only() {
 
 // The active feature with a task three and the round arbiter's trigger.
 fn active(root: &Path) {
-    put(
-        root,
-        "specs/open/features/406-other/tasks.md",
+    task_files(
+        &root.join("specs/open/features/406-other"),
         "- [ ] T01 open\n- [ ] T03 three\n",
     );
     put(
@@ -551,9 +547,8 @@ fn a_carried_finding_is_named_with_its_task_and_stays_open() {
 #[test]
 fn a_ruling_s_carry_needs_its_keys_and_the_recorded_drifts_read_as_python_read_them() {
     let root = filing_clean("claims-carry-ruling");
-    put(
-        &root,
-        "specs/open/features/406-other/tasks.md",
+    task_files(
+        &root.join("specs/open/features/406-other"),
         "- [ ] T01 open\n- [ ] T03 three\n",
     );
     put(
@@ -674,9 +669,8 @@ fn a_carry_naming_a_moved_task_is_filed_under_its_new_reference() {
 fn a_feature_in_the_new_layout_is_globbed_and_its_known_drifts_read() {
     let root = fixture("carry-new-layout");
     let d = root.join("specs/closed/features/406-moved");
-    put(
-        &root,
-        "specs/closed/features/406-moved/tasks.md",
+    task_files(
+        &root.join("specs/closed/features/406-moved"),
         "- [ ] T01 x\n",
     );
     assert_eq!(spec_glob(&root, "406", None), vec![d.clone()]);
@@ -731,11 +725,7 @@ fn a_finding_is_carried_into_a_task_s_own_file() {
 fn a_new_carry_is_a_file_under_the_next_free_id() {
     let root = fixture("claims-carry-new-file");
     let d = root.join("specs/open/features/405-claims");
-    put(
-        &root,
-        "specs/open/features/405-claims/tasks.md",
-        "- [ ] T7 x\n",
-    );
+    task_files(&root.join("specs/open/features/405-claims"), "- [ ] T7 x\n");
     let said = file_keys(&d, "", &["a".into(), "b".into()], "ask:r").unwrap();
     let named = "filed into 405-claims T08; commit tasks/F405.T08.md and";
     assert!(said.contains(named), "{said}");

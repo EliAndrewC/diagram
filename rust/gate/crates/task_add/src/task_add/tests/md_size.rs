@@ -1,6 +1,7 @@
 // Past review-tier `builder` a builder writes no plan section and a stub would never be filled, so a filing writes none there; at
 // `builder` it does. Neither adds to plan.md, which `check md-size` may hold at its size.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -33,11 +34,7 @@ fn a_filing_writes_a_stub_at_the_builder_s_review_tier_alone_and_never_in_plan_m
     let plan = "# Plan\n\n## Notes\n";
     let row = plan.len();
     one_check("held", move |at| held(at, row));
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", plan);
     landed(&root);
     let add = |title: &str| super::super::cli_with(&words(&["9001"]), &root, title, &env_of(&[]));

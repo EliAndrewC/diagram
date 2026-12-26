@@ -1,6 +1,7 @@
 // A task the tree's tasks.md lacks but `staging`'s holds is the feature's own: a pool tree's tasks.md can be older than the task's filing
 // on `staging`, and the fallback rule would then move the feature's own lines to another that has a task of the same id.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 use std::process::Command;
 
@@ -36,22 +37,17 @@ fn git(d: &Path, args: &[&str]) {
 fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
     let d = crate::checks::scratch("measure-refile-staging");
     l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
-    put(
-        &d.join("specs/open/features/471-a/tasks.md"),
-        "- [ ] T21 x\n",
-    );
-    put(
-        &d.join("specs/open/features/461-b/tasks.md"),
-        "- [ ] T22 y\n",
-    );
+    task_files(&d.join("specs/open/features/471-a"), "- [ ] T21 x\n");
+    task_files(&d.join("specs/open/features/461-b"), "- [ ] T22 y\n");
     git(&d, &["add", "specs"]);
     git(&d, &["commit", "-qm", "base"]);
     git(&d, &["checkout", "-q", "-b", "staging"]);
-    put(
-        &d.join("specs/open/features/471-a/tasks.md"),
+    task_files(
+        &d.join("specs/open/features/471-a"),
         "- [ ] T21 x\n- [ ] T22 z\n",
     );
-    git(&d, &["commit", "-qam", "471 T22 filed"]);
+    git(&d, &["add", "-A"]);
+    git(&d, &["commit", "-qm", "471 T22 filed"]);
     git(&d, &["checkout", "-q", "main"]);
     // 461 started last before the line: the fallback's feature, which has a T22 of its own
     put(
@@ -90,10 +86,7 @@ fn a_task_staging_holds_is_its_feature_s_though_the_tree_lacks_it() {
 fn a_standalone_task_s_lines_go_to_its_home_s_log() {
     let d = crate::checks::scratch("measure-refile-standalone");
     l7r_gate_core::ci::fixtures::held(&d, &["-b", "main"]);
-    put(
-        &d.join("specs/open/features/471-a/tasks.md"),
-        "- [ ] T21 x\n",
-    );
+    task_files(&d.join("specs/open/features/471-a"), "- [ ] T21 x\n");
     let own = "---\nid: S2\ntitle: two\ntype: Lane\n---\n\nWhy.\n";
     put(&d.join("specs/open/standalone-tasks/S2.md"), own);
     let mut facts = super::Facts::new(&d, &d.join("projects"));

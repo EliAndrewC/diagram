@@ -2,6 +2,7 @@
 // active feature's log, where its accept clears that feature's plan blocks, and an entry owed under no feature must go when it is
 // ruled, or it holds every check dispatch that reads it.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -13,7 +14,7 @@ use super::{clone_at, owe, own, python_tools, refused, rows, rule_file, run};
 pub(super) const PLAN: &str = "# p\n\n## Shared\n\nshared\n\n## T05 the bath\n\nbody\n";
 
 pub(super) fn tasks(d: &Path, lines: &str) {
-    std::fs::write(d.join("tasks.md"), format!("# Tasks\n\n{lines}")).unwrap();
+    task_files(&d, format!("# Tasks\n\n{lines}"));
 }
 
 pub(super) fn owed_at(common: &Path) -> Value {
@@ -148,7 +149,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
         r.stdout
-            .contains("recorded in specs/open/features/449-y/rulings/round-spec-fidelity-plan-449-y-T05.jsonl"),
+            .contains("recorded in specs/open/features/449-y/tasks/F449.T05.md"),
         "{}",
         r.stdout
     );

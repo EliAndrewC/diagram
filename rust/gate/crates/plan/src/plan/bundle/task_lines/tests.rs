@@ -16,10 +16,10 @@ fn feature() -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
         ("plan.md", "# Plan\n"),
         ("spec.md", "# Spec\n"),
         ("request.md", "> the GM's words\n"),
-        ("tasks.md", TASKS),
     ] {
         std::fs::write(dir.join(name), text).unwrap();
     }
+    l7r_gate_core::ci::fixtures::task_files(&dir, TASKS);
     (root, dir)
 }
 
@@ -40,7 +40,9 @@ fn a_task_section_s_bundle_carries_its_line_marked_as_the_session_s() {
     let (text, manifest) = bundle_file(&dir, "the section of T05", "task-lines.md");
     let text = text.unwrap();
     assert!(text.contains("the session's build of the GM's words"));
-    assert!(text.contains("- [ ] T05 the well by the lane, as the pre-filter request asks"));
+    assert!(text.contains(
+        "- [ ] T05 [touches: none] the well by the lane, as the pre-filter request asks"
+    ));
     assert!(!text.contains("T050") && !text.contains("T06 the sty"));
     assert!(manifest.contains("`task-lines.md`"));
 }
@@ -50,7 +52,7 @@ fn a_changed_block_s_heading_names_its_task() {
     let (_root, dir) = feature();
     let (text, _) = bundle_file(&dir, "### T06 Approach (checklist part A)", "task-lines.md");
     let text = text.unwrap();
-    assert!(text.contains("- [ ] T06 the sty") && !text.contains("T05"));
+    assert!(text.contains("- [ ] T06 [touches: none] the sty") && !text.contains("T05"));
 }
 
 #[test]

@@ -1,7 +1,9 @@
 // Tests of `l7r-gate task-tag`: a tag written into an open box, blocking first; an already tagged box left alone; an ask for a
 // ticked, a missing or an unknown one refused with nothing written.
 
-use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{cli_with, with_tag};
 use crate::held::repo;
@@ -76,6 +78,13 @@ fn a_ticked_or_missing_box_is_refused() {
 fn the_command_tags_the_box_in_the_features_tasks() {
     let dir = repo("tag");
     let root = root_of(&dir);
+    // the box as a line of the list, which a task that is a file has not
+    tasks_as_lines(
+        &root.join("specs/open/features/9001-x"),
+        crate::tests::TASKS,
+    );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "the tasks as lines"]);
     let path = root.join("specs/open/features/9001-x/tasks.md");
     let was = std::fs::read_to_string(&path).unwrap();
     let said = ask(&root, &["9001", "T02", "blocking"]);
@@ -151,7 +160,7 @@ fn at_staged_the_tag_is_filed_onto_staging() {
 fn a_held_lock_refuses_and_an_unreadable_file_raises() {
     let dir = repo("tag-lock");
     let root = root_of(&dir);
-    let path = root.join("specs/open/features/9001-x/tasks.md");
+    let path = root.join("specs/open/features/9001-x/tasks/F9001.T02.md");
     let was = std::fs::read_to_string(&path).unwrap();
     dir.held_lock(0, usize::MAX, || {});
     let said = cli_with(
@@ -179,11 +188,7 @@ fn a_task_s_own_file_is_tagged_in_its_header() {
     let dir = repo("task-tag-file");
     let root = root_of(&dir);
     let own = |id: &str| format!("---\nid: F9001.{id}\ntitle: a step\ntype: Lane\n---\n\nWhy.\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     put(
         &root,
         "specs/open/features/9001-x/tasks/F9001.T02.md",

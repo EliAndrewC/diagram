@@ -1,6 +1,7 @@
 // A task built inside another's plan section: ticked with its host, and refused where the host does not carry it.
 
 use super::*;
+use l7r_gate_core::ci::fixtures::task_files;
 
 // A repository whose T05 is built inside T01's section, reviewed CLEAR, its own stub unfilled: it, its root and the plan.
 pub(super) fn absorbed(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
@@ -11,7 +12,7 @@ pub(super) fn absorbed(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathB
     let plan = format!("{host}{stub}\n## T06 the task\n\n### T06 Approach (checklist part A)\n\n1. **one** answered\n\n");
     put(&root, "specs/open/features/9001-x/plan.md", &plan);
     let tasks = "- [ ] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n";
-    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
     let sec = l7r_os::plan_text::task_sections(&plan)
         .remove("T01")
         .unwrap();
@@ -56,9 +57,8 @@ fn a_task_built_inside_another_s_section_closes_with_it() {
     assert!(ticked.stdout.contains("tick: T05 closed built inside T01's section, its unfilled plan stub removed from 9001-x/plan.md; recorded in"), "{}", ticked.stdout);
     let now = std::fs::read_to_string(d.join("plan.md")).unwrap();
     assert!(!now.contains("### T05") && now.contains("Built here: T05"));
-    let done = std::fs::read_to_string(d.join("tasks-done.md")).unwrap_or_default()
-        + &std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert!(done.contains("- [x] T05 absorbed built inside T01\n"));
+    let done = std::fs::read_to_string(d.join("tasks/closed/F9001.T05.md")).unwrap();
+    assert!(done.contains("\nbuilt-inside: T01\n"), "{done}");
 }
 
 // The same task with its host already ticked: alone, nothing; its host not CLEAR, or its own section filled: refused, each said.
@@ -68,9 +68,8 @@ fn a_task_built_inside_a_host_not_clear_or_with_its_own_section_filled_is_refuse
     let d = root.join("specs/open/features/9001-x");
     let first = |ids: &[&str]| first_of(&root, ids);
     put(&root, "specs/open/features/9001-x/plan.md", &plan);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
     assert_eq!(first(&["T05"])[0].refusal, "");
@@ -142,9 +141,8 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     let d = root.join("specs/open/features/9001-x");
     let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
     put(&root, "specs/open/features/9001-x/plan-done.md", host);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
     let sec = l7r_os::plan_text::task_sections(host)
@@ -160,9 +158,8 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     assert!(ticked
         .stdout
         .contains("tick: T05 closed built inside T01's section; recorded in"));
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
     // a plan.md with the host's section and the task's stub that cannot be written: the tick raises with the write's error. The host's
@@ -190,9 +187,8 @@ fn a_task_built_inside_an_archived_host_closes_and_an_unreadable_plan_raises() {
     assert_ne!(raised.code, 0);
     assert!(raised.stderr.contains("Traceback") && raised.stderr.contains("plan.md: "));
     // a plan.md that is not text: the tick raises naming it
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
     std::fs::write(d.join("plan.md"), b"\xff\n").unwrap();

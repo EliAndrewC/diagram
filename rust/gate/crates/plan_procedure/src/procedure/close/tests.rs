@@ -1,6 +1,7 @@
 // `make procedure-close` checks each piece of evidence, refuses naming what is missing and writes nothing; on clean evidence it
 // writes the task's close-out row, which the tick then reads as its plan review.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use serde_json::{json, Value};
@@ -47,11 +48,10 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
-    std::fs::write(
-        dir.join("tasks.md"),
+    task_files(
+        &dir,
         "- [ ] T05 the bath\n- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
-    )
-    .unwrap();
+    );
     let put = |name: &str, text: &str| {
         let path = root.join(name);
         std::fs::write(&path, text).unwrap();
@@ -76,7 +76,8 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
     assert!(!l7r_records::features::review_record::path(&dir).exists());
     assert!(!tick_gate(&dir, &root, None, "T06").0);
@@ -113,11 +114,10 @@ fn procedure_close_checks_its_evidence_then_writes_the_row_the_tick_reads() {
         2
     );
     // a line naming no single ident
-    std::fs::write(
-        dir.join("tasks.md"),
+    task_files(
+        &dir,
         "- [x] T06 [procedure: conv] convert `A_B` and `C_D`\n",
-    )
-    .unwrap();
+    );
     let said = close(&format, &triage);
     let (code, out) = (said.code, said.stdout);
     assert!(code == 2 && out.contains("names no one ident"), "{out}");
@@ -564,11 +564,7 @@ fn a_round_arbiter_s_accept_waives_the_scope_files_it_names() {
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n");
     let put = |name: &str, text: &str| {
         let path = root.join(name);
         std::fs::write(&path, text).unwrap();
@@ -651,7 +647,7 @@ fn the_scope_at_the_hand_in_is_the_close_out_s() {
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     let tasks =
         "- [ ] T06 [procedure: conv] convert `XX_FIXTURE`\n- [ ] T07 [procedure: conv] convert\n";
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    task_files(&dir, tasks);
     commit_out_of_scope(&root);
     std::fs::create_dir_all(root.join("docs/process/Z")).unwrap();
     std::fs::write(root.join("docs/process/Z/refs.json"), "{}\n").unwrap();
@@ -675,7 +671,7 @@ fn the_scope_at_the_hand_in_is_the_close_out_s() {
     );
     // its close-out may write the records its own steps do, no more
     let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
-    std::fs::write(dir.join("tasks.md"), format!("{tasks}- [ ] T08 {own}\n")).unwrap();
+    task_files(&dir, format!("{tasks}- [ ] T08 {own}\n"));
     std::fs::create_dir_all(root.join("docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements"))
         .unwrap();
     std::fs::write(
@@ -705,11 +701,7 @@ fn procedure_close_records_with_no_quiz() {
     std::fs::create_dir_all(root.join("docs/process/procedures")).unwrap();
     std::fs::write(root.join("docs/process/procedures/conv.md"), CONV).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [x] T06 [procedure: conv] convert `XX_FIXTURE`\n");
     let format = root.join("format.md");
     std::fs::write(
         &format,
@@ -723,7 +715,8 @@ fn procedure_close_records_with_no_quiz() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);
@@ -749,10 +742,10 @@ fn an_archived_task_is_closed_out_with_its_close_out_task() {
     let dir = feature_at(&root, Some(PLAN_TASKS), "375-x");
     // its close-out task, open in the successor of a feature at its cap, takes the same record
     let own = l7r_records::procedure::close_out::title("375", "T06", "XX_FIXTURE");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T05 the bath\n").unwrap();
+    task_files(&dir, "- [ ] T05 the bath\n");
     let next = root.join("specs/open/features/376-y");
     std::fs::create_dir_all(&next).unwrap();
-    std::fs::write(next.join("tasks.md"), format!("- [ ] T09 {own}\n")).unwrap();
+    task_files(&next, format!("- [ ] T09 {own}\n"));
     std::fs::write(dir.join("spec.md"), "**Successors**: 376\n").unwrap();
     std::fs::write(
         dir.join("tasks-done.md"),
@@ -772,7 +765,8 @@ fn an_archived_task_is_closed_out_with_its_close_out_task() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     std::fs::write(root.join("docs/process/XX_FIXTURE/why.md"), "b\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
     let (format, triage) = (format.display().to_string(), triage.display().to_string());
     let said = run(&root, &["procedure-close", "375", "T06", &format, &triage]);

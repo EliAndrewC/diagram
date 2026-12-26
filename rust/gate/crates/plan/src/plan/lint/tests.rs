@@ -1,5 +1,6 @@
 // What a script can see before a plan review spends a round on it.
 
+use l7r_gate_core::ci::fixtures::{task_files, tasks_as_lines};
 use std::path::Path;
 
 use super::super::tests::{feature_at, run};
@@ -154,11 +155,7 @@ fn an_approach_block_without_the_red_exit_is_refused() {
 #[test]
 fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
     let dir = scratch("approach-owed");
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T01 a\n- [ ] T02 b\n- [x] T03 c\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [ ] T01 a\n- [ ] T02 b\n- [x] T03 c\n");
     assert_eq!(
         tasks_without_approach(
             &dir,
@@ -186,17 +183,13 @@ fn each_open_task_owes_an_approach_block_once_the_plan_holds_one() {
 #[test]
 fn an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet() {
     let dir = scratch("approach-owed-sectionless");
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 c\n- [ ] T04 d\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 c\n- [ ] T04 d\n");
     let plan = format!(
         "# Plan\n\n{}\n### T02 (a finding)\n\nwritten, no block\n\n### T05 names T03 in passing\n\nx\n",
         approach("T01", RED)
     );
     assert_eq!(tasks_without_approach(&dir, &plan), ["T02"]);
-    std::fs::write(dir.join("tasks.md"), "- [ ] T01 a\n- [ ] T04 d\n").unwrap();
+    task_files(&dir, "- [ ] T01 a\n- [ ] T04 d\n");
     assert_eq!(plan_refusal(&dir, &plan, &[], &never, &every), "");
 }
 
@@ -204,11 +197,7 @@ fn an_open_task_with_no_section_of_its_own_owes_no_approach_block_yet() {
 #[test]
 fn a_bundle_approach_block_covers_every_task_its_heading_lists() {
     let dir = scratch("approach-owed-bundle");
-    std::fs::write(
-        dir.join("tasks.md"),
-        "- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 c\n",
-    )
-    .unwrap();
+    task_files(&dir, "- [ ] T01 a\n- [ ] T02 b\n- [ ] T03 c\n");
     assert_eq!(
         tasks_without_approach(
             &dir,
@@ -227,7 +216,7 @@ fn plan_delta_writes_no_bundle_while_a_block_refuses() {
         approach("T01", RED)
     );
     let dir = feature_at(&root, Some(&plan), None, "999-x");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T01 a\n").unwrap();
+    task_files(&dir, "- [ ] T01 a\n");
     let got = run(&root, &["delta", "999"]);
     assert_eq!(got.code, 1);
     assert!(got.stderr.contains("no bundle written") && got.stderr.contains("48 s"));
@@ -242,7 +231,7 @@ fn each_refusal_is_named_in_its_own_words() {
     assert!(refusal(&dir, "4. **World.** It takes 19 degrees.\n").contains("Approach item 4"));
     assert!(refusal(&dir, "It takes 48 s.\n").contains("a figure with a unit"));
     assert_eq!(refusal(&dir, "plain\n"), "");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T02 b\n").unwrap();
+    task_files(&dir, "- [ ] T02 b\n");
     let text = format!("# p\n\n{}\n### T02 (why)\n", approach("T01", RED));
     let told = plan_refusal(&dir, &text, &[], &never, &every);
     assert!(told.contains("open tasks with no") && told.contains("T02"));
@@ -382,7 +371,7 @@ fn a_differential_count_cites_the_runners_verify_report() {
 #[test]
 fn an_approach_block_past_a_megabyte_of_plan_done_is_found() {
     let dir = scratch("approach-past-limit");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T01 a\n- [ ] T02 b\n").unwrap();
+    task_files(&dir, "- [ ] T01 a\n- [ ] T02 b\n");
     let filler = "plain words of a finished section\n".repeat(30_000);
     std::fs::write(
         dir.join("plan-done.md"),
@@ -590,7 +579,7 @@ fn a_second_approach_blocks_item_4_is_read_too() {
 #[test]
 fn a_blocks_deferral_is_excused_by_its_task() {
     let dir = scratch("t17-excused");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T05 a\n").unwrap();
+    task_files(&dir, "- [ ] T05 a\n");
     let block = "## T05 x\n\n**Found and left?**\n- The wells break.\n- Every writer drops a line; fixed here.\n".to_owned();
     let told = plan_refusal(&dir, &block, &[(block.clone(), 0)], &never, &every);
     holds(
@@ -691,11 +680,7 @@ fn the_gms_words_in_a_split_requests_part_are_the_requests() {
         format!("<!-- Part 1 -->\n\n## 2026-12-09: x\n\n> {words}\n"),
     )
     .unwrap();
-    std::fs::write(
-        dir.join("tasks.md"),
-        format!("- [ ] T01 a (the GM: '{words}')\n"),
-    )
-    .unwrap();
+    task_files(&dir, format!("- [ ] T01 a (the GM: '{words}')\n"));
     assert_eq!(super::task_line::missing(&dir, &["T01".to_owned()]), []);
     assert_eq!(refusal(&dir, &format!("the GM said \"{words}\".\n")), "");
     assert!(
@@ -711,7 +696,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     let dir = scratch("t308-task-line");
     let words = "we should make it so that whatever tooling we use doesn't leave room for this kind of mistake";
     let line = format!("- [ ] T285 builder worktrees (the GM, 2026-11-26: '{words}'; he calls a term 'other' and said \"yes do that\"): the pool, which keeps every tree it hands out warm between one builder and the next and names them, 'never a workspace for anything here'.\n- [x] T28 done (the GM: 'this one was asked for and is not in it')\n- [ ] T2850 another (the GM: 'a different task and its own words')\n");
-    std::fs::write(dir.join("tasks.md"), &line).unwrap();
+    task_files(&dir, &line);
     std::fs::write(dir.join("request.md"), "# the request\n").unwrap();
     let section = "### T285 (the pool)\n\nIt holds trees.\n";
     let t285 = ["T285".to_owned()];
@@ -731,7 +716,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
             "(<feature number> T<n>)",
             "a quoted span of 4 words or more",
             "within 80 characters",
-            &format!("tasks.md:1: T285's line: '{words}'"),
+            &format!("tasks/F1.T285.md:3: T285's line: '{words}'"),
         ],
     );
     // a term in quotes, a short reply, a quote past the reach and another task's line are not read as a request
@@ -755,23 +740,19 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
     assert_eq!(super::decide_findings(&dir, section, &t285), []);
     // a ticked box's line is read as an open one's, a double-quoted span as a single-quoted one, a quote said twice once, and a
     // quote never closed is none; a task with no line owes nothing
-    std::fs::write(dir.join("tasks.md"), "- [x] T28 done (the GM: 'this one was asked for and is not in it'; the GM again: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\" and \"these words are missing from it too\"; the GM: 'an open quote that never ends\n").unwrap();
-    let both = super::task_line::missing(&dir, &["T28".to_owned(), "T99".to_owned()]);
-    assert_eq!(
-        both,
+    task_files(&dir, "- [x] T28 done (the GM: 'this one was asked for and is not in it'; the GM again: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\" and \"these words are missing from it too\"; the GM: 'an open quote that never ends\n");
+    let missing = || super::task_line::missing(&dir, &["T28".to_owned(), "T99".to_owned()]);
+    let both = |at: &str| {
         [
-            (
-                "tasks.md:1".to_owned(),
-                "T28".to_owned(),
-                "this one was asked for and is not in it".to_owned()
-            ),
-            (
-                "tasks.md:1".to_owned(),
-                "T28".to_owned(),
-                "these words are missing from it too".to_owned()
-            ),
+            "this one was asked for and is not in it",
+            "these words are missing from it too",
         ]
-    );
+        .map(|words| (at.to_owned(), "T28".to_owned(), words.to_owned()))
+    };
+    assert_eq!(missing(), both("tasks/closed/F1.T28.md:3"));
+    // a task that is still a line is held to the same, its place the line's
+    tasks_as_lines(&dir, "- [x] T28 done (the GM: 'this one was asked for and is not in it', and the GM said \"these words are missing from it too\")\n");
+    assert_eq!(missing(), both("tasks.md:1"));
 }
 
 // A count with a thousands suffix and a rounded figure with a unit are figures.

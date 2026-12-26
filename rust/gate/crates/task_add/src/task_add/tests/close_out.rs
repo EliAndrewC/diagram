@@ -2,6 +2,7 @@
 // of it lifts the hold, so that the lane's runner never briefs it first.
 
 use super::*;
+use l7r_gate_core::ci::fixtures::task_files;
 
 const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md, the findings set aside";
 
@@ -10,9 +11,8 @@ const ROUND: &str = "[kind: docs/tooling] SOME_IDENT process-format fix round 1 
 fn a_close_out_s_fix_round_is_held_from_the_run_list_until_its_brief() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-close-out");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 listed\n",
     );
     landed(&root);

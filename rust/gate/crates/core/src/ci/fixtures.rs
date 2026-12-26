@@ -45,6 +45,25 @@ pub fn git_at(dir: &Path, when: &str, args: &[&str]) -> String {
     String::from_utf8_lossy(&done.stdout).trim().to_owned()
 }
 
+// Writes the tasks of `list`, one box line a task, as the files of the feature directory `d`, in place of those it had
+// (`l7r_os::testkit::tasks`). Its `tasks.md` stays as an open feature's stands: a heading, with a line that is no task's under it. A
+// directory whose name has no number holds feature 1's.
+pub fn task_files(d: &Path, list: impl AsRef<str>) {
+    let name = d.file_name().unwrap_or_default().to_string_lossy();
+    let numbered = name.starts_with(|c: char| c.is_ascii_digit());
+    let _ = std::fs::remove_dir_all(d.join("tasks"));
+    let _ = std::fs::remove_file(d.join("tasks.md"));
+    for (rel, text) in
+        l7r_os::testkit::tasks::files(if numbered { &name } else { "1-x" }, list.as_ref())
+    {
+        put(d, &rel, &text);
+    }
+    let own = d.join("tasks.md");
+    if !own.exists() {
+        put(d, "tasks.md", "# Tasks\n");
+    }
+}
+
 // # Panics
 //
 // Where the fixture cannot be made, which fails the test that asked for it.
@@ -115,6 +134,29 @@ pub fn task_text(dir: &Path, home: &str, id: &str, text: &str) {
 pub fn task_file(home: &str, id: &str) -> String {
     let name = home.rsplit('/').next().unwrap_or_default();
     format!("{home}/tasks/F{}.{id}.md", l7r_text::names::key_of(name))
+}
+
+// The feature directory `d` holding its tasks as the lines `list` of its `tasks.md` and no task's file: for the tests of what reads or
+// writes such a line, which go with it (S1950).
+pub fn tasks_as_lines(d: &Path, list: impl AsRef<str>) {
+    let _ = std::fs::remove_dir_all(d.join("tasks"));
+    put(d, "tasks.md", list.as_ref());
+}
+
+// The tasks of the feature directory `d` written again with `from` made `to` in their list, one box line a task, open and finished: the
+// way a test ticks, rewords or withdraws one. A task's own section is not carried.
+//
+// # Panics
+//
+// Where the list does not hold `from`.
+pub fn relist(d: &Path, from: &str, to: &str) {
+    use l7r_records::features::task_view::{lines, of_dir};
+    let files = of_dir(d);
+    let own = std::fs::read_to_string(d.join("tasks.md")).unwrap_or_default();
+    let list = own + &lines(&files, true) + &lines(&files, false);
+    let list = list.replace("[touches: none] ", "");
+    assert!(list.contains(from), "{from}: {list}");
+    task_files(d, list.replace(from, to));
 }
 
 // The settings folder moved whole to its new name, a link left at the old one (F503 FR-027), nothing committed.
@@ -201,7 +243,7 @@ fn based(dir: &Path) {
 
 #[cfg(test)]
 mod tests {
-    use super::{scratch, task_file, tasks, tasks_done};
+    use super::{relist, scratch, task_file, task_files, tasks, tasks_as_lines, tasks_done};
 
     // Catches a fixture's task the readers would not take for one: each is listed under its id, open or finished, with its tags.
     #[test]
@@ -217,5 +259,39 @@ mod tests {
         assert!(open.contains(" b\n") && !open.contains("T03"), "{open}");
         assert!(lines(false).contains("- [x] T03 "));
         assert!(dir.join(task_file(HOME, "T02")).is_file());
+    }
+
+    // Catches a list left standing beside the files made of it, a feature with no `tasks.md`, and a rewording that leaves the task's old
+    // file, open or finished.
+    #[test]
+    fn a_list_s_tasks_are_files_or_lines_never_both() {
+        let dir = scratch("fixture-list");
+        let list = || std::fs::read_to_string(dir.join("77-x/tasks.md")).unwrap();
+        let d = dir.join("77-x");
+        task_files(&d, "- [ ] T1 a\n- [x] T2 b\n");
+        let (open, closed) = (d.join("tasks/F77.T1.md"), d.join("tasks/closed/F77.T1.md"));
+        assert!(open.is_file() && d.join("tasks/closed/F77.T2.md").is_file());
+        assert_eq!(list(), "# Tasks\n");
+        relist(&d, "- [ ] T1 a", "- [x] T1 a");
+        assert!(closed.is_file() && !open.exists());
+        assert!(d.join("tasks/closed/F77.T2.md").is_file());
+        tasks_as_lines(&d, "- [ ] T1 a\n");
+        assert_eq!(list(), "- [ ] T1 a\n");
+        assert!(!d.join("tasks").exists());
+        // a directory with no number holds feature 1's
+        task_files(&dir.join("own"), "# Tasks\n\n- [ ] T3 c\n- [ ] GM review\n");
+        assert!(dir.join("own/tasks/F1.T3.md").is_file());
+        assert_eq!(
+            std::fs::read_to_string(dir.join("own/tasks.md")).unwrap(),
+            "# Tasks\n\n- [ ] GM review\n"
+        );
+    }
+
+    #[test]
+    #[should_panic(expected = "- [ ] T9: ")]
+    fn a_rewording_of_a_task_the_list_has_not_is_a_failure() {
+        let dir = scratch("fixture-relist");
+        task_files(&dir.join("77-x"), "- [ ] T1 a\n");
+        relist(&dir.join("77-x"), "- [ ] T9", "- [x] T9");
     }
 }

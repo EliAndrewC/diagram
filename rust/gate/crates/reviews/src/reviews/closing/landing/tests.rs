@@ -2,6 +2,7 @@
 // pass a fix pending on a task it ticks and names one pending elsewhere, and the feature directories the coordinator's tree alone
 // holds. The whole flow, from the hand-in's done row to the eject that reopens it, is the `lane` crate's flow case `flow/tests/fix.rs`.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -32,9 +33,8 @@ fn clone(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
             json!({"trigger": "t2", "fix": "open", "tooling_fix": "two"})
         ),
     );
-    put(
-        &root,
-        "specs/open/features/477-z/tasks.md",
+    task_files(
+        &root.join("specs/open/features/477-z"),
         "- [ ] T175 the chain\n",
     );
     put(
@@ -106,9 +106,8 @@ fn a_fix_pending_on_a_task_ticked_in_the_tree_is_done_there() {
     let only_t2 = !hold.contains("t1:") && hold.contains("    t2: two\n");
     assert!(only_t2, "{hold}");
     // T175 ticks: done too
-    put(
-        &root,
-        "specs/open/features/477-z/tasks.md",
+    task_files(
+        &root.join("specs/open/features/477-z"),
         "- [x] T175 the chain\n",
     );
     assert!(open_fixes(&a).is_empty());

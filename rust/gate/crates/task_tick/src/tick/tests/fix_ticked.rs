@@ -2,6 +2,7 @@
 // with nothing written by the tick.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::super::tick;
 use crate::ask::ask;
@@ -30,11 +31,7 @@ fn a_fix_pending_on_a_task_ticked_here_holds_no_tick() {
     let y = root.join("specs/open/features/9002-y");
     put(&y, "spec.md", crate::tests::SPEC);
     put(&y, "plan.md", &crate::tests::plan(&["T175"]));
-    put(
-        &y,
-        "tasks.md",
-        "# Tasks\n\n- [ ] T175 the chain\n- [ ] T176 another\n",
-    );
+    task_files(&y, "# Tasks\n\n- [ ] T175 the chain\n- [ ] T176 another\n");
     put(&y, "tasks-done.md", "- [x] T187 the snapshot box\n");
     let log = || std::fs::read_to_string(d.join("arbiter.jsonl")).unwrap();
     let first = tick(&ask(&root, &d, "T02", "n"), false, false);

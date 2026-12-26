@@ -2,6 +2,7 @@
 // its builder not to ask.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::{checks, refusal::Section};
@@ -21,7 +22,7 @@ fn a_tick_asks_the_plan_review_only_of_a_task_briefed_at_builder() {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let tasks = "- [ ] T05 a\n- [ ] T06 b\n- [ ] T07 c\n- [ ] T08 d\n- [ ] T09 e\n- [ ] T10 f\n- [ ] T11 g\n- [ ] T13 h\n- [ ] T12 left open\n";
-    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
     put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
     crate::tests::at_tier(&root, "builder");
     let brief = |detail: &str, tier: Option<&str>| {

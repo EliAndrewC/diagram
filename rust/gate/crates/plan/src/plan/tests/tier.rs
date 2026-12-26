@@ -2,6 +2,7 @@
 // `make decide`; at `builder` both are.
 
 use super::{feature_at, git, repo, repo_at, run, PLAN, TASKS};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]
@@ -15,11 +16,7 @@ fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_sec
         git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         // a ticked task and a plan with no section of it, and no review: the builder's tier owes it, this one does not
         let dir = feature_at(&root, Some(PLAN), None, "001-a");
-        std::fs::write(
-            dir.join("tasks.md"),
-            TASKS.replace("- [ ] T01", "- [x] T01"),
-        )
-        .unwrap();
+        task_files(&dir, TASKS.replace("- [ ] T01", "- [x] T01"));
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "work"]);
         let owed = run(&root, &["push"]);
@@ -37,11 +34,7 @@ fn past_the_builder_s_review_tier_the_push_owes_no_plan_review_and_decide_no_sec
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let dir = feature_at(&root, Some(PLAN), None, "001-a");
-    std::fs::write(
-        dir.join("tasks.md"),
-        TASKS.replace("- [ ] T01", "- [x] T01"),
-    )
-    .unwrap();
+    task_files(&dir, TASKS.replace("- [ ] T01", "- [x] T01"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "work"]);
     assert_eq!(run(&root, &["push"]).code, 1);
@@ -248,11 +241,7 @@ fn a_push_s_bypass_record_holds_what_the_push_held_at_its_review_tier() {
     let base = git(&root, &["rev-parse", "HEAD"]);
     // a ticked task with no review: plan-review-missing at the builder's tier, nothing past it
     let dir = feature_at(&root, Some(PLAN), None, "001-a");
-    std::fs::write(
-        dir.join("tasks.md"),
-        TASKS.replace("- [ ] T01", "- [x] T01"),
-    )
-    .unwrap();
+    task_files(&dir, TASKS.replace("- [ ] T01", "- [x] T01"));
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "work"]);
     let range = format!("{base}..HEAD");

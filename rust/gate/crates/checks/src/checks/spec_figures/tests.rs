@@ -1,5 +1,6 @@
 // Check 5: a measured figure is derived, not typed.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -25,7 +26,7 @@ fn measured(
     let dir = root.join(format!("specs/open/features/{number}-a-feature"));
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("spec.md"), spec).unwrap();
-    std::fs::write(dir.join("tasks.md"), "- [ ] T01 the thing (FR-001)\n").unwrap();
+    task_files(&dir, "- [ ] T01 the thing (FR-001)\n");
     std::fs::write(dir.join("measurements.json"), recorded.to_string()).unwrap();
     if let Some(text) = research {
         std::fs::write(dir.join("research.md"), text).unwrap();

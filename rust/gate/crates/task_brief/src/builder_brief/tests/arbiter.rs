@@ -2,6 +2,7 @@
 // any feature's `arbiter.jsonl` (no `done` or `declined` row of `make arbiter-fix-done` since) puts `ARBITER_FIX=` on the block's
 // `make builder-done` line. Without it the landing refuses the feature's ticks on the fix still open.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{env, real_length, run, words, world, TASKS};
@@ -11,11 +12,11 @@ const STAGING: &str = "refs/heads/staging";
 // The fixture's tasks with T50 citing `ask:9002-stuck` twice (open, in another feature's record) and T51 `ask:9001-fixed` (made).
 fn cited(root: &std::path::Path) {
     let lines = format!("{TASKS}- [ ] T50 [bugfix] the tier is stuck (ruling ask:9002-stuck, 2026-12-05, process-fault): mend it as ask:9002-stuck asks\n- [ ] T51 [bugfix] the lane stopped (ruling ask:9001-fixed): mend it\n");
-    put(root, "specs/open/features/9001-x/tasks.md", &lines);
+    task_files(&root.join("specs/open/features/9001-x"), &lines);
     let open = |t: &str| {
         format!("{{\"trigger\": \"{t}\", \"kind\": \"ask\", \"ruling\": \"process-fault\", \"fix\": \"open\", \"tooling_fix\": \"the tier ejects no innocent change\"}}\n")
     };
-    put(root, "specs/open/features/9002-y/tasks.md", "# Tasks\n");
+    task_files(&root.join("specs/open/features/9002-y"), "# Tasks\n");
     put(
         root,
         "specs/open/features/9002-y/arbiter.jsonl",

@@ -45,9 +45,9 @@ static BUNDLE: LazyLock<Regex> = LazyLock::new(|| re(r"/l7r-check/[^/\s]*-t(\d+[
 static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 // A page-session brief named by its session step, not its task: `s1-write.md`, `c1-check.md`.
 static BRIEF_STEP: LazyLock<Regex> = LazyLock::new(|| re(r"^([a-z]\d+)-"));
-// A tasks.md line whose session tokens follow its id: `- [ ] T01 S1+C1: teapots`.
+// A task's line whose session tokens follow its id and its tags: `- [ ] T01 [touches: none] S1+C1: teapots`.
 static SESSION_LINE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?) ([A-Z]\d+(?:\+[A-Z]\d+)*)\b"));
+    LazyLock::new(|| re(r"^- \[[ xX]\] (T\d+[a-z]?) (?:\[[^\]]*\] )*([A-Z]\d+(?:\+[A-Z]\d+)*)\b"));
 
 // The tasks a pass serves: the feature named (a number, a specs directory's name, or none) and its tasks.
 struct Named {

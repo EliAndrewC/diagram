@@ -3,6 +3,7 @@
 // drops a ticked one with its open lane repair listed in its place, reads a feature only `staging` holds (a task filed there before the
 // coordinator's tree took it), and still refuses a name that is none of these.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::pool_hold;
 use l7r_text::builder_pool;
@@ -105,9 +106,8 @@ fn a_task_filed_in_a_feature_only_staging_holds_is_taken() {
     let common = common_of(&root);
     // 9002 is filed onto staging; the coordinator's tree, on main, has not taken it
     git(&root, &["checkout", "-q", "-b", "staging"]);
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9002-y"),
         "# Tasks\n\n- [ ] T01 filed onto staging\n",
     );
     git(&root, &["add", "-A"]);

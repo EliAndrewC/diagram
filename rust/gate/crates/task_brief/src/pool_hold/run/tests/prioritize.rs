@@ -3,6 +3,7 @@
 // T01`), or a line that `lands before` it; one with no open box is said. A list set again later keeps the
 // task at the head and says one it drops; with no run standing it is the policy's priority, and `CLEAR=1` ends it.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_lane::pool_hold;
 
@@ -39,12 +40,8 @@ fn prioritize(root: &std::path::Path, t: &str, f: &str) -> l7r_gate_core::Reply 
 
 fn world(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
-    put(&root, "specs/open/features/9001-x/tasks.md", TASKS);
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        "# Tasks\n\n- [ ] T01 another feature's wait\n- [ ] T02 a fix elsewhere (9001 T04's follow-up)\n- [ ] T03 lands before 9001 T04, elsewhere\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), TASKS);
+    task_files(&root.join("specs/open/features/9002-y"), "# Tasks\n\n- [ ] T01 another feature's wait\n- [ ] T02 a fix elsewhere (9001 T04's follow-up)\n- [ ] T03 lands before 9001 T04, elsewhere\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the waits"]);
     (dir, root)
@@ -192,9 +189,8 @@ fn a_ticked_unknown_or_unnamed_task_is_refused() {
 #[test]
 fn a_wait_pulled_twice_or_in_no_feature_is_said_once_and_the_verb_wants_its_words() {
     let (_dir, root) = layout_world("prioritize-twice");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "# Tasks\n\n\
 - [ ] T01 the goal, after T02, after T03, after 9003 T01\n\
 - [ ] T02 the shared wait\n\
@@ -339,11 +335,7 @@ fn a_prioritized_task_s_hold_is_lifted_and_said() {
 #[test]
 fn a_wait_clause_naming_several_tasks_pulls_each() {
     let (_dir, root) = layout_world("prioritize-several");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T38 one\n- [ ] T39 two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T38 one\n- [ ] T39 two\n- [ ] T40 [kind: docs/tooling] (waits: T38, T39 land) both\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the waits"]);
     let got = prioritize(&root, "T40", "9001");

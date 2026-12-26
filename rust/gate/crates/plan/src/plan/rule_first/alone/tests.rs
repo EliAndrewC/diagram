@@ -1,5 +1,6 @@
 // The process rule of work that no plan review reads: when it is owed, how it is asked, and what settles it.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::TempDir;
@@ -37,7 +38,7 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
         is_owed(&dir, "### T01 Quieter\n\n**D1 - x.** y\n", &[]),
         None
     );
-    let lines = |line: &str| put(&dir, "tasks.md", &format!("# Tasks\n\n{line}"));
+    let lines = |line: &str| task_files(&dir, &format!("# Tasks\n\n{line}"));
     lines("- [ ] T01 [kind: local/map] a roof\n");
     assert_eq!(is_owed(&dir, SMALL, &["docs/process/A/CLAUDE.md"]), None);
     lines("- [ ] T01 [kind: local/tooling] [rule: none: a file split alone] x\n");
@@ -91,7 +92,7 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
 fn past_the_builder_s_tier_nothing_is_asked() {
     let root = repo_at("develop-to-main");
     let dir = root.join("specs/open/features/999-x");
-    put(&dir, "tasks.md", &format!("# Tasks\n\n{LINE}"));
+    task_files(&dir, &format!("# Tasks\n\n{LINE}"));
     put(&dir, "plan.md", SMALL);
     assert_eq!(is_owed(&dir, SMALL, &[]), None);
 }
@@ -133,7 +134,7 @@ fn a_clear_verdict_on_these_answers_settles_it() {
     of(&clear, who).unwrap();
     assert_eq!(is_owed(&dir, SMALL, &[]), None);
     let changed = LINE.replace("changes A.one", "serves A.two");
-    put(&dir, "tasks.md", &format!("# Tasks\n\n{changed}"));
+    task_files(&dir, &format!("# Tasks\n\n{changed}"));
     assert!(is_owed(&dir, SMALL, &[])
         .unwrap()
         .contains("is not judged yet"));
@@ -169,13 +170,12 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     // a task whose procedure replaces the review: its verdict stands for the same answers, and is asked for on others
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One.\n\n## Working checklist\n\n- Read.\n\n## Close-out\n\n- The record: `make procedure-close F=<feature> T=<task>`.\n");
     let line = LINE.replace("[touches", "[procedure: conv] [touches");
-    put(&dir, "tasks.md", &format!("# Tasks\n\n{line}"));
+    task_files(&dir, &format!("# Tasks\n\n{line}"));
     put(&dir, "plan.md", "# Plan\n\n### T01 Quieter\n\nx\n");
     let stands = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(stands.stdout.contains("replaces the plan review"),);
-    put(
+    task_files(
         &dir,
-        "tasks.md",
         &format!(
             "# Tasks\n\n{}",
             line.replace("changes A.one", "serves A.two")

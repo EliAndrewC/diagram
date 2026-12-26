@@ -1,6 +1,7 @@
 // The close-out holds the task's hand-in diff to the opening check's scope: the ident's directory and the make targets' records by
 // path, any other file only where declared or citing and changing comment lines alone.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use std::path::Path;
@@ -194,7 +195,8 @@ fn the_hand_in_diff_read_from_its_refs() {
     )
     .unwrap();
     std::fs::write(root.join("rust/d.rs"), "fn g() { 1; }\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
     let ok = got.len() == 1 && got[0].starts_with("rust/d.rs is outside");
@@ -331,7 +333,7 @@ fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     git(&root, &["commit", "-qm", "base"]);
     let none = refusals(&root, &dir, "T06", "X_Y");
     assert!(none[0].starts_with("no commit carries 375-T06"), "{none:?}");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T06 convert `X_Y`\n").unwrap();
+    task_files(&dir, "- [ ] T06 convert `X_Y`\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "375 T06: its line reworded"]);
     std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
@@ -340,12 +342,15 @@ fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
         "// PROCESS: `X_Y` - reworded\nfn f() {}\n",
     )
     .unwrap();
-    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06: X_Y converted"]);
     std::fs::write(root.join("rust/d.rs"), "fn g() { 1; }\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T060: another task's code"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T060: another task's code"]);
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
     std::fs::write(root.join("rust/d.rs"), "fn g() { 2; }\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06 (fix round 1): code"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06 (fix round 1): code"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
     let ok = got.len() == 1 && got[0].starts_with("rust/d.rs is outside");
     assert!(ok, "{got:?}");
@@ -408,7 +413,8 @@ fn a_session_commit_about_a_task_is_not_the_task_s_own() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
     std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06: X_Y converted"]);
     std::fs::write(root.join(ledger), "b\n").unwrap();
     git(
         &root,
@@ -416,7 +422,8 @@ fn a_session_commit_about_a_task_is_not_the_task_s_own() {
     );
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
     std::fs::write(root.join(ledger), "c\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06: a ledger row"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06: a ledger row"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
     let ok = got.len() == 1
         && got[0].starts_with(&format!("{ledger} changes more than whole rows added"));
@@ -455,7 +462,8 @@ fn a_task_branch_is_read_from_where_it_left_the_integration_branches() {
     // the hand-in kept on the branch over that merge: its own files read, the merge's not
     git(&root, &["checkout", "-q", "task/375-T06"]);
     std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06: X_Y converted"]);
     git(&root, &["checkout", "-q", "--detach", "develop"]);
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
 }
@@ -470,9 +478,11 @@ fn a_hand_in_whose_commits_cannot_be_walked_is_said() {
     git(&root, &["commit", "-qm", "base"]);
     git(&root, &["branch", "develop"]);
     std::fs::write(root.join("a"), "b\n").unwrap();
-    git(&root, &["commit", "-qam", "between"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "between"]);
     std::fs::write(root.join("a"), "c\n").unwrap();
-    git(&root, &["commit", "-qam", "375 T08: converted"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T08: converted"]);
     git(&root, &["update-ref", "refs/l7r/done/375-T08", "HEAD"]);
     unreadable("rev-list");
     let got = refusals(&root, &dir, "T08", "X_Y");
@@ -513,7 +523,8 @@ fn the_make_targets_page_is_in_scope_beside_the_makefile_alone() {
         std::fs::write(root.join(file), makefile).unwrap();
         std::fs::write(root.join(page), "<p>2 documented</p>\n").unwrap();
         let subject = format!("375 {task}: X_Y converted");
-        git(&root, &["commit", "-qam", &subject]);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", &subject]);
         let got = refusals(&root, &dir, task, "X_Y");
         let ok = refused.map_or(got.is_empty(), |p| got.len() == 1 && got[0].starts_with(p));
         assert!(ok, "{task}: {got:?}");
@@ -541,11 +552,13 @@ fn the_citing_files_and_their_tests_at_the_commit_and_its_parent_are_in_scope() 
     git(&root, &["commit", "-qm", "base"]);
     write("rust/c/tests.rs", "// drives X_Y.rule\nfn t() {}\n");
     write("rust/gone.rs", "fn g() {}\n");
-    git(&root, &["commit", "-qam", "375 T06: X_Y converted"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06: X_Y converted"]);
     assert_eq!(refusals(&root, &dir, "T06", "X_Y"), Vec::<String>::new());
     write("rust/c/tests.rs", "// drives X_Y.rule\nfn t() { 1; }\n");
     write("rust/far.rs", "// said\nfn h() {}\n");
-    git(&root, &["commit", "-qam", "375 T06 (fix round 1): code"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "375 T06 (fix round 1): code"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
     assert_eq!(got.len(), 2, "{got:?}");
     let code = got[0].starts_with("rust/c/tests.rs changes more than comments");

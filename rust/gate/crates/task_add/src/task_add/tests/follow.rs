@@ -1,6 +1,7 @@
 // Filings under a `make pool-run` list: which of them join the run, and which are held.
 
 use super::*;
+use l7r_gate_core::ci::fixtures::task_files;
 
 // Under a run list with `FOLLOW=1`, a task filed in the pool tree held for a listed task joins the run's end; filed from no held
 // tree it is held as it is filed.
@@ -9,9 +10,8 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
     use l7r_lane::pool_hold;
     use l7r_text::builder_pool;
     let (_dir, root) = quick_repo("task-add-follow");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 listed\n",
     );
     landed(&root);
@@ -83,9 +83,8 @@ fn a_filing_by_a_listed_task_s_builder_joins_a_follow_run() {
 fn a_filing_s_kind_is_recorded_on_the_run() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-follow-kind");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 listed\n",
     );
     landed(&root);
@@ -115,9 +114,8 @@ fn a_filing_s_kind_is_recorded_on_the_run() {
 fn a_session_s_tooling_or_bug_filing_joins_a_run() {
     use l7r_lane::pool_hold;
     let (_dir, root) = quick_repo("task-add-session-run");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 listed\n",
     );
     landed(&root);

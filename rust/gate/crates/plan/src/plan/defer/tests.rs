@@ -1,6 +1,7 @@
 // The deferral's form through `make decide` and `make plan-delta`, and `DEFER_FORM_OK` on both. Each test has a feature of its own, since
 // the guard log the escape is read back from is one directory for the whole test process.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use super::super::tests::{current, feature_at, repo, run, run_deferred, write_json};
@@ -19,7 +20,7 @@ fn plan(found: &str) -> String {
 // A feature named `name` holding `found`'s plan and the fixture's tasks.
 fn at(root: &Path, name: &str, found: &str) -> PathBuf {
     let dir = feature_at(root, Some(&plan(found)), None, name);
-    std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
+    task_files(&dir, TASKS);
     dir
 }
 
@@ -66,11 +67,7 @@ fn a_decided_section_is_not_refused_later_because_its_task_landed() {
     let dir = at(&root, "471-landed", FORMED);
     assert_eq!(run(&root, &["decide", "471", "T05"]).code, 0);
     cleared_then_changed(&root, &dir, "471");
-    std::fs::write(
-        dir.join("tasks.md"),
-        TASKS.replace("- [ ] T124", "- [x] T124"),
-    )
-    .unwrap();
+    task_files(&dir, TASKS.replace("- [ ] T124", "- [x] T124"));
     let got = run(&root, &["delta", "471"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
     // the same block, never decided, with an id filed nowhere: refused by plan-delta too (the timeless half)

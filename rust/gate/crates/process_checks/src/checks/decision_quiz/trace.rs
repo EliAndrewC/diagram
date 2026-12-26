@@ -111,7 +111,13 @@ pub(super) fn traced(root: &Path, ident: &str) -> Vec<String> {
             } else {
                 git(root, &args).unwrap_or_default()
             };
-            let boxes: Vec<&str> = boxes.lines().collect();
+            let mut boxes: Vec<String> = boxes.lines().map(str::to_owned).collect();
+            // a task that is a file of its own has no box
+            for home in &dirs {
+                let files = l7r_records::features::task_view::of_dir(&root.join(home));
+                let own = l7r_records::features::task_view::holding(&files, &format!("T{n}"));
+                boxes.extend(own.map(|f| f.path.clone()));
+            }
             let at = if boxes.is_empty() {
                 "no task box found".to_owned()
             } else {

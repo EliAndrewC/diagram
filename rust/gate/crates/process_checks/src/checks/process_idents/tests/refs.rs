@@ -3,6 +3,7 @@
 // `docs/process/<IDENT>/refs.json`, a second run writing the same bytes; the check assembles it afresh and refuses a new-layout
 // ident whose file is missing or stale.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::refs::MARKED;
@@ -361,9 +362,8 @@ fn a_spec_file_s_references_are_left_out_and_a_decision_s_own_to_one_stays() {
         "specs/open/features/495-x/request.md",
         "NEW_RULE, he said.\n",
     );
-    put(
-        &root,
-        "specs/open/features/495-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/495-x"),
         "Held by `NEW_RULE.carries` and `NEW_RULE.no_such`.\n",
     );
     std::fs::write(

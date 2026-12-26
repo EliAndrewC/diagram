@@ -1,5 +1,6 @@
 // A task built inside another's section: the line read, and the host found in plan.md or plan-done.md with its verdict.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_text::builder_pool;
 use serde_json::json;
 
@@ -179,7 +180,7 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     let d = dir.path();
     let section = "### T10 (host)\n\nBuilt here: T11 - one\nBuilt here: T12 - two\nBuilt here: T13 - three\nBuilt here: T14 - four\nBuilt here: T10 - self\nBuilt here: T15 - five\n";
     let tasks = "- [ ] T10 host\n- [ ] T11 open, stub\n- [ ] T12 open, filled\n- [x] T13 ticked by a landing\n";
-    std::fs::write(d.join("tasks.md"), tasks).unwrap();
+    task_files(&d, tasks);
     std::fs::write(
         d.join("tasks-done.md"),
         format!("- [x] T15 five{}\n", box_suffix("T10")),
@@ -287,7 +288,7 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     let got = built_inside(d, "T17").unwrap();
     assert!(got.clear && got.archived && got.task == "T15");
     // make decide: the finding spans the line as written, bold and all
-    std::fs::write(d.join("tasks.md"), "- [ ] T15 host\n").unwrap();
+    task_files(&d, "- [ ] T15 host\n");
     let found = super::decide_findings(d, host, &["T15".to_owned()]);
     assert_eq!(found.len(), 2);
     assert!(found[0].1.starts_with("T17 is no filed task"));
@@ -347,7 +348,7 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
 fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
     let dir = scratch("built-here-mid-line");
     let d = dir.path();
-    std::fs::write(d.join("tasks.md"), "- [ ] T10 host\n- [ ] T11 open\n").unwrap();
+    task_files(&d, "- [ ] T10 host\n- [ ] T11 open\n");
     std::fs::write(d.join("plan.md"), format!("{}\n", stubs("T11")[2])).unwrap();
     let section = "### T10 (host)\n\nthe count is asked of a name. Built here: T11 - the left count, filed by T10\n  Built here: T12 - indented\nwritten `Built here: T13 - quoted` in a span\nBuilt here: T11 - own line\n- **Built here**: T11 - bold field\n";
     let members = ["T10".to_owned()];

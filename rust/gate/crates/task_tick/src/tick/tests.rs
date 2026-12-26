@@ -1,6 +1,7 @@
 // `l7r-gate tick`: its arguments, the feature found, every refusal path of the command, the closing tick, the archive and its record, the
 // land's first pass, and `--resolve`.
 
+use l7r_gate_core::ci::fixtures::{task_files, tasks_as_lines};
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -49,12 +50,17 @@ fn the_command_line_s_arguments_and_resolution() {
     ]);
     let done = cli_with(&words(&["9001", "T01", "--note-from-env"]), &root, &env);
     assert_eq!(done.code, 0, "{}", done.stderr);
-    assert!(done.stdout.contains(
-        "ticked - [x] T01 the first\n2 task(s) still open in specs/open/features/9001-x/tasks.md\n"
-    ));
-    // the ticked task stays where it stood
-    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
-    assert!(tasks.contains("verify: DONE. from the environment"));
+    assert!(
+        done.stdout
+            .contains("2 task(s) still open in specs/open/features/9001-x/tasks.md\n"),
+        "{}",
+        done.stdout
+    );
+    // the ticked task's file says what was verified
+    let task = root.join("specs/open/features/9001-x/tasks/closed/F9001.T01.md");
+    assert!(std::fs::read_to_string(task)
+        .unwrap()
+        .contains("verify: DONE. from the environment"));
     assert!(!root
         .join("specs/open/features/9001-x/tasks-done.md")
         .exists());
@@ -80,7 +86,7 @@ fn the_root_and_the_feature_are_found_as_tick_task_found_them() {
     assert_eq!(repo_root(&root.join("specs")), root);
     // outside a repository: the nearest ancestor holding `specs/`, else the place itself
     let bare = dir.join("bare");
-    put(&bare, "specs/open/features/1-a/tasks.md", "x");
+    task_files(&bare.join("specs/open/features/1-a"), "x");
     std::fs::create_dir_all(bare.join("deep")).unwrap();
     assert_eq!(repo_root(&bare.join("deep")), bare.canonicalize().unwrap());
     let lone = dir.join("lone");
@@ -160,7 +166,7 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     let dir = held_repo("close");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
-    std::fs::write(d.join("tasks.md"), "- [x] T01 a\n- [ ] T02 b\n").unwrap();
+    task_files(&d, "- [x] T01 a\n- [ ] T02 b\n");
     let refused = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(refused
@@ -186,12 +192,12 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     };
     assert_eq!(at(Section::Closing), "");
     assert_eq!(first(&["T09"])[0].refusal, "");
-    std::fs::write(d.join("tasks.md"), "- [ ] T01 a\n- [ ] T02 b\n").unwrap();
+    task_files(&d, "- [ ] T01 a\n- [ ] T02 b\n");
     assert_eq!(first(&["T02"])[0].refusal, "");
     assert!(first(&["T01", "T02"])[1]
         .refusal
         .contains("would close the feature"));
-    std::fs::write(d.join("tasks.md"), "- [x] T01 a\n- [ ] T02 b\n").unwrap();
+    task_files(&d, "- [x] T01 a\n- [ ] T02 b\n");
     put(&d, "report.md", "# r\n");
     assert_eq!(first(&["T02"])[0].refusal, "");
     let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
@@ -212,7 +218,7 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     assert!(!after.contains("## T02"));
     // a closing check that cannot read its record raises (T02 reopened with its section back)
     std::fs::write(d.join("plan.md"), &plan).unwrap();
-    std::fs::write(d.join("tasks.md"), "- [x] T01 a\n- [ ] T02 b\n").unwrap();
+    task_files(&d, "- [x] T01 a\n- [ ] T02 b\n");
     put(&d, "measurements.json", "5");
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 1);
 }
@@ -224,6 +230,8 @@ fn a_finished_section_is_archived_at_the_tick() {
     let d = root.join("specs/open/features/9001-x");
     // the plan reviewed CLEAR by the plan gate's own record, then T01's tick finishes its section
     let text = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let files = l7r_records::features::task_view::of_dir(&d);
+    let text = l7r_records::features::task_view::with_sections(text, &files, true);
     let verdict = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let file = dir.join("verdict.json");
     std::fs::write(&file, verdict.to_string()).unwrap();
@@ -311,12 +319,8 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
     std::fs::remove_file(d.join("plan.md")).unwrap();
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     // a task left open, so no tick here closes the feature
-    let tasks = std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    std::fs::write(
-        d.join("tasks.md"),
-        tasks + "- [ ] T04 left open\n- [ ] T05 left open too\n",
-    )
-    .unwrap();
+    l7r_os::testkit::tasks::add(&d, "- [ ] T04 left open\n- [ ] T05 left open too\n");
+    git(&root, &["add", "-A"]);
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 0);
     let tail = |id: &str| {
         std::fs::write(d.join("tasks-done.md"), format!("- [x] {id} of old\n")).unwrap();
@@ -349,7 +353,8 @@ fn a_split_feature_s_tick_folds_its_archive_into_parts() {
         kept.stderr
     );
     assert!(d.join("tasks-done.md").is_file());
-    // an index lock held, the tick stands and says what stays unstaged
+    // an index lock held, the tick of a task that is a line, which stages nothing itself, stands and says what stays unstaged
+    tasks_as_lines(&d, "- [ ] T04 left open\n- [ ] T05 left open too\n");
     std::fs::write(root.join(".git/index.lock"), "").unwrap();
     let locked = tick(&ask(&root, &d, "T04", "n"), false, false);
     assert_eq!(locked.code, 0, "{}", locked.stderr);
@@ -449,7 +454,7 @@ fn the_land_s_first_pass_asks_every_task_in_one_reading() {
         1
     );
     // a refusal that raises fails the pass
-    put(&d, "tasks.md", "- [ ] T01 a\n");
+    task_files(&d, "- [ ] T01 a\n");
     std::fs::write(d.join("plan.md"), [0xff]).unwrap();
     assert!(checks(&root, &d, "n", &words(&["T01"]), false, &env, Section::Owed).is_err());
 }
@@ -502,7 +507,7 @@ fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let tasks = "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n";
-    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
     put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
     let list = "## A. the approach\n\n1. one\n\n## B. when it resists\n\n1. two\n";
     put(&root, "docs/process/approach-checklist.md", list);
@@ -542,9 +547,8 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     let d = root.join("specs/open/features/9001-x");
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     put(&root, "specs/open/features/9001-x/plan.md", &stub);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T05 a build half\n- [ ] T06 left open\n",
     );
     put(
@@ -571,9 +575,8 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
         .stderr
         .contains("plan decisions have no current CLEAR review"));
     // ...and another ask still stands at Closing: the task's line already ticked
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [x] T05 a build half\n- [ ] T06 left open\n",
     );
     assert!(asked(Section::Closing).tick.contains("already ticked"));
@@ -587,9 +590,8 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     // T05 has no plan section at all, and no review
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n",
     );
     put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
@@ -630,9 +632,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
         "{}",
         refused.stderr
     );
-    assert!(std::fs::read_to_string(d.join("tasks.md"))
-        .unwrap()
-        .contains("- [ ] T03"));
+    assert!(d.join("tasks/F9001.T03.md").is_file());
     // detached, as make file-staged leaves the clone at staging's tip: ticked
     git(&root, &["checkout", "-q", "--detach"]);
     let ticked = tick(&ask(&root, &d, "T03", "n"), true, false);

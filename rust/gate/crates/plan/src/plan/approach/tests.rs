@@ -2,6 +2,7 @@
 
 #![expect(clippy::format_collect, reason = "fixture text")]
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -33,7 +34,7 @@ fn feature() -> (l7r_os::tempdir::TempDir, PathBuf) {
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
     std::fs::write(root.join("docs/process/approach-checklist.md"), CHECKLIST).unwrap();
     std::fs::write(dir.join("plan.md"), PLAN).unwrap();
-    std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
+    task_files(&dir, TASKS);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
         root.join(".tooling/feature.json"),
@@ -621,11 +622,10 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     let (root, dir) = feature();
     let landing = root.join("specs/open/features/461-x");
     std::fs::create_dir_all(&landing).unwrap();
-    std::fs::write(
-        landing.join("tasks.md"),
+    task_files(
+        &landing,
         "- [x] T63 landed\n- [ ] T74 open\n- [ ] T75 inside\n- [ ] T81 other\n",
-    )
-    .unwrap();
+    );
     std::fs::write(
         landing.join("plan.md"),
         "# p\n\n### T74 a\n\nBuilt here: T75 - its lane.\n",
@@ -797,7 +797,7 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     let tooling = real_tooling();
     std::fs::write(root.join(super::TOOLING), &tooling).unwrap();
     let tasks = "- [ ] T01 [kind: local/tooling] a\n- [ ] T02 [kind: local/map] b\n- [ ] T03 c\n";
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    task_files(&dir, tasks);
     let block = |t: &str, items: &[u32]| {
         let items: String = items
             .iter()

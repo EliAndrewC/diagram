@@ -4,6 +4,7 @@
 // any other brief of its task (the runner's ordinary brief of a run-list follow-up among them) is refused while that tree is held,
 // one builder per task kept.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{common_of, env, past, pool_of, run, words, world};
@@ -12,14 +13,9 @@ use crate::builder_tree::Env;
 // feature 9001's procedure task T05 and its close-out's fix round T06 (the workflow's `make task-add` title), with the policy giving
 // feature 9002 every builder, so T06 departs from the pick
 fn closing(root: &std::path::Path) {
-    put(
-        root,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T05 [kind: docs/tooling] [procedure: process-decision-conversion] convert `SOME_IDENT`\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/l7r-close-out/9001-T05-format1.md, the findings verdict-apply set aside\n- [ ] T07 [kind: docs/tooling] another fix\n",
-    );
-    put(
-        root,
-        "specs/open/features/9002-y/tasks.md",
+    task_files(&root.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 the reader misreads a quoted path\n- [ ] T05 [kind: docs/tooling] [procedure: process-decision-conversion] convert `SOME_IDENT`\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/l7r-close-out/9001-T05-format1.md, the findings verdict-apply set aside\n- [ ] T07 [kind: docs/tooling] another fix\n");
+    task_files(
+        &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n",
     );
     put(
@@ -113,11 +109,7 @@ fn a_close_out_brief_is_refused_where_it_names_no_close_out_s_round() {
 fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     let (dir, root) = world("brief-close-out-successor");
     closing(&root);
-    put(
-        &root,
-        "specs/open/features/9002-y/tasks.md",
-        "- [ ] T05 the work given every builder\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of 9001 T05: /c/v.md, the findings\n- [ ] T07 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md\n",
-    );
+    task_files(&root.join("specs/open/features/9002-y"), "- [ ] T05 the work given every builder\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of 9001 T05: /c/v.md, the findings\n- [ ] T07 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md\n");
     let e = env(&dir);
     let ask = |task: &str, close: &str| {
         let asked = words(&[task, "9002", "fix", "", "", "", "", "", "", close]);
@@ -342,7 +334,8 @@ fn a_task_that_stands_in_the_asking_tree_alone_is_filed_or_said_to_stand_there()
     );
     assert!(r.stderr.contains(door), "{}", r.stderr);
     assert_eq!(doors_asked(&dir), "");
-    git(&tree, &["commit", "-qam", "T18 filed"]);
+    git(&tree, &["add", "-A"]);
+    git(&tree, &["commit", "-qm", "T18 filed"]);
     // no close-out's brief: said, never filed for it
     let r = run(&ask("T18", "fix", ""), &tree, &e, "");
     assert_eq!(r.code, 2);

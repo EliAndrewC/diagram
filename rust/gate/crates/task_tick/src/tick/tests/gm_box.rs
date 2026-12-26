@@ -1,5 +1,6 @@
 // The last task's tick ticks the GM's review box where his review is owed nothing and the close check passes.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -27,7 +28,7 @@ fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes(
         std::fs::write(d.join("plan.md"), &plan).unwrap();
         let _ = std::fs::remove_file(d.join("plan-done.md"));
         let _ = std::fs::remove_file(d.join("tasks-done.md"));
-        std::fs::write(d.join("tasks.md"), text).unwrap();
+        task_files(&d, text);
     };
     // the close check owed (no report.md): T02 ticks, the box stays open and the tick says what it owes
     reset(&open);
@@ -93,9 +94,10 @@ fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes(
     assert!(tasks(&d).contains(gm));
     // a close check that cannot read its record raises, nothing written
     reset(&open);
+    let before = tasks(&d);
     put(&d, "measurements.json", "5");
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 1);
-    assert_eq!(tasks(&d), open);
+    assert_eq!(tasks(&d), before);
 }
 
 // A tick that closes a research feature whose question no code cites yet closes it, and files the task that holds the question: by the
@@ -118,7 +120,7 @@ fn a_closing_tick_files_the_implementation_check_it_closes_without() {
         put(&root, "research/questions/0001-gap.html", "<h1>Gap</h1>\n");
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "9001: the gap"]);
-        put(&d, "tasks.md", &format!("- [x] T01 a\n- [ ] T02 b\n{gm}"));
+        task_files(&d, &format!("- [x] T01 a\n- [ ] T02 b\n{gm}"));
         let done = tick(&ask(&root, &d, "T02", "n"), false, false);
         assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
         assert!(done.stdout.contains("tick: S1 filed: it holds the implementation check of 1 question(s) that 9001-x closes without"), "{}", done.stdout);

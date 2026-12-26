@@ -1,6 +1,7 @@
 // A plan rolled over into `plan/` parts (`l7r_records::features::archive::plan_parts`) is read whole by `make plan-section`,
 // `make plan-delta`, `make decide` and the verdict's record, and the tick's archive takes a finished section from the part holding it.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::fmt::Write as _;
 
 use l7r_records::features::archive::plan_parts;
@@ -25,7 +26,7 @@ fn rolled(tasks: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String)
     let root = repo();
     let text = big();
     let dir = feature_at(&root, Some(&text), None, "375-x");
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    task_files(&dir, tasks);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &text));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,

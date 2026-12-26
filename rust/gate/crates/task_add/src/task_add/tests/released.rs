@@ -2,6 +2,7 @@
 // `land --file-onto-staging HEAD`. It is refused, nothing written, where `hand-in-base` is not `staged`. A filing in a tree held by
 // a briefed builder is left for its hand-in, or refused where that hand-in would keep it off `staging`.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -19,9 +20,8 @@ fn pool(
     code: i32,
 ) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, coordinator) = quick_repo(tag);
-    put(
-        &coordinator,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &coordinator.join("specs/open/features/9001-x"),
         "- [x] T01 done\n- [ ] GM review (make gm-reviewed F=9001)\n",
     );
     put(

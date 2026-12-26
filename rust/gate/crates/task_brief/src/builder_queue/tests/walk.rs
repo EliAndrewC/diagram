@@ -2,6 +2,7 @@
 // builder-tree` refuses the ranking's first, here for the builder count, that is a lower one: the task building its own feature's open
 // tooling fix. It is briefed with the `SCHED_OK` the brief's departure test asks, each piece passed said with its refusal.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{ask, run};
@@ -20,7 +21,7 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
     let asked = |features: usize| {
         for n in 0..features {
             let dir = format!("specs/open/features/{}-x", 9001 + n);
-            put(&root, &format!("{dir}/tasks.md"), "- [ ] T01 open\n");
+            task_files(&root.join(&dir), "- [ ] T01 open\n");
             put(&root, &format!("{dir}/spec.md"), OPEN_SPEC);
         }
         git(&root, &["add", "-A"]);
@@ -51,12 +52,8 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
 fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     let (_dir, root) = layout_world("queue-walk");
     let file = |fix: &str| {
-        put(
-            &root,
-            "specs/open/features/9001-x/tasks.md",
-            "- [ ] T01 open\n",
-        );
-        put(&root, "specs/open/features/9002-y/tasks.md", fix);
+        task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 open\n");
+        task_files(&root.join("specs/open/features/9002-y"), fix);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "tasks"]);
         git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -90,7 +87,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     let said = next(0);
     assert!(
         said.starts_with(
-            "builder-next: 9002 T02, open in specs/open/features/9002-y/tasks.md, the scheduling policy's pick"
+            "builder-next: 9002 T02, open in specs/open/features/9002-y/tasks/F9002.T02.md, the scheduling policy's pick"
         ),
         "{said}"
     );
@@ -106,7 +103,9 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     file("- [ ] T02 open\n");
     let said = next(0);
     assert!(
-        said.starts_with("builder-next: 9001 T01, open in specs/open/features/9001-x/tasks.md"),
+        said.starts_with(
+            "builder-next: 9001 T01, open in specs/open/features/9001-x/tasks/F9001.T01.md"
+        ),
         "{said}"
     );
     assert!(!said.contains("SCHED_OK"), "{said}");
@@ -120,11 +119,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
 #[test]
 fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     let (_dir, root) = layout_world("queue-clone-refused");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 open\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 open\n");
     put(&root, "specs/open/features/9001-x/spec.md", OPEN_SPEC);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "tasks"]);

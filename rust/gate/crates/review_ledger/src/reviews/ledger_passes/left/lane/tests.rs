@@ -2,6 +2,7 @@
 // task). A hand landing, a push not the lane's, the variable set outside the lane's tree and a batch no longer open each still
 // refuse on the session's pass.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::json;
 
 use super::super::super::super::tests::put;
@@ -42,9 +43,8 @@ fn lane_world(
         ),
     ];
     let (d, mut env) = world(tag, &log);
-    put(
-        &env.cwd,
-        "specs/open/features/449-x/tasks.md",
+    task_files(
+        &env.cwd.join("specs/open/features/449-x"),
         "- [ ] T1 one\n- [ ] T2 two\n",
     );
     let tree = lane_tree.map_or_else(|| env.cwd.display().to_string(), str::to_owned);

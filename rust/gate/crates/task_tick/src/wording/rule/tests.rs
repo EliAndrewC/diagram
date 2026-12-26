@@ -1,6 +1,7 @@
 // A process change that owes no plan review, at its hand-in and its tick.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::super::{hand_in_refusal, refusal};
 use crate::tests::{held_repo, root_of};
@@ -23,9 +24,8 @@ fn a_process_change_no_review_reads_is_held_until_its_rule_is_judged() {
         l7r_lane_facts::switches::FILE,
         "{\"review-tier\": {\"state\": \"builder\"}}",
     );
-    put(
+    task_files(
         &d,
-        "tasks.md",
         "# Tasks\n\n- [ ] T01 [kind: local/tooling] [rule: changes A.one] x\n",
     );
     let handed = |f: &str| hand_in_refusal(&root, &d, "T01", Some(SECTION), &[f.to_owned()]);

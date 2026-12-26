@@ -1,6 +1,8 @@
 // `l7r-gate set-down`: the reason, the one directory, the part B the arbiter has not ruled on, the usage cap, the escape, the row written
 // and what raises.
 
+use l7r_gate_core::ci::fixtures::relist;
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{put, scratch};
@@ -120,13 +122,12 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
         .starts_with("set-down: refused - cohort@x at 2026-10-21T19:28:05Z owes T01 a part B"));
     // Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
     // tooling work owes no part B, so one charged to it before that was so holds nothing
-    let list = root.join("specs/open/features/9001-x/tasks.md");
-    let map_work = std::fs::read_to_string(&list).unwrap();
-    let tooling = map_work.replace("- [ ] T01 ", "- [ ] T01 [kind: local/tooling] ");
-    let tooling = tooling.replace("- [ ] T02 ", "- [ ] T02 [kind: docs/tooling] ");
-    std::fs::write(&list, tooling).unwrap();
+    let list = root.join("specs/open/features/9001-x");
+    relist(&list, "- [ ] T01 ", "- [ ] T01 [kind: local/tooling] ");
+    relist(&list, "- [ ] T02 ", "- [ ] T02 [kind: docs/tooling] ");
     assert_eq!(down(&root, &[]).code, 0);
-    std::fs::write(&list, map_work).unwrap();
+    relist(&list, "[kind: local/tooling] ", "");
+    relist(&list, "[kind: docs/tooling] ", "");
     assert!(refused
         .stderr
         .contains("make arbiter-ask SUBJECT=set-down-T01"));
@@ -153,11 +154,10 @@ fn an_owed_part_b_holds_the_set_down_until_the_arbiter_rules() {
         .stderr
         .contains("TypeError: 'int' object is not iterable"));
     std::fs::write(&owed, "[{\"feature\": \"9001-x\", \"task\": null}]").unwrap();
-    std::fs::write(
-        root.join("specs/open/features/9001-x/tasks.md"),
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] None here\n",
-    )
-    .unwrap();
+    );
     assert!(down(&root, &[])
         .stderr
         .contains("refused - None at None owes None"));
@@ -414,7 +414,7 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     put(&root, "rust/parked/src/homesteads.rs", "");
     put(&root, "rust/parked/src/track.rs", "");
     let tasks = "- [x] T29 phase: seat - done\n- [ ] T30 phase: homesteads - every household\n- [ ] T32 phase: track - the road\n- [ ] GM review (make gm-reviewed F=9001)\n";
-    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
     let taken = down(&root, &session);
     assert_eq!(taken.code, 0, "{}", taken.stderr);
     let ok1 = taken
@@ -428,15 +428,14 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     let rows = std::fs::read_to_string(root.join(".git/set-downs.jsonl")).unwrap();
     assert!(rows.contains("\"ruling\""), "{rows}");
     // another open task: the cap holds the set-down as before
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         &format!("{tasks}- [ ] T34 the port switch\n"),
     );
     let held = down(&root, &session);
     assert_eq!(held.code, 2, "{}", held.stdout);
     // a resumed stage is work again
-    put(&root, "specs/open/features/9001-x/tasks.md", tasks);
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
     std::fs::write(
         root.join(".git/parked-resumed.jsonl"),
         "{\"stage\": \"track\"}\n",
@@ -445,11 +444,7 @@ fn only_parked_stages_left_the_stop_is_taken_under_the_cap_naming_the_ruling() {
     let resumed = down(&root, &session);
     assert_eq!(resumed.code, 2, "{}", resumed.stdout);
     // no open box at all is not the stop
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T30 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T30 done\n");
     let none = down(&root, &session);
     assert_eq!(none.code, 2, "{}", none.stdout);
 }

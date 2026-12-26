@@ -1,5 +1,6 @@
 // The per-task tables over the scratch feature, by start and by tick, and the command line.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::collections::HashMap;
 use std::fmt::Write as _;
 
@@ -531,9 +532,8 @@ fn a_background_end_and_a_phase_line_leave_the_tables_as_they_were() {
 fn the_columns_book_make_runs_compile_and_until() {
     let d = crate::checks::scratch("measure-where-columns");
     l7r_gate_core::ci::fixtures::held(&d, &[]);
-    put(
-        &d,
-        "specs/open/features/901-s/tasks.md",
+    task_files(
+        &d.join("specs/open/features/901-s"),
         "- [ ] T05\n- [ ] T06\n",
     );
     put(&d, "Makefile", "include $(MAKE_PARTS)x.mk\n");
@@ -771,9 +771,8 @@ fn a_start_undone_opens_no_window() {
 fn a_pool_tree_s_phase_is_tied_to_its_holder_s_run() {
     let d = crate::checks::scratch("measure-where-pool");
     l7r_gate_core::ci::fixtures::held(&d, &[]);
-    put(
-        &d,
-        "specs/open/features/901-s/tasks.md",
+    task_files(
+        &d.join("specs/open/features/901-s"),
         "- [ ] T05\n- [ ] T06\n",
     );
     put(

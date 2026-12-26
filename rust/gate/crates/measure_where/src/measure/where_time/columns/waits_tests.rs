@@ -1,6 +1,7 @@
 // A wait between turns booked to the run in flight: a background `make land`, a builder agent, and a turn whose `Stop` sits only in
 // another feature's log - each through the command's own reading (`booked`, then `tables`).
 
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::super::super::feature_report::tests::put;
@@ -35,7 +36,7 @@ fn book(
     let d = crate::checks::scratch(tag);
     l7r_gate_core::ci::fixtures::held(&d, &[]);
     crate::layout_world::coordinator_of(&d);
-    put(&d, "specs/open/features/901-s/tasks.md", "- [ ] T05\n");
+    task_files(&d.join("specs/open/features/901-s"), "- [ ] T05\n");
     put(&d, ".git/l7r-events/901-s.jsonl", &jsonl(own));
     if !other.is_empty() {
         put(&d, ".git/l7r-events/900-o.jsonl", &jsonl(other));

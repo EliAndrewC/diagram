@@ -1,6 +1,7 @@
 // `ledger-owed` end to end over a scratch repository, its pass log, a projects directory of transcripts and a gate tree whose usage
 // log records a write; `world` is shared with the submodules' tests.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -424,11 +425,7 @@ fn a_plan_review_s_row_names_its_tasks_and_their_kinds() {
     ];
     let (d, env) = world("plan-kinds", &log);
     let feature = "specs/open/features/449-long-enough-to-be-cut-short-at-eighty";
-    put(
-        &env.cwd,
-        &format!("{feature}/tasks.md"),
-        "- [x] T5 [kind: local/tooling] a fix\n- [x] T07 no tag\n- [x] T8 [kind: docs/map] a page\n",
-    );
+    task_files(&env.cwd.join(feature), "- [x] T5 [kind: local/tooling] a fix\n- [x] T07 no tag\n- [x] T8 [kind: docs/map] a page\n");
     let sub = d.join("home/.claude/projects/p/s/subagents");
     let said = |name: &str, subject: &str, bundle: &str, reply: &str| {
         let prompt = format!(

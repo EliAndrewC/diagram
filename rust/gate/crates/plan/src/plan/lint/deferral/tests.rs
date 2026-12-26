@@ -10,7 +10,7 @@ const DONE: &str = "# Done\n\n- [x] T110 archived\n";
 
 fn fixture() -> (l7r_os::tempdir::TempDir, std::rc::Rc<Boxes>) {
     let dir = scratch("deferral");
-    std::fs::write(dir.join("tasks.md"), TASKS).unwrap();
+    l7r_gate_core::ci::fixtures::task_files(&dir, TASKS);
     std::fs::write(dir.join("tasks-done.md"), DONE).unwrap();
     let b = boxes(&dir);
     (dir, b)
@@ -259,7 +259,7 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
         (&shut, "- [ ] T5 left open, never read\n"),
     ] {
         std::fs::create_dir_all(dir).unwrap();
-        std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+        l7r_gate_core::ci::fixtures::task_files(&dir, tasks);
     }
     std::fs::write(
         shut.join("spec.md"),
@@ -343,7 +343,7 @@ fn a_deferral_to_the_closed_folder_or_a_shared_number_is_refused() {
     ] {
         let dir = root.join("specs").join(d);
         std::fs::create_dir_all(&dir).unwrap();
-        std::fs::write(dir.join("tasks.md"), "- [ ] T5 a\n- [ ] T6 b\n").unwrap();
+        l7r_gate_core::ci::fixtures::task_files(&dir, "- [ ] T5 a\n- [ ] T6 b\n");
     }
     let b = boxes(&own);
     for (id, says) in [
@@ -373,7 +373,10 @@ fn a_deferral_to_a_standalone_task_and_from_one_is_read() {
         std::fs::write(p, text).unwrap();
     };
     let own = |id: &str| format!("---\nid: {id}\ntitle: own\ntype: Lane\n---\n");
-    put("specs/open/features/498-x/tasks.md", "- [ ] T1 one\n");
+    l7r_gate_core::ci::fixtures::task_files(
+        &dir.join("specs/open/features/498-x"),
+        "- [ ] T1 one\n",
+    );
     put("specs/open/standalone-tasks/S2.md", &own("S2"));
     put("specs/closed/standalone-tasks/S3.md", &own("S3"));
     let feature = boxes(&dir.join("specs/open/features/498-x"));
@@ -399,7 +402,7 @@ fn a_deferral_filed_as_a_task_now_standalone_is_read_from_its_file() {
     for d in [&own, &alone] {
         std::fs::create_dir_all(d).unwrap();
     }
-    std::fs::write(own.join("tasks.md"), "- [ ] T750 the close\n").unwrap();
+    l7r_gate_core::ci::fixtures::task_files(&own, "- [ ] T750 the close\n");
     let task = "---\nid: S7\ntitle: x\n---\n\ntext\n";
     std::fs::write(alone.join("S7.md"), task).unwrap();
     std::fs::write(root.join("specs/task-map.tsv"), "476 T9\tS7\t2026-12-25\n").unwrap();

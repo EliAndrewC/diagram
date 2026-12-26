@@ -8,6 +8,7 @@
 use super::super::template::stubs;
 use super::super::tick_gate;
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // The recorded stub of a withdrawn task, removed, is owed by no later tick - in tasks.md or archived in tasks-done.md - while a task ticked
 // any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.
@@ -21,7 +22,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let template = PLAN_TASKS.replace("## T06 the wells\n\n- a well by the kitchen\n", &stub);
     let dir = feature_at(&root, Some(&template), None, "375-x");
     let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &template));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
@@ -33,7 +34,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let ask = |t: &str| tick_gate(&dir, &root, None, t);
     let line = "- [x] T06 the wells Withdrawn 2026-11-26: a duplicate of T05";
     let ticked = |l: &str| boxes.replace("- [ ] T06 the wells", l);
-    std::fs::write(dir.join("tasks.md"), ticked(line)).unwrap();
+    task_files(&dir, ticked(line));
     // its earlier text unread (no commit holds the plan the review read): not known to be the stub, so answered for
     let (ok, why) = ask("T05");
     assert!(ok && why.contains("(removed) ### T06"), "{why}");
@@ -44,23 +45,19 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     std::fs::write(dir.join("plan.md"), &template[..at]).unwrap();
     assert_eq!(ask("T05"), (true, String::new()));
     // archived by the next tick, it still holds none
-    std::fs::write(dir.join("tasks.md"), "# Tasks\n\n- [ ] T05 the bath\n").unwrap();
+    task_files(&dir, "# Tasks\n\n- [ ] T05 the bath\n");
     std::fs::write(dir.join("tasks-done.md"), format!("# done\n\n{line}\n")).unwrap();
     assert_eq!(ask("T05"), (true, String::new()));
     std::fs::remove_file(dir.join("tasks-done.md")).unwrap();
     // a live block under a heading that only names the withdrawn task, changed: still answered for, as any ticked task's is
-    std::fs::write(dir.join("tasks.md"), ticked(line)).unwrap();
+    task_files(&dir, ticked(line));
     let noted = format!("{}## Notes (T06)\n\n- why it went\n", &template[..at]);
     std::fs::write(dir.join("plan.md"), noted).unwrap();
     let (ok, why) = ask("T05");
     assert!(ok && why.contains("## Notes (T06)"), "{why}");
     std::fs::write(dir.join("plan.md"), &template[..at]).unwrap();
     // ...and a box closed BUILT INSIDE another task's section (`inside::built_inside_box`): the same exemption
-    std::fs::write(
-        dir.join("tasks.md"),
-        ticked("- [x] T06 the wells built inside T05"),
-    )
-    .unwrap();
+    task_files(&dir, ticked("- [x] T06 the wells built inside T05"));
     assert_eq!(ask("T05"), (true, String::new()));
     // ticked by a landing, or with the word and no date (a title may quote that form): its removed block is answered for
     for other in [
@@ -68,7 +65,7 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
         "- [x] T06 the wells, ticked with 'Withdrawn: <why>'",
         "- [x] T06 the wells built inside T05 and more words",
     ] {
-        std::fs::write(dir.join("tasks.md"), ticked(other)).unwrap();
+        task_files(&dir, ticked(other));
         let (ok, why) = ask("T05");
         assert!(ok && why.contains("(removed) ### T06"), "{other}: {why}");
     }
@@ -84,7 +81,7 @@ fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let line = "- [x] T06 the wells Withdrawn 2026-11-26: a duplicate of T05";
     let boxes = format!("# Tasks\n\n- [ ] T05 the bath\n{line}\n");
-    std::fs::write(dir.join("tasks.md"), boxes).unwrap();
+    task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", PLAN_TASKS));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,

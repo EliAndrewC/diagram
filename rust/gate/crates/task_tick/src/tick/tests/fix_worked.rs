@@ -1,6 +1,7 @@
 // An open tooling fix whose task is being worked holds the ruling's own task, the fix's and the feature's closing, and no other tick.
 // Without the last part, a task of the ruling's feature that has no part in the fix waits for as long as the fix takes.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
@@ -13,16 +14,15 @@ const RULING: &str = "ask:t92-baseline-row";
 
 // Feature 9001 with the open tasks `tasks` and the ruling's fix open, and 9005's T21, whose line cites the ruling.
 fn world(root: &Path, tasks: &str) {
-    put(root, "specs/open/features/9001-x/tasks.md", tasks);
+    task_files(&root.join("specs/open/features/9001-x"), tasks);
     let open = serde_json::json!({"trigger": RULING, "fix": "open", "tooling_fix": "build it"});
     put(
         root,
         "specs/open/features/9001-x/arbiter.jsonl",
         &format!("{open}\n"),
     );
-    put(
-        root,
-        "specs/open/features/9005-y/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9005-y"),
         &format!("- [ ] T21 the close-out's rule ({RULING})\n"),
     );
 }
@@ -89,7 +89,7 @@ fn a_fix_no_open_task_cites_is_refused_with_the_citation_to_add() {
     held_by_a_builder(&root, &["T21"]);
     let line = |said: &str| {
         let text = format!("- [ ] T21 the close-out's rule {said}\n");
-        put(&root, "specs/open/features/9005-y/tasks.md", &text);
+        task_files(&root.join("specs/open/features/9005-y"), &text);
     };
     line("(ask t92-baseline-row)");
     let why = refusal(&root, "T94");

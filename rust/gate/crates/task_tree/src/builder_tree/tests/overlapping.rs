@@ -1,9 +1,8 @@
 // The overlap at a handout (`overlap.rs`), asked of the take itself: the notice naming each held tree whose paths, read from its
 // task lines or its brief's crates, meet those of the task handed out.
 
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 use std::path::PathBuf;
-
-use l7r_gate_core::ci::fixtures::put;
 
 use crate::builder_tree::{self, Env};
 use crate::told::{layout_world, Told};
@@ -14,7 +13,7 @@ const TASKS: &str = "- [ ] T01 the guard, rust/guard\n- [ ] T02 its lib, rust/gu
 // The fixture's clone with [`TASKS`], T01 holding a pool tree.
 fn queued(tag: &str) -> (Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
-    put(&root, "specs/open/features/9001-x/tasks.md", TASKS);
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), TASKS);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -59,11 +58,7 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     // five builders, since the count bounds the trees held
     (e.cap, e.builders) = (5, 5);
     let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        &format!("{tasks}- [ ] T20 fix rust/guard/src/x.rs's reader\n- [ ] T21 fix `docs/a.md`\n- [ ] T22 fix (docs/a.md, docs/c.md)\n- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"),
-    );
+    tasks_as_lines(&root.join("specs/open/features/9001-x"), &format!("{tasks}- [ ] T20 fix rust/guard/src/x.rs's reader\n- [ ] T21 fix `docs/a.md`\n- [ ] T22 fix (docs/a.md, docs/c.md)\n- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"));
     // a task whose line names a file of the crate a task in flight holds
     let took = builder_tree::run(&words(&["take", "T20", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
@@ -101,9 +96,8 @@ fn a_handout_by_hand_names_a_held_tree_its_brief_s_crates_overlap() {
     let (dir, root, mut e, _held) = queued("queue-take-brief-crates");
     e.cap = 5;
     let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    tasks_as_lines(
+        &root.join("specs/open/features/9001-x"),
         &format!("{tasks}- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"),
     );
     let t24 = PathBuf::from(

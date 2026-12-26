@@ -2,6 +2,7 @@
 // bare, is moved to the one other feature that has it. The lines are a plan review's and an arbiter's, filed under a feature that has
 // nothing to do with either.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
 use serde_json::Value;
@@ -38,18 +39,12 @@ fn line(id: &str, by: &str, task: &str, t: &str) -> String {
 #[test]
 fn a_bare_id_one_other_feature_has_moves_there_once() {
     let d = l7r_gate_core::ci::fixtures::no_repo("measure-refile-bare");
-    put(
-        &d.join("specs/open/features/461-b/tasks.md"),
-        "- [ ] T01 x\n",
-    );
-    put(
-        &d.join("specs/open/features/462-e/tasks.md"),
+    task_files(&d.join("specs/open/features/461-b"), "- [ ] T01 x\n");
+    task_files(
+        &d.join("specs/open/features/462-e"),
         "- [ ] T580 x\n- [ ] T03 y\n",
     );
-    put(
-        &d.join("specs/open/features/385-c/tasks.md"),
-        "- [ ] T03 z\n",
-    );
+    task_files(&d.join("specs/open/features/385-c"), "- [ ] T03 z\n");
     let subagents = d.join("projects/p/s/subagents");
     for (aid, description) in [
         ("A1", "Plan review T580 section"),

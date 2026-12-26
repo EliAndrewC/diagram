@@ -4,6 +4,7 @@
 use super::super::bundles::writer;
 use crate::checks::process_idents::DIR;
 use crate::checks::tests::{commit, git, held, put};
+use l7r_gate_core::ci::fixtures::task_files;
 
 // Asserts DECISION_TESTED_BY_BLIND_QUIZ.key_from_sources.
 #[test]
@@ -37,19 +38,16 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
         "specs/open/features/461-a/archive/tasks-done/001-T255.md",
         "- [x] T255 a guard\n",
     );
-    put(
-        &root,
-        "specs/open/features/470-b/tasks.md",
+    task_files(
+        &root.join("specs/open/features/470-b"),
         "- [x] T13 the coordinator\n- [ ] T130 other\n",
     );
-    put(
-        &root,
-        "specs/open/features/462-c/tasks.md",
+    task_files(
+        &root.join("specs/open/features/462-c"),
         "- [x] T9 history's own\n",
     );
-    put(
-        &root,
-        "specs/open/features/463-d/tasks.md",
+    task_files(
+        &root.join("specs/open/features/463-d"),
         "- [x] T4 a measurement's\n",
     );
     commit(&root);
@@ -58,7 +56,8 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
         "rust/guard/x.rs",
         "// PROCESS: `OLD_RULE` - the rule, held\n",
     );
-    git(&root, &["commit", "-qam", "461 T255: the guard built"]);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "461 T255: the guard built"]);
     let out = root.join("bundles");
     let text =
         std::fs::read_to_string(writer(&root, "OLD_RULE", &out, false, None).unwrap()).unwrap();
@@ -71,7 +70,7 @@ fn the_writer_reaches_tasks_its_code_s_commits_and_its_own_files_name_but_never_
         "{text}"
     );
     assert!(
-        traced.contains("- 470 T13: specs/open/features/470-b/tasks.md"),
+        traced.contains("- 470 T13: specs/open/features/470-b/tasks/closed/F470.T13.md"),
         "{text}"
     );
     assert!(
@@ -112,9 +111,8 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
         &format!("{dir}/notes/more.md"),
         "Weighed in 470 T13; not 471 T, nor 472 T5b.\n",
     );
-    put(
-        &root,
-        "specs/open/features/470-b/tasks.md",
+    task_files(
+        &root.join("specs/open/features/470-b"),
         "- [x] T13 the coordinator\n",
     );
     commit(&root);
@@ -126,7 +124,7 @@ fn a_subdirectory_s_ids_are_traced_and_a_half_id_is_not() {
         .nth(1)
         .unwrap_or_default();
     assert!(
-        traced.contains("- 470 T13: specs/open/features/470-b/tasks.md"),
+        traced.contains("- 470 T13: specs/open/features/470-b/tasks/closed/F470.T13.md"),
         "{text}"
     );
     assert!(

@@ -42,7 +42,7 @@ pub(in crate::reviews) fn stub(root: &Path) -> Readings<'_> {
                 .collect()
         }),
         state: Box::new(|dir| {
-            let tasks = std::fs::read_to_string(dir.join("tasks.md")).unwrap_or_default();
+            let tasks = l7r_records::features::task_view::open_tasks(dir);
             let open = tasks.contains("- [ ]");
             (if open { "open" } else { "closed" }).to_owned()
         }),

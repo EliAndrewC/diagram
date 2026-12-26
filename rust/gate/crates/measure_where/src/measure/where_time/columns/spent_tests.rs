@@ -2,6 +2,7 @@
 // path and each agent's span and tokens under its own task; a refused landing and a plan re-round as rework - each through the command's
 // own reading (`booked`, then `tables`, then `render`).
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::collections::HashMap;
 use std::path::Path;
 
@@ -77,9 +78,8 @@ fn report_since(
     let d = crate::checks::scratch(tag);
     l7r_gate_core::ci::fixtures::held(&d, &[]);
     crate::layout_world::coordinator_of(&d);
-    put(
-        &d,
-        "specs/open/features/901-s/tasks.md",
+    task_files(
+        &d.join("specs/open/features/901-s"),
         "- [ ] T05\n- [ ] T06\n",
     );
     put(&d, ".git/l7r-events/901-s.jsonl", &jsonl(own));

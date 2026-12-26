@@ -7,6 +7,8 @@ use super::super::{
     introduced, read, GOOD, TASK,
 };
 use super::{feature, git, owned, put, texts};
+use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::tasks_as_lines;
 
 const SPEC: &str = "# x\n\n## Summary\n\nA thing.\n\n## Functional requirements\n\n**FR-001** A thing.\n\n## Success criteria\n\n**SC-001** (FR-001) It holds.\n";
 
@@ -16,7 +18,7 @@ const SPEC: &str = "# x\n\n## Summary\n\nA thing.\n\n## Functional requirements\
 #[test]
 fn withdrawn_text_the_change_puts_back_is_the_change_s() {
     let root = scratch("spec-lint-base-tree");
-    put(&root, "specs/open/features/200-ours/tasks.md", TASK);
+    task_files(&root.join("specs/open/features/200-ours"), TASK);
     put(&root, "specs/open/features/200-ours/spec.md", SPEC);
     put(
         &root,
@@ -30,9 +32,8 @@ fn withdrawn_text_the_change_puts_back_is_the_change_s() {
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let top = root.display().to_string();
     // the change leaves the withdrawn text alone: main's own standing copy is not its
-    put(
-        &root,
-        "specs/open/features/200-ours/tasks.md",
+    task_files(
+        &root.join("specs/open/features/200-ours"),
         &format!("{TASK}- [ ] T02 more (FR-001)\n"),
     );
     assert_eq!(cli(&owned(&["--delta", &top])).code, 0);
@@ -70,10 +71,15 @@ fn an_undefined_id_after_another_id_is_named() {
     let tasks =
         "- [ ] T01 (FR-001 FR-404) and (SC-001 FR-405)\n- [ ] T02 (385 FR-013) and 385's FR-014\n";
     let (_dir, dir) = feature(SPEC, Some(tasks), None);
-    let (spec, tasks) = (dir.join("spec.md"), dir.join("tasks.md"));
-    let got = check_stale_tasks(&spec, &defined(&read(&spec)), &tasks, &read(&tasks));
+    let spec = dir.join("spec.md");
+    let stale = |id: &str| {
+        let task = dir.join(format!("tasks/F999.{id}.md"));
+        check_stale_tasks(&spec, &defined(&read(&spec)), &task, &read(&task))
+    };
+    assert_eq!(stale("T02"), Vec::<String>::new());
+    let got = stale("T01");
     assert_eq!(got.len(), 2, "{got:?}");
-    let both = got[0].contains(":1: cites FR-404") && got[1].contains(":1: cites FR-405");
+    let both = got[0].contains(":3: cites FR-404") && got[1].contains(":3: cites FR-405");
     assert!(both, "{got:?}");
 }
 
@@ -82,7 +88,8 @@ fn an_undefined_id_after_another_id_is_named() {
 // Asserts SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta.
 #[test]
 fn an_old_duplicate_moved_down_a_line_is_not_new() {
-    let (_dir, dir) = feature(GOOD, Some("- [ ] T93 a\n- [ ] T93 b\n"), None);
+    let (_dir, dir) = feature(GOOD, None, None);
+    tasks_as_lines(&dir, "- [ ] T93 a\n- [ ] T93 b\n");
     let tasks = dir.join("tasks.md");
     let before = check_duplicate_tasks(&texts(&[tasks.clone()]));
     std::fs::write(&tasks, "- [ ] T92 new\n- [ ] T93 a\n- [ ] T93 b\n").unwrap();

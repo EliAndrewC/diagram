@@ -1,3 +1,4 @@
+use l7r_gate_core::ci::fixtures::task_files;
 use serde_json::{json, Value};
 
 use super::super::super::history::History;
@@ -29,7 +30,7 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
     });
     let bath = json!({"verdict": "CLEAR", "section_sha256": digest(task_sections(PLAN)["T05"].as_bytes())});
     let dir = feature_at(&root, Some(PLAN), Some(&tree), "243-x");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T05 a\n").unwrap();
+    task_files(&dir, "- [ ] T05 a\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "develop"]);
     let own = json!({

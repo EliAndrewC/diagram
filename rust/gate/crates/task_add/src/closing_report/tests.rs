@@ -1,6 +1,7 @@
 // The feature report a closing tick asks for is written only where the tasks are the feature's last open boxes and no report.md
 // stands; a writer's refusal is said.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::cell::Cell;
 use std::path::Path;
 
@@ -12,7 +13,7 @@ use super::{finish, unclosed, written};
 // A repository holding feature 9001's tasks.md with `tasks`, committed.
 fn tree(tag: &str, tasks: &str) -> TempDir {
     let dir = held_repo(tag);
-    put(&dir, "specs/open/features/9001-x/tasks.md", tasks);
+    task_files(&dir.join("specs/open/features/9001-x"), tasks);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "start"]);
     dir
@@ -96,7 +97,7 @@ fn shelved(tag: &str, tasks: &str) -> (TempDir, std::path::PathBuf) {
         &format!("{home}/spec.md"),
         "# X\n\n**Status**: Draft\n",
     );
-    put(&dir, &format!("{home}/tasks.md"), tasks);
+    task_files(&dir.join(home), tasks);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "start"]);
     let at = dir.join(home);
@@ -143,7 +144,7 @@ fn a_feature_whose_last_task_moved_away_closes() {
 #[test]
 fn a_feature_that_cannot_close_stays_open_and_says_why() {
     let (dir, at) = shelved("closing-stays", &format!("- [x] T1 a\n- [ ] T2 b\n{GM}"));
-    let tasks = |text: &str| std::fs::write(at.join("tasks.md"), text).unwrap();
+    let tasks = |text: &str| task_files(&at, text);
     let no = |_: &Path, _: &str| Err("no ledger\n".to_owned());
     assert_eq!(finish(&dir, &at, &no), Ok(String::new()));
     assert_eq!(unclosed(&dir, &at), Ok(Vec::new()));

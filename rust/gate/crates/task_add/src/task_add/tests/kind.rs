@@ -2,6 +2,7 @@
 // which `make pre-review-figures` counts follow-ups by category.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -9,11 +10,7 @@ use super::{landed, quick_repo, words};
 #[test]
 fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
     let (_dir, root) = quick_repo("task-add-kind");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let add = |w: &[&str], title: &str, env: &[(&str, &str)]| {
@@ -34,7 +31,7 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
         r.stderr
     );
     assert!(
-        tasks().ends_with("- [x] T01 done\n") && !tasks().contains("T02"),
+        tasks().ends_with("# Tasks\n") && !tasks().contains("T02"),
         "{}",
         tasks()
     );
@@ -81,11 +78,7 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
 #[test]
 fn make_task_add_s_own_filing_asks_every_box_its_kind() {
     let (_dir, root) = quick_repo("task-add-kind-asked");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 open\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 open\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let add = |title: &str, env: &[(&str, &str)]| {

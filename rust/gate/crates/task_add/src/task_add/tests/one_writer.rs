@@ -2,6 +2,7 @@
 // archives, after its merge.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -12,9 +13,8 @@ use crate::tests::at_tier;
 #[test]
 fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archive() {
     let (_dir, root) = quick_repo("task-add-one-writer-archive");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [x] T01 done\n- [ ] T02 open\n",
     );
     let plan =
@@ -32,7 +32,8 @@ fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archi
     assert!(!said.stdout.contains("archived"), "{}", said.stdout);
     let d = root.join("specs/open/features/9001-x");
     let read = |file: &str| std::fs::read_to_string(d.join(file)).unwrap();
-    assert_eq!(read("tasks.md"), "- [x] T01 done\n- [ ] T02 open\n");
+    assert_eq!(read("tasks.md"), "# Tasks\n");
+    assert!(d.join("tasks/closed/F9001.T01.md").is_file());
     assert_eq!(read("plan.md"), plan);
     assert!(!d.join("tasks-done.md").exists() && !d.join("plan-done.md").exists());
     assert_eq!(wrote.moved.len(), 1, "{wrote:?}");

@@ -3,6 +3,7 @@
 // unknown one, written `[benefit: unknown, GUESS]`.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -18,11 +19,7 @@ fn title_of(root: &std::path::Path, id: &str) -> String {
 #[test]
 fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
     let (_dir, root) = quick_repo("task-add-benefit");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     super::own_file::put_lists(&root);
     landed(&root);
@@ -43,7 +40,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
         );
         assert!(r.stderr.contains("BENEFIT_OK=\"<reason>\""), "{}", r.stderr);
     }
-    assert_eq!(super::listed(&root), "- [x] T01 done\n");
+    assert_eq!(super::listed(&root), "# Tasks\n");
     // a malformed estimate is refused naming what is wrong
     let r = add(
         &["9001"],
@@ -114,11 +111,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
 #[test]
 fn a_performance_title_s_own_field_is_read_and_a_malformed_one_refused() {
     let (_dir, root) = quick_repo("task-add-benefit-own");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [x] T01 done\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [x] T01 done\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let add =
@@ -149,7 +142,7 @@ fn a_performance_title_s_own_field_is_read_and_a_malformed_one_refused() {
         assert_eq!(r.code, 2, "{title}: {}", r.stderr);
         assert!(r.stderr.contains(why), "{title}: {}", r.stderr);
     }
-    assert_eq!(super::listed(&root), "- [x] T01 done\n");
+    assert_eq!(super::listed(&root), "# Tasks\n");
     let r = add(&["9001"], "[perf] [benefit: unknown, GUESS] a measurement");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(

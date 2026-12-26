@@ -2,6 +2,7 @@
 // what it waits on still open.
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_core::ci::fixtures::task_files;
 
 use super::env_of;
 use super::{landed, quick_repo, words};
@@ -10,9 +11,8 @@ use super::{landed, quick_repo, words};
 #[test]
 fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed() {
     let (_dir, root) = quick_repo("task-add-waits");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "- [ ] T01 one\n- [ ] T02 two\n",
     );
     put(&root, "specs/open/features/9001-x/plan.md", "");
@@ -44,11 +44,7 @@ fn a_waits_clause_no_tool_can_read_is_refused_with_the_forms_and_a_list_is_filed
 #[test]
 fn a_wait_until_a_time_is_filed_and_one_past_or_on_a_performance_task_is_refused() {
     let (_dir, root) = quick_repo("task-add-waits-time");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
-        "- [ ] T01 one\n",
-    );
+    task_files(&root.join("specs/open/features/9001-x"), "- [ ] T01 one\n");
     put(&root, "specs/open/features/9001-x/plan.md", "");
     landed(&root);
     let env = [

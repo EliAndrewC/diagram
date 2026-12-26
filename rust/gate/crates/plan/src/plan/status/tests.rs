@@ -1,5 +1,6 @@
 // What a feature owes, block by block.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
@@ -648,7 +649,7 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
     // the removed stub heading is answered for by the task's CLEAR verdict, to `make plan-delta` as to the tick
     let plan = "# p\n\n### T02 (filed from a finding)\n\nwhy\n\n### T02 Approach (checklist part A)\n\n1. The well (FR-002).\n";
     let dir = feature(Some(plan), None);
-    std::fs::write(dir.join("tasks.md"), "- [ ] T02 b\n- [ ] T03 c\n").unwrap();
+    task_files(&dir, "- [ ] T02 b\n- [ ] T03 c\n");
     record(&dir, &current(&[], "CLEAR", plan), "spec-fidelity", None).unwrap();
     let sha = digest(task_sections(plan)["T02"].as_bytes());
     super::super::record::record_task(
@@ -675,7 +676,7 @@ fn plan_delta_and_a_tick_owe_a_removed_stub_block_alike() {
 #[test]
 fn plan_delta_and_a_tick_read_a_whole_plan_record_alike() {
     let dir = feature(Some(PLAN_TASKS), Some(&current(&[], "CLEAR", PLAN_TASKS)));
-    std::fs::write(dir.join("tasks.md"), "- [ ] T05 a\n- [ ] T06 b\n").unwrap();
+    task_files(&dir, "- [ ] T05 a\n- [ ] T06 b\n");
     let history = History::new(&dir.join("plan.md"), "HEAD");
     assert_eq!(super::owed_for(&dir, &["T05"]), None);
     assert_eq!(super::delta_keys(&dir, &history), Vec::<String>::new());
@@ -693,7 +694,7 @@ fn plan_delta_and_a_tick_read_a_whole_plan_record_alike() {
 fn a_tick_held_on_its_own_unwritten_stub_names_it_where_plan_delta_owes_nothing() {
     let [_, plain, ..] = super::super::template::stubs("T07");
     let dir = feature(Some(&plain), Some(&json!({})));
-    std::fs::write(dir.join("tasks.md"), "- [ ] T07 a\n").unwrap();
+    task_files(&dir, "- [ ] T07 a\n");
     let history = History::new(&dir.join("plan.md"), "HEAD");
     assert_eq!(super::delta_keys(&dir, &history), Vec::<String>::new());
     let (rule, reason) = super::owed_for(&dir, &["T07"]).unwrap();
@@ -713,7 +714,7 @@ fn a_tick_held_on_changed_blocks_and_stubs_names_them_apart() {
     let plan = format!("## T05 the bath\n\n- a tub\n\n{t07}{t08}");
     let dir = feature(Some(&plan), Some(&json!({})));
     let tasks = "- [ ] T05 a\n- [ ] T07 b\n- [ ] T08 c\n";
-    std::fs::write(dir.join("tasks.md"), tasks).unwrap();
+    task_files(&dir, tasks);
     let (_, reason) = super::owed_for(&dir, &["T05", "T07", "T08"]).unwrap();
     let changed = reason.starts_with("1 block(s) of plan.md changed since their review");
     let stubs = "; and T07's and T08's sections are the unfilled `make task-add` stubs (### T07";
@@ -745,7 +746,7 @@ fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
         "### T23 the well": {"sha256": digest(b"as reviewed"), "verdict": "CLEAR", "text": "### T23 the well\n\n- one rope\n"},
     }});
     let dir = super::super::tests::feature_at(&root, Some(plan), Some(&review), "511-x");
-    std::fs::write(dir.join("tasks.md"), "- [ ] T15 a\n- [x] T23 b\n").unwrap();
+    task_files(&dir, "- [ ] T15 a\n- [x] T23 b\n");
     let done = "### T23 the well\n\n- a bucket and a windlass over it\n";
     std::fs::write(dir.join("plan-done.md"), done).unwrap();
     let history = History::new(&dir.join("plan.md"), "HEAD");

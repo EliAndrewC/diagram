@@ -1,6 +1,7 @@
 // `make builder-brief` on a described repository (`task_tree/src/told.rs`) and its pool: each sizing refusal before any tree is taken, the block of each kind with
 // its marker and its STOP POINT line, shorter than the prefix guard's block, and the pool's refusals passed on.
 
+use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -75,7 +76,7 @@ fn filled(root: &Path) {
         "Makefile",
         "X := 1\nbuilder-tree:\n\t@echo\nland: export A = 1\nland:\n",
     );
-    put(root, "specs/open/features/9001-x/tasks.md", TASKS);
+    task_files(&root.join("specs/open/features/9001-x"), TASKS);
     put(
         root,
         "specs/open/features/9001-x/tasks-done.md",
@@ -410,9 +411,8 @@ fn a_feature_is_found_by_its_number_and_an_archived_task_by_its_line() {
     let e = env(&dir);
     // a file named like a feature, and a feature directory that is the number alone
     put(&root, "specs/open/features/9002-notes", "a file\n");
-    put(
-        &root,
-        "specs/open/features/9003/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9003"),
         "- [ ] T01 the only one\n",
     );
     let file = run(&words(&["T01", "9002", "fix"]), &root, &e, "");
@@ -527,7 +527,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     let tasks = |t04: &str| {
         format!("# Tasks\n\n- [ ] T01 the reader\n- [{t04}] T04 the measurement\n- [ ] T05 [kind: local/tooling] step 1 (waits: T04 lands)\n- [ ] T06 (waits: T01, T04 land) both\n- [ ] T07 quotes its (waits: T04 lands) in prose\n")
     };
-    put(&root, "specs/open/features/9001-x/tasks.md", &tasks(" "));
+    task_files(&root.join("specs/open/features/9001-x"), &tasks(" "));
     let said = |t: &str, on: &str| {
         format!("builder-brief: refused - {t} waits on {on}, which its line's (waits: ...) names and whose box is open: not landed yet (499 T41). Brief it once {on} lands; a wait that no longer holds is reworded out of its line first\n")
     };
@@ -549,7 +549,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
     let prose = past(&words(&["T07", "9001", "fix"]), &root, &e, "");
     assert_eq!(prose.code, 0, "{}", prose.stderr);
     // T04 landed, its box ticked: T05 is briefed
-    put(&root, "specs/open/features/9001-x/tasks.md", &tasks("x"));
+    task_files(&root.join("specs/open/features/9001-x"), &tasks("x"));
     let landed = past(&words(&["T05", "9001", "fix"]), &root, &e, "");
     assert_eq!(landed.code, 0, "{}", landed.stderr);
 }
@@ -562,9 +562,8 @@ fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
     let (dir, root) = world("brief-untimely");
     let e = env(&dir);
     let tasks = |time: &str| format!("# Tasks\n\n- [ ] T01 (waits: {time}) the cap\n");
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         &tasks("2999-01-01T00:00Z"),
     );
     let brief = || run(&words(&["T01", "9001", "fix"]), &root, &e, "");
@@ -573,9 +572,8 @@ fn a_task_whose_time_has_not_come_is_refused_naming_the_time() {
     let said = "builder-brief: refused - T01 waits until 2999-01-01T00:00:00Z, which its line's (waits: ...) names";
     assert!(no.stderr.starts_with(said), "{}", no.stderr);
     assert!(pool_of(&root).iter().all(builder_pool::Tree::free));
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         &tasks("2026-01-01T00:00Z"),
     );
     let come = brief();
@@ -918,8 +916,9 @@ fn a_measurement_s_block_names_where_its_decision_entry_goes() {
         "T01 the reader misreads a quoted path",
         "T01 measure which reader misreads a quoted path, then fix it",
     );
-    put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
-    git(&root, &["commit", "-qam", "a measuring fix"]);
+    task_files(&root.join("specs/open/features/9001-x"), &tasks);
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "a measuring fix"]);
     let e = env(&dir);
     let r = super::hinted(&words(&["T01", "9001", "fix"]), &root, &e, "", true);
     assert_eq!(r.code, 0, "{}", r.stderr);

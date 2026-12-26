@@ -1,17 +1,14 @@
 // A light tree's block says what the tree cannot do, and stays under the block's cap; a Rust tree's says nothing of it.
 
 use super::{checked, common_of, env, put, real_length, words, world, HINT};
+use l7r_gate_core::ci::fixtures::task_files;
 
 #[test]
 fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     let (dir, root) = world("brief-light");
     let mut e = env(&dir);
     let clone = crate::builder_tree::pool(&root).unwrap().clone;
-    put(
-        &clone,
-        "specs/open/features/9001-x/tasks.md",
-        "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a rename\n",
-    );
+    task_files(&clone.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a rename\n");
     e.lights = 2;
     let light = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(light.stderr.contains("a LIGHT tree"), "{}", light.stderr);
@@ -45,7 +42,7 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
     let (dir, root) = world("brief-light-commands");
     let mut e = env(&dir);
     let line = "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n";
-    put(&root, "specs/open/features/9001-x/tasks.md", line);
+    task_files(&root.join("specs/open/features/9001-x"), line);
     e.lights = 1;
     let brief = checked(&dir, &root, &e, &["T01", "9001", "fix"]).stdout;
     assert!(brief.contains(super::super::LIGHT_LINE), "{brief}");
@@ -102,9 +99,8 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
 fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
     let (dir, root) = world("brief-light-sets");
     let mut e = env(&dir);
-    put(
-        &root,
-        "specs/open/features/9001-x/tasks.md",
+    task_files(
+        &root.join("specs/open/features/9001-x"),
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T03 [kind: local/tooling] code\n",
     );
     put(
@@ -112,7 +108,7 @@ fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
         "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
-    let first = |line: &str| put(&root, "specs/open/features/9002-y/tasks.md", line);
+    let first = |line: &str| task_files(&root.join("specs/open/features/9002-y"), line);
     let refused = |e: &crate::builder_tree::Env, t: &str| {
         let r = super::run(&words(&[t, "9001", "fix"]), &root, e, "");
         assert_eq!(r.code, 2, "{}", r.stdout);
