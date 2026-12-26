@@ -25,7 +25,7 @@ use crate::codeid::{self, stated, Cache};
 //   carries a census block.
 // - `l7r/diagram/buildings/types.json`, or `map-data/buildings/types.json` once the folder has moved, counts because the
 //   building-map engine draws every compound from it and the pool walk tells each sheet's tier by it. What only the page reads
-//   (its modal texts, `assets/`, `knobs.json`, the research fragments its modals link) stays out: a change of style is no reason
+//   (its modal texts, `assets/`, the research fragments its modals link) stays out: a change of style is no reason
 //   to run every test again.
 // - A frozen map's `.json` counts as a live map's does, so that freezing a map does not change the route an edit of it takes.
 //

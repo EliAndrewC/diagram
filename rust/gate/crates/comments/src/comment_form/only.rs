@@ -96,7 +96,7 @@ fn data(path: &str) -> bool {
 // The folders of the research record that hold one file for each thing recorded: a page kept, a work cited, a question, a glossary term;
 // and whether such a file may lie directly in the folder, its name opening with its number. Code finds these entries by reading the
 // folder, and no crate compiles one in. A table or a frame that code opens by its name is no entry: `research/contents.json` and the map
-// data's `knobs.json` lie in none of the folders, `gm-copies.json` and `_front.html` directly in one whose entries lie a folder below.
+// data's `choices.json` lie in none of the folders, `gm-copies.json` and `_front.html` directly in one whose entries lie a folder below.
 const COLLECTIONS: [(&str, bool); 4] = [
     ("research/archive/", false),
     ("research/sources/", false),

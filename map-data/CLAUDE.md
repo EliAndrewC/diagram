@@ -23,7 +23,6 @@ history, and nothing here is Python.
 | `rust/gate/crates/pool/` ([`cache.md`](../rust/gate/crates/pool/cache.md)) | how a map is drawn again, cached and indexed: the pool walk, the generation cache, `make map`, `make render-sync` | the cache behaves oddly, or you change how drawing is driven |
 | [`interactive/`](interactive/CLAUDE.md) | the clickable page's words, style and script, and how a kind of feature is tagged | you add a kind, change what a pop-up says, or a sheet is refused for ink with no kind |
 | [`buildings/types.json`](buildings/types.json) | the building types, each declared once with its program | you add or change a building type |
-| `knobs.json` | the hamlet's knobs and their values, read by the pop-ups' checks | a pop-up's item depends on a knob |
 | [`tools/`](tools/CLAUDE.md) | which command answers which question about a map | a map came out wrong and you need to ask why, or a number needs measuring |
 | [`tests/`](../tests/CLAUDE.md) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
 

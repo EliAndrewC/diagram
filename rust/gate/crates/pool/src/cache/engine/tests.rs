@@ -162,9 +162,9 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         "rust/gate/crates/review_owed/src/reviews/owed.rs",
         "rust/guard/src/guards/pool_idle_hooks.rs",
         "scripts/gates/review-gate.sh",
-        "l7r/diagram/knobs.json",
+        "l7r/diagram/interactive/assets/choices.json",
         "pool/legacy/hamlets/h/h.json",
-        "map-data/knobs.json",
+        "map-data/interactive/assets/choices.json",
         "specs/462-efficiency-backlog/tasks.md",
     ] {
         assert!(!super::drawn_from(p), "{p}");

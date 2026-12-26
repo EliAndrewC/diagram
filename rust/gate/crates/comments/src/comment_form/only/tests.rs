@@ -234,7 +234,7 @@ fn research_data_is_an_entry_of_a_folder_of_many() {
         "research/sources/010-works-cited.html",
         "research/questions/names.json",
         "research/sources/a.py",
-        "l7r/diagram/knobs.json",
+        "l7r/diagram/interactive/assets/choices.json",
         "docs/settings/a.json",
         "rust/gate/a.json",
     ] {

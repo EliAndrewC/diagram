@@ -70,8 +70,7 @@ fn a_depiction_bundle_with_its_crop() {
     );
     let knobs = std::fs::read_to_string(root.join("out/knobs.md")).unwrap();
     assert!(
-        knobs.contains("## winter_crop\n\nforms: none, wheat; default none\n")
-            && knobs.contains("```python\ndef rule():\n    pass\n```")
+        knobs.contains("## winter_crop\n\nforms: none, wheat\n")
             && knobs.contains("- `rust/phases/src/a.rs:1: let k = \"winter_crop\";`")
             && knobs.contains("## role\n\nforms: (not registered)")
             && knobs.contains("## empty\n\nforms: (not registered)\n")
@@ -166,10 +165,15 @@ fn a_registry_or_drawing_page_the_bundle_cannot_read_fails_it() {
     let root = scratch("modal-depiction-fails-knobs");
     let o = root.join("out").to_string_lossy().into_owned();
     put(&root, WELL, "Name: Well\nAbout: [winter_crop=wheat] A well.\nDrawing: research/questions/0094-trade.drawing.html\n");
-    let knobs = std::fs::read_to_string(root.join("l7r/diagram/knobs.json")).unwrap();
-    put(&root, "l7r/diagram/knobs.json", "not json");
+    let knobs =
+        std::fs::read_to_string(root.join("l7r/diagram/interactive/assets/choices.json")).unwrap();
+    put(
+        &root,
+        "l7r/diagram/interactive/assets/choices.json",
+        "not json",
+    );
     assert_eq!(depiction(&root, &format!("{o}5")).0, -1);
-    put(&root, "l7r/diagram/knobs.json", &knobs);
+    put(&root, "l7r/diagram/interactive/assets/choices.json", &knobs);
     std::fs::write(
         root.join("research/questions/0094-trade.drawing.html"),
         [0xff],

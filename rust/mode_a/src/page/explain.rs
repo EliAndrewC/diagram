@@ -78,9 +78,7 @@ fn entry_of(
             .into_iter()
             .map(|(_, c)| Some(c)),
     );
-    // the page depends on what a condition is checked against, the knobs of `knobs.json` and the choices table, so both are noted for
-    // the generation cache
-    crate::reads::note(&tree.join(conditions::KNOBS_FILE));
+    // the page depends on what a condition is checked against, the choices table, so it is noted for the generation cache
     crate::reads::note(&tree.join(l7r_gate_registry::choices::TABLE));
     conditions::check(tree, &fc.name, &conds)?;
     let entry = entry_shown(&fc.entry, meta)?;
@@ -105,7 +103,7 @@ fn entry_of(
 
 // The embedded data: one entry per present class in the registry's order, with only the siblings also present; a present key the
 // registry does not know gets a stub that says so. The knob-conditioned items are kept only where `meta` records their value, and every
-// condition is checked against the knob registry.
+// condition is checked against the choices table.
 //
 // # Errors
 // A malformed or unknown condition, or the tables unreadable.

@@ -75,11 +75,11 @@ fn every_path_kind_is_pinned() {
         "pyproject.toml",
         "scripts/gates/a.py",
         "l7r/diagram/interactive/assets/page.js",
-        // what only the page reads - its modal texts, its assets, the knobs - owes no gate: a change of style is no reason to run
+        // what only the page reads - its modal texts, its assets, the choices table - owes no gate: a change of style is no reason to run
         // every test again
         "l7r/diagram/interactive/assets/modals/sheet/torii.md",
         "l7r/diagram/interactive/assets/glossary.json",
-        "l7r/diagram/knobs.json",
+        "l7r/diagram/interactive/assets/choices.json",
         "l7r/diagram/buildings/types.json.bak",
         "docs/a.md",
         "rust/phases/README.md",

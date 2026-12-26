@@ -22,12 +22,7 @@ fn the_dump_reads_both_registries_and_each_map_s_knobs() {
         .starts_with("OSError: "));
     assert!(empty["knobs"]["error"].is_string() && empty["maps"].as_object().unwrap().is_empty());
     crate::testkit::modals(&root, "research/questions/x.html [form=row]");
-    put(
-        &root,
-        crate::conditions::KNOBS_FILE,
-        "{\"knobs\": {\"form\": {\"forms\": [\"row\", \"dot\"]}}}",
-    );
-    put(&root, crate::choices::TABLE, "{\"choices\": [{\"key\": \"form\", \"name\": \"How\", \"values\": {\"row\": \"in a row\"}}]}");
+    put(&root, crate::choices::TABLE, "{\"choices\": [{\"key\": \"form\", \"name\": \"How\", \"values\": {\"row\": \"in a row\", \"dot\": \"scattered\"}}]}");
     put(
         &root,
         "l7r/diagram/interactive/assets/page-text.json",
@@ -83,10 +78,10 @@ fn the_dump_reads_both_registries_and_each_map_s_knobs() {
         b["hamlet"]["byre"]["drawing"],
         "research/questions/x.drawing.html"
     );
-    // a recorded value the table does not know is listed by its raw value, with no modal
+    // a recorded value whose pop-up is not written is listed by its label, with no modal
     assert_eq!(
         (b["made"][0]["value"].as_str(), b["made"][0]["k"].as_str()),
-        (Some("dot"), Some(""))
+        (Some("scattered"), Some(""))
     );
     assert_eq!(
         got["maps"][format!("{r}/maps/c.json")]["made"],

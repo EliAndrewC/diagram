@@ -43,7 +43,7 @@ Drawing: research/questions/0045-chickens-and-chicken-coops.drawing.html
 - **Refused**: `What:`, `Why:`, `Note:`, `Caveat:` and `Label:`, the tags of the old form. Keep the parser knowing them: a `Why:` line it
   did not know would join the About paragraph above it.
 - **Shown only on some maps**: a paragraph, a bullet or a page's path may carry `[knob=value|value]`
-  (`rust/gate/crates/registry/src/conditions.rs`; the knobs are in `l7r/diagram/knobs.json`).
+  (`rust/gate/crates/registry/src/conditions.rs`; the knobs and their values are in `../assets/choices.json`).
 
 How a hamlet's kind differs from one easily taken for it is in `../assets/siblings.json`; the page's fixed lists are in
 `../assets/page-text.json`.

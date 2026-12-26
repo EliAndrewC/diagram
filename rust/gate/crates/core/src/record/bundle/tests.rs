@@ -48,11 +48,10 @@ fn read_besides(root: &Path) {
         "research/assets/glossary-variants.txt",
         "wells\twell\n",
     );
-    put(root, "l7r/diagram/knobs.json", "{\"knobs\": {\"winter_crop\": {\"forms\": [\"none\", \"wheat\"], \"default\": \"none\", \"typing_rule\": \"def rule():\\n    pass\\n\"}, \"empty\": {}}}\n");
     put(
         root,
         "l7r/diagram/interactive/assets/choices.json",
-        "{\"choices\": []}\n",
+        "{\"choices\": [{\"key\": \"winter_crop\", \"values\": {\"none\": \"n\", \"wheat\": \"w\"}}, {\"key\": \"empty\"}]}\n",
     );
 }
 

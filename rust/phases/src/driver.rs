@@ -147,11 +147,11 @@ fn crop_ink(crop: &str) -> (&'static str, &'static str) {
 //     the crop - CONVENTION: the deleted `CROP_MARGIN`, the drawing framed to its features with 48 ft round them
 const CROP_MARGIN: f64 = 48.0;
 
-// The field stage's knobs in the order they roll, each with its forms and weights as the registry (`l7r/diagram/knobs.json`) holds
-// them - but `plot_regularity` is only `organic` here, its `grid` form being a planned field's.
+// The field stage's knobs in the order they roll, each with its forms and its weights (none: even odds) - but
+// `plot_regularity` is only `organic` here, its `grid` form being a planned field's.
 //
 // Research:
-//     the field's knobs - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: each rolled per settlement from its table and weights (`knobs.json`), a spec's pin standing - but for the winter crop's weights, which the site sets (the claim after next)
+//     the field's knobs - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: each rolled per settlement from its table and weights (`FIELD_KNOBS`), a spec's pin standing - but for the winter crop's weights, which the site sets (the claim after next)
 //     a town's nearness - GUESS: near or far at even odds; no hamlet's spec records the distance to its market town (the deleted `TOWN_NEARNESS`)
 //     the winter crop's odds off the table - research/questions/0009-the-paddy-through-the-rice-year-flooding-draining-transplanting-and-after-the-harvest.drawing.html: a settlement's drainage and the nearness of a town set the odds, so the table names the winter crop's forms alone and the field stage rolls it once its fields are built (`field::build::winter_crop`), from the drained share of the paddy and the town nearness rolled here
 //     the fan's middle - GUESS research/questions/0006-dry-fields-and-their-crops-hatake.drawing.html: left wild on three maps in four, a GUESS there (0.75 and 0.25)

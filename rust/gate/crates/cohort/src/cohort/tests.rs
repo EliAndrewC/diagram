@@ -771,8 +771,8 @@ fn the_landing_engine_is_the_old_codeid_list() {
     for no in [
         "scripts/land.py",
         "l7r/diagram/a.md",
-        "l7r/diagram/knobs.json",
-        "map-data/knobs.json",
+        "l7r/diagram/interactive/assets/choices.json",
+        "map-data/interactive/assets/choices.json",
         "rust/gate/CLAUDE.md",
         "pool/a.py",
         "pool/a.md",

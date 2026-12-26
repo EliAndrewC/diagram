@@ -27,9 +27,6 @@ static LOOSE: LazyLock<Regex> = LazyLock::new(|| py(r"^\[[^\]]*=[^\]]*\]"));
 // A path separator of an `Entry:` line.
 static SEPARATOR: LazyLock<Regex> = LazyLock::new(|| py(r"[,;]\s*"));
 
-// Where the knob registry is, from the tree's root.
-pub const KNOBS_FILE: &str = "l7r/diagram/knobs.json";
-
 // An item's conditions: (knob, its values), all of which must hold.
 pub type Cond = Vec<(String, Vec<String>)>;
 
@@ -134,66 +131,30 @@ pub fn shown_entry(entry: &str, meta: &Map<String, Value>) -> Result<String> {
     Ok(kept.join(", "))
 }
 
-// Every hamlet knob as `knobs.json` records it.
+// Every knob and its forms, in card order: the choices table's, which names each value a map's manifest may record.
 //
 // # Errors
-// The file unreadable, not JSON, or without its `knobs`.
-pub fn knob_table(tree: &Path) -> Result<Map<String, Value>> {
-    let path = tree.join(KNOBS_FILE);
-    let text = l7r_gate_core::record::read_text(&path)
-        .map_err(|e| Error::new("OSError", format!("{e}: '{}'", path.display())))?;
-    let value: Value =
-        serde_json::from_str(&text).map_err(|e| Error::new("JSONDecodeError", e.to_string()))?;
-    value
-        .get("knobs")
-        .and_then(Value::as_object)
-        .cloned()
-        .ok_or_else(|| Error::new("KeyError", "knobs"))
-}
-
-// Every knob and its forms: `knobs.json`'s, then the title card's choices and their values, since a manifest records some values that a
-// knob's registry does not hold.
-//
-// # Errors
-// The knob table or the choices table unreadable.
+// The choices table unreadable.
 pub fn knobs(tree: &Path) -> Result<Vec<(String, Vec<Value>)>> {
-    let mut out: Vec<(String, Vec<Value>)> = knob_table(tree)?
+    Ok(crate::choices::table(tree)?
         .iter()
-        .map(|(name, k)| {
-            let forms = k
-                .get("forms")
-                .and_then(Value::as_array)
-                .cloned()
-                .unwrap_or_default();
-            (name.clone(), forms)
+        .map(|entry| {
+            let forms = entry
+                .get("values")
+                .and_then(Value::as_object)
+                .into_iter()
+                .flat_map(|m| m.keys().map(|k| Value::String(k.clone())))
+                .collect();
+            (entry.get("key").map_or_else(String::new, py_str), forms)
         })
-        .collect();
-    for entry in crate::choices::table(tree)? {
-        let key = entry.get("key").map_or_else(String::new, py_str);
-        let values: Vec<Value> = entry
-            .get("values")
-            .and_then(Value::as_object)
-            .into_iter()
-            .flat_map(|m| m.keys().map(|k| Value::String(k.clone())))
-            .collect();
-        let at = out.iter().position(|(n, _)| *n == key).unwrap_or_else(|| {
-            out.push((key, Vec::new()));
-            out.len() - 1
-        });
-        for v in values {
-            if !out[at].1.contains(&v) {
-                out[at].1.push(v);
-            }
-        }
-    }
-    Ok(out)
+        .collect())
 }
 
-// Refuse a condition naming a knob or a value the registry and the choices table do not know, the message listing the known knobs or the
+// Refuse a condition naming a knob or a value the choices table does not know, the message listing the known knobs or the
 // knob's forms.
 //
 // # Errors
-// The first such condition, or the tables unreadable.
+// The first such condition, or the table unreadable.
 pub fn check(tree: &Path, name: &str, conds: &[Option<Cond>]) -> Result<()> {
     let known = knobs(tree)?;
     for (knob, values) in conds.iter().flatten().flatten() {

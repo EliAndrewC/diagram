@@ -163,7 +163,6 @@ mod tests {
         ] {
             std::fs::write(assets.join(name), text).unwrap();
         }
-        std::fs::write(tree.join("l7r/diagram/knobs.json"), "{\"knobs\": {}}").unwrap();
         let real = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         std::fs::copy(
             real.join(crate::page::ASSETS).join("place.json"),

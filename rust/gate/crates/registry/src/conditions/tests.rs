@@ -3,8 +3,7 @@
 use serde_json::{json, Map, Value};
 
 use super::{
-    check, entry_conditions, holds, knob_table, knobs, label, shown, shown_entry, split,
-    strip_entry, Cond,
+    check, entry_conditions, holds, knobs, label, shown, shown_entry, split, strip_entry, Cond,
 };
 use l7r_gate_core::checks::scratch;
 use l7r_gate_core::record::testkit::put;
@@ -101,28 +100,17 @@ fn a_map_shows_what_its_knobs_meet() {
 }
 
 #[test]
-fn the_knobs_are_the_registry_s_and_the_choices_and_a_condition_is_checked_against_them() {
+fn the_knobs_are_the_choices_table_s_and_a_condition_is_checked_against_them() {
     let root = scratch("registry-knobs");
-    assert_eq!(knob_table(&root).unwrap_err().kind, "OSError");
-    put(&root, super::KNOBS_FILE, "{not json");
-    assert_eq!(knob_table(&root).unwrap_err().kind, "JSONDecodeError");
-    put(&root, super::KNOBS_FILE, "{\"other\": 1}");
-    assert_eq!(knob_table(&root).unwrap_err().message, "knobs");
-    put(
-        &root,
-        super::KNOBS_FILE,
-        "{\"knobs\": {\"form\": {\"forms\": [\"a\", \"b\"]}, \"bare\": {}}}",
-    );
-    assert_eq!(knob_table(&root).unwrap().len(), 2);
     assert!(knobs(&root).is_err());
-    put(&root, crate::choices::TABLE, "{\"choices\": [{\"key\": \"form\", \"values\": {\"b\": \"B\", \"c\": \"C\"}}, {\"key\": \"weather\", \"values\": {\"wet\": \"W\"}}, {\"key\": \"bare\"}]}");
+    put(&root, crate::choices::TABLE, "{\"choices\": [{\"key\": \"form\", \"values\": {\"a\": \"A\", \"b\": \"B\", \"c\": \"C\"}}, {\"key\": \"weather\", \"values\": {\"wet\": \"W\"}}, {\"key\": \"bare\"}]}");
     let known = knobs(&root).unwrap();
     assert_eq!(
         known,
         [
             ("form".to_owned(), vec![json!("a"), json!("b"), json!("c")]),
-            ("bare".to_owned(), vec![]),
             ("weather".to_owned(), vec![json!("wet")]),
+            ("bare".to_owned(), vec![]),
         ]
     );
     assert!(check(&root, "K", &[None, Some(cond(&[("form", &["a", "c"])]))]).is_ok());
@@ -136,6 +124,6 @@ fn the_knobs_are_the_registry_s_and_the_choices_and_a_condition_is_checked_again
             .message,
         "K: [form=a|x|y]: ['x', 'y'] not among form's forms ['a', 'b', 'c'] (docs/guidance/maps/modals.md M22)"
     );
-    std::fs::remove_file(root.join(super::KNOBS_FILE)).unwrap();
+    std::fs::remove_file(root.join(crate::choices::TABLE)).unwrap();
     assert!(check(&root, "K", &[]).is_err());
 }

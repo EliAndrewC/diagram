@@ -124,10 +124,6 @@ pub fn dump(tree: &Path, maps: &[String]) -> Value {
         ),
     );
     out.insert(
-        "knob_table".into(),
-        or_error(conditions::knob_table(tree).map(Value::Object)),
-    );
-    out.insert(
         "choices".into(),
         or_error(choices::table(tree).map(Value::Array)),
     );

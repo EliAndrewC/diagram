@@ -15,7 +15,7 @@ Under `assets/` here:
 |---|---|
 | `modals/<hamlet\|sheet\|choice>/<kind>.md` | you change what a pop-up says: [`classes/CLAUDE.md`](classes/CLAUDE.md) has the form |
 | `siblings.json` | how a hamlet's kind differs from one easily taken for it |
-| `choices.json` | the title card's choices: what was chosen for this settlement, each value a pop-up |
+| `choices.json` | the title card's choices: what was chosen for this settlement, each value a pop-up; and the knobs and values a pop-up's `[knob=value]` may name |
 | `place.json` | the title card's words for a tier, and what the card rests on |
 | `page-text.json` | the broad kinds that keep the arrow cursor (`plain_cursor`); what was ruled not highlighted, by whom, and what was later let back in |
 | `glossary/<range>/NNNN-<term>.json`, one file a term, the range its number's ten thousand | you add or mend a term: each use of it in a pop-up or on a research page gets a tooltip. `make glossary` assembles `glossary.json`: never open that one or edit it by hand, grep `research/assets/glossary-variants.txt` |

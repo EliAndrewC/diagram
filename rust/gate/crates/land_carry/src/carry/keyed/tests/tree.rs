@@ -60,7 +60,7 @@ const NO_RULE_NEEDED: [(&str, &str); 15] = [
 ];
 
 // The other files a person writes, or a migration wrote once: named one by one.
-const BY_HAND: [&str; 46] = [
+const BY_HAND: [&str; 45] = [
     ".cargo/config.toml",
     ".claude/issue-watch.json",
     ".claude/settings.json",
@@ -78,7 +78,6 @@ const BY_HAND: [&str; 46] = [
     "map-data/interactive/assets/page.js",
     "map-data/interactive/assets/place.json",
     "map-data/interactive/assets/siblings.json",
-    "map-data/knobs.json",
     "research/assets/money-conversions.json",
     "research/assets/money-eras-awaiting.json",
     "research/assets/record.css",

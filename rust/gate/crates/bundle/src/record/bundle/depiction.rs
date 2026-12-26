@@ -20,7 +20,7 @@ use crate::record::modals::{self, Modal};
 use crate::record::owed::merge_base;
 use crate::record::py_lines;
 use crate::record::repo::{fail, read_text, tree_of, Fail};
-use l7r_gate_registry::conditions::{knob_table, knobs};
+use l7r_gate_registry::{choices, conditions::knobs};
 
 const CLAIMS_INDEX: &str = "docs/generated/claims-index.json";
 // Where the pool pages a glyph is cropped from live; the hamlets are searched first.
@@ -338,8 +338,8 @@ fn rust_files(dir: &Path) -> Vec<PathBuf> {
     out
 }
 
-// Which maps draw what the modal's conditions name: each knob's forms, default and typing rule, and the engine's lines that name it; ""
-// where they name no knob.
+// Which maps draw what the modal's conditions name: each knob's forms and the engine's lines that name it; "" where they name
+// no knob.
 fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
     let mut names: Vec<String> = Vec::new();
     for n in findall(&KNOB, doc, 1) {
@@ -358,16 +358,12 @@ fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
             .map(|(name, f)| (name, Value::Array(f)))
             .collect(),
     );
-    let table = Value::Object(knob_table(tree).map_err(fault)?);
     let engine = rust_files(&tree.join("rust").join("phases").join("src"));
     let mut parts = vec![
         "# The knobs this modal's conditions name - which maps draw what it conditions\n"
             .to_owned(),
     ];
     for name in &names {
-        let k = table
-            .get(name)
-            .filter(|k| !l7r_text::pyjson::falsy(Some(k)));
         let listed: Vec<String> = forms
             .get(name)
             .and_then(Value::as_array)
@@ -378,23 +374,7 @@ fn knobs_note(tree: &Path, doc: &str) -> Result<String, Fail> {
         } else {
             listed.join(", ")
         };
-        let default = k.map_or_else(String::new, |k| {
-            format!(
-                "; default {}",
-                py_str(k.get("default").unwrap_or(&Value::Null))
-            )
-        });
-        parts.push(format!("## {name}\n\nforms: {listed}{default}\n"));
-        if let Some(rule) = table
-            .get(name)
-            .and_then(|k| k.get("typing_rule"))
-            .filter(|r| !l7r_text::pyjson::falsy(Some(r)))
-        {
-            parts.push(format!(
-                "The typing rule (which settlements may take each form):\n\n```python\n{}```\n",
-                py_str(rule)
-            ));
-        }
+        parts.push(format!("## {name}\n\nforms: {listed}\n"));
         let quoted = format!("\"{name}\"");
         let mut hits = Vec::new();
         'files: for f in &engine {
@@ -541,7 +521,7 @@ pub fn parts(
     }
     let note = knobs_note(&tree_of(root), &m.doc)?;
     if !note.is_empty() {
-        put.put("knobs.md", &note, "l7r/diagram/knobs.json", "which maps draw what the modal's conditions name: each knob's forms, typing rule and engine lines - read it before ruling on a conditional link")?;
+        put.put("knobs.md", &note, choices::TABLE, "which maps draw what the modal's conditions name: each knob's forms and engine lines - read it before ruling on a conditional link")?;
     }
     let rows = claims_citing(root, &[m.drawing_files(), cands].concat())?;
     let body = if rows.is_empty() {
