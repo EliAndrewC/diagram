@@ -1,0 +1,6 @@
+- **`passage_clear`**: a stone stands above the ground, so a cart would have to roll over it.
+- **`cart_way_open`**: a hall and a gatehouse can each be well placed and shut it between them.
+- **`width_by_ink`**: a square cap reaches 1.5 ft past its end, and two take 3 ft from the gate.
+- **`opening_as_passage`**: the wall would stand open beside the gate.
+- **`least_width`**: a gate under 5 ft is a wicket, another form.
+- **`road_no_wider`**: it would promise a gate that is not there.

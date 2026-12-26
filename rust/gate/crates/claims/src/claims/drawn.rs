@@ -1,6 +1,6 @@
 // Owes a claim on a building procedure a fresh check when the code that draws it changes.
 //
-// A claim of `docs/guidance/maps/buildings.md` or `docs/guidance/maps/building-programs.md` is fingerprinted by its section's text and
+// A claim of `map-data/buildings/drawing.md` or `map-data/buildings/programs/magistracies.md` is fingerprinted by its section's text and
 // its pages, never by the Rust that draws the section. By those alone, a claim judged DRIFTED with `fix: code` would stand in `make
 // claims-report` after the code was mended, since nothing the index reads would have moved. So such a finding's row keeps a digest of
 // the building-map engine's sources (`drawn`), and the claim is owed again when the digest differs. The price is that every such

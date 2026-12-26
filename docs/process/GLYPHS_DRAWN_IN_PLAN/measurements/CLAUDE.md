@@ -1,0 +1,2 @@
+- The building sheets that mark an arch, counted by the command in a run's commands.txt.
+- The bound: an office's shrine may have none, so a sheet uncounted is not a fault.

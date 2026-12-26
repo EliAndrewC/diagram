@@ -1,0 +1,3 @@
+- **`narrowest_reading`**: a fuller drawing claims a past nobody found.
+- **`gm_departs`**: the setting is his.
+- **`review_never_pushes`**: a rule that a recorded form breaks is wrong, and a drawing changed to satisfy it goes past the record.

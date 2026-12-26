@@ -1,0 +1,2 @@
+- The claims in the drawing document that rest on canon, counted by the command in a run's commands.txt.
+- The bound: canon backs more than the period.

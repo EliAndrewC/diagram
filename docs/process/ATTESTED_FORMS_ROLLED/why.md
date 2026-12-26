@@ -1,0 +1,2 @@
+- **`rolled_from_seed`**: the province then varies as a real one did, and the roll can be made again.
+- **`roll_recorded`**: without it a roll and a preference look alike.

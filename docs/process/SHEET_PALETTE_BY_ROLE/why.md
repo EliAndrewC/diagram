@@ -1,0 +1,1 @@
+- **`role_colors`**: the color is how a reader tells a stable from a house before reading a word.

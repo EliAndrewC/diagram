@@ -1,0 +1,8 @@
+- **`office_in_front`**: it is the order of a Chinese county office, and in Japan of Takayama, the one case found (page 0090).
+- **`hall_backs_divider`**: the hall screens the household from the public court, and its dais looks over the hearing court.
+- **`edges_then_courts`**: a jin'ya was mostly open ground by design, so the open middle is no waste.
+- **`courts_named`**: a void with no name is ground nobody planned.
+- **`gate_faces_south`**: a county office in China faced south by custom, and a sheet shows no town for the gate to front (page 0123).
+- **`rear_used`**: the shady side was where the household worked.
+- **`stores_alone_behind`**: servants lodge on the street edge, and a second row lets a store stand behind the house without contending for its wall, where at Ochiba's round trip one row overflowed.
+- **`wall_moves_last`**: a smaller wall hides slack that better placing would use.

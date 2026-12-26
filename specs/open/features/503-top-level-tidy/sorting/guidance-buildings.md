@@ -141,3 +141,15 @@ cat $(scripts/gates/l7r-gate.sh find F503/sorting/guidance-buildings/part-*.md) 
   $2 ~ /^ [0-9]+-[0-9]+ $/{ split($2, r, "-"); if (r[1] + 0 > at + 1) bad = 1; if (r[2] + 0 > at) at = r[2] + 0 }
   END{ done() }'
 ```
+
+## Where each passage stands (T65, 2026-12-26)
+
+Every row of `buildings.md` and its parts stands where its line says, under `map-data/buildings/`, a dead row deleted, but for these:
+
+- **Section headings kept**, so that the claims tools carry each recorded check to its new key: a claim stays in the section it stood in, the
+  checklist's among them, in part 8 of `drawing.md`, where its row may name another.
+- **Tuning a check** (part 2, before "Building vocabulary") is in `docs/process/feature-work.md`, "Subagent-check TDD".
+- **Two warnings about a check** (part 2 line 57, part 6 lines 31 and 32) are comments above `structures_on_walls` and `tubs_in_buildings`.
+- **Joined to a decision that stood**: `ROOM_BEFORE_PACKING` in `ROOM_GIVEN_BEFORE_PACKING`.
+- **Reasons nobody recorded** are said to be so: the two period defaults, and the one shrine of an office.
+- **Asked and not yet a decision**: `MAP_LABEL_WORDS` and `NEW_MAP_AGREED_THEN_SHOWN`, which T80 writes. The checklist asks both.

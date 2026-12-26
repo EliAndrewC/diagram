@@ -1,0 +1,3 @@
+- **`civil_edo`**: the setting blends periods, so a doubtful feature needs a default. Why Edo for the civil side is not recorded.
+- **`military_sengoku`**: the same. Why Sengoku for the military side is not recorded.
+- **`setting_kept`**: a difference the setting chose is no error of history.

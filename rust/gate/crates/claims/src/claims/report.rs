@@ -34,15 +34,11 @@ pub(super) static WARM: [&LazyLock<Regex>; 2] = [&CONSTANT, &CONSTANT_WHOLE];
 // that holds claimed units must be here: of one left out the base holds no unit, and a finding on its unchanged code would read as
 // INTRODUCED where it is pre-existing. The push's claims gate keeps a list of its own (`push::judges` in the `cohort` crate), and a path
 // that holds claimed units belongs in both.
-pub const BASE_PATHS: [&str; 9] = [
+pub const BASE_PATHS: [&str; 5] = [
     "l7r",
-    // the map data, where the base has it behind the link `l7r/diagram` (`l7r_text::map_data`)
+    // the map data, the building procedures in it, where the base has it behind the link `l7r/diagram` (`l7r_text::map_data`)
     "map-data",
     "rust",
-    "docs/guidance/maps/buildings.md",
-    "docs/guidance/maps/buildings",
-    "docs/guidance/maps/building-programs.md",
-    "docs/guidance/maps/building-programs",
     "docs/buildings",
     QUESTIONS,
 ];

@@ -21,14 +21,14 @@ fn the_units_are_the_rust_then_the_sections_and_a_python_file_is_not_read() {
     assert!(got
         .last()
         .unwrap()
-        .starts_with("docs/guidance/maps/buildings.md::"));
+        .starts_with("map-data/buildings/drawing.md::"));
     assert!(!got.iter().any(|u| u.starts_with("l7r/")));
-    std::fs::remove_file(root.join("docs/guidance/maps/buildings.md")).unwrap();
+    std::fs::remove_file(root.join("map-data/buildings/drawing.md")).unwrap();
     assert!(!all_units(&root, false)
         .unwrap()
         .iter()
         .any(|(u, _)| u.path.starts_with("docs/")));
-    std::fs::write(root.join("docs/guidance/maps/buildings.md"), [0xff_u8]).unwrap();
+    std::fs::write(root.join("map-data/buildings/drawing.md"), [0xff_u8]).unwrap();
     assert!(all_units(&root, true).is_err());
 }
 

@@ -28,9 +28,9 @@ fn reply(root: &Path, text: &str) -> String {
 // keep each under the tenth of a second a test may take.
 fn covered(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = fixture(tag);
-    let buildings = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
+    let buildings = std::fs::read_to_string(root.join("map-data/buildings/drawing.md")).unwrap();
     std::fs::write(
-        root.join("docs/guidance/maps/buildings.md"),
+        root.join("map-data/buildings/drawing.md"),
         buildings.replace("No claim here.", "<!-- Research: deep - NONE -->"),
     )
     .unwrap();
@@ -124,7 +124,7 @@ fn an_accept_records_in_step_or_keeps_a_known_drift_and_refuses_what_it_cannot_n
         &[
             "accept",
             "--keys",
-            "rust/phases/src/lib.rs::GAP#gap;docs/guidance/maps/buildings.md::Walls#walls",
+            "rust/phases/src/lib.rs::GAP#gap;map-data/buildings/drawing.md::Walls#walls",
             "--trigger",
             "ask:t",
         ],
@@ -136,7 +136,7 @@ fn an_accept_records_in_step_or_keeps_a_known_drift_and_refuses_what_it_cannot_n
         .unwrap()
         .ends_with("a known drift accepted by the round arbiter (ask:t) to land as filed"));
     assert_eq!(
-        ix["docs/guidance/maps/buildings.md::Walls#walls"]["note"],
+        ix["map-data/buildings/drawing.md::Walls#walls"]["note"],
         "accepted by the round arbiter (ask:t), binding"
     );
     let got = claims(&root, &["accept", "--keys", "nope#x", "--trigger", "t"]);
@@ -165,9 +165,9 @@ fn a_recorded_tree_owes_nothing_and_an_unparsable_claim_is_no_unit() {
     assert!(claims(&root, &["refingerprint"])
         .stdout
         .starts_with("claims-refingerprint: 0 claim row(s)"));
-    let b = std::fs::read_to_string(root.join("docs/guidance/maps/buildings.md")).unwrap();
+    let b = std::fs::read_to_string(root.join("map-data/buildings/drawing.md")).unwrap();
     std::fs::write(
-        root.join("docs/guidance/maps/buildings.md"),
+        root.join("map-data/buildings/drawing.md"),
         b + "\n## Tick\n<!-- Research: tick` - NONE -->\n",
     )
     .unwrap();
@@ -176,13 +176,13 @@ fn a_recorded_tree_owes_nothing_and_an_unparsable_claim_is_no_unit() {
         &[
             "accept",
             "--keys",
-            "docs/guidance/maps/buildings.md::Tick#tick`",
+            "map-data/buildings/drawing.md::Tick#tick`",
             "--trigger",
             "t",
         ],
     );
     assert!(got.stdout.starts_with(
-        "claims-accept: refused: `docs/guidance/maps/buildings.md::Tick#tick` is not a unit of this bundle\n"
+        "claims-accept: refused: `map-data/buildings/drawing.md::Tick#tick` is not a unit of this bundle\n"
     ));
 }
 

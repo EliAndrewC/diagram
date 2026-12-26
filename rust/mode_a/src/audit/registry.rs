@@ -391,7 +391,7 @@ pub const CHECKS: [Check; 44] = [
         run: |ctx| Ok(arches(ctx)),
         shared: true,
         fixture: "ubame-torii-silhouette-red.svg",
-        fix: "draw the torii in plan - the beam across the approach, the two post squares and the id=\"arch\" rect (docs/guidance/maps/buildings.md)",
+        fix: "draw the torii in plan - the beam across the approach, the two post squares and the id=\"arch\" rect (map-data/buildings/drawing.md)",
         skipped: never,
     },
     Check {

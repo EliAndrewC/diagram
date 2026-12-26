@@ -1,0 +1,71 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/COMPOUND_SHRINE_ONE_MODEST/history.md",
+    "docs/process/COMPOUND_SHRINE_ONE_MODEST/refs.json",
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-7.md",
+    "map-data/buildings/programs/country-shrines/part-3.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/COUNTRY_SHRINE_LAYOUT/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/COUNTRY_SHRINE_LAYOUT/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/COUNTRY_SHRINE_LAYOUT/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/COUNTRY_SHRINE_LAYOUT/ident.json",
+      "name": "rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "file": "docs/process/COUNTRY_SHRINE_LAYOUT/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.hall_at_the_end"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.no_fence"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.one_axis"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-7.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.hall_at_the_end"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-7.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.no_fence"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-7.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.one_axis"
+    },
+    {
+      "file": "map-data/buildings/programs/country-shrines/part-3.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.hall_at_the_end"
+    },
+    {
+      "file": "map-data/buildings/programs/country-shrines/part-3.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.no_fence"
+    },
+    {
+      "file": "map-data/buildings/programs/country-shrines/part-3.md",
+      "rule": "COUNTRY_SHRINE_LAYOUT.one_axis"
+    }
+  ]
+}

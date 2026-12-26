@@ -1,0 +1,3 @@
+- **`cropped_to_ink`**: an empty margin makes the subject smaller and says nothing.
+- **`road_runs_off`**: a road that stops short reads as a dead end.
+- **`surroundings_empty`**: they are not the sheet's subject.

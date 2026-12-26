@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "An opening is as wide as its ink leaves it, and nothing stands in it",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a landed sheet with a gate narrower than it claims, or a thing in a gateway"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "gate_widths, passage_blockers, postern_approach and gate_feeds_its_road of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the checks fire, counted by the command in a run's commands.txt"
+    }
+  ]
+}

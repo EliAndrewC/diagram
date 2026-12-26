@@ -11,7 +11,7 @@ Much of the repository is the process tooling that runs the work (the lane, buil
 
 | you are | read |
 |---|---|
-| drawing a map | `docs/guidance/maps/usage.md`; for a building or compound also `docs/guidance/maps/buildings.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md` |
+| drawing a map | `docs/guidance/maps/usage.md`; for a building or compound also `map-data/buildings/drawing.md`; before scripting a settlement map, `docs/guidance/maps/migration-plan.md` |
 | changing the engine or a pool map's spec | `l7r/diagram/CLAUDE.md` - the dev loop; it loads by itself under `l7r/diagram/` and `pool/` |
 | writing or checking the research record | `research/CLAUDE.md` - it loads by itself under `research/` |
 

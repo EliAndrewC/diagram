@@ -1,0 +1,8 @@
+- **`house_forms`**: one long row of rooms is a barracks, and a retainer of standing kept his own house.
+- **`service_rooms_in_house`**: the houses read count them among their own rooms.
+- **`servants_at_street`**: the street range was the house's wall, and the kitchen's hands stay clear of the guests' garden.
+- **`office_forms`**: the open white court and the great cell block are the stage's and not the record's.
+- **`rowhouse_barracks`**: every rowhouse measured is so; one room behind one door was the servants' form.
+- **`granary_office_side`**: the one placed by the record, Pingyao's, stood north of the office buildings, and carts reach it from the outer court.
+- **`no_dojo`**: only a provincial city and above keeps one.
+- **`no_wards`**: none is recorded at an official's gate before modern times.

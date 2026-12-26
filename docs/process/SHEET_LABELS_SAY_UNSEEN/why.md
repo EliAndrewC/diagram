@@ -1,0 +1,6 @@
+- **`scale_bar`**: a scale is the one thing no reader can see in the drawing itself.
+- **`no_furniture`**: north is up on every sheet and each thing is labeled where it stands, so these boxes repeat the sheet.
+- **`no_summary`**: the plan shows its walls, courts and gate already.
+- **`no_always_true`**: every road leads to a town, so the words tell nothing of this place.
+- **`label_true`**: a reader believes it: a county's store held other grain than rice.
+- **`repeated_mark_once`**: the reader knows the second from the first.

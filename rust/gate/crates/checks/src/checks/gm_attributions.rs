@@ -34,9 +34,10 @@ use super::Outcome;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-gm-attributions";
 const PAGES: &str = "research/questions";
-const PROCEDURES: [&str; 2] = [
-    "docs/guidance/maps/buildings.md",
-    "docs/guidance/maps/building-programs.md",
+const PROCEDURES: [&str; 3] = [
+    "map-data/buildings/drawing.md",
+    "map-data/buildings/programs/magistracies.md",
+    "map-data/buildings/programs/country-shrines.md",
 ];
 // The trees under `rust/` that hold no research claim: the tooling, whose tests write attributions as fixtures.
 const NOT_CLAIMS: [&str; 5] = ["gate", "guard", "browser", "embed", "target"];

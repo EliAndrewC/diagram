@@ -132,7 +132,7 @@ fn a_check_in_flight_covers_the_claims_its_bundle_names_and_an_unreadable_one_no
 #[test]
 fn a_change_to_a_part_of_a_procedure_document_owes_its_claims() {
     let root = fixture("claims-owed-in-part");
-    let part = "docs/guidance/maps/buildings/part-1.md";
+    let part = "map-data/buildings/drawing/part-1.md";
     put(
         &root,
         part,
@@ -172,7 +172,7 @@ fn the_reading_of_one_change_names_what_the_whole_reading_names() {
         SIZES,
         PAGE,
         SPLIT,
-        "docs/guidance/maps/buildings.md",
+        "map-data/buildings/drawing.md",
         "rust/gate/src/lib.rs",
     ];
     // nothing recorded: each claim is new, and is named for its own file and pages alone

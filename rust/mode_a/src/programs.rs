@@ -1,15 +1,16 @@
 // `make building-programs`: the required-items table of every declared building type, rendered into
-// `docs/guidance/maps/building-programs.md` between markers.
+// its program, `map-data/buildings/programs/<tier>.md`, between markers.
 //
-// A building type is declared ONCE, and the docs render from the declaration. The checks read `l7r/diagram/buildings/types.json` and the
-// reviewers read the programs page; written separately, the two drift apart. So the table the reviewer reads is DERIVED, and `--check`
+// A building type is declared ONCE, and the docs render from the declaration. The checks read `map-data/buildings/types.json` and the
+// reviewers read the program; written separately, the two drift apart. So the table the reviewer reads is DERIVED, and `--check`
 // fails the gate when it is stale.
+// PROCESS: BUILDING_TYPE_DECLARED_ONCE.table_written
 //
 // Each type's block sits between `<!-- types.json:<tier> -->` and `<!-- /types.json:<tier> -->`; the prose around it (knobs, anchors,
 // staffing, the composition rules) is hand-written and untouched.
 //
 // Research:
-//     the programs page's tables - NONE: rendered from the declaration, deciding nothing; the page's own claims are in `docs/guidance/maps/building-programs.md`
+//     the programs page's tables - NONE: rendered from the declaration, deciding nothing; each program's own claims are in `map-data/buildings/programs/`
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -26,10 +27,16 @@ use l7r_text::py_text::{fmt_g, repr};
 use crate::py::{os_error, uncaught};
 use crate::types::{classification, load_types, Band, BuildingType, Kinds};
 
-// The programs page, from the tree's root.
-pub const PROGRAMS: &str = "docs/guidance/maps/building-programs.md";
-// The task that the note in each file of the split page names as the one that split it.
-const TAG: &str = "484 T36";
+// Where the programs are, from the tree's root.
+pub const PROGRAMS: &str = "map-data/buildings/programs";
+// The task that the note in each file of a split program names as the one that split it.
+const TAG: &str = "503 T65";
+
+// The program of the type `tier`, from the tree's root: named by the tier, so that a new type needs no line here.
+#[must_use]
+pub fn program_path(tier: &str) -> String {
+    format!("{PROGRAMS}/{tier}.md")
+}
 
 // One band as the table writes it: `presence`, or its w-by-h and its area, `:g` each.
 #[must_use]
@@ -261,7 +268,8 @@ fn reply(stdout: String, stderr: String, code: i32) -> Reply {
     }
 }
 
-// The command: render the blocks; with `--check`, refuse a stale page rather than write it.
+// The command: render each type's block into its program, or every block into the one page `--path` names; with `--check`, refuse a
+// stale page rather than write it.
 #[must_use]
 pub fn main(args: &[String], tree: &Path) -> Reply {
     let (check, path) = match parse(args) {
@@ -269,18 +277,40 @@ pub fn main(args: &[String], tree: &Path) -> Reply {
         Ask::Refused(why) => {
             return reply(String::new(), format!("{USAGE}{PROG}: error: {why}\n"), 2)
         }
-        Ask::Run { check, path } => (
-            check,
-            path.unwrap_or_else(|| format!("{}/{PROGRAMS}", tree.display())),
-        ),
+        Ask::Run { check, path } => (check, path),
     };
-    match run(check, &path, tree) {
+    match pages(check, path, tree) {
         Ok(r) => r,
         Err(e) => reply(String::new(), uncaught(&e), 1),
     }
 }
 
-fn run(check: bool, path: &str, tree: &Path) -> Result<Reply, Error> {
+// Every page the command covers, each with the types whose blocks it holds, one reply for them all: the worst code, every line.
+fn pages(check: bool, path: Option<String>, tree: &Path) -> Result<Reply, Error> {
+    let types = load_types(tree)?;
+    let covered: Vec<(String, &[BuildingType])> = match path {
+        Some(path) => vec![(path, &types[..])],
+        None => types
+            .chunks(1)
+            .map(|one| {
+                (
+                    format!("{}/{}", tree.display(), program_path(&one[0].tier)),
+                    one,
+                )
+            })
+            .collect(),
+    };
+    let mut all = reply(String::new(), String::new(), 0);
+    for (path, held) in covered {
+        let one = run(check, &path, held, tree)?;
+        all.stdout += &one.stdout;
+        all.stderr += &one.stderr;
+        all.code = all.code.max(one.code);
+    }
+    Ok(all)
+}
+
+fn run(check: bool, path: &str, types: &[BuildingType], tree: &Path) -> Result<Reply, Error> {
     // read whole, from its head and the parts a split left beside it, and written back split within the size bar
     let head = l7r_gate_core::record::read_text(Path::new(path)).map_err(|e| os_error(&e, path))?;
     let text = split_doc::whole(head, path, |p| {
@@ -290,7 +320,7 @@ fn run(check: bool, path: &str, tree: &Path) -> Result<Reply, Error> {
         }
     })
     .map_err(|e| os_error(&e, path))?;
-    let (new, missing) = apply(&text, &load_types(tree)?, &mut Kinds::new(tree))?;
+    let (new, missing) = apply(&text, types, &mut Kinds::new(tree))?;
     let shown = relpath(path, "");
     if !missing.is_empty() {
         let why = format!(

@@ -1,0 +1,2 @@
+# at 65bb5e4119, with 503 T65's move made
+sed -n '/^| Element/,/^$/p' map-data/buildings/drawing/part-1.md | grep -c '^| [A-Z]' | awk '{print $1-1}'    # 19

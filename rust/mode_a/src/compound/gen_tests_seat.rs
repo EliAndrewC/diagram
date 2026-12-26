@@ -762,7 +762,7 @@ fn the_spines_grounds_never_overlap() {
 }
 
 // The county example without the two grounds it names `outer court`, one on each side of the hearing court, is refused: open ground there
-// under no name is an unnamed central void (docs/guidance/maps/buildings.md, Composition).
+// under no name is an unnamed central void (map-data/buildings/drawing.md, Composition).
 #[test]
 fn an_unnamed_central_void_is_refused() {
     let tree = tree();

@@ -68,7 +68,7 @@ pub fn fixture_with(tag: &str, more: &dyn Fn(&Path)) -> l7r_os::tempdir::TempDir
     );
     put(&root, "rust/gate/src/lib.rs", "pub fn g() {}\n");
     put(&root, "rust/phases/target/x.rs", "pub fn t() {}\n");
-    put(&root, "docs/guidance/maps/buildings.md", BUILDINGS);
+    put(&root, "map-data/buildings/drawing.md", BUILDINGS);
     put(&root, "research/questions/0001-gap.html", PAGE);
     put(
         &root,
@@ -181,7 +181,7 @@ fn the_command_line_is_read_as_argparse_reads_it() {
     assert_eq!((got.code, got.stdout.as_str()), (0, "0\n"));
     let got = super::tunables_cli(&["--bogus".to_owned()]);
     assert_eq!(got.code, 2);
-    assert_eq!(super::read_paths().len(), 14);
+    assert_eq!(super::read_paths().len(), 10);
 }
 
 #[test]
@@ -274,8 +274,8 @@ fn the_land_asks_in_process() {
 // test whose subject comes after the recording starts no bundle and no record for it, two commands that would be most of its time.
 // [`the_recorded_rust_units_are_what_record_all_writes`] holds them to a run.
 pub const RECORDED: &str = r#"{
-"docs/guidance/maps/buildings.md::Walls#wall height": {"body": "ba7196821a227394", "claim": "wall height - gap: 12 ft", "code": "0fe5636fcc226192", "core": "5a446aed967da80f", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "section": "5a446aed967da80f", "verdict": "IN-STEP"},
-"docs/guidance/maps/buildings.md::Walls#walls": {"body": "ba7196821a227394", "claim": "walls - CONVENTION", "code": "2e2e47bc6b29892d", "core": "5a446aed967da80f", "note": "fine", "pages": {}, "research": "", "section": "5a446aed967da80f", "verdict": "IN-STEP"},
+"map-data/buildings/drawing.md::Walls#wall height": {"body": "ba7196821a227394", "claim": "wall height - gap: 12 ft", "code": "0fe5636fcc226192", "core": "5a446aed967da80f", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "section": "5a446aed967da80f", "verdict": "IN-STEP"},
+"map-data/buildings/drawing.md::Walls#walls": {"body": "ba7196821a227394", "claim": "walls - CONVENTION", "code": "2e2e47bc6b29892d", "core": "5a446aed967da80f", "note": "fine", "pages": {}, "research": "", "section": "5a446aed967da80f", "verdict": "IN-STEP"},
 "rust/phases/src/lib.rs::GAP#gap": {"body": "2441d6182c5ac3fb", "claim": "gap - gap: kept 12 ft", "code": "c012c9b9e4cb01c3", "core": "2397112476f581b8", "note": "fine", "pages": {"0001-gap.html": "d8de3199da52b188"}, "research": "b5b0435f6efbae7e", "rests": ["0001-gap.html:920c9aa4904322d0"], "verdict": "IN-STEP"},
 "rust/phases/src/lib.rs::Thing.m#method guess": {"body": "349fea7f929680fe", "claim": "method guess - GUESS: wider than the page, 40 ft", "code": "4b53c14ed8720f5e", "core": "08b04300c56f01ee", "note": "fine", "pages": {}, "research": "", "verdict": "IN-STEP"},
 "rust/phases/src/lib.rs::helper#plumbing": {"body": "c652902763db3643", "claim": "plumbing - NONE", "code": "0e22ead8f7212067", "core": "88d9634f1ba5eae9", "note": "fine", "pages": {}, "research": "", "verdict": "IN-STEP"},
@@ -402,12 +402,12 @@ fn rust_items_reads_a_constant_and_an_impl_s_and_skips_a_mod_s() {
 pub fn split_buildings(root: &Path) {
     put(
         root,
-        "docs/guidance/maps/buildings.md",
+        "map-data/buildings/drawing.md",
         "# Buildings\n\n## Parts\n\nThis file is split into 1 part (484 T36):\n\n- [part-1.md](buildings/part-1.md): Walls; Deep\n",
     );
     put(
         root,
-        "docs/guidance/maps/buildings/part-1.md",
+        "map-data/buildings/drawing/part-1.md",
         &format!(
             "# Buildings - part 1 of 1\n\nPart 1 of [buildings.md](../buildings.md), which lists every part.\n\n{}",
             BUILDINGS.trim_start_matches("# Buildings\n\n")

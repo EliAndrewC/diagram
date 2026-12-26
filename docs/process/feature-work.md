@@ -9,8 +9,8 @@
 **Subagent-check TDD (REQUIRED procedure for improving review subagents)**: when the GM asks for a new rule that a review subagent (e.g. `building-review`) should enforce, or a review missed a defect it should have found, do NOT simply apply the fix and write the rule into the agent. The current artifacts contain the motivating defect - that is the failing test. Procedure:
 
 1. Add only the **general, category-level rule** to the agent definition. Never name the specific instance yet - that would test nothing about whether the check generalizes.
-2. Run the agent against the artifact that contains the known defect, unfixed.
-3. **If it flags the defect**, the rule generalizes: now fix the artifacts, and only now record the specific instance in the agent definition as a validated example for future runs.
+2. Run the agent against the artifact that contains the known defect, unfixed. Where a document of ours gave the wrong value, leave it in place for this run, so that the agent is shown to catch the defect in spite of it.
+3. **If it flags the defect**, the rule generalizes: now fix the artifacts and any document that held the wrong value, and only now record the specific instance in the agent definition as a validated example for future runs.
 4. **If it misses**, sharpen the general rule and re-run - do not shortcut by naming the instance. Escalation ladder from the first application (2026-07): a trait buried in a checklist gets skimmed; adding a protocol step barely helps; what reliably works is making the agent's **output format demand an enumerated sweep** (a mandatory report section listing every item checked) - models do what the required output structure forces.
 5. Record the red/green outcome in the artifact's review log.
 

@@ -1,0 +1,3 @@
+- **`counted_by_zone`**: one or two would serve 40 to 60 people badly.
+- **`house_keeps_two`**: guests and family did not share one.
+- **`pit_to_service_edge`**: night soil was collected and sold, and its collector stays out of the inner court.

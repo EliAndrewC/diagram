@@ -14,7 +14,7 @@ use crate::record::testkit::put;
 
 #[test]
 fn a_procedure_document_is_read_by_its_headings() {
-    let units = doc_units(BUILDINGS, "docs/guidance/maps/buildings.md", None);
+    let units = doc_units(BUILDINGS, "map-data/buildings/drawing.md", None);
     let got: Vec<(&str, usize, usize, usize, &str)> = units
         .iter()
         .map(|u| {
@@ -38,7 +38,7 @@ fn a_procedure_document_is_read_by_its_headings() {
         units[0].blocks,
         vec!["Walls stand.", "- a list item continued", "| a | table |"]
     );
-    assert!(units[0].line_keyed() && units[0].uid() == "docs/guidance/maps/buildings.md::Walls");
+    assert!(units[0].line_keyed() && units[0].uid() == "map-data/buildings/drawing.md::Walls");
     let tops: &[&str] = &["Deep"];
     let only = doc_units(
         "## A\n\n### Deep\n<!-- Research: bad -->\n#### Under\n\n## B\n",
@@ -275,8 +275,8 @@ fn a_rekey_is_owed_only_by_what_can_move_a_row() {
         "docs/generated/claims-index.json",
         "docs/settings/claims-ports.json",
         ".settings/claims-ports.json",
-        "docs/guidance/maps/buildings.md",
-        "docs/guidance/maps/buildings/part-2.md",
+        "map-data/buildings/drawing.md",
+        "map-data/buildings/drawing/part-2.md",
     ] {
         assert!(rekeys(path), "{path}");
     }
@@ -284,7 +284,7 @@ fn a_rekey_is_owed_only_by_what_can_move_a_row() {
         "rust/gate/crates/land/src/a.rs",
         "rust/guard/a.rs",
         "rust/hamlet/Cargo.toml",
-        "docs/guidance/maps/buildings-old.md",
+        "map-data/buildings/drawing-old.md",
         "docs/a.md",
         "specs/open/standalone-tasks/S1.md",
     ] {

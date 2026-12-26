@@ -1,0 +1,28 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "Where the period is in doubt, civil buildings follow Edo and military ones Sengoku",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a feature on a landed sheet from the wrong period, or a difference of the setting taken out as an error"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "A feature is plausible for its period",
+      "agent": "building-review"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the claims in the drawing document that rest on canon, counted by the command in a run's commands.txt"
+    }
+  ]
+}

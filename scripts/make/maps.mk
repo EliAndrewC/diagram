@@ -118,5 +118,5 @@ notes-census:   ## [diagnostics] refresh the derived counts inside each map's no
 ##  M=<glob>  which manifests to refresh (default: every manifest in both pool trees)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a notes-census $(or $(wildcard $(M)),$(wildcard pool/*/*/*.json) $(wildcard pool/legacy/*/*/*.json))
 
-building-programs: ## [docs] render each declared Mode A type's required-items table into docs/guidance/maps/building-programs.md from l7r/diagram/buildings/types.json (feature 254; Rust since 449 T168, `l7r-mode-a`)   CHECK=1: exit 1 if stale
+building-programs: ## [docs] render each declared building type's required-items table into its program, map-data/buildings/programs/<tier>.md, from map-data/buildings/types.json (feature 254; Rust since 449 T168, `l7r-mode-a`)   CHECK=1: exit 1 if stale
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a building-programs $(if $(CHECK),--check,)

@@ -21,7 +21,7 @@ use crate::parse::{is_structure, ParsedPlan, KURA_FILLS};
 use crate::py::{fixed, half_sum, min};
 use crate::tagged::{gap, Mark};
 
-// The kinds someone sleeps in (`docs/guidance/maps/building-programs/part-4.md`, the residence and lodging rows). A room of the residence
+// The kinds someone sleeps in (`map-data/buildings/programs/magistracies.md`, the residence and lodging rows). A room of the residence
 // reaches the ground by the block's door.
 pub const LODGING: [&str; 10] = [
     "residence",
@@ -284,7 +284,7 @@ pub fn lodging_entrances(svg: &Sheet, plan: &ParsedPlan, tol: f64) -> Result<Vec
     Ok(out)
 }
 
-// The palette's fill for latrines and utility (`docs/guidance/maps/buildings/part-1.md`).
+// The palette's fill for latrines and utility (`map-data/buildings/drawing.md`).
 //
 // Research:
 //     a privy drawn gray - CONVENTION: a privy is known on the sheet by the palette's gray, #7E726A, the map drawing convention research/questions/0101-privies-setchin.drawing.html records; no source gives a privy's color.
@@ -515,7 +515,7 @@ static KEY_TEXT: LazyLock<Regex> = LazyLock::new(|| py(r"(?i)^\s*(?:Key|Legend)\
 static FURNITURE_ATTR: LazyLock<Regex> =
     LazyLock::new(|| py(r#"(?i)\s(?:id|data-kind)="([^"]*(?:compass|rose|legend)[^"]*)""#));
 
-// The sheet's furniture (`docs/guidance/maps/buildings/part-1.md`, map drawing conventions). A sheet has a title: its largest text, bold,
+// The sheet's furniture (`map-data/buildings/drawing.md`, map drawing conventions). A sheet has a title: its largest text, bold,
 // with its baseline above the precinct's top edge; the size varies by sheet and is not held. It has no compass rose, since north is always
 // at the top, and no key box; each is looked for by its text, and by the `id` or `data-kind` of any element.
 //

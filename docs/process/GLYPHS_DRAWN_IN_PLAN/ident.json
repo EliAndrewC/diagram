@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A fixture on a building sheet is drawn as it looks from above",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a fixture on a landed sheet drawn from the front or the side"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "arch_in_plan and well_gear of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the building sheets that mark an arch, counted by the command in a run's commands.txt"
+    }
+  ]
+}

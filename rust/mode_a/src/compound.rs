@@ -5,7 +5,7 @@
 // a building's tubs beside its doors by the two tub predicates themselves, so that the two cannot come to disagree there; the bath's tub
 // is seated against the bath instead, and asks neither.
 //
-// The generator draws a compound from its program, by docs/guidance/maps/buildings.md, docs/guidance/maps/building-programs.md and the
+// The generator draws a compound from its program, by map-data/buildings/drawing.md, map-data/buildings/programs/magistracies.md and the
 // pages they cite: the program read from its spec file ([`spec`]) and its knobs rolled ([`roll`]), the grid ([`grid`]) and the span search
 // ([`span`]), the buildings and doors seated ([`layout`]), the open ground's sweep ([`ground`]), the parts ([`parts`], [`fixtures`]), the
 // sheet written with its captions declared ([`emit`], [`emit_parts`]) and the command ([`cli`]).
@@ -196,7 +196,7 @@ pub const TUB_DOOR_MAX_FT: f64 = 10.5;
 //     board by the gate - GUESS research/questions/0090-magistrates-compounds-jinya-and-yamen.drawing.html#notice-board-within-40-ft: a notice board stands within about 40 ft of a gate, so that a board beside the road can face its gate across the Imperial road's 30 ft (0088); no page read gives the distance
 pub const NOTICE_BOARD_MAX_FT: f64 = 40.0;
 
-// The building maps' palette: a role, and its (fill, stroke) (docs/guidance/maps/buildings.md, Palette).
+// The building maps' palette: a role, and its (fill, stroke) (map-data/buildings/drawing.md, Palette).
 //
 // Research:
 //     the palette's fills - CONVENTION: each palette role's fill and stroke, the slatted granary's pattern among them, is how a sheet shows a building's kind, not its real color.

@@ -221,7 +221,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     let root = tree("gma-prose");
     put(&root, PAGE, "");
     put(&root, RUST, "");
-    let doc = "docs/guidance/maps/buildings.md";
+    let doc = "map-data/buildings/drawing.md";
     put(
         &root,
         doc,
@@ -235,7 +235,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     // a CANON line of a procedure doc is read as the claim it is
     assert!(out.stderr.contains(&format!("{doc}:4: a claim")));
     assert_eq!(out.stderr.lines().count(), 2);
-    let programs = "docs/guidance/maps/building-programs.md";
+    let programs = "map-data/buildings/programs/magistracies.md";
     put(&root, programs, "    tub - CANON: GM 2026-07\n");
     let out = run(&root, &[]);
     assert!(out.stderr.contains(&format!(
@@ -248,7 +248,7 @@ fn a_procedure_docs_prose_line_is_read_and_a_disclaimer_is_not_an_attribution() 
     );
     put(
         &root,
-        "docs/guidance/maps/building-programs.md",
+        "map-data/buildings/programs/magistracies.md",
         "a tub (the GM's words, specs/003-c/request.md)\n",
     );
     put(&root, "specs/003-c/request.md", "his words");
@@ -264,10 +264,10 @@ fn a_split_procedure_document_s_parts_are_read() {
     put(&root, RUST, "");
     put(
         &root,
-        "docs/guidance/maps/buildings.md",
+        "map-data/buildings/drawing.md",
         "# Sheets\n\n## Parts\n",
     );
-    let part = "docs/guidance/maps/buildings/part-1.md";
+    let part = "map-data/buildings/drawing/part-1.md";
     put(
         &root,
         part,
@@ -275,7 +275,7 @@ fn a_split_procedure_document_s_parts_are_read() {
     );
     put(
         &root,
-        "docs/guidance/maps/buildings/notes.txt",
+        "map-data/buildings/drawing/notes.txt",
         "GM 2026-07\n",
     );
     let out = run(&root, &[]);

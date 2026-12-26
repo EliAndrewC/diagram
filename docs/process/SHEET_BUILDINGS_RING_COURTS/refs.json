@@ -1,0 +1,108 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-1.md",
+    "map-data/buildings/drawing/part-3.md",
+    "map-data/buildings/drawing/part-6.md",
+    "map-data/buildings/drawing/part-8.md",
+    "map-data/buildings/programs/magistracies/part-3.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/criteria.md",
+      "name": ".claude/agents/building-review.md"
+    },
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/ident.json",
+      "name": "rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/ident.json",
+      "name": "rust/mode_a/src/compound/ground.rs"
+    },
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "tests/fixtures"
+    },
+    {
+      "file": "docs/process/SHEET_BUILDINGS_RING_COURTS/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.courts_named"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.edges_then_courts"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.gate_faces_south"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.hall_backs_divider"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.office_in_front"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.rear_used"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.stores_alone_behind"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.wall_moves_last"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-1.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.gate_faces_south"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-3.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.hall_backs_divider"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-6.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.rear_used"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-8.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.stores_alone_behind"
+    },
+    {
+      "file": "map-data/buildings/programs/magistracies/part-3.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.office_in_front"
+    },
+    {
+      "file": "map-data/buildings/programs/magistracies/part-3.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.rear_used"
+    },
+    {
+      "file": "map-data/buildings/programs/magistracies/part-3.md",
+      "rule": "SHEET_BUILDINGS_RING_COURTS.wall_moves_last"
+    }
+  ]
+}

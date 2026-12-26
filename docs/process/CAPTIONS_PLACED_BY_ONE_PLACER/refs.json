@@ -1,0 +1,56 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-1.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/CLAUDE.md",
+      "name": "rust/mode_a/src/caption_place.rs"
+    },
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/ident.json",
+      "name": "rust/mode_a/src/caption_place.rs"
+    },
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "pool/country-shrines"
+    },
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "pool/magistracies"
+    },
+    {
+      "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "CAPTIONS_PLACED_BY_ONE_PLACER.declared"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "CAPTIONS_PLACED_BY_ONE_PLACER.nothing_named_stops"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "CAPTIONS_PLACED_BY_ONE_PLACER.placer_seats"
+    }
+  ]
+}

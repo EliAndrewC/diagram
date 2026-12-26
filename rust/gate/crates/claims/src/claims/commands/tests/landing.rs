@@ -9,8 +9,8 @@ use crate::claims::tests::{claims, commit_as_origin};
 use crate::claims::triage::TOOL_CLEARED;
 
 const MIXED: &str = "{\"commit\": \"c1\", \"dirty\": {\"rust/gate/x.rs\": \"b7\"}}";
-const WALLS: &str = "docs/guidance/maps/buildings.md::Walls#walls";
-const HEIGHT: &str = "docs/guidance/maps/buildings.md::Walls#wall height";
+const WALLS: &str = "map-data/buildings/drawing.md::Walls#walls";
+const HEIGHT: &str = "map-data/buildings/drawing.md::Walls#wall height";
 
 // [`changed`] with every claim its change owes cleared by a build holding another builder's file: the tool's clear of the walls'
 // claim and a `NONE` reply for the four sent on.
@@ -107,7 +107,7 @@ fn a_mixed_clear_of_a_change_since_put_back_owes_nothing() {
             "-q",
             "HEAD",
             "--",
-            "docs/guidance/maps/buildings.md",
+            "map-data/buildings/drawing.md",
             "rust/phases/src/lib.rs",
         ],
     );
@@ -149,7 +149,7 @@ fn a_mixed_clear_with_no_answer_before_it_owes_impl_drift() {
     std::fs::write(root.join("docs/generated/claims-index.json"), &full).unwrap();
     let got = with(None, true, || claims(&root, &["owed"])).stdout;
     assert!(
-        got.contains("the index's history holds no earlier answer of it by a clean build to triage again from: re-judge it here (451 T197, T223) docs/guidance/maps/buildings.md::Walls#wall height\n"),
+        got.contains("the index's history holds no earlier answer of it by a clean build to triage again from: re-judge it here (451 T197, T223) map-data/buildings/drawing.md::Walls#wall height\n"),
         "{got}"
     );
     assert!(

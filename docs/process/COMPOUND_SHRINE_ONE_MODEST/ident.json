@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "An office's compound has one small shrine, in a corner beside a tree",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a landed sheet with two shrines to one god, or a grove round an office's shrine"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "one_compound_shrine counts the shrines and shrine_tree measures the tree, both of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the magistracy sheets that tag a compound shrine, counted by the command in a run's commands.txt"
+    }
+  ]
+}

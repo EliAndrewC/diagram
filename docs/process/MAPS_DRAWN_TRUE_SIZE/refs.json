@@ -20,6 +20,7 @@
     ".claude/agents/size-audit.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
+    "map-data/buildings/drawing/part-1.md",
     "rust/mode_a/src/compound/emit.rs",
     "rust/mode_a/src/compound/parts.rs",
     "rust/mode_a/src/size_table.rs",
@@ -58,23 +59,11 @@
     },
     {
       "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
-      "name": "docs/guidance/maps/buildings/part-2.md"
-    },
-    {
-      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
-      "name": "docs/guidance/maps/buildings/part-7.md"
-    },
-    {
-      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
       "name": "l7r/diagram/interactive/assets/modals"
     },
     {
       "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/commands.txt",
       "name": "research/questions"
-    },
-    {
-      "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/marks.tsv",
-      "name": "docs/guidance/maps/buildings/part-2.md"
     },
     {
       "file": "docs/process/MAPS_DRAWN_TRUE_SIZE/measurements/results/2026-12-22T21-16-27Z/marks.tsv",
@@ -101,6 +90,10 @@
     {
       "file": ".claude/agents/size-audit.md",
       "rule": "MAPS_DRAWN_TRUE_SIZE.true_size"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-1.md",
+      "rule": "MAPS_DRAWN_TRUE_SIZE.raised_first"
     },
     {
       "file": "rust/mode_a/src/compound/emit.rs",

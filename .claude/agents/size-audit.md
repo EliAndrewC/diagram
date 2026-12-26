@@ -73,8 +73,8 @@ From the root of the tree the dispatch names (never `/diagram`, the one checkout
 - the snapshot's `<sheet>.svg` (3 px = 1 ft), `.png` and `.notes.md` (function context only);
 - the size table the dispatch hands you (`make size-table PLAN=<svg>`): every rect in feet by its `data-kind`, every gap in a
   wall, every stroke - the arithmetic is done; check only the rows for the kind under audit;
-- `docs/guidance/maps/building-programs.md` (the type's required-items table, rendered from `types.json`: each item's band is a claim to
-  RE-VERIFY) and `docs/guidance/maps/buildings.md`.
+- `map-data/buildings/programs/<tier>.md` (the type's required-items table, rendered from `types.json`: each item's band is a claim to
+  RE-VERIFY) and `map-data/buildings/drawing.md`.
 
 ## Method - for the kind (or each item of the program) under audit
 
@@ -85,7 +85,7 @@ From the root of the tree the dispatch names (never `/diagram`, the one checkout
    (a known dimension or an estimate).
 3. **The ratio drawn/real**: ok within ~1.5x either way; OVERSIZED / UNDERSIZED at ~1.5-2.5x (say the honest size); WRONG
    beyond ~2.5x. <!-- PROCESS: MAPS_DRAWN_TRUE_SIZE.true_size --> No glyph is inflated for legibility: everything with a real footprint draws at TRUE size
-   (the GM 2026-07-21, `docs/guidance/maps/buildings/part-1.md`, which names the only divergences: line widths, the well's location
+   (the GM 2026-07-21, `map-data/buildings/drawing.md`, which names the only divergences: line widths, the well's location
    marker, the bales); for one of those report the ratio and the divergence.
 4. **The band to record**: the honest range, with its anchor, for `types.json`, so a test holds the size from now on.
 

@@ -1,0 +1,32 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "Buildings stand at the edges of a compound round named courts, the office in front and the household behind",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a landed sheet with an unnamed empty middle, or an empty strip behind the house"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "two_court_zoning, perimeter_hugging and coverage_band of rust/mode_a/src/audit/registry.rs; rust/mode_a/src/compound/ground.rs refuses an unnamed void"
+    },
+    {
+      "kind": "reviewer",
+      "what": "No band of bare ground lies inside the walls unused",
+      "agent": "building-review"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the three checks fire, counted by the command in a run's commands.txt"
+    }
+  ]
+}

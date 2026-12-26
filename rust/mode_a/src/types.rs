@@ -7,7 +7,7 @@
 // item asks, so that a broken modal file fails only a run that classifies a kind item.
 //
 // Research:
-//     the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `docs/guidance/maps/building-programs.md`
+//     the building types' reader - NONE: the declaration read and validated; what each type requires is `types.json`'s, and its research is claimed in `map-data/buildings/programs/magistracies.md`
 
 use std::collections::{BTreeSet, HashMap};
 use std::path::Path;

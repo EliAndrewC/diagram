@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A tree on a sheet stands on open ground, and its crown may overlap only another crown",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a crown on a landed sheet over a building, a wall or a way"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "trees_overlap of rust/mode_a/src/audit/registry.rs, for all but captions, which rust/mode_a/src/caption_place/index.rs keeps clear, and ways, which no tool holds"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the check fires, counted by the command in a run's commands.txt"
+    }
+  ]
+}

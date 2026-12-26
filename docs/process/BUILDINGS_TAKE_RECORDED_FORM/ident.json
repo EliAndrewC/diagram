@@ -1,0 +1,32 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A building takes the form the record gives its use",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a building on a landed sheet in the form of another use"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "stall_width, veranda_depths and lodging_entrances of rust/mode_a/src/audit/registry.rs; rust/mode_a/src/compound/ refuses a granary in the household's court"
+    },
+    {
+      "kind": "reviewer",
+      "what": "Each building has the rooms and the users its real equal had",
+      "agent": "building-review"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the question pages the drawing document names, counted by the command in a run's commands.txt"
+    }
+  ]
+}

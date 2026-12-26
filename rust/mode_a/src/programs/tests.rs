@@ -8,7 +8,7 @@ use std::path::Path;
 
 use serde_json::json;
 
-use super::{apply, band_text, main, parse, render, Ask, PROGRAMS};
+use super::{apply, band_text, main, parse, program_path, render, Ask};
 use crate::types::tests::kinds_tree;
 use crate::types::{parse_types, Band, Kinds, DECLARATION};
 
@@ -49,6 +49,7 @@ fn declaration() -> serde_json::Value {
 
 const HEAD: &str = "| item | found by the tag or label (or declared by id) | band (feet; either orientation) | class | why |\n|---|---|---|---|---|";
 
+// Asserts BUILDING_TYPE_DECLARED_ONCE.table_written.
 #[test]
 fn a_type_renders_its_table_and_its_notes() {
     let dir = kinds_tree("mode-a-render");
@@ -66,6 +67,7 @@ fn a_type_renders_its_table_and_its_notes() {
     ));
 }
 
+// Asserts BUILDING_TYPE_DECLARED_ONCE.table_written.
 #[test]
 fn the_blocks_are_rewritten_last_first_and_a_missing_one_is_named() {
     let dir = kinds_tree("mode-a-apply");
@@ -146,18 +148,18 @@ fn the_command_line_is_read_as_argparse_read_it() {
     );
 }
 
+// Asserts BUILDING_TYPE_DECLARED_ONCE.table_written.
 #[test]
 fn the_command_writes_checks_and_refuses_as_the_python_did() {
     let dir = kinds_tree("mode-a-main");
     let tree = dir.path();
     std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
-    std::fs::create_dir_all(tree.join("docs/guidance/maps")).unwrap();
     std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
-    let page = tree.join(PROGRAMS);
+    let page = tree.join("programs.md");
     let shown = super::relpath(&page.to_string_lossy(), "");
     let stale = "<!-- types.json:manor -->\nold\n<!-- /types.json:manor -->\n<!-- types.json:shrine -->\nx\n<!-- /types.json:shrine -->\n";
     std::fs::write(&page, stale).unwrap();
-    let r = main(&args(&["--check"]), tree);
+    let r = main(&args(&["--check", "--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stderr),
         (
@@ -165,12 +167,12 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
             format!("building-programs: {shown} is STALE - run `make building-programs`\n")
         )
     );
-    let r = main(&args(&[]), tree);
+    let r = main(&args(&["--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stdout),
         (0, format!("building-programs: wrote {shown}\n"))
     );
-    let r = main(&args(&["--check"]), tree);
+    let r = main(&args(&["--check", "--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stdout),
         (0, format!("building-programs: {shown} is current\n"))
@@ -209,7 +211,7 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
     // a stale page it may read and not write
     std::fs::write(&page, stale).unwrap();
     std::fs::set_permissions(&page, std::fs::Permissions::from_mode(0o444)).unwrap();
-    let r = main(&args(&[]), tree);
+    let r = main(&args(&["--path", &page.to_string_lossy()]), tree);
     std::fs::set_permissions(&page, std::fs::Permissions::from_mode(0o644)).unwrap();
     assert_eq!(
         (r.code, r.stderr.starts_with("PermissionError: [Errno 13]")),
@@ -230,24 +232,25 @@ fn the_command_writes_checks_and_refuses_as_the_python_did() {
 }
 
 // A page split into a head and parts is rendered whole, its blocks found in the parts, and checked whole.
+// Asserts BUILDING_TYPE_DECLARED_ONCE.table_written.
 #[test]
 fn a_split_page_is_rendered_and_checked_whole() {
     let dir = kinds_tree("mode-a-split");
     let tree = dir.path();
     std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
-    std::fs::create_dir_all(tree.join("docs/guidance/maps/building-programs")).unwrap();
+    std::fs::create_dir_all(tree.join("programs")).unwrap();
     std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
-    let page = tree.join(PROGRAMS);
+    let page = tree.join("programs.md");
     let shown = super::relpath(&page.to_string_lossy(), "");
     std::fs::write(&page, "# Programs\n\n## Parts\n\n- part-1.md\n").unwrap();
     let blocks = "<!-- types.json:manor -->\nold\n<!-- /types.json:manor -->\n<!-- types.json:shrine -->\nx\n<!-- /types.json:shrine -->\n";
-    let part = tree.join("docs/guidance/maps/building-programs/part-1.md");
+    let part = tree.join("programs.md");
     std::fs::write(
         &part,
         format!("# Programs - part 1 of 1\n\nPart 1.\n\n## Manor\n\n{blocks}"),
     )
     .unwrap();
-    let r = main(&args(&["--check"]), tree);
+    let r = main(&args(&["--check", "--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stderr),
         (
@@ -255,14 +258,14 @@ fn a_split_page_is_rendered_and_checked_whole() {
             format!("building-programs: {shown} is STALE - run `make building-programs`\n")
         )
     );
-    let r = main(&args(&[]), tree);
+    let r = main(&args(&["--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stdout),
         (0, format!("building-programs: wrote {shown}\n"))
     );
     // the page is within the bar now, so it is written whole and its part goes
     assert!(!part.exists());
-    let r = main(&args(&["--check"]), tree);
+    let r = main(&args(&["--check", "--path", &page.to_string_lossy()]), tree);
     assert_eq!(r.code, 0);
     // a page past the bar is written split, a part it no longer needs removed, and reads back current
     let page_text = std::fs::read_to_string(&page).unwrap();
@@ -276,29 +279,23 @@ fn a_split_page_is_rendered_and_checked_whole() {
         )
     );
     std::fs::write(&page, stale_big).unwrap();
-    let extra = tree.join("docs/guidance/maps/building-programs/part-9.md");
-    std::fs::write(
-        tree.join("docs/guidance/maps/building-programs/part-3.md"),
-        "# x\n\nx\n\nleft over\n",
-    )
-    .unwrap();
+    let extra = tree.join("programs.md");
+    std::fs::write(tree.join("programs.md"), "# x\n\nx\n\nleft over\n").unwrap();
     std::fs::write(&extra, "never read\n").unwrap();
-    let r = main(&args(&[]), tree);
+    let r = main(&args(&["--path", &page.to_string_lossy()]), tree);
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(part.exists() && extra.exists());
-    assert!(!tree
-        .join("docs/guidance/maps/building-programs/part-3.md")
-        .exists());
+    assert!(!tree.join("programs.md").exists());
     assert!(std::fs::read_to_string(&page)
         .unwrap()
         .contains("## Parts\n"));
-    let r = main(&args(&["--check"]), tree);
+    let r = main(&args(&["--check", "--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stdout),
         (0, format!("building-programs: {shown} is current\n"))
     );
     // its words current but its files laid whole: a check passes it, a write splits it
-    let parts = tree.join("docs/guidance/maps/building-programs");
+    let parts = tree.join("programs");
     let mut whole = std::fs::read_to_string(&page).unwrap();
     whole.truncate(whole.find("## Parts\n").unwrap());
     for n in 1..=2 {
@@ -307,8 +304,11 @@ fn a_split_page_is_rendered_and_checked_whole() {
     }
     std::fs::remove_dir_all(&parts).unwrap();
     std::fs::write(&page, &whole).unwrap();
-    assert_eq!(main(&args(&["--check"]), tree).code, 0);
-    let r = main(&args(&[]), tree);
+    assert_eq!(
+        main(&args(&["--check", "--path", &page.to_string_lossy()]), tree).code,
+        0
+    );
+    let r = main(&args(&["--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stdout),
         (0, format!("building-programs: wrote {shown}\n"))
@@ -321,7 +321,7 @@ fn a_split_page_is_rendered_and_checked_whole() {
 // part's folder it cannot make.
 fn laid_unread_and_unmade(tree: &Path, page: &Path, parts: &Path, whole: &str, shown: &str) {
     // laid as the split lays it: a write finds it current and writes nothing
-    let r = main(&args(&[]), tree);
+    let r = main(&args(&["--path", &page.to_string_lossy()]), tree);
     assert_eq!(
         (r.code, r.stdout),
         (0, format!("building-programs: {shown} is current\n"))
@@ -329,7 +329,7 @@ fn laid_unread_and_unmade(tree: &Path, page: &Path, parts: &Path, whole: &str, s
     // a part that cannot be read is an error, not the page's end
     let unread = parts.join("part-3.md");
     std::fs::create_dir(&unread).unwrap();
-    let r = main(&args(&["--check"]), tree);
+    let r = main(&args(&["--check", "--path", &page.to_string_lossy()]), tree);
     assert_eq!(r.code, 1);
     assert!(r.stderr.contains("irectory"), "{}", r.stderr);
     std::fs::remove_dir(&unread).unwrap();
@@ -347,8 +347,36 @@ fn laid_unread_and_unmade(tree: &Path, page: &Path, parts: &Path, whole: &str, s
     let maps = tree.join("docs/guidance/maps");
     let mode = |m| std::fs::set_permissions(&maps, std::fs::Permissions::from_mode(m)).unwrap();
     mode(0o555);
-    let r = main(&args(&[]), tree);
+    let r = main(&args(&["--path", &page.to_string_lossy()]), tree);
     mode(0o755);
     assert_eq!(r.code, 1);
     assert!(r.stderr.contains("part-1.md"), "{}", r.stderr);
+}
+
+// With no `--path` each type's table goes to a program of its own, named by its tier, and one stale program fails the check. Would catch
+// two types written into one page again, and a stale second program hidden behind a current first.
+// Asserts BUILDING_TYPE_DECLARED_ONCE.table_written.
+#[test]
+fn each_type_has_a_program_of_its_own() {
+    let dir = kinds_tree("mode-a-programs");
+    let tree = dir.path();
+    std::fs::create_dir_all(tree.join("l7r/diagram/buildings")).unwrap();
+    std::fs::create_dir_all(tree.join(super::PROGRAMS)).unwrap();
+    std::fs::write(tree.join(DECLARATION), declaration().to_string()).unwrap();
+    for tier in ["manor", "shrine"] {
+        let block = format!("<!-- types.json:{tier} -->\nold\n<!-- /types.json:{tier} -->\n");
+        std::fs::write(tree.join(program_path(tier)), block).unwrap();
+    }
+    let r = main(&args(&[]), tree);
+    assert_eq!((r.code, r.stdout.lines().count()), (0, 2), "{}", r.stderr);
+    let shrine = tree.join(program_path("shrine"));
+    let written = std::fs::read_to_string(&shrine).unwrap();
+    assert!(!written.contains("old") && !written.contains("types.json:manor"));
+    assert_eq!(main(&args(&["--check"]), tree).code, 0);
+    std::fs::write(&shrine, written.replace("| item |", "| thing |")).unwrap();
+    let r = main(&args(&["--check"]), tree);
+    assert_eq!((r.code, r.stderr.lines().count()), (1, 1));
+    assert!(r.stderr.contains("shrine.md is STALE"));
+    std::fs::remove_file(&shrine).unwrap();
+    assert!(main(&args(&[]), tree).stderr.contains("shrine.md"));
 }

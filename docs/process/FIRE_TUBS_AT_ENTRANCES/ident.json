@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "Fire water stands outside each wooden building, by its door and against its wall",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a tub on a landed sheet that no roof fills or no one can reach"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "fire_water_adrift, tubs_off_their_doors, fire_water_distribution, tubs_in_buildings and tubs_on_wells of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the checks fire, counted by the command in a run's commands.txt"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+- **`clear_of_face`**: a wall is drawn at its true thickness, centered on the line it marks, and the ground inside its half is the wall's.
+- **`wall_broken_round`**: the plan then says which is wall and which is gatehouse.

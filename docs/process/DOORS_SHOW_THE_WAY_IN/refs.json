@@ -1,0 +1,65 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-5.md",
+    "map-data/buildings/programs/magistracies/part-3.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DOORS_SHOW_THE_WAY_IN/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/DOORS_SHOW_THE_WAY_IN/criteria.md",
+      "name": ".claude/agents/building-review.md"
+    },
+    {
+      "file": "docs/process/DOORS_SHOW_THE_WAY_IN/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/DOORS_SHOW_THE_WAY_IN/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/DOORS_SHOW_THE_WAY_IN/ident.json",
+      "name": "rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "file": "docs/process/DOORS_SHOW_THE_WAY_IN/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "tests/fixtures"
+    },
+    {
+      "file": "docs/process/DOORS_SHOW_THE_WAY_IN/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "DOORS_SHOW_THE_WAY_IN.door_in_its_wall"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "DOORS_SHOW_THE_WAY_IN.lodging_has_door"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "DOORS_SHOW_THE_WAY_IN.right_ground"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-5.md",
+      "rule": "DOORS_SHOW_THE_WAY_IN.door_in_its_wall"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-5.md",
+      "rule": "DOORS_SHOW_THE_WAY_IN.lodging_has_door"
+    },
+    {
+      "file": "map-data/buildings/programs/magistracies/part-3.md",
+      "rule": "DOORS_SHOW_THE_WAY_IN.right_ground"
+    }
+  ]
+}

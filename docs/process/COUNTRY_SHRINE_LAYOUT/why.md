@@ -1,0 +1,3 @@
+- **`one_axis`**: it is the plan the shrine's research gives, the sanctuary at the back on the line of the approach (pages 0220 and 0222).
+- **`no_fence`**: a wall is a temple's mark of rank, and no village shrine's fence is dated before modern times.
+- **`hall_at_the_end`**: the monk's dwelling was one end of the hall's own building (page 0221), so the hall is never between their rooms and their kitchen. Which end faces the arch is a guess.

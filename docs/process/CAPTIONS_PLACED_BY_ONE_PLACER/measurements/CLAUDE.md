@@ -1,0 +1,2 @@
+- The building sheets that declare what a caption names, counted by the command in a run's commands.txt.
+- The bound: a sheet whose captions all stand in their own groups needs no such mark, so a sheet uncounted is not a fault.

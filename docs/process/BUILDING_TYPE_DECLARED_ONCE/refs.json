@@ -1,0 +1,75 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/buildings/CLAUDE.md",
+    "map-data/buildings/drawing/part-8.md",
+    "map-data/buildings/new-type.md",
+    "rust/mode_a/src/programs.rs",
+    "rust/mode_a/src/programs/tests.rs"
+  ],
+  "names": [
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/CLAUDE.md",
+      "name": "map-data/buildings/new-type.md"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/CLAUDE.md",
+      "name": "map-data/buildings/programs"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/CLAUDE.md",
+      "name": "map-data/buildings/types.json"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/CLAUDE.md",
+      "name": "rust/mode_a/src/types.rs"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/ident.json",
+      "name": "map-data/buildings/new-type.md"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/ident.json",
+      "name": "rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/ident.json",
+      "name": "rust/mode_a/src/programs/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "map-data/buildings/types.json"
+    },
+    {
+      "file": "docs/process/BUILDING_TYPE_DECLARED_ONCE/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/CLAUDE.md",
+      "rule": "BUILDING_TYPE_DECLARED_ONCE.table_written"
+    },
+    {
+      "file": "map-data/buildings/new-type.md",
+      "rule": "BUILDING_TYPE_DECLARED_ONCE.declared_once"
+    },
+    {
+      "file": "map-data/buildings/new-type.md",
+      "rule": "BUILDING_TYPE_DECLARED_ONCE.no_tier_in_code"
+    },
+    {
+      "file": "rust/mode_a/src/programs.rs",
+      "rule": "BUILDING_TYPE_DECLARED_ONCE.table_written"
+    },
+    {
+      "file": "rust/mode_a/src/programs/tests.rs",
+      "rule": "BUILDING_TYPE_DECLARED_ONCE.table_written"
+    }
+  ]
+}

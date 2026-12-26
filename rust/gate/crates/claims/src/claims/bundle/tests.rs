@@ -22,11 +22,11 @@ fn the_lines_a_delta_changed_are_marked() {
     .unwrap();
     put(&root, "rust/phases/src/new.rs", "pub fn n() {}\n");
     commit(&root, "changed");
-    std::fs::remove_file(root.join("docs/guidance/maps/buildings.md")).unwrap();
+    std::fs::remove_file(root.join("map-data/buildings/drawing.md")).unwrap();
     let got = changed_lines(&root, "origin/main");
     assert_eq!(got["rust/phases/src/lib.rs"], HashSet::from([15, 16, 17]));
     assert_eq!(got["rust/phases/src/new.rs"], HashSet::from([1]));
-    assert!(!got.contains_key("docs/guidance/maps/buildings.md"));
+    assert!(!got.contains_key("map-data/buildings/drawing.md"));
     assert!(changed_lines(&root, "no-such-base").is_empty());
     assert_eq!(
         mark_changed("a\nb", 10, Some(&HashSet::from([11]))),
@@ -192,7 +192,7 @@ fn a_cannot_tell_verdict_s_backticked_names_are_chased() {
 // head's opening and the parts before it, the head's parts list and a part's header dropped.
 #[test]
 fn a_split_document_s_changed_lines_are_marked_in_the_whole() {
-    const DOC: &str = "docs/guidance/maps/buildings.md";
+    const DOC: &str = "map-data/buildings/drawing.md";
     let header = |n: usize| {
         format!("# Buildings - part {n} of 2\n\nPart {n} of [buildings.md](../buildings.md), which lists every part.\n\n")
     };
@@ -200,12 +200,12 @@ fn a_split_document_s_changed_lines_are_marked_in_the_whole() {
         put(r, DOC, "# Buildings\n\nOpening.\n\n## Parts\n\nSplit.\n\n- [part-1.md](buildings/part-1.md): Scale\n- [part-2.md](buildings/part-2.md): Vocabulary\n");
         put(
             r,
-            "docs/guidance/maps/buildings/part-1.md",
+            "map-data/buildings/drawing/part-1.md",
             &format!("{}## Scale\n\nSmall.\n", header(1)),
         );
         put(
             r,
-            "docs/guidance/maps/buildings/part-2.md",
+            "map-data/buildings/drawing/part-2.md",
             &format!("{}## Vocabulary\n\nWalls.\n", header(2)),
         );
     });
@@ -216,12 +216,12 @@ fn a_split_document_s_changed_lines_are_marked_in_the_whole() {
     edit(DOC, "Opening.", "Opened.");
     edit(DOC, "): Scale", "): Scale, renamed");
     edit(
-        "docs/guidance/maps/buildings/part-1.md",
+        "map-data/buildings/drawing/part-1.md",
         "part 1 of 2",
         "part one of 2",
     );
     edit(
-        "docs/guidance/maps/buildings/part-2.md",
+        "map-data/buildings/drawing/part-2.md",
         "Walls.",
         "Walls, higher.",
     );

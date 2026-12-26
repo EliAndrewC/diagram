@@ -1,0 +1,37 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "What a type of building must have is declared once, and its table and checks read that",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a program's table and a check that ask for different things"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make building-programs CHECK=1; program_complete of rust/mode_a/src/audit/registry.rs reads the same file"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/new-type.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the types declared, and so the programs written, counted by the command in a run's commands.txt"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/mode_a/src/programs/tests.rs::a_band_is_written_as_the_python_wrote_it",
+      "why": "how one number is spelled in a table"
+    },
+    {
+      "tests": "rust/mode_a/src/programs/tests.rs::the_command_line_is_read_as_argparse_read_it",
+      "why": "how the command's words are read"
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // A kind is painted in its palette role: the building a sheet tags `stables` is filled with the service buildings' color, a kura with the
 // sealed storehouse's, and so on.
 //
-// The table is a map drawing convention. The palette in `docs/guidance/maps/buildings/part-1.md` names a role for each element, and
+// The table is a map drawing convention. The palette in `map-data/buildings/drawing.md` names a role for each element, and
 // [`crate::compound::KINDS`] is the generator's form of it. A kind the palette does not name has the role that every sheet drawing it
 // already paints it in, labeled GUESS beside its row. A kind's color is the fill of its largest rect that is not a room; a rect wholly
 // inside a structure of another kind is a room of that building.

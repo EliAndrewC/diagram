@@ -1,0 +1,3 @@
+- **`every_knob`**: a default and a knob forgotten look alike.
+- **`oddities_named`**: the reviewer reads the notes and passes over what they settle.
+- **`written_before_review`**: the review compares what was meant with what was drawn.

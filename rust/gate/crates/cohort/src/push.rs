@@ -28,11 +28,6 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
                 // the Rust engine and the program sections, whose claims the claims tools read; without `rust/`, a delta of the
                 // engine alone would say "nothing to judge" and be pushed with its owed claims unrefused
                 "rust/",
-                "docs/guidance/maps/buildings.md",
-                "docs/guidance/maps/building-programs.md",
-                // each one's parts, which it is read whole from
-                "docs/guidance/maps/buildings/",
-                "docs/guidance/maps/building-programs/",
                 "docs/buildings/",
                 "research/questions/",
                 "docs/generated/claims-index.json",

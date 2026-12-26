@@ -1,0 +1,4 @@
+- **`size_rederived`**: sizes copied from our own pages once carried an error into every sheet.
+- **`own_size`**: a remainder is no measurement.
+- **`order_of_sizes`**: a kitchen larger than the family's own rooms is upside down, and the record gives the order of the halls (page 0116).
+- **`house_at_record`**: 49 tsubo is a district magistrate's house, measured; the upper figure is a guess from a senior retainer's.

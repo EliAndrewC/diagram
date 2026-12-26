@@ -1,0 +1,2 @@
+# at 65bb5e4119, with 503 T65's move made
+cat map-data/buildings/drawing/part-*.md | grep -c 'Research:.*CANON'    # 7

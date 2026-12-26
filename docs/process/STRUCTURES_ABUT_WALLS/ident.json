@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A building stands clear of a wall, or the wall is broken round it",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a building, porch, shed or privy on a landed sheet drawn over a wall"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "structures_on_walls of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the building sheets the check reads, counted by the command in a run's commands.txt"
+    }
+  ]
+}

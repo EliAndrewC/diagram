@@ -2,8 +2,8 @@
 // `## Parts` list - and its body goes to `<stem>/part-N.md` beside it. Each part opens with a four-line header (its title, a blank,
 // one line naming the head, a blank), and its relative links gain the `../` its folder needs.
 //
-// WHY READ WHOLE: the building maps' procedure documents (`docs/guidance/maps/buildings.md`, `building-programs.md`) are units of
-// the claims tools, keyed `<path>::<section>#<claim>` and fingerprinted by each section's text, and the programs page's tables are
+// WHY READ WHOLE: the building maps' procedure documents (`map-data/buildings/drawing.md`, `map-data/buildings/programs/`) are units of
+// the claims tools, keyed `<path>::<section>#<claim>` and fingerprinted by each section's text, and each program's table is
 // rendered into it between markers. Some of their sections are longer than the bar, so a part cannot always hold a whole section.
 // Read whole, the document is the original byte for byte, and every key, line number and fingerprint stands.
 

@@ -1,0 +1,2 @@
+- The magistracy sheets that tag a compound shrine, counted by the command in a run's commands.txt.
+- The bound: a sheet with a hall shrine may tag it otherwise.

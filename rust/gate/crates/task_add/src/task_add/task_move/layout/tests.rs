@@ -34,7 +34,7 @@ fn moved(root: &Path, args: &[&str]) -> crate::Reply {
     super::cli(&args, root)
 }
 
-const PAGE: &str = "docs/guidance/maps/building-programs/part-8.md";
+const PAGE: &str = "map-data/buildings/programs/magistracies/part-8.md";
 const TYPES: &str = "l7r/diagram/buildings/types.json";
 const WHY: &str = "measured (specs/498-real/research.md R3)";
 

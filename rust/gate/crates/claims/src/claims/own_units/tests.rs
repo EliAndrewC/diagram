@@ -11,7 +11,7 @@ use crate::record::testkit::put;
 use super::units_in;
 
 const COURSE: &str = "rust/phases/src/course.rs";
-const DOC: &str = "docs/guidance/maps/buildings.md";
+const DOC: &str = "map-data/buildings/drawing.md";
 
 // A file reading constants every way one is named: its own, by a `use`, by a path, a type's, and one two files define.
 fn tree(root: &Path) {

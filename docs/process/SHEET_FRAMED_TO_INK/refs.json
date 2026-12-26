@@ -1,0 +1,57 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-1.md",
+    "map-data/buildings/drawing/part-8.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SHEET_FRAMED_TO_INK/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_FRAMED_TO_INK/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/SHEET_FRAMED_TO_INK/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_FRAMED_TO_INK/ident.json",
+      "name": "rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "file": "docs/process/SHEET_FRAMED_TO_INK/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "tests/fixtures"
+    },
+    {
+      "file": "docs/process/SHEET_FRAMED_TO_INK/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_FRAMED_TO_INK.cropped_to_ink"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_FRAMED_TO_INK.road_runs_off"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_FRAMED_TO_INK.surroundings_empty"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-8.md",
+      "rule": "SHEET_FRAMED_TO_INK.road_runs_off"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-8.md",
+      "rule": "SHEET_FRAMED_TO_INK.surroundings_empty"
+    }
+  ]
+}

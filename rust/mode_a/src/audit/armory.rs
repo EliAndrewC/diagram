@@ -1,6 +1,6 @@
 // The armory's site: one choice rolled from the map's seed among the sites a sheet offers - the gate range where the main gate is drawn as
 // one, an end bay of the office hall, or a store of its own. The sheet draws its armory where the roll says, and its `**Form**:` line names
-// the form (`docs/guidance/maps/building-programs/part-5.md`, garrison emphasis). Where a store of its own stands is left to the sheet,
+// the form (`map-data/buildings/programs/magistracies.md`, garrison emphasis). Where a store of its own stands is left to the sheet,
 // since no source places one. Where the site is the hall, which end bay it takes is a second roll, west or east, since the armory's side
 // varied across county offices (research question 0123).
 //

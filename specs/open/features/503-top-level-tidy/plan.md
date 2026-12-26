@@ -180,29 +180,6 @@ requirements stand in its parts.
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
 <!-- plan-archive: T101 to T106 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
-### T106 Approach (repair r726, checklist part A)
-
-1. **The goal, in the world.** Develop is green again, and the promotion goes on.
-2. **The constraints.** A new file that no rule merges and no reason names still turns the test red. No settings file gains a merge rule.
-3. **Where each comes from.** The first: `UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key`. The second: O, the list's own reason, that two
-   decisions of a person's that differ must stop. The cause: O, the gate's output, `check-4091.log` and `check-4091-develop.log`.
-4. **Do they describe the world here?** Yes: the log's 13 paths are the 12 files of `.settings/` that no rule merges, and the link, measured 2026-12-25 (the list in `check-4091.log`, counted).
-5. **The order.** At once: the promotion to develop waits on it.
-6. **The exits.** Green: the crate's tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through
-   `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One landing.
-9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/land_carry"` green, the red test in it.
-10. **Before moving a constant.** N/A.
-11. **Before fitting things into room.** N/A.
-12. **Before any fix.** It breaks a check: the correctness tier's test of this crate, on develop and staging alike.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
 ### T58 repair r730 (builder-steps red in check-4134)
 
 **The cause.** Promotion asks `make builder-steps` of `develop`'s kept tools and builds none of its own (the GM, 2026-12-24, commit

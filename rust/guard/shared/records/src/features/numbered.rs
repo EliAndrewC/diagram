@@ -137,7 +137,7 @@ const RECORD_DIRS: [&str; 6] = [
 ];
 const RECORDS: [&str; 4] = ["request.md", "history.md", "plan-done.md", "tasks-done.md"];
 
-// The building types' declaration, which `make building-programs` renders into `docs/guidance/maps/building-programs/`.
+// The building types' declaration, which `make building-programs` renders into `map-data/buildings/programs/`.
 const BUILDING_TYPES: &str = "l7r/diagram/buildings/types.json";
 
 // The kind of the file at `path`; none where its text is left as written whole: a record, or no text these tools write.

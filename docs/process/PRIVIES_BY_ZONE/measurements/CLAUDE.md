@@ -1,0 +1,2 @@
+- The red fixtures that show the check fires, counted by the command in a run's commands.txt.
+- The bound: it says the check works, not how the sheets stand.

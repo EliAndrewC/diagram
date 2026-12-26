@@ -1,0 +1,2 @@
+# at 65bb5e4119, with 503 T65's move made
+ls tests/fixtures/*zoning*red.svg tests/fixtures/*hugging*red.svg tests/fixtures/*coverage*red.svg | wc -l    # 3

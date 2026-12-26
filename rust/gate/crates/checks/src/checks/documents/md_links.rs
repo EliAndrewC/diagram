@@ -9,7 +9,7 @@ use std::path::Path;
 use super::{files_under, re, read, rel};
 
 // The directories whose `.md` files are checked, at every depth: the guidance and process pages, and the pool's notes.
-const TREES: [&str; 3] = ["docs", l7r_text::settings_dir::NEW, "pool"];
+const TREES: [&str; 4] = ["docs", l7r_text::settings_dir::NEW, "map-data", "pool"];
 
 // A markdown link's target: what stands between `](` and the next `)`.
 const LINK: &str = r"\]\(([^)]*)\)";

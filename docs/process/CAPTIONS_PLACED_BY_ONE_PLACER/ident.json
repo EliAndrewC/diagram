@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A building sheet declares its captions, and one placer seats them",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a caption on a landed sheet that covers ink or stands away from what it names"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "rust/mode_a/src/caption_place.rs seats every caption of a sheet and stops at one that names nothing"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the building sheets that declare what a caption names, counted by the command in a run's commands.txt"
+    }
+  ]
+}

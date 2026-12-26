@@ -526,7 +526,7 @@ fn recorded(clone: &Path, names: &[String], key: &str, by: &Readings) -> bool {
 // `content_key` is the sheet's drawing and notes as they hash `now`? The engine key covers every pool sheet's spec, so without this an
 // edit of one sheet's spec would owe every other sheet's review again, on drawings that had not changed. The checkpoint, `recorded`,
 // `answered`, the review tree's busy check and the push's review gate (`scripts/gates/review-gate.sh`) all go by it. What it does not
-// see: a building-review also reads `docs/guidance/maps/building-programs.md` and `docs/guidance/maps/buildings.md`, so a change to those
+// see: a building-review also reads `map-data/buildings/programs/magistracies.md` and `map-data/buildings/drawing.md`, so a change to those
 // alone carries the verdict. `now` is asked only of a record that holds a key to compare.
 //
 // A clean change-scoped round (`make review-fixed`) carries the verdict too: the sheet moved only by an edit that round judged.

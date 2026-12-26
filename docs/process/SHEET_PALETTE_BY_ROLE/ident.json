@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A building on a sheet takes the color of its role",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a building on a landed sheet whose color belongs to another role"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "palette_roles of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the roles the palette gives a color, counted by the command in a run's commands.txt"
+    }
+  ]
+}

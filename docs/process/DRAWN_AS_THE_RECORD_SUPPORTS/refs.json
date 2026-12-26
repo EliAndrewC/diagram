@@ -1,0 +1,58 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "docs/process/BUILDINGS_TAKE_RECORDED_FORM/refs.json",
+    "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/programs/magistracies/part-3.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/criteria.md",
+      "name": ".claude/agents/building-review.md"
+    },
+    {
+      "file": "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/history.md",
+      "name": ".claude/agents/building-review.md"
+    },
+    {
+      "file": "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "map-data/buildings/programs"
+    },
+    {
+      "file": "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "DRAWN_AS_THE_RECORD_SUPPORTS.gm_departs"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "DRAWN_AS_THE_RECORD_SUPPORTS.narrowest_reading"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "DRAWN_AS_THE_RECORD_SUPPORTS.review_never_pushes"
+    },
+    {
+      "file": "map-data/buildings/programs/magistracies/part-3.md",
+      "rule": "DRAWN_AS_THE_RECORD_SUPPORTS.narrowest_reading"
+    }
+  ]
+}

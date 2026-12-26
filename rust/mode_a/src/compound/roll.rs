@@ -1,5 +1,5 @@
 // The sheet's rolls: where several forms are attested, the form is a knob rolled from the map's seed, never chosen. The formula is the
-// docs' own, `random.Random(zlib.crc32(b"<map>:<knob>"))` (docs/guidance/maps/buildings.md and its parts), so Python's generator is
+// docs' own, `random.Random(zlib.crc32(b"<map>:<knob>"))` (map-data/buildings/drawing.md and its parts), so Python's generator is
 // reproduced here: zlib's CRC-32, MT19937 seeded by `init_by_array` from the integer's one 32-bit word, `choice` by
 // `_randbelow_with_getrandbits` and `random()` by two draws. `rust/phases/src/pyrand.rs` reproduces the same MT19937 for the hamlet knobs,
 // seeded another way; it is written again here because this crate does not build on that one, the hamlet engine.

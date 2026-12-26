@@ -1,0 +1,2 @@
+# at 65bb5e4119, with 503 T65's move made
+grep -lE 'data-names=' pool/magistracies/*/*.svg pool/country-shrines/*/*.svg | wc -l    # 3

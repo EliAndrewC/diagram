@@ -1,0 +1,3 @@
+- **`door_in_its_wall`**: the mark then says which building it opens, where a slab outside or across the wall does not.
+- **`lodging_has_door`**: without one it is a sealed box.
+- **`right_ground`**: a guest is received at a court, garden or forecourt, and a service door leads to where the work is.

@@ -1,0 +1,3 @@
+- **`one_shrine`**: a deliberate deviation, recorded on research page 0218's drawing page. The building guidance gave no reason for it.
+- **`in_a_corner`**: a household kept its god there.
+- **`one_tree`**: no source gives an office's shrine a wood.

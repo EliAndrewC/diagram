@@ -10,7 +10,7 @@ bare is rewritten to the target that wraps it, or refused where none does; a bar
 | does a building or compound sheet break a rule of geometry, or hold too much empty space? | `make pack-audit ARGS=<svg>` | `rust/mode_a/src/audit/`; a new check goes in `registry.rs` |
 | does every pool sheet pass the checks its tier owes? | `make rust-test CRATE=rust/mode_a` | `rust/mode_a/src/pool_sweep.rs` |
 | does the whole pool draw and pass? | `make maps` | `rust/gate/crates/pool/src/maps.rs` |
-| what must each building type have? | `make building-programs`, which writes the tables of `docs/guidance/maps/building-programs.md` | `rust/mode_a/src/programs.rs` |
+| what must each building type have? | `make building-programs`, which writes the tables of `map-data/buildings/programs/magistracies.md` | `rust/mode_a/src/programs.rs` |
 | how large is everything on a plan, in feet? | `make size-table PLAN=<svg>` | `rust/mode_a/src/size_table.rs` |
 | what does a hand sheet look like with its captions placed? | `make sheet-render SHEET=<svg> OUT=<png>` | `rust/mode_a/src/labels/hand_sheet/`, the placer `rust/mode_a/src/caption_place/` |
 | what are a map's counts, for its `.notes.md`? | `make notes-census` | `rust/mode_a/src/census.rs` |

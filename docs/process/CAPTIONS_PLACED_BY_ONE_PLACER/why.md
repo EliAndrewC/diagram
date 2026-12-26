@@ -1,0 +1,3 @@
+- **`declared`**: a position written by hand is right only until the drawing under it moves.
+- **`placer_seats`**: one order of places makes every sheet read alike, and it is tested once.
+- **`nothing_named_stops`**: the placer has nowhere to put such a caption, and a guess would label the wrong thing.

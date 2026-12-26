@@ -95,3 +95,9 @@ Three things to know before the programs move:
   shrine. A new path owes all of them a check again unless they are carried.
 - **The two headings are named in code** (`PROCEDURES` in `claims/src/claims/units.rs`, `program` in `types.json`), so they keep their words.
 - **Out of `docs/` and `pool/`, a file leaves the dead-link check**: `md_links.rs` needs the new folder in its `TREES`.
+
+## Where the building programs stand (T65, 2026-12-26)
+
+Every row of `building-programs.md` and its parts stands in `map-data/buildings/programs/magistracies.md` or `country-shrines.md`, named by
+the tier's folder so that `types.json` gives the path; the head's words on a type declared once are in `BUILDING_TYPE_DECLARED_ONCE`, and its
+list of planned types in the folder's `CLAUDE.md`. `DRAWN_AS_THE_RECORD_SUPPORTS` (H) was written here, its source being this file.

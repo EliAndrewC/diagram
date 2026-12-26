@@ -1,0 +1,2 @@
+- **`arch_in_plan`**: everything else on the sheet is seen from above, and a front view among it lies in a plan.
+- **`gear_over_curb`**: a filled square under the gear read as the paved apron. Indoors a sweep cannot work and the building is the roof.

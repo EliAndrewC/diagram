@@ -72,13 +72,16 @@ fn each_gate_judges_every_path_its_own_constants_name() {
     assert!(
         covered("claims", "rust/phases/src/sink.rs")
             && covered("claims", "rust/mode_a/src/lib.rs")
-            && covered("claims", "docs/guidance/maps/building-programs.md")
+            && covered("claims", "map-data/buildings/programs/magistracies.md")
             && covered("claims", "map-data/buildings/types.json")
     );
     // a split procedure document's parts, which the claims tools read whole under its path
     assert!(
-        covered("claims", "docs/guidance/maps/buildings/part-2.md")
-            && covered("claims", "docs/guidance/maps/building-programs/part-1.md")
+        covered("claims", "map-data/buildings/drawing.md")
+            && covered(
+                "claims",
+                "map-data/buildings/programs/magistracies/part-1.md"
+            )
     );
     // what the record gate judges: the questions and the registry's modal files
     for p in [

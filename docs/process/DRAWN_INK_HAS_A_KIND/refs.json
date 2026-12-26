@@ -12,6 +12,7 @@
   ],
   "named_by": [
     "docs/process/map-work-checklist.md",
+    "map-data/buildings/checklist.md",
     "rust/mode_a/src/tags.rs"
   ],
   "names": [
@@ -48,6 +49,10 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "DRAWN_INK_HAS_A_KIND.new_mark_questioned"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "DRAWN_INK_HAS_A_KIND.mark_tagged"
     },
     {
       "file": "rust/mode_a/src/tags.rs",

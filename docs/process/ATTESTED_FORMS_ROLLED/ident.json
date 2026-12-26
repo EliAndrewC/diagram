@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "Where the record gives two forms, each map rolls one from its seed and writes it down",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "the same optional form on every landed sheet, or a form nobody can say was rolled"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "well_gear and armory_site of rust/mode_a/src/audit/registry.rs hold two; rust/mode_a/src/compound/roll.rs makes the generator's rolls"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the building sheets whose notes speak of a roll, counted by the command in a run's commands.txt"
+    }
+  ]
+}

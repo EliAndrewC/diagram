@@ -1,5 +1,5 @@
 A full `make done` takes minutes, and a red it ends on is often one a check of seconds would have found: one wave's gate went
-red about six times, each time on such a cause - a file edited while the gate ran, `building-programs.md` stale twice, stub
+red about six times, each time on such a cause - a file edited while the gate ran, the building programs' page stale twice, stub
 research pointers in found rows, two untested lines. So the gate checks what is cheap before what is dear, and a green says
 something only of the tree it ran on.
 

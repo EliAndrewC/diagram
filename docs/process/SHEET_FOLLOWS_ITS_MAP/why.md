@@ -1,0 +1,2 @@
+- **`shows_what_map_shows`**: the sheet is a close view of a place already drawn, so the two must agree.
+- **`size_is_records`**: a mark on a wide map was drawn to be placed and not measured.

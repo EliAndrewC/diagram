@@ -27,7 +27,7 @@ covers: rule: a builder may not end while its task's plan section lacks a curren
 covers: rule: a review check runs only on its occasion, launched early in the background once the gate is green (docs/process/reviews.md, docs/process/feature-work.md)
 covers: rule: every review pass and finding is a ledger row, written in the same commit (CLAUDE.md, docs/process/reviews.md, docs/process/guards/CLAUDE.md)
 covers: rule: escalation-check filters every finding or question for the GM before it is sent (CLAUDE.md, docs/process/guards/CLAUDE.md)
-covers: rule: a check is improved by its general rule first, proved to fire on the unfixed artifact, then the artifact fixed (CLAUDE.md, docs/process/feature-work.md, docs/guidance/maps/buildings.md)
+covers: rule: a check is improved by its general rule first, proved to fire on the unfixed artifact, then the artifact fixed (CLAUDE.md, docs/process/feature-work.md, map-data/buildings/drawing.md)
 covers: rule: an ad-hoc agent states its model - sonnet to read, a SESSION_MODEL line to judge or build (CLAUDE.md, docs/process/feature-work.md)
 covers: rule: a tripwire is read before it is obeyed - the owing diff and the round counts checked (docs/process/approach-checklist.md)
 covers: rule: an arbiter's tooling fix is built and closed by make arbiter-fix-done before the tick (docs/process/feature-work.md)

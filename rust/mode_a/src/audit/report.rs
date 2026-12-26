@@ -230,7 +230,7 @@ fn gaps_tubs_and_gates(plan: &ParsedPlan) -> Vec<String> {
     }));
     if let Some(passage) = main_gate_passage_ft(plan) {
         lines.push(format!(
-            "    {:>5} ft  the MAIN GATE's passage, between its posts - the widest opening of all (docs/guidance/maps/buildings.md checklist)",
+            "    {:>5} ft  the MAIN GATE's passage, between its posts - the widest opening of all (map-data/buildings/drawing.md checklist)",
             fixed(passage, 1)
         ));
     }

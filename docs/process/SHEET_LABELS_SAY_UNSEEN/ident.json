@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A building sheet's words say only what its drawing cannot, and say it truly",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a label, key or note on a landed sheet that repeats what the drawing shows, or says it falsely"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "sheet_furniture and scale_bar_present of rust/mode_a/src/audit/registry.rs hold the boxes and the bar"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the building sheets that draw a scale bar, counted by the command in a run's commands.txt"
+    }
+  ]
+}

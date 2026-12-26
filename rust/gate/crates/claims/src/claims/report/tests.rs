@@ -398,10 +398,8 @@ fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
     crate::claims::tests::commit_as_origin(&root, "split");
     let into = crate::checks::scratch("claims-report-split-base");
     base_tree(&root, "HEAD", &into).unwrap();
-    assert!(into
-        .join("docs/guidance/maps/buildings/part-1.md")
-        .is_file());
-    let part = "docs/guidance/maps/buildings/part-1.md";
+    assert!(into.join("map-data/buildings/drawing/part-1.md").is_file());
+    let part = "map-data/buildings/drawing/part-1.md";
     let text = std::fs::read_to_string(root.join(part)).unwrap();
     put(
         &root,
@@ -412,7 +410,7 @@ fn a_split_procedure_document_s_part_carries_its_form_problems_and_its_base() {
     let pairs = crate::claims::scope::all_units(&root, false).unwrap();
     let got = delta_form_problems(&root, &pairs);
     assert_eq!(got.len(), 1, "{got:?}");
-    assert!(got[0].starts_with("docs/guidance/maps/buildings.md:14 Deep: no claim"));
+    assert!(got[0].starts_with("map-data/buildings/drawing.md:14 Deep: no claim"));
 }
 
 // Catches a base from after the map data's move that is unpacked with a link to nothing.

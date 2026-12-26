@@ -115,7 +115,7 @@ fn a_stables_grooms_room_opens_onto_its_passage() {
 }
 
 // An open-sided workshop is drawn as the hand sheet pool/magistracies/ochiba-magistracy/ochiba-magistracy.svg draws it: a hatched roof
-// over open sides on six posts, with no door. The hatch is the one docs/guidance/maps/buildings/part-1.md gives covered open-air work
+// over open sides on six posts, with no door. The hatch is the one map-data/buildings/drawing.md gives covered open-air work
 // spaces. A solid fill would read as the shrine's mark.
 #[test]
 fn an_open_shed_is_a_hatched_roof_on_six_posts_with_no_door() {

@@ -1,0 +1,2 @@
+- The building sheets that draw a scale bar, counted by the command in a run's commands.txt.
+- The bound: it counts the words of the bar, not its length, which the check measures.

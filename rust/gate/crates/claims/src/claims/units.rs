@@ -135,14 +135,15 @@ pub fn from_json(v: &Value) -> Pair {
 
 // The building-map procedure documents. None takes every section; a list takes the sections it names and every heading under them.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.every_decision_claimed
-pub const PROCEDURES: [(&str, Option<&[&str]>); 2] = [
-    ("docs/guidance/maps/buildings.md", None),
+pub const PROCEDURES: [(&str, Option<&[&str]>); 3] = [
+    ("map-data/buildings/drawing.md", None),
     (
-        "docs/guidance/maps/building-programs.md",
-        Some(&[
-            "Magistrate's manor (county magistracy)",
-            "Country shrine (a village district's shrine)",
-        ]),
+        "map-data/buildings/programs/magistracies.md",
+        Some(&["Magistrate's manor (county magistracy)"]),
+    ),
+    (
+        "map-data/buildings/programs/country-shrines.md",
+        Some(&["Country shrine (a village district's shrine)"]),
     ),
 ];
 

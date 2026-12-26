@@ -324,6 +324,9 @@ pub fn tubs_off_their_doors(plan: &ParsedPlan) -> Vec<TubOffItsDoor> {
 // PROCESS: CLEARANCE_JUDGED_BY_FOOTPRINT.gap_by_outline
 // Fire-water tubs whose glyph overlaps the footprint of a building or a roofed court, deepest first. The measure is how far the drawn disc
 // reaches past the nearest edge, not where its center lies: a test of the center passes a tub that hangs partly into a building.
+// Both faults have been drawn, and [`fire_water_adrift`] passed both. Ubame's first draft had its 19 tubs at inside corners, 1.3-1.7 ft in
+// (`tests/fixtures/ubame-tubs-inside-red.svg`). Then its bath's tub, put right in a 9 px alley too narrow for a 7.6 px tub, hung 0.8 px into
+// the next house (`ubame-tub-straddle-red.svg`): a test of centers is blind over a band as wide as the tub's radius.
 //
 // Research:
 //     no tub inside a building - research/questions/0100-fire-and-the-fireproof-storehouses-dozo.drawing.html: no tub stands inside a building's outline on our plans, so a tub's disc reaching into a footprint is refused.

@@ -1,0 +1,3 @@
+- **`declared_once`**: a list for each reader drifts apart.
+- **`table_written`**: the reviewer then reads what the checks hold.
+- **`no_tier_in_code`**: a new type is then a declaration and a folder, with no code.

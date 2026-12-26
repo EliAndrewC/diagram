@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A building's size, and its rank among the others, come from the record",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a building on a landed sheet outside its band, or larger than one the record ranks above it"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "size_bands and size_hierarchy of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the size bands declared for the two types, counted by the command in a run's commands.txt"
+    }
+  ]
+}

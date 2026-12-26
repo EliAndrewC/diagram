@@ -1,0 +1,2 @@
+# at 65bb5e4119, with 503 T65's move made
+grep -lE 'rolled|roll:' pool/magistracies/*/*.notes.md pool/country-shrines/*/*.notes.md | wc -l    # 6

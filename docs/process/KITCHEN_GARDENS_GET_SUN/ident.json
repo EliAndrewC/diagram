@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A kitchen garden is drawn only where it gets six hours of sun",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a kitchen garden on a landed sheet in the shade of a building or a wood"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "garden_sun of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the check fires, counted by the command in a run's commands.txt"
+    }
+  ]
+}

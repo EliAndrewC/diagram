@@ -1,0 +1,32 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "Each lodging on a sheet shows its door, in its own wall and opening on the right ground",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a lodging on a landed sheet with no door, or a door that opens on nothing"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "doors_off_their_walls, floating_doors and lodging_entrances of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "reviewer",
+      "what": "A door leads where its user goes",
+      "agent": "building-review"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the checks fire, counted by the command in a run's commands.txt"
+    }
+  ]
+}

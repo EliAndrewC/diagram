@@ -1,0 +1,51 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-8.md",
+    "map-data/buildings/new-type.md",
+    "map-data/buildings/programs/country-shrines/part-3.md",
+    "map-data/buildings/programs/country-shrines/part-4.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SHEET_FOLLOWS_ITS_MAP/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_FOLLOWS_ITS_MAP/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/SHEET_FOLLOWS_ITS_MAP/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_FOLLOWS_ITS_MAP/ident.json",
+      "name": "rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "file": "docs/process/SHEET_FOLLOWS_ITS_MAP/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "pool/country-shrines"
+    },
+    {
+      "file": "docs/process/SHEET_FOLLOWS_ITS_MAP/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "pool/magistracies"
+    },
+    {
+      "file": "docs/process/SHEET_FOLLOWS_ITS_MAP/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_FOLLOWS_ITS_MAP.shows_what_map_shows"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_FOLLOWS_ITS_MAP.size_is_records"
+    }
+  ]
+}

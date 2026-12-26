@@ -31,7 +31,7 @@ Subject names: lowercase-kebab-case, descriptive (e.g., `ochiba-magistracy`, `wa
 - [`pool/magistracies/ochiba-magistracy/`](../../../../pool/magistracies/ochiba-magistracy/) - canonical Mode A worked example and template (its large house a recorded deviation, not a size to copy)
 - [`pool/magistracies/hayakawa-magistracy/`](../../../../pool/magistracies/hayakawa-magistracy/) - Mode A example B: the generic magistrate's-manor program instantiated fresh
 - [`research/contents.json#tiers`](../../../../research/contents.json#tiers) - the Mode B tier index, beside the topic pages (water, fields, homesteads, ways, vegetation, religion-and-death, presentation, towns, cities, urban features, archetypes)
-- [`building-programs.md`](../building-programs.md) - the Mode A compound programs, split out of `docs/guidance/maps/buildings.md`
+- [`map-data/buildings/programs/`](../../../../map-data/buildings/CLAUDE.md) - the compound programs, one file a type
 - [`research/`](../../../../research/) - the research behind every rule; `make record` builds the site a reader opens
 - [`rust/phases/`](../../../../rust/phases/) - the scripted hamlet generator, the Rust driver and its stages (`make hamlet`, `make map`, `make cohort`), the method the project is migrating to ([`docs/guidance/maps/migration-plan.md`](../migration-plan.md)); the stages after `waterward` are parked in [`rust/parked/`](../../../../rust/parked/). The Python engine it replaced - `hamletgen/`, `settlement/`, `overlap/` and the `tests/gate/` seed tests - was deleted on 2026-11-07 (feature 444) and lives in git history
 - [`make pack-audit`](../../../../rust/mode_a/src/audit.rs) - Mode A automated audit of a compound SVG; run it before presenting a compound plan

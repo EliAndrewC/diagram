@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A sheet of a place that a settlement map draws shows what the map shows, at the record's size",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a sheet and its map that disagree on what stands at one place"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "matches_map of rust/mode_a/src/audit/registry.rs, in both directions"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the building sheets whose notes declare a map, counted by the command in a run's commands.txt"
+    }
+  ]
+}

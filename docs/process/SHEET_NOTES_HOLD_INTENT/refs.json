@@ -1,0 +1,52 @@
+{
+  "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
+  "citations": [],
+  "named_by": [
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-1.md"
+  ],
+  "names": [
+    {
+      "file": "docs/process/SHEET_NOTES_HOLD_INTENT/CLAUDE.md",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_NOTES_HOLD_INTENT/criteria.md",
+      "name": ".claude/agents/building-review.md"
+    },
+    {
+      "file": "docs/process/SHEET_NOTES_HOLD_INTENT/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/SHEET_NOTES_HOLD_INTENT/ident.json",
+      "name": "map-data/buildings/checklist.md"
+    },
+    {
+      "file": "docs/process/SHEET_NOTES_HOLD_INTENT/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "pool/country-shrines"
+    },
+    {
+      "file": "docs/process/SHEET_NOTES_HOLD_INTENT/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "pool/magistracies"
+    },
+    {
+      "file": "docs/process/SHEET_NOTES_HOLD_INTENT/measurements/results/2026-12-26T10-13-08Z/commands.txt",
+      "name": "503 T65"
+    }
+  ],
+  "rules": [
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_NOTES_HOLD_INTENT.every_knob"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_NOTES_HOLD_INTENT.oddities_named"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "SHEET_NOTES_HOLD_INTENT.written_before_review"
+    }
+  ]
+}

@@ -128,7 +128,7 @@ fn a_claim_owed_because_the_engine_moved_is_the_builder_s_only_where_the_work_mo
 
     let claim = parse_claim("porch - GUESS: drawn 8 by 6 ft").unwrap();
     let unit = Unit {
-        path: "docs/guidance/maps/buildings.md".into(),
+        path: "map-data/buildings/drawing.md".into(),
         qualname: "Genkan".into(),
         kind: "section".into(),
         lineno: 1,
@@ -143,8 +143,8 @@ fn a_claim_owed_because_the_engine_moved_is_the_builder_s_only_where_the_work_mo
     };
     let mut cur = Cur::default();
     for key in [
-        "docs/guidance/maps/buildings.md::Genkan#porch",
-        "docs/guidance/maps/buildings.md::Genkan#other",
+        "map-data/buildings/drawing.md::Genkan#porch",
+        "map-data/buildings/drawing.md::Genkan#other",
     ] {
         cur.insert(Row {
             key: key.into(),
@@ -173,15 +173,15 @@ fn a_claim_owed_because_the_engine_moved_is_the_builder_s_only_where_the_work_mo
     let due = || {
         vec![
             (
-                "docs/guidance/maps/buildings.md::Genkan#porch".to_owned(),
+                "map-data/buildings/drawing.md::Genkan#porch".to_owned(),
                 DRAWN.to_owned(),
             ),
             (
-                "docs/guidance/maps/buildings.md::Genkan#other".to_owned(),
+                "map-data/buildings/drawing.md::Genkan#other".to_owned(),
                 DRAWN.to_owned(),
             ),
             (
-                "docs/guidance/maps/buildings.md::Genkan#gone".to_owned(),
+                "map-data/buildings/drawing.md::Genkan#gone".to_owned(),
                 "code changed".to_owned(),
             ),
         ]

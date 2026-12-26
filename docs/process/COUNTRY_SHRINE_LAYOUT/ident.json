@@ -1,0 +1,27 @@
+{
+  "label": "RULED",
+  "about": "maps",
+  "summary": "A country shrine is an unfenced precinct on one line: arch, hall, sanctuary",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a landed country shrine that is walled, or whose sanctuary is off the line of its approach"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "sanctuary_on_axis, arch_on_approach, no_precinct_enclosure and hall_at_an_end of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures of the country shrine, counted by the command in a run's commands.txt"
+    }
+  ]
+}

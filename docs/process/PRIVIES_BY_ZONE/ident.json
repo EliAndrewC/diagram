@@ -1,0 +1,32 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "Privies are counted by the zones people use, and the house has its own",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a landed sheet with a zone far from any privy, or one alone in open ground"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "privies_by_zone of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "reviewer",
+      "what": "A pit can be emptied and fouls no water",
+      "agent": "building-review"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the check fires, counted by the command in a run's commands.txt"
+    }
+  ]
+}

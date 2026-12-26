@@ -216,6 +216,11 @@ fn with_clearance(band: &Rect, clear: f64) -> Rect {
 // Structures overlapping the ink of a compound wall or a court divider - grown by [`WALL_FACE_CLEAR_FT`] on its faces - by more than
 // `min_px`, worst first. A wall is a built object with real thickness: a structure stands clear of it, or the wall is drawn as segments
 // broken around a structure that is part of it.
+//
+// The fills that count as a structure hold the privies' color too: without it every privy and shed on the sheets went unchecked. A thing
+// has to be named a structure here, where the check of buried marks counts any later shape: much stands on a wall's ink by right (gate
+// posts, threshold and boundary stones), and nothing may bury a mark. Before one check's default is copied to another, ask whether the
+// two fail the same way.
 #[must_use]
 pub fn structures_on_walls(plan: &ParsedPlan, min_px: f64) -> Vec<StructureOnWall> {
     let mut out = Vec::new();

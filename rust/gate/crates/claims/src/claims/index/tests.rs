@@ -450,7 +450,7 @@ fn naming_the_item_of_a_classed_claim_owes_nothing() {
     };
     // most of the twelve are a procedure section's, and such a row may store no body and no claim: its code is the claim alone
     let section = unit(
-        "docs/guidance/maps/buildings.md",
+        "map-data/buildings/drawing.md",
         "Wells",
         "section",
         (1, 1),

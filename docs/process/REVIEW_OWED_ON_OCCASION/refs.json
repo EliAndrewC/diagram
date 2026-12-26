@@ -38,14 +38,6 @@
       "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->"
     },
     {
-      "file": "docs/guidance/maps/buildings/part-2.md",
-      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
-    },
-    {
-      "file": "docs/guidance/maps/buildings/part-9.md",
-      "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
-    },
-    {
       "file": "docs/process/feature-work/part-2.md",
       "citation": "<!-- PROCESS: REVIEW_OWED_ON_OCCASION.change_detected -->"
     },
@@ -284,8 +276,6 @@
     ".claude/agents/glyph-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
-    "docs/guidance/maps/buildings/part-2.md",
-    "docs/guidance/maps/buildings/part-9.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/measurements/results/2026-12-24T13-47-35Z/commands.txt",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/CLAUDE.md",
@@ -338,6 +328,8 @@
     "docs/records/review-ledger/2026-12-148.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-45.md",
+    "map-data/buildings/checklist.md",
+    "map-data/buildings/drawing/part-1.md",
     "rust/gate/crates/arbiter/src/arbiter.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
     "rust/gate/crates/land_carry/src/carry/fixtures/519-t68/index.json.base",
@@ -597,14 +589,6 @@
       "rule": "REVIEW_OWED_ON_OCCASION.occasion_declared"
     },
     {
-      "file": "docs/guidance/maps/buildings/part-2.md",
-      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
-    },
-    {
-      "file": "docs/guidance/maps/buildings/part-9.md",
-      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
-    },
-    {
       "file": "docs/process/GLYPH_CHECK_HOURLY/history.md",
       "rule": "REVIEW_OWED_ON_OCCASION.ships_on_verdict"
     },
@@ -739,6 +723,14 @@
     {
       "file": "docs/records/measurements/2026-12-24/citation-trials/PORT_DEFERRED_REVIEWS_RECORDED.md",
       "rule": "REVIEW_OWED_ON_OCCASION.escape_skips_refusal"
+    },
+    {
+      "file": "map-data/buildings/checklist.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
+    },
+    {
+      "file": "map-data/buildings/drawing/part-1.md",
+      "rule": "REVIEW_OWED_ON_OCCASION.change_detected"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter.rs",

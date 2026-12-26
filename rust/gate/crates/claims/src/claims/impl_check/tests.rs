@@ -103,7 +103,7 @@ fn a_question_no_code_decides_is_closed_by_its_searched_line() {
     let root = fixture("impl-check-none");
     // a subject in the `NNN:` form with a leading zero; the claims that cited 0001 are moved to another page, so none cites it
     let d = feature(&root, "501", "0501: the gap");
-    for rel in ["rust/phases/src/lib.rs", "docs/guidance/maps/buildings.md"] {
+    for rel in ["rust/phases/src/lib.rs", "map-data/buildings/drawing.md"] {
         let text = std::fs::read_to_string(root.join(rel)).unwrap();
         put(&root, rel, &text.replace("0001-gap", "0002-other"));
     }

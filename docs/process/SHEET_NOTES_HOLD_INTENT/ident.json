@@ -1,0 +1,28 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "What a building sheet cannot show stands in its notes file",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a reviewer who corrects a deliberate choice, or raises a settled one again"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "reviewer",
+      "what": "The notes and the sheet agree",
+      "agent": "building-review"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the building sheets with notes beside them, counted by the command in a run's commands.txt"
+    }
+  ]
+}

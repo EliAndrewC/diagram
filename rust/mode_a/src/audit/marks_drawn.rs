@@ -153,7 +153,7 @@ fn on_its_wall(d: &Rect, b: &Rect) -> bool {
     ) <= DOOR_WALL_TOL_PX
 }
 
-// The one door convention of the building maps (research question 0117's drawing page, `docs/guidance/maps/buildings/part-5.md`): every
+// The one door convention of the building maps (research question 0117's drawing page, `map-data/buildings/drawing.md`): every
 // `data-kind="door"` rect is set wholly inside a building, its outer edge on the wall it opens through. A door is read by its tag, whatever
 // its fill.
 #[must_use]
@@ -192,7 +192,7 @@ pub fn doors_off_their_walls(plan: &ParsedPlan) -> Vec<DoorOffWall> {
 }
 
 // The 1-based line of every `data-kind="torii"` group that is not drawn in plan. A building map's arch is drawn in plan
-// (`docs/guidance/maps/buildings/part-7.md`, "Arch (torii) and approach"), its group declaring the invisible `id="arch"` rect that the
+// (`map-data/buildings/drawing.md`, "Arch (torii) and approach"), its group declaring the invisible `id="arch"` rect that the
 // checks read; a group that declares none is taken for a silhouette seen from the front.
 #[must_use]
 pub fn arches_not_in_plan(text: &str) -> Vec<usize> {

@@ -1,0 +1,2 @@
+- The red fixtures that show the checks fire, counted by the command in a run's commands.txt.
+- The bound: one fixture is of a tub beside a door.

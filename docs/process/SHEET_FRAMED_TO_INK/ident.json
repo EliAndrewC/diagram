@@ -1,0 +1,27 @@
+{
+  "label": "GUESS",
+  "about": "maps",
+  "summary": "A building sheet's frame ends at its ink, and a road that leaves runs through it",
+  "triggers": [
+    {
+      "kind": "event",
+      "case": "a landed sheet with a wide empty margin, or a road that stops short of the frame"
+    }
+  ],
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "viewbox_cropped and roads_leave_the_frame of rust/mode_a/src/audit/registry.rs"
+    },
+    {
+      "kind": "checklist",
+      "what": "map-data/buildings/checklist.md"
+    }
+  ],
+  "self_assessment": [
+    {
+      "kind": "tool",
+      "what": "the red fixtures that show the two checks fire, counted by the command in a run's commands.txt"
+    }
+  ]
+}
