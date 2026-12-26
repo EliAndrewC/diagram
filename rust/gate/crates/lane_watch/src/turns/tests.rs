@@ -193,7 +193,7 @@ fn the_command_prints_a_row_a_day() {
     let said = cli(&d, Some(&t), None, &day);
     assert_eq!((said.code, said.stdout.lines().count()), (0, 1));
     let turns = |n: u64| json!({"turns": {"command": n}, "tokens": 255_000_000});
-    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true, "hours": true,
+    let state = json!({"files": {t.display().to_string(): {"at": 0, "request": ""}}, "ends": true, "hours": true, "judged": true,
         "days": {"2026-12-23": turns(301), "2026-12-22": turns(300), "2026-12-21": turns(9)}});
     let mut state = state;
     state["days"]["2026-12-23"]["quiet"] = json!({"command": 41, "hook": 2});
@@ -350,6 +350,12 @@ fn counts_kept_without_the_lines_are_made_again() {
         got,
         &json!({"turns": {"command": 10}, "tokens": 28, "words": 1, "lines": 1, "spoke": 1, "held": 0, "hours": {"2026-12-24T12": 1}})
     );
+    // counts kept before the verdicts below a first line were read are made again too
+    let state = json!({"files": { &name: place }, "ends": true, "hours": true, "days": {"2026-12-24": {"tokens": 5}}});
+    std::fs::write(file(&d), state.to_string()).unwrap();
+    count(&d, &t, &day).unwrap();
+    assert_eq!(kept(&d)["days"]["2026-12-24"]["words"], 3);
+    assert_eq!(kept(&d)["judged"], true);
     // a transcript that cannot be read again fails the reading, and the counts stand
     old(json!({ &name: place }));
     let said = count(&d, &t, &|_| None).unwrap_err();
@@ -511,6 +517,8 @@ fn the_verdicts_on_wakes_are_counted_apart() {
         ("r1", "NEEDED: a tree filled"),
         ("r2", "NOT NEEDED: said before"),
         ("r3", "**NOT NEEDED:** a job does it"),
+        // under a message that opens with a mark, shown whole
+        ("r4", "CHANGED: a b\n\nNEEDED: c"),
     ] {
         all.extend([woke.clone(), told.clone(), wrote(r, text)[1].clone()]);
     }
@@ -518,8 +526,8 @@ fn the_verdicts_on_wakes_are_counted_apart() {
     count(&d, &t, &day).unwrap();
     assert_eq!(
         spoke_line(&kept(&d), "2026-12-24"),
-        "turns the GM did not start, 2026-12-24: 3, 0 of them showed the GM a text (0 words in all), 0 texts held back; a hook's wakes, by the \
-         session's own word: 1 needed, 2 not\n"
+        "turns the GM did not start, 2026-12-24: 4, 1 of them showed the GM a text (5 words in all), 0 texts held back; a hook's wakes, by the \
+         session's own word: 2 needed, 2 not\n"
     );
 }
 

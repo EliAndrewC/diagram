@@ -46,7 +46,20 @@ pub const VERDICT_CUT: usize = 120;
 // The verdict on a wake that `text` opens with, its first line alone and cut to [`VERDICT_CUT`]; none where it opens with none.
 #[must_use]
 pub fn verdict(text: &str) -> Option<String> {
-    let line = text.trim_start().lines().next()?.replace("**", "");
+    judges(text.trim_start().lines().next()?)
+}
+
+// The verdict that `text` gives on whichever line, the first of them: the last line of a message that opens with a mark is shown with it, so
+// the counts read them all, while the screen reads only the first line ([`verdict`]).
+// PROCESS: GM_ESCALATIONS_FILTERED.wake_said
+#[must_use]
+pub fn verdict_within(text: &str) -> Option<String> {
+    text.lines().find_map(judges)
+}
+
+// `line` as a verdict, cut; none where it is none.
+fn judges(line: &str) -> Option<String> {
+    let line = line.trim_start().replace("**", "");
     VERDICTS
         .iter()
         .any(|v| line.starts_with(v))

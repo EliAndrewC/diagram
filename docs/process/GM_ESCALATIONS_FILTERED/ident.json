@@ -27,7 +27,8 @@
     {"name": "KEPT_CHARS", "value": 300, "date": "2026-12-26", "measurement": null, "at": "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs:KEPT_CHARS"}
   ],
   "triggers": [
-    {"kind": "event", "case": "an item sent to the GM that he calls no problem, or `ESCALATION_OK` (make guard-log GUARD=escalation EVENT=escaped) in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a task)"}
+    {"kind": "event", "case": "an item sent to the GM that he calls no problem, or `ESCALATION_OK` (make guard-log GUARD=escalation EVENT=escaped) in the span of more than 10% of the last 50 landed tasks (a GUESS; a bound, each escape taken as a task)"},
+    {"kind": "looks", "task": "S2057", "rule": "wake_said", "figures": {"works": {"by_hand": "the session: assistant texts of its transcript in turns whose texts are held that have a line opening NEEDED: or NOT NEEDED:, bold or not, less the needed and not needed that make session-turns prints for the same days; 10 on 2026-12-26 before the change, above 0 is a miss"}, "unbroken": {"target": "session-turns DAYS=60", "figure": "2026-12-24 +([0-9]+)", "below": 654, "before": 654}, "used": {"target": "session-turns DAYS=3", "figure": "own word: ([0-9]+) needed", "below": 1, "before": 16}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/questions/src/guards/escalation_hooks.rs cites it: the Stop held over a review's findings, a question or an offer"},

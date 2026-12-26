@@ -18,7 +18,7 @@
 //     {"files": {"<transcript>": {"at": <the offset read to>, "request": "<the last request counted>",
 //         "gm": <whether the turn there is the GM's>, "by": "<what started it, where it is not>", "end": "<how it stands, [`End`]>",
 //         "held": <whether that turn's texts are held back>, "spoke": <whether it showed one>}},
-//      "ends": true, "hours": true,
+//      "ends": true, "hours": true, "judged": true,
 //      "days": {"2026-12-24": {"tokens": 1, "words": 1, "lines": 1, "turns": {"command": 1}, "quiet": {"command": 1}, "marks": 1,
 //         "spoke": 1, "held": 1, "needed": 1, "needless": 1, "hours": {"2026-12-24T15": <the tool calls of that UTC hour>}}}}
 //
@@ -186,14 +186,14 @@ fn wrote(r: &Value, held: bool) -> (u64, u64, u64) {
         })
 }
 
-// The verdicts on a hook's wake that `r`, a record of the session's, gives: needed, and not.
+// The verdicts on a hook's wake that `r`, a record of the session's, gives: needed, and not, a text's first on whichever line it stands.
 fn judged(r: &Value) -> [u64; 2] {
     let blocks = r["message"]["content"].as_array();
     let said = blocks
         .into_iter()
         .flatten()
         .filter_map(|b| b["text"].as_str());
-    said.filter_map(shown::verdict)
+    said.filter_map(shown::verdict_within)
         .fold([0, 0], |[yes, no], v| {
             let needless = u64::from(v.starts_with("NOT"));
             [yes + 1 - needless, no + needless]
@@ -460,10 +460,13 @@ fn gained(state: &mut Value, transcript: &Path, day: &Day) -> Result<(), String>
     Ok(())
 }
 
-// `state` with the words, the lines, the quiet ends and the commands counted too: counts kept before the last of them was are made again, so that the days before
+// What the kept counts say they hold: the quiet ends, the commands, and the verdicts that stand below a text's first line.
+const WHOLE: [&str; 3] = ["ends", "hours", "judged"];
+
+// `state` with the words, the lines and what [`WHOLE`] names counted too: counts kept before the last of them was are made again, so that the days before
 // a change of the prompt's line can be set against those after it. Where a transcript is gone its days could not be made again, and all stand as they are.
 fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
-    if state["ends"] == true && state["hours"] == true {
+    if WHOLE.iter().all(|k| state[k] == true) {
         return Ok(state);
     }
     let files = state["files"].as_object();
@@ -474,7 +477,9 @@ fn whole(mut state: Value, day: &Day) -> Result<Value, String> {
             gained(&mut state, f, day)?;
         }
     }
-    (state["ends"], state["hours"]) = (json!(true), json!(true));
+    for k in WHOLE {
+        state[k] = json!(true);
+    }
     Ok(state)
 }
 

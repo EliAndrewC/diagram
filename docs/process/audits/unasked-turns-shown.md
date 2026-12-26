@@ -33,7 +33,8 @@ Two things seen in the 70 turns after it are for the look at 1,000:
 and not. Before it, a wake showed the GM nothing of its text: 744 such wakes from 2026-12-19 to 12-25, counted over the session's
 transcripts. Take the verdict out if it is missing from 1 in 5 (GUESS) of the wakes that opened a turn, the others being asked for none, or if no wake it called needless is mended by the look at 1,000.
 
-At the look at 100 its verdict was given on 39 of the 40 wakes asked for one, so it stays. `make session-turns` finds 29 of them until S2057.
+At the look at 100 its verdict was given on 39 of the 40 wakes asked for one, so it stays. `make session-turns` found 29 of them; since S2057 it finds a
+verdict on any line.
 
 The next look, at 1,000 such turns, is S2058's, about 2027-01-08. What each shortfall changes:
 

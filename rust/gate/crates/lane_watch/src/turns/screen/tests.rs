@@ -113,7 +113,7 @@ fn a_wake_s_line_ends_with_the_session_s_word_on_it() {
         "screen-verdict",
         &[
             at(1, sent(JOB)),
-            at(1, wrote("NOT NEEDED: a job does it")),
+            at(1, wrote("Filed as one.\nNOT NEEDED: a job does it")),
             at(1, wrote("NEEDED: no")),
         ],
     );

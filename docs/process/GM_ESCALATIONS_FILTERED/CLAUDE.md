@@ -59,4 +59,5 @@ Findings, questions and offers reach the GM only after an independent check has 
 - `wake_said`: where a hook wakes the session (the bare "Stop hook feedback" on the screen), the prompt hook shows the GM what came,
   `Woken: <the first thing its text asks>`, cut at 160 characters (GUESS), the rest counted. The session is asked for one line on it,
   `NEEDED: <what it had it do>` or `NOT NEEDED: <why>`, shown to 120 characters (GUESS), one a wake; the rest of that turn is held as
-  before. `make session-turns` counts both kinds.
+  before. `make session-turns` counts both kinds, on
+  whichever line of a text the verdict stands.

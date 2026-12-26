@@ -2,7 +2,9 @@
 
 use std::time::Duration;
 
-use super::{decision, display, gm_wrote, is_quiet, marked, quiet, verdict, VERDICT_CUT};
+use super::{
+    decision, display, gm_wrote, is_quiet, marked, quiet, verdict, verdict_within, VERDICT_CUT,
+};
 use l7r_os::tempdir::TempDir;
 
 // Would catch a mark not read in bold, one read inside a sentence, or the mark left before the words.
@@ -110,4 +112,17 @@ fn a_verdict_is_one_short_line() {
     for none in ["", "It was NEEDED: yes", "Needed: yes"] {
         assert_eq!(verdict(none), None, "{none}");
     }
+}
+
+// Would catch a verdict under a marked message left uncounted, one read inside a sentence, and the later of two taken.
+// Asserts GM_ESCALATIONS_FILTERED.wake_said.
+#[test]
+fn a_verdict_is_found_on_whichever_line_it_stands() {
+    let closes = "CHANGED: the map is up.\n\n**NOT NEEDED:** a job does it.\nNEEDED: no";
+    assert_eq!(verdict(closes), None);
+    assert_eq!(
+        verdict_within(closes).as_deref(),
+        Some("NOT NEEDED: a job does it.")
+    );
+    assert_eq!(verdict_within("CHANGED: up.\nIt was NEEDED: yes"), None);
 }

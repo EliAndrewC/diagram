@@ -1,10 +1,3 @@
-## Where the code and the text disagreed at the close-out (522 T07, drift run 1)
-
-- **Weighed**: the code brought to the text, against the text to the code, for what process-drift found. `escalation_hooks.rs` (522 T93): `stop` calls `ask_unfiltered` only where `armed.is_empty()`: with a review armed, out, already refused for, or just found disposed no question or offer is read. `ask_unfiltered` in `escalation_hooks.rs` (523 T44): the OFFER UNFILTERED refusal says only to dispatch the filter and names no significance test. `pretool` in `escalation_hooks.rs` (523 T44): `prompt.contains("ESCALATION_OK")` disarms on the bare token, with no reason, and on a prompt that only mentions it. `stop` in `escalation_hooks.rs` (523 T44): the state holds one armed review, and `arm` overwrites it, so with two reviews dispatched the first is never held for: it returns while the second is out and the Stop passes, and the second's disposed rows disarm both.
-- **Taken**: the text stands, decided before the conversion ("A QUESTION TO THE GM IS FILTERED, REVIEW OR NO REVIEW"; "a message carrying only offers is refused once with the SIGNIFICANCE instruction"; "escape `ESCALATION_OK` with a reason"; "dispatch ARMS a requirement and an `escalation-check` dispatch DISARMS it; the turn may not close in between"), and the code is to follow, filed as 522 T93, 523 T44.
-- **Rejected**: the text brought to the code: it would accept what the faults do: a question in the final message reaches the GM unfiltered whenever a review is pending or has just been disposed of; the session is not told that a minor offer should be dropped, so it spends a filter pass on one it could have cut; a review's findings can reach the GM unfiltered with no reason given or recorded; the first review's open findings reach the GM unfiltered.
-- **Reopens**: the GM rules that a question sent while a review is armed or just disposed of needs no filter of its own (522 T93); sessions refused over an offer drop the minor ones as often without the significance words in the refusal as with them (523 T44); a review dispatch carrying a true `ESCALATION_OK` reason is refused because the reason's form could not be read, and the bare token would have let it run (523 T44); two reviews dispatched together are each refused for, and the second refusal only repeats a filter pass that had already read both reviews' findings in one draft (523 T44).
-
 ## A lapse admitted with nothing that mends it (2026-12-24, 526 T43)
 
 - **Weighed**: the GM's ruling (RN-262, 526 T43's line) that a problem the session names comes with its fix. A longer list of words,
@@ -203,3 +196,14 @@
 - **Rejected**: the item waking the session or going to a helper as other due ones do: a helper could only hand it back.
 - **Taken**: `gm_news_kept`, an owed item of its own kind; and in `complaint_proved`, a moment read from the transcript.
 - **Reopens**: news closed that the GM says they were not told, or told to them twice (a third of the words is a GUESS).
+
+## A wake's verdict is counted on whichever line it stands (2026-12-26, S2057)
+
+- **Weighed**: S1746's look: 39 of 40 wakes had their verdict and `make session-turns` found 29, over the 1 in 5 at which `wake_said` goes.
+- **Taken**: the two counts, `make session-turns` and `make screen-turns`, read every line of a text and take its first verdict; `wake_said` is unchanged.
+  The kept counts are made again once.
+- **Rejected**: the screen reading so too: a marked message is shown whole already. The session told to open with its verdict: the prompt asks
+  it to end with one, and the ten that did were right.
+- **Measurements**: on 2026-12-26, over the session's transcript from 04:44Z, 40 texts held a verdict, 30 of them on the first line and 10
+  under a mark; none stood elsewhere.
+- **Reopens**: a verdict that a reader finds and the count does not.

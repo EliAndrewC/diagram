@@ -84,7 +84,7 @@ impl Seen {
             turn.calls += commands(r);
             let marked = text(&r["message"]["content"]).and_then(|t| shown::marked(&t));
             turn.news |= turn.held && marked.is_some();
-            let said = text(&r["message"]["content"]).and_then(|t| shown::verdict(&t));
+            let said = text(&r["message"]["content"]).and_then(|t| shown::verdict_within(&t));
             turn.verdict = turn.verdict.take().or(said);
         }
     }
