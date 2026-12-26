@@ -1,16 +1,15 @@
-// The operative documents must describe the coverage mechanism the tree actually has.
+// The operative documents must describe the coverage floor the tree actually has.
 // PROCESS: COVERAGE_FLOOR_FULL.documents_tell_floor
-// A document that a session reads before acting must not name the wrong place for the floor. One that says the floor is `fail_under = 100`
-// in `[tool.coverage.report]` invites a session to put it there, where `pytest-cov` reads it: the floor would then fire on every partial
-// run, and before a run's own failures are reported, when it is meant to run last. Reading the prose for such a sentence was tried round
-// after round and kept missing one; the check asks the config instead.
+// The floor is `make static`'s `rust cover` step. A document that a session reads before acting and that puts it elsewhere, in a
+// configuration key or a Makefile flag of the Python engine's, sends the session to a place that holds no floor. Readers of the prose
+// kept missing such a sentence, so its words are searched for.
 
 use std::path::{Path, PathBuf};
 
 use l7r_records::features::splitlines;
 use l7r_text::py_text::strip;
 
-use super::{files_in, files_under, re, read, rel};
+use super::{files_in, re, read, rel};
 
 // The files a session reads before it acts. A document not listed here is free to be a historical record; these are the ones that instruct.
 const OPERATIVE: &[&str] = &[
@@ -49,37 +48,6 @@ fn operative(root: &Path) -> Vec<PathBuf> {
     out
 }
 
-// Whether `pyproject.toml` sets `fail_under` in `tool.coverage.report`, by its table header and dotted keys, or an inline table. A
-// line scan, not a TOML parser (the workspace has none): it reads the forms TOML allows for the key, outside comments.
-fn sets_fail_under(pyproject: &str) -> bool {
-    const KEY: &str = "tool.coverage.report.fail_under";
-    let bare = |s: &str| {
-        s.chars()
-            .filter(|c| !matches!(c, '"' | '\'' | ' ' | '\t'))
-            .collect::<String>()
-    };
-    let mut table = String::new();
-    for line in splitlines(pyproject) {
-        let t = strip(line);
-        if t.starts_with('[') {
-            table = bare(t.trim_matches(['[', ']']));
-        } else if let Some((key, value)) = t.split_once('=').filter(|_| !t.starts_with('#')) {
-            let full = [table.as_str(), &bare(key)]
-                .iter()
-                .filter(|s| !s.is_empty())
-                .copied()
-                .collect::<Vec<_>>()
-                .join(".");
-            if full == KEY
-                || (KEY.starts_with(&format!("{full}.")) && bare(value).contains("fail_under="))
-            {
-                return true;
-            }
-        }
-    }
-    false
-}
-
 // The two lines before `at`, its own and the two after, lowercased: a sentence wraps, so the words that excuse a line are often on the one
 // before or after it.
 fn window(lines: &[&str], at: usize) -> String {
@@ -92,17 +60,13 @@ fn shown(line: &str, n: usize) -> String {
     strip(line).chars().take(n).collect()
 }
 
-// `fail_under` is deliberately NOT in `[tool.coverage.report]` - the floor is a command-line flag in the Makefile so it runs last and
-// so partial runs do not trip it. A document naming the config key is not describing the mechanism, it is prescribing a change that
-// would break it.
+// A sentence that puts the floor in the coverage configuration or in a `coverage report` command, the Python engine's two places for it.
+// The Rust step's own flag is `--fail-under-lines`, which these words do not match.
 fn prescribed(root: &Path) -> Vec<String> {
-    if sets_fail_under(&read(&root.join("pyproject.toml"))) {
-        return vec!["pyproject.toml sets `fail_under` in [tool.coverage.report] after all - the floor is the Makefile's `coverage report --fail-under=100`; remove the key, or revisit this check and the docs together".to_owned()];
-    }
-    let names = re(
-        r"\[tool\.coverage\.report\][^\n]*fail_under|fail_under[^\n]*\[tool\.coverage\.report\]|`fail_under = 100` in the config",
+    let names = re(r"\bfail_under\b|\[tool\.coverage\b|\bcoverage report --fail-under\b(?!-)");
+    let excused = re(
+        r"\bnot\b|never|omits|deliberately|used to|no longer|would break|forbid|retired|was deleted|were deleted",
     );
-    let excused = re(r"\bnot\b|never|omits|deliberately|used to|no longer|would break|forbid");
     let mut bad = Vec::new();
     for p in operative(root) {
         let text = read(&p);
@@ -111,31 +75,7 @@ fn prescribed(root: &Path) -> Vec<String> {
             if names.is_match(line).unwrap_or(false)
                 && !excused.is_match(&window(&lines, at)).unwrap_or(false)
             {
-                bad.push(format!("{}:{}: {} - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that", rel(&p, root), at + 1, shown(line, 90)));
-            }
-        }
-    }
-    bad
-}
-
-// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes
-// A new tool owes 100% coverage the day it lands, without anyone saying so, and no module exempts itself. A module can claim an exemption
-// in many wordings, so this asks for the claim and not for one phrase.
-fn exempt_claims(root: &Path) -> Vec<String> {
-    let claim = re(
-        r"(?i)not under the (100%|coverage)|NOT UNDER THE COVERAGE|outside the coverage gate|stays outside the coverage|exempt from the (100%|coverage)|owes no (coverage|tests)",
-    );
-    // a docstring that says it used to claim an exemption wraps, so the words that excuse it are often on the line above the claim
-    let excused = re(r"used to|no longer|this paragraph|the opposite|was removed|abolished");
-    let mut bad = Vec::new();
-    for p in files_under(&root.join(l7r_text::map_data::DIR), ".py") {
-        let text = read(&p);
-        let lines = splitlines(&text);
-        for (at, line) in lines.iter().enumerate() {
-            if claim.is_match(line).unwrap_or(false)
-                && !excused.is_match(&window(&lines, at)).unwrap_or(false)
-            {
-                bad.push(format!("{}:{}: {} - an engine module claiming it owes no coverage, the opt-in the GM abolished; remove the claim", rel(&p, root), at + 1, shown(line, 80)));
+                bad.push(format!("{}:{}: {} - this tells of a coverage floor the gate does not have; the floor is `make static`'s `rust cover` step: describe that", rel(&p, root), at + 1, shown(line, 90)));
             }
         }
     }
@@ -161,9 +101,9 @@ fn deferred(root: &Path) -> Vec<String> {
     bad
 }
 
-// The scan: the operative documents stand, none tells the coverage floor wrong, and no engine module exempts itself.
+// The scan: the operative documents stand, and none tells the coverage floor wrong.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
-    [missing, prescribed, exempt_claims, deferred]
+    [missing, prescribed, deferred]
         .iter()
         .flat_map(|ask| ask(root))
         .collect()
@@ -173,23 +113,25 @@ pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
 mod tests {
     use super::*;
 
+    // Catches a retired place for the floor told as current, and the Rust step's own flag refused as one.
     // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
     #[test]
-    fn the_config_scan_reads_each_form_of_the_key() {
-        assert!(sets_fail_under(
-            "[tool.coverage.report]\nfail_under = 100\n"
-        ));
-        assert!(sets_fail_under(
-            "[tool.coverage]\nreport.fail_under = 100\n"
-        ));
-        assert!(sets_fail_under(
-            "[ \"tool\".coverage ]\nreport = { fail_under = 100 }\n"
-        ));
-        assert!(sets_fail_under("tool.coverage.report.fail_under = 100\n"));
-        assert!(!sets_fail_under("[tool.coverage.report]\n# fail_under = 100\nshow_missing = true\n[tool.coverage.run]\nfail_under = 1\n"));
-        assert!(!sets_fail_under(
-            "[tool.coverage]\nreport = { show_missing = true }\n"
-        ));
+    fn each_retired_place_of_the_floor_is_refused_and_the_rust_step_is_not() {
+        let dir = crate::checks::scratch("docs-mechanism-places");
+        for (line, refused) in [
+            ("Set `fail_under = 100`.", true),
+            ("The floor is in `[tool.coverage.report]`.", true),
+            ("The floor is `coverage report --fail-under=100`.", true),
+            ("`coverage report --fail-under=100` was deleted.", false),
+            (
+                "`rust cover` runs `cargo llvm-cov --fail-under-lines 100`.",
+                false,
+            ),
+            ("The coverage report --fail-under-lines 100 prints.", false),
+        ] {
+            crate::checks::tests::put(&dir, "CLAUDE.md", line);
+            assert_eq!(prescribed(&dir).len(), usize::from(refused), "{line}");
+        }
     }
 
     // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
@@ -212,14 +154,13 @@ mod tests {
             "docs/process/efficiency-tooling/notes.txt",
             "The floors are deferred to the full run.\n",
         );
-        assert_eq!(prescribed(&dir), ["docs/process/efficiency-tooling/part-1.md:1: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
+        assert_eq!(prescribed(&dir), ["docs/process/efficiency-tooling/part-1.md:1: Put `fail_under = 100` in the config. - this tells of a coverage floor the gate does not have; the floor is `make static`'s `rust cover` step: describe that"]);
         assert_eq!(deferred(&dir), ["docs/process/efficiency-tooling/part-2.md:1: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
     }
 
-    // Asserts COVERAGE_FLOOR_FULL.every_crate_owes.
     // Asserts COVERAGE_FLOOR_FULL.documents_tell_floor.
     #[test]
-    fn a_seeded_document_and_module_are_caught() {
+    fn a_seeded_document_is_caught() {
         let dir = crate::checks::scratch("docs-mechanism");
         assert_eq!(missing(&dir).len(), OPERATIVE.len());
         for &p in OPERATIVE {
@@ -227,15 +168,7 @@ mod tests {
         }
         assert_eq!(missing(&dir), Vec::<String>::new());
         crate::checks::tests::put(&dir, "CLAUDE.md", "a\nPut `fail_under = 100` in the config.\nb\n\nc\nd\nThe config deliberately omits\n`fail_under = 100` in the config.\nThe floors are deferred to the full run.\nThe floors were retired; deferred to `make done FULL=1` printed.\n");
-        crate::checks::tests::put(&dir, "map-data/x.py", "\"\"\"This module is NOT UNDER THE COVERAGE GATE.\n\n\n\nIt used to say: owes no tests.\"\"\"\n");
-        assert_eq!(prescribed(&dir), ["CLAUDE.md:2: Put `fail_under = 100` in the config. - this PRESCRIBES a coverage config key that is not set; the floor is `coverage report --fail-under=100` in the Makefile: describe that"]);
-        assert_eq!(exempt_claims(&dir), ["map-data/x.py:1: \"\"\"This module is NOT UNDER THE COVERAGE GATE. - an engine module claiming it owes no coverage, the opt-in the GM abolished; remove the claim"]);
+        assert_eq!(prescribed(&dir), ["CLAUDE.md:2: Put `fail_under = 100` in the config. - this tells of a coverage floor the gate does not have; the floor is `make static`'s `rust cover` step: describe that"]);
         assert_eq!(deferred(&dir), ["CLAUDE.md:9: The floors are deferred to the full run. - this describes the retired deferral as current; a plain `make done` enforces the floors"]);
-        crate::checks::tests::put(
-            &dir,
-            "pyproject.toml",
-            "[tool.coverage.report]\nfail_under = 100\n",
-        );
-        assert!(prescribed(&dir)[0].starts_with("pyproject.toml sets `fail_under`"));
     }
 }

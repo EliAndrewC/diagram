@@ -534,10 +534,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
-      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.delta_alone"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/audit_register/tests/landing.rs",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.landing_step"
     },
     {

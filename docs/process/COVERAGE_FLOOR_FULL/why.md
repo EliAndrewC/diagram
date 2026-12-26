@@ -11,7 +11,7 @@ decided to let off.
 - `make quick` is outside it, by the same ruling: a quick run tests what iterating most needs, so it cannot reach 100%.
 - The push's stamp check has its own escape, `GATE_STAMP_OK`, which is `docs/process/PUSH_NEEDS_GREEN_GATE/`'s and lets a push by
   with no green gate of any kind; it was kept because it is logged with a reason and is not about coverage
-  (`history.md`'s first entry).
+  (`history/01.md`'s first entry).
 
 ## `own_lines_own_tests`
 
@@ -117,12 +117,12 @@ decided to let off.
 
 ## `documents_tell_floor`
 
-- A session acts on what these documents say: one told that the floor is a key of the coverage configuration would put it there, where it
-  fires on every partial run, and one told that a plain `make done` defers the floor would take its green for less than it is.
+- A session acts on what these documents say: one told that the floor is a key of the coverage configuration, or a flag of a
+  `coverage report` command, would look for it or set it where nothing reads it, and one told that a plain `make done` defers the floor
+  would take its green for less than it is.
 - It reads eight documents, listed in the test, and the parts each was split into; any other may be a historical record. A listed
   file that is gone fails too: point the list at its new place. Why these eight is unexplained beyond their being read before acting.
 - What fires names the document and the line; correct the line. There is no escape, but a line that says the thing is not so, or no
-  longer so, passes: for the key, those words may stand up to two lines away (a GUESS), since a sentence wraps.
+  longer so, passes: for the key or the flag, those words may stand up to two lines away (a GUESS), since a sentence wraps.
 - It knows only the two false accounts above, by their wording, so another false account passes.
-- A fault of the code, its task in `history.md`: its refusal of the key tells the author to describe a flag in the Makefile, the
-  retired Python floor's. Describe `make static`'s `rust cover` step instead.
+- The refusal of the key or the flag names the floor's one place, `make static`'s `rust cover` step: describe that.

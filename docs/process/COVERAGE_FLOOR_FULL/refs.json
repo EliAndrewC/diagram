@@ -38,10 +38,6 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.documents_tell_floor"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
-      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes"
-    },
-    {
       "file": "rust/gate/crates/land_run/src/cheap.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.exempt_record"
     },
@@ -250,7 +246,7 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
-      "name": "449 T72"
+      "name": "S1187"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -371,6 +367,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "503 T43"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history/01.md",
+      "name": "449 T72"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -737,6 +737,10 @@
       "name": "tests/hooks/test-builder-brief-hooks.sh"
     },
     {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S1187"
+    },
+    {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/2026-11-28/t575-load-flakes/a-before-burners-writers.log",
       "name": "rust/guard"
     },
@@ -897,10 +901,6 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
       "rule": "COVERAGE_FLOOR_FULL.documents_tell_floor"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
-      "rule": "COVERAGE_FLOOR_FULL.every_crate_owes"
     },
     {
       "file": "rust/gate/crates/land_run/src/cheap.rs",

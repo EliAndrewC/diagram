@@ -126,44 +126,6 @@ fn a_landing_refusal_added_is_refused_by_its_number() {
     assert!(super::super::detect::refusal_items("land/cheap.rs", "stops.push(a);", "").is_empty());
 }
 
-// A base from before the landing's files moved out of the one `land` crate is read at the old paths, so the steps and refusals it already
-// held are not new, and one added after the move still is.
-// Asserts MECHANISM_ARRIVES_WITH_AUDIT.delta_alone.
-#[test]
-fn a_landing_file_moved_out_of_the_one_land_crate_is_read_at_its_old_path_in_the_base() {
-    let dir = base("refusals-moved");
-    let (was, now) = (
-        "rust/gate/crates/land_run/src/cheap.rs",
-        "rust/gate/crates/land_run/src/cheap.rs",
-    );
-    let (lib_was, lib_now) = (
-        "rust/gate/crates/land_run/src/lib.rs",
-        "rust/gate/crates/land_run/src/lib.rs",
-    );
-    put(&dir, was, "stops.push(a);\n");
-    put(&dir, lib_was, "        self.phase(\"first\", || {\n");
-    commit(&dir);
-    std::fs::remove_file(dir.join(was)).unwrap();
-    std::fs::remove_file(dir.join(lib_was)).unwrap();
-    put(&dir, now, "stops.push(a);\n");
-    put(&dir, lib_now, "        self.phase(\"first\", || {\n");
-    let moved = judged(&dir);
-    assert_eq!(moved.code, 0, "{}", moved.stderr);
-    put(&dir, now, "stops.push(a);\nstops.push(b);\n");
-    let said = judged(&dir);
-    assert_eq!(said.code, 1);
-    assert!(
-        said.stderr.contains("`landing refusal land/cheap.rs #2`"),
-        "{}",
-        said.stderr
-    );
-    assert!(
-        !said.stderr.contains("#1`") && !said.stderr.contains("landing phase first"),
-        "{}",
-        said.stderr
-    );
-}
-
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.landing_step.
 #[test]
 fn a_refusal_before_the_first_pass_is_a_landing_refusal_too() {

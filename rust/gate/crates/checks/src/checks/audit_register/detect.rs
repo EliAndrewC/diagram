@@ -508,28 +508,6 @@ const REFUSALS: ([(&str, &str); 2], &str) = (
     "stops.push(",
 );
 
-// The landing's files that moved between crates, each with its path before the move: a base from before the move holds them there, so it is
-// read there, or every step and refusal they name would read as new at the first landing after it.
-const MOVED: &[(&str, &str)] = &[
-    (
-        "rust/gate/crates/land_run/src/cheap.rs",
-        "rust/gate/crates/land_run/src/cheap.rs",
-    ),
-    (
-        "rust/gate/crates/land_base/src/unfinished.rs",
-        "rust/gate/crates/land_base/src/unfinished.rs",
-    ),
-];
-
-// `path` at the base, or at its path before the move ([`MOVED`]) where the base does not hold it.
-fn base_text(root: &Path, base: &str, path: &str) -> String {
-    let text = file_at(root, Some(base), path);
-    match MOVED.iter().find(|(now, _)| *now == path) {
-        Some((_, was)) if text.is_empty() => file_at(root, Some(base), was),
-        _ => text,
-    }
-}
-
 // The refusal items `head` adds: the numbers past the base's count up to the head's.
 pub(super) fn refusal_items(file: &str, before: &str, after: &str) -> Vec<Item> {
     let call = REFUSALS.1;
@@ -639,7 +617,7 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
             }),
     );
     for &(path, opener, kind) in STEPS {
-        let before = step_names(&base_text(root, base, path), opener);
+        let before = step_names(&file_at(root, Some(base), path), opener);
         out.extend(
             step_names(&file_at(root, rev, path), opener)
                 .difference(&before)
@@ -665,7 +643,7 @@ pub(super) fn items(root: &Path, base: &str, head: &Head<'_>) -> Vec<Item> {
         out.extend(
             refusal_items(
                 file,
-                &base_text(root, base, path),
+                &file_at(root, Some(base), path),
                 &file_at(root, rev, path),
             )
             .into_iter()
