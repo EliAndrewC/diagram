@@ -200,3 +200,13 @@
   (the pool's and the lane's logs).
 - **Taken**: `runner_dispatches` as it now reads: no grace after a killed runner, and stopped tasks looked for at each pick of a sweep.
 - **Reopens**: a tree empty past two minutes (a GUESS) after a `make lane-stop NOW=1` and a new start, or a second builder in one tree.
+
+## A task held off though its reason was mended (2026-12-26, S163)
+
+- **Weighed**: the hold ended by any change of the task's own line or file, against by a change of its kind alone, or by hand alone.
+- **Rejected**: its kind alone: a wait, a path or a plan can be what stopped the builder. By hand alone: on 2026-12-25 S138 and S158, a
+  priority of the GM's, had their kind mended within minutes and stood until 1:03 and 1:25 PM ET, and `make pool-hold CLEAR=1` answered
+  that no such task was held.
+- **Taken**: `too_early_held_off` as it now reads: the hold keeps a hash of the task as it read when the builder stopped.
+- **Reopens**: a task briefed again after a change that left its reason standing, its builder stopping again, on more than 1 in 3 of the
+  holds ended so (a GUESS).

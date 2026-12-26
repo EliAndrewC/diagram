@@ -68,6 +68,17 @@ fn a_hold_is_set_listed_and_lifted() {
         .stdout
         .contains("lifted 9001 T03 (a SCHED_OK's pass)"));
     assert!(l7r_queue::sched_pass::read(&common).is_empty());
+    // so is a task held off because its builder stopped before building, and the answer names that hold
+    let early = serde_json::json!({"move": l7r_queue::builder_queue::policy::early::EARLY, "task": "9001 T03", "why": "a light tree", "until": "2999-01-01T00:00:00Z"});
+    l7r_lane::lane_log::write::append(&common, "2026-12-05T06:00:00Z", "move", &early).unwrap();
+    assert!(r("", "", false).stdout.ends_with(
+        "pool-hold: 9001 T03 - its run-list builder stopped before building (a light tree): held off not before 2999-01-01T00:00:00Z\n"
+    ));
+    assert_eq!(
+        r("9001 T03", "", true).stdout,
+        "pool-hold: lifted 9001 T03 (held off: its builder stopped before building) - the scheduling policy offers it again\n"
+    );
+    assert!(r("9001 T03", "", true).stdout.contains("nothing lifted"));
     assert!(r("9001 T02", "", true).stdout.contains("lifted 9001 T02"));
     assert!(r("9001 T02", "", true).stdout.contains("nothing lifted"));
     assert!(r("", "", true).stdout.contains("lifted 9001 T01"));

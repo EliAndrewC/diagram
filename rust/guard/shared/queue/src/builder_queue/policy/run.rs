@@ -197,6 +197,19 @@ pub fn mark(clone: &Path, name: &str) -> Mark {
     mark_of(boxes_of(&d).get(id).map(String::as_str))
 }
 
+// What the task `name` (`462 T533`) says of itself under `clone`, read where [`mark`] reads its box: its line, and the text of its own
+// file where it has one. None for a repair's id, and where no box of it is read.
+pub(super) fn said_of(clone: &Path, name: &str) -> Option<String> {
+    let (key, id) = name.split_once(' ')?;
+    let d = feature_dir(clone, key)?;
+    let line = boxes_of(&d).get(id).cloned()?;
+    let files = crate::builder_queue::facts::task_files(&d);
+    let text = l7r_records::features::task_view::holding(&files, id)
+        .and_then(|f| f.task.as_ref().ok())
+        .map_or("", |t| t.text.as_str());
+    Some(format!("{line}\n{text}"))
+}
+
 // The box lines of the feature directory `d` by their tasks' ids, a task's line in `tasks.md` before one in its archive. Kept a ranking: each
 // standalone task a wait names asked for all of them again, every task's file read each time.
 fn boxes_of(d: &Path) -> std::rc::Rc<std::collections::HashMap<String, String>> {

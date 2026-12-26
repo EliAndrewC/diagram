@@ -90,3 +90,69 @@ fn a_task_waiting_on_a_repair_is_held_off_while_the_repair_is_open() {
     answered(&clone);
     assert!(names(&ranked(&clone, "").work).contains(&"462 T533".to_owned()));
 }
+
+// A task held off as too early, by a move that kept how it read then, is offered again once its line or its own file's text changes; one
+// that cannot be read stays held. Would catch: a task whose kind was mended minutes after its builder stopped waiting out four hours.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+// Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
+#[test]
+fn a_task_changed_since_its_builder_stopped_is_offered_again() {
+    use crate::builder_queue::policy::early::{reads, standing};
+    let (_dir, clone) = world("early-changed", "");
+    answered(&clone);
+    let common = clone.join(".git");
+    let hold = |task: &str, was: &str| {
+        let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": task, "why": "a light tree", "until": "2999-01-01T00:00:00Z", "reads": was});
+        l7r_lane::lane_log::write::append(&common, "2026-12-25T15:00:00Z", "move", &mv).unwrap();
+    };
+    let held = || standing(&common, &clone, l7r_os::iso::now()).len();
+    let offered = || names(&ranked(&clone, "").work).contains(&"462 T533".to_owned());
+    hold("462 T533", &reads(&clone, "462 T533").unwrap());
+    assert_eq!((held(), offered()), (1, false));
+    let file = l7r_os::testkit::tasks::path(
+        &clone.join("specs/open/features/462-efficiency-backlog"),
+        "T533",
+        true,
+    );
+    let first = std::fs::read_to_string(&file).unwrap();
+    std::fs::write(&file, format!("{first}\nIts plan, now written.\n")).unwrap();
+    assert_eq!((held(), offered()), (0, true));
+    std::fs::write(&file, first.replace("disk", "the disk, a kind mended")).unwrap();
+    assert_eq!((held(), offered()), (0, true));
+    // as it read at the move: held still
+    std::fs::write(&file, &first).unwrap();
+    assert_eq!((held(), offered()), (1, false));
+    // not read now: no change is seen
+    assert_eq!(reads(&clone, "462 T9999"), None);
+    hold("462 T9999", "0");
+    assert_eq!(held(), 2);
+}
+
+// `make pool-hold CLEAR=1` lifts the named holds, or every one, and names those it lifted; a move after the lift holds its task again.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+// Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
+#[test]
+fn a_hold_as_too_early_is_lifted_by_name_or_whole() {
+    use crate::builder_queue::policy::early::{clear, standing};
+    let (_dir, clone) = world("early-clear", "");
+    answered(&clone);
+    let common = clone.join(".git");
+    let hold = |task: &str| {
+        let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": task, "why": "early", "until": "2999-01-01T00:00:00Z"});
+        l7r_lane::lane_log::write::append(&common, "2026-12-25T15:00:00Z", "move", &mv).unwrap();
+    };
+    let lift = |names: &[&str]| {
+        let names: Vec<String> = names.iter().map(|n| (*n).to_owned()).collect();
+        clear(&common, &clone, &names, "2026-12-25T15:10:00Z")
+    };
+    hold("462 T533");
+    hold("462 T550");
+    assert!(lift(&["462 T301"]).is_empty());
+    assert_eq!(lift(&["462 T533"]), ["462 T533"]);
+    assert!(lift(&["462 T533"]).is_empty(), "lifted once");
+    let r = names(&ranked(&clone, "").work);
+    assert!(r.contains(&"462 T533".to_owned()) && !r.contains(&"462 T550".to_owned()));
+    hold("462 T533");
+    assert_eq!(lift(&[]).len(), 2);
+    assert!(standing(&common, &clone, l7r_os::iso::now()).is_empty());
+}

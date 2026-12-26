@@ -6,13 +6,14 @@
 // queue crate's `policy::early`).
 //
 // The move names the task and the reason, and what the STATE says will lift the hold, where it says so: `not before <utc>`
-// (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair (`after`).
+// (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair (`after`). It keeps how the task itself reads then too
+// (`reads`), so that a task changed since, its reason perhaps mended, is offered again at once.
 
 use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_queue::builder_queue::policy::early::EARLY;
+use l7r_queue::builder_queue::policy::early::{reads, EARLY, READS};
 
 use crate::{log, moves};
 
@@ -26,9 +27,12 @@ const WHY_CHARS: usize = 240;
 // Logs the hold that report `text` makes of task `name`, under `common` at `now`; whether there was one.
 #[must_use]
 pub fn held(common: &Path, now: &str, name: &str, text: Option<&str>) -> bool {
-    let Some(mv) = of(name, text) else {
+    let Some(mut mv) = of(name, text) else {
         return false;
     };
+    if let Some(r) = reads(&l7r_lane_facts::knobs::clone_of(common), name) {
+        mv[READS] = json!(r);
+    }
     log::append(common, now, moves::MOVE, &mv).is_ok()
 }
 

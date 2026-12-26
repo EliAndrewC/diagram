@@ -10,6 +10,7 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold;
+use l7r_queue::builder_queue::policy::early;
 
 use crate::builder_tree::{pool, refused, Pool};
 use crate::reply;
@@ -147,16 +148,17 @@ fn run_turned(
         }
     };
     if clear {
-        lift(&p.common, &names)
+        lift(&p, &names, utc)
     } else if names.is_empty() {
-        list(&p.common)
+        list(&p)
     } else {
         hold(&p, &names, reason, (utc, until), turn)
     }
 }
 
-// The hold over `names` lifted under `common`, every task where none is named.
-fn lift(common: &Path, names: &[String]) -> Reply {
+// The holds over `names` lifted at `utc`, every task where none is named.
+fn lift(p: &Pool, names: &[String], utc: &str) -> Reply {
+    let common = &p.common;
     let mut lifted = pool_hold::clear(common, names);
     // PROCESS: BUILDER_SCHEDULING_POLICY.pass_kept
     // a SCHED_OK's pass (l7r_queue::sched_pass, its own record) ends here too
@@ -164,6 +166,13 @@ fn lift(common: &Path, names: &[String]) -> Reply {
         l7r_queue::sched_pass::clear(common, names)
             .into_iter()
             .map(|n| format!("{n} (a SCHED_OK's pass)")),
+    );
+    // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+    // so does the hold a builder that stopped before building left, the lane's log its record
+    lifted.extend(
+        early::clear(common, &p.clone, names, utc)
+            .into_iter()
+            .map(|n| format!("{n} (held off: its builder stopped before building)")),
     );
     let said = if lifted.is_empty() {
         "pool-hold: nothing lifted - no such task is held\n".to_owned()
@@ -177,7 +186,8 @@ fn lift(common: &Path, names: &[String]) -> Reply {
 }
 
 // The hold under `common` listed, the pause, the hold on filing and the kept passes with it.
-fn list(common: &Path) -> Reply {
+fn list(p: &Pool) -> Reply {
+    let common = &p.common;
     let held = pool_hold::read(common);
     let mut out = String::new();
     if let Some(z) = pool_hold::paused(common) {
@@ -219,7 +229,12 @@ fn list(common: &Path) -> Reply {
             s.name, s.utc, s.line
         );
     }
-    if held.is_empty() {
+    // the tasks held off because their builder stopped before building
+    let off = early::standing(common, &p.clone, l7r_os::iso::now());
+    for e in &off {
+        let _ = writeln!(out, "pool-hold: {} - {}", e.name, e.why);
+    }
+    if held.is_empty() && off.is_empty() {
         out.push_str("pool-hold: nothing held\n");
     }
     reply(out, String::new(), 0)

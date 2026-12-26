@@ -347,14 +347,13 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
     let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     // a task that is a file of its own is read with the feature's lists and plan (498 T07)
-    let filed = task_view::adds_to(name);
+    let files = if task_view::adds_to(name) {
+        task_files(dir)
+    } else {
+        Vec::new()
+    };
     if !staged {
         let text = std::fs::read_to_string(dir.join(name)).unwrap_or_default();
-        let files = if filed {
-            task_view::of_dir(dir)
-        } else {
-            Vec::new()
-        };
         return task_view::added(name, text, &files);
     }
     let feature = l7r_records::features::spec_dir::name(dir);
@@ -363,12 +362,17 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
         .into_values()
         .find_map(|t| t)
         .unwrap_or_default();
-    let files = if filed {
-        task_view::of_named(clone, STAGING, &feature)
-    } else {
-        Vec::new()
-    };
     task_view::added(name, text, &files)
+}
+
+// The tasks of the feature directory `dir` that are files of their own, from where [`spec_text`] reads its `tasks.md`.
+#[must_use]
+pub fn task_files(dir: &Path) -> Vec<l7r_records::features::task_file::Listed> {
+    let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
+    if !super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
+        return task_view::of_dir(dir);
+    }
+    task_view::of_named(clone, STAGING, &l7r_records::features::spec_dir::name(dir))
 }
 
 // THE QUEUE'S READING OF A FEATURE'S ARCHIVED TASKS: `tasks-done.md` of `dir`, its parts too, from where [`spec_text`] reads

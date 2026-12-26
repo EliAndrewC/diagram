@@ -94,6 +94,7 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   left out, since neither has to do with a Rust tree standing free; nothing says the light set is dry.
 - **`too_early_held_off`: briefed again at once, the next builder stops for the same reason.** Four hours is long beside the minutes
   between two briefs, short beside a day's wait. `already built` is no such stop.
+  A task changed since the stop may have its reason mended, so it is offered again at once.
   A lane repair is never held off; no source gives its reason.
 - **`oversized_set_aside`: left the pick, it is refused at every brief, and each task below it as a departure from it.** A `fix` whose
   line names a new mechanism is flagged instead (`next_named`), that test misreading lines.

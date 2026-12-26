@@ -4,15 +4,17 @@
 // ranking passes that task over, said with the report's reason and what lifts it ([`held_back`]), until the reason can have
 // changed: the time its STATE names (`not before <utc>`) has passed, the task it names (`until <feature> T<n> lands`) is ticked,
 // the lane repair it names (`until r<n> lands`) is no longer open, or, where it names none of these, [`EARLY_S`] since the move.
+// The hold ends before that once the task itself reads differently than it did at the move ([`READS`]: its line, and its own file's
+// text), since whoever changed it may have mended the reason, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
 // The last move of a task stands. A lane repair is never held so. Without this the runner briefs the same task again within
 // minutes, and each builder stops for the same reason.
 
 use std::path::Path;
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::passed::Passed;
-use super::run::{mark, Mark};
+use super::run::{mark, said_of, Mark};
 
 // The `move` the lane's runner logs for a run-list builder that stopped before building (the module's doc).
 pub const EARLY: &str = "run-early";
@@ -21,6 +23,18 @@ pub const EARLY: &str = "run-early";
 // long beside the few minutes between two briefs of such a task, and short beside the day such a task may have to wait.
 // PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 pub const EARLY_S: f64 = 4.0 * 3600.0;
+
+// The field of an [`EARLY`] move that keeps how the task read then ([`reads`]).
+pub const READS: &str = "reads";
+
+// How the task `name` reads now, as [`READS`] keeps it: a hash of its line and its own file's text. None where it is not read, by a
+// failed read too. It is read through the coordinator's tree of `clone`'s repository, whichever checkout asks: another's switch record may
+// send the read elsewhere than the move's, and the task would seem changed.
+#[must_use]
+pub fn reads(clone: &Path, name: &str) -> Option<String> {
+    let home = l7r_lane_facts::knobs::clone_of(&super::super::common_of(clone));
+    said_of(&home, name).map(|t| format!("{:016x}", l7r_base::kept_file::fnv(t.as_bytes())))
+}
 
 // A task held off ([`standing`]): its name, and why, said as the ranking passes it over.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -63,8 +77,16 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f6
     };
     moves(lines)
         .into_iter()
-        .filter_map(|m| held(m, now, &landed))
+        .filter_map(|m| held(m, now, &landed).filter(|(e, _)| !changed(m, clone, &e.name)))
         .collect()
+}
+
+// Whether the task `name` reads differently under `clone` than move `m` kept; not where the move kept nothing or the task cannot be
+// read now, so that a failed read lifts no hold.
+fn changed(m: &Value, clone: &Path, name: &str) -> bool {
+    m[READS]
+        .as_str()
+        .is_some_and(|was| reads(clone, name).is_some_and(|is| is != was))
 }
 
 // Whether `name` is a lane repair's id, `r673`.
@@ -82,6 +104,22 @@ pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
     standing_in(&lines, clone, now)
         .into_iter()
         .map(|(e, _)| e)
+        .collect()
+}
+
+// The holds of `names` lifted at `utc`, every one standing where `names` is empty; the names lifted. Each lift is an [`EARLY`] move of
+// its own whose time has come, which stands as the task's last. A lift that cannot be written is not named.
+#[must_use]
+pub fn clear(common: &Path, clone: &Path, names: &[String], utc: &str) -> Vec<String> {
+    let lift = |name: &String| {
+        let mv = json!({"move": EARLY, "task": name, "why": "lifted by make pool-hold CLEAR=1", "until": utc});
+        l7r_lane::lane_log::write::append(common, utc, "move", &mv).is_ok()
+    };
+    standing(common, clone, l7r_os::iso::now())
+        .into_iter()
+        .map(|e| e.name)
+        .filter(|n| names.is_empty() || names.contains(n))
+        .filter(lift)
         .collect()
 }
 

@@ -38,6 +38,8 @@ fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
     assert_eq!(named(ENDED).len(), 1);
     let early = named(EARLY);
     assert_eq!(early.len(), 1);
+    // no box of it is read here, so nothing is kept to tell a change by
+    assert!(early[0]["reads"].is_null());
     assert_eq!(early[0]["until"], json!("2999-01-01T00:00:00Z"));
     let held = standing(&common, t.path(), l7r_os::iso::now());
     assert_eq!(held.len(), 1);
