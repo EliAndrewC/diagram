@@ -27,7 +27,7 @@ still going when the run's coverage had ended.
 - The tail took 327 s a run (16,016 s over 49 runs) for a mean 15 crates, and 214 s with the waits taken out: 14.3 s a crate.
 - One held place, below, took 8.2 to 9.3 s a crate (14 crates in 114.7 and 129.6 s), so 15 crates should take 123 to 139 s.
 - Nothing here explains the rest, about 83 s a run (214 less 131, the middle of the two): at the most 14 minutes a day over the 49 runs of
-  five days. S1812 takes it.
+  five days. S1812 found it to be the machine's load (`../standalone-s1812-lint-seconds/results.md`).
 
 ## One call a family against a crate at a time
 

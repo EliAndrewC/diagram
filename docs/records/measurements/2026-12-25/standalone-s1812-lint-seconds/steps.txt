@@ -1,0 +1,63 @@
+lint s 14855
+tool-build   lines   678  s inside the tail lints       0
+cached       lines   446  s inside the tail lints       0
+cheap        lines   143  s inside the tail lints       0
+check        lines    99  s inside the tail lints       0
+quick        lines    91  s inside the tail lints       0
+preflight    lines    87  s inside the tail lints       0
+reference    lines    87  s inside the tail lints       0
+static       lines  1653  s inside the tail lints   14831
+slot-tell    lines  2539  s inside the tail lints     485
+format       lines  1064  s inside the tail lints       8
+slot-wait    lines  1455  s inside the tail lints    5040
+cover-build  lines   152  s inside the tail lints       0
+guard-cases  lines   173  s inside the tail lints      36
+suite        lines  3304  s inside the tail lints      37
+hooks-test   lines    76  s inside the tail lints      45
+cover-run    lines  1944  s inside the tail lints       0
+build        lines    49  s inside the tail lints       0
+test         lines    36  s inside the tail lints       0
+counters-inert lines    87  s inside the tail lints       6
+seeds        lines    87  s inside the tail lints       0
+gate         lines    85  s inside the tail lints   14766
+end          lines   143  s inside the tail lints   14766
+generate     lines   118  s inside the tail lints       0
+render       lines   118  s inside the tail lints       0
+page         lines   118  s inside the tail lints       0
+claims       lines    37  s inside the tail lints       0
+push         lines    37  s inside the tail lints       0
+after-push   lines    37  s inside the tail lints       0
+lint-fix     lines    26  s inside the tail lints       0
+tell n 1428 sum 485 median 0.026999950408935547 p90 0.5699999332427979 max 18.674000024795532
+neither 9332
+run crates lint wait tell rest/crate start
+73 64 3483 1553 173 27.5 2026-12-22T05:40
+32 41 1379 867 2 12.4 2026-12-19T07:58
+50 30 1261 690 27 18.1 2026-12-20T10:50
+51 33 936 411 148 11.5 2026-12-20T14:12
+38 36 820 231 5 16.2 2026-12-19T17:43
+63 47 700 214 33 9.6 2026-12-21T00:47
+28 38 638 71 8 14.7 2026-12-19T01:45
+34 33 540 10 4 15.9 2026-12-19T11:31
+40 38 506 107 22 9.9 2026-12-19T20:07
+52 20 502 75 20 20.4 2026-12-20T17:27
+59 24 395 97 22 11.5 2026-12-20T22:35
+46 43 387 106 3 6.5 2026-12-20T00:08
+48 8 339 174 2 20.4 2026-12-20T03:45
+36 24 318 0 2 13.1 2026-12-19T14:27
+biggest net lints
+107 rust/guard 0 15 tell 1 2026-12-22T06:22:42
+100 rust/guard 0 9 tell 0 2026-12-20T10:59:26
+99 rust/guard 0 6 tell 0 2026-12-19T17:50:43
+94 rust/gate/crates/reviews 0 1 tell 2 2026-12-22T06:09:14
+86 rust/gate/crates/research 0 1 tell 4 2026-12-22T06:07:44
+86 rust/guard/shared/check_rounds 0 1 tell 12 2026-12-22T06:29:11
+85 rust/gate/crates/task_brief 0 1 tell 15 2026-12-22T06:13:22
+82 rust/guard/shared/base 0 1 tell 7 2026-12-22T06:27:38
+81 rust/gate/crates/task 0 1 tell 3 2026-12-20T17:30:15
+76 rust/guard 0 2 tell 0 2026-12-19T01:54:15
+74 rust/gate/crates/task 0 12 tell 1 2026-12-18T04:15:55
+73 rust/guard 0 2 tell 0 2026-12-18T20:30:17
+68 rust/guard/shared 101 None tell 0 2026-12-18T04:52:00
+66 rust/gate/crates/land_run 0 10 tell 3 2026-12-22T05:43:47
+66 rust/gate/crates/rustc 0 1 tell 0 2026-12-22T06:10:47

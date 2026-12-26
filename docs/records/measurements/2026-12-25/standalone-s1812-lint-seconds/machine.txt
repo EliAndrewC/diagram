@@ -1,0 +1,17 @@
+samples 37270 median gap 11.0
+lints matched 489 their s 5724 their crates' quarter-quickest 2887
+load1       rank corr 0.36  quarters  15.4:1.27x(7.8s)  26.1:1.62x(11.0s)  39.4:1.94x(11.4s)  71.2:3.43x(16.5s)
+cpu_some10  rank corr 0.37  quarters  0.4:1.18x(7.3s)  1.7:1.92x(11.4s)  6.5:1.87x(11.2s)  30.9:3.05x(16.9s)
+io_full10   rank corr 0.44  quarters  0.5:1.57x(9.1s)  6.3:1.54x(10.1s)  20.9:2.38x(13.7s)  43.5:2.54x(13.9s)
+mem_full10  rank corr 0.43  quarters  0.0:1.30x(8.0s)  0.6:1.69x(10.0s)  1.9:2.37x(13.9s)  5.7:2.64x(14.8s)
+rustc       rank corr 0.34  quarters  1.5:1.50x(9.2s)  4.5:1.88x(12.0s)  5.6:1.72x(9.3s)  7.3:2.84x(16.3s)
+crossed: cpu_some10 under/over 5, disk or memory stalled (io_full10>=10 or mem_full10>=1)
+cpu free   no stall   n 128  1.04x  6.6 s a lint, quick 6.4, over quick    36 s, load 20
+cpu free   disk only  n  11  1.67x  10.1 s a lint, quick 6.0, over quick    45 s, load 24
+cpu free   memory     n 153  2.10x  12.1 s a lint, quick 5.8, over quick   970 s, load 34
+cpu short  no stall   n  75  2.09x  12.1 s a lint, quick 5.8, over quick   475 s, load 53
+cpu short  disk only  n  15  2.24x  14.3 s a lint, quick 6.4, over quick   119 s, load 46
+cpu short  memory     n 107  3.01x  16.7 s a lint, quick 5.5, over quick  1193 s, load 56
+before 501 T37 461 1.76x load 35 runs 39 over quick 2089
+after 28 6.31x load 94 runs 1 over quick 747
+without the one worst run: 461 lints, 1.76x, 10.5 s a lint

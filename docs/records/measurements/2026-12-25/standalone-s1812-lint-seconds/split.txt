@@ -1,0 +1,13 @@
+whole crates in tail 685 runs 43
+all            n  685  s  14855 wait   5040 net/crate  14.3 median   8.2 units/crate  1.4 net s/unit 10.5
+green          n  604  s  12982 wait   4672 net/crate  13.8 median   7.6 units/crate  1.6 net s/unit  8.9
+red            n   81  s   1874 wait    367 net/crate  18.6 median  16.0 units/crate  0.0 net s/unit 1506.5
+no count       n   81  s   1874 wait    367 net/crate  18.6 median  16.0 units/crate  0.0 net s/unit 1506.5
+units 1-1      n  528  s  10606 wait   4322 net/crate  11.9 median   7.0 units/crate  1.0 net s/unit 11.9
+units 2-2      n   19  s    572 wait    147 net/crate  22.4 median  13.6 units/crate  2.0 net s/unit 11.2
+units 3-4      n   26  s    501 wait    107 net/crate  15.1 median   9.7 units/crate  3.2 net s/unit  4.7
+units 5-8      n   15  s    613 wait     47 net/crate  37.7 median  35.7 units/crate  6.3 net s/unit  6.0
+units 9-15     n   14  s    660 wait     49 net/crate  43.7 median  36.6 units/crate 10.1 net s/unit  4.3
+units 16-30    n    1  s     19 wait      0 net/crate  19.1 median  19.1 units/crate 20.0 net s/unit  1.0
+units 31-999   n    1  s     11 wait      0 net/crate  10.7 median  10.7 units/crate 31.0 net s/unit  0.3
+[('tellings', 1428), ('wide', 823), ('alone', 605), ("why: a workspace file, the compiler or the build's words moved", 108), ('why: its sources moved', 38), ("why: a file's time", 31), ('why: 2 more', 16), ('why: no record', 15), ('why: 14 more', 9), ('why: 20 more', 8), ('why: 4 more', 4), ('why: 5 more', 3)]
