@@ -1,6 +1,7 @@
 No builder's scratch file is committed: its hand-in refuses one where it must not stand, and sets aside the rest
 
-Scratch goes outside the tree, at `/tmp/<feature>-t<n>-*` or in the session's scratchpad. Both rules are the hand-in's
+Scratch goes outside the tree, at `/tmp/<feature>-t<n>-*`, in the session's scratchpad or, where it is large, where
+`WHO_MAY_WRITE_WHERE.builder_confined` opens a place for it. Both rules are the hand-in's
 (`make builder-done`), a task's, a batch's fix-up's and a repair's alike. A tracked file's change or removal is work.
 
 - `root_scratch_refused`: the hand-in is refused, nothing done, where the tree holds a new file, untracked or staged, under a root

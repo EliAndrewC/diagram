@@ -161,3 +161,14 @@
   and none after; lock collisions in the coordinator's tree, 3 before and 5 after, one of those a document agent's; a tree made in 21.5
   s at the median.
 - **Reopens**: the entry above's trigger, or a paperwork tree dropped with work nobody had filed.
+
+## A place for a builder's large scratch (2026-12-26, S1827)
+
+- **Weighed**: S1582's replay trees took 10 GB of the main disk within the hour and left it at 18 GB free, `/diagram`'s disk at 104
+  (S1827's line, whose measurement is not recorded). `/tmp` was the one place a builder's rules named.
+- **Taken**: `builder_confined` opens `l7r-tmp-kept/builders/` in the common git directory for the builder's own tasks, and
+  `scripts/container/builder/common.md` sends scratch of 1 GB or more there (a GUESS: one copy of the repository took 0.44 GB, 2026-12-26, `du -sh`).
+- **Rejected**: a folder of its own, which no sweep empties; a folder in the main checkout's files, where a stray git command would
+  stage into it; every scratch file moved there, since small ones do not fill a disk and a landing sweeps them in `/tmp`; a guard that
+  measures what is written to `/tmp`, since the size is not known when the command starts. The check bundles and the search passes are S1208's.
+- **Reopens**: a builder's scratch of 1 GB or more found in `/tmp`, or `l7r-tmp-kept/builders/` holding 20 GB or more (a GUESS).

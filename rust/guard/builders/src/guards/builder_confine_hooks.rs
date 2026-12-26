@@ -19,6 +19,7 @@
 // - its tree;
 // - Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad), `/tmp/l7r-check` and `/dev` (`/dev/null`);
 // - its own tasks' scratch files, `/tmp/<feature>-t<n>-*`, which its brief names, and no other task's;
+// - their large scratch, by the same name on the repository's own disk, `<common git directory>/l7r-tmp-kept/builders/<feature>-t<n>-*`;
 // - a directory `mktemp` makes, where no git tree holds it;
 // - its handoff and report directories in the common git directory (`l7r-handoffs/`, `l7r-reports/`), which its brief names.
 // The rest of the common git directory is written by the tooling's own commands (`make task-add`, `make builder-done`). A make recipe
@@ -177,7 +178,10 @@ impl Builder {
                 .iter()
                 .any(|d| real.starts_with(self.common.join(d)))
             || fresh_mktemp(&real)
-            || self.scratch().any(|own| shown.starts_with(&own))
+            || self
+                .scratch()
+                .chain(self.large_scratch())
+                .any(|own| shown.starts_with(&own))
     }
 
     // The places of its tasks' scratch files. `may` compares the real path with them, so a link there that leads into a tree counts as that
@@ -186,6 +190,13 @@ impl Builder {
         self.task
             .split(',')
             .map(|t| builder_brief::scratch(&self.feature, t))
+    }
+
+    // The places of their large scratch, on the repository's own disk.
+    fn large_scratch(&self) -> impl Iterator<Item = String> + '_ {
+        self.task
+            .split(',')
+            .map(|t| builder_brief::large_scratch(&self.common, &self.feature, t))
     }
 
     // The same file in its own tree, where `path` lies in another git tree (the session's clone, another pool tree).
@@ -219,13 +230,14 @@ impl Builder {
     fn refusal(&self, outside: &[String], (shell, strayed): (bool, bool)) -> String {
         let who = format!("{} {}", self.feature, self.task);
         let own = self.scratch().next().unwrap_or_default();
+        let large = self.large_scratch().next().unwrap_or_default();
         let mut text = match &self.tree {
             Some(t) => format!(
-                "BLOCKED (builder-confine): {who}'s builder writes only in its tree, {}, its scratch files `{own}*`, the scratchpad and its handoff and report directories. Outside it:\n",
+                "BLOCKED (builder-confine): {who}'s builder writes only in its tree, {}, its scratch files `{own}*` (large ones `{large}*`), the scratchpad and its handoff and report directories. Outside it:\n",
                 t.display()
             ),
             None => format!(
-                "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only its scratch files `{own}*`, the scratchpad and its handoff and report directories. Outside them:\n"
+                "BLOCKED (builder-confine): no pool tree is held for {who} (released at its hand-in?), so its builder writes only its scratch files `{own}*` (large ones `{large}*`), the scratchpad and its handoff and report directories. Outside them:\n"
             ),
         };
         // a write to a String cannot fail

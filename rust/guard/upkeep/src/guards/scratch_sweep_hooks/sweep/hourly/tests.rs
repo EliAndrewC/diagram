@@ -336,6 +336,22 @@ fn a_sweep_out_of_time_stops_and_the_next_begins_after_the_last_tree_done() {
     assert_eq!(std::fs::read_to_string(&mark).unwrap(), "b1");
 }
 
+// Catches a builder's large scratch, written there from the start, that the sweep never takes, takes in parts or takes too soon.
+// Asserts DISK_SWEPT_BY_AGE.scratch_moved.
+#[test]
+fn a_builder_s_large_scratch_goes_whole_once_it_has_stood_its_days() {
+    let (_base, c) = world("large");
+    let common = c.mirror.join(".git");
+    let own = l7r_lane_facts::builder_brief::large_scratch(&common, "standalone", "S1582");
+    let copy = std::path::PathBuf::from(format!("{own}replay"));
+    put(&copy.join("a/x"));
+    put(&copy.join("y"));
+    act(&c, at(71));
+    assert!(copy.join("a/x").exists() && copy.join("y").exists());
+    act(&c, at(73));
+    assert!(!copy.exists());
+}
+
 // Asserts DISK_SWEPT_BY_AGE.scratch_moved.
 #[test]
 fn idle_scratch_is_moved_whole_and_what_is_used_fresh_small_or_read_later_stays() {

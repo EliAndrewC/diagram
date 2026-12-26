@@ -157,3 +157,8 @@ kind that changes source stops at the FIRST TIER's checks.
 - A link failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
 - Scratch files go at `/tmp/<feature>-t<n>-*`, as the brief says, or carry that prefix in a scratchpad. Builders share both; the
   confinement refuses another task's in `/tmp`, and a landing's sweep takes its own tasks' alone (451 T271, 473 T05, 497 T81).
+<!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->
+- LARGE SCRATCH, 1 GB or more in all (a GUESS; one clone is 0.44 GB, so a replay's trees), goes on `/diagram`'s own disk, never `/tmp`:
+  `/diagram/.git/l7r-tmp-kept/builders/<feature>-t<n>-*` (`standalone-s<n>-*`). Make copies there by `git clone --shared`, and run git
+  only inside one: elsewhere there it acts on `/diagram`'s own repository. Delete each copy as soon as its figure is written; the
+  hourly sweep takes what you forget only after 3 days (S1827).

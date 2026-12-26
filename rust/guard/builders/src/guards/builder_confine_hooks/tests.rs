@@ -182,6 +182,23 @@ fn its_own_tasks_scratch_in_tmp_passes_and_another_s_is_refused_naming_its_own()
     assert!(refusal(&said).is_some());
 }
 
+// Catches a builder refused the large scratch place its rules send it to, or let into another task's or the rest of that folder.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn its_own_tasks_large_scratch_on_the_repository_s_disk_passes_and_another_s_is_refused() {
+    let w = world("large-scratch", &["T06"], "");
+    let kept = w.clone.join(".git/l7r-tmp-kept");
+    let own = kept.join("builders/470-t06-replay");
+    assert!(w.write(&own.join("a/notes.txt")).is_empty());
+    let copy = format!("cp -r {} {}", w.tree.display(), own.display());
+    assert!(w.bash(&copy).is_empty());
+    for other in ["builders/470-t07-replay", "470-t06-replay", "top/x"] {
+        let said = w.write(&kept.join(other).join("a.txt"));
+        let text = refusal(&said).expect(other);
+        assert!(text.contains("/l7r-tmp-kept/builders/470-t06-*`"), "{text}");
+    }
+}
+
 // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
 #[test]
 fn a_shell_write_is_judged_where_it_lands() {

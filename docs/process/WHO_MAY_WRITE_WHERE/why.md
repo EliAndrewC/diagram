@@ -12,7 +12,9 @@ guard holding it there. The three pointer rules name the narrower decisions that
   will not read and a tree with no registry, since a guard that cannot see the pool does not guess it. The open places are the
   ones a builder's work needs outside its tree: the scratchpad, its own scratch files, `/tmp/l7r-check`, `/dev`, and the handoff
   and report directories its brief names. Its scratch files are `/tmp/<feature>-t<n>-*` for each task of its brief, the place the
-  brief prints: the name says whose a file is, so another task's is refused and the landing of its own task sweeps it. It is
+  brief prints: the name says whose a file is, so another task's is refused and the landing of its own task sweeps it. Large scratch
+  has a second place, `l7r-tmp-kept/builders/` in the common git directory, because `/tmp` is on the smaller disk; it is that folder
+  because the hourly sweep already empties it (`DISK_SWEPT_BY_AGE.scratch_moved`); no landing sweeps it. A scratch file is
   judged where the path truly leads, so a link there into a tree is a write in that tree. The scratchpad is opened by its prefix, `/tmp/claude-`, so every session's scratchpad is open, not the
   builder's alone; why it is not narrowed to the builder's own is unexplained. A place the command makes by `mktemp`, known by
   its template's closing `XXX`, is open where no git tree lies above it, since a fixture made there dirties no tree; one made
