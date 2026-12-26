@@ -9,7 +9,8 @@
 //
 // The escape, `LAND_HERE_OK="<reason>"`, is for the lane's own failure. It is read outside the lane's tree alone, before the
 // refusal, held to the reason floor (`escape::enough`), and recorded there, accepted or not, in the guard log as `land-here` (`make
-// guard-log GUARD=land-here`). A landing let through goes on as any other, from a clean tree: a dirty one is refused by the first
+// guard-log GUARD=land-here`). It does not open a landing of no task (an empty `T=`, a lane batch that completes nothing), which is
+// refused before the escape is read, and so never logged as a use of it. A landing let through goes on as any other, from a clean tree: a dirty one is refused by the first
 // pass, naming each change (`writers.rs`).
 //
 // A landing let through holds the lane itself ([`HandHold`]): it places the lane's hold at its start where none stands and lifts
@@ -23,6 +24,7 @@ use std::path::{Path, PathBuf};
 use l7r_base::escape::enough;
 use l7r_os::log::Entry;
 use l7r_text::env::Rooted;
+use l7r_text::layout::Layout;
 use l7r_text::py_text::strip;
 use serde_json::Value;
 
@@ -94,12 +96,32 @@ fn in_lane(root: &Path, lane: Option<&Path>) -> bool {
 // PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure
 pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
     // the common directory by the layout resolver, from the files: a worktree's `.git` is a file
-    let lane = l7r_text::layout::common_dir(root).and_then(|c| lane_tree(&c));
+    let common = l7r_text::layout::common_dir(root).unwrap_or(root.join(".git"));
+    let lane = lane_tree(&common);
     if in_lane(root, lane.as_deref()) {
         return Route::Lane;
     }
     let here = root.display();
     let t = tasks.join(" ");
+    let place = lane.map_or_else(
+        || {
+            let land = Layout::from_common(&common).role_tree("land");
+            format!(
+                "no lane tree is adopted yet (make builder-tree-adopt TREE={})",
+                land.display()
+            )
+        },
+        |l| format!("its tree is {}", l.display()),
+    );
+    // PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone
+    if tasks.is_empty() {
+        let detail = format!("{feature} (no task) in {here}");
+        record(root, "blocked", &detail, "tickless-outside-the-lane");
+        return Route::Refused(format!(
+            "land: refused - nothing ran: an empty T= lands only in the landing lane's tree, not {here}; {place}.\n  \
+             make lane-start starts the lane, which lands a batch that completes no task."
+        ));
+    }
     let why = strip(&root.var(ESCAPE)).to_owned();
     if !why.is_empty() {
         if !enough(&why) {
@@ -122,12 +144,8 @@ pub(super) fn rule(root: &Rooted, feature: &str, tasks: &[String]) -> Route {
         &format!("{feature} {t} in {here}"),
         "outside-the-lane",
     );
-    let lane = lane.map_or_else(
-        || "no lane tree is adopted yet (make builder-tree-adopt TREE=<clone>-land)".to_owned(),
-        |l| format!("its tree is {}", l.display()),
-    );
     Route::Refused(format!(
-        "land: refused - nothing ran: a landing runs only in the landing lane's tree, not {here}; {lane} (461 T29).\n  \
+        "land: refused - nothing ran: a landing runs only in the landing lane's tree, not {here}; {place} (461 T29).\n  \
          Hand the work in: make builder-done T=<task> F={feature} MSG=\"<subject>\" - make lane-start starts the lane, which lands it.\n  \
          Only where the lane itself cannot land: {ESCAPE}=\"<why the lane cannot>\" make land F={feature} T=\"{t}\" NOTE=\"<what was verified>\" (recorded)"
     ))

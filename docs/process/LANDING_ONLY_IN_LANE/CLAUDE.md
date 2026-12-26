@@ -10,6 +10,7 @@
   `land-here`. The lane's own landings write none, nor does a refusal made before the tree is judged: an empty `T=` outside a lane
   batch, an empty `NOTE=`, a mistaken `F=` or `T=`.
 - `tickless_in_lane_alone`: a landing with an empty `T=` is a lane batch's, in the lane's tree alone; `LAND_HERE_OK` does not open it.
+  Refused in another tree, it is logged as a refusal, never as a use of the escape.
 
 **Escape**: `LAND_HERE_OK="<how the lane is failing>" make land F=<feature> T="<tasks>" NOTE="<what was verified>"`, for `lane_tree_only`
 alone. The other rules have none.

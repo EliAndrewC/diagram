@@ -78,7 +78,11 @@ fn a_landing_outside_the_lane_s_tree_is_refused_naming_the_route() {
     // no lane adopted: the adoption named
     let none = refusal(rule(&rooted(&fx.root, &logs, &[]), "461", &tasks()));
     has(&none, "a landing runs only in the landing lane's tree");
-    has(&none, "make builder-tree-adopt TREE=<clone>-land");
+    let land = fx.root.join(".worktrees/land");
+    has(
+        &none,
+        &format!("make builder-tree-adopt TREE={})", land.display()),
+    );
     has(&none, "make lane-start");
     has(&none, "make builder-done T=<task> F=461");
     has(
@@ -266,6 +270,36 @@ fn a_hand_landing_places_the_hold_at_its_start_and_lifts_it_at_its_end_red_or_gr
     let none = Asked::default();
     super::HandHold::lift_stopped(&none);
     assert!(none.0.borrow().is_empty());
+}
+
+// A lane batch's empty `T=` outside the lane's tree: refused with the escape or without it, no hold placed, and logged as a refusal.
+// It would catch a refused landing counted as a use of the escape, and a refusal that offers the escape it does not take.
+// Asserts LANDING_ONLY_IN_LANE.tickless_in_lane_alone.
+// Asserts LANDING_ONLY_IN_LANE.firings_recorded.
+#[test]
+fn a_tickless_landing_outside_the_lane_is_logged_as_refused_and_never_as_an_escape() {
+    let fx = fx("route-tickless");
+    let logs = fx.dir.join("logs");
+    let scripts = |_: &Path| fx.dir.join("tree/scripts");
+    let args = ["449".to_owned(), String::new()];
+    let batch = ("L7R_LANE_BATCH", "449-1");
+    let why = (ESCAPE, "the lane is down for repair");
+    let hold = Asked::default();
+    for vars in [&[batch][..], &[batch, why][..]] {
+        let base = rooted(Path::new("."), &logs, vars);
+        let doors: super::super::Doors<'_> = (&scripts, &|| {});
+        let said = super::super::main_held(&args, &fx.root, NOTE, doors, &base, &hold);
+        assert_eq!(said, Ok(2));
+        let told = refusal(rule(&rooted(&fx.root, &logs, vars), "449", &[]));
+        has(&told, "an empty T= lands only in the landing lane's tree");
+        assert!(!told.contains(ESCAPE), "{told}");
+    }
+    assert!(hold.0.borrow().is_empty());
+    let rows = records(&logs);
+    assert_eq!(rows.len(), 4);
+    assert!(rows
+        .iter()
+        .all(|(e, r, _)| e == "blocked" && r == "tickless-outside-the-lane"));
 }
 
 // The lane's tree is found from the common directory the layout resolver reads from the files: in the develop branch layout a

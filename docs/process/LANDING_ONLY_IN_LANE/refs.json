@@ -18,10 +18,6 @@
       "citation": "// PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone"
     },
     {
-      "file": "rust/gate/crates/land_run/src/lib.rs",
-      "citation": "// PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone"
-    },
-    {
       "file": "rust/gate/crates/land_run/src/route.rs",
       "citation": "// PROCESS: LANDING_ONLY_IN_LANE.escape_for_lane_failure"
     },
@@ -40,6 +36,10 @@
     {
       "file": "rust/gate/crates/land_run/src/route.rs",
       "citation": "// PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/route.rs",
+      "citation": "// PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone"
     },
     {
       "file": "rust/gate/crates/land_run/src/route.rs",
@@ -84,6 +84,10 @@
     "scripts/make/lane.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/LANDING_ONLY_IN_LANE/history.md",
+      "name": "S1058"
+    },
     {
       "file": "docs/process/LANDING_ONLY_IN_LANE/history.md",
       "name": "451 T405"
@@ -264,6 +268,10 @@
     },
     {
       "file": "rust/gate/crates/land_run/src/route.rs",
+      "rule": "LANDING_ONLY_IN_LANE.tickless_in_lane_alone"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/route.rs",
       "rule": "LANDING_ONLY_IN_LANE.tree_from_registry"
     },
     {
@@ -277,6 +285,10 @@
     {
       "file": "rust/gate/crates/land_run/src/route/tests.rs",
       "rule": "LANDING_ONLY_IN_LANE.lane_tree_only"
+    },
+    {
+      "file": "rust/gate/crates/land_run/src/route/tests.rs",
+      "rule": "LANDING_ONLY_IN_LANE.tickless_in_lane_alone"
     },
     {
       "file": "rust/gate/crates/land_run/src/route/tests.rs",

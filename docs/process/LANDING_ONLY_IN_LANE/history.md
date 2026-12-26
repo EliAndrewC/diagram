@@ -66,3 +66,14 @@
   already landed, where the lane has not failed.
 - **Reopens**: a ruling that gives the escape another case.
 - **Measurements**: none of its own; the uses are counted in the entry of the escape's first 25 days.
+
+## 2026-12-26: a refused landing of no task is no use of the escape (S1058)
+
+- **Weighed**: a lane batch's empty `T=` tried outside the lane's tree with `LAND_HERE_OK`. It was refused, but only after the guard log
+  had taken the line of a use of the escape, so the count of uses would have held a landing that never ran (found by 500 T59).
+  None is in the count of 2026-12-22: each of its 21 uses names a task.
+- **Taken**: `tickless_in_lane_alone` is judged before the escape is read. The refusal has a line of its own in the guard log,
+  `tickless-outside-the-lane`, and its text no longer offers the escape. The refusals now name the lane's tree as the layout places it.
+- **Rejected**: the escape's line written later, by the landing itself: the log's writes would stand in two places, for one case.
+- **Reopens**: a ruling that lets the escape open a landing of no task.
+- **Measurements**: none of its own.

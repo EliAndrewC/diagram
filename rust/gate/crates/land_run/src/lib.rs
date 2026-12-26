@@ -830,11 +830,6 @@ pub fn main_held(
     // PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only
     match route::rule(&root, &found[0].0, &tasks) {
         route::Route::Lane => {}
-        // PROCESS: LANDING_ONLY_IN_LANE.tickless_in_lane_alone
-        route::Route::Escaped(_) if tickless => {
-            eprintln!("{USAGE}");
-            return refused(2);
-        }
         route::Route::Escaped(line) => {
             eprintln!("{line}");
             // a hand landing holds the lane itself: placed here where no hold stands, lifted at its end, red or green
