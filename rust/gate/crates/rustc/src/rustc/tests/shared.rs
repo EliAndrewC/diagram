@@ -3,6 +3,7 @@
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use l7r_os::tempdir::{Held, TempDir};
 use serde_json::{json, Value};
@@ -57,6 +58,13 @@ impl Place {
         std::fs::write(self.root.join(".git/builder-pool.json"), text).unwrap();
     }
 
+    // A directory of the cache that holds entries.
+    fn shelf(&self) -> PathBuf {
+        let shelf = self.home.join(".cache/l7r-sccache/cache/a/b");
+        std::fs::create_dir_all(&shelf).unwrap();
+        shelf
+    }
+
     fn shared(&self) -> Shared {
         Shared::of(&self.root, &self.home, &self.home)
     }
@@ -96,6 +104,18 @@ impl Place {
         let all = phases(&self.root).into_iter();
         all.filter(|l| l["step"] == step).collect()
     }
+}
+
+fn at(secs: u64) -> SystemTime {
+    UNIX_EPOCH + Duration::from_secs(secs)
+}
+
+// The file `at` made, last written and last read at these times.
+fn entry(at: &Path, written: SystemTime, read: SystemTime) {
+    let file = std::fs::File::create(at).unwrap();
+    let times = std::fs::FileTimes::new();
+    let times = times.set_modified(written).set_accessed(read);
+    file.set_times(times).unwrap();
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
@@ -483,16 +503,9 @@ fn a_file_written_just_after_the_server_starts_is_no_older_than_it() {
 #[test]
 fn promotion_gives_each_entry_read_since_it_was_written_the_time_of_the_read() {
     let place = Place::new(0, SERVED);
-    let shelf = place.home.join(".cache/l7r-sccache/cache/a/b");
-    std::fs::create_dir_all(&shelf).unwrap();
+    let shelf = place.shelf();
     std::fs::write(shelf.join("../../stray"), "").unwrap();
-    let at = |secs| std::time::UNIX_EPOCH + std::time::Duration::from_secs(secs);
-    let entry = |name: &str, written, read| {
-        let file = std::fs::File::create(shelf.join(name)).unwrap();
-        let times = std::fs::FileTimes::new();
-        let times = times.set_modified(at(written)).set_accessed(at(read));
-        file.set_times(times).unwrap();
-    };
+    let entry = |name: &str, written, read| entry(&shelf.join(name), at(written), at(read));
     entry("read", 1000, 5000);
     entry("unread", 2000, 1500);
     let times = || {
@@ -505,8 +518,64 @@ fn promotion_gives_each_entry_read_since_it_was_written_the_time_of_the_read() {
     assert!(place.has(&world));
     assert_eq!(times(), [at(1000), at(2000)]);
     place.held(&["check"], "t1");
-    assert!(place.shared().filling().is_some());
+    let shared = place.shared();
+    assert!(shared.filling().is_some());
     assert_eq!(times(), [at(5000), at(2000)]);
+    // what the run itself read is marked as it ends
+    entry("unread", 2000, 7000);
+    shared.ended(&world);
+    assert_eq!(times(), [at(5000), at(7000)]);
+}
+
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+// Catches a library the cache has dropped since still counted as standing in it, by promotion's own book (S2045); every library asked for
+// at each run; and one asked for only once its turn to be dropped has come.
+#[test]
+fn a_library_the_cache_may_have_dropped_is_asked_for_again() {
+    let place = Place::new(0, SERVED);
+    let world = promotion(&place, 0);
+    let shelf = place.shelf();
+    let hours = |n| at(1_000_000 + n * 3600);
+    let write = |world: &World, ages: [u64; 4]| {
+        let book: BTreeMap<String, String> = ["a", "b", "c", "d"]
+            .iter()
+            .zip(ages)
+            .map(|(name, age)| {
+                let file = world.target.join(format!("lib{name}.rlib"));
+                entry(&file, hours(age), hours(age));
+                let nanos = (1_000_000 + u128::from(age) * 3600) * 1_000_000_000;
+                (file.display().to_string(), format!("{nanos:020}"))
+            })
+            .collect();
+        std::fs::write(world.target.join(BOOK), json!(book).to_string()).unwrap();
+        // one made again since the book was written has asked already
+        entry(&world.target.join("libd.rlib"), hours(90), hours(90));
+    };
+    let filled = |world: &World| {
+        let said = fill::filled(world);
+        let line = place.lines(fill::STEP).pop().unwrap();
+        let kept = std::fs::metadata(world.target.join("libb.rlib")).unwrap();
+        (said, line["asked"].clone(), kept.modified().unwrap())
+    };
+    // the oldest entry was read at hour 10: the library of hour 9 may be gone, and the one of hour 11 is not
+    entry(&shelf.join("oldest"), hours(1), hours(10));
+    entry(&shelf.join("newer"), hours(20), hours(20));
+    write(&world, [9, 11, 30, 5]);
+    let (said, asked, b) = filled(&world);
+    assert_eq!((asked, b), (json!(1), hours(11)));
+    assert!(said.contains("3 of the 4 libraries stand"), "{said}");
+    // a full cache drops next what is just past its oldest, so that is asked for before it goes
+    let big = std::fs::File::create(shelf.join("big")).unwrap();
+    big.set_len(18 << 30).unwrap();
+    entry(&shelf.join("oldest"), hours(10), hours(10));
+    write(&world, [9, 11, 30, 5]);
+    let (_, asked, b) = filled(&world);
+    assert_eq!(asked, json!(2));
+    assert!(b > hours(90), "made again");
+    // an emptied cache holds none of them
+    std::fs::remove_dir_all(&shelf).unwrap();
+    write(&world, [9, 11, 30, 5]);
+    assert_eq!(filled(&world).1, json!(3));
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
@@ -530,6 +599,7 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     let all = |w: &str| builds.iter().all(|b| b.contains(w));
     assert!(all(" --lib --examples --keep-going ") && !calls.contains("--bin"));
     // the next run compiles none again, and the kept book still has the three
+    entry(&place.shelf().join("oldest"), at(1), at(1));
     let later = world.map(|w| World {
         shared: place.shared(),
         ..w
@@ -541,6 +611,7 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     assert_eq!(lines.len(), 2);
     let counts = (&lines[1]["libraries"], &lines[1]["standing"]);
     assert_eq!(counts, (&json!(4), &json!(3)));
+    assert_eq!(lines[1]["asked"], json!(0));
 }
 
 // Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.

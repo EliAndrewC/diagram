@@ -40,14 +40,17 @@
 //
 // WHAT THE CACHE HOLDS (S2033): [`LIMIT`], past which it drops the entry whose file is oldest. A read leaves that file's time as it was, so
 // a library served all day went a day after its compile, before one nobody had asked for since. So promotion, before its server reads the
-// files' times, gives each entry read since it was written the time of that read ([`used`]).
+// files' times, gives each entry read since it was written the time of that read ([`used`]), and once more as its run ends.
+//
+// WHAT THE CACHE MAY HAVE DROPPED (S2045): it names no crate it holds, but it drops the longest unread first, so nothing read later than
+// the oldest entry it still has is gone. `fill.rs` asks it again for each library last asked for before that ([`edge`]).
 //
 // Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::sync::OnceLock;
-use std::time::SystemTime;
+use std::time::{Duration, SystemTime};
 
 use l7r_gate_rustc_base::why::SERVED;
 use l7r_os::tempdir::TempDir;
@@ -82,6 +85,13 @@ const IDLE: &str = "1800";
 // The size the cache is kept to, in sccache's words. Its own default, 10 GiB, was full with 21 hours of entries; the busiest hour stored
 // 766 MB, so this holds a day of such hours (2026-12-26, with 41 GB free on the disk).
 const LIMIT: &str = "20G";
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+// The bytes past which the cache may have begun to drop: nine tenths of [`LIMIT`] (GUESS), more than any one build stores.
+const FULL: u64 = 18 << 30;
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+// How long before its turn to be dropped an entry of a full cache is asked for again: past the longest run (GUESS), since a server
+// started before the asking goes on dropping by the older times.
+const AHEAD: Duration = Duration::from_secs(2 * 3600);
 
 // A run's use of the shared cache: none; or a task's, or promotion's.
 #[derive(Default)]
@@ -107,24 +117,42 @@ struct Server {
     began: SystemTime,
 }
 
-// Each entry of the cache at `dir` read since its file's time given the time of that read; an entry gone meanwhile is passed over. The
-// system keeps a file's first read after its time, and one a day after that, which is enough for a cache of more than a day.
-fn used(dir: &Path) {
+// The entries of the cache at `dir`, each with its size, its last read and its file's time; an entry gone meanwhile is passed over.
+fn entries(dir: &Path) -> impl Iterator<Item = (PathBuf, u64, SystemTime, SystemTime)> {
     let within = |dir: PathBuf| std::fs::read_dir(dir).into_iter().flatten().flatten();
     // an entry stands two directories down, by the first two letters of its key
-    let entries = within(dir.to_owned())
-        .flat_map(|d| within(d.path()))
-        .flat_map(|d| within(d.path()));
-    for entry in entries {
-        let times = entry
-            .metadata()
-            .and_then(|m| Ok((m.accessed()?, m.modified()?)));
-        match times {
-            Ok((read, written)) if read > written => {
-                let _ = std::fs::File::open(entry.path()).and_then(|f| f.set_modified(read));
-            }
-            _ => {}
+    within(dir.to_owned())
+        .flat_map(move |d| within(d.path()))
+        .flat_map(move |d| within(d.path()))
+        .filter_map(|e| {
+            let m = e.metadata().ok()?;
+            Some((e.path(), m.len(), m.accessed().ok()?, m.modified().ok()?))
+        })
+}
+
+// Each entry of the cache at `dir` read since its file's time given the time of that read. The system keeps a file's first read after
+// its time, and one a day after that, which is enough for a cache of more than a day.
+fn used(dir: &Path) {
+    for (entry, _, read, written) in entries(dir) {
+        if read > written {
+            let _ = std::fs::File::open(entry).and_then(|f| f.set_modified(read));
         }
+    }
+}
+
+// The time before which a crate last asked of the cache at `dir` may be gone from it: its oldest entry's, and [`AHEAD`] more once it holds
+// `full` bytes. An empty cache has nothing, so now.
+fn edge(dir: &Path, full: u64) -> SystemTime {
+    let (mut size, mut oldest) = (0, None);
+    for (_, len, read, written) in entries(dir) {
+        let last = read.max(written);
+        size += len;
+        oldest = Some(oldest.map_or(last, |o: SystemTime| o.min(last)));
+    }
+    match oldest {
+        None => SystemTime::now(),
+        Some(oldest) if size >= full => oldest + AHEAD,
+        Some(oldest) => oldest,
     }
 }
 
@@ -267,7 +295,14 @@ impl Shared {
         server.as_ref().map(|s| s.began)
     }
 
-    // The run's end: its server stopped and its counts written. Nothing where no build asked.
+    // The time before which a library promotion last asked for may be gone from the cache ([`edge`]); none for a run [`Self::filling`]
+    // answers none for.
+    pub(super) fn edge(&self) -> Option<SystemTime> {
+        let cache = self.cache.as_ref().filter(|c| c.promotion)?;
+        Some(edge(&cache.dir, FULL))
+    }
+
+    // The run's end: its server stopped and its counts written, and what promotion read marked as read. Nothing where no build asked.
     pub(super) fn ended(&self, world: &World) {
         let Some(cache) = &self.cache else { return };
         let Some(Some(server)) = cache.server.get() else {
@@ -275,6 +310,9 @@ impl Shared {
         };
         let said = cache.ask(server, &["--show-stats", "--stats-format", "json"]);
         cache.ask(server, &["--stop-server"]);
+        if cache.promotion {
+            used(&cache.dir);
+        }
         let (hits, misses) = counts(&said.stdout);
         let fields = [("hits", hits), ("misses", misses)];
         let fields = fields.map(|(k, n)| (k.to_owned(), json!(n)));

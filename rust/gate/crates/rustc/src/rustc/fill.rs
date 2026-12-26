@@ -14,6 +14,11 @@
 // ITS COUNT, on its `Phase` line ([`STEP`]): `libraries`, the commit's own, and `standing`, those of them that went into the cache as they
 // were compiled, now or before. [`BOOK`] keeps each one's file and time in the target directory; a library compiled again past the cache
 // has another time and so stands no longer.
+//
+// ONE THE CACHE MAY HAVE DROPPED IS ASKED FOR AGAIN (S2045; `asked` on the line). The book says what went in and not what is still there, and a
+// library nobody asked for since is dropped in time (42 h at 20 GiB, by the mean hour). The cache cannot be asked for a crate by name; a compile is the
+// question. So the file of each library as old as the cache's oldest entry is taken away, and cargo makes it again: served where it
+// stands, which counts as a read and keeps it, or compiled and stored where it is gone.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -43,6 +48,10 @@ pub(super) fn filled(world: &World) -> String {
     let book = world.target.join(BOOK);
     let text = std::fs::read_to_string(&book).unwrap_or_default();
     let had: BTreeMap<String, String> = serde_json::from_str(&text).unwrap_or_default();
+    let asked = world
+        .shared
+        .edge()
+        .map_or(0, |edge| asked_again(&had, edge));
     let (mut libraries, mut red) = (BTreeMap::new(), 0);
     for group in all.chunk_by(|a, b| a.0 == b.0) {
         let group: Vec<&Path> = group.iter().map(|(_, m)| m.as_path()).collect();
@@ -55,7 +64,11 @@ pub(super) fn filled(world: &World) -> String {
     libraries.retain(|at, time| had.get(at) == Some(time) || *time >= since_then);
     let _ = std::fs::write(&book, json!(libraries).to_string());
     let standing = libraries.len();
-    let fields = [("libraries", count), ("standing", standing)];
+    let fields = [
+        ("libraries", count),
+        ("standing", standing),
+        ("asked", asked),
+    ];
     let fields = fields.map(|(k, n)| (k.to_owned(), json!(n)));
     let ran = (since, i32::from(red > 0));
     phase::wrote_with(world, STEP, ran, fields.into_iter().collect());
@@ -64,6 +77,21 @@ pub(super) fn filled(world: &World) -> String {
         n => format!("; {n} of the crates' families did not compile whole, which fails nothing"),
     };
     format!("rust-checks: {standing} of the {count} libraries stand in the compiler cache{short}\n")
+}
+
+// The libraries of the book `had` made before `edge` and not again since taken away, so that cargo makes them again: how many.
+fn asked_again(had: &BTreeMap<String, String>, edge: SystemTime) -> usize {
+    let edge = stamp(edge);
+    let old = had.iter().filter(|(at, time)| {
+        **time < edge && made(at).as_ref() == Some(time) && std::fs::remove_file(at).is_ok()
+    });
+    old.count()
+}
+
+// The time of the library's file `at`, as the book holds it.
+fn made(at: &str) -> Option<String> {
+    let time = std::fs::metadata(at).and_then(|m| m.modified()).ok()?;
+    Some(stamp(time))
 }
 
 // One family's libraries built in one cargo call, its `build` line naming its crates: cargo's exit, and each library's file with its time.
@@ -94,8 +122,8 @@ fn libraries(stdout: &str) -> BTreeMap<String, String> {
         .filter(|v| v["target"]["kind"][0] == "lib" && ours(&v["package_id"]))
         .filter_map(|v| {
             let at = v["filenames"][0].as_str()?.to_owned();
-            let time = std::fs::metadata(&at).and_then(|m| m.modified()).ok()?;
-            Some((at, stamp(time)))
+            let time = made(&at)?;
+            Some((at, time))
         })
         .collect()
 }

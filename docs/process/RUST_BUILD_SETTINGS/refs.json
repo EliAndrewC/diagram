@@ -30,6 +30,14 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "scripts/gates/l7r-gate.sh",
       "citation": "# PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -192,7 +200,15 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S2033"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S2045"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -316,7 +332,15 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S2033"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S2045"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
@@ -1289,6 +1313,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2033-cache-misses/results.md",
       "name": "S2033"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2045-asked-again/results.md",
+      "name": "S2045"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",

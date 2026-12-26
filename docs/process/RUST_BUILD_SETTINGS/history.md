@@ -209,3 +209,16 @@
 - **Taken**: `unchanged_from_cache` with a limit of its own, and promotion giving each entry the time it was last read before the cache looks.
 - **Measurements**: `measurements/2026-12-26/standalone-s2033-cache-misses/results.md`.
 - **Reopens**: a library on `develop` missed by a tree whose code has this, or less than 20 GB free on the cache's disk.
+
+## Promotion asks again for what the cache may have dropped (2026-12-26, S2045)
+
+- **Weighed**: how promotion knows that a library still stands in the cache. It went by a book of its own, which says what went in and not what is there. The cache
+  cannot be asked for a crate by name: only a log names one, and with a log on the compile is the server's (S2005).
+- **Rejected**: such a library only counted as not standing: the line would be true, and every builder's tree would still compile it.
+- **Rejected**: every library asked for at each promotion: 108 of them, and what is built on them, for the few that are old.
+- **Taken**: `unchanged_from_cache` stands as it is. The cache drops what was read longest ago, so a library last asked for before its oldest entry may be gone:
+  its file is taken away, and cargo's next compile asks. In a cache nine tenths full (a GUESS) that is done two hours ahead of its turn (a GUESS), for
+  a server that began before the asking still drops by the older times.
+- **Measurements**: `measurements/2026-12-26/standalone-s2045-asked-again/results.md`.
+- **Reopens**: a library on `develop` missed by a tree while promotion's line counts all as standing, or a promotion that asks again for most of the libraries
+  more than once a day.
