@@ -14,6 +14,8 @@ use super::{map_mut, resolved, text};
 use l7r_os::plan_text::blocks;
 use l7r_records::features::lookup;
 
+mod own;
+
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.dead_hold_dropped
 // A plan review returns in about 1 to 4 minutes; past half an hour its hold is dead.
 const HOLD_MAX_S: f64 = 1800.0;
@@ -31,9 +33,9 @@ static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
     )
 });
 static WRITE: LazyLock<Regex> = LazyLock::new(|| {
-    // a redirect into plan.md or a rolled-over part, `plan/<n>.md`
+    // a redirect into plan.md, a rolled-over part, `plan/<n>.md`, or a task's own file
     re(
-        r#"open\([^)]*['"][wa]['"]|write_text|\bsed\s+(?:-\S+\s+)*-i|>\s*['"]?\S*plan(?:\.md|/\S+\.md)|\btee\b"#,
+        r#"open\([^)]*['"][wa]['"]|write_text|\bsed\s+(?:-\S+\s+)*-i|>\s*['"]?\S*(?:plan(?:\.md|/\S+\.md)|[ST]\d+[a-z]?\.md)|\btee\b"#,
     )
 });
 // A blocks bundle's key comment, `<!-- block "<the heading as plan.md holds it>" sha256 <hex> -->`. The heading is not escaped, since a
@@ -69,8 +71,8 @@ pub fn hold(state: &mut Value, tid: &str, prompt: &str, now: f64, root: Option<&
     };
     let bundle = m.get(1).map_or("", |g| g.as_str()).to_owned();
     let feature = m.get(2).map_or("", |g| g.as_str()).to_owned();
-    let task = m.get(3).map(|g| g.as_str().to_owned());
-    let keys: Vec<String> = if task.is_some() {
+    let task = m.get(3).map_or("", |g| g.as_str());
+    let keys: Vec<String> = if !task.is_empty() {
         Vec::new()
     } else {
         let text =
@@ -81,9 +83,14 @@ pub fn hold(state: &mut Value, tid: &str, prompt: &str, now: f64, root: Option<&
             .map(|c| c[1].to_owned())
             .collect()
     };
-    let mut h = json!({"feature": feature, "task": task.unwrap_or_default(), "blocks": keys, "t": now, "state": "pending"});
+    let mut h =
+        json!({"feature": feature, "task": task, "blocks": keys, "t": now, "state": "pending"});
     if let Some(r) = built_from(&bundle).or_else(|| root.map(Path::to_path_buf)) {
         h["root"] = json!(r.to_string_lossy());
+        let own = own::found(&r, &feature, task, &keys);
+        if !own.is_empty() {
+            h["own"] = json!(own);
+        }
     }
     map_mut(state, "plan_holds").insert(tid.to_owned(), h);
 }
@@ -177,14 +184,64 @@ fn finished(h: &Value) -> bool {
     !at.is_empty() && super::load(Path::new(at)).get("finished") == Some(&Value::Bool(true))
 }
 
-// What a write is judged against: the hold's plan as `root` holds it, and each place its text stands there (each held block, or each place
-// a held task's section stands), or None where it holds none. Each place by itself, because a task's own headings may stand apart in the
-// plan, and then the section joined as `task_sections` reads it stands nowhere in it: a Write of the plan unchanged would be refused, and
-// an Edit running into a place past the first would go unseen.
-fn held(root: &Path, h: &Value) -> Option<(String, Vec<(usize, usize)>)> {
-    let body = std::fs::read_to_string(plan_of(root, h)).ok()?;
-    let spans = places(&body, h);
-    (!spans.is_empty()).then_some((body, spans))
+// One file a hold's text stands in: its text, and each place the held text has there (each held block, or each place a held task's section
+// stands). Each place by itself, because a task's own headings may stand apart in the plan, and then the section joined as
+// `task_sections` reads it stands nowhere in it: a Write of the plan unchanged would be refused, and an Edit running into a place past the
+// first would go unseen.
+struct Stand {
+    path: PathBuf,
+    body: String,
+    spans: Vec<(usize, usize)>,
+    // a task's own file, not the plan's
+    own: bool,
+}
+
+impl Stand {
+    fn texts(&self) -> Vec<&str> {
+        let spans = self.spans.iter();
+        spans.map(|&(a, b)| &self.body[a..b]).collect()
+    }
+
+    // The file as a message names it, from `root`.
+    fn named(&self, root: &Path) -> String {
+        let rel = self.path.strip_prefix(root).unwrap_or(&self.path);
+        rel.display().to_string()
+    }
+}
+
+// What a write is judged against, and written back to: the files of `root` that hold `h`'s text stands in, the plan's first where any of
+// it stands there. A task's own file that is gone holds no place.
+fn stands(root: &Path, h: &Value) -> Vec<Stand> {
+    let files = own::files(h);
+    let in_plan = files.is_empty() || held_keys(h).any(|k| !own::has(h, k));
+    let plan = in_plan.then(|| plan_of(root, h)).and_then(|path| {
+        let body = std::fs::read_to_string(&path).ok()?;
+        let spans = places(&body, h);
+        Some(Stand {
+            path,
+            body,
+            spans,
+            own: false,
+        })
+    });
+    let own = files.into_iter().map(|rel| {
+        let path = root.join(rel);
+        let body = std::fs::read_to_string(&path).unwrap_or_default();
+        let spans = own::places(rel, &body, h);
+        Stand {
+            path,
+            body,
+            spans,
+            own: true,
+        }
+    });
+    plan.into_iter().chain(own).collect()
+}
+
+// The keys of the blocks a hold holds; none for a task's.
+fn held_keys(h: &Value) -> impl Iterator<Item = &str> {
+    let keys = h.get("blocks").and_then(Value::as_array);
+    keys.into_iter().flatten().filter_map(Value::as_str)
 }
 
 // The file of `root`'s plan a hold's text stands in: plan.md, or the rolled-over part holding a place of it (a section moved to `plan/` is
@@ -279,18 +336,14 @@ pub fn snapshot(state: &mut Value, root: Option<&Path>, now: f64) {
     }
 }
 
-// The places a hold's text stands in `body`, as byte spans in document order: each place a held task's section stands
+// The places a hold's text stands in the plan's `body`, as byte spans in document order: each place a held task's section stands
 // (`plan_text::section_places`, its own headings' spans with adjacent ones joined), or each held block.
 fn places(body: &str, h: &Value) -> Vec<(usize, usize)> {
     let task = text(h, "task");
     if !task.is_empty() {
         return l7r_os::plan_text::section_places(body, task);
     }
-    let want: Vec<&str> = h
-        .get("blocks")
-        .and_then(Value::as_array)
-        .map(|a| a.iter().filter_map(Value::as_str).collect())
-        .unwrap_or_default();
+    let want: Vec<&str> = held_keys(h).filter(|k| !own::has(h, k)).collect();
     blocks(body)
         .into_iter()
         .filter(|(k, ..)| want.contains(&k.as_str()))
@@ -298,15 +351,11 @@ fn places(body: &str, h: &Value) -> Vec<(usize, usize)> {
         .collect()
 }
 
-// What the write-back keeps of a hold: one text for each place it stands, the places a write is judged against ([`held`]).
+// What the write-back keeps of a hold: one text for each place it stands, the places a write is judged against ([`stands`]).
 fn held_places(root: &Path, h: &Value) -> Vec<String> {
-    let Ok(body) = std::fs::read_to_string(plan_of(root, h)) else {
-        return Vec::new();
-    };
-    places(&body, h)
-        .into_iter()
-        .map(|(a, b)| body[a..b].to_owned())
-        .collect()
+    let all = stands(root, h);
+    let texts = all.iter().flat_map(Stand::texts);
+    texts.map(str::to_owned).collect()
 }
 
 fn set_of(snaps: &Value) -> BTreeSet<String> {
@@ -343,15 +392,12 @@ fn head_of(place: &str) -> String {
         .collect()
 }
 
-// Where each place held when the call began stands now: the same place by order where the plan holds as many, else the place its heading
+// Where each place held when the call began stands among the places `now`: the same place by order where the plan holds as many, else the place its heading
 // heads - never one whose old text holds a place's heading past its own first line, since writing it back would stand that text twice. That
 // happens where a held heading is gone, which leaves the text under it in another place or outside the section, and where a snapshot holds
 // a split section joined.
-fn paired(body: &str, now: &[(usize, usize)], before: &[String]) -> Vec<Option<usize>> {
-    let heads: Vec<&str> = now
-        .iter()
-        .map(|(a, b)| body[*a..*b].lines().next().unwrap_or(""))
-        .collect();
+fn paired(now: &[&str], before: &[String]) -> Vec<Option<usize>> {
+    let heads: Vec<&str> = now.iter().map(|t| t.lines().next().unwrap_or("")).collect();
     let twice = |old: &str, at: usize| {
         let first = old.lines().next().unwrap_or("");
         (0..now.len()).any(|i| {
@@ -381,20 +427,38 @@ fn paired(body: &str, now: &[(usize, usize)], before: &[String]) -> Vec<Option<u
     out
 }
 
+// Writes each of the files `all` whose places are to read otherwise, `fixed` the text of every place in order; whether each was written.
+// None where one could not be.
+fn put_back(all: &[Stand], fixed: &[&str]) -> Option<Vec<bool>> {
+    let mut rest = fixed;
+    let mut written = Vec::with_capacity(all.len());
+    for s in all {
+        let (mine, after) = rest.split_at(s.spans.len());
+        rest = after;
+        let changed = s.texts() != mine;
+        if changed {
+            let mut body = s.body.clone();
+            for (&(a, b), new) in s.spans.iter().zip(mine).rev() {
+                body.replace_range(a..b, new);
+            }
+            std::fs::write(&s.path, body).ok()?;
+        }
+        written.push(changed);
+    }
+    Some(written)
+}
+
 // Writes back each held place a call changed, and says which it wrote back. One it could not find, or a place new since the call began, it
 // names, and a call that restored nothing says so, so that the answer never claims a restore that was not made.
 fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
-    // the file the held text stands in, plan.md or a rolled-over part, named as it is
-    let plan = plan_of(root, h);
-    let file = plan
-        .strip_prefix(root)
-        .unwrap_or(&plan)
-        .display()
-        .to_string();
-    let body = std::fs::read_to_string(&plan).ok()?;
-    let now = places(&body, h);
-    let pairs = paired(&body, &now, before);
-    let mut changed: Vec<(usize, usize, &str)> = Vec::new();
+    let all = stands(root, h);
+    if all.is_empty() {
+        return None;
+    }
+    let now: Vec<&str> = all.iter().flat_map(Stand::texts).collect();
+    let pairs = paired(&now, before);
+    // each place now, its text put back where the call changed it
+    let mut fixed = now.clone();
     let mut restored = Vec::new();
     let mut missed = Vec::new();
     let whole = if text(h, "task").is_empty() {
@@ -404,33 +468,34 @@ fn write_back(root: &Path, h: &Value, before: &[String]) -> Option<String> {
     };
     for (old, at) in before.iter().zip(&pairs) {
         match at {
-            Some(i) if body[now[*i].0..now[*i].1] != **old => {
-                changed.push((now[*i].0, now[*i].1, old));
+            Some(i) if now[*i] != old => {
+                fixed[*i] = old;
                 restored.push(format!("`{}`", head_of(old)));
             }
             Some(_) => {}
             None => missed.push(format!("`{}` (gone from {whole})", head_of(old))),
         }
     }
-    for (i, (a, b)) in now.iter().enumerate() {
+    for (i, place) in now.iter().enumerate() {
         if !pairs.contains(&Some(i)) {
             missed.push(format!(
                 "`{}` (new to {whole} since the call began)",
-                head_of(&body[*a..*b])
+                head_of(place)
             ));
         }
     }
-    if !changed.is_empty() {
-        let mut fixed = body.clone();
-        changed.sort_by_key(|c| std::cmp::Reverse(c.0));
-        for (a, b, old) in &changed {
-            fixed.replace_range(*a..*b, old);
-        }
-        std::fs::write(&plan, fixed).ok()?;
-    }
+    let written = put_back(&all, &fixed)?;
+    // each file, named as it is: those written, or all where a place is missed, since it may be any one's
+    let named = all.iter().zip(written);
+    let names: Vec<String> = named
+        .filter(|(_, wrote)| *wrote || !missed.is_empty())
+        .map(|(s, _)| s.named(root))
+        .collect();
+    let file = names.join(", ");
     let by_hand = format!(
-        "put it back by hand (`git -C {} diff -- {file}` shows the change) or `make plan-verdict` refuses the review's verdict as changed (451 T80)",
-        root.display()
+        "put it back by hand (`git -C {} diff -- {}` shows the change) or `make plan-verdict` refuses the review's verdict as changed (451 T80)",
+        root.display(),
+        names.join(" ")
     );
     let what = if !missed.is_empty() && restored.is_empty() {
         format!(
@@ -576,11 +641,17 @@ fn outside(body: &str, spans: &[(usize, usize)]) -> String {
 }
 
 // Whether a shell command writes the plan through held text: a held heading, a held line of 16 or more bytes, or a quoted string of 12 or
-// more characters that held text contains; with `rest` (the plan outside the held text), only one that `rest` does not hold too.
-fn bash_hits(cmd: &str, feature: &str, texts: &[String], rest: Option<&str>) -> bool {
-    // plan.md, or a rolled-over part under `plan/`
-    let plan = cmd.contains("plan.md") || cmd.contains("/plan/");
-    if !(plan && cmd.contains(feature) && WRITE.is_match(cmd).unwrap_or(false)) {
+// more characters that held text contains; with `rest` (the file outside the held text), only one that `rest` does not hold too.
+fn bash_hits(cmd: &str, feature: &str, s: &Stand, rest: Option<&str>) -> bool {
+    let texts = s.texts();
+    // a task's own file by its name, which no other file has; else plan.md, or a rolled-over part under `plan/`
+    let named = if s.own {
+        let name = s.path.file_name().unwrap_or_default();
+        cmd.contains(&*name.to_string_lossy())
+    } else {
+        (cmd.contains("plan.md") || cmd.contains("/plan/")) && cmd.contains(feature)
+    };
+    if !(named && WRITE.is_match(cmd).unwrap_or(false)) {
         return false;
     }
     let held_only = |s: &str| rest.is_none_or(|r| !r.contains(s));
@@ -610,6 +681,43 @@ fn bash_hits(cmd: &str, feature: &str, texts: &[String], rest: Option<&str>) -> 
             .any(|q| held_only(q) && texts.iter().any(|t| t.contains(q)))
 }
 
+// Whether the write `ti` by `tool`, called in `root`, would change what hold `h` holds in the file `s`.
+fn hits(h: &Value, s: &Stand, root: &Path, tool: &str, ti: &Value, now: f64) -> bool {
+    if s.spans.is_empty() {
+        return false;
+    }
+    if matches!(tool, "Edit" | "Write" | "MultiEdit")
+        && resolved(Path::new(text(ti, "file_path"))) == resolved(&s.path)
+    {
+        if tool == "Write" {
+            let content = text(ti, "content");
+            s.texts().iter().any(|t| !content.contains(t))
+        } else {
+            edit_hits(&s.body, &s.spans, text(ti, "old_string"))
+        }
+    } else if tool == "Bash" && reaches(h, root) {
+        // A shell write from another tree the hold does not judge, as no write-back runs there either: by a relative path it writes
+        // that tree's own plan. One that names the held plan by its absolute path passes, and is written back only at the end of a
+        // later call in the held tree, if one ends while the hold lives. That is accepted because it is rare, and its cost at worst is
+        // a verdict `make plan-verdict` refuses.
+        //
+        // A live hold's foreground call is written back when it ends (`snapshot` keeps live holds alone; `restore` runs on its
+        // PostToolUse or PostToolUseFailure), so for it only text standing in the held section alone names a write there: by text every
+        // section shares, a write to another section would be refused. A pending hold has no write-back behind it, and a background
+        // call's own end comes before its writes, so shared text still refuses both.
+        //
+        // A foreground call moved to the background at its timeout gets its one PostToolUse at the move, so what it writes after that,
+        // or what a writer it detaches writes after the shell returns, is written back only at a later call's end, if one comes while
+        // the hold lives. That too is accepted: the cost at worst is a verdict `make plan-verdict` refuses as changed while reviewed,
+        // and the review run again.
+        let rest =
+            (live(h, now) && !l7r_base::wait::background(ti)).then(|| outside(&s.body, &s.spans));
+        bash_hits(text(ti, "command"), text(h, "feature"), s, rest.as_deref())
+    } else {
+        false
+    }
+}
+
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.plan_text_held
 // Why this write is refused while a plan review holds what it would change, or "". A dead hold is skipped, as `purge` would have dropped
 // it.
@@ -617,66 +725,29 @@ pub fn refusal(state: &Value, root: Option<&Path>, tool: &str, ti: &Value, now: 
     let Some(root) = root else {
         return String::new();
     };
-    for h in state
-        .get("plan_holds")
-        .and_then(Value::as_object)
-        .map(|m| m.values().cloned().collect::<Vec<_>>())
-        .unwrap_or_default()
-    {
+    let holds = state.get("plan_holds").and_then(Value::as_object);
+    for h in holds.into_iter().flat_map(Map::values) {
+        if dead(h, now) {
+            continue;
+        }
         // an Edit or Write is judged against the plan of the tree the hold was taken in, wherever the call runs: an edit of another tree's
         // plan voids no verdict, and one of the held plan by its absolute path does
-        let tree = taken_in(&h).unwrap_or_else(|| root.to_path_buf());
-        // the file its text stands in, plan.md or a rolled-over part
-        let plan = plan_of(&tree, &h);
-        let Some((body, spans)) = held(&tree, &h).filter(|_| !dead(&h, now)) else {
-            continue;
-        };
-        let texts: Vec<String> = spans.iter().map(|&(a, b)| body[a..b].to_owned()).collect();
-        let hit = if matches!(tool, "Edit" | "Write" | "MultiEdit")
-            && resolved(Path::new(text(ti, "file_path"))) == resolved(&plan)
-        {
-            if tool == "Write" {
-                let content = text(ti, "content");
-                texts.iter().any(|t| !content.contains(t.as_str()))
-            } else {
-                edit_hits(&body, &spans, text(ti, "old_string"))
-            }
-        } else if tool == "Bash" && reaches(&h, root) {
-            // A shell write from another tree the hold does not judge, as no write-back runs there either: by a relative path it writes
-            // that tree's own plan. One that names the held plan by its absolute path passes, and is written back only at the end of a
-            // later call in the held tree, if one ends while the hold lives. That is accepted because it is rare, and its cost at worst is
-            // a verdict `make plan-verdict` refuses.
-            //
-            // A live hold's foreground call is written back when it ends (`snapshot` keeps live holds alone; `restore` runs on its
-            // PostToolUse or PostToolUseFailure), so for it only text standing in the held section alone names a write there: by text every
-            // section shares, a write to another section would be refused. A pending hold has no write-back behind it, and a background
-            // call's own end comes before its writes, so shared text still refuses both.
-            //
-            // A foreground call moved to the background at its timeout gets its one PostToolUse at the move, so what it writes after that,
-            // or what a writer it detaches writes after the shell returns, is written back only at a later call's end, if one comes while
-            // the hold lives. That too is accepted: the cost at worst is a verdict `make plan-verdict` refuses as changed while reviewed,
-            // and the review run again.
-            let rest =
-                (live(&h, now) && !l7r_base::wait::background(ti)).then(|| outside(&body, &spans));
-            bash_hits(
-                text(ti, "command"),
-                text(&h, "feature"),
-                &texts,
-                rest.as_deref(),
-            )
-        } else {
-            false
-        };
-        if hit {
-            let who = if text(&h, "aid").is_empty() {
+        let tree = taken_in(h).unwrap_or_else(|| root.to_path_buf());
+        let all = stands(&tree, h);
+        if let Some(s) = all.iter().find(|s| hits(h, s, root, tool, ti, now)) {
+            let who = if text(h, "aid").is_empty() {
                 "a dispatch not yet launched".to_owned()
             } else {
-                format!("agent {}", text(&h, "aid"))
+                format!("agent {}", text(h, "aid"))
+            };
+            let place = if s.own {
+                s.named(&tree)
+            } else {
+                format!("feature {}'s plan.md", text(h, "feature"))
             };
             return format!(
-                "the plan review of {} in feature {}'s plan.md is running ({who}) - an edit now voids its verdict; wait for it to return (feature 385 T85)",
-                describe(&h),
-                text(&h, "feature")
+                "the plan review of {} in {place} is running ({who}) - an edit now voids its verdict; wait for it to return (feature 385 T85)",
+                describe(h)
             );
         }
     }

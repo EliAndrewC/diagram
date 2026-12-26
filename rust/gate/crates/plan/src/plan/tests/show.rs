@@ -405,6 +405,13 @@ fn a_standalone_task_s_section_is_its_file_s() {
     assert!(got.stdout.contains("### S2 (the bath)"), "{}", got.stdout);
     assert!(got.stdout.contains("### S2 Approach"), "{}", got.stdout);
     assert!(!got.stdout.contains("S3"), "{}", got.stdout);
+    // an unfilled stub is shown where it stands, in that file
+    let stub = super::super::template::stubs("S3")[0].clone();
+    let text = format!("---\nid: S3\ntitle: the gate\ntype: Hook\n---\n\n{stub}");
+    std::fs::write(home.join("S3.md"), text).unwrap();
+    let unfilled = run(&root, &["section", "standalone", "S3"]).stdout;
+    let place = "==> its stub, specs/open/standalone-tasks/S3.md:7 (";
+    assert!(unfilled.contains(place), "{unfilled}");
     let none = run(&root, &["section", "standalone", "S9"]);
     assert!(!none.stdout.contains("### S"), "{}", none.stdout);
 }

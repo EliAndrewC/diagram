@@ -410,19 +410,26 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
     super::questions::shown(&l7r_records::features::lookup::place_of(dir).0, &out)
 }
 
-// `task`'s unfilled stub as it stands in plan.md or a rolled-over part, each run of its blocks under the Read that lets the Edit
-// tool fill it, its lines numbered as Read numbers them. A builder told only that a stub stands there would look for it in the
+// `task`'s unfilled stub as it stands in plan.md, a rolled-over part or the task's own file, each run of its blocks under
+// the Read that lets the Edit tool fill it, its lines numbered as Read numbers them. Its question lists are left to [`show`], which prints
+// them answered or not. A builder told only that a stub stands there would look for it in the
 // plan, which the builder's guard refuses.
 fn stub_lines(dir: &Path, task: &str) -> String {
     let home = l7r_records::features::lookup::place_of(dir).1;
     let mut out = String::new();
-    for file in l7r_records::features::archive::plan_parts::files(dir) {
+    // a task that is a file of its own has its stub there
+    let own = l7r_records::features::task_view::file_of(dir, task).filter(|(_, open)| *open);
+    let files = l7r_records::features::archive::plan_parts::files(dir);
+    for file in files.into_iter().chain(own.map(|(file, _)| file)) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let name = file.strip_prefix(dir).unwrap_or(&file).display();
         // the bytes of each run of the task's blocks
         let mut runs: Vec<std::ops::Range<usize>> = Vec::new();
         for (key, block, at) in blocks(&text) {
-            if key == "preamble" || !super::template::stub_block(task, &block) {
+            if key == "preamble"
+                || super::questions::holds_any(&block)
+                || !super::template::stub_block(task, &block)
+            {
                 continue;
             }
             match runs.last_mut().filter(|run| run.end == at) {

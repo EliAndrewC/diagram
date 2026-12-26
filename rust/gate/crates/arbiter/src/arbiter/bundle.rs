@@ -10,6 +10,7 @@ use l7r_check_rounds::checks::arbiter as core;
 use l7r_check_rounds::checks::reply;
 use l7r_check_rounds::checks::rounds::subject_of_path;
 use l7r_check_rounds::checks::{load, state_path, store::load_all};
+use l7r_records::features::task_view;
 use l7r_text::env::Rooted;
 use l7r_text::py_text::split;
 use serde_json::{Map, Value};
@@ -266,7 +267,13 @@ fn with_plan(
 ) {
     let (plan_parts, plan) = plan_rounds(d, task);
     parts.extend(plan_parts);
-    if files.is_empty() && plan.is_file() {
+    if !files.is_empty() {
+        return;
+    }
+    if let Some((own, _)) = task.and_then(|t| task_view::file_of(d, t)) {
+        // the plan of a task that is a file of its own is that file, open or finished
+        files.push(relative(&own, root));
+    } else if plan.is_file() {
         // plan.md and each rolled-over part it lists, so that the edits shown are those to any part of the plan
         let whole = l7r_records::features::archive::plan_parts::files(d);
         files.extend(whole.iter().map(|f| relative(f, root)));

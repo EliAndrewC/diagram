@@ -1184,6 +1184,10 @@
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/gate/crates/arbiter/src/arbiter/bundle/tests.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
     {

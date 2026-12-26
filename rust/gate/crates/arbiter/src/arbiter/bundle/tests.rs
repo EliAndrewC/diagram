@@ -585,3 +585,32 @@ fn a_staged_edit_and_an_unstaged_one_are_both_in_the_edits_between_rounds() {
         assert!(edits.contains(line), "{line}\n{edits}");
     }
 }
+
+// The edits a capped plan review's bundle shows are those of the file its task's section stands in. Would catch a bundle that looks in
+// plan.md alone: a standalone task's had no edits, its home having no plan.md, and a feature's task file showed the plan's.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped: the capped round is ruled on with its own task's edits.
+#[test]
+fn a_plan_review_shows_the_edits_of_its_tasks_own_file() {
+    let root = scratch("arbiter-bundle-own");
+    let task = |id: &str| format!("---\nid: {id}\ntitle: t\ntype: Hook\n---\n\nwhy\n");
+    let home = "specs/open/standalone-tasks";
+    let feature = "specs/open/features/483-p";
+    for d in [home.to_owned(), format!("{feature}/tasks/closed")] {
+        std::fs::create_dir_all(root.join(d)).unwrap();
+    }
+    put(&root, &format!("{home}/S7.md"), &task("S7"));
+    put(&root, &format!("{feature}/plan.md"), "# plan\n");
+    let done = format!("{feature}/tasks/closed/F483.T02.md");
+    put(&root, &done, &task("F483.T02"));
+    let shown = |d: &str, task: Option<&str>, given: &[&str]| {
+        let mut files: Vec<String> = given.iter().map(|f| (*f).to_owned()).collect();
+        with_plan(&root, &root.join(d), task, &mut Vec::new(), &mut files);
+        files
+    };
+    assert_eq!(shown(home, Some("S7"), &[]), [format!("{home}/S7.md")]);
+    assert_eq!(shown(feature, Some("T02"), &[]), [done]);
+    // a task that is a section of the plan, and files the session named itself
+    let plan = [format!("{feature}/plan.md")];
+    assert_eq!(shown(feature, Some("T01"), &[]), plan);
+    assert_eq!(shown(home, Some("S7"), &["a.md"]), ["a.md"]);
+}

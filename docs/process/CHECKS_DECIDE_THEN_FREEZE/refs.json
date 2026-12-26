@@ -193,6 +193,7 @@
     "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/planhold.rs",
+    "rust/guard/shared/check_rounds/src/checks/planhold/own/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/planhold/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs",
@@ -614,6 +615,14 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/planhold.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/planhold/own/tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/planhold/own/tests.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
     },
     {
