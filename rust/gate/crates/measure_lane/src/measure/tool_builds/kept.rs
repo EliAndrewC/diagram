@@ -1,4 +1,5 @@
-// The kept-build runs a builder saw: each tool result of a transcript carrying the line the launcher prints when it runs a kept build
+// The kept-build runs a builder saw: each tool result of a transcript carrying the line the launcher prints when it runs a kept build,
+// the tree's own commit's or an older one's
 // (`L7R_GATE_KEPT` in `scripts/gates/l7r-gate.sh`), stamped inside the window, with its task (the transcript's first
 // `BUILDER-BRIEF <feature> <tasks>`) and the make its call ran. It is counted once by (stamp, rule, transcript), since a result can
 // repeat the line under a refusal. An EPISODE is one task, one rule and one kept build: each would have cost at least one build.
@@ -12,7 +13,8 @@ use fancy_regex::Regex;
 use l7r_check_rounds::checks::arbiter::epoch_iso;
 use serde_json::Value;
 
-const LINE: &str = r"l7r-gate: (?:l7r-rust is|this command runs) develop's kept build, ([0-9a-f]{10}), without this tree's edits of [^;]*?(?:; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own)? \(489 (T6[56])\)";
+// The line of a kept build that lacks the edits of crates the command only builds on; one of an older commit names it before the comma (499 T78).
+const LINE: &str = r"l7r-gate: (?:l7r-rust is|this command runs) develop's kept build, ([0-9a-f]{10})(?: \(of an older commit [^)]*\))?, without this tree's edits of [^;]*?(?:; L7R_GATE_OWN_BUILD=1 builds and runs the tree's own)? \(489 (T6[56])\)";
 // The line of a build that lacks the tree's edits of the tool's own code too (`tools_kept_any`, the GM's ruling of 2026-12-23), whatever tool.
 const ANY: &str = r"l7r-(?:gate|guard): (?:l7r-(?:gate|rust) is )?a kept build, ([0-9a-f]{10}), (without what) this tree or its base changes";
 const BRIEF: &str = r"BUILDER-BRIEF (\d+|standalone) ([ST]\d+(?:[,+ ][ST]\d+)*)";

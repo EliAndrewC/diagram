@@ -304,6 +304,98 @@ fn a_changed_file_is_labeled_by_its_crate() {
     }
 }
 
+// Catches a guard crate labeled by the folder inside it, or a shared one by the folder that holds them all.
+#[test]
+fn a_guard_file_is_labeled_by_its_crate_shared_or_not() {
+    for (path, want) in [
+        (
+            "rust/guard/command_rules/src/guards/a.rs",
+            "guard:command_rules",
+        ),
+        ("rust/guard/shared/base/src/a.rs", "guard:base"),
+        ("rust/guard/src/main.rs", "guard:src"),
+        ("rust/guard/Cargo.toml", "guard:Cargo.toml"),
+    ] {
+        assert_eq!(crate_of(path).as_deref(), Some(want), "{path}");
+    }
+}
+
+// Catches a command's own crates here out of step with the launcher's, which decide whether it builds: the lists are read from the
+// scripts of this tree.
+#[test]
+fn a_command_s_own_crates_are_those_the_launcher_names() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let read = |rel: &str| std::fs::read_to_string(root.join(rel)).unwrap();
+    let sorted = |crates: &[&str]| {
+        let mut out: Vec<String> = crates.iter().map(|c| (*c).to_owned()).collect();
+        out.sort();
+        out
+    };
+    let command = read("scripts/hooks/lib/tool-command.sh");
+    for (make, arm) in [
+        ("decide", "\"plan decide\""),
+        ("plan-delta", "\"plan delta\""),
+        ("plan-verdict", "\"plan record\""),
+        ("process-refs", "\"check process-idents\""),
+        ("task-time", "\"measure task-time\""),
+        ("task-withdraw", "\"task-withdraw \"*"),
+        ("claims-triage", "\"claims --root\""),
+    ] {
+        let line = command
+            .lines()
+            .find(|l| l.contains(arm) && l.contains(" c="))
+            .unwrap();
+        let named = line
+            .split(" c=")
+            .nth(1)
+            .unwrap()
+            .split(";;")
+            .next()
+            .unwrap();
+        let named: Vec<&str> = named.trim().trim_matches('"').split(' ').collect();
+        assert_eq!(sorted(classify::paper_own(make)), sorted(&named), "{make}");
+    }
+    let gate = read("scripts/gates/l7r-gate.sh");
+    let rust = gate.split("PKG=(-p l7r_gate_rustc").nth(1).unwrap();
+    let rust = rust
+        .split("SOURCES=(")
+        .nth(1)
+        .unwrap()
+        .split("scripts/")
+        .next()
+        .unwrap();
+    let named: Vec<&str> = rust
+        .split("rust/gate/crates/")
+        .skip(1)
+        .map(|c| c.split_whitespace().next().unwrap())
+        .collect();
+    assert_eq!(sorted(&classify::RUST_OWN), sorted(&named));
+}
+
+// Catches a run of an older commit's kept build left uncounted: the launcher names that commit before the comma (499 T78).
+#[test]
+fn a_kept_build_of_an_older_commit_is_counted() {
+    let older = " (of an older commit than this tree's abcdef0123, its own crates the same)";
+    let text = [
+        ("l7r-rust is", "T66", "10:02"),
+        ("this command runs", "T65", "10:03"),
+    ]
+    .map(|(what, rule, at)| {
+        let said = format!("l7r-gate: {what} develop's kept build, 0123456789{older}, without this tree's edits of the crates it builds on (489 {rule})");
+        serde_json::json!({"timestamp": format!("2026-12-20T{at}:00Z"), "message": {"content": [{"type": "tool_result", "tool_use_id": "u1", "content": said}]}}).to_string()
+    })
+    .join("\n");
+    let got: Vec<(String, String)> = kept::runs("a.jsonl", &text, window())
+        .into_iter()
+        .map(|r| (r.rule, r.sha))
+        .collect();
+    let sha = "0123456789".to_owned();
+    assert_eq!(
+        got,
+        [("T66".to_owned(), sha.clone()), ("T65".to_owned(), sha)]
+    );
+}
+
 // The tools' build log: a start then a kept develop build (a, begun 10:00:00), a kept staging build with no start line (s), a's line
 // again (counted once), a build begun at 10:10:00 then kept (late), a start with no stamp, and lines of other kinds.
 const BUILD_LOG: &str =
@@ -472,16 +564,23 @@ fn a_command_s_paths_are_its_crates_what_they_build_on_and_the_workspace() {
             ".cargo/config.toml",
             "rust/Cargo.lock",
             "rust/Cargo.toml",
+            "rust/gate/crates/comments",
             "rust/gate/crates/core",
+            "rust/gate/crates/memory",
             "rust/gate/crates/rustc",
+            "rust/gate/crates/rustc_base",
             "rust/gate/crates/tree",
             "rust/guard/shared/base",
         ]
     );
     let d = leftover::paths(&root, &row('D', None, 0.0));
-    let both =
-        d.contains(&"rust/gate/src".to_owned()) && d.contains(&"rust/gate/crates/plan".to_owned());
-    assert!(both, "{d:?}");
+    for want in [
+        "rust/gate/src",
+        "rust/gate/Cargo.toml",
+        "rust/gate/crates/plan",
+    ] {
+        assert!(d.contains(&want.to_owned()), "{want}: {d:?}");
+    }
 }
 
 // Catches a standalone task's kept-build runs counted under no task.

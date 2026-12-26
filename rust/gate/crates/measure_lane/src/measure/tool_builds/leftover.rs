@@ -6,7 +6,7 @@
 // The kept builds are read from the tools' build log (`~/.cache/l7r-tools/build.log`): each commit it says `is the tools' build`
 // (develop's) or `is kept for the trees that stand there` (staging's). A kept build holds a tree's HEAD where the two commits have
 // the same entries at the command's paths: its own crates, every crate they build on by `path`, the workspace's files and, for row
-// D, the dispatch (`rust/gate/src`). `tools_beside` asks this first, with `git diff --quiet`. Failing that, it also takes a build of
+// D, the dispatch (`rust/gate/src`, `rust/gate/Cargo.toml`). `tools_beside` asks this first, with `git diff --quiet`. Failing that, it also takes a build of
 // an earlier commit whose own crates are the same; the classes here do not count those.
 //
 // Each build falls in one class:
@@ -103,6 +103,7 @@ pub fn paths(root: &Path, row: &Row) -> Vec<String> {
     }
     if row.kind == 'D' {
         out.insert("rust/gate/src".to_owned());
+        out.insert("rust/gate/Cargo.toml".to_owned());
     }
     out.into_iter().collect()
 }
