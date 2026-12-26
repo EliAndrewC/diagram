@@ -21,7 +21,7 @@ rather than an ejection (`lane_base`'s `FIXABLE`). What it reads and what it lea
 `rust/gate/crates/checks/src/checks/spec_paths.rs`.
 
 The guidance says the rule since 2026-12-23 (498 T25): root `CLAUDE.md` and
-`scripts/container/page-session-rules.md`, and the briefs of F520 and F521, which the next research feature's are copied from. The tasks
+`docs/instructions/page-session-rules.md`, and the briefs of F520 and F521, which the next research feature's are copied from. The tasks
 the threshold names are counted from there.
 
 The builders' file lost its line the same day (2026-12-24 UTC): `builder-step-check` refused it, since this check names each reference

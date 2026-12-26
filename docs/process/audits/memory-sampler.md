@@ -17,7 +17,7 @@ covers: MAX_BYTES
 covers: MARGIN_GIB
 covers: KEEP_S
 covers: GAP_S
-covers: rule of scripts/container/builder-brief.md: the memory sampler starts with a handout where none runs
+covers: rule of docs/instructions/builder-brief.md: the memory sampler starts with a handout where none runs
 ---
 
 451 T274 (`rust/gate/crates/measure_sampler/src/measure/sampler.rs`, its report `sampler/report.rs`; asked for by every handout in
@@ -72,4 +72,4 @@ which is where the peaks are); one sampler for the machine (the registry it read
 be outside every clone); `make` or a shell loop a sample (a process a sample, against a read); keeping every file ever written
 (the kept baselines are copied into `docs/records/measurements/` when a decision cites them).
 
-474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.
+474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of docs/instructions/builder-brief.md` covers line.

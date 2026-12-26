@@ -50,7 +50,7 @@ Part 7 of [process-decisions.md](../process-decisions.md), which lists every par
 - `docs/records/measurements/2026-11-27/landing-named-files/` - 451 T294: replayed over 486 landings, refuses exactly T270's. **Adopted**;
   a modify-only carry filed as 451 T447.
 - `docs/records/measurements/2026-11-27/message-delivery/` - 451 T297's second half: 14 mid-work messages all delivered. **No decision**: it
-  found nothing to change; `scripts/container/builder-brief.md` states the delivery as measured.
+  found nothing to change; `docs/instructions/builder-brief.md` states the delivery as measured.
 - `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/plan-reads/` - 451 T499: 3.68 MB of plan text in builders' tool results.
   **Adopted**, as the case for make plan-section (451 T501; `rust/gate/crates/plan/src/plan/show.rs` cites it).
 - `2026-11-27/pool-follow-ups` (deleted) - 451 T296's four pool follow-ups. **Declined**, all four: a cache seed (260.1 s cold

@@ -36,3 +36,12 @@
 - **Taken**: placed so, which puts it before anything compiles. `asked_at_promotion` stands: it is promotion's and no builder's.
 - **Rejected**: last, where it stood to use the program the checks had built: it runs on `develop`'s kept tools since a209f79190.
 - **Reopens**: the check needing a program that only the batch's own build gives.
+
+## 2026-12-26: a file moved with its text is the same step (503 T58, repair r730)
+
+- **Weighed**: the promotion that moves the builders' files building its own program for this check; every moved file's row judged
+  again; or a file known by its name, whatever folder holds it.
+- **Taken**: the last, in `row_judged`. A move adds nothing a builder pays for.
+- **Rejected**: a build of the promotion's own: promotion runs `develop`'s kept tools on the GM's word of 2026-12-24 (a209f79190). Eight
+  rows judged again for a changed path: the reader would weigh rules that did not change.
+- **Reopens**: two files that builders read needing one name in two folders, which is refused.

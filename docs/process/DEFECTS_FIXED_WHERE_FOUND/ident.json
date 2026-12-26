@@ -14,7 +14,7 @@
     },
     {
       "kind": "checklist",
-      "what": "the BUILT and CANDIDATES fields of scripts/container/builder-report-format.md"
+      "what": "the BUILT and CANDIDATES fields of docs/instructions/builder-report-format.md"
     }
   ],
   "self_assessment": [

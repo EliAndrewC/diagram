@@ -1,6 +1,6 @@
 A builder reports in fixed fields to a file, and its final message is that file's three-line headline
 
-- `fields_fixed`: the report holds the fields of `scripts/container/builder-report-format.md`, in that order, a field with nothing to
+- `fields_fixed`: the report holds the fields of `docs/instructions/builder-report-format.md`, in that order, a field with nothing to
   say written `none`.
 - `unused_left_out`: what the coordinating session never goes on to use is not in it: the list of changed paths, a check that simply
   passed, how to test, the plan section told again.

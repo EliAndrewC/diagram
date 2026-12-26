@@ -75,7 +75,7 @@
     ],
     "default": "fresh",
     "sets": "whether a builder ends at its report and the next task gets a fresh one (fresh), or the session sends the next task's brief to a builder that has reported, its cached context kept (warm); each brief's pool-log line records it and make task-time counts builder minutes, tokens and cache reads under each",
-    "why": "`fresh` is the rule of `scripts/container/builder-brief.md`, a builder ends at its report. A warm builder's cached context may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value (`docs/process/audits/builder-reuse.md`).",
+    "why": "`fresh` is the rule of `docs/instructions/builder-brief.md`, a builder ends at its report. A warm builder's cached context may make it the cheaper one, which `make task-time`'s builder-reuse table counts for each value (`docs/process/audits/builder-reuse.md`).",
     "place": "never moved: it says whether a builder ends at its report, a way of working that the GM's words choose"
   },
   "lane-dispatch": {

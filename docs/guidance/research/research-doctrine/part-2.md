@@ -6,7 +6,7 @@ Part 2 of [research-doctrine.md](../research-doctrine.md), which lists every par
 
 The GM, 2026-10-02, `F312/request.md`, "Banned sources (GM, 2026-10-02, verbatim; still not to start)". Every citation rule the five rules files state (ROOT = the project `CLAUDE.md`,
 RC = `research/CLAUDE.md`, RR = `docs/guidance/research/research-record-rules.md`, RD = this file, PS =
-`scripts/container/page-session-rules.md`) is listed with the tool that holds it: a script that refuses, a build refusal, a
+`docs/instructions/page-session-rules.md`) is listed with the tool that holds it: a script that refuses, a build refusal, a
 hook, a test, or - for a rule that needs judgment - a check agent the record gate owes on the words the rule governs
 (`rust/gate/crates/core/src/record/units.rs` owes it; `scripts/gates/entry-gate.sh` refuses the push until it is answered). Rows that are not
 citation rules (rendering, process, coordination) are kept and marked out of scope, so the inventory can be read whole.

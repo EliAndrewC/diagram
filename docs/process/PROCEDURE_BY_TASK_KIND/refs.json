@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->"
+    },
+    {
       "file": "docs/process/CLAUDE.md",
       "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->"
     },
@@ -108,13 +112,10 @@
     {
       "file": "rust/guard/shared/records/src/procedure.rs",
       "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "citation": "<!-- PROCESS: PROCEDURE_BY_TASK_KIND.own_procedure_named -->"
     }
   ],
   "named_by": [
+    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/CLAUDE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -133,8 +134,7 @@
     "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
     "rust/guard/shared/records/src/procedure.rs",
-    "rust/guard/shared/records/src/procedure/tests.rs",
-    "scripts/container/builder/common.md"
+    "rust/guard/shared/records/src/procedure/tests.rs"
   ],
   "names": [
     {
@@ -219,6 +219,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
+    },
     {
       "file": "docs/process/CLAUDE.md",
       "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
@@ -353,10 +357,6 @@
     },
     {
       "file": "rust/guard/shared/records/src/procedure/tests.rs",
-      "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
       "rule": "PROCEDURE_BY_TASK_KIND.own_procedure_named"
     }
   ]

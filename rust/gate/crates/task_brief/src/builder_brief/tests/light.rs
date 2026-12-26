@@ -50,7 +50,7 @@ fn what_a_light_tree_is_sent_to_run_is_never_refused_there() {
     let brief = checked(&dir, &root, &e, &["T01", "9001", "fix"]).stdout;
     assert!(brief.contains(super::super::LIGHT_LINE), "{brief}");
     let top = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let common = std::fs::read_to_string(top.join("scripts/container/builder/common.md")).unwrap();
+    let common = std::fs::read_to_string(top.join("docs/instructions/builder/common.md")).unwrap();
     // the citations of process decisions stand above the paragraph they are of
     let cites = |l: &&str| !l.starts_with("<!-- PROCESS: ");
     let common: Vec<&str> = common.lines().filter(cites).collect();

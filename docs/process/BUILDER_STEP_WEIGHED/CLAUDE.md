@@ -1,11 +1,12 @@
 A step is added to every builder only when its cost has been weighed by someone other than its author
 
 A step is what every builder runs, waits for or is told to read: `make builder-checks`, `make builder-done`, the brief, the files of
-`scripts/container/builder/`. Each has a row in `docs/settings/builder-steps.json`.
+`docs/instructions/builder/`. Each has a row in `docs/settings/builder-steps.json`.
 
 - `row_judged`: a step with no row is refused, and so is a row added, or asking more minutes, commands or bytes than it did, until the
   `builder-step-check` agent has adopted the answers it holds. An answer changed afterward asks again. A file grown more than
-  `GROWN` bytes past what its row states is refused until the row states them.
+  `GROWN` bytes past what its row states is refused until the row states them. A file is known by its own name, so one moved to
+  another folder with its text is the same step, whichever folder its row names; a second file of the same name is refused.
 - `taken_out_stays_out`: a step whose row says `out` may not run again, nor its row be dropped or reopened, without the GM's words, dated,
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
 - `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder. A red ejects

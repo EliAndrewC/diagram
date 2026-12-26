@@ -31,7 +31,7 @@ const DRAFT_JOBS: [&str; 14] = [
 ];
 const REPLACED_GP: [&str; 2] = ["claims-triage", "modal-triage"];
 const MISSING: &str =
-    "the Workflow authorization is missing from scripts/container/append-system-prompt.md";
+    "the Workflow authorization is missing from docs/instructions/append-system-prompt.md";
 
 // The jobs the authorization names (its WAVE JOBS list), or None when the authorization is missing.
 fn wave_jobs(text: &str) -> Option<Vec<String>> {
@@ -150,7 +150,7 @@ fn check_wave(js: &str) -> Vec<String> {
 
 // The scan: the authorization, the guard's list and the agents defined agree, and the saved workflow keeps its shape.
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
-    let text = read(&root.join("scripts/container/append-system-prompt.md"));
+    let text = read(&root.join("docs/instructions/append-system-prompt.md"));
     let defined: BTreeSet<String> = pinned(&root.join(".claude/agents")).0.into_keys().collect();
     let hooks = read(&root.join("rust/guard/session/src/guards/workflow_hooks.rs"));
     let decider = wave_decider(&hooks).unwrap_or_default();

@@ -80,16 +80,28 @@ pub(super) fn commands(rows: &[Value]) -> BTreeSet<String> {
         .collect()
 }
 
+// What a step is known by: a file a builder reads by its own name, whatever folder holds it, so that a file moved with its text is no new
+// step. A moved file's row may name the old place or the new: promotion asks `develop`'s tools of a tree whose files have moved, and
+// they would take a row naming the new place for a step nobody has judged (check-4134, 2026-12-26).
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn known(step: &str) -> &str {
+    match step.strip_prefix("read: ") {
+        Some(path) => path.rsplit('/').next().unwrap_or(path),
+        None => step,
+    }
+}
+
 fn row<'a>(rows: &'a [Value], step: &str) -> Option<&'a Value> {
-    rows.iter().find(|r| name(r) == step)
+    rows.iter().find(|r| known(name(r)) == known(step))
 }
 
 // The listed steps that nothing runs any more, whose rows are to be taken out. A step the GM had taken out keeps its row, and one marked
 // `logged_only` is known by the log's lines alone, so neither is among them.
 pub(super) fn idle(rows: &[Value], ran: &Ran) -> Vec<String> {
     let logged = |r: &Value| r["logged_only"] == true;
+    let told: BTreeSet<&str> = ran.told.keys().map(|k| known(k)).collect();
     let gone = |r: &&Value| {
-        !out(r) && !logged(r) && !ran.steps.contains(name(r)) && !ran.told.contains_key(name(r))
+        !out(r) && !logged(r) && !ran.steps.contains(name(r)) && !told.contains(known(name(r)))
     };
     rows.iter()
         .filter(gone)
@@ -112,7 +124,7 @@ pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
     let mut seen = BTreeSet::new();
     found.extend(
         rows.iter()
-            .filter(|r| !seen.insert(name(r)))
+            .filter(|r| !seen.insert(known(name(r))))
             .map(|r| format!("{:?} has two rows", name(r))),
     );
     for step in ran.steps.iter().chain(ran.told.keys()) {
@@ -122,6 +134,11 @@ pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
             Some(_) => {}
         }
     }
+    // one row speaks for one file: a second of its name is read on top of it
+    let mut read = BTreeSet::new();
+    found.extend(ran.told.keys().filter(|step| !read.insert(known(step))).map(|step| {
+        format!("{step:?} is a second file of its name that builders read, and one row cannot speak for both: give it a name of its own, and a row")
+    }));
     for (step, told) in &ran.told {
         let Some(r) = row(rows, step) else { continue };
         let listed = words(r, "commands");

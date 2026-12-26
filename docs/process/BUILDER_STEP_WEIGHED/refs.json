@@ -31,6 +31,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.taken_out_stays_out"
     },
     {
@@ -82,15 +86,15 @@
   "names": [
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
+      "name": "docs/instructions/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
       "name": "docs/process/builder-step-checklist.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
       "name": "docs/settings/builder-steps.json"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
-      "name": "scripts/container/builder"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -111,6 +115,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "501 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "503 T58"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",

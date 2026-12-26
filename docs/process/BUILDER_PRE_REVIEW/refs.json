@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/common-end.md",
+      "citation": "<!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->"
+    },
+    {
       "file": "rust/gate/crates/core/src/change_kind.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
@@ -38,10 +42,6 @@
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
     {
-      "file": "scripts/container/builder/common-end.md",
-      "citation": "<!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->"
-    },
-    {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: BUILDER_PRE_REVIEW.five_figures"
     },
@@ -53,6 +53,7 @@
   "named_by": [
     ".settings/switches.json",
     "docs/generated/make-targets.html",
+    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -84,7 +85,6 @@
     "rust/gate/crates/task_add/src/task_add/kind.rs",
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/os/src/change_kind.rs",
-    "scripts/container/builder/common-end.md",
     "scripts/make/measure.mk",
     "scripts/make/tasks.mk",
     "tests/hooks/test-sync-with-main.sh"
@@ -156,6 +156,10 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
       "name": "docs/settings/switches.json"
     },
     {
@@ -197,10 +201,6 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
       "name": "rust/guard/shared/os/src/change_kind/tests.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "scripts/container/builder/common.md"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
@@ -8065,6 +8065,10 @@
   ],
   "rules": [
     {
+      "file": "docs/instructions/builder/common-end.md",
+      "rule": "BUILDER_PRE_REVIEW.kind_tagged"
+    },
+    {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
@@ -8099,10 +8103,6 @@
     {
       "file": "rust/guard/shared/os/src/change_kind.rs",
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"
-    },
-    {
-      "file": "scripts/container/builder/common-end.md",
-      "rule": "BUILDER_PRE_REVIEW.kind_tagged"
     },
     {
       "file": "scripts/make/measure.mk",

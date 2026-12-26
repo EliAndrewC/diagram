@@ -7,9 +7,9 @@ use std::process::Command;
 
 const HAND_IN: &str = "rust/gate/crates/land_hand_in/src";
 const BRIEF: &str = "rust/gate/crates/task_brief/src/builder_brief";
-const READ: &str = "scripts/container/builder";
+const READ: &str = "docs/instructions/builder";
 const AGENT: &str = ".claude/agents/builder.md";
-const REPORT: &str = "scripts/container/builder-report-format.md";
+const REPORT: &str = "docs/instructions/builder-report-format.md";
 
 // A document a builder is given: the make targets it names, and the bytes of what it tells: a line citing a process decision names the
 // rule beside it and adds none, so it is not counted (check-3923, 2026-12-25: five such citations made the batch red).
@@ -90,6 +90,9 @@ pub(super) fn steps(root: &Path) -> Result<Ran, String> {
     };
     ran.told.insert("brief".to_owned(), told);
     let mut docs = files(&root.join(READ), ".md");
+    if docs.is_empty() {
+        return Err(format!("no file a builder reads was found under {READ}: what is read there has moved, so mend {}\n", file!()));
+    }
     docs.extend([root.join(AGENT), root.join(REPORT)]);
     for f in docs {
         let text = read(&f)?;

@@ -95,7 +95,7 @@ fn violations(text: &str, feature: u32, at: &str) -> Vec<String> {
 const TASK_READS: [(&str, &str); 6] = [
     (
         "task_brief",
-        r#"reads = ["Makefile", "docs/process/procedures/", "scripts/container/builder/common.md"]"#,
+        r#"reads = ["Makefile", "docs/process/procedures/", "docs/instructions/builder/common.md"]"#,
     ),
     ("task_add", r#"reads = [".claude/workflows/close-out.js"]"#),
     ("task", ""),

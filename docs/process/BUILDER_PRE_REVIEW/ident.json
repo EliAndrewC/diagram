@@ -76,7 +76,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/gate/crates/task_add/src/task_add/kind.rs, the Makefile's task-add and scripts/container/builder/common.md cite it: kind_tagged"
+      "what": "rust/gate/crates/task_add/src/task_add/kind.rs, the Makefile's task-add and docs/instructions/builder/common.md cite it: kind_tagged"
     },
     {
       "kind": "tool",

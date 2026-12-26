@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/page-session-rules.md",
+      "citation": "<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->"
+    },
+    {
       "file": "docs/process/audits/spec-paths-check.md",
       "citation": "<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->"
     },
@@ -28,14 +32,11 @@
     {
       "file": "rust/guard/shared/records/src/features/shelf/astray.rs",
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.wrong_folder_refused"
-    },
-    {
-      "file": "scripts/container/page-session-rules.md",
-      "citation": "<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->"
     }
   ],
   "named_by": [
     "CLAUDE.md",
+    "docs/instructions/page-session-rules.md",
     "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -51,8 +52,7 @@
     "rust/guard/shared/records/src/features/shelf.rs",
     "rust/guard/shared/records/src/features/shelf/astray.rs",
     "rust/guard/shared/records/src/features/shelf/astray/tests.rs",
-    "rust/guard/shared/records/src/features/shelf/tests.rs",
-    "scripts/container/page-session-rules.md"
+    "rust/guard/shared/records/src/features/shelf/tests.rs"
   ],
   "names": [
     {
@@ -154,6 +154,10 @@
       "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
     },
     {
+      "file": "docs/instructions/page-session-rules.md",
+      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "rule": "FEATURE_NAMED_BY_NUMBER.one_lookup"
     },
@@ -212,10 +216,6 @@
     {
       "file": "rust/guard/shared/records/src/features/shelf/tests.rs",
       "rule": "FEATURE_NAMED_BY_NUMBER.folder_follows_state"
-    },
-    {
-      "file": "scripts/container/page-session-rules.md",
-      "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
     }
   ]
 }

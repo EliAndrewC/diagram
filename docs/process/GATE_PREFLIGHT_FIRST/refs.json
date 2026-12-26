@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first -->"
+    },
+    {
       "file": "docs/process/procedures/process-decision-conversion.md",
       "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last -->"
     },
@@ -78,10 +82,6 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST.unseen_changes`"
     },
     {
-      "file": "scripts/container/builder/common.md",
-      "citation": "<!-- PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first -->"
-    },
-    {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -112,6 +112,7 @@
   ],
   "named_by": [
     "docs/generated/make-targets.html",
+    "docs/instructions/builder/common.md",
     "docs/process/BUILDER_STEP_WEIGHED/history.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
@@ -161,7 +162,6 @@
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
-    "scripts/container/builder/common.md",
     "scripts/make/builder-checks.mk",
     "scripts/make/gate.mk",
     "tests/hooks/test-gate-write-hooks.sh",
@@ -531,6 +531,10 @@
   ],
   "rules": [
     {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
@@ -625,10 +629,6 @@
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
       "rule": "GATE_PREFLIGHT_FIRST.write_held_while_gated"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
       "file": "scripts/make/builder-checks.mk",

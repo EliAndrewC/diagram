@@ -41,7 +41,7 @@ fix-up that split its crates to two forks waited about 74 minutes and ended with
 Instead the builder works every crate itself, `make builder-checks` taking them all, and what it cannot do it reports or files for
 the session to dispatch. A defined check of its tree (the plan review's `spec-fidelity`, a `message-check`) passes because its stop
 point asks for one: the plan review is a step of the stop point, and a changed guard message is judged by a `message-check` in the
-first tier (`scripts/container/builder/common.md`). `SPLIT_OK` has no settled case in any source: it passes a dispatch the session
+first tier (`docs/instructions/builder/common.md`). `SPLIT_OK` has no settled case in any source: it passes a dispatch the session
 or the GM has asked of that builder all the same (the guard's tests use "the GM asked for it"), the session deciding, its reason
 recorded.
 

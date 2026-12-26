@@ -18,6 +18,30 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
     },
     {
+      "file": "docs/instructions/builder/build-half.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->"
+    },
+    {
+      "file": "docs/instructions/builder/closing-half.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->"
+    },
+    {
+      "file": "docs/instructions/builder/measurement.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->"
+    },
+    {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
@@ -294,30 +318,6 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
-      "file": "scripts/container/builder/build-half.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->"
-    },
-    {
-      "file": "scripts/container/builder/closing-half.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work -->"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->"
-    },
-    {
-      "file": "scripts/container/builder/measurement.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->"
-    },
-    {
       "file": "scripts/gates/plan-gate.sh",
       "citation": "# PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held"
     },
@@ -355,6 +355,11 @@
     ".claude/agents/spec-fidelity.md",
     ".claude/agents/tier-cycle.md",
     ".settings/tested-behaviors-baseline.jsonl",
+    "docs/instructions/builder/build-half.md",
+    "docs/instructions/builder/closing-half.md",
+    "docs/instructions/builder/common.md",
+    "docs/instructions/builder/fix.md",
+    "docs/instructions/builder/measurement.md",
     "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
@@ -499,11 +504,6 @@
     "rust/guard/builders/src/guards/builder_stop_hooks.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
     "rust/guard/shared/records/src/procedure.rs",
-    "scripts/container/builder/build-half.md",
-    "scripts/container/builder/closing-half.md",
-    "scripts/container/builder/common.md",
-    "scripts/container/builder/fix.md",
-    "scripts/container/builder/measurement.md",
     "scripts/gates/plan-gate.sh",
     "scripts/make/plans.mk",
     "scripts/make/tasks.mk",
@@ -1690,6 +1690,30 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
+      "file": "docs/instructions/builder/build-half.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "docs/instructions/builder/closing-half.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "docs/instructions/builder/measurement.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
       "file": "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
@@ -2216,30 +2240,6 @@
     {
       "file": "rust/guard/shared/records/src/procedure.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
-    },
-    {
-      "file": "scripts/container/builder/build-half.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
-    },
-    {
-      "file": "scripts/container/builder/closing-half.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
-    },
-    {
-      "file": "scripts/container/builder/measurement.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "scripts/gates/plan-gate.sh",

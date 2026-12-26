@@ -16,7 +16,7 @@ pub fn scratch(feature: &str, task: &str) -> String {
     format!("/tmp/{}-", named.to_lowercase())
 }
 
-// How the path of its large scratch opens (1 GB or more in all, as `scripts/container/builder/common.md` says), by the same name on the
+// How the path of its large scratch opens (1 GB or more in all, as `docs/instructions/builder/common.md` says), by the same name on the
 // repository's own disk, `common` being the common git directory. `/tmp` is on the smaller disk, which the trees of one replay left at 18
 // GB free on 2026-12-26. The folder is one that the hourly disk sweep empties (`scratch_sweep_hooks/sweep/hourly.rs`), entry by entry of each
 // group in it, so a copy the builder forgot goes whole after three days.

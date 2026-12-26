@@ -11320,6 +11320,2084 @@
   "triaged": "2026-12-24",
   "verdict": "IN-STEP"
  },
+ "docs/instructions/append-system-prompt.md::Workflow, for waves of typed checks only#AGENT_WAVE_THROUGH_WORKFLOW": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->",
+  "code": "8c0eaad12b3e3a7e",
+  "note": "four or more through check-wave",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "aa87802b8d70e465",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "54949c830a562c66",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "58f13ed0b0c84489",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/append-system-prompt.md::Workflow, for waves of typed checks only#AGENT_WAVE_THROUGH_WORKFLOW@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->",
+  "code": "8c0eaad12b3e3a7e",
+  "note": "the authorized list, narrow as decided",
+  "pages": {
+   "AGENT_WAVE_THROUGH_WORKFLOW": {
+    "blocks": [
+     "493082c1cc9758ed",
+     "75d7624df16b2282",
+     "aa87802b8d70e465",
+     "4b9a09d4098b7745",
+     "b2cbebe2ef4054c9",
+     "0c13fbc6e059f103",
+     "ae5cb1bf1c99cf44",
+     "480222235de9f0da",
+     "27e9b475dc5241d0",
+     "8a01aaa12889df69",
+     "df866ef09b6c3024",
+     "a833b8b09fc5f5ae",
+     "54949c830a562c66",
+     "4e2ea2f3df222f8f",
+     "31744efc24d3f8a4",
+     "2ce85183e2ea5ca6",
+     "d580a0bc45e5936e",
+     "ced9f926ea194883",
+     "5ccad4acfe0d94e2",
+     "65e1f5b00e501f5a"
+    ],
+    "ident": "d0b51206d493e2c7"
+   }
+  },
+  "research": "58f13ed0b0c84489",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#AGENT_SHARED_PROMPT_IN_FILE": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->",
+  "code": "855de2ded6f5f4f7",
+  "note": "the block is kept under the 2,000 characters refused",
+  "pages": {
+   "AGENT_SHARED_PROMPT_IN_FILE": {
+    "blocks": [
+     "c43ff3566f729c7e",
+     "011512722af3ea9c",
+     "05c087e96eee57fb",
+     "19b217a47952bc75",
+     "9a9b638e610a481d",
+     "4d15a00a373c80b6",
+     "ef392105ea4b8c7e",
+     "d31f14a59435511f",
+     "b70768c1943f5a61",
+     "bf3ea7b616f81e18",
+     "1de60aea8f60f867",
+     "28fb2ccaad86ff89"
+    ],
+    "ident": "10992b34e6ad7a18"
+   }
+  },
+  "research": "030402216f607896",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->",
+  "code": "855de2ded6f5f4f7",
+  "note": "block made by the command, a dispatch without it refused",
+  "pages": {
+   "BUILDER_BRIEF_FROM_TOOLING": {
+    "blocks": [
+     "a7c310b623c1c0c7",
+     "d135b4f618670c16",
+     "e445e03b206e6972",
+     "d7e40f2814c4a81f",
+     "20b6718a5f8d887e",
+     "0695488b7d5f8970",
+     "ef66b8e16ebe5760",
+     "2b915c4e54a8ebaa",
+     "a8ff07ef71736c50",
+     "4617fd7c8ca8a5f6",
+     "fa804d4051059f38",
+     "b7e7b0fc2b65f310",
+     "d7d81cced0e3bc47",
+     "9ec0cb209604ada8",
+     "673d474949fec83f",
+     "6ac871e27f7130b7",
+     "10fde8bc17e7260b",
+     "4f5061bc5a3168a7",
+     "970f7b9915ed106d",
+     "808ca8c978017c8b",
+     "48e3bb3febfcf762",
+     "ec34a980f351d2cf",
+     "18878fffa42c86dc",
+     "f46094d09490c26d",
+     "dcd169ed5d14945d",
+     "f5aefff26fadeb8e",
+     "60f71f775faca8b6",
+     "a4ad4c4228108d97",
+     "c0d654b52f271fbf",
+     "acd7e0a6e7dfad91",
+     "e17438f98c0579a3"
+    ],
+    "ident": "78d250099f0e64b5"
+   }
+  },
+  "research": "9bfb3e71ca3e4ef4",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->",
+  "code": "855de2ded6f5f4f7",
+  "note": "dispatched as `builder",
+  "pages": {
+   "BUILDER_BRIEF_FROM_TOOLING": {
+    "blocks": [
+     "a7c310b623c1c0c7",
+     "d135b4f618670c16",
+     "e445e03b206e6972",
+     "d7e40f2814c4a81f",
+     "20b6718a5f8d887e",
+     "0695488b7d5f8970",
+     "ef66b8e16ebe5760",
+     "2b915c4e54a8ebaa",
+     "a8ff07ef71736c50",
+     "4617fd7c8ca8a5f6",
+     "fa804d4051059f38",
+     "b7e7b0fc2b65f310",
+     "d7d81cced0e3bc47",
+     "9ec0cb209604ada8",
+     "673d474949fec83f",
+     "6ac871e27f7130b7",
+     "10fde8bc17e7260b",
+     "4f5061bc5a3168a7",
+     "970f7b9915ed106d",
+     "808ca8c978017c8b",
+     "48e3bb3febfcf762",
+     "ec34a980f351d2cf",
+     "18878fffa42c86dc",
+     "f46094d09490c26d",
+     "dcd169ed5d14945d",
+     "f5aefff26fadeb8e",
+     "60f71f775faca8b6",
+     "a4ad4c4228108d97",
+     "c0d654b52f271fbf",
+     "acd7e0a6e7dfad91",
+     "e17438f98c0579a3"
+    ],
+    "ident": "78d250099f0e64b5"
+   }
+  },
+  "research": "9bfb3e71ca3e4ef4",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@3": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->",
+  "code": "855de2ded6f5f4f7",
+  "note": "three jobs, six things measured",
+  "pages": {
+   "BUILDER_BRIEF_FROM_TOOLING": {
+    "blocks": [
+     "a7c310b623c1c0c7",
+     "d135b4f618670c16",
+     "e445e03b206e6972",
+     "d7e40f2814c4a81f",
+     "20b6718a5f8d887e",
+     "0695488b7d5f8970",
+     "ef66b8e16ebe5760",
+     "2b915c4e54a8ebaa",
+     "a8ff07ef71736c50",
+     "4617fd7c8ca8a5f6",
+     "fa804d4051059f38",
+     "b7e7b0fc2b65f310",
+     "d7d81cced0e3bc47",
+     "9ec0cb209604ada8",
+     "673d474949fec83f",
+     "6ac871e27f7130b7",
+     "10fde8bc17e7260b",
+     "4f5061bc5a3168a7",
+     "970f7b9915ed106d",
+     "808ca8c978017c8b",
+     "48e3bb3febfcf762",
+     "ec34a980f351d2cf",
+     "18878fffa42c86dc",
+     "f46094d09490c26d",
+     "dcd169ed5d14945d",
+     "f5aefff26fadeb8e",
+     "60f71f775faca8b6",
+     "a4ad4c4228108d97",
+     "c0d654b52f271fbf",
+     "acd7e0a6e7dfad91",
+     "e17438f98c0579a3"
+    ],
+    "ident": "78d250099f0e64b5"
+   }
+  },
+  "research": "9bfb3e71ca3e4ef4",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@4": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split -->",
+  "code": "855de2ded6f5f4f7",
+  "note": "two builders, fix refused",
+  "pages": {
+   "BUILDER_BRIEF_FROM_TOOLING": {
+    "blocks": [
+     "a7c310b623c1c0c7",
+     "d135b4f618670c16",
+     "e445e03b206e6972",
+     "d7e40f2814c4a81f",
+     "20b6718a5f8d887e",
+     "0695488b7d5f8970",
+     "ef66b8e16ebe5760",
+     "2b915c4e54a8ebaa",
+     "a8ff07ef71736c50",
+     "4617fd7c8ca8a5f6",
+     "fa804d4051059f38",
+     "b7e7b0fc2b65f310",
+     "d7d81cced0e3bc47",
+     "9ec0cb209604ada8",
+     "673d474949fec83f",
+     "6ac871e27f7130b7",
+     "10fde8bc17e7260b",
+     "4f5061bc5a3168a7",
+     "970f7b9915ed106d",
+     "808ca8c978017c8b",
+     "48e3bb3febfcf762",
+     "ec34a980f351d2cf",
+     "18878fffa42c86dc",
+     "f46094d09490c26d",
+     "dcd169ed5d14945d",
+     "f5aefff26fadeb8e",
+     "60f71f775faca8b6",
+     "a4ad4c4228108d97",
+     "c0d654b52f271fbf",
+     "acd7e0a6e7dfad91",
+     "e17438f98c0579a3"
+    ],
+    "ident": "78d250099f0e64b5"
+   }
+  },
+  "research": "9bfb3e71ca3e4ef4",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@5": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole -->",
+  "code": "855de2ded6f5f4f7",
+  "note": "one brief, one tree, three jobs together",
+  "pages": {
+   "BUILDER_BRIEF_FROM_TOOLING": {
+    "blocks": [
+     "a7c310b623c1c0c7",
+     "d135b4f618670c16",
+     "e445e03b206e6972",
+     "d7e40f2814c4a81f",
+     "20b6718a5f8d887e",
+     "0695488b7d5f8970",
+     "ef66b8e16ebe5760",
+     "2b915c4e54a8ebaa",
+     "a8ff07ef71736c50",
+     "4617fd7c8ca8a5f6",
+     "fa804d4051059f38",
+     "b7e7b0fc2b65f310",
+     "d7d81cced0e3bc47",
+     "9ec0cb209604ada8",
+     "673d474949fec83f",
+     "6ac871e27f7130b7",
+     "10fde8bc17e7260b",
+     "4f5061bc5a3168a7",
+     "970f7b9915ed106d",
+     "808ca8c978017c8b",
+     "48e3bb3febfcf762",
+     "ec34a980f351d2cf",
+     "18878fffa42c86dc",
+     "f46094d09490c26d",
+     "dcd169ed5d14945d",
+     "f5aefff26fadeb8e",
+     "60f71f775faca8b6",
+     "a4ad4c4228108d97",
+     "c0d654b52f271fbf",
+     "acd7e0a6e7dfad91",
+     "e17438f98c0579a3"
+    ],
+    "ident": "78d250099f0e64b5"
+   }
+  },
+  "research": "9bfb3e71ca3e4ef4",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_SCHEDULING_POLICY": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->",
+  "code": "319cf27b31b6f380",
+  "note": "builder-next and builder-done name the policy's one pick",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_SCHEDULING_POLICY@2": {
+  "checked": "2026-12-18",
+  "claim": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->",
+  "code": "319cf27b31b6f380",
+  "note": "says the brief refuses a departure, and to record why a pick waits",
+  "pages": {
+   "BUILDER_SCHEDULING_POLICY": {
+    "blocks": [
+     "6a2ac8d154a87744",
+     "938c8da92e322568",
+     "ed4a2a857d90f79f",
+     "7fc267c7444ade54",
+     "0949469785e42c14",
+     "6c3604453f4ad4de",
+     "9f3969bec0f4113e",
+     "be3233bbfa3b0f44",
+     "f44b00217c9b6541",
+     "b4fa40802cba9eef",
+     "d33769d4c1db96f6",
+     "635793267ba1388c",
+     "135358b0efcee08c",
+     "a0e550be090ab44d",
+     "6dd78b64525b678a",
+     "ee4c30135c3ef7aa",
+     "f6525e71d7be3b9a",
+     "a17ffa402ffd02d6",
+     "0006e4cc6d836a5e"
+    ],
+    "ident": "95922f279ab2d027"
+   }
+  },
+  "research": "38a2b3cadd62bec5",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#BUILDER_TREES_FROM_POOL": {
+  "checked": "2026-12-19",
+  "claim": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->",
+  "code": "9b8f6b5c29e1248e",
+  "note": "builder-tree and nothing else, hand add refused",
+  "pages": {
+   "BUILDER_TREES_FROM_POOL": {
+    "blocks": [
+     "bfd8cc4b3f7d538b",
+     "64102fa4c5f5589c",
+     "0dc8a13e1f3c7839",
+     "c348d364c594d955",
+     "8f2882d7e2e32217",
+     "89a4d51b8e39d819",
+     "2c95126e3f82a754",
+     "19a0f21e8e8c4098",
+     "8c3d2b270ebb5e12",
+     "51ee59d4895451ee",
+     "353caefdb6db0c60",
+     "db7877ef0f3b0c77",
+     "e29a59c841f96939",
+     "441011236b4488b5",
+     "5aeea79b3ce2a1f0",
+     "d0ad6dc7682226ae",
+     "b73f5102e95b8622"
+    ],
+    "ident": "1939d3ee1eb789b6"
+   }
+  },
+  "research": "94d63b22acbdda24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#LANDING_ONLY_IN_LANE": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->",
+  "code": "cda0d909dd624b2c",
+  "note": "says make land is refused outside the lane's tree and names the hand-in route",
+  "pages": {
+   "LANDING_ONLY_IN_LANE": {
+    "blocks": [
+     "9f8508bfa947cc23",
+     "86979b86f63fea70",
+     "e7242b730d206173",
+     "2b097c85e8ecd62d",
+     "91edd388b1957387",
+     "b33ce618f3dbdfec",
+     "68ebe8b4446c9ead",
+     "a71d0e3caefa96c0",
+     "7df9e1299b4daa8e",
+     "4c9c1fa0abfdaab8",
+     "5900d46ebe2c89e9",
+     "424b5ecde4a89b5f",
+     "aa21050052f6340c",
+     "d7a26dff7b9b139e",
+     "11cbd287f5534926"
+    ],
+    "ident": "2048f515ff2772bb"
+   }
+  },
+  "research": "b07bc167e6af47a4",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->",
+  "code": "6eeb81c99ec55605",
+  "note": "queue.txt one entry a line, states computed, a line stays until landed",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY@2": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_pick -->",
+  "code": "6eeb81c99ec55605",
+  "note": "a turn ending with a free tree, the count (4) unreached and a READY entry is refused",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY@3": {
+  "build": {
+   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
+   "dirty": {
+    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
+    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
+    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
+    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
+    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
+    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
+    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
+    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
+    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
+    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
+    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
+    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
+    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
+    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
+    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
+    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
+    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
+   }
+  },
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->",
+  "code": "6eeb81c99ec55605",
+  "note": "record why with waits=, pool-hold or SCHED_OK; POOL_IDLE_OK clears no pick",
+  "pages": {
+   "POOL_TREES_KEPT_BUSY": {
+    "blocks": [
+     "08bfaeba544d2a43",
+     "654b1ea2131eed9b",
+     "333772760ed66808",
+     "f6dbcf539b5f8ee1",
+     "93d71669b4655680",
+     "b589165a4cae9140",
+     "fe6ad42ff476be62",
+     "acf6360ccc61a00e",
+     "45ef604d939aeb52",
+     "381da2a3e399bf8a",
+     "e6b334b8c872ae35",
+     "22f67ebc508161db",
+     "eced5eaf6c70c3dc",
+     "a92f800233132a0c",
+     "5da4fad969d708e9",
+     "16a58cdb3447ce6c",
+     "c2bf14a06a60a217",
+     "b41101c2f3ac4835",
+     "98f20d580ea97b27",
+     "478c32c3b491d7f4",
+     "f55b79e23248bcea",
+     "e38560fdaa6e72d3",
+     "2298f7e21f4312cc",
+     "2addd213cab49833",
+     "26635397a44d2b47",
+     "a28af029b0f5a3b2"
+    ],
+    "ident": "84d1c66ecf83f8c2"
+   }
+  },
+  "research": "2395f3ff0a47bf38",
+  "triaged": "2026-12-15",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-brief.md::The rules behind a code builder's brief#UNFINISHED_CARRY_LANDS_NOTHING": {
+  "checked": "2026-12-25",
+  "claim": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->",
+  "code": "ecc00657e5b37cbf",
+  "note": "make carry, never a hand cherry-pick",
+  "pages": {
+   "UNFINISHED_CARRY_LANDS_NOTHING": {
+    "blocks": [
+     "a09018ff5d19a175",
+     "c5eaf4c394d6a5c3",
+     "0556ae7a52df23f0",
+     "d2c9be79f40d8d10",
+     "015e9947f10e6634",
+     "ee7a059d99966f30",
+     "db3cc6a375043ff0",
+     "fb39fa7b4ead9244",
+     "6a471a7993299e4f",
+     "508f557a2e9fdc6f",
+     "6d7b985cf21bc989",
+     "64b21b2caed18dfe",
+     "51600caf6d9252b3",
+     "dab6016c94dbd7fb",
+     "9c924be3dd316417",
+     "eedecfba35c0a7d2"
+    ],
+    "ident": "15c9e276d6ec5c80"
+   }
+  },
+  "research": "32b7a61ad6103815",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder-report-format.md::The builder's report format#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart -->",
+  "code": "633798a59d363de7",
+  "note": "both escapes placed in the final message",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/build-half.md::The build half's own rules#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->",
+  "code": "7a86c4ae08b926ca",
+  "note": "\"its feature-close check (report.md, the close's ledger rows) is put off with them\", where why.md's build_half_later puts off the plan gate and the Approach block alone, \"every other ask stands\"; fix: claim (the decision should name the feature-close deferral); effect: none, since the closing half and the landing ask it",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "triage": "touched",
+  "verdict": "DRIFTED"
+ },
+ "docs/instructions/builder/common-end.md::The rules every builder holds to at its end, whatever its kind#UNCOMMITTED_WORK_NOT_DISCARDED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->",
+  "code": "00ccc4b974745eac",
+  "note": "the put-back carries DISCARD_OK with a reason",
+  "pages": {
+   "UNCOMMITTED_WORK_NOT_DISCARDED": {
+    "blocks": [
+     "60fd8e5417397bf6",
+     "685c6426a3dc8d9d",
+     "460790eb44bd0306",
+     "229da4c79b7e17d9",
+     "924e5df808e26fb1",
+     "703bfe53b46900fb",
+     "86b0bf0c7a3b789b",
+     "be50679e34844605",
+     "1a7f626c43cbdc31",
+     "b03918f6313f0c11",
+     "49c213882fc8d0d3",
+     "26eced1d97877882",
+     "f756d193889d8d91",
+     "4c10570d4835b1c1",
+     "64d00dbeac902b1d",
+     "bd80fe70e2508266",
+     "9c6a00bfcacac068",
+     "654bb759c3de9fee",
+     "6c9fe4d301d01c91",
+     "8cd41bc7b14c03ca",
+     "d164d1825d9deff8",
+     "22409f14ddca739c",
+     "96a4dd38a0c1df17",
+     "d788827cc055547a"
+    ],
+    "ident": "f68d2fd39de48b6c"
+   }
+  },
+  "research": "06a041041278c295",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#BUILDER_STOPS_READY_TO_LAND": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->",
+  "code": "e7485c0faf729b01",
+  "note": "checks in the foreground, the 170 s wait repeated",
+  "pages": {
+   "BUILDER_STOPS_READY_TO_LAND": {
+    "blocks": [
+     "19901acb417be272",
+     "f1bf3bfcf8ba9fa1",
+     "1643246b873767c1",
+     "17b8fff2abd65db7",
+     "4bdbdad1bba7f6cf",
+     "72bfe04babbcb4dd",
+     "d19e8b414c2569ec",
+     "f07f244e9e390909",
+     "1825abe857fcf3bc",
+     "8bf9ce270706af8c",
+     "1f348dc720f0d23b",
+     "6e5eee8211471886",
+     "694c16f7da899f2b",
+     "c2915f6ecb7f8eab",
+     "f437415066bfac28",
+     "c73b8cc63135e2cf",
+     "b33bf43cff2b2903",
+     "ee5883cd422978b4",
+     "512f57e8e92b6951",
+     "b30253da9b755cac",
+     "03eefddae7ee6be4",
+     "8a2e72d20b13ac50",
+     "ff74762f92250bcc"
+    ],
+    "ident": "cfbe22bb10caca63"
+   }
+  },
+  "research": "d7578374b87e9319",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#COVERAGE_FLOOR_FULL": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->",
+  "code": "11a42fd4f16d05fd",
+  "note": "100% from the crate's own tests, measured at the landing tier alone, repairs excepted",
+  "pages": {
+   "COVERAGE_FLOOR_FULL": {
+    "blocks": [
+     "698b75b3a94cf197",
+     "ef21ece959edb10c",
+     "a62bc22c2d68a86c",
+     "edfdbd1c4bdd95a3",
+     "33cae111a1b88d27",
+     "2ac2041deb637453",
+     "70368ea80669c2c9",
+     "9aa58126a4f5f6be",
+     "bd46c909ec41da21",
+     "c8ce8e8ed541192a",
+     "32632b78ada7ffc5",
+     "2d36dd3b8a328a54",
+     "d62bc1139a0f6511",
+     "f3adb1e61f68f390",
+     "e803e1da7921dc08",
+     "b68bcf812ce23af6",
+     "af94ac6df33c6d1d",
+     "d1f5f2989075312f",
+     "d530732acb1e9543",
+     "43ea75e4dd1c06cb",
+     "6680ce0b7bfea53d",
+     "f647cb1a55ec74dd",
+     "7ed2448822b16bdd",
+     "b41b9f6b4e73cc8b",
+     "81357559da52cfe2",
+     "02275e7c3905f8cf",
+     "0434c7f285411690",
+     "5cffd0d69acefbc7",
+     "7435f305e1076fa5",
+     "35de820169e95bde",
+     "10258efad2f6ecb0",
+     "90255c2dc942558a",
+     "bfb82de43be7b56b",
+     "9d9cdb6fda9d082d",
+     "184b3e962cd98a9d",
+     "163a2a64e3a5a145",
+     "e4d3fb0bbf51750f",
+     "89fe413519ec8d72",
+     "3fbac03f6a4fac21",
+     "17a68473d0e014bb",
+     "f3960daad3ae3c7d",
+     "b86f38efd993685f",
+     "cebd74ac045fc2d1",
+     "32e77ecd674af590",
+     "df0bdd2ebfd070be",
+     "2bd3caaf9d794eba",
+     "fb55c846a3ebc3d8",
+     "8e42148ba0b1575d",
+     "15b810f2532a72a5",
+     "0c7a8320791a43e4",
+     "d4163fac17d374ba"
+    ],
+    "ident": "c764362889605959"
+   }
+  },
+  "research": "4a0011ab943969c1",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#COVERAGE_FLOOR_FULL@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->",
+  "code": "11a42fd4f16d05fd",
+  "note": "builders aim at 100% and never run it, repairs excepted",
+  "pages": {
+   "COVERAGE_FLOOR_FULL": {
+    "blocks": [
+     "698b75b3a94cf197",
+     "ef21ece959edb10c",
+     "a62bc22c2d68a86c",
+     "edfdbd1c4bdd95a3",
+     "33cae111a1b88d27",
+     "2ac2041deb637453",
+     "70368ea80669c2c9",
+     "9aa58126a4f5f6be",
+     "bd46c909ec41da21",
+     "c8ce8e8ed541192a",
+     "32632b78ada7ffc5",
+     "2d36dd3b8a328a54",
+     "d62bc1139a0f6511",
+     "f3adb1e61f68f390",
+     "e803e1da7921dc08",
+     "b68bcf812ce23af6",
+     "af94ac6df33c6d1d",
+     "d1f5f2989075312f",
+     "d530732acb1e9543",
+     "43ea75e4dd1c06cb",
+     "6680ce0b7bfea53d",
+     "f647cb1a55ec74dd",
+     "7ed2448822b16bdd",
+     "b41b9f6b4e73cc8b",
+     "81357559da52cfe2",
+     "02275e7c3905f8cf",
+     "0434c7f285411690",
+     "5cffd0d69acefbc7",
+     "7435f305e1076fa5",
+     "35de820169e95bde",
+     "10258efad2f6ecb0",
+     "90255c2dc942558a",
+     "bfb82de43be7b56b",
+     "9d9cdb6fda9d082d",
+     "184b3e962cd98a9d",
+     "163a2a64e3a5a145",
+     "e4d3fb0bbf51750f",
+     "89fe413519ec8d72",
+     "3fbac03f6a4fac21",
+     "17a68473d0e014bb",
+     "f3960daad3ae3c7d",
+     "b86f38efd993685f",
+     "cebd74ac045fc2d1",
+     "32e77ecd674af590",
+     "df0bdd2ebfd070be",
+     "2bd3caaf9d794eba",
+     "fb55c846a3ebc3d8",
+     "8e42148ba0b1575d",
+     "15b810f2532a72a5",
+     "0c7a8320791a43e4",
+     "d4163fac17d374ba"
+    ],
+    "ident": "c764362889605959"
+   }
+  },
+  "research": "4a0011ab943969c1",
+  "triaged": "2026-12-22",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#EVERYTHING_RUNS_THROUGH_MAKE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->",
+  "code": "11906437ab0f585a",
+  "note": "states the rule",
+  "pages": {
+   "EVERYTHING_RUNS_THROUGH_MAKE": {
+    "blocks": [
+     "e49321eb434a9250",
+     "e2b43cec25244268",
+     "1bb958bc29b67933",
+     "790a63922e92f212",
+     "2467b1d82e36d9f5",
+     "dff16d98accf3149",
+     "d415b5a9d7444f6f",
+     "2fdd354e9641422c",
+     "2261c30af9c45f22",
+     "5f9bcca18f31536d",
+     "610bbeeace64e84c",
+     "6bba7561755744f6",
+     "288adc1dd938f2e1",
+     "cb254d30acdfc210",
+     "1a5305654ee02ac5",
+     "079500fe7512a696",
+     "675d124c8f259e1a",
+     "81dd3e791efe5b60",
+     "e6484126d96badf1",
+     "fe09563bd6934d77",
+     "d128b3d0f78da225",
+     "5b75b98afc8f5f0b",
+     "f1c142cfdff9f3b5",
+     "a06f07bcd6e7d4dc"
+    ],
+    "ident": "be3970beadb7caac"
+   }
+  },
+  "research": "3d2e6c84796b1cf3",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#GATE_RUNS_WHOLE_SUITE": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->",
+  "code": "b89f77ff98a4c07d",
+  "note": "`ONLY=` is for iterating and no green; `make builder-checks` is the builder's run before the lane's gate, as the card now says",
+  "pages": {
+   "GATE_RUNS_WHOLE_SUITE": {
+    "blocks": [
+     "07217fffefc952a3",
+     "89080000eda31d74",
+     "3064e956ec9b7472",
+     "c78adc9e8428bef2",
+     "0a70af620611f2fc",
+     "370d42722d6e433d",
+     "cb0fc2befaf2fdb0",
+     "b2c0dc4dfd60b156",
+     "39c58bcbefe10f35",
+     "9c352fd115c687da",
+     "90dfe4ea447b0710"
+    ],
+    "ident": "4a9e65282eb98954"
+   }
+  },
+  "research": "d4f6e9dc5e43f408",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#GUARD_MESSAGE_TERSE": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->",
+  "code": "b6a8e584ba22c6d3",
+  "note": "a changed wording is reviewed by message-check in the first tier, and a new message gets a suite case",
+  "pages": {
+   "GUARD_MESSAGE_TERSE": {
+    "blocks": [
+     "3eaf859bf27383fe",
+     "e1f1affa65cad4dd",
+     "21ce5f2d22755e52",
+     "9eeaab36a03b7949",
+     "d8f2847ea5a5505b",
+     "9213883c914f3844",
+     "12b549643b11fd7d",
+     "4a03a1a5559943cc",
+     "3c284f0d8bb02f00",
+     "6a4e3bb283d694f3"
+    ],
+    "ident": "7dddb447761741f8"
+   }
+  },
+  "research": "4b7aeb5b944ac077",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "a5103f06f823847f",
+  "note": "no rebase, squash, amend or force push",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "fbe6a87e9906319d",
+  "note": "no git against the GM's repository",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#PLAN_REVIEWED_BEFORE_TICK": {
+  "checked": "2026-12-15",
+  "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->",
+  "code": "fb16492de442053c",
+  "note": "past builder: no plan section, a Decisions list for the tier's batched review",
+  "pages": {
+   "PLAN_REVIEWED_BEFORE_TICK": {
+    "blocks": [
+     "0529042742710455",
+     "29578128be896f4d",
+     "d8e069fa8893fc5d",
+     "604f7137f2c2f04d",
+     "7ae2ff4a488f0bf1",
+     "359526f79cd3d296",
+     "1aa8e0b1b50bd0ef",
+     "94f869987a12194b",
+     "0a0e8ebbff30761e",
+     "83fa2a3e9ea2171d",
+     "40dd02ca7cfd426b",
+     "ad45d6569f2341e7",
+     "425f65e3fc80f10c",
+     "c91798baec038001",
+     "d291134eea898d03",
+     "7452e051f5a374c0",
+     "757849a8ad6842d6",
+     "4d02f5a7a32c03a8",
+     "d31afbe79b757b77",
+     "34e9128fc8fd6d55",
+     "b752b04ca17ca5fb",
+     "e0364462726fef53",
+     "7475c829d874f611",
+     "bb7ac1c4b4a1a477",
+     "8e9d56eb90d51e03",
+     "2ab898d9bb77b8fb"
+    ],
+    "ident": "cff90c82aa07703d"
+   }
+  },
+  "research": "f190cc9d4d5ccab9",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#STATIC_RUNS_PER_TASK": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->",
+  "code": "ee07a4a72ec0a95c",
+  "note": "the past-`builder` exemption as decided",
+  "pages": {
+   "STATIC_RUNS_PER_TASK": {
+    "blocks": [
+     "2074e319177e4eed",
+     "4447abd7e93cfcba",
+     "b38efff512385b7d",
+     "85d2f0c859ea27a8",
+     "9d192b3dfca03177",
+     "712ad5e0af45aff3",
+     "f01beae90a18f816",
+     "90ff99ee659105bd",
+     "8d5beaeab241cf3b",
+     "d3e8c35c0a5dacdc",
+     "01efdc0aef6b1da8",
+     "f075fd7b78802da7",
+     "9eaf3a64500d8e62",
+     "a20a01e87f39bff7",
+     "d73093c863b10296",
+     "2476f7be533167cd",
+     "d72b30ea4061b8e5"
+    ],
+    "ident": "f93782caa613d975"
+   }
+  },
+  "research": "3ac4788efda3f5bf",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/builder/common.md::The rules every builder holds to, whatever its kind#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "3790bb020c4428c5",
+  "note": "\"batch the reads you know you need\"",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->",
+  "code": "699609feb7ca5da7",
+  "note": "sonnet for reading work",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "65bf7870af0a3c97",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "22a51ab6f087339e",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@2": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->",
+  "code": "699609feb7ca5da7",
+  "note": "no model and the line",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "65bf7870af0a3c97",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "22a51ab6f087339e",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@3": {
+  "checked": "2026-12-22",
+  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->",
+  "code": "699609feb7ca5da7",
+  "note": "the three types only, Explore names sonnet",
+  "pages": {
+   "AGENT_MODEL_BY_WORK_KIND": {
+    "blocks": [
+     "4fa8d838422467a2",
+     "b98768343057e2a3",
+     "50460f444130f081",
+     "8bba4fef5dbe8579",
+     "4f7548c8ba6ba4b0",
+     "4c92b15979fe47a2",
+     "e6ef5fe5de51294e",
+     "3c3e173bdb8777d7",
+     "1f554b368e44d1eb",
+     "38ec96c4d30520c2",
+     "db40132e294c23ae",
+     "c971c4a2a773df16",
+     "fe0f1a613d1d51dd",
+     "4d8a6524849350c4",
+     "3739ffe2dbf241b4",
+     "65bf7870af0a3c97",
+     "a3be27dba72fce07",
+     "9cc46714bb069bd5",
+     "06f6c0604c217fd7"
+    ],
+    "ident": "bb72a56ea45a1cff"
+   }
+  },
+  "research": "22a51ab6f087339e",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#HEADLESS_SESSION_RESUMED": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->",
+  "code": "67596075595df956",
+  "note": "states the 5-minute resume after background agents return",
+  "pages": {
+   "HEADLESS_SESSION_RESUMED": {
+    "blocks": [
+     "1b43760d927006e0",
+     "a5f824948e3d7da4",
+     "258ce6c84d4430be",
+     "452f784bd5b53e51",
+     "afcf53c7ddd968dc",
+     "b451f3cfc612459c",
+     "75b871e60dd4d7e2",
+     "f6f2f9c6151bf5f4",
+     "6816bede413d4a31",
+     "442522924fd7038c",
+     "0cf8e7fb51e21d4e",
+     "91d309bde57d77ef",
+     "5d3548fb20d19702",
+     "eefb126b048ff3ee",
+     "597685638aaed3e6",
+     "b789c13227da95f4"
+    ],
+    "ident": "aaab78b96ade962b"
+   }
+  },
+  "research": "60241cf49c905314",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "states the declaration, its command and its refusal as decided",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "d34936131e574f7b",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "1e9f34abf869d32a",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "92ef77328e6aad32",
+  "triage": "touched",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#QUOTE_CHECK_SETTLED_BY_OTHER_FIX@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "another check's EDIT blocks settle at make apply-edits, undeclared",
+  "pages": {
+   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
+    "blocks": [
+     "3802e8730be46a10",
+     "3fcc6212c8ca25ec",
+     "a260b9eebb1bff7c",
+     "9b3b8fa18404dd89",
+     "5271ca51753be2d8",
+     "1936b42712057774",
+     "087c17fb41c48124",
+     "887693457b8afebf",
+     "9c3019b671b3388d",
+     "ad08542c0abd88c2",
+     "75e82be984dbdfed"
+    ],
+    "ident": "529bbd817607c1c5"
+   }
+  },
+  "research": "a76c159622c5177a",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "each dispatch names its MANIFEST",
+  "pages": {
+   "RECORD_CHECKS_OWED_BY_WORDS": {
+    "blocks": [
+     "99faaad518ca5d56",
+     "7c1d693aaee57170",
+     "bc1d7a10f76a394f",
+     "371250cf5da71247",
+     "496556fe1c872dea",
+     "5f0860d3571d174c",
+     "83171624ff2c1c49",
+     "e1d8893e350b2df8",
+     "db9d9f7e388bc28f",
+     "e99b8faddaadaf41",
+     "26c61e83ae876cec",
+     "8c1b3fdb7c6b622f",
+     "af0458d7c065babd",
+     "9836c560f663d82e",
+     "2c9bdf862cd37b9c",
+     "d4bcdc91933b2cc1",
+     "9c0ef3c20f7fd622",
+     "f8d95ef088301c3f",
+     "6645085e72573937",
+     "ecd957c5d91c522e",
+     "35248cc20174683e",
+     "0ec102de58f1a7e1",
+     "5182e81a5af50352",
+     "a77c04b23f51ba9a",
+     "3c62fbcbb61a4390",
+     "ab7558204fd61626",
+     "1c9190e936aa018a",
+     "43bf7bd769318d78",
+     "04d23bd573bff0cd",
+     "360bc36ba6e7741a",
+     "3f38d0e5e06c3b6b",
+     "a503538cee35dd8b",
+     "7c4a32a507fcf2af",
+     "4105ff2db2c719a0",
+     "11dab63d0aa286d7",
+     "030d7448a5e69861",
+     "ba4518ecab9fa57f",
+     "0edade8d9d170f43",
+     "27f63ca9f6837056",
+     "ae4dad420f2c3bac",
+     "9087f7c04620c658",
+     "1ceef7e7d9f42b7c",
+     "f5dec940d6a25e8c",
+     "663eadbb0bd6b942"
+    ],
+    "ident": "11d9fe08d66633c3"
+   }
+  },
+  "research": "befa5954bf4fddc8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "only where the words changed",
+  "pages": {
+   "RECORD_CHECKS_OWED_BY_WORDS": {
+    "blocks": [
+     "99faaad518ca5d56",
+     "7c1d693aaee57170",
+     "bc1d7a10f76a394f",
+     "371250cf5da71247",
+     "496556fe1c872dea",
+     "5f0860d3571d174c",
+     "83171624ff2c1c49",
+     "e1d8893e350b2df8",
+     "db9d9f7e388bc28f",
+     "e99b8faddaadaf41",
+     "26c61e83ae876cec",
+     "8c1b3fdb7c6b622f",
+     "af0458d7c065babd",
+     "9836c560f663d82e",
+     "2c9bdf862cd37b9c",
+     "d4bcdc91933b2cc1",
+     "9c0ef3c20f7fd622",
+     "f8d95ef088301c3f",
+     "6645085e72573937",
+     "ecd957c5d91c522e",
+     "35248cc20174683e",
+     "0ec102de58f1a7e1",
+     "5182e81a5af50352",
+     "a77c04b23f51ba9a",
+     "3c62fbcbb61a4390",
+     "ab7558204fd61626",
+     "1c9190e936aa018a",
+     "43bf7bd769318d78",
+     "04d23bd573bff0cd",
+     "360bc36ba6e7741a",
+     "3f38d0e5e06c3b6b",
+     "a503538cee35dd8b",
+     "7c4a32a507fcf2af",
+     "4105ff2db2c719a0",
+     "11dab63d0aa286d7",
+     "030d7448a5e69861",
+     "ba4518ecab9fa57f",
+     "0edade8d9d170f43",
+     "27f63ca9f6837056",
+     "ae4dad420f2c3bac",
+     "9087f7c04620c658",
+     "1ceef7e7d9f42b7c",
+     "f5dec940d6a25e8c",
+     "663eadbb0bd6b942"
+    ],
+    "ident": "11d9fe08d66633c3"
+   }
+  },
+  "research": "befa5954bf4fddc8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "recorded with its bundle",
+  "pages": {
+   "RECORD_CHECKS_OWED_BY_WORDS": {
+    "blocks": [
+     "99faaad518ca5d56",
+     "7c1d693aaee57170",
+     "bc1d7a10f76a394f",
+     "371250cf5da71247",
+     "496556fe1c872dea",
+     "5f0860d3571d174c",
+     "83171624ff2c1c49",
+     "e1d8893e350b2df8",
+     "db9d9f7e388bc28f",
+     "e99b8faddaadaf41",
+     "26c61e83ae876cec",
+     "8c1b3fdb7c6b622f",
+     "af0458d7c065babd",
+     "9836c560f663d82e",
+     "2c9bdf862cd37b9c",
+     "d4bcdc91933b2cc1",
+     "9c0ef3c20f7fd622",
+     "f8d95ef088301c3f",
+     "6645085e72573937",
+     "ecd957c5d91c522e",
+     "35248cc20174683e",
+     "0ec102de58f1a7e1",
+     "5182e81a5af50352",
+     "a77c04b23f51ba9a",
+     "3c62fbcbb61a4390",
+     "ab7558204fd61626",
+     "1c9190e936aa018a",
+     "43bf7bd769318d78",
+     "04d23bd573bff0cd",
+     "360bc36ba6e7741a",
+     "3f38d0e5e06c3b6b",
+     "a503538cee35dd8b",
+     "7c4a32a507fcf2af",
+     "4105ff2db2c719a0",
+     "11dab63d0aa286d7",
+     "030d7448a5e69861",
+     "ba4518ecab9fa57f",
+     "0edade8d9d170f43",
+     "27f63ca9f6837056",
+     "ae4dad420f2c3bac",
+     "9087f7c04620c658",
+     "1ceef7e7d9f42b7c",
+     "f5dec940d6a25e8c",
+     "663eadbb0bd6b942"
+    ],
+    "ident": "11d9fe08d66633c3"
+   }
+  },
+  "research": "befa5954bf4fddc8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@4": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "the push refuses an unrecorded unit",
+  "pages": {
+   "RECORD_CHECKS_OWED_BY_WORDS": {
+    "blocks": [
+     "99faaad518ca5d56",
+     "7c1d693aaee57170",
+     "bc1d7a10f76a394f",
+     "371250cf5da71247",
+     "496556fe1c872dea",
+     "5f0860d3571d174c",
+     "83171624ff2c1c49",
+     "e1d8893e350b2df8",
+     "db9d9f7e388bc28f",
+     "e99b8faddaadaf41",
+     "26c61e83ae876cec",
+     "8c1b3fdb7c6b622f",
+     "af0458d7c065babd",
+     "9836c560f663d82e",
+     "2c9bdf862cd37b9c",
+     "d4bcdc91933b2cc1",
+     "9c0ef3c20f7fd622",
+     "f8d95ef088301c3f",
+     "6645085e72573937",
+     "ecd957c5d91c522e",
+     "35248cc20174683e",
+     "0ec102de58f1a7e1",
+     "5182e81a5af50352",
+     "a77c04b23f51ba9a",
+     "3c62fbcbb61a4390",
+     "ab7558204fd61626",
+     "1c9190e936aa018a",
+     "43bf7bd769318d78",
+     "04d23bd573bff0cd",
+     "360bc36ba6e7741a",
+     "3f38d0e5e06c3b6b",
+     "a503538cee35dd8b",
+     "7c4a32a507fcf2af",
+     "4105ff2db2c719a0",
+     "11dab63d0aa286d7",
+     "030d7448a5e69861",
+     "ba4518ecab9fa57f",
+     "0edade8d9d170f43",
+     "27f63ca9f6837056",
+     "ae4dad420f2c3bac",
+     "9087f7c04620c658",
+     "1ceef7e7d9f42b7c",
+     "f5dec940d6a25e8c",
+     "663eadbb0bd6b942"
+    ],
+    "ident": "11d9fe08d66633c3"
+   }
+  },
+  "research": "befa5954bf4fddc8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@5": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused -->",
+  "code": "b63d1d07a4b9a97a",
+  "note": "unowed bundle refused, NEW for an early read",
+  "pages": {
+   "RECORD_CHECKS_OWED_BY_WORDS": {
+    "blocks": [
+     "99faaad518ca5d56",
+     "7c1d693aaee57170",
+     "bc1d7a10f76a394f",
+     "371250cf5da71247",
+     "496556fe1c872dea",
+     "5f0860d3571d174c",
+     "83171624ff2c1c49",
+     "e1d8893e350b2df8",
+     "db9d9f7e388bc28f",
+     "e99b8faddaadaf41",
+     "26c61e83ae876cec",
+     "8c1b3fdb7c6b622f",
+     "af0458d7c065babd",
+     "9836c560f663d82e",
+     "2c9bdf862cd37b9c",
+     "d4bcdc91933b2cc1",
+     "9c0ef3c20f7fd622",
+     "f8d95ef088301c3f",
+     "6645085e72573937",
+     "ecd957c5d91c522e",
+     "35248cc20174683e",
+     "0ec102de58f1a7e1",
+     "5182e81a5af50352",
+     "a77c04b23f51ba9a",
+     "3c62fbcbb61a4390",
+     "ab7558204fd61626",
+     "1c9190e936aa018a",
+     "43bf7bd769318d78",
+     "04d23bd573bff0cd",
+     "360bc36ba6e7741a",
+     "3f38d0e5e06c3b6b",
+     "a503538cee35dd8b",
+     "7c4a32a507fcf2af",
+     "4105ff2db2c719a0",
+     "11dab63d0aa286d7",
+     "030d7448a5e69861",
+     "ba4518ecab9fa57f",
+     "0edade8d9d170f43",
+     "27f63ca9f6837056",
+     "ae4dad420f2c3bac",
+     "9087f7c04620c658",
+     "1ceef7e7d9f42b7c",
+     "f5dec940d6a25e8c",
+     "663eadbb0bd6b942"
+    ],
+    "ident": "11d9fe08d66633c3"
+   }
+  },
+  "research": "befa5954bf4fddc8",
+  "triaged": "2026-12-24",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#ARCHIVE_READ_BEFORE_WEB": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
+  "code": "93af52f5494d078c",
+  "note": "the pass starts with `make archive-inbox` then `make archive-find` \"before searching or fetching\", with no search of the record; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a headless page session, which loads this file in place of the root CLAUDE.md, is never told to search the record and may research on the web what another question already found; reopens: page-session briefs are shown to list, for each item, the record's existing findings on it already searched out, so the session's own search of the record only repeats its brief",
+  "pages": {
+   "ARCHIVE_READ_BEFORE_WEB": {
+    "blocks": [
+     "28fb39aa6df35160",
+     "d59dfa9a95adf57b",
+     "1f55797fac564c35",
+     "ac7e8ed42b588cbe",
+     "368c0c3fd3e1b45e",
+     "d669e4befefbdbae",
+     "c8439131af2e6fb7",
+     "b2e479ffb5da1ac7",
+     "f5a8b506bdf81328",
+     "f30a492698acf6ab",
+     "09acc479642ed0a2",
+     "e8b04f33765f8a8c",
+     "ebd0c590951291a5",
+     "b6d2466809bf8908",
+     "ce90432fe5648833",
+     "9b87b0de430ee497",
+     "75042022a831c0c0",
+     "e673eef013af8368",
+     "b77707ec0066c8d5",
+     "fecfcec722711ace",
+     "272e6cda36c24c3d",
+     "bb395f4bfadda4cc"
+    ],
+    "ident": "83c1440ecab0e35d"
+   }
+  },
+  "research": "c22a4f98520fccd1",
+  "verdict": "DRIFTED"
+ },
+ "docs/instructions/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
+  "code": "5cf92f2ec1b73910",
+  "note": "appended with make download-add",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
+  "code": "5cf92f2ec1b73910",
+  "note": "\"never the GM's copy\"",
+  "pages": {
+   "DOWNLOAD_COPY_MARKED_BY_GM": {
+    "blocks": [
+     "dba6279b53d1b9d3",
+     "c8cb9e8dabfff79f",
+     "f3a0aabb493f1a48",
+     "be8e72a96e9cc1f6",
+     "2bca88e944759ef9",
+     "cd16d1defa122554",
+     "00e3b76aca1ae146",
+     "2c9e850a3a1fc582",
+     "1f40c74f973f0c17",
+     "c8c45897ad4db762",
+     "1f089a9378b35ee6",
+     "d4a46f4da7cc8666",
+     "73a5bb14358979a9",
+     "aa95ca94be510488",
+     "19973681b4e22e94",
+     "55f15c8005ff590d",
+     "c2219d2758683f5e",
+     "06d02803e902a753",
+     "c2918a76c3d7ad51",
+     "4738f4d0573e44a2",
+     "9aac60cea539cc53",
+     "887e3a33644c62e4",
+     "ff5e77e68c91e95c"
+    ],
+    "ident": "ae294aa8c4440231"
+   }
+  },
+  "research": "80ee0b6ffa9a7f50",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused -->",
+  "code": "d12795389d68ec33",
+  "note": "\"The sheet itself is never opened\"",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "1c0a05bd11149f5f",
+     "3ee40c382321805f",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "4700c5d3b9eb8fea",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@2": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed -->",
+  "code": "d12795389d68ec33",
+  "note": "asks by question through the target",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "1c0a05bd11149f5f",
+     "3ee40c382321805f",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "4700c5d3b9eb8fea",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@3": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock -->",
+  "code": "d12795389d68ec33",
+  "note": "claims, refusal and STATUS=done as decided",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "1c0a05bd11149f5f",
+     "3ee40c382321805f",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "4700c5d3b9eb8fea",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@4": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->",
+  "code": "d12795389d68ec33",
+  "note": "other coordination files read and written by `make lines` and `make append",
+  "pages": {
+   "LARGE_FILE_EDITED_BY_TOOL": {
+    "blocks": [
+     "ee6b5eaa3ee76db0",
+     "86963e77a62569c2",
+     "155bc14a8dbb6639",
+     "959d66cfa6664978",
+     "a852f251f560cda6",
+     "2f1db733e31ce75b",
+     "d4c61a8275c79ce4",
+     "ded1fc0840634ffc",
+     "ff7e38ab6d36d1c2",
+     "cdbfc97a007ad884",
+     "e2f7a94cf6ba2f3f",
+     "9483ae79d0d5018f",
+     "1c0a05bd11149f5f",
+     "3ee40c382321805f",
+     "b5236413bb5a304e",
+     "2bdd4cf7e560ec8a",
+     "0f4fe10e2fd6c547",
+     "f1b4134a6bc71957",
+     "8ff24201a186dab6",
+     "974fd0779778847b"
+    ],
+    "ident": "d890cd9ceb404c9e"
+   }
+  },
+  "research": "4700c5d3b9eb8fea",
+  "triaged": "2026-12-25",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Working in the tree#HISTORY_NEVER_REWRITTEN": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
+  "code": "7fab33866529de92",
+  "note": "no rebase, amend, squash or force",
+  "pages": {
+   "HISTORY_NEVER_REWRITTEN": {
+    "blocks": [
+     "3936534d5e0011be",
+     "7cc725942978f51f",
+     "227b3ec0e10fdfa1",
+     "01db9ed47fea73f9",
+     "a80c1de57e5f69d5",
+     "be9381dd6d34121e",
+     "1036ea68b94ff9ab",
+     "e3e5d5ff931e4127",
+     "6c5e9ac66776bbcc",
+     "49cc1a1d77be8990",
+     "666a27583a596aa4",
+     "d55bc1400f2b5cb2",
+     "e4de13efb9dec74a",
+     "5bdc08ffb6659b26"
+    ],
+    "ident": "4b8c323d33851259"
+   }
+  },
+  "research": "7b73bb6fc9140101",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Working in the tree#HOST_REPO_NO_GIT_WRITES": {
+  "checked": "2026-12-24",
+  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
+  "code": "dd672d53b5ad1d42",
+  "note": "no git against the GM's repository",
+  "pages": {
+   "HOST_REPO_NO_GIT_WRITES": {
+    "blocks": [
+     "a5dc2369afb4d796",
+     "5eef3c88411e65ca",
+     "7f9ae877c30b6942",
+     "cfdfc45166d8e503",
+     "000bf97d6d88cc9e",
+     "c6fed21994f81ae5",
+     "0f8894101a8c86e9",
+     "cddf2f4ed6d46daf",
+     "5fcb40b0659ceddc",
+     "502ecab8cd65d1db",
+     "0b47360778a1edac",
+     "31c29496423b5b66",
+     "14b84b4b36ee129e",
+     "6e34778acf9bc284"
+    ],
+    "ident": "919d99db5cbc130e"
+   }
+  },
+  "research": "814c537acb5380a9",
+  "triage": "touched",
+  "verdict": "IN-STEP"
+ },
+ "docs/instructions/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {
+  "checked": "2026-12-23",
+  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
+  "code": "b61eab1287f29372",
+  "note": "known lookups in one message",
+  "pages": {
+   "TOOL_CALLS_BATCHED": {
+    "blocks": [
+     "8661c737490cae16",
+     "449e7f0cd241e239",
+     "eb3ccca346179a49",
+     "18beaf5e42f726a3",
+     "6e04c6d800f322c7",
+     "2a5f33fdba3ac544",
+     "4c8f32f3a87499d6",
+     "0832d8683f446374",
+     "72a3af496b383462",
+     "56a71a62cd7517f5",
+     "41a51c30735fc3eb",
+     "482e2edde09a4b13",
+     "8d35c2d79dffb9cc",
+     "eaebca3eab33661e",
+     "baae7884181955c5",
+     "dcdc47b3c4c09611",
+     "dbe814c11d4651a2"
+    ],
+    "ident": "6a9d0e9b7b2a3b39"
+   }
+  },
+  "research": "705fa0a2e8df61d4",
+  "triaged": "2026-12-23",
+  "verdict": "IN-STEP"
+ },
  "docs/process/SPEC_LINTED_BEFORE_REVIEW/CLAUDE.md::(file)#SPEC_LINTED_BEFORE_REVIEW": {
   "checked": "2026-12-20",
   "claim": "<!-- PROCESS: SPEC_LINTED_BEFORE_REVIEW -->",
@@ -79822,2084 +81900,6 @@
   },
   "research": "4697da6b35a15bf1",
   "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/append-system-prompt.md::Workflow, for waves of typed checks only#AGENT_WAVE_THROUGH_WORKFLOW": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave -->",
-  "code": "8c0eaad12b3e3a7e",
-  "note": "four or more through check-wave",
-  "pages": {
-   "AGENT_WAVE_THROUGH_WORKFLOW": {
-    "blocks": [
-     "493082c1cc9758ed",
-     "75d7624df16b2282",
-     "aa87802b8d70e465",
-     "4b9a09d4098b7745",
-     "b2cbebe2ef4054c9",
-     "0c13fbc6e059f103",
-     "ae5cb1bf1c99cf44",
-     "480222235de9f0da",
-     "27e9b475dc5241d0",
-     "8a01aaa12889df69",
-     "df866ef09b6c3024",
-     "a833b8b09fc5f5ae",
-     "54949c830a562c66",
-     "4e2ea2f3df222f8f",
-     "31744efc24d3f8a4",
-     "2ce85183e2ea5ca6",
-     "d580a0bc45e5936e",
-     "ced9f926ea194883",
-     "5ccad4acfe0d94e2",
-     "65e1f5b00e501f5a"
-    ],
-    "ident": "d0b51206d493e2c7"
-   }
-  },
-  "research": "58f13ed0b0c84489",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/append-system-prompt.md::Workflow, for waves of typed checks only#AGENT_WAVE_THROUGH_WORKFLOW@2": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_jobs_authorized -->",
-  "code": "8c0eaad12b3e3a7e",
-  "note": "the authorized list, narrow as decided",
-  "pages": {
-   "AGENT_WAVE_THROUGH_WORKFLOW": {
-    "blocks": [
-     "493082c1cc9758ed",
-     "75d7624df16b2282",
-     "aa87802b8d70e465",
-     "4b9a09d4098b7745",
-     "b2cbebe2ef4054c9",
-     "0c13fbc6e059f103",
-     "ae5cb1bf1c99cf44",
-     "480222235de9f0da",
-     "27e9b475dc5241d0",
-     "8a01aaa12889df69",
-     "df866ef09b6c3024",
-     "a833b8b09fc5f5ae",
-     "54949c830a562c66",
-     "4e2ea2f3df222f8f",
-     "31744efc24d3f8a4",
-     "2ce85183e2ea5ca6",
-     "d580a0bc45e5936e",
-     "ced9f926ea194883",
-     "5ccad4acfe0d94e2",
-     "65e1f5b00e501f5a"
-    ],
-    "ident": "d0b51206d493e2c7"
-   }
-  },
-  "research": "58f13ed0b0c84489",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#AGENT_SHARED_PROMPT_IN_FILE": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->",
-  "code": "855de2ded6f5f4f7",
-  "note": "the block is kept under the 2,000 characters refused",
-  "pages": {
-   "AGENT_SHARED_PROMPT_IN_FILE": {
-    "blocks": [
-     "c43ff3566f729c7e",
-     "011512722af3ea9c",
-     "05c087e96eee57fb",
-     "19b217a47952bc75",
-     "9a9b638e610a481d",
-     "4d15a00a373c80b6",
-     "ef392105ea4b8c7e",
-     "d31f14a59435511f",
-     "b70768c1943f5a61",
-     "bf3ea7b616f81e18",
-     "1de60aea8f60f867",
-     "28fb2ccaad86ff89"
-    ],
-    "ident": "10992b34e6ad7a18"
-   }
-  },
-  "research": "030402216f607896",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->",
-  "code": "855de2ded6f5f4f7",
-  "note": "block made by the command, a dispatch without it refused",
-  "pages": {
-   "BUILDER_BRIEF_FROM_TOOLING": {
-    "blocks": [
-     "a7c310b623c1c0c7",
-     "d135b4f618670c16",
-     "e445e03b206e6972",
-     "d7e40f2814c4a81f",
-     "20b6718a5f8d887e",
-     "0695488b7d5f8970",
-     "ef66b8e16ebe5760",
-     "2b915c4e54a8ebaa",
-     "a8ff07ef71736c50",
-     "4617fd7c8ca8a5f6",
-     "fa804d4051059f38",
-     "b7e7b0fc2b65f310",
-     "d7d81cced0e3bc47",
-     "9ec0cb209604ada8",
-     "673d474949fec83f",
-     "6ac871e27f7130b7",
-     "10fde8bc17e7260b",
-     "4f5061bc5a3168a7",
-     "970f7b9915ed106d",
-     "808ca8c978017c8b",
-     "48e3bb3febfcf762",
-     "ec34a980f351d2cf",
-     "18878fffa42c86dc",
-     "f46094d09490c26d",
-     "dcd169ed5d14945d",
-     "f5aefff26fadeb8e",
-     "60f71f775faca8b6",
-     "a4ad4c4228108d97",
-     "c0d654b52f271fbf",
-     "acd7e0a6e7dfad91",
-     "e17438f98c0579a3"
-    ],
-    "ident": "78d250099f0e64b5"
-   }
-  },
-  "research": "9bfb3e71ca3e4ef4",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@2": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.builder_agent -->",
-  "code": "855de2ded6f5f4f7",
-  "note": "dispatched as `builder",
-  "pages": {
-   "BUILDER_BRIEF_FROM_TOOLING": {
-    "blocks": [
-     "a7c310b623c1c0c7",
-     "d135b4f618670c16",
-     "e445e03b206e6972",
-     "d7e40f2814c4a81f",
-     "20b6718a5f8d887e",
-     "0695488b7d5f8970",
-     "ef66b8e16ebe5760",
-     "2b915c4e54a8ebaa",
-     "a8ff07ef71736c50",
-     "4617fd7c8ca8a5f6",
-     "fa804d4051059f38",
-     "b7e7b0fc2b65f310",
-     "d7d81cced0e3bc47",
-     "9ec0cb209604ada8",
-     "673d474949fec83f",
-     "6ac871e27f7130b7",
-     "10fde8bc17e7260b",
-     "4f5061bc5a3168a7",
-     "970f7b9915ed106d",
-     "808ca8c978017c8b",
-     "48e3bb3febfcf762",
-     "ec34a980f351d2cf",
-     "18878fffa42c86dc",
-     "f46094d09490c26d",
-     "dcd169ed5d14945d",
-     "f5aefff26fadeb8e",
-     "60f71f775faca8b6",
-     "a4ad4c4228108d97",
-     "c0d654b52f271fbf",
-     "acd7e0a6e7dfad91",
-     "e17438f98c0579a3"
-    ],
-    "ident": "78d250099f0e64b5"
-   }
-  },
-  "research": "9bfb3e71ca3e4ef4",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@3": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->",
-  "code": "855de2ded6f5f4f7",
-  "note": "three jobs, six things measured",
-  "pages": {
-   "BUILDER_BRIEF_FROM_TOOLING": {
-    "blocks": [
-     "a7c310b623c1c0c7",
-     "d135b4f618670c16",
-     "e445e03b206e6972",
-     "d7e40f2814c4a81f",
-     "20b6718a5f8d887e",
-     "0695488b7d5f8970",
-     "ef66b8e16ebe5760",
-     "2b915c4e54a8ebaa",
-     "a8ff07ef71736c50",
-     "4617fd7c8ca8a5f6",
-     "fa804d4051059f38",
-     "b7e7b0fc2b65f310",
-     "d7d81cced0e3bc47",
-     "9ec0cb209604ada8",
-     "673d474949fec83f",
-     "6ac871e27f7130b7",
-     "10fde8bc17e7260b",
-     "4f5061bc5a3168a7",
-     "970f7b9915ed106d",
-     "808ca8c978017c8b",
-     "48e3bb3febfcf762",
-     "ec34a980f351d2cf",
-     "18878fffa42c86dc",
-     "f46094d09490c26d",
-     "dcd169ed5d14945d",
-     "f5aefff26fadeb8e",
-     "60f71f775faca8b6",
-     "a4ad4c4228108d97",
-     "c0d654b52f271fbf",
-     "acd7e0a6e7dfad91",
-     "e17438f98c0579a3"
-    ],
-    "ident": "78d250099f0e64b5"
-   }
-  },
-  "research": "9bfb3e71ca3e4ef4",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@4": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.mechanism_split -->",
-  "code": "855de2ded6f5f4f7",
-  "note": "two builders, fix refused",
-  "pages": {
-   "BUILDER_BRIEF_FROM_TOOLING": {
-    "blocks": [
-     "a7c310b623c1c0c7",
-     "d135b4f618670c16",
-     "e445e03b206e6972",
-     "d7e40f2814c4a81f",
-     "20b6718a5f8d887e",
-     "0695488b7d5f8970",
-     "ef66b8e16ebe5760",
-     "2b915c4e54a8ebaa",
-     "a8ff07ef71736c50",
-     "4617fd7c8ca8a5f6",
-     "fa804d4051059f38",
-     "b7e7b0fc2b65f310",
-     "d7d81cced0e3bc47",
-     "9ec0cb209604ada8",
-     "673d474949fec83f",
-     "6ac871e27f7130b7",
-     "10fde8bc17e7260b",
-     "4f5061bc5a3168a7",
-     "970f7b9915ed106d",
-     "808ca8c978017c8b",
-     "48e3bb3febfcf762",
-     "ec34a980f351d2cf",
-     "18878fffa42c86dc",
-     "f46094d09490c26d",
-     "dcd169ed5d14945d",
-     "f5aefff26fadeb8e",
-     "60f71f775faca8b6",
-     "a4ad4c4228108d97",
-     "c0d654b52f271fbf",
-     "acd7e0a6e7dfad91",
-     "e17438f98c0579a3"
-    ],
-    "ident": "78d250099f0e64b5"
-   }
-  },
-  "research": "9bfb3e71ca3e4ef4",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_BRIEF_FROM_TOOLING@5": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.bundle_whole -->",
-  "code": "855de2ded6f5f4f7",
-  "note": "one brief, one tree, three jobs together",
-  "pages": {
-   "BUILDER_BRIEF_FROM_TOOLING": {
-    "blocks": [
-     "a7c310b623c1c0c7",
-     "d135b4f618670c16",
-     "e445e03b206e6972",
-     "d7e40f2814c4a81f",
-     "20b6718a5f8d887e",
-     "0695488b7d5f8970",
-     "ef66b8e16ebe5760",
-     "2b915c4e54a8ebaa",
-     "a8ff07ef71736c50",
-     "4617fd7c8ca8a5f6",
-     "fa804d4051059f38",
-     "b7e7b0fc2b65f310",
-     "d7d81cced0e3bc47",
-     "9ec0cb209604ada8",
-     "673d474949fec83f",
-     "6ac871e27f7130b7",
-     "10fde8bc17e7260b",
-     "4f5061bc5a3168a7",
-     "970f7b9915ed106d",
-     "808ca8c978017c8b",
-     "48e3bb3febfcf762",
-     "ec34a980f351d2cf",
-     "18878fffa42c86dc",
-     "f46094d09490c26d",
-     "dcd169ed5d14945d",
-     "f5aefff26fadeb8e",
-     "60f71f775faca8b6",
-     "a4ad4c4228108d97",
-     "c0d654b52f271fbf",
-     "acd7e0a6e7dfad91",
-     "e17438f98c0579a3"
-    ],
-    "ident": "78d250099f0e64b5"
-   }
-  },
-  "research": "9bfb3e71ca3e4ef4",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_SCHEDULING_POLICY": {
-  "checked": "2026-12-18",
-  "claim": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->",
-  "code": "319cf27b31b6f380",
-  "note": "builder-next and builder-done name the policy's one pick",
-  "pages": {
-   "BUILDER_SCHEDULING_POLICY": {
-    "blocks": [
-     "6a2ac8d154a87744",
-     "938c8da92e322568",
-     "ed4a2a857d90f79f",
-     "7fc267c7444ade54",
-     "0949469785e42c14",
-     "6c3604453f4ad4de",
-     "9f3969bec0f4113e",
-     "be3233bbfa3b0f44",
-     "f44b00217c9b6541",
-     "b4fa40802cba9eef",
-     "d33769d4c1db96f6",
-     "635793267ba1388c",
-     "135358b0efcee08c",
-     "a0e550be090ab44d",
-     "6dd78b64525b678a",
-     "ee4c30135c3ef7aa",
-     "f6525e71d7be3b9a",
-     "a17ffa402ffd02d6",
-     "0006e4cc6d836a5e"
-    ],
-    "ident": "95922f279ab2d027"
-   }
-  },
-  "research": "38a2b3cadd62bec5",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_SCHEDULING_POLICY@2": {
-  "checked": "2026-12-18",
-  "claim": "<!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->",
-  "code": "319cf27b31b6f380",
-  "note": "says the brief refuses a departure, and to record why a pick waits",
-  "pages": {
-   "BUILDER_SCHEDULING_POLICY": {
-    "blocks": [
-     "6a2ac8d154a87744",
-     "938c8da92e322568",
-     "ed4a2a857d90f79f",
-     "7fc267c7444ade54",
-     "0949469785e42c14",
-     "6c3604453f4ad4de",
-     "9f3969bec0f4113e",
-     "be3233bbfa3b0f44",
-     "f44b00217c9b6541",
-     "b4fa40802cba9eef",
-     "d33769d4c1db96f6",
-     "635793267ba1388c",
-     "135358b0efcee08c",
-     "a0e550be090ab44d",
-     "6dd78b64525b678a",
-     "ee4c30135c3ef7aa",
-     "f6525e71d7be3b9a",
-     "a17ffa402ffd02d6",
-     "0006e4cc6d836a5e"
-    ],
-    "ident": "95922f279ab2d027"
-   }
-  },
-  "research": "38a2b3cadd62bec5",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#BUILDER_TREES_FROM_POOL": {
-  "checked": "2026-12-19",
-  "claim": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->",
-  "code": "9b8f6b5c29e1248e",
-  "note": "builder-tree and nothing else, hand add refused",
-  "pages": {
-   "BUILDER_TREES_FROM_POOL": {
-    "blocks": [
-     "bfd8cc4b3f7d538b",
-     "64102fa4c5f5589c",
-     "0dc8a13e1f3c7839",
-     "c348d364c594d955",
-     "8f2882d7e2e32217",
-     "89a4d51b8e39d819",
-     "2c95126e3f82a754",
-     "19a0f21e8e8c4098",
-     "8c3d2b270ebb5e12",
-     "51ee59d4895451ee",
-     "353caefdb6db0c60",
-     "db7877ef0f3b0c77",
-     "e29a59c841f96939",
-     "441011236b4488b5",
-     "5aeea79b3ce2a1f0",
-     "d0ad6dc7682226ae",
-     "b73f5102e95b8622"
-    ],
-    "ident": "1939d3ee1eb789b6"
-   }
-  },
-  "research": "94d63b22acbdda24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#LANDING_ONLY_IN_LANE": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->",
-  "code": "cda0d909dd624b2c",
-  "note": "says make land is refused outside the lane's tree and names the hand-in route",
-  "pages": {
-   "LANDING_ONLY_IN_LANE": {
-    "blocks": [
-     "9f8508bfa947cc23",
-     "86979b86f63fea70",
-     "e7242b730d206173",
-     "2b097c85e8ecd62d",
-     "91edd388b1957387",
-     "b33ce618f3dbdfec",
-     "68ebe8b4446c9ead",
-     "a71d0e3caefa96c0",
-     "7df9e1299b4daa8e",
-     "4c9c1fa0abfdaab8",
-     "5900d46ebe2c89e9",
-     "424b5ecde4a89b5f",
-     "aa21050052f6340c",
-     "d7a26dff7b9b139e",
-     "11cbd287f5534926"
-    ],
-    "ident": "2048f515ff2772bb"
-   }
-  },
-  "research": "b07bc167e6af47a4",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
-    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->",
-  "code": "6eeb81c99ec55605",
-  "note": "queue.txt one entry a line, states computed, a line stays until landed",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY@2": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
-    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_pick -->",
-  "code": "6eeb81c99ec55605",
-  "note": "a turn ending with a free tree, the count (4) unreached and a READY entry is refused",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#POOL_TREES_KEPT_BUSY@3": {
-  "build": {
-   "commit": "8bf5228e1ad3927e42e8ae23f5553fc07b8dd717",
-   "dirty": {
-    "rust/gate/crates/lane_dispatch/src/dispatch/run.rs": "7652ed22314b67b87a8b5a1d96a564ed83de89c9",
-    "rust/gate/crates/lane_watch/src/watchdog.rs": "5a53cd8ee8935d7656ce0ab6655dbf02550c4e7a",
-    "rust/gate/crates/task_brief/src/builder_queue.rs": "09ea4e06a324d87798769a1594e54c672dc79d44",
-    "rust/guard/builders/src/guards/pool_idle_hooks.rs": "eff52370ae8c857d8addf322790ec9466ae47806",
-    "rust/guard/builders/src/guards/pool_idle_hooks/briefing.rs": "0466c212ce145ee1441016a56d8709261f09c1e7",
-    "rust/guard/builders/src/guards/pool_idle_hooks/full.rs": "91b4c1753d29db8ba5e1cf503dd206b35cac85bc",
-    "rust/guard/builders/src/guards/pool_idle_hooks/lane.rs": "114101b76e5c6fe4dc7104996555f4853c0bc25f",
-    "rust/guard/builders/src/guards/pool_idle_hooks/paused.rs": "caf7e770c0dbcd1a2692ad8f52fc03cccea88e71",
-    "rust/guard/shared/lane/src/base_refused.rs": "9d9ca940f71648a41722a29890a2e993076cc6c4",
-    "rust/guard/shared/lane/src/clone_refused.rs": "447f9d1e85ff96e2815c7fdabd3c253554d70038",
-    "rust/guard/shared/lane/src/pool_hold.rs": "13599d5e75184c1cbc4499cc19c700024975ee2f",
-    "rust/guard/shared/lane/src/pool_hold/run.rs": "ddb7769bd68da3788532cd6809d23b9f1e4d227a",
-    "rust/guard/shared/lane/src/tiers.rs": "874c0e00848ed47cb5910592ec32dba7c1ed294b",
-    "rust/guard/shared/queue/src/builder_queue.rs": "165f6db7c3fd3c8ffff39b8c83a620aed8f9ac27",
-    "rust/guard/shared/queue/src/builder_queue/idle.rs": "2e270151dd382ac583cbe9d442edec6443d6ae3f",
-    "rust/guard/shared/queue/src/builder_queue/policy/run.rs": "36f9cb7a7effc73c00283ede8fcc1e2e13d66d9c",
-    "rust/guard/shared/queue/src/handout.rs": "b06b4e030db1eb807667e3b051f702134938b9ed"
-   }
-  },
-  "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->",
-  "code": "6eeb81c99ec55605",
-  "note": "record why with waits=, pool-hold or SCHED_OK; POOL_IDLE_OK clears no pick",
-  "pages": {
-   "POOL_TREES_KEPT_BUSY": {
-    "blocks": [
-     "08bfaeba544d2a43",
-     "654b1ea2131eed9b",
-     "333772760ed66808",
-     "f6dbcf539b5f8ee1",
-     "93d71669b4655680",
-     "b589165a4cae9140",
-     "fe6ad42ff476be62",
-     "acf6360ccc61a00e",
-     "45ef604d939aeb52",
-     "381da2a3e399bf8a",
-     "e6b334b8c872ae35",
-     "22f67ebc508161db",
-     "eced5eaf6c70c3dc",
-     "a92f800233132a0c",
-     "5da4fad969d708e9",
-     "16a58cdb3447ce6c",
-     "c2bf14a06a60a217",
-     "b41101c2f3ac4835",
-     "98f20d580ea97b27",
-     "478c32c3b491d7f4",
-     "f55b79e23248bcea",
-     "e38560fdaa6e72d3",
-     "2298f7e21f4312cc",
-     "2addd213cab49833",
-     "26635397a44d2b47",
-     "a28af029b0f5a3b2"
-    ],
-    "ident": "84d1c66ecf83f8c2"
-   }
-  },
-  "research": "2395f3ff0a47bf38",
-  "triaged": "2026-12-15",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-brief.md::The rules behind a code builder's brief#UNFINISHED_CARRY_LANDS_NOTHING": {
-  "checked": "2026-12-25",
-  "claim": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->",
-  "code": "ecc00657e5b37cbf",
-  "note": "make carry, never a hand cherry-pick",
-  "pages": {
-   "UNFINISHED_CARRY_LANDS_NOTHING": {
-    "blocks": [
-     "a09018ff5d19a175",
-     "c5eaf4c394d6a5c3",
-     "0556ae7a52df23f0",
-     "d2c9be79f40d8d10",
-     "015e9947f10e6634",
-     "ee7a059d99966f30",
-     "db3cc6a375043ff0",
-     "fb39fa7b4ead9244",
-     "6a471a7993299e4f",
-     "508f557a2e9fdc6f",
-     "6d7b985cf21bc989",
-     "64b21b2caed18dfe",
-     "51600caf6d9252b3",
-     "dab6016c94dbd7fb",
-     "9c924be3dd316417",
-     "eedecfba35c0a7d2"
-    ],
-    "ident": "15c9e276d6ec5c80"
-   }
-  },
-  "research": "32b7a61ad6103815",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder-report-format.md::The builder's report format#BUILDER_STOPS_READY_TO_LAND": {
-  "checked": "2026-12-23",
-  "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.escapes_apart -->",
-  "code": "633798a59d363de7",
-  "note": "both escapes placed in the final message",
-  "pages": {
-   "BUILDER_STOPS_READY_TO_LAND": {
-    "blocks": [
-     "19901acb417be272",
-     "f1bf3bfcf8ba9fa1",
-     "1643246b873767c1",
-     "17b8fff2abd65db7",
-     "4bdbdad1bba7f6cf",
-     "72bfe04babbcb4dd",
-     "d19e8b414c2569ec",
-     "f07f244e9e390909",
-     "1825abe857fcf3bc",
-     "8bf9ce270706af8c",
-     "1f348dc720f0d23b",
-     "6e5eee8211471886",
-     "694c16f7da899f2b",
-     "c2915f6ecb7f8eab",
-     "f437415066bfac28",
-     "c73b8cc63135e2cf",
-     "b33bf43cff2b2903",
-     "ee5883cd422978b4",
-     "512f57e8e92b6951",
-     "b30253da9b755cac",
-     "03eefddae7ee6be4",
-     "8a2e72d20b13ac50",
-     "ff74762f92250bcc"
-    ],
-    "ident": "cfbe22bb10caca63"
-   }
-  },
-  "research": "d7578374b87e9319",
-  "triaged": "2026-12-23",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/build-half.md::The build half's own rules#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later -->",
-  "code": "7a86c4ae08b926ca",
-  "note": "\"its feature-close check (report.md, the close's ledger rows) is put off with them\", where why.md's build_half_later puts off the plan gate and the Approach block alone, \"every other ask stands\"; fix: claim (the decision should name the feature-close deferral); effect: none, since the closing half and the landing ask it",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "83fa2a3e9ea2171d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "e0364462726fef53",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "f190cc9d4d5ccab9",
-  "triage": "touched",
-  "verdict": "DRIFTED"
- },
- "scripts/container/builder/common-end.md::The rules every builder holds to at its end, whatever its kind#UNCOMMITTED_WORK_NOT_DISCARDED": {
-  "checked": "2026-12-23",
-  "claim": "<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->",
-  "code": "00ccc4b974745eac",
-  "note": "the put-back carries DISCARD_OK with a reason",
-  "pages": {
-   "UNCOMMITTED_WORK_NOT_DISCARDED": {
-    "blocks": [
-     "60fd8e5417397bf6",
-     "685c6426a3dc8d9d",
-     "460790eb44bd0306",
-     "229da4c79b7e17d9",
-     "924e5df808e26fb1",
-     "703bfe53b46900fb",
-     "86b0bf0c7a3b789b",
-     "be50679e34844605",
-     "1a7f626c43cbdc31",
-     "b03918f6313f0c11",
-     "49c213882fc8d0d3",
-     "26eced1d97877882",
-     "f756d193889d8d91",
-     "4c10570d4835b1c1",
-     "64d00dbeac902b1d",
-     "bd80fe70e2508266",
-     "9c6a00bfcacac068",
-     "654bb759c3de9fee",
-     "6c9fe4d301d01c91",
-     "8cd41bc7b14c03ca",
-     "d164d1825d9deff8",
-     "22409f14ddca739c",
-     "96a4dd38a0c1df17",
-     "d788827cc055547a"
-    ],
-    "ident": "f68d2fd39de48b6c"
-   }
-  },
-  "research": "06a041041278c295",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#BUILDER_STOPS_READY_TO_LAND": {
-  "checked": "2026-12-23",
-  "claim": "<!-- PROCESS: BUILDER_STOPS_READY_TO_LAND.background_held -->",
-  "code": "e7485c0faf729b01",
-  "note": "checks in the foreground, the 170 s wait repeated",
-  "pages": {
-   "BUILDER_STOPS_READY_TO_LAND": {
-    "blocks": [
-     "19901acb417be272",
-     "f1bf3bfcf8ba9fa1",
-     "1643246b873767c1",
-     "17b8fff2abd65db7",
-     "4bdbdad1bba7f6cf",
-     "72bfe04babbcb4dd",
-     "d19e8b414c2569ec",
-     "f07f244e9e390909",
-     "1825abe857fcf3bc",
-     "8bf9ce270706af8c",
-     "1f348dc720f0d23b",
-     "6e5eee8211471886",
-     "694c16f7da899f2b",
-     "c2915f6ecb7f8eab",
-     "f437415066bfac28",
-     "c73b8cc63135e2cf",
-     "b33bf43cff2b2903",
-     "ee5883cd422978b4",
-     "512f57e8e92b6951",
-     "b30253da9b755cac",
-     "03eefddae7ee6be4",
-     "8a2e72d20b13ac50",
-     "ff74762f92250bcc"
-    ],
-    "ident": "cfbe22bb10caca63"
-   }
-  },
-  "research": "d7578374b87e9319",
-  "triaged": "2026-12-23",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#COVERAGE_FLOOR_FULL": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full -->",
-  "code": "11a42fd4f16d05fd",
-  "note": "100% from the crate's own tests, measured at the landing tier alone, repairs excepted",
-  "pages": {
-   "COVERAGE_FLOOR_FULL": {
-    "blocks": [
-     "698b75b3a94cf197",
-     "ef21ece959edb10c",
-     "a62bc22c2d68a86c",
-     "edfdbd1c4bdd95a3",
-     "33cae111a1b88d27",
-     "2ac2041deb637453",
-     "70368ea80669c2c9",
-     "9aa58126a4f5f6be",
-     "bd46c909ec41da21",
-     "c8ce8e8ed541192a",
-     "32632b78ada7ffc5",
-     "2d36dd3b8a328a54",
-     "d62bc1139a0f6511",
-     "f3adb1e61f68f390",
-     "e803e1da7921dc08",
-     "b68bcf812ce23af6",
-     "af94ac6df33c6d1d",
-     "d1f5f2989075312f",
-     "d530732acb1e9543",
-     "43ea75e4dd1c06cb",
-     "6680ce0b7bfea53d",
-     "f647cb1a55ec74dd",
-     "7ed2448822b16bdd",
-     "b41b9f6b4e73cc8b",
-     "81357559da52cfe2",
-     "02275e7c3905f8cf",
-     "0434c7f285411690",
-     "5cffd0d69acefbc7",
-     "7435f305e1076fa5",
-     "35de820169e95bde",
-     "10258efad2f6ecb0",
-     "90255c2dc942558a",
-     "bfb82de43be7b56b",
-     "9d9cdb6fda9d082d",
-     "184b3e962cd98a9d",
-     "163a2a64e3a5a145",
-     "e4d3fb0bbf51750f",
-     "89fe413519ec8d72",
-     "3fbac03f6a4fac21",
-     "17a68473d0e014bb",
-     "f3960daad3ae3c7d",
-     "b86f38efd993685f",
-     "cebd74ac045fc2d1",
-     "32e77ecd674af590",
-     "df0bdd2ebfd070be",
-     "2bd3caaf9d794eba",
-     "fb55c846a3ebc3d8",
-     "8e42148ba0b1575d",
-     "15b810f2532a72a5",
-     "0c7a8320791a43e4",
-     "d4163fac17d374ba"
-    ],
-    "ident": "c764362889605959"
-   }
-  },
-  "research": "4a0011ab943969c1",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#COVERAGE_FLOOR_FULL@2": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only -->",
-  "code": "11a42fd4f16d05fd",
-  "note": "builders aim at 100% and never run it, repairs excepted",
-  "pages": {
-   "COVERAGE_FLOOR_FULL": {
-    "blocks": [
-     "698b75b3a94cf197",
-     "ef21ece959edb10c",
-     "a62bc22c2d68a86c",
-     "edfdbd1c4bdd95a3",
-     "33cae111a1b88d27",
-     "2ac2041deb637453",
-     "70368ea80669c2c9",
-     "9aa58126a4f5f6be",
-     "bd46c909ec41da21",
-     "c8ce8e8ed541192a",
-     "32632b78ada7ffc5",
-     "2d36dd3b8a328a54",
-     "d62bc1139a0f6511",
-     "f3adb1e61f68f390",
-     "e803e1da7921dc08",
-     "b68bcf812ce23af6",
-     "af94ac6df33c6d1d",
-     "d1f5f2989075312f",
-     "d530732acb1e9543",
-     "43ea75e4dd1c06cb",
-     "6680ce0b7bfea53d",
-     "f647cb1a55ec74dd",
-     "7ed2448822b16bdd",
-     "b41b9f6b4e73cc8b",
-     "81357559da52cfe2",
-     "02275e7c3905f8cf",
-     "0434c7f285411690",
-     "5cffd0d69acefbc7",
-     "7435f305e1076fa5",
-     "35de820169e95bde",
-     "10258efad2f6ecb0",
-     "90255c2dc942558a",
-     "bfb82de43be7b56b",
-     "9d9cdb6fda9d082d",
-     "184b3e962cd98a9d",
-     "163a2a64e3a5a145",
-     "e4d3fb0bbf51750f",
-     "89fe413519ec8d72",
-     "3fbac03f6a4fac21",
-     "17a68473d0e014bb",
-     "f3960daad3ae3c7d",
-     "b86f38efd993685f",
-     "cebd74ac045fc2d1",
-     "32e77ecd674af590",
-     "df0bdd2ebfd070be",
-     "2bd3caaf9d794eba",
-     "fb55c846a3ebc3d8",
-     "8e42148ba0b1575d",
-     "15b810f2532a72a5",
-     "0c7a8320791a43e4",
-     "d4163fac17d374ba"
-    ],
-    "ident": "c764362889605959"
-   }
-  },
-  "research": "4a0011ab943969c1",
-  "triaged": "2026-12-22",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#EVERYTHING_RUNS_THROUGH_MAKE": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->",
-  "code": "11906437ab0f585a",
-  "note": "states the rule",
-  "pages": {
-   "EVERYTHING_RUNS_THROUGH_MAKE": {
-    "blocks": [
-     "e49321eb434a9250",
-     "e2b43cec25244268",
-     "1bb958bc29b67933",
-     "790a63922e92f212",
-     "2467b1d82e36d9f5",
-     "dff16d98accf3149",
-     "d415b5a9d7444f6f",
-     "2fdd354e9641422c",
-     "2261c30af9c45f22",
-     "5f9bcca18f31536d",
-     "610bbeeace64e84c",
-     "6bba7561755744f6",
-     "288adc1dd938f2e1",
-     "cb254d30acdfc210",
-     "1a5305654ee02ac5",
-     "079500fe7512a696",
-     "675d124c8f259e1a",
-     "81dd3e791efe5b60",
-     "e6484126d96badf1",
-     "fe09563bd6934d77",
-     "d128b3d0f78da225",
-     "5b75b98afc8f5f0b",
-     "f1c142cfdff9f3b5",
-     "a06f07bcd6e7d4dc"
-    ],
-    "ident": "be3970beadb7caac"
-   }
-  },
-  "research": "3d2e6c84796b1cf3",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#GATE_RUNS_WHOLE_SUITE": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: GATE_RUNS_WHOLE_SUITE.whole_before_gate -->",
-  "code": "b89f77ff98a4c07d",
-  "note": "`ONLY=` is for iterating and no green; `make builder-checks` is the builder's run before the lane's gate, as the card now says",
-  "pages": {
-   "GATE_RUNS_WHOLE_SUITE": {
-    "blocks": [
-     "07217fffefc952a3",
-     "89080000eda31d74",
-     "3064e956ec9b7472",
-     "c78adc9e8428bef2",
-     "0a70af620611f2fc",
-     "370d42722d6e433d",
-     "cb0fc2befaf2fdb0",
-     "b2c0dc4dfd60b156",
-     "39c58bcbefe10f35",
-     "9c352fd115c687da",
-     "90dfe4ea447b0710"
-    ],
-    "ident": "4a9e65282eb98954"
-   }
-  },
-  "research": "d4f6e9dc5e43f408",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#GUARD_MESSAGE_TERSE": {
-  "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->",
-  "code": "b6a8e584ba22c6d3",
-  "note": "a changed wording is reviewed by message-check in the first tier, and a new message gets a suite case",
-  "pages": {
-   "GUARD_MESSAGE_TERSE": {
-    "blocks": [
-     "3eaf859bf27383fe",
-     "e1f1affa65cad4dd",
-     "21ce5f2d22755e52",
-     "9eeaab36a03b7949",
-     "d8f2847ea5a5505b",
-     "9213883c914f3844",
-     "12b549643b11fd7d",
-     "4a03a1a5559943cc",
-     "3c284f0d8bb02f00",
-     "6a4e3bb283d694f3"
-    ],
-    "ident": "7dddb447761741f8"
-   }
-  },
-  "research": "4b7aeb5b944ac077",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#HISTORY_NEVER_REWRITTEN": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
-  "code": "a5103f06f823847f",
-  "note": "no rebase, squash, amend or force push",
-  "pages": {
-   "HISTORY_NEVER_REWRITTEN": {
-    "blocks": [
-     "3936534d5e0011be",
-     "7cc725942978f51f",
-     "227b3ec0e10fdfa1",
-     "01db9ed47fea73f9",
-     "a80c1de57e5f69d5",
-     "be9381dd6d34121e",
-     "1036ea68b94ff9ab",
-     "e3e5d5ff931e4127",
-     "6c5e9ac66776bbcc",
-     "49cc1a1d77be8990",
-     "666a27583a596aa4",
-     "d55bc1400f2b5cb2",
-     "e4de13efb9dec74a",
-     "5bdc08ffb6659b26"
-    ],
-    "ident": "4b8c323d33851259"
-   }
-  },
-  "research": "7b73bb6fc9140101",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#HOST_REPO_NO_GIT_WRITES": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
-  "code": "fbe6a87e9906319d",
-  "note": "no git against the GM's repository",
-  "pages": {
-   "HOST_REPO_NO_GIT_WRITES": {
-    "blocks": [
-     "a5dc2369afb4d796",
-     "5eef3c88411e65ca",
-     "7f9ae877c30b6942",
-     "cfdfc45166d8e503",
-     "000bf97d6d88cc9e",
-     "c6fed21994f81ae5",
-     "0f8894101a8c86e9",
-     "cddf2f4ed6d46daf",
-     "5fcb40b0659ceddc",
-     "502ecab8cd65d1db",
-     "0b47360778a1edac",
-     "31c29496423b5b66",
-     "14b84b4b36ee129e",
-     "6e34778acf9bc284"
-    ],
-    "ident": "919d99db5cbc130e"
-   }
-  },
-  "research": "814c537acb5380a9",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#PLAN_REVIEWED_BEFORE_TICK": {
-  "checked": "2026-12-15",
-  "claim": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.builder_tier -->",
-  "code": "fb16492de442053c",
-  "note": "past builder: no plan section, a Decisions list for the tier's batched review",
-  "pages": {
-   "PLAN_REVIEWED_BEFORE_TICK": {
-    "blocks": [
-     "0529042742710455",
-     "29578128be896f4d",
-     "d8e069fa8893fc5d",
-     "604f7137f2c2f04d",
-     "7ae2ff4a488f0bf1",
-     "359526f79cd3d296",
-     "1aa8e0b1b50bd0ef",
-     "94f869987a12194b",
-     "0a0e8ebbff30761e",
-     "83fa2a3e9ea2171d",
-     "40dd02ca7cfd426b",
-     "ad45d6569f2341e7",
-     "425f65e3fc80f10c",
-     "c91798baec038001",
-     "d291134eea898d03",
-     "7452e051f5a374c0",
-     "757849a8ad6842d6",
-     "4d02f5a7a32c03a8",
-     "d31afbe79b757b77",
-     "34e9128fc8fd6d55",
-     "b752b04ca17ca5fb",
-     "e0364462726fef53",
-     "7475c829d874f611",
-     "bb7ac1c4b4a1a477",
-     "8e9d56eb90d51e03",
-     "2ab898d9bb77b8fb"
-    ],
-    "ident": "cff90c82aa07703d"
-   }
-  },
-  "research": "f190cc9d4d5ccab9",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#STATIC_RUNS_PER_TASK": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused -->",
-  "code": "ee07a4a72ec0a95c",
-  "note": "the past-`builder` exemption as decided",
-  "pages": {
-   "STATIC_RUNS_PER_TASK": {
-    "blocks": [
-     "2074e319177e4eed",
-     "4447abd7e93cfcba",
-     "b38efff512385b7d",
-     "85d2f0c859ea27a8",
-     "9d192b3dfca03177",
-     "712ad5e0af45aff3",
-     "f01beae90a18f816",
-     "90ff99ee659105bd",
-     "8d5beaeab241cf3b",
-     "d3e8c35c0a5dacdc",
-     "01efdc0aef6b1da8",
-     "f075fd7b78802da7",
-     "9eaf3a64500d8e62",
-     "a20a01e87f39bff7",
-     "d73093c863b10296",
-     "2476f7be533167cd",
-     "d72b30ea4061b8e5"
-    ],
-    "ident": "f93782caa613d975"
-   }
-  },
-  "research": "3ac4788efda3f5bf",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/builder/common.md::The rules every builder holds to, whatever its kind#TOOL_CALLS_BATCHED": {
-  "checked": "2026-12-23",
-  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
-  "code": "3790bb020c4428c5",
-  "note": "\"batch the reads you know you need\"",
-  "pages": {
-   "TOOL_CALLS_BATCHED": {
-    "blocks": [
-     "8661c737490cae16",
-     "449e7f0cd241e239",
-     "eb3ccca346179a49",
-     "18beaf5e42f726a3",
-     "6e04c6d800f322c7",
-     "2a5f33fdba3ac544",
-     "4c8f32f3a87499d6",
-     "0832d8683f446374",
-     "72a3af496b383462",
-     "56a71a62cd7517f5",
-     "41a51c30735fc3eb",
-     "482e2edde09a4b13",
-     "8d35c2d79dffb9cc",
-     "eaebca3eab33661e",
-     "baae7884181955c5",
-     "dcdc47b3c4c09611",
-     "dbe814c11d4651a2"
-    ],
-    "ident": "6a9d0e9b7b2a3b39"
-   }
-  },
-  "research": "705fa0a2e8df61d4",
-  "triaged": "2026-12-23",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.reading_names_sonnet -->",
-  "code": "699609feb7ca5da7",
-  "note": "sonnet for reading work",
-  "pages": {
-   "AGENT_MODEL_BY_WORK_KIND": {
-    "blocks": [
-     "4fa8d838422467a2",
-     "b98768343057e2a3",
-     "50460f444130f081",
-     "8bba4fef5dbe8579",
-     "4f7548c8ba6ba4b0",
-     "4c92b15979fe47a2",
-     "e6ef5fe5de51294e",
-     "3c3e173bdb8777d7",
-     "1f554b368e44d1eb",
-     "38ec96c4d30520c2",
-     "db40132e294c23ae",
-     "c971c4a2a773df16",
-     "fe0f1a613d1d51dd",
-     "4d8a6524849350c4",
-     "3739ffe2dbf241b4",
-     "65bf7870af0a3c97",
-     "a3be27dba72fce07",
-     "9cc46714bb069bd5",
-     "06f6c0604c217fd7"
-    ],
-    "ident": "bb72a56ea45a1cff"
-   }
-  },
-  "research": "22a51ab6f087339e",
-  "triaged": "2026-12-23",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@2": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.judging_inherits_session -->",
-  "code": "699609feb7ca5da7",
-  "note": "no model and the line",
-  "pages": {
-   "AGENT_MODEL_BY_WORK_KIND": {
-    "blocks": [
-     "4fa8d838422467a2",
-     "b98768343057e2a3",
-     "50460f444130f081",
-     "8bba4fef5dbe8579",
-     "4f7548c8ba6ba4b0",
-     "4c92b15979fe47a2",
-     "e6ef5fe5de51294e",
-     "3c3e173bdb8777d7",
-     "1f554b368e44d1eb",
-     "38ec96c4d30520c2",
-     "db40132e294c23ae",
-     "c971c4a2a773df16",
-     "fe0f1a613d1d51dd",
-     "4d8a6524849350c4",
-     "3739ffe2dbf241b4",
-     "65bf7870af0a3c97",
-     "a3be27dba72fce07",
-     "9cc46714bb069bd5",
-     "06f6c0604c217fd7"
-    ],
-    "ident": "bb72a56ea45a1cff"
-   }
-  },
-  "research": "22a51ab6f087339e",
-  "triaged": "2026-12-23",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#AGENT_MODEL_BY_WORK_KIND@3": {
-  "checked": "2026-12-22",
-  "claim": "<!-- PROCESS: AGENT_MODEL_BY_WORK_KIND.line_on_measured_types -->",
-  "code": "699609feb7ca5da7",
-  "note": "the three types only, Explore names sonnet",
-  "pages": {
-   "AGENT_MODEL_BY_WORK_KIND": {
-    "blocks": [
-     "4fa8d838422467a2",
-     "b98768343057e2a3",
-     "50460f444130f081",
-     "8bba4fef5dbe8579",
-     "4f7548c8ba6ba4b0",
-     "4c92b15979fe47a2",
-     "e6ef5fe5de51294e",
-     "3c3e173bdb8777d7",
-     "1f554b368e44d1eb",
-     "38ec96c4d30520c2",
-     "db40132e294c23ae",
-     "c971c4a2a773df16",
-     "fe0f1a613d1d51dd",
-     "4d8a6524849350c4",
-     "3739ffe2dbf241b4",
-     "65bf7870af0a3c97",
-     "a3be27dba72fce07",
-     "9cc46714bb069bd5",
-     "06f6c0604c217fd7"
-    ],
-    "ident": "bb72a56ea45a1cff"
-   }
-  },
-  "research": "22a51ab6f087339e",
-  "triaged": "2026-12-23",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#HEADLESS_SESSION_RESUMED": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: HEADLESS_SESSION_RESUMED.returned_resumed_early -->",
-  "code": "67596075595df956",
-  "note": "states the 5-minute resume after background agents return",
-  "pages": {
-   "HEADLESS_SESSION_RESUMED": {
-    "blocks": [
-     "1b43760d927006e0",
-     "a5f824948e3d7da4",
-     "258ce6c84d4430be",
-     "452f784bd5b53e51",
-     "afcf53c7ddd968dc",
-     "b451f3cfc612459c",
-     "75b871e60dd4d7e2",
-     "f6f2f9c6151bf5f4",
-     "6816bede413d4a31",
-     "442522924fd7038c",
-     "0cf8e7fb51e21d4e",
-     "91d309bde57d77ef",
-     "5d3548fb20d19702",
-     "eefb126b048ff3ee",
-     "597685638aaed3e6",
-     "b789c13227da95f4"
-    ],
-    "ident": "aaab78b96ade962b"
-   }
-  },
-  "research": "60241cf49c905314",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.hand_fix_declared -->",
-  "code": "b63d1d07a4b9a97a",
-  "note": "states the declaration, its command and its refusal as decided",
-  "pages": {
-   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
-    "blocks": [
-     "3802e8730be46a10",
-     "3fcc6212c8ca25ec",
-     "a260b9eebb1bff7c",
-     "d34936131e574f7b",
-     "5271ca51753be2d8",
-     "1936b42712057774",
-     "087c17fb41c48124",
-     "887693457b8afebf",
-     "9c3019b671b3388d",
-     "1e9f34abf869d32a",
-     "75e82be984dbdfed"
-    ],
-    "ident": "529bbd817607c1c5"
-   }
-  },
-  "research": "92ef77328e6aad32",
-  "triage": "touched",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#QUOTE_CHECK_SETTLED_BY_OTHER_FIX@2": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: QUOTE_CHECK_SETTLED_BY_OTHER_FIX.other_fix_settles -->",
-  "code": "b63d1d07a4b9a97a",
-  "note": "another check's EDIT blocks settle at make apply-edits, undeclared",
-  "pages": {
-   "QUOTE_CHECK_SETTLED_BY_OTHER_FIX": {
-    "blocks": [
-     "3802e8730be46a10",
-     "3fcc6212c8ca25ec",
-     "a260b9eebb1bff7c",
-     "9b3b8fa18404dd89",
-     "5271ca51753be2d8",
-     "1936b42712057774",
-     "087c17fb41c48124",
-     "887693457b8afebf",
-     "9c3019b671b3388d",
-     "ad08542c0abd88c2",
-     "75e82be984dbdfed"
-    ],
-    "ident": "529bbd817607c1c5"
-   }
-  },
-  "research": "a76c159622c5177a",
-  "triaged": "2026-12-25",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.bundle_not_repository -->",
-  "code": "b63d1d07a4b9a97a",
-  "note": "each dispatch names its MANIFEST",
-  "pages": {
-   "RECORD_CHECKS_OWED_BY_WORDS": {
-    "blocks": [
-     "99faaad518ca5d56",
-     "7c1d693aaee57170",
-     "bc1d7a10f76a394f",
-     "371250cf5da71247",
-     "496556fe1c872dea",
-     "5f0860d3571d174c",
-     "83171624ff2c1c49",
-     "e1d8893e350b2df8",
-     "db9d9f7e388bc28f",
-     "e99b8faddaadaf41",
-     "26c61e83ae876cec",
-     "8c1b3fdb7c6b622f",
-     "af0458d7c065babd",
-     "9836c560f663d82e",
-     "2c9bdf862cd37b9c",
-     "d4bcdc91933b2cc1",
-     "9c0ef3c20f7fd622",
-     "f8d95ef088301c3f",
-     "6645085e72573937",
-     "ecd957c5d91c522e",
-     "35248cc20174683e",
-     "0ec102de58f1a7e1",
-     "5182e81a5af50352",
-     "a77c04b23f51ba9a",
-     "3c62fbcbb61a4390",
-     "ab7558204fd61626",
-     "1c9190e936aa018a",
-     "43bf7bd769318d78",
-     "04d23bd573bff0cd",
-     "360bc36ba6e7741a",
-     "3f38d0e5e06c3b6b",
-     "a503538cee35dd8b",
-     "7c4a32a507fcf2af",
-     "4105ff2db2c719a0",
-     "11dab63d0aa286d7",
-     "030d7448a5e69861",
-     "ba4518ecab9fa57f",
-     "0edade8d9d170f43",
-     "27f63ca9f6837056",
-     "ae4dad420f2c3bac",
-     "9087f7c04620c658",
-     "1ceef7e7d9f42b7c",
-     "f5dec940d6a25e8c",
-     "663eadbb0bd6b942"
-    ],
-    "ident": "11d9fe08d66633c3"
-   }
-  },
-  "research": "befa5954bf4fddc8",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@2": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.words_compared -->",
-  "code": "b63d1d07a4b9a97a",
-  "note": "only where the words changed",
-  "pages": {
-   "RECORD_CHECKS_OWED_BY_WORDS": {
-    "blocks": [
-     "99faaad518ca5d56",
-     "7c1d693aaee57170",
-     "bc1d7a10f76a394f",
-     "371250cf5da71247",
-     "496556fe1c872dea",
-     "5f0860d3571d174c",
-     "83171624ff2c1c49",
-     "e1d8893e350b2df8",
-     "db9d9f7e388bc28f",
-     "e99b8faddaadaf41",
-     "26c61e83ae876cec",
-     "8c1b3fdb7c6b622f",
-     "af0458d7c065babd",
-     "9836c560f663d82e",
-     "2c9bdf862cd37b9c",
-     "d4bcdc91933b2cc1",
-     "9c0ef3c20f7fd622",
-     "f8d95ef088301c3f",
-     "6645085e72573937",
-     "ecd957c5d91c522e",
-     "35248cc20174683e",
-     "0ec102de58f1a7e1",
-     "5182e81a5af50352",
-     "a77c04b23f51ba9a",
-     "3c62fbcbb61a4390",
-     "ab7558204fd61626",
-     "1c9190e936aa018a",
-     "43bf7bd769318d78",
-     "04d23bd573bff0cd",
-     "360bc36ba6e7741a",
-     "3f38d0e5e06c3b6b",
-     "a503538cee35dd8b",
-     "7c4a32a507fcf2af",
-     "4105ff2db2c719a0",
-     "11dab63d0aa286d7",
-     "030d7448a5e69861",
-     "ba4518ecab9fa57f",
-     "0edade8d9d170f43",
-     "27f63ca9f6837056",
-     "ae4dad420f2c3bac",
-     "9087f7c04620c658",
-     "1ceef7e7d9f42b7c",
-     "f5dec940d6a25e8c",
-     "663eadbb0bd6b942"
-    ],
-    "ident": "11d9fe08d66633c3"
-   }
-  },
-  "research": "befa5954bf4fddc8",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@3": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.answer_at_words_read -->",
-  "code": "b63d1d07a4b9a97a",
-  "note": "recorded with its bundle",
-  "pages": {
-   "RECORD_CHECKS_OWED_BY_WORDS": {
-    "blocks": [
-     "99faaad518ca5d56",
-     "7c1d693aaee57170",
-     "bc1d7a10f76a394f",
-     "371250cf5da71247",
-     "496556fe1c872dea",
-     "5f0860d3571d174c",
-     "83171624ff2c1c49",
-     "e1d8893e350b2df8",
-     "db9d9f7e388bc28f",
-     "e99b8faddaadaf41",
-     "26c61e83ae876cec",
-     "8c1b3fdb7c6b622f",
-     "af0458d7c065babd",
-     "9836c560f663d82e",
-     "2c9bdf862cd37b9c",
-     "d4bcdc91933b2cc1",
-     "9c0ef3c20f7fd622",
-     "f8d95ef088301c3f",
-     "6645085e72573937",
-     "ecd957c5d91c522e",
-     "35248cc20174683e",
-     "0ec102de58f1a7e1",
-     "5182e81a5af50352",
-     "a77c04b23f51ba9a",
-     "3c62fbcbb61a4390",
-     "ab7558204fd61626",
-     "1c9190e936aa018a",
-     "43bf7bd769318d78",
-     "04d23bd573bff0cd",
-     "360bc36ba6e7741a",
-     "3f38d0e5e06c3b6b",
-     "a503538cee35dd8b",
-     "7c4a32a507fcf2af",
-     "4105ff2db2c719a0",
-     "11dab63d0aa286d7",
-     "030d7448a5e69861",
-     "ba4518ecab9fa57f",
-     "0edade8d9d170f43",
-     "27f63ca9f6837056",
-     "ae4dad420f2c3bac",
-     "9087f7c04620c658",
-     "1ceef7e7d9f42b7c",
-     "f5dec940d6a25e8c",
-     "663eadbb0bd6b942"
-    ],
-    "ident": "11d9fe08d66633c3"
-   }
-  },
-  "research": "befa5954bf4fddc8",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@4": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.push_refuses -->",
-  "code": "b63d1d07a4b9a97a",
-  "note": "the push refuses an unrecorded unit",
-  "pages": {
-   "RECORD_CHECKS_OWED_BY_WORDS": {
-    "blocks": [
-     "99faaad518ca5d56",
-     "7c1d693aaee57170",
-     "bc1d7a10f76a394f",
-     "371250cf5da71247",
-     "496556fe1c872dea",
-     "5f0860d3571d174c",
-     "83171624ff2c1c49",
-     "e1d8893e350b2df8",
-     "db9d9f7e388bc28f",
-     "e99b8faddaadaf41",
-     "26c61e83ae876cec",
-     "8c1b3fdb7c6b622f",
-     "af0458d7c065babd",
-     "9836c560f663d82e",
-     "2c9bdf862cd37b9c",
-     "d4bcdc91933b2cc1",
-     "9c0ef3c20f7fd622",
-     "f8d95ef088301c3f",
-     "6645085e72573937",
-     "ecd957c5d91c522e",
-     "35248cc20174683e",
-     "0ec102de58f1a7e1",
-     "5182e81a5af50352",
-     "a77c04b23f51ba9a",
-     "3c62fbcbb61a4390",
-     "ab7558204fd61626",
-     "1c9190e936aa018a",
-     "43bf7bd769318d78",
-     "04d23bd573bff0cd",
-     "360bc36ba6e7741a",
-     "3f38d0e5e06c3b6b",
-     "a503538cee35dd8b",
-     "7c4a32a507fcf2af",
-     "4105ff2db2c719a0",
-     "11dab63d0aa286d7",
-     "030d7448a5e69861",
-     "ba4518ecab9fa57f",
-     "0edade8d9d170f43",
-     "27f63ca9f6837056",
-     "ae4dad420f2c3bac",
-     "9087f7c04620c658",
-     "1ceef7e7d9f42b7c",
-     "f5dec940d6a25e8c",
-     "663eadbb0bd6b942"
-    ],
-    "ident": "11d9fe08d66633c3"
-   }
-  },
-  "research": "befa5954bf4fddc8",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Agents#RECORD_CHECKS_OWED_BY_WORDS@5": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: RECORD_CHECKS_OWED_BY_WORDS.unowed_bundle_refused -->",
-  "code": "b63d1d07a4b9a97a",
-  "note": "unowed bundle refused, NEW for an early read",
-  "pages": {
-   "RECORD_CHECKS_OWED_BY_WORDS": {
-    "blocks": [
-     "99faaad518ca5d56",
-     "7c1d693aaee57170",
-     "bc1d7a10f76a394f",
-     "371250cf5da71247",
-     "496556fe1c872dea",
-     "5f0860d3571d174c",
-     "83171624ff2c1c49",
-     "e1d8893e350b2df8",
-     "db9d9f7e388bc28f",
-     "e99b8faddaadaf41",
-     "26c61e83ae876cec",
-     "8c1b3fdb7c6b622f",
-     "af0458d7c065babd",
-     "9836c560f663d82e",
-     "2c9bdf862cd37b9c",
-     "d4bcdc91933b2cc1",
-     "9c0ef3c20f7fd622",
-     "f8d95ef088301c3f",
-     "6645085e72573937",
-     "ecd957c5d91c522e",
-     "35248cc20174683e",
-     "0ec102de58f1a7e1",
-     "5182e81a5af50352",
-     "a77c04b23f51ba9a",
-     "3c62fbcbb61a4390",
-     "ab7558204fd61626",
-     "1c9190e936aa018a",
-     "43bf7bd769318d78",
-     "04d23bd573bff0cd",
-     "360bc36ba6e7741a",
-     "3f38d0e5e06c3b6b",
-     "a503538cee35dd8b",
-     "7c4a32a507fcf2af",
-     "4105ff2db2c719a0",
-     "11dab63d0aa286d7",
-     "030d7448a5e69861",
-     "ba4518ecab9fa57f",
-     "0edade8d9d170f43",
-     "27f63ca9f6837056",
-     "ae4dad420f2c3bac",
-     "9087f7c04620c658",
-     "1ceef7e7d9f42b7c",
-     "f5dec940d6a25e8c",
-     "663eadbb0bd6b942"
-    ],
-    "ident": "11d9fe08d66633c3"
-   }
-  },
-  "research": "befa5954bf4fddc8",
-  "triaged": "2026-12-24",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#ARCHIVE_READ_BEFORE_WEB": {
-  "checked": "2026-12-23",
-  "claim": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->",
-  "code": "93af52f5494d078c",
-  "note": "the pass starts with `make archive-inbox` then `make archive-find` \"before searching or fetching\", with no search of the record; decided: \"The project's existing research and its source archive are searched before new research goes to the web\"; fix: code; effect: a headless page session, which loads this file in place of the root CLAUDE.md, is never told to search the record and may research on the web what another question already found; reopens: page-session briefs are shown to list, for each item, the record's existing findings on it already searched out, so the session's own search of the record only repeats its brief",
-  "pages": {
-   "ARCHIVE_READ_BEFORE_WEB": {
-    "blocks": [
-     "28fb39aa6df35160",
-     "d59dfa9a95adf57b",
-     "1f55797fac564c35",
-     "ac7e8ed42b588cbe",
-     "368c0c3fd3e1b45e",
-     "d669e4befefbdbae",
-     "c8439131af2e6fb7",
-     "b2e479ffb5da1ac7",
-     "f5a8b506bdf81328",
-     "f30a492698acf6ab",
-     "09acc479642ed0a2",
-     "e8b04f33765f8a8c",
-     "ebd0c590951291a5",
-     "b6d2466809bf8908",
-     "ce90432fe5648833",
-     "9b87b0de430ee497",
-     "75042022a831c0c0",
-     "e673eef013af8368",
-     "b77707ec0066c8d5",
-     "fecfcec722711ace",
-     "272e6cda36c24c3d",
-     "bb395f4bfadda4cc"
-    ],
-    "ident": "83c1440ecab0e35d"
-   }
-  },
-  "research": "c22a4f98520fccd1",
-  "verdict": "DRIFTED"
- },
- "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->",
-  "code": "5cf92f2ec1b73910",
-  "note": "appended with make download-add",
-  "pages": {
-   "DOWNLOAD_COPY_MARKED_BY_GM": {
-    "blocks": [
-     "dba6279b53d1b9d3",
-     "c8cb9e8dabfff79f",
-     "f3a0aabb493f1a48",
-     "be8e72a96e9cc1f6",
-     "2bca88e944759ef9",
-     "cd16d1defa122554",
-     "00e3b76aca1ae146",
-     "2c9e850a3a1fc582",
-     "1f40c74f973f0c17",
-     "c8c45897ad4db762",
-     "1f089a9378b35ee6",
-     "d4a46f4da7cc8666",
-     "73a5bb14358979a9",
-     "aa95ca94be510488",
-     "19973681b4e22e94",
-     "55f15c8005ff590d",
-     "c2219d2758683f5e",
-     "06d02803e902a753",
-     "c2918a76c3d7ad51",
-     "4738f4d0573e44a2",
-     "9aac60cea539cc53",
-     "887e3a33644c62e4",
-     "ff5e77e68c91e95c"
-    ],
-    "ident": "ae294aa8c4440231"
-   }
-  },
-  "research": "80ee0b6ffa9a7f50",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#DOWNLOAD_COPY_MARKED_BY_GM@2": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.sync_alone_writes -->",
-  "code": "5cf92f2ec1b73910",
-  "note": "\"never the GM's copy\"",
-  "pages": {
-   "DOWNLOAD_COPY_MARKED_BY_GM": {
-    "blocks": [
-     "dba6279b53d1b9d3",
-     "c8cb9e8dabfff79f",
-     "f3a0aabb493f1a48",
-     "be8e72a96e9cc1f6",
-     "2bca88e944759ef9",
-     "cd16d1defa122554",
-     "00e3b76aca1ae146",
-     "2c9e850a3a1fc582",
-     "1f40c74f973f0c17",
-     "c8c45897ad4db762",
-     "1f089a9378b35ee6",
-     "d4a46f4da7cc8666",
-     "73a5bb14358979a9",
-     "aa95ca94be510488",
-     "19973681b4e22e94",
-     "55f15c8005ff590d",
-     "c2219d2758683f5e",
-     "06d02803e902a753",
-     "c2918a76c3d7ad51",
-     "4738f4d0573e44a2",
-     "9aac60cea539cc53",
-     "887e3a33644c62e4",
-     "ff5e77e68c91e95c"
-    ],
-    "ident": "ae294aa8c4440231"
-   }
-  },
-  "research": "80ee0b6ffa9a7f50",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.sheet_hand_refused -->",
-  "code": "d12795389d68ec33",
-  "note": "\"The sheet itself is never opened\"",
-  "pages": {
-   "LARGE_FILE_EDITED_BY_TOOL": {
-    "blocks": [
-     "ee6b5eaa3ee76db0",
-     "86963e77a62569c2",
-     "155bc14a8dbb6639",
-     "959d66cfa6664978",
-     "a852f251f560cda6",
-     "2f1db733e31ce75b",
-     "d4c61a8275c79ce4",
-     "ded1fc0840634ffc",
-     "ff7e38ab6d36d1c2",
-     "cdbfc97a007ad884",
-     "e2f7a94cf6ba2f3f",
-     "9483ae79d0d5018f",
-     "1c0a05bd11149f5f",
-     "3ee40c382321805f",
-     "b5236413bb5a304e",
-     "2bdd4cf7e560ec8a",
-     "0f4fe10e2fd6c547",
-     "f1b4134a6bc71957",
-     "8ff24201a186dab6",
-     "974fd0779778847b"
-    ],
-    "ident": "d890cd9ceb404c9e"
-   }
-  },
-  "research": "4700c5d3b9eb8fea",
-  "triaged": "2026-12-25",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@2": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.live_claims_printed -->",
-  "code": "d12795389d68ec33",
-  "note": "asks by question through the target",
-  "pages": {
-   "LARGE_FILE_EDITED_BY_TOOL": {
-    "blocks": [
-     "ee6b5eaa3ee76db0",
-     "86963e77a62569c2",
-     "155bc14a8dbb6639",
-     "959d66cfa6664978",
-     "a852f251f560cda6",
-     "2f1db733e31ce75b",
-     "d4c61a8275c79ce4",
-     "ded1fc0840634ffc",
-     "ff7e38ab6d36d1c2",
-     "cdbfc97a007ad884",
-     "e2f7a94cf6ba2f3f",
-     "9483ae79d0d5018f",
-     "1c0a05bd11149f5f",
-     "3ee40c382321805f",
-     "b5236413bb5a304e",
-     "2bdd4cf7e560ec8a",
-     "0f4fe10e2fd6c547",
-     "f1b4134a6bc71957",
-     "8ff24201a186dab6",
-     "974fd0779778847b"
-    ],
-    "ident": "d890cd9ceb404c9e"
-   }
-  },
-  "research": "4700c5d3b9eb8fea",
-  "triaged": "2026-12-25",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@3": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.claimed_under_lock -->",
-  "code": "d12795389d68ec33",
-  "note": "claims, refusal and STATUS=done as decided",
-  "pages": {
-   "LARGE_FILE_EDITED_BY_TOOL": {
-    "blocks": [
-     "ee6b5eaa3ee76db0",
-     "86963e77a62569c2",
-     "155bc14a8dbb6639",
-     "959d66cfa6664978",
-     "a852f251f560cda6",
-     "2f1db733e31ce75b",
-     "d4c61a8275c79ce4",
-     "ded1fc0840634ffc",
-     "ff7e38ab6d36d1c2",
-     "cdbfc97a007ad884",
-     "e2f7a94cf6ba2f3f",
-     "9483ae79d0d5018f",
-     "1c0a05bd11149f5f",
-     "3ee40c382321805f",
-     "b5236413bb5a304e",
-     "2bdd4cf7e560ec8a",
-     "0f4fe10e2fd6c547",
-     "f1b4134a6bc71957",
-     "8ff24201a186dab6",
-     "974fd0779778847b"
-    ],
-    "ident": "d890cd9ceb404c9e"
-   }
-  },
-  "research": "4700c5d3b9eb8fea",
-  "triaged": "2026-12-25",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Research (the full rules are the research record's CLAUDE.md and `docs/guidance/research/research-doctrine.md`)#LARGE_FILE_EDITED_BY_TOOL@4": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: LARGE_FILE_EDITED_BY_TOOL.edited_by_tool -->",
-  "code": "d12795389d68ec33",
-  "note": "other coordination files read and written by `make lines` and `make append",
-  "pages": {
-   "LARGE_FILE_EDITED_BY_TOOL": {
-    "blocks": [
-     "ee6b5eaa3ee76db0",
-     "86963e77a62569c2",
-     "155bc14a8dbb6639",
-     "959d66cfa6664978",
-     "a852f251f560cda6",
-     "2f1db733e31ce75b",
-     "d4c61a8275c79ce4",
-     "ded1fc0840634ffc",
-     "ff7e38ab6d36d1c2",
-     "cdbfc97a007ad884",
-     "e2f7a94cf6ba2f3f",
-     "9483ae79d0d5018f",
-     "1c0a05bd11149f5f",
-     "3ee40c382321805f",
-     "b5236413bb5a304e",
-     "2bdd4cf7e560ec8a",
-     "0f4fe10e2fd6c547",
-     "f1b4134a6bc71957",
-     "8ff24201a186dab6",
-     "974fd0779778847b"
-    ],
-    "ident": "d890cd9ceb404c9e"
-   }
-  },
-  "research": "4700c5d3b9eb8fea",
-  "triaged": "2026-12-25",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Working in the tree#HISTORY_NEVER_REWRITTEN": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->",
-  "code": "7fab33866529de92",
-  "note": "no rebase, amend, squash or force",
-  "pages": {
-   "HISTORY_NEVER_REWRITTEN": {
-    "blocks": [
-     "3936534d5e0011be",
-     "7cc725942978f51f",
-     "227b3ec0e10fdfa1",
-     "01db9ed47fea73f9",
-     "a80c1de57e5f69d5",
-     "be9381dd6d34121e",
-     "1036ea68b94ff9ab",
-     "e3e5d5ff931e4127",
-     "6c5e9ac66776bbcc",
-     "49cc1a1d77be8990",
-     "666a27583a596aa4",
-     "d55bc1400f2b5cb2",
-     "e4de13efb9dec74a",
-     "5bdc08ffb6659b26"
-    ],
-    "ident": "4b8c323d33851259"
-   }
-  },
-  "research": "7b73bb6fc9140101",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Working in the tree#HOST_REPO_NO_GIT_WRITES": {
-  "checked": "2026-12-24",
-  "claim": "<!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->",
-  "code": "dd672d53b5ad1d42",
-  "note": "no git against the GM's repository",
-  "pages": {
-   "HOST_REPO_NO_GIT_WRITES": {
-    "blocks": [
-     "a5dc2369afb4d796",
-     "5eef3c88411e65ca",
-     "7f9ae877c30b6942",
-     "cfdfc45166d8e503",
-     "000bf97d6d88cc9e",
-     "c6fed21994f81ae5",
-     "0f8894101a8c86e9",
-     "cddf2f4ed6d46daf",
-     "5fcb40b0659ceddc",
-     "502ecab8cd65d1db",
-     "0b47360778a1edac",
-     "31c29496423b5b66",
-     "14b84b4b36ee129e",
-     "6e34778acf9bc284"
-    ],
-    "ident": "919d99db5cbc130e"
-   }
-  },
-  "research": "814c537acb5380a9",
-  "triage": "touched",
-  "verdict": "IN-STEP"
- },
- "scripts/container/page-session-rules.md::Working in the tree#TOOL_CALLS_BATCHED": {
-  "checked": "2026-12-23",
-  "claim": "<!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->",
-  "code": "b61eab1287f29372",
-  "note": "known lookups in one message",
-  "pages": {
-   "TOOL_CALLS_BATCHED": {
-    "blocks": [
-     "8661c737490cae16",
-     "449e7f0cd241e239",
-     "eb3ccca346179a49",
-     "18beaf5e42f726a3",
-     "6e04c6d800f322c7",
-     "2a5f33fdba3ac544",
-     "4c8f32f3a87499d6",
-     "0832d8683f446374",
-     "72a3af496b383462",
-     "56a71a62cd7517f5",
-     "41a51c30735fc3eb",
-     "482e2edde09a4b13",
-     "8d35c2d79dffb9cc",
-     "eaebca3eab33661e",
-     "baae7884181955c5",
-     "dcdc47b3c4c09611",
-     "dbe814c11d4651a2"
-    ],
-    "ident": "6a9d0e9b7b2a3b39"
-   }
-  },
-  "research": "705fa0a2e8df61d4",
-  "triaged": "2026-12-23",
   "verdict": "IN-STEP"
  },
  "scripts/container/setup-dev-env.sh::if [ \"$(git -C \"$MAIN\" config --get core.hooksPath || true)\" != scripts/git-hooks ]; then#RUST_FORMATTED_ON_COMMIT": {

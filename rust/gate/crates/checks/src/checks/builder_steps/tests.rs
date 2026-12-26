@@ -59,9 +59,9 @@ impl World {
             "\"\"\n",
         );
         for f in [
-            "scripts/container/builder/common.md",
+            "docs/instructions/builder/common.md",
             ".claude/agents/builder.md",
-            "scripts/container/builder-report-format.md",
+            "docs/instructions/builder-report-format.md",
         ] {
             w.put(f, "short\n");
         }
@@ -78,9 +78,9 @@ impl World {
         rows[3]["commands"] = json!(["builder-done"]);
         rows.extend(
             [
-                "scripts/container/builder/common.md",
+                "docs/instructions/builder/common.md",
                 ".claude/agents/builder.md",
-                "scripts/container/builder-report-format.md",
+                "docs/instructions/builder-report-format.md",
             ]
             .iter()
             .map(|f| answered(&format!("read: {f}"), 0.0)),
@@ -198,23 +198,68 @@ fn a_step_the_gm_had_taken_out_runs_again_only_on_his_word() {
 fn a_builder_s_file_that_grew_or_names_a_new_command_is_refused() {
     let w = World::new("steps-told");
     w.put(
-        "scripts/container/builder/common.md",
+        "docs/instructions/builder/common.md",
         "First `make new-thing`.\n",
     );
     w.refused(&["make new-thing", "commands lack"]);
     w.put(
-        "scripts/container/builder/common.md",
+        "docs/instructions/builder/common.md",
         &"a rule\n".repeat(200),
     );
     w.refused(&["is 1400 bytes, and its row says 0"]);
     // a citation is no rule: with 1,200 bytes of them beside it the file is still 1,400
     let cited = "<!-- PROCESS: A_RULE.one -->\n".repeat(41) + &"a rule\n".repeat(200);
-    w.put("scripts/container/builder/common.md", &cited);
+    w.put("docs/instructions/builder/common.md", &cited);
     w.refused(&["is 1400 bytes, and its row says 0"]);
     let mut rows = w.rows();
     rows[4]["bytes"] = json!(1400);
     w.list(&rows);
     w.refused(&["asks more than it did"]);
+}
+
+// CHECK-4134 REPLAYED: the builders' files moved to another folder. Rows that still name the old one and rows that name the new both
+// stand, unjudged and with no second row owed; a file that grew in the move is refused as anywhere, and a folder left empty is no green.
+// Asserts BUILDER_STEP_WEIGHED.row_judged
+#[test]
+fn a_file_moved_with_its_text_is_the_same_step() {
+    let w = World::new("steps-moved");
+    let mut rows = w.rows();
+    let (new, old) = ("read: docs/instructions/", "read: scripts/container/");
+    let mut moved = 0;
+    for r in &mut rows {
+        let name = r["step"].as_str().unwrap().to_owned();
+        if name.starts_with(new) {
+            r["step"] = json!(name.replace(new, old));
+            moved += 1;
+        }
+    }
+    assert_eq!(moved, 2);
+    w.list(&rows);
+    let got = w.ask(&[]);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+    assert!(!got.stdout.contains("no longer runs"), "{}", got.stdout);
+    let mut twice = rows.clone();
+    twice.push(answered("read: docs/instructions/builder/common.md", 0.0));
+    w.list(&twice);
+    w.refused(&["has two rows"]);
+    w.list(&rows);
+    let second = "docs/instructions/builder/more/common.md";
+    w.put(second, "short\n");
+    w.refused(&["a second file of its name"]);
+    std::fs::remove_file(w.root().join(second)).unwrap();
+    w.put(
+        "docs/instructions/builder/common.md",
+        &"a rule\n".repeat(200),
+    );
+    w.refused(&["is 1400 bytes, and its row says 0"]);
+    std::fs::remove_file(w.root().join("docs/instructions/builder/common.md")).unwrap();
+    let empty = w.ask(&[]);
+    assert_eq!(empty.code, 1);
+    assert!(
+        empty.stderr.contains("no file a builder reads"),
+        "{}",
+        empty.stderr
+    );
 }
 
 // Asserts BUILDER_STEP_WEIGHED.waits_apart

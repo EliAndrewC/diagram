@@ -77,7 +77,7 @@ we work and why, each decision with its numbers: `docs/process/process-decisions
 - **A feature is filed only with the GM's approval**, proposed in the turn's FINAL message; one he asked to be filed is
   approved by the asking, and an overflow feature (the successor of a feature at its task cap) needs none. `make open-features` lists what is open.
 - A builder's brief is SIZED (one task, at most three jobs) and opens with `make builder-brief T= F= KIND=`'s block; a
-  builder follows its brief and `scripts/container/builder/`.
+  builder follows its brief and `docs/instructions/builder/`.
 - Decide first, then check; a tripwire or a PROCESS stop goes to the round arbiter (`make arbiter-bundle`,
   `make arbiter-ask`); the ONE door to the GM is a `for_gm` question through `escalation-check`.
 - Run the chain end to end, unattended; when stuck, the next step is a measurement. Do the literal thing: asked for X, build X,
@@ -146,8 +146,9 @@ names, since no test sees a folder that such a list misses.
   dispatch an agent or wire a hook.
 - `.tooling/` - our own templates (`templates/`: the spec, the plan, a phase's checklist, a budget's derivation) and
   `affects.json`, the tags a spec's `**Affects**:` line may name: when you start one of them.
-- `docs/` - `guidance/` (how to work on the engine, maps and research), `process/` (how the work is run, and why), `records/` (the
-  review ledger, measurements, logs), `settings/` (tools' inputs), `generated/`, `gm-rulings.md` (rulings of the GM no spec records).
+- `docs/` - `guidance/` (how to work on the engine, maps and research), `instructions/` (what builders are told), `process/` (how the
+  work is run, and why), `records/` (the review ledger, measurements, logs), `settings/` (tools' inputs), `generated/`, `gm-rulings.md`
+  (rulings of the GM no spec records).
 - `l7r/` - under `l7r/diagram/`, the engine's data: the building types, the map page's script, styles and pop-up texts.
 - `pool/` - the live maps, each its spec and notes: when you draw, render or review a map.
 - `pool/legacy/` - the frozen hand-authored maps: only to compare with an old one.
@@ -155,6 +156,6 @@ names, since no test sees a folder that such a list misses.
 - `rust/` - the Rust code. The engine: `phases/` (settlement maps), `mode_a/` (building and compound maps),
   `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`l7r-gate`, the checks and tools),
   `guard/` (the hook guards), `browser/` (headless Chromium), `embed/` (the record's semantic search).
-- `scripts/` - the shell behind the make targets and hooks; `container/builder/` holds a builder's rules.
+- `scripts/` - the shell behind the make targets and hooks.
 - `specs/` - the features (request.md, spec, plan, `tasks/`) and the standalone tasks, a file each: when you work a task.
 - `tests/` - the hook tests and the fixtures; a crate's own tests stand in the crate.

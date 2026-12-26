@@ -13,7 +13,7 @@ cadence-days: 7
 covers: rust/guard/session/src/guards/builder_brief_hooks.rs
 covers: MEASURES_MAX
 covers: JOBS_MAX
-covers: rule of scripts/container/builder-brief.md: the standing part of a brief made by make builder-brief and pasted at its head, the task's own text after it
+covers: rule of docs/instructions/builder-brief.md: the standing part of a brief made by make builder-brief and pasted at its head, the task's own text after it
 ---
 
 451 T334 (`rust/gate/crates/task_brief/src/builder_brief.rs`, `rust/guard/shared/lane_facts/src/builder_brief.rs`,
@@ -23,14 +23,14 @@ line is a marker; the guard refuses a builder's dispatch - an ad-hoc agent whose
 Weighed and not taken: reading the jobs out of a brief's prose (the count is the caller's `JOBS=`, and a guard that parsed prose
 would refuse correct briefs); the guard reading the task's line to refuse an unsplit mechanism (the command does, before a tree is
 taken); a longer block that quotes the rules (the prefix guard refuses a prompt repeating 2,000 characters of an earlier one, so
-the block stays under that and names `scripts/container/builder-brief.md`). What the guard does not catch is listed at the head of
+the block stays under that and names `docs/instructions/builder-brief.md`). What the guard does not catch is listed at the head of
 its file: a marker typed by hand, more jobs than `JOBS=` states, a builder sent to work in the clone itself with no pool tree
 named (17 ad-hoc dispatches of the replay's day named none, builders of the clone among them), a source edit a measurement brief orders outside a `Job <n>` line.
 
 A bundle (`T=a,b`: tasks one builder builds in one tree, as T299 and T282 were on 2026-11-26) is briefed as one, the marker naming
 both, where `make builder-tree T=a,b` hands the tree out: an escape on every bundle would spend this entry's falsifier on correct work.
 
-474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.
+474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of docs/instructions/builder-brief.md` covers line.
 
 Whether the run list should offer small tasks together (489 T93, 2026-12-18, the GM's question of that day): no. Over 406 one-task
 builders of 2026-12-12 to 12-18 the fixed steps were 60% of a task's minutes, but joining open tasks of at most 150 landed lines that

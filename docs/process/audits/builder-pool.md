@@ -12,7 +12,7 @@ last-audited: 2026-11-26
 cadence-days: 30
 covers: rust/guard/run_state/src/guards/builder_pool_hooks.rs
 covers: CAP
-covers: rule of scripts/container/builder-brief.md: a builder's tree comes from make builder-tree alone, a hand git worktree add refused
+covers: rule of docs/instructions/builder-brief.md: a builder's tree comes from make builder-tree alone, a hand git worktree add refused
 covers: rust/guard/builders/src/guards/builder_confine_hooks.rs
 ---
 
@@ -28,7 +28,7 @@ scripts' git calls are not tool calls). The cache's budget (`sweep/evict.rs`) sk
 tree is idle by its ranking and would be emptied first - since 451 T526 only the trees a handout can take (the first of the
 registry on disk, up to the builder count plus `tree-spare`, 499 T96), a held tree and the landing lane's tree (feature 461 D1), a free tree past the count evicted like any idle tree; a tree whose holding tasks are all ticked is named at each handout with its release and left held (468 T172).
 
-474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of scripts/container/builder-brief.md` covers line.
+474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rule this entry holds is the `rule of docs/instructions/builder-brief.md` covers line.
 
 **The builder's confinement to its tree (470 T06, `rust/guard/builders/src/guards/builder_confine_hooks.rs`).** A subagent whose brief holds the
 `BUILDER-BRIEF` marker has its Edit, Write and Bash writes refused outside the tree the pool's registry holds for its task (its

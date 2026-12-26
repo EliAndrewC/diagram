@@ -10,6 +10,7 @@ another holds and does not copy it.
 - `guidance/` - how to work on the engine (`engine/`), draw maps (`maps/`) and keep the research record (`research/`).
 - `process/` - how the work is run: the process decisions, one folder each, and the documents on worktrees, reviews, measuring and
   the container. Open it when you change how work is organized, a guard blocked you, or a check names an ident.
+- `instructions/` - what a builder, a page session and the main session are told at their start; read by the tools that start them.
 - `records/` - what happened: the review ledger, measurements, logs. Open it for the evidence a decision cites.
 - `settings/` - the switches, policies, baselines and exemptions the tools read.
 - `generated/` - what a tool writes; never edited by hand.

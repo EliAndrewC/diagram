@@ -2,7 +2,7 @@
 
 <!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
 Load this file when: a change adds to what every builder does, runs, waits for or reads - `make builder-checks`, `make builder-done`, the
-builder brief, a file of `scripts/container/builder/` - or `make builder-steps` is red.
+builder brief, a file of `docs/instructions/builder/` - or `make builder-steps` is red.
 
 The GM, 2026-12-23 (`F516/request/01-2026-12-23-a-hand-in-confirms-it-does.md`, RN-242): a real fault
 is seen, a step is added so it cannot recur, and the step's cost, paid by every builder every time, is never weighed against the fault's. Builders are the most time-sensitive part of
