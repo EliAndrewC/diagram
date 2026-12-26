@@ -14,6 +14,11 @@ file: it is to say so, never to take the setting as unset.
   (`whole`, `seconds`). A changed default or `takes` of a knob in `rust/guard/shared/lane_facts/src/knobs/built_in.json` is changed there too.
   - `place` says how a value of it is judged: `sheet` (its page in `sheets/`), `general` (`sheets/general.md`), or `never moved: <why>`. A row
     without one is refused. `claims`, `port` and `research` have rows for this; `set-by` names the commands that set them.
+<!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
+- `pace.json` - the limits that the four-hourly look at finished tasks holds each figure to (`make pace-report`): what a figure counts, how
+  much of it a change needs, the limit and its reason, read as the tree has them, with no Rust to change.
+  Its place - never moved: a limit says what the work should take, so it changes with that reason, in a task that argues it, and never
+  because today's figures stand above it.
 - `sheets/` - the figures a setting's value is judged by, a page a setting; its `CLAUDE.md` holds their form.
 - `builder-policy.txt` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.

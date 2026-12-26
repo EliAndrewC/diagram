@@ -1,0 +1,450 @@
+// A look over a scratch clone: two crates, one on the other, a guard crate and a shared one, with the logs that builds and hand-ins leave. The
+// night of 2026-12-26 is the case: a guard crate compiled with optimization and a library compiled again because the base had moved.
+
+use std::path::{Path, PathBuf};
+
+use l7r_lane_facts::watch_filing;
+use l7r_os::tempdir::TempDir;
+use serde_json::{json, Value};
+
+use super::answers::is_id;
+use super::figures::{
+    AFTER_RED, EACH, IDLE, KNOWN, MOVED, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE, WAIT,
+};
+use super::{cli, git, keep, limits, line, page_of, rows, run, turns, Place};
+
+struct World {
+    t: TempDir,
+    place: Place,
+}
+
+const T0: &str = "2026-12-26T08:00:00Z";
+const LIMITS: [(&str, f64); 13] = [
+    (MOVED, 60.0),
+    (KNOWN, 60.0),
+    (OPTIMIZED, 30.0),
+    (TWICE, 0.0),
+    (IDLE, 0.0),
+    (EACH, 26.0),
+    (TOOLS, 0.0),
+    (REDS, 0.0),
+    (AFTER_RED, 10.0),
+    (WAIT, 300.0),
+    (TURNS, 40.0),
+    (PAPER, 12.0),
+    (turns::NAME, 2.0),
+];
+
+fn time(utc: &str) -> f64 {
+    l7r_os::iso::parse(utc).unwrap()
+}
+
+impl World {
+    fn new(tag: &str) -> Self {
+        let t = TempDir::new(tag);
+        let tree = t.path().join("repo");
+        std::fs::create_dir_all(&tree).unwrap();
+        let common = tree.join(".git");
+        let make = t.path().join("make");
+        let place = Place { common, tree, make };
+        let w = Self { t, place };
+        for words in [
+            vec!["init", "-q", "-b", "develop"],
+            vec!["config", "user.name", "t"],
+            vec!["config", "user.email", "t@t"],
+        ] {
+            git(&w.place.tree, &words).unwrap();
+        }
+        for d in ["l7r-events/usage", "l7r-lane"] {
+            std::fs::create_dir_all(w.place.common.join(d)).unwrap();
+        }
+        for f in ["standalone-tasks.jsonl", "usage/usage.jsonl"] {
+            std::fs::write(w.place.common.join("l7r-events").join(f), "").unwrap();
+        }
+        w.says("NUMBER 0.0 WORK 3");
+        let all: Vec<Value> = LIMITS
+            .iter()
+            .map(|(n, l)| json!({"name": n, "says": "What it is", "needs": "none", "limit": l, "reason": "a test's"}))
+            .collect();
+        w.file("docs/settings/pace.json", &json!(all).to_string());
+        for (dir, name, on) in [
+            ("shared/text", "l7r_text", ""),
+            (
+                "guard",
+                "l7r_guard",
+                "l7r_text = { path = \"../shared/text\" }\n",
+            ),
+            (
+                "gate/low",
+                "l7r_low",
+                "l7r_text.workspace = true\nserde = \"1\"\n",
+            ),
+            ("gate/top", "l7r_top", "l7r_low = { path = \"../low\" }\n"),
+        ] {
+            let text = format!(
+                "[package]\nname = \"{name}\"\n\n[dependencies]\n{on}\n[lints]\nworkspace = true\n"
+            );
+            w.file(&format!("rust/{dir}/Cargo.toml"), &text);
+        }
+        w.commit("the crates");
+        w
+    }
+
+    // What the stand-in `make` prints.
+    fn says(&self, text: &str) {
+        let said = self.t.path().join("said");
+        std::fs::write(&said, text).unwrap();
+        let script = format!("#!/bin/sh\ncat '{}'\n", said.display());
+        l7r_gate_core::write_executable(&self.place.make, &script);
+    }
+
+    fn file(&self, path: &str, text: &str) {
+        let at = self.place.tree.join(path);
+        std::fs::create_dir_all(at.parent().unwrap()).unwrap();
+        std::fs::write(at, text).unwrap();
+    }
+
+    fn commit(&self, what: &str) -> String {
+        git(&self.place.tree, &["add", "."]).unwrap();
+        git(&self.place.tree, &["commit", "-q", "-m", what]).unwrap();
+        let said = git(&self.place.tree, &["rev-parse", "--short", "HEAD"]).unwrap();
+        said.trim().to_owned()
+    }
+
+    fn add(&self, log: &str, v: &Value) {
+        keep_at(&self.place.common.join("l7r-events").join(log), v);
+    }
+
+    // The task `id` finished at `utc` with `turns` turns.
+    fn finished(&self, feature: &str, id: &str, utc: &str, turns: u32) {
+        let activity = json!({"review": {"turns": 3}, "filing": {"turns": 1}, "after a refusal or a red": {"turns": 2}});
+        let v = json!({"utc": utc, "feature": feature, "tasks": [id], "turns": turns, "parts": [{"type": "builder"}], "activity": activity});
+        self.add("usage/usage.jsonl", &v);
+    }
+
+    // A line of the step `step` in the tree `tree` from the minute `at` after seven, a minute long.
+    fn line(&self, (task, tree): (&str, &str), step: &str, at: u32, more: &Value) {
+        let mut v = json!({"src": "rust", "step": step, "code": 0, "task": task, "clone": format!("/x/.worktrees/{tree}"),
+            "t0": format!("2026-12-26T07:{at:02}:00.000Z"), "t1": format!("2026-12-26T07:{:02}:00.000Z", at + 1)});
+        for (k, x) in more.as_object().unwrap() {
+            v[k] = x.clone();
+        }
+        self.add("standalone-tasks.jsonl", &v);
+    }
+
+    fn look(&self, utc: &str) -> Value {
+        run(&self.place, time(utc)).unwrap();
+        rows(&self.place.common).pop().unwrap()
+    }
+
+    fn page(&self, utc: &str) -> String {
+        std::fs::read_to_string(page_of(&self.place.common, utc)).unwrap()
+    }
+
+    fn cli(&self, words: &[&str]) -> (String, i32) {
+        let words: Vec<String> = words.iter().map(|w| (*w).to_owned()).collect();
+        let r = cli(&words, &self.place);
+        (r.stdout + &r.stderr, r.code)
+    }
+}
+
+fn keep_at(at: &PathBuf, v: &Value) {
+    let had = std::fs::read_to_string(at).unwrap_or_default();
+    std::fs::write(at, format!("{had}{v}\n")).unwrap();
+}
+
+fn unit(name: &str, text: &str, profile: &str, secs: f64, why: &str) -> Value {
+    json!({"crate": name, "kind": format!("lib-{name}"), "profile": profile, "features": [], "content": text, "secs": secs, "why": why})
+}
+
+// The night: S1 changed `low`, and paid for a moved `text` and an optimized guard crate too.
+fn night(w: &World) -> String {
+    w.file("rust/gate/low/src/lib.rs", "// one\n");
+    w.file("specs/open/S1.md", "its section\n");
+    let commit = w.commit("S1: low does more");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let old = unit("l7r_text", "a", "opt 0", 70.0, "none");
+    w.line(("S9", "b1"), "build", 0, &json!({"units": [old]}));
+    let units = json!([
+        unit("l7r_text", "a", "opt 0", 70.0, "DeclaredFeaturesChanged"),
+        unit("l7r_guard", "g", "opt 2", 90.0, "none: same"),
+        unit(
+            "l7r_low",
+            "1",
+            "opt 0",
+            10.0,
+            "file /x/.worktrees/b2/rust/gate/low/src/lib.rs"
+        ),
+        unit("l7r_top", "t", "opt 0", 10.0, "dep l7r_low"),
+        unit("serde", "s", "opt 0", 10.0, "none"),
+        json!({"crate": "cut_off"}),
+    ]);
+    w.line(("S1", "b2"), "build", 10, &json!({"units": units}));
+    commit
+}
+
+fn figures(look: &Value) -> &Value {
+    &look["tasks"][0]["figures"]
+}
+
+// Catches a crate that the change needed counted as waste, one that it did not need counted as its own, and a cause of the night not named.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
+    let w = World::new("pace-night");
+    let commit = night(&w);
+    let look = w.look(T0);
+    let task = &look["tasks"][0];
+    assert_eq!(
+        (&task["task"], &task["commit"], &task["crates"]),
+        (&json!("standalone S1"), &json!(commit), &json!(1))
+    );
+    // the section is no code
+    assert_eq!(task["files"], 1);
+    let f = figures(&look);
+    assert_eq!((&f[MOVED], &f[KNOWN]), (&json!(160.0), &json!(70.0)));
+    assert_eq!((&f[OPTIMIZED], &f[EACH]), (&json!(90.0), &json!(38.0)));
+    assert_eq!((&f[TURNS], &f[PAPER]), (&json!(20.0), &json!(4.0)));
+    assert_eq!(
+        look["past"],
+        json!({MOVED: 1, KNOWN: 1, OPTIMIZED: 1, EACH: 1})
+    );
+    let page = w.page(T0);
+    for has in [
+        "## optimized-s",
+        "- l7r_guard: 90 s in 1 tasks; cargo's reasons: none: same 1",
+        "- l7r_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
+        "160; 1 files, 1 crates changed",
+        "the oldest first: none yet",
+    ] {
+        assert!(page.contains(has), "{has}\n{page}");
+    }
+    assert!(!page.contains("l7r_low") && !page.contains("## turns\n"));
+}
+
+// Catches work done again for nothing left uncounted, and an edit's own build taken for it.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn what_was_done_again_for_nothing_is_counted_and_an_edit_s_build_is_not() {
+    let w = World::new("pace-again");
+    w.file("rust/gate/low/src/lib.rs", "// one\n");
+    w.commit("S1: low");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let own = |text: &str| json!({"units": [unit("l7r_low", text, "opt 0", 5.0, "file")]});
+    let s1 = ("S1", "b2");
+    w.line(s1, "build", 1, &own("1"));
+    // an edit, then the same text again, then a run that compiled nothing
+    w.line(s1, "build", 2, &own("2"));
+    w.line(s1, "build", 3, &own("2"));
+    w.line(s1, "build", 4, &json!({"units": [], "code": 101}));
+    w.line(s1, "test", 5, &json!({"code": 101}));
+    w.line(s1, "slot-wait", 6, &json!({}));
+    w.line(s1, "tool-build", 7, &json!({"rebuilt": ["l7r-low"]}));
+    w.line(s1, "tool-build", 8, &json!({"rebuilt": ["l7r_text"]}));
+    // neither the lane's tree nor another task's is its
+    w.line(("S1", "check"), "test", 9, &json!({"code": 1}));
+    w.line(("S2", "b2"), "test", 9, &json!({"code": 1}));
+    let look = w.look(T0);
+    let f = figures(&look);
+    let of = |k: &str| f[k].as_f64().unwrap();
+    assert_eq!((of(TWICE), of(IDLE), of(TOOLS)), (1.0, 1.0, 1.0));
+    assert_eq!((of(REDS), of(WAIT), of(MOVED)), (2.0, 60.0, 0.0));
+}
+
+// Catches a task of one feature given another's commit, a filing's subject, or the turns of a row that no builder made.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_task_is_given_its_own_commits_and_all_its_rows() {
+    let w = World::new("pace-finished");
+    w.file("rust/gate/low/src/lib.rs", "// one\n");
+    w.commit("503 T01: another feature's");
+    w.file("rust/guard/src/lib.rs", "// one\n");
+    w.commit("529 T01: its own");
+    w.file("rust/guard/src/x.rs", "// one\n");
+    let last = w.commit("529 T01 repair: its own too");
+    git(&w.place.tree, &["branch", "staging"]).unwrap();
+    w.finished("529-learn", "T01", "2026-12-26T07:10:00Z", 20);
+    w.finished("529-learn", "T01", "2026-12-26T07:20:00Z", 30);
+    w.add("usage/usage.jsonl", &json!({"utc": "2026-12-26T07:30:00Z", "feature": "x", "tasks": ["S5"], "turns": 2, "parts": []}));
+    w.add(
+        "usage/usage.jsonl",
+        &json!({"utc": "2026-12-26T07:30:00Z", "percent": 4}),
+    );
+    let look = w.look(T0);
+    assert_eq!(look["tasks"].as_array().unwrap().len(), 1);
+    let task = &look["tasks"][0];
+    assert_eq!((&task["commit"], &task["files"]), (&json!(last), &json!(2)));
+    assert_eq!(figures(&look)[TURNS], 50.0);
+    // it ran nothing, so it has its turns alone, and past their limit
+    assert!(figures(&look)[MOVED].is_null());
+    assert_eq!(look["past"], json!({TURNS: 1}));
+    // the next look begins where this one ended, and with nothing past it has no page
+    let next = w.look("2026-12-26T12:00:00Z");
+    assert_eq!((&next["since"], &next["past"]), (&json!(T0), &json!({})));
+    assert!(!page_of(&w.place.common, "2026-12-26T12:00:00Z").exists());
+}
+
+// Catches the needless wakes and the right ones counted as one, their limit read for each alone, and a count that failed passed over in silence.
+// Asserts TARGET_TIME_RATCHETED.turns_counted_in_two.
+#[test]
+fn the_session_s_turns_are_counted_in_two_and_held_to_one_limit() {
+    let w = World::new("pace-turns");
+    w.says("2026-12-26T05:00:00Z watchdog: 1 texts shown, 0 tool calls, NEEDED: a tree filled\n2026-12-26T05:10:00Z hook: 1 texts shown, 0 tool calls, NOT NEEDED: said before\n2026-12-26T05:20:00Z agent: 0 texts shown, 2 tool calls\n3 of the 3\nNUMBER 2.5 WORK 5\n");
+    let look = w.look(T0);
+    let t = &look["turns"];
+    assert_eq!(
+        (&t["right"], &t["needless"], &t["unsaid"]),
+        (&json!(1), &json!(1), &json!(1))
+    );
+    assert_eq!(look["past"], json!({turns::NAME: 0}));
+    let page = w.page(T0);
+    assert!(page.contains("1 wakes were right and 1 needless; it said nothing of 1"));
+    assert!(page.contains("An hour: 2.5 now") && page.contains("a tree filled"));
+}
+
+// Catches an input that is gone for good passed over in silence because no figure is past its limit, and one filed at each look.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn an_input_gone_for_three_looks_is_filed_though_nothing_is_past() {
+    let w = World::new("pace-lacks");
+    w.says("");
+    let filed = |utc: &str| {
+        let look = w.look(utc);
+        assert_eq!(look["past"], json!({}));
+        let all = watch_filing::waiting(&w.place.common);
+        (look["lacks"].as_array().unwrap().len(), all.len())
+    };
+    assert_eq!(filed("2026-12-25T20:00:00Z"), (1, 0));
+    assert_eq!(filed("2026-12-26T00:00:00Z"), (1, 0));
+    // builders at work and none in the log of finished tasks
+    w.line(("S1", "b2"), "test", 1, &json!({}));
+    assert_eq!(filed(T0), (2, 1));
+    let title = watch_filing::waiting(&w.place.common)[0].title.clone();
+    assert!(title.starts_with("3 looks") && title.contains("screen-turns"));
+    assert!(line(rows(&w.place.common).last().unwrap()).contains("without the session's turns"));
+    // a finished task with no commit, and the log of builds empty when it should not be
+    std::fs::write(w.place.common.join("l7r-events/standalone-tasks.jsonl"), "").unwrap();
+    w.finished("standalone", "S7", "2026-12-26T09:00:00Z", 9);
+    assert_eq!(filed("2026-12-26T12:00:00Z"), (3, 1));
+}
+
+// Catches a log that cannot be read taken for a quiet night, and a quiet night for a log that is gone.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_quiet_night_files_nothing_and_a_log_gone_in_one_is_filed() {
+    let w = World::new("pace-quiet");
+    let looks = |day: u32| {
+        let row = |h| w.look(&format!("2026-12-{day}T{h}:00:00Z"))["lacks"].clone();
+        ["04", "08", "12"].map(row)
+    };
+    let filed = || watch_filing::waiting(&w.place.common).len();
+    let quiet = looks(26);
+    assert!(quiet.iter().all(|l| *l == json!([])) && filed() == 0);
+    std::fs::remove_dir_all(w.place.common.join("l7r-events")).unwrap();
+    let gone = looks(27);
+    assert!(gone.iter().all(|l| l.as_array().unwrap().len() == 2) && filed() == 2);
+}
+
+// Catches an answer that names no task taken for one, a figure left unanswered lost, and a mend that did not work passed as one that did.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_answers_are_kept_and_a_figure_without_one_is_filed() {
+    let w = World::new("pace-answers");
+    night(&w);
+    w.look(T0);
+    let log = w.t.path().join("reader.log");
+    std::fs::write(&log, "Read.\n- moved-s: NOTE S1516 the base moved\n`compiled-before-s: TASK F529.T02, one cause`\noptimized-s: OUT of order\ncrate-s: CHANCE no\n").unwrap();
+    let (said, code) = w.cli(&["answered", T0, log.to_str().unwrap()]);
+    assert_eq!(code, 0, "{said}");
+    assert!(said.contains("moved-s: NOTE S1516 the base moved"));
+    let filed = watch_filing::waiting(&w.place.common);
+    let marks: Vec<&str> = filed.iter().map(|f| f.mark.as_str()).collect();
+    assert_eq!(marks.len(), 2, "{marks:?}");
+    assert!(marks.iter().any(|m| m.ends_with("optimized-s")));
+    let (report, _) = w.cli(&["report"]);
+    assert!(report.contains("optimized-s: no answer, left to be filed"));
+    assert!(report.contains("a change needs none, its limit is 60"));
+    // the next page says what was answered, and that its task is closed and the figure no lower
+    w.file("specs/closed/standalone-tasks/S1516.md", "done\n");
+    w.commit("S1516 closed");
+    let v = json!({"units": [unit("l7r_text", "b", "opt 0", 99.0, "none")], "t0": "2026-12-26T10:00:00.000Z", "t1": "2026-12-26T10:02:00.000Z"});
+    w.line(("S3", "light2"), "build", 1, &v);
+    w.finished("standalone", "S3", "2026-12-26T11:00:00Z", 9);
+    w.look("2026-12-26T12:00:00Z");
+    let page = w.page("2026-12-26T12:00:00Z");
+    let was = "NOTE S1516 the base moved (that task is closed since";
+    assert!(page.contains(was) && page.contains("the oldest first: 160.0"));
+    assert_eq!(w.cli(&["answered", "2026-12-25T00:00:00Z", ""]).1, 1);
+    assert!(is_id("S1") && !is_id("S") && !is_id("T1") && !is_id("F1.S2"));
+}
+
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_chance_says_why() {
+    let w = World::new("pace-chance");
+    night(&w);
+    w.look(T0);
+    let log = w.t.path().join("reader.log");
+    let said: String = [MOVED, KNOWN, OPTIMIZED, EACH]
+        .map(|f| format!("{f}: CHANCE one task of forty\n"))
+        .concat();
+    std::fs::write(&log, said).unwrap();
+    w.cli(&["answered", T0, log.to_str().unwrap()]);
+    assert!(watch_filing::waiting(&w.place.common).is_empty());
+}
+
+// Catches a limit that no longer grows with the change, and a settings file with a row cut short read as if it were whole.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_limits_are_the_settings_and_a_row_cut_short_is_refused() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let all = limits::read(&root).unwrap();
+    // each figure has its limit
+    for (name, _) in LIMITS {
+        assert!(all.iter().any(|l| l.name == name), "{name}");
+    }
+    let turns = all.iter().find(|l| l.name == TURNS).unwrap();
+    assert!(turns.at(10) > turns.at(0) && turns.words().contains("a file changed"));
+    let w = World::new("pace-limits");
+    for (text, why) in [
+        ("[{\"name\":\"x\"}]", "lacks a field"),
+        ("{}", "no list"),
+        ("[", "EOF"),
+    ] {
+        w.file("docs/settings/pace.json", text);
+        let (said, code) = w.cli(&["report"]);
+        assert!(code == 1 && said.contains(why), "{said}");
+    }
+    std::fs::remove_file(w.place.tree.join("docs/settings/pace.json")).unwrap();
+    assert_eq!(w.cli(&["look"]).1, 1);
+}
+
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
+    let w = World::new("pace-report");
+    let look = |n: u32| json!({"utc": format!("2026-12-{n:02}T00:00:00Z"), "since": "x", "tasks": [], "totals": {MOVED: 61.0}, "past": {MOVED: 1}, "turns": {"rate": 1.0}});
+    for n in 1..=13 {
+        keep(&w.place.common, &look(n)).unwrap();
+    }
+    let (said, _) = w.cli(&["report"]);
+    assert!(said.starts_with("x to 2026-12-02"), "{said}");
+    assert_eq!(
+        line(&look(3)),
+        "x to 2026-12-03T00:00:00Z: 0 tasks  moved-s 61 (past its limit in 1)  turns-an-hour 1.0"
+    );
+    let (said, code) = w.cli(&["look"]);
+    assert!(code == 0 && said.contains("0 tasks"), "{said}");
+    assert_eq!(w.cli(&["measured"]).1, 2);
+    // hours gone by are read and nothing is kept
+    let before = rows(&w.place.common).len();
+    let (said, code) = w.cli(&["look", "2026-12-26T04:00:00Z", T0]);
+    assert!(code == 0 && said.contains("# The look of 2026-12-26T08:00:00Z"));
+    assert_eq!(
+        (rows(&w.place.common).len(), w.cli(&["look", "x", T0]).1),
+        (before, 1)
+    );
+    std::fs::remove_dir_all(w.place.common.join("l7r-lane")).unwrap();
+    assert!(keep(&w.place.common, &look(1)).is_err());
+    assert!(git(&w.t.path().join("none"), &["log"]).is_err());
+}

@@ -84,6 +84,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | crate | open it for |
 |---|---|
 | [`measure`](crates/measure/CLAUDE.md) | `l7r-gate measure <verb>`'s command line, and the reports the six below do not hold |
+| [`pace`](crates/pace/CLAUDE.md) | the four-hourly look at finished tasks, by which a slowdown of the builders is caught |
 | [`measure_where`](crates/measure_where/CLAUDE.md) | where a feature's time went; the event lines; what the reports of time share |
 | [`measure_time`](crates/measure_time/CLAUDE.md) | where a task's time went |
 | [`measure_usage`](crates/measure_usage/CLAUDE.md) | the log of each finished task's tokens, and its report |

@@ -1,0 +1,321 @@
+// THE LOOK AT FINISHED TASKS: every four hours, what the tasks finished since the last look took, held against what each one's own change
+// needed, so that what slows the builders or makes the session chatty is found within hours and not when the GM asks. In the night of
+// 2026-12-26 compiling went from 2.3 to 8.4 minutes a small change, and a report asked for the evening before was all that showed it.
+//
+// It builds nothing and starts no builder (the GM, 2026-12-26, of a standard change timed over and over: "That sounds really heavy ... we
+// might overfit to that same 4-line change"). It reads what is written down already: the log of finished tasks ([`finished`]), their commits
+// and the crates' manifests ([`crates`]), the build lines ([`lines`]) and the session's turns ([`turns`]). Each task's figures ([`figures`])
+// are held to the limits of `docs/settings/pace.json` ([`limits`]).
+//
+// A look is a row of `l7r-lane/pace.jsonl`. Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
+// the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
+// `make pace-answered` ([`answers`]). A look with nothing past starts nobody.
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+
+use std::collections::BTreeMap;
+use std::fmt::Write as _;
+use std::io::Write as _;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+
+use l7r_gate_core::Reply;
+use l7r_lane_facts::watch_filing::Filing;
+use l7r_text::names::lane_dir;
+use serde_json::{json, Value};
+
+pub mod answers;
+pub mod crates;
+pub mod figures;
+pub mod finished;
+pub mod limits;
+pub mod lines;
+pub mod page;
+pub mod turns;
+
+use limits::Limit;
+
+// The rows, in the lane's directory.
+pub const ROWS: &str = "pace.jsonl";
+// The hours of a look with none before it.
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+const FIRST_S: f64 = 14_400.0;
+// The looks in a row without one of its inputs after which a task is filed: twelve hours, as the runner's own for looks that never come.
+// PROCESS: GUESS
+const LACKING: usize = 3;
+// The looks `make pace-report` prints: two days of them.
+// PROCESS: NONE - how much a report prints
+const SHOWN: usize = 12;
+
+// What a look reads: the clone, the tree whose settings hold and where `make` is asked, and by what `make`.
+pub struct Place {
+    pub common: PathBuf,
+    pub tree: PathBuf,
+    pub make: PathBuf,
+}
+
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn utc(t: f64) -> String {
+    l7r_os::iso::utc(t.max(0.0) as u64)
+}
+
+// `git` in `dir`, its output.
+//
+// # Errors
+// Git's own words.
+pub fn git(dir: &Path, words: &[&str]) -> Result<String, String> {
+    let out = Command::new("git").arg("-C").arg(dir).args(words).output();
+    let out = out.map_err(|e| format!("git: {e}"))?;
+    if out.status.success() {
+        return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
+    }
+    let why = String::from_utf8_lossy(&out.stderr).trim().to_owned();
+    Err(format!("git {}: {why}", words.join(" ")))
+}
+
+// The rows of `common`, the oldest first: looks, and the answers to them.
+#[must_use]
+pub fn rows(common: &Path) -> Vec<Value> {
+    let text = std::fs::read_to_string(lane_dir(common).join(ROWS)).unwrap_or_default();
+    let read = text.lines().filter_map(|l| serde_json::from_str(l).ok());
+    read.collect()
+}
+
+fn keep(common: &Path, row: &Value) -> Result<(), String> {
+    let at = lane_dir(common).join(ROWS);
+    let file = std::fs::File::options().create(true).append(true).open(&at);
+    file.and_then(|mut f| writeln!(f, "{row}"))
+        .map_err(|e| format!("{}: {e}", at.display()))
+}
+
+// The page written for the reader of the look at `utc`.
+#[must_use]
+pub fn page_of(common: &Path, utc: &str) -> PathBuf {
+    lane_dir(common).join(format!("pace-{}.md", utc.replace(':', "")))
+}
+
+// The sum of each figure over `tasks`, those that have it.
+fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
+    let mut out = serde_json::Map::new();
+    for l in limits {
+        let of: Vec<f64> = tasks
+            .iter()
+            .filter_map(|t| t["figures"][&l.name].as_f64())
+            .collect();
+        if !of.is_empty() {
+            out.insert(l.name.clone(), json!(of.iter().sum::<f64>()));
+        }
+    }
+    Value::Object(out)
+}
+
+// The look at `now` over the tasks finished since `since`: its row, and where the time went, by figure.
+fn look(
+    place: &Place,
+    limits: &[Limit],
+    (since, now): (f64, f64),
+) -> Result<(Value, figures::Spent), String> {
+    let from = (utc(since), utc(now));
+    let done = finished::between(&place.common, (&from.0, &from.1));
+    let rev = finished::branch(&place.common);
+    let commits = finished::commits(&place.common, &rev, &utc(since - lines::BACK_S))?;
+    let tree = crates::Crates::at(&place.common, &rev)?;
+    let read = lines::read(&place.common, (since - lines::BACK_S, now));
+    let seen = figures::first_seen(&read);
+    let mut spent = figures::Spent::default();
+    let mut tasks = Vec::new();
+    for d in &done {
+        let (commit, files) = d.change(&commits);
+        let own = tree.changed(&files);
+        let work = figures::Work {
+            done: d,
+            own: &own,
+            tree: &tree,
+            seen: &seen,
+        };
+        let of = work.figures(&read, &mut spent);
+        let code = files.iter().filter(|f| !f.starts_with("specs/")).count();
+        let past: Vec<&str> = limits
+            .iter()
+            .filter(|l| of.get(l.name.as_str()).is_some_and(|v| *v > l.at(code)))
+            .map(|l| l.name.as_str())
+            .collect();
+        tasks.push(json!({"task": d.name(), "commit": commit, "files": code, "crates": own.len(), "figures": of, "past": past}));
+    }
+    let talk = turns::read(&place.make, &place.tree, (&from.0, &from.1));
+    let mut past: BTreeMap<&str, usize> = BTreeMap::new();
+    for l in limits {
+        let n = tasks
+            .iter()
+            .filter(|t| {
+                t["past"]
+                    .as_array()
+                    .is_some_and(|p| p.contains(&json!(l.name)))
+            })
+            .count();
+        let loud = l.name == turns::NAME && talk["rate"].as_f64().is_some_and(|r| r > l.at(0));
+        if n > 0 || loud {
+            past.insert(&l.name, n);
+        }
+    }
+    let totals = totals(&tasks, limits);
+    let worked = read.iter().any(|l| l.from >= since && l.in_pool());
+    // each input is there, or quiet - read, with nothing in it for these hours -, or gone
+    let lacks = [
+        ("the session's turns (make screen-turns)", talk.is_null()),
+        // a quiet night finishes nothing and builds nothing
+        (
+            "the finished tasks (l7r-events/usage/usage.jsonl)",
+            !finished::readable(&place.common) || done.is_empty() && worked,
+        ),
+        (
+            "the build lines (l7r-events/*.jsonl)",
+            !lines::readable(&place.common) || read.is_empty() && !done.is_empty(),
+        ),
+        (
+            "the tasks' commits (their subjects on staging)",
+            !tasks.is_empty() && tasks.iter().all(|t| t["commit"] == ""),
+        ),
+    ];
+    let lacks: Vec<&str> = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n).collect();
+    let row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "past": past, "lacks": lacks});
+    Ok((row, spent))
+}
+
+// Files each input that the look `row` lacks, as did the looks before it, [`LACKING`] in a row and at each as many again: a look without it finds
+// nothing past a limit, so nothing else would say that it is gone.
+fn lacking(common: &Path, row: &Value, before: &[Value]) -> Result<(), String> {
+    for input in row["lacks"].as_array().into_iter().flatten() {
+        let has = |r: &&Value| r["lacks"].as_array().is_some_and(|l| l.contains(input));
+        let looks = before.iter().rev().filter(|r| r["utc"].is_string());
+        let run = 1 + looks.take_while(has).count();
+        if run % LACKING != 0 {
+            continue;
+        }
+        let (input, utc) = (
+            input.as_str().unwrap_or_default(),
+            row["utc"].as_str().unwrap_or_default(),
+        );
+        let filing = Filing {
+            key: format!("pace-lacks-{input}-{utc}"),
+            mark: format!("the look at finished tasks lacks {input}"),
+            title: format!("{run} looks at finished tasks in a row, to {utc}, were without {input}, so what it would show goes unseen: find why and mend it (make pace-report)"),
+            note: format!("{run} looks in a row without {input}, to {utc}"),
+            asks: "It is done when the next row of l7r-lane/pace.jsonl does not name it under `lacks`.".to_owned(),
+            ..Filing::default()
+        };
+        let kept = filing.keep(common);
+        kept.map_err(|e| format!("a filing could not be written: {e}"))?;
+    }
+    Ok(())
+}
+
+// `make pace`: one look at `now`, its row kept and its page written where something is past its limit.
+fn run(place: &Place, now: f64) -> Result<String, String> {
+    let limits = limits::read(&place.tree)?;
+    let before = rows(&place.common);
+    let last = before.iter().rev().find_map(|r| r["utc"].as_str());
+    let since = last
+        .and_then(l7r_os::iso::parse)
+        .unwrap_or(now - FIRST_S)
+        .min(now);
+    let (row, spent) = look(place, &limits, (since, now))?;
+    let at = row["utc"].as_str().unwrap_or_default().to_owned();
+    if row["past"].as_object().is_some_and(|p| !p.is_empty()) {
+        let text = page::text(&place.common, (&row, &spent), &limits, &before);
+        let file = page_of(&place.common, &at);
+        std::fs::write(&file, text).map_err(|e| format!("{}: {e}", file.display()))?;
+    }
+    lacking(&place.common, &row, &before)?;
+    // last, since the runner reads the page as soon as the row says that there is one
+    keep(&place.common, &row)?;
+    Ok(format!("{}\n", line(&row)))
+}
+
+// `make pace SINCE= UNTIL=`: the page of a look over hours gone by, no row or page kept and nobody started.
+fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
+    let time = |t: &str| {
+        l7r_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
+    };
+    let limits = limits::read(&place.tree)?;
+    let (row, spent) = look(place, &limits, (time(from)?, time(to)?))?;
+    let page = page::text(&place.common, (&row, &spent), &limits, &[]);
+    Ok(format!("{}\n\n{page}", line(&row)))
+}
+
+// A look on one line.
+fn line(row: &Value) -> String {
+    let word = |k: &str| row[k].as_str().unwrap_or_default();
+    let n = row["tasks"].as_array().map_or(0, Vec::len);
+    let mut out = format!("{} to {}: {n} tasks", word("since"), word("utc"));
+    for (k, v) in row["totals"].as_object().into_iter().flatten() {
+        let up = if row["past"][k].is_null() {
+            String::new()
+        } else {
+            format!(" (past its limit in {})", row["past"][k])
+        };
+        let _ = write!(out, "  {k} {:.0}{up}", v.as_f64().unwrap_or_default());
+    }
+    if let Some(rate) = row["turns"]["rate"].as_f64() {
+        let _ = write!(out, "  {} {rate:.1}", turns::NAME);
+    }
+    for l in row["lacks"].as_array().into_iter().flatten() {
+        let _ = write!(out, "  without {}", l.as_str().unwrap_or_default());
+    }
+    out
+}
+
+// `make pace-report`: the last looks and what was answered to them, and each figure's limit.
+fn report(place: &Place) -> Result<String, String> {
+    let all = rows(&place.common);
+    let mut out = String::new();
+    let looks = all.iter().filter(|r| r["utc"].is_string()).count();
+    let mut left = looks.saturating_sub(SHOWN);
+    for r in &all {
+        if r["utc"].is_string() {
+            if left > 0 {
+                left -= 1;
+                continue;
+            }
+            let _ = writeln!(out, "{}", line(r));
+        } else if left == 0 {
+            for (figure, said) in r["answers"].as_object().into_iter().flatten() {
+                let _ = writeln!(out, "    {figure}: {}", said.as_str().unwrap_or_default());
+            }
+        }
+    }
+    for l in limits::read(&place.tree)? {
+        let _ = writeln!(out, "{}: {}; {}", l.name, l.says, l.words());
+    }
+    Ok(out)
+}
+
+// `l7r-gate measure pace look [<since> <until>]|report|answered <look> <log>`, in `place`.
+#[must_use]
+pub fn cli(args: &[String], place: &Place) -> Reply {
+    let words: Vec<&str> = args.iter().map(String::as_str).collect();
+    let done = match words[..] {
+        ["look"] | ["look", "", ""] => run(place, l7r_os::iso::now()),
+        ["look", from, to] => past(place, from, to),
+        ["report"] => report(place),
+        ["answered", look, log] => answers::take(&place.common, look, Path::new(log)),
+        _ => {
+            let usage = "usage: l7r-gate measure pace look [<since> <until>]|report|answered <look's utc> <its reader's log> (make pace, pace-report, pace-answered)\n";
+            return reply(String::new(), usage.to_owned(), 2);
+        }
+    };
+    match done {
+        Ok(said) => reply(said, String::new(), 0),
+        Err(why) => reply(String::new(), format!("pace: {why}\n"), 1),
+    }
+}
+
+fn reply(stdout: String, stderr: String, code: i32) -> Reply {
+    Reply {
+        stdout,
+        stderr,
+        code,
+    }
+}
+
+#[cfg(test)]
+mod tests;

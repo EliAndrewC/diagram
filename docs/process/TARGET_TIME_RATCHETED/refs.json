@@ -2,8 +2,24 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/pace-look.md",
+      "citation": "<!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->"
+    },
+    {
+      "file": ".settings/CLAUDE.md",
+      "citation": "<!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->"
+    },
+    {
       "file": "docs/process/efficiency-tooling.md",
       "citation": "<!-- PROCESS: TARGET_TIME_RATCHETED.short_for_many -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
@@ -16,6 +32,30 @@
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/answers.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/limits.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/page.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/turns.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.turns_counted_in_two"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
@@ -72,9 +112,15 @@
     {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     }
   ],
   "named_by": [
+    ".claude/agents/pace-look.md",
+    ".settings/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-134.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
@@ -101,13 +147,27 @@
     "docs/process/performance-checklist.md",
     "docs/records/review-ledger/2026-12-145.md",
     "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/lane/src/flow/tests/pace.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/pace.rs",
     "rust/gate/crates/measure/src/measure/gatecost.rs",
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
+    "rust/gate/crates/pace/src/pace.rs",
+    "rust/gate/crates/pace/src/pace/answers.rs",
+    "rust/gate/crates/pace/src/pace/limits.rs",
+    "rust/gate/crates/pace/src/pace/page.rs",
+    "rust/gate/crates/pace/src/pace/tests.rs",
+    "rust/gate/crates/pace/src/pace/turns.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
     "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
-    "scripts/make/gate.mk"
+    "scripts/make/gate.mk",
+    "scripts/make/measure.mk"
   ],
   "names": [
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
+      "name": "docs/settings/pace.json"
+    },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
       "name": "docs/settings/ratchets.json"
@@ -131,6 +191,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1927"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -182,7 +246,15 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": ".claude/agents/pace-look.md"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -194,10 +266,22 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "rust/gate/crates/tree/src/measure/ratchet.rs"
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/pace-look.md",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": ".settings/CLAUDE.md",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
@@ -247,6 +331,18 @@
       "rule": "TARGET_TIME_RATCHETED.short_for_many"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/pace.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/pace.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/measure/src/measure/gatecost.rs",
       "rule": "TARGET_TIME_RATCHETED.done_on_the_median"
     },
@@ -269,6 +365,34 @@
     {
       "file": "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.warm_and_cold_apart"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/answers.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/limits.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/page.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.turns_counted_in_two"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/turns.rs",
+      "rule": "TARGET_TIME_RATCHETED.turns_counted_in_two"
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
@@ -349,6 +473,10 @@
     {
       "file": "scripts/make/gate.mk",
       "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     }
   ]
 }

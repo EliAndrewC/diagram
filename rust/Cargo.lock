@@ -1575,6 +1575,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "l7r_gate_pace"
+version = "0.1.0"
+dependencies = [
+ "l7r_gate_core",
+ "l7r_lane_facts",
+ "l7r_os",
+ "l7r_text",
+ "serde_json",
+]
+
+[[package]]
 name = "l7r_gate_pages"
 version = "0.1.0"
 dependencies = [
@@ -1737,10 +1748,12 @@ version = "0.1.0"
 dependencies = [
  "l7r_gate_core",
  "l7r_gate_measure",
+ "l7r_gate_pace",
  "l7r_gate_program",
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_tree",
+ "l7r_text",
 ]
 
 [[package]]

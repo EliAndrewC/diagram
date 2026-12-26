@@ -20,3 +20,8 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   the tooling is argued with its measured effect on that time. No number is set for it and nothing refuses: judge by the measurement.
 - `target_is_a_row`: a new target is a row of `docs/settings/ratchets.json`. A target with no row, or a row not armed, is not
   judged; `test-full` is not armed.
+- `finished_tasks_looked_at`: every four hours the lane's runner holds what the tasks finished since the last look took against what each
+  one's change needed, by the logs they left, building nothing. The limits, `docs/settings/pace.json`, come from what the work should take. A
+  figure past its limit goes to one reader, whose answer is a note in an open task, a new task put first, or a landing taken out by one.
+- `turns_counted_in_two`: in that look the session's needless wakes and its right ones are counted apart and held to one limit together,
+  2 an hour. A right wake is mended in the fault behind it, never by holding it back, and the limit goes down and never up.

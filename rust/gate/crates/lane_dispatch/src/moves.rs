@@ -35,6 +35,8 @@
 //   its day closed.
 // - `complaint-asked` and `complaint-ticked` (`crate::dispatch::run::complaints`): an agent started on a complaint of the GM's whose step it
 //   is, and the hour's `make complaint-tick`.
+// - `pace-looked`, `pace-asked` and `pace-closed` (`crate::dispatch::run::pace`): the four-hourly look at finished tasks started, its reader
+//   started, and that reader's answers taken.
 //
 // The lane's own runner makes what follows the end of its batch's fix-up builder ([`fixups`]) at every base: the fix-up started again,
 // or its `owed` line written unmoved. Validation being held or switched off holds that and no other builder.

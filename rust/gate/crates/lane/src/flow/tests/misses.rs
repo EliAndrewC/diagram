@@ -50,6 +50,7 @@ fn a_correction_is_answered_by_the_runner_s_helper_and_wakes_nobody() {
     }
     assert_eq!((count(ASKED), count(CLOSED)), (1, 1));
     let asked = std::fs::read_to_string(&ran).unwrap();
-    assert_eq!(asked, format!("make question-day SINCE={now} FAILED=''\n"));
+    let day = format!("make question-day SINCE={now} FAILED=''\n");
+    assert_eq!(asked.matches(&day).count(), 1);
     assert!(l7r_lane::lane_wake::take_unread_split(&w.common).is_empty());
 }

@@ -967,6 +967,10 @@
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/lane_watch/src/turns/screen/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.wake_said"
+    },
+    {
       "file": "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
       "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
     },

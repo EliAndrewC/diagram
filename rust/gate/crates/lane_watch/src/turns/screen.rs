@@ -5,6 +5,8 @@
 // A turn that carried a marked message is left out: that one was news. The screen itself is recorded nowhere, so a line is known by what
 // draws one: the notice that opened the turn, a text shown, a call of a tool.
 //
+// What the session said of a wake, needed or not, stands at the end of its line (the look at finished tasks counts by it, the `pace` crate).
+//
 // The last line is what a complaint's number is read by (the escalation guard's `complaint.rs`): `NUMBER <a figure> WORK <a count>`. The work
 // is the jobs and agents that ended, since a night with none is quiet with nothing mended.
 
@@ -31,6 +33,8 @@ struct Turn {
     calls: u64,
     held: bool,
     news: bool,
+    // what the session said of the wake: needed, or not
+    verdict: Option<String>,
 }
 
 impl Turn {
@@ -80,6 +84,8 @@ impl Seen {
             turn.calls += commands(r);
             let marked = text(&r["message"]["content"]).and_then(|t| shown::marked(&t));
             turn.news |= turn.held && marked.is_some();
+            let said = text(&r["message"]["content"]).and_then(|t| shown::verdict(&t));
+            turn.verdict = turn.verdict.take().or(said);
         }
     }
 }
@@ -136,10 +142,15 @@ pub fn cli(common: &Path, (since, until): (&str, &str), now: &str) -> Reply {
     let ended = |t: &&Turn| ["command", "agent"].contains(&t.by);
     let mut said = String::new();
     for t in &drew {
+        let verdict = t.verdict.as_ref().map(|v| format!(", {v}"));
         let _ = writeln!(
             said,
-            "{} {}: {} texts shown, {} tool calls",
-            t.at, t.by, t.texts, t.calls
+            "{} {}: {} texts shown, {} tool calls{}",
+            t.at,
+            t.by,
+            t.texts,
+            t.calls,
+            verdict.unwrap_or_default()
         );
     }
     #[allow(clippy::cast_precision_loss)]

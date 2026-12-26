@@ -1,0 +1,16 @@
+# `rust/gate/crates/pace/` - the look at finished tasks, by which a slowdown of the builders is caught
+
+`make pace`, run by the lane's runner every four hours (`lane_dispatch`'s `dispatch/run/pace.rs`): what the tasks finished since the last look took
+beyond what each one's change needed, by the logs they left. It builds nothing. Paths are under `src/`.
+
+| file | look here when |
+|---|---|
+| `pace.rs` | a look from its start to its row; `make pace-report` |
+| `pace/figures.rs` | what a figure counts, and how a compiled crate is told as needed or not |
+| `pace/limits.rs` | the limits' file, `docs/settings/pace.json` |
+| `pace/finished.rs` | which tasks finished, their turns, and the commit and files of each |
+| `pace/crates.rs` | which crate a file is in, and which crates stand on which |
+| `pace/lines.rs` | the build lines of the event logs |
+| `pace/turns.rs` | the session's turns an hour, right and needless |
+| `pace/page.rs` | the page that the look's reader judges by |
+| `pace/answers.rs` | the reader's answers taken, and a figure without one filed |

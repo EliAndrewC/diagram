@@ -4,6 +4,7 @@
 
 use l7r_gate_core::Reply;
 use l7r_gate_measure::{measure, preflight};
+use l7r_gate_pace::pace;
 use l7r_gate_tree::top;
 
 // The program's name, its `[[bin]]`.
@@ -38,12 +39,26 @@ pub fn cli(args: &[String]) -> Reply {
 #[must_use]
 pub fn arm(verb: &str) -> Option<Arm> {
     Some(match verb {
-        "measure" => |a| measure::cli(a, &top()),
+        "measure" => |a| match a.split_first() {
+            Some((word, rest)) if word == "pace" => paced(rest),
+            _ => measure::cli(a, &top()),
+        },
         "preflight" => |a| preflight::cli(a),
         "work-budget-bundle" => |a| measure::work_budget_bundle::cli(a, &top()),
         "budget-change" => |a| measure::budget_change::cli(a, &top()),
         _ => return None,
     })
+}
+
+// `measure pace` in this tree's clone, by its settings.
+fn paced(rest: &[String]) -> Reply {
+    let tree = top();
+    let place = pace::Place {
+        common: l7r_text::layout::common_git_dir(&tree),
+        tree,
+        make: "make".into(),
+    };
+    pace::cli(rest, &place)
 }
 
 #[cfg(test)]

@@ -2,18 +2,55 @@
   "label": "RULED",
   "summary": "A make target that gets slower fails at its ceiling, and its baseline moves only with a written reason",
   "values": [
-    {"name": "RECENT", "value": 25, "date": "2026-08-30", "measurement": null, "at": "rust/gate/crates/measure/src/measure/gatecost.rs:RECENT"}
+    {
+      "name": "RECENT",
+      "value": 25,
+      "date": "2026-08-30",
+      "measurement": null,
+      "at": "rust/gate/crates/measure/src/measure/gatecost.rs:RECENT"
+    },
+    {
+      "name": "EVERY_S",
+      "value": 14400,
+      "date": "2026-12-26",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs:EVERY_S"
+    }
   ],
   "triggers": [
-    {"kind": "event", "case": "a baseline of docs/settings/ratchets.json is moved, or the Makefile judges make quick or make done again"}
+    {
+      "kind": "event",
+      "case": "a baseline of docs/settings/ratchets.json is moved, or the Makefile judges make quick or make done again"
+    },
+    {
+      "kind": "event",
+      "case": "thirty days of looks (make pace-report) in which no figure fell after a task that a look had named landed"
+    }
   ],
   "enforcement": [
-    {"kind": "tool", "what": "l7r-gate measure ratchet (rust/gate/crates/tree/src/measure/ratchet.rs), which the Makefile's done asks after a green run"}
+    {
+      "kind": "tool",
+      "what": "l7r-gate measure ratchet (rust/gate/crates/tree/src/measure/ratchet.rs), which the Makefile's done asks after a green run"
+    },
+    {
+      "kind": "tool",
+      "what": "make pace (rust/gate/crates/pace/), started by the lane's runner (rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs), and its reader, .claude/agents/pace-look.md"
+    }
   ],
   "self_assessment": [
-    {"kind": "tool", "what": "how many green runs of make done and make quick since the last verdict could have been judged, how many quick runs took 15 s or more, and how many verdicts were recorded, by the commands in a run's commands.txt; recorded under measurements/results/"}
+    {
+      "kind": "tool",
+      "what": "how many green runs of make done and make quick since the last verdict could have been judged, how many quick runs took 15 s or more, and how many verdicts were recorded, by the commands in a run's commands.txt; recorded under measurements/results/"
+    },
+    {
+      "kind": "tool",
+      "what": "how many looks were taken, which figures were past their limits, and how many of the tasks their answers name were followed by a lower figure, by make pace-report"
+    }
   ],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/measure/src/measure/gatecost/tests.rs::the_command_line_prints_the_figure_or_nothing", "why": "the command line's plumbing: what it prints where the log cannot answer"}
+    {
+      "tests": "rust/gate/crates/measure/src/measure/gatecost/tests.rs::the_command_line_prints_the_figure_or_nothing",
+      "why": "the command line's plumbing: what it prints where the log cannot answer"
+    }
   ]
 }

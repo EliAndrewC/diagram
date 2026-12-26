@@ -12,9 +12,11 @@ reads = ["."]
 
 [dependencies]
 l7r_gate_measure = { path = "../../crates/measure" }
+l7r_gate_pace = { path = "../../crates/pace" }
 l7r_gate_core = { path = "../../crates/core" }
 l7r_gate_program = { path = "../common" }
 l7r_gate_tree = { path = "../../crates/tree" }
+l7r_text = { path = "../../../guard/shared/text" }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../../crates/core", features = ["testkit"] }

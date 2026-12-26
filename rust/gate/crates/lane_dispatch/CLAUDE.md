@@ -22,7 +22,7 @@ The modules of `dispatch/`:
   `builder/wound.rs` a fix-up owed under a wind-down.
 - the pool's builders, from the run list (`make pool-run`) or the ranking: `run.rs` the walk, and which runner makes it. Under `run/`, why a
   task is not started: `built.rs`, `early.rs`, `sized.rs`, `refused.rs`, `soft_cap.rs`, `places.rs` (the count), `empty.rs` (the places a sweep left empty, on the log); how it starts: `launch.rs`, `one_path.rs`, `stopped.rs`, `resume.rs`; how it ends: `report.rs`, `handed_off.rs`, `stop.rs`
-  (`make run-stop`), `restart.rs` (the restart reviews); `misses.rs` the daily helper that answers the GM's corrections, `complaints.rs` their complaints carried on; the list itself: `dry.rs`, `landing.rs`;
+  (`make run-stop`), `restart.rs` (the restart reviews); `misses.rs` the daily helper that answers the GM's corrections, `complaints.rs` their complaints carried on, `pace.rs` the look at finished tasks and its reader; the list itself: `dry.rs`, `landing.rs`;
   and `tools_red.rs`, the one repair opened where `develop`'s shared tools do not build.
 - an agent ended: `finished.rs` on its final message, `reap.rs` when it outlives its work, `silent.rs` when it says nothing. `alone.rs` keeps
   one builder to a tree.

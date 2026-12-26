@@ -1,0 +1,24 @@
+# The look at finished tasks (S1927): what each took beyond what its change needed, so that what makes builders slower is seen within hours. A
+# crate of its own: nothing but the measurements' program builds on it.
+[package]
+name = "l7r_gate_pace"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[package.metadata.l7r]
+reads = ["docs/settings/"]
+
+[dependencies]
+l7r_gate_core = { path = "../core" }
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
+l7r_os = { path = "../../../guard/shared/os" }
+l7r_text = { path = "../../../guard/shared/text" }
+serde_json = { workspace = true }
+
+[dev-dependencies]
+l7r_gate_core = { path = "../core", features = ["testkit"] }
+l7r_os = { path = "../../../guard/shared/os", features = ["testkit"] }
+
+[lints]
+workspace = true

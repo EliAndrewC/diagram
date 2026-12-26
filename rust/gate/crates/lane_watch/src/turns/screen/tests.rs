@@ -105,6 +105,23 @@ fn a_turn_counts_where_it_drew_a_line_and_carried_no_news() {
     );
 }
 
+// Would catch what the session said of a wake left off its line, by which the look at finished tasks tells a needless one from a right one.
+// Asserts GM_ESCALATIONS_FILTERED.wake_said.
+#[test]
+fn a_wake_s_line_ends_with_the_session_s_word_on_it() {
+    let d = world(
+        "screen-verdict",
+        &[
+            at(1, sent(JOB)),
+            at(1, wrote("NOT NEEDED: a job does it")),
+            at(1, wrote("NEEDED: no")),
+        ],
+    );
+    let said = cli(&d, (NOON, "2026-12-25T13:00:00Z"), "");
+    let first = said.stdout.lines().next().unwrap();
+    assert!(first.ends_with("0 tool calls, NOT NEEDED: a job does it"));
+}
+
 // Would catch a rate over other hours than those asked, and a turn that began before them counted.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.
 #[test]

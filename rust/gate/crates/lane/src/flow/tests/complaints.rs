@@ -44,6 +44,6 @@ fn a_complaint_is_carried_by_the_runner_and_wakes_nobody() {
     let count = |m: &str| lines.iter().filter(|l| l["move"] == m).count();
     assert_eq!((count(TICKED), count(ASKED)), (1, 1));
     let asked = std::fs::read_to_string(&ran).unwrap();
-    assert_eq!(asked, "make complaint-tick\n");
+    assert_eq!(asked.matches("make complaint-tick\n").count(), 1);
     assert!(l7r_lane::lane_wake::take_unread_split(&w.common).is_empty());
 }

@@ -120,3 +120,14 @@
   which the 2026-12-24 entry names.
 - **Rejected**: the text brought to the code: it would accept what the faults do: the first green full run of unknown cache state can be refused on its own time against a baseline measured at reference scope, with nothing slower in it.
 - **Reopens**: a `FULL=1` run with under 5 runs of its cache state goes unjudged, and the time it took is later traced to a real slowdown that its median would have caught (527 T59).
+
+## 2026-12-26: the finished tasks looked at every four hours (S1927)
+
+- **Weighed**: how a slowdown of the builders is seen within hours, after compiling went in one night from 2.3 to 8.4 minutes a small change and
+  only a report asked for beforehand showed it: one standard change timed over and over, or the work already done held against its need.
+- **Taken**: `finished_tasks_looked_at`, the GM's design of 8:15 AM: a program every four hours, limits thought reasonable, a checklist for what needs
+  judging. `turns_counted_in_two`, his words of 8:32 and 8:36 AM: right wakes and needless ones apart, both together at 2 an hour.
+- **Rejected**: the standard change. It was built in part when the GM turned it down: "really heavy", and "we might overfit to that same 4-line change".
+- **Rejected**: a limit set from recent runs, for the reason of 2026-08-30, and a revert made by the program, which would be the one change on `develop`
+  that no test had seen.
+- **Reopens**: thirty days of looks in which no figure fell after a task that a look had named landed (a GUESS).

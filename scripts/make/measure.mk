@@ -122,6 +122,14 @@ slow-run:       ## [project] a slow run's flag gone through: a figure for each q
 session-turns:  ## [project] the coordinating session's turns, a row a day: what started each (the GM, a command's end, an agent's, a hook, the watchdog, another session, its own check), the tokens read and the words and lines written to the GM in turns they did not start, a day past the bar marked; then those of these turns that ended with nothing to tell, by what woke them, and how many ended in a lone mark   [DAYS=<n>, 14]
 	@DAYS="$(DAYS)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog turns
 
+# PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
+pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour with them - each figure held to its limit in docs/settings/pace.json; it builds nothing, and what is past a limit goes to one reader; with SINCE= and UNTIL= the page of hours gone by, printed and not kept   [SINCE=<utc> UNTIL=<utc>] (S1927)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace look "$(SINCE)" "$(UNTIL)"
+pace-report:   ## [project] the last looks at finished tasks, a line each with what was answered to them, and each figure's limit (S1927)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace report
+pace-answered: ## [project] {internal} the lane's runner, once a look's reader has ended: its answers taken from its last message, a figure without one filed   LOOK=<utc> LOG=<its log> (S1927)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace answered "$(LOOK)" "$(LOG)"
+
 # PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 screen-turns:  ## [project] the coordinating session's turns that the GM did not start and that drew a line on their screen with no news in it, one a line, then `NUMBER <so many an hour> WORK <jobs and agents that ended>`: the number of the complaint that the session is chatty (S1842)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog screen-turns

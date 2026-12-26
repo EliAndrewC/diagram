@@ -1,0 +1,96 @@
+[
+  {
+    "name": "moved-s",
+    "says": "Seconds spent compiling our crates that the task neither changed nor stands above a changed one of: its tree's base had moved, a setting had, or an edit of a crate below was taken back before the hand-in",
+    "needs": "none",
+    "limit": 60,
+    "reason": "0 is what the change needs; a minute lets one small shared crate pass (a GUESS). In the night of 2026-12-26 a small change paid 3.0 minutes of them at the median (measured 2026-12-26, the compile hunt)"
+  },
+  {
+    "name": "compiled-before-s",
+    "says": "Of those, the seconds of crates that some tree had compiled before from the same text, with the same features and profile, so that the shared build could have served them",
+    "needs": "none",
+    "limit": 60,
+    "reason": "0 is what is needed, since the result stood already; the minute of moved-s (a GUESS). The text of the crates below is not compared, so a few of these were due after all"
+  },
+  {
+    "name": "optimized-s",
+    "says": "Seconds spent compiling with optimization, in builds whose tests only have to run once",
+    "needs": "none",
+    "limit": 30,
+    "reason": "an optimized guard crate took 217 processor seconds against 31 (measured 2026-12-26, the compile hunt, section 5) and no test needs it; 30 lets one small crate pass (a GUESS)"
+  },
+  {
+    "name": "same-text-again",
+    "says": "Times a crate the task changed was compiled again from the same text",
+    "needs": "none",
+    "limit": 2,
+    "reason": "nothing had changed; two let a cut-off run and a run at hand-in pass (a GUESS)"
+  },
+  {
+    "name": "builds-without-an-edit",
+    "says": "Builds after the first that compiled something though no crate the task changed had a new text",
+    "needs": "none",
+    "limit": 3,
+    "reason": "a build answers an edit; three let the base move at hand-in, a second crate's tests and one lost run pass (a GUESS)"
+  },
+  {
+    "name": "crate-s",
+    "says": "Seconds a compiled crate, over all the task compiled",
+    "needs": "about 13",
+    "limit": 26,
+    "reason": "one crate took 13 s with the machine's load under 30, by 309 builds (measured 2026-12-26, the compile hunt, section 4); twice that is what the fullest hours cost, and past it the crates themselves are at fault"
+  },
+  {
+    "name": "tools-not-its-own",
+    "says": "Programs of the tooling built again in the task's tree though it changed nothing in them",
+    "needs": "none",
+    "limit": 1,
+    "reason": "the kept builds serve a tree that did not change them; one lets a base newer than the kept build pass (a GUESS)"
+  },
+  {
+    "name": "red-runs",
+    "says": "Builds and test runs that ended red",
+    "needs": "one or two",
+    "limit": 6,
+    "a_file": 0.2,
+    "reason": "a test shown failing first and a mistake or two are the work; more says that the task's words, a check's or the rules mislead (a GUESS)"
+  },
+  {
+    "name": "turns-after-a-red",
+    "says": "The builder's turns that followed a refusal or a red run",
+    "needs": "a few",
+    "limit": 10,
+    "a_file": 0.2,
+    "reason": "each refusal says its fix, so it takes one turn or two (a GUESS)"
+  },
+  {
+    "name": "wait-s",
+    "says": "Seconds waited for a place at the compiler",
+    "needs": "none",
+    "limit": 300,
+    "reason": "no wait is work; five minutes in a task of half an hour is a sixth of it (a GUESS)"
+  },
+  {
+    "name": "turns",
+    "says": "The turns of all the task's agents",
+    "needs": "about 20",
+    "limit": 40,
+    "a_file": 2,
+    "reason": "twice the 20 that a small change takes to be read, built, checked, reviewed and handed in, and two a file, its reading and its edit (a GUESS)"
+  },
+  {
+    "name": "paper-turns",
+    "says": "The turns that filed, asked for a review or handed in",
+    "needs": "about 6",
+    "limit": 12,
+    "reason": "a filing, a plan review sent and read, and a hand-in are six; twice that lets one more round pass (a GUESS)"
+  },
+  {
+    "name": "turns-an-hour",
+    "says": "Turns of the coordinating session an hour that the GM did not start and that drew a line with no news on their screen, the needless and the right together",
+    "needs": "none",
+    "limit": 2,
+    "reason": "the GM, 2026-12-26: 0 in a perfect system, and 1 to 2 an hour 'a compromise we can live with given the current brittleness of the system'. It goes down as the faults behind the right wakes are mended, and never up"
+  }
+]
