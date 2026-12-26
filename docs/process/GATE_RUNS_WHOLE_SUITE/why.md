@@ -7,9 +7,9 @@ tests before the gate therefore passes while the gate goes red, and the gate has
   crate, the tests that reach its change, and is its run before the lane's gate: the tests are not picked by hand, which
   is what the rule is against. The rule is about the last run
   before the gate; a selected run between edits is not what it is against.
-  The code falls short of the rule: no guard reads `ONLY=`, so a `make rust-test` with `ONLY=` followed by `make done` goes
-  through with nothing said, and no guard reads `GATE_OK` for this rule. The rule and its escape stand all the same; that is a
-  fault of the code.
+  The rule is told and no guard holds it: a `make rust-test` with `ONLY=` followed by `make done` goes through with nothing said.
+  The lane runs the gate, on work whose builder's run a tool picked, so a session seldom types `make done` itself and a guard on
+  that command would have next to nothing to stop.
 - **`quick_folded`: `make done` is meant to do all that `make quick` does, so the two together pay for `quick` twice.** The
   rewrite runs what the session needs in the same call and drops only the work paid for twice. The order of the two does not
   matter, nor whether they stand in one `make` call or in two; a `make quick` is dropped with its own arguments and the pipe or

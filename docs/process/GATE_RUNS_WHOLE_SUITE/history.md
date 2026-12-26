@@ -94,3 +94,15 @@
 - **Taken**: the text stands, decided before the conversion ("its `-k` subset block left with pytest, feature 449 T213"; "no `-k` subset before the gate"; "rewritten to `done` alone, its superset"; "The escape is `GATE_OK` with a reason"), and the code is to follow, by the tasks the conversion's entry above files.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a reader trusts a guard to stop a subset run that nothing stops, and pays a second gate run; a hand-picked subset followed by `make done` goes through with nothing said, and a missed test costs another gate run; a session whose quick was dropped believes those seven checks ran when they did not; a command carrying another gate's escape runs both quick and done unrewritten, quick's work paid for twice, and is logged as this guard's escape.
 - **Reopens**: a session's `make done` is refused by gate-hooks because its only test run since the last edit was a selected subset (522 T57); over the last 100 landed tasks (a GUESS, the window of the conversion's trigger above), the share whose gate went red after an `ONLY=` run alone is no higher than the share after a whole-crate run of the same crates (a GUESS; 522 T57); a listing of both targets' checks shows each of the seven text and ident checks already running inside `make done` (522 T56); a ruling is found that `REVIEW_GATE_OK` was meant to stand the quick-and-done rewrite aside as well as its own gate (522 T59).
+
+## The rule told, with no guard behind it (2026-12-25, S1334, filed as 522 T57)
+
+- **Weighed**: a further attempt after commit 7308a9b025 (2026-08-08), not enough because its guard read pytest's filters alone and left
+  with pytest. The gate-hooks guard reading `ONLY=` as it once read those filters, or `whole_before_gate` told alone.
+- **Taken**: told alone, for the reason `why.md` gives, and its escape dropped with nothing left to escape. In the transcripts kept
+  from 2026-12-12 to 2026-12-25 no session typed this project's `make done` after an `ONLY=` run, or typed it at all
+  (`measurements/2026-12-25/s1334-subset-before-gate/results.md`). This settles the fault the two entries above left to 522 T57.
+- **Rejected**: the guard again: it would have fired on nothing in that window, and would need a record of each tree's last test run
+  kept to do so.
+- **Reopens**: of the last 100 landed tasks, more than 5 (a GUESS) with a hand-typed `make done` whose last test run before it was
+  an `ONLY=` run, as that directory's `scan.sh` and `tally.awk` count it.
