@@ -22,7 +22,7 @@
 # `<stamp>.looked` is the time of the last look, written by one that met a change, the first after a build, and one that finds no build.
 # Its first line is `|<inode> <path>|...`, the directories above the paths; each line after it `<inode> <path>`
 sources_moved() {
-  local tree=$1 stamp=$2 since=$2 us rc line p known= above='|' newer= files=() old=() up=() at=() paths=("${@:3}")
+  local tree=$1 stamp=$2 since=$2 us rc line p known= above='|' newer= files=() old=() met=() up=() at=() paths=("${@:3}")
   # a hundredth of a second early, as a build's start is stamped: a file changed from here on is looked at again
   us=$((${EPOCHREALTIME/[.,]/} - 10000)); us=$((us / 1000000)).$(printf %06d $((us % 1000000)))
   _above
@@ -43,7 +43,8 @@ sources_moved() {
   # one above the paths is moved in only where the last look met another there
   [ "$above" = "$known" ] || for p in "${up[@]}"; do [[ $known != *" $p|"* ]] || files+=("$p"); done
   if [ "${#files[@]}" -gt 0 ]; then
-    mapfile -t old < <(_put_back "${files[@]}")
+    # `=<inode> <path>` is a directory it judged, which `_looked` keeps
+    while IFS= read -r p; do case $p in =*) met+=("${p#=}") ;; *) old+=("$p") ;; esac; done < <(_put_back "${files[@]}")
     [ "${#old[@]}" -eq 0 ] || { touch -c -- "${old[@]}" && newer=1; }
   fi
   [ "${#files[@]}" -eq 0 ] && [ "$since" != "$stamp" ] || _looked
@@ -67,26 +68,37 @@ _above() {
   done
 }
 
-# _looked: the look's time and its directories, written whole or not at all. One changed since the look began is left out, so the next
-# look, which meets it as changed, does not take it for known
+# _looked: the look's time and its directories, written whole or not at all. One changed since the look began (`!`) may be another than the
+# look judged, so it is listed by the inode judged (`met`), or else by the last list's: the next look, which meets it as changed, compares
+# with that. One in neither is left out, and is told there as moved in. Left out always, one the look had judged was taken for one moved in
+# where an entry was added a hundredth of a second before it (S1986)
 _looked() {
-  local new=$stamp.$$.looked
-  { { printf '%s\n' "$above"; find "${paths[@]}" -type d ! -newerct "@$us" -printf '%i %p\n'; } > "$new" \
-    && touch -d "@$us" "$new" && mv -f "$new" "$stamp.looked"; } 2>/dev/null
+  local new=$stamp.$$.looked dirs
+  dirs=$(find "${paths[@]}" -type d \( -newerct "@$us" -printf '!' -o -true \) -printf '%i %p\n' 2>/dev/null) || return
+  case $'\n'$dirs in *$'\n!'*)
+    dirs=$({ tail -n +2 "$stamp.looked"; printf '%s\n' "${met[@]}" -- "$dirs"; } 2>/dev/null | awk '
+      $0 == "--" { now = 1; next }
+      { path = substr($0, index($0, " ") + 1) }
+      !now { was[path] = $0; next }
+      !/^!/ { print; next }
+      path in was { print was[path] }') ;;
+  esac
+  { printf '%s\n' "$above" "$dirs" > "$new" && touch -d "@$us" "$new" && mv -f "$new" "$stamp.looked"; } 2>/dev/null
 }
 
 # _put_back <path>...: the files that stand at a time a second or more older than their last change and are not in the tree's
-# `given-times`, and each file of the tool's under a directory moved in. The second is `same_code.rs`'s WRITING: an editor writes a file
-# beside the old one and renames it
+# `given-times`, and each file of the tool's under a directory moved in; and `=<inode> <path>` for each directory judged.
+# A birth is read from `%w`: uutils' `%.9W` is whole seconds, so a directory made in the second of the last look read as made before it (S1986).
+# The second is `same_code.rs`'s WRITING: an editor writes a file beside the old one and renames it
 _put_back() {
   local dir=$tree/.git line p under
   [ ! -f "$dir" ] || { read -r line < "$dir"; dir=${line#gitdir: }; case $dir in /*) ;; *) dir=$tree/$dir ;; esac; }
   while IFS= read -r line; do
-    case $line in */) ;; *) printf '%s\n' "$line"; continue ;; esac
+    case $line in /*/) ;; *) printf '%s\n' "$line"; continue ;; esac
     under=(); for p in "${paths[@]}"; do [[ $p/ != "$line"* ]] || under+=("$p"); done
     [ "${#under[@]}" -gt 0 ] || under=("$line")
     find "${under[@]}" -type f 2>/dev/null
-  done < <(stat -c '%.9Y %.9Z %.9W %i %A %n' -- "$since" "$@" 2>/dev/null | GIVEN=$dir/given-times LIST=$stamp.looked TREE=$tree/ awk '
+  done < <(stat -c '%.9Y %.9Z %W %i %A %w|%n' -- "$since" "$@" 2>/dev/null | GIVEN=$dir/given-times LIST=$stamp.looked TREE=$tree/ awk '
     function keep(entry) { if (entry != "") known[substr(entry, index(entry, " ") + 1)] = entry + 0 }
     BEGIN {
       while ((getline line < ENVIRON["GIVEN"]) > 0) given[line] = 1
@@ -96,10 +108,12 @@ _put_back() {
     }
     NR == 1 { since = $1 + 0; next }
     {
-      path = substr($0, length($1) + length($2) + length($3) + length($4) + length($5) + 6); rel = path
+      bar = index($0, "|"); path = substr($0, bar + 1); rel = path; said = substr($0, 1, bar)
+      born = $3 + (match(said, /:[0-9][0-9][.][0-9]+/) ? substr(said, RSTART + 3, RLENGTH - 3) : 0)
       if (index(path, tree) == 1) rel = substr(path, length(tree) + 1)
       if (($1 " " $2 " " rel) in given) next
-      if ($5 !~ /^d/) { if ($2 - $1 >= 1) print path }
-      else if (listed ? known[path] != $4 && $3 + 0 < since : $1 != $2) print path "/"
+      if ($5 !~ /^d/) { if ($2 - $1 >= 1) print path; next }
+      print "=" $4 " " path
+      if (listed ? known[path] != $4 && born < since : $1 != $2) print path "/"
     }')
 }

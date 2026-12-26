@@ -76,12 +76,6 @@ gate > /dev/null; built > /dev/null  # the guard's round moved the whole tree
 tick; touch -d '2 hours ago' "$S"; stat -c '%.9Y %.9Z rust/gate/src/main.rs' "$S" > "$GIVEN"; was=$(stat -c %Y "$S")
 is "a time the gate gave: left, nothing built" "one 0 $was" "$(gate) $(built) $(stat -c %Y "$S")"
 tick; echo five > "$S"; touch -d "@$was" "$S"; is "the same time given by hand to another text: built" "five 1" "$(gate) $(built)"
-# asked of a round whose build left it inside the second: a busy machine's may not (1 run in 6 to 8, 2026-12-26)
-for _ in $(seq 20); do
-  tick; echo five > "$S"; gate > /dev/null; built > /dev/null; tick; chmod +x "$S"
-  ! stat -c '%.9Y %.9Z' "$S" | awk '{ exit !($2 - $1 < 0.9) }' || break
-done
-is "a mode changed within a second of the writing: nothing built" "five 0" "$(gate) $(built)"
 
 # 3. the look itself: a kept answer's stamp, and one whose paths cannot be read
 . "$ROOT/scripts/hooks/lib/tool-source.sh"
@@ -89,6 +83,27 @@ tick; : > "$TMP/stamp"; sources=("$A/rust/guard"); _tools_moved "$A" "$TMP/stamp
 tick; touch -d '2 hours ago' "$G"; _tools_moved "$A" "$TMP/stamp" "${sources[@]}"; is "...and not past a file put back" 0 $?
 sources_moved "$A" "$TMP/none" "${sources[@]}"; is "no stamp: moved" 0 $?
 sources_moved "$A" "$TMP/stamp" "$TMP/none"; is "no path to read: neither" 2 $?
+# S1986: a look asked within the hundredth of a second after an entry was added left the directory out of its list, and the next took it for one
+# moved in. The clock is told, so the entry is always later than the look: by chance it was 1 run in 34
+D="$TMP/dirs"; mkdir -p "$D/met"; : > "$D/met/a"; tick; : > "$TMP/seen"; looks() { sources_moved "$TMP" "$TMP/seen" "$D"; }
+at_once() { ( unset EPOCHREALTIME; EPOCHREALTIME=$1; looks ); }
+looks; tick; now=$EPOCHREALTIME; : > "$D/met/b"; was=$(stat -c %.9Y "$D/met/a"); at_once "$now"; looks
+is "an entry added as the look began: its directory is not taken for one moved in" "$was" "$(stat -c %.9Y "$D/met/a")"
+tick; mkdir "$D/new"; : > "$D/new/a"; tick; now=$EPOCHREALTIME; : > "$D/new/b"; was=$(stat -c %.9Y "$D/new/a"); at_once "$now"; looks
+is "...nor one no look had met" "$was" "$(stat -c %.9Y "$D/new/a")"
+# the last look and the directory in one second, but for a run that crosses into the next
+tick; t=$EPOCHREALTIME; touch -d "@$t" "$TMP/seen.looked"; tick; mkdir "$D/fresh"; : > "$D/fresh/a"; was=$(stat -c %.9Y "$D/fresh/a"); looks
+is "...nor one made in the second of the last look" "$was" "$(stat -c %.9Y "$D/fresh/a")"
+tick; cp -rp "$D/met" "$TMP/kept"; tick; now=$EPOCHREALTIME; : > "$D/met/c"; at_once "$now"; was=$(stat -c %.9Y "$D/met/a")
+rm -r "$D/met"; mv "$TMP/kept" "$D/met"; : > "$D/met/d"; looks
+is "...and one moved in after that look is told" moved "$([ "$was" = "$(stat -c %.9Y "$D/met/a")" ] || echo moved)"
+# a mode changed within a second of the writing: the times are told, since a build between the two passed the second on a busy machine
+for _ in $(seq 20); do
+  : > "$D/mode"; us=$((${EPOCHREALTIME/[.,]/} - 100000)); touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$D/mode"
+  ! stat -c '%.9Y %.9Z' "$D/mode" | awk '{ exit !($2 - $1 < 0.9) }' || break
+done
+: > "$TMP/wrote"; us=$((us + 50000)); touch -d "@$((us / 1000000)).$(printf %06d $((us % 1000000)))" "$TMP/wrote"; was=$(stat -c %.9Y "$D/mode")
+sources_moved "$TMP" "$TMP/wrote" "$D/mode"; is "a mode changed within a second of the writing: not moved, its time left" "1 $was" "$? $(stat -c %.9Y "$D/mode")"
 # many paths newer than the build are one answer, told in as few steps as one (S1933): a tree stamped before its sources read each of 6,081
 mkdir -p "$TMP/many"; : > "$TMP/early"; touch -d '1 hour ago' "$TMP/early"; : > "$TMP/early.looked"
 steps() { ( exec 7> "$TMP/trace"; BASH_XTRACEFD=7; set -x; sources_moved "$TMP" "$TMP/early" "$TMP/many"; set +x ); wc -l < "$TMP/trace"; }

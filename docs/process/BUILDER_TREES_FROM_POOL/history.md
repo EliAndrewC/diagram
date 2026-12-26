@@ -176,6 +176,9 @@
   Not seen: a move before the first look that keeps such a list.
   Since S1975 (2026-12-26) `l7r-gate.sh` with no binary writes that list as a build begins, not at each start: most builders' trees never build one,
   and listing twice a start cost 91 ms of 284 there (25 runs each, by turns).
+  Since S1986 (2026-12-26) a directory changed as a look began is listed by the inode that look judged. Left out, one an entry was added to within a
+  hundredth of a second before the look was taken for one moved in, and its files compiled again: this entry's second `Reopens` case, met.
+  So was one made in the second of the last look, its birth read in whole seconds (uutils' `stat %W`); the fraction is now read from `%w`.
 - **Rejected**: every file under a directory whose entries changed made new: each file added would compile its whole crate again.
 - **Rejected**: the inode alone: a checkout that makes a directory again gives it a new one, and the files in it tell their own change.
 - **Reopens**: a launcher found running the program of a text that is gone, or a crate built again for a directory nobody moved.
