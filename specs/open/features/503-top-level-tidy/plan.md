@@ -81,21 +81,20 @@ each task that deletes one looks for that itself. Since 2026-12-25 it also takes
 ## Deletions that go now (FR-002, FR-013, FR-023 to FR-025)
 
 T59 closed on 2026-12-25 with nothing deleted: something that must go with it names every dead script. So what is a deletion alone is
-parted from what rewrites code. Each is a documentation task (`docs/tooling`), waits on nothing, T109 excepted, and is not held for low priority.
+parted from what rewrites code. Each but T72, which compiled, is a documentation task (`docs/tooling`), waits on nothing, T109 excepted, and is not held for low priority.
 
 | task | the deletion alone | what stays compiled, at low priority |
 |---|---|---|
 | T109 | the file `layout_carry.sh`, the last of five dead scripts, with its folder and its row | nothing: T60, closed, deleted the other four and moved `callgrind.sh` |
-| none yet: draft `links/agents-deleted.md` | `entry-drift` and `perf-audit`, with the rows and code that name them | T72: `settings.json` and the workflows corrected, and what the draft had to leave |
-| T103 | three finished switches, two finished lists | T70: the two switches T103 had to leave, `host-io-report-only` and `slot-wait-report-only`; T71: the lists that move |
+| T72 | `entry-drift` and `perf-audit`, with the rows and code that name them: closed, both deleted | nothing left to file: T72 corrected `settings.json` and the workflows too |
+| T103 | one finished switch, `land-tier-checks`, and one finished list, `gm-attribution-baseline.jsonl`: closed | T70: the two switches T103 had to leave, `host-io-report-only` and `slot-wait-report-only`; T71: `claims-ports.json` with `claims/ports.rs`, which T103 left to it, and the lists that move |
 | T104 | none of the other five finished switches: closed with nothing deleted, each having a site that needs code rewritten | a task a switch: S1772 `hand-in-ref`, S1773 `lane-dispatch`, S1774 `start-base`, S1775 `run-dispatch`, S1776 `hand-in-base`; T70 waits on them |
 | T105 | the sixth dead script, `closing-checks.sh` | S1710: the suites that use its target as their example, the static-runs guard's rules on it |
 
 - **The draft `links/scripts-deleted.md` is not filed**: T60, on `develop` since 2026-12-25, deleted four of its five scripts beside the move, and took
   out the calls of the fifth, `layout_carry.sh`. T109 deletes that file once the coordinator's tree and the main checkout both stand on a `develop`
   that holds T60, since a sync begun on the older script calls it after its merge.
-- **T72 was in a builder's tree when this was written** (taken 2026-12-25, 22:40 UTC), both agents already deleted there. So its own file is not
-  changed under that builder, and `agents-deleted` is filed only if the hand-in leaves one of the two standing.
+- **The draft `links/agents-deleted.md` is not filed**: T72, on `develop` since 2026-12-25, deleted both agents.
 - **S1710**, a standalone task, held the sixth script. It now waits on T105 instead of T60, and its title and files are what T105 leaves. T105 is a task
   of this feature, not a standalone one, by the coordinating session's word.
 - **T61 stays compiled**: its reader is rewritten to ask the closed folder.
@@ -127,8 +126,8 @@ A wait clause takes this feature's own tasks. These stand on another feature's, 
 
 The documentation tasks that could (T01 to T08, T15 to T27, T29 to T32, T37 to T41) are all closed; their table stood here until `87962e8142`.
 
-The other documentation tasks each name what they wait for. Of the compiled tasks T53, T55, T56 and T100 to T102
-wait on nothing; nor do the deletions T103 to T105.
+The other documentation tasks each name what they wait for. Of the compiled tasks T53, T55 and T56 wait on nothing.
+T100 to T102 and the deletions T103 to T105 are closed.
 
 ## Every requirement and its tasks
 
@@ -149,7 +148,7 @@ requirements stand in its parts.
 | FR-010 Makefile | T55 |
 | FR-011 `map-data/` | T56, T57, T102, T108 |
 | FR-012 the scripts' Markdown | T58 |
-| FR-013 scripts reviewed | T23, T24, T59, T60, T61, T105, T109, S1710 |
+| FR-013 scripts reviewed | T23, T24, T59, T60, T61, T105, T109, S1710, S1767 |
 | FR-014 sweep | T01 to T08, T75, T78, T79 |
 | FR-015 new `CLAUDE.md` files | T02, T07, T08, T75 |
 | FR-016 its reader | T09 to T14, T76 |
@@ -159,9 +158,9 @@ requirements stand in its parts.
 | FR-020 guidance | T29 to T32, T44 to T46, T65, T66, T74, T80 |
 | FR-021 its reader | T33 to T36 |
 | FR-022 records | T37 to T40, T47 to T50, T67 to T69 |
-| FR-023 `.settings/` | T41, T70, T101, T103, T104, T106, S1772 to S1776 |
+| FR-023 `.settings/` | T41, T70, T101, T103, T104, T106, S1770, S1772 to S1776 |
 | FR-024 lists | T41, T71, T103, S1059 |
-| FR-025 agents | T20 to T22, T72, draft `agents-deleted` |
+| FR-025 agents | T20 to T22, T72 |
 | FR-026 dot files | T19, T41, T52, T67 |
 | FR-027 links | T54, T57, T70, T71, T100 to T102, T106 to T108 |
 | SC-001 to SC-013 | T77, each first by the tasks that bring it about |

@@ -123,3 +123,5 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
   range of criteria stale), applied, T75's own file left to the session.
 - 2026-12-25, round 2: FAITHFUL.
 - 2026-12-25, round 3, the records folder's size dropped from FR-022 since round 2: FAITHFUL.
+- 2026-12-25, the plan's facts brought up to date, round 1: CHANGES REQUIRED, 4 items (T103's row contradicted itself; `agents-deleted` already
+  settled by T72; closed tasks listed as startable; S1767 missing from FR-013), applied, with the aside.
