@@ -322,6 +322,10 @@
       "rule": "FEATURE_TASK_CAP.closed_takes_none"
     },
     {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/closed.rs",
+      "rule": "FEATURE_TASK_CAP.task_cap"
+    },
+    {
       "file": "rust/guard/shared/records/src/features.rs",
       "rule": "FEATURE_TASK_CAP.successor_part_filled"
     },

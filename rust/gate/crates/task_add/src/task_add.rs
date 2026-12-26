@@ -375,6 +375,13 @@ fn placed(root: &Path, feature: &str) -> Result<std::path::PathBuf, Reply> {
     })
 }
 
+// Whether `feature`, a number or `standalone`, takes one more task in `root`: it is there, not closed and not at its cap. A program asks it
+// before it files, since it has no one to read the refusal.
+#[must_use]
+pub fn takes(root: &Path, feature: &str) -> bool {
+    lookup::is_home(feature) || placed(root, feature).is_ok_and(|d| cap::refusal(&d).is_none())
+}
+
 // Refuses a title that is no task to file: a finding some task already carries, or a small mend.
 fn no_task(root: &Path, title: &str, env: Env) -> Result<(), Reply> {
     carried::refusal(root, title, env)

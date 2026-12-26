@@ -17,3 +17,18 @@
 - **Reopens**: those figures.
 - **Measurements**: what became of each class since the trial's start
   - `2026-12-22T22-18-38Z`: of 125 edge findings to 2026-12-09, 121 were deferred to a task; of 40 on prose, none
+
+## A closed feature's finding: a named follow-ups feature, or a standalone task (2026-12-26, S1254)
+
+- **Weighed**: a further attempt after 477 T02, not enough because it named features by number, and those close in their turn. The choice
+  was a list in the code of each closed feature and the one that takes its findings, against asking the specs at each filing whether the
+  feature takes a task.
+- **Taken**: `closed_to_standalone`, asked at each filing.
+- **Rejected**: the list. It sent the findings of 468 and 470 to 477, which has closed since, and those of no one feature to 464, closed
+  too, so each of these filings would have been refused.
+- **Rejected**: an open successor the closed feature's spec names. It closes in its turn, and a finding on one corner of landed work
+  rarely serves the successor's goal.
+- **Weighed**: a limit this passes: 477's spec ("Out of scope") kept 477 T02 from routing any other closed feature's findings to a fallback without
+  the GM's approval. That was written before there were standalone tasks and before a closed feature refused every filing; the GM has since
+  taken standalone tasks for work of no feature (498's request). He was not asked about these findings themselves.
+- **Reopens**: the GM ruling otherwise; or carried findings left undone among the standalone tasks more often than those a feature holds.

@@ -3,6 +3,10 @@
   "citations": [
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "citation": "// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.closed_to_standalone"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "citation": "// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
     },
     {
@@ -31,6 +35,7 @@
     "docs/process/SMALL_FILING_TOLD_TO_FOLD/refs.json",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/review/tests/closed_feature.rs",
     "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
     "rust/gate/crates/reviews/src/reviews/tier_review.rs"
   ],
@@ -41,7 +46,15 @@
     },
     {
       "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
+      "name": "S1254"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
       "name": "468 T165"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
+      "name": "477 T02"
     },
     {
       "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/history.md",
@@ -66,9 +79,17 @@
     {
       "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
       "name": "rust/gate/crates/reviews/src/reviews/tier_review/tests.rs"
+    },
+    {
+      "file": "docs/process/EDGE_FINDING_CARRIED_AS_TASK/ident.json",
+      "name": "S1254"
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.closed_to_standalone"
+    },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "rule": "EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
@@ -80,6 +101,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
       "rule": "EDGE_FINDING_CARRIED_AS_TASK.edge_carried"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/tests/closed_feature.rs",
+      "rule": "EDGE_FINDING_CARRIED_AS_TASK.closed_to_standalone"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",

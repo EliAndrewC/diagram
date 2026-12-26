@@ -12,7 +12,7 @@ A module of `dispatch/` is named in the list below the table instead.
 |  | `moot.rs`: `make repair-moot`, what it accepts as evidence; `moot/carried.rs` its `BY=`, `ruled.rs` its `RULING=`, `cited.rs` a commit that cites the ruling; `on_main.rs` and `duplicate.rs` the repairs the runner closes itself |  |
 |  | `research.rs`: the research a free place would take: a pages tree's unfiled work, then the open tasks |  |
 |  | `review.rs`: the tier review's bundle and record; `review/procedure.rs` the changes it leaves out |  |
-|  | `review/carry.rs`: its findings filed as tasks; `own.rs` those filings committed alone; `follow_ups.rs` the feature that takes a closed one's |  |
+|  | `review/carry.rs`: its findings filed as tasks; `own.rs` those filings committed alone |  |
 |  | `review/at_once.rs`: `make task-add` in the coordinator's tree, put onto `staging` at once |  |
 |  | `review/setting.rs`: a setting's commit put onto `staging` by the command that made it (`make tiers SET=` and the switches) |  |
 

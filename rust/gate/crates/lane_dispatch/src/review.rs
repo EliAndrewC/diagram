@@ -22,8 +22,8 @@
 //   reply (`tier_review::fixed`): the findings it answered, those it left open (still red) and any it filed on the fix-up's own
 //   commit. The commit's arrival alone writes no `fixed` line.
 //   A finding on the fix-up's own commit marked `stops: no` is CARRIED: the batch stays green for it, so the runner lands it, and it
-//   is filed as a task line (`make task-add`'s own code, [`file_task`]) under the feature the answered findings share (each read
-//   through `follow_ups::filed_into` first), else [`HOME`]. An open finding the check leaves `OPEN ... | stops: no` (a stale task
+//   is filed as a task line (`make task-add`'s own code, [`file_task`]) under the feature the answered findings share, else as a
+//   standalone task ([`HOME`]), as is any finding whose feature takes no task (`carry::filed_into`). An open finding the check leaves `OPEN ... | stops: no` (a stale task
 //   line, a scope point) is carried the same way, filed under its own change's feature. A finding a task line already carries (its
 //   deferral, or an open line of the tree or of `staging` naming the batch and the finding) is named, never filed again
 //   (`l7r_gate_task_add::task_add::carried`). What the carry wrote is committed alone on the tree's HEAD ([`own`]), for the
@@ -71,9 +71,8 @@ pub const AGENT: &str = "spec-fidelity";
 // writes its ledger row, and returns one line. So the coordinating session spends one dispatch and one wake on a review, not a turn on
 // each of those steps (`.claude/agents/tier-cycle.md`).
 pub const CYCLE: &str = "tier-cycle";
-// The feature a carried finding is filed under where the findings its fix-up answered name no one feature: the landing lane's own,
-// whose tooling the batch's landing runs.
-pub const HOME: &str = "464";
+// Where a carried finding is filed that no one open feature takes: the standalone tasks, which are never closed or full.
+pub const HOME: &str = l7r_text::names::STANDALONE;
 
 const USAGE: &str = "usage: l7r-gate lane review bundle|state <batch> [<commit>...] | record <batch> <reply-file> [<commit>...] | fixed <batch> <commit> [<reply-file>] | reply <output-file> <reply-file> (make tier-review DO=bundle|record|fixed|state BATCH= [REPLY=] [COMMIT=] [COMMITS=], DO=reply OUTPUT= REPLY=)\n";
 
@@ -701,7 +700,6 @@ fn out(stdout: String, stderr: String, code: i32) -> Reply {
 
 pub mod at_once;
 mod carry;
-mod follow_ups;
 mod own;
 mod procedure;
 pub mod setting;

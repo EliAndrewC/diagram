@@ -69,6 +69,10 @@
     },
     {
       "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/review/tests/closed_feature.rs"
+    },
+    {
+      "file": "docs/process/REVIEWER_CRITERIA_IN_BUNDLE/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/review/tests/e2e.rs"
     },
     {

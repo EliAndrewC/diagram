@@ -24,7 +24,7 @@
 //    `staged` for `main`), and its hand-in is one commit on `staging`, which the correctness tier carries onto `develop`.
 //
 // The gate and the repair are filed under the feature of the first integrate repair's `done` line (its `detail`'s first word), else
-// under [`crate::review::HOME`], since engine code with no hand-in names no feature.
+// under [`LANE`], since engine code with no hand-in names no feature.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -134,12 +134,16 @@ fn form(
     run(l, id, d).map(|()| true)
 }
 
+// The landing lane's own feature, whose tooling the gate runs. It is closed, which stops neither: a gate reads its spec directory where
+// that stands, and a repair is a line of the lane's log and no task of the feature.
+const LANE: &str = "464";
+
 // The feature that batch `id`'s gate and repair are filed under, as the name of its spec directory in `tree` where one is there.
 fn feature(l: &Lane, tree: &Path, id: &str) -> String {
     let commits = batch_lines(l, id);
     let pool = log::pool(l.common);
     let named = step::named(&commits, &pool);
-    let f = named.unwrap_or_else(|| crate::review::HOME.to_owned());
+    let f = named.unwrap_or_else(|| LANE.to_owned());
     spec_of(tree, id, &f).unwrap_or(f)
 }
 

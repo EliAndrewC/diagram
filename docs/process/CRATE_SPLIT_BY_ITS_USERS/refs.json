@@ -1009,10 +1009,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_dispatch/src/review/follow_ups.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/lane_dispatch/src/review/own.rs"
     },
     {

@@ -27,8 +27,7 @@ fn checked(common: &Path) -> std::path::PathBuf {
     check
 }
 
-// A tree holding feature 461's tasks.md and plan.md, committed. Not feature 468's, whose findings are filed into another feature
-// (`follow_ups.rs`).
+// A tree holding feature 461's tasks.md and plan.md, committed.
 fn tree(tag: &str) -> Told {
     let dir = repo(tag);
     featured(&dir);

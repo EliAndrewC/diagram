@@ -84,7 +84,7 @@ impl World {
 }
 
 // A batch review's `edge` finding is carried as a task tied to its commit when the reply is recorded: filed under its change's
-// feature (468's and 470's into 477) and deferred to that task, so it holds nothing and gets no fix-up. A `prose` one and a
+// feature (as a standalone task here, where neither 468 nor 470 is there to take it) and deferred to that task, so it holds nothing and gets no fix-up. A `prose` one and a
 // `scope` one beside it keep the batch red and are fixed in place.
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.edge_carried.
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.others_in_place.
@@ -110,10 +110,13 @@ fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_
         "{said}"
     );
     assert!(said.contains("carried (edge, 468 T165): f1"), "{said}");
-    assert!(said.contains("  carried: f1 filed as 477 T9\n"), "{said}");
+    assert!(
+        said.contains("  carried: f1 filed as standalone T9\n"),
+        "{said}"
+    );
     assert!(!said.contains("folded"), "{said}");
     assert_eq!(asked.len(), 1, "{asked:?}");
-    assert_eq!(asked[0].0, "477");
+    assert_eq!(asked[0].0, "standalone");
     let tied = asked[0]
         .1
         .contains(&format!("finding f1 (edge, on {}, 468 T01;", &w.a[..10]));
@@ -124,8 +127,8 @@ fn a_batch_review_s_edge_findings_are_carried_as_tasks_and_prose_and_scope_hold_
     );
 }
 
-// An edge finding alone: green at once, no fix-up owed; one on a change no `done` line names is filed under the lane's home
-// feature; a filing refused leaves its finding red, said with its `make task-add`.
+// An edge finding alone: green at once, no fix-up owed; one on a change no `done` line names is filed as a standalone
+// task; a filing refused leaves its finding red, said with its `make task-add`.
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.edge_carried.
 // Asserts EDGE_FINDING_CARRIED_AS_TASK.refused_filing_red.
 #[test]
@@ -144,7 +147,10 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
         said.contains("1 finding(s), f1 - each carried, the review green (468 T165: edge is"),
         "{said}"
     );
-    assert!(said.contains("  carried: f1 filed as 477 T9\n"), "{said}");
+    assert!(
+        said.contains("  carried: f1 filed as standalone T9\n"),
+        "{said}"
+    );
     assert_eq!(w.state("lane-2").code, 0);
     let (said, code, asked) = w.record(
         "lane-4",
@@ -169,7 +175,7 @@ fn an_edge_finding_alone_is_green_at_once_and_a_refused_filing_stays_red() {
     assert_eq!(code, 1, "{said}");
     assert!(
         said.contains(
-            "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=477"
+            "  carried: f3 NOT filed (task-add: refused) - file it by hand: make task-add F=standalone"
         ),
         "{said}"
     );

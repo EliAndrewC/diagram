@@ -435,6 +435,7 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     use std::cell::RefCell;
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-carry");
     let common = dir.path();
+    put(common, "specs/open/features/461-x/tasks.md", "# Tasks\n");
     let change = |c: &str, f: &str| Change {
         commit: c.to_owned(),
         feature: f.to_owned(),
@@ -506,47 +507,6 @@ fn a_fix_up_check_whose_own_findings_all_stop_nothing_is_green_and_files_each_as
     assert!(said.contains("filed on the fix-up: f3 - red"), "{said}");
 }
 
-// A fix-up's own finding on a batch whose answered findings span 468 and 470, both of which file into 477, is filed into 477 and
-// not under HOME, whose feature is closed. A mix with any other feature still falls to HOME.
-#[test]
-fn a_fix_up_s_own_finding_on_a_468_and_470_batch_is_filed_into_477() {
-    use std::cell::RefCell;
-    let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-follow-ups-home");
-    let common = dir.path();
-    let change = |c: &str, f: &str| Change {
-        commit: c.to_owned(),
-        feature: f.to_owned(),
-        tasks: vec!["T1".to_owned()],
-    };
-    let mixed = [("f1", "468"), ("f2", "470"), ("f3", "461")]
-        .map(|(id, f)| json!({"event": "finding", "batch": "b0", "id": id, "feature": f}));
-    let home = |ids: &[&str]| {
-        super::home(
-            &mixed,
-            "b0",
-            &ids.iter().map(|&i| i.to_owned()).collect::<Vec<_>>(),
-        )
-    };
-    assert_eq!(home(&["f1", "f2"]), "477");
-    assert_eq!(home(&["f1", "f2", "f3"]), super::HOME);
-    let changes = [change("aaa111", "468"), change("bbb222", "470")];
-    let review = "FINDING aaa | edge | dependent: no | occurred: no | x\nFINDING bbb | edge | dependent: no | occurred: no | y\nVERDICT: FINDINGS\n";
-    tier_review::record(common, "t", "b1", &changes, review).unwrap();
-    let asked = RefCell::new(Vec::new());
-    let file = |_: &Path, f: &str, _: &str, _: &[String]| {
-        asked.borrow_mut().push(f.to_owned());
-        Ok(crate::review::Filed::bare("T9"))
-    };
-    let check = common.join("c1");
-    let text = "ANSWERED f1 | a\nANSWERED f2 | b\n\
-                FINDING fff | edge | dependent: no | occurred: no | stops: no | a guard lets it through\nVERDICT: FINDINGS\nSTOPS: no\n";
-    std::fs::write(&check, text).unwrap();
-    let (said, code) = super::fixed((common, common), "u", "b1", "fff999", &check, &file).unwrap();
-    assert_eq!(code, 0, "{said}");
-    assert!(said.contains("  carried: f3 filed as 477 T9\n"), "{said}");
-    assert_eq!(asked.into_inner(), ["477"]);
-}
-
 // The `stops: no` findings of a red fix-up check, its own and one it left open, are carried too. Its `fixed` line names them,
 // which answers them, so unfiled they would be answered and lost. The `stops: yes` one beside them keeps the batch red and is
 // filed as nothing.
@@ -555,6 +515,7 @@ fn a_red_fix_up_checks_carried_finding_is_filed_beside_the_one_that_stops() {
     use std::cell::RefCell;
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-red-carry");
     let common = dir.path();
+    put(common, "specs/open/features/461-x/tasks.md", "# Tasks\n");
     let changes = [Change {
         commit: "aaa111".to_owned(),
         feature: "461".to_owned(),
@@ -664,6 +625,7 @@ fn a_fix_up_check_leaving_open_a_finding_that_stops_nothing_is_green_and_files_i
     use std::cell::RefCell;
     let dir = l7r_gate_core::ci::fixtures::scratch("tier-review-open-carry");
     let common = dir.path();
+    put(common, "specs/open/features/461-x/tasks.md", "# Tasks\n");
     let changes = [Change {
         commit: "aaa111".to_owned(),
         feature: "461".to_owned(),
@@ -851,13 +813,14 @@ fn a_finding_the_fix_up_deferred_to_a_filed_task_stays_answered_when_the_fix_up_
     )
     .unwrap();
     assert_eq!(code, 0, "{said}");
-    assert!(said.contains("  carried: f2 filed as 477 T116\n"), "{said}");
+    let filed = said.contains("  carried: f2 filed as standalone T116\n");
+    assert!(filed, "{said}");
     let log = tier_review::read(common);
     let deferred: Vec<_> = log.iter().filter(|l| l["event"] == "deferred").collect();
     assert_eq!(deferred.len(), 1, "{log:?}");
     assert_eq!(
         (&deferred[0]["id"], &deferred[0]["task"]),
-        (&json!("f2"), &json!("477 T116"))
+        (&json!("f2"), &json!("standalone T116"))
     );
     tier_review::void(common, "v", "lane-125", "48c4a2da2d").unwrap();
     let units = tier_review::state(&tier_review::read(common), "lane-125").units();
@@ -891,7 +854,7 @@ fn a_deferral_the_log_cannot_take_is_said() {
     let (said, code) =
         super::fixed((common, common), "u", "lane-1", "fff999", &check, &file).unwrap();
     assert_eq!(code, 1, "{said}");
-    let both = "  carried: f1 filed as 477 T9\n  deferred: f1 NOT recorded - tier review: ";
+    let both = "  carried: f1 filed as standalone T9\n  deferred: f1 NOT recorded - tier review: ";
     assert!(said.contains(both), "{said}");
 }
 
@@ -937,7 +900,8 @@ fn a_fix_up_check_s_trivial_findings_are_folded_into_the_next_fix_up_and_a_real_
     let f3 = "  folded: f3 (trivial: `prose`) into the next fix-up's list to mend - no task (468 T152)\n";
     assert!(said.contains(f3), "{said}");
     assert!(said.contains("  folded: f2 (trivial: "), "{said}");
-    assert!(said.contains("  carried: f4 filed as 477 T200\n"), "{said}");
+    let filed = said.contains("  carried: f4 filed as standalone T200\n");
+    assert!(filed, "{said}");
     let asked = asked.into_inner();
     assert_eq!(asked.len(), 1, "{asked:?}");
     let scope = asked[0].1.contains("own finding f4 (scope, stops: no");
@@ -987,6 +951,7 @@ fn a_fold_the_log_cannot_take_is_said() {
     assert!(uncarried, "{said}");
 }
 
+mod closed_feature;
 mod criteria;
 mod e2e;
 mod named;

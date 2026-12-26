@@ -7,7 +7,7 @@ use std::path::Path;
 
 use l7r_gate_reviews::reviews::tier_review::{self, Change, Class};
 
-use super::{commits, follow_ups, own, shown, HOME};
+use super::{commits, own, shown, HOME};
 
 // A carried finding filed as a task: the tree it is filed in, its feature, the task's title and its FOLLOW parents (the tasks of the
 // commit it is on, so that a `make pool-run FOLLOW=1` list takes it as a listed task's follow-up). It gives the id it was filed under
@@ -109,15 +109,13 @@ pub(super) fn filed_id(stdout: &str) -> Option<String> {
     })
 }
 
-// The feature a carried finding of `batch` is filed under: the one feature the findings `answered` name in `log`, each read through
-// [`follow_ups::filed_into`] first, so that two closed features with one follow-ups feature count as one; else [`HOME`].
+// The feature a carried finding of `batch` is filed under: the one feature the findings `answered` name in `log`, else [`HOME`].
 pub(super) fn home(log: &[serde_json::Value], batch: &str, answered: &[String]) -> String {
     let mut features: Vec<&str> = log
         .iter()
         .filter(|l| l["event"] == "finding" && l["batch"] == batch)
         .filter(|l| answered.iter().any(|a| l["id"] == a.as_str()))
         .filter_map(|l| l["feature"].as_str())
-        .map(follow_ups::filed_into)
         .collect();
     features.sort_unstable();
     features.dedup();
@@ -298,6 +296,17 @@ fn file_each(
     (said, code)
 }
 
+// Where a finding on a change of `feature` is filed: `feature` itself while it takes a task, else [`HOME`]. It is asked of the specs in
+// `tree` at each filing, since a feature named here would close in its turn and `make task-add` would refuse the finding.
+// PROCESS: EDGE_FINDING_CARRIED_AS_TASK.closed_to_standalone
+fn filed_into<'a>(tree: &Path, feature: &'a str) -> &'a str {
+    if l7r_gate_task_add::task_add::takes(tree, feature) {
+        feature
+    } else {
+        HOME
+    }
+}
+
 // One carried finding of `batch` (an item of [`file_each`]): named where a task line already carries it, folded where trivial, else filed,
 // the files it wrote kept in `wrote`, and deferred. Returns the task filed, if any, and 1 where any step failed. It is a function of its
 // own for the coverage: a test unwinds out of the filing, as when a record is killed mid-carry, and coverage counts no unwinding, so in
@@ -328,7 +337,7 @@ fn file_one(
         uncarry((common, now), batch, &id, said);
         return (None, 1);
     }
-    let feature = follow_ups::filed_into(&feature).to_owned(); // a closed feature's findings go to its follow-ups feature
+    let feature = filed_into(tree, &feature).to_owned();
     match file(tree, &feature, &title, &parents).map(|f| {
         // The filing's own change of each file alone is committed, never another writer's edit made meanwhile.
         for m in f.wrote.moved {

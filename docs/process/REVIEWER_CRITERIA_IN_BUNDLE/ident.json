@@ -40,6 +40,10 @@
     {
       "tests": "rust/gate/crates/lane_dispatch/src/review/tests/record_carry.rs",
       "why": "what a recorded finding is filed as"
+    },
+    {
+      "tests": "rust/gate/crates/lane_dispatch/src/review/tests/closed_feature.rs",
+      "why": "where a finding is filed whose feature takes no task"
     }
   ]
 }

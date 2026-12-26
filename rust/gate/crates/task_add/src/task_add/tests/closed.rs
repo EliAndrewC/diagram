@@ -44,3 +44,28 @@ fn a_task_filed_into_a_closed_feature_is_refused_its_successors_named() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("closes it"), "{}", said.stdout);
 }
+
+// What a program asks before it files: no for a feature the filing would refuse - closed, full, or none - and yes for an open one and the
+// standalone tasks.
+// Asserts FEATURE_TASK_CAP.closed_takes_none.
+// Asserts FEATURE_TASK_CAP.task_cap.
+#[test]
+fn a_feature_takes_a_task_only_where_the_filing_would_not_be_refused() {
+    use l7r_records::features::TASK_CAP;
+    let (_dir, root) = quick_repo("task-add-takes");
+    let takes = |f: &str| super::super::takes(&root, f);
+    let feature = |status: &str, held: usize| {
+        let boxes: String = (1..=held).map(|n| format!("- [x] T{n:02} a\n")).collect();
+        let tasks = format!("# Tasks\n{boxes}");
+        put(&root, "specs/open/features/9001-x/tasks.md", &tasks);
+        let spec = format!("# X\n\n**Status**: {status}\n");
+        put(&root, "specs/open/features/9001-x/spec.md", &spec);
+    };
+    feature("Open", 1);
+    assert!(takes("9001") && takes("standalone"));
+    feature("Done 2026-12-04", 1);
+    assert!(!takes("9001"));
+    feature("Open", TASK_CAP - 1);
+    assert!(!takes("9001"));
+    assert!(!takes("8888") && !takes("main") && !takes(""));
+}
