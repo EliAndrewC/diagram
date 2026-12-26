@@ -3,7 +3,7 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
-use super::{held_by, spec_text, spec_texts, Reads};
+use super::{held_by_each, spec_text, spec_texts, Reads};
 use l7r_os::tempdir::TempDir;
 
 fn set(ids: &[&str]) -> BTreeSet<String> {
@@ -48,7 +48,9 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
         "no-such",
         "",
     ];
-    let holding = held_by(&clone, &asked, "refs/heads/develop");
+    let held_by =
+        |asked: &[&str], rev: &str| held_by_each(&clone, &[(rev, asked.to_vec())]).remove(0);
+    let holding = held_by(&asked, "refs/heads/develop");
     assert_eq!(holding, set(&[&one, &two[..10]]));
     for c in asked {
         let is = !c.is_empty()
@@ -63,9 +65,9 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
             .success();
         assert_eq!(holding.contains(c), is, "{c}");
     }
-    assert!(held_by(&clone, &asked, "refs/heads/nothing").is_empty());
-    assert!(held_by(&clone, &[unknown], "refs/heads/develop").is_empty());
-    assert!(held_by(&clone, &[], "refs/heads/develop").is_empty());
+    assert!(held_by(&asked, "refs/heads/nothing").is_empty());
+    assert!(held_by(&[unknown], "refs/heads/develop").is_empty());
+    assert!(held_by(&[], "refs/heads/develop").is_empty());
     // spec_texts: the clone's files, then staging's at staged, each as spec_text reads it
     let dirs = vec![clone.join(b), clone.join(a), clone.join("specs/3-none")];
     git(&clone, &["update-ref", "refs/heads/staging", &one]);
@@ -268,13 +270,11 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
         late.preload(std::slice::from_ref(&a));
         assert_eq!(late.done(&a), done, "{staged}");
     }
-    let met = super::promoted(&clone, &a, &std::collections::BTreeSet::new(), true);
-    assert_eq!(met.into_iter().collect::<Vec<_>>(), ["T3"]);
 }
 
-// Would catch: a board read by itself in a command - a feature's that the ranking holds no board of - parsing both logs again.
+// Would catch: a reader of one feature in a command, beside the ranking, parsing both logs again.
 #[test]
-fn a_board_read_alone_shares_the_commands_reading() {
+fn a_feature_read_alone_shares_the_commands_reading() {
     use crate::builder_queue::memo;
     let dir = l7r_os::tempdir::TempDir::new("memo-board");
     let common = dir.path();

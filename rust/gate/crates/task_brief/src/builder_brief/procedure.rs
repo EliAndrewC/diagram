@@ -6,10 +6,8 @@
 // THE OPENING CHECK runs before the tree is taken, so before any edit; a refusal names the task and what is wrong with it, with no
 // escape. For `process-decision-conversion`: the task line names exactly one ident in backticks that is a `docs/process/<IDENT>/`
 // directory at the tree's base. ITS SCOPE IS BUILT THERE AND THEN: that directory, each file citing `PROCESS: <IDENT>` and those
-// files' tests (`l7r_gate_comments::ident_scope`), beside the conversion's own records (`l7r_records::procedure::conversion_records`) -
-// never taken from the queue entry's `files=`, a list written at filing that a later change makes stale. An entry's path outside
-// the scope is refused as a wider task's, but one the scope held when it was listed ([`once_held`]) is stale: said on stderr, held
-// to nothing. A diff reaching past the scope is the close-out's record's to refuse, which builds the same one at the diff's commit
+// files' tests (`l7r_gate_comments::ident_scope`), beside the conversion's own records (`l7r_records::procedure::conversion_records`).
+// A diff reaching past the scope is the close-out's record's to refuse, which builds the same one at the diff's commit
 // (`procedure/close/scope.rs`). A lane repair's brief does not run the check again: it mends the change the first brief checked.
 //
 // The block carries the parts by name, their counts and the file, not their text: the block stays under the 2,000 characters
@@ -25,10 +23,7 @@ use std::path::Path;
 
 use l7r_check_rounds::checks::arbiter::iso_seconds;
 use l7r_gate_comments::ident_scope;
-use l7r_gate_core::word_origin::Search;
-use l7r_queue::builder_queue;
 use l7r_queue::builder_queue::policy::closing;
-use l7r_records::features::lookup;
 use l7r_records::procedure::{self, close_out};
 
 use super::STAGING;
@@ -160,8 +155,6 @@ pub struct Of<'a> {
     pub(super) clone: &'a Path,
     pub(super) staged: bool,
     pub(super) key: &'a str,
-    // The feature directory's name, `specs/open/features/<name>/`.
-    pub(super) name: &'a str,
     pub(super) kind: &'a str,
     pub(super) task: &'a str,
     // The git common directory, where `l7r-process-format/<run>/` holds the process-format runs.
@@ -223,12 +216,12 @@ pub fn of(
     if p.replaces && o.kind != "fix" {
         return Err(format!("builder-brief: refused - {} {} runs procedure {name}, which replaces the plan review: brief it KIND=fix\n  make builder-brief T={} F={} KIND=fix\n", o.key, o.task, o.task, o.key));
     }
-    // a repair mends the task's own handed-in change, whose scope its first brief checked - and that change may have un-cited the
-    // very files its queue entry names, which the check would then refuse
+    // a repair mends the task's own handed-in change, whose scope its first brief checked - and that change may have moved
+    // the decision's directory, which the check would then refuse
     p.repaired = name == CONVERSION && o.repair;
     if name == CONVERSION && !o.repair {
         for (t, line) in lines {
-            p.found = conversion(o, t, line, notes)
+            p.found = conversion(o, line)
                 .map_err(|why| format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}. A conversion reaches no further than one decision's directory and the comment lines citing it (spec US2 scenario 5), so it runs the default: re-file it without the tag, or split it into a conversion task and a default task\n", o.key))?;
             if let Some(why) = unformatted(o, line) {
                 return Err(format!("builder-brief: refused - {} {t}'s opening check (procedure {name}): {why}, then brief {t} again\n", o.key));
@@ -298,10 +291,9 @@ fn refiled(o: &Of, task: &str, why: &str) -> String {
     format!("builder-brief: refused - {} {task}'s procedure tag: {why}: re-file it naming a procedure, or without the tag to run the default\n", o.key)
 }
 
-// The conversion's opening check of `task` and its `line`: what the block says it found, or why it refuses; a stale path of its
-// queue entries is said in `notes`.
+// The conversion's opening check of `task` and its `line`: what the block says it found, or why it refuses.
 // PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
-fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<String, String> {
+fn conversion(o: &Of, line: &str) -> Result<String, String> {
     let ids = backticked(line);
     let [id] = ids[..] else {
         let named: Vec<String> = ids.iter().map(|i| format!("`{i}`")).collect();
@@ -315,47 +307,12 @@ fn conversion(o: &Of, task: &str, line: &str, notes: &mut String) -> Result<Stri
     if !dir_at(o.clone, o.staged, &dir) {
         return Err(format!("{dir}/ is no directory at the tree's base"));
     }
-    let queue = lookup::dir_named(o.clone, o.name)
-        .and_then(|d| std::fs::read_to_string(d.join(l7r_text::names::QUEUE_FILE)).ok());
-    let entries = builder_queue::parse(&queue.unwrap_or_default()).unwrap_or_default();
     let base = if o.staged { STAGING } else { "HEAD" };
     let scope = ident_scope::files(o.clone, base, id);
-    let within = |f: &str| f == dir || f.starts_with(&format!("{dir}/"));
-    for f in entries
-        .iter()
-        .filter(|e| e.tasks.iter().any(|t| t == task))
-        .flat_map(|e| &e.files)
-        .map(|f| f.trim_end_matches('/'))
-        .filter(|f| !within(f) && !procedure::is_conversion_record(o.name, f))
-        .filter(|f| !scope.iter().any(|s| s == f))
-    {
-        if !once_held(o.clone, base, id, f)? {
-            return Err(format!("its queue entry's files= path {f} is outside {dir}/, cites no `PROCESS: {id}` and is no test file of one that does, now or when it was listed, and is none of the conversion's own records ({})", procedure::conversion_records(&super::home_in(o.clone, o.name)).join(", ")));
-        }
-        let _ = writeln!(notes, "builder-brief: {} {task}'s queue entry lists {f}, in `{id}`'s scope when it was listed and no longer: a change there is not this conversion's", o.key);
-    }
     Ok(format!(
         " for `{id}`, its scope built now - {dir}/ and the comments of {} (what cites it, their tests) - so read docs/process/process-format.md whole before the first edit",
         counted(scope.len(), "file")
     ))
-}
-
-// Whether `file` was in `id`'s scope when a queue entry listed it: at any commit of `base`'s history that wrote or took out the
-// path in a feature's queue file (a task moved to another feature keeps its first listing's). Such a path went stale; any other was
-// put there as a wider scope, which the opening check refuses. The search is bounded ([`Search`]); one that gives no answer is said, and
-// never read as a path that was not held.
-// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope
-fn once_held(clone: &Path, base: &str, id: &str, file: &str) -> Result<bool, String> {
-    let pick = format!("-S{file}");
-    let queues = lookup::pathspecs(l7r_text::names::QUEUE_FILE);
-    let mut args = vec!["--format=%H", &pick, base, "--"];
-    args.extend(queues.iter().map(String::as_str));
-    let listed = Search::of(clone)
-        .and_then(|search| search.log(&args))
-        .map_err(|why| format!("whether its queue entry's files= path {file} was once in `{id}`'s scope is not known: {why}"))?;
-    Ok(listed
-        .lines()
-        .any(|c| ident_scope::files(clone, c, id).iter().any(|s| s == file)))
 }
 
 // The round arbiter's rulings, any of which binds on the format trigger as the process-format verdict (`make procedure-close`'s

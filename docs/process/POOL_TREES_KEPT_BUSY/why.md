@@ -1,32 +1,23 @@
 Over one eight-hour window the three warm pool trees stood idle 336 of 1,440 tree-minutes (23%) while the queue was never short,
 46 of those minutes with the session stopped, its turn ended (`docs/records/measurements/2026-11-27/tree-idle/results.md`). The
 queue was prose then, so no code could name the next task, and keeping trees busy rested on the session remembering to. So the
-queue is a file code reads, and the tooling, not the session's memory, says when a free tree has work.
+tooling ranks the open tasks, and it, not the session's memory, says when a free tree has work.
 
-- **`queue_file`: a queue code reads can be judged.** An entry's state - landed, built, in flight, waiting on what, READY - is
-  computed from the task boxes, the pool's log and its registry, never written. Two words have a place, the tasks and the kind
-  `make builder-brief` takes; every other field is named, in any order, so a missing or misspelled one is refused by name and line.
-  A line stays until its task lands, since removing it renames the entries after it (`history/01.md`). `make queue` lists it, saying how
-  long each waiting line has held (by its line's last commit). It
-  refuses, the line named: a second line of an entry already open; one whose tasks overlap an open entry of its kind (another kind of the
-  same task, a closing half after its build half, is appended); a `waits=GM` no open GM question names; a `waits=lane:` naming no batch or
-  repair; and a `PROCEDURE=` that differs from the procedure its task line names. These refusals have no escape: mend the line, or name the
-  open entry's other kind.
-- **`ready_entry`: two builders on the same files cannot land apart.** The second is held until the first lands, so an entry overlapping a
-  task that holds a tree (`overlap_by_crate`) is not READY; `waits=` names what it waits on - a task (another feature's as
-  `<feature>:T<n>`), the GM, a lane batch, the session - and adds to the wait clauses of its task line (`after T1`, `a full day after
-  ...`, held through that day), never replacing them; `waits=alone` is READY only while no tree is held, and while it holds a tree no
-  other entry is READY. A wait on a task ends at its tick, read on `develop` where hand-ins go to `staging`, since a box ticks on
-  `staging` at the hand-in, before the correctness tier has passed the work; or once its done commit is in the tree a handout starts from,
-  never at a carry alone. A box an ejected hand-in filed waits on that task until its repair is on `develop`: the ejection's revert takes
-  back the code but keeps the record, and the record it keeps is held inert. A closing half is READY once its build half is done, before
-  that commit's carry, since its handout builds on the done commit; a later entry waiting on the task still waits for the carry. A tree
-  held for a task no queue line names is checked by the paths its task's line names, else the crates its brief named; with neither it holds
-  nothing. The commands still list it as `not checked`, a word on the queue's lines alone. A tree handed out by hand over an
-  overlap is noticed on stderr, naming the tasks it overlaps, never refused. An unlisted `[blocking]` or `[detection]` task is offered
-  whatever its line's words overlap: those paths are a guess, and a clash guessed wrong costs it hours, one guessed right a merge at the
-  hand-in. Any other unlisted task is held by the same guess; why the line falls at these two classes is unexplained. A queue entry's
-  paths, its author's, hold it.
+- **`queue_file`: a list beside the tasks is one more thing to keep true.** From 2026-11-26 a feature's `queue.txt` held a line a
+  dispatch, so that code could name the next task. Every task's change then wrote one shared file, and a line outlived its task
+  (`history.md`, 2026-12-26). The task's own line now says its kind, its paths and its wait, and the pool's and the lane's logs say
+  what is in flight or handed in, so nothing is left for a list to hold. `make queue` prints what the ranking offers, in order.
+- **`ready_entry`: two builders on the same files cannot land apart.** The second is held until the first lands, so a task overlapping a
+  task that holds a tree (`overlap_by_crate`) is not offered. A wait on a task ends at its tick, read on `develop` where hand-ins go to
+  `staging`, since a box ticks on `staging` at the hand-in, before the correctness tier has passed the work; or once its done commit is
+  in the tree a handout starts from, never at a carry alone. A box an ejected hand-in filed waits on that task until its repair is on
+  `develop`: the ejection's revert takes back the code but keeps the record, and the record it keeps is held inert. A closing half may
+  start once its build half is done, before that commit's carry, since its handout builds on the done commit; a later task waiting on
+  the same one still waits for the carry. A held tree is checked by the paths its task's line names, else the crates its brief
+  named; with neither it holds nothing. A tree handed out by hand over an overlap is noticed on stderr, naming the tasks it
+  overlaps, never refused. A `[blocking]` or `[detection]` task is offered whatever its line's words overlap: those paths are a guess,
+  and a clash guessed wrong costs it hours, one guessed right a merge at the hand-in. Any other task is held by the same guess; why
+  the line falls at these two classes is unexplained.
 - **`overlap_by_crate`: what two builders break for each other in a crate is crate-wide**: a format, a lint, a compile break. A path
   under a crate's `src/` or `tests/`, or a Rust name of the line, stands for the crate; any other path overlaps the same path or one
   under it. A bare folder of crates is mostly evidence. How wide is open: the GM finds it too broad; the process reviewer rules.
@@ -35,10 +26,9 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   refused at the filing too. So is any time on a `[perf]` line: performance work goes first, and the line would put it off with no reason
   recorded. That wait goes on the hold, `make pool-hold UNTIL=`, which asks a `REASON=`. No escape: write a form the refusal prints.
 - **`next_named`: one reading of the pick, wherever it is asked.** The command a builder's end prints and the one the watchdog's wake
-  names are the same pick, the scheduling policy's, with the `make builder-brief` command to paste; an open task no queue line names is
-  offered too, since tasks are briefed without a queue line, and a lane repair the policy ranks first is offered before them. A
-  fix entry whose task line names a new mechanism (a command or a guard) stays READY but is flagged, in `make queue` and `make
-  builder-next`, with the build-half command its brief takes, since `make builder-brief` refuses it as a fix. Before the pick
+  names are the same pick, the scheduling policy's, with the `make builder-brief` command to paste; a lane repair the policy ranks
+  first is offered before the open tasks. A task whose line names a new mechanism (a command or a guard) is offered with
+  the build-half command its brief takes, since `make builder-brief` refuses it as a fix. Before the pick
   `make builder-next` names each task whose builder stopped in the tree it still holds, with its brief again: the work begun there
   is nearer its hand-in than any new task's, and a tree with no builder is a place lost. That brief names the handoff the stopped
   builder left. One briefed again twice already is named as the session's to judge, with no command to run. Each task of the run list
@@ -49,15 +39,14 @@ queue is a file code reads, and the tooling, not the session's memory, says when
 - **`idle_pick`: a free tree with work is named, never demanded of each turn.** A pick stands while a builder's tree of the coordinator's
   pool (a role tree, such as `review`, is none) stands free and on disk, fewer than the builder count of trees are held (the setting
   `builders`; which held trees it leaves out is `MEASURED_MAX_BUILDERS`'s `idle_hold_uncounted` and `repair_tree_uncounted`, and the
-  coordinator's own tree is no builder's) and a pick is there - a READY entry, a lane repair or an open task no queue line names. A free
-  tree belongs to no feature, so every queue of the coordinator's tree is read. A `queue.txt` in another form (the page sessions' queues)
-  hides no other: the walk goes on past it, since a malformed line is `make queue`'s error. No Stop is held over a pick: `runner_dispatches`
+  coordinator's own tree is no builder's) and a pick is there - a lane repair or an open task free to start. A free
+  tree belongs to no feature, so every open feature's tasks are read. No Stop is held over a pick: `runner_dispatches`
   and `wake_elsewhere` already act on each.
-- **`decision_clears`: a pick is set aside by a decision, not a word.** Only a recorded decision sets aside a pick that stands: the line's
-  `waits=`, `make pool-hold` for a pick held for the GM's go, recorded once with its reason, a process reviewer's note saying the task is
+- **`decision_clears`: a pick is set aside by a decision, not a word.** Only a recorded decision sets aside a pick that stands: the task's
+  `waits-on`, `make pool-hold` for a pick held for the GM's go, recorded once with its reason, a process reviewer's note saying the task is
   held (read as a pool hold, named with its note), or a kept `SCHED_OK` pass naming the pick and why (its rules are
-  `BUILDER_SCHEDULING_POLICY`'s). A `waits=GM` holds only while an open GM question names the task, and a `waits=lane:` only while the
-  lane's log reads its batch or repair unlanded; past that the entry is READY and flagged. A hold, of a task or a
+  `BUILDER_SCHEDULING_POLICY`'s). A hold on the GM (`ON="GM:..."`) stands only while that question is open, and one on the lane only while
+  its log reads the batch or repair unlanded. A hold, of a task or a
   whole feature, stands outside git and names its end, or it outlasts what it was for with no one told; `ON=session` alone has none, for
   what no record shows ended. It ends at its `UNTIL=` time, once each condition of its `ON=` is met, when its task's box is ticked (at the next ranking), when a builder's tree is taken for the task (the go acted on), or at `make pool-hold
   CLEAR=1`. A lane repair is held by its id alone (`TASKS=r224`), never by its task's name: a repair is the batch's critical path, so only
@@ -84,7 +73,7 @@ queue is a file code reads, and the tooling, not the session's memory, says when
   session counts, the machine having one login. The pause is written once a list, account and cap, so one the session lifted is not written
   again.
 - **`run_list`: a chosen set is worked in the GM's order without pausing the pool and briefing each task by hand.** A listed
-  task with no queue line is named too. An owed lane repair goes first, its task listed or not: it is the lane's own work, never the
+  task is named whatever the ranking puts first. An owed lane repair goes first, its task listed or not: it is the lane's own work, never the
   list's to confine. Setting a list lifts a standing pause, kept with the run for `make pool-run CLEAR=1` to put back. The session's own
   tooling or bug filing joins the list's end because a filed fix is worked at once by the GM's rule; a builder's filing is a listed
   task's follow-up, which `FOLLOW`'s depth and cap govern; any other waits for the list's end. A close-out's

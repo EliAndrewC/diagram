@@ -76,7 +76,7 @@ fn every_open_task_is_read_with_its_marks_in_a_tree_and_at_a_commit() {
         &task("S3", "type: Map\nwithdrawn: 2026-12-25: no defect\n"),
     );
     put(&d, &format!("{home}/S4.md"), "no header\n");
-    put(&d, &format!("{home}/queue.txt"), "S1 fix\n");
+    put(&d, &format!("{home}/notes.txt"), "S1 fix\n");
     let expected = [
         work("417 T01", "docs/map", &[], &["physical", "sources"]),
         work("417 T03", "", &[], &[]),

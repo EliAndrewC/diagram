@@ -10,10 +10,8 @@ use super::*;
 // THE RULE THE STOP GUARD ASKS, whole: in the pool of the clone at `clone` there is room for a builder - a tree free and on disk, a new
 // one the pool would make ([`fix_room`]), or a light builder's place - and the ranked work holds a piece to hand out there. At
 // `builders` trees held, only the work that passes the count is asked ([`past_count`]). Nothing records
-// whether a handout followed a tree's release, since the state shows it: an entry handed out reads `in flight`, and any other handout
-// raises the held count. A free tree belongs to no feature, so it is judged against every queue the clone holds. A clone with no pool
-// has no free tree. A `queue.txt` that cannot be read hides no other: a feature may hold a file of that name in another form, so the
-// walk goes on past it, and the first unread one is the verdict only where no work is left to hand out.
+// whether a handout followed a tree's release, since the state shows it: a handout raises the held count. A free tree belongs
+// to no feature, so every feature's work is asked. A clone with no pool has no free tree.
 #[must_use]
 pub fn idle(clone: &Path, builders: usize) -> Verdict {
     idle_past(clone, builders, "")
@@ -130,22 +128,15 @@ fn walk_as<R>(
         work
     };
     let work = placed(work, &lights, (rust, light.is_some()));
-    let known = policy::unpromoted::known_here(clone); // a make target already handed in is no new mechanism
     let Some(s) = served(&work, &mut refused) else {
-        // with no Rust tree open and no light task to hand out, quiet: an unreadable queue or a run list done is said only where a
+        // with no Rust tree open and no light task to hand out, quiet: a run list done is said only where a
         // Rust tree is free and the builder count not reached
         if !rust || full {
             return quiet();
         }
-        let verdict = r
-            .unread
-            .into_iter()
-            .next()
-            .map_or(Verdict::Quiet, Verdict::Unread);
         // a run list done leaves nothing to hand out: its line is said in place of a pick
         let run_done = r.run.as_ref().and_then(policy::run::State::done);
         return Walk {
-            verdict,
             run_done,
             ..quiet()
         };
@@ -156,7 +147,7 @@ fn walk_as<R>(
     } else {
         free.unwrap_or(Path::new("")).to_path_buf()
     };
-    let i = idle_at(&r, &work[s.at..], s.above, s.pick, tree, &known, builders);
+    let i = idle_at(&work[s.at..], s.above, s.pick, tree, builders);
     Walk {
         verdict: Verdict::Idle(i),
         passed: s.passed,
@@ -393,12 +384,10 @@ pub fn kind_of(command: &str) -> String {
 // ranking `r`'s less what a `SCHED_OK` passed over, from the piece asked down): its command and flag (`known` the Makefile's
 // targets), beside the `tree` it would take.
 fn idle_at(
-    r: &policy::Ranking,
     work: &[&policy::Ranked],
     above: Vec<&policy::Ranked>,
     pick: &policy::Ranked,
     tree: PathBuf,
-    known: &std::collections::BTreeSet<String>,
     builders: usize,
 ) -> Idle {
     let (_, asked) = asked(&above, pick);
@@ -412,30 +401,18 @@ fn idle_at(
             command: w.work.command.clone(),
         })
         .collect();
-    let (tasks, command, flag) = match &pick.work.source {
-        policy::Source::Unlisted(_) => (String::new(), String::new(), String::new()),
+    let (tasks, command) = match &pick.work.source {
+        policy::Source::Unlisted(_) => (String::new(), String::new()),
         policy::Source::Repair(id) => (
             format!("{} (repair {id}), a FRESH builder", pick.work.name()),
             pick.work.command.clone(),
-            String::new(),
         ),
-        policy::Source::Entry(line) => {
-            let b = r.boards.iter().find(|b| b.key == pick.work.key);
-            let flag = b.and_then(|b| Some((b, b.entries.iter().position(|e| e.line == *line)?)));
-            (
-                pick.work.name(),
-                pick.work.command.clone(),
-                flag.map(|(b, i)| gm::at_stop(b, i, known, &pick.work.command))
-                    .unwrap_or_default(),
-            )
-        }
     };
     Idle {
         pick: asked,
         tree,
         tasks,
         command,
-        flag,
         why: pick.short.clone(),
         unlisted,
         next: work

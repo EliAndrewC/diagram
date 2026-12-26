@@ -19,7 +19,7 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   checks brief, where one side's text opens with the other's; the reviewer's notes, by item; an `ident.json`; and prose, by words, which is
   to stop (S1587).
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,
-  a `queue.txt`, the task map, the glossary and its variants, a feature's `measurements.json`,
+  the task map, the glossary and its variants, a feature's `measurements.json`,
   `rust/Cargo.lock`) is merged record by record in the carry and in every
   `git merge`: a record one side changed is that side's, and one both changed differently stops, its key named and the path left
   unmerged. Of two answers to one claim, the one that leaves it owed a check wins, else the later. A new file must have a rule or a

@@ -25,7 +25,7 @@ pub(super) fn commit(root: &std::path::Path, message: &str, files: &[(&str, &str
 fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
-    let other = "specs/374-y/queue.txt";
+    let other = "specs/374-y/tasks.md";
     let note = "docs/process/reviewer-notes/part-17.md";
     let base = [
         ("docs/process/X_Y/why.md", "a\n"),
@@ -38,17 +38,17 @@ fn a_session_commit_s_specs_and_reviewer_notes_are_not_the_task_s_work() {
     commit(
         &root,
         "375 T06: its held paths narrowed; RN-209: why",
-        &[(note, "b\n"), ("specs/375-x/queue.txt", "T06 fix\n")],
+        &[(note, "b\n"), ("specs/375-x/tasks.md", "- [ ] T06 fix\n")],
     );
     let about_note = refusals(&root, &dir, "T06", "X_Y");
     commit(
         &root,
-        "375 T07 and 374 T76: queue entries narrowed",
+        "375 T07 and 374 T76: task lines narrowed",
         &[(other, "b\n")],
     );
-    let about_queue = refusals(&root, &dir, "T07", "X_Y");
+    let about_lines = refusals(&root, &dir, "T07", "X_Y");
     assert_eq!(
-        (about_note, about_queue),
+        (about_note, about_lines),
         (Vec::<String>::new(), Vec::<String>::new())
     );
     // a session's commit with code beside its records: the code alone is refused

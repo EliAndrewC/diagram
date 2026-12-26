@@ -1,16 +1,9 @@
-// AN OPEN FEATURE WITH NO QUEUE: the walks that read the started and the queued features
-// ([`crate::builder_queue::readings::open_bugfix`] and the policy's unlisted walk) would pass over a feature that has neither, however many
-// open tasks it holds, and `make builder-next` would name no pick with every tree free. A feature named here is walked by both: its
-// class work ranks in its class, and its other open boxes at its form, each briefed as an unlisted task is. Nothing of it is queued, so
-// its boxes are its list, as a queue's READY lines are a queued feature's.
+// AN OPEN FEATURE NO START NAMES: the walk that reads the started features ([`crate::builder_queue::readings::open_bugfix`]) would pass
+// over one however many open tasks it holds, and `make builder-next` would name no pick with every tree free. A feature named here is
+// walked: its class work ranks in its class, and its other open boxes at its form, each briefed as any task is.
 //
-// A BUILDERS' QUEUE NAMES ONLY ITS LINES: it quiets only the tasks its lines name (the unlisted walk's `listed`), and its feature's
-// other open boxes are offered at its form. Were the whole feature quieted by it, its other tasks would never be offered once the lines
-// were landed or in flight.
-//
-// WHICH FEATURE: a directory under `specs/` with a `tasks.md`, no `queue.txt` of another form than the builders' (a page session's
-// queue is no builder's), a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn, Deferred or
-// Draft, and whose `## Review history`'s last verdict - its last line naming FAITHFUL or CHANGES REQUIRED - is FAITHFUL (an
+// WHICH FEATURE: a directory under `specs/` with a `tasks.md`, a spec whose `**Status**:` opens with none of Done, Superseded, Withdrawn,
+// Deferred or Draft, and whose `## Review history`'s last verdict - its last line naming FAITHFUL or CHANGES REQUIRED - is FAITHFUL (an
 // amendment's round under review hands out none until it is faithful again). Its open boxes, set-downs and holds are the walks' own.
 
 use std::path::Path;
@@ -63,37 +56,23 @@ pub fn held_back(spec: &str) -> Option<String> {
 }
 
 // Why a feature the policy's unlisted walk reached (by its class work) is not put forward, from the causes checked in turn, so that no
-// cause is named that was not found: its spec ([`held_back`]), a page session's queue (`foreign`), its set-down since its last start
+// cause is named that was not found: its spec ([`held_back`]), its set-down since its last start
 // (`set_down`, the log's own reading), the open features' reading that failed (`unread`,
 // [`crate::builder_queue::readings::open_unqueued`]'s error), its log unread, and else a reason that names no cause.
 #[must_use]
-pub fn not_forward(
-    spec: &str,
-    foreign: bool,
-    set_down: Result<bool, String>,
-    unread: Option<&str>,
-) -> String {
+pub fn not_forward(spec: &str, set_down: Result<bool, String>, unread: Option<&str>) -> String {
     if let Some(held) = held_back(spec) {
         return held;
-    }
-    if foreign {
-        return "its queue.txt is a page session's, not a builders' queue".to_owned();
     }
     match (set_down, unread) {
         (Ok(true), _) => "set down since its last start".to_owned(),
         (_, Some(e)) => format!("the open features could not be read: {e}"),
         (Err(e), None) => format!("its set-down or start log could not be read: {e}"),
         (Ok(false), None) => {
-            "not among the open features put forward, its Status, verdict, queue and set-downs clear"
+            "not among the open features put forward, its Status, verdict and set-downs clear"
                 .to_owned()
         }
     }
-}
-
-// Does the feature directory `dir` hold a `queue.txt` of another form than the builders' (a page session's), which walks it out?
-pub(crate) fn foreign_queue(dir: &Path) -> bool {
-    std::fs::read_to_string(dir.join(l7r_text::names::QUEUE_FILE))
-        .is_ok_and(|t| super::parse(&t).is_err())
 }
 
 // The feature directories' names under `clone/specs` this module names, in name order (the module's doc).
@@ -107,7 +86,7 @@ pub fn features(clone: &Path) -> Vec<String> {
 fn read_features(clone: &Path) -> Vec<String> {
     let dirs: Vec<_> = l7r_records::features::spec_dir::all(clone)
         .into_iter()
-        .filter(|d| d.join("tasks.md").is_file() && !foreign_queue(d))
+        .filter(|d| d.join("tasks.md").is_file())
         .collect();
     // the task index reads only the specs that moved since it kept them, and those in one git call
     let facts = super::task_index::spec_facts(&dirs);
@@ -134,32 +113,28 @@ mod tests {
     #[test]
     fn a_feature_not_put_forward_is_said_by_the_cause_that_holds() {
         let open = "**Status**: Open\n## Review history\n- round 1: FAITHFUL.\n";
-        let say = |spec: &str, foreign: bool, down: Result<bool, String>, unread: Option<&str>| {
-            not_forward(spec, foreign, down, unread)
+        let say = |spec: &str, down: Result<bool, String>, unread: Option<&str>| {
+            not_forward(spec, down, unread)
         };
         assert_eq!(
-            say("**Status**: Draft\n", true, Ok(true), None),
+            say("**Status**: Draft\n", Ok(true), None),
             "its spec's Status is Draft, not open"
         );
         assert_eq!(
-            say(open, true, Ok(true), None),
-            "its queue.txt is a page session's, not a builders' queue"
-        );
-        assert_eq!(
-            say(open, false, Ok(true), Some("e")),
+            say(open, Ok(true), Some("e")),
             "set down since its last start"
         );
         assert_eq!(
-            say(open, false, Ok(false), Some("tasks.md: bad")),
+            say(open, Ok(false), Some("tasks.md: bad")),
             "the open features could not be read: tasks.md: bad"
         );
         assert_eq!(
-            say(open, false, Err("log: bad".to_owned()), None),
+            say(open, Err("log: bad".to_owned()), None),
             "its set-down or start log could not be read: log: bad"
         );
         assert_eq!(
-            say(open, false, Ok(false), None),
-            "not among the open features put forward, its Status, verdict, queue and set-downs clear"
+            say(open, Ok(false), None),
+            "not among the open features put forward, its Status, verdict and set-downs clear"
         );
     }
 

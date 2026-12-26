@@ -1,13 +1,13 @@
 // A `SCHED_OK`'s pass lapses after its bound (`crate::sched_pass::LAPSE_SECS`) though its pick reads the same, and the
 // lapsed pass is dropped from the record at the ranking; a fresh one stands.
 
-use super::{policy, put, world, POOL};
+use super::{policy, put, world, OPEN, POOL};
 
 // Without the bound a pass whose reason has ended would keep its pick passed over until someone cleared it by hand.
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_pass_older_than_its_bound_lapses_at_the_ranking_and_a_fresh_one_stands() {
-    let (_dir, clone) = world("sched-lapse", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    let (_dir, clone) = world("sched-lapse", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n",

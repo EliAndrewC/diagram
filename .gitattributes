@@ -44,7 +44,6 @@ map-data/interactive/assets/glossary.json merge=keyed
 research/assets/glossary-variants.txt merge=keyed
 rust/Cargo.lock merge=keyed
 specs/task-map.tsv merge=keyed
-specs/**/queue.txt merge=keyed
 specs/**/measurements.json merge=keyed
 # the known-failing seeds, which the gate writes: a seed one side dropped and the other kept is rolled again, and dropped again
 docs/settings/known-seeds.txt merge=union

@@ -10,7 +10,6 @@ use std::borrow::Cow;
 use std::cell::OnceCell;
 use std::collections::{BTreeSet, HashSet};
 use std::path::{Path, PathBuf};
-use std::rc::Rc;
 use std::sync::Arc;
 
 use serde_json::Value;
@@ -37,7 +36,7 @@ pub struct Reading {
     lane: OnceCell<Arc<Rows>>,
     pool: OnceCell<Arc<Rows>>,
     waiting: OnceCell<Vec<HandIn>>,
-    batches: Rc<OnceCell<Vec<Batch>>>,
+    batches: OnceCell<Vec<Batch>>,
     hand_ins: OnceCell<Vec<HandIn>>,
     done_lines: OnceCell<DoneLines>,
     owned: OnceCell<Vec<(String, &'static str)>>,
@@ -58,7 +57,7 @@ impl Reading {
             lane: OnceCell::new(),
             pool: OnceCell::new(),
             waiting: OnceCell::new(),
-            batches: Rc::default(),
+            batches: OnceCell::new(),
             hand_ins: OnceCell::new(),
             done_lines: OnceCell::new(),
             owned: OnceCell::new(),
@@ -124,14 +123,6 @@ impl Reading {
     pub fn batches(&self) -> &[Batch] {
         self.batches
             .get_or_init(|| crate::lane_log::batches(self.lane_read()))
-    }
-
-    // The cell [`Reading::batches`] forms the lane's batches in, shared: the ranking's reads
-    // ([`l7r_queue::builder_queue::facts::Reads`]) form them there for its lane waits. Whichever asks first forms them, over the
-    // one lane's log both hold.
-    #[must_use]
-    pub fn batches_cell(&self) -> Rc<OnceCell<Vec<Batch>>> {
-        Rc::clone(&self.batches)
     }
 
     // The repairs the lane's runner owns, each with why, made by `read` at the first ask

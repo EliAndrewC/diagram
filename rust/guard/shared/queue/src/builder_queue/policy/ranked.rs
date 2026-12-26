@@ -8,7 +8,7 @@
 )]
 use super::*;
 
-// The ranking of the clone at `clone`: its record, queues, pool, done refs, lane repairs and unlisted tasks, ranked by the
+// The ranking of the clone at `clone`: its record, pool, done refs, lane repairs and unlisted tasks, ranked by the
 // policy, `prefer` the caller's feature key (empty for none).
 #[must_use]
 pub fn ranked(clone: &Path, prefer: &str) -> Ranking {
@@ -28,25 +28,11 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     let common = super::super::common_of(clone);
     let trees = l7r_text::builder_pool::read(&common);
     let held: Vec<Tree> = trees.iter().filter(|t| !t.free()).cloned().collect();
-    let (mut boards, mut unread) = (Vec::new(), Vec::new());
-    // the logs, the done refs and the ancestry the boards ask, read once a ranking
+    // the logs, the done refs and the ancestry it asks, read once a ranking
     let reads = super::super::Reads::over(clone, logs);
     let read = read(clone);
-    // the spec files the boards, the record's features and the held trees ask, read in one git call at `staged`
-    let queues = super::super::queues(clone);
-    reads.preload(&spec_reads::first(
-        clone,
-        &queues,
-        &read.policy,
-        &held,
-        &reads,
-    ));
-    for dir in queues {
-        match super::super::board_in(clone, &dir, &trees, &reads) {
-            Ok(b) => boards.push(b),
-            Err(why) => unread.push(why),
-        }
-    }
+    // the spec files the record's features and the held trees ask, read in one git call at `staged`
+    reads.preload(&spec_reads::first(clone, &read.policy, &held, &reads));
     // the caller's feature's directory, which the active walk counts active whether started or not, as `unlisted` does
     let prefer_dir = dir_of(clone, prefer)
         .filter(|_| !prefer.is_empty())
@@ -103,12 +89,11 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     };
     // and the features the ground puts forward, read in one more call before the gather asks them
     reads.preload(&spec_reads::ground(&ground));
-    let (mut work, mut passed) = gather_passed(&read.policy, &ground, &boards);
+    let (mut work, mut passed) = gather_passed(&read.policy, &ground);
     // with a run list standing, only its work is offered
     let run = run::confine(&mut work, &ground, &mut passed);
-    // an unlisted task whose own brief the sizing refuses is set aside as a READY entry is
-    let mut oversized = set_aside(&boards);
-    oversized.extend(passed::unlisted_aside(&mut work));
+    // a task whose own brief the sizing refuses is set aside
+    let oversized = passed::unlisted_aside(&mut work);
     // the priority's unticked names are kept, so each one left out is said with its reason
     let first = run
         .is_none()
@@ -131,8 +116,6 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
         offered,
         specs: reads.into_texts(),
         read,
-        unread,
-        boards,
         held,
         owed,
     }

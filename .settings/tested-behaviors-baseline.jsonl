@@ -1,11 +1,11 @@
 {"ident":"BUILDER_TREES_FROM_POOL","file":"tests/hooks/test-builder-pool-hooks.sh","unstated":20}
-{"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":56}
+{"ident":"COORDINATOR_KEPT_AWAKE","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":55}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-blocked-fetch-hooks.sh","unstated":22}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-ledger-hooks.sh","unstated":25}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-pair-hooks.sh","unstated":101}
 {"ident":"GUARD_MESSAGE_TERSE","file":"tests/hooks/test-static-runs-hooks.sh","unstated":41}
 {"ident":"PLAN_REVIEWED_BEFORE_TICK","file":"tests/hooks/test-builder-stop-hooks.sh","unstated":10}
-{"ident":"POOL_TREES_KEPT_BUSY","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":63}
+{"ident":"POOL_TREES_KEPT_BUSY","file":"tests/hooks/test-pool-idle-hooks.sh","unstated":62}
 {"ident":"ROUND_ARBITER_RULES_AT_TRIPWIRE","file":"tests/hooks/test-event-log-hooks.sh","unstated":22}
 {"ident":"ROUND_ARBITER_RULES_AT_TRIPWIRE","file":"tests/hooks/test-pair-hooks.sh","unstated":101}
 {"ident":"WAIT_BOUNDED_BY_PRODUCER","file":"tests/hooks/test-finished-run-hooks.sh","unstated":34}

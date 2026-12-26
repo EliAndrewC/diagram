@@ -1,15 +1,12 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.overlap_by_crate`
 // THE HELD TREES' PATHS: every piece of work but a lane repair and an unlisted blocking or detection task (both below) is checked
 // against EVERY held builder's tree, by the module's overlap rule ([`super::super::overlap`]), and passed over where it overlaps
-// one. Checked against the queue entries in flight alone, a held tree whose task no queue line names would hold nothing back, and
-// an unlisted task would be checked against nothing: builders then edit one crate in parallel and break each other's work.
+// one: else builders edit one crate in parallel and break each other's work.
 //
-// WHOSE PATHS: a queue entry's are its `crates=` and `files=`, its author's; a task no queue line names has the paths its box
-// line names ([`named`]) - a path under a Rust crate's `src/` or `tests/` widened to the crate's directory, since what two
+// WHOSE PATHS: a task has the paths its box line names ([`named`]) - a path under a Rust crate's `src/` or `tests/` widened to the crate's directory, since what two
 // builders break for each other there is crate-wide (a format, a lint, a compile break), any other repository path as written up
-// to a glob. A held tree's paths are its in-flight entry's, else its tasks' lines', else the crates its brief named (`make
-// builder-brief CRATE=`, kept on its registry entry, `builder_pool::crates_of`). Work whose paths are none (a measurement entry,
-// a line naming no path, a tree briefed with no `CRATE=`) overlaps nothing. A task not yet briefed has no brief, so its line is
+// to a glob. A held tree's paths are its tasks' lines', else the crates its brief named (`make
+// builder-brief CRATE=`, kept on its registry entry, `builder_pool::crates_of`). Work whose paths are none (a line naming no path, a tree briefed with no `CRATE=`) overlaps nothing. A task not yet briefed has no brief, so its line is
 // all there is.
 //
 // A LINE'S RUST NAMES: a line often names a crate's code by no repository path - `l7r_tree_walk::tree's`, `tree/quoted.rs`,
@@ -27,15 +24,15 @@
 //
 // A lane repair is never held back: it is the lane's own entry, answered by the task's own builder.
 //
-// NOR IS A BLOCKING OR DETECTION TASK NO QUEUE LINE NAMES: its paths are read out of its line's prose, a guess, and a clash
+// NOR IS A BLOCKING OR DETECTION TASK: its paths are read out of its line's prose, a guess, and a clash
 // guessed wrong costs it hours where one guessed right costs a hand-in's merge. A line can name a file as evidence only, such as
-// the test that refused something. A queue entry's paths are its author's, so it is held back whatever its class.
+// the test that refused something.
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
-use super::super::{overlap, Entry, State};
-use super::{boxes, dir_of, Board, Source, Tree, Work};
+use super::super::{overlap, Entry};
+use super::{boxes, dir_of, Source, Tree, Work};
 use l7r_records::features::{lookup, task_view};
 use l7r_text::builder_pool::crates_of;
 
@@ -63,8 +60,7 @@ const CITED: &str = "docs/records/measurements";
 // crates and says nothing of where the work is, so it names none.
 pub const MOST: usize = 3;
 
-// What frees a task held back by a path of its own line where it edits nothing: a line can name a path as evidence alone. A queue
-// entry's paths are its `crates=` and `files=`, so this is not said of one.
+// What frees a task held back by a path of its own line where it edits nothing: a line can name a path as evidence alone.
 pub const EVIDENCE: &str = ", a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it)";
 
 // Where the shared crates stand, each a directory of it.
@@ -394,7 +390,7 @@ impl Lines<'_> {
     }
 }
 
-// A held tree's paths with no entry in flight: its tasks' lines', else the crates its brief named ([`crates_of`]).
+// A held tree's paths: its tasks' lines', else the crates its brief named ([`crates_of`]).
 fn of_tree(lines: &mut Lines<'_>, common: &Path, t: &Tree) -> Vec<String> {
     let named = lines.of(&t.feature, &t.tasks);
     if named.is_empty() {
@@ -407,20 +403,19 @@ fn of_tree(lines: &mut Lines<'_>, common: &Path, t: &Tree) -> Vec<String> {
 // `paths` as an entry, so [`overlap`] reads them.
 fn as_entry(paths: Vec<String>) -> Entry {
     Entry {
-        files: paths,
+        paths,
         ..Entry::default()
     }
 }
 
 // THE WORK NO HELD TREE OVERLAPS: `work` less each piece that overlaps a held builder's tree of `held` (the module's doc says
-// which pieces are asked), `boards` the queues read and `clone` the clone whose features' lines are read, through the ranking's
+// which pieces are asked), `clone` the clone whose features' lines are read, through the ranking's
 // `reads`.
 pub fn unclash(
     work: &mut Vec<Work>,
     clone: &Path,
     reads: &super::super::Reads,
     held: &[Tree],
-    boards: &[Board],
     passed: &mut Vec<super::Passed>,
 ) {
     let mut lines = Lines {
@@ -429,19 +424,12 @@ pub fn unclash(
         by_key: BTreeMap::new(),
         crates: None,
     };
-    let flying = |t: &Tree| {
-        let b = boards.iter().find(|b| b.key == t.feature)?;
-        b.entries.iter().zip(&b.states).find_map(|(e, s)| {
-            let ours = e.tasks.iter().any(|x| t.tasks.contains(x));
-            (ours && matches!(s, State::InFlight(_))).then(|| e.clone())
-        })
-    };
     let common = super::super::common_of(clone);
     let trees: Vec<(&Tree, Entry)> = held
         .iter()
         .filter(|t| !t.free() && !t.reserved())
         .map(|t| {
-            let e = flying(t).unwrap_or_else(|| as_entry(of_tree(&mut lines, &common, t)));
+            let e = as_entry(of_tree(&mut lines, &common, t));
             (t, e)
         })
         .collect();
@@ -452,13 +440,6 @@ pub fn unclash(
         match w.source {
             Source::Repair(_) => None,
             Source::Unlisted(_) if w.blocking || w.detection => None,
-            Source::Entry(line) => boards
-                .iter()
-                .find(|b| b.key == w.key)?
-                .entries
-                .iter()
-                .find(|e| e.line == line)
-                .cloned(),
             Source::Unlisted(_) => Some(as_entry(lines.of(&w.key, &w.tasks))),
         }
     };
@@ -466,7 +447,7 @@ pub fn unclash(
         let Some(mine) = paths_of(w) else {
             return true;
         };
-        // a tree held for this very work is no clash: its own entry or task is never offered beside it anyway
+        // a tree held for this very work is no clash: its own task is never offered beside it anyway
         let other = |t: &&(&Tree, Entry)| {
             !(t.0.feature == w.key && t.0.tasks.iter().any(|x| w.tasks.contains(x)))
         };
@@ -479,12 +460,8 @@ pub fn unclash(
             return true;
         };
         // a path named as evidence holds the task back too, so the way to free it is said
-        let way = match w.source {
-            Source::Unlisted(_) => EVIDENCE,
-            _ => "",
-        };
         let why = format!(
-            "overlaps {} {}'s held tree at {at}{way}",
+            "overlaps {} {}'s held tree at {at}{EVIDENCE}",
             t.feature,
             t.tasks.join(",")
         );

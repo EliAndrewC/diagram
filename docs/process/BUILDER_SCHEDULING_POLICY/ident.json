@@ -99,6 +99,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests/outside.rs", "why": "make queue asked outside any repository, POOL_TREES_KEPT_BUSY.next_named's; no rule of this card"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/asks.rs", "why": "that a filing is told all it lacks in one refusal, TASK_IS_ITS_OWN_FILE.refused_in_one; what each field asks is tested beside its own ask"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/compiler.rs", "why": "what of a filing needs a compiler, TASK_IS_ITS_OWN_FILE.compiler_asked's to say; the policy ranks the task it files"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/look.rs", "why": "whether the runner's own filing of a look at new tasks' types is accepted, TASK_IS_ITS_OWN_FILE.labels_looked_at"},
@@ -106,11 +107,11 @@
     {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/count.rs", "why": "Its tests hold how long the status line's queued count is kept and when it is made again, a saving of memory in the line's refresh; none of the decision's rules speaks of that count."},
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests.rs",
-      "why": "make queue's listing and make queue-add, POOL_TREES_KEPT_BUSY.queue_file's; the tests naming the pick and its brief assert one_ranking and rank_order (an unlisted performance task the pick, its brief meeting no departure) - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+      "why": "make queue's listing, POOL_TREES_KEPT_BUSY.next_named's; the tests naming the pick and its brief assert one_ranking and rank_order (an unlisted performance task the pick, its brief meeting no departure) - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs",
-      "why": "a task owed its tick or its promotion listed apart, POOL_TREES_KEPT_BUSY.queue_file's and TASK_TICK_BRANCH.done_on_develop's; asserts no rule of this card"
+      "why": "a task owed its tick or its promotion listed apart, POOL_TREES_KEPT_BUSY.next_named's and TASK_TICK_BRANCH.done_on_develop's; asserts no rule of this card"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/run_passed.rs",
@@ -119,10 +120,6 @@
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs",
       "why": "builder_next_lists_the_set_asides_kept_over_an_hour, builder_next_lists_no_set_aside_whose_pick_has_changed and builder_next_lists_a_repair_set_aside_over_an_hour assert pass_kept; the count and the run list said are MEASURED_MAX_BUILDERS's and POOL_TREES_KEPT_BUSY.run_list's - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
-    },
-    {
-      "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs",
-      "why": "the next dispatch's words on a pick already ranked, POOL_TREES_KEPT_BUSY.next_named's; what is ranked first is the policy's own tests'"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs",
@@ -150,7 +147,7 @@
     },
     {
       "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests.rs",
-      "why": "the record read, its default and malformed lines (policy_record), class none, the forms, the floor, a feature's queue then unlisted tasks and an owed repair first (rank_order), the one reader (one_ranking); the rest are the ranking's plumbing - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+      "why": "the record read, its default and malformed lines (policy_record), class none, the forms, the floor, a feature's tasks by number and an owed repair first (rank_order), the one reader (one_ranking); the rest are the ranking's plumbing - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
       "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/benefit.rs",
@@ -266,7 +263,7 @@
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/departs.rs",
-      "why": "each asserts departure_refused: a departure refused naming the pick, the queue line that quiets a pick that waits, a bundle asked member by member - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
+      "why": "each asserts departure_refused: a departure refused naming the pick, the wait that quiets a pick, a bundle asked member by member - rule comments wait on 485 T148 (a test file is outside a conversion's scope)"
     },
     {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs",
@@ -374,7 +371,7 @@
     },
     {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/procedure.rs",
-      "why": "the procedure tag and a conversion's queue entry, the procedure's"
+      "why": "the procedure tag and what a conversion's file touches, the procedure's"
     },
     {
       "tests": "rust/gate/crates/task_add/src/task_add/tests/programs.rs",

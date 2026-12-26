@@ -11,11 +11,10 @@ A kind of task whose steps are known runs its own written procedure in place of 
 - `opening_check_first`: the procedure's own opening check runs in `make builder-brief`, before a pool tree is taken. A conversion's is not
   run again for a lane repair, and no procedure's is for a batch's fix-up.
 - `one_decision_in_scope`: a conversion names one ident, in backticks, and reaches its directory, the files citing it, their tests and
-  the conversion's own records. That scope is read when the brief is asked for, and a path its queue entry lists that was never in
-  it is refused.
+  the conversion's own records. That scope is read when the brief is asked for.
 - `ident_held_at_filing`: `make task-add` holds a conversion's line to that one ident as it files it. A single bare ident is put in
   backticks; anything else is refused, nothing written.
 - `queued_at_filing`: the filing also tells the scheduler what the conversion changes: the ident's directory alone, in the `touches` of
-  the task's file. It writes no queue entry.
+  the task's file.
 
 No escape. Instead: mend what the refusal names, or file the task again without the tag, or split it, and the default runs.

@@ -166,7 +166,7 @@ fn a_refusal_no_time_clears_is_said_at_once_and_passed_over_until_the_heads_move
     let said = take_unread_split(&common);
     assert_eq!(said.len(), 1);
     assert!(said[0].1, "{said:?}");
-    assert!(said[0].0.contains("names a new mechanism (x); no time clears it, so it is passed over and the next tasks briefed: mend its task or queue line, or split it"), "{said:?}");
+    assert!(said[0].0.contains("names a new mechanism (x); no time clears it, so it is passed over and the next tasks briefed: mend its task's line, or split it"), "{said:?}");
     // an hour on it is held back still, till the heads move
     let held = |heads: &str| {
         let lines = crate::log::read(&common);

@@ -28,9 +28,8 @@ can be read by mistake however the tools avoid it, so the count of tasks is held
   - The old file is taken out and not marked withdrawn, since the feature goes on and the map says where the task went.
   - A held task is refused, because its builder's work would come back under the old id.
 - `successor_part_filled`: the 50, `TASK_FILL`, is half the cap, a GUESS. No source says why half. The most a successor is given is the
-  lesser of the fill and 99, so that a larger fill cannot carry one to the cap. A queue entry's
-  tasks are one handout, so they are not split between two features.
-- `old_reference_followed`: the move rewrites the queue, the holds and the run list, but an old id also comes from a branch, a
+  lesser of the fill and 99, so that a larger fill cannot carry one to the cap.
+- `old_reference_followed`: the move rewrites the waits, the holds and the run list, but an old id also comes from a branch, a
   ruling, a record or a command someone types. The map stands
   outside every feature's directory so that no feature's close takes it away.
   - A map with a malformed line moves nothing for a reader, so that no guard or command fails on it; the move itself refuses to

@@ -11,9 +11,6 @@ use super::{handed, World, DEVELOP, STAGING, WORK};
 pub(super) const KEY: &str = "standalone";
 pub(super) const OPEN: &str = "specs/open/standalone-tasks/S2.md";
 pub(super) const CLOSED: &str = "specs/closed/standalone-tasks/S2.md";
-// The queue: S2's line and another's.
-const QUEUE: &str = "specs/open/standalone-tasks/queue.txt";
-const LINES: &str = "S2 fix files=-\nS3 fix files=- waits=S2\n";
 // A line of work: ten of them are no small change, whose hand-in is asked its questions.
 pub(super) const LARGE: &str = "the standalone task's work\n";
 pub(super) const OWN: &str = "---\nid: S2\ntitle: the flow's own task\nkind: mechanism/tooling\nresearch: rendering\n---\n\nWhy.\n";
@@ -83,24 +80,22 @@ fn handed_in_at(w: &World) -> String {
 }
 
 // The hand-in's one commit holds the work and the file's move, though S2 is the only standalone task open: its home never closes, so no
-// closing check is asked, and S2's queue line goes in the same commit. The promotion carries it.
+// closing check is asked. The promotion carries it.
 #[test]
 fn a_standalone_task_is_handed_in_and_promoted_by_its_id() {
     let w = World::new("flow-standalone");
-    let was = filed_beside(&w, &[(QUEUE, LINES)]);
+    let was = filed_beside(&w, &[]);
     let tip = handed_in_at(&w);
     assert_eq!(w.tip(&format!("{tip}^")), was);
     let mut changed = w.changed(&tip);
     changed.retain(|p| !p.starts_with("docs/"));
     // git names a moved file by its new place
-    assert_eq!(changed, [WORK, CLOSED, QUEUE]);
-    assert_eq!(files(&w, &tip), [CLOSED, QUEUE]);
-    let queue = git(&w.root, &["show", &format!("{tip}:{QUEUE}")]);
-    assert_eq!(queue.trim_end(), "S3 fix files=- waits=S2");
+    assert_eq!(changed, [WORK, CLOSED]);
+    assert_eq!(files(&w, &tip), [CLOSED]);
     let closed = git(&w.root, &["show", &format!("{tip}:{CLOSED}")]);
     assert!(closed.contains("\nverify: DONE. "), "{closed}");
     assert!(w.promote());
-    assert_eq!(files(&w, &w.tip(DEVELOP)), [CLOSED, QUEUE]);
+    assert_eq!(files(&w, &w.tip(DEVELOP)), [CLOSED]);
 }
 
 // Would catch: a hand-in that ticks its task with a question of the task's lists open.

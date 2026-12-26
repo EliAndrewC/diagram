@@ -169,7 +169,7 @@ fn citations_are_read_whole() {
     assert!(!cites("X_Y\n", "X_Y"));
 }
 
-// End to end over git: the hand-in refs read, each commit's diff against its parent, the queue's declared files, the refusals.
+// End to end over git: the hand-in refs read, each commit's diff against its parent, the refusals.
 #[test]
 fn the_hand_in_diff_read_from_its_refs() {
     let root = repo();
@@ -193,15 +193,6 @@ fn the_hand_in_diff_read_from_its_refs() {
     git(&root, &["update-ref", "refs/l7r/done/375-T06", "HEAD"]);
     let got = refusals(&root, &dir, "T06", "X_Y");
     let ok = got.len() == 1 && got[0].starts_with("rust/d.rs is outside");
-    assert!(ok, "{got:?}");
-    // declared in the queue entry, d.rs is in scope, and its code change is refused as more than comment lines
-    std::fs::write(
-        dir.join(l7r_text::names::QUEUE_FILE),
-        "T06 fix crates=- files=docs/process/X_Y,rust/d.rs\n",
-    )
-    .unwrap();
-    let got = refusals(&root, &dir, "T06", "X_Y");
-    let ok = got.len() == 1 && got[0].starts_with("rust/d.rs changes more than comments");
     assert!(ok, "{got:?}");
     // a ref whose commit has no parent: its diff cannot be read
     git(&root, &["checkout", "-q", "--orphan", "lone"]);
@@ -302,7 +293,7 @@ fn a_moved_task_s_commit_is_held_to_the_records_of_the_home_it_was_made_under() 
 }
 
 // A carry settles the hand-in's ref away, so the close-out reads the commits that carry the task, each whose subject opens
-// `<number> <task>`; its queue entry's line is in scope by path. Another task's commit (`375 T060`) is
+// `<number> <task>`; its feature's task lines are in scope by path. Another task's commit (`375 T060`) is
 // not read.
 #[test]
 fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
@@ -317,13 +308,9 @@ fn the_task_s_commits_read_by_their_subjects_when_no_ref_stands() {
     git(&root, &["commit", "-qm", "base"]);
     let none = refusals(&root, &dir, "T06", "X_Y");
     assert!(none[0].starts_with("no commit carries 375-T06"), "{none:?}");
-    std::fs::write(
-        dir.join(l7r_text::names::QUEUE_FILE),
-        "T06 fix crates=- files=docs/process/X_Y\n",
-    )
-    .unwrap();
+    std::fs::write(dir.join("tasks.md"), "- [ ] T06 convert `X_Y`\n").unwrap();
     git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "375 T06: queued with its scope"]);
+    git(&root, &["commit", "-qm", "375 T06: its line reworded"]);
     std::fs::write(root.join("docs/process/X_Y/why.md"), "b\n").unwrap();
     std::fs::write(
         root.join("rust/c.rs"),
@@ -510,7 +497,7 @@ fn the_make_targets_page_is_in_scope_beside_the_makefile_alone() {
     }
 }
 
-// The queue entry does not list a conversion's citing files and their tests, so the close-out builds them from the commit and its
+// Nothing lists a conversion's citing files and their tests, so the close-out builds them from the commit and its
 // parent. A comment naming a rule in a citing file's test and a citation taken out are the conversion's; a code line in either, or
 // a comment in a file of neither, is refused.
 #[test]
@@ -647,9 +634,9 @@ fn a_citing_file_s_change_is_a_comment_where_a_light_tree_s_hand_in_takes_it_as_
 
 mod told;
 
-// Catches a standalone conversion's commit unread, its subject opening with its id alone, and its queue file out of scope.
+// Catches a standalone conversion's commit unread, its subject opening with its id alone, and its task lines out of scope.
 #[test]
-fn a_standalone_conversion_s_commits_and_queue_file_are_its_own() {
+fn a_standalone_conversion_s_commits_and_task_lines_are_its_own() {
     let root = repo();
     let made = |subject: &str| {
         git(&root, &["commit", "-q", "--allow-empty", "-m", subject]);
@@ -665,7 +652,6 @@ fn a_standalone_conversion_s_commits_and_queue_file_are_its_own() {
         feature: "standalone-tasks",
         declared: &[],
     };
-    let queue = l7r_text::names::QUEUE_FILE;
-    assert!(scope.by_path(&format!("specs/open/standalone-tasks/{queue}")));
-    assert!(!scope.by_path(&format!("specs/open/features/485-f/{queue}")));
+    assert!(scope.by_path("specs/open/standalone-tasks/tasks.md"));
+    assert!(!scope.by_path("specs/open/features/485-f/tasks.md"));
 }

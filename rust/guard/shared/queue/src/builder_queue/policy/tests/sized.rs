@@ -1,49 +1,9 @@
 // THE PICK IS NEVER A COMMAND THE BRIEF'S SIZING REFUSES: such a pick would stand first with every other brief a departure from it.
-// A READY entry whose own command the brief's sizing turns away - a measurement past `MEASURES_MAX` or with no count, JOBS past
-// three - is set aside with the refusal's reason, never ranked. A `fix` whose line names a new mechanism stays READY and is only
-// flagged, since that test misreads some lines.
+// A task whose own command the brief's sizing turns away - a measurement past `MEASURES_MAX` or with no count, JOBS past
+// three - is set aside with the refusal's reason, never ranked. A `fix` whose line names a new mechanism is offered all the
+// same, since that test misreads some lines.
 
 use super::*;
-
-// Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
-// Asserts POOL_TREES_KEPT_BUSY.oversized_set_aside.
-#[test]
-fn an_entry_whose_brief_the_sizing_refuses_is_set_aside_with_why_and_never_the_pick() {
-    let (_dir, clone) = world("sized", "");
-    answered(&clone);
-    put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
-        "- [ ] T533 [perf] time every crate\n- [ ] T301 [perf] a new guard refuses a hand dispatch\n- [ ] T534 [perf] time six\n",
-    );
-    put(
-        &clone.join("specs/462-efficiency-backlog/queue.txt"),
-        "T533 measurement measures=8 crates=- files=a\nT301 fix crates=- files=b\nT534 measurement measures=6 crates=- files=c\n",
-    );
-    let r = ranked(&clone, "");
-    let named = names(&r.work);
-    assert!(!named.contains(&"462 T533".to_owned()), "{named:?}");
-    assert!(named.contains(&"462 T301".to_owned()), "{named:?}");
-    // the measurement the brief takes ranks first, the default ranking class measurement ahead of class perf
-    assert_eq!(named.first().map(String::as_str), Some("462 T534"));
-    let set: Vec<(String, String)> = r
-        .oversized
-        .iter()
-        .map(|u| (u.name.clone(), u.why.clone()))
-        .collect();
-    assert_eq!(
-        set,
-        vec![(
-            "462 T533".to_owned(),
-            "MEASURES=8: a measurement brief measures at most 6 things".to_owned()
-        ),]
-    );
-    assert_eq!(
-        r.oversized[0].command,
-        "make builder-brief T=T533 F=462 KIND=measurement MEASURES=8 ENTRY=1"
-    );
-    // so no brief departs from it: T534, the pick now, is no departure
-    assert_eq!(departs(&r, &clone, "462", &["T534".to_owned()]), None);
-}
 
 // Asserts BUILDER_BRIEF_FROM_TOOLING.sized_first.
 #[test]

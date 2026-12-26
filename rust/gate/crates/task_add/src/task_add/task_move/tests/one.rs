@@ -41,18 +41,6 @@ fn world(tag: &str) -> (Told, PathBuf) {
     put(&root.join(HOME).join("S1.md"), &lone);
     let lone = task("S2", "two", "waits-on: S1\n");
     put(&root.join(HOME).join("S2.md"), &lone);
-    put(
-        &root.join("specs/9001-x/queue.txt"),
-        "# waits=T05\nT05,T06 fix waits=T07,GM note=waits=T05\nT08 fix waits=T05\nT07 fix\n",
-    );
-    put(
-        &root.join("specs/9002-y/queue.txt"),
-        "T03 fix waits=9001:T05,T04 files=-\n",
-    );
-    put(
-        &root.join(HOME).join("queue.txt"),
-        "S1 fix waits=S2\nS2 fix waits=9001:T05\n",
-    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the features"]);
     (dir, root)
@@ -68,7 +56,7 @@ fn common(root: &Path) -> PathBuf {
 }
 
 // Catches a task moved whose waits, or the waits on it, are read as met: what it waited on is open where it was, and what waited on it, by
-// its header, a queue or its words, waits on it where it is now. And a queue entry of two tasks lost to the one that stays.
+// its header or its words, waits on it where it is now.
 // Asserts FEATURE_TASK_CAP.one_task_moved.
 #[test]
 fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
@@ -108,19 +96,6 @@ fn a_feature_s_task_becomes_a_standalone_one_and_the_rest_stay() {
     waits(&d.join("tasks/F9001.T08.md"), "S3, S1");
     waits(&root.join("specs/9002-y/tasks/F9002.T03.md"), "S3");
     waits(&home.join("S1.md"), "S3, S2");
-    assert_eq!(
-        read(&d.join("queue.txt")),
-        "# waits=T05\nT06 fix waits=T07,GM note=waits=T05\nT08 fix waits=standalone:S3\nT07 fix\n"
-    );
-    assert_eq!(
-        read(&root.join("specs/9002-y/queue.txt")),
-        "T03 fix waits=standalone:S3,T04 files=-\n"
-    );
-    assert_eq!(
-        read(&home.join("queue.txt")),
-        "S1 fix waits=S2\nS2 fix waits=S3\nS3 fix waits=9001:T07,GM note=waits=9001 T05\n"
-            .replace("9001 T05", "S3")
-    );
     // the priority's list and the GM's marks follow the task too
     let of =
         |file: &str| -> Value { serde_json::from_str(&read(&common(&root).join(file))).unwrap() };
@@ -185,8 +160,6 @@ fn a_standalone_task_goes_into_a_feature_and_its_id_is_not_given_again() {
     );
     assert!(read(&home.join("S1.md")).contains("title: one, beside S2\n"));
     assert!(read(&home.join("S1.md")).contains("waits-on: F9001.T05, F9001.T10\n"));
-    assert_eq!(read(&home.join("queue.txt")), "S1 fix waits=9001:T10\n");
-    assert!(read(&d.join("queue.txt")).ends_with("T10 fix waits=T05\n"));
     assert!(l7r_records::features::rulings::text(&d).contains("9001 T10 is held, S1 not"));
     assert!(read(&root.join(super::super::MAP)).contains("S2\t9001 T10\t"));
     assert_eq!(super::super::next_standalone(&root, &home), "S3");

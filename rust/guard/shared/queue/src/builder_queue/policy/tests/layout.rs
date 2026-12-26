@@ -1,11 +1,11 @@
 // In the develop branch layout the coordinator's tree is a worktree whose `.git` is a FILE, so a ranking that read its pool at
 // `<tree>/.git` would read nothing: every held tree free, a task in flight offered again. The ranking takes the registry, the
-// lane's log and the queues' facts from the layout resolver's common directory. This case holds the first task in flight: with none
+// lane's log and the tasks' facts from the layout resolver's common directory. This case holds the first task in flight: with none
 // in flight, a ranking that read an empty pool would still name the right pick, and the fault would not show.
 
 use super::*;
 
-use crate::testkit::git;
+use crate::testkit::{git, OPEN_SPEC};
 
 #[test]
 fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
@@ -22,10 +22,7 @@ fn in_the_new_layout_the_ranking_reads_the_held_trees_of_the_checkout_s_pool() {
         &coord.join("specs/451-x/tasks.md"),
         "- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n",
     );
-    put(
-        &coord.join("specs/451-x/queue.txt"),
-        "T3 fix jobs=1 files=a\nT4 fix jobs=1 files=b\n",
-    );
+    put(&coord.join("specs/451-x/spec.md"), OPEN_SPEC);
     let b0 = checkout
         .join(".worktrees/b0")
         .to_string_lossy()

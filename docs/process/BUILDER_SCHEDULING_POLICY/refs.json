@@ -931,6 +931,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
+      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/outside.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs"
     },
     {
@@ -940,10 +944,6 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_queue/tests/said.rs"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
-      "name": "rust/gate/crates/task_brief/src/builder_queue/tests/step.rs"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -3474,10 +3474,6 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/left_rest.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
-    },
-    {
-      "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/policy/tests/measurement.rs",

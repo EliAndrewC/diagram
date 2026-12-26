@@ -2,37 +2,21 @@
 //
 // The move's order and fill: which open tasks go to which successor.
 //
-// THE ORDER is the lane's: the run list's tasks of the closing feature first, then its queue's entries, then its boxes in the order
-// [`super::gather`] read them. A queue entry naming several tasks is one handout, so it is one UNIT and moves whole into one successor,
-// which may then stop short of the fill.
+// THE ORDER is the lane's: the run list's tasks of the closing feature first, then its boxes in the order [`super::gather`] read them.
 //
-// THE FILL: each successor is filled to [`limit`], its own tasks counted, and the units left go to the next. A unit that no empty
-// successor could hold is refused by name, never split.
+// THE FILL: each successor is filled to [`limit`], its own tasks counted, and the tasks left go to the next.
 
 use std::collections::BTreeSet;
 
-// The units of `open` (the closing feature's open ids, in box order) in the lane's order: `run`'s ids first, then each of `queue`'s
-// entries, then the boxes - each id once, an id an entry names carried with that entry's other open tasks.
-pub(crate) fn units(open: &[String], run: &[String], queue: &[Vec<String>]) -> Vec<Vec<String>> {
-    let is_open = |t: &String| open.contains(t);
-    let entry_of = |t: &String| -> Vec<String> {
-        queue.iter().find(|e| e.contains(t)).map_or_else(
-            || vec![t.clone()],
-            |e| e.iter().filter(|x| is_open(x)).cloned().collect(),
-        )
-    };
-    let mut seen: BTreeSet<String> = BTreeSet::new();
-    let mut out = Vec::new();
-    let firsts = run.iter().chain(queue.iter().flatten()).chain(open.iter());
-    for t in firsts.filter(|t| is_open(t)) {
-        if seen.contains(t) {
-            continue;
-        }
-        let unit = entry_of(t);
-        seen.extend(unit.iter().cloned());
-        out.push(unit);
-    }
-    out
+// The tasks of `open` (the closing feature's open ids, in box order) in the lane's order: `run`'s ids first, then the boxes, each once.
+pub(crate) fn ordered(open: &[String], run: &[String]) -> Vec<String> {
+    let mut seen: BTreeSet<&String> = BTreeSet::new();
+    run.iter()
+        .chain(open)
+        .filter(|t| open.contains(t))
+        .filter(|t| seen.insert(t))
+        .cloned()
+        .collect()
 }
 
 // The most a successor is filled to: the fill, but whatever that says never past the task before the cap, the most a feature may hold.
@@ -40,37 +24,23 @@ pub(crate) fn limit(fill: usize, cap: usize) -> usize {
     fill.min(cap.saturating_sub(1))
 }
 
-// Each successor's units, by index into `units`: one list for each of `held` (the named successors' counts, in order), then one a
-// further successor the move claims, empty at its start. Units keep their order; one that does not fit goes to the next successor.
+// How many of `count` tasks each successor takes, in order: one figure for each of `held` (the named successors' own counts, in order),
+// then one a further successor the move claims, empty at its start.
 //
 // # Errors
-// A unit larger than `limit`, which no successor could take: its tasks named.
-pub(crate) fn assign(
-    units: &[Vec<String>],
-    held: &[usize],
-    limit: usize,
-) -> Result<Vec<Vec<usize>>, String> {
-    if let Some(big) = units.iter().find(|u| u.len() > limit) {
+// A `limit` of none, at which no successor could take a task.
+pub(crate) fn assign(count: usize, held: &[usize], limit: usize) -> Result<Vec<usize>, String> {
+    if limit == 0 && count > 0 {
         return Err(format!(
-            "the queue entry of {} names {} open tasks, more than a successor is filled to ({limit}): split the entry first",
-            big.join(","),
-            big.len()
+            "{count} open task(s) to move, and a successor is filled to none"
         ));
     }
-    let mut out: Vec<Vec<usize>> = vec![Vec::new()];
-    let mut at = held.first().copied().unwrap_or(0);
-    for (i, unit) in units.iter().enumerate() {
-        while at + unit.len() > limit {
-            out.push(Vec::new());
-            at = held.get(out.len() - 1).copied().unwrap_or(0);
-        }
-        at += unit.len();
-        if let Some(last) = out.last_mut() {
-            last.push(i);
-        }
-    }
-    while out.len() < held.len() {
-        out.push(Vec::new());
+    let mut out: Vec<usize> = Vec::new();
+    let mut left = count;
+    while left > 0 || out.len() < held.len().max(1) {
+        let room = limit.saturating_sub(held.get(out.len()).copied().unwrap_or(0));
+        out.push(room.min(left));
+        left -= room.min(left);
     }
     Ok(out)
 }

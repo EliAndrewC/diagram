@@ -1,5 +1,5 @@
-// A TASK WHOSE BUILD HALF IS HANDED IN IS OFFERED AS ITS CLOSING HALF, from the pool's log: no queue line says it, since that a half is
-// in is status and git keeps none. An old line that names the closing half still ranks as its own. The pool's log is
+// A TASK WHOSE BUILD HALF IS HANDED IN IS OFFERED AS ITS CLOSING HALF, from the pool's log: that a half is in is status, and git
+// keeps none. The pool's log is
 // read here, whatever the refs say: passed over for its hand-in's ref alone ([`super::Ground::uncarried`]), a task whose ref is
 // lost would have its build half briefed a second time.
 
@@ -7,8 +7,6 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use l7r_lane::lane_log::HandIn;
 use l7r_text::names::own;
-
-use crate::builder_queue::State;
 
 // The tasks, as (feature, task), whose last hand-in of `all` is a build half's, each with that hand-in's commit.
 pub(super) fn open(all: &[HandIn]) -> BTreeMap<(&str, &str), &str> {
@@ -48,21 +46,3 @@ pub(super) fn closes(w: &super::Work) -> bool {
 
 // What the reason of a rank says of a closing half.
 pub(super) const AHEAD: &str = ", its closing half: ahead of the listed tasks not begun";
-
-// The tasks of `boards`' queues whose line says nothing of what is left: each entry naming one is built or landed.
-pub(super) fn spent(boards: &[super::Board]) -> BTreeSet<(&str, &str)> {
-    let (mut all, mut open) = (BTreeSet::new(), BTreeSet::new());
-    for b in boards {
-        for (e, s) in b.entries.iter().zip(&b.states) {
-            let ended = matches!(s, State::Landed | State::Built(_));
-            for t in &e.tasks {
-                let task = (b.key.as_str(), t.as_str());
-                all.insert(task);
-                if !ended {
-                    open.insert(task);
-                }
-            }
-        }
-    }
-    &all - &open
-}

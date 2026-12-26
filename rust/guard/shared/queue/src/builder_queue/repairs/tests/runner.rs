@@ -268,7 +268,7 @@ fn a_stop_s_runner_held_and_lane_rule_parse_each_log_once() {
 fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
     // the runners' count (runners_open) and the ranking's offer (offer_in) both need the lane's open repairs, whose git reads are among the
     // slowest of the reading: built once for the two
-    let (_dir, clone, common) = super::coordinator_with_queue("runner-offer");
+    let (_dir, clone, common) = super::coordinator_with_task("runner-offer");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     let trees = l7r_text::builder_pool::read(&common);
@@ -292,7 +292,7 @@ fn a_stop_s_runners_and_ranking_build_the_open_repairs_once() {
 fn a_stop_s_offers_and_runners_count_read_the_runner_s_repairs_once() {
     // the runners' count, the ranking's offer and the handout's owed repairs all ask which repairs the runner owns, read once over the lane's
     // log
-    let (_dir, clone, common) = super::coordinator_with_queue("runner-owned-once");
+    let (_dir, clone, common) = super::coordinator_with_task("runner-owned-once");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     let trees = l7r_text::builder_pool::read(&common);
@@ -321,7 +321,7 @@ fn a_stop_s_offers_and_runners_count_read_the_runner_s_repairs_once() {
 #[test]
 fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
     // at a count of 1 the one tree held is the runner's fix-up builder's, outside the count - a free tree is still idle
-    let (_dir, clone, common) = super::coordinator_with_queue("runner-idle");
+    let (_dir, clone, common) = super::coordinator_with_task("runner-idle");
     let b2 = common.parent().unwrap().join(".worktrees/b2");
     std::fs::create_dir_all(&b2).unwrap();
     let mut trees = l7r_text::builder_pool::read_all(&common);
@@ -350,7 +350,7 @@ fn pool_idle_counts_no_tree_the_runner_s_builder_holds() {
 // Asserts MEASURED_MAX_BUILDERS.repair_tree_uncounted.
 #[test]
 fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
-    let (_dir, clone, common) = super::coordinator_with_queue("runner-fix-room");
+    let (_dir, clone, common) = super::coordinator_with_task("runner-fix-room");
     crate::builder_queue::light::record(&common, 0);
     let b2 = common.parent().unwrap().join(".worktrees/b2");
     std::fs::create_dir_all(&b2).unwrap();
@@ -395,7 +395,7 @@ fn with_no_tree_free_a_fix_s_tree_outside_the_count_is_room_for_a_new_one() {
 // Asserts MEASURED_MAX_BUILDERS.filled_to_count.
 #[test]
 fn with_fewer_trees_than_the_count_there_is_room_for_a_new_one() {
-    let (_dir, clone, common) = super::coordinator_with_queue("pool-short-of-count");
+    let (_dir, clone, common) = super::coordinator_with_task("pool-short-of-count");
     crate::builder_queue::light::record(&common, 0);
     let b2 = common.parent().unwrap().join(".worktrees/b2");
     std::fs::create_dir_all(&b2).unwrap();
@@ -421,7 +421,7 @@ fn a_lint_only_early_fix_up_is_the_runner_s_while_its_head_start_runs_and_pool_i
 ) {
     // at lane-dispatch=runner an early fix-up's `fixup` line comes minutes before any `owed` line names it, the lint head start running
     // between; were it named the session's pick meanwhile, the session would brief it beside the runner
-    let (_dir, clone, common) = super::coordinator_with_queue("runner-head-start");
+    let (_dir, clone, common) = super::coordinator_with_task("runner-head-start");
     runner(&common, "runner");
     // the lane's runner lives through its head start
     let lock = std::fs::File::create(
@@ -580,7 +580,7 @@ fn the_runners_count_asks_only_the_entries_a_held_tree_could_hold() {
 #[test]
 fn with_no_tree_free_the_idle_rule_reads_no_repair() {
     // no light builder's place either: at the default count the walk reads on for one
-    let (_dir, clone, common) = super::coordinator_with_queue("runner-none-free");
+    let (_dir, clone, common) = super::coordinator_with_task("runner-none-free");
     runner(&common, "runner");
     lane_with(&common, &[OWED_MOVED]);
     super::registry(&common, &[]);

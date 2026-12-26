@@ -223,3 +223,10 @@
 - **Rejected**: leaving them out: both kinds of file hold a task's box and its plan section. The list named the features' folders alone, and
   no source gives a reason.
 - **Reopens**: a new home for task files left off the list.
+
+## The queue file no longer the session's (2026-12-26, S1872)
+
+- **Weighed**: a `queue.txt` left among the kept files, against `other_writes` holding it as any other file.
+- **Rejected**: left there: nothing reads the file since S1872, so an edit of it would change nothing and say it had.
+- **Taken**: `other_writes` holds it; a wait the session decides goes in `make pool-hold`.
+- **Reopens**: a file of the pool's that the session must write by hand.

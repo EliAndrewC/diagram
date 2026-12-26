@@ -643,9 +643,9 @@ pub fn scope_at_hand_in(root: &Path, dir: &Path, revs: (&str, &str), task: &str)
     // the conversion may stand in another feature, of which this one is then the successor
     let of = closes
         .as_ref()
-        .and_then(|(f, t)| Some((plan::resolve_feature(f, root)?, t.clone())));
-    let (dir, task) = of.unwrap_or_else(|| (dir.to_owned(), task.to_owned()));
-    scope::at_hand_in(root, &dir, revs, (&task, &ident), &waived)
+        .and_then(|(f, _)| plan::resolve_feature(f, root));
+    let dir = of.unwrap_or_else(|| dir.to_owned());
+    scope::at_hand_in(root, &dir, revs, &ident, &waived)
 }
 
 // The review record of feature directory `dir`, empty where none reads.

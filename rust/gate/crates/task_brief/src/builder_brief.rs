@@ -710,7 +710,6 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
             clone: &clone,
             staged: env.staged,
             key: &key,
-            name: &name,
             kind: a.kind,
             task: a.task,
             common: &common,

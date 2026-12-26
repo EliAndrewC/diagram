@@ -42,20 +42,11 @@ fn a_task_whose_build_half_is_handed_in_is_offered_as_its_closing_half_whether_o
         assert_eq!(commands(&r), closing, "{branch}");
         assert!(r.owed.is_empty(), "{branch}: {:?}", r.owed);
     }
-    // the queue line that briefed the build half is spent, and says nothing of the closing half: it is offered whatever the form
-    let queue = clone.join("specs/462-efficiency-backlog/queue.txt");
-    put(&queue, "T70 build-half crates=- files=a\n");
+    // it is offered whatever the form
     for form in ["all", "share"] {
         record(&clone, &format!("462 {form}{WORDS}\n"));
         assert_eq!(commands(&ranked(&clone, "")), closing, "{form}");
     }
-    // an old line that names the closing half still ranks as its own, and the task is offered once
-    let old = "T70 build-half crates=- files=a\nT70 closing-half crates=- files=a\n";
-    put(&queue, old);
-    let own = commands(&ranked(&clone, ""));
-    assert_eq!(own.len(), 1, "{own:?}");
-    assert!(own[0].contains("KIND=closing-half"), "{own:?}");
-    std::fs::remove_file(&queue).unwrap();
     record(&clone, &format!("462 all{WORDS}\n"));
     // the closing half handed in after it, on that branch: the task is handed in, and passed over
     let whole = hand_in("closing-half", "");

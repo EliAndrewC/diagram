@@ -13,7 +13,7 @@ use l7r_hooks::protocol::{run, Event};
 #[test]
 fn the_pools_pause_silences_the_stop() {
     l7r_os::log::quiet();
-    let (_dir, clone) = world("pause", "T3 fix crates=rust/guard files=-\n");
+    let (_dir, clone) = world("pause", super::OPEN_SPEC);
     l7r_text::env::set("POOL_IDLE_ROOT", &clone);
     let ask = |input: Value| {
         let mut event = Event {
@@ -49,7 +49,7 @@ fn the_pools_pause_silences_the_stop() {
 #[test]
 fn a_soft_cap_pause_ends_the_turn_quietly() {
     l7r_os::log::quiet();
-    let (dir, clone) = world("soft-cap-quiet", "T3 fix crates=rust/guard files=-\n");
+    let (dir, clone) = world("soft-cap-quiet", super::OPEN_SPEC);
     l7r_text::env::set("POOL_IDLE_ROOT", &clone);
     let caps = dir.join("usage-cap");
     std::fs::create_dir_all(&caps).unwrap();

@@ -3,6 +3,7 @@
 // lower, it would wait behind the very stall it is meant to detect.
 
 use super::*;
+use crate::testkit::OPEN_SPEC;
 
 // No record line may name the class.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
@@ -23,8 +24,8 @@ fn a_detection_task_ranks_first_after_an_owed_repair_above_blocking() {
     };
     let w = || {
         vec![
-            work("461", "T3", Source::Entry(1), false, false),
-            work("451", "T1", Source::Entry(1), true, false),
+            work("461", "T3", Source::Unlisted(1), false, false),
+            work("451", "T1", Source::Unlisted(1), true, false),
             Work {
                 blocking: true,
                 ..work("464", "T113", Source::Unlisted(0), false, true)
@@ -51,19 +52,19 @@ fn a_detection_task_ranks_first_after_an_owed_repair_above_blocking() {
 #[test]
 fn a_priority_the_gm_set_stands_before_a_detection_task() {
     let w = vec![
-        work("461", "T3", Source::Entry(1), false, false),
+        work("461", "T3", Source::Unlisted(1), false, false),
         Work {
             detection: true,
             ..work("477", "T611", Source::Unlisted(5), false, false)
         },
-        work("462", "T9", Source::Entry(2), false, false),
+        work("462", "T9", Source::Unlisted(2), false, false),
     ];
     let mut r = rank(&Policy::default(), w, &[], "");
     crate::builder_queue::policy::run::prioritized(&mut r, &["462 T9".to_owned()]);
     assert_eq!(names(&r), vec!["462 T9", "477 T611", "461 T3"]);
 }
 
-// The one reader takes the tag from the box: an unlisted [detection] task of a feature whose queue has no entry is the pick,
+// The one reader takes the tag from the box: an unlisted [detection] task is the pick,
 // before the world's [bugfix] and [perf] work.
 // Asserts BUILDER_SCHEDULING_POLICY.rank_order.
 #[test]
@@ -75,8 +76,8 @@ fn the_one_reader_puts_an_unlisted_detection_box_first() {
         "- [ ] T613 [detection] [kind: local/tooling] the pool-idle Stop misses a run list done\n",
     );
     put(
-        &clone.join("specs/477-lane-builder-followups/queue.txt"),
-        "# no entry: its feature put forward by no form\n",
+        &clone.join("specs/477-lane-builder-followups/spec.md"),
+        OPEN_SPEC,
     );
     let r = ranked(&clone, "");
     let first = &r.work[0];

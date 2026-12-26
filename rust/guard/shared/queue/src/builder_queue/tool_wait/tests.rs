@@ -73,7 +73,7 @@ fn a_wait_is_read_wherever_it_is_said_and_nothing_else_is_one() {
     let lines = "- [x] T09 the command\n\
         - [ ] T01 [kind: docs/tooling] (waits: T09 lands) its own feature's\n\
         - [ ] T02 [waits-on: F477.T146] [kind: docs/tooling] another feature's\n\
-        - [ ] T03 [kind: docs/tooling] its queue entry says it\n\
+        - [ ] T03 [kind: docs/tooling] its brief says it\n\
         - [ ] T04 [kind: docs/tooling] beside S1522, named and no wait\n\
         - [ ] T05 [waits-on: S1522] [kind: local/tooling] a Rust builder's\n\
         - [ ] T06 [blocking] [waits-on: S1522] [kind: docs/tooling] mends staging\n\
@@ -87,19 +87,15 @@ fn a_wait_is_read_wherever_it_is_said_and_nothing_else_is_one() {
             ("S1523: a page", "docs/x.md"),
         ],
     );
-    put(
-        &clone.join("specs/461-lane/queue.txt"),
-        "T03 fix crates=- files=- waits=T09\n",
-    );
     let on = |t: &str, said: &str| {
         asked(&clone, &[t], said).map(|(_, w)| w.split(',').next().unwrap().to_owned())
     };
     let waits = |n: &str| Some(format!("it waits on {n}"));
     assert_eq!(on("T01", ""), waits("461 T09"));
     assert_eq!(on("T02", ""), waits("477 T146"));
-    assert_eq!(on("T03", ""), waits("461 T09"));
+    assert_eq!(on("T03", "T09"), waits("461 T09"));
     assert_eq!(on("T04", "S1522"), waits("S1522"));
-    for free in ["T04", "T05", "T06", "T07"] {
+    for free in ["T03", "T04", "T05", "T06", "T07"] {
         assert_eq!(on(free, ""), None, "{free}");
     }
     // a bundle names the one of its tasks that waits

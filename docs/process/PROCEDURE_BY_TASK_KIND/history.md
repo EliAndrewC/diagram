@@ -77,3 +77,11 @@
   section).
 - **Taken**: `queued_at_filing`, by the file alone.
 - **Reopens**: a conversion offered beside a task that changes the same directory.
+
+## No scope from a queue entry (2026-12-26, S1872)
+
+- **Weighed**: a conversion's scope widened by the paths its queue entry listed, against the scope read from its ident alone.
+- **Rejected**: the entry's paths: the filing writes none since 498 T36, and no code reads a `queue.txt` any more.
+- **Taken**: `one_decision_in_scope`: the ident's directory, the files citing it, their tests and the
+  conversion's own records.
+- **Reopens**: a conversion refused for a file it must change that none of these reaches.

@@ -10,6 +10,9 @@ use l7r_os::tempdir::TempDir;
 use l7r_records::features::archive::tasks_parts::{END, MARK};
 
 pub const SPEC: &str = "# Feature 9001\n\n**Status**: In progress\n**Affects**: tooling\n";
+// The spec that makes a feature one whose open tasks are offered: open, its review FAITHFUL.
+pub const OPEN_SPEC: &str =
+    "# Feature 9001\n\n**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n";
 pub const TASKS: &str = "# Tasks\n\n- [ ] T01 the first\n      research: rendering\n      verify: old\n- [ ] T02 the second\n- [ ] T03 physical\n      research: physical\n      - [ ] research pass\n- [x] T09 done\n";
 pub const REASON: &str = "a test of the task gate";
 

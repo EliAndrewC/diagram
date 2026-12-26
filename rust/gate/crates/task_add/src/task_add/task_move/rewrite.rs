@@ -1,4 +1,4 @@
-// The moved material rewritten: a moved task's line, plan section, review record and queue entry, renumbered and with every bare
+// The moved material rewritten: a moved task's line, plan section, and review record, renumbered and with every bare
 // reference qualified, since a bare `T<n>` would read as the successor's own task of that number.
 //
 // A bare `T<n>` is qualified to its new reference where it moved, whichever successor took it, and to `<closing> T<n>` where it did not.
@@ -21,7 +21,6 @@ use l7r_records::features::task_view::{MOVED_FROM, WAITS_ON};
 use l7r_records::features::tasks::id_key;
 use l7r_records::features::{task_file as header, waits};
 use l7r_text::names::STANDALONE;
-use l7r_text::py_text::is_task;
 use serde_json::{json, Value};
 
 use crate::re;
@@ -378,75 +377,4 @@ pub(crate) fn record(
     }
     out["moved_from"] = json!({"task": old_ref, "section_sha256": recorded});
     out
-}
-
-// Task `n` of the feature `f` as a queue line of `to` waits on it: bare where it is `to`'s own.
-pub(crate) fn waited_in(to: &str, f: &str, n: &str) -> String {
-    if f == to {
-        n.to_owned()
-    } else {
-        format!("{f}:{n}")
-    }
-}
-
-// A queue entry `line` of the closing feature carried into successor `to`: its tasks renumbered, each `waits=` task qualified
-// (`<feature>:T<n>`, bare where the same successor took it), one on a task of `left`, still open where it was, by its feature, a wait on a
-// task done before the move dropped and said in `note=`, and the note's bare references qualified.
-pub(crate) fn queue_entry(
-    line: &str,
-    to: &str,
-    closing: &str,
-    (moved, left): (&Moved, &Moved),
-) -> String {
-    let (head, note) = match line.find(" note=") {
-        Some(at) => (&line[..at], Some(&line[at + " note=".len()..])),
-        None => (line, None),
-    };
-    let mut dropped: Vec<String> = Vec::new();
-    let mut words: Vec<String> = Vec::new();
-    for (i, w) in head.split(' ').enumerate() {
-        if i == 0 {
-            // a task of the entry left behind done is no task of the successor's: dropped
-            let tasks: Vec<String> = w
-                .split(',')
-                .filter_map(|t| moved.get(&id_key(t)).map(|(_, n)| n.clone()))
-                .collect();
-            words.push(tasks.join(","));
-        } else if let Some(waits) = w.strip_prefix("waits=") {
-            let kept: Vec<String> = waits
-                .split(',')
-                .filter_map(|t| {
-                    let (f, id) = l7r_text::names::own(closing, t);
-                    if !is_task(id) {
-                        return Some(t.to_owned());
-                    }
-                    if f != closing {
-                        return Some(waited_in(to, f, id));
-                    }
-                    let key = id_key(id);
-                    let at = moved.get(&key).or_else(|| left.get(&key));
-                    if at.is_none() {
-                        dropped.push(said(closing, id));
-                    }
-                    at.map(|(f, n)| waited_in(to, f, n))
-                })
-                .collect();
-            if !kept.is_empty() {
-                words.push(format!("waits={}", kept.join(",")));
-            }
-        } else {
-            words.push(w.to_owned());
-        }
-    }
-    let mut notes: Vec<String> = dropped
-        .iter()
-        .map(|t| format!("waits on {t} dropped: done at the move"))
-        .collect();
-    if let Some(n) = note {
-        notes.insert(0, qualify(n, closing, to, closing, moved));
-    }
-    if !notes.is_empty() {
-        words.push(format!("note={}", notes.join("; ")));
-    }
-    words.join(" ")
 }

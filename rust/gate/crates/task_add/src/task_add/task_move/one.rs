@@ -2,13 +2,13 @@
 //
 // `make task-move T=<id> F=<feature|standalone> TO=<feature|standalone>`: ONE NAMED TASK moved out of its feature, or out of the standalone
 // tasks, into another, neither of them closing. It is the closing move ([`super::run`]) with every other task staying, so what goes with
-// the task is what goes there: its file with its title, text and rulings, its reviews, its queue entry, its place on the run list, its
+// the task is what goes there: its file with its title, text and rulings, its reviews, its place on the run list, its
 // holds and its owed repairs.
 //
 // WHAT DIFFERS, since the task's old feature goes on:
 // - its old file is taken out and not closed as withdrawn: the map says where it went;
 // - what it waited on there is open still, so the wait is kept, by the whole id;
-// - THE WAITS THAT NAME IT are renamed ([`waits_renamed`]): `waits-on:` of every open task, `waits=` of every open feature's queue; and an
+// - THE WAITS THAT NAME IT are renamed ([`waits_renamed`]): `waits-on:` of every open task; and an
 //   open task that waited on it in words alone (`after T5`) gets the wait in its header, as those words read only its own feature.
 //
 // REFUSED, nothing written: a task that is no open file there, one that a builder's tree or a waiting hand-in holds, whose work would come
@@ -21,10 +21,10 @@ use l7r_records::features::archive::stage_paths;
 use l7r_records::features::lookup::is_home_dir;
 use l7r_records::features::tasks::id_key;
 use l7r_records::features::{feature_dirs, moved, task_file, task_view};
-use l7r_text::names::{key_for, own, STANDALONE};
+use l7r_text::names::{key_for, STANDALONE};
 
 use super::records::FILES;
-use super::rewrite::{once, said, waited, waited_in, Moved};
+use super::rewrite::{once, said, waited, Moved};
 use super::{answered, finished, gather, held, number, run, Settings, Settled, USAGE};
 use crate::tick::{spec_dir, Env};
 use crate::{now_secs, reply, utc_text, write_file, Reply};
@@ -133,7 +133,7 @@ pub(super) fn settled(root: &Path, d: &Path, m: &Settled, out: &mut String) -> R
         out.push_str(&line);
     }
     wrote.push(super::MAP.to_owned());
-    let records = ["queue.txt", "tasks.md"].into_iter().chain(FILES);
+    let records = ["tasks.md"].into_iter().chain(FILES);
     for name in records {
         for home in [d].into_iter().chain(m.dirs.iter().map(PathBuf::as_path)) {
             let at = home.join(name);
@@ -145,7 +145,7 @@ pub(super) fn settled(root: &Path, d: &Path, m: &Settled, out: &mut String) -> R
     stage_paths(root, &wrote)
 }
 
-// The waits of every open task that name the moved one renamed, in the tasks' files and the queues: the paths written, from `root`.
+// The waits of every open task that name the moved one renamed, in the tasks' files: the paths written, from `root`.
 fn waits_renamed(root: &Path, m: &Settled) -> Result<Vec<String>, String> {
     let specs = root.join("specs");
     let mut dirs = feature_dirs(&specs);
@@ -162,12 +162,6 @@ fn waits_renamed(root: &Path, m: &Settled) -> Result<Vec<String>, String> {
             let words = m.crossing.get(&id_key(task_view::own_id(file)));
             let words = words.filter(|_| number(&d) == m.closing);
             texts.extend(header(&text, words, m).map(|new| (at, new)));
-        }
-        let at = d.join("queue.txt");
-        let was = std::fs::read_to_string(&at).unwrap_or_default();
-        let new = queue(&was, &number(&d), m);
-        if new != was {
-            texts.push((at, new));
         }
         for (at, text) in texts {
             write_file(&at, text.as_bytes())?;
@@ -190,24 +184,4 @@ fn header(text: &str, words: Option<&Vec<String>>, m: &Settled) -> Option<String
         return None;
     }
     task_file::with_field(text, "waits-on", &once(now)).ok()
-}
-
-// The queue `text` of the feature numbered `of` with each `waits=` on the moved task by its new reference.
-fn queue(text: &str, of: &str, m: &Settled) -> String {
-    let renamed = |wait: &str| {
-        let (f, id) = own(of, wait);
-        let at = m.moved.get(&id_key(id)).filter(|_| f == m.closing);
-        at.map_or_else(|| wait.to_owned(), |(f, n)| waited_in(of, f, n))
-    };
-    let line = |l: &str| {
-        let head = l.find(" note=").unwrap_or(l.len());
-        let at = l[..head].find(" waits=").filter(|_| !l.starts_with('#'));
-        let Some(at) = at.map(|at| at + " waits=".len()) else {
-            return l.to_owned();
-        };
-        let to = l[at..].find([' ', '\n']).map_or(l.len(), |n| at + n);
-        let waits: Vec<String> = l[at..to].split(',').map(renamed).collect();
-        format!("{}{}{}", &l[..at], waits.join(","), &l[to..])
-    };
-    text.split_inclusive('\n').map(line).collect()
 }

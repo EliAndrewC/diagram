@@ -36,7 +36,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-// the branch refs stand in `builder_queue::branches`, so the queue's facts and repairs name no policy module
+// the branch refs stand in `builder_queue::branches`, so the facts and repairs name no policy module
 pub use crate::builder_queue::branches::{DEVELOP, MAIN};
 use l7r_lane::lane_log::HandIn;
 use l7r_text::names::STAGING;

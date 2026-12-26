@@ -1,5 +1,5 @@
 // The record's `class measurement` line ranks every measurement - a box tagged `[measurement]` or `[measure]`, a line read as a
-// measurement (`l7r_lane_facts::builder_brief::measurement`), a queue entry briefed KIND=measurement - right after the showstoppers (an
+// measurement (`l7r_lane_facts::builder_brief::measurement`) - right after the showstoppers (an
 // owed lane repair, [detection], [blocking]) and a feature `first`, ahead of class perf and class bugfix: what a measurement finds
 // decides which of that work is worth doing.
 
@@ -110,48 +110,6 @@ fn a_measurement_ranks_above_perf_and_bugfix_and_below_first_and_blocking() {
     let r = rank(&record(""), w(), &[], "");
     assert_eq!(names(&r).last().map(String::as_str), Some("461 T84"));
     assert_eq!(r.last().unwrap().class, None);
-}
-
-// A queue entry briefed KIND=measurement is in the class by its kind, whatever its line says.
-// Asserts BUILDER_SCHEDULING_POLICY.rank_order.
-#[test]
-fn a_queue_entry_briefed_kind_measurement_is_a_measurement() {
-    let (_dir, clone) = world(
-        "measurement-entry",
-        &format!("class measurement{WORDS}\nclass perf{WORDS}\nclass bugfix{WORDS}\n"),
-    );
-    answered(&clone);
-    put(
-        &clone.join("specs/462-efficiency-backlog/queue.txt"),
-        "T533 fix crates=- files=a\nT301 measurement crates=- files=b measures=2\n",
-    );
-    let r = ranked(&clone, "");
-    let first = &r.work[0];
-    assert_eq!(first.work.name(), "462 T301");
-    assert_eq!(first.class, Some(Class::Measurement));
-    // its brief asks the same rank: no departure from the pick
-    assert!(departs(&r, &clone, "462", &["T301".to_owned()]).is_none());
-}
-
-// A brief for one KIND=measurement entry while another is the pick asks the same class, so it is no departure, though its task's
-// line alone reads as no measurement here.
-// Asserts BUILDER_SCHEDULING_POLICY.departure_refused.
-#[test]
-fn a_kind_measurement_entry_below_another_is_no_departure() {
-    let (_dir, clone) = world(
-        "measurement-entries",
-        &format!("class measurement{WORDS}\nclass perf{WORDS}\nclass bugfix{WORDS}\n"),
-    );
-    answered(&clone);
-    put(
-        &clone.join("specs/462-efficiency-backlog/queue.txt"),
-        "T301 measurement crates=- files=b measures=2\nT533 measurement crates=- files=a measures=1\n",
-    );
-    let r = ranked(&clone, "");
-    assert_eq!(r.work[0].work.name(), "462 T301");
-    assert!(departs(&r, &clone, "462", &["T533".to_owned()]).is_none());
-    // a task on no such entry is read from its line alone: 461 T82, a bugfix, ranks below the measurement and departs
-    assert!(departs(&r, &clone, "461", &["T82".to_owned()]).is_some());
 }
 
 // A measurement of a feature `first` ranks among that feature's tasks, not behind them in class measurement.

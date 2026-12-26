@@ -18,7 +18,7 @@ use super::{Passed, Ranking};
 pub const WHY: &str = "its feature's spec Status closes it (Done, Superseded by or Withdrawn), so no walk offers it: reopen the Status (a spec amendment), or tick, withdraw or move the box";
 
 // The open boxes of every feature under `clone/specs` whose spec's `**Status**:` closes it, the newest feature first and each in
-// its `tasks.md` order, less any `r` already names - passed over, owed its tick or landing, held by a tree or on a queue line - each
+// its `tasks.md` order, less any `r` already names - passed over, owed its tick or landing, or held by a tree - each
 // with [`WHY`]. The GM's review box is no task and is never named.
 #[must_use]
 pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
@@ -43,11 +43,6 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
                 .iter()
                 .flat_map(|t| t.tasks.iter().map(move |id| format!("{} {id}", t.feature))),
         )
-        .chain(r.boards.iter().flat_map(|b| {
-            b.entries
-                .iter()
-                .flat_map(move |e| e.tasks.iter().map(move |id| format!("{} {id}", b.key)))
-        }))
         .collect();
     let tasks = super::super::facts::spec_texts(&closed, "tasks.md");
     let mut left: Vec<(String, String, Vec<String>)> = Vec::new();
@@ -91,7 +86,7 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
 }
 
 // THE BOXES A CLOSE LEFT BEHIND: for each of `features` (directory names under `specs/`), the task ids its `tasks.md` held, open
-// or ticked, at the newest commit that changed its spec's `**Status**:` line - the close - on the rev the queue reads
+// or ticked, at the newest commit that changed its spec's `**Status**:` line - the close - on the rev the ranking reads
 // ([`super::super::facts::STAGING`] at `hand-in-base` `staged`, else `HEAD`). A box held then is work the close left behind on
 // purpose, not a finding filed after it, so [`passed`] does not name it. A feature no commit closes has no entry and each of its
 // open boxes is named, since no close dates it and hiding a box is the worse mistake. ONE `git log` over every feature's spec,

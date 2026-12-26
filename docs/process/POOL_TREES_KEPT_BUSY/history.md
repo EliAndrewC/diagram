@@ -17,12 +17,21 @@
 - **Reopens**: promotion slowed or killed by the dispatch beside it, or a free tree empty past ten minutes with work ranked and memory free,
   on more than 5 of the last 50 landed tasks (each figure a GUESS).
 
+## The queue file read by nothing (2026-12-26, S1872)
+
+- **Weighed**: the readers of `queue.txt` kept for a file someone might still write, against all of them taken out.
+- **Rejected**: kept: no open feature has held the file since S1534, so they were a second way to offer a task that never ran, which
+  each reader of the ranking had to follow.
+- **Taken**: `queue_file`: no code reads the file; `make queue` lists what the ranking offers.
+  `ready_entry` is asked of tasks alone.
+- **Reopens**: a kind, a path or a wait of a task that its own file or a hold cannot say.
+
 ## A queue file that no task shares (2026-12-26, S1534)
 
 - **Weighed**: a line per task in each feature's `queue.txt`, against the wait in the task's own file and every other wait as a hold.
 - **Rejected**: the line: every task's change wrote one file, which the GM ruled out (2026-12-25: no file under `specs/` is shared by
   tasks); at the end two open files held 8 lines, 2 of them of closed tasks.
-- **Taken**: `queue_file`: `make queue-add` is gone, and `make builder-done WAITS=` writes `waits-on`. The readers go by S1872.
+- **Taken**: `queue_file`: `make queue-add` is gone, and `make builder-done WAITS=` writes `waits-on`. S1872 took out the readers.
 - **Reopens**: a wait a task's own file or a hold cannot say.
 
 ## A red promotion's repair with no memory for its builder (2026-12-23, 519 T20)
@@ -57,28 +66,6 @@
 - **Reopens**: a place empty past ten minutes with the runner alive, on more than 5 of the last 50 landed tasks (each figure a GUESS), or
   a task worked by two sessions at once.
 
-## What left a free tree empty beside work to brief (2026-12-13 to 12-21, 477 T477; 489 T73; 499 T17, T39, T73; 501 T16)
-
-- **Weighed**: a refused task left off the next run list dropped, or named once, against carried onto its end (477 T477).
-- **Rejected**: dropped: 477 T450, refused for memory at 07:42:51Z on 2026-12-13, was in neither later list, with nothing said.
-- **Weighed**: the session told only that a run list has landed whole, against told as it runs dry (489 T73).
-- **Rejected**: landed alone: 2,700 of 3,727 free tree-minutes to 2026-12-18T15:05Z stood with every listed task started or done.
-- **Weighed**: a task whose builder stopped as too early offered again at once, against passed over until its reason can have changed.
-- **Rejected**: at once: 499 T63 was briefed three times in 7 minutes on 2026-12-21 (499 T73).
-- **Weighed**: a task over a brief's size kept as the pick, against set aside as a queue entry was already (499 T17).
-- **Rejected**: kept: 494 T98 was refused 10 times and 494 T99, below it, 9 times from 15:36Z to 15:49Z on 2026-12-20, a tree free
-  (the lane's log, counted in 499 T17's plan section).
-- **Weighed**: the runner ended by a batch's error, against the batch parked and the runner living on (499 T39, the GM's words of
-  2026-12-20 in 499's `request.md`).
-- **Rejected**: ended: lane-628's refusals ended it until its supervisor gave up at 21:07:09Z on 2026-12-20, and no builder was briefed
-  after.
-- **Weighed**: a handout refused while the coordinator holds a commit `staging` lacks, against served from the tip (501 T16).
-- **Rejected**: refused: one unfiled commit turned away 501 T03, T09 and T12 on 2026-12-21 with three trees free.
-- **Taken**: `refused_task_carried`, `dry_list_said`, `too_early_held_off`, `oversized_set_aside`, `parked_batch_still_dispatches` and
-  `unfiled_commits_hold_no_tree`.
-- **Reopens**: a tree free past ten minutes with a task to brief and neither a builder started nor a line saying why, on more than 5 of
-  the last 50 landed tasks (each figure a GUESS).
-
 ## What the runner may start: the soft cap, one path a repair, a wait it can read (2026-12-18 to 12-20, 489 T60; 494 T60; 499 T10)
 
 - **Weighed**: the pause at the weekly soft cap left to a session's command, against written by the runner (499 T10, the GM's words of
@@ -91,18 +78,6 @@
 - **Rejected**: taken as none: 490 T92's builder started with T91, which its line named, still open.
 - **Taken**: `soft_cap_starts_nothing`, `repair_one_dispatcher` and `unread_wait_refused`.
 - **Reopens**: a new task started past the cap on the login, two builders of one repair, or a task started before a wait its line names.
-
-## The overlap's unit: a file, or the crate (2026-12-02, 470 T27; 2026-12-18, RN-209)
-
-- **Weighed**: two tasks held apart only by a file both name, against by a crate both name.
-- **Rejected**: the file: on 2026-12-01 and 02 eight tasks edited one crate's `tree` files side by side, and 5 of that night's 8 regressions
-  came from that crate: a file's size, a format, a lint, a regex limit, a compile break (470 T27).
-- **Weighed**: a held tree whose task no queue line names holding nothing, as 451 T313 chose, against checked by the paths its line names
-  or its brief's crates (470 T27).
-- **Rejected**: holding nothing: those eight tasks had no queue line, so each tree of theirs was said `not checked` (470 T27's line).
-- **Taken**: `ready_entry`'s check of every held tree, and `overlap_by_crate`. RN-209 records the GM's words that it is too broad and hands
-  its unit to the process reviewer; 489 T59, a narrower overlap for a task that edits comment lines alone, is open.
-- **Reopens**: the process reviewer's ruling on RN-209.
 
 ## Eleven behaviors no rule named: this decision's, or others' (2026-12-25, 528 T51)
 

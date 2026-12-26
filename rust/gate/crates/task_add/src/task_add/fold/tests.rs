@@ -1,4 +1,4 @@
-// A filing whose title or `FILES=` names a path that an open task of its feature names, by its box line or its queue entry, is told of
+// A filing whose title or `FILES=` names a path that an open task of its feature names, by its box line, is told of
 // that task and the way to fold it there, and is never refused.
 
 use std::fmt::Write as _;
@@ -11,17 +11,15 @@ use crate::tests::env_of;
 
 const TASKS: &str = "- [x] T01 done in rust/gate/crates/task_tick/src/tick.rs\n\
                      - [ ] T02 the tick's wording, rust/gate/crates/task_tick/src/tick/text.rs\n\
-                     - [ ] T03 a lane step\n\
+                     - [ ] T03 a lane step, scripts/gates\n\
                      - [ ] T04 a page of docs/other.md\n\
                      - [ ] GM review (make gm-reviewed F=9001)\n";
-const QUEUE: &str = "T03 fix crates=- files=scripts/gates\n";
 
 // Asserts SMALL_FILING_TOLD_TO_FOLD.told_never_refused.
 #[test]
 fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     let (_dir, root) = quick_repo("task-add-fold");
     put(&root, "specs/9001-x/tasks.md", TASKS);
-    put(&root, "specs/9001-x/queue.txt", QUEUE);
     landed(&root);
     let file = |title: &str, env: &[(&str, &str)]| {
         super::super::cli_with(&words(&["9001"]), &root, title, &env_of(env))
@@ -53,7 +51,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
         "{}",
         said.stdout
     );
-    // `FILES=` alone, which the third task's queue entry names
+    // `FILES=` alone, which the third task's line names
     let said = file(
         "a script's exit",
         &[("TASK_FILES", "scripts/gates/l7r-gate.sh Makefile")],
@@ -61,7 +59,7 @@ fn a_filing_naming_an_open_task_s_files_is_told_that_task_and_filed() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .contains("open T03 (its queue entry) both name scripts/gates"),
+            .contains("open T03 (its line) both name scripts/gates"),
         "{}",
         said.stdout
     );

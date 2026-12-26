@@ -218,14 +218,13 @@ fn mark_of(line: Option<&str>) -> Mark {
     }
 }
 
-// The feature keyed `key` under `clone` as [`mark`] finds it (a feature only `staging` holds too): its open boxes (id and the
-// rest of the line) and its `queue.txt`'s text (empty where it has none), read where the ranking reads them; none where no such
-// feature is.
+// The open boxes (id and the rest of the line) of the feature keyed `key` under `clone` as [`mark`] finds it (a feature only `staging`
+// holds too), read where the ranking reads them; none where no such feature is.
 #[must_use]
-pub fn feature(clone: &Path, key: &str) -> Option<(Vec<(String, String)>, String)> {
+pub fn feature(clone: &Path, key: &str) -> Option<Vec<(String, String)>> {
     let d = feature_dir(clone, key)?;
     let read = |n: &str| crate::builder_queue::facts::spec_text(&d, n);
-    Some((super::boxes_by(&read).0, read("queue.txt")))
+    Some(super::boxes_by(&read).0)
 }
 
 // The directory under `clone` of the feature keyed `key` as `staging` names it, where the clone's tree lacks it; none where
@@ -294,7 +293,7 @@ fn has(key: &str, tasks: &[String], name: &str) -> bool {
     tasks.iter().any(|t| name == format!("{key} {t}"))
 }
 
-// Why the ranking `r` offers no work of the task `name`: its own reason for passing it over, its queue line's, the sizing rule's,
+// Why the ranking `r` offers no work of the task `name`: its own reason for passing it over, the sizing rule's,
 // else [`UNSAID`].
 fn why_of(r: &super::Ranking, name: &str) -> String {
     let said = r.passed.iter().find(|p| {
@@ -302,7 +301,6 @@ fn why_of(r: &super::Ranking, name: &str) -> String {
         tasks.split(',').any(|t| name == format!("{key} {t}"))
     });
     said.map(|p| p.why.clone())
-        .or_else(|| r.boards.iter().find_map(|b| entry_why(b, name)))
         // an unlisted task set aside by the sizing rule is said with its reason
         .or_else(|| {
             r.oversized
@@ -372,26 +370,6 @@ pub(super) fn unticked(
 // How a task set aside by the brief's sizing rule for `why` is said.
 fn sized_out(why: &str) -> String {
     format!("its own brief is refused by the sizing rule: {why}")
-}
-
-// Why the queue `b` hands out no entry of the task `name`: what its first open entry waits on, the task in flight it overlaps, or
-// the sizing rule's refusal of its brief; none where no open entry names it.
-fn entry_why(b: &super::Board, name: &str) -> Option<String> {
-    use super::super::State as Entered;
-    let id = name.strip_prefix(&format!("{} ", b.key))?;
-    let mut ours = b.entries.iter().zip(&b.states).enumerate();
-    ours.find_map(|(i, (e, s))| match s {
-        _ if !e.tasks.iter().any(|t| t == id) => None,
-        Entered::Waiting(on) => Some(format!("its queue line waits on {on}")),
-        Entered::Ready => {
-            let clash = b.next.clashing.iter().find(|(n, _)| *n == i);
-            clash.map(|(_, why)| why.clone()).or_else(|| {
-                let why = super::refusal(e, &b.facts)?;
-                Some(sized_out(&why))
-            })
-        }
-        _ => None,
-    })
 }
 
 // The `move` the lane's runner logs where its brief of a listed task was refused or its builder did not start (the lane crate's

@@ -114,7 +114,7 @@ fn a_repair_waits_while_its_feature_s_tooling_fix_is_open_on_origin_main() {
 // line names the repair again.
 #[test]
 fn a_sched_ok_naming_a_repair_passes_it_over_and_keeps_no_pass() {
-    let (_dir, clone, common) = super::coordinator_with_queue("sched-repair");
+    let (_dir, clone, common) = super::coordinator_with_task("sched-repair");
     let pick = |skip: &str| match crate::builder_queue::idle_past(&clone, 3, skip) {
         crate::builder_queue::Verdict::Idle(i) => i.tasks,
         other => format!("{other:?}"),

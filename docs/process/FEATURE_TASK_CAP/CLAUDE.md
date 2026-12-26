@@ -17,8 +17,7 @@ A feature holds fewer than 100 tasks: a full one stays open and takes no more, a
   nothing written: a task a builder's tree or a waiting hand-in holds, and a feature that is closed or full. Instead: move it once that
   work has landed, or into another feature.
 - `successor_part_filled`: the move fills each successor to 50 tasks at most (a GUESS), its own among them, and never to the cap,
-  whatever the fill is set to. The rest go to a further successor, which the move claims. A queue entry's tasks go together, and
-  one too large for an empty successor is refused: split the entry.
+  whatever the fill is set to. The rest go to a further successor, which the move claims.
 - `old_reference_followed`: a moved task's old reference goes on working. The move writes old and new in `specs/task-map.tsv`, and what
   reads a task reference follows it there, through as many moves as it has made.
 

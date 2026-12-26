@@ -1,112 +1,25 @@
-// The queue read from a clone: the idle rule across queues, a done line naming its entry, an unqueued performance task, a fix entry's
-// flag, an ejected hand-in, `staging`'s tasks at `staged` and the develop layout's pool.
+// The queue read from a clone: an open performance task, `staging`'s tasks at `staged`, the develop layout's pool, what is held or passed
+// over, and the walk to the first pick the handout serves.
 
 use super::*;
+use crate::testkit::OPEN_SPEC;
 use l7r_text::names::POOL_LOG;
-
-// A free tree belongs to no feature: a later queue's performance entry is named before an earlier queue's other one.
-// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
-#[test]
-fn the_idle_rule_names_a_performance_entry_of_any_queue_first() {
-    let (_dir, clone) = world("perf-idle", "T3 fix files=a\n", POOL);
-    put(&clone.join("specs/452-y/queue.txt"), "T4 fix files=b\n");
-    put(
-        &clone.join("specs/452-y/tasks.md"),
-        "- [ ] T4 [perf] the faster suite\n",
-    );
-    let want = Idle {
-        tree: clone.join(".worktrees/b1"),
-        tasks: "452 T4".to_owned(),
-        command: "make builder-brief T=T4 F=452 KIND=fix ENTRY=1".to_owned(),
-        flag: String::new(),
-        why: "class perf first, then share".to_owned(),
-        unlisted: Vec::new(),
-        next: vec!["451 T3".to_owned()],
-        passed: Vec::new(),
-        owed: Vec::new(),
-        pick: crate::handout::Pick {
-            key: "452".to_owned(),
-            tasks: vec!["T4".to_owned()],
-            repair: false,
-        },
-    };
-    assert_eq!(idle(&clone, 3), Verdict::Idle(want));
-    // no performance entry anywhere: the first queue's pick
-    put(&clone.join("specs/452-y/tasks.md"), "- [ ] T4 the suite\n");
-    let said = format!("{:?}", idle(&clone, 3));
-    assert!(said.contains("tasks: \"451 T3\""), "{said}");
-}
-
-// A done line names the entry it ends (`"entry": k`, the entry's ordinal among its first task's lines), so two `make builder-done` runs
-// for one entry skip no entry, and a kept tree's one run ends the entries through the one it names; a done line naming none
-// counts as one entry.
-// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
-#[test]
-fn a_done_line_names_the_entry_it_ends() {
-    let halves = "T3 build-half files=a\nT3 closing-half files=a\n";
-    let (_dir, clone) = world("named", halves, POOL);
-    let common = clone.join(".git");
-    let dir = clone.join("specs/451-x");
-    let trees = l7r_text::builder_pool::read(&common);
-    let built = State::Built("carried, its landing owed".to_owned());
-    let with = |log: &str| {
-        put(&common.join(POOL_LOG), log);
-        board(&clone, &common, &dir, &trees).unwrap().states
-    };
-    let one = "{\"event\":\"done\",\"detail\":\"451 T3\",\"entry\":1}\n";
-    // a builder at its cap and its successor: two runs, both for the build half - the closing half is still to hand out
-    assert_eq!(
-        with(&format!("{one}{one}")),
-        vec![built.clone(), State::Ready]
-    );
-    // a kept tree: the build half and the closing half in one tree, one run naming the closing half - both ended
-    let two = "{\"event\":\"done\",\"detail\":\"451 T3\",\"entry\":2}\n";
-    assert_eq!(with(two), vec![built.clone(), built.clone()]);
-    // one run naming the build half ends it alone
-    assert_eq!(with(one), vec![built.clone(), State::Ready]);
-    // a done line that names no entry counts, and so does one naming an entry the queue no longer holds
-    let plain = "{\"event\":\"done\",\"detail\":\"451 T3\"}\n";
-    assert_eq!(
-        with(&format!("{plain}{plain}")),
-        vec![built.clone(), built.clone()]
-    );
-    let gone = "{\"event\":\"done\",\"detail\":\"451 T3\",\"entry\":7}\n";
-    assert_eq!(with(gone), vec![built.clone(), State::Ready]);
-    // a bundle's entry is named by its ordinal among its FIRST task's lines: the second line naming T3 ends T3's two and T6's one
-    put(
-        &dir.join("queue.txt"),
-        "T3 fix files=a\nT3,T6 fix files=b\nT6 fix files=c\n",
-    );
-    put(&dir.join("tasks.md"), "- [ ] T3 open\n- [ ] T6 open\n");
-    let bundle = "{\"event\":\"done\",\"detail\":\"451 T3,T6\",\"entry\":2}\n";
-    assert_eq!(with(bundle), vec![built.clone(), built, State::Ready]);
-    let b = board(&clone, &common, &dir, &trees).unwrap();
-    assert_eq!(
-        b.entries[1].command("451"),
-        "make builder-brief T=T3,T6 F=451 KIND=fix ENTRY=2"
-    );
-    assert_eq!(
-        b.entries[2].command("451"),
-        "make builder-brief T=T6 F=451 KIND=fix ENTRY=2"
-    );
-}
 
 const STARTED: &str =
     "{\"feature\": \"451-x\", \"task\": \"T3\", \"utc\": \"2026-11-27T01:00:00Z\"}\n";
 
-// An open performance task of an active feature with no queue line is named first, with the command that briefs it, for its
-// line, its KIND by `builder_brief::mechanism`; a line naming it, in any state - `waits=`
-// among them - quiets it; a queue that cannot be parsed names none of its feature's tasks.
+// An open performance task of an active feature is named first, with the command that briefs it, its KIND by `builder_brief::mechanism`; one
+// of a feature never started, or whose start log cannot be read, is not.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
-fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_writes_one() {
-    let (_dir, clone) = world("unlisted", "T3 fix files=a waits=session\n", POOL);
+fn an_open_performance_task_is_named_first_with_the_command_that_briefs_it() {
+    let (_dir, clone) = world("unlisted", OPEN, POOL);
     let common = clone.join(".git");
     put(&common.join("task-starts.jsonl"), STARTED);
     put(&clone.join("Makefile"), "land:\n");
     put(
         &clone.join("specs/451-x/tasks.md"),
-        "- [ ] T3 open\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n",
+        "- [x] T3 landed\n- [ ] T6 [perf] trace the faster gate\n- [ ] T7 [perf] a new command for the pool\n- [ ] T8 the slow one\n",
     );
     // T6's line implies a measurement, so its brief names KIND=measurement MEASURES=
     let names = |prefer: &str| -> Vec<String> {
@@ -121,19 +34,19 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
     ];
     assert_eq!(names(""), both);
     assert_eq!(names("451"), both);
-    // the idle rule: nothing READY (T3 waits on the session), and still a pick, naming them
+    // the idle rule: they are its picks, before the feature's other task
     let want = Idle {
         // the pick, a measurement, is a light builder's, so the tree named is the next light one
         tree: clone.with_file_name("c-light1"),
         tasks: String::new(),
         command: String::new(),
-        flag: String::new(),
         // T6, a measurement, is the pick by class measurement, which the default ranks ahead of class perf
         why: "class measurement first, then share".to_owned(),
         // the first is the pick, each by the brief that hands it out
         unlisted: [
             ("T6", "measurement", " MEASURES=1"),
             ("T7", "build-half", ""),
+            ("T8", "fix", ""),
         ]
         .iter()
         .map(|(t, k, m)| Unlisted {
@@ -142,7 +55,7 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
             command: format!("make builder-brief T={t} F=451 KIND={k}{m}"),
         })
         .collect(),
-        next: vec!["451 T7".to_owned()],
+        next: ["451 T7", "451 T8"].map(str::to_owned).to_vec(),
         passed: Vec::new(),
         owed: Vec::new(),
         pick: crate::handout::Pick {
@@ -152,209 +65,14 @@ fn an_open_performance_task_with_no_queue_line_is_named_with_the_command_that_wr
         },
     };
     assert_eq!(idle(&clone, 3), Verdict::Idle(want));
-    // a line for each - one waiting - quiets both, and the queue's own pick returns
-    put(
-        &clone.join("specs/451-x/queue.txt"),
-        "T3 fix files=a\nT6 fix files=b waits=session note=after the window\nT7 build-half files=c\n",
-    );
-    assert!(names("").is_empty());
-    let said = format!("{:?}", idle(&clone, 3));
-    assert!(said.contains("tasks: \"451 T7\"") && said.contains("unlisted: []"));
-    // a queue file that is no builders' queue names none of its feature's tasks; with none listed and nothing READY: quiet
-    put(&clone.join("specs/451-x/queue.txt"), "/c/w.md then:x\n");
-    assert!(names("").is_empty());
+    std::fs::remove_file(clone.join("specs/451-x/spec.md")).unwrap();
     // a feature never started is not active; a start log that cannot be read names none
-    std::fs::remove_file(clone.join("specs/451-x/queue.txt")).unwrap();
-    assert_eq!(names("").len(), 2);
     put(&common.join("task-starts.jsonl"), "");
     assert!(names("").is_empty());
     assert_eq!(names("451").len(), 2);
     std::fs::write(common.join("task-starts.jsonl"), [0xff_u8]).unwrap();
     assert!(names("").is_empty());
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
-}
-
-// The flag on a fix entry its brief would refuse, in its one copy here (the gate's four commands and the idle verdict
-// say it): a fix entry whose task line names a mechanism is flagged with its build-half command, a bundle naming the task
-// whose line it is; another kind, a line naming none, a task with no open box and an entry no longer open are not.
-// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
-// Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
-#[test]
-fn a_fix_entry_whose_line_names_a_mechanism_is_flagged_and_no_other() {
-    let q = parse("T5 fix files=-\nT6,T7 fix files=-\nT8 build-half files=-\n").unwrap();
-    let mut facts = facts_of(&[], Vec::new(), &[], &[]);
-    for (t, title) in [
-        ("T5", "a new guard"),
-        ("T6", "plain"),
-        ("T7", "a new command"),
-        ("T8", "a new guard"),
-    ] {
-        facts.open.insert(t.to_owned(), title.to_owned());
-    }
-    let mut b = Board {
-        key: "451".to_owned(),
-        entries: q,
-        states: vec![State::Ready, State::Waiting("T1".to_owned()), State::Ready],
-        facts,
-        next: Next::default(),
-    };
-    let known = BTreeSet::new();
-    let five = flagged(&b, 0, &known, "  ");
-    assert!(five.starts_with("  FLAG: T5 is typed fix but names a new mechanism (\"a new guard\")"));
-    assert!(five.contains("\n    make builder-brief T=T5 F=451 KIND=build-half ENTRY=1\n"));
-    assert!(flagged(&b, 1, &known, "").starts_with("FLAG: T7 is typed fix but names"));
-    assert_eq!(flagged(&b, 2, &known, ""), "");
-    b.facts.open.remove("T5");
-    assert_eq!(flagged(&b, 0, &known, ""), "");
-    b.states[1] = State::Landed;
-    assert_eq!(flagged(&b, 1, &known, ""), "");
-}
-
-// The commit `clone`'s HEAD names.
-fn head(clone: &Path) -> String {
-    crate::testkit::git(clone, &["rev-parse", "HEAD"])
-}
-
-// A `waits=` on a task whose newest hand-in is ejected waits whatever its refs say, and a box the ejected change filed waits on the
-// ejected task as if its line said `waits=`, until the task's repair is on `develop`; a box the change only edited is not one it filed.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
-// Asserts TASK_TICK_BRANCH.waits_read_develop.
-#[test]
-fn an_ejected_hand_in_is_not_carried_and_a_box_it_filed_waits_on_it() {
-    assert_eq!(
-        filed_in("+- [ ] T7 new\n-- [ ] T3 old\n+- [ ] T3 old, edited\n+- [x] T1 x\n+  - [ ] T8 indented\n context"),
-        vec!["T7".to_owned()]
-    );
-    let (_dir, clone) = world(
-        "ejected",
-        "T3 fix files=a\nT7 fix files=b\nT8 fix files=c waits=T3\n",
-        POOL,
-    );
-    let common = clone.join(".git");
-    git(&clone, &["add", "-A"]);
-    git(&clone, &["commit", "-q", "-m", "base"]);
-    put(
-        &clone.join("specs/451-x/tasks.md"),
-        "- [x] T1 landed\n  - [X] T2 landed, indented\n- [ ] T3 open, its section written\nT4 no box\n- [x]\n- [ ] T7 filed by T3's builder\n",
-    );
-    git(&clone, &["commit", "-q", "-am", "451 T3: the change"]);
-    let change = head(&clone);
-    let done = |sha: &str| {
-        format!("{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{sha}\",\"handed_in\":true}}\n")
-    };
-    put(&common.join(POOL_LOG), &done(&change));
-    let trees = l7r_text::builder_pool::read(&common);
-    let dir = clone.join("specs/451-x");
-    // nothing ejected: T7 and T8 wait on nothing of this rule (T8 on T3, never done)
-    let f = facts(&clone, &common, &dir, &trees);
-    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
-    let eject =
-        serde_json::json!({"batch": "check-1", "change": change, "repair": "r2", "why": "red"});
-    l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject).unwrap();
-    let f = facts(&clone, &common, &dir, &trees);
-    assert_eq!(f.ejected, [("T3".to_owned(), "r2".to_owned())].into());
-    assert_eq!(f.filed, [("T7".to_owned(), "T3".to_owned())].into());
-    let entries = parse(&std::fs::read_to_string(dir.join("queue.txt")).unwrap()).unwrap();
-    let states = states(&entries, &f);
-    assert_eq!(
-        states[1],
-        State::Waiting(
-            "T3 (ejected; its change filed this box - until its repair is on develop)".to_owned()
-        )
-    );
-    // T8's waits=T3 is not met though T3 is done and its ref gone: its hand-in is ejected
-    assert_eq!(states[2], State::Waiting("T3".to_owned()));
-    // its repair answered moot (its change already on main) - T3 no longer ejected, the box it filed waiting on nothing
-    let moot = r#"{"event":"moot","repair_of":"r2","moot":"its code is on main"}"#;
-    put(&common.join(POOL_LOG), &(done(&change) + moot + "\n"));
-    let f = facts(&clone, &common, &dir, &trees);
-    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
-    // an integrate repair's done line (no hand-in) answers it once its commit is on origin/main, and not before
-    let integrate = format!(
-        "{{\"event\":\"done\",\"detail\":\"451 T3\",\"commit\":\"{change}\",\"repair_of\":\"r2\"}}\n"
-    );
-    put(&common.join(POOL_LOG), &(done(&change) + &integrate));
-    let f = facts(&clone, &common, &dir, &trees);
-    assert_eq!(f.ejected, [("T3".to_owned(), "r2".to_owned())].into());
-    git(&clone, &["update-ref", "refs/remotes/origin/main", &change]);
-    let f = facts(&clone, &common, &dir, &trees);
-    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
-    git(&clone, &["update-ref", "-d", "refs/remotes/origin/main"]);
-    put(&common.join(POOL_LOG), &done(&change));
-    // the repair's hand-in on develop answers the box; T3 itself, no longer ejected, is the queue's
-    git(
-        &clone,
-        &["commit", "-q", "--allow-empty", "-m", "451 T3 repair r2"],
-    );
-    let repair = head(&clone);
-    put(&common.join(POOL_LOG), &(done(&change) + &done(&repair)));
-    // no develop yet: still waiting
-    let waits = facts(&clone, &common, &dir, &trees).filed;
-    assert!(!waits.is_empty());
-    git(&clone, &["update-ref", "refs/heads/develop", &repair]);
-    let f = facts(&clone, &common, &dir, &trees);
-    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
-    // a repair spanning features, filed under another (`9 T1,451:T3`), is T3's hand-in and answers it the same
-    let spanning = format!("{{\"event\":\"done\",\"detail\":\"9 T1,451:T3\",\"commit\":\"{repair}\",\"handed_in\":true}}\n");
-    put(&common.join(POOL_LOG), &(done(&change) + &spanning));
-    let f = facts(&clone, &common, &dir, &trees);
-    assert!(f.ejected.is_empty() && f.filed.is_empty(), "{f:?}");
-    // the ejected hand-in newest again, but its task ticked: the boxes it filed wait on nothing
-    put(&common.join(POOL_LOG), &done(&change));
-    put(
-        &dir.join("tasks.md"),
-        "- [x] T3 ticked\n- [ ] T7 filed by T3's builder\n",
-    );
-    let f = facts(&clone, &common, &dir, &trees);
-    assert!(f.filed.is_empty(), "{f:?}");
-}
-
-// Catches a task FILE an ejected change filed, a feature's or a standalone one, offered while the change that filed it is out.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
-#[test]
-fn a_task_file_an_ejected_change_filed_waits_on_it() {
-    let filed_by = |tag: &str, home: &str, open: (&str, &str), filed: (&str, &str), by: &str| {
-        let (_dir, clone) = world(tag, "T3 fix files=a\n", POOL);
-        let common = clone.join(".git");
-        let file = |(rel, id): (&str, &str)| {
-            let text = format!("---\nid: {id}\ntitle: a task\n---\n");
-            put(&clone.join(home).join(rel), &text);
-        };
-        if !open.0.is_empty() {
-            file(open);
-        }
-        git(&clone, &["add", "-A"]);
-        git(&clone, &["commit", "-q", "-m", "base"]);
-        file(filed);
-        git(&clone, &["add", "-A"]);
-        git(&clone, &["commit", "-q", "-m", "the change"]);
-        let change = head(&clone);
-        let done =
-            serde_json::json!({"event": "done", "detail": by, "commit": change, "handed_in": true});
-        put(&common.join(POOL_LOG), &format!("{done}\n"));
-        let eject =
-            serde_json::json!({"batch": "check-1", "change": change, "repair": "r2", "why": "red"});
-        l7r_lane::lane_log::write::append(&common, "2026-11-28T00:00:00Z", "eject", &eject)
-            .unwrap();
-        let trees = l7r_text::builder_pool::read(&common);
-        facts(&clone, &common, &clone.join(home), &trees).filed
-    };
-    let feature = filed_by(
-        "ejected-file",
-        "specs/451-x",
-        ("", ""),
-        ("tasks/F451.T9.md", "F451.T9"),
-        "451 T3",
-    );
-    assert_eq!(feature, [("T9".to_owned(), "T3".to_owned())].into());
-    let alone = filed_by(
-        "ejected-standalone",
-        "specs/open/standalone-tasks",
-        ("S3.md", "S3"),
-        ("S9.md", "S9"),
-        "standalone S3",
-    );
-    assert_eq!(alone, [("S9".to_owned(), "S3".to_owned())].into());
 }
 
 // At `hand-in-base` `staged` the queue reads a feature's tasks.md and plan.md as `staging` holds them, as the brief does, or the two
@@ -392,7 +110,9 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     assert!(!policy::asked(&clone, "451", &["T3".to_owned()], &held).bugfix);
     assert!(facts::spec_text(&dir, "tasks.md").contains("only in the clone"));
     let common = clone.join(".git");
-    assert!(facts(&clone, &common, &dir, &[]).ticked.contains("T1"));
+    assert!(facts_in(&dir, &Reads::of(&clone, &common))
+        .ticked
+        .contains("T1"));
     // staged: staging's, as the brief reads it
     put(
         &clone.join("docs/settings/switches.json"),
@@ -403,7 +123,9 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
         "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n"
     );
     assert_eq!(facts::spec_text(&dir, "plan.md"), "### T1\n");
-    assert!(facts(&clone, &common, &dir, &[]).ticked.contains("T1"));
+    assert!(facts_in(&dir, &Reads::of(&clone, &common))
+        .ticked
+        .contains("T1"));
     assert_eq!(facts::spec_text(&dir, "nothing.md"), "");
     let w = policy::asked(&clone, "451", &["T2".to_owned()], &none);
     assert!(w.bugfix, "{w:?}");
@@ -438,10 +160,7 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
         &coord.join("specs/451-x/tasks.md"),
         "- [x] T1 landed\n- [ ] T3 open\n",
     );
-    put(
-        &coord.join("specs/451-x/queue.txt"),
-        "T3 fix jobs=1 crates=rust/guard files=a\n",
-    );
+    put(&coord.join("specs/451-x/spec.md"), OPEN_SPEC);
     let b1 = checkout.join(".worktrees/b1");
     std::fs::create_dir_all(&b1).unwrap();
     let common = checkout.join(".git");
@@ -456,7 +175,7 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
     )
     .unwrap();
     let got = idle(&coord, 3);
-    let ok = matches!(&got, Verdict::Idle(i) if (i.tree.as_path(), i.tasks.as_str()) == (b1.as_path(), "451 T3"));
+    let ok = matches!(&got, Verdict::Idle(i) if (i.tree.as_path(), picked(i)) == (b1.as_path(), "451 T3".to_owned()));
     assert!(ok, "{got:?}");
     let r = policy::ranked(&coord, "");
     assert_eq!(
@@ -478,18 +197,14 @@ fn in_the_new_layout_the_coordinator_s_tree_reads_the_pool_of_the_checkout() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
-    let (dir, clone) = world(
-        "pool-hold",
-        "T3 fix files=a\nT6 fix files=b\nT7 fix files=c\nT8 fix files=d\n",
-        POOL,
-    );
+    let (dir, clone) = world("pool-hold", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n- [ ] T8 open\n",
     );
     let common = clone.join(".git");
     let tasks = |v: &Verdict| match v {
-        Verdict::Idle(i) => (i.tasks.clone(), i.next.join(" ")),
+        Verdict::Idle(i) => (picked(i), i.next.join(" ")),
         other => panic!("{other:?}"),
     };
     assert_eq!(
@@ -549,11 +264,7 @@ fn a_task_held_for_the_gm_s_go_is_passed_over_and_the_next_picks_are_named() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_task_a_reviewer_note_holds_is_passed_over() {
-    let (_dir, clone) = world(
-        "reviewer-hold",
-        "T3 fix files=a\nT6 fix files=b\nT7 fix files=c\n",
-        POOL,
-    );
+    let (_dir, clone) = world("reviewer-hold", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 open\n",
@@ -579,8 +290,8 @@ fn a_task_a_reviewer_note_holds_is_passed_over() {
     );
     match idle(&clone, 3) {
         Verdict::Idle(i) => assert_eq!(
-            (i.tasks.as_str(), i.next.join(" ")),
-            ("451 T6", "451 T7".to_owned())
+            (picked(&i), i.next.join(" ")),
+            ("451 T6".to_owned(), "451 T7".to_owned())
         ),
         other => panic!("{other:?}"),
     }
@@ -591,7 +302,7 @@ fn a_task_a_reviewer_note_holds_is_passed_over() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
-    let (_dir, clone) = world("pool-hold-ticked", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("pool-hold-ticked", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n  - [x] T4 done\n- [X] T9 done\n",
@@ -650,7 +361,7 @@ fn a_ticked_task_s_hold_is_lifted_at_the_next_ranking() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
-    let (_dir, clone) = world("stop-reads", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    let (_dir, clone) = world("stop-reads", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n",
@@ -673,7 +384,7 @@ fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
     // a `SCHED_OK` naming the pick passes it over
     let (v, lane, pool) = stop("451 T3 waits on its hand-in");
     assert!(
-        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T6"),
+        matches!(&v, Verdict::Idle(i) if picked(i) == "451 T6"),
         "{v:?}"
     );
     assert_eq!((lane, pool), (1, 1));
@@ -681,7 +392,7 @@ fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
     assert!(!common.join(crate::sched_pass::FILE).exists());
     let (v, lane, pool) = stop("");
     assert!(
-        matches!(&v, Verdict::Idle(i) if i.tasks == "451 T3"),
+        matches!(&v, Verdict::Idle(i) if picked(i) == "451 T3"),
         "{v:?}"
     );
     assert_eq!((lane, pool), (1, 1));
@@ -692,7 +403,7 @@ fn a_pool_idle_stop_parses_each_log_once_and_keeps_no_sched_ok() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn the_walk_names_the_first_pick_its_question_clears() {
-    let (_dir, clone) = world("walk", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    let (_dir, clone) = world("walk", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 open\n- [ ] T6 open\n",
@@ -708,7 +419,7 @@ fn the_walk_names_the_first_pick_its_question_clears() {
     };
     let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3"]));
     assert!(
-        matches!(&w.verdict, Verdict::Idle(i) if i.tasks == "451 T6"),
+        matches!(&w.verdict, Verdict::Idle(i) if picked(i) == "451 T6"),
         "{w:?}"
     );
     assert_eq!(
@@ -718,7 +429,7 @@ fn the_walk_names_the_first_pick_its_question_clears() {
     // every pick refused: the first named, its refusal the walk's
     let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3", "T6"]));
     assert!(
-        matches!(&w.verdict, Verdict::Idle(i) if i.tasks == "451 T3"),
+        matches!(&w.verdict, Verdict::Idle(i) if picked(i) == "451 T3"),
         "{w:?}"
     );
     assert_eq!(
@@ -726,7 +437,7 @@ fn the_walk_names_the_first_pick_its_question_clears() {
         (Vec::new(), Some("T3 refused".to_owned()))
     );
     // nothing to hand out: quiet, nothing asked
-    put(&clone.join("specs/451-x/queue.txt"), "");
+    put(&clone.join("specs/451-x/tasks.md"), "- [x] T3 landed\n");
     let w = idle_walk_in(&clone, 3, "", &read, refuse(&["T3"]));
     assert_eq!((w.verdict, w.refused), (Verdict::Quiet, None));
 }
@@ -750,7 +461,7 @@ fn the_walk_over_no_work_asks_nothing_and_names_no_pick() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
-    let (_dir, clone) = world("walk-light", "T3 fix files=a\nT6 fix files=b\n", POOL);
+    let (_dir, clone) = world("walk-light", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 [kind: local/tooling] code\n- [ ] T6 [kind: docs/tooling] a guide\n",
@@ -767,7 +478,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
         let walk = |v: Verdict| match v {
             Verdict::Idle(i) => {
                 let tree = i.tree.file_name().unwrap_or_default();
-                (i.tasks, tree.to_string_lossy().into_owned())
+                (picked(&i), tree.to_string_lossy().into_owned())
             }
             _ => (String::new(), String::new()),
         };
@@ -831,7 +542,7 @@ fn the_walk_fills_the_rust_set_and_the_light_set_apart() {
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
 fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
-    let (_dir, clone) = world("walk-light-repair", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("walk-light-repair", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 [kind: docs/tooling] a guide\n- [ ] T9 [kind: docs/tooling] a guide sent back\n",
@@ -851,7 +562,7 @@ fn a_light_task_s_owed_repair_is_walked_past_the_light_count() {
     let walk = || {
         let read = l7r_lane::lane_wake::Reading::new(common.clone());
         match runner_walk_in(&clone, (3, 1), &read, |_| None::<String>).verdict {
-            Verdict::Idle(i) => (i.tasks, i.tree.file_name().unwrap().to_owned()),
+            Verdict::Idle(i) => (picked(&i), i.tree.file_name().unwrap().to_owned()),
             _ => (String::new(), std::ffi::OsString::new()),
         }
     };

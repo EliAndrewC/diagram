@@ -33,26 +33,22 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
     (open, plan)
 }
 
-// The directories a ranking reads first: the queues', `queues`, and those of the record's features, the held trees and the pool's
+// The directories a ranking reads first: those of the record's features, the held trees and the pool's
 // hand-ins (`on_main::read_from` asks each hand-in's feature, a `git show` apiece outside this set).
 pub(super) fn first(
     clone: &Path,
-    queues: &[PathBuf],
     policy: &Policy,
     held: &[Tree],
     reads: &super::super::Reads,
 ) -> Vec<PathBuf> {
-    let mut out = queues.to_vec();
-    out.extend(
-        policy
-            .features
-            .keys()
-            .map(String::as_str)
-            .chain(held.iter().map(|t| t.feature.as_str()))
-            .chain(reads.hand_in_keys())
-            .filter_map(|k| dir_of(clone, k)),
-    );
-    out
+    policy
+        .features
+        .keys()
+        .map(String::as_str)
+        .chain(held.iter().map(|t| t.feature.as_str()))
+        .chain(reads.hand_in_keys())
+        .filter_map(|k| dir_of(clone, k))
+        .collect()
 }
 
 // The directories of the features `g` puts forward - unqueued, its unlisted and bugfix tasks', those owed their tick or

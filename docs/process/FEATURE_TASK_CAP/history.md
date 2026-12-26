@@ -73,3 +73,10 @@
 - **Rejected**: closing nothing: no tick and no hand-in follows, so a finished feature would stand open with nobody told.
 - **Taken**: `one_task_moved`, the close itself being `FEATURE_CLOSES_WITH_REPORT.last_task_moved_away`.
 - **Reopens**: a feature closed so that still had work to be filed in it.
+
+## Tasks moved one by one (2026-12-26, S1872)
+
+- **Weighed**: a group of tasks moved whole, against each task by itself.
+- **Rejected**: the group: only a line of a feature's `queue.txt` made one, and no code reads that file any more.
+- **Taken**: `successor_part_filled`: a successor is filled task by task, in the lane's order.
+- **Reopens**: two tasks that one builder must take together, split between two features by a move.

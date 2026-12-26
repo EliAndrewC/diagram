@@ -2,7 +2,7 @@
 // moved on `staging` alone (the clone's tree not there yet), moved in both - and is the same each time.
 
 use super::*;
-use crate::builder_queue::{facts, gm, readings, unlisted};
+use crate::builder_queue::{facts, readings, unlisted};
 use l7r_records::features::spec_dir;
 
 use crate::testkit::git;
@@ -36,12 +36,8 @@ fn answers(clone: &Path) -> Vec<String> {
     out.extend(r.passed.iter().map(|p| format!("passed {p:?}")));
     let closed = super::super::closed::passed(clone, &r);
     out.extend(closed.iter().map(|p| format!("closed {}", p.name)));
-    let queues = crate::builder_queue::queues(clone);
-    out.extend(
-        queues
-            .iter()
-            .map(|d| format!("queue {}", spec_dir::name(d))),
-    );
+    let walked = crate::builder_queue::unqueued::features(clone);
+    out.extend(walked.iter().map(|d| format!("walked {d}")));
     out.extend(
         unlisted(clone, &common, "461")
             .iter()
@@ -58,11 +54,6 @@ fn answers(clone: &Path) -> Vec<String> {
     }
     let index = crate::builder_queue::task_index::spec_facts(&all);
     out.push(format!("facts {index:?}"));
-    for e in crate::builder_queue::parse("T1 fix files=a waits=GM\nT2 fix files=a waits=GM:300#0\n")
-        .unwrap()
-    {
-        out.push(format!("gm {:?}", gm::asked(clone, "470", &e)));
-    }
     out.push(format!("for the GM {:?}", readings::ready_for_gm(clone)));
     out.push(format!("held {:?}", readings::holds::held(clone, "470-gm")));
     let start = crate::builder_queue::staging_start::staging_start(clone, "461", &["T81".into()]);
@@ -106,10 +97,7 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
         let today = answers(&clone);
         for holds in [
             "closed 469 T3",
-            "queue 461-landing-lane",
-            "queue 462-efficiency-backlog",
-            "gm Some(\"470#0\")",
-            "gm Some(\"300#0\")",
+            "walked 462-efficiency-backlog",
             "held Some(\"ask:set-down-470-x\")",
         ] {
             assert!(today.iter().any(|a| a == holds), "{holds}: {today:#?}");

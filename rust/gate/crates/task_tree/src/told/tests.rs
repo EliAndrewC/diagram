@@ -91,11 +91,11 @@ ls-tree -z --full-tree origin/main specs/
 ls-tree -z --full-tree refs/heads/staging specs/
 ls-tree -z --full-tree origin/main specs/ specs/9001-x/ specs/closed/features/
 ls-tree @ specs/
-blame --line-porcelain -- specs/9001-x/queue.txt
+blame --line-porcelain -- specs/9001-x/notes.txt
 blame --line-porcelain -- specs/9001-x/tasks.md
 grep -I -F held~for refs/heads/staging -- docs/process
 grep -I -F no~such~words HEAD -- docs/process
-grep -I -F ~crates= origin/main -- :(glob)specs/**/queue.txt
+grep -I -F ~crates= origin/main -- :(glob)specs/**/notes.txt
 config --local --get feature.manyFiles
 hash-object -- scripts/n.py";
 
@@ -168,7 +168,7 @@ impl Asked {
     }
 }
 
-// A feature filed onto `staging` alone with a setting and a ref of its own; then a queue staged, committed and changed.
+// A feature filed onto `staging` alone with a setting and a ref of its own; then a file of notes staged, committed and changed.
 fn filed(a: &mut Asked, root: &Path) {
     a.all(root, "");
     put(root, "specs/9002-y/tasks.md", "- [ ] T01 filed\n");
@@ -187,11 +187,11 @@ fn filed(a: &mut Asked, root: &Path) {
     let before = git(root, &["rev-parse", "HEAD~1"]);
     a.then(root, &format!("reset -q --hard {before}"));
     assert!(!root.join("specs/9002-y").exists());
-    put(root, "specs/9001-x/queue.txt", "T01 fix files=-\n");
-    a.then(root, "add specs/9001-x/queue.txt");
-    a.all(root, "commit -q -m queue");
+    put(root, "specs/9001-x/notes.txt", "T01 fix files=-\n");
+    a.then(root, "add specs/9001-x/notes.txt");
+    a.all(root, "commit -q -m notes");
     let two = "T01 fix files=-\nT02 fix files=-\n";
-    put(root, "specs/9001-x/queue.txt", two);
+    put(root, "specs/9001-x/notes.txt", two);
     put(root, "scripts/new.py", "n\n");
     std::fs::remove_file(root.join("scripts/a.py")).unwrap();
     a.all(root, &format!("update-ref refs/heads/develop {before}"));
@@ -676,7 +676,7 @@ fn briefed(a: &mut Asked, root: &Path) {
     put(&dir, "docs/process/X_Y/why.md", "X_Y and X_Y\n\nno more\n");
     put(
         &dir,
-        "specs/9001-x/queue.txt",
+        "specs/9001-x/notes.txt",
         "T01 files=rust/x/src/cites.rs\n",
     );
     put(
@@ -697,14 +697,14 @@ fn briefed(a: &mut Asked, root: &Path) {
     let one = git(&dir, &["rev-parse", "HEAD"]);
     // a merge whose two sides each moved them
     a.steps(&dir, &format!("checkout -q --detach {start}"));
-    put(&dir, "specs/9002-y/queue.txt", "T50 X_Y\n");
+    put(&dir, "specs/9002-y/notes.txt", "T50 X_Y\n");
     a.steps(&dir, "add -A\ncommit -qm beside");
     a.steps(&dir, &format!("merge -q --no-edit {one}"));
     let asks = r"log --format=%H%x09%s -G ^-~\[.\]~T50~ @ -- specs/open/features/9003-z/tasks.md specs/none
         log --format=%H%x09%s -G ^T[05] SINCE..HEAD -- specs
         log --format=%H -SX_Y HEAD -- docs/process/X_Y/why.md
-        log --format=%H -SX_Y HEAD -- :(glob)specs/*/queue.txt :(glob)specs/open/features/*/queue.txt
-        log --format=%H -Srust/x/src/cites.rs HEAD -- :(glob)specs/*/queue.txt
+        log --format=%H -SX_Y HEAD -- :(glob)specs/*/notes.txt :(glob)specs/open/features/*/notes.txt
+        log --format=%H -Srust/x/src/cites.rs HEAD -- :(glob)specs/*/notes.txt
         log --format=%H -Snowhere HEAD -- specs
         grep -l -F T50 HEAD -- :(glob)specs/*/tasks.md :(glob)specs/open/features/*/tasks.md
         grep -l -F T50 HEAD -- :(glob)specs/*/tasks.md

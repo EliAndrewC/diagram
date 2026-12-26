@@ -27,7 +27,7 @@ use l7r_records::features::{moved, review_record, shelf, state, task_file, task_
 use l7r_text::names::STANDALONE;
 use serde_json::{json, Value};
 
-use super::{block_sha, held, is_of, number, queue_entries, Settings, MAP};
+use super::{block_sha, held, is_of, number, Settings, MAP};
 use crate::tick::repo_root;
 use crate::{now_secs, reply, utc_text, write_file, Reply};
 
@@ -165,62 +165,6 @@ impl Turning<'_> {
     }
 }
 
-// What a queue entry says that a task's header has a field for: its waits as whole ids, and its files.
-#[derive(Debug, Default, Clone, PartialEq, Eq)]
-struct Said {
-    waits: Vec<String>,
-    files: Vec<String>,
-}
-
-// The queue entry `line` of the feature numbered `number` without what its tasks' headers take, and that; its place, its kind and its note
-// stay, and so does a wait in no task's form.
-fn unfielded(line: &str, number: &str) -> (String, Said) {
-    let (head, note) = line.split_at(line.find(" note=").unwrap_or(line.len()));
-    let (mut said, mut words) = (Said::default(), Vec::new());
-    for word in head.split(' ') {
-        if let Some(files) = word.strip_prefix("files=") {
-            let files = files.split(',').filter(|f| !matches!(*f, "" | "-"));
-            said.files.extend(files.map(str::to_owned));
-            words.push("files=-".to_owned());
-        } else if let Some(waits) = word.strip_prefix("waits=") {
-            let mut left = Vec::new();
-            for wait in waits.split(',') {
-                let (f, id) = wait.split_once(':').unwrap_or((number, wait));
-                let whole = format!("F{f}.{id}");
-                match [wait.to_owned(), whole]
-                    .into_iter()
-                    .find(|w| lookup::is_task_id(w))
-                {
-                    Some(id) => said.waits.push(id),
-                    None => left.push(wait),
-                }
-            }
-            if !left.is_empty() {
-                words.push(format!("waits={}", left.join(",")));
-            }
-        } else {
-            words.push(word.to_owned());
-        }
-    }
-    (words.join(" ") + note, said)
-}
-
-// The queue of the feature at `d` left with its places ([`unfielded`]), and what each task's header takes of it, by the ids' keys.
-fn unqueued(d: &Path) -> Result<BTreeMap<String, Said>, String> {
-    let path = d.join("queue.txt");
-    let was = std::fs::read_to_string(&path).unwrap_or_default();
-    let (mut now, mut out) = (was.clone(), BTreeMap::new());
-    for (line, tasks) in queue_entries(d) {
-        let (left, said) = unfielded(&line, &number(d));
-        now = now.replacen(&line, &left, 1);
-        out.extend(tasks.iter().map(|t| (id_key(t), said.clone())));
-    }
-    if now != was {
-        write_file(&path, now.as_bytes())?;
-    }
-    Ok(out)
-}
-
 // The parts of the lists of the feature at `d` removed: a part's name opens with a digit, a task's own file's with a letter.
 fn unparted(d: &Path) -> Result<(), String> {
     for folder in [tasks_parts::DIR, plan_parts::DIR] {
@@ -239,7 +183,7 @@ fn unparted(d: &Path) -> Result<(), String> {
 }
 
 // The open feature `d`'s lists taken apart: each task's line and plan section as its file, what is no task put back in `tasks.md` and
-// `plan.md`, the parts removed, its queue entries left with their places, and each review under the digest its text has now.
+// `plan.md`, the parts removed, and each review under the digest its text has now.
 fn turn(d: &Path, with: &Turning, stops: &mut Vec<String>) -> Result<(), String> {
     let was = plan_parts::full(d);
     let plan = Series {
@@ -253,7 +197,6 @@ fn turn(d: &Path, with: &Turning, stops: &mut Vec<String>) -> Result<(), String>
     let mut ids: Vec<String> = found.tasks.iter().map(|t| t.id.clone()).collect();
     ids.extend(own.iter().map(|f| task_view::own_id(f).to_owned()));
     ids.extend(done.lines().filter_map(line_id).map(str::to_owned));
-    let queued = unqueued(d)?;
     unparted(d)?;
     // each line as it was, whose paths and tags its signs and the overlap rule read
     let line_of = |l| Some((id_key(line_id(l)?), l));
@@ -269,7 +212,7 @@ fn turn(d: &Path, with: &Turning, stops: &mut Vec<String>) -> Result<(), String>
             continue;
         }
         let line = lines.get(&key).copied().unwrap_or_default();
-        filed(d, (task, line, queued.get(&key)), &ids, with, stops)?;
+        filed(d, (task, line), &ids, with, stops)?;
     }
     labeled(d, &own, with, stops)?;
     for (file, rest) in [
@@ -317,26 +260,23 @@ fn labeled(
     Ok(())
 }
 
-// One task of the feature at `d` written as its file: `task` as the lists have it, its box line as it was, and what its queue entry said.
+// One task of the feature at `d` written as its file: `task` as the lists have it, its box line as it was.
 fn filed(
     d: &Path,
-    (task, line, queued): (&Listed, &str, Option<&Said>),
+    (task, line): (&Listed, &str),
     ids: &[String],
     with: &Turning,
     stops: &mut Vec<String>,
 ) -> Result<(), String> {
     let num = number(d);
     let mut file = turned(&num, task, ids);
-    let said = queued.cloned().unwrap_or_default();
-    for paths in [&named_in(line, &with.crates), &said.files] {
-        let paths = paths.iter().map(|p| with.numbered(p));
-        // a list of features cut short in the prose (`specs/492-, 493- and 494-`) leaves a word that names no file
-        let paths: Vec<String> = paths
-            .filter(|p| !(p.starts_with("specs/") && p.ends_with('-')))
-            .collect();
-        file.list("touches", &paths);
-    }
-    file.list("waits-on", &said.waits);
+    // a list of features cut short in the prose (`specs/492-, 493- and 494-`) leaves a word that names no file
+    let paths: Vec<String> = named_in(line, &with.crates)
+        .iter()
+        .map(|p| with.numbered(p))
+        .filter(|p| !(p.starts_with("specs/") && p.ends_with('-')))
+        .collect();
+    file.list("touches", &paths);
     let mut dir = d.join(tasks_parts::DIR);
     if file.open {
         let work = with.work_type(&format!("{num} {}", task.id), line, stops);

@@ -3,7 +3,7 @@
 use super::{ask, common_of, queued};
 
 // A task whose hand-in is already on origin/main, its box open, is passed over and listed apart as owed its tick.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
@@ -34,7 +34,7 @@ fn a_task_whose_hand_in_is_on_origin_main_is_listed_as_owed_its_tick() {
 
 // A task whose hand-in is on staging and not on origin/main, its box still open, is passed over and listed apart, owed its promotion;
 // once develop holds it, its box still open, it is owed its tick.
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
+// Asserts POOL_TREES_KEPT_BUSY.next_named.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_tick() {

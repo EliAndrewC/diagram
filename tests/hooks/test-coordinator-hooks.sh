@@ -91,8 +91,8 @@ echo "4b. COORDINATOR_ONLY_ORCHESTRATES.other_writes ANY OTHER FILE OF THE CLONE
 check "Write of a docs/process/audits entry"      blocked "$(edit_ev "$C/docs/process/audits/lane-end-carry-tries.md" Write)" 'make builder-brief T=<task> F=<feature> KIND=fix'
 check "Edit of plan-done.md"             blocked "$(edit_ev "$C/specs/461-lane/plan-done.md")" 'BLOCKED: specs/461-lane/plan-done.md - a generated file, so not the session'"'"'s small doc edit.'
 check "Edit of the Makefile"             blocked "$(edit_ev "$C/Makefile")" 'a sync merge, a stale done ref.'
-check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'a feature'"'"'s tasks.md, request.md and queue.txt, docs/process/reviewer-notes.md, docs/process/coverage.jsonl, docs/process/coverage-rulings.jsonl, docs/records/review-ledger/, docs/settings/status-line.jinja, a conversion'"'"'s citation-trials figures and a small Edit of a .md doc'
-check "483 T64 the session's queue.txt, its own record"   ok "$(edit_ev "$C/specs/449-rust-codebase/queue.txt")"
+check "the refusal names the kept files" blocked "$(edit_ev "$C/.gitignore")" 'a feature'"'"'s tasks.md and request.md, docs/process/reviewer-notes.md, docs/process/coverage.jsonl, docs/process/coverage-rulings.jsonl, docs/records/review-ledger/, docs/settings/status-line.jinja, a conversion'"'"'s citation-trials figures and a small Edit of a .md doc'
+check "S1872 a queue.txt, which nothing reads" blocked "$(edit_ev "$C/specs/449-rust-codebase/queue.txt")" "tasks.md and request.md"
 check "483 T64 a conversion's run figures, the session's"  ok "$(edit_ev "$C/docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md" Write)"
 check "502 T02 the status line's format, the session's to edit" ok "$(edit_ev "$C/docs/settings/status-line.jinja" Write)"
 check "a shell append to another note"   blocked "$(bash_ev 'echo note >> specs/449-rust-codebase/port-talk-handoff.md')" 'BLOCKED: specs/449-rust-codebase/port-talk-handoff.md - a shell write'

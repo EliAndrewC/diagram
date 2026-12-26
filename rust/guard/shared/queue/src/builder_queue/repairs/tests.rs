@@ -1,6 +1,6 @@
 // The repair entries the queue offers: offered only once an `eject` line names one, its changes those lines', closed by a done line's
 // `repair_of` or a later hand-in of its task, passed over in flight, an `integrate` one briefed as a fix, and offered by the
-// idle rule before a READY queue entry.
+// idle rule before an open task.
 
 use std::path::{Path, PathBuf};
 
@@ -459,33 +459,32 @@ fn an_integrate_entry_is_briefed_as_a_fix_with_its_log_and_its_conflicting_files
     assert_eq!(carry.read(), "the carry's log /l/9-carry-abc.log");
 }
 
-// The coordinator's tree of a develop branch layout whose pool has one free tree (`.worktrees/b1`), a queue with a READY entry,
-// and the lane's repair entries; answered with the common directory.
-pub(super) fn coordinator_with_queue(tag: &str) -> (TempDir, PathBuf, PathBuf) {
+// The coordinator's tree of a develop branch layout whose pool has one free tree (`.worktrees/b1`), an open feature with one
+// open task, and the lane's repair entries; answered with the common directory.
+pub(super) fn coordinator_with_task(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, common) = world(tag);
     let coord = coordinator(&common);
     l7r_os::testkit::worktree(&common, &coord, "coordinator");
     put(&coord.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
     put(
-        &coord.join("specs/451-x/queue.txt"),
-        "T3 fix crates=rust/guard files=-\n",
+        &coord.join("specs/451-x/spec.md"),
+        crate::testkit::OPEN_SPEC,
     );
     std::fs::create_dir_all(common.parent().unwrap().join(".worktrees/b1")).unwrap();
     registry(&common, &["b1"]);
-    // no `.git` repository is needed for the queue: the done refs read as none
+    // no `.git` repository is needed: the done refs read as none
     (dir, coord, common)
 }
 
 #[test]
-// An owed repair ranks first of all, over another feature's READY entry.
+// An owed repair ranks first of all, over another feature's open task.
 fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
-    let (_dir, clone, common) = coordinator_with_queue("idle");
-    // two `share` features: 461's owed repair stands before 451's READY entry, though 451 is first by name
+    let (_dir, clone, common) = coordinator_with_task("idle");
+    // two `share` features: 461's owed repair stands before 451's open task, though 451 is first by name
     let want = Idle {
         tree: common.parent().unwrap().join(".worktrees/b1"),
         tasks: "461 T13 (repair r1), a FRESH builder".to_owned(),
         command: "make builder-brief T=T13 F=461 KIND=fix CRATE=\"rust/gate/crates/land rust/a rust/b rust/c\" REPAIR=r1".to_owned(),
-        flag: String::new(),
         why: "an owed repair (r1) first of all, then share".to_owned(),
         unlisted: Vec::new(),
         next: ["461 T14", "461 T16", "451 T3"].map(str::to_owned).to_vec(),
@@ -503,8 +502,8 @@ fn a_free_tree_is_idle_over_an_open_repair_where_the_policy_ranks_it() {
     l7r_lane::pool_hold::set(&common, &["461 T13".to_owned()], "the GM's go", "t").unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Idle(want.clone()));
     assert_eq!(l7r_lane::pool_hold::clear(&common, &[]), ["461 T13"]);
-    // with no queue entry READY, the repair still
-    std::fs::remove_file(clone.join("specs/451-x/queue.txt")).unwrap();
+    // with no task open, the repair still
+    put(&clone.join("specs/451-x/tasks.md"), "- [x] T3 landed\n");
     let want = Idle {
         next: ["461 T14", "461 T16"].map(str::to_owned).to_vec(),
         ..want

@@ -1,4 +1,4 @@
-// `make builder-done ... WAITS="T<n>"` ends a task that must wait on another from its builder's own tree: the wait on its queue line on
+// `make builder-done ... WAITS="T<n>"` ends a task that must wait on another from its builder's own tree: the wait in its own file on
 // `staging`, its work kept, its tree freed; and every refusal and lost swap leaves the tree held with its work as it stood.
 
 use std::cell::Cell;

@@ -39,7 +39,7 @@ pub const STAGING: &str = "refs/heads/staging";
 
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start
 // Why a handout of `tasks` starts at `staging`'s tip (the module's doc): the rule the ranking asks too, a brief's `WAITS=` read
-// beside a queue entry's `waits=`.
+// with it.
 pub use l7r_queue::builder_queue::staging_start::staging_start_waiting;
 
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.staging_start

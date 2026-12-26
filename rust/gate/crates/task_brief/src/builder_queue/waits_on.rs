@@ -5,7 +5,7 @@
 use l7r_records::features::{task_file, task_view};
 use l7r_text::names::STANDALONE;
 
-use super::{boxes, dir_of, under, waits};
+use super::{boxes, dir_of, waits};
 use crate::builder_tree::{feature_key, Pool};
 
 // The field of a task's file that names what it waits on.
@@ -32,7 +32,7 @@ pub fn written(
     let on = asked(key, tasks, on)?;
     let dir = dir_of(p, key)?;
     let (open, done) = boxes(p, &dir);
-    if let Some(why) = waits::refused(p, key, (&open, &done), &under(p, &dir), &on) {
+    if let Some(why) = waits::refused(p, key, (&open, &done), &waits::list_of(p, &dir), &on) {
         return Err(why);
     }
     let spec = l7r_gate_task_base::feature_path_at(&p.clone, rev, key)
@@ -77,7 +77,7 @@ fn reference(p: &Pool, key: &str, w: &str) -> String {
 fn asked(key: &str, tasks: &[String], on: &str) -> Result<Vec<String>, String> {
     let mut out: Vec<String> = Vec::new();
     for w in on.split([' ', ',']).filter(|w| !w.is_empty()) {
-        let (f, t) = match l7r_lane::queue_line::qualified(w) {
+        let (f, t) = match l7r_lane::piece::qualified(w) {
             Some((f, t)) => (feature_key(f), t),
             None => (key.to_owned(), w),
         };

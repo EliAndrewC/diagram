@@ -1,6 +1,6 @@
 # `task_brief`: a builder briefed, picked and handed in
 
-A file's head comment says how it works and why. The rules both sides share - the scheduling policy, the queue's format, the hold and the run
+A file's head comment says how it works and why. The rules both sides share - the scheduling policy, the hold and the run
 list on disk - are the guard's: `rust/guard/shared/queue/` and `rust/guard/shared/lane/src/pool_hold/`. Under `src/`:
 
 | open | for |

@@ -87,7 +87,7 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
         "docs/process/NO_POLLING/assessments/2026-12-15/run.json",
         "docs/records/guard-messages.tsv",
         "docs/records/deferred-reviews.jsonl",
-        "specs/495-x/queue.txt",
+        "specs/495-x/notes.txt",
         // a page, and what a command printed or a change saved beside a record
         "docs/generated/make-targets.html",
         "docs/records/measurements/2026-12-01/levers/run.out",

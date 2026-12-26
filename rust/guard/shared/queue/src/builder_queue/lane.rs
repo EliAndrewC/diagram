@@ -1,17 +1,12 @@
-// A LANE CONDITION AS A WAIT THE TOOL CHECKS: a task can wait on a clean lane batch, which neither `waits=T<n>` nor `waits=session`
-// checks, and a word only an edit ends would hold it past the landing. `waits=lane:<id>` names a batch of the lane's log (`lane-114`)
-// or a repair entry (`r164`), read as the batch its line in `l7r-lane/repairs.jsonl` names. The entry WAITS while that batch's state
+// A LANE CONDITION AS A HOLD'S END: `make pool-hold ON=lane:<id>` names a batch of the lane's log (`lane-114`) or a repair entry
+// (`r164`), read as the batch its line in `l7r-lane/repairs.jsonl` names. The hold stands while that batch's state
 // ([`l7r_lane::lane_log::state_of`]) is anything but `landed` - `stopped` too, which a resume reopens - and ends ON ITS OWN when the
-// batch lands. An id the log names no such batch for (a typo, or a repair of a check-tier snapshot, `check-<n>`, which forms no
-// batch) holds NOTHING, as an unasked GM wait does: READY and flagged ([`flag`]).
+// batch lands. An id the log names no such batch for (a typo, or a repair of a check-tier snapshot, `check-<n>`, which forms no batch)
+// holds NOTHING.
 
 use serde_json::Value;
-use std::collections::BTreeMap;
-use std::fmt::Write as _;
 
 use l7r_lane::lane_log::{Batch, BatchState};
-
-use super::{Entry, Facts};
 
 // What a lane wait's id resolves to: the batch, and its state; none where the log names no such batch.
 pub type Resolved = Option<(String, BatchState)>;
@@ -28,43 +23,4 @@ pub fn resolve(id: &str, batches: &[Batch], repairs: &[Value]) -> Resolved {
         .unwrap_or(id);
     let b = batches.iter().rev().find(|b| b.id == batch)?;
     Some((b.id.clone(), b.state.clone()))
-}
-
-// [`resolve`] for each lane wait of `entries`, by its id: what [`super::board`] fills [`Facts::lane`] with. The repairs' file is
-// read, and the lane's batches formed ([`super::facts::Reads::batches`], once a ranking), only where an entry waits on the lane.
-#[must_use]
-pub fn all(reads: &super::facts::Reads, entries: &[Entry]) -> BTreeMap<String, Resolved> {
-    let ids: Vec<&String> = entries.iter().flat_map(|e| &e.lane).collect();
-    if ids.is_empty() {
-        return BTreeMap::new();
-    }
-    let repairs = l7r_lane::lane_log::write::repairs(&reads.common);
-    let batches = reads.batches();
-    ids.into_iter()
-        .map(|id| (id.clone(), resolve(id, batches, &repairs)))
-        .collect()
-}
-
-// What entry `e`'s lane waits hold it on: each batch not landed, named with its state (`the lane (repair r164's batch lane-114
-// gating 2)`); nothing for one landed or one [`Facts::lane`] finds no batch for; `the lane (<id>)` where it was not read (facts
-// made by hand).
-#[must_use]
-pub fn waits(e: &Entry, f: &Facts) -> Vec<String> {
-    let on = |id: &String| match f.lane.get(id) {
-        None => Some(format!("the lane ({id})")),
-        Some(None | Some((_, BatchState::Landed))) => None,
-        Some(Some((b, s))) if b == id => Some(format!("the lane (batch {b} {s})")),
-        Some(Some((b, s))) => Some(format!("the lane (repair {id}'s batch {b} {s})")),
-    };
-    e.lane.iter().filter_map(on).collect()
-}
-
-// The flag on each lane wait of `e` that [`Facts::lane`] finds no batch for, `pad` before it; nothing otherwise.
-#[must_use]
-pub fn flag(e: &Entry, f: &Facts, pad: &str) -> String {
-    let unknown = e.lane.iter().filter(|id| f.lane.get(*id) == Some(&None));
-    unknown.fold(String::new(), |mut out, id| {
-        let _ = writeln!(out, "{pad}FLAG: {} waits=lane:{id} but the lane's log names no such batch or repair, so it is READY. Drop the word; to hold it on a batch (lane-<n>) or a repair (r<n>) of make lane: make pool-hold TASKS= ON=lane:<id> REASON=", e.name());
-        out
-    })
 }

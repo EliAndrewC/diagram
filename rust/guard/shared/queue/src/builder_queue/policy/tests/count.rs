@@ -45,7 +45,7 @@ fn a_ranking_keeps_the_count_but_not_over_a_run_list() {
     let (_dir, clone) = handed_in("count-ranked", "- [ ] T01 first\n", &[]);
     let common = clone.join(".git");
     let rank = || {
-        crate::builder_queue::policy::kept::ranked(&clone, &Reading::new(common.clone()));
+        let _ = crate::builder_queue::policy::kept::ranked(&clone, &Reading::new(common.clone()));
         std::fs::read_to_string(common.join(FILE)).ok()
     };
     let kept = rank().unwrap();

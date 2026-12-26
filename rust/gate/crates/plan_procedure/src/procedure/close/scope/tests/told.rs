@@ -3,17 +3,16 @@
 use super::super::{Work, BASELINE};
 use super::{commit, git, repo, section};
 
-// The conversion of `X_Y` from HEAD to `now`, `listed` its queue entry's files.
-fn work<'a>(listed: &'a [String], now: &'a str) -> Work<'a> {
+// The conversion of `X_Y` from HEAD to `now`.
+fn work(now: &str) -> Work<'_> {
     Work {
         revs: ("HEAD", now),
         ident: "X_Y",
         feature: "375-x",
-        listed,
     }
 }
 
-// The tree's citing files are searched only for a change they alone can place: none for one its path, the queue's `files=` or its own
+// The tree's citing files are searched only for a change they alone can place: none for one its path or its own
 // citation places, a successor's record and another ident's `refs.json` among them, and none for a page of prose with no line of the
 // ident's, which no search could place. A citing file's test names no ident, so it is placed by the search, and stays in scope.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
@@ -27,18 +26,16 @@ fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
             ("rust/a.rs", "// PROCESS: `X_Y`\n"),
             ("rust/a/tests.rs", "// a\n"),
             ("rust/b/tests.rs", "// Asserts X_Y.one.\n// a\n"),
-            ("rust/listed.rs", "// a\n"),
             ("rust/other.rs", "// a\n"),
             ("docs/prose.md", "a\n"),
             ("docs/cited.md", "<!-- PROCESS: X_Y -->\n"),
             (BASELINE, "{}\n"),
         ],
     );
-    let listed = ["rust/listed.rs".to_owned()];
     let next = ["376-y".to_owned()];
     let told = |path: &str| {
         let diff = section(path, &["// b"], &["// a"]);
-        work(&listed, "HEAD").told(&root, &diff, &next)
+        work("HEAD").told(&root, &diff, &next)
     };
     for path in [
         "docs/process/X_Y/why.md",
@@ -47,7 +44,6 @@ fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
         "specs/375-x/tasks.md",
         "specs/376-y/plan.md",
         "rust/a.rs",
-        "rust/listed.rs",
         "docs/prose.md",
         "docs/gone.md",
     ] {
@@ -65,7 +61,7 @@ fn a_change_told_by_its_own_paths_and_citations_searches_no_tree() {
         git(&root, &["add", "-A"]);
         let now = git(&root, &["write-tree"]);
         git(&root, &["reset", "-q", "--hard"]);
-        let refused = work(&listed, now.trim()).refused(&root, None, false);
+        let refused = work(now.trim()).refused(&root, None, false);
         refused.unwrap().len()
     };
     assert_eq!(out("rust/a/tests.rs", "// b\n"), 0);

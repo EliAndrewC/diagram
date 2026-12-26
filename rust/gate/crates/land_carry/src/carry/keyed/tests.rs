@@ -9,7 +9,6 @@ const MESSAGES: &str = "docs/records/guard-messages.tsv";
 const VARIANTS: &str = "research/assets/glossary-variants.txt";
 const GLOSSARY: &str = "l7r/diagram/interactive/assets/glossary.json";
 const LOCK: &str = "rust/Cargo.lock";
-const QUEUE: &str = "specs/open/features/493-x/queue.txt";
 
 fn done(path: &str, sides: [&str; 3]) -> Result<String, String> {
     merged(path, sides).unwrap()
@@ -27,12 +26,12 @@ fn words(w: &[&str]) -> Vec<String> {
 #[test]
 fn a_file_is_of_its_kind_and_no_other_is_merged_by_key() {
     assert_eq!(kind(MESSAGES), Some(Kind::Rows { heading: true }));
-    assert_eq!(kind("specs/queue.txt/notes.md"), None);
+    assert_eq!(kind("specs/task-map.tsv/notes.md"), None);
     for folder in ["l7r/diagram", "map-data"] {
         let glossary = format!("{folder}/interactive/assets/glossary.json");
         assert_eq!(kind(&glossary), Some(Kind::Object), "{glossary}");
     }
-    assert_eq!(merged("queue.txt", ["", "", ""]), None);
+    assert_eq!(merged("task-map.tsv", ["", "", ""]), None);
 }
 
 // Both claims' indexes go by the claims' own rule, and a store alone is both sides' entries. B6's shape: two sides each add a block at a
@@ -145,38 +144,41 @@ fn a_locks_packages_are_merged_in_cargos_order() {
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
-fn a_queues_entries_keep_their_order_and_both_sides_additions() {
-    let base = "# the queue\nT1 fix\nT2 fix\nT3 fix\n";
-    let ours = "# the queue\nT2 fix\nT3 fix\nT4 fix\n";
-    let theirs = "# the queue\nT1 fix\nT2 fix waits=T1\nT3 fix\nT5 fix\nT6 fix\n";
-    let both = "# the queue\nT2 fix waits=T1\nT3 fix\nT4 fix\nT5 fix\nT6 fix\n";
-    assert_eq!(done(QUEUE, [base, ours, theirs]), Ok(both.to_owned()));
+fn a_map_s_lines_keep_their_order_and_both_sides_additions() {
+    let base = "T1\tfix\nT2\tfix\nT3\tfix\n";
+    let ours = "T2\tfix\nT3\tfix\nT4\tfix\n";
+    let theirs = "T1\tfix\nT2\tfix moved\nT3\tfix\nT5\tfix\nT6\tfix\n";
+    let both = "T2\tfix moved\nT3\tfix\nT4\tfix\nT5\tfix\nT6\tfix\n";
+    assert_eq!(done(MAP, [base, ours, theirs]), Ok(both.to_owned()));
     // an entry both added alike stands once; one put first stays first; one after a line ours dropped keeps its place
-    let same = done(QUEUE, ["T1 a\n", "T1 a\nT2 b\n", "T0 z\nT1 a\nT2 b\n"]);
-    assert_eq!(same, Ok("T0 z\nT1 a\nT2 b\n".to_owned()));
-    let gone = done(QUEUE, ["T1 a\nT2 b\n", "T2 b\n", "T1 a\nT3 c\nT2 b\n"]);
-    assert_eq!(gone, Ok("T3 c\nT2 b\n".to_owned()));
+    let same = done(MAP, ["T1\ta\n", "T1\ta\nT2\tb\n", "T0 z\nT1\ta\nT2\tb\n"]);
+    assert_eq!(same, Ok("T0 z\nT1\ta\nT2\tb\n".to_owned()));
+    let gone = done(MAP, ["T1\ta\nT2\tb\n", "T2\tb\n", "T1\ta\nT3\tc\nT2\tb\n"]);
+    assert_eq!(gone, Ok("T3\tc\nT2\tb\n".to_owned()));
 }
 
 // Catches a stop where one side alone put its entries in another order, or that order lost.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn an_order_one_side_changed_is_taken_with_the_other_sides_additions() {
-    let (base, moved) = ("T1 a\nT2 b\n", "T2 b\nT1 a\n");
-    let grown = "T1 a\nT4 d\nT2 b\nT3 c\n";
-    let both = Ok("T2 b\nT3 c\nT1 a\nT4 d\n".to_owned());
-    assert_eq!(done(QUEUE, [base, moved, grown]), both);
-    assert_eq!(done(QUEUE, [base, grown, moved]), both);
-    assert_eq!(done(QUEUE, [base, moved, moved]), Ok(moved.to_owned()));
+    let (base, moved) = ("T1\ta\nT2\tb\n", "T2\tb\nT1\ta\n");
+    let grown = "T1\ta\nT4\td\nT2\tb\nT3\tc\n";
+    let both = Ok("T2\tb\nT3\tc\nT1\ta\nT4\td\n".to_owned());
+    assert_eq!(done(MAP, [base, moved, grown]), both);
+    assert_eq!(done(MAP, [base, grown, moved]), both);
+    assert_eq!(done(MAP, [base, moved, moved]), Ok(moved.to_owned()));
 }
 
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
 fn an_entry_both_changed_and_two_new_orders_stop() {
-    let said = done(QUEUE, ["T1 a\n", "T1 b\n", "T1 c\n"]);
+    let said = done(MAP, ["T1\ta\n", "T1\tb\n", "T1\tc\n"]);
     assert_eq!(said, differ("T1"));
-    let three = "T1 a\nT2 b\nT3 c\n";
-    let moved = done(QUEUE, [three, "T2 b\nT1 a\nT3 c\n", "T3 c\nT1 a\nT2 b\n"]);
+    let three = "T1\ta\nT2\tb\nT3\tc\n";
+    let moved = done(
+        MAP,
+        [three, "T2\tb\nT1\ta\nT3\tc\n", "T3\tc\nT1\ta\nT2\tb\n"],
+    );
     let why = "the two sides put the entries in two orders";
     assert_eq!(moved, Err(why.to_owned()));
     // the map's key is its first column whole, the feature and the task: two tasks of one feature are no one entry
@@ -204,10 +206,10 @@ fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
             std::fs::read_to_string(&files[1]).unwrap(),
         )
     };
-    let clean = run(QUEUE, ["", "T1 a\n", "T2 b\n"]);
-    assert_eq!(clean, (0, String::new(), "T1 a\nT2 b\n".to_owned()));
-    let (code, said, left) = run(QUEUE, ["T1 a\n", "T1 b\n", "T1 c\n"]);
-    assert_eq!((code, &*left), (1, "T1 b\n"));
+    let clean = run(MAP, ["", "T1\ta\n", "T2\tb\n"]);
+    assert_eq!(clean, (0, String::new(), "T1\ta\nT2\tb\n".to_owned()));
+    let (code, said, left) = run(MAP, ["T1\ta\n", "T1\tb\n", "T1\tc\n"]);
+    assert_eq!((code, &*left), (1, "T1\tb\n"));
     let why =
         "is left unmerged, our side's text in it - both sides changed a record differently: T1.";
     assert!(said.contains(why), "{said}");
@@ -217,7 +219,7 @@ fn the_driver_writes_the_merge_and_leaves_ours_where_it_stops() {
     let why = "notes.txt is no file merged by key";
     assert!(said.contains(why), "{said}");
     assert_eq!(driver(&words(&["o"])).code, 2);
-    let missing = driver(&words(&[&at("none"), &at("a"), &at("b"), QUEUE]));
+    let missing = driver(&words(&[&at("none"), &at("a"), &at("b"), MAP]));
     assert_eq!(missing.code, 1);
 }
 

@@ -4,7 +4,7 @@
 // Rust builder's tree, started at `staging`'s tip, builds it; a light builder's compiles nothing, and has the source of a command alone.
 // The ranking (`policy::unpromoted`) and `make builder-brief` pass such a task over until the build holds the hand-in it waited for.
 //
-// WHAT IT WAITS ON is what its header, its line's `(waits: ...)`, its queue entry's `waits=` or its brief's `WAITS=` says, and a make target its
+// WHAT IT WAITS ON is what its header, its line's `(waits: ...)` or its brief's `WAITS=` says, and a make target its
 // line names that `staging` alone holds. A task merely named in its title is no wait, and a hand-in that changed no tool holds nothing.
 //
 // NEVER HELD: `[blocking]` work, which mends what `staging` holds, and a lane repair (its callers ask for none): the promotion that ends
@@ -18,7 +18,7 @@ use l7r_records::features::task_view;
 use super::facts::git_ok;
 use super::light::Lights;
 use super::policy::unpromoted::Staged;
-use super::staging_start::{entry_of, named_tasks, now, subject_tasks, DEVELOP, STAGING};
+use super::staging_start::{named_tasks, now, subject_tasks, DEVELOP, STAGING};
 
 // What the tools are built from or run by.
 const TOOLS: [&str; 4] = ["rust/gate", "rust/guard", "scripts", "Makefile"];
@@ -107,7 +107,6 @@ impl ToolWaits {
             .iter()
             .map(|w| w.trim_start_matches('F').replace('.', " "))
             .collect::<Vec<_>>();
-        words.extend(entry_of(&self.clone, key, id).map_or_else(Vec::new, |e| e.waits));
         words.push(said.to_owned());
         let on: Vec<(String, String)> = named_tasks(key, id, &words.join(", "))
             .iter()

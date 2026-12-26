@@ -94,3 +94,12 @@
 - **Rejected**: the closing half held until the promotion: it is ranked first so that a half-built task ends soon.
 - **Rejected**: the task's branch read too: a tree released with no hand-in may leave it at the commit it started from.
 - **Reopens**: a closing half that lacks its build half's code, or a repair of it, in its tree.
+
+## No crate read from a queue entry (2026-12-26, S1872)
+
+- **Weighed**: a tree started at `staging`'s tip where a task's queue entry named a crate its feature's unpromoted work had changed
+  (477 T17), against the task's own line and its brief alone.
+- **Rejected**: the entry's crates: no task has had an entry since S1534, so the case never arose.
+- **Taken**: `staging_start` without it. A task that builds on such work names its task or its commit.
+- **Reopens**: a hand-in in conflict with its own feature's work on `staging` in the same crate, on more than 2 of the last 50 landed
+  tasks (a GUESS).

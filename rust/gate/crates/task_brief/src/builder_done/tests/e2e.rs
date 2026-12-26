@@ -130,7 +130,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert!(
         said.stdout.contains("committed as") && said.stdout.contains("is free (9001 T01 released)")
     );
-    // the feature has no queue.txt: step 1 is the policy's ranking, never a missing-file error
+    // step 1 is the policy's ranking, never a missing-file error
     assert!(!said.stdout.contains("No such file"), "{}", said.stdout);
     let brief = said.stdout.find("  1. ").unwrap();
     assert!(brief < said.stdout.find(&carry).unwrap());
@@ -229,7 +229,7 @@ fn ejected(root: &Path, sha: &str) {
     put(&lane, "lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"eject\", \"batch\": \"9001-1\", \"change\": \"{sha}\", \"repair\": \"r1\", \"why\": \"red\"}}\n"));
 }
 
-// An ejected change's repair entry is the next dispatch, ahead of a queue entry that is ready. Its brief names the gate's output and
+// An ejected change's repair entry is the next dispatch, ahead of a task that is ready. Its brief names the gate's output and
 // the change, its handout builds on the ejected commit, and its done answers the entry (`repair_of`) and supersedes the ejected ref,
 // after which no command offers it again.
 // Asserts EJECTED_COMMITS_ONE_REPAIR.briefed_as_its_repair.
@@ -241,12 +241,8 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     assert_eq!(done(&root, &e, "T01", "9001 T01: the change", "").code, 0);
     let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
     ejected(&root, &sha);
-    put(
-        &root,
-        "specs/9001-x/queue.txt",
-        "T02 fix files=scripts/a.py\nT03 fix files=scripts/b.py\n",
-    );
-    // another builder's done: its step 1 names the repair before the queue's T03, which is ready
+    put(&root, "specs/9001-x/spec.md", crate::tests::OPEN_SPEC);
+    // another builder's done: its step 1 names the repair before 9001's T03, which is ready
     builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
     put(&b1, "scripts/a.py", "a = 1\n");
     let said = done(&b1, &e, "T02", "9001 T02: two", "");

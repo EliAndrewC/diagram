@@ -161,7 +161,7 @@ pub(super) fn cli_with(
         let evidence = var("ALREADY_BUILT");
         return built(args, cwd, (&evidence, &model), &base(cwd), close);
     }
-    // a task its builder found must wait on another frees its tree, the wait written on its queue line (`waiting.rs`)
+    // a task its builder found must wait on another frees its tree, the wait written in its own file (`waiting.rs`)
     if !var(waiting::VAR).trim().is_empty() {
         let waits = var(waiting::VAR);
         return waiting::run(args, cwd, (&waits, &model), &base(cwd));

@@ -12,7 +12,7 @@ use l7r_records::features::task_view;
 use serde_json::{json, Value};
 
 use super::refs::{relisted, Refs};
-use super::{general, git, gone, unfielded, BAR};
+use super::{general, git, gone, BAR};
 
 fn put(root: &Path, file: &str, text: &str) {
     let at = root.join(file);
@@ -40,7 +40,7 @@ const WHY: &str = "measured (specs/498-real/research.md R3)";
 
 const SPEC: &str = "# Feature\n\n**Status**: Open\n\n**Affects**: tooling\n";
 
-// A general feature with a held task, a real one with a reviewed section and a queue entry, and a closed one.
+// A general feature with a held task, a real one with a reviewed section, and a closed one.
 fn world(dir: &TempDir) -> std::path::PathBuf {
     let root = dir.path().join("tree");
     put(&root, "specs/477-lane-builder-followups/spec.md", SPEC);
@@ -56,11 +56,6 @@ fn world(dir: &TempDir) -> std::path::PathBuf {
     put(&root, "specs/498-real/plan.md", plan);
     let sha = sha256::hex(task_sections(plan)["T04"].as_bytes());
     let review = json!({"feature": "498-real", "tasks": {"T04": {"section_sha256": sha}, "T05": {"section_sha256": "stale"}}, "blocks": {}});
-    put(
-        &root,
-        "specs/498-real/queue.txt",
-        "T04 fix crates=- files=docs/a.md waits=477:T01\n",
-    );
     put(&root, "specs/499-no-plan/spec.md", SPEC);
     // filed as files before the move, one with its type
     for (id, more) in [("S1", ""), ("S2", "type: Map\n")] {
@@ -178,8 +173,7 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
     let real = "specs/open/features/498-real";
     let own = read(&root, &format!("{real}/tasks/F498.T04.md"));
     has(&own, "title: a hook read by F498/plan.md\n");
-    has(&own, "waits-on: F477.T01\n");
-    has(&own, "touches: F498/plan.md, docs/a.md\n");
+    has(&own, "touches: F498/plan.md\n");
     // a ticked box with no verify line is a closed task, not an open one in the wrong folder
     let shut = |t: &str| read(&root, &format!("{real}/tasks/closed/F498.{t}.md"));
     has(&shut("T06"), "\nverify: closed before the move");
@@ -189,10 +183,6 @@ fn a_repository_is_moved_whole_and_its_dry_run_says_the_same_and_writes_nothing(
     assert!(task_view::of_dir(&root.join(real))
         .iter()
         .all(|f| f.task.is_ok()));
-    assert_eq!(
-        read(&root, &format!("{real}/queue.txt")),
-        "T04 fix crates=- files=-\n"
-    );
     assert_eq!(
         read(&root, &format!("{real}/tasks.md")),
         "# Tasks\n\nWhat is no task.\n"
@@ -274,19 +264,11 @@ fn a_task_with_no_type_and_a_changed_tree_stop_the_move() {
     assert_eq!(moved(&root, &["--no"]).code, 2);
 }
 
-// The general features are the two kinds alone, with or without a number; and a queue entry keeps its place, its note and a wait in no
-// task's form.
+// The general features are the two kinds alone, with or without a number.
 #[test]
-fn the_general_features_and_the_entries_are_read() {
+fn the_general_features_are_read() {
     assert!(general("477-lane-builder-followups") && general("495-task-procedures-by-kind-3"));
     assert!(!general("452-building-plan-followups") && !general("498-standalone-tasks"));
-    let (left, said) = unfielded(
-        "T1,T2 fix crates=a files=b,c waits=T3,489:T7,S4,later note=files=x",
-        "498",
-    );
-    assert_eq!(left, "T1,T2 fix crates=a files=- waits=later note=files=x");
-    assert_eq!(said.waits, ["F498.T3", "F489.T7", "S4"]);
-    assert_eq!(said.files, ["b", "c"]);
 }
 
 // A reference to a part of a list that the move took away becomes one to the list; one whose file stood before the move and stands nowhere

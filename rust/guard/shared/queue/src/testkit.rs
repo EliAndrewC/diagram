@@ -2,6 +2,9 @@
 
 use std::path::Path;
 
+// The spec of an open feature its last review passed: with no such spec, only a feature's class work is offered.
+pub const OPEN_SPEC: &str = "**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n";
+
 // `git -C <at> <args>` of a fixture, which must succeed: what it said, trimmed. `init` makes the repository in memory
 // (`l7r_os::testkit::git`), its files on disk, and every `git` the code under test then asks is answered from it with no process
 // started.

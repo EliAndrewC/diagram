@@ -1,14 +1,11 @@
 // THE WORK PASSED OVER: every place the ranking drops an open task it would else offer says so here, except where the task is in
-// a tree, on a queue line or handed in, one [`Passed`] each - its feature not put forward, a ruling, a parked stage or a wait
+// a tree or handed in, one [`Passed`] each - its feature not put forward, a ruling, a parked stage or a wait
 // holding it, a held tree it overlaps - and a reader that names no pick lists them by reason ([`summary`]). Else `make
 // builder-next` could print a free slot beside dozens of open tasks and name neither a pick nor a reason. Beside them stands the
 // work set aside by the sizing rule.
 
 use std::collections::BTreeMap;
 use std::fmt::Write as _;
-
-use super::super::Entry;
-use super::Board;
 
 // An open task the ranking would offer but for one reason (the module's doc).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -158,7 +155,7 @@ fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> b
     let Some(dir) = super::dir_of(clone, key) else {
         return false;
     };
-    // tasks-done.md is read where tasks.md is (staging's at `staged`), and a rolled-over tasks.md whole, as the board reads them
+    // tasks-done.md is read where tasks.md is (staging's at `staged`), and a rolled-over tasks.md whole, as [`facts_in`] reads them
     let open =
         l7r_records::features::archive::tasks_parts::full_with(&|n| Some(reads.spec(&dir, n)));
     let text = open + "\n" + &reads.done(&dir);
@@ -203,7 +200,7 @@ pub fn summary(passed: &[Passed], pad: &str) -> String {
     out
 }
 
-// A piece of work the ranking sets aside, a READY entry or an unlisted task: its own command is one `make builder-brief`'s sizing
+// A piece of work the ranking sets aside: its own command is one `make builder-brief`'s sizing
 // refuses, so naming it the pick would only send every brief past it on `SCHED_OK`.
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Unsized {
@@ -215,45 +212,7 @@ pub struct Unsized {
     pub why: String,
 }
 
-// The sizing refusal `e`'s own command earns of the brief: [`l7r_lane_facts::builder_brief::oversize`] of its kind, jobs and measures;
-// none where the brief takes it. NOT a `fix` whose line names a new mechanism: that test misreads lines (a quoted phrase, `make
-// -C`), so such an entry stays READY and named, FLAGGED with its build-half command and its `SIZING_OK` escape.
-// PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
-pub(super) fn refusal(e: &Entry, facts: &crate::builder_queue::Facts) -> Option<String> {
-    let jobs = if e.jobs.is_empty() {
-        1
-    } else {
-        e.jobs.parse().unwrap_or(0)
-    };
-    let most = facts
-        .jobs_max
-        .unwrap_or(l7r_lane_facts::builder_brief::JOBS_MAX);
-    l7r_lane_facts::builder_brief::oversize(&e.kind, jobs, &e.measures, most)
-        .map(l7r_lane_facts::builder_brief::Oversize::said)
-}
-
-// THE READY ENTRIES SET ASIDE: each board's free entry whose own command the brief's sizing refuses, with why, in the boards'
-// order - named by every reader beside the ranking, so the session splits it.
-// PROCESS: `POOL_TREES_KEPT_BUSY.oversized_set_aside`
-#[must_use]
-pub fn set_aside(boards: &[Board]) -> Vec<Unsized> {
-    let mut out = Vec::new();
-    for b in boards {
-        for &i in &b.next.free {
-            let e = &b.entries[i];
-            if let Some(why) = refusal(e, &b.facts) {
-                out.push(Unsized {
-                    name: format!("{} {}", b.key, e.name()),
-                    command: e.command(&b.key),
-                    why,
-                });
-            }
-        }
-    }
-    out
-}
-
-// THE UNLISTED TASKS SET ASIDE THE SAME WAY: each unlisted piece of `work` whose own command the brief's sizing refuses, taken
+// THE TASKS SET ASIDE: each task of `work` whose own command the brief's sizing refuses, taken
 // out of it, with why. Left in as the pick, such a task is refused at every brief, and each task below it is refused as a
 // departure from it, while a tree stands free.
 // PROCESS: `POOL_TREES_KEPT_BUSY.oversized_set_aside`

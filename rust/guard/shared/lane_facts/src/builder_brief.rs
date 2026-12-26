@@ -21,7 +21,7 @@ pub const MARKER: &str = "BUILDER-BRIEF";
 pub const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", FIXUP];
 // The kind of the one builder that mends a red batch. It is briefed only for the lane's `fixup` repair entry (`make builder-brief ...
 // KIND=fixup REPAIR=r<n>`). Its tree is handed out at the batch as carried (`refs/l7r/batch/<id>`), and its hand-in is one commit moved
-// onto that ref. No line of a queue names this kind (`queue_line::KINDS`).
+// onto that ref.
 pub const FIXUP: &str = "fixup";
 // The most jobs one brief holds (`scripts/container/builder-brief.md`, SIZING). GUESS: set where the measured rate of builders that hand
 // off unfinished steps up, 52% at four or more jobs against 16 to 22% at one to three. The default of the setting `brief-jobs`
@@ -84,7 +84,7 @@ pub fn oversize(kind: &str, jobs: usize, measures: &str, most: usize) -> Option<
     }
 }
 
-// The words of each `make builder-brief` refusal that stands until the task's line or its queue line is edited: its size, a new mechanism
+// The words of each `make builder-brief` refusal that stands until the task's line is edited: its size, a new mechanism
 // briefed as one, its procedure's tag, kind or scope. Every other refusal (the builder count, a live holder, a wait, a departure) can clear
 // by itself. The brief's own tests (`rust/gate/crates/task_brief/src/builder_brief/tests.rs`) hold these words to its messages.
 pub const STANDING: [&str; 8] = [

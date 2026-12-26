@@ -667,7 +667,6 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
         ".gitignore",
         "specs/461-lane/plan-done.md",
         "specs/461-lane/archive/INDEX.md",
-        // a feature's queue.txt, the session's own, is in `tests/records.rs`
         "specs/461-lane/gm-review.jsonl",
     ] {
         let (got, words) = (edit(&clone, other), format!("BLOCKED: {other} - "));

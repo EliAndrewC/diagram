@@ -524,10 +524,10 @@ rc=0; final_stop "Done." || rc=$?
 # GUARD_EDIT_OK: feature 499 T82 - a tree left behind staging by an uncommitted file of its own, the file and its filing named
 gitc commit -qam "494 T05: its line"; H=$(gitc rev-parse HEAD); B=$(gitc rev-parse staging)
 gitc checkout -q --detach "$B"; echo x > "$FIX/other.md"; gitc add other.md; gitc commit -qm "another hand-in"; gitc cherry-pick "$B..$H" >/dev/null
-mkdir -p "$FIX/specs/500-y"; echo "T04 fix" > "$FIX/specs/500-y/queue.txt"; gitc add specs; gitc commit -qm "a queue line"
-gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/500-y"; echo "T04 fix" > "$FIX/specs/500-y/queue.txt"
+mkdir -p "$FIX/specs/500-y"; echo "a note" > "$FIX/specs/500-y/notes.txt"; gitc add specs; gitc commit -qm "a note"
+gitc branch -f staging HEAD; gitc checkout -q --detach "$H"; mkdir -p "$FIX/specs/500-y"; echo "a note" > "$FIX/specs/500-y/notes.txt"
 rc=0; final_stop "Done." || rc=$?
-[ "$rc" -eq 2 ] && grep -q "the tree is behind staging" "$HOOK_ERR" && grep -qF 'FILES="specs/500-y/queue.txt"' "$HOOK_ERR" && ok "a tree left behind names the file that holds it and its filing (499 T82)" || no "a tree left behind passed" "(rc=$rc) $(cat "$HOOK_ERR")"
+[ "$rc" -eq 2 ] && grep -q "the tree is behind staging" "$HOOK_ERR" && grep -qF 'FILES="specs/500-y/notes.txt"' "$HOOK_ERR" && ok "a tree left behind names the file that holds it and its filing (499 T82)" || no "a tree left behind passed" "(rc=$rc) $(cat "$HOOK_ERR")"
 
 echo "7b. a lapse admitted to the GM with nothing that mends it (526 T43)"
 # Asserts GM_ESCALATIONS_FILTERED.lapse_mended.

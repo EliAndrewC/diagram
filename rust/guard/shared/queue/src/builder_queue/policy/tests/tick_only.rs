@@ -47,38 +47,6 @@ fn a_tick_only_task_is_offered_with_the_session_s_make_tick_never_a_brief() {
 
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
-fn a_queue_entry_of_tick_only_tasks_is_offered_with_the_session_s_make_tick() {
-    let (_dir, clone) = world("tick-entry", "");
-    answered(&clone);
-    put(
-        &clone.join("specs/462-efficiency-backlog/tasks.md"),
-        "- [ ] T13 [perf] the owed ticks of the hand-ins before T05\n- [ ] T14 [perf] time six\n",
-    );
-    put(
-        &clone.join("specs/462-efficiency-backlog/queue.txt"),
-        "T13 fix crates=- files=a\nT14 fix crates=- files=b\n",
-    );
-    let r = ranked(&clone, "");
-    let command = |name: &str| {
-        r.work
-            .iter()
-            .find(|w| w.work.name() == name)
-            .map(|w| w.work.command.clone())
-            .unwrap_or_default()
-    };
-    assert_eq!(
-        command("462 T13"),
-        format!("make tick F=462 T=T13 NOTE=\"{}\"", super::super::TICK_NOTE)
-    );
-    assert!(
-        command("462 T14").starts_with("make builder-brief "),
-        "{}",
-        command("462 T14")
-    );
-}
-
-// Asserts TASK_TICK_BRANCH.done_on_develop.
-#[test]
 fn the_tick_only_reading_of_a_line() {
     use l7r_lane_facts::builder_brief::tick_only;
     assert!(tick_only("- [ ] T1 [tick] 477 T421"));

@@ -18,11 +18,7 @@ pub(super) fn age(root: &Path) {
 // A ranking read once is kept, and the next asking over the same inputs gives the same verdict.
 #[test]
 fn a_ranking_is_kept_across_stops_while_nothing_it_reads_changes() {
-    let (_dir, clone) = world(
-        "kept",
-        "T1 fix files=a\nT3 fix jobs=1 crates=rust/guard files=a\n",
-        POOL,
-    );
+    let (_dir, clone) = world("kept", OPEN, POOL);
     age(&clone);
     let first = idle(&clone, 3);
     assert!(matches!(first, Verdict::Idle(_)));
@@ -44,11 +40,7 @@ fn now() -> u64 {
 // made moves only then.
 #[test]
 fn a_kept_ranking_is_served_until_an_input_changes() {
-    let (_dir, clone) = world(
-        "kept-served",
-        "T3 fix jobs=1 crates=rust/guard files=a\n",
-        POOL,
-    );
+    let (_dir, clone) = world("kept-served", OPEN, POOL);
     age(&clone);
     let made = policy::kept::made();
     let first = idle(&clone, 3);
@@ -56,11 +48,11 @@ fn a_kept_ranking_is_served_until_an_input_changes() {
     assert_eq!(idle(&clone, 3), first);
     assert_eq!(policy::kept::made(), made + 1, "served kept");
     put(
-        &clone.join("specs/451-x/queue.txt"),
-        "T3 fix jobs=1 crates=rust/guard files=a\nT1 fix files=b\n",
+        &clone.join("specs/451-x/spec.md"),
+        &format!("{OPEN_SPEC}- amended.\n"),
     );
     let _ = idle(&clone, 3);
-    assert_eq!(policy::kept::made(), made + 2, "a queue changed");
+    assert_eq!(policy::kept::made(), made + 2, "a spec changed");
     // a kept file that does not parse is ranked over
     put(
         &clone.join(".git").join(policy::kept::FILE),
@@ -73,11 +65,7 @@ fn a_kept_ranking_is_served_until_an_input_changes() {
 // A ranking is not kept where a printed file was written within the racy bound.
 #[test]
 fn a_ranking_over_a_file_just_written_is_not_kept() {
-    let (_dir, clone) = world(
-        "kept-racy",
-        "T3 fix jobs=1 crates=rust/guard files=a\n",
-        POOL,
-    );
+    let (_dir, clone) = world("kept-racy", OPEN, POOL);
     let file = clone.join(".git").join(policy::kept::FILE);
     let _ = idle(&clone, 3);
     assert!(!file.exists(), "every file was written just now");
@@ -92,7 +80,7 @@ fn a_ranking_over_a_file_just_written_is_not_kept() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_ranking_that_read_an_event_log_is_kept_till_a_landing_or_the_day_s_end() {
-    let (_dir, clone) = world("kept-lands", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("kept-lands", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
@@ -127,26 +115,34 @@ fn a_ranking_that_read_an_event_log_is_kept_till_a_landing_or_the_day_s_end() {
     assert_eq!(print["lapses"].as_u64(), Some(at + 86_400), "the day's end");
 }
 
+// A ranking that names one piece of work passed over, `name`.
+fn found(name: &str) -> policy::Ranking {
+    policy::Ranking {
+        passed: vec![policy::Passed {
+            name: name.to_owned(),
+            why: String::new(),
+        }],
+        ..policy::Ranking::default()
+    }
+}
+
 // A lane's runner keeps its ranking in memory: served while nothing changes and made again on a change, the file the guards share
 // neither written nor read.
 #[test]
 fn a_runner_keeps_its_ranking_in_memory_and_leaves_the_file_alone() {
-    let (_dir, clone) = world("kept-held", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("kept-held", OPEN, POOL);
     age(&clone);
     let file = clone.join(".git").join(policy::kept::FILE);
     let ranked = || {
         let before = policy::kept::made();
-        let r = policy::kept::ranked_by_as(&clone, true, || policy::Ranking {
-            unread: vec!["one".to_owned()],
-            ..policy::Ranking::default()
-        });
-        assert_eq!(r.unread, ["one"]);
+        let r = policy::kept::ranked_by_as(&clone, true, || found("one"));
+        assert_eq!(r.passed[0].name, "one");
         policy::kept::made() - before
     };
     assert_eq!((ranked(), ranked()), (1, 0));
     assert!(!file.exists());
-    put(&clone.join("specs/451-x/queue.txt"), "T3 fix files=b\n");
-    assert_eq!(ranked(), 1, "a queue changed");
+    put(&clone.join("specs/451-x/tasks.md"), "- [ ] T4 new\n");
+    assert_eq!(ranked(), 1, "a task file changed");
 }
 
 // The runner's walk is given again while the ranking's print and the walk's own ground read the same, and made again when either
@@ -155,7 +151,7 @@ fn a_runner_keeps_its_ranking_in_memory_and_leaves_the_file_alone() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
-    let (_dir, clone) = world("kept-walk", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("kept-walk", OPEN, POOL);
     age(&clone);
     let walks = std::cell::Cell::new(0);
     let walk = |ground: &str, ranks: bool| {
@@ -173,13 +169,13 @@ fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
     assert_eq!((walk("a", false), walk("a", false)), (1, 1), "no ranking");
     assert_eq!((walk("a", true), walk("a", true)), (1, 0), "kept");
     assert_eq!((walk("b", true), walk("b", true)), (1, 0), "its ground");
-    put(&clone.join("specs/451-x/queue.txt"), "T3 fix files=b\n");
+    put(&clone.join("specs/451-x/tasks.md"), "- [ ] T4 new\n");
     assert_eq!((walk("b", true), walk("b", true)), (1, 1), "just written");
     age(&clone);
     assert_eq!(
         (walk("b", true), walk("b", true)),
         (1, 0),
-        "a queue changed"
+        "a task file changed"
     );
     // a walk that ends before it ranks leaves the last one's answer
     assert_eq!((walk("c", false), walk("c", false)), (1, 1));
@@ -190,7 +186,7 @@ fn a_runner_s_walk_is_kept_while_its_ranking_and_its_ground_stand() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_first_event_log_moves_a_ranking_that_found_none() {
-    let (_dir, clone) = world("kept-first-land", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("kept-first-land", OPEN, POOL);
     put(
         &clone.join("specs/451-x/tasks.md"),
         "- [ ] T3 (waits: a full day after T4 lands) the day\n- [x] T4 landed\n",
@@ -219,26 +215,30 @@ fn a_first_event_log_moves_a_ranking_that_found_none() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_runner_s_kept_answer_lapses_though_nothing_moved() {
-    let (_dir, clone) = world("kept-lapse", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("kept-lapse", OPEN, POOL);
     age(&clone);
-    let rank = |found: &str| {
-        policy::kept::ranked_by_as(&clone, true, || policy::Ranking {
-            unread: vec![found.to_owned()],
-            ..policy::Ranking::default()
-        })
-        .unread
+    let walks = std::cell::Cell::new(0);
+    let rank = |name: &str| {
+        let r = policy::kept::ranked_by_as(&clone, true, || found(name));
+        r.passed[0].name.clone()
     };
-    let walk = |found: &str| {
-        let v = policy::kept::verdict(&clone, "a", || Some(Verdict::Unread(rank(found).concat())));
-        let Some(Verdict::Unread(said)) = v else {
-            panic!("{v:?}");
+    let walk = |name: &str| {
+        let made = || {
+            let _ = rank(name);
+            Some(Verdict::Quiet)
         };
-        said
+        let before = walks.get();
+        let v = policy::kept::verdict(&clone, "a", || {
+            walks.set(before + 1);
+            made()
+        });
+        assert_eq!(v, Some(Verdict::Quiet));
+        walks.get() - before
     };
-    assert_eq!(rank("failed"), ["failed"]);
+    assert_eq!(rank("failed"), "failed");
     policy::kept::date_back(policy::kept::HELD_SECS - 10);
-    assert_eq!(rank("read"), ["failed"], "within the minute");
-    assert_eq!(walk("read"), "failed");
+    assert_eq!(rank("read"), "failed", "within the minute");
+    assert_eq!(walk("read"), 1);
     // ten seconds after the walk, a minute after its ranking
     policy::kept::date_back(10);
     let made = policy::kept::made();
@@ -248,16 +248,20 @@ fn a_runner_s_kept_answer_lapses_though_nothing_moved() {
         (None, made),
         "no tree free"
     );
-    assert_eq!(walk("read"), "read", "the walk lapsed, its ranking with it");
-    assert_eq!(walk("later"), "read", "kept again");
+    assert_eq!(walk("read"), 1, "the walk lapsed, its ranking with it");
+    assert_eq!(
+        (rank("later"), walk("later")),
+        ("read".to_owned(), 0),
+        "kept again"
+    );
     policy::kept::date_back(policy::kept::HELD_SECS);
-    assert_eq!(rank("later"), ["later"], "the ranking lapsed");
+    assert_eq!(rank("later"), "later", "the ranking lapsed");
 }
 
 // A repair's brief under way moves the print, since no log says it ended.
 #[test]
 fn a_brief_under_way_moves_the_print() {
-    let (_dir, clone) = world("kept-briefing", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("kept-briefing", OPEN, POOL);
     let common = clone.join(".git");
     let at = l7r_lane::lane_wake::briefing::path(&common, "r7");
     put(&at, "x");
@@ -270,14 +274,10 @@ fn a_brief_under_way_moves_the_print() {
     drop(held);
 }
 
-// The print's world - a queued task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
+// The print's world - an open task, a plan part, a crate, a setting, a reviewer note, the Makefile and every common
 // file, committed once; the temp dir, the clone and its common directory.
 fn print_world() -> (TempDir, PathBuf, PathBuf) {
-    let (dir, clone) = world(
-        "kept-print",
-        "T3 fix jobs=1 crates=rust/guard files=a\n",
-        POOL,
-    );
+    let (dir, clone) = world("kept-print", OPEN, POOL);
     let common = clone.join(".git");
     put(&clone.join("specs/451-x/plan/01-t1.md"), "part\n");
     put(
@@ -314,9 +314,6 @@ fn a_change_to_any_input_moves_the_print() {
         change();
         assert!(!print.still(&clone, &common, t), "{what}: moved");
     };
-    moved("a queue", &|| {
-        put(&clone.join("specs/451-x/queue.txt"), "T3 fix files=b\n");
-    });
     moved("a tasks.md, its size kept", &|| {
         let p = clone.join("specs/451-x/tasks.md");
         let text = std::fs::read_to_string(&p)
@@ -324,8 +321,11 @@ fn a_change_to_any_input_moves_the_print() {
             .replace("T3 open", "T3 OPEN");
         put(&p, &text);
     });
-    moved("a file made in a feature", &|| {
+    moved("a spec", &|| {
         put(&clone.join("specs/451-x/spec.md"), "s\n");
+    });
+    moved("a file made in a feature", &|| {
+        put(&clone.join("specs/451-x/plan.md"), "s\n");
     });
     moved("a plan part", &|| {
         put(&clone.join("specs/451-x/plan/01-t1.md"), "part two\n");
@@ -334,7 +334,7 @@ fn a_change_to_any_input_moves_the_print() {
         put(&clone.join("specs/451-x/plan/02-t2.md"), "p\n");
     });
     moved("a feature made", &|| {
-        put(&clone.join("specs/452-y/queue.txt"), "T1 fix files=c\n");
+        put(&clone.join("specs/452-y/tasks.md"), "- [ ] T1 new\n");
     });
     // a feature under `specs/open/features/`, two levels deeper: its files and its plan parts are printed the same
     let new = clone.join("specs/open/features/453-z");
@@ -421,11 +421,7 @@ fn a_change_to_any_input_moves_the_print() {
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn a_ranking_holding_a_task_off_till_a_time_is_kept_only_till_then() {
-    let (_dir, clone) = world(
-        "kept-lapses",
-        "T3 fix jobs=1 crates=rust/guard files=a\n",
-        POOL,
-    );
+    let (_dir, clone) = world("kept-lapses", OPEN, POOL);
     age(&clone);
     let file = clone.join(".git").join(policy::kept::FILE);
     let (then, soon) = (now(), now() + 3);
@@ -447,7 +443,7 @@ fn a_ranking_holding_a_task_off_till_a_time_is_kept_only_till_then() {
 // Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_ranking_under_a_hold_or_a_line_until_a_time_is_kept_only_till_then() {
-    let (_dir, clone) = world("kept-until", "T3 fix files=a\n", POOL);
+    let (_dir, clone) = world("kept-until", OPEN, POOL);
     let common = clone.join(".git");
     let file = common.join(policy::kept::FILE);
     let lapses = || {

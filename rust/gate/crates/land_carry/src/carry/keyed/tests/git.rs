@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_land_base::testkit::repo;
 
 use super::super::driver;
-use super::{words, BLOCKS, INDEX, MESSAGES, QUEUE};
+use super::{words, BLOCKS, INDEX, MESSAGES};
 
 // `files` as the base, ours and theirs hold them, theirs merged into ours with a driver that keeps the three sides it is given and exits
 // 1, as a rule that stops: the paths git leaves unmerged.
@@ -41,7 +41,7 @@ fn stopped(root: &Path, files: &[(&str, [&str; 3])]) -> String {
     git(root, &["diff", "--name-only", "--diff-filter=U"])
 }
 
-// B7's shape, the index and its blocks together, in a merge of `staging` and no carry, with a queue and the messages beside them. Catches
+// B7's shape, the index and its blocks together, in a merge of `staging` and no carry, with the messages beside them. Catches
 // a file that `.gitattributes` does not name, and a stop that git would take for a merge.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
 #[test]
@@ -55,7 +55,6 @@ fn a_merge_asks_the_driver_of_each_file_and_its_stop_leaves_the_path_unmerged() 
             ["{}\n", "{\n\"a\": \"A\"\n}\n", "{\n\"b\": \"B\"\n}\n"],
         ),
         (MESSAGES, ["key\n", "key\na\tPASS\n", "key\nb\tPASS\n"]),
-        (QUEUE, ["# q\n", "# q\nT1 fix\n", "# q\nT2 fix\n"]),
     ];
     let unmerged = stopped(&root, &files);
     for (path, [_, ours, _]) in files {

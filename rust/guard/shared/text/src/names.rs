@@ -3,9 +3,6 @@
 // lane, and import cycles do not grow out of it.
 
 use std::path::{Path, PathBuf};
-
-// The queue's file, in a feature's directory.
-pub const QUEUE_FILE: &str = "queue.txt";
 // The pool's log, in the git common directory, where `make builder-done` writes a `done` line.
 pub const POOL_LOG: &str = "builder-pool.log";
 // The hand-ins' `built_on` lists, beside [`POOL_LOG`] and out of its lines: a `done` line's commit and the commits its base held.

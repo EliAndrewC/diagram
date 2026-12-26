@@ -4,6 +4,7 @@
 // names a stopped lane, runner or landing ranks as `[blocking]`.
 
 use super::*;
+use crate::testkit::OPEN_SPEC;
 
 const T614: &str = "- [ ] T614 [perf] [benefit: 0.5 min/day, its line's 2026-11-29 tails (apply 8-13 s, keep 5-16 s, 2 of 136 hand-in lines, 462 T604)] read a day of the hand-in's apply:<part> and keep:<part> lines\n";
 const T143: &str = "- [ ] T143 [bugfix] the no-branch guard's nine refusal messages (464 T52/T54/T70/T125/T128) fail message-check, all nine on BREVITY and six on FIDELITY (lane-42, 2026-11-30 ~12:10Z)\n";
@@ -22,8 +23,8 @@ fn the_2026_11_30_case_a_bugfix_outranks_a_perf_task_of_half_a_minute_a_day() {
         &format!("- [x] T01 landed\n{T143}"),
     );
     put(
-        &clone.join("specs/464-develop-to-main-tier/queue.txt"),
-        "T01 fix crates=- files=-\n",
+        &clone.join("specs/464-develop-to-main-tier/spec.md"),
+        OPEN_SPEC,
     );
     let r = ranked(&clone, "");
     let order: Vec<String> = r.work.iter().map(|w| w.work.name()).collect();
@@ -60,7 +61,7 @@ fn a_perf_task_under_the_line_ranks_after_the_bugfix_class_and_above_no_class() 
                 format!("{} min/day", f64::from(u32::try_from(m).unwrap()) / 1000.0),
             )
         }),
-        ..work("462", task, Source::Entry(1), perf, bugfix)
+        ..work("462", task, Source::Unlisted(1), perf, bugfix)
     };
     let w = || {
         vec![
@@ -136,8 +137,8 @@ fn a_bugfix_line_naming_a_stopped_lane_runner_or_landing_ranks_as_blocking() {
         &format!("- [x] T01 landed\n- [ ] T150 {stalled}\n"),
     );
     put(
-        &clone.join("specs/464-develop-to-main-tier/queue.txt"),
-        "T01 fix crates=- files=-\n",
+        &clone.join("specs/464-develop-to-main-tier/spec.md"),
+        OPEN_SPEC,
     );
     let r = ranked(&clone, "");
     assert_eq!(

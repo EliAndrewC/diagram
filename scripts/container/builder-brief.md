@@ -114,17 +114,15 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   session runs no `make builder-tree-release`, `make task-withdraw` or `make file-staged` for it. The standing block holds no room
   for the line (its 2,000-character cap), so the brief's own prose carries it; `common.md` tells every builder.
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->
+<!-- PROCESS: POOL_TREES_KEPT_BUSY.next_named -->
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_pick -->
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->
-- THE QUEUE IS A FILE, AND THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297): no tool writes a `queue.txt`
-  any more (S1534). What a task waits on is `waits-on` in its own file; a wait on the GM, the lane, the session or a feature's close is a hold outside git, `make pool-hold TASKS= ON="GM:<f>#<row> lane:<batch|repair> F<n> run pause filings session"`, which ends once each is met (498 T08). `make queue` lists a queue still there with each state computed (landed, built, in
-  flight, waiting, READY); `make builder-next`, and `make builder-done`'s first step, print the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it; an open task no line names that the policy ranks first is named before it) whose crates and
-  files overlap no task holding a tree, with its exact `make builder-brief` command and each entry passed over. Paste that command whole: its `ENTRY=<k>` is
-  logged beside the take, so the `make builder-done` line names the entry it ends (a successor on the same tree inherits it). An entry is ONE
-  dispatch: a mechanism is one line, its build half's, its closing half offered from the pool's log once that is in, the tick or the withdrawal takes a closed task's line out, and a task that
-  needs another builder gets another line. No Stop is held over a free pool tree and a READY entry (477 T633 retired that
+- THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297), from the open tasks themselves: no file lists them (S1872). What a task waits on is `waits-on` in its own file; a wait on the GM, the lane, the session or a feature's close is a hold outside git, `make pool-hold TASKS= ON="GM:<f>#<row> lane:<batch|repair> F<n> run pause filings session"`, which ends once each is met (498 T08). `make queue` lists all the work
+  free to hand out, in order; `make builder-next`, and `make builder-done`'s first step, print the next (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: `make builder-brief` refuses a departure from it) whose crates and
+  files overlap no task holding a tree, with its exact `make builder-brief` command; paste that command whole. A
+  mechanism's closing half is offered from the pool's log once its build half is in. No Stop is held over a free pool tree and a ready task (477 T633 retired that
   demand): the lane's runner briefs the run list as trees free, and the watchdog wakes an idle session naming a free tree's pick
   (`make watchdog`); where the pick should wait, RECORD why - its file's `waits-on` or `make
   pool-hold`; one that can start only after a date by its line's `(waits: 2026-12-25T00:00Z)` or `make pool-hold TASKS= UNTIL=

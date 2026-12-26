@@ -45,7 +45,7 @@ mod e2e {
             "specs/491-x/arbiter.jsonl",
             "{}\n{\"ruling\": \"continue\"}\n",
         );
-        write(d, "specs/500-y/queue.txt", "T04 fix\n");
+        write(d, "specs/500-y/request.md", "the words\n");
         git(d, &["add", "-A"]);
         git(d, &["commit", "-q", "-m", "on staging"]);
         git(d, &["checkout", "-q", "main"]);
@@ -55,15 +55,15 @@ mod e2e {
             "specs/491-x/arbiter.jsonl",
             "{}\n{\"ruling\": \"accept\"}\n",
         );
-        write(d, "specs/500-y/queue.txt", "T04 fix\n");
+        write(d, "specs/500-y/request.md", "the words\n");
         write(d, "specs/491-x/tasks.md", "- [ ] T01, edited\n");
         write(d, "run.log", "x\n");
         write(d, "notes.md", "x\n");
         let got = stopping(d, "staging");
-        assert_eq!(got, ["specs/491-x/arbiter.jsonl", "specs/500-y/queue.txt"]);
+        assert_eq!(got, ["specs/491-x/arbiter.jsonl", "specs/500-y/request.md"]);
         assert_eq!(
             command(&got),
-            "make file-staged MSG=\"<subject>\" FILES=\"specs/491-x/arbiter.jsonl specs/500-y/queue.txt\""
+            "make file-staged MSG=\"<subject>\" FILES=\"specs/491-x/arbiter.jsonl specs/500-y/request.md\""
         );
     }
 }

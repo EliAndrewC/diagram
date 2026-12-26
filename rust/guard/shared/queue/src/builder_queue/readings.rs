@@ -1,7 +1,7 @@
 // WHAT THE SCHEDULING POLICY ASKS OF A FEATURE AND A TASK: a task's waits (`waits_on`, `Lands`), a feature's holds, whether a task
 // is performance work, the open performance, bugfix and unqueued work of every active feature, the set-down since a start - and the
 // policy's class pick that the Stop names and `make task-start` asks. The set-down Stop guard (`l7r_set_down`) reads these here and
-// stands above this crate, so an edit of that guard rebuilds none of the queue's dependents.
+// stands above this crate, so an edit of that guard rebuilds none of this crate's dependents.
 
 use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
@@ -133,15 +133,7 @@ pub(super) fn waits(
     if let Some((_, named)) = &clause {
         on.extend(boxes.others(id).filter(|o| named(o)));
     }
-    let outside: Vec<&str> = task_view::waits_outside(title)
-        .into_iter()
-        .filter(|word| {
-            crate::builder_queue::memo::kept("stands open", &root.join(word), || {
-                stands_open(root, word)
-            })
-        })
-        .collect();
-    on.extend(outside);
+    on.extend(outside(root, title));
     if !on.is_empty() {
         let mut seen = HashSet::new();
         on.retain(|t| seen.insert(*t));
@@ -161,6 +153,18 @@ pub(super) fn waits(
     }
 }
 
+// The tasks and features outside its own that a task's line, `title`, waits on and that are open yet, as the line names them.
+pub fn outside<'t>(root: &Path, title: &'t str) -> Vec<&'t str> {
+    let open = |word: &&str| {
+        crate::builder_queue::memo::kept("stands open", &root.join(word), || {
+            stands_open(root, word)
+        })
+    };
+    let mut on = task_view::waits_outside(title);
+    on.retain(open);
+    on
+}
+
 // Whether `word`, a task or a feature a task's line waits on, is still open in the tree `root`. One found nowhere is read as open:
 // the wait stays and is said, where reading it as met would start the task early.
 fn stands_open(root: &Path, word: &str) -> bool {
@@ -173,7 +177,7 @@ fn stands_open(root: &Path, word: &str) -> bool {
     task(at, word).map_or(true, |t| t.open)
 }
 
-// [`waits`] for the builders' scheduling policy and queue: `feature` the feature's directory name, `boxes` its open boxes, `lands`
+// [`waits`] for the builders' scheduling policy: `feature` the feature's directory name, `boxes` its open boxes, `lands`
 // read once a ranking.
 //
 // # Errors
@@ -282,7 +286,7 @@ pub struct Pick {
     pub feature: String,
     // The feature's key, the number its name opens with.
     pub key: String,
-    // Its tasks: one, or a queue entry's bundle.
+    // Its tasks: one, or a repair's several.
     pub tasks: Vec<String>,
     // Its first task's line after the id.
     pub title: String,
@@ -318,8 +322,8 @@ fn clone_of(git_dir: &Path) -> PathBuf {
 }
 
 // The ranking of the coordinator's tree ([`clone_of`]) of the git common directory `git_dir`, with `prefer` the feature directory
-// whose key it prefers, and the place of its first class work. Every piece of it can start: a queue entry or a repair by its
-// queue's state, an unlisted task by the policy's own walk, which skips one a ruling holds, a parked stage's or one that waits. The
+// whose key it prefers, and the place of its first class work. Every piece of it can start: a repair by its own
+// state, a task by the policy's own walk, which skips one a ruling holds, a parked stage's or one that waits. The
 // policy reads a file it cannot read as none, so the files its walk of the active features reads (the logs, tasks.md, plan.md) are
 // read here first and an error is returned: a broken file must not turn the rule off without a word.
 fn first_class(git_dir: &Path, prefer: &str) -> Result<(Ranking, Option<usize>), String> {
@@ -360,7 +364,7 @@ pub fn policy_pick(git_dir: &Path, prefer: &str) -> Result<Option<Pick>, String>
 
 // `MAKE TASK-START`'S DEPARTURE: the policy's class pick, where the work asked for - `tasks` of the feature `prefer` being started
 // - ranks below it by its class or its feature's form. The test is the one a brief makes (`policy::departs_from`); the caller's
-// feature, name order and queue order break ties and are never a departure. None where the pick shares a task with the work asked.
+// feature, and name order break ties and are never a departure. None where the pick shares a task with the work asked.
 // A bundle is asked by each member, and any member below the pick departs, so no task passes the class rule by being bundled with a
 // class task. Only a class pick departs here: a start is no handout, and its builder's brief was held to the form's test already.
 //
@@ -381,8 +385,8 @@ pub fn policy_departure(
 }
 
 // EVERY OPEN PERFORMANCE TASK OF EVERY ACTIVE FEATURE, each [`performance`] box: `prefer` first, then each active feature by its
-// last task-start, a held feature (not `prefer`) and a parked stage's task skipped. A task that waits is not skipped: the builders'
-// queue names one with no `queue.txt` line until its line is written, and a line with `waits=` is what quiets it. The plan is cut
+// last task-start, a held feature (not `prefer`) and a parked stage's task skipped. A task that waits is not skipped: the ranking
+// passes it over, saying what it waits on. The plan is cut
 // once to its checklist headings, the only lines [`performance`] reads of it, so that no open box searches a whole long plan.
 //
 // # Errors
@@ -398,7 +402,7 @@ pub fn open_performance(
 // EVERY OPEN BOX OF THE OTHER CLASSES OF EVERY ACTIVE FEATURE: [`open_performance`]'s walk, collecting each process bugfix
 // ([`crate::builder_queue::policy::bugfix`]), each `[blocking]` box ([`crate::builder_queue::policy::blocking`]), each
 // `[detection]` box and each measurement ([`crate::builder_queue::policy::measurement`]). These classes rank across every feature,
-// so the policy must be able to name one no queue line lists.
+// so the policy must be able to name each.
 //
 // # Errors
 // A start or set-down log, or a tasks.md, that cannot be read. No plan is read: only performance work is marked there.
@@ -406,7 +410,7 @@ pub fn open_bugfix(root: &Path, git_dir: &Path, prefer: &str) -> Result<Vec<Open
     open_where(root, git_dir, prefer, false)
 }
 
-// THE ACTIVE OPEN FEATURES NO QUEUE NAMES: [`crate::builder_queue::unqueued::features`] less any that a ruling holds or whose
+// THE ACTIVE OPEN FEATURES: [`crate::builder_queue::unqueued::features`] less any that a ruling holds or whose
 // set-down no later start ends ([`active`], its `since` the feature's last start, else the start of time). The policy's form walk
 // puts each one's open boxes forward.
 //
@@ -439,22 +443,7 @@ fn open_where(
 ) -> Result<Vec<OpenTask>, String> {
     let downs = rows(&git_dir.join("set-downs.jsonl"))?;
     let mut order = started(git_dir)?;
-    // A feature holding a builders' queue is active with no live start, since builders run no `make task-start`; without this a
-    // caller that prefers no feature (`make builder-next`, the pool-idle Stop) would be named none of its class work. Its `since`
-    // is the start of time, so a set-down with no start after it stands. A queue.txt of another form (a page session's) walks no
-    // feature in.
-    for dir in crate::builder_queue::queues(root) {
-        let name = dir
-            .file_name()
-            .map(|n| n.to_string_lossy().into_owned())
-            .unwrap_or_default();
-        let builders = crate::builder_queue::staged_waits::read(&dir)
-            .is_ok_and(|t| crate::builder_queue::parse(&t).is_ok());
-        if builders && !order.iter().any(|(f, _)| *f == name) {
-            order.push((name, String::new()));
-        }
-    }
-    // an open feature whose spec is ruled FAITHFUL is walked too, though it has no queue and no start
+    // an open feature whose spec is ruled FAITHFUL is walked too, though it has no start
     for name in crate::builder_queue::unqueued::features(root) {
         if !order.iter().any(|(f, _)| *f == name) {
             order.push((name, String::new()));

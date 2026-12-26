@@ -30,7 +30,7 @@ enum Kind {
     Object,
     // Lines sorted by their first column, the first of them the table's heading where `heading` says so.
     Rows { heading: bool },
-    // Lines whose order is their own: a queue's entries, or a map every move appends to.
+    // Lines whose order is their own: a map every move appends to.
     Entries,
     // Cargo's lock file, a `[[package]]` table a package.
     Packages,
@@ -47,7 +47,6 @@ fn kind(path: &str) -> Option<Kind> {
         "rust/Cargo.lock" => Some(Kind::Packages),
         MAP => Some(Kind::Entries),
         _ if path.starts_with("specs/") => match path.rsplit('/').next() {
-            Some("queue.txt") => Some(Kind::Entries),
             // a feature's figures, which its later tasks add to
             Some("measurements.json") => Some(Kind::Object),
             _ => None,
@@ -320,11 +319,8 @@ fn entries([base, ours, theirs]: [&str; 3]) -> Result<String, String> {
     if first != mine_now && first != theirs_now && mine_now != theirs_now {
         return Err("the two sides put the entries in two orders".to_owned());
     }
-    // a map's columns are parted by tabs, its first holding a space; a queue's by spaces
-    let key = |line: &str| {
-        let end = line.find('\t').or_else(|| line.find(' '));
-        line[..end.unwrap_or(line.len())].to_owned()
-    };
+    // the columns are parted by tabs, the first holding a space
+    let key = |line: &str| line.split('\t').next().unwrap_or_default().to_owned();
     let added = |line: &str| !was.contains(line);
     let own: HashSet<String> = ours.iter().filter(|l| added(l)).map(|l| key(l)).collect();
     let mut stuck: Vec<String> = theirs

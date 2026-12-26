@@ -171,13 +171,12 @@ fn a_line_naming_a_task_whose_done_commit_only_staging_holds_starts_at_staging_s
     assert_eq!(at(), None);
 }
 
-// A task whose code was handed in under the id it had before a move is found by its new id: named on the line, by the commit's subject
-// or its done ref, or a sibling in the crate the task's queue entry names.
+// A task whose code was handed in under the id it had before a move is found by its new id, by the commit's subject or its done ref.
 // Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
 fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     let (_dir, root) = world("staging-start-moved");
-    let line = "- [ ] T01 after T05\n- [ ] T02 a user\n- [ ] T05 the moved\n";
+    let line = "- [ ] T01 after T05\n- [ ] T05 the moved\n";
     let (_, staging) = three(&root, line);
     std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
     std::fs::write(
@@ -200,19 +199,10 @@ fn a_moved_task_is_found_by_the_commit_that_names_its_old_id() {
     assert_eq!(at(), None);
     git(&root, &["update-ref", "refs/l7r/done/8001-T622", &bare]);
     assert_eq!(at(), says(&bare));
-    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
-    // a sibling's hand-in in the crate its entry names, and its own earlier part, each under an old id; a standalone task by its own
-    std::fs::write(
-        root.join("specs/9001-x/queue.txt"),
-        "T02 fix crates=rust/a files=rust/a/src/x.rs\nT05 fix crates=rust/a files=rust/a/src/x.rs\n",
-    )
-    .unwrap();
-    let begun = |t: &str| staging_start(&root, "9001", &[t.to_owned()]);
-    let old = touching(&root, "8001 T622: a helper", "rust/a/src/x.rs");
-    let named = format!("which 9001 T05's hand-in {} changed", &old[..10]);
-    assert!(begun("T02").unwrap().contains(&named), "{:?}", begun("T02"));
+    // its own earlier part under an old id; a standalone task by its own
+    let old = on_staging(&root, "8001 T622: a helper");
     let own = format!("T05's own earlier hand-in {} staging", &old[..10]);
-    let why = begun("T05").unwrap();
+    let why = staging_start(&root, "9001", &["T05".to_owned()]).unwrap();
     assert!(why.starts_with(&own), "{why}");
     let lone = now(&root, STANDALONE, "S7");
     assert_eq!(lone, (STANDALONE.to_owned(), "S7".to_owned()));
@@ -255,63 +245,6 @@ fn a_task_line_is_found_by_its_id_whatever_its_mark() {
     assert!(is_task("T12a") && !is_task("T12ab") && !is_task("T") && !is_task("Tx"));
 }
 
-// A commit of `subject` on `staging`'s tip writing the file `path`, `staging` moved onto it, the clone's HEAD put back: its sha.
-fn touching(root: &Path, subject: &str, path: &str) -> String {
-    let head = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["checkout", "-q", "--detach", STAGING]);
-    let file = root.join(path);
-    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    std::fs::write(&file, subject).unwrap();
-    git(root, &["add", "--", path]);
-    git(root, &["commit", "-q", "-m", subject]);
-    let sha = git(root, &["rev-parse", "HEAD"]);
-    git(root, &["update-ref", STAGING, &sha]);
-    git(root, &["checkout", "-q", "--detach", &head]);
-    sha
-}
-
-// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
-#[test]
-fn a_same_crate_sibling_s_staging_only_hand_in_starts_at_staging_s_tip() {
-    // a line seldom names the sibling whose test helper it needs, handed in onto staging just before: started at develop, its builder
-    // would write the helper again
-    let (_dir, root) = world("staging-start-sibling");
-    let (develop, _) = three(&root, "- [ ] T04 a helper\n- [ ] T05 the helper's user\n");
-    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
-    std::fs::write(
-        root.join("specs/9001-x/queue.txt"),
-        "T04 fix crates=rust/a files=rust/a/src/x.rs\nT05 fix crates=rust/b,rust/a files=rust/a/src/y.rs\n",
-    )
-    .unwrap();
-    let at = || staging_start(&root, "9001", &["T05".to_owned()]);
-    // a hand-in of another crate, and another feature's in this crate: none
-    touching(&root, "9001 T03: elsewhere", "rust/c/src/z.rs");
-    touching(&root, "9002 T04: another feature's", "rust/a/src/w.rs");
-    touching(&root, "a filing, no hand-in", "rust/a/src/v.rs");
-    assert_eq!(at(), None);
-    // a sibling's hand-in in a crate its entry names: its reason
-    let sibling = touching(&root, "9001 T04: a helper", "rust/a/src/x.rs");
-    assert_eq!(
-        at(),
-        Some(format!(
-            "T05's queue entry names crate rust/a, which 9001 T04's hand-in {} changed - staging holds it and develop lacks it",
-            &sibling[..10]
-        ))
-    );
-    // develop holding it: none
-    git(&root, &["update-ref", DEVELOP, &sibling]);
-    assert_eq!(at(), None);
-    git(&root, &["update-ref", DEVELOP, &develop]);
-    // a task no queue entry names, or an entry with no crate: none
-    assert_eq!(staging_start(&root, "9001", &["T06".to_owned()]), None);
-    std::fs::write(
-        root.join("specs/9001-x/queue.txt"),
-        "T05 fix crates=- files=-\n",
-    )
-    .unwrap();
-    assert_eq!(at(), None);
-}
-
 // Would catch: a closing half handed develop's tip without its own build half's code (529 T01, 2026-12-26).
 // Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
@@ -352,47 +285,8 @@ fn a_task_whose_own_build_half_only_staging_holds_starts_at_staging_s_tip() {
 
 // Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
 #[test]
-fn a_task_its_queue_entry_waits_on_whose_hand_in_only_staging_holds_starts_at_staging_s_tip() {
-    // a line that says only "after (a)" names no task a tool can read, so the queue entry's waits= is what brings T10's work into the tree
-    let (_dir, root) = world("staging-start-waits");
-    let (develop, _) = three(
-        &root,
-        "- [ ] T10 split (a)\n- [ ] T11 split (b), after (a)\n",
-    );
-    std::fs::create_dir_all(root.join("specs/9001-x")).unwrap();
-    std::fs::write(
-        root.join("specs/9001-x/queue.txt"),
-        "T10 fix crates=- files=-\nT11 fix crates=- files=- waits=T10\n",
-    )
-    .unwrap();
-    let at = || staging_start(&root, "9001", &["T11".to_owned()]);
-    // nothing handed in yet: none
-    assert_eq!(at(), None);
-    let done = on_staging(&root, "9001 T10: split (a)");
-    assert_eq!(
-        at(),
-        Some(format!(
-            "T11's queue entry waits on 9001 T10, whose done commit {} staging holds and develop lacks",
-            &done[..10]
-        ))
-    );
-    // develop holding it: none
-    git(&root, &["update-ref", DEVELOP, &done]);
-    assert_eq!(at(), None);
-    git(&root, &["update-ref", DEVELOP, &develop]);
-    // an entry waiting on no task: none
-    std::fs::write(
-        root.join("specs/9001-x/queue.txt"),
-        "T11 fix crates=- files=- waits=GM\n",
-    )
-    .unwrap();
-    assert_eq!(at(), None);
-}
-
-// Asserts WORK_COMPARED_WITH_DEVELOP.staging_start.
-#[test]
-fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_staging_s_tip() {
-    // the task has no queue entry, and its line says only "after (a)", so the brief's WAITS= is all that names T10
+fn a_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_staging_s_tip() {
+    // its line says only "after (a)", so the brief's WAITS= is all that names T10
     let (_dir, root) = world("staging-start-brief-waits");
     let (develop, _) = three(
         &root,
@@ -400,7 +294,7 @@ fn an_unlisted_task_briefed_with_waits_on_a_task_only_staging_holds_starts_at_st
     );
     let done = on_staging(&root, "9001 T10: split (a)");
     let tasks = ["T11".to_owned()];
-    // no queue entry and no WAITS=: none
+    // no WAITS=: none
     assert_eq!(staging_start(&root, "9001", &tasks), None);
     // written as a brief takes it, more than one task and a word not a task
     let at = || staging_start_waiting(&root, "9001", &tasks, "GM, T10");

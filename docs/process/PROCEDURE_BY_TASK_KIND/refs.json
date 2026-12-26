@@ -67,10 +67,6 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
-      "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_decision_in_scope"
-    },
-    {
-      "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
       "citation": "// PROCESS: PROCEDURE_BY_TASK_KIND.one_procedure_a_brief"
     },
     {
@@ -144,6 +140,10 @@
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/CLAUDE.md",
       "name": "docs/process/procedures"
+    },
+    {
+      "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
+      "name": "S1872"
     },
     {
       "file": "docs/process/PROCEDURE_BY_TASK_KIND/history.md",

@@ -1,10 +1,10 @@
 // A run list with fewer tasks to start than trees free under the count is said once, waking the session, with the tasks that only
 // the GM's hold keeps back; otherwise free trees stand empty with nothing said.
 
-use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::put;
+use l7r_gate_task_base::testkit::OPEN_SPEC;
 use l7r_lane::lane_wake::take_unread;
 use l7r_lane::pool_hold;
 use l7r_lane::tiers::{set, RUN_DISPATCH};
@@ -18,17 +18,13 @@ use crate::{log, moves};
 
 const NOW: &str = "2026-12-18T05:00:00Z";
 
-// A clone whose feature 451 holds T1 to T6 open, T6 a light task, each with a queue line of its own files; its pool
+// A clone whose feature 451 holds T1 to T6 open, T6 a light task, each on a file of its own; its pool
 // the trees b1 to b3, the first `held` of them at T51, T52, ... (no box, so no pick).
 fn world(tag: &str, held: usize) -> (Stand, PathBuf) {
     let (t, common) = repo(tag);
-    let tasks = "- [ ] T1 one\n- [ ] T2 two\n- [ ] T3 three\n- [ ] T4 four\n- [ ] T5 five\n- [ ] T6 [kind: docs/tooling] a guide\n";
+    let tasks = "- [ ] T1 docs/f1.md\n- [ ] T2 docs/f2.md\n- [ ] T3 docs/f3.md\n- [ ] T4 docs/f4.md\n- [ ] T5 docs/f5.md\n- [ ] T6 [kind: docs/tooling] docs/f6.md\n";
     put(t.path(), "specs/451-x/tasks.md", tasks);
-    let queue: String = (1..=6).fold(String::new(), |mut folded, n| {
-        let _ = writeln!(folded, "T{n} fix crates=- files=docs/f{n}.md");
-        folded
-    });
-    put(t.path(), "specs/451-x/queue.txt", &queue);
+    put(t.path(), "specs/451-x/spec.md", OPEN_SPEC);
     git(t.path(), &["add", "-A"]);
     git(t.path(), &["commit", "-qm", "tasks"]);
     git(t.path(), &["branch", "-f", "staging"]);

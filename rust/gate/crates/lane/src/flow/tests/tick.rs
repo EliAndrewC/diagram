@@ -22,12 +22,6 @@ pub(super) fn tick(tree: &Path, task: &str) -> Reply {
 #[test]
 fn a_tick_in_the_coordinator_s_tree_puts_one_commit_on_staging_holding_its_box_and_archive_move() {
     let w = World::new("flow-tick");
-    let queue = format!("{SPEC}/queue.txt");
-    put(&w.coordinator, &queue, "T01 fix files=-\nT02 fix files=-\n");
-    git(&w.coordinator, &["add", "-A"]);
-    git(&w.coordinator, &["commit", "-qm", "the queue"]);
-    let queued = git(&w.coordinator, &["rev-parse", "HEAD"]);
-    git(&w.root, &["update-ref", STAGING, queued.trim()]);
     let (main, develop, was) = (w.tip("main"), w.tip(DEVELOP), w.tip(STAGING));
     let said = tick(&w.coordinator, "T02");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
@@ -38,10 +32,7 @@ fn a_tick_in_the_coordinator_s_tree_puts_one_commit_on_staging_holding_its_box_a
     let ticked = w.tip(&format!("{tip}^"));
     assert_eq!(w.tip(&format!("{ticked}^")), was);
     let boxed = w.changed(&ticked);
-    // and its queue line
-    assert_eq!(boxed, vec![queue.clone(), format!("{SPEC}/tasks.md")]);
-    let left = git(&w.root, &["show", &format!("{tip}:{queue}")]);
-    assert_eq!(left.trim_end(), "T01 fix files=-");
+    assert_eq!(boxed, vec![format!("{SPEC}/tasks.md")]);
     assert!(
         said.stdout.contains("after its merge (477 T588)"),
         "{}",

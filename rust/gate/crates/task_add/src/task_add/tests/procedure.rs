@@ -168,10 +168,10 @@ fn a_conversion_names_its_one_ident_in_backticks_at_filing() {
 }
 
 // A conversion's filing says in its own file what it changes, the ident's directory alone, since the rest of the scope is built at the brief
-// and a list of the citing files would be stale by then. It writes no queue entry, and what it waits on stands in the file too.
+// and a list of the citing files would be stale by then. What it waits on stands in the file too.
 // Asserts PROCEDURE_BY_TASK_KIND.queued_at_filing.
 #[test]
-fn a_conversion_s_file_names_its_directory_and_no_queue_entry_is_written() {
+fn a_conversion_s_file_names_its_directory_and_what_it_waits_on() {
     let (_dir, root) = quick_repo("task-add-conversion-touches");
     put(&root, "specs/9001-x/tasks.md", "- [x] T01 done\n");
     put(&root, "specs/9001-x/plan.md", "");
@@ -199,8 +199,6 @@ fn a_conversion_s_file_names_its_directory_and_no_queue_entry_is_written() {
     ] {
         assert!(text.contains(field), "{field}: {text}");
     }
-    assert!(!root.join("specs/9001-x/queue.txt").exists());
-    assert!(!r.stdout.contains("queue"), "{}", r.stdout);
 }
 
 // A verdict-apply step is no task: the close-out cycle dispatches the `verdict-apply` agent on a format verdict, nothing filed or

@@ -6,8 +6,8 @@
 // it needs, and each task it waits on clears:
 // - HELD: by `make pool-hold` or a process reviewer's note, a ruling on it or its feature, a parked stage, or an open GM
 //   question;
-// - NO BUILDER'S WORK: the session's own step (`waits=session`, a tick of other tasks), or a queue line whose brief the sizing
-//   refuses;
+// - NO BUILDER'S WORK: the session's own step (a hold on `session`, a tick of other tasks), or a measurement of more things than one
+//   brief takes;
 // - A WAIT CLEARS where the task waited on is ticked, held by a tree or handed in, or is itself queued by this same rule, so a
 //   chain behind queued work is queued whole and a chain behind a held task, or one off the list, is not. The session's own step
 //   clears by the same rule: listed, nothing holding it and its own waits clearing, it needs no builder and holds nothing behind
@@ -34,20 +34,18 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
 use super::super::repairs::Aside;
-use super::super::{elsewhere, facts, gm, lined, staged_waits, states, Entry, Facts, Reads, State};
+use super::super::{facts, lined, Entry, Facts, Reads};
 use super::on_main::{self, Left};
-use super::{blocked, boxes, dir_of, refusal, run};
+use super::{blocked, boxes, dir_of, run};
 use crate::builder_queue::readings;
 use l7r_lane::pool_hold;
+use l7r_lane_facts::builder_brief;
 use l7r_text::builder_pool::Tree;
 
 // One feature as the count reads it.
 struct Feature {
     // Its directory's name.
     name: String,
-    // Its queue's entries, their waits joined with their tasks' lines' ([`lined::joined`]) and resolved; none where it has no queue.
-    entries: Vec<Entry>,
-    states: Vec<State>,
     facts: Facts,
     // Whether a ruling holds its work, and the tasks one holds by name.
     held: bool,
@@ -147,25 +145,18 @@ impl Walk<'_> {
         self.features[key].as_ref()
     }
 
-    // The feature at `dir`. A queue that does not parse names no entry, as the ranking reads none of its lines.
+    // The feature at `dir`.
     fn read(&self, dir: &Path) -> Feature {
         let name = dir
             .file_name()
             .unwrap_or_default()
             .to_string_lossy()
             .into_owned();
-        let mut facts = facts::facts_in(self.clone, dir, &self.trees, &self.reads);
-        let text = staged_waits::read(dir).unwrap_or_default();
-        let entries = super::super::parse(&text).unwrap_or_default();
-        facts.gm_asked = gm::all(self.clone, &facts.key, &entries);
-        let entries = elsewhere::resolved(self.clone, &facts.key, lined::joined(&entries, &facts));
         Feature {
-            states: states(&entries, &facts),
+            facts: facts::facts_in(dir, &self.reads),
             held: readings::holds::held(self.clone, &name).is_some(),
             ruled: readings::holds::named(self.clone, &name),
             name,
-            entries,
-            facts,
         }
     }
 
@@ -201,41 +192,36 @@ impl Walk<'_> {
         if readings::until_waits(title).is_some() {
             return None;
         }
-        let mut step = l7r_lane_facts::builder_brief::tick_only(&format!("- [ ] {id} {title}"));
-        let entry = if f.named(id) {
-            let e = f.current(id)?;
-            step |= e.session;
-            if gm::waits(e, &f.facts).is_some() || (!step && refusal(e, &f.facts).is_some()) {
-                return None;
-            }
-            e.clone()
-        } else {
-            // its title left out: the GM's question alone is asked here, its line's waits read below
-            let mut lands = readings::Lands::new();
-            let asked = readings::waits_on(clone, &f.name, &[], (id, ""), &mut lands);
-            if f.held
-                || blocked::ruled_or_parked(clone, &common, &f.ruled, (id, title)).is_some()
-                || asked.is_ok_and(|a| a.is_some())
-            {
-                return None;
-            }
-            let bare = Entry {
-                tasks: vec![id.to_owned()],
-                ..Entry::default()
-            };
-            lined::joined(&[bare], &f.facts).remove(0)
+        let line = format!("- [ ] {id} {title}");
+        let mut step = builder_brief::tick_only(&line);
+        let outside = readings::outside(clone, title);
+        let outside: Vec<String> = outside.into_iter().map(|w| named(key, w)).collect();
+        // its title left out: the GM's question alone is asked here, its line's waits read below
+        let mut lands = readings::Lands::new();
+        let asked = readings::waits_on(clone, &f.name, &[], (id, ""), &mut lands);
+        if f.held
+            || blocked::ruled_or_parked(clone, &common, &f.ruled, (id, title)).is_some()
+            || asked.is_ok_and(|a| a.is_some())
+        {
+            return None;
+        }
+        let bare = Entry {
+            tasks: vec![id.to_owned()],
+            ..Entry::default()
         };
-        let over = |t: &String| pool_hold::holding(&holds, &format!("{key} {t}"));
+        let entry = lined::joined(&[bare], &f.facts).remove(0);
+        let over = pool_hold::holding(&holds, name);
         // the session's own work is a step of its own, not a hold: what waits on it clears
         let own = |h: &pool_hold::Held| h.on == [pool_hold::on::SESSION];
-        step |= entry.tasks.iter().filter_map(over).any(own);
+        step |= over.is_some_and(own);
         if step {
             self.steps.insert(name.to_owned());
         }
-        if entry.tasks.iter().filter_map(over).any(|h| !own(h)) {
+        if over.is_some_and(|h| !own(h)) || (!step && too_many(&line)) {
             return None;
         }
-        let mut on: Vec<String> = entry.waits.iter().map(|w| full(key, w)).collect();
+        let mut on: Vec<String> = entry.waits.iter().map(|w| format!("{key} {w}")).collect();
+        on.extend(outside);
         for (trigger, made) in self.fixes.gates(key, &entry.tasks, None, true) {
             match made {
                 Some((k, t)) => on.push(format!("{k} {t}")),
@@ -272,15 +258,8 @@ impl Walk<'_> {
         if held || self.owed.contains(&name) || self.left.contains_key(&name) {
             return true;
         }
-        let kept = self.reads.refs.contains(&format!("{key}-{id}"));
-        // an entry's earlier half handed in leaves its next to build; a task no queue line names is done with its hand-in
-        self.feature(key).is_some_and(|f| {
-            if f.named(id) {
-                f.current(id).is_none()
-            } else {
-                kept
-            }
-        })
+        // done with its hand-in
+        self.reads.refs.contains(&format!("{key}-{id}"))
     }
 
     // Whether a wait on the task `name` clears with no hold behind it.
@@ -304,28 +283,17 @@ impl Walk<'_> {
     }
 }
 
-// The wait `w` of a task of the feature keyed `key`, as `<key> <task>`: another feature's where it names one (`477:T5`).
-fn full(key: &str, w: &str) -> String {
-    match w.split_once(':') {
-        Some((f, t)) => format!("{f} {t}"),
-        None => format!("{key} {w}"),
+// The word `F477.T5` or `S118` of a line of the feature keyed `key`, as `<key> <task>`; a whole feature's (`F477`) names no task, so a wait
+// on it never clears here.
+fn named(key: &str, word: &str) -> String {
+    match word.split_once('.') {
+        Some((f, t)) => format!("{} {t}", f.trim_start_matches('F')),
+        None => format!("{} {word}", l7r_text::names::own(key, word).0),
     }
 }
 
-impl Feature {
-    // Whether a queue line names the task `id`.
-    fn named(&self, id: &str) -> bool {
-        self.entries.iter().any(|e| e.tasks.iter().any(|t| t == id))
-    }
-
-    // The first entry of the task `id` neither landed nor built; none where every one is.
-    fn current(&self, id: &str) -> Option<&Entry> {
-        self.entries
-            .iter()
-            .zip(&self.states)
-            .find(|(e, s)| {
-                e.tasks.iter().any(|t| t == id) && !matches!(s, State::Landed | State::Built(_))
-            })
-            .map(|(e, _)| e)
-    }
+// Whether the box line `line` is a measurement of more things than one brief takes.
+fn too_many(line: &str) -> bool {
+    builder_brief::measurement(line)
+        .is_some_and(|n| builder_brief::oversize("measurement", 1, &n.to_string(), 1).is_some())
 }

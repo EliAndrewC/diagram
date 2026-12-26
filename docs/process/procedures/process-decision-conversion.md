@@ -28,8 +28,7 @@ the check would then refuse (485 T155, `builder_brief/procedure.rs`); `make proc
 - The task line names exactly one ident in backticks, and `docs/process/<IDENT>/` is a directory at the tree's base.
 - The scope is built at the brief, at the tree's base (490 T72): that directory, the comment lines of each file citing `PROCESS:
   <IDENT>` and of its tests, those of each file stating its
-  rule in an `Asserts` line (495 T60), and the conversion's own records under `specs/open/features/<feature>/`. A path the queue entry's `files=` lists
-  outside it is refused; one the scope held when it was listed has gone stale and is only named on stderr.
+  rule in an `Asserts` line (495 T60), and the conversion's own records under `specs/open/features/<feature>/`.
   - A change reaching past the directory and the comment lines citing it (a guard's behavior, a check's code) is not of this
     kind: it runs the default, or is split into a conversion task and a default task (spec US2 scenario 5). The close-out's record
     refuses a diff that reaches past the scope, built again at the task's commits (`make procedure-close`, plan D6), and

@@ -1,6 +1,6 @@
-// An open feature with neither a builders' queue nor a started task - its spec's last verdict FAITHFUL, its Status not closed,
+// An open feature with no started task - its spec's last verdict FAITHFUL, its Status not closed,
 // Deferred or Draft - is ranked as any other: its class work in its class, and its other open boxes at its form, briefed by `make
-// builder-brief` as an unlisted task is. Read only from started and queued features, its tasks would be offered to nobody with
+// builder-brief` as an unlisted task is. Read only from started features, its tasks would be offered to nobody with
 // every tree free.
 
 use super::*;
@@ -19,7 +19,7 @@ fn feature(clone: &Path, name: &str, status: &str, review: &str) {
 }
 
 #[test]
-fn an_open_faithful_feature_with_no_queue_and_no_start_is_ranked_by_its_classes_and_its_form() {
+fn an_open_faithful_feature_with_no_start_is_ranked_by_its_classes_and_its_form() {
     let (_dir, clone) = world("unqueued", "");
     answered(&clone);
     feature(
@@ -73,7 +73,7 @@ fn an_open_faithful_feature_with_no_queue_and_no_start_is_ranked_by_its_classes_
     let amended = format!("{FAITHFUL}- 2026-12-02: amended - FR-003 restated in place.\n");
     feature(&clone, "9107-unreviewed", "Open", &amended);
     assert_eq!(of_key(&ranked(&clone, ""), "9107"), ["9107 T2", "9107 T3"]);
-    // a set-down with no start after it holds the feature, as it holds a queued one
+    // a set-down with no start after it holds the feature, as it holds a started one
     put(
         &clone.join(".git/set-downs.jsonl"),
         "{\"feature\": \"9101-open\", \"utc\": \"2026-12-01T13:00:00Z\"}\n",
@@ -95,38 +95,9 @@ fn of_key(r: &Ranking, key: &str) -> Vec<String> {
         .collect()
 }
 
-// A builders' queue quiets only the tasks its lines name: with no READY line it holds none of its feature's other open boxes back.
-// A queue of another form (a page session's) still walks nothing.
-#[test]
-fn a_feature_whose_builders_queue_names_no_open_task_still_offers_its_open_boxes() {
-    let (_dir, clone) = world("queued-empty", "");
-    answered(&clone);
-    feature(&clone, "9111-queued", "Open", FAITHFUL);
-    put(
-        &clone.join("specs/9111-queued/queue.txt"),
-        "# the builders' queue\nT1 fix crates=- files=-\n",
-    );
-    feature(&clone, "9112-header", "Open", FAITHFUL);
-    put(
-        &clone.join("specs/9112-header/queue.txt"),
-        "# only the header\n",
-    );
-    feature(&clone, "9113-named", "Open", FAITHFUL);
-    put(
-        &clone.join("specs/9113-named/queue.txt"),
-        "T3 fix crates=- files=- waits=session\n",
-    );
-    feature(&clone, "9114-page", "Open", FAITHFUL);
-    put(
-        &clone.join("specs/9114-page/queue.txt"),
-        "a page session's queue: no builder's line\n",
-    );
-    let r = ranked(&clone, "");
-    assert_eq!(of_key(&r, "9111"), ["9111 T2", "9111 T3"]);
-    assert_eq!(of_key(&r, "9112"), ["9112 T2", "9112 T3"]);
-    // a task its queue names is the queue's, waiting there - never offered beside its line
-    assert_eq!(of_key(&r, "9113"), ["9113 T2"]);
-    assert!(of_key(&r, "9114").is_empty(), "{:?}", of_key(&r, "9114"));
+// The start log's line of the feature `name`.
+fn started(name: &str) -> String {
+    format!("{{\"feature\": \"{name}\", \"task\": \"T2\", \"utc\": \"2026-12-01T10:00:00Z\"}}\n")
 }
 
 // An open task the walk drops is said with why - its feature not put forward (a class task's feature not open and FAITHFUL), a
@@ -135,12 +106,8 @@ fn a_feature_whose_builders_queue_names_no_open_task_still_offers_its_open_boxes
 fn an_open_task_the_walk_drops_is_said_with_why() {
     let (_dir, clone) = world("passed", "");
     answered(&clone);
-    // a Draft feature with a builders' queue: its bugfix T2 is walked by its class, its plain T3 is not put forward
+    // a started feature gone back to Draft: its bugfix T2 is walked by its class, its plain T3 is not put forward
     feature(&clone, "9121-draft", "Draft", FAITHFUL);
-    put(
-        &clone.join("specs/9121-draft/queue.txt"),
-        "T1 fix crates=- files=-\n",
-    );
     let changes = FAITHFUL.replace("round 2: FAITHFUL.", "round 2: CHANGES REQUIRED, 1 item.");
     feature(&clone, "9122-changes", "Open", &changes);
     feature(
@@ -157,12 +124,12 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
             .unwrap()
             .replace("**Status**: ", ""),
     );
-    for name in ["9122-changes", "9123-none", "9124-nostatus"] {
-        put(
-            &clone.join(format!("specs/{name}/queue.txt")),
-            "T1 fix crates=- files=-\n",
-        );
-    }
+    put(
+        &clone.join(".git/task-starts.jsonl"),
+        &["9121-draft", "9122-changes", "9123-none", "9124-nostatus"]
+            .map(started)
+            .concat(),
+    );
     let r = ranked(&clone, "");
     assert_eq!(of_key(&r, "9121"), ["9121 T2"]);
     let of = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
@@ -206,23 +173,11 @@ fn an_open_task_the_walk_drops_is_said_with_why() {
     );
 }
 
-// A feature's set-down is said only where `set-downs.jsonl` holds one since its last start, never as a fallback reason, and a page
-// session's queue is said as its own: here a started feature holding a page session's `queue.txt` (`unqueued::features` walks it
-// out), whose bugfix brings it into the walk.
+// A feature's set-down is said only where `set-downs.jsonl` holds one since its last start, never as a fallback reason.
 #[test]
 fn a_feature_not_put_forward_is_said_set_down_only_where_its_log_says_so() {
     let (_dir, clone) = world("setdown", "");
     answered(&clone);
-    // a page session's queue (not a builders' queue) on a started, open and FAITHFUL feature: its bugfix T2 is walked by its class
-    feature(&clone, "9131-page", "Open", FAITHFUL);
-    put(
-        &clone.join("specs/9131-page/queue.txt"),
-        "T1 nokind files=-\n",
-    );
-    put(
-        &clone.join(".git/task-starts.jsonl"),
-        "{\"feature\": \"9131-page\", \"task\": \"T2\", \"utc\": \"2026-12-01T10:00:00Z\"}\n",
-    );
     // set down after its start: walked only as the caller's preferred feature, whose set-downs the class walk does not count
     feature(&clone, "9132-down", "Open", FAITHFUL);
     put(
@@ -230,12 +185,6 @@ fn a_feature_not_put_forward_is_said_set_down_only_where_its_log_says_so() {
         "{\"feature\": \"9132-down\", \"utc\": \"2026-12-01T13:00:00Z\"}\n",
     );
     let of = |r: &Ranking, n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
-    let r = ranked(&clone, "");
-    assert_eq!(of_key(&r, "9131"), ["9131 T2"]);
-    assert_eq!(
-        of(&r, "9131 T3").as_deref(),
-        Some("its feature is not put forward (its queue.txt is a page session's, not a builders' queue), only its class work offered")
-    );
     let r = ranked(&clone, "9132");
     assert_eq!(of_key(&r, "9132"), ["9132 T2"]);
     assert_eq!(
@@ -244,8 +193,8 @@ fn a_feature_not_put_forward_is_said_set_down_only_where_its_log_says_so() {
     );
 }
 
-// A ready feature (open, FAITHFUL) the walk reached by its class work alone, not put forward, with no set-down logged, no page
-// session's queue and the open features read, is said by the reason that names no cause.
+// A ready feature (open, FAITHFUL) the walk reached by its class work alone, not put forward, with no set-down logged and
+// the open features read, is said by the reason that names no cause.
 #[test]
 fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
     let (_dir, clone) = world("set-down-said", "");
@@ -265,7 +214,7 @@ fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
         unqueued_err: None,
         reads: &reads,
     };
-    let (work, passed) = gather_passed(&Policy::default(), &g, &[]);
+    let (work, passed) = gather_passed(&Policy::default(), &g);
     assert_eq!(work.iter().map(Work::name).collect::<Vec<_>>(), ["9131 T2"]);
     let why = passed
         .iter()
@@ -273,7 +222,7 @@ fn a_ready_feature_reached_by_its_class_alone_with_no_cause_is_said_so() {
         .map(|p| p.why.as_str());
     assert_eq!(
         why,
-        Some("its feature is not put forward (not among the open features put forward, its Status, verdict, queue and set-downs clear), only its class work offered")
+        Some("its feature is not put forward (not among the open features put forward, its Status, verdict and set-downs clear), only its class work offered")
     );
 }
 

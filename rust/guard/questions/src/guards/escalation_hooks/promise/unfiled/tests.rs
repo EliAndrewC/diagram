@@ -346,12 +346,12 @@ fn a_tree_left_behind_names_the_files_that_hold_it_and_their_filing() {
     let head = git_stdout(&d, &["rev-parse", "HEAD"]);
     on_staging(&main, "other.md", "x\n", "another hand-in");
     git(&main, &["cherry-pick", &head]);
-    on_staging(&main, "specs/500-y/queue.txt", "T04 fix\n", "a queue line");
+    on_staging(&main, "specs/500-y/request.md", "the words\n", "a request");
     assert_eq!(idle(&d), "");
-    write(&d, "specs/500-y/queue.txt", "T04 fix\n");
+    write(&d, "specs/500-y/request.md", "the words\n");
     let got = idle(&d);
     assert!(got.contains("the tree is behind staging"), "{got}");
-    let filing = "make file-staged MSG=\"<subject>\" FILES=\"specs/500-y/queue.txt\"";
+    let filing = "make file-staged MSG=\"<subject>\" FILES=\"specs/500-y/request.md\"";
     assert!(got.contains(filing), "{got}");
     git(&d, &["update-ref", KEPT, "HEAD"]);
     assert_eq!(idle(&d), "");

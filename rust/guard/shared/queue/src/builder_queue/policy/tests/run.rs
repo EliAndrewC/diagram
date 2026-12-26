@@ -35,7 +35,7 @@ fn only_the_run_list_s_tasks_are_offered_in_the_gm_s_order() {
     let r = ranked(&clone, "");
     assert!(r.run.is_none());
     assert!(names(&r.work).iter().all(|n| n != "461 T81"));
-    // the run: 461 T81 first though its feature is not put forward, then 462's queue entry T533 (the owed repair r1 is answered
+    // the run: 461 T81 first though its feature is not put forward, then 462's T533 (the owed repair r1 is answered
     // first, since a lane repair is offered whatever the list)
     answered(&clone);
     run(&clone, "461 T81 462 T533");
@@ -179,7 +179,7 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     assert_eq!(mark(&clone, "461 T999"), Mark::Absent);
     assert_eq!(mark(&clone, "r1"), Mark::Open);
     // `make prioritize` reads a feature's open boxes where mark reads a box
-    let (open, _queue) = run_mod::feature(&clone, "461").unwrap();
+    let open = run_mod::feature(&clone, "461").unwrap();
     assert!(open.iter().any(|(id, _)| id == "T81"), "{open:?}");
     assert!(!open.iter().any(|(id, _)| id == "T09"));
     // no staging: a feature the tree lacks is no feature
@@ -640,12 +640,9 @@ fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
     assert!(run_mod::passed_over(&ranked(&clone, ""), None).is_empty());
     put(
         &clone.join("specs/462-efficiency-backlog/tasks.md"),
-        "- [ ] T1 in flight\n- [ ] T2 waits\n- [ ] T3 clashes\n- [ ] T4 free\n- [ ] T5 oversized\n- [ ] T6 later\n- [x] T7 done\n- [ ] T8 clashes after the pick\n",
+        "- [ ] T1 in flight, rust/a/src/x.rs\n- [ ] T2 (waits: T4 lands) waits\n- [ ] T3 clashes, rust/a/src/y.rs\n- [ ] T4 free\n- [ ] T5 [measure] which, which, which, which, which, which, which and which\n- [ ] T6 later\n- [x] T7 done\n- [ ] T8 clashes too, rust/a/src/z.rs\n",
     );
-    put(
-        &clone.join("specs/462-efficiency-backlog/queue.txt"),
-        "T1 fix crates=rust/a files=-\nT2 fix crates=- files=b waits=T4\nT3 fix crates=rust/a files=-\nT4 fix crates=- files=c\nT5 measurement measures=8 crates=- files=d\nT6 fix crates=- files=e\nT8 fix crates=rust/a/src files=-\n",
-    );
+    put(&clone.join("rust/a/Cargo.toml"), "");
     let at = clone.join(".worktrees/b0").to_string_lossy().into_owned();
     l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "462", &["T1"])]).unwrap();
     let over = |tasks: &str, pick: Option<&str>| {
@@ -661,17 +658,17 @@ fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
     let said = over(all, None);
     // T1 holds its tree and T7 is ticked, so neither is passed over; T6 stands below the pick
     assert_eq!(said.len(), 5, "{said:#?}");
-    assert_eq!(said[0], "3. 462 T2: its queue line waits on T4");
+    assert_eq!(said[0], "3. 462 T2: it waits on T4");
     for (n, task) in [(1, "4. 462 T3"), (2, "5. 462 T8")] {
-        let want = format!("{task}: it overlaps T1 in flight at rust/a");
-        assert_eq!(said[n], want);
+        let want = format!("{task}: overlaps 462 T1's held tree at rust/a");
+        assert!(said[n].starts_with(&want), "{said:#?}");
     }
     assert_eq!(said[3], format!("6. 462 T99: {}", run_mod::UNSAID));
     let sizing = "7. 462 T5: its own brief is refused by the sizing rule: ";
     assert!(said[4].starts_with(sizing), "{said:#?}");
     // a pick lower in the list than its first offered: what stands between them is named, the offered T4 not
     let said = over("462 T4 T2 T6", Some("462 T6"));
-    assert_eq!(said, ["2. 462 T2: its queue line waits on T4"]);
+    assert_eq!(said, ["2. 462 T2: it waits on T4"]);
     // the list's head is the pick: nothing above it
     assert!(over("462 T4 T2 T6", None).is_empty());
     // nothing of the list is offered: the whole of what is left is named
@@ -682,13 +679,6 @@ fn each_listed_task_passed_over_above_the_pick_is_named_with_its_reason() {
     let said = over("462 T4 T6", Some("462 T6"));
     assert_eq!(said.len(), 1, "{said:#?}");
     assert!(said[0].starts_with("1. 462 T4: ") && said[0].contains("the GM's go"));
-    // a bundle in flight by its other task's tree: its queue line names no wait
-    put(
-        &clone.join("specs/462-efficiency-backlog/queue.txt"),
-        "T1,T2 fix crates=rust/a files=-\nT6 fix crates=- files=e\n",
-    );
-    let said = over("462 T2 T6", None);
-    assert_eq!(said, [format!("1. 462 T2: {}", run_mod::UNSAID)]);
 }
 
 // An owed repair is ranked ahead of the list, so it marks no place: the list's first offered task does.
@@ -704,12 +694,12 @@ fn an_owed_repair_as_the_pick_cuts_the_list_at_its_first_offered_task() {
     assert_eq!(named, [(1, "462 T99")]);
 }
 
-// A task `make prioritize` puts first with no run standing and no queue line still waits on the `(waits: <task> lands)` clause
+// A task `make prioritize` puts first with no run standing still waits on the `(waits: <task> lands)` clause
 // ending its line while that task's box is open: the priority reorders the offers, never one a wait held back. A clause at the
 // line's end is read as one after the tags is (`l7r_records::features::waits`).
 // Asserts POOL_TREES_KEPT_BUSY.ready_entry.
 #[test]
-fn a_prioritized_task_with_no_queue_line_still_waits_on_its_line() {
+fn a_prioritized_task_still_waits_on_its_line() {
     let (_dir, clone) = world("run-priority-waits", &format!("461 all{WORDS}\n"));
     put(
         &clone.join("specs/461-landing-lane/tasks.md"),

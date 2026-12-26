@@ -100,7 +100,7 @@ fn the_field_is_read_in_both_units_and_anything_else_is_unestimated() {
 fn the_rank_says_the_benefit_and_a_lesser_estimate_departs() {
     let with = |task: &str, b: Option<u64>, perf: bool| Work {
         benefit: b.map(|m| (m, format!("{} min/day", m / 1000))),
-        ..work("462", task, Source::Entry(1), perf, false)
+        ..work("462", task, Source::Unlisted(1), perf, false)
     };
     let r = rank(
         &Policy::default(),

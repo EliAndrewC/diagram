@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "make task-add and make queue-add hold the tag and a conversion's line, make builder-brief runs the opening check, and l7r-gate check procedures (make quick) refuses a broken procedure file"
+      "what": "make task-add holds the tag and a conversion's line, make builder-brief runs the opening check, and l7r-gate check procedures (make quick) refuses a broken procedure file"
     }
   ],
   "self_assessment": [

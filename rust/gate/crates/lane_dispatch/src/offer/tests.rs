@@ -2,6 +2,7 @@
 
 use std::path::PathBuf;
 
+use l7r_gate_task_base::testkit::OPEN_SPEC;
 use l7r_gate_task_tree::told;
 use l7r_queue::builder_queue::{Idle, Unlisted, Verdict};
 use l7r_text::builder_pool::{self, Tree};
@@ -27,7 +28,6 @@ fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
         tree: PathBuf::from("/b1"),
         tasks: tasks.to_owned(),
         command: String::new(),
-        flag: String::new(),
         why: String::new(),
         unlisted: unlisted
             .iter()
@@ -49,7 +49,6 @@ fn idle_next(tasks: &str, unlisted: &[&str], next: &[&str]) -> Verdict {
 fn an_idle_verdict_names_its_pick_then_its_next_and_any_other_names_none() {
     let none: Vec<String> = Vec::new();
     assert_eq!(named(Verdict::Quiet), none);
-    assert_eq!(named(Verdict::Unread("q".to_owned())), none);
     assert_eq!(named(idle("468 T184", &[])), ["468 T184"]);
     assert_eq!(named(idle("", &["463 T159", "463 T163"])), ["463 T159"]);
     assert_eq!(named(idle("", &[])), none);
@@ -102,11 +101,7 @@ fn no_pick_is_offered_while_every_take_is_refused_for_the_clone_s_own_commits() 
     std::fs::create_dir_all(&repo).unwrap();
     git(&repo, &["init", "-q", "-b", "staging"]);
     put(&repo, "specs/451-x/tasks.md", "- [ ] T3 open\n");
-    put(
-        &repo,
-        "specs/451-x/queue.txt",
-        "T3 fix crates=rust/guard files=-\n",
-    );
+    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     git(
         &repo,
@@ -159,11 +154,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
         "specs/451-x/tasks.md",
         "- [ ] T3 open\n- [ ] T5 held\n",
     );
-    put(
-        &repo,
-        "specs/451-x/queue.txt",
-        "T3 fix crates=rust/guard files=-\n",
-    );
+    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     let id = [
         "-c",
@@ -185,7 +176,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
         feature: if tasks.is_empty() {
             String::new()
         } else {
-            "451-x".to_owned()
+            "451".to_owned()
         },
         tasks: tasks.iter().map(|s| (*s).to_owned()).collect(),
         since: if tasks.is_empty() {
@@ -255,13 +246,9 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
     put(
         &repo,
         "specs/451-x/tasks.md",
-        "- [ ] T3 open\n- [ ] T4 the round arbiter's fix (ask:x-stuck)\n- [ ] T5 held\n",
+        "- [ ] T3 rust/guard\n- [ ] T4 the round arbiter's fix (ask:x-stuck)\n- [ ] T5 held\n",
     );
-    put(
-        &repo,
-        "specs/451-x/queue.txt",
-        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/phases files=-\n",
-    );
+    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
     let commit = |fix: &str| {
         put(&repo, "specs/451-x/arbiter.jsonl", fix);
         git(&repo, &["add", "-A"]);
@@ -284,7 +271,7 @@ fn at_a_full_count_a_free_tree_is_offered_only_what_passes_it() {
         utc: "2026-12-21T12:00:00Z",
     };
     l7r_lane::tiers::set(&repo, "builders", "1", by).unwrap();
-    let held = tree("repo-b2", "451-x", &["T5"], "2026-12-21T12:00:00Z");
+    let held = tree("repo-b2", "451", &["T5"], "2026-12-21T12:00:00Z");
     builder_pool::write(&common, &[tree("repo-b1", "", &[], ""), held]).unwrap();
     assert!(free_pick(&common).is_empty());
     commit(
@@ -308,11 +295,7 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
         "specs/451-x/tasks.md",
         "- [ ] T3 red on key ff8983905809d86d; bundle it\n- [ ] T4 open\n",
     );
-    put(
-        &repo,
-        "specs/451-x/queue.txt",
-        "T3 fix crates=rust/guard files=-\nT4 fix crates=rust/phases files=-\n",
-    );
+    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
     git(&repo, &["add", "-A"]);
     let id = [
         "-c",
@@ -390,7 +373,6 @@ fn a_pick_below_one_held_back_is_briefed_on_its_ground() {
         tree: "/b1".into(),
         tasks: "494 T77".to_owned(),
         command: brief.to_owned(),
-        flag: String::new(),
         why: String::new(),
         unlisted: unlisted
             .then(|| Unlisted {
@@ -443,7 +425,7 @@ fn a_held_tree_no_fix_holds_makes_room_only_below_the_count() {
     std::fs::create_dir_all(&common).unwrap();
     let held = |n: usize| Tree {
         tree: t.path().join(format!("repo-b{n}")),
-        feature: "451-x".to_owned(),
+        feature: "451".to_owned(),
         tasks: vec!["T3".to_owned()],
         since: "2026-12-21T05:50:00Z".to_owned(),
     };
@@ -477,11 +459,7 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
     let common = repo.join(".git");
     let commit = |tasks: &str| {
         put(&repo, "specs/451-x/tasks.md", tasks);
-        let mut queue = "T3 fix crates=- files=-\n".to_owned();
-        if tasks.contains("T4") {
-            queue.push_str("T4 fix crates=rust/guard files=-\n");
-        }
-        put(&repo, "specs/451-x/queue.txt", &queue);
+        put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
         git(&repo, &["add", "-A"]);
         let id = ["-c", "user.name=t", "-c", "user.email=t@t"];
         git(&repo, &[&id[..], &["commit", "-qm", "tasks"]].concat());
@@ -528,8 +506,7 @@ fn the_runner_s_kept_answer_ends_as_the_builder_count_moves() {
     git(&repo, &["init", "-q", "-b", "staging"]);
     let tasks = "- [ ] T3 open\n- [ ] T5 held\n";
     put(&repo, "specs/451-x/tasks.md", tasks);
-    let queue = "T3 fix crates=rust/guard files=-\n";
-    put(&repo, "specs/451-x/queue.txt", queue);
+    put(&repo, "specs/451-x/spec.md", OPEN_SPEC);
     let common = repo.join(".git");
     let by = |why| l7r_lane::tiers::By {
         why,

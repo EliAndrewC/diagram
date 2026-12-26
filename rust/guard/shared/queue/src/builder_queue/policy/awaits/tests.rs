@@ -16,35 +16,26 @@ fn a_reason_names_the_tasks_it_waits_for() {
         of("overlaps 491 T61,T62's held tree at rust/gate"),
         tasks(&["491 T61"])
     );
-    assert_eq!(
-        of("it overlaps 491 T67 in flight at rust/gate"),
-        tasks(&["491 T67"])
-    );
     assert_eq!(of("it waits on T10, T23"), landing(&["498 T10", "498 T23"]));
-    assert_eq!(of("its queue line waits on 451:T3"), landing(&["451 T3"]));
+    assert_eq!(of("it waits on 451:T3"), landing(&["451 T3"]));
     // a feature by its whole name, another feature's task in a repair's tree, and what says more of the task
     for (why, want) in [
         ("overlaps 497-x T05,T06's held tree at rust/gate", "497 T05"),
         ("overlaps 498 461:T82's held tree at rust/gate", "461 T82"),
-        ("it overlaps T23 in flight at rust/gate", "498 T23"),
         (
-            "its queue line waits on T23's earlier entry, line 4",
-            "498 T23",
-        ),
-        (
-            "its queue line waits on 497:T05 (ticked on staging, not yet promoted to develop)",
+            "it waits on 497:T05 (ticked on staging, not yet promoted to develop)",
             "497 T05",
         ),
         // a task that is a file of its own, by its whole id or a standalone one's
-        ("its queue line waits on F444.T42", "444 T42"),
-        ("its queue line waits on S1716", "standalone S1716"),
+        ("it waits on F444.T42", "444 T42"),
+        ("it waits on S1716", "standalone S1716"),
         (
             "overlaps standalone S1572's held tree at rust/gate",
             "standalone S1572",
         ),
     ] {
-        let queued = why.starts_with("its queue line");
-        let want = if queued {
+        let line = why.starts_with("it waits");
+        let want = if line {
             landing(&[want])
         } else {
             tasks(&[want])

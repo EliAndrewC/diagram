@@ -1,6 +1,6 @@
 // `make prioritize T= F=`: the task goes first with what it waits on pulled ahead of it, each one's own waits ahead of that one, and its
 // open follow-ups beside it. A wait is its line's `(waits: ...)`, `after T<n>` and `once T<n> lands` (another feature's too, `after 9002
-// T01`), its queue entry's `waits=`, or a line that `lands before` it; one with no open box is said. A list set again later keeps the
+// T01`), or a line that `lands before` it; one with no open box is said. A list set again later keeps the
 // task at the head and says one it drops; with no run standing it is the policy's priority, and `CLEAR=1` ends it.
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -23,10 +23,8 @@ const TASKS: &str = "# Tasks\n\n\
 - [x] T09 done\n\
 - [ ] T10 a task that lands before T04\n\
 - [ ] T11 a fix (9001 T04's follow-up)\n\
-- [ ] T12 a wait by the queue\n\
+- [ ] T12 named by none\n\
 - [ ] T13 a follow-up of another feature's task (9002 T04's follow-up), after T01\n";
-
-const QUEUE: &str = "# the queue\nT04 fix crates=- files=- waits=T12,GM\n";
 
 fn words(tasks: &str) -> Words {
     Words {
@@ -42,7 +40,6 @@ fn prioritize(root: &std::path::Path, t: &str, f: &str) -> l7r_gate_core::Reply 
 fn world(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/9001-x/tasks.md", TASKS);
-    put(&root, "specs/9001-x/queue.txt", QUEUE);
     put(
         &root,
         "specs/9002-y/tasks.md",
@@ -70,19 +67,18 @@ fn a_task_prioritized_goes_first_with_what_it_waits_on_ahead_and_its_follow_ups_
     assert_eq!(got.code, 0, "{}{}", got.stdout, got.stderr);
     let r = pool_hold::run::read(&common).unwrap();
     let want = [
-        "9001 T07", "9001 T08", "9001 T06", "9002 T01", "9001 T05", "9001 T12", "9001 T10",
-        "9002 T03", "9001 T04", "9001 T11", "9002 T02", "9001 T01", "9001 T02", "9001 T03",
+        "9001 T07", "9001 T08", "9001 T06", "9002 T01", "9001 T05", "9001 T10", "9002 T03",
+        "9001 T04", "9001 T11", "9002 T02", "9001 T01", "9001 T02", "9001 T03",
     ];
     assert_eq!(r.tasks, want);
-    assert_eq!(r.priority, want[..11]);
+    assert_eq!(r.priority, want[..10]);
     for line in [
-        "prioritize: 9001 T04 put first on the run list, 10 pulled with it - 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T12, 9001 T10, 9002 T03, 9001 T04, 9001 T11, 9002 T02",
+        "prioritize: 9001 T04 put first on the run list, 9 pulled with it - 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T10, 9002 T03, 9001 T04, 9001 T11, 9002 T02",
         "prioritize: 9001 T07 ahead - 9001 T04 waits on it ((waits: T07 lands))",
         "prioritize: 9001 T08 ahead - 9001 T06 waits on it (after T08)",
         "prioritize: 9002 T01 ahead - 9001 T04 waits on it (after 9002 T01)",
         "prioritize: 9001 T05 ahead - 9001 T04 waits on it (once T05 lands)",
         "prioritize: 9001 T09 named as a wait of 9001 T05 (after T09) - no open box (ticked, or no such task), not pulled",
-        "prioritize: 9001 T12 ahead - 9001 T04 waits on it (its queue entry's waits=T12)",
         "prioritize: 9001 T10 ahead - 9001 T04 waits on it (its line: lands before T04)",
         "prioritize: 9002 T03 ahead - 9001 T04 waits on it (9002 T03's line: lands before 9001 T04)",
         "prioritize: 9001 T11 beside it - a follow-up of 9001 T04",
@@ -99,7 +95,7 @@ fn a_task_prioritized_goes_first_with_what_it_waits_on_ahead_and_its_follow_ups_
     );
     for line in [
         "pool-run: 9001 T04, 9001 T11 kept at the head - prioritized (make prioritize)",
-        "pool-run: 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T12, 9001 T10, 9002 T03, 9002 T02 prioritized and left off the new list",
+        "pool-run: 9001 T07, 9001 T08, 9001 T06, 9002 T01, 9001 T05, 9001 T10, 9002 T03, 9002 T02 prioritized and left off the new list",
     ] {
         assert!(set.stdout.contains(line), "{line}\n{}", set.stdout);
     }

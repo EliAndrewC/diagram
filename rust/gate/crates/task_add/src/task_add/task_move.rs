@@ -4,7 +4,7 @@
 // close while its work goes on under new numbers. It is for a feature that is to be closed. One at its cap is not: it stays open and only
 // stops taking tasks.
 //
-// WHAT IT CARRIES, each open task once ([`gather`]), in the lane's order ([`fill::units`]):
+// WHAT IT CARRIES, each open task once ([`gather`]), in the lane's order ([`fill::ordered`]):
 // - ITS LINE, under the successor's next id, the old reference first, `(moved from 477 T241)`, and every bare reference qualified
 //   ([`rewrite`]);
 // - ITS PLAN SECTION, renumbered and put at the end of the successor's plan.md; the old one stays as history;
@@ -12,7 +12,6 @@
 //   renamed and `moved-from: F477.T241` ([`rewrite::own_file`]): it holds what the line and the section do;
 // - ITS REVIEW RECORD, under the new section's digest where it matched the old one, so that the plan gate finds a matching record and the
 //   move asks for no second review; its block reviews the same way;
-// - ITS QUEUE ENTRY, whole into one successor, its `waits=` qualified, a wait on a task already done dropped and said;
 // - ITS RUN-LIST PLACE, HOLDS, PRIORITY AND THE GM'S MARK: every `<closing> T<n>` of `pool-hold.json`, `pool-priority.json` and
 //   `pool-named.json` renamed;
 // - ITS RULINGS, REVIEWS AND OWED REPAIRS ([`records`]);
@@ -122,25 +121,6 @@ fn ids_from(first: &str, n: usize) -> Vec<String> {
     let start: u128 = digits.parse().unwrap_or(1);
     (0..n as u128)
         .map(|k| format!("T{:0width$}", start + k))
-        .collect()
-}
-
-// The closing feature's queue: its entry lines (no comment), each with its tasks.
-fn queue_entries(d: &Path) -> Vec<(String, Vec<String>)> {
-    std::fs::read_to_string(d.join("queue.txt"))
-        .unwrap_or_default()
-        .lines()
-        .filter(|l| !l.trim().is_empty() && !l.starts_with('#'))
-        .map(|l| {
-            let tasks = l
-                .split(' ')
-                .next()
-                .unwrap_or_default()
-                .split(',')
-                .map(str::to_owned)
-                .collect();
-            (l.to_owned(), tasks)
-        })
         .collect()
 }
 
@@ -261,18 +241,13 @@ fn started(d: &Path, first: &Path) -> Result<(), String> {
     )
 }
 
-// What the move has settled before it writes: the closing feature's number, its boxes, its queue, the units and where each goes.
+// What the move has settled before it writes: the closing feature's number, its boxes and where each goes.
 struct Settled {
     closing: String,
     found: gather::Found,
-    queue: Vec<(String, Vec<String>)>,
-    units: Vec<Vec<String>>,
     dirs: Vec<PathBuf>,
-    shares: Vec<Vec<usize>>,
     taken: Vec<Vec<(String, String)>>,
     moved: Moved,
-    // the open tasks that stay, each where it stands
-    left: Moved,
     // the waits between two features, by the key of the task that waits ([`rewrite::crossing`])
     crossing: BTreeMap<String, Vec<String>>,
 }
@@ -284,7 +259,7 @@ struct OldPlan {
     review: Value,
 }
 
-// The move of `d` into `to` settled: every box gathered, the units filled into the named successors and those it claims, and every new
+// The move of `d` into `to` settled: every box gathered, the tasks filled into the named successors and those it claims, and every new
 // id taken before any text is rewritten, so that a reference to a task which another successor took is qualified to it.
 fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     let closing = number(d);
@@ -310,14 +285,12 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
         ));
     }
     let open: Vec<String> = found.open.iter().map(|b| b.id.clone()).collect();
-    let queue = queue_entries(d);
-    let entries: Vec<Vec<String>> = queue.iter().map(|(_, t)| t.clone()).collect();
-    let units = fill::units(&open, &run_list(s.common.as_deref(), &closing), &entries);
+    let open = fill::ordered(&open, &run_list(s.common.as_deref(), &closing));
     let shares = if home || s.one {
-        Ok(vec![(0..units.len()).collect()])
+        Ok(vec![open.len()])
     } else {
         let held: Vec<usize> = to.iter().map(|t| count(t)).collect::<Result<_, _>>()?;
-        fill::assign(&units, &held, fill::limit(s.fill, s.cap))
+        fill::assign(open.len(), &held, fill::limit(s.fill, s.cap))
     };
     let shares = shares.map_err(|e| format!("task-move: refused, nothing written - {e}"))?;
     let mut dirs: Vec<PathBuf> = to.to_vec();
@@ -329,8 +302,9 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
     }
     let mut moved: Moved = BTreeMap::new();
     let mut taken: Vec<Vec<(String, String)>> = Vec::new();
+    let mut open = open.into_iter();
     for (dir, share) in dirs.iter().zip(&shares) {
-        let olds: Vec<String> = share.iter().flat_map(|u| units[*u].clone()).collect();
+        let olds: Vec<String> = open.by_ref().take(*share).collect();
         let news = match olds.len() {
             0 => Vec::new(),
             n if home => {
@@ -345,20 +319,16 @@ fn settle(d: &Path, to: &[PathBuf], s: &Settings) -> Result<Settled, String> {
         }
         taken.push(olds.into_iter().zip(news).collect());
     }
-    let mut stands = left.clone();
+    let mut stands = left;
     stands.extend(moved.clone());
     let crossing = rewrite::crossing(&all, &closing, &stands);
     Ok(Settled {
         crossing,
         closing,
         found,
-        queue,
-        units,
         dirs,
-        shares,
         taken,
         moved,
-        left,
     })
 }
 
@@ -395,7 +365,6 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     ticked(d, &m.found, &m.moved, &s.date)?;
     let taken_out = s.one || to.first().is_some_and(|t| is_home_dir(t));
     closed(d, &m.found, &m.moved, (&s.date, taken_out))?;
-    unqueued(d, &m.moved, &m.left)?;
     if taken_out {
         unreviewed(d, &m.moved)?;
     }
@@ -475,7 +444,7 @@ fn staged(dir: &Path, names: &[String]) -> Result<(), String> {
     stage_paths(dir, &names)
 }
 
-// The `k`-th successor's share written into it - each task's box and section or its own file, its review record and queue entry, its ids
+// The `k`-th successor's share written into it - each task's box and section or its own file, its review record, its ids
 // reserved - its lines said on `out`.
 fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<(), String> {
     let (dir, pairs) = (&m.dirs[k], &m.taken[k]);
@@ -534,26 +503,6 @@ fn carry_into(m: &Settled, old: &OldPlan, k: usize, out: &mut String) -> Result<
         reviewed(&mut rec, (old, &now), pair, (from, &num, closing), &m.moved);
     }
     review_record::store(dir, &was, &rec)?;
-    let mut q = std::fs::read_to_string(dir.join("queue.txt")).unwrap_or_default();
-    if !q.is_empty() && !q.ends_with('\n') {
-        q.push('\n');
-    }
-    for u in &m.shares[k] {
-        let entry = m
-            .queue
-            .iter()
-            .find(|(_, t)| t.iter().any(|x| m.units[*u].contains(x)));
-        if let Some((line, _)) = entry {
-            let _ = writeln!(
-                q,
-                "{}",
-                rewrite::queue_entry(line, &num, closing, (&m.moved, &m.left))
-            );
-        }
-    }
-    if !q.is_empty() {
-        write_file(&dir.join("queue.txt"), q.as_bytes())?;
-    }
     for (_, n) in pairs {
         reserve(dir, n)?;
     }
@@ -701,30 +650,6 @@ pub(super) fn held(common: &Path, num: &str) -> BTreeSet<String> {
         }
     }
     out
-}
-
-// The closing feature's queue without the tasks the move carried: an entry of theirs is taken out, or keeps the tasks of `left` it names.
-fn unqueued(d: &Path, moved: &Moved, left: &Moved) -> Result<(), String> {
-    let path = d.join("queue.txt");
-    let Ok(text) = std::fs::read_to_string(&path) else {
-        return Ok(());
-    };
-    let kept: String = text
-        .split_inclusive('\n')
-        .filter_map(|l| {
-            let tasks = l.split([' ', '\n']).next().unwrap_or_default();
-            let named = |of: &Moved| -> Vec<&str> {
-                let all = tasks.split(',');
-                all.filter(|t| of.contains_key(&id_key(t))).collect()
-            };
-            if l.starts_with('#') || named(moved).is_empty() {
-                return Some(l.to_owned());
-            }
-            let stay = named(left);
-            (!stay.is_empty()).then(|| format!("{}{}", stay.join(","), &l[tasks.len()..]))
-        })
-        .collect();
-    write_file(&path, kept.as_bytes())
 }
 
 // A further successor claimed by `make claim` from the repository at `root`: the directory it made.

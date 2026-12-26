@@ -67,9 +67,8 @@ pub struct Env {
     // `BUILT_OK`: the ground on which `make builder-brief` briefs a task whose own line names standing evidence that it is already built
     // (`builder_brief/built.rs`).
     pub built: String,
-    // `WAITS`: the tasks `make builder-brief` says its tasks wait on, read beside a queue entry's `waits=` where the tree starts
-    // ([`l7r_queue::builder_queue::staging_start::staging_start_waiting`]): a task with no queue entry has no other place to name its
-    // wait. Taken as written: the rule reads each task id in it.
+    // `WAITS`: the tasks `make builder-brief` says its tasks wait on, read where the tree starts
+    // ([`l7r_queue::builder_queue::staging_start::staging_start_waiting`]): beside its line, no other place says it. Taken as written: the rule reads each task id in it.
     pub waits: String,
     // `REPAIR_HAND_OK`: the ground on which `make builder-brief` briefs by hand a repair the lane's runner owns.
     pub repair_hand: String,

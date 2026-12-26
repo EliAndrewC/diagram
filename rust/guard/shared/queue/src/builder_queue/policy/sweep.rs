@@ -17,7 +17,6 @@ use l7r_lane::lane_wake::Reading;
 
 use super::{held, Ranking, Tree};
 use crate::builder_queue::facts::git_ok;
-use crate::builder_queue::State;
 
 thread_local! {
     // The sweep under way on this thread, if any, with the ranking it made and when.
@@ -148,17 +147,10 @@ fn less(mut r: Ranking, clone: &Path, logs: &Reading) -> Ranking {
             t.feature == key && tasks.iter().any(|x| t.tasks.contains(x))
         };
         r.work.retain(|w| !ours(&w.work.key, &w.work.tasks));
-        for b in &mut r.boards {
-            for (e, s) in b.entries.iter().zip(&mut b.states) {
-                if ours(&b.key, &e.tasks) {
-                    *s = State::InFlight(t.tree.clone());
-                }
-            }
-        }
     }
     let reads = crate::builder_queue::Reads::over(clone, logs);
     let mut work = r.work.iter().map(|w| w.work.clone()).collect();
-    held::unclash(&mut work, clone, &reads, &new, &r.boards, &mut r.passed);
+    held::unclash(&mut work, clone, &reads, &new, &mut r.passed);
     let left: HashSet<String> = work.iter().map(super::Work::name).collect();
     r.work.retain(|w| left.contains(&w.work.name()));
     r

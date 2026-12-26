@@ -15,7 +15,7 @@ use crate::builder_tree::Env;
 // a lane repair, which waits on nothing.
 fn waits_line(pick: &policy::Work) -> Option<String> {
     match pick.source {
-        policy::Source::Unlisted(_) | policy::Source::Entry(_) => Some(format!(
+        policy::Source::Unlisted(_) => Some(format!(
             "; where it waits, quiet it for every later brief instead: on a task, by waits-on in its own file; on the GM, a lane batch or the session:\n  make pool-hold TASKS=\"{}\" ON=\"<GM:<f>#<row> lane:<batch|repair> session>\" REASON=\"<why>\"",
             pick.name()
         )),

@@ -6,7 +6,7 @@ use super::Step::{self, Git, Remove, Write};
 
 const SCRIPT: &[Step] = &[
     Write("a.md", "**Status**: open\nb\nc\n"),
-    Write("docs/deep/queue.txt", "T01 held\n"),
+    Write("docs/deep/notes.txt", "T01 held\n"),
     Write("docs/log.md", "1\n2\n"),
     Write(".gitignore", "target/\n"),
     Write(".git/info/exclude", "# kept out\nout\n"),
@@ -108,7 +108,7 @@ const SCRIPT: &[Step] = &[
     Git("diff --name-only HEAD~2..HEAD~1"),
     Git("diff --name-status --diff-filter=AM --no-renames HEAD~2 HEAD"),
     Git("grep -I -F held HEAD -- docs"),
-    Git("grep -I -F held HEAD -- :(glob)docs/**/queue.txt"),
+    Git("grep -I -F held HEAD -- :(glob)docs/**/notes.txt"),
     Git("grep -I -F held nowhere -- docs"),
     Git("for-each-ref --format=%(subject)%09%(authordate:unix)x refs/heads/none"),
     Git("for-each-ref --format=%(subject) refs/heads"),

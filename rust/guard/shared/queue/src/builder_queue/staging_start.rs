@@ -13,10 +13,7 @@
 //   branch, or its hand-in's subject (`<feature> T<n>[, T<m>]: ...`).
 // Or where something beside its line does:
 // - it is one of the first names of the priority (`l7r_lane::pool_hold::first`): it waits for no promotion of its own filing;
-// - its queue entry's `waits=` names such a task ([`waited`]), or its brief's `WAITS=` does ([`staging_start_waiting`]), the only place
-//   beside its line where a task with no queue entry can say it;
-// - its queue entry names a crate that the hand-in of another task of its feature changed on `develop..staging` ([`sibling`]): a step's
-//   units in one crate build on each other's test helpers.
+// - its brief's `WAITS=` names such a task ([`staging_start_waiting`]), the only place beside its line that can say it;
 // - an earlier hand-in of its own is so held ([`own_part`]): a closing half changes its build half's code, which goes onto `staging` alone
 //   at that half's hand-in (S1717, S1881).
 // A task moved from another feature is one task under every id it has had ([`now`]): its commit may name the old one, its line the new.
@@ -72,8 +69,8 @@ pub fn staging_start(clone: &Path, key: &str, tasks: &[String]) -> Option<String
     staging_start_waiting(clone, key, tasks, "")
 }
 
-// [`staging_start`] with `waits`, the tasks a brief says its tasks wait on (`make builder-brief WAITS=`) as written, read after the
-// queue entry's `waits=` in the same way ([`staging_task`]): a task briefed with no queue entry has nowhere else to say it.
+// [`staging_start`] with `waits`, the tasks a brief says its tasks wait on (`make builder-brief WAITS=`) as written, read as its line
+// is ([`staging_task`]).
 #[must_use]
 pub fn staging_start_waiting(
     clone: &Path,
@@ -100,18 +97,8 @@ pub fn staging_start_waiting(
                 })
             })
             .or_else(|| {
-                waited(clone, f, id).map(|(named, sha)| {
-                    format!("{t}'s queue entry waits on {named}, whose done commit {sha} staging holds and develop lacks")
-                })
-            })
-            .or_else(|| {
                 staging_task(clone, f, id, waits).map(|(named, sha)| {
                     format!("{t}'s brief waits on {named} (WAITS=), whose done commit {sha} staging holds and develop lacks")
-                })
-            })
-            .or_else(|| {
-                sibling(clone, f, id).map(|(krate, named, sha)| {
-                    format!("{t}'s queue entry names crate {krate}, which {named}'s hand-in {sha} changed - staging holds it and develop lacks it")
                 })
             })
             .or_else(|| {
@@ -119,48 +106,6 @@ pub fn staging_start_waiting(
                     format!("{t}'s own earlier hand-in {sha} staging holds and develop lacks")
                 })
             })
-    })
-}
-
-// The queue entry of task `id` (the `queue.txt` of the feature keyed `key` as the ranking reads it, [`super::staged_waits`]); none where no entry
-// names it or the file cannot be read or parsed.
-pub(super) fn entry_of(clone: &Path, key: &str, id: &str) -> Option<super::Entry> {
-    let text = l7r_records::features::spec_dir::matching(clone, key)
-        .into_iter()
-        .find_map(|d| super::staged_waits::read(&d).ok())
-        .unwrap_or_default();
-    super::parse(&text)
-        .unwrap_or_default()
-        .into_iter()
-        .find(|e| e.tasks.iter().any(|t| t == id))
-}
-
-// The first task the queue entry of task `id` (feature `key`) names in its `waits=` whose done commit `staging` holds and `develop`
-// lacks, found as a task its line names is ([`staging_task`]): `(<feature> <task>, its short sha)`.
-fn waited(clone: &Path, key: &str, id: &str) -> Option<(String, String)> {
-    let waits = entry_of(clone, key, id)?.waits;
-    staging_task(clone, key, id, &waits.join(" "))
-}
-
-// The first crate task `id`'s queue entry names that a hand-in of another task of its feature `key` changed on `develop..staging`, by the
-// commit's subject ([`subject_tasks`]): `(crate, <feature> <task>, its short sha)`. A step's units seldom name each other on their lines,
-// and one started at `develop` would write again the test helper its sibling has just handed in.
-fn sibling(clone: &Path, key: &str, id: &str) -> Option<(String, String, String)> {
-    let range = format!("{DEVELOP}..{STAGING}");
-    let crates = entry_of(clone, key, id)
-        .map(|e| e.crates)
-        .unwrap_or_default();
-    crates.into_iter().find_map(|krate| {
-        let log = git_ok(clone, &["log", "--format=%H%x09%s", &range, "--", &krate])?;
-        let found = log.lines().find_map(|l| {
-            let (sha, subject) = l.split_once('\t')?;
-            subject_tasks(subject)
-                .into_iter()
-                .map(|(f, t)| now(clone, &f, &t))
-                .find(|(f, t)| f == key && t != id)
-                .map(|(f, t)| (format!("{f} {t}"), short(sha)))
-        });
-        found.map(|(named, sha)| (krate, named, sha))
     })
 }
 

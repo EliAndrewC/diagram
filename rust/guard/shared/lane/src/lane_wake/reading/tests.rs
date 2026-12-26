@@ -18,13 +18,12 @@ fn keys(of: &[&str]) -> BTreeSet<String> {
 }
 
 #[test]
-fn the_batches_formed_once_are_the_cell_s() {
+fn the_batches_are_formed_once() {
     let t = TempDir::new("lane-reading-batches");
     let r = Reading::new(t.path().to_path_buf());
-    let cell = r.batches_cell();
-    assert!(cell.get().is_none());
-    assert!(r.batches().is_empty());
-    assert!(cell.get().is_some());
+    let first = r.batches();
+    assert!(first.is_empty());
+    assert!(std::ptr::eq(first, r.batches()));
 }
 
 #[test]

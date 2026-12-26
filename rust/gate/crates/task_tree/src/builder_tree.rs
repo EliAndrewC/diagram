@@ -790,7 +790,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
                     &feature,
                     at,
                 ));
-                // the held trees its queue entry or task line overlaps, said and never refused
+                // the held trees its task line overlaps, said and never refused
                 r.stderr.push_str(&crate::overlap::overlapping(
                     &p, &tasks, &feature, env.staged,
                 ));

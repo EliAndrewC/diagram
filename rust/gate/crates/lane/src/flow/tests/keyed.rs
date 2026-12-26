@@ -12,38 +12,32 @@ use super::{handed, World, DEVELOP, SPEC, STAGING};
 #[test]
 fn a_hand_in_and_a_filing_that_add_records_at_one_place_of_a_file_keep_both() {
     let w = World::new("flow-hand-in-keyed");
-    let (messages, queue) = (
-        "docs/records/guard-messages.tsv",
-        format!("{SPEC}/queue.txt"),
-    );
+    let (messages, map) = ("docs/records/guard-messages.tsv", "specs/task-map.tsv");
     let files = |row: &str, entry: &str| {
         (
             format!("key\tverdict\na1\tPASS\n{row}"),
-            format!("# the queue\nT01 fix crates=- files=-\n{entry}"),
+            format!("470 T1\t480 T1\t2026-12-01\n{entry}"),
         )
     };
-    let write =
-        |(row, entry): &(String, String)| [(messages, row.clone()), (&*queue, entry.clone())];
+    let write = |(row, entry): &(String, String)| [(messages, row.clone()), (map, entry.clone())];
     let put_all = |tree: &std::path::Path, side: &(String, String)| {
         for (path, text) in write(side) {
             put(tree, path, &text);
         }
     };
     let base = files("", "");
-    let tip = filed(&w, &[(messages, &base.0), (&queue, &base.1)]);
+    let tip = filed(&w, &[(messages, &base.0), (map, &base.1)]);
     git(&w.tree, &["checkout", "-q", "--detach", &tip]);
-    let work = files("b2\tPASS\n", "T08 fix crates=- files=-\n");
+    let work = files("b2\tPASS\n", "470 T8\t480 T8\t2026-12-02\n");
     put_all(&w.tree, &work);
-    let other = files("b1\tPASS\n", "T09 fix crates=- files=-\n");
-    filed(&w, &[(messages, &other.0), (&queue, &other.1)]);
+    let other = files("b1\tPASS\n", "470 T9\t480 T9\t2026-12-02\n");
+    filed(&w, &[(messages, &other.0), (map, &other.1)]);
     handed(&w.hand_in());
     assert!(w.promote());
-    let mut both = files(
+    let both = files(
         "b1\tPASS\nb2\tPASS\n",
-        "T09 fix crates=- files=-\nT08 fix crates=- files=-\n",
+        "470 T9\t480 T9\t2026-12-02\n470 T8\t480 T8\t2026-12-02\n",
     );
-    // the task handed in, its own entry goes with its tick (S1612)
-    both.1 = both.1.replace("T01 fix crates=- files=-\n", "");
     for tip in [w.tip(STAGING), w.tip(DEVELOP)] {
         for (path, text) in write(&both) {
             let held = git(&w.root, &["show", &format!("{tip}:{path}")]);

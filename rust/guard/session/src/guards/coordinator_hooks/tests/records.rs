@@ -1,16 +1,16 @@
-// `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, the session's own records: a feature's builders' queue and a conversion's run
+// `COORDINATOR_ONLY_ORCHESTRATES.other_writes`, the session's own records: a feature's tasks and a conversion's run
 // figures, which the filing and the conversion procedure name the session the writer of.
 
 use super::{bash, edit, refused, world};
 
-// Queue lines and citation-trial figures pass bare, by the Edit tool and the shell, so that the session's own records need no
+// Task lines and citation-trial figures pass bare, by the Edit tool and the shell, so that the session's own records need no
 // `COORDINATOR_EDIT_OK`, while a file beside them in the same folders stays a builder's.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
 #[test]
-fn the_sessions_queue_and_trial_figures_pass_bare() {
+fn the_sessions_own_records_and_trial_figures_pass_bare() {
     let (_dir, clone) = world("records");
     for own in [
-        "specs/485-x/queue.txt",
+        "specs/485-x/request.md",
         "docs/process/audits/citation-trials.md",
         "docs/process/audits/citation-trials/500-T58.md",
         "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
@@ -21,11 +21,7 @@ fn the_sessions_queue_and_trial_figures_pass_bare() {
             "{own}"
         );
     }
-    assert!(bash(
-        &clone,
-        "sed -i 's/waits=-/waits=T23/' specs/485-x/queue.txt"
-    )
-    .is_empty());
+    assert!(bash(&clone, "sed -i 's/one/two/' specs/485-x/tasks.md").is_empty());
     for other in [
         "docs/process/audits/other-trials.tsv",
         "docs/records/measurements/2026-12-15/other/results.json",
@@ -42,7 +38,7 @@ fn the_sessions_queue_and_trial_figures_pass_bare() {
         );
     }
     let got = edit(&clone, "docs/process/audits/other-trials.tsv");
-    assert!(refused(&got, "request.md and queue.txt"), "{got:?}");
+    assert!(refused(&got, "tasks.md and request.md"), "{got:?}");
     assert!(
         refused(&got, "a conversion's citation-trials figures"),
         "{got:?}"

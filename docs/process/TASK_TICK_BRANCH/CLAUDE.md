@@ -11,7 +11,7 @@ A task is done when its box stands ticked on `develop`, ticked inside the hand-i
   refused in a pool tree, on `main`, or where the filing would file nothing.
 - `promotion_ticks_nothing`: the promotion and the direct route onto `main` write no tick.
 - `landing_ticks_nothing`: `make land` ticks nothing; a box still open is said, owed to `make tick`.
-- `waits_read_develop`: a `waits=` is met by its task's box on `develop`, or by its done commit in the tree the handout starts from.
+- `waits_read_develop`: a `waits-on` is met by its task's box on `develop`, or by its done commit in the tree the handout starts from.
 - `eject_unticks`: an eject's revert unticks each task ticked by the ejected commit or after it.
 
 **No escape** for a session. `make tick`'s `--landing` form passes the refusal on `main`; nothing calls it. A tick's own refusals are

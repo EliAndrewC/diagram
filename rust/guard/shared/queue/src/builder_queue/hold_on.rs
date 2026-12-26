@@ -1,6 +1,6 @@
 // WHETHER A HOLD'S CONDITIONS STILL HOLD IT: each word of a hold's `"on"` (`l7r_lane::pool_hold::on`) judged from the record it names -
-// the GM's question by [`super::gm`], the lane's batch by [`super::lane`], a feature by whether it is open. A word that names nothing
-// holds nothing, as a queue line's does: `make pool-hold` refuses one when it is given, and one gone since costs one more naming.
+// the GM's question by `l7r_records::gm_questions`, the lane's batch by [`super::lane`], a feature by whether it is open. A word that names nothing
+// holds nothing: `make pool-hold` refuses one when it is given, and one gone since costs one more naming.
 
 use std::path::Path;
 
@@ -8,8 +8,9 @@ use l7r_lane::lane_log::{self, BatchState};
 use l7r_lane::pool_hold::on::{read, Cond, Filing, SESSION};
 use l7r_lane::pool_hold::Held;
 use l7r_records::features::lookup::{features, At, Which};
+use l7r_records::gm_questions;
 
-use super::{gm, lane, Entry};
+use super::lane;
 
 // What the condition `word` still waits for, in the clone at `clone` whose git common directory is `common`; none where it is met or
 // names nothing.
@@ -22,14 +23,11 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
             .filter(|on| *on)
             .map(|_| word.to_owned()),
         Cond::Session => Some(SESSION.to_owned()),
-        Cond::Gm(id) => {
-            let e = Entry {
-                gm: true,
-                gm_row: id,
-                ..Entry::default()
-            };
-            gm::asked(clone, "", &e).map(|q| format!("the GM (question {q})"))
-        }
+        // held only while the question is open: once it is answered, or where no question has that id, nothing is waited for
+        Cond::Gm(id) => gm_questions::open(clone)
+            .into_iter()
+            .find(|q| q.id == id)
+            .map(|q| format!("the GM (question {})", q.id)),
         Cond::Lane(id) => {
             let read = super::memo::reading(common);
             let (b, s) = lane::resolve(&id, read.batches(), &lane_log::write::repairs(common))?;

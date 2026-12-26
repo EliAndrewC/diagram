@@ -124,7 +124,7 @@
     },
     {
       "tests": "rust/guard/shared/queue/src/builder_queue/tests.rs",
-      "why": "the queue's entries, their waits and overlaps, POOL_TREES_KEPT_BUSY's; the counts' test names its rules"
+      "why": "the open tasks, their waits and overlaps, POOL_TREES_KEPT_BUSY's; the counts' test names its rules"
     },
     {
       "tests": "rust/guard/shared/queue/src/builder_queue/tests/",

@@ -1,12 +1,11 @@
-// The builders' queue: a line read or refused by its number, each state computed, the overlap by path prefix and crate, a bundle,
-// `alone` both ways, `waits=session`, the next entry and the idle rule. The clone-read cases from the
-// idle rule across queues on are in `tests/reads.rs`; a wait on a task handed in but not landed, in `tests/unlanded.rs`.
+// The builders' queue: the overlap by path prefix and crate, the settled count and the idle rule. The idle rule read from a clone's tasks
+// is in `tests/reads.rs`; its ranking kept between askings, in `tests/kept.rs`.
 
 use std::path::{Path, PathBuf};
 
 use super::*;
 use l7r_os::tempdir::TempDir;
-use l7r_text::names::POOL_LOG;
+use l7r_text::builder_pool::Tree;
 
 fn tree(path: &str, feature: &str, tasks: &[&str]) -> Tree {
     Tree {
@@ -17,236 +16,30 @@ fn tree(path: &str, feature: &str, tasks: &[&str]) -> Tree {
     }
 }
 
-fn set(tasks: &[&str]) -> BTreeSet<String> {
-    tasks.iter().map(|t| (*t).to_owned()).collect()
-}
-
-fn facts_of(
-    ticked: &[&str],
-    held: Vec<Tree>,
-    dones: &[(&str, usize)],
-    uncarried: &[&str],
-) -> Facts {
-    Facts {
-        key: "451".to_owned(),
-        ticked: set(ticked),
-        promoted: set(ticked), // off `staged` a wait reads the one record
-        held,
-        dones: dones.iter().map(|(t, n)| ((*t).to_owned(), *n)).collect(),
-        uncarried: set(uncarried),
-        ..Facts::default()
-    }
-}
-
 fn put(path: &Path, text: &str) {
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(path, text).unwrap();
 }
 
-use crate::testkit::git;
+use crate::testkit::{git, OPEN_SPEC};
 
-// A TASK THE COORDINATING SESSION RUNS ITSELF, such as one that needs every pool tree free: `waits=session` holds it whatever lands -
-// never READY to `make builder-next`, its wait named as the session's - and is written back as read.
-// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
-#[test]
-fn a_session_entry_waits_on_the_session_whatever_lands() {
-    let q =
-        parse("T1 fix files=a waits=session\nT2 fix files=b waits=T1,session\nT3 fix files=c\n")
-            .unwrap();
-    assert!(q[0].session && q[0].waits.is_empty() && !q[0].gm);
-    assert_eq!(q[1].text(), "T2 fix crates=- files=b waits=T1,session");
-    let s = states(&q, &facts_of(&[], Vec::new(), &[], &[]));
-    let theirs = State::Waiting(SESSION.to_owned());
-    assert_eq!((&s[0], &s[2]), (&theirs, &State::Ready));
-    assert_eq!(s[1], State::Waiting(format!("T1, {SESSION}")));
-    // T1 landed: T2 still the session's; the next is T3, never T1 or T2
-    let s = states(&q, &facts_of(&["T1"], Vec::new(), &[], &[]));
-    assert_eq!(s[1], theirs);
-    let f = facts_of(&[], Vec::new(), &[], &[]);
-    let n = next(&q[..2], &states(&q[..2], &f), &f);
-    assert!(n.pick.is_none(), "{n:?}");
-}
+// The open box most cases need.
+const OPEN: &str = "- [ ] T3 open\n";
 
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
-#[test]
-fn two_entries_overlap_by_crate_and_by_path_prefix() {
-    let q = parse("T1 fix crates=rust/guard files=Makefile\nT2 fix files=rust/guard/src/lib.rs\nT3 fix crates=rust/guardian files=docs/\nT4 fix files=docs/guards.md,Makefile\nT5 measurement measures=1 files=-\n").unwrap();
-    // a crate holds the files under it, either way round, and the shorter path is the one named
-    assert_eq!(overlap(&q[0], &q[1]), Some("rust/guard".to_owned()));
-    assert_eq!(overlap(&q[1], &q[0]), Some("rust/guard".to_owned()));
-    // a name that only opens with another's is no prefix
-    assert_eq!(overlap(&q[0], &q[2]), None);
-    assert_eq!(overlap(&q[1], &q[2]), None);
-    // the same file, and a directory's prefix
-    assert_eq!(overlap(&q[0], &q[3]), Some("Makefile".to_owned()));
-    assert_eq!(overlap(&q[3], &q[2]), Some("docs".to_owned()));
-    // no files, no overlap
-    assert_eq!(overlap(&q[4], &q[0]), None);
-    assert_eq!(overlap(&q[0], &q[4]), None);
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
-#[test]
-fn each_state_is_computed() {
-    let q = parse("T1 fix files=a\nT2 fix files=b\nT3 fix files=c waits=T1,T2\nT4 fix files=d waits=GM\nT5 fix files=e waits=T4\nT6,T7 fix files=f\nT8 fix files=g waits=T9\nT10 fix files=h waits=T11\n").unwrap();
-    let held = vec![tree("/p/t1", "451", &["T2"]), tree("/p/t2", "9", &["T3"])];
-    let f = facts_of(&["T1", "T6"], held, &[("T9", 1), ("T11", 1)], &["T11"]);
-    let s = states(&q, &f);
-    assert_eq!(s[0], State::Landed);
-    assert_eq!(s[1], State::InFlight(PathBuf::from("/p/t1")));
-    // a wait ends at its task's tick; another feature's tree holding the same id is not this task's
-    assert_eq!(s[2], State::Waiting("T2".to_owned()));
-    assert_eq!(s[3], State::Waiting("the GM".to_owned()));
-    assert_eq!(s[4], State::Waiting("T4".to_owned()));
-    // a bundle is landed only when each of its tasks is
-    assert_eq!(s[5], State::Ready);
-    // a wait also ends when its task's done commit is carried, and not before
-    assert_eq!(s[6], State::Ready);
-    assert_eq!(s[7], State::Waiting("T11".to_owned()));
-    let all = states(
-        &q,
-        &facts_of(&["T1", "T2", "T6", "T7"], Vec::new(), &[], &[]),
-    );
-    assert_eq!((&all[2], &all[5]), (&State::Ready, &State::Landed));
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
-#[test]
-fn a_task_just_done_and_the_two_halves_of_one_task_are_never_ready_too_soon() {
-    let q = parse("T1 build-half files=a\nT1 closing-half files=a\nT2 fix files=b\n").unwrap();
-    let t1 = || vec![tree("/p/t1", "451", &["T1"])];
-    // the build half in flight: the closing half waits on the entry before it, though the tree is held for its task
-    let s = states(&q, &facts_of(&[], t1(), &[], &[]));
-    assert_eq!(s[0], State::InFlight(PathBuf::from("/p/t1")));
-    assert_eq!(
-        s[1],
-        State::Waiting("T1's earlier entry, line 1".to_owned())
-    );
-    // neither handed out: the same
-    let s = states(&q, &facts_of(&[], Vec::new(), &[], &[]));
-    assert_eq!(
-        (&s[0], &s[1]),
-        (
-            &State::Ready,
-            &State::Waiting("T1's earlier entry, line 1".to_owned())
-        )
-    );
-    // the build half done, its commit not carried: built, and the closing half READY - its handout builds on that commit, so the wait for
-    // its own task's carry does not hold it
-    let s = states(&q, &facts_of(&[], Vec::new(), &[("T1", 1)], &["T1"]));
-    assert_eq!(
-        (&s[0], &s[1]),
-        (
-            &State::Built("the carry of T1's done commit owed".to_owned()),
-            &State::Ready
-        )
-    );
-    // a later entry that waits= on T1 still waits for that carry: only its own task's handout builds on the commit
-    let w =
-        parse("T1 build-half files=a\nT1 closing-half files=a\nT2 fix files=b waits=T1\n").unwrap();
-    let s = states(&w, &facts_of(&[], Vec::new(), &[("T1", 1)], &["T1"]));
-    assert_eq!(
-        (&s[1], &s[2]),
-        (&State::Ready, &State::Waiting("T1".to_owned()))
-    );
-    // carried: the closing half is ready, then in flight, then built
-    let s = states(&q, &facts_of(&[], Vec::new(), &[("T1", 1)], &[]));
-    assert_eq!(
-        (&s[0], &s[1]),
-        (
-            &State::Built("carried, its landing owed".to_owned()),
-            &State::Ready
-        )
-    );
-    let s = states(&q, &facts_of(&[], t1(), &[("T1", 1)], &[]));
-    assert_eq!(s[1], State::InFlight(PathBuf::from("/p/t1")));
-    let s = states(&q, &facts_of(&[], Vec::new(), &[("T1", 2)], &["T1"]));
-    assert_eq!(
-        s[1],
-        State::Built("the carry of T1's done commit owed".to_owned())
-    );
-    // a task with one entry, just done: built, never ready again while its box is open
-    let s = states(&q, &facts_of(&[], Vec::new(), &[("T2", 1)], &[]));
-    assert_eq!(s[2], State::Built("carried, its landing owed".to_owned()));
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
-#[test]
-fn the_next_entry_is_the_first_ready_one_overlapping_nothing_in_flight() {
-    let q = parse("T1 fix crates=rust/guard\nT2 fix files=rust/guard/src/lib.rs\nT3 fix files=docs/a.md waits=alone\nT4 fix files=docs/b.md\n").unwrap();
-    let f = facts_of(
-        &[],
-        vec![tree("/p/t1", "451", &["T1"]), tree("/p/t2", "9", &["T7"])],
-        &[],
-        &[],
-    );
-    let n = next(&q, &states(&q, &f), &f);
-    assert_eq!(n.pick, Some(3));
-    assert_eq!(
-        n.skipped,
-        vec![
-            (1, "it overlaps T1 in flight at rust/guard".to_owned()),
-            (2, "it runs alone, and 2 tree(s) are held".to_owned()),
-        ]
-    );
-    // a held tree whose task the queue does not list is named: its files are unknown
-    assert_eq!(n.unchecked, vec!["9 T7".to_owned()]);
-    assert_eq!(n.none, "");
-    // nothing held: the first entry
-    let f = facts_of(&[], Vec::new(), &[], &[]);
-    let n = next(&q, &states(&q, &f), &f);
-    assert_eq!(
-        (n.pick, n.skipped.len(), n.unchecked.len()),
-        (Some(0), 0, 0)
-    );
-    // an alone entry is taken when nothing is held
-    let f = facts_of(&["T1", "T2"], Vec::new(), &[], &[]);
-    assert_eq!(next(&q, &states(&q, &f), &f).pick, Some(2));
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
-#[test]
-fn an_alone_task_in_flight_holds_every_other_back_and_no_ready_entry_says_why() {
-    let q = parse("T1 fix files=a waits=alone\nT2 fix files=b\nT3 fix files=c waits=GM\n").unwrap();
-    let f = facts_of(&[], vec![tree("/p/t1", "451", &["T1"])], &[], &[]);
-    let n = next(&q, &states(&q, &f), &f);
-    assert_eq!(n.pick, None);
-    assert_eq!(n.skipped, vec![(1, "T1 runs alone".to_owned())]);
-    assert_eq!(n.none, "every READY entry is held back by a task in flight");
-    // every open entry waiting
-    let f = facts_of(&["T1", "T2"], Vec::new(), &[], &[]);
-    let n = next(&q, &states(&q, &f), &f);
-    assert_eq!(
-        (n.pick, n.none.as_str()),
-        (None, "every open entry waits: T3 on the GM")
-    );
-    // nothing open
-    let f = facts_of(&["T1", "T2", "T3"], Vec::new(), &[], &[]);
-    let n = next(&q, &states(&q, &f), &f);
-    assert_eq!(
-        n.none,
-        "the queue is empty: each entry is landed, built or in flight"
-    );
-    assert_eq!(
-        next(&[], &[], &f).none,
-        "the queue is empty: each entry is landed, built or in flight"
-    );
-}
-
-// A checkout with a queue, a pool of two trees under its `.worktrees/` and a done commit kept under its ref.
-fn world(tag: &str, queue: &str, pool: &str) -> (TempDir, PathBuf) {
+// A checkout whose feature 451 is open and holds the boxes `open`, with a pool of two trees under its `.worktrees/`.
+fn world(tag: &str, open: &str, pool: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("builder-queue-{tag}"));
     let clone = dir.join("c");
     std::fs::create_dir_all(&clone).unwrap();
     git(&clone, &["init", "-q"]);
     put(
         &clone.join("specs/451-x/tasks.md"),
-        "- [x] T1 landed\n  - [X] T2 landed, indented\n- [ ] T3 open\nT4 no box\n- [x]\n",
+        &format!("- [x] T1 landed\n  - [X] T2 landed, indented\n{open}T4 no box\n- [x]\n"),
     );
-    put(&clone.join("specs/451-x/queue.txt"), queue);
+    put(&clone.join("specs/451-x/spec.md"), OPEN_SPEC);
     put(
         &clone.join("specs/9-none/tasks.md"),
-        "- [ ] T1 no queue here\n",
+        "- [ ] T1 its feature has no spec\n",
     );
     let done = clone.join("specs/451-x/tasks-done.md");
     put(&done, "- [x] T9 archived by its tick\n");
@@ -256,64 +49,13 @@ fn world(tag: &str, queue: &str, pool: &str) -> (TempDir, PathBuf) {
     (dir, clone)
 }
 
-const POOL: &str = r#"{"trees": [{"tree": "<C>/.worktrees/b0", "feature": "451", "tasks": ["T5"], "since": ""}, {"tree": "<C>/.worktrees/b1", "feature": "", "tasks": [], "since": ""}]}"#;
-
-// Asserts POOL_TREES_KEPT_BUSY.queue_file.
-#[test]
-fn the_facts_are_read_from_the_clone() {
-    let (_dir, clone) = world("facts", "T3 fix files=a\n", POOL);
-    let common = clone.join(".git");
-    git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
-    git(&clone, &["update-ref", "refs/l7r/done/451-T6", "HEAD"]);
-    git(&clone, &["update-ref", "refs/l7r/done/9-T8", "HEAD"]);
-    put(
-        &common.join(POOL_LOG),
-        "{\"event\":\"take\",\"detail\":\"451 T6\"}\nnot json\n{\"event\":\"done\",\"detail\":\"451 T6,T7\"}\n{\"event\":\"done\",\"detail\":\"451 T6\"}\n{\"event\":\"done\",\"detail\":\"9 T8\"}\n{\"event\":\"done\"}\n",
-    );
-    let trees = l7r_text::builder_pool::read(&common);
-    let f = facts(&clone, &common, &clone.join("specs/451-x"), &trees);
-    assert_eq!(f.key, "451");
-    // a box the tick archived is ticked too
-    assert_eq!(f.ticked, set(&["T1", "T2", "T9"]));
-    assert_eq!(f.held.len(), 1);
-    assert_eq!(f.held[0].tasks, vec!["T5"]);
-    assert_eq!(
-        f.dones,
-        [("T6".to_owned(), 2), ("T7".to_owned(), 1)]
-            .into_iter()
-            .collect()
-    );
-    assert_eq!(f.uncarried, set(&["T6"]));
-    // a task branch's tasks are uncarried as a done ref's are, another feature's left out
-    git(
-        &clone,
-        &["update-ref", "refs/heads/task/451-T10+T11+9-T12", "HEAD"],
-    );
-    let f = facts(&clone, &common, &clone.join("specs/451-x"), &trees);
-    assert_eq!(f.uncarried, set(&["T6", "T10", "T11"]));
-    assert_eq!(queues(&clone), vec![clone.join("specs/451-x")]);
-    assert!(queues(&clone.join("none")).is_empty());
-    let b = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap();
-    assert_eq!(
-        (b.key.as_str(), b.entries.len(), b.next.pick),
-        ("451", 1, Some(0))
-    );
-    assert_eq!(b.states, vec![State::Ready]);
-    assert_eq!(b.facts, f);
-    // a queue that cannot be read, and one with a bad line
-    assert!(board(&clone, &common, &clone.join("specs/9-none"), &trees)
-        .unwrap_err()
-        .contains("queue.txt"));
-    put(&clone.join("specs/451-x/queue.txt"), "T3 fix\n");
-    let bad = board(&clone, &common, &clone.join("specs/451-x"), &trees).unwrap_err();
-    let named = bad.contains("specs/451-x/queue.txt line 1: 2 field(s) found");
-    assert!(named, "{bad}");
-    // the archive split into parts, its box is still ticked
-    l7r_records::features::archive::fold(&clone.join("specs/451-x"), true).unwrap();
-    assert!(!clone.join("specs/451-x/tasks-done.md").exists());
-    let split = facts(&clone, &common, &clone.join("specs/451-x"), &trees);
-    assert_eq!(split.ticked, set(&["T1", "T2", "T9"]));
+// The pick an idle verdict names: a repair, or the first of its tasks.
+fn picked(i: &Idle) -> String {
+    let task = i.unlisted.first().map(|u| u.tasks.clone());
+    task.unwrap_or_else(|| i.tasks.clone())
 }
+
+const POOL: &str = r#"{"trees": [{"tree": "<C>/.worktrees/b0", "feature": "451", "tasks": ["T5"], "since": ""}, {"tree": "<C>/.worktrees/b1", "feature": "", "tasks": [], "since": ""}]}"#;
 
 // The count recorded in the clone (`make builders-set`) is read by the queue's count and the pool's cap alike, from any
 // tree of the clone, and no environment variable is over it (511 T23: 15 builders ran past a recorded 6 on one shell's export).
@@ -366,22 +108,40 @@ fn the_counts_are_the_record_s_whatever_the_environment_says() {
     }
 }
 
+// Two pieces of work share a path where one lies under the other by whole components, and share nothing where the names only begin alike.
+// Would catch: two builders given one crate at once, or one held back by a crate whose name only begins as another's does.
+// Asserts POOL_TREES_KEPT_BUSY.ready_entry.
+#[test]
+fn an_overlap_is_a_path_under_another_by_whole_components() {
+    let on = |paths: &[&str]| Entry {
+        paths: paths.iter().map(|p| (*p).to_owned()).collect(),
+        ..Entry::default()
+    };
+    let guard = on(&["rust/guard", "docs/a.md"]);
+    let shared = |b: &Entry| (overlap(&guard, b), overlap(b, &guard));
+    let both = |p: &str| (Some(p.to_owned()), Some(p.to_owned()));
+    assert_eq!(shared(&on(&["rust/guard/src/lib.rs"])), both("rust/guard"));
+    assert_eq!(shared(&on(&["docs/a.md"])), both("docs/a.md"));
+    assert_eq!(
+        shared(&on(&["rust/guardian", "docs/a.md.bak"])),
+        (None, None)
+    );
+}
+
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
-fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
-    let (_dir, clone) = world(
-        "idle",
-        "T1 fix files=a\nT3 fix jobs=1 crates=rust/guard files=a\n",
-        POOL,
-    );
+fn a_free_tree_with_an_open_task_under_the_count_is_idle() {
+    let (_dir, clone) = world("idle", OPEN, POOL);
     let idles = Idle {
         tree: clone.join(".worktrees/b1"),
-        tasks: "451 T3".to_owned(),
-        command: "make builder-brief T=T3 F=451 KIND=fix JOBS=1 CRATE=\"rust/guard\" ENTRY=1"
-            .to_owned(),
-        flag: String::new(),
+        tasks: String::new(),
+        command: String::new(),
         why: "share".to_owned(),
-        unlisted: Vec::new(),
+        unlisted: vec![Unlisted {
+            tasks: "451 T3".to_owned(),
+            kind: "fix".to_owned(),
+            command: "make builder-brief T=T3 F=451 KIND=fix".to_owned(),
+        }],
         next: Vec::new(),
         passed: Vec::new(),
         owed: Vec::new(),
@@ -391,13 +151,6 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
             ..Default::default()
         },
     };
-    assert_eq!(idle(&clone, 3), Verdict::Idle(idles.clone()));
-    // another feature's file of the same name that is no builders' queue (a page session's) does not hide this one: the readable queue's
-    // entry is still reached
-    put(
-        &clone.join("specs/269-pages/queue.txt"),
-        "/c/briefs/h1-write.md then:/c/briefs/h1-checks.sh\n",
-    );
     assert_eq!(idle(&clone, 3), Verdict::Idle(idles));
     // the count reached: one tree is held
     assert_eq!(idle(&clone, 1), Verdict::Quiet);
@@ -410,50 +163,15 @@ fn a_free_tree_with_a_ready_entry_under_the_count_is_idle() {
     assert_eq!(idle(&clone, 2), Verdict::Quiet);
 }
 
-// A closing half whose build half is done, its commit still under its done ref, is what a free tree is idle over - so
-// `make builder-next`, `make builder-done`'s next dispatch and the idle rule all offer it before the carry.
 // Asserts POOL_TREES_KEPT_BUSY.idle_pick.
 #[test]
-fn a_closing_half_before_its_build_half_s_carry_is_what_a_free_tree_is_idle_over() {
-    let (_dir, clone) = world(
-        "idle-closing",
-        "T3 build-half files=a\nT3 closing-half files=a\n",
-        POOL,
-    );
-    git(&clone, &["commit", "-q", "--allow-empty", "-m", "one"]);
-    git(&clone, &["update-ref", "refs/l7r/done/451-T3", "HEAD"]);
-    put(
-        &clone.join(".git").join(POOL_LOG),
-        "{\"event\":\"done\",\"detail\":\"451 T3\"}\n",
-    );
-    let idles = Idle {
-        tree: clone.join(".worktrees/b1"),
-        tasks: "451 T3".to_owned(),
-        command: "make builder-brief T=T3 F=451 KIND=closing-half ENTRY=2".to_owned(),
-        flag: String::new(),
-        why: "share".to_owned(),
-        unlisted: Vec::new(),
-        next: Vec::new(),
-        passed: Vec::new(),
-        owed: Vec::new(),
-        pick: crate::handout::Pick {
-            key: "451".to_owned(),
-            tasks: vec!["T3".to_owned()],
-            ..Default::default()
-        },
-    };
-    assert_eq!(idle(&clone, 3), Verdict::Idle(idles));
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.idle_pick.
-#[test]
-fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
+fn no_pool_no_free_tree_and_no_task_to_offer_are_not_idle() {
     // no pool: not this feature's coordinator
-    let (_d, clone) = world("idle-none", "T3 fix files=a\n", "{}");
+    let (_d, clone) = world("idle-none", OPEN, "{}");
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
     // every tree held, as many as the count
     let full = POOL.replace("\"tasks\": []", "\"tasks\": [\"T9\"]");
-    let (_d, clone) = world("idle-full", "T3 fix files=a\n", &full);
+    let (_d, clone) = world("idle-full", OPEN, &full);
     assert_eq!(idle(&clone, 2), Verdict::Quiet);
     // every builder's tree held and a tools' role tree free on disk: no tree is free, since a role tree is no builder's though the registry
     // names it free
@@ -461,90 +179,19 @@ fn no_pool_no_free_tree_no_ready_entry_and_an_unread_queue_are_not_idle() {
         "]}",
         r#", {"tree": "<C>/.worktrees/review", "feature": "", "tasks": [], "since": ""}]}"#,
     );
-    let (_d, clone) = world("idle-role", "T3 fix files=a\n", &roles);
+    let (_d, clone) = world("idle-role", OPEN, &roles);
     std::fs::create_dir_all(clone.join(".worktrees/review")).unwrap();
     assert_eq!(idle(&clone, 2), Verdict::Quiet);
-    // the one open entry waits on the GM
-    let (_d, clone) = world("idle-gm", "T3 fix files=a waits=GM\n", POOL);
-    put(
-        &clone.join("specs/451-x/gm-review.jsonl"),
-        "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"T3?\"}\n",
-    );
+    // the one open task is held
+    let (_d, clone) = world("idle-held", OPEN, POOL);
+    let held = ["451 T3".to_owned()];
+    l7r_lane::pool_hold::set(&clone.join(".git"), &held, "the GM's go", "t").unwrap();
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
-    // the one ready entry runs alone, and a tree is held
-    let (_d, clone) = world("idle-alone", "T3 fix files=a waits=alone\n", POOL);
+    // no box is open
+    let (_d, clone) = world("idle-ticked", "- [x] T3 landed\n", POOL);
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
-    // a malformed line holds no session: said, never idle
-    let (_d, clone) = world("idle-bad", "T3 mend files=a\n", POOL);
-    let why = format!("{:?}", idle(&clone, 3));
-    assert!(why.starts_with("Unread("), "{why}");
-    assert!(why.contains("line 1: `mend` is no kind"), "{why}");
-    // with no entry to hand out in any readable queue, the first unread one is what is said
-    let (_d, clone) = world("idle-foreign", "T3 fix files=a waits=session\n", POOL);
-    put(&clone.join("specs/269-pages/queue.txt"), "/c/w.md then:x\n");
-    put(&clone.join("specs/280-pages/queue.txt"), "/c/v.md then:y\n");
-    let why = format!("{:?}", idle(&clone, 3));
-    assert!(why.starts_with("Unread(\"specs/269-pages/queue.txt line 1: "));
 }
 
-// Among the READY entries that overlap nothing in flight, an open performance task's entry (its `[perf]` tag, or the checklist `PERF=1`
-// writes into plan.md) is offered first, the queue's order within each class.
-#[test]
-fn an_open_performance_task_s_entry_is_offered_before_an_earlier_one() {
-    let queue = "T3 fix files=a\nT6 fix files=b\nT7 fix files=c\n";
-    let (_dir, clone) = world("perf", queue, POOL);
-    let common = clone.join(".git");
-    let dir = clone.join("specs/451-x");
-    put(
-        &dir.join("tasks.md"),
-        "- [ ] T3 open\n- [ ] T6 open\n- [ ] T7 [perf] the faster gate\n",
-    );
-    let trees = l7r_text::builder_pool::read(&common);
-    let b = board(&clone, &common, &dir, &trees).unwrap();
-    assert_eq!(b.next.pick, Some(2));
-    let said: Vec<String> = b
-        .next
-        .skipped
-        .iter()
-        .map(|(i, w)| format!("{i} {w}"))
-        .collect();
-    let first = "is performance work, offered first (FR-013)";
-    assert_eq!(
-        said,
-        vec![
-            format!("0 T7 (line 3) {first}"),
-            format!("1 T7 (line 3) {first}")
-        ]
-    );
-    // PERF=1's mark, the plan's checklist heading, counts as the tag does; the queue's order decides between two
-    put(&dir.join("plan.md"), "### T6 Performance checklist\n");
-    let b = board(&clone, &common, &dir, &trees).unwrap();
-    assert_eq!((b.next.pick, b.next.skipped.len()), (Some(1), 1));
-    // a performance entry held back by a task in flight leaves the queue's order: T7 overlaps T5's files
-    put(
-        &dir.join("queue.txt"),
-        "T5 fix files=c\nT3 fix files=a\nT7 fix files=c/d\n",
-    );
-    put(&dir.join("plan.md"), "");
-    let b = board(&clone, &common, &dir, &trees).unwrap();
-    assert_eq!(b.next.pick, Some(1));
-    // a [perf] the title only quotes, a ticked perf box and a READY task with no box (T7) are not open performance work
-    put(&dir.join("queue.txt"), queue);
-    put(
-        &dir.join("tasks.md"),
-        "- [ ] T3 open\n- [ ] T6 names a [perf] tag\n- [x] T8 [perf] done\n",
-    );
-    let b = board(&clone, &common, &dir, &trees).unwrap();
-    assert_eq!((b.next.pick, b.next.skipped.len()), (Some(0), 0));
-}
-
-mod elsewhere;
-mod gm;
-mod halves;
 mod kept;
-mod lane;
 mod lapse;
-mod lined;
 mod reads;
-mod scale;
-mod unlanded;

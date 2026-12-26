@@ -1,5 +1,5 @@
 // Tests of `l7r-gate task-move`: the fill, the gather, the rewrite, and a whole move, in which the task's line, section, review
-// record, queue entry, run-list place and map line go under its new reference.
+// record, run-list place and map line go under its new reference.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
@@ -11,7 +11,7 @@ use serde_json::{json, Value};
 
 use crate::held::unborn;
 
-use super::fill::{assign, limit, units};
+use super::fill::{assign, limit, ordered};
 use super::rewrite::{self, Moved};
 use super::{further_slug, gather, mapped, run, Settings};
 
@@ -25,31 +25,23 @@ fn ids(n: usize) -> Vec<String> {
     (1..=n).map(|k| format!("T{k}")).collect()
 }
 
-fn singles(n: usize) -> Vec<Vec<String>> {
-    ids(n).into_iter().map(|t| vec![t]).collect()
-}
-
 // How many tasks each successor takes.
-fn sizes(units: &[Vec<String>], held: &[usize], limit: usize) -> Vec<usize> {
-    assign(units, held, limit)
-        .unwrap()
-        .iter()
-        .map(|s| s.iter().map(|u| units[*u].len()).sum())
-        .collect()
+fn sizes(count: usize, held: &[usize], limit: usize) -> Vec<usize> {
+    assign(count, held, limit).unwrap()
 }
 
 // 120 open tasks into a successor holding 10 fill it to 50 and claim further ones holding 50 and 30.
 // Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
 fn a_hundred_and_twenty_fill_a_successor_of_ten_to_fifty_then_fifty_and_thirty() {
-    assert_eq!(sizes(&singles(120), &[10], limit(50, 100)), [40, 50, 30]);
+    assert_eq!(sizes(120, &[10], limit(50, 100)), [40, 50, 30]);
 }
 
 // A successor already holding 50 receives none.
 // Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
 fn a_successor_holding_fifty_receives_none() {
-    assert_eq!(sizes(&singles(120), &[50], limit(50, 100)), [0, 50, 50, 20]);
+    assert_eq!(sizes(120, &[50], limit(50, 100)), [0, 50, 50, 20]);
 }
 
 // With the fill at 150 the cap holds: the successor stops at 99 and a further one takes 31.
@@ -57,38 +49,21 @@ fn a_successor_holding_fifty_receives_none() {
 #[test]
 fn a_fill_past_the_cap_stops_at_the_task_before_it() {
     assert_eq!(limit(150, 100), 99);
-    assert_eq!(sizes(&singles(120), &[10], limit(150, 100)), [89, 31]);
+    assert_eq!(sizes(120, &[10], limit(150, 100)), [89, 31]);
 }
 
-// A queue entry is one unit, carried whole, so a successor may stop short of the fill by its size.
-// Asserts FEATURE_TASK_CAP.successor_part_filled.
+// A successor filled to nothing could take no task: refused, and never looped over.
 #[test]
-fn a_queue_entry_moves_whole_into_one_successor() {
-    let u = vec![
-        vec!["T1".to_owned()],
-        vec!["T2".to_owned(), "T3".to_owned()],
-        vec!["T4".to_owned()],
-    ];
-    assert_eq!(sizes(&u, &[0], 2), [1, 2, 1]);
-    let big = vec![ids(3)];
-    assert!(assign(&big, &[0], 2).unwrap_err().contains("T1,T2,T3"));
+fn a_fill_of_none_is_refused() {
+    assert!(assign(3, &[0], 0).unwrap_err().contains("3 open task(s)"));
+    assert_eq!(assign(0, &[0], 0), Ok(vec![0]));
 }
 
-// Units come in the lane's order - the run list's, the queue's, then the boxes' - each task once, an entry's tasks together, only
-// open ones.
+// Tasks come in the lane's order - the run list's, then the boxes' - each once, only open ones.
 #[test]
-fn units_come_in_the_lane_s_order() {
-    let open = ids(5);
+fn tasks_come_in_the_lane_s_order() {
     let run = vec!["T4".to_owned(), "T9".to_owned()];
-    let queue = vec![vec!["T2".to_owned(), "T5".to_owned(), "T8".to_owned()]];
-    let got = units(&open, &run, &queue);
-    let want: Vec<Vec<&str>> = vec![vec!["T4"], vec!["T2", "T5"], vec!["T1"], vec!["T3"]];
-    assert_eq!(
-        got,
-        want.iter()
-            .map(|u| u.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>())
-            .collect::<Vec<_>>()
-    );
+    assert_eq!(ordered(&ids(5), &run), ["T4", "T1", "T2", "T3", "T5"]);
 }
 
 // A further successor's slug counts on from the first's number, or starts at 2.
@@ -239,28 +214,6 @@ fn a_ruling_in_a_moved_task_s_own_file_is_not_copied() {
     assert!(!copies.contains("T02-own"), "{copies}");
 }
 
-// A queue entry's tasks are renumbered, its waits qualified (bare in the same successor), and a wait already done dropped and said.
-#[test]
-fn a_queue_entry_is_rewritten() {
-    let m = moved(&[
-        ("T5", "489", "T07"),
-        ("T6", "489", "T08"),
-        ("T7", "500", "T01"),
-    ]);
-    let got = rewrite::queue_entry(
-        "T5,T6 build crates=- files=- waits=T7,T3,GM,T6 note=after T7",
-        "489",
-        "477",
-        (&m, &Moved::new()),
-    );
-    assert_eq!(got, "T07,T08 build crates=- files=- waits=500:T01,GM,T08 note=after 500 T01; waits on 477 T3 dropped: done at the move");
-    let got = rewrite::queue_entry("T5 build waits=T3", "489", "477", (&m, &Moved::new()));
-    assert_eq!(
-        got,
-        "T07 build note=waits on 477 T3 dropped: done at the move"
-    );
-}
-
 // The map refuses a line that would close a loop.
 // Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
@@ -363,7 +316,7 @@ const REQUEST_INDEX: &str = "# Request\n\n<!-- request split into request/ (477 
 
 const SECTION: &str = "## T02 (why: after T01)\n\nThe approach, naming T01 and T03.\n\n";
 
-// A closing feature 9001 of five open tasks, T02 with a filled section and a current review, T03 and T04 one queue entry, T05 on
+// A closing feature 9001 of five open tasks, T02 with a filled section and a current review, T05 on
 // the run list and held, T02 after it; its successor 9002 holding two.
 fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
     let root = dir.join("repo");
@@ -386,10 +339,6 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
         &review.to_string(),
     );
     put(
-        &d.join("queue.txt"),
-        "# the queue\nT03,T04 build crates=- files=- waits=T01,T02\n",
-    );
-    put(
         &to.join("tasks.md"),
         "# Tasks\n\n- [x] T01 a\n- [ ] T02 b\n- [ ] GM review\n",
     );
@@ -402,15 +351,14 @@ fn world(dir: &TempDir) -> (PathBuf, PathBuf, PathBuf) {
         &to.join("request/02-b.md"),
         "<!-- Part 2 -->\n\n## B\n\n> b\n",
     );
-    put(&to.join("queue.txt"), "# its queue");
     let common = dir.join("common");
     let hold = json!({"tasks": [{"name": "9001 T05", "reason": "r", "utc": "u"}], "cap": 3, "run": {"tasks": ["9001 T05:2", "9001 T02", "9002 T02"], "kind": {"9001 T05": "local"}}});
     put(&common.join("pool-hold.json"), &hold.to_string());
     (root, d, common)
 }
 
-// A whole move: the run list's task first, the queue entry whole, the successor filled to 4 and then a further one claimed; each
-// task's line, section, review, queue entry, hold and map line under its new reference; every old box ticked; the digest the plan
+// A whole move: the run list's task first, the successor filled to 4 and then a further one claimed; each
+// task's line, section, review, hold and map line under its new reference; every old box ticked; the digest the plan
 // gate asks for found for the moved section.
 // Asserts FEATURE_TASK_CAP.moved_only_at_close.
 // Asserts FEATURE_TASK_CAP.successor_part_filled.
@@ -440,7 +388,7 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
     assert_eq!(*claimed.borrow(), ["y-3"]);
     let further = root.join("specs/9003-y-3");
-    // 9002 held 2: the run list's T05 and T02 fill it to 4; the queue entry T03,T04 and T06 go to 9003
+    // 9002 held 2: the run list's T05 and T02 fill it to 4; T03, T04 and T06 go to 9003
     assert!(out.contains("9001 T05 -> 9002 T03") && out.contains("9001 T02 -> 9002 T04"));
     assert!(
         out.contains("9001 T03 -> 9003 T01")
@@ -475,14 +423,12 @@ fn a_closing_feature_moves_into_its_successor_and_a_claimed_one() {
     assert_eq!(request::parts(&further).len(), 2);
     assert_eq!(request::full(&further), request::full(&to));
     assert!(request::full(&further).contains("> a\n## B\n\n> b\n"));
-    assert_eq!(read(&further.join("queue.txt")), "T01,T02 build crates=- files=- waits=9002:T04 note=waits on 9001 T01 dropped: done at the move\n");
     assert!(read(&further.join("tasks.md")).contains("- [ ] T03 (moved from 9001 T06) six\n"));
     let old = read(&d.join("tasks.md"));
     assert!(old.contains(
         "- [x] T02 [kind: local/tooling] two, after T01 Withdrawn 2026-12-17: moved to 9002 T04\n"
     ));
     assert!(old.contains("- [ ] GM review") && !old.contains("- [ ] T0"));
-    assert_eq!(read(&d.join("queue.txt")), "# the queue\n");
     let hold: Value = serde_json::from_str(&read(&common.join("pool-hold.json"))).unwrap();
     assert_eq!(hold["tasks"][0]["name"], "9002 T03");
     assert_eq!(hold["cap"], 3);
@@ -602,12 +548,11 @@ fn the_command_reads_its_successors_from_the_spec() {
     assert_ne!(super::cli(&words(&["9001", "9006"]), &root).code, 0);
 }
 
-// The fill's edges: a named successor left empty still has its list; a review entry with no decisions moves; a done task of a
-// moved entry is dropped from it; a map line whose new reference already leads on, but not back, is no loop; the box and the
+// The fill's edges: a named successor left empty still has its list; a review entry with no decisions moves; a map line whose new reference already leads on, but not back, is no loop; the box and the
 // section placed in a file with no GM review box and no last newline.
 #[test]
 fn the_edges_of_the_fill_and_the_rewrite() {
-    assert_eq!(assign(&singles(1), &[0, 0], 5).unwrap(), [vec![0], vec![]]);
+    assert_eq!(assign(1, &[0, 0], 5).unwrap(), [1, 0]);
     let r = rewrite::record(
         &json!({"section_sha256": "old"}),
         "477 T5",
@@ -617,11 +562,6 @@ fn the_edges_of_the_fill_and_the_rewrite() {
         "new",
     );
     assert_eq!(r["section_sha256"], "new");
-    let m = moved(&[("T5", "489", "T07")]);
-    assert_eq!(
-        rewrite::queue_entry("T5,T3 build", "489", "477", (&m, &Moved::new())),
-        "T07 build"
-    );
     let chain = mapped(
         "489 T07\t490 T01\t2026-12-16\n",
         &[("477 T5".to_owned(), "489 T07".to_owned())],
@@ -639,33 +579,19 @@ fn the_edges_of_the_fill_and_the_rewrite() {
     assert_eq!(joined, ["S", "a\n\nS", "a\n\nS", "a\n\nS"]);
 }
 
-// In a whole move, a successor already at the fill receives none, every task going to further successors claimed in turn. A queue
-// entry larger than the fill is refused, nothing written. With no hold file there is no run list, so the queue's entry goes first.
+// In a whole move, a successor already at the fill receives none, every task going to further successors claimed in turn. With no
+// hold file there is no run list, so they go in the order of their boxes.
 // Asserts FEATURE_TASK_CAP.successor_part_filled.
 #[test]
-fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
+fn a_full_successor_receives_none() {
     let dir = unborn("task-move-full");
     let (root, d, _) = world(&dir);
-    let common = dir.join("bare-common");
     let to = root.join("specs/9002-y-2");
     let claim = |slug: &str| {
         let p = root.join(format!("specs/9100-{slug}"));
         std::fs::create_dir_all(&p).unwrap();
         Ok(p)
     };
-    let one = Settings {
-        fill: 1,
-        cap: 100,
-        date: "d".into(),
-        common: Some(common),
-        open_repairs: Vec::new(),
-        stay: std::collections::BTreeSet::new(),
-        one: false,
-        claim: &claim,
-    };
-    let err = run(&root, &d, &[to.clone()], &one).unwrap_err();
-    let want = "task-move: refused, nothing written - the queue entry of T03,T04";
-    assert!(err.starts_with(want), "{err}");
     let s = Settings {
         fill: 2,
         cap: 100,
@@ -679,7 +605,7 @@ fn a_full_successor_receives_none_and_an_oversized_entry_is_refused() {
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
     assert!(!out.contains("-> 9002"), "{out}");
     let (first, last) = (
-        out.contains("9001 T03 -> 9100 T01"),
+        out.contains("9001 T02 -> 9100 T01"),
         out.contains("9001 T06 -> 9100 T01"),
     );
     assert!(first && last, "{out}");

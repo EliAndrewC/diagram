@@ -24,7 +24,7 @@ remember them. So the order is written down, every handout reads it, and a depar
   as an ordinary bugfix waited in the queue until the GM asked; the record cannot name or move it. A class outranks every feature form,
   since the GM put his classes first whatever their feature. A floor not yet met ranks before `all`, since an `all` feature would
   otherwise starve it, which his floor of one builder rules out; the record is silent where both stand, and the guarantee is the stronger
-  word. Queue entries rank by task number, since a place in the file cost a commit to change; `make prioritize` or the run list puts one
+  word. Tasks rank by number within that; `make prioritize` or the run list puts one
   first. A build half's closing half is offered from the pool's log, whose `done` line says that its build half is in. A feature `first`
   ranks its every task after the showstoppers and above the classes, measurement too, since the GM put what he named first right after the
   fixes that block everything, ahead of everything else. Its own tasks rank by benefit, as class perf's do. A measurement ranks right
@@ -55,7 +55,7 @@ remember them. So the order is written down, every handout reads it, and a depar
   Rust work: held to one pick, it stood idle while the Rust trees were full. A re-brief of tasks a tree already holds spends no free
   builder. A close-out's fix round, briefed by the close-out with `make builder-brief CLOSE_OUT=<the procedure task>` (one `KIND=fix` task
   whose line names a round of that task), is no departure either: the close-out waits on its builder inside one turn, so a round queued
-  behind the pick is a round never run. A pick that waits is quieted by one queue line, which the refusal names, so it is not escaped
+  behind the pick is a round never run. A pick that waits is quieted by its `waits-on` or a hold, so it is not escaped
   brief after brief. `make task-start` is held to the class pick alone (performance work or a process bugfix), not the features' forms: a
   start is no handout, its builder already briefed past the forms' test, so the one rule a start ever held, performance first, stays the
   class's. A start of the task its own pool tree is held for is not ranked again: its brief ranked it, and the pick may have moved since.
@@ -66,8 +66,8 @@ remember them. So the order is written down, every handout reads it, and a depar
   escape because the line is the record: a wait that no longer holds is reworded out of it, and every reader then sees the same. A task
   briefed together with the one it waits on does not wait. Only the clause is read, after the line's tags or at its end: in mid-line it is
   how a line quotes one. The other holds the ranking knows, a GM question or an `after`, meet `departure_refused` instead. The clause has
-  no form for another feature's task: written as one it is refused at filing and read as no wait, and such a wait goes on the queue line
-  (`waits-on` in its file, or `make pool-hold ON=`), so the ranking holds it. No source gives the reason for that boundary. A repair the lane owes is briefed
+  no form for another feature's task: written as one it is refused at filing and read as no wait, and such a wait goes in
+  its file's `waits-on` or in `make pool-hold ON=`, so the ranking holds it. No source gives the reason for that boundary. A repair the lane owes is briefed
   for its entry, not its task's line, so it is not asked.
 - **`pass_kept`: a pass good for one turn is asked again at every turn**, so a pass stands while its pick's state reads the same. No Stop
   records a pass now, the turn-end demand being retired (`POOL_TREES_KEPT_BUSY.idle_pick`); a pass already kept stands to its end. It is

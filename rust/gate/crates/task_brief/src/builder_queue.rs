@@ -1,58 +1,26 @@
-// `l7r-gate queue` and `builder-next`: the builders' queue listed and asked for its next task, so that no session
-// has to remember by itself to keep tasks in flight. The format, each state, the overlap rule and the next entry are
-// `l7r_queue::builder_queue`'s, which the Stop guard reads too (`rust/guard/builders/src/guards/pool_idle_hooks.rs`); this module is
-// the two commands over it and `make builder-done`'s first line.
+// `l7r-gate queue` and `builder-next`: the scheduling policy asked for its next task, so that no session has to remember by itself to
+// keep tasks in flight. The ranking is `l7r_queue::builder_queue`'s, which the Stop guard reads too
+// (`rust/guard/builders/src/guards/pool_idle_hooks.rs`); this module is the two commands over it and `make builder-done`'s first line.
 //
-// - `make queue [F=<feature>]` lists `specs/open/features/<feature>/queue.txt` (every queue of this repository where no feature is named), each entry
-//   with its state computed: landed, built, in flight, waiting on what, READY. A malformed line is an error naming the line, and
-//   nothing is listed.
-// - `make builder-next [F=<feature>]` prints the scheduling policy's pick, `F=` its preferred feature, ranked over every queue, lane
-//   repair and unlisted task of the clone and split as the pool-idle Stop guard splits it. The pick is a READY entry, a repair, or an
-//   open task no queue line names, with its exact `make builder-brief` command; an unlisted pick is followed by the other unlisted work
-//   ranked above every entry. It says too what its queue passed over, each held tree whose task the queue does not list, and the pool's
-//   count against the recorded one; with no work to hand out, why. `make queue` says the same pick after its listing. No command here
+// - `make builder-next [F=<feature>]` prints the policy's pick, `F=` its preferred feature, ranked over every lane repair and open task of
+//   the clone and split as the pool-idle Stop guard splits it, with its exact `make builder-brief` command; a task's pick is followed by
+//   the other tasks ranked next. It says too the pool's count against the recorded one; with no work to hand out, why. No command here
 //   keeps a rule of its own, so none names a brief that `make builder-brief` would turn away as a departure from the policy.
+// - `make queue [F=<feature>]` lists every piece of work the policy would hand out now, in its order, then the same pick.
 // - [`dispatch`] is that pick as `make builder-done`'s step 1.
-// - A fix entry `make builder-brief` would refuse, because one of its tasks' lines names a new mechanism
-//   (`l7r_lane_facts::builder_brief::mechanism`), is flagged by each of the three and never skipped (`l7r_queue::builder_queue::flag`).
-// - With no feature named, a `queue.txt` that does not parse is passed over, a line on stderr each, as the Stop guard's walk passes it:
-//   another feature may hold a file of that name in another form.
 
-use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::Reply;
-use l7r_lane::pool_hold;
-use l7r_lane_facts::builder_brief::targets;
-use l7r_queue::builder_queue::{self as queue, flagged, policy, Board, State};
+use l7r_queue::builder_queue::{self as queue, policy};
 use l7r_queue::handout;
 use l7r_text::builder_pool;
 
 use crate::builder_tree::{self, feature_key, refused, Pool};
-use crate::overlap::under;
 use crate::reply;
 
 pub use in_flight::in_flight;
-
-const RULE: &str = "  (two entries overlap where a crate or path of one is the other's, or lies under it by whole path components)\n";
-
-// The feature directories a command reads: the one `feature` names, else every one of the clone that holds a queue.
-fn dirs(p: &Pool, feature: &str) -> Result<Vec<PathBuf>, String> {
-    let key = feature_key(feature);
-    if key.is_empty() {
-        let all = queue::queues(&p.clone);
-        if all.is_empty() {
-            return Err(format!(
-                "no feature holds a {} in {} - make builder-next names the next task",
-                l7r_text::names::QUEUE_FILE,
-                p.clone.display()
-            ));
-        }
-        return Ok(all);
-    }
-    dir_of(p, &key).map(|d| vec![d])
-}
 
 // Feature `key`'s directory as the queue's commands find it: the clone's, in either layout; else, at `hand-in-base` `staged`, the one
 // `staging` holds, named under the clone though the clone lacks it. Read from
@@ -75,166 +43,19 @@ fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {
     }
 }
 
-// The boards of the queues `feature` names, each with its file's path under the clone, and a line for each file passed over. A queue
-// named by `feature` that cannot be read or parsed is the error; with no feature named, such a file is passed over, and only where none
-// parses is the first one's error the answer.
-//
-// A board the ranking `r` read is taken from it and not read again, which would start more git processes.
-fn boards(
-    p: &Pool,
-    feature: &str,
-    r: &policy::Ranking,
-) -> Result<(Vec<(Board, String)>, String), String> {
-    let trees = builder_pool::read(&p.common);
-    let (mut out, mut passed, mut first) = (Vec::new(), String::new(), None);
-    let named = !feature_key(feature).is_empty();
-    for dir in dirs(p, feature)? {
-        let key = feature_key(&dir.file_name().unwrap_or_default().to_string_lossy());
-        let ranked = r.boards.iter().find(|b| b.key == key).cloned();
-        match ranked.map_or_else(|| queue::board(&p.clone, &p.common, &dir, &trees), Ok) {
-            Ok(b) => out.push((b, under(p, &dir))),
-            Err(why) if named => return Err(why),
-            Err(why) => {
-                let _ = writeln!(passed, "passed over {}: it does not parse as a builders' queue ({} line(s) refused; make queue F={} names each)", under(p, &dir), why.lines().count(), feature_key(&dir.file_name().unwrap_or_default().to_string_lossy()));
-                first.get_or_insert(why);
-            }
-        }
-    }
-    match first.filter(|_| out.is_empty()) {
-        Some(why) => Err(why),
-        None => Ok((out, passed)),
-    }
-}
-
-// The make targets of the clone's Makefile, which the mechanism test reads a `make <target>` against.
-fn known(p: &Pool) -> BTreeSet<String> {
-    targets(&l7r_text::makefile::text(&p.clone).unwrap_or_default())
-}
-
-fn word(s: &State) -> String {
-    match s {
-        State::Landed => "landed".to_owned(),
-        State::Built(owed) => format!("built ({owed})"),
-        State::InFlight(tree) => format!("in flight ({})", tree.display()),
-        State::Waiting(on) => format!("waiting on {on}"),
-        State::Ready => "READY".to_owned(),
-    }
-}
-
-// How long each line has stood, so that a wait nobody lifts is seen: each line's last change by `git blame` of the clone's file at
-// `at`, a committed line its committer time, an uncommitted one none; empty where git cannot blame the file.
-fn ages(p: &Pool, at: &str) -> Vec<Option<u64>> {
-    let mut ask = crate::git_command();
-    ask.arg("-C")
-        .arg(&p.clone)
-        .args(["blame", "--line-porcelain", "--", at]);
-    let out = l7r_gate_core::spawn::output(&mut ask).map(|o| o.stdout);
-    let (mut ages, mut time, mut ours) = (Vec::new(), None, false);
-    for l in String::from_utf8_lossy(&out.unwrap_or_default()).lines() {
-        if l.starts_with('\t') {
-            ages.push(time.filter(|_| !ours));
-        } else if let Some(t) = l.strip_prefix("committer-time ") {
-            time = t.parse().ok();
-        } else if l.len() > 40
-            && l.as_bytes()[40] == b' '
-            && l[..40].bytes().all(|c| c.is_ascii_hexdigit())
-        {
-            ours = l.starts_with("0000000000000000000000000000000000000000");
-        }
-    }
-    ages
-}
-
-// ` (held <h>h<m>m)` for a waiting entry whose line names `waits=`, its line committed `since` (unix seconds); nothing otherwise.
-fn held(e: &queue::Entry, s: &State, since: Option<u64>, now: u64) -> String {
-    let waits = !e.waits.is_empty() || e.gm || !e.lane.is_empty() || e.alone || e.session;
-    match (s, since) {
-        (State::Waiting(_), Some(t)) if waits => {
-            let m = now.saturating_sub(t) / 60;
-            format!(
-                " (held {}h{:02}m, by its line's last change)",
-                m / 60,
-                m % 60
-            )
-        }
-        _ => String::new(),
-    }
-}
-// PROCESS: `POOL_TREES_KEPT_BUSY.queue_file`
-fn listing(
-    b: &Board,
-    at: &str,
-    known: &BTreeSet<String>,
-    (ages, holds): (&[Option<u64>], &[pool_hold::Held]),
-) -> String {
-    let now = std::time::SystemTime::now()
-        .duration_since(std::time::UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs());
-    // an entry free to hand out but for a hold beside the pool is said held, with why
-    let hold = |e: &queue::Entry| {
-        let name = |t: &String| format!("{} {t}", b.key);
-        e.tasks
-            .iter()
-            .find_map(|t| pool_hold::holding(holds, &name(t)))
-    };
-    let said = |(e, s): (&queue::Entry, &State)| match (s, hold(e)) {
-        (State::Ready, Some(h)) => format!("{} since {}", h.said("held", ""), h.utc),
-        _ => word(s),
-    };
-    let words: Vec<String> = b.entries.iter().zip(&b.states).map(said).collect();
-    let count = |opens: &str| words.iter().filter(|w| w.starts_with(opens)).count();
-    let mut out = format!(
-        "queue: {at} - {} entries: {} landed, {} built, {} in flight, {} waiting, {} READY{}\n",
-        words.len(),
-        count("landed"),
-        count("built"),
-        count("in flight"),
-        count("waiting"),
-        count("READY"),
-        Some(count("held"))
-            .filter(|n| *n > 0)
-            .map_or_else(String::new, |n| format!(", {n} held"))
-    );
-    for (i, (e, w)) in b.entries.iter().zip(&words).enumerate() {
-        let since = ages.get(e.line.wrapping_sub(1)).copied().flatten();
-        let _ = writeln!(
-            out,
-            "  line {:>3}  {:<14} {:<13} {w}{}",
-            e.line,
-            e.name(),
-            e.kind,
-            held(e, &b.states[i], since, now)
-        );
-        out += &flagged(b, i, known, "              ");
-    }
-    out
-}
-
-// What was passed over and what was not checked, a line each, `pad` before each.
-fn asides(b: &Board, pad: &str) -> String {
-    let mut out = String::new();
-    for (i, why) in &b.next.skipped {
-        let e = &b.entries[*i];
-        let _ = writeln!(
-            out,
-            "{pad}passed over: {} (line {}) - {why}",
-            e.name(),
-            e.line
-        );
-    }
-    if !b.next.skipped.is_empty() {
-        let _ = write!(out, "{pad}{}", RULE.trim_start());
-    }
-    for holder in &b.next.unchecked {
-        let _ = writeln!(out, "{pad}not checked: {holder} holds a tree and the queue lists no entry in flight for it - its files are unknown");
+// `make queue`'s list: every piece of work the ranking `r` offers, in the order it is handed out, each with why it stands there.
+// PROCESS: `POOL_TREES_KEPT_BUSY.next_named`
+fn listing(r: &policy::Ranking) -> String {
+    let mut out = format!("queue: {} free to hand out, in order\n", r.work.len());
+    for (i, w) in r.work.iter().enumerate() {
+        let _ = writeln!(out, "  {:>3}  {:<14} {}", i + 1, w.work.name(), w.why);
     }
     out
 }
 
 // The policy's handout as the commands say it, every handout path reading the one policy and none keeping a rule of its own: of
-// [`policy::ranked`]'s ranking, split as the pool-idle Stop guard splits it, the work to hand out (`pick`: a queue entry, a repair, or
-// an unlisted task by its brief); where the pick is unlisted, the other unlisted work ranked above every entry, under one heading, each
-// by its brief (`more`, said after the pick, empty where none); and the repairs passed over and a malformed record's errors (`rest`),
+// [`policy::ranked`]'s ranking, split as the pool-idle Stop guard splits it, the work to hand out (`pick`: a repair, or a
+// task by its brief); where the pick is a task, the other tasks ranked next, under one heading, each by its brief (`more`, said after the pick, empty where none); and the repairs passed over and a malformed record's errors (`rest`),
 // `pad` before each line.
 struct Said {
     more: String,
@@ -246,36 +67,28 @@ struct Said {
     over: Vec<(usize, policy::Passed)>,
 }
 
-// The work to hand out: its command, what it is (a queue entry by its line, the lane's repair said as a fresh builder's, or an unlisted
-// task by its box), why the policy ranks it first, and its flag and what its queue passed over (`pad` before each line).
+// The work to hand out: its command, what it is (the lane's repair said as a fresh builder's, or a task by where its box stands) and why
+// the policy ranks it first.
 struct Pick {
     command: String,
     what: String,
     why: String,
-    // What is known of its overlap with the tasks in flight, its punctuation first: `, overlapping no task in flight` for listed work,
-    // the unchecked files for an unlisted task.
-    clause: &'static str,
-    tail: String,
 }
-
-const LISTED: &str = ", overlapping no task in flight";
-const UNCHECKED: &str =
-    "; no line names its files, so they are unchecked against the tasks in flight";
 
 impl Pick {
     // As `make builder-done`'s step 1 says it: the command, then what and why on its line.
     fn line(&self) -> String {
         format!(
-            "{}   ({}: the scheduling policy's pick - {})\n{}",
-            self.command, self.what, self.why, self.tail
+            "{}   ({}: the scheduling policy's pick - {})\n",
+            self.command, self.what, self.why
         )
     }
 
     // As `make builder-next` and `make queue` say it: what and why under `verb`, the command alone on the next line.
     fn block(&self, verb: &str) -> String {
         format!(
-            "{verb}: {}, the scheduling policy's pick ({}){}:\n  {}\n{}",
-            self.what, self.why, self.clause, self.command, self.tail
+            "{verb}: {}, the scheduling policy's pick ({}), overlapping no task in flight:\n  {}\n",
+            self.what, self.why, self.command
         )
     }
 }
@@ -295,38 +108,11 @@ fn repair_pick(w: &policy::Ranked, id: &str, ready: &[queue::repairs::Repair]) -
         command: w.work.command.clone(),
         what: format!("{} (repair {id}){told}", w.work.name()),
         why: w.why.clone(),
-        clause: LISTED,
-        tail: String::new(),
     }
 }
 
-// A queue entry's pick, with its flag and what its queue passed over.
-fn entry_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, line: usize, pad: &str) -> Pick {
-    let at = queue::queues(&p.clone)
-        .into_iter()
-        .find(|d| feature_key(&d.file_name().unwrap_or_default().to_string_lossy()) == w.work.key)
-        .map_or_else(String::new, |d| under(p, &d));
-    // an entry's work comes from its board, so both are found; a miss says nothing more
-    let board = r.boards.iter().find(|b| b.key == w.work.key);
-    let said = |b: &Board| {
-        let at = b.entries.iter().position(|e| e.line == line);
-        at.map(|i| flagged(b, i, &known(p), pad))
-            .unwrap_or_default()
-            + &asides(b, pad)
-    };
-    let tail = board.map(said).unwrap_or_default();
-    Pick {
-        command: w.work.command.clone(),
-        what: format!("{}, line {line} of {at}", w.work.name()),
-        why: w.why.clone(),
-        clause: LISTED,
-        tail,
-    }
-}
-
-// An unlisted task's pick: offered by its `make builder-brief` as an entry is, with where its box stands and what its feature's queue
-// passed over; no line names its files, so its overlap is unchecked.
-fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -> Pick {
+// A task's pick: its `make builder-brief`, with where its box stands.
+fn task_pick(p: &Pool, w: &policy::Ranked) -> Pick {
     let at = dir_of(p, &w.work.key).ok().map_or_else(String::new, |d| {
         // the task's own file, or the list its line stands in; a standalone task has no list
         let task = w.work.tasks.first().map_or("", String::as_str);
@@ -346,17 +132,10 @@ fn unlisted_pick(p: &Pool, r: &policy::Ranking, w: &policy::Ranked, pad: &str) -
             .to_string();
         format!(", open in {under}")
     });
-    let tail = r
-        .boards
-        .iter()
-        .find(|b| b.key == w.work.key)
-        .map(|b| asides(b, pad));
     Pick {
         command: w.work.command.clone(),
-        what: format!("{}{at} with no queue line", w.work.name()),
+        what: format!("{}{at}", w.work.name()),
         why: w.why.clone(),
-        clause: UNCHECKED,
-        tail: tail.unwrap_or_default(),
     }
 }
 
@@ -409,7 +188,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     });
     let mut more = String::new();
     if !rest.is_empty() {
-        let _ = writeln!(more, "{pad}also ranked above every queue entry, no queue line naming them (docs/settings/builder-policy.txt) - each briefed the same way, or quieted where it waits: the task it waits on in its file's waits-on, the GM, a lane batch or the session by make pool-hold ON=:");
+        let _ = writeln!(more, "{pad}ranked next (docs/settings/builder-policy.txt) - each briefed the same way, or quieted where it waits: the task it waits on in its file's waits-on, the GM, a lane batch or the session by make pool-hold ON=:");
     }
     for u in &rest {
         let _ = writeln!(
@@ -423,11 +202,9 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     // the ranking's own offer, never a second read of the lane's log and repairs
     let offered = &r.offered;
     let over = policy::run::passed_over(r, pick.map(|w| &w.work));
-    // the pick is owned, a small unlisted one bundled with its small related neighbors
     let pick = pick.as_ref().map(|w| match &w.work.source {
         policy::Source::Repair(id) => repair_pick(w, id, &offered.ready),
-        policy::Source::Entry(line) => entry_pick(p, r, w, *line, pad),
-        policy::Source::Unlisted(_) => unlisted_pick(p, r, w, pad),
+        policy::Source::Unlisted(_) => task_pick(p, w),
     });
     // a pick below work the handout refuses is briefed with its SCHED_OK (the brief's departure test ranks the refused work first), and
     // each piece passed is said with its refusal
@@ -446,7 +223,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     for l in r.read.why.lines().chain(taken.iter().map(String::as_str)) {
         let _ = writeln!(rest, "{pad}{l}");
     }
-    // a READY entry whose own brief the sizing refuses is never the pick; it is named here so that its line is mended or split
+    // a task whose own brief the sizing refuses is never the pick; it is named here so that it is split
     if !r.oversized.is_empty() {
         let _ = writeln!(
             rest,
@@ -501,56 +278,21 @@ pub(crate) fn passed_over(p: &Pool) -> Vec<(usize, policy::Passed)> {
 }
 
 // PROCESS: `POOL_TREES_KEPT_BUSY.next_named`
-// The next dispatch, as `make builder-done` prints it after `  1. `: the scheduling policy's handout over every queue, repair and
-// unlisted task of the clone ([`said`]), the done task's own feature preferred, with what it passed over; or why there is none. A
-// malformed queue or a missing directory of the feature is said above the pick, never a refusal, since the tree is committed. A feature
-// with no queue.txt is no error: the pick is named alone, or with none a plain line.
+// The next dispatch, as `make builder-done` prints it after `  1. `: the scheduling policy's handout over every repair and open task of
+// the clone ([`said`]), the done task's own feature preferred, with what it passed over; or a plain line where there is none.
 pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     let _memo = queue::memo::Scope::begin(); // as [`run`]'s
     let key = feature_key(feature);
     let r = policy::ranked(&p.clone, &key);
     let s = said(p, &r, "     ", queue::builders(Some(&p.clone)));
-    // with no queue.txt the policy ranks the feature's open work unlisted, so step 1 is the pick as make builder-next names it, never
-    // the missing file's OS error
-    let own = match r.boards.iter().find(|b| b.key == key) {
-        Some(b) => Own::Queue(&b.next.none),
-        None if dir_of(p, &key).is_ok_and(|d| !d.join("queue.txt").exists()) => Own::Unqueued,
-        None => Own::Unread(boards(p, feature, &r).err().unwrap_or_default()),
-    };
-    step(s, (feature, &key), &own)
-}
-
-// The done task's own feature's queue as the next dispatch reads it: read, with why it has no entry to hand out; none written; or
-// why it could not be read.
-enum Own<'a> {
-    Queue(&'a str),
-    Unqueued,
-    Unread(String),
-}
-
-// [`dispatch`]'s words, from what the policy offers (`s`) and the queue of `feature` (its key `key`) as read; every line after the
-// first under step 1's `  1. `, as `asides` pads its own.
-fn step(s: Said, (feature, key): (&str, &str), own: &Own) -> String {
     if let Some(why) = s.refused {
         return format!("no next dispatch: {why}\n");
     }
-    let picked = s.pick.map(|pick| pick.line() + &s.more);
-    let said = match (own, &picked) {
-        (Own::Queue(none), None) => {
-            format!("no next dispatch: {none} (make queue F={key})\n")
-        }
-        (Own::Unqueued, None) => format!(
-            "no next dispatch: the scheduling policy ranks no work free to hand out, and feature {key} has no queue.txt (make builder-next F={key} names what each feature waits on)\n"
-        ),
-        (Own::Unread(why), _) => format!(
-            "no next dispatch named: {} (feature {feature})\n",
-            why.lines().next().unwrap_or_default()
-        ),
-        (Own::Queue(_) | Own::Unqueued, Some(_)) => String::new(),
-    };
-    let pad = if said.is_empty() { "" } else { "     " };
-    let picked = picked.map_or_else(String::new, |line| format!("{pad}{line}"));
-    said + &picked + &s.rest
+    let picked = s.pick.map_or_else(
+        || format!("no next dispatch: the scheduling policy ranks no work free to hand out (make builder-next F={key} says why)\n"),
+        |pick| pick.line() + &s.more,
+    );
+    picked + &s.rest
 }
 
 // The boxes a wait is checked against (`waits.rs`) for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own and,
@@ -590,15 +332,16 @@ fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     (open, done)
 }
 
-// Why no pick, each class of work in one clause: the queues' READY entries (each queue's own line says why above), the lane's ready
-// repairs, and the open tasks no queue line names, those the ranking passed over counted here and listed by reason after it.
+// Why no pick, each class of work in one clause: the lane's ready repairs and the open tasks, those the ranking passed over counted here
+// and listed by reason after it.
 fn no_pick(passed: &[policy::Passed]) -> String {
-    let unlisted = if passed.is_empty() {
-        "no open task of an open FAITHFUL feature stands outside a queue line, a held tree, a hand-in or its tick".to_owned()
+    let tasks = if passed.is_empty() {
+        "no open task of an open FAITHFUL feature stands outside a held tree, a hand-in or its tick"
+            .to_owned()
     } else {
         format!("{} open task(s) passed over, by reason:", passed.len())
     };
-    format!("no queue has a READY entry free (each queue's line above), no lane repair is ready, and {unlisted}")
+    format!("no lane repair is ready, and {tasks}")
 }
 
 // What `make builder-next` says first of all: each task whose builder stopped in the tree it still holds, with its brief again, by the
@@ -626,11 +369,10 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
     // the ranking, the walk and the count of the builders in flight read the logs once between them: nothing below writes one
     let _memo = queue::memo::Scope::begin();
     let feature = args.first().map_or("", String::as_str);
-    // the scheduling policy's handout over the whole clone: F= names the queue listed and the feature preferred, never a rule of its
-    // own, so a repair, or another feature's ranked work, needs no queue of the named feature
+    // the scheduling policy's handout over the whole clone: F= names the feature preferred, never a rule of its own
     let r = policy::ranked(&p.clone, &feature_key(feature));
     let s = said(&p, &r, "  ", builders);
-    // the pick, then (an unlisted pick's) the other unlisted work ranked above every entry
+    // the pick, then the other tasks ranked next
     let handout = match (&s.refused, &s.pick) {
         // no pick while every take is refused for the clone's own commits
         (Some(why), _) => format!("{verb}: no pick - {why}\n"),
@@ -639,8 +381,8 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
             .map_or_else(String::new, |pick| pick.block(verb) + &s.more),
     };
     let named = s.pick.is_some() || s.refused.is_some();
-    // a task whose builder stopped in its held tree is briefed again before any new pick, whatever the queues read; the priority's
-    // tasks left out are said with F= naming a feature that holds no queue too
+    // a task whose builder stopped in its held tree is briefed again before any new pick, and the priority's
+    // tasks left out are said, with F= naming no feature too
     let (mut out, left) = if verb == "builder-next" {
         (
             stopped_first(&p.common, Path::new("/proc")),
@@ -649,36 +391,20 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
     } else {
         (String::new(), String::new())
     };
-    let (all, passed) = match boards(&p, feature, &r) {
-        Ok(all) => all,
-        Err(why) if named || !out.is_empty() => {
-            let said = out + &handout + &s.rest + &left;
-            return reply(said, format!("{verb}: {why}\n"), 0);
-        }
-        Err(why) => return refused(format!("{verb}: {why}\n")),
+    // an F= that names no feature is said, and refused where there is nothing else to say
+    let key = feature_key(feature);
+    let unknown = match dir_of(&p, &key).err().filter(|_| !key.is_empty()) {
+        Some(why) if named || !out.is_empty() => format!("{verb}: {why}\n"),
+        Some(why) => return refused(format!("{verb}: {why}\n")),
+        None => String::new(),
     };
-    let known = known(&p);
     if verb == "queue" {
-        let mut holds = pool_hold::read(&p.common);
-        holds.retain(|h| queue::hold_on::stands(&p.clone, &p.common, h));
-        for (b, at) in &all {
-            out += &listing(b, at, &known, (&ages(&p, at), &holds));
-        }
+        out += &listing(&r);
         out += &handout;
     } else if named {
         out += &handout;
     } else {
-        // no pick: nothing the ranking holds is the session's to brief, so each queue says why
-        for (b, at) in &all {
-            let _ = writeln!(
-                out,
-                "builder-next: no entry of {at} to hand out - {}",
-                b.next.none
-            );
-            out += &asides(b, "  ");
-        }
-        // and each other class's reason, since the queues' lines alone say nothing of the open tasks no queue names; with each open box
-        // of a feature its spec's Status closes, which no walk reaches
+        // no pick: each class's reason, with each open box of a feature its spec's Status closes, which no walk reaches
         let mut passed = r.passed.clone();
         passed.extend(policy::closed::passed(&p.clone, &r));
         let _ = writeln!(out, "builder-next: no pick - {}", no_pick(&passed));
@@ -730,11 +456,7 @@ pub fn run(verb: &str, args: &[String], cwd: &Path, builders: usize) -> Reply {
             let _ = write!(out, "builder-next: {held}");
         }
     }
-    reply(
-        out,
-        passed.replace("passed over ", &format!("{verb}: passed over ")),
-        0,
-    )
+    reply(out, unknown, 0)
 }
 
 mod in_flight;

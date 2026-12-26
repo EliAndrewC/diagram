@@ -214,7 +214,6 @@ fn a_wait_between_two_successors_is_carried() {
     let dir = unborn("task-move-crossing");
     let (root, d, _) = world(&dir);
     let to = root.join("specs/9002-y-2");
-    std::fs::remove_file(d.join("queue.txt")).unwrap();
     put(
         &d.join("tasks.md"),
         "# Tasks\n\n- [ ] T01 one, lands before T03\n- [ ] T02 two, lands before T04, see T03\n- [ ] T03 three, after T02\n- [ ] T05 five, after T03, thereafter T01\n",
@@ -254,7 +253,7 @@ fn a_wait_between_two_successors_is_carried() {
 }
 
 // A whole move of tasks that are files, their feature holding boxes too: each file under its new id in the successor's `tasks/`, its waits
-// renamed; its review current by the digest the successor's plan gives; its queue entry, hold, run-list place and map line as a box's; the
+// renamed; its review current by the digest the successor's plan gives; its hold, run-list place and map line as a box's; the
 // ruling that names it by its whole id copied; the old file closed as moved; both staged, for the filing takes no untracked file.
 // Asserts FEATURE_TASK_CAP.moved_only_at_close.
 #[test]
@@ -285,11 +284,6 @@ fn a_task_that_is_a_file_moves_as_one() {
         review["tasks"][t] = json!({"section_sha256": sha, "verdict": "CLEAR"});
     }
     l7r_records::features::testkit::review(&d, review.to_string());
-    let queue = read(&d.join("queue.txt"));
-    put(
-        &d.join("queue.txt"),
-        &format!("{queue}T07 build waits=T08\n"),
-    );
     let hold = json!({"tasks": [{"name": "9001 T07"}], "run": {"tasks": ["9001 T08"]}});
     put(&common.join("pool-hold.json"), &hold.to_string());
     let ruling = json!({"trigger": "ask:x", "why": "F9001.T08 is held"});
@@ -306,39 +300,38 @@ fn a_task_that_is_a_file_moves_as_one() {
     };
     assert!((s.claim)("x").is_err());
     let out = run(&root, &d, &[to.clone()], &s).unwrap();
-    // the run list's T08, the queue's T03, T04 and T07, then the boxes T02, T05 and T06
+    // the run list's T08, then the boxes T02 to T06, then the file T07
     for says in [
         "9001 T08 -> 9002 T03",
-        "9001 T07 -> 9002 T06",
-        "9001 T06 -> 9002 T09",
+        "9001 T07 -> 9002 T09",
+        "9001 T06 -> 9002 T08",
     ] {
         assert!(out.contains(says), "{out}");
     }
     assert!(out.contains("the 2 moved as files staged, old and new"));
     assert_eq!(
-        read(&to.join("tasks/F9002.T06.md")),
-        "---\nid: F9002.T06\ntitle: seven, after T09\nkind: local/tooling\nwaits-on: F9002.T09, F9001.T01, F9002.T03\nmoved-from: F9001.T07\n---\n\n      folded in: a note on 9002 T09\n\nWhy 9002 T07.\n"
+        read(&to.join("tasks/F9002.T09.md")),
+        "---\nid: F9002.T09\ntitle: seven, after T08\nkind: local/tooling\nwaits-on: F9002.T08, F9001.T01, F9002.T03\nmoved-from: F9001.T07\n---\n\n      folded in: a note on 9002 T08\n\nWhy 9002 T04.\n"
     );
     let line = task_view::open_tasks(&to);
-    assert!(line.contains("- [ ] T06 [kind: local/tooling] [moved-from: F9001.T07] "));
+    assert!(line.contains("- [ ] T09 [kind: local/tooling] [moved-from: F9001.T07] "));
     let now = task_sections(&plan_parts::full(&to));
     let rec: Value =
         serde_json::from_str(&l7r_records::features::review_record::text(&to).unwrap()).unwrap();
-    for t in ["T03", "T06", "T07"] {
+    for t in ["T03", "T04", "T09"] {
         let sha = l7r_base::sha256::hex(now[t].as_bytes());
         assert_eq!(rec["tasks"][t]["section_sha256"], sha, "{t}");
     }
-    assert!(read(&to.join("queue.txt")).contains("\nT06 build waits=T03\n"));
     let hold: Value = serde_json::from_str(&read(&common.join("pool-hold.json"))).unwrap();
-    let held = json!({"tasks": [{"name": "9002 T06"}], "run": {"tasks": ["9002 T03"]}});
+    let held = json!({"tasks": [{"name": "9002 T09"}], "run": {"tasks": ["9002 T03"]}});
     assert_eq!(hold, held);
-    assert!(read(&root.join(super::super::MAP)).contains("9001 T07\t9002 T06\t2026-12-24\n"));
+    assert!(read(&root.join(super::super::MAP)).contains("9001 T07\t9002 T09\t2026-12-24\n"));
     assert!(l7r_records::features::rulings::text(&to).contains("9001 T08"));
     // the old files closed, none left open
     let old = task_view::of_dir(&d);
     assert!(old.len() == 2 && old.iter().all(|f| !f.open));
     let closed = task_view::lines(&old, false);
-    assert!(closed.contains(" Withdrawn 2026-12-24: moved to 9002 T06\n"));
+    assert!(closed.contains(" Withdrawn 2026-12-24: moved to 9002 T09\n"));
     assert!(closed
         .lines()
         .filter(|l| l.starts_with("- "))
@@ -346,7 +339,7 @@ fn a_task_that_is_a_file_moves_as_one() {
     let staged = crate::git(&root, &["diff", "--cached", "--name-only"]).1;
     assert_eq!(
         String::from_utf8_lossy(&staged),
-        "specs/9001-x/tasks/closed/F9001.T07.md\nspecs/9001-x/tasks/closed/F9001.T08.md\nspecs/9002-y-2/tasks/F9002.T03.md\nspecs/9002-y-2/tasks/F9002.T06.md\n"
+        "specs/9001-x/tasks/closed/F9001.T07.md\nspecs/9001-x/tasks/closed/F9001.T08.md\nspecs/9002-y-2/tasks/F9002.T03.md\nspecs/9002-y-2/tasks/F9002.T09.md\n"
     );
 }
 

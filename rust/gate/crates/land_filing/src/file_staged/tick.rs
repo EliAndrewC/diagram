@@ -23,7 +23,6 @@ use l7r_gate_task_add::task_add::lookups::Letting;
 use l7r_gate_task_tick::tick::{self, Env};
 use l7r_records::features::archive;
 use l7r_text::builder_pool::{self, Base};
-use l7r_text::names::QUEUE_FILE;
 
 use lookups::Moving;
 
@@ -40,12 +39,11 @@ const PLAIN: [&str; 3] = ["--landing", "--land-check", "--resolve"];
 const ARCHIVE: &str = "--archive";
 
 // The files of a feature directory the tick writes, beside the archive's ([`archive::WRITTEN`]).
-const TICKED: [&str; 7] = [
+const TICKED: [&str; 6] = [
     "tasks.md",
     "tasks",
     "plan.md",
     "plan",
-    QUEUE_FILE,
     "report.md",
     "report",
 ];

@@ -11,7 +11,7 @@ queue (`queue.md`). Should the tooling keep the pool full, and how, when a Stop-
 four days earlier (451 T183)?
 
 **Decided** - built as 451 T313 with T395 and the first half of T297 (audited as `docs/process/audits/pool-idle-queue.md`). The GM,
-2026-11-26, `F451/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue is `specs/open/features/<feature>/queue.txt`, one dispatch a line, each
+2026-11-26, `F451/request.md`, "2026-11-26: the tooling keeps the builder pool full (451 T313)". The queue was `specs/open/features/<feature>/queue.txt` (until S1872, 2026-12-26: the open tasks are ranked themselves), one dispatch a line, each
 state computed and never typed (`rust/guard/shared/queue/src/builder_queue.rs`); `make queue` lists it, `make builder-next` and
 `make builder-done`'s first step name the next READY entry (the scheduling policy's pick, `docs/settings/builder-policy.txt`, 461 T82, FR-011: a `SCHED_OK: <the pick's name> <ground>` line passes it over, and `make builder-brief` refuses a departure from it) whose crates and files overlap no task holding a tree, with its
 `make builder-brief` command; and the coordinating session's Stop is refused while a pool tree stands free, fewer than

@@ -5,6 +5,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{ask, run};
+use crate::tests::OPEN_SPEC;
 use crate::told::layout_world;
 use crate::world::common_of;
 
@@ -20,8 +21,7 @@ fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_
         for n in 0..features {
             let dir = format!("specs/{}-x", 9001 + n);
             put(&root, &format!("{dir}/tasks.md"), "- [ ] T01 open\n");
-            let line = "T01 fix crates=rust/guard files=-\n";
-            put(&root, &format!("{dir}/queue.txt"), line);
+            put(&root, &format!("{dir}/spec.md"), OPEN_SPEC);
         }
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "tasks"]);
@@ -58,11 +58,8 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
         git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     };
-    for (dir, line) in [
-        ("9001-x", "T01 fix crates=rust/guard files=-\n"),
-        ("9002-y", "T02 fix crates=rust/gate files=-\n"),
-    ] {
-        put(&root, &format!("specs/{dir}/queue.txt"), line);
+    for dir in ["9001-x", "9002-y"] {
+        put(&root, &format!("specs/{dir}/spec.md"), OPEN_SPEC);
     }
     put(
         &root,
@@ -74,9 +71,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     // under the count: the ranking's first
     let said = next(3);
     assert!(
-        said.contains(
-            "\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n"
-        ),
+        said.contains("\n  make builder-brief T=T01 F=9001 KIND=fix\n"),
         "{said}"
     );
     assert!(
@@ -86,11 +81,13 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     // at the count: 9001 T01 refused, the task building the open fix named
     let said = next(0);
     assert!(
-        said.starts_with("builder-next: 9002 T02, line 1 of specs/9002-y/queue.txt, the scheduling policy's pick"),
+        said.starts_with(
+            "builder-next: 9002 T02, open in specs/9002-y/tasks.md, the scheduling policy's pick"
+        ),
         "{said}"
     );
     assert!(
-        said.contains("\n  make builder-brief T=T02 F=9002 KIND=fix CRATE=\"rust/gate\" ENTRY=1 SCHED_OK=\"9002 T02 past 9001 T01: refused by the handout\"\n"),
+        said.contains("\n  make builder-brief T=T02 F=9002 KIND=fix SCHED_OK=\"9002 T02 past 9001 T01: refused by the handout\"\n"),
         "{said}"
     );
     assert!(
@@ -101,7 +98,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
     file("- [ ] T02 open\n");
     let said = next(0);
     assert!(
-        said.starts_with("builder-next: 9001 T01, line 1 of specs/9001-x/queue.txt"),
+        said.starts_with("builder-next: 9001 T01, open in specs/9001-x/tasks.md"),
         "{said}"
     );
     assert!(!said.contains("SCHED_OK"), "{said}");
@@ -116,11 +113,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
 fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     let (_dir, root) = layout_world("queue-clone-refused");
     put(&root, "specs/9001-x/tasks.md", "- [ ] T01 open\n");
-    put(
-        &root,
-        "specs/9001-x/queue.txt",
-        "T01 fix crates=rust/guard files=-\n",
-    );
+    put(&root, "specs/9001-x/spec.md", OPEN_SPEC);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "tasks"]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD~1"]);
@@ -147,9 +140,7 @@ fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     let said = ask("builder-next", &["9001"], &root).stdout;
     assert!(
-        said.contains(
-            "\n  make builder-brief T=T01 F=9001 KIND=fix CRATE=\"rust/guard\" ENTRY=1\n"
-        ),
+        said.contains("\n  make builder-brief T=T01 F=9001 KIND=fix\n"),
         "{said}"
     );
 }

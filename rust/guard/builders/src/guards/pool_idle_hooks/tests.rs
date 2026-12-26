@@ -15,12 +15,15 @@ fn put(path: &Path, text: &str) {
     std::fs::write(path, text).unwrap();
 }
 
-// A clone whose pool has one tree held (by task T5 of feature 451) and one free, and whose feature 451 queues `queue`.
-fn world(tag: &str, queue: &str) -> (TempDir, PathBuf) {
+// The spec that makes a feature one whose open tasks are offered.
+const OPEN_SPEC: &str = "**Status**: Open\n\n## Review history\n\n- round 1: FAITHFUL.\n";
+
+// A clone whose pool has one tree held (by task T5 of feature 451) and one free, and whose feature 451, its spec `spec`, holds T3.
+fn world(tag: &str, spec: &str) -> (TempDir, PathBuf) {
     let dir = TempDir::new(&format!("guard-pool-idle-{tag}"));
     let clone = dir.join("c");
-    put(&clone.join("specs/451-x/tasks.md"), "- [ ] T3 open\n");
-    put(&clone.join("specs/451-x/queue.txt"), queue);
+    put(&clone.join("specs/451-x/tasks.md"), "- [ ] T3 rust/guard\n");
+    put(&clone.join("specs/451-x/spec.md"), spec);
     std::fs::create_dir_all(dir.join("c-b1")).unwrap();
     let pool = json!({"trees": [
         {"tree": dir.join("c-b0"), "feature": "451", "tasks": ["T5"], "since": ""},
@@ -138,7 +141,7 @@ fn a_subagent_no_clone_a_quiet_lane_and_the_lane_s_escape_pass() {
 #[test]
 fn a_free_tree_beside_an_open_batch_holds_the_stop_for_the_lane_alone() {
     l7r_os::log::quiet();
-    let (_dir, clone) = world("both", "T3 fix crates=rust/guard files=-\n");
+    let (_dir, clone) = world("both", OPEN_SPEC);
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     std::fs::create_dir_all(&clone).unwrap();
     git_run(&clone.to_string_lossy(), &["init", "-q"]);

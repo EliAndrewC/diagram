@@ -1,10 +1,10 @@
 A free pool tree is not left idle while a task is ready: the lane's runner or the watchdog's wake fills it
 
-- `queue_file`: no tool writes a `queue.txt`, and no open feature has one; one found is still read, an entry a line, its state computed.
-  What a task waits on is `waits-on` in its own file, where `make builder-done WAITS=` writes it on `staging`; a wait on the GM, a lane
+- `queue_file`: no file lists the work, and no tool reads or writes a `queue.txt`: each open task reaches the ranking from its own line or
+  file. What a task waits on is `waits-on` in its own file, where `make builder-done WAITS=` writes it on `staging`; a wait on the GM, a lane
   batch or the session is a hold (`make pool-hold ON=`).
-- `ready_entry`: an entry is READY where it waits on nothing and overlaps no task holding a tree; an unlisted
-  `[blocking]` or `[detection]` task's overlap, read from its line's words, holds nothing.
+- `ready_entry`: a task may be handed out where it waits on nothing and overlaps no task holding a tree. The overlap is read from its
+  line's words, and a `[blocking]` or `[detection]` task's holds nothing.
 - `overlap_by_crate`: two tasks overlap where both name one Rust crate, even in different files; any other path overlaps as written.
   A folder of crates named bare (`rust/gate`) is where a search ran and overlaps nothing.
 - `unread_wait_refused`: a task line's `(waits: ...)` clause in no form the tools read is refused by `make task-add`, which prints the
@@ -13,7 +13,7 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   whose builder stopped in the tree it holds, and each task of the run list or the priority left out, with why.
 - `idle_pick`: a free tree's pick stands where a builder's tree is free or may be made (one may while the trees are fewer than the count), its set's count, Rust or light, is
   unreached (at it, only for a pick that passes it) and a pick stands; no Stop is held over it.
-- `decision_clears`: a pick held by a recorded decision (`waits=`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by no wake until
+- `decision_clears`: a pick held by a recorded decision (`waits-on`, `make pool-hold`, a kept `SCHED_OK` pass) is offered by no wake until
   the decision's time (`UNTIL=`, or the task line's `(waits: <time>)`) or conditions (`ON=`) are met. Every hold names one: `make
   pool-hold` and `make run-stop` refuse none, a filing is held on what holds it, a close-out's fix round for a day (a GUESS). `make
   builder-next` says once each hold lifted so.

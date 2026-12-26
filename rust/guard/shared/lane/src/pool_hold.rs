@@ -9,7 +9,7 @@
 // [<F> T<n> ...]" REASON="<why>"` adds to it ([`set`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts the named tasks, or every one
 // ([`clear`]); a builder's tree taken for a held task (`make builder-brief`, the GM's go acted on) lifts that task too, and a
 // task's tick ends its hold (the policy's `passed::held_over`). The policy's gather (`builder_queue::policy::gather_passed`) passes
-// a held task's queue entry or unlisted task over, said as `passed` with its reason; a lane repair is held by its id alone,
+// a held task over, said as `passed` with its reason; a lane repair is held by its id alone,
 // `TASKS=r224`, and the repairs' offer passes it over (`builder_queue::repairs::set_aside`) - so the memory line's yield and the
 // count hold no room for a repair the session cannot work. A task's name holds no repair of it.
 //

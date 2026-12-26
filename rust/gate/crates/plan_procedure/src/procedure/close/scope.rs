@@ -5,16 +5,16 @@
 // <task>` ([`carries`]) - under each id the task had before a move too (`moved::ids`). Each is read against its first parent, and
 // held to the records of the home it was made under ([`home_of`]): a moved task's older commits wrote the records of its feature then.
 //
-// In scope by path alone are the ident's directory, `docs/process/<IDENT>/`, and what make targets write for the conversion: its
-// queue entry, and the records `l7r_records::procedure` lists for the opening check and this one alike - its task lines and plan
-// stubs, its close-out row, the arbiter's rulings, the archives' parts and the process claims triage's records. The check tells a
+// In scope by path alone are the ident's directory, `docs/process/<IDENT>/`, and what make targets write for the conversion:
+// the records `l7r_records::procedure` lists for the opening check and this one alike - its task lines and plan stubs,
+// its close-out row, the arbiter's rulings, the archives' parts and the process claims triage's records. The check tells a
 // make target's write from a hand edit by the path alone; the hold on edits of a plan's text and the tick's checks of a task line
 // stand behind it.
 //
 // Any other file is refused unless it is the same file once its comments are taken out ([`commented`]), read as a light tree's hand-in
 // and `make builder-checks` read it (`comment_form::only`), so that no change is a comment to one and code to the other; and the file is one the task may touch: it cites `PROCESS: <IDENT>` at the commit or its parent (taking a citation
-// out is the conversion's work too), is a test file of one that does, states a rule of it in an `Asserts` line, or is declared in
-// the queue entry's `files=`. `l7r_gate_comments::ident_scope` finds those files, as it does for the opening check. A binary change, or
+// out is the conversion's work too), is a test file of one that does, or states a rule of it in an `Asserts`
+// line. `l7r_gate_comments::ident_scope` finds those files, as it does for the opening check. A binary change, or
 // a change of a file whose kind has no comment form, is never comment-only.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
 
@@ -48,22 +48,21 @@ use std::process::Command;
 use l7r_gate_comments::comment_form::only::same_code;
 use l7r_gate_comments::ident_scope::{self, asserts, cites};
 use l7r_gate_comments::test_files;
-use l7r_lane::queue_line;
 use l7r_lane_facts::ref_names;
 use l7r_records::features::{lookup, moved};
 use l7r_records::ledger::{self, folder};
 
 use l7r_gate_plan::plan::HAND_IN_MARK;
 
-// Whether `path` is paperwork a session writes about its tasks: any feature's specs (a queue entry, a request, a task line) or a
+// Whether `path` is paperwork a session writes about its tasks: any feature's specs (a request, a task line) or a
 // reviewer note. Neither is a process decision's directory or code, so no conversion's work is passed unread.
 fn session_record(path: &str) -> bool {
     path.starts_with("specs/")
         || path.starts_with(&format!("{}/", l7r_lane::pool_hold::reviewer::DIR))
 }
 
-// What the task may touch: its ident, its feature directory's name, and in `declared` the paths its queue entry's `files=` names
-// with the files citing the ident and their tests.
+// What the task may touch: its ident, its feature directory's name, and in `declared` the files citing the ident
+// and their tests.
 pub(super) struct Scope<'a> {
     pub ident: &'a str,
     pub feature: &'a str,
@@ -71,16 +70,14 @@ pub(super) struct Scope<'a> {
 }
 
 impl Scope<'_> {
-    // Whether `path` is in scope by its path alone: the ident's directory, the feature's queue file, or a record a make target
+    // Whether `path` is in scope by its path alone: the ident's directory, or a record a make target
     // writes (`l7r_records::procedure::is_conversion_record`, the list the opening check reads too).
     fn by_path(&self, path: &str) -> bool {
         path.starts_with(&format!("docs/process/{}/", self.ident))
-            || l7r_records::procedure::file_in(self.feature, path)
-                == Some(l7r_text::names::QUEUE_FILE)
             || l7r_records::procedure::is_conversion_record(self.feature, path)
     }
 
-    // Whether `path` is one the queue entry declares: the path itself or under a declared directory.
+    // Whether `path` is declared: the path itself or under a declared directory.
     fn declared(&self, path: &str) -> bool {
         self.declared.iter().any(|d| {
             let d = d.trim_end_matches('/');
@@ -340,7 +337,7 @@ fn out_of_scope_at(
         let allowed =
             scope.declared(&f.path) || text_of(&f.path).is_some_and(|t| cites(&t, scope.ident));
         if !allowed {
-            why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does, states no rule of it in an `Asserts` line and is not in its queue entry's files= - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
+            why.push((f.path.clone(), format!("{} is outside docs/process/{}/, cites no `PROCESS: {}`, is no test file of one that does and states no rule of it in an `Asserts` line - take the change out, or run it as a default task (the opening check's scope, plan D4)", f.path, scope.ident, scope.ident)));
             continue;
         }
         let (was, now) = sides(&f.path);
@@ -519,17 +516,6 @@ fn home_of(root: &Path, under: &str, (number, feature): (&str, &str)) -> String 
         .unwrap_or_else(|| feature.to_owned())
 }
 
-// The paths `task`'s queue entries in feature directory `dir` declare (`files=`).
-fn listed(dir: &Path, task: &str) -> Vec<String> {
-    let queue = std::fs::read_to_string(dir.join(l7r_text::names::QUEUE_FILE)).unwrap_or_default();
-    queue_line::parse(&queue)
-        .unwrap_or_default()
-        .into_iter()
-        .filter(|e| e.tasks.iter().any(|t| t == task))
-        .flat_map(|e| e.files)
-        .collect()
-}
-
 // The directory name of each successor that the spec of the feature directory named `feature` names, in the tree `root`: where the
 // feature is at its task cap, a conversion's hand-in files its close-out task and its findings there.
 fn successors(root: &Path, feature: &str) -> Vec<String> {
@@ -546,25 +532,24 @@ fn of_successor(next: &[String], path: &str) -> bool {
         .any(|f| l7r_records::procedure::is_conversion_record(f, path))
 }
 
-// One change of a conversion's, read for its scope: the two revisions it lies between, its ident, its feature directory's name and
-// the paths its queue entries declare ([`listed`]).
+// One change of a conversion's, read for its scope: the two revisions it lies between, its ident and its feature directory's
+// name.
 struct Work<'a> {
     revs: (&'a str, &'a str),
     ident: &'a str,
     feature: &'a str,
-    listed: &'a [String],
 }
 
 impl Work<'_> {
     // The files of `diff` that cite the ident or state a rule of it at either revision, where every file of it is told in or out of scope
-    // by its path, the queue's `files=` or its own lines, or is read by another rule ([`out_of_scope_at`]). None where some file is told
+    // by its path or its own lines, or is read by another rule ([`out_of_scope_at`]). None where some file is told
     // only by the citing files of the whole tree: a file that may be a test of one of them, a binary one, and the baseline, since its
     // prune may ask where a setting moved to. Any other file with no such line is no citing file's, so it stands out of scope.
     fn told(&self, root: &Path, diff: &str, next: &[String]) -> Option<Vec<String>> {
         let scope = Scope {
             ident: self.ident,
             feature: self.feature,
-            declared: self.listed,
+            declared: &[],
         };
         let mut stating = Vec::new();
         for f in files_of(diff) {
@@ -578,9 +563,6 @@ impl Work<'_> {
             }
             if p == BASELINE {
                 return None;
-            }
-            if scope.declared(p) {
-                continue;
             }
             let at = |rev: &str| git(root, &["show", &format!("{rev}:{p}")]).unwrap_or_default();
             let now = at(self.revs.1);
@@ -613,16 +595,15 @@ impl Work<'_> {
         let args = ["diff", "-U0", "--no-color", "--no-renames", was, now];
         let diff = git(root, &args)?;
         let next = successors(root, self.feature);
-        let mut declared = self.listed.to_vec();
         // a hand-in whose every file is told by its path or its own lines reads neither revision whole, each read a grep of every file
         let told = commit
             .is_none()
             .then(|| self.told(root, &diff, &next))
             .flatten();
-        declared.extend(told.unwrap_or_else(|| {
+        let declared = told.unwrap_or_else(|| {
             let files = |rev| ident_scope::files(root, rev, self.ident);
             [now, was].into_iter().flat_map(files).collect()
-        }));
+        });
         let scope = Scope {
             ident: self.ident,
             feature: self.feature,
@@ -646,7 +627,7 @@ impl Work<'_> {
     }
 }
 
-// The files out of `task`'s scope, each its refusal, where its work changes `base` into `work` (the tree the hand-in is about to
+// The files out of the scope of `ident`'s conversion, each its refusal, where its work changes `base` into `work` (the tree the hand-in is about to
 // commit) under `root`, `dir` its feature directory; those `waived` names left out, as the close-out's `RULED=` leaves them out.
 // Another ident's `refs.json` is not checked here: the hand-in writes each one the work touches into its commit (the `land_hand_in`
 // crate's `hand_in/generated.rs`), and the close-out still compares it.
@@ -654,14 +635,13 @@ pub(super) fn at_hand_in(
     root: &Path,
     dir: &Path,
     (base, work): (&str, &str),
-    (task, ident): (&str, &str),
+    ident: &str,
     waived: &dyn Fn(&str) -> bool,
 ) -> Vec<String> {
     let work = Work {
         revs: (base, work),
         ident,
         feature: &dir.file_name().unwrap_or_default().to_string_lossy(),
-        listed: &listed(dir, task),
     };
     work.refused(root, None, false).map_or_else(
         || {
@@ -706,7 +686,6 @@ pub(super) fn waived_refusals(
     if commits.is_empty() {
         return (vec![format!("no commit carries {name} (a hand-in ref refs/l7r/done/{name} or task/ branch, or a commit whose subject opens `{number} {task}`) - the close-out reads the task's diff, so run it after make builder-done")], Vec::new());
     }
-    let declared = listed(dir, task);
     let mut why = Vec::new();
     let mut gone: Vec<String> = Vec::new();
     for Carrying {
@@ -721,7 +700,6 @@ pub(super) fn waived_refusals(
             revs: (&was, &c),
             ident,
             feature: &home,
-            listed: &declared,
         };
         let Some(out) = work.refused(root, Some(&c), session) else {
             why.push(format!(

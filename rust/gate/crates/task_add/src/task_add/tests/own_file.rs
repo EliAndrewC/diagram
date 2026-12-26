@@ -494,7 +494,7 @@ fn in_the_new_layout_a_filing_gives_its_type() {
     assert_eq!(kind_of(own), "Hook");
 }
 
-// A conversion's file touches its ident's directory, which its queue entry would name.
+// A conversion's file touches its ident's directory.
 #[test]
 fn a_conversion_s_file_names_its_ident_s_directory() {
     use super::super::procedure::touched;

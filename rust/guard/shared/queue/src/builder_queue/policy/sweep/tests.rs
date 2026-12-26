@@ -27,7 +27,7 @@ fn a_sweep_fills_every_place_from_one_ranking_less_what_it_took() {
         assert!(first.contains(&own.to_owned()), "{own}: {first:?}");
     }
     assert_eq!(ask().0, first, "nothing taken");
-    // T1's tree and the queue entry T4's: T2 names T1's crate, T5's entry T4's file
+    // T1's tree and T4's: T2 names T1's crate, T5 T4's file
     take(&[
         tree(&at("b0"), "462", &["T1"]),
         tree(&at("b1"), "462", &["T4"]),

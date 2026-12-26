@@ -48,7 +48,6 @@ fn idle(tasks: &str, command: &str, unlisted: &[(&str, &str)]) -> Idle {
         tree: PathBuf::from("/b1"),
         tasks: tasks.to_owned(),
         command: command.to_owned(),
-        flag: String::new(),
         why: String::new(),
         unlisted: unlisted
             .iter()
@@ -73,7 +72,7 @@ fn the_pick_is_taken_only_where_the_run_list_names_it_and_its_brief_is_a_builder
         ..Run::default()
     };
     let brief = "make builder-brief T=T416 F=477 KIND=fix";
-    // an unlisted pick's brief, a queue entry's, an entry off the list, a repair, and an unlisted pick whose command is no brief
+    // a pick's brief, one off the list, a repair, and a pick whose command is no brief
     assert_eq!(
         listed(&idle("", "", &[("477 T416", brief)]), &run),
         Some(("477 T416".to_owned(), brief.to_owned()))

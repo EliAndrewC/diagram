@@ -6,7 +6,6 @@
 //
 // - its line's `(waits: ...)` clause, `after T<n>` and `once T<n> lands`, each naming a task of its own feature or, written `<feature>
 //   T<n>`, of another;
-// - its queue entry's `waits=` (ids of the same feature);
 // - an open line that says it `lands before` it, in its own feature, or naming it `<feature> T<n>` in a feature the run list or
 //   the priority holds (for a follow-up's own waits, in one the block holds too).
 //
@@ -199,11 +198,11 @@ pub fn filed(cwd: &Path, (key, task, line): (&str, &str, &str), last: bool, utc:
         if k != key {
             return read;
         }
-        let (mut open, queue) = read.unwrap_or_default();
+        let mut open = read.unwrap_or_default();
         if !open.iter().any(|(id, _)| id_key(id) == id_key(task)) {
             open.push((task.to_owned(), line.to_owned()));
         }
-        Some((open, queue))
+        Some(open)
     };
     first(&p, key, task, &load, utc)
 }
@@ -292,17 +291,16 @@ fn lift(common: &Path, ids: &[String], out: &mut String) {
     }
 }
 
-// A feature's open boxes (id, the rest of the line) and its queue's entries (their tasks, the tasks their `waits=` names).
+// A feature's open boxes (id, the rest of the line).
 #[derive(Default)]
 struct Feature {
     open: Vec<(String, String)>,
-    queue: Vec<(Vec<String>, Vec<String>)>,
 }
 
-// A feature's open boxes and its queue's text, as [`Reader`]'s `load` gives them; `None` where no such feature is.
-type Load<'a> = &'a dyn Fn(&str) -> Option<(Vec<(String, String)>, String)>;
+// A feature's open boxes, as [`Reader`]'s `load` gives them; `None` where no such feature is.
+type Load<'a> = &'a dyn Fn(&str) -> Option<Vec<(String, String)>>;
 
-// The waits and follow-ups of tasks read across features, each feature read once through `load` (its open boxes and queue text,
+// The waits and follow-ups of tasks read across features, each feature read once through `load` (its open boxes,
 // none where no such feature is).
 struct Reader<'a> {
     load: Load<'a>,
@@ -329,23 +327,10 @@ impl<'a> Reader<'a> {
     fn feature(&mut self, key: &str) -> &Feature {
         let load = self.load;
         self.read.entry(key.to_owned()).or_insert_with(|| {
-            let Some((open, text)) = load(key) else {
+            let Some(open) = load(key) else {
                 return Feature::default();
             };
-            // a queue that does not parse names no wait
-            let queue = l7r_queue::builder_queue::parse(&text)
-                .unwrap_or_default()
-                .into_iter()
-                .map(|e| {
-                    let waits = e
-                        .waits
-                        .into_iter()
-                        .filter(|w| l7r_text::py_text::is_task(w))
-                        .collect();
-                    (e.tasks, waits)
-                })
-                .collect();
-            Feature { open, queue }
+            Feature { open }
         })
     }
 
@@ -416,7 +401,7 @@ impl<'a> Reader<'a> {
     }
 
     // What `key`'s `id` waits on directly, in the order read, each as its feature, id and why: its line's wait clause, `after`,
-    // `once ... lands` (each a task of `key` or of the feature it names), its queue entry's `waits=`, and an open line that `lands before`
+    // `once ... lands` (each a task of `key` or of the feature it names), and an open line that `lands before`
     // it - of `key` naming it bare or by number, of a feature in play by number. Not itself.
     fn ahead(&mut self, key: &str, id: &str) -> Vec<(String, String, String)> {
         let title = self.boxed(key, id).map(|(_, t)| t).unwrap_or_default();
@@ -461,17 +446,6 @@ impl<'a> Reader<'a> {
             let (k, t) = task_file(w).unwrap_or((STANDALONE, w));
             if is_task(t) {
                 out.push((k.to_owned(), t.to_owned(), format!("its waits-on {w}")));
-            }
-        }
-        for (tasks, waits) in &self.feature(key).queue {
-            if tasks.iter().any(|t| id_key(t) == id_key(id)) {
-                for w in waits {
-                    out.push((
-                        key.to_owned(),
-                        w.clone(),
-                        format!("its queue entry's waits={w}"),
-                    ));
-                }
             }
         }
         // a line that lands before it: in its own feature naming it bare or by its number, in a feature in play by its number

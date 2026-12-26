@@ -1,6 +1,4 @@
-// A task no queue line names is checked against EVERY held tree by the paths its box line names, and a READY entry against a held
-// tree whose task no queue line names. Features without a builders' queue would otherwise have their tasks edit one crate in
-// parallel, unseen by the overlap rule.
+// A task is checked against EVERY held tree by the paths its box line names, so that no two tasks edit one crate in parallel.
 
 use super::*;
 use crate::builder_queue::policy::awaits::{awaits, Awaits};
@@ -22,8 +20,8 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
         "- [ ] T12 [bugfix] the walk, rust/guard/shared/records/src/tree/walk.rs\n- [ ] T13 [bugfix] the shell walk (rust/guard/shared/records/src/tree*)\n- [ ] T14 [bugfix] a doc, docs/guards.md\n- [ ] T15 plain work naming no path\n- [ ] T16 the brief's tree, rust/gate/crates/task/src/builder_tree.rs\n- [ ] T17 a sibling crate, rust/guard/shared2/src/x.rs\n",
     );
     put(
-        &clone.join("specs/462-efficiency-backlog/queue.txt"),
-        "T533 fix crates=rust/gate/crates/task files=-\nT301 fix crates=rust/guard/shared files=-\n",
+        &clone.join("specs/462-efficiency-backlog/tasks.md"),
+        "- [ ] T533 a command, rust/gate/crates/task/src/a.rs\n- [ ] T301 the shared crates, rust/guard/shared/\n",
     );
     let at = |b: &str| {
         clone
@@ -44,8 +42,8 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     .unwrap();
     let r = ranked(&clone, "");
     let all = names(&r.work);
-    // T13 shares the crate rust/guard/shared/records with T12's tree, T16 the crate rust/gate/crates/task with T533's entry in
-    // flight
+    // T13 shares the crate rust/guard/shared/records with T12's tree, T16 the crate rust/gate/crates/task with T533's
+    // tree
     for gone in ["9101 T13", "9101 T16", "9101 T12"] {
         assert!(!all.contains(&gone.to_owned()), "{gone}: {all:?}");
     }
@@ -53,19 +51,18 @@ fn an_unlisted_task_whose_paths_a_held_tree_touches_is_held_back() {
     for kept in ["9101 T14", "9101 T15", "9101 T17"] {
         assert!(all.contains(&kept.to_owned()), "{kept}: {all:?}");
     }
-    // the READY entry T301 (crates=rust/guard/shared) is held back by 9101 T12's tree, which no queue line names
+    // 462 T301 names the folder that holds T12's crate
     assert!(!all.contains(&"462 T301".to_owned()), "{all:?}");
     // each held back is said, with the tree it overlaps
     let why = |n: &str| r.passed.iter().find(|p| p.name == n).map(|p| p.why.clone());
     assert_eq!(
         why("9101 T13").as_deref(),
-        // the path comes from the task's own line, so the reason says how to free a path named only as evidence; a queue entry's
-        // path comes from its `crates=`, so its reason does not
+        // the path comes from the task's own line, so the reason says how to free a path named only as evidence
         Some("overlaps 9101 T12's held tree at rust/guard/shared/records, a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it)")
     );
     assert_eq!(
         why("462 T301").as_deref(),
-        Some("overlaps 9101 T12's held tree at rust/guard/shared")
+        Some("overlaps 9101 T12's held tree at rust/guard/shared, a path its line names (there as evidence, not a file to edit: rewording the line to name no held path frees it)")
     );
     // and read back to the task that holds it
     for n in ["9101 T13", "462 T301"] {
@@ -403,11 +400,7 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
     let cites = "rust/gate/crates/measure_lane/src/measure/slot_tell/contents.rs:72 follows captures_iter with .flatten(), which regex_scans.rs refuses";
     put(
         &clone.join("specs/9101-open/tasks.md"),
-        &format!("- [ ] T24 slow tests - documents::item_labels, md_links - read the repository\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n- [ ] T52 [blocking] {cites}\n"),
-    );
-    put(
-        &clone.join("specs/9101-open/queue.txt"),
-        "T52 fix crates=rust/gate/crates/checks files=-\n",
+        &format!("- [ ] T24 slow tests - documents::item_labels, md_links - read the repository\n- [ ] T49 [blocking] {cites}\n- [ ] T50 [detection] {cites}\n- [ ] T51 [bugfix] {cites}\n"),
     );
     let at = clone.join(".worktrees/b2").to_string_lossy().into_owned();
     l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at, "9101", &["T24"])]).unwrap();
@@ -416,20 +409,18 @@ fn an_unlisted_blocking_or_detection_task_is_never_held_back_by_a_path_its_line_
     for kept in ["9101 T49", "9101 T50"] {
         assert!(all.contains(&kept.to_owned()), "{kept}: {all:?}");
     }
-    // a task of no such class, and a queue entry whose author named the crate, are held back
+    // a task of no such class is held back
     let why = |n: &str| {
         r.passed
             .iter()
             .find(|p| p.name == n)
             .map(|p| p.why.as_str())
     };
-    for gone in ["9101 T51", "9101 T52"] {
-        let said = why(gone).unwrap_or_default();
-        assert!(
-            said.starts_with("overlaps 9101 T24's held tree at rust/gate/crates/checks"),
-            "{gone}: {said}"
-        );
-    }
+    let said = why("9101 T51").unwrap_or_default();
+    assert!(
+        said.starts_with("overlaps 9101 T24's held tree at rust/gate/crates/checks"),
+        "{said}"
+    );
 }
 
 // A task that is a file of its own is held to what it says it touches, never to a path its prose gives as an example.

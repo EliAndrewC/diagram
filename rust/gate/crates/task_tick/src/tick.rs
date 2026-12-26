@@ -383,10 +383,9 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
             Err(why) => return raised("tick", out, &err, &why),
         }
     }
-    let unqueued = match written(ask, &new, &late, host.as_ref(), boxes) {
-        Ok(unqueued) => unqueued,
-        Err(why) => return raised("tick", out, &err, &why),
-    };
+    if let Err(why) = written(ask, &new, &late, host.as_ref(), boxes) {
+        return raised("tick", out, &err, &why);
+    }
     let rel = match from_root(&path, root) {
         Ok(rel) => rel,
         Err(why) => return raised("tick", out, &err, &why),
@@ -397,9 +396,6 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         "ticked {shown}\n{remaining} task(s) still open in {}",
         rel.display()
     );
-    if unqueued {
-        let _ = writeln!(out, "{task}'s line taken out of its queue.txt");
-    }
     for said in &late.said {
         let _ = writeln!(out, "{said}");
     }
@@ -502,19 +498,17 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     !(moved.is_empty() && archived.is_empty())
 }
 
-// What a tick writes, every refusal asked: the lists as `new` has them, the late notes kept open, the task's own file closed and its queue
-// line taken out; whether there was one.
+// What a tick writes, every refusal asked: the lists as `new` has them, the late notes kept open, the task's own file closed.
 fn written(
     ask: &Ask,
     new: &str,
     late: &late::Split,
     host: Option<&l7r_gate_plan::plan::Host>,
     boxes: bool,
-) -> Raise<bool> {
+) -> Raise<()> {
     crate::open_tasks::write(ask.dir, crate::open_tasks::lists(new))?;
     late.write(ask.dir)?;
-    file_closed(ask.dir, ask.task, ask.note, host, boxes)?;
-    l7r_lane::queue_line::take_out(ask.dir, &[ask.task])
+    file_closed(ask.dir, ask.task, ask.note, host, boxes)
 }
 
 // `path` from `root`.

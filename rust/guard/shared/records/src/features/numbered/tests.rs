@@ -178,7 +178,7 @@ fn a_record_is_no_kind() {
         "specs/498-x/archive/tasks-done/1.md",
         "rust/a/fixtures/a.rs",
         "specs/498-x/tasks-done.md",
-        "specs/498-x/queue.txt",
+        "specs/498-x/notes.txt",
         "docs/a.json",
     ] {
         assert_eq!(kind(path), None, "{path}");

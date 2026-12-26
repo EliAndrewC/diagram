@@ -527,7 +527,7 @@ fn a_spanning_hand_in_s_bare_completes_id_owes_its_own_feature_s_task_alone() {
     assert_eq!(named, ["462 T5"]);
 }
 
-// A late note's box `T<n><letter>` (`tick/late.rs`) is a task to each reader of an id - the queue's (its open boxes, so `make
+// A late note's box `T<n><letter>` (`tick/late.rs`) is a task to each reader of an id - the ranking's (its open boxes, so `make
 // builder-next` ranks it), a `Built here:` line's and a `Completes:` line's. Two letters, or a capital, are none.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
@@ -701,9 +701,8 @@ fn a_spanning_fix_up_s_bare_id_ticked_in_one_feature_and_open_in_another_owes_no
 }
 
 // A task whose last hand-in, on a branch, leaves it open with its rest filed as a task still open (`Leaves open: T250 -> T254`)
-// waits on that task, as `waits=` would: a brief of it would build the rest's work again. Its rest ticked, it is owed its tick or
-// promotion. A hand-in on no branch yet (not on staging) holds nothing. (A queue line's entry with its done line already reads
-// Built.)
+// waits on that task: a brief of it would build the rest's work again. Its rest ticked, it is owed its tick or
+// promotion. A hand-in on no branch yet (not on staging) holds nothing.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
 fn the_2026_12_09_case_a_task_left_open_with_its_rest_filed_waits_on_that_rest() {

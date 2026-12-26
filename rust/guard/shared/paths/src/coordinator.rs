@@ -1,5 +1,5 @@
-// The files the coordinating session keeps by hand, in one list: the tasks, requests and queue lines of a feature, the standalone tasks and
-// their queue, the reviewer notes with their coverage ledger and rulings, the review ledger, the figures of a conversion's run and the
+// The files the coordinating session keeps by hand, in one list: the tasks and requests of a feature, the standalone tasks,
+// the reviewer notes with their coverage ledger and rulings, the review ledger, the figures of a conversion's run and the
 // status line's format. [`kept`] names each where it matches it.
 //
 // The guard refuses the session's Edit of any other file of the clone (`rust/guard/session/src/guards/coordinator_hooks.rs`, which adds the
@@ -10,10 +10,9 @@
 // Git's pathspecs for every path [`kept`] can take, and some it does not: a caller asks git of these alone and [`kept_path`] of what comes
 // back, so that git looks at some 2,700 files and not at the whole tree. A file added to [`kept`] is added here too.
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.other_writes`
-pub const PATHSPECS: [&str; 16] = [
+pub const PATHSPECS: [&str; 15] = [
     ":(glob)specs/**/tasks.md",
     ":(glob)specs/**/request.md",
-    ":(glob)specs/**/queue.txt",
     ":(glob)specs/**/tasks/*.md",
     ":(glob)specs/**/request/*.md",
     ":(glob)specs/*/standalone-tasks/S*.md",
@@ -64,14 +63,12 @@ pub fn kept(parts: &[&str]) -> bool {
         ["specs", _, "tasks", name] => std::path::Path::new(name)
             .extension()
             .is_some_and(|e| e == "md"),
-        // a standalone task's file, its box and plan section in one as a feature's task file holds them, and the queue beside it
-        ["specs", "open" | "closed", "standalone-tasks", name] => {
-            *name == "queue.txt" || numbered(name, "S")
-        }
+        // a standalone task's file, its box and plan section in one as a feature's task file holds them
+        ["specs", "open" | "closed", "standalone-tasks", name] => numbered(name, "S"),
         _ => matches!(
             parts,
-            // a feature's tasks, request and queue lines, which the session files itself
-            ["specs", _, "tasks.md" | "request.md" | "queue.txt"]
+            // a feature's tasks and request, which the session files itself
+            ["specs", _, "tasks.md" | "request.md"]
                 | ["docs", "process", "audits", "citation-trials.md"]
                 // the status line's format, which the session changes on the GM's word with no task
                 | ["docs", "settings", "status-line.jinja"]
@@ -137,7 +134,6 @@ mod tests {
             "specs/open/features/503-x/tasks/F503.T65.md",
             "specs/open/standalone-tasks/S1858.md",
             "specs/closed/standalone-tasks/S5.md",
-            "specs/open/standalone-tasks/queue.txt",
         ] {
             assert!(kept_path(rel), "{rel}");
         }
@@ -178,7 +174,6 @@ mod tests {
             "docs/settings/status-line.jinja",
             ".settings/status-line.jinja",
             "specs/open/standalone-tasks/S12.md",
-            "specs/open/standalone-tasks/queue.txt",
             "specs/closed/standalone-tasks/S5.md",
         ]
         .map(str::to_owned)
@@ -187,7 +182,6 @@ mod tests {
             for file in [
                 "tasks.md",
                 "request.md",
-                "queue.txt",
                 "tasks/01-t01.md",
                 "request/01-the-question.md",
             ] {
@@ -209,12 +203,11 @@ mod tests {
         assert!(want.iter().all(|rel| kept_path(rel)), "{want:?}");
     }
 
-    // The session's own records, a queue line and a conversion's run figures, are kept; a file beside them, or one deeper, is not.
+    // The session's own records, a conversion's run figures among them, are kept; a file beside them, or one deeper, is not.
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
     #[test]
     fn the_session_s_own_records_are_kept() {
         for rel in [
-            "specs/485-x/queue.txt",
             "docs/process/audits/citation-trials.md",
             "docs/process/audits/citation-trials/500-T58.md",
             "docs/records/measurements/2026-12-15/citation-trials/NO_POLLING.md",
@@ -226,8 +219,8 @@ mod tests {
             "specs/485-x/gm-review.jsonl",
             // a filing names a ruling line and leaves it, since `make arbiter-ask` records it
             "specs/495-x/arbiter.jsonl",
-            "specs/485-x/plan/queue.txt",
-            "queue.txt",
+            "specs/485-x/plan/tasks.md",
+            "tasks.md",
             "docs/process/audits/other-trials.md",
             "docs/process/audits/other-trials/500-T58.md",
             "docs/process/audits/citation-trials/500-T58.json",

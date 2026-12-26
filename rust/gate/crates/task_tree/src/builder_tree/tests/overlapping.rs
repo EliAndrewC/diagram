@@ -1,6 +1,5 @@
 // The overlap at a handout (`overlap.rs`), asked of the take itself: the notice naming each held tree whose paths, read from its
-// queue entry, its task lines or its brief's crates, meet those of the task handed out. `task_brief`'s `builder_queue/tests.rs`
-// holds the same cases beside the queue's own.
+// task lines or its brief's crates, meet those of the task handed out.
 
 use std::path::PathBuf;
 
@@ -10,23 +9,12 @@ use crate::builder_tree::{self, Env};
 use crate::told::{layout_world, Told};
 use crate::world::{common_of, env, words};
 
-const QUEUE: &str = "# the order\nT01 fix crates=rust/guard files=-\nT02 fix files=rust/guard/src/lib.rs\nT03 fix files=docs/a.md waits=T05\nT05 measurement measures=2 files=- waits=GM\nT08 fix files=docs/b.md\n";
+const TASKS: &str = "- [ ] T01 the guard, rust/guard\n- [ ] T02 its lib, rust/guard/src/lib.rs\n- [ ] T03 (waits: T05 lands) docs/a.md\n- [ ] T05 open\n- [x] T08 rust/guard/src/lib.rs\n";
 
-// An open question to the GM naming T01 and T05, row 0 of 9001's `gm-review.jsonl`: a `waits=GM` holds only while one does.
-const ASKED: &str =
-    "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"may T01 and T05 go?\"}\n";
-
-// The fixture's clone with [`QUEUE`], T08 ticked, and T01 holding a pool tree.
+// The fixture's clone with [`TASKS`], T01 holding a pool tree.
 fn queued(tag: &str) -> (Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
-    put(&root, "specs/9001-x/queue.txt", QUEUE);
-    put(&root, "specs/9001-x/gm-review.jsonl", ASKED);
-    let tasks = std::fs::read_to_string(root.join("specs/9001-x/tasks.md")).unwrap();
-    put(
-        &root,
-        "specs/9001-x/tasks.md",
-        &format!("{tasks}- [ ] T05 open\n- [x] T08 landed\n"),
-    );
+    put(&root, "specs/9001-x/tasks.md", TASKS);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -35,23 +23,21 @@ fn queued(tag: &str) -> (Told, PathBuf, Env, PathBuf) {
 }
 
 // A tree handed out by hand, by `make builder-tree` or by `make builder-brief T=<a task picked by hand>` through it, names on
-// stderr each task in flight that its queue entry overlaps. It is a notice and never a refusal; nothing is said where the entry
+// stderr each task in flight that its line overlaps. It is a notice and never a refusal; nothing is said where the line
 // overlaps none.
 #[test]
-fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
+fn a_handout_by_hand_names_the_tasks_in_flight_its_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-overlap");
     e.cap = 4;
-    // another feature's file of that name in another form is passed, as `make builder-done`'s step 1 passes it
-    put(&root, "specs/9002-y/queue.txt", "not a queue line\n");
     let took = builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
-    let notice = format!("builder-tree: NOTICE - 9001 T02's queue entry (line 3 of specs/9001-x/queue.txt) overlaps 9001 T01 in flight at rust/guard ({}): the second of the two to land meets the first's edits; make builder-next names an entry that overlaps nothing in flight\n", held.display());
+    let notice = format!("builder-tree: NOTICE - 9001 T02's task line overlaps 9001 T01 in flight at rust/guard ({}): the second of the two to land meets the first's edits; make builder-next names a task that overlaps nothing in flight\n", held.display());
     assert!(took.stderr.contains(&notice), "{}", took.stderr);
     assert_eq!(took.stderr.matches("NOTICE").count(), 1);
-    // its own entry, in flight in the tree just taken, is not named against itself; asked again, the notice again
+    // its own line, in flight in the tree just taken, is not named against itself; asked again, the notice again
     let again = builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
     assert!(again.stderr.contains(&notice), "{}", again.stderr);
-    // no overlap, a landed entry, no entry, a feature with no queue: nothing
+    // no overlap, a landed task, no such task, no such feature: nothing
     for (task, feature) in [
         ("T03", "9001"),
         ("T08", "9001"),
@@ -65,8 +51,8 @@ fn a_handout_by_hand_names_the_tasks_in_flight_its_entry_overlaps() {
     drop(dir);
 }
 
-// The notice reads every tree by the paths that `policy::held` reads: a task no queue line names by its box line's, and a held tree
-// no entry in flight names by its tasks' lines. So an unlisted task briefed by hand beside a held tree says so.
+// The notice reads every tree by the paths that `policy::held` reads, its tasks' lines', so a task briefed by hand beside a held tree
+// says so.
 #[test]
 fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     let (dir, root, mut e, held) = queued("queue-take-unlisted");
@@ -78,13 +64,13 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
         "specs/9001-x/tasks.md",
         &format!("{tasks}- [ ] T20 fix rust/guard/src/x.rs's reader\n- [ ] T21 fix `docs/a.md`\n- [ ] T22 fix (docs/a.md, docs/c.md)\n- [ ] T23 fix docs/z.md\n- [ ] T24 no path at all\n"),
     );
-    // an unlisted task whose line names a file of the crate an entry in flight holds
+    // a task whose line names a file of the crate a task in flight holds
     let took = builder_tree::run(&words(&["take", "T20", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
-    let notice = format!("builder-tree: NOTICE - 9001 T20's task line overlaps 9001 T01 in flight at rust/guard ({}): the second of the two to land meets the first's edits; make builder-next names an entry that overlaps nothing in flight\n", held.display());
+    let notice = format!("builder-tree: NOTICE - 9001 T20's task line overlaps 9001 T01 in flight at rust/guard ({}): the second of the two to land meets the first's edits; make builder-next names a task that overlaps nothing in flight\n", held.display());
     assert!(took.stderr.contains(&notice), "{}", took.stderr);
     assert_eq!(took.stderr.matches("NOTICE").count(), 1);
-    // a held tree no queue entry names: an unlisted task, and a queue entry, beside it say so
+    // two tasks beside a held tree whose line names their file say so
     let t21 = PathBuf::from(
         builder_tree::run(&words(&["take", "T21", "9001"]), &root, &e)
             .stdout
@@ -96,7 +82,7 @@ fn a_handout_by_hand_names_the_held_trees_its_task_line_overlaps() {
     assert_eq!(took.stderr.matches("NOTICE").count(), 1);
     builder_tree::run(&words(&["release", "T22", "9001"]), &root, &e);
     let took = builder_tree::run(&words(&["take", "T03", "9001"]), &root, &e);
-    let notice = format!("builder-tree: NOTICE - 9001 T03's queue entry (line 4 of specs/9001-x/queue.txt) overlaps 9001 T21 in flight at docs/a.md ({}): ", t21.display());
+    let notice = format!("builder-tree: NOTICE - 9001 T03's task line overlaps 9001 T21 in flight at docs/a.md ({}): ", t21.display());
     assert!(took.stderr.contains(&notice), "{}", took.stderr);
     builder_tree::run(&words(&["release", "T03", "9001"]), &root, &e);
     // a line overlapping none, a line naming no path: nothing

@@ -234,7 +234,7 @@ pub fn of_verdict(v: Option<Verdict>, run: &Run) -> Option<(String, String)> {
     }
 }
 
-// The pick of `idle` where `run` lists it by name: the first unlisted task's brief, else the queue entry's. A lane repair the
+// The pick of `idle` where `run` lists it by name: the first task's brief. A lane repair the
 // walk names is taken too, listed or not, since the ranking keeps every one owed ahead of the list. It goes by its name, as `477
 // T455 (repair r492)` (`l7r_queue::builder_queue::policy::run::runner_name`), the walk's `, a FRESH builder` dropped. The
 // session's offers pass a repair over as the runner's while the runner lives, so one not taken here would have no one to start
@@ -364,7 +364,7 @@ pub fn next(
             "did not start a builder".to_owned()
         };
         let then = if stands {
-            "no time clears it, so it is passed over and the next tasks briefed: mend its task or queue line, or split it".to_owned()
+            "no time clears it, so it is passed over and the next tasks briefed: mend its task's line, or split it".to_owned()
         } else if run.stands_in() {
             format!("it tries it again itself, less often each time; brief it by hand: {cmd}")
         } else {

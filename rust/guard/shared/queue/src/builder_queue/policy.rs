@@ -2,8 +2,8 @@
 // PROCESS: BUILDER_SCHEDULING_POLICY.rank_order
 // THE BUILDERS' SCHEDULING POLICY AND ITS ONE READER: the order of the work is a record that the tooling follows, so that no session
 // has to remember it. The record is [`FILE`] at the clone's top, read by [`read`]; [`ranked`] ranks every piece of work a free builder
-// could take now - each queue's READY entries that overlap nothing in flight, the lane's open repairs, and the open tasks no queue
-// line names that a class or a feature's form puts forward - and every handout path asks it.
+// could take now - the lane's open repairs, and the open tasks that a class, their feature's form or its FAITHFUL review puts forward and that
+// overlap nothing in flight - and every handout path asks it.
 //
 // THE RECORD, one line each, a `#` line a comment; every line carries the GM's words after `note=`, dated, since only his words set
 // it. The class lines are rules and stand in [`FILE`]; a feature's line changes with the work and stands in [`forms::FILE`] of the git
@@ -30,8 +30,8 @@
 // the tools that a session found by hand - ranks above blocking, first after an owed repair; `make prioritize`'s names stand before it.
 //
 // THE MEASUREMENT CLASS, a record line: where the record names `class measurement`, a measurement - a box tagged
-// [`l7r_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one, a queue entry
-// briefed KIND=measurement ([`measurement`]) - ranks right after a feature `first`, ahead of every other class the record names. Its
+// [`l7r_text::names::MEASUREMENT_TAG`] or `[measure]`, a line [`l7r_lane_facts::builder_brief::measurement`] reads as one
+// ([`measurement`]) - ranks right after a feature `first`, ahead of every other class the record names. Its
 // place is fixed, so the line must stand first among the class lines.
 //
 // THE RANK, the first difference decides ([`Ranked::key`]):
@@ -50,10 +50,9 @@
 // 2. THE FEATURE'S FORM: a floor not yet met (`floor <n>` holding fewer than `<n>` trees), then `all`, then `share`, then a floor met.
 //    A floor below `all` would let an `all` feature starve it, and a floor is a guarantee;
 // 3. THE CALLER'S OWN FEATURE (`prefer`: `make builder-done`'s and `make builder-next`'s tree), within one form;
-// 4. THE FEATURE'S NAME ORDER (the pool-idle guard's walk over `queues()`), within one form;
-// 5. WITHIN ONE FEATURE: its queue's entries by task number, then its unlisted tasks in `tasks.md`'s order; repairs, all at
-//    step 0, by steps 1b to 4 as other work is, and within one feature by their number. A line's place in its
-//    queue ranks nothing: git holds no order, and what goes first is said by `make prioritize`, the run list or [`forms`].
+// 4. THE FEATURE'S NAME ORDER, within one form;
+// 5. WITHIN ONE FEATURE: its tasks in `tasks.md`'s order; repairs, all at step 0, by steps 1b to 4 as other work is, and within one feature by
+//    their number. What goes first is said by `make prioritize`, the run list or [`forms`].
 //
 // THE DEFAULT, where [`FILE`] is absent: `class measurement`, then `class perf`, then `class bugfix`, every feature `share`. A
 // malformed record reads as the default too, with its errors in [`Read::why`] for every reader to say: a broken record never silently
@@ -62,7 +61,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 
-use super::{Board, Unlisted};
+use super::Unlisted;
 use l7r_text::builder_pool::Tree;
 
 // work already handed in, passed over and named owed its tick or its promotion
@@ -83,8 +82,7 @@ pub mod closing;
 // a task its run-list builder found too early, and one whose hand-in its feature's open tooling fix would refuse, passed over
 pub mod early;
 mod fix_wait;
-use passed::refusal;
-pub use passed::{set_aside, Passed, Unsized};
+pub use passed::{Passed, Unsized};
 
 mod spec_reads;
 #[cfg(test)]
@@ -103,7 +101,6 @@ pub mod kept;
 pub mod queued;
 pub mod run;
 pub mod sweep;
-pub(in crate::builder_queue) use run::feature_dir;
 pub mod unpromoted;
 // the class tags' reading, the lane crate's
 pub use l7r_lane::class_tags::{
@@ -304,9 +301,7 @@ pub enum Source {
     // The lane's repair entry `r<n>`, ranked by its number - its filing order - and never as text, which would put r10 before r2; an id
     // that is no `r<n>` stands after the numbered ones, by its text.
     Repair(String),
-    // A queue entry, by its line, which names it; its rank is its first task's number ([`Ranked::key`]).
-    Entry(usize),
-    // An open task no queue line names, by its place among the feature's boxes.
+    // An open task, by its place among the feature's boxes.
     Unlisted(usize),
 }
 
@@ -318,8 +313,7 @@ impl Source {
                 let n = id.strip_prefix('r').and_then(|n| n.parse().ok());
                 (0, n.unwrap_or(usize::MAX), id)
             }
-            Self::Entry(n) => (1, *n, ""),
-            Self::Unlisted(n) => (2, *n, ""),
+            Self::Unlisted(n) => (1, *n, ""),
         }
     }
 }
@@ -357,7 +351,7 @@ pub struct Work {
     // A `[detection]` task among them: first after an owed repair, above blocking.
     #[serde(default)]
     pub detection: bool,
-    // A measurement among them ([`measurement`], or a queue entry briefed KIND=measurement): after a feature `first`, where the record
+    // A measurement among them ([`measurement`]): after a feature `first`, where the record
     // names the class.
     #[serde(default)]
     pub measurement: bool,
@@ -397,8 +391,6 @@ pub struct Ranked {
         usize,
         bool,
         String,
-        // the kind of source, then a queue entry's first task by number, then the source itself
-        (u8, usize),
         Source,
     ),
     // Why it stands where it does, for a refusal or a list.
@@ -523,10 +515,6 @@ fn rank_of(p: &Policy, w: Work, held: &BTreeMap<String, usize>, prefer: &str) ->
             tier,
             prefer.is_empty() || w.key != prefer,
             w.key.clone(),
-            match &w.source {
-                Source::Entry(_) => (1, super::number(&w.tasks)),
-                other => (other.order().0, 0),
-            },
             w.source.clone(),
         ),
         why,
@@ -550,69 +538,17 @@ pub fn rank(p: &Policy, work: Vec<Work>, held: &[Tree], prefer: &str) -> Vec<Ran
     out
 }
 
-// Each board's READY entries that overlap nothing in flight ([`super::Next::free`]) as work, less those whose brief the sizing
-// refuses ([`set_aside`]).
-fn entries(boards: &[Board]) -> Vec<Work> {
-    let mut out = Vec::new();
-    for b in boards {
-        for &i in &b.next.free {
-            let e = &b.entries[i];
-            if refusal(e, &b.facts).is_some() {
-                continue;
-            }
-            let title = |t: &String| b.facts.open.get(t).map_or("", String::as_str);
-            // an entry whose every task only ticks others is the session's make tick
-            let ticks = e.tasks.iter().all(|t| {
-                l7r_lane_facts::builder_brief::tick_only(&format!("- [ ] {t} {}", title(t)))
-            });
-            out.push(Work {
-                key: b.key.clone(),
-                tasks: e.tasks.clone(),
-                source: Source::Entry(e.line),
-                command: if ticks {
-                    tick_command(&b.key, &e.tasks)
-                } else {
-                    e.command(&b.key)
-                },
-                perf: e.tasks.iter().any(|t| b.facts.perf.contains(t)),
-                bugfix: e.tasks.iter().any(|t| bugfix(title(t))),
-                blocking: e.tasks.iter().any(|t| ranks_blocking(title(t))),
-                detection: e.tasks.iter().any(|t| detection(title(t))),
-                // a measurement by its line, or an entry briefed KIND=measurement
-                measurement: e.kind == "measurement"
-                    || e.tasks.iter().any(|t| measurement(title(t))),
-                benefit: benefit_of(&mut e.tasks.iter().map(title)),
-            });
-        }
-    }
-    out
-}
-
-// The tasks each feature's queue names, any state, by key.
-fn listed(boards: &[Board]) -> BTreeMap<&str, BTreeSet<&String>> {
-    boards
-        .iter()
-        .map(|b| {
-            (
-                b.key.as_str(),
-                b.entries.iter().flat_map(|e| &e.tasks).collect(),
-            )
-        })
-        .collect()
-}
-
-// The facts [`gather`] reads besides the boards: the clone, its pool's held trees, its done refs and its lane's ready repairs.
+// The facts [`gather`] reads: the clone, its pool's held trees, its done refs and its lane's ready repairs.
 pub struct Ground<'a> {
     pub clone: &'a Path,
     pub held: &'a [Tree],
     // The hand-in refs' names, `<key>-<task>` ([`super::Reads::refs`]).
     pub uncarried: BTreeSet<String>,
     pub repairs: Vec<super::repairs::Repair>,
-    // The open performance tasks no queue line names ([`super::unlisted`]).
+    // The open performance tasks ([`super::unlisted`]).
     pub unlisted: Vec<Unlisted>,
     // The open process bugfixes of every active feature, `<key> <task>` ([`crate::builder_queue::readings::open_bugfix`]), the
-    // blocking, detection and measurement boxes among them: a class ranks across every feature, so one no queue line names is named as
-    // performance work is.
+    // blocking, detection and measurement boxes among them: a class ranks across every feature.
     pub bugfixes: BTreeSet<String>,
     // The Makefile's targets, by which an unlisted task's kind is read ([`l7r_lane_facts::builder_brief::mechanism`]).
     pub known: BTreeSet<String>,
@@ -622,7 +558,7 @@ pub struct Ground<'a> {
     // The tasks, `<key> <task>`, whose last hand-in on a branch leaves them open with their rest filed as a task still open, each
     // by name ([`on_main::left`]): passed over as waiting on that rest, which waits on none of them.
     pub left: BTreeMap<String, on_main::Left>,
-    // The keys of the open features no queue names ([`crate::builder_queue::readings::open_unqueued`]): their boxes are their list.
+    // The keys of the open features their last review passed ([`crate::builder_queue::readings::open_unqueued`]): their boxes are their list.
     pub unqueued: BTreeSet<String>,
     // Why [`Ground::unqueued`] could not be read, where it could not: its features are then named by this, never as set down.
     pub unqueued_err: Option<String>,
@@ -630,11 +566,10 @@ pub struct Ground<'a> {
     pub reads: &'a super::Reads,
 }
 
-// The unlisted open tasks of a feature the policy puts forward (`first`, `all`, a floor not met, or one no queue names), a class's
-// unlisted ones and the run list's: open boxes no queue line names, no tree holds and no done ref keeps, each named by the command
+// The unlisted open tasks of a feature the policy puts forward (`first`, `all`, a floor not met, or an open one its last review
+// passed), a class's and the run list's: open boxes no tree holds and no done ref keeps, each named by the command
 // that hands it out.
-fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed>) -> Vec<Work> {
-    let names = listed(boards);
+fn unlisted_of(p: &Policy, g: &Ground, passed: &mut Vec<Passed>) -> Vec<Work> {
     let mut count: BTreeMap<&str, usize> = BTreeMap::new();
     for t in g.held.iter().filter(|t| !t.free()) {
         *count.entry(t.feature.as_str()).or_default() += 1;
@@ -663,14 +598,6 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
     let mut out = Vec::new();
     let mut lands = crate::builder_queue::readings::Lands::new();
     let halves = half::open(g.reads.hand_ins());
-    let spent = half::spent(boards);
-    // a queue's task whose build half is in is offered whatever its feature's form, as its line was
-    keys.extend(
-        halves
-            .keys()
-            .filter(|t| spent.contains(*t))
-            .map(|(f, _)| (*f).to_owned()),
-    );
     for key in keys {
         let Some(dir) = dir_of(g.clone, &key) else {
             continue;
@@ -694,11 +621,10 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
                 || crate::builder_queue::perf::performance(id, title, &marked);
             let task = (key.as_str(), id.as_str());
             let closing = halves.contains_key(&task);
-            let quiet = (names.get(key.as_str()).is_some_and(|l| l.contains(id))
-                && !(closing && spent.contains(&task)))
-                || g.held
-                    .iter()
-                    .any(|t| t.feature == key && t.tasks.contains(id))
+            let quiet = g
+                .held
+                .iter()
+                .any(|t| t.feature == key && t.tasks.contains(id))
                 || g.uncarried.contains(&format!("{key}-{id}"));
             // an open task dropped here is said, with why; a feature not put forward by the one condition that holds it back
             let why = if quiet {
@@ -707,7 +633,6 @@ fn unlisted_of(p: &Policy, g: &Ground, boards: &[Board], passed: &mut Vec<Passed
                 // set down is said only where its log says so, each other cause by its own name
                 let held = super::unqueued::not_forward(
                     &g.reads.spec(&dir, "spec.md"),
-                    super::unqueued::foreign_queue(&dir),
                     crate::builder_queue::readings::set_down_since_start(&holds.common, &name),
                     g.unqueued_err.as_deref(),
                 );
@@ -776,8 +701,7 @@ fn unlisted_work(
         key: key.to_owned(),
         tasks: vec![id.clone()],
         source: Source::Unlisted(k),
-        // the brief that hands it out, as a READY entry's command is: an unlisted task needs no queue line first. A tick-only task's is
-        // the session's make tick, never a brief
+        // the brief that hands it out; a tick-only task's is the session's make tick, never a brief
         command: if l7r_lane_facts::builder_brief::tick_only(&line) {
             tick_command(key, std::slice::from_ref(id))
         } else {
@@ -825,22 +749,20 @@ fn repairs_of(g: &Ground) -> Vec<Work> {
     out
 }
 
-// Every piece of work a free builder could take now, unranked (the module's doc): the boards' free READY entries, the ground's
-// repairs, and the unlisted tasks the policy or a class puts forward.
+// Every piece of work a free builder could take now, unranked (the module's doc): the ground's repairs, and the open tasks the policy or a class puts forward.
 #[must_use]
-pub fn gather(p: &Policy, g: &Ground, boards: &[Board]) -> Vec<Work> {
-    gather_passed(p, g, boards).0
+pub fn gather(p: &Policy, g: &Ground) -> Vec<Work> {
+    gather_passed(p, g).0
 }
 
 // [`gather`], with the open tasks it dropped and why ([`passed`]).
 #[must_use]
-pub fn gather_passed(p: &Policy, g: &Ground, boards: &[Board]) -> (Vec<Work>, Vec<Passed>) {
+pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
     let mut passed = Vec::new();
     let mut out = repairs_of(g);
-    out.extend(entries(boards));
-    out.extend(unlisted_of(p, g, boards, &mut passed));
-    held::unclash(&mut out, g.clone, g.reads, g.held, boards, &mut passed);
-    // an entry or unlisted task whose every task is handed in is owed its tick or its promotion, not a builder; a repair stays: the
+    out.extend(unlisted_of(p, g, &mut passed));
+    held::unclash(&mut out, g.clone, g.reads, g.held, &mut passed);
+    // work whose every task is handed in is owed its tick or its promotion, not a builder; a repair stays: the
     // lane's own entry, answered by its own hand-in
     let done = |w: &Work| {
         w.tasks
@@ -882,16 +804,12 @@ pub struct Ranking {
     pub read: Read,
     // Every piece of work a free builder could take now, best first: the policy's pick is the first.
     pub work: Vec<Ranked>,
-    // A queue that could not be read, each.
-    pub unread: Vec<String>,
-    // The queues read, in name order, kept so a handout path says each entry's flag and what it passed over with no second read.
-    pub boards: Vec<Board>,
     // The trees held when it was read, by which a handout path judges whether a brief departs from the policy ([`departs`]).
     pub held: Vec<Tree>,
     // The tasks passed over as owed their tick, their hand-in already on origin/main or develop, or owed their promotion, on staging
     // only ([`on_main::Owed::promotion`]), in each feature's `tasks.md` order.
     pub owed: Vec<on_main::Owed>,
-    // The READY entries set aside, their own brief refused by the sizing rule ([`set_aside`]).
+    // The tasks set aside, their own brief refused by the sizing rule ([`passed::unlisted_aside`]).
     pub oversized: Vec<Unsized>,
     // The open tasks the ranking would offer but for one reason, with why ([`passed`]).
     pub passed: Vec<Passed>,

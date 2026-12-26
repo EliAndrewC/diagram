@@ -27,7 +27,7 @@ pub fn asked(clone: &Path, key: &str, tasks: &[String], specs: &BTreeMap<PathBuf
     Work {
         key: key.to_owned(),
         tasks: tasks.to_vec(),
-        source: Source::Entry(0),
+        source: Source::Unlisted(0),
         command: String::new(),
         perf: any(&|t, x| crate::builder_queue::perf::performance(t, x, &plan)),
         bugfix: any(&|_, x| bugfix(x)),
@@ -65,7 +65,7 @@ pub fn departs<'a>(
 // other's departure.
 //
 // ONLY THREE STEPS OF THE POLICY'S RANK COUNT: the CLASS, a performance task's BENEFIT and the feature's FORM, since those are
-// what the GM's words set. The caller's feature, the features' name order and a queue's own order are the tooling's tie-breaks,
+// what the GM's words set. The caller's feature, and the features' name order are the tooling's tie-breaks,
 // so a brief for one `share` feature's task while another `share` feature's stands first is no departure; counted, they would
 // refuse every brief but the first feature's wherever the record names no feature. Under a run list or a priority the place in it
 // stands for all three.
@@ -87,8 +87,7 @@ pub fn departs_from<'a>(
         Vec::new()
     };
     let member = |t: &String| {
-        let mut w = asked(clone, key, std::slice::from_ref(t), &r.specs);
-        w.measurement |= briefed_measurement(r, key, t);
+        let w = asked(clone, key, std::slice::from_ref(t), &r.specs);
         let mut one = rank(&r.read.policy, vec![w], &r.held, "");
         // under a run list a member ranks by its place in it, off the list last
         if let Some(s) = &r.run {
@@ -104,23 +103,10 @@ pub fn departs_from<'a>(
         .map(|me| (pick, me))
 }
 
-// A QUEUE ENTRY BRIEFED KIND=measurement: is `task` of the feature keyed `key` on such an entry of the ranking's boards? The
-// ranking counts it a measurement whatever its line says (`entries`), so the member asked alone must count as one too; read from
-// its line alone it would rank below another measurement that is the pick, and be refused as a departure though both stand in the
-// one class.
-fn briefed_measurement(r: &Ranking, key: &str, task: &String) -> bool {
-    r.boards
-        .iter()
-        .filter(|b| b.key == key)
-        .flat_map(|b| &b.entries)
-        .any(|e| e.kind == "measurement" && e.tasks.contains(task))
-}
-
 // WHAT A HANDOUT PATH NAMES, of `work` - a ranking, best first, less any work a `SCHED_OK` ground passed over: the pick, the
-// ranking's first whatever its source - a queue entry, a repair, or an unlisted task offered by its `make builder-brief`, which
-// [`departs`] never refuses (it shares the pick's task) - and, where the pick is unlisted, the other unlisted work ranked above
-// every listed piece, best first. Listed work an unlisted task outranks is not named, since its brief is a departure while that
-// one stands. The Stop guard and the gate's commands share this one split, so none of them names a brief the departure test
+// ranking's first whatever its source - a repair, or an open task offered by its `make builder-brief`, which
+// [`departs`] never refuses (it shares the pick's task) - and, where the pick is a task, the tasks ranked after it, best first. The
+// Stop guard and the gate's commands share this one split, so none of them names a brief the departure test
 // refuses.
 //
 // ONE TASK A HANDOUT: the pick is never joined with other small tasks. Replayed over 406 one-task builders, a bundle of small

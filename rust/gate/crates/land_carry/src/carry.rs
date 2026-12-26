@@ -47,7 +47,7 @@
 //   ([`claims_rows`]): the index key by key, the blocks then those its rows cite. A row both sides changed stops only where one day's
 //   checks gave it two verdicts.
 // - every other file a tool writes as records under keys, by key ([`keyed`]): the research claims' index and its page snapshots, the guard
-//   messages' verdicts, a feature's `queue.txt`, the task map, the glossary and its variants, and `rust/Cargo.lock`. Git's driver for
+//   messages' verdicts, the task map, the glossary and its variants, and `rust/Cargo.lock`. Git's driver for
 //   these files fails in a pick, so a file both sides changed stops unmerged and is merged here.
 //
 // During a merge of two merge bases, a file's rule is asked of each real base first, and of git's virtual one only where those do not agree

@@ -7,14 +7,16 @@ use super::*;
 use crate::builder_queue::policy::queued::queued;
 use l7r_lane::lane_wake::Reading;
 
-const QUEUE: &str = "specs/462-efficiency-backlog/queue.txt";
 const RULINGS: &str = "specs/462-efficiency-backlog/arbiter.jsonl";
 
-// The run list `tasks` standing in `clone`, each of `held` held by `make pool-hold`.
+// The run list `tasks` standing in `clone`, each of `held` held by `make pool-hold`: a third word is what ends its hold.
 fn list(clone: &Path, tasks: &[&str], held: &[&str]) {
     let holds: Vec<serde_json::Value> = held
         .iter()
-        .map(|t| serde_json::json!({"name": t, "reason": "the GM's go", "utc": "x"}))
+        .map(|t| {
+            let words: Vec<&str> = t.split(' ').collect();
+            serde_json::json!({"name": words[..2].join(" "), "reason": "the GM's go", "utc": "x", "on": words[2..]})
+        })
         .collect();
     put(
         &clone.join(".git/pool-hold.json"),
@@ -34,17 +36,13 @@ fn now(clone: &Path) -> Vec<String> {
 fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not() {
     let (_dir, clone) = handed_in(
         "queued-chain",
-        "- [ ] T01 first\n- [ ] T02 after T01\n- [ ] T03 (waits: T02 lands) third\n- [ ] T04 fourth\n- [ ] T05 fifth\n- [ ] T10 held\n- [ ] T11 after T10\n- [ ] T12 after T11\n- [ ] T20 off the list\n- [ ] T21 after T20\n- [ ] T30 after T31\n- [ ] T31 after T30\n- [ ] T40 on 461's\n- [ ] T41 on no box\n- [x] T42 landed\n",
+        "- [ ] T01 first\n- [ ] T02 after T01\n- [ ] T03 (waits: T02 lands) third\n- [ ] T04 after T03\n- [ ] T05 after T04\n- [ ] T10 held\n- [ ] T11 after T10\n- [ ] T12 after T11\n- [ ] T20 off the list\n- [ ] T21 after T20\n- [ ] T30 after T31\n- [ ] T31 after T30\n- [ ] T40 [waits-on: F461.T76, F461.T09] on 461's\n- [ ] T41 [waits-on: F461.T99] on no box\n- [ ] T43 [waits-on: F461] on a feature\n- [x] T42 landed\n",
         &[],
-    );
-    put(
-        &clone.join(QUEUE),
-        "T04 fix crates=- files=a waits=T03\nT05 fix crates=- files=a waits=T04\nT40 fix crates=- files=b waits=461:T76,461:T09\nT41 fix crates=- files=c waits=T99\n",
     );
     let all = [
         "462 T05", "462 T04", "462 T03", "462 T02", "462 T01", "462 T10", "462 T11", "462 T12",
-        "462 T21", "462 T30", "462 T31", "462 T40", "462 T41", "462 T42", "461 T76", "499 T1",
-        "r224",
+        "462 T21", "462 T30", "462 T31", "462 T40", "462 T41", "462 T42", "462 T43", "461 T76",
+        "499 T1", "r224",
     ];
     list(&clone, &all, &["462 T10"]);
     // 461 T76 is in flight, itself no more queued; 499 is no feature and r224 no task
@@ -74,12 +72,8 @@ fn a_chain_behind_queued_work_is_queued_whole_and_one_behind_a_held_task_is_not(
 fn a_task_something_holds_or_no_builder_takes_is_not_queued() {
     let (_dir, clone) = handed_in(
         "queued-holds",
-        "- [ ] T01 ruled\n- [ ] T02 phase: homesteads\n- [ ] T03 a question\n- [ ] T04 its queue line's question\n- [ ] T05 tick 461 T09\n- [ ] T06 the session's\n- [ ] T07 time eight\n- [ ] T08 a bundle\n- [ ] T09 its held half\n- [ ] T10 a batch's wait\n- [ ] T11 plain\n",
+        "- [ ] T01 ruled\n- [ ] T02 phase: homesteads\n- [ ] T03 a question\n- [ ] T04 another question\n- [ ] T05 tick 461 T09\n- [ ] T06 the session's\n- [ ] T07 [measure] which, which, which, which, which, which, which and which\n- [ ] T09 held\n- [ ] T10 a batch's wait\n- [ ] T11 plain\n",
         &[],
-    );
-    put(
-        &clone.join(QUEUE),
-        "T04 fix crates=- files=a waits=GM\nT06 fix crates=- files=b waits=session\nT07 measurement measures=8 crates=- files=c\nT08,T09 fix crates=- files=d\nT10 fix crates=- files=e waits=lane:lane-5\n",
     );
     let ruling = |what: &str| {
         put(
@@ -95,16 +89,18 @@ fn a_task_something_holds_or_no_builder_takes_is_not_queued() {
     );
     let all: Vec<String> = (1..=11).map(|n| format!("462 T{n:02}")).collect();
     let all: Vec<&str> = all.iter().map(String::as_str).collect();
-    list(&clone, &all, &["462 T09"]);
-    assert_eq!(now(&clone), ["462 T10", "462 T11"]);
-    // a ruling on the whole feature holds the tasks no queue line names, as the ranking reads it
+    let lane = clone.join(".git/l7r-lane/lane.jsonl");
+    let open = "{\"event\": \"batch\", \"batch\": \"lane-5\", \"changes\": []}\n";
+    put(&lane, open);
+    list(
+        &clone,
+        &all,
+        &["462 T06 session", "462 T09", "462 T10 lane:lane-5"],
+    );
+    assert_eq!(now(&clone), ["462 T11"]);
+    // a ruling on the whole feature holds its tasks, as the ranking reads it
     ruling("Set 462 down now");
-    assert_eq!(now(&clone), ["462 T10"]);
-    // a queue that does not parse: each task read by its own line
-    ruling("go on");
-    put(&clone.join(QUEUE), "T06 nonsense\n");
-    list(&clone, &["462 T06", "462 T11"], &[]);
-    assert_eq!(now(&clone), ["462 T06", "462 T11"]);
+    assert!(now(&clone).is_empty());
 }
 
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
@@ -119,10 +115,6 @@ fn work_handed_in_is_queued_no_more_and_clears_a_wait_with_its_rests() {
         ],
     );
     git(&clone, &["update-ref", "refs/l7r/done/462-T60", "HEAD"]);
-    put(
-        &clone.join(QUEUE),
-        "T70 build-half crates=- files=a\nT70 closing-half crates=- files=a\n",
-    );
     let all = [
         "462 T06", "462 T27", "462 T28", "462 T60", "462 T61", "462 T70", "461 T82",
     ];
@@ -186,15 +178,11 @@ fn a_feature_staging_alone_holds_is_read_there() {
 fn a_wait_reads_the_hand_ins_of_a_feature_with_no_listed_task() {
     let (_dir, clone) = handed_in(
         "queued-unlisted",
-        "- [ ] T06 the readers\n- [ ] T28 (waits: T06 lands) not its rest\n- [ ] T62 on 461's\n",
+        "- [ ] T06 the readers\n- [ ] T28 (waits: T06 lands) not its rest\n- [ ] T62 [waits-on: F461.T81] on 461's\n",
         &[
             ("T06", "462 T06: part\n\nLeaves open: T06 -> 461:T82\n"),
             ("T80", "462 T80: lost\n"),
         ],
-    );
-    put(
-        &clone.join(QUEUE),
-        "T62 fix crates=- files=a waits=461:T81\n",
     );
     let all = ["462 T28", "462 T62"];
     list(&clone, &all, &[]);
@@ -221,7 +209,6 @@ fn a_feature_s_tooling_fix_holds_its_tasks_where_the_task_building_it_is_held() 
         "- [ ] T01 plain\n- [ ] T02 the arbiter's fix for ask:x-stuck.\n- [ ] T03 plain\n",
         &[],
     );
-    put(&clone.join(QUEUE), "");
     let lands = |rows: &str| {
         put(&clone.join(RULINGS), rows);
         git(&clone, &["add", "-A", "specs"]);
@@ -251,22 +238,27 @@ fn a_feature_s_tooling_fix_holds_its_tasks_where_the_task_building_it_is_held() 
 fn the_session_s_own_step_is_not_counted_and_holds_nothing_behind_it() {
     let (_dir, clone) = handed_in(
         "queued-session",
-        "- [ ] T01 the session's\n- [ ] T02 after T01\n- [ ] T03 after T02\n- [ ] T04 held\n- [ ] T05 after T01, after T04\n- [ ] T06 tick 461 T09\n- [ ] T07 after T06\n- [ ] T08 the session's, after T04\n- [ ] T09 after T08\n- [ ] T10 the session's, measuring eight\n- [ ] T11 after T10\n",
+        "- [ ] T01 the session's\n- [ ] T02 after T01\n- [ ] T03 after T02\n- [ ] T04 held\n- [ ] T05 after T01, after T04\n- [ ] T06 tick 461 T09\n- [ ] T07 after T06\n- [ ] T08 the session's, after T04\n- [ ] T09 after T08\n- [ ] T10 [measure] the session's: which, which, which, which, which, which, which and which\n- [ ] T11 after T10\n",
         &[],
-    );
-    put(
-        &clone.join(QUEUE),
-        "T01 fix crates=- files=a waits=session\nT08 fix crates=- files=b waits=session\nT10 measurement measures=8 crates=- files=c waits=session\n",
     );
     let all: Vec<String> = (1..=11).map(|n| format!("462 T{n:02}")).collect();
     let all: Vec<&str> = all.iter().map(String::as_str).collect();
-    list(&clone, &all, &["462 T04"]);
+    let steps = ["462 T01 session", "462 T08 session", "462 T10 session"];
+    list(&clone, &all, &[&steps[..], &["462 T04"]].concat());
     assert_eq!(now(&clone), ["462 T02", "462 T03", "462 T07", "462 T11"]);
     // the step off the list: what waits on it is not counted, as behind any task off it
-    list(&clone, &["462 T02", "462 T03", "462 T06", "462 T07"], &[]);
+    list(
+        &clone,
+        &["462 T02", "462 T03", "462 T06", "462 T07"],
+        &steps,
+    );
     assert_eq!(now(&clone), ["462 T07"]);
     // the step held: what waits on it is effectively held
-    list(&clone, &all, &["462 T04", "462 T01"]);
+    list(
+        &clone,
+        &all,
+        &[&steps[1..], &["462 T04", "462 T01"]].concat(),
+    );
     assert_eq!(now(&clone), ["462 T07", "462 T11"]);
 }
 
@@ -281,7 +273,6 @@ fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
         "- [ ] T01 first\n- [ ] T02 (waits: T01 lands) second\n- [ ] T03 third\n- [ ] T04 fourth\n- [ ] T05 fifth\n",
         &[],
     );
-    put(&clone.join(QUEUE), "T03,T04 fix crates=- files=a\n");
     put(
         &clone.join(".git/l7r-lane/repairs.jsonl"),
         "{\"repair\": \"r1\", \"feature\": \"462-efficiency-backlog\", \"tasks\": [\"T05\"], \"kind\": \"fix\", \"batch\": \"462-1\", \"why\": \"unplaced\", \"units\": [], \"attempt\": \"a.log\"}\n",
@@ -293,7 +284,7 @@ fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
         .any(|w| matches!(w.work.source, Source::Repair(_))));
     assert_eq!(
         now(&clone),
-        ["461 T82", "462 T03", "462 T04", "462 T01", "462 T05"]
+        ["461 T82", "462 T01", "462 T03", "462 T04", "462 T05"]
     );
     // 461 T82 the world's [bugfix] task, ranked first. T01 held off as too early: passed over, and T02 still waits on it
     let log = clone.join(".git/l7r-lane/lane.jsonl");

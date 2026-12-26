@@ -18,7 +18,7 @@ printf '.worktrees/\n' >> "$CM/info/exclude" && git -C "$N" worktree add -q --de
 mkdir -p "$C/specs/451-x"
 export POOL_IDLE_ROOT="$C"
 printf -- '- [x] T1 landed\n- [ ] T3 open\n- [ ] T4 open\n- [ ] T5 open\n' > "$C/specs/451-x/tasks.md"
-# an open GM question naming T3: a waits=GM holds only while one does (468 T90)
+# an open GM question naming T3: a hold on the GM stands only while one does (468 T90)
 printf '{"kind": "question", "status": "kept", "question": "may T3 go?"}\n' > "$C/specs/451-x/gm-review.jsonl"
 
 coord() { printf '{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}' "$C"; }
@@ -26,7 +26,6 @@ pool() {  # pool <tasks json of the first tree> : the coordinator's tree, the fi
   printf '{"trees": [%s, {"tree": "%s", "feature": "451", "tasks": %s, "since": ""}, {"tree": "%s", "feature": "", "tasks": [], "since": ""}]}\n' \
     "$(coord)" "$B0" "$1" "$B1" > "$CM/builder-pool.json"
 }
-queue() { printf '%b' "$1" > "$C/specs/451-x/queue.txt"; }
 run() {  # run <final message> [extra json fields] -> sets RC and OUT
   OUT=$(jq -nc --arg m "$1" --argjson x "${2:-{\}}" '{hook_event_name: "Stop", last_assistant_message: $m} + $x' | "$HOOK" stop 2>&1)
   RC=$?
@@ -40,12 +39,10 @@ expect_allow() {  # <what the case is> [message] [extra json fields]
   if [ "$RC" -eq 0 ] && [ -z "$OUT" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: expected ALLOW ($1), got rc=$RC: $OUT"; fi
 }
 
-# --- blocked: a free tree, one tree held (under the count of 3), a READY entry that overlaps nothing in flight
-# --- 477 T633: the pool rule's demand retired - a free tree, one tree held (under the count of 3) and a READY entry that overlaps
+# --- 477 T633: the pool rule's demand retired - a free tree, one tree held (under the count of 3) and an open task that overlaps
 # nothing in flight hold no Stop, and the escapes it read are words now
 pool '["T5"]'
-queue 'T5 fix crates=rust/guard files=-\nT3 fix files=rust/guard/src/lib.rs\nT4 fix jobs=2 crates=rust/gate/crates/task files=Makefile\n'
-expect_allow 'a free tree and a READY entry'
+expect_allow 'a free tree and an open task'
 expect_allow 'a bare SCHED_OK' 'SCHED_OK:'
 expect_allow 'a bare POOL_IDLE_OK' 'POOL_IDLE_OK:'
 expect_allow 'a POOL_IDLE_OK over the pick' $'Stopping for now.\nPOOL_IDLE_OK: nothing else can be briefed'
@@ -67,10 +64,8 @@ grep -qs '"paused"' "$CM/pool-hold.json" && { fail=$((fail+1)); echo "FAIL: the 
 run 'The builders are running.'
 grep -qF 'pause lifted' <<< "$OUT" && { fail=$((fail+1)); echo "FAIL: the lift said twice: $OUT"; } || pass=$((pass+1))
 rm -f "$CM/pool-hold.json" "$USAGE_CAP_DIR/caps.json"; unset USAGE_CAP_DIR
-# --- allowed: a builder or any subagent, and no queue
+# --- allowed: a builder or any subagent
 expect_allow 'a subagent' 'done' '{"agent_id": "a1b2"}'
-rm "$C/specs/451-x/queue.txt"
-expect_allow 'no queue'
 # --- 461 T21 (D9): the lane holds an open batch and no make lane-wait of this clone runs: blocked with the command; the wait's
 # make in the coordinator's tree, the lane's escape with its reason, and the batch landed pass
 P="$W/proc"; mkdir -p "$P/self" "$CM/l7r-lane"
