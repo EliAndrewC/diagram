@@ -31,7 +31,7 @@
     },
     {
       "file": "scripts/git-hooks/pre-commit",
-      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses"
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.known_text_skipped"
     },
     {
       "file": "scripts/git-hooks/pre-commit",
@@ -39,6 +39,18 @@
     },
     {
       "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
       "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
     },
     {
@@ -52,6 +64,10 @@
     {
       "file": "scripts/git-hooks/pre-commit",
       "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
+      "citation": "# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only"
     },
     {
       "file": "scripts/git-hooks/pre-commit",
@@ -71,6 +87,7 @@
     "docs/records/review-ledger/2026-12-46.md",
     "rust/gate/crates/land_hand_in/src/hand_in/formatted.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged/once.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
     "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
     "scripts/CLAUDE.md",
@@ -95,6 +112,14 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
       "name": "docs/process/audits/format-check-kept.md"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "docs/process/audits/format-known-texts-at-commit.md"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
+      "name": "S1795"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/history.md",
@@ -178,6 +203,10 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
+      "name": "rust/gate/crates/rustc"
+    },
+    {
+      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
       "name": "rust/mode_a"
     },
     {
@@ -219,6 +248,10 @@
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_formatted"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs",
+      "rule": "RUST_FORMATTED_ON_COMMIT.known_text_skipped"
+    },
+    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/hooks_path.rs",
       "rule": "RUST_FORMATTED_ON_COMMIT.set_in_every_tree"
     },
@@ -236,6 +269,10 @@
     },
     {
       "file": "scripts/git-hooks/pre-commit",
+      "rule": "RUST_FORMATTED_ON_COMMIT.known_text_skipped"
+    },
+    {
+      "file": "scripts/git-hooks/pre-commit",
       "rule": "RUST_FORMATTED_ON_COMMIT.never_refuses"
     },
     {
@@ -245,6 +282,10 @@
     {
       "file": "scripts/git-hooks/pre-commit",
       "rule": "RUST_FORMATTED_ON_COMMIT.staged_text_only"
+    },
+    {
+      "file": "tests/hooks/test-pre-commit.sh",
+      "rule": "RUST_FORMATTED_ON_COMMIT.known_text_skipped"
     },
     {
       "file": "tests/hooks/test-pre-commit.sh",

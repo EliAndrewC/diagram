@@ -42,3 +42,15 @@
   with it, and one that is not would skip the format again, unnoticed.
 - **Reopens**: the entry above's trigger, whose count starts with this change; or a commit held up by the hook for more than 60 s
   in more than 0 of the last 50 landed tasks (both numbers a GUESS).
+
+## 2026-12-25: a text already found formatted is given to no rustfmt
+
+- **Weighed**: the hook formatted each staged file again just after `make builder-checks` had found the same text formatted (S1795).
+  7,283 Rust files went through commits in a day, and each took about 0.13 s of processor time, of which rustfmt was about 0.05 s and the
+  hook's own small programs the rest.
+- **Taken**: `known_text_skipped`, and a hook that starts no program for what bash can do itself. A commit of seven files, the median,
+  takes 0.12 s of processor time in place of 0.71 to 0.82 s. `staged_formatted` stands for every other text.
+- **Rejected**: asking a word of the gate program, which may first have to be built; and keeping what the hook itself finds formatted, since
+  only 281 of the 7,283 files had been in an earlier commit of that day.
+- **Reopens**: the gate's `rust format --check` red on a text the hook passed as known, once.
+- **Measurements**: `docs/process/audits/format-known-texts-at-commit.md`.

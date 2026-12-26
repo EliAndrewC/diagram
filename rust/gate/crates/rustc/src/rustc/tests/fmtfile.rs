@@ -10,6 +10,7 @@ use super::{dispatch, two_crates, world_with};
 use crate::rustc::World;
 
 pub(super) mod e2e;
+mod hook_e2e;
 mod known;
 
 fn rustfmt_calls(world: &World) -> Vec<String> {

@@ -19,7 +19,9 @@
 # a hook is skipped by `--no-verify` or a tree without the setting.
 set -uo pipefail
 
-top=$(git rev-parse --show-toplevel 2>/dev/null) || exit 0
+mapfile -t places < <(git rev-parse --path-format=absolute --show-toplevel --git-common-dir 2>/dev/null)
+top=${places[0]:-}
+[ -n "$top" ] || exit 0
 mapfile -d '' staged < <(git diff --cached --name-only -z --diff-filter=ACMR -- '*.rs')
 [ "${#staged[@]}" -gt 0 ] || exit 0
 # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
@@ -33,39 +35,115 @@ if [ -z "$home" ]; then
   while IFS=: read -r _ _ uid _ _ dir _; do [ "$uid" = "$UID" ] && { home=$dir; break; }; done < /etc/passwd
   [ -n "$home" ] || home=$(getent passwd "$UID" | cut -d: -f6)
 fi
-rustfmt=(rustfmt)
+rustfmt=rustfmt
 # PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
 if [ -x "$home/.cargo/bin/rustfmt" ]; then
-  rustfmt=(env "HOME=$home" "$home/.cargo/bin/rustfmt")
+  rustfmt=$home/.cargo/bin/rustfmt
 elif ! command -v rustfmt >/dev/null 2>&1; then
   echo "pre-commit: no rustfmt in $home/.cargo/bin or on the PATH - ${#staged[@]} staged Rust file(s) committed unformatted; make format FILE=<path> formats one" >&2
   exit 0
+else
+  home=${HOME:-}
 fi
 scratch=$(mktemp -d) || exit 0
 trap 'rm -rf "$scratch"' EXIT
 
 say() { printf 'pre-commit: %s\n' "$1" >&2; }
 
+# No program is started below for what bash can do itself: started for each file, they cost more than the rustfmt they stood around
+# (docs/process/audits/format-known-texts-at-commit.md).
+
 # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
-# The edition of the crate owning `$1` (a path under the tree's top): the nearest Cargo.toml above it holding a [package], its
-# `edition = "<n>"`, 2015 (cargo's default) where it names none; nothing printed, and status 1, where no crate owns it (a measurement's
-# loose .rs, rust/parked/) and status 2 where its edition is no literal.
-edition() {
-  local dir manifest e
-  dir=$(dirname "$top/$1")
-  while [ "${dir#"$top"}" != "$dir" ]; do
-    manifest=$dir/Cargo.toml
-    if [ -f "$manifest" ] && grep -q '^\[package\]' "$manifest"; then
-      e=$(sed -nE 's/^[[:space:]]*edition[[:space:]]*=[[:space:]]*"([0-9]+)".*/\1/p' "$manifest" | head -1)
-      if [ -n "$e" ]; then echo "$e"; return 0; fi
-      grep -q 'edition' "$manifest" && return 2
-      echo 2015; return 0
-    fi
-    [ "$dir" = "$top" ] && break
-    dir=$(dirname "$dir")
-  done
-  return 1
+# rustfmt with the words after `$1`, from the directory `$1`.
+run() { (cd "$1" && shift && HOME=$home exec "$rustfmt" "$@"); }
+
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+# The edition of the manifest `$1`, in `edition`: its `edition = "<n>"`, 2015 (cargo's default) where it names none, `no-literal` where
+# it is no literal. Status 1 where the manifest holds no [package].
+edition_in() {
+  local line package='' named=''
+  edition=2015
+  while IFS= read -r line || [ -n "$line" ]; do
+    case $line in '[package]'*) package=1 ;; *edition*) named=1 ;; esac
+    if [ "$edition" = 2015 ] && [[ $line =~ ^[[:space:]]*edition[[:space:]]*=[[:space:]]*\"([0-9]+)\" ]]; then edition=literal-${BASH_REMATCH[1]}; fi
+  done < "$1"
+  case $edition in
+    literal-*) edition=${edition#literal-} ;;
+    *) [ -z "$named" ] || edition=no-literal ;;
+  esac
+  [ -n "$package" ]
 }
+
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
+# What rustfmt goes by for a file of the directory `$1`, looked for once a directory: in `editions`, the edition of the crate owning it
+# (the nearest Cargo.toml above it holding a [package]), `unowned` where none does (a measurement's loose .rs, rust/parked/); in
+# `configs` the nearest rustfmt configuration above it, else the home's, else the user's own; in `chains` the nearest toolchain file.
+declare -A editions configs chains versions
+survey() {
+  local d=$1 at edition owned=unowned config='' chain='' user=${XDG_CONFIG_HOME:-$home/.config}/rustfmt
+  while :; do
+    case $d/ in "$top"/*) if [ "$owned" = unowned ] && [ -f "$d/Cargo.toml" ] && edition_in "$d/Cargo.toml"; then owned=$edition; fi ;; esac
+    for at in "$d/.rustfmt.toml" "$d/rustfmt.toml"; do [ -n "$config" ] || { [ -f "$at" ] && config=$at; }; done
+    for at in "$d/rust-toolchain" "$d/rust-toolchain.toml"; do [ -n "$chain" ] || { [ -f "$at" ] && chain=$at; }; done
+    [ -n "$d" ] || break
+    d=${d%/*}
+  done
+  for at in "$home/.rustfmt.toml" "$home/rustfmt.toml" "$user/.rustfmt.toml" "$user/rustfmt.toml"; do
+    [ -n "$config" ] || { [ -f "$at" ] && config=$at; }
+  done
+  editions[$1]=$owned configs[$1]=$config chains[$1]=${chain:-none}
+}
+
+# PROCESS: RUST_FORMATTED_ON_COMMIT.known_text_skipped
+# Each staged text of `todo` that `make builder-checks` keeps as one rustfmt left as it was (its line in `l7r-cache/formatted-texts`,
+# made by rust/gate/crates/rustc/src/rustc/fmtfile/known.rs) marked in `known`. The line is the first 32 digits of the SHA-256 of
+# what decides rustfmt's answer, with a NUL between each: what `rustfmt --version` says where the file stands, the configuration's text,
+# the edition and the text. The hook must make the same line: a test there runs the hook on what the gate kept. A file whose line
+# cannot be made is only formatted; so is one with a NUL in it, which bash would read no further than.
+declare -A known
+mark_known() {
+  local kept=$1 i dir chain version config text sum name
+  local -A of
+  [ -s "$kept" ] || return 0
+  mkdir "$scratch/keys" || return 0
+  for i in "${todo[@]}"; do
+    dir=${dirs[i]} chain=${chains[${dirs[i]}]}
+    if [ -z "${versions[$chain]+asked}" ]; then
+      run "$dir" --version > "$scratch/version" 2>/dev/null || : > "$scratch/version"
+      IFS= read -r -d '' version < "$scratch/version"
+      versions[$chain]=$version
+    fi
+    version=${versions[$chain]} config=''
+    [ -n "$version" ] || continue
+    [ -z "${configs[$dir]}" ] || IFS= read -r -d '' config < "${configs[$dir]}"
+    IFS= read -r -d '' text < "$scratch/in/${staged[i]}" && continue
+    printf '%s\0%s\0%s\0%s' "$version" "$config" "${editions[$dir]}" "$text" > "$scratch/keys/$i"
+  done
+  while read -r sum name; do
+    of[${name##*/}]=${sum:0:32}
+  done < <(printf '%s\0' "$scratch"/keys/* | xargs -0 sha256sum 2>/dev/null)
+  [ "${#of[@]}" -gt 0 ] || return 0
+  local -A stood
+  while read -r sum; do stood[$sum]=1; done < <(printf '%s\n' "${of[@]}" | grep -Fxf - -- "$kept")
+  for i in "${!of[@]}"; do [ -z "${stood[${of[$i]}]:-}" ] || known[$i]=1; done
+}
+
+# PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only
+# the staged texts, all written out by one git
+LC_ALL=C
+mkdir "$scratch/in" "$scratch/out" || exit 0
+printf '%s\0' "${staged[@]}" | git checkout-index -z --stdin --prefix="$scratch/in/" 2>/dev/null
+dirs=() todo=()
+for i in "${!staged[@]}"; do
+  f=${staged[i]} dir=$top
+  case $f in */*) dir=$top/${f%/*} ;; esac
+  dirs[i]=$dir
+  [ -n "${editions[$dir]+surveyed}" ] || survey "$dir"
+  case ${editions[$dir]} in unowned|no-literal) continue ;; esac
+  # a link is no Rust text, whatever it is called
+  if [ -f "$scratch/in/$f" ] && [ ! -L "$scratch/in/$f" ]; then todo+=("$i"); fi
+done
+[ "${#todo[@]}" -eq 0 ] || mark_known "${places[1]}/l7r-cache/formatted-texts"
 
 # How many rustfmts run at once: a hand-in of 30 files spent 6 to 8 seconds in each of its two commits running them one by one. A
 # GUESS, a knob: each is a fraction of a second of one processor.
@@ -73,45 +151,43 @@ edition() {
 AT_ONCE=8
 
 # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
-# Staged file `$2` read to `$1.in` and formatted to `$1.out`, its crate's edition in `$1.edition`; `$1.ended` says how that went: `ok`,
-# `unowned`, `no-literal`, `unread` or `unformatted`.
+# Staged file `$1` formatted to `out/$1`, with `out/$1.ok` where rustfmt could, its words in `out/$1.err`.
 format() {
-  local owned
-  edition "$2" > "$1.edition"; owned=$?
-  if [ "$owned" = 1 ]; then echo unowned
-  elif [ "$owned" = 2 ]; then echo no-literal
-  elif ! git show ":$2" > "$1.in"; then echo unread
-  elif (cd "$(dirname "$top/$2")" && "${rustfmt[@]}" --edition "$(cat "$1.edition")" < "$1.in" > "$1.out" 2> "$1.err"); then echo ok
-  else echo unformatted
-  fi > "$1.ended"
+  local at=$scratch/out/$1
+  run "${dirs[$1]}" --edition "${editions[${dirs[$1]}]}" < "$scratch/in/${staged[$1]}" > "$at" 2> "$at.err" && : > "$at.ok"
 }
-for i in "${!staged[@]}"; do
-  while [ "$(jobs -rp | wc -l)" -ge "$AT_ONCE" ]; do wait -n; done
-  format "$scratch/$i" "${staged[i]}" &
+running=0
+for i in "${todo[@]}"; do
+  [ -z "${known[$i]:-}" ] || continue
+  if [ "$running" -ge "$AT_ONCE" ]; then wait -n; running=$((running - 1)); fi
+  format "$i" &
+  running=$((running + 1))
 done
 wait
 
 # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_formatted
-rewrote=()
 for i in "${!staged[@]}"; do
-  f=${staged[i]} at=$scratch/$i dir=$(dirname "$top/${staged[i]}")
-  case $(cat "$at.ended") in
-    ok) ;;
-    no-literal) say "$f: its crate's edition is no literal - left as staged"; continue ;;
-    unformatted) say "$f: rustfmt cannot format it - left as staged: $(head -1 "$at.err")"; continue ;;
-    *) continue ;;
-  esac
-  cmp -s "$at.in" "$at.out" && continue
+  if [ "${editions[${dirs[i]}]}" = no-literal ]; then say "${staged[i]}: its crate's edition is no literal - left as staged"; fi
+done
+rewrote=()
+for i in "${todo[@]}"; do
+  [ -z "${known[$i]:-}" ] || continue
+  f=${staged[i]} in=$scratch/in/${staged[i]} out=$scratch/out/$i dir=${dirs[i]}
+  if [ ! -e "$out.ok" ]; then
+    say "$f: rustfmt cannot format it - left as staged: $(head -1 "$out.err")"
+    continue
+  fi
+  cmp -s "$in" "$out" && continue
   read -r mode _ < <(git ls-files -s -- "$f")
-  sha=$(git hash-object -w --path "$f" "$at.out") || continue
+  sha=$(git hash-object -w --path "$f" "$out") || continue
   git update-index --cacheinfo "$mode,$sha,$f" || continue
   # PROCESS: RUST_FORMATTED_ON_COMMIT.staged_text_only
   # the working file: the staged text's formatting where it held nothing more, else its own (unstaged edits kept, formatted)
   if [ -f "$top/$f" ]; then
-    if cmp -s "$at.in" "$top/$f"; then
-      cat "$at.out" > "$top/$f"
-    elif (cd "$dir" && "${rustfmt[@]}" --edition "$(cat "$at.edition")" < "$top/$f" > "$at.work" 2>/dev/null); then
-      cat "$at.work" > "$top/$f"
+    if cmp -s "$in" "$top/$f"; then
+      cat "$out" > "$top/$f"
+    elif run "$dir" --edition "${editions[$dir]}" < "$top/$f" > "$out.work" 2>/dev/null; then
+      cat "$out.work" > "$top/$f"
     fi
   fi
   rewrote+=("$f")

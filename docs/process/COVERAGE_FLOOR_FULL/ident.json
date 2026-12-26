@@ -54,6 +54,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/dead_across.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/fmtfile.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/e2e.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/hook_e2e.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/fmtfile/known.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/fn_length.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/fn_split.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},

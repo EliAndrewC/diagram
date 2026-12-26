@@ -14,6 +14,11 @@ no make target formats; it is not for lane time.
   conflicted merge or pick. Git runs none for a clean `git merge`, `git cherry-pick` or `git revert`, nor for `git commit-tree`, by
   which the lane's tools make some of their commits, the hand-in of a repair to `main` or of a revert among them. That limit is
   git's, and `gate_check_kept` is what stands behind it.
+- **`known_text_skipped`: rustfmt's answer for that text is already known.** `make builder-checks` keeps a hash of each text that rustfmt
+  left unchanged, in `l7r-cache/formatted-texts` under the common git directory, over all that decides rustfmt's answer. A hand-in follows those
+  checks, so most of its texts are there. The hook makes the hash itself, in shell, because a commit must not wait for a gate program to
+  be built; a test in `rust/gate/crates/rustc` runs the hook on what the gate kept, so the two cannot part unnoticed. A text whose
+  hash cannot be made is only formatted.
 - **`staged_text_only`: rustfmt given a path rewrites more than that file.** It follows the file's `mod` declarations into files the
   commit does not hold, so the text goes to its standard input instead, from the file's own directory, as `make format FILE=` sends it.
   The staged text is what is read because the commit holds that and not the working file. The working file is formatted as well, so

@@ -141,6 +141,61 @@ ok "it alone is named unformatted" '[ "$(grep -c "rustfmt cannot format it" "$T/
 ok "the 19 are named in their order" 'grep -F "staged again: k/src/m1.rs k/src/m10.rs " "$T/err" >/dev/null'
 ok "the tree is clean after" '[ -z "$(git -C "$R" status --porcelain)" ]'
 
+# PROCESS: RUST_FORMATTED_ON_COMMIT.known_text_skipped
+# A rustfmt that says the version in `version` beside it, notes the first line of each text it is given in `given`, and puts a mark on it.
+# The kept line is written here from its parts, as the gate writes it: version, configuration, edition, text.
+fake_rustfmt() {
+  F=$T/fake/.cargo/bin; rm -rf "$T/fake"; mkdir -p "$F"; echo "rustfmt 1" > "$F/version"; : > "$F/given"
+  printf '#!/bin/sh\nd=${0%%/*}\n[ "$1" != --version ] || { echo "$PWD" >> "$d/asked"; cat "$d/version"; exit; }\ncat > "$d/in.$$"; head -1 "$d/in.$$" >> "$d/given"; echo "// formatted"; cat "$d/in.$$"\n' > "$F/rustfmt"
+  chmod +x "$F/rustfmt"
+  KEPT=$R/.git/l7r-cache/formatted-texts; mkdir -p "$R/.git/l7r-cache"
+}
+keep() { { cat "$F/version"; printf '\0%s\0%s\0' "$3" "$2"; cat "$1"; } | sha256sum | cut -c1-32 >> "$KEPT"; }
+given() { sort "$F/given" | tr '\n' ' '; }
+
+echo "case 13: a text the gate has kept as formatted is given to no rustfmt, under any name and in a linked worktree; a new one is"
+setup; fake_rustfmt
+printf '// known\n' > "$R/k/src/a.rs"; cp "$R/k/src/a.rs" "$R/k/src/b.rs"; printf '// new\n' > "$R/k/src/new.rs"
+keep "$R/k/src/a.rs" 2021 ''; g -C "$R" add -A; L7R_RUSTFMT_HOME=$T/fake commit thirteen
+ok "the commit went through" '[ "$RC" = 0 ]'
+ok "the new text alone was given to rustfmt" '[ "$(given)" = "// new " ]'
+ok "the known ones are committed as staged" '[ "$(at_head k/src/a.rs)$(at_head k/src/b.rs)" = "// known// known" ]'
+ok "the new one alone is named" 'grep -Fx "pre-commit: formatted and staged again: k/src/new.rs" "$T/err" >/dev/null'
+ok "the version was asked once" '[ "$(wc -l < "$F/asked")" = 1 ]'
+g -C "$R" worktree add -q "$T/w" 2>/dev/null
+printf '// known\n' > "$T/w/k/src/c.rs"; g -C "$T/w" add -A; : > "$F/given"; L7R_RUSTFMT_HOME=$T/fake commit thirteen-w "$T/w"
+ok "nor in the worktree" '[ "$RC" = 0 ] && [ -z "$(given)" ]'
+
+echo "case 14: the edition, the configuration, the version or the text not the kept one's, the text is formatted"
+# formats: whether the staged `// known` is given to rustfmt in a commit made now
+formats() { : > "$F/given"; g -C "$R" reset -q --soft base; g -C "$R" add -A; L7R_RUSTFMT_HOME=$T/fake commit fourteen; [ -n "$(given)" ]; }
+fresh() { setup; g -C "$R" tag base; fake_rustfmt; printf '// known\n' > "$R/k/src/a.rs"; keep "$R/k/src/a.rs" 2021 ''; }
+fresh; ok "as kept: not formatted" '! formats'
+fresh; printf '[package]\nedition = "2018"\n' > "$R/k/Cargo.toml"; ok "another edition" 'formats'
+fresh; printf 'max_width = 90\n' > "$R/rustfmt.toml"; ok "a configuration" 'formats'
+fresh; printf 'max_width = 90\n' > "$R/rustfmt.toml"; keep "$R/k/src/a.rs" 2021 'max_width = 90
+'; ok "that configuration kept: not formatted" '! formats'
+fresh; printf 'max_width = 90\n' > "$T/fake/rustfmt.toml"; ok "a configuration in the home" 'formats'
+fresh; echo "rustfmt 2" > "$F/version"; ok "another version" 'formats'
+fresh; : > "$F/version"; : > "$KEPT"; keep "$R/k/src/a.rs" 2021 ''; ok "no version said" 'formats'
+fresh; printf '// known\n\0more\n' > "$R/k/src/a.rs"; ok "a NUL after the kept text" 'formats'
+fresh; printf '// known\n\n' > "$R/k/src/a.rs"; ok "one line end more" 'formats'
+fresh; rm "$KEPT"; ok "nothing kept" 'formats'
+
+echo "case 15: what is known is the staged text, not the working file's"
+fresh; printf '// staged\n' > "$R/k/src/a.rs"; g -C "$R" add -A; printf '// known\n' > "$R/k/src/a.rs"
+L7R_RUSTFMT_HOME=$T/fake commit fifteen
+ok "the staged text was given to rustfmt" 'grep -Fx "// staged" "$F/given" >/dev/null'
+
+echo "case 16: an edition that is no literal is said and left; a link named .rs is left"
+# PROCESS: RUST_FORMATTED_ON_COMMIT.never_refuses
+setup
+printf '[package]\nedition.workspace = true\n' > "$R/k/Cargo.toml"; printf '%s\n' "$UNFORMATTED" > "$R/k/src/main.rs"
+ln -s ../../k/src/main.rs "$R/old/src/link.rs"; g -C "$R" add -A; commit sixteen
+ok "the commit went through" '[ "$RC" = 0 ]'
+ok "HEAD holds it as staged" '[ "$(at_head k/src/main.rs)" = "$UNFORMATTED" ]'
+ok "the edition alone is said" '[ "$(cat "$T/err")" = "pre-commit: k/src/main.rs: its crate'"'"'s edition is no literal - left as staged" ]'
+
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

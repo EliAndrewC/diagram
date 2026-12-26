@@ -31,5 +31,5 @@ Not taken:
 
 - Keeping a text as rustfmt wrote it anew, unseen: rustfmt does not promise that its own output stands. It is kept at the next run.
 - `make format FILE=`: a file is named there because it was just edited, and one file would pay the `--version`.
-- The commit hook, which formats each staged file once more: 6,827 Rust files in the 24 hours to 2026-12-25 19:00, at most 5 minutes of processor time. S1795 is that work.
+- The commit hook, which formats each staged file once more: 6,827 Rust files in the 24 hours to 2026-12-25 19:00, at most 5 minutes of processor time. Taken since by S1795 (`format-known-texts-at-commit.md`).
 - An event-log line for each known file: a kept result writes none, so the log now counts the files formatted, and the reply the files known.
