@@ -488,7 +488,7 @@ fn the_answers() {
     assert!(refused(&named, "would not follow the session's"));
     assert!(refused(
         &run(&json!({"script": "agent('x', {agentType: 'Plan', model: m})"})),
-        "names the model `?`: agent('x', {agentType: 'Plan', model: m})\u{1b}[0m\n`?` is a model computed at run time"
+        "names the model `?`: agent('x', {agentType: 'Plan', model: m})\n`?` is a model computed at run time"
     ));
     assert!(refused(
         &run(&json!({"script": "agent('x', {agentType: 'Plan'})"})),

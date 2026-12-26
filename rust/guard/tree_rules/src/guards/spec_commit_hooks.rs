@@ -460,7 +460,7 @@ git -C {repo} add -- {LEDGER} && {TOKEN}=\"<reason>\" git -C {repo} commit -m '{
         String::new()
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: a {agent} commit carries only its own feature's files.\u{1b}[0m\n\
+        "\nBLOCKED: a {agent} commit carries only its own feature's files.\n\
 Outside {}:\n{listed}{more}\n\n\
 {own}{ledger}\
 A path you staged by mistake:  git -C {} restore --staged -- <path>\n\

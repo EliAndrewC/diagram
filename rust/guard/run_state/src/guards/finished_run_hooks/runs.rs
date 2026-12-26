@@ -91,7 +91,6 @@ pub(crate) const VERDICT_RUNS: &[&str] = &[
     "preflight",
     "quick",
     "doc-checks",
-    "closing-checks",
     "static",
     "builder-checks",
     "crate-checks",

@@ -185,7 +185,7 @@ An internet search for new sources waits.\n"
     };
     if switch.missing {
         return format!(
-            "\n\u{1b}[1mBLOCKED: {what} - the research switch's record is MISSING\u{1b}[0m, so whether the GM deferred research cannot be read.\n\
+            "\nBLOCKED: {what} - the research switch's record is MISSING, so whether the GM deferred research cannot be read.\n\
 {}.\n\n\
 {documents}To run this one anyway: RESEARCH_OK=\"<why, two words or more>\" in the {place}.\n",
             switch.why
@@ -197,7 +197,7 @@ An internet search for new sources waits.\n"
         &switch.who
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: {what} - research is DEFERRED\u{1b}[0m (make switches; since {} by {who}: {}).\n\n\
+        "\nBLOCKED: {what} - research is DEFERRED (make switches; since {} by {who}: {}).\n\n\
 {documents}Instead: draw the decision as a best guess labeled UNRESEARCHED; make research-backlog lists it for later.\n\
 A physical task's boxes take `deferred: UNRESEARCHED` on their line.\n\
 To reopen, once the GM turns to research: make research-open REASON=\"<the GM's words>\".\n\

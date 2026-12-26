@@ -687,7 +687,7 @@ const PASSED: &str = "check-wave: every unit passed the Agent guards. When this 
 const MODEL_RULE: &str = "Read, fetch, translate or extract: model: \"sonnet\". Judge or build: NO model and\n`SESSION_MODEL: <what it judges or builds, two words or more>` inside the call (prompt or comment)";
 
 fn bold(line: &str) -> String {
-    format!("\n\u{1b}[1mBLOCKED: {line}\u{1b}[0m\n")
+    format!("\nBLOCKED: {line}\n")
 }
 
 fn refusal(got: &str) -> String {

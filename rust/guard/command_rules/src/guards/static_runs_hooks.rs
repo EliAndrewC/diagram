@@ -150,7 +150,7 @@ fn bare_answer(
 
 fn bare(run: &str) -> String {
     format!(
-        "\n\u{1b}[1mBLOCKED (static-runs): `make closing-checks` with no `T=` of its own.\u{1b}[0m\n\n\
+        "\nBLOCKED (static-runs): `make closing-checks` with no `T=` of its own.\n\n\
 Without `T=` its start counts as a `make static` run even if it dies before static (disk floor).\n\
 Start `{run}` with run_in_background: true (`T=a,b` for a bundle).\n\n\
 Escape: {BARE_TOKEN}=\"<reason, two words or more>\" in the command.\n"
@@ -494,7 +494,7 @@ pub fn refusal(feature: &str, task: &str, runs: usize, crates: &[String]) -> Str
     };
     let run = order::closing_run(feature, Some(task));
     format!(
-        "\n\u{1b}[1mBLOCKED: {task} of {feature} has run `make static` {runs} times since its last landing.\u{1b}[0m\n\n\
+        "\nBLOCKED: {task} of {feature} has run `make static` {runs} times since its last landing.\n\n\
 While iterating, run:\n\n{checks}\n\
 then `make static` once before your hand-in, or `{run}` in the background. A landing resets it.\n\n\
 Escape: {TOKEN}=\"<reason, two words or more>\" in the command.\n"

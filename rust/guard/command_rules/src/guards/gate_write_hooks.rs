@@ -576,7 +576,7 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
         session,
     );
     vec![Answer::Refuse(format!(
-        "\u{1b}[1mBLOCKED (gate-write): {what} while this tree's `make done` runs.\u{1b}[0m\n\
+        "BLOCKED (gate-write): {what} while this tree's `make done` runs.\n\
 A write during the run voids its verdict and costs a full gate rerun.\n\
 Wait for it: `make verify-wait`, run_in_background, then make the change.\n\
 (escape: GATE_WRITE_OK=\"<reason>\", two words or more)"

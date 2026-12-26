@@ -538,7 +538,9 @@ fn refusal(bad: &[(String, String)], input: &str, today: &str) -> String {
         .map(|(k, p)| why(k, p))
         .collect::<Vec<_>>()
         .join("\n");
-    let mut text = format!("\n\u{1b}[1mBLOCKED: this would add a feature with open work the GM has not approved.\u{1b}[0m\n{listed}\n");
+    let mut text = format!(
+        "\nBLOCKED: this would add a feature with open work the GM has not approved.\n{listed}\n"
+    );
     // a reopening over the GM's one open box has its way out on its own line, since the pusher cannot close that feature again
     if bad
         .iter()

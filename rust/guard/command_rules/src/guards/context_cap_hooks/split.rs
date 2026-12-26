@@ -126,14 +126,14 @@ pub(super) fn judge(kind: String, text: &str) -> Split {
 // this one goes in a prompt.
 fn no_reason() -> String {
     format!(
-        "\n\u{1b}[1mBLOCKED: {TOKEN} with no reason.\u{1b}[0m Put one in the prompt: {TOKEN}=\"<why this case is legitimate>\"\n\
+        "\nBLOCKED: {TOKEN} with no reason. Put one in the prompt: {TOKEN}=\"<why this case is legitimate>\"\n\
 (two words, eight characters, e.g. \"CI is down\").\n"
     )
 }
 
 pub(super) fn refusal(kind: &str) -> String {
     format!(
-        "\n\u{1b}[1mBLOCKED: a code builder does not dispatch {kind}; the claims round is the coordinating session's.\u{1b}[0m\n\n\
+        "\nBLOCKED: a code builder does not dispatch {kind}; the claims round is the coordinating session's.\n\n\
 Your brief's STOP POINT: stop there, with no claims command either. Report what you\n\
 built and measured and the exact paths to commit.\n\n\
 Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the guard log.\n"
@@ -142,7 +142,7 @@ Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the g
 
 pub(super) fn spawn_refusal(kind: &str) -> String {
     format!(
-        "\n\u{1b}[1mBLOCKED: a builder does not fork or spawn a sub-agent ({kind}).\u{1b}[0m\n\n\
+        "\nBLOCKED: a builder does not fork or spawn a sub-agent ({kind}).\n\n\
 Run the work here: one `make builder-checks CRATE=\"<crates>\"` takes every crate. A defined check (the plan review,\n\
 message-check) is still yours to dispatch.\n\n\
 Escape: {TOKEN}=\"<reason, two words or more>\" in the prompt, recorded in the guard log.\n"

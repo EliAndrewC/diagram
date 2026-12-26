@@ -395,7 +395,7 @@ pub fn stale_refusal(feature: &str, rendered: &str) -> String {
     // The check runs before a round because a later round costs nearly what a first reading does, and what it most often finds is
     // text left saying the old thing. The message leaves that reason out, since its reader has only to act.
     format!(
-        "\n\u{1b}[1mBLOCKED: feature {feature} still carries the OLD value of something this change moved.\u{1b}[0m\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand, two words or more>\" in the prompt.\n"
+        "\nBLOCKED: feature {feature} still carries the OLD value of something this change moved.\n{rendered}\n\nNothing was dispatched and no round was counted. Either:\n  - fix the lines above (and anything else the change made untrue), then dispatch again; or\n  - if they are NOT stale, dispatch again with {STALE_TOKEN}=\"<why they stand, two words or more>\" in the prompt.\n"
     )
 }
 
@@ -810,7 +810,7 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
     if !snap.is_dir() {
         let first = kept(&feature_dir, &state, 1, None);
         if has_review_round(&feature_dir.join("spec.md")) {
-            let context = format!("review-round: feature {feature} already records a review round, but there is no earlier snapshot to diff against, so this dispatch is not rewritten. Dispatch `{TWIN}` (the later-round contract), not `{AGENT}`, with the previous round's items and ONLY the changed passages in the prompt.");
+            let context = format!("review-round: feature {feature} already records a review round, but there is no earlier snapshot to diff against, so this dispatch is not rewritten. Dispatch `{TWIN}`, not `{AGENT}`, with the previous round's items and ONLY the changed passages in the prompt.");
             return Some(Outcome {
                 answer: vec![Answer::Notice(context), first],
                 ..outcome("reminded", "history-without-snapshot", feature)

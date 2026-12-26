@@ -188,7 +188,7 @@ fn the_step_back_refuses_a_gate_and_an_agent_past_its_hour() {
     f.set("due", "the hour's step-back is due");
     assert_eq!(
         refusal(&f.judge()),
-        "\n\x1b[1mBLOCKED: the hour's step-back is due\x1b[0m\n"
+        "\nBLOCKED: the hour's step-back is due\n"
     );
     let a = Fixture::new(
         "due-agent",

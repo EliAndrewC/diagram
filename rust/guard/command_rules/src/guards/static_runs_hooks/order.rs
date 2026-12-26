@@ -322,7 +322,7 @@ pub(super) fn closing_run(feature: &str, task: Option<&str>) -> String {
 
 fn foreground(target: &str, run: &str) -> String {
     format!(
-        "\n\u{1b}[1mBLOCKED (static-runs, the closing step's order - feature 451 T55): `make {target}` in the foreground.\u{1b}[0m\n\n\
+        "\nBLOCKED (static-runs, the closing step's order - feature 451 T55): `make {target}` in the foreground.\n\n\
 It blocks you on a check while the work beside it waits: after builders' last code edits, 63 min of closing checks ran in the\n\
 foreground beside 158 min of writing that needs no check's result.\n\n\
 Do this instead: the same call with run_in_background: true; its completion notice wakes you. Once the code is done,\n\

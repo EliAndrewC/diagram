@@ -190,7 +190,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
             session,
         );
         return vec![Answer::Refuse(format!(
-            "\n\u{1b}[1mBLOCKED: this `{kind}` agent would not run on the session's model - only {} inherit it.\u{1b}[0m\n  - to read, fetch, translate or extract, re-send it with\n        model: \"sonnet\"\n  - for anything that judges or builds, dispatch `general-purpose` instead, with NO `model` and a prompt\n    line of its own (not the first):\n        {MARKER}: <what it judges or builds, two words or more>\n",
+            "\nBLOCKED: this `{kind}` agent would not run on the session's model - only {} inherit it.\n  - to read, fetch, translate or extract, re-send it with\n        model: \"sonnet\"\n  - for anything that judges or builds, dispatch `general-purpose` instead, with NO `model` and a prompt\n    line of its own (not the first):\n        {MARKER}: <what it judges or builds, two words or more>\n",
             inheriting()
         ))];
     }
@@ -225,9 +225,7 @@ pub(crate) fn judge(event: &Event, session: &Session, tree: &Path) -> Vec<Answer
         &event.input,
         session,
     );
-    vec![Answer::Refuse(format!(
-        "\n\u{1b}[1mBLOCKED: {head}\u{1b}[0m\n{RULE}"
-    ))]
+    vec![Answer::Refuse(format!("\nBLOCKED: {head}\n{RULE}"))]
 }
 
 // PROCESS: AGENT_MODEL_BY_WORK_KIND.file_decides_defined_type
@@ -252,7 +250,7 @@ fn session_typed(event: &Event, session: &Session, kind: &str, model: &str) -> V
         return Vec::new();
     }
     vec![Answer::Refuse(format!(
-        "\n\u{1b}[1mBLOCKED: this `{kind}` agent names `{model}`, but its file pins no model so that it runs on the session's - omit `model`.\u{1b}[0m"
+        "\nBLOCKED: this `{kind}` agent names `{model}`, but its file pins no model so that it runs on the session's - omit `model`."
     ))]
 }
 

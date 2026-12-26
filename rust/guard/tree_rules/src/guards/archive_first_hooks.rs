@@ -140,7 +140,7 @@ pub(crate) fn judge(
         session,
     );
     vec![Answer::Refuse(format!(
-        "\n\u{1b}[1mThe source archive already holds this page (captured {when}) - read it first:\u{1b}[0m\n  {text}\n\n\
+        "\nThe source archive already holds this page (captured {when}) - read it first:\n  {text}\n\n\
 Read that file (its readable text; a PDF's extracted). It is exact where a fetch gives a summary.\n\
 If you need the LIVE page - is the link still public, has it changed - fetch the same URL again: the second\n\
 fetch passes. (The GM, 2026-10-10: look at what we have before going out to the web.)\n"

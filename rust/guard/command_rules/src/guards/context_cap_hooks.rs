@@ -668,7 +668,7 @@ fn refusal(tokens: u64, cap: u64, handoff: &Path, code: bool) -> String {
         ""
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}.\u{1b}[0m\n\n\
+        "\nBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}.\n\n\
 Long contexts slow model calls, so the task goes on in a fresh builder:\n\n\
   1. Write the handoff file - what is done, what is left, the files touched and the next command - with the Write tool,\n\
      the one call this guard lets through:\n\n       {path}{split}\n\n\
@@ -689,7 +689,7 @@ fn band_refusal((tokens, cap): (u64, u64), handoff: &Path, what: &str) -> String
     let ceiling = ceiling_of(cap);
     let make = band::MAKE.join(", ");
     format!(
-        "\n\u{1b}[1mBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}: in its wrap-up band, up to {ceiling}, it only finishes its stop point.\u{1b}[0m\n\n\
+        "\nBLOCKED: this builder's context is {tokens} tokens, past the cap of {cap}: in its wrap-up band, up to {ceiling}, it only finishes its stop point.\n\n\
 Refused: {what}.\n\
 Still allowed: make {make}; git status or git diff; a Read or Grep; the reads head, tail, grep, cut, cat, echo,\n\
 ls, wc, sort, tr, date, and sed or awk that write no file; cd and export; an Edit of its own plan section;\n\
@@ -723,7 +723,7 @@ SendMessage's summary, telling it to write that file and stop (its cap lets that
         )
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: resuming builder {agent}: {why}.\u{1b}[0m\n\n\
+        "\nBLOCKED: resuming builder {agent}: {why}.\n\n\
 Dispatch a fresh builder (the Agent tool) with {brief}:\n\n       {path}\n{written}\n\
 Escape: {TOKEN}=\"<reason>\" (two words or more) in the SendMessage's summary.\n\
 Even resumed, a builder past the cap may run only its stop point's steps and its handoff up to {ceiling} tokens,\n\

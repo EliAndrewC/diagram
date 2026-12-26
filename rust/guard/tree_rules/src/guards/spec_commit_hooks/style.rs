@@ -108,7 +108,7 @@ pub(crate) fn refusal(agent: &str, hits: &[Hit]) -> String {
         String::new()
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: a {agent} commit carries British spellings in its own prose.\u{1b}[0m\n\
+        "\nBLOCKED: a {agent} commit carries British spellings in its own prose.\n\
 {listed}{more}\n\n\
 Fix each, `git add`, recommit. Only a quotation keeps a source's spelling: put the source's own words in quotes (\"...\" in a \
 prose file, a code span, 「」).\n\

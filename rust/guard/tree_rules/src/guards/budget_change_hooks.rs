@@ -73,7 +73,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         _ => "the WORDS are in no message the GM wrote in this session",
     };
     vec![Answer::Refuse(format!(
-        "\n\u{1b}[1mBLOCKED: a work budget changes only with the GM's own words (feature 443, FR-005).\u{1b}[0m\n  {why}\n\n\
+        "\nBLOCKED: a work budget changes only with the GM's own words (feature 443, FR-005).\n  {why}\n\n\
 Ask the GM (through escalation-check), then quote the words verbatim:\n  \
 make budget-change PHASE=<stage> TO=<per thing> [EXPONENT=<e>] WORDS=\"<the GM's words>\"\n  \
 make budget-program OPS_AT_40=<ops> EXPONENT=<e> WORDS=\"<the GM's words>\"\n"

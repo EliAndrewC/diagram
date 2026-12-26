@@ -174,10 +174,7 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
                 &format!("{tool} {}", if atype.is_empty() { cmd } else { atype }),
                 "step-back-due",
             );
-            return vec![Answer::Refuse(format!(
-                "\n\x1b[1mBLOCKED: {}\x1b[0m\n",
-                due.out
-            ))];
+            return vec![Answer::Refuse(format!("\nBLOCKED: {}\n", due.out))];
         }
     }
     // PROCESS: REVIEW_ON_GREEN_GATE.gate_as_typed

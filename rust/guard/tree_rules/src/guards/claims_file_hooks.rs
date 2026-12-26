@@ -59,7 +59,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         session,
     );
     vec![Answer::Refuse(format!(
-        "\n\u{1b}[1mBLOCKED: the research claims sheet is not opened by hand ({tool}).\u{1b}[0m\n\n\
+        "\nBLOCKED: the research claims sheet is not opened by hand ({tool}).\n\n\
 Ask and claim through the tool - it prints only the claims on your questions, and records under a lock:\n  \
 make research-claims Q=\"0060 0246\"                        who holds these questions now\n  \
 make research-claim Q=\"0060 0246\" FEATURE=<n>             claim them (refused if another session holds one)\n  \

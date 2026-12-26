@@ -72,7 +72,7 @@ fn owed(cx: &Ctx) -> Vec<String> {
 // PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each
 fn multi_unit(cx: &Ctx, atype: &str, named: &[String]) -> Answer {
     let mut text = format!(
-        "\n\x1b[1mBLOCKED: this {atype} asks for {} units in ONE agent - one unit per agent, all in this same message.\x1b[0m\n\
+        "\nBLOCKED: this {atype} asks for {} units in ONE agent - one unit per agent, all in this same message.\n\
          The sweeps share no work across maps, so one agent serializes them (feature 247: four maps, 11 of 36 minutes).\n\
          Dispatch one agent per unit now, each with the contents of its prompt file:\n",
         named.len()
@@ -193,7 +193,7 @@ fn one_sided(ptext: &str) -> Option<Option<String>> {
 // The refusal of a review whose content no green gate has seen.
 fn no_green_gate(cx: &Ctx, atype: &str) -> Answer {
     let mut text = format!(
-        "\n\x1b[1mBLOCKED: a {atype} with no green gate for this content.\x1b[0m\n\
+        "\nBLOCKED: a {atype} with no green gate for this content.\n\
          A gate going red mid-review makes the round NOT-REVIEWABLE.\n\n    \
          make verify T=<task(s)>   # gate + owed prompts, in the review tree; dispatch when green\n\n\
          Deliberately one-sided? PAIR_OK=\"<reason: 2+ words, 8+ characters>\" in the dispatch prompt.\n"
@@ -230,7 +230,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
     }
     cx.log("blocked", atype, "review-gate-red");
     Some(Answer::Refuse(format!(
-        "\n\x1b[1mBLOCKED: this {atype}'s paired gate reads RED, so its verdict would be recorded NOT-REVIEWABLE.\x1b[0m\n\
+        "\nBLOCKED: this {atype}'s paired gate reads RED, so its verdict would be recorded NOT-REVIEWABLE.\n\
          `reviews prereq verdict` writes any verdict NOT-REVIEWABLE while the gate reads red, whatever PAIR_OK or REVIEW_PREREQ_OK\n\
          say - two building-reviews (687 s and 558 s) were thrown away so on 2026-11-22. Fix the gate first:\n\n    \
          make review-paired-gate UNIT={unit}   # green, running or red: this unit's own gate (451 T164)\n    \
@@ -284,7 +284,7 @@ fn reasoned(
 fn no_reason(cx: &Ctx, atype: &str, token: &str, rule: &str) -> Answer {
     cx.log("blocked", atype, &format!("{rule}-no-reason"));
     Answer::Refuse(format!(
-        "\n\x1b[1mBLOCKED: {token} needs a REASON\x1b[0m: {token}=\"<at least two words, eight characters>\"\n"
+        "\nBLOCKED: {token} needs a REASON: {token}=\"<at least two words, eight characters>\"\n"
     ))
 }
 
@@ -320,7 +320,7 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
         if !early.ok() && !early.unbuilt() {
             cx.log("blocked", &format!("{atype}:{m}"), "glyph-not-due");
             return Err(Answer::Refuse(format!(
-                "\n\x1b[1mBLOCKED: {}\x1b[0m\nOwed glyph units wait for the hour and go out together; `make verify` names them and when they come due.\n\
+                "\nBLOCKED: {}\nOwed glyph units wait for the hour and go out together; `make verify` names them and when they come due.\n\
                  A check that must run now: GLYPH_DUE_OK=\"<why>\" in the dispatch prompt.\n",
                 early.out
             )));
@@ -432,7 +432,7 @@ pub fn prereq_refusal(atype: &str, problems: &str, git_dir: &Path) -> String {
     let items: Vec<String> = problems.lines().map(|l| format!("  - {l}")).collect();
     let listed = l7r_base::listed::capped_kept(&items, "  ", git_dir) + "\n";
     format!(
-        "\n\x1b[1mBLOCKED: this {atype} would spend its round on work that has not been verified.\x1b[0m\n\
+        "\nBLOCKED: this {atype} would spend its round on work that has not been verified.\n\
          A review round costs minutes; each item below costs seconds to fix (feature 240):\n\n{listed}\n\
          Deliberately reviewing a map left in this state? Put REVIEW_PREREQ_OK=\"<why>\" in the dispatch prompt.\n"
     )
@@ -512,7 +512,7 @@ fn rounds(cx: &Ctx, atype: &str, named: &[String], key: &str) -> Option<Answer> 
     let said = arb.split_once('\t').map_or(arb.as_str(), |(_, r)| r);
     cx.log("blocked", &format!("{atype}:{unit}"), "review-round-cap");
     Some(Answer::Refuse(format!(
-        "\n\x1b[1mBLOCKED: round {n} of {unit} for {atype} in this feature - the cap is two.\x1b[0m\n{said}\n"
+        "\nBLOCKED: round {n} of {unit} for {atype} in this feature - the cap is two.\n{said}\n"
     )))
 }
 

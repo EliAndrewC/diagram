@@ -218,7 +218,7 @@ pub(crate) fn verdict(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) 
 }
 
 fn bold(line: &str) -> String {
-    format!("\n\u{1b}[1mBLOCKED: {line}\u{1b}[0m\n")
+    format!("\nBLOCKED: {line}\n")
 }
 
 const TRAILER: &str = "(rust/guard/session/src/guards/agent_prefix_hooks.rs; feature 383 amendment 6; `make subagent-cache` measures it)";

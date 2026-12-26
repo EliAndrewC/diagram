@@ -273,11 +273,11 @@ else
   echo "  FAIL    the escaped-and-corrected wait did not record both entries"; FAIL=$((FAIL+1))
 fi
 check "an escaped wait with a bracketed pattern is untouched" ok 'until ! pgrep -f "[c]herryd" >/dev/null; do sleep 5; done  # POLL_OK: a daemon another session started'
-# 451 T170: an escaped wait with a literal pattern that names no make run is bracketed, and its notice (ESCAPED_BRACKET) says the
-# escape permits the wait but does not fix the pattern - rendered here so the message budget check holds that wording
+# 451 T170: an escaped wait with a literal pattern that names no make run is bracketed, and its notice (ESCAPED_BRACKET) says
+# what was done and why - rendered here so the message budget check holds that wording
 ESC_LIT='until ! pgrep -f "cherryd" >/dev/null; do sleep 5; done  # POLL_OK: a daemon another session started'
 rewritten "an escaped wait with a literal pattern is bracketed" "$ESC_LIT" '[c]herryd'
-o=$(run "$ESC_LIT" 2>/dev/null) && seen o -q "it does not fix the pattern" && { echo "  ok      ...and the notice says the escape does not fix the pattern"; PASS=$((PASS+1)); } || { echo "  FAIL    the escaped bracket's notice is missing"; FAIL=$((FAIL+1)); }
+o=$(run "$ESC_LIT" 2>/dev/null) && seen o -q "POLL_OK permitted this wait, and its process-match pattern was bracketed" && { echo "  ok      ...and the notice says the escaped wait was bracketed"; PASS=$((PASS+1)); } || { echo "  FAIL    the escaped bracket's notice is missing"; FAIL=$((FAIL+1)); }
 rewritten "two literal patterns are BOTH bracketed" 'pgrep -f "cherryd"; pgrep -f "resvg"' '[r]esvg'
 rewritten "...and the first of them too" 'pgrep -f "cherryd"; pgrep -f "resvg"' '[c]herryd'
 rewritten "two make-run waits are BOTH scoped" 'pgrep -f "make done"; pgrep -f "make quick"' 'l7r-gate.sh own-make quick'

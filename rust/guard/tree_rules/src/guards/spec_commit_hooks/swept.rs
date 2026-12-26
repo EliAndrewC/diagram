@@ -453,7 +453,7 @@ pub(crate) fn refusal(
         "would include another agent's uncommitted edits"
     };
     format!(
-        "\n\u{1b}[1mBLOCKED: this git {verb} {what}.\u{1b}[0m\n\
+        "\nBLOCKED: this git {verb} {what}.\n\
 {listed}\n\n{alone}\
 To {verb} as it stands: {TOKEN}=\"<reason, two words or more>\" in the command.\n"
     )

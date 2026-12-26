@@ -420,6 +420,8 @@ fn an_old_value_refuses_the_round_before_it_is_spent() {
         &o,
         "BLOCKED: feature 301-x still carries the OLD value"
     ));
+    // a raw color code means nothing to a model
+    assert!(!refused(&o, "\u{1b}"));
     assert_eq!(
         std::fs::read_to_string(round_file(&d, "301-x")).unwrap(),
         "1\n"

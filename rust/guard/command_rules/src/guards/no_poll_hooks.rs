@@ -346,7 +346,6 @@ fn file_wait(cx: &Ctx, ti: &Value) -> Vec<Answer> {
     if ceil.is_some() {
         said.push(CEILING);
     }
-    said.push("A wait on a process or a network call is still refused.");
     cx.rewrite(ceil.as_deref().or(proof.as_deref()), true, &said.join(" "))
 }
 
@@ -433,7 +432,7 @@ CRON_OK=\"<reason>\".\n"
 const BRACKETED: &str = "The process-match pattern was bracketed for you: a literal pattern finds the searching shell itself, so the \
 wait would never end.";
 const ESCAPED_BRACKET: &str = "POLL_OK permitted this wait, and its process-match pattern was bracketed for you: a literal pattern \
-finds the searching shell itself, so the loop would never end. The escape permits the wait; it does not fix the pattern.";
+finds the searching shell itself, so the loop would never end.";
 const ESCAPED_CEILING: &str = "POLL_OK permitted this wait, and a ceiling was added: past 90 minutes it prints WAIT TIMED OUT and \
 exits 4.";
 const SCOPED: &str = "A wait on a make run was scoped to this working tree (l7r-gate.sh own-make <target>): pgrep searches the whole \
@@ -442,8 +441,8 @@ const BACKGROUNDED: &str = "This file-watching wait was BACKGROUNDED for you (ru
 loop, arrives as a completion notification - spend the turn on the next thing.";
 const PROOF: &str = "A PROOF-OF-LIFE check was added to the loop: `writer-alive.sh <the file you are watching>` ends the wait when \
 nothing holds the file open and no live run names it; if it printed a line, the run is gone and the log is truncated, not finished.";
-const CEILING: &str = "A CEILING was added to the loop: past 90 minutes it prints WAIT TIMED OUT and exits 4, so a wait whose line \
-never comes still wakes you.";
+const CEILING: &str =
+    "A CEILING was added to the loop: past 90 minutes it prints WAIT TIMED OUT and exits 4.";
 
 mod leak;
 mod pace;

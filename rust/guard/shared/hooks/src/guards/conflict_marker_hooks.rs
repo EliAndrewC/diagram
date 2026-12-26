@@ -793,7 +793,7 @@ pub(crate) fn judge(event: &Event, session: &Session, base: &str) -> Vec<Answer>
     let files: Vec<String> = bad.iter().map(|p| format!("  {p}")).collect();
     let listed = capped(&files, "  ", "git diff HEAD --check");
     vec![Answer::Refuse(format!(
-        "\n\u{1b}[1mBLOCKED: this would stage or commit a file that still carries a merge conflict:\u{1b}[0m\n{listed}\n\n\
+        "\nBLOCKED: this would stage or commit a file that still carries a merge conflict:\n{listed}\n\n\
 Files are read before the command runs. Resolve, add and commit in three separate commands.\n\n\
 To keep a tracked file's markers, start one of its first 40 lines with `CONFLICT_MARKERS_OK: <reason>`, two words or more.\n\
 CONFLICT_MARKERS_OK=\"<reason>\" in the command, two words and eight characters or more, passes this command alone, for a\n\
