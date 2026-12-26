@@ -325,6 +325,13 @@
     "sets": "the minutes from which the part of a task that needs no compiler is filed as a documentation task of its own: make task-add refuses a filing whose DOCS_MINUTES= reaches it",
     "why": "A GUESS at the GM's \"tens of minutes or longer\" (2026-12-25): a shorter part stays with the builder that compiles the rest."
   },
+  "small-change-lines": {
+    "takes": "whole",
+    "default": "50",
+    "sets": "the code lines from which a change owes its plan review: under it, a section that says `**Small change.**` hands in with none (0: every change is reviewed)",
+    "why": "Under 50 lines 2% of 360 reviews found a serious fault and 5% an edge case, under the GM's bars of 5% and 20% (docs/records/measurements/2026-12-26/s1836-review-by-size/results.md).",
+    "place": "never moved: it was set from what the reviews found by size, and moves only on another such count"
+  },
   "filing-look-every": {
     "takes": "count",
     "place": "general",

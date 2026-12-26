@@ -120,3 +120,10 @@
   builder writes no answer to them, and the reviewer rules on each.
 - **Reopens**: a small change found to have hidden a fault, or to have mended what was not wrong, that an answer would have stopped; or
   work cut into pieces under the bound.
+
+## The three aims of a small change that no review reads (2026-12-26, S1836)
+
+- **Weighed**: the three let go with the review that ruled on them, or answered by the builder.
+- **Taken**: `aims_answered_unreviewed`. The GM asked for them of all work (S1783).
+- **Rejected**: let go: a diff does not show whether a complaint was right.
+- **Reopens**: the look of 2027-01-02 in `PLAN_REVIEWED_BEFORE_TICK`, where these answers are found to have stopped nothing.

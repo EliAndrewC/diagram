@@ -104,6 +104,10 @@ pub fn docs_apart_at(at: &Path) -> usize {
     common_of(at).map_or(10, |common| count(&common, DOCS_APART_MIN, 10))
 }
 
+// The code lines from which a change owes its plan review, 0 for every change: the tick's
+// `wording/small.rs` refuses on it.
+pub const SMALL_CHANGE_LINES: &str = "small-change-lines";
+
 // The number the knob `name` records, `unread` where the record does not read.
 #[must_use]
 pub fn number(common: &Path, name: &str, unread: f64) -> f64 {

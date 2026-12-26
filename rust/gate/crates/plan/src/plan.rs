@@ -321,19 +321,19 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     // the questions due before the work, of each member and of each task built inside the section
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-    if small.is_none() {
-        checklist.extend(
-            members
-                .iter()
-                .filter_map(|t| questions::refusal(&dir, t, None, false)),
-        );
-        checklist.extend(
-            inside::named(&section)
-                .iter()
-                .filter(|(_, t, _)| !members.contains(t))
-                .filter_map(|(_, t, _)| questions::refusal(&dir, t, Some(&lead), false)),
-        );
-    }
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
+    let ask = if small.is_none() {
+        questions::refusal
+    } else {
+        questions::aims_refusal
+    };
+    checklist.extend(members.iter().filter_map(|t| ask(&dir, t, None, false)));
+    checklist.extend(
+        inside::named(&section)
+            .iter()
+            .filter(|(_, t, _)| !members.contains(t))
+            .filter_map(|(_, t, _)| ask(&dir, t, Some(&lead), false)),
+    );
     let shown = members.join(", ");
     checklist.extend(checklist::refusal(&top, &dir, &section, &shown));
     let why = lint::decide_refusal(
@@ -639,13 +639,8 @@ pub fn approach_refusal(
     approach::refusal_of(spec_dir, root, task, host, part_a)
 }
 
-// Whether the work of the tree `root` is a small change ([`small`]), as its hand-in's own tick asks, that tree holding the work of the one
-// hand-in.
-// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-#[must_use]
-pub fn small_change(root: &Path) -> bool {
-    small::work(root).is_some()
-}
+// What the tick asks of a change's size: whether its hand-in is a small change, and the code lines of a tree's work and of one commit.
+pub use small::{commit_lines, small_change, tree_lines};
 
 // The plan's finished sections moved to plan-done.md; the task ids moved.
 #[must_use]
@@ -654,8 +649,9 @@ pub fn archive_finished(dir: &Path) -> Vec<String> {
 }
 
 // What the tick's wording check asks of a section, and of its filing checklist.
-pub use checklist::{answered as checklist_answered, beside_code, lands_code};
+pub use checklist::{answered as checklist_answered, beside_code, lands_code, says_small_change};
 pub use sections::wording_only as section_wording_only;
+pub use status::section_blocked;
 
 // What a push over `range` holds at the review tier in force, as the bypass record carries it ([`held_row`]): the push verb's own choice -
 // at `builder` [`task::push_held`]'s rows with their blocks, past it the tier review's rows for the lane's `batch`

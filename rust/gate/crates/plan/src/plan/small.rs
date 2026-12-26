@@ -12,6 +12,7 @@
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
 
 use std::path::Path;
+use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -65,8 +66,8 @@ fn test_blocks(text: &str) -> Vec<(usize, usize)> {
 fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> usize {
     let (mut added, mut removed) = (0, 0);
     let (mut path, mut counts, mut blocks) = (String::new(), false, Vec::new());
-    // what the open hunk still holds of the old side and the new, and whether it stands in a test block
-    let (mut old, mut new, mut tested) = (0_usize, 0_usize, false);
+    // what the open hunk still holds of the old side and the new, and the new file's line it stands at
+    let (mut old, mut new, mut at) = (0_usize, 0_usize, 0_usize);
     for line in diff.lines() {
         if old + new > 0 {
             let side = match line.as_bytes().first() {
@@ -75,12 +76,15 @@ fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> usize {
                 _ => continue,
             };
             *side.0 = side.0.saturating_sub(1);
+            // a line taken out stands where its hunk does, an added one on its own line of the new file, since one hunk can hold a new
+            // file's code and its tests
+            let tested = blocks.iter().any(|(a, b)| (*a..=*b).contains(&at));
             *side.1 += usize::from(counts && !tested && is_code(&path, &line[1..]));
+            at += usize::from(line.starts_with('+'));
         } else if let Some(hunk) = HUNK.captures(line).ok().flatten() {
             let of = |n: usize| hunk.get(n).map_or(1, |m| m.as_str().parse().unwrap_or(1));
             (old, new) = (of(1), of(3));
-            let at = of(2);
-            tested = blocks.iter().any(|(a, b)| (*a..=*b).contains(&at));
+            at = of(2);
         } else if let Some(name) = line
             .strip_prefix("--- a/")
             .or_else(|| line.strip_prefix("+++ b/"))
@@ -97,15 +101,32 @@ fn counted(diff: &str, read: &dyn Fn(&str) -> String) -> usize {
     added.max(removed)
 }
 
-// The work of the tree `root` against its HEAD, where it is a small change: a builder commits nothing before the hand-in, so that is its
-// whole work. A file git does not track yet is in it, written out as all added.
-pub(super) fn work(root: &Path) -> Option<Small> {
+// What git prints for `words`, None where it failed: read as "", a failure would be a change of no lines.
+fn printed(root: &Path, words: &[&str]) -> Option<String> {
+    let done = l7r_gate_core::spawn::output(Command::new("git").arg("-C").arg(root).args(words));
+    let done = done.ok().filter(|o| o.status.success())?;
+    Some(String::from_utf8_lossy(&done.stdout).into_owned())
+}
+
+// The diff [`counted`] reads, `specs/` apart: of `revs`, or of the tree against the one named.
+fn diff_of(root: &Path, revs: &[&str]) -> Option<String> {
+    let args = "-c core.quotepath=off diff --no-ext-diff --no-color --no-renames --src-prefix=a/ --dst-prefix=b/ -U0";
+    let words: Vec<&str> = args
+        .split(' ')
+        .chain(revs.iter().copied())
+        .chain(["--", ".", ":(exclude)specs"])
+        .collect();
+    printed(root, &words)
+}
+
+// The whole work of the tree `root` against its HEAD and its code lines, None where git gives no diff. A file git does not track yet is in
+// it, written out as all added.
+fn whole(root: &Path) -> Option<Small> {
     let read = |path: &str| {
         let bytes = std::fs::read(root.join(path)).unwrap_or_default();
         String::from_utf8_lossy(&bytes).into_owned()
     };
-    let args = "-c core.quotepath=off diff --no-ext-diff --no-color --no-renames --src-prefix=a/ --dst-prefix=b/ -U0 HEAD -- . :(exclude)specs";
-    let mut diff = git_text(root, &args.split(' ').collect::<Vec<_>>());
+    let mut diff = diff_of(root, &["HEAD"])?;
     for path in l7r_base::untracked::under(root, &[]) {
         if path.starts_with("specs/") {
             continue;
@@ -116,7 +137,35 @@ pub(super) fn work(root: &Path) -> Option<Small> {
         diff += &format!("--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{n} @@\n{body}");
     }
     let lines = counted(&diff, &read);
-    (1..UNDER).contains(&lines).then_some(Small { lines, diff })
+    Some(Small { lines, diff })
+}
+
+// The code lines of the tree `root`'s work, None where git gives no diff.
+#[must_use]
+pub fn tree_lines(root: &Path) -> Option<usize> {
+    whole(root).map(|w| w.lines)
+}
+
+// The code lines of the commit `sha` against its first parent, None where git gives no diff.
+#[must_use]
+pub fn commit_lines(root: &Path, sha: &str) -> Option<usize> {
+    let read = |path: &str| git_text(root, &["show", &format!("{sha}:{path}")]);
+    let diff = diff_of(root, &[&format!("{sha}^"), sha])?;
+    Some(counted(&diff, &read))
+}
+
+// The work of the tree `root` against its HEAD, where it is a small change: a builder commits nothing before the hand-in, so that is its
+// whole work.
+pub(super) fn work(root: &Path) -> Option<Small> {
+    whole(root).filter(|w| (1..UNDER).contains(&w.lines))
+}
+
+// Whether the work of the tree `root` is a small change, as its hand-in's own tick asks, that tree holding the work of the one
+// hand-in.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+#[must_use]
+pub fn small_change(root: &Path) -> bool {
+    work(root).is_some()
 }
 
 // [`work`] of a tree of the builders' pool: the coordinator's holds several tasks' work, so its size says nothing of one of them.

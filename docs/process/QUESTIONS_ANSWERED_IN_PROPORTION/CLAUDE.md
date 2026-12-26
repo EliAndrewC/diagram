@@ -17,6 +17,8 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   list, the aim's included. The tree's diff decides, at `make decide` and again at the hand-in, which asks for them all where the change
   grew. The plan review is given the diff, and rules on the three aims by name from it and the task's line. A tick by hand has no such
   diff and asks.
+- `aims_answered_unreviewed`: such a change whose section says `**Small change.**` has no plan review
+  (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`), so its builder answers the aim's three, asked at `make decide` and at the hand-in;
 - `attached_at_filing`: `make task-add` writes the questions of each of a task's types into its file: the title of each question that the
   list's table and its lighter way ask of the sort of work `SORT=` names, over a place for the answer. `SORT="changed"` serves every list
   that has that sort; `SORT="Hook: new, Rule text: changed"` says whose each is; `SORT="changed: 4 6"` names the questions a change

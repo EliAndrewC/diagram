@@ -1,57 +1,3 @@
-## A tick's and a push's scope under review-tier builder: every ticked section, or what each task lands (2026-12-09, 477 T311, T317)
-
-- **Weighed**: 451 T84's scope, every ticked task's section and every block outside a section, against a tick answering for
-  its own section and what it cites, and a push for what it lands and what it changes.
-- **Rejected**: 451 T84's scope: other builders' sections, written in parallel, staled it, so check-2132 refused 477 T308's
-  tick on 3 blocks though T308's own section was CLEAR in round 1 (477 T311), and every push of a busy feature was held on
-  blocks no landing task touched, 477's plan.md 33 KB (477 T317).
-- **Taken**: `tick_scope` and `push_scope`, the rest named and left to `make plan-delta`. The narrowing of
-  451 T84's scope was ruled LEGITIMATE by the plan review of T311 (its `T311-scope` in 477's `plan-review.json`), and T317's
-  (`T317-D1`) no narrowing beyond the task's line.
-- **Reopens**: a shared block's narrowing that lands because no tick cites it and no push changes it.
-
-## The builder-stop hold and the deferral form: in this decision, or not (2026-12-12, 483 T40)
-
-- **Weighed**: keeping here the two rows 481 T16 sorted beside this decision's (the builder-stop guard, 451 T84; `make
-  decide`'s deferral form, 451 T17), against leaving them out.
-- **Rejected**: keeping them: neither refuses a tick or a push, and neither cites this decision; one is a builder stopping
-  ready to land, the other a found defect filed.
-- **Taken**: `other_holds`; their own home filed as 483 T42.
-- **Reopens**: a change to the gate that one of them must follow.
-
-## A procedure task's plan review: its close-out record, or a CLEAR verdict (2026-12-12, 485 T04)
-
-- **Weighed**: judging a task whose procedure replaces the plan review (485 plan D2, D5) on a CLEAR verdict of its section, as
-  every task is, against judging it on the close-out record `make procedure-close` writes into `plan-review.json`; and
-  holding it there at the builder's stop or the hand-in, against at the tick, the push and the landing's first pass alone.
-- **Rejected**: a CLEAR verdict: such a task writes no plan section and asks no `make decide`, so the plan review would hold
-  every one of its ticks on a stub nobody reviews.
-- **Rejected**: a hold at the builder's stop or the hand-in: the close-out's process-format runs and claims triage are dispatches the
-  session makes after the hand-in, which a builder may not make, so the hold would wait on what cannot yet run (485 plan D5,
-  citing 483 T36's line).
-- **Taken**: the close-out row in `tick_held`, `push_held` and `reviewer_records`, as why.md's procedure-task bullet gives it.
-- **Reopens**: a narrowing landed in a procedure task whose close-out passed, its plan never reviewed.
-
-## The push past review-tier builder at staged-to-develop: owes nothing, or the correctness tier's review (2026-12-13, 483 T55)
-
-- **Weighed**: the push at `staged-to-develop` owing nothing, as every tier but `develop-to-main` did (464 T09's rows), against
-  it owing the review of the correctness tier's snapshot that moved `develop` to the batch's tip.
-- **Rejected**: owing nothing: once 483 T55 had the correctness tier ask each snapshot's review before it moves `develop`, a
-  move made round that ask would reach `main` read by no review (483 T55's plan section, the push's refusal).
-- **Taken**: `builder_tier`'s rows at `staged-to-develop`, the reason in why.md (commit dbcdfc1dca, its test
-  `at_staged_to_develop_the_push_owes_the_review_of_the_snapshot_that_moved_develop`).
-- **Reopens**: a change on `develop` that reaches `main` read by no review at `staged-to-develop`.
-
-## A close-out refused on its scope: no waiver, or a round arbiter's accept (2026-12-15, 485 T31)
-
-- **Weighed**: `make procedure-close` taking no waiver, as `reviewer_records` has no escape, against a round arbiter's accept
-  naming the task waiving the scope refusals of the files its ruling names by path.
-- **Rejected**: no waiver: 485 T24's close-out stayed refused after the arbiter accepted it (`ask:t24-procedure-close`), so a
-  binding ruling could not be recorded (485 T31's line).
-- **Taken**: `RULED=<trigger>` in `reviewer_records`, the reason in why.md; the row records `ruled` and `waived` (commit
-  1293bd3e5e).
-- **Reopens**: a scope waived on a file its ruling does not name by path, or `RULED=` taken where no arbiter was asked.
-
 ## A close-out's format verdict from the round arbiter: its accept alone, or any ruling (2026-12-15, 485 T29)
 
 - **Weighed**: the close-out's scope read against the branch's tip, against the point where the task's branch left it.
@@ -255,3 +201,16 @@
 - **Taken**: `recorded_again_one_round`: the round's row carries the agent id of the running review, read from its plan hold, and
   the digest. Where no hold names one review alone (its agent ended, two at once), the verdict is a round, as before.
 - **Reopens**: a review refused by the cap for a round that no separate review made, or a section reviewed past the cap uncounted.
+
+## A small change's plan review (2026-12-26, S1836)
+
+- **Weighed**: every code change reviewed, against none under a number of code lines, that number set by how often a review finds something. The
+  GM set the bars on 2026-12-26: serious faults in 5% of reviews keep it, edge cases alone in 20%.
+- **Taken**: `small_change_unreviewed`, at 50 lines. Under it 2% of 360 reviews found something serious and 5% an edge case
+  (`docs/records/measurements/2026-12-26/s1836-review-by-size/results.md`).
+- **Rejected**: 100 lines. From 50 to 99 the counts are 3% and 10%, but a change grows after a block: with blocked and edited changes taken
+  at half their size that band has 7% serious.
+- **Rejected**: a sort of code kept under review whatever its size. Under 50 lines, guards, the runner, git and landing code stand at 2% and 6%.
+- **Rejected**: the rule as 494 T14 left it, no kind of task let off: that measurement had no split by size.
+- **Reopens**: the look of 2027-01-02, a `date` trigger: the changes landed with the line are read for what later turned out wrong. A serious
+  fault in 5% of them, or an edge case in 20%, puts the review back. The date is taken out once it is done.

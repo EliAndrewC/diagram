@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use l7r_text::builder_pool::{write as write_pool, Tree};
 
 use super::super::tests::{feature_at, git, repo, run};
-use super::{counted, tasks, test_blocks, work, UNDER};
+use super::{commit_lines, counted, tasks, test_blocks, tree_lines, work, UNDER};
 
 // `n` lines of code.
 fn code(n: usize) -> String {
@@ -61,7 +61,7 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
         ),
         1
     );
-    assert_eq!(of("scripts/a.sh", "@@ -0,0 +1,2 @@\n+# why\n+run\n"), 1);
+    assert_eq!(of("scripts/a.sh", "@@ -0,0 +1,2 @@\n+run\n+# why\n"), 1);
     for free in [
         "docs/a.md",
         "rust/a/tests.rs",
@@ -70,6 +70,9 @@ fn the_code_lines_alone_are_counted_the_added_or_the_removed() {
     ] {
         assert_eq!(of(free, "@@ -0,0 +1 @@\n+a();\n"), 0, "{free}");
     }
+    // a new file whole in one hunk: its code counts and its test block does not
+    let whole: String = text.lines().map(|l| format!("+{l}\n")).collect();
+    assert_eq!(of("rust/a.rs", &format!("@@ -0,0 +1,8 @@\n{whole}")), 4);
     let gone = "--- a/rust/b.rs\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-a();\n-b();\n";
     assert_eq!(counted(gone, &|_| String::new()), 2);
 }
@@ -99,6 +102,25 @@ fn a_change_is_small_from_one_code_line_to_nine() {
     put(&root, "rust/a.rs", &code(22));
     assert_eq!(lines(&root), None);
     assert!(tasks(&root).is_empty());
+}
+
+// Would catch: a commit counted with the ones beside it, and a tree or a commit git gives no diff of read as a change of no lines.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn a_commit_is_counted_by_itself_and_one_not_there_is_no_count() {
+    let (root, _dir) = held("## T05 the bath\n");
+    for (rel, lines) in [("rust/b.rs", 4), ("rust/c.rs", 7)] {
+        put(&root, rel, &code(lines));
+        assert_eq!(tree_lines(&root), Some(lines));
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", rel]);
+        assert_eq!(commit_lines(&root, "HEAD"), Some(lines));
+    }
+    assert_eq!(tree_lines(&root), Some(0));
+    assert_eq!(commit_lines(&root, "0123456789abcdef"), None);
+    assert_eq!(tree_lines(&root.join("rust/none")), None);
 }
 
 const LIST: &str = "### T05 Questions: Measurement, quick count (docs/process/question-lists/measurements.md)\n\n1. **What will be decided from it?**\n   - **Answer**: <what>\n";

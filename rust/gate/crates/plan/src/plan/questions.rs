@@ -26,8 +26,8 @@ use l7r_records::features::lookup::{features, At, Which};
 use l7r_records::features::task_file::listed;
 
 mod answers;
-pub use answers::refusal;
 pub(super) use answers::with_later;
+pub use answers::{aims_refusal, refusal};
 
 // A list's lighter way for small work: its name, the questions it asks, and whether it asks those the change touches as well, which its
 // filing names.

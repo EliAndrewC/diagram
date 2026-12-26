@@ -8,6 +8,8 @@
 //
 // A task with a filing checklist is asked the same way: the checklist stands in place of the plan review for work that lands no code (the
 // plan gate's `checklist_answered`), so a change to code (`lands_code`) refuses its hand-in and its tick.
+//
+// A task whose section says `**Small change.**` owes none either, and its hand-in and its tick count its code lines ([`small`]).
 
 use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
@@ -19,6 +21,8 @@ use serde_json::Value;
 use crate::re;
 use crate::tick::Raise;
 use crate::{common_text, git, read_strict};
+
+mod small;
 
 const WORDING: &str = "**Wording only.**";
 
@@ -105,8 +109,8 @@ fn checklist_free(path: &str) -> bool {
     !l7r_gate_plan::plan::lands_code(path)
 }
 
-// Every file that a commit since `since` changed and `free` does not let through. Merges are skipped, since main's work is not the task's.
-fn changed_in_what_runs(root: &Path, since: &str, free: Free) -> Vec<String> {
+// The commits since `since`, the newest first. Merges are skipped, since main's work is not the task's.
+fn since_start(root: &Path, since: &str) -> Vec<String> {
     let (_, revs) = git(
         root,
         &[
@@ -116,8 +120,10 @@ fn changed_in_what_runs(root: &Path, since: &str, free: Free) -> Vec<String> {
             "HEAD",
         ],
     );
-    let revs = text_of(&revs);
-    changed_beyond_wording(root, &l7r_text::py_text::split(&revs), free)
+    l7r_text::py_text::split(&text_of(&revs))
+        .iter()
+        .map(|c| (*c).to_owned())
+        .collect()
 }
 
 // The commit of each of the task's own hand-ins, in the log's order; none where no line names it. They are the `done` lines of the pool's
@@ -204,12 +210,24 @@ fn asked(
     changed: Option<&[String]>,
     then: &str,
 ) -> Raise<String> {
+    let small = section.filter(|s| l7r_gate_plan::plan::says_small_change(s));
+    if let Some(section) = small {
+        let held = small::blocked(spec_dir, task, section, then);
+        if held.is_some() || changed.is_some() {
+            return Ok(held
+                .or_else(|| small::tree_over(root, task, then))
+                .unwrap_or_default());
+        }
+    }
     let wording = section.is_some_and(l7r_gate_plan::plan::section_wording_only);
-    if !wording && !section.is_some_and(l7r_gate_plan::plan::checklist_answered) {
+    let checklist = section.is_some_and(l7r_gate_plan::plan::checklist_answered);
+    if small.is_none() && !wording && !checklist {
         return Ok(String::new());
     }
     let (free, says): (Free, &str) = if wording {
         (wording_free, "section says wording only")
+    } else if small.is_some() {
+        (checklist_free, "section says small change")
     } else {
         (checklist_free, "filing checklist says no code")
     };
@@ -238,12 +256,14 @@ fn asked(
     // its own hand-ins' commits where the pool's log names any, else the commits since its start: a task the session built in its own tree
     // has no `done` line
     let key = l7r_text::names::key_of(&name);
-    let own = own_hand_ins(Path::new(&common_text(root)?), &key, task);
-    let files = if own.is_empty() {
-        changed_in_what_runs(root, &l7r_text::pyjson::py_str(&since), free)
-    } else {
-        changed_beyond_wording(root, &own, free)
-    };
+    let mut revs = own_hand_ins(Path::new(&common_text(root)?), &key, task);
+    if revs.is_empty() {
+        revs = since_start(root, &l7r_text::pyjson::py_str(&since));
+    }
+    if small.is_some() {
+        return Ok(small::commits_over(root, task, &revs, then).unwrap_or_default());
+    }
+    let files = changed_beyond_wording(root, &revs, free);
     Ok(files.first().map_or(String::new(), off))
 }
 

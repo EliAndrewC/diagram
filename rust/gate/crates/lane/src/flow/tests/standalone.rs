@@ -187,6 +187,34 @@ fn a_small_change_is_handed_in_with_its_questions_unanswered() {
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
+// Would catch: a change under the setting `small-change-lines` whose section says small change held for a plan review, or let through at
+// under ten lines with its three aims answered by nobody.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
+#[test]
+fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
+    let w = World::new("flow-standalone-unreviewed");
+    let was = filed(&w);
+    let aims = |said: &str| {
+        let line = "**Small change.** One bound is mended.";
+        format!("{OWN}\n{line}\n\n### S2 Questions: Aim, any work (docs/process/question-lists/aim.md)\n\n3. **Does it hide the fault?**\n   - **Answer**: {said}\n")
+    };
+    let msg = "S2: the flow's work\n\nDecisions: none";
+    put(&w.tree, WORK, &LARGE.repeat(9));
+    put(&w.tree, OPEN, &aims("<what>"));
+    let said = hand_in_as(&w, msg);
+    let why = "no plan review rules on its three aims";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    put(&w.tree, OPEN, &aims("No, `docs/a.md` shows it."));
+    put(&w.tree, WORK, &LARGE.repeat(50));
+    let said = hand_in_as(&w, msg);
+    let why = "changes 50 code lines and only one under 50";
+    assert!(said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(w.tip(STAGING), was);
+    put(&w.tree, WORK, &LARGE.repeat(49));
+    handed(&hand_in_as(&w, msg));
+    assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
+}
+
 // Would catch: a ruling recorded on S2 while its builder writes its plan section stopping the hand-in, or either one lost.
 #[test]
 fn a_ruling_filed_on_a_task_being_worked_is_handed_in_with_its_plan() {

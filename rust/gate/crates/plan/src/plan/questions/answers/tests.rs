@@ -6,7 +6,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::super::tests::block;
 use super::super::{AFTER, AFTER_PROMPT, ANSWER, COST_PROMPT, PROMPT, TRIAL_PROMPT};
-use super::{fault, refusal, with_later};
+use super::{aims_refusal, fault, refusal, with_later};
 
 const SAW: &str = "the test `lane::x` holds it";
 const NOTE: &str = "cheap look settled it: yes; changed what was done: no";
@@ -281,4 +281,30 @@ fn the_later_places_are_put_back_and_no_other() {
     assert_eq!(back.replacen("the test `y`", SAW, 1), was);
     // a list the review never read is left whole
     assert_eq!(with_later("x\n", &changed), changed);
+}
+
+// Would catch: a small change that no review reads let through with its aims open, asked another list too, or asked them where its section
+// does not say small change and the reviewer rules on them.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
+#[test]
+fn a_small_change_with_no_review_still_owes_its_three_aims() {
+    let (_dir, home) = home("answers-aims");
+    let lists = block("Aim", &[]) + &block("Hook", &["new"]);
+    let line = "\n**Small change.** One bound is mended.\n";
+    let ask = |text: &str, done: bool| {
+        put(&home, "S7", "Aim, Hook", text);
+        aims_refusal(&home, "S7", None, done)
+    };
+    assert_eq!(ask(&lists, true), None);
+    for done in [false, true] {
+        let said = ask(&format!("{line}{lists}"), done).unwrap();
+        let why = "no plan review rules on its three aims";
+        assert!(said.contains(why), "{said}");
+        assert!(said.contains("Aim: 1, 2, 3 not answered"), "{said}");
+        assert!(!said.contains("Hook"), "{said}");
+    }
+    let answered = block("Aim", &[]).replace(PROMPT, SAW) + &block("Hook", &["new"]);
+    assert_eq!(ask(&format!("{line}{answered}"), true), None);
+    let gone = ask(line, true).unwrap();
+    assert!(gone.contains("Aim: not in S7's section"), "{gone}");
 }

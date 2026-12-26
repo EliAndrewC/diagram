@@ -957,5 +957,16 @@ pub(super) fn section_clear(review: &Value, section: &str, history: Option<&Hist
         })
 }
 
+// Whether the last verdict on any block of `section`, of the feature's directory `dir`, ruled it BLOCKED, whatever its text says now.
+#[must_use]
+pub fn section_blocked(dir: &Path, section: &str) -> bool {
+    let review = super::once::record(dir);
+    let have = reviewed_blocks(&review);
+    blocks(section)
+        .iter()
+        .filter_map(|(k, ..)| have.get(k))
+        .any(|entry| text_of(entry, "verdict") == Some("BLOCKED"))
+}
+
 #[cfg(test)]
 mod tests;

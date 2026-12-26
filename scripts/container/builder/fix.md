@@ -27,6 +27,12 @@ A CHANGE UNDER TEN CODE LINES (tests, comments and blank lines not counted) is m
 and why (S1839). `make decide` reads the tree's diff and asks it no question answers, no labels and no Approach items; delete those stubs.
 The review reads the diff; the report is three lines. Grown to ten or more, it is asked them all at the hand-in.
 
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
+A CHANGE UNDER 50 CODE LINES (the setting `small-change-lines`, counted the same way) OWES NO PLAN REVIEW (S1836): write `**Small change.**
+<what changes and why>` on a line of its own in the section, answer the three Aim questions at whatever size, run `make decide`
+and send nothing to review. From ten lines on the other answers are owed as ever. The hand-in counts the diff: at 50 it refuses, and
+you take the line out and send the section. A section once ruled BLOCKED still needs its CLEAR.
+
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.one_case_says_why -->

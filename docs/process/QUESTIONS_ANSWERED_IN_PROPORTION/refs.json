@@ -71,11 +71,11 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
-      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -127,6 +127,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
@@ -136,6 +140,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/small.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
@@ -156,6 +164,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/questions.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
@@ -287,6 +299,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S1816"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+      "name": "S1836"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
@@ -524,11 +540,19 @@
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",
@@ -572,6 +596,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
@@ -581,6 +609,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
@@ -653,6 +685,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
+    },
+    {
+      "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",

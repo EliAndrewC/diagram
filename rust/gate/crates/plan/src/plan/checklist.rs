@@ -50,6 +50,7 @@ const GIVEN: [&str; 3] = ["FIGURES", "POPULATION", "BEFORE"];
 static HEADING: LazyLock<Regex> = LazyLock::new(|| {
     re(r"(?m)^#{3,4}\s+[ST]\d+[a-z]?(?:,\s*[ST]\d+[a-z]?)*\s+Filing checklist\b.*$")
 });
+static SMALL: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^\*\*Small change\.\*\*[ \t]+[^\s<]"));
 static NEXT_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{2,4}\s"));
 // Where an answer ends inside its checklist: the next item, or an HTML comment on a line of its own. No heading stands between a section
 // and the archive markers a tick leaves on its tail (`<!-- plan-archive: T58 to T58 moved ... -->`), so without this the last answer would
@@ -111,15 +112,26 @@ pub fn lands_code(path: &str) -> bool {
     path != LOG && !NO_CODE.is_match(path).unwrap_or(false)
 }
 
-// Is `section` one no plan review is owed for: wording alone, or its filing checklist answered?
+// Does `section` say, on a line of its own, that its task is a small change? The words after it say what changes and why. The hand-in and
+// the tick count the lines (`rust/gate/crates/task_tick/src/wording/small.rs`), since only the finished diff says how small it is.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`
+#[must_use]
+pub fn says_small_change(section: &str) -> bool {
+    SMALL.is_match(section).unwrap_or(false)
+}
+
+// Is `section` one no plan review is owed for: wording alone, a small change, or its filing checklist answered?
 pub(super) fn unreviewed(section: &str) -> bool {
-    wording_only(section) || answered(section)
+    wording_only(section) || says_small_change(section) || answered(section)
 }
 
 // What `make decide` says of `shown`'s `section` where no plan review is owed for it, or None.
 pub(super) fn said(section: &str, shown: &str) -> Option<String> {
     if wording_only(section) {
         return Some(format!("decide: {shown}'s section is wording only - no plan review is owed and no bundle is built; `make tick` checks its commits against it"));
+    }
+    if says_small_change(section) {
+        return Some(format!("decide: {shown}'s section says small change - no plan review is owed and no bundle is built; the hand-in and `make tick` count its code lines and refuse it from `small-change-lines` on (make tiers), where the review is owed"));
     }
     answered(section).then(|| format!("decide: {shown}'s filing checklist stands in place of the plan review - none is owed and no bundle is built; the hand-in and `make tick` refuse it if the work lands code"))
 }

@@ -290,6 +290,41 @@ fn filed_with(dir: &Path, task: &str) -> String {
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
 #[must_use]
 pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option<String> {
+    let whys = unanswered(dir, task, host, done, None);
+    if whys.is_empty() {
+        return None;
+    }
+    let when = if done { "" } else { " due before the work" };
+    let bound = super::super::small::UNDER;
+    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them: make it first, then ask again", whys.join("; "), an_answer()))
+}
+
+// What a change under ten code lines still owes of `task`'s questions, or None. The plan review rules on its three aims, so where its
+// section says small change and no review will read it, the builder answers them; no other list is asked.
+// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
+#[must_use]
+pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option<String> {
+    let whys = unanswered(dir, task, host, done, Some(AIM.of));
+    if whys.is_empty() {
+        return None;
+    }
+    Some(format!("{task}'s section says small change, so no plan review rules on its three aims and its builder answers them - {}. {}", whys.join("; "), an_answer()))
+}
+
+// How an answer is written, said after what is missing.
+fn an_answer() -> String {
+    format!("An answer names what was seen: a test, a log, a path, a decision's id; `not settled: <what is missing>` is one too ({RULES}; `make plan-section` prints what settles each)")
+}
+
+// What stands unanswered of `task`'s lists, as [`refusal`] asks it: of every list, or of the list `only` alone where its section says small
+// change, and nothing where it does not.
+fn unanswered(
+    dir: &Path,
+    task: &str,
+    host: Option<&str>,
+    done: bool,
+    only: Option<&str>,
+) -> Vec<String> {
     let open = task_sections(&once::text(&dir.join("plan.md")));
     let own = open.get(task).map_or("", String::as_str);
     let archived;
@@ -303,9 +338,16 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
             }
         },
     };
+    if only.is_some() && !super::super::checklist::says_small_change(section) {
+        return Vec::new();
+    }
+    let within = |of: &str| only.is_none_or(|o| o.eq_ignore_ascii_case(of));
     let whose = host.map(|_| task);
     let blocks = read(section);
-    let here: Vec<&Block> = blocks.iter().filter(|b| b.whose == whose).collect();
+    let here: Vec<&Block> = blocks
+        .iter()
+        .filter(|b| b.whose == whose && within(b.of))
+        .collect();
     let mut whys: Vec<String> = here
         .iter()
         .map(|b| judged(section, b, task, done))
@@ -313,7 +355,7 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     whys.retain(|w| !w.is_empty());
     let header = filed_with(dir, task);
     let in_own = read(own);
-    for list in every() {
+    for list in every().filter(|l| within(l.of)) {
         let owed = has(&header, list.of) || in_own.iter().any(|b| b.of == list.of);
         let there = here.iter().any(|b| b.of.eq_ignore_ascii_case(list.of));
         // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first
@@ -326,12 +368,7 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
             ));
         }
     }
-    if whys.is_empty() {
-        return None;
-    }
-    let when = if done { "" } else { " due before the work" };
-    let bound = super::super::small::UNDER;
-    Some(format!("{task}'s questions{when} are not all answered - {}. An answer names what was seen: a test, a log, a path, a decision's id; `not settled: <what is missing>` is one too ({RULES}; `make plan-section` prints what settles each). A change under {bound} code lines owes none of them: make it first, then ask again", whys.join("; ")))
+    whys
 }
 
 // What no plan review reads, as `now` holds it, put back as `was` has it: the answers due after the work, the trial's notes and what a list

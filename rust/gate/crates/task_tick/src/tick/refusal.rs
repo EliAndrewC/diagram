@@ -586,11 +586,14 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
         // every answer, at every review tier and of a procedure's task too: nobody is left to answer once its hand-in is made. A build
         // half's hand-in is asked none, since its closing half hands the task in
-        if small || (ask.section == Section::Closing && !procedure) {
+        // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
+        if ask.section == Section::Closing && !procedure {
             String::new()
         } else {
+            use l7r_gate_plan::plan::questions::{aims_refusal, refusal};
             let inside = host.as_ref().map(|h| h.task.as_str());
-            l7r_gate_plan::plan::questions::refusal(dir, task, inside, true).unwrap_or_default()
+            let of = if small { aims_refusal } else { refusal };
+            of(dir, task, inside, true).unwrap_or_default()
         },
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,

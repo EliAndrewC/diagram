@@ -3,7 +3,9 @@
 
 use std::path::{Path, PathBuf};
 
-use super::super::checklist::{answered, as_filed, builders, carries, lands_code};
+use super::super::checklist::{
+    answered, as_filed, builders, carries, lands_code, says_small_change,
+};
 use super::super::status::owed_for;
 use super::super::task::task_refusal;
 use super::{feature_at, git, repo, run};
@@ -258,4 +260,28 @@ fn a_checklist_ends_at_the_next_heading() {
 #[test]
 fn a_directory_outside_a_repository_is_no_builder_s_tree() {
     assert!(!builders(Path::new("/proc")));
+}
+
+// Would catch a section that says small change still sent to review or held at the stop, or the words inside a sentence, with nothing
+// after them or with the template's prompt taken for the line.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed.
+#[test]
+fn a_section_that_says_small_change_owes_no_plan_review() {
+    let section = "## T01 - a bound\n\n- **Approach**: one bound.\n\n**Small change.** The bound is one too low.\n";
+    let (root, dir) = committed(section);
+    put(&root, "rust/a.rs");
+    let said = run(&root, &["decide", "375", "T01"]);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let words = "T01's section says small change - no plan review is owed";
+    assert!(said.stdout.contains(words), "{}", said.stdout);
+    l7r_records::features::testkit::review(&dir, "{}");
+    assert_eq!(task_refusal(&root, "375", "T01"), "");
+    assert_eq!(owed_for(&dir, &["T01"]), None);
+    for none in [
+        "a line `**Small change.** One` in a sentence",
+        "**Small change.**\n",
+        "**Small change.** <what changes and why>\n",
+    ] {
+        assert!(!says_small_change(none), "{none}");
+    }
 }
