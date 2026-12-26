@@ -122,7 +122,7 @@ fn an_unreadable_entry_is_kept_and_an_empty_profile_takes_nothing() {
 
 #[test]
 fn names_read_as_crates_and_kinds() {
-    assert_eq!(crate_of("l7r_mode_a-07byo"), "l7r_mode_a");
+    assert_eq!(crate_of("l7r_building_maps-07byo"), "l7r_building_maps");
     assert_eq!(crate_of("plain"), "plain");
     let (base, _c) = world();
     let fp = base.join("fp");

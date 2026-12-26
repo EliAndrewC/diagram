@@ -30,7 +30,7 @@
       "why": "the rest are how a run serves, links back, reports a refusal and reads its options, where nothing it was drawn from changed"
     },
     {
-      "tests": "rust/mode_a/src/reads.rs",
+      "tests": "rust/building_maps/src/reads.rs",
       "why": "the list of reads itself, which the cache's tests hold to the rules"
     }
   ]

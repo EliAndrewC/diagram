@@ -96,8 +96,8 @@ fn aho(gate_aho: Entry) -> Vec<Pkg> {
         ),
         // a root outside the gate's family is not judged
         (
-            "mode_a",
-            Some("rust/mode_a"),
+            "building_maps",
+            Some("rust/building_maps"),
             false,
             &[],
             vec![("aho", Value::Null, false, false, &[][..], Value::Null, true)],

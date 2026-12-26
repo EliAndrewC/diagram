@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "stall_width, veranda_depths and lodging_entrances of rust/mode_a/src/audit/registry.rs; rust/mode_a/src/compound/ refuses a granary in the household's court"
+      "what": "stall_width, veranda_depths and lodging_entrances of rust/building_maps/src/audit/registry.rs; rust/building_maps/src/compound/ refuses a granary in the household's court"
     },
     {
       "kind": "reviewer",

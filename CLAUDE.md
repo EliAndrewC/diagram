@@ -103,7 +103,7 @@ Full text: `docs/process/efficiency-tooling.md` ("Verification and iteration, fr
 
 - Everything runs through `make` (each target's `##` line says what it takes; `scripts/make/CLAUDE.md` says which file holds it): `make quick` while iterating,
   `make done` once at the end, backgrounded, never polled; `make done` reports every failure together - fix them all, re-run once.
-  A green check covers the map code (`rust/mode_a/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`,
+  A green check covers the map code (`rust/building_maps/`, `rust/phases/`) only while `make switches` shows `map-work` at `on`,
   but for the hamlet seeds `make done` rolls through `rust/phases/`.
 - An output may differ from what it replaces so long as everything works and the research claims hold - no change is held
   to its bytes, and speed work may always change maps.
@@ -153,7 +153,7 @@ names, since no test sees a folder that such a list misses.
 - `pool/` - the live maps, each its spec and notes: when you draw, render or review a map.
 - `pool/legacy/` - the frozen hand-authored maps: only to compare with an old one.
 - `research/` - the research record the rendering decisions cite: before any rendering decision.
-- `rust/` - the Rust code. The engine: `phases/` (settlement maps), `mode_a/` (building and compound maps),
+- `rust/` - the Rust code. The engine: `phases/` (settlement maps), `building_maps/` (building and compound maps),
   `parked/` (stages set aside, resumed only on the word of the GM). The tooling: `gate/` (`l7r-gate`, the checks and tools),
   `guard/` (the hook guards), `browser/` (headless Chromium), `embed/` (the record's semantic search).
 - `scripts/` - the shell behind the make targets and hooks.

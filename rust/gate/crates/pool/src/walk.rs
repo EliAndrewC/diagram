@@ -196,7 +196,7 @@ fn list(w: &mut Walk, dir: &Path, tree: &'static str) -> Vec<(String, bool)> {
 fn declared(root: &Path, counts: &mut Counts, reports: &mut Vec<String>) -> BTreeSet<String> {
     let Ok(text) = std::fs::read_to_string(root.join(DECLARATION)) else {
         reports.push(format!(
-            "{DECLARATION}: not readable - no Mode A tier is declared, so no svg is told a hand sheet"
+            "{DECLARATION}: not readable - no building-map tier is declared, so no svg is told a hand sheet"
         ));
         return BTreeSet::new();
     };
@@ -204,7 +204,7 @@ fn declared(root: &Path, counts: &mut Counts, reports: &mut Vec<String>) -> BTre
     counts.add(LIVE, "parse_block", text.len().div_ceil(BLOCK));
     let Ok(serde_json::Value::Array(types)) = serde_json::from_str(&text) else {
         reports.push(format!(
-            "{DECLARATION}: not a JSON list of building types - no Mode A tier is declared, so no svg is told a hand sheet"
+            "{DECLARATION}: not a JSON list of building types - no building-map tier is declared, so no svg is told a hand sheet"
         ));
         return BTreeSet::new();
     };

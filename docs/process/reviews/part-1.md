@@ -36,7 +36,7 @@ delta: a line naming the task the landing holds (the tree's started task, `make 
 <why>`, `- placement-changed: <element> on <map> - T238: <why>`, or a trailing `(... T238)`: the task the line's OWN, a mere
 mention inside another task's line answering nothing; a line already on main naming it counts), or a commit's `Occasion:`
 line owing a review someone can run. A section naming only other tasks, or another feature's, answers nothing (449 T238 round 2: before, any section did). The placement code
-is the Rust stages too - `rust/phases/src/` outside the driver and `rust/mode_a/src/compound/` beside its marks, a change to any
+is the Rust stages too - `rust/phases/src/` outside the driver and `rust/building_maps/src/compound/` beside its marks, a change to any
 non-test item - and any change of the engines' drawing code that redraws no element (a stage function in the driver, a roll's line
 handing the stages their ground), as the deleted Python's placement code was (449 T238, `owed/redrawn/placed.rs`); a comment, a test,
 a type or a file only moved is no change, and a change that redraws an element owes its glyph-check from the change and asks nothing.

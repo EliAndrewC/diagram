@@ -36,10 +36,10 @@ something only of the tree it ran on.
   table, a row a target with the line of `make quick` that checks it. A target new to `DERIVED` with no row turns it red, naming
   both fixes: the check line in `_doc-checks:`, which `_quick:` runs, and the row in `CHECKED`, so the line alone leaves it
   red. A row whose line quick lacks turns it red naming that line. No escape: add what it names.
-- **`quick_engine_last`: the engine build is the one slow line of `make quick`.** `mode-a building-programs --check` builds `l7r-mode-a`
+- **`quick_engine_last`: the engine build is the one slow line of `make quick`.** `building-maps building-programs --check` builds `l7r-building-maps`
   from the tree's sources where stale, 342 s cold and 0.7 s warm (measured 2026-12-12), against 0.07 to 3.4 s for every other line. make
   stops `_quick` at its first red line, so the order alone brings a cheap red back before the build. A check line standing after an engine
-  line turns the checks crate's tests red (`derived_quick.rs`), naming it. No escape: move the `mode-a` line last in `_quick:`. A
+  line turns the checks crate's tests red (`derived_quick.rs`), naming it. No escape: move the `building-maps` line last in `_quick:`. A
   `_quick:` in which the test can read no engine line is red too, so a change in how the line is written cannot leave the order unchecked:
   write the line in a form the test reads, or teach the test the new one.
 - **`tree_still`: a green vouches for the tree the gate read, and no other.** An edit, a commit or a checkout while the gate

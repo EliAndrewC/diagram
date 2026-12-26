@@ -33,7 +33,7 @@ that takes the last of the memory stops them all.
 
 **The table of trades**, measured on the earlier renderer, 2026-10-04 and 05, by a sampler of the process tree every 50 ms:
 
-| trade, in `rust/mode_a/src/raster.rs` | memory it buys | time it costs | record |
+| trade, in `rust/building_maps/src/raster.rs` | memory it buys | time it costs | record |
 |---|---|---|---|
 | at most 3 tiles drawn at once (`TILE_WORKERS`) | the peak of a map of 20 households, ~970 to ~540 MB | 2.2 to 3.2 s | `specs/324-render-memory` |
 | each tile draws only its part of the map | ~540 to ~370 MB | ~0.3 s | `specs/326` R2, R4 |

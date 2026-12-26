@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "trees_overlap of rust/mode_a/src/audit/registry.rs, for all but captions, which rust/mode_a/src/caption_place/index.rs keeps clear, and ways, which no tool holds"
+      "what": "trees_overlap of rust/building_maps/src/audit/registry.rs, for all but captions, which rust/building_maps/src/caption_place/index.rs keeps clear, and ways, which no tool holds"
     },
     {
       "kind": "checklist",

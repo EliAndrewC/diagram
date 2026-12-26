@@ -18,8 +18,8 @@ with one folder per map, so a frozen exhibit and a live scripted map never sit s
 
 | tree | holds | regenerated | renders |
 |---|---|---|---|
-| `pool/` | the scripted hamlets + the hand-drawn Mode A sheets | every run | derived, gitignored |
-| `pool/legacy/` | the frozen hand-authored Mode B maps | **never** | not tracked (feature 178); the mirror's copies are the exhibit |
+| `pool/` | the scripted hamlets + the hand-drawn building and compound sheets | every run | derived, gitignored |
+| `pool/legacy/` | the frozen hand-authored settlement maps | **never** | not tracked (feature 178); the mirror's copies are the exhibit |
 
 `pool/villages/`, `pool/towns/` and `pool/provincial-cities/` no longer exist - every map they held
 was frozen. **A CONVERSION NOW MOVES A MAP BETWEEN TREES**: `git mv` its folder from

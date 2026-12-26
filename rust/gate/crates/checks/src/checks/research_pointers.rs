@@ -89,7 +89,7 @@ const FIXTURES: [&str; 31] = [
     "rust/gate/crates/registry/src/cli/tests.rs",
     "rust/gate/crates/registry/src/conditions/tests.rs",
     "rust/gate/crates/trials/src/measure/work_budget_bundle/tests.rs",
-    "rust/mode_a/src/types/tests.rs",
+    "rust/building_maps/src/types/tests.rs",
     // test modules whose names do not say so
     "rust/gate/crates/claims/src/claims/ports/flow.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",

@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "the building maps' audit measures a tub against a building's outline (rust/mode_a/src/audit/checks.rs, `tubs_in_buildings`)"
+      "what": "the building maps' audit measures a tub against a building's outline (rust/building_maps/src/audit/checks.rs, `tubs_in_buildings`)"
     },
     {
       "kind": "tool",

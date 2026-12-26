@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "structures_on_walls of rust/mode_a/src/audit/registry.rs"
+      "what": "structures_on_walls of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

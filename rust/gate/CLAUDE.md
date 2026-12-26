@@ -6,7 +6,7 @@ One program, `l7r-gate`, answers every verb. The Makefile calls it through `scri
 
 **To find a make target's code**: its recipe in the Makefile names a verb (`l7r-gate.sh check md-size`), `gate_program` in that script the
 area that answers it, and the `dispatch` of `programs/<area>/src/lib.rs` the crate. `programs/rest/` takes every verb no other area does,
-among them `layout` and `find`, which the shell scripts ask where a tree or a feature stands. `rust`, `mode-a`, `browser`, `embed` and
+among them `layout` and `find`, which the shell scripts ask where a tree or a feature stands. `rust`, `building-maps`, `browser`, `embed` and
 `hamlet` are programs of their own; `hamlet`, which `make hamlet`, `seeds` and `cohort` run, is `rust/phases/`'s.
 
 ## The crates

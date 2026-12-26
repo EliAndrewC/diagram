@@ -32,7 +32,7 @@ no make target formats; it is not for lane time.
   value differs; a write that fails at a handout is left to the next handout.
 - **`gate_check_kept`: a hook can be skipped, and the gate cannot.** `--no-verify` or a tree without the setting commits unformatted
   text, as the carry's copies of a commit do, and the gate is where every change meets one check. It reads whole crates, whoever
-  wrote them, but for those of `rust/mode_a` and `rust/phases` while the switch `map-work` is off. Those two
+  wrote them, but for those of `rust/building_maps` and `rust/phases` while the switch `map-work` is off. Those two
   hold map code alone, and the GM asked for the mapping code's compilation, tests and static checks to be off while the process
   work runs, so every Rust check leaves them out, the format's among them (`docs/settings/switches.json`). Its price is
   19.2 s a gate run (the mean of 160 runs, measured).

@@ -305,10 +305,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/featsets.sh",
-      "name": "rust/mode_a"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/featsets.sh",
       "name": "rust/phases"
     },
     {
@@ -408,10 +404,6 @@
       "name": "rust/gate/crates/trials/Cargo.toml"
     },
     {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/red-problems.txt",
-      "name": "rust/mode_a/Cargo.toml"
-    },
-    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/results.md",
       "name": "docs/records/measurements/2026-11-26/cargo-hashes/gate-call.sh"
     },
@@ -430,10 +422,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/results.md",
       "name": "rust/gate/crates/measure/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/results.md",
-      "name": "rust/mode_a"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-11-26/feature-unify/results.md",
@@ -686,10 +674,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
       "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",
-      "name": "rust/mode_a"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/477-t672-first-attempt-reds/crates.txt",

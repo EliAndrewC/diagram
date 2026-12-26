@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/mode_a/src/caption_place.rs seats every caption of a sheet and stops at one that names nothing"
+      "what": "rust/building_maps/src/caption_place.rs seats every caption of a sheet and stops at one that names nothing"
     },
     {
       "kind": "checklist",

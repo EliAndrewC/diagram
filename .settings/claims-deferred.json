@@ -1,8 +1,8 @@
 {
  "why": "feature 328 amendment 8 (the GM 2026-10-07): code only the legacy hand-authored villages, towns and cities run; its findings are DEFERRED, not fixed, until those settlements convert to scripted generation (derived by F328/audit/scope.py)",
  "units": [
-  "rust/mode_a/src/dwellings.rs::BUSINESS_KINDS",
-  "rust/mode_a/src/dwellings.rs::HOUSEHOLD",
+  "rust/building_maps/src/dwellings.rs::BUSINESS_KINDS",
+  "rust/building_maps/src/dwellings.rs::HOUSEHOLD",
   "l7r/diagram/interactive/classes/homestead.py::BurialGround",
   "l7r/diagram/interactive/classes/water_and_ways.py::FarmChannel",
   "l7r/diagram/interactive/classes/water_and_ways.py::FieldRock",
@@ -13,11 +13,11 @@
   "l7r/diagram/interactive/page.py::_HERE",
   "l7r/diagram/interactive/page.py::_LINE",
   "l7r/diagram/interactive/page.py::_RUN",
-  "rust/mode_a/src/page.rs::snippet",
-  "rust/mode_a/src/place.rs::PLACE_KEYS",
+  "rust/building_maps/src/page.rs::snippet",
+  "rust/building_maps/src/place.rs::PLACE_KEYS",
   "l7r/diagram/interactive/place.py::_CONTENT",
-  "rust/mode_a/src/place.rs::SIDES_WORDS",
-  "rust/mode_a/src/place.rs::homestead_grove_default",
+  "rust/building_maps/src/place.rs::SIDES_WORDS",
+  "rust/building_maps/src/place.rs::homestead_grove_default",
   "l7r/diagram/interactive/record/absence.py::MARKER",
   "l7r/diagram/interactive/record/absence.py::_RENDERED",
   "l7r/diagram/interactive/record/absence.py::render",
@@ -204,6 +204,6 @@
   "l7r/diagram/interactive/sources.py::urls_of"
  ],
  "keys": [
-  "rust/mode_a/src/place.rs::dwellings_shown#town and city count no farmhouses"
+  "rust/building_maps/src/place.rs::dwellings_shown#town and city count no farmhouses"
  ]
 }

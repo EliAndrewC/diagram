@@ -14,7 +14,7 @@
 
 **Single-artifact target** (REQUIRED for any generator change; `docs/process/ONE_MAP_PROVEN_BEFORE_MANY/`): [the ONE named
 artifact this is proven on before any sweep, with its rebuild time; one for each VALUE of a knob the feature adds. Iterate on it alone
-(`make map MAP=<map>`), and widen only once it is clean (`make cohort` for a hamlet cohort, `make rust-test CRATE=rust/mode_a` for the
+(`make map MAP=<map>`), and widen only once it is clean (`make cohort` for a hamlet cohort, `make rust-test CRATE=rust/building_maps` for the
 pool sheets). The work on that artifact and the work across the pool are two tasks, each with its own verification.]
 
 ## Performance bookends (REQUIRED for any diagram-generator change; `docs/process/performance-checklist.md`)

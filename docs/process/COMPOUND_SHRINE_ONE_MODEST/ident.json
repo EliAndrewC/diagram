@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "one_compound_shrine counts the shrines and shrine_tree measures the tree, both of rust/mode_a/src/audit/registry.rs"
+      "what": "one_compound_shrine counts the shrines and shrine_tree measures the tree, both of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

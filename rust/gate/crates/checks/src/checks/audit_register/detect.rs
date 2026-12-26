@@ -43,7 +43,7 @@ pub(super) const CHAIN: [&str; 8] = [
 
 // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant
 // The scope whose numeric constants are read: the guard, the gate, the browser and the embedder, whose waits, caps, retries and bundle
-// sizes cost a session time or tokens. The engine's crates (`rust/mode_a`, `rust/phases`, `rust/parked`) are left out: their numbers that
+// sizes cost a session time or tokens. The engine's crates (`rust/building_maps`, `rust/phases`, `rust/parked`) are left out: their numbers that
 // pass the word filter are drawing rules (`MIN_TURN_DEG`, `GATE_MAX_FT`), held by the research claims and `make tunables`, and no cost of
 // the process.
 const CONST_SCOPE: [&str; 4] = ["rust/guard/", "rust/gate/", "rust/browser/", "rust/embed/"];

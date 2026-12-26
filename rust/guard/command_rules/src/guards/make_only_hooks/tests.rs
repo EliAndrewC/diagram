@@ -97,17 +97,17 @@ fn a_replacements_binary_is_refused_and_its_wrapper_is_not() {
     assert_eq!(v("l7r-embed serve"), "bare-binary");
     assert_eq!(v("scripts/gates/l7r-gate.sh embed serve --cache c"), "ok");
     assert_eq!(v("ls rust/embed/src/l7r-embed.md"), "ok");
-    // the building-map engine's program, which `l7r-gate.sh mode-a` builds and runs
+    // the building-map engine's program, which `l7r-gate.sh building-maps` builds and runs
     assert_eq!(
-        v("~/.cache/x/tool/l7r-mode-a building-programs --check"),
+        v("~/.cache/x/tool/l7r-building-maps building-programs --check"),
         "bare-binary"
     );
-    assert_eq!(v("l7r-mode-a --version"), "bare-binary");
+    assert_eq!(v("l7r-building-maps --version"), "bare-binary");
     assert_eq!(
-        v("scripts/gates/l7r-gate.sh mode-a building-programs"),
+        v("scripts/gates/l7r-gate.sh building-maps building-programs"),
         "ok"
     );
-    assert_eq!(v("ls rust/mode_a/src/l7r-mode-a.md"), "ok");
+    assert_eq!(v("ls rust/building_maps/src/l7r-building-maps.md"), "ok");
     assert_eq!(v("hamlet x"), "bare-binary");
     // a path through a command substitution runs the binary all the same
     assert_eq!(v("$(pwd)/tool/l7r-guard --version"), "bare-binary");

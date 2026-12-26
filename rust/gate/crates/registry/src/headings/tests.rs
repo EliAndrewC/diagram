@@ -74,7 +74,7 @@ fn the_check_names_every_broken_entry_and_passes_a_silence() {
     ));
     let listed = silent_listing(&root).unwrap();
     // the hamlet's block, then the building-map kinds' own
-    assert_eq!(listed, format!("  fallow                 {silence}\n  1 of 61 entries name no section; the other 60 must RESOLVE, checked at the gate and the push.\n  0 of 101 Mode A entries name no section; the other 101 must RESOLVE, checked at the gate and the push.\n"));
+    assert_eq!(listed, format!("  fallow                 {silence}\n  1 of 61 entries name no section; the other 60 must RESOLVE, checked at the gate and the push.\n  0 of 101 building-map entries name no section; the other 101 must RESOLVE, checked at the gate and the push.\n"));
     let good = engine("registry-good", &real_page());
     put(&good, &real_page(), "<h2>Q</h2>");
     assert_eq!(cli_(&args(&[&good.to_string_lossy()]), &good).code, 0);
@@ -142,7 +142,7 @@ fn a_sheet_kind_is_checked_and_named_apart_from_the_hamlet_kind_of_its_key() {
     );
     assert_eq!(cli_(&args(&[&root.to_string_lossy()]), &root).code, 0);
     assert!(silent_listing(&root).unwrap().starts_with(&format!(
-        "  0 of 61 entries name no section; the other 61 must RESOLVE, checked at the gate and the push.\n  sheet/well                    {silence}\n  1 of 101 Mode A entries "
+        "  0 of 61 entries name no section; the other 61 must RESOLVE, checked at the gate and the push.\n  sheet/well                    {silence}\n  1 of 101 building-map entries "
     )));
     // a sheet kind's file missing fails the run, as a hamlet kind's does
     std::fs::remove_file(root.join(crate::about::modal_rel(

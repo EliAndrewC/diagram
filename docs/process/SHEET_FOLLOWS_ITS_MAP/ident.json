@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "matches_map of rust/mode_a/src/audit/registry.rs, in both directions"
+      "what": "matches_map of rust/building_maps/src/audit/registry.rs, in both directions"
     },
     {
       "kind": "checklist",

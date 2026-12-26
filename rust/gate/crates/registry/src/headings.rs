@@ -205,7 +205,10 @@ pub fn cli(args: &[String], tool_root: &Path) -> (l7r_gate_core::Reply, bool) {
 pub fn silent_listing(root: &Path) -> Result<String> {
     let [hamlet, sheet] = named(root)?;
     let mut out = String::new();
-    for (kinds, width, what) in [(&hamlet, 22, "entries"), (&sheet, 29, "Mode A entries")] {
+    for (kinds, width, what) in [
+        (&hamlet, 22, "entries"),
+        (&sheet, 29, "building-map entries"),
+    ] {
         let total = kinds.len();
         let mut rows = 0;
         for (name, fc) in kinds

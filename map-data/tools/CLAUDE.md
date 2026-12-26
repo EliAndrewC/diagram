@@ -7,18 +7,18 @@ bare is rewritten to the target that wraps it, or refused where none does; a bar
 
 | you are asking | run | its code |
 |---|---|---|
-| does a building or compound sheet break a rule of geometry, or hold too much empty space? | `make pack-audit ARGS=<svg>` | `rust/mode_a/src/audit/`; a new check goes in `registry.rs` |
-| does every pool sheet pass the checks its tier owes? | `make rust-test CRATE=rust/mode_a` | `rust/mode_a/src/pool_sweep.rs` |
+| does a building or compound sheet break a rule of geometry, or hold too much empty space? | `make pack-audit ARGS=<svg>` | `rust/building_maps/src/audit/`; a new check goes in `registry.rs` |
+| does every pool sheet pass the checks its tier owes? | `make rust-test CRATE=rust/building_maps` | `rust/building_maps/src/pool_sweep.rs` |
 | does the whole pool draw and pass? | `make maps` | `rust/gate/crates/pool/src/maps.rs` |
-| what must each building type have? | `make building-programs`, which writes the tables of `map-data/buildings/programs/magistracies.md` | `rust/mode_a/src/programs.rs` |
-| how large is everything on a plan, in feet? | `make size-table PLAN=<svg>` | `rust/mode_a/src/size_table.rs` |
-| what does a hand sheet look like with its captions placed? | `make sheet-render SHEET=<svg> OUT=<png>` | `rust/mode_a/src/labels/hand_sheet/`, the placer `rust/mode_a/src/caption_place/` |
-| what are a map's counts, for its `.notes.md`? | `make notes-census` | `rust/mode_a/src/census.rs` |
-| one kind lit on a page: which other kinds' pixels changed? | `make page-lit MAP=<html> CLASS="<key>"`; `VECTOR=1` zooms in past the picture | `rust/mode_a/src/diagnostics/page_lit.rs`, `rust/browser/src/lit.rs` |
-| two renders: how much differs, where, and whose ink? | `make picture-diff A=<render> B=<render>` | `rust/mode_a/src/diagnostics/picture_diff.rs` |
+| what must each building type have? | `make building-programs`, which writes the tables of `map-data/buildings/programs/magistracies.md` | `rust/building_maps/src/programs.rs` |
+| how large is everything on a plan, in feet? | `make size-table PLAN=<svg>` | `rust/building_maps/src/size_table.rs` |
+| what does a hand sheet look like with its captions placed? | `make sheet-render SHEET=<svg> OUT=<png>` | `rust/building_maps/src/labels/hand_sheet/`, the placer `rust/building_maps/src/caption_place/` |
+| what are a map's counts, for its `.notes.md`? | `make notes-census` | `rust/building_maps/src/census.rs` |
+| one kind lit on a page: which other kinds' pixels changed? | `make page-lit MAP=<html> CLASS="<key>"`; `VECTOR=1` zooms in past the picture | `rust/building_maps/src/diagnostics/page_lit.rs`, `rust/browser/src/lit.rs` |
+| two renders: how much differs, where, and whose ink? | `make picture-diff A=<render> B=<render>` | `rust/building_maps/src/diagnostics/picture_diff.rs` |
 | a hamlet fixed: does the fix hold on many seeds? | `make cohort N=<seeds> SEED=<the first>`; `make seeds` for fresh seeds and those known to fail | `rust/phases/src/driver/check.rs`, `seeds.rs` |
 | what did a hamlet look like after each placement stage? | the frozen page `docs/generated/placement-stages-frozen/hamlet-placement.html` | none: the engine that drew it is gone |
-| how much work does a stage do, against its budget? | `make work-budget` (a hamlet), `make budget-sheets` (a sheet) | `rust/phases/src/counts.rs`, `rust/mode_a/src/work_counts.rs` |
+| how much work does a stage do, against its budget? | `make work-budget` (a hamlet), `make budget-sheets` (a sheet) | `rust/phases/src/counts.rs`, `rust/building_maps/src/work_counts.rs` |
 | which of the engine's research claims are owed a check, and what did the checks find? | `make claims-owed`, `make claims-report` | `rust/gate/crates/claims/` |
 | how many footnotes in each section of the record have no source (the ABSENT column)? | `make footnote-census` | `rust/gate/crates/research/` |
 | how has the gate been used, and what does a target cost? | `make audit`; `scripts/gates/l7r-gate.sh measure gatecost <target>` | `rust/gate/crates/measure/` |

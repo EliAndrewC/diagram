@@ -8,7 +8,7 @@ use super::{pool_sheets, reference_problems, sheet_budget, sizing, SheetBudget};
 const T198: &str = include_str!("T198-placer.md");
 
 // A pool-sheet derivation every check passes.
-const POOL: &str = "# Derivation - a Mode A stage
+const POOL: &str = "# Derivation - a building-map stage
 
 ## Contract
 - Sizes: pool sheets: alpha-sheet, beta-sheet.
@@ -94,7 +94,7 @@ fn the_sizes_line_switches_the_form() {
     );
     assert_eq!(
         neither[0],
-        "`Sizes:` names households (a hamlet stage) or pool sheets (a Mode A stage) - not `acres`"
+        "`Sizes:` names households (a hamlet stage) or pool sheets (a building-map stage) - not `acres`"
     );
     assert!(neither.len() > 1);
 }

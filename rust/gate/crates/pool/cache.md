@@ -10,15 +10,15 @@ walk that finds the maps, `docs/process/POOL_SHAPE_ASKED_OF_WALK/`.
 
     make map MAP=pool/hamlets/sawada        # one map: CACHED, REGENERATED (with why) or FROZEN
     make map MAP=--all                      # every live map
-    make rust-test CRATE=rust/mode_a        # every building sheet of the pool through its checks
+    make rust-test CRATE=rust/building_maps        # every building sheet of the pool through its checks
 
 `src/map.rs` is the one driver, over the cache of `src/cache.rs`. The kind the walk gives a folder names the engine and the spec:
 
 | the folder holds | drawn by |
 |---|---|
 | `<map>.spec.json` | the `hamlet` binary of `rust/phases` |
-| `<map>.compound.json` | `l7r-mode-a compound` |
-| `<map>.svg`, in a tier drawn by hand | `l7r-mode-a hand-sheet` |
+| `<map>.compound.json` | `l7r-building-maps compound` |
+| `<map>.svg`, in a tier drawn by hand | `l7r-building-maps hand-sheet` |
 
 `make map` prints what it did, map by map. `reviews owed` asks the same cache which maps are current and draws none; the review gate then
 draws each map it names. A sweep of the whole pool is never a step before the gate.

@@ -80,7 +80,7 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   case ${BIN##*/}:${1:-} in
     l7r-browser:*) exec "$at/scripts/gates/l7r-gate.sh" browser "$@" ;;
     l7r-embed:*) exec "$at/scripts/gates/l7r-gate.sh" embed "$@" ;;
-    l7r-gate:mode-a|l7r-gate:hamlet) exec "$at/scripts/gates/l7r-gate.sh" "$@" ;;
+    l7r-gate:building-maps|l7r-gate:hamlet) exec "$at/scripts/gates/l7r-gate.sh" "$@" ;;
   esac
   BIN=$TREE/${BIN##*/}
   [ -z "${L7R_GATE_PRINT_FRESH:-}" ] || { printf '%s\n' "$BIN"; exit 0; }
@@ -88,17 +88,17 @@ if [ -r "$TREE/main-checkout" ] && [ -x "$TREE/l7r-gate" ]; then
   export L7R_GATE_BUILD L7R_GATE_TREE="$at" L7R_GATE_FRESH="$BIN" L7R_GATE_STARTED="$BIN"
   exec "$BIN" "$@"
 fi
-# THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `mode-a <cmd>` runs `l7r-mode-a` (`rust/mode_a/`),
+# THE BUILDING-MAP ENGINE IS ITS OWN PROGRAM (feature 449 T168, the engine port's step 1): `building-maps <cmd>` runs `l7r-building-maps` (`rust/building_maps/`),
 # built from its own sources and the gate crates it reads (the registry, and what the registry builds on); neither `l7r-gate` nor
 # `l7r-guard` depends on it, so their builds never compile the geometry and rendering crates the engine will pull.
-if [ "${1:-}" = mode-a ]; then
-  shift; BIN="$TARGET/tool/l7r-mode-a"; PKG=(-p l7r_mode_a --bin l7r-mode-a)
+if [ "${1:-}" = building-maps ]; then
+  shift; BIN="$TARGET/tool/l7r-building-maps"; PKG=(-p l7r_building_maps --bin l7r-building-maps)
   # GUARD_EDIT_OK: feature 449 T220 - the pool walk's crate, which the engine's pool sweep and audit build on
-  SOURCES=("$TREE"/rust/mode_a "$TREE"/rust/gate/crates/registry "$TREE"/rust/gate/crates/research "$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/pool
+  SOURCES=("$TREE"/rust/building_maps "$TREE"/rust/gate/crates/registry "$TREE"/rust/gate/crates/research "$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/pool
     "$TREE"/rust/gate/crates/record/src/record/html5_entities.tsv)
 fi
 # THE HAMLET DRIVER AS AN ENGINE (feature 449 T221): `hamlet <spec>` runs `rust/phases`' `hamlet` binary built in the tool profile, so
-# the generation cache (`make map`) asks for it as it asks for `l7r-mode-a` - `L7R_GATE_PRINT_FRESH=1` builds it where stale and prints
+# the generation cache (`make map`) asks for it as it asks for `l7r-building-maps` - `L7R_GATE_PRINT_FRESH=1` builds it where stale and prints
 # its path, whose GNU build id is the hamlets' engine id. `make hamlet`, seeds and cohort run it here too (HAMLET_RUN, 470 T46).
 # GUARD_EDIT_OK: feature 449 T221 - a launcher arm for the hamlet driver, which the generation cache identifies by its built binary
 # (only as the first word: `rust hamlet ...`, the Rust checks' counting runs, has shifted `rust` off above and is `l7r-rust`'s)
@@ -221,7 +221,7 @@ own_detached() {
 # refresh and with none after it is refused, and a hook's query is skipped (exit 75). L7R_GATE_OWN_BUILD=1 is the one way to
 # the tree's own there, said and logged. L7R_GATE_STALE_OK and L7R_GATE_TOOLS are needed by no caller there and change nothing but the
 # wait. The search and browser programs (embed, browser) are kept the same way, in a place of their own (`tools_side_build`). The drawing
-# programs (mode-a, hamlet) are engines and stay their tree's, but a light tree's, which is refused (497 T09, 501 T23). A call with the
+# programs (building-maps, hamlet) are engines and stay their tree's, but a light tree's, which is refused (497 T09, 501 T23). A call with the
 # target or cargo seam and no `L7R_TOOLS_DIR` is a test's fixture.
 # PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there
 # PROCESS: HOOK_AND_GUARD_BRANCH.guard_from_develop
@@ -369,7 +369,7 @@ stale() {
 # about 1,400 paths, every path a line of the read recorder's log (975,624 of its 1,260,877 lines, 2026-11-19). Under the
 # recorder the walk is also what ties a suite to the Rust sources, so the call writes those roots to its log as `c-tree`
 # lines, which tests/hooks/hookrun.sh expands to every path under them before `trace stamp`, as the walk recorded them.
-# Another binary - a variant (rust, browser, embed, mode-a) or another target - walks as before.
+# Another binary - a variant (rust, browser, embed, building-maps) or another target - walks as before.
 # THE SHARED BUILD NAMED FRESH (feature 461 T215): where this tree's sources matched a kept good build at the run's start, print-fresh
 # (below) names that build (`<tools>/good.<sha>/<name>`, a path a later refresh never rewrites) and a call handed it runs it the
 # same way, unwalked, its roots written as c-tree lines - a lane's or check tree's make done built its own l7r-gate here before

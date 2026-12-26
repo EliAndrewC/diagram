@@ -4,7 +4,7 @@ Part 1 of [migration-plan.md](../migration-plan.md), which lists every part; spl
 
 ## 1. What is being converted
 
-A Mode B map has three layers, and only ONE of them is changing.
+A settlement map has three layers, and only ONE of them is changing.
 
 | Layer | What it is | Size | Converting? |
 |---|---|---|---|
@@ -26,7 +26,7 @@ settled) the direction water runs are the facts only a person knows. Everything 
 lanes go, which side the marsh is on, how many wells and who they serve, where the shrine faces -
 follows from those and is the script's job.
 
-**What is NOT converting:** Mode A compound plans (magistracies, manors, temples, keeps). They are
+**What is NOT converting:** compound plans (magistracies, manors, temples, keeps). They are
 single buildings drawn to a program, they have their own reviewer (`building-review`) and their own
 dimensional auditor (`size-audit`), and there is no cohort to fit against. If they ever get scripted
 it is a separate project with a separate rationale.
@@ -51,7 +51,7 @@ gets fixed when its type is converted. Retrofitting by hand is the cost this pro
 paying. Record the decision in the map's `.notes.md` so nobody re-discovers it as a bug.
 
 **Extended to a full FREEZE** (GM, 2026-08-16): the hand-authored pool is no longer regenerated OR
-re-gated at all. The legacy Mode B maps keep their .json/.svg/.png as permanent
+re-gated at all. The legacy settlement maps keep their .json/.svg/.png as permanent
 exhibits (still in `pool/index.html`), the scripted maps alone are rolled (the Python `tests/test_villages.py` sweep
 until 444 deleted it on 2026-11-07, `make cohort` and `make hamlet` since), and
 `make map` answers `FROZEN` for a legacy exhibit and never draws it (its Rust driver, feature 449 T221; the Python `regen.py` and
@@ -146,7 +146,7 @@ The tier's first scripted map is a map new to the pool and owes the whole-map `s
 which lists these four and whether the generator carries each.
 
 
-### Mode A (compound plans) - out of scope, listed so nobody wonders
+### Building and compound maps - out of scope, listed so nobody wonders
 
 Magistracies (Ochiba, Hayakawa, Ubame, plus the generic county example) and the country shrine (Hoshigaoka) are
 hand-authored by design.

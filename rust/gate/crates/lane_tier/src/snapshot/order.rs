@@ -22,7 +22,7 @@ use crate::tier::lines;
 const LAST: usize = 20;
 
 // The words that a command which compiles, or runs crates' tests, holds one of: cargo itself, and the `l7r-gate` commands that start it.
-const COMPILING: [&str; 4] = ["cargo", "rust", "mode-a", "hamlet"];
+const COMPILING: [&str; 4] = ["cargo", "rust", "building-maps", "hamlet"];
 
 // The tool's launcher. Its text names cargo, but the tier's tree compiles no tool: it runs `develop`'s kept ones.
 const LAUNCHER: &str = "l7r-gate.sh";

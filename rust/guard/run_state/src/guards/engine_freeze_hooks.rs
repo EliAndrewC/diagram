@@ -48,7 +48,7 @@ const ROLLS: [([&str; 2], &str); 7] = [
     (["pool", "maps"], "Rust gate"),
     (["hamlet", "--cohort"], "cohort"),
     (["hamlet", "--budget"], "work-budget"),
-    // every counting run of an engine, the building maps' too (`HAMLET_BIN=l7r-mode-a`)
+    // every counting run of an engine, the building maps' too (`HAMLET_BIN=l7r-building-maps`)
     (["rust", "hamlet"], "work-budget"),
     (["measure", "work-budget"], "work-budget"),
     (["measure", "work-budget-review"], "work-budget"),

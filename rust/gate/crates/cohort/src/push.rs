@@ -39,7 +39,7 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
                 "docs/settings/claims-ports.json",
                 "specs/",
             ],
-            "engine code, Mode A procedure, cited page, claims record or task row",
+            "engine code, building-map procedure, cited page, claims record or task row",
         )),
         "entry" => Some((
             &[

@@ -41,11 +41,11 @@
       "why": "the SVG document's own plumbing: its census, its clipped mottles and its crop"
     },
     {
-      "tests": "rust/mode_a/src/size_table/tests.rs::a_figure_past_a_float_is_written_as_json_writes_it",
+      "tests": "rust/building_maps/src/size_table/tests.rs::a_figure_past_a_float_is_written_as_json_writes_it",
       "why": "the JSON writer's corner, no size read"
     },
     {
-      "tests": "rust/mode_a/src/size_table/tests.rs::what_the_python_refused_is_refused_in_its_order",
+      "tests": "rust/building_maps/src/size_table/tests.rs::what_the_python_refused_is_refused_in_its_order",
       "why": "the parser's refusals, no size read"
     }
   ]

@@ -53,7 +53,7 @@ fn the_sessions_json_names_it_else_and_a_derived_name_is_the_mirrors() {
     std::fs::create_dir_all(&sd).unwrap();
     std::fs::write(
         sd.join("a.json"),
-        r#"{"sessionId": "sid-3", "name": "Mode A work", "nameSource": "user"}"#,
+        r#"{"sessionId": "sid-3", "name": "Map work", "nameSource": "user"}"#,
     )
     .unwrap();
     std::fs::write(
@@ -63,7 +63,7 @@ fn the_sessions_json_names_it_else_and_a_derived_name_is_the_mirrors() {
     .unwrap();
     std::fs::write(sd.join("c.txt"), "ignored").unwrap();
     std::fs::write(sd.join("d.json"), "not json").unwrap();
-    assert_eq!(session(&d, &sd, "", "sid-3").name(), "mode-a-work");
+    assert_eq!(session(&d, &sd, "", "sid-3").name(), "map-work");
     let mirror = d.file_name().unwrap().to_string_lossy().into_owned();
     assert_eq!(
         session(&d, &sd, "", "sid-4").name(),

@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "palette_roles of rust/mode_a/src/audit/registry.rs"
+      "what": "palette_roles of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

@@ -15,7 +15,7 @@ fn a_meta_round_trips_and_an_artifact_is_its_file() {
     assert!(a.is(&stat(&f)) && !a.is(&Stat::Absent));
     assert!(artifact("b", &dir.path().join("b")).is_err());
     let meta = Meta {
-        engine: "mode-a".into(),
+        engine: "building-maps".into(),
         engine_id: "gnu:ab".into(),
         skip_render: true,
         spec: Record {

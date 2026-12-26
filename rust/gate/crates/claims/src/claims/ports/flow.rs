@@ -19,8 +19,8 @@ fn span_line() -> String {
 
 const HELPER: &str = "helper - NONE: plumbing";
 const SPAN: &str = "l7r/diagram/m.py::SPAN#span";
-const NEW_SPAN: &str = "rust/mode_a/src/lib.rs::SPAN#span";
-const NEW_HELPER: &str = "rust/mode_a/src/lib.rs::helper#helper";
+const NEW_SPAN: &str = "rust/building_maps/src/lib.rs::SPAN#span";
+const NEW_HELPER: &str = "rust/building_maps/src/lib.rs::helper#helper";
 
 fn index(root: &std::path::Path) -> Value {
     serde_json::from_str(
@@ -61,7 +61,7 @@ fn recorded(root: &std::path::Path, python: bool) -> Map<String, Value> {
 }
 
 // A tree whose Python units `SPAN` and `helper` were checked at its merge base (`at_base` alters the base's rows) and are now ported to
-// `rust/mode_a` and deleted.
+// `rust/building_maps` and deleted.
 fn cut(
     tag: &str,
     at_base: &dyn Fn(&std::path::Path, &mut Map<String, Value>),
@@ -81,7 +81,7 @@ fn cut(
             "{\"why\": \"w\", \"units\": [\"l7r/diagram/m.py::helper\"]}\n",
         );
     });
-    put(&root, "rust/mode_a/src/lib.rs", &format!("// Research: {span}\npub const SPAN: f64 = 12.0;\n// Research: {HELPER}\npub fn helper() {{}}\n"));
+    put(&root, "rust/building_maps/src/lib.rs", &format!("// Research: {span}\npub const SPAN: f64 = 12.0;\n// Research: {HELPER}\npub fn helper() {{}}\n"));
     root
 }
 
@@ -90,8 +90,8 @@ fn map(root: &std::path::Path) {
         root,
         PORTS,
         &json!({"why": "w", "ports": {
-            "l7r/diagram/m.py::SPAN": {"to": "rust/mode_a/src/lib.rs::SPAN", "by": "449 T999"},
-            "l7r/diagram/m.py::helper": {"to": "rust/mode_a/src/lib.rs::helper", "by": "449 T999"},
+            "l7r/diagram/m.py::SPAN": {"to": "rust/building_maps/src/lib.rs::SPAN", "by": "449 T999"},
+            "l7r/diagram/m.py::helper": {"to": "rust/building_maps/src/lib.rs::helper", "by": "449 T999"},
         }})
         .to_string(),
     );
@@ -147,7 +147,7 @@ fn the_map_carries_each_row_onto_its_port() {
     assert!(ix.get(SPAN).is_none());
     assert_eq!(
         std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),
-        "{\n \"why\": \"w\",\n \"units\": [\n  \"rust/mode_a/src/lib.rs::helper\"\n ]\n}\n"
+        "{\n \"why\": \"w\",\n \"units\": [\n  \"rust/building_maps/src/lib.rs::helper\"\n ]\n}\n"
     );
 }
 
@@ -226,7 +226,7 @@ fn a_second_rekey_finds_nothing_left_to_carry() {
     put(
         &root,
         "docs/settings/claims-deferred.json",
-        "{\"why\": \"w\", \"units\": [\"rust/mode_a/src/lib.rs::helper\"]}\n",
+        "{\"why\": \"w\", \"units\": [\"rust/building_maps/src/lib.rs::helper\"]}\n",
     );
     let again = claims(&root, &["rekey"]);
     assert_eq!(
@@ -277,7 +277,7 @@ fn a_retired_claim_found_in_step_is_no_longer_refused_at_the_push() {
 }
 
 // The map with the deleted `m.py` named as rebuilt by the task `449 T999`, whose block names it on its `old-code:` line, as the module
-// `rust/mode_a/src/lib.rs`, from its derivation.
+// `rust/building_maps/src/lib.rs`, from its derivation.
 fn rebuild(root: &std::path::Path) {
     let derivation = "specs/449-x/derivations/T999-m.md";
     put(root, derivation, "# the derivation\n");
@@ -285,7 +285,7 @@ fn rebuild(root: &std::path::Path) {
     put(
         root,
         PORTS,
-        &json!({"why": "w", "rebuilt": {"l7r/diagram/m.py": {"by": "449 T999", "as": "rust/mode_a/src/lib.rs", "derivation": derivation}}})
+        &json!({"why": "w", "rebuilt": {"l7r/diagram/m.py": {"by": "449 T999", "as": "rust/building_maps/src/lib.rs", "derivation": derivation}}})
             .to_string(),
     );
 }

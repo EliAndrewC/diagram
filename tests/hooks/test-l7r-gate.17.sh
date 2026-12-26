@@ -10,10 +10,10 @@ is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 for v in $(compgen -e | grep '^L7R_'); do unset "$v"; done
 M="$TMP/main" B="$TMP/main/.worktrees/b1" K="$TMP/main/.worktrees/check" TOOLS="$TMP/tools"
-mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/tests/hooks" "$M/docs/settings" "$M/.cargo" "$M"/rust/{gate,guard,mode_a}/src "$TMP/home"
+mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/tests/hooks" "$M/docs/settings" "$M/.cargo" "$M"/rust/{gate,guard,building_maps}/src "$TMP/home"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"
 echo 'fn a() {}' | tee "$M"/rust/{gate,guard}/src/lib.rs > /dev/null; : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"
-printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\n"$T/scripts/gates/l7r-gate.sh" x; "$T/scripts/gates/l7r-gate.sh" mode-a z; "$T/scripts/hooks/l7r-guard.sh" w < /dev/null\n' > "$M/tests/hooks/test-fake.sh"
+printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\n"$T/scripts/gates/l7r-gate.sh" x; "$T/scripts/gates/l7r-gate.sh" building-maps z; "$T/scripts/hooks/l7r-guard.sh" w < /dev/null\n' > "$M/tests/hooks/test-fake.sh"
 printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$M/docs/settings/switches.json"  # the tools on, or the launcher's look turns them off
 git init -q -b main "$M"; git -C "$M" add -A; git -C "$M" commit -qm base; git -C "$M" branch develop; good=$(git -C "$M" rev-parse HEAD)
 git -C "$M" worktree add -q --detach "$B"; echo 'fn b() {}' | tee -a "$B"/rust/{gate,guard}/src/lib.rs > /dev/null; git -C "$B" commit -qam other
@@ -21,7 +21,7 @@ git -C "$M" branch staging "$(git -C "$B" rev-parse HEAD)"; git -C "$M" worktree
 mkdir -p "$TOOLS/good.$good"; ln -s "good.$good" "$TOOLS/good"; echo "$good" > "$TOOLS/good.$good/commit"
 echo "$M" | tee "$TOOLS/on" "$TOOLS/good.$good/clone" > /dev/null
 for b in l7r-gate l7r-guard l7r-rust; do printf '#!/usr/bin/env bash\necho "kept %s $*"\n' "$b" > "$TOOLS/good.$good/$b"; chmod +x "$TOOLS/good.$good/$b"; done
-mkdir -p "$TOOLS/store/l7r-mode-a.k"; sed s/l7r-gate/l7r-mode-a/ "$TOOLS/good.$good/l7r-gate" > "$TOOLS/store/l7r-mode-a.k/l7r-mode-a"; chmod +x "$TOOLS/store/l7r-mode-a.k/l7r-mode-a"
+mkdir -p "$TOOLS/store/l7r-building-maps.k"; sed s/l7r-gate/l7r-building-maps/ "$TOOLS/good.$good/l7r-gate" > "$TOOLS/store/l7r-building-maps.k/l7r-building-maps"; chmod +x "$TOOLS/store/l7r-building-maps.k/l7r-building-maps"
 printf '#!/usr/bin/env bash\necho "$*" | grep -o "l7r_[a-z]*" | tail -n 1 >> "%s"\nexit 1\n' "$TMP/built" > "$TMP/cargo"; chmod +x "$TMP/cargo"
 export HOME="$TMP/home" L7R_TOOLS_DIR="$TOOLS" L7R_TOOLS_WAIT_SECS=1 L7R_TOOLS_CARGO="$TMP/cargo" L7R_GATE_TARGET="$TMP/target" L7R_GUARD_TARGET="$TMP/target" L7R_GATE_CARGO="$TMP/cargo" L7R_GUARD_CARGO="$TMP/cargo" L7R_BUILD_SLOT_DIR="$TMP/slots"
 # suite <tree> [<VAR=value>...]: what the fake suite ran, then what was built, then whether other code was told. This suite would be the
@@ -32,22 +32,22 @@ suite() {
   for _ in $(seq 600); do [ ! -e "$TMP/done" ] || break; sleep 0.1; done
   echo "$(grep '^kept' "$TMP/out" | paste -sd, -)|$(sort -u "$TMP/built" 2>/dev/null | paste -sd, -)|$([ -e "$TMP/other" ] && echo other)"
 }
-ran='kept l7r-gate x,kept l7r-mode-a z,kept l7r-guard w'
+ran='kept l7r-gate x,kept l7r-building-maps z,kept l7r-guard w'
 is "staging's newer Rust, not built: the kept programs, no cargo, and the runner told to stamp nothing" "$ran||other" "$(suite "$B")"
 # Asserts TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built.
-is "L7R_SUITE_BUILD=own, the whole hooks-test's, neither tool changed: both kept, the engine built" "kept l7r-gate x,kept l7r-guard w|l7r_mode|other" "$(suite "$B" L7R_SUITE_BUILD=own)"
-is "...with a reason: the tree's own of each" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=own OWN_BUILD_OK="a reason here")"
+is "L7R_SUITE_BUILD=own, the whole hooks-test's, neither tool changed: both kept, the engine built" "kept l7r-gate x,kept l7r-guard w|l7r_building|other" "$(suite "$B" L7R_SUITE_BUILD=own)"
+is "...with a reason: the tree's own of each" "|l7r_building,l7r_gate,l7r_guard|" "$(suite "$B" L7R_SUITE_BUILD=own OWN_BUILD_OK="a reason here")"
 echo 'fn o() {}' | tee -a "$B"/rust/{gate,guard}/src/lib.rs > /dev/null
-is "...both tools changed: the tree's own of each" "|l7r_gate,l7r_guard,l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=own)"
+is "...both tools changed: the tree's own of each" "|l7r_building,l7r_gate,l7r_guard|" "$(suite "$B" L7R_SUITE_BUILD=own)"
 git -C "$B" checkout -q -- rust
-is "a fixture's seams and no word, no suite's call: a builder's tree builds the engine alone" "kept l7r-gate x,kept l7r-guard w|l7r_mode|" "$(suite "$B" L7R_SUITE_BUILD=)"
-is "the correctness tier's tree: the kept tools, the engine it promotes built alone" "kept l7r-gate x,kept l7r-guard w|l7r_mode|other" "$(suite "$K")"
+is "a fixture's seams and no word, no suite's call: a builder's tree builds the engine alone" "kept l7r-gate x,kept l7r-guard w|l7r_building|" "$(suite "$B" L7R_SUITE_BUILD=)"
+is "the correctness tier's tree: the kept tools, the engine it promotes built alone" "kept l7r-gate x,kept l7r-guard w|l7r_building|other" "$(suite "$K")"
 echo 'fn c() {}' >> "$B/rust/gate/src/lib.rs"
-is "an uncommitted edit of the gate: the gate built, the others kept" "kept l7r-mode-a z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
-git -C "$B" commit -qam own; is "its commit, on neither branch: built" "kept l7r-mode-a z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
+is "an uncommitted edit of the gate: the gate built, the others kept" "kept l7r-building-maps z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
+git -C "$B" commit -qam own; is "its commit, on neither branch: built" "kept l7r-building-maps z,kept l7r-guard w|l7r_gate|other" "$(suite "$B")"
 git -C "$B" checkout -q --detach staging; mkdir -p "$B/rust/guard/shared/base/src"; echo '"x" "w"' > "$B/rust/guard/shared/base/src/new.rs"
 is "an uncommitted edit of a shared crate: every program kept" "$ran||other" "$(suite "$B")"
-is "...by a run told to judge the tree's code: both tools kept" "kept l7r-gate x,kept l7r-guard w|l7r_mode|other" "$(suite "$B" L7R_SUITE_BUILD=own)"
+is "...by a run told to judge the tree's code: both tools kept" "kept l7r-gate x,kept l7r-guard w|l7r_building|other" "$(suite "$B" L7R_SUITE_BUILD=own)"
 rm -r "$B/rust/guard/shared"; mkdir -p "$B/rust/guard/questions/src/guards"; echo 'fn g() {}' > "$B/rust/guard/questions/src/guards/a_hooks.rs"
 printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\nfor g in $GUARDS; do "$T/scripts/hooks/l7r-guard.sh" --only "$g" PostToolUse < /dev/null; done; "$T/scripts/hooks/l7r-guard.sh" messages store\n' > "$B/tests/hooks/test-fake.sh"
 is "a suite over another guard's edit: the kept guard, its store of messages too" "kept l7r-guard --only b-hooks PostToolUse,kept l7r-guard messages store||other" "$(suite "$B" GUARDS=b-hooks)"

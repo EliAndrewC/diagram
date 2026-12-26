@@ -22,7 +22,7 @@
     },
     {
       "file": "docs/process/GATEWAYS_KEPT_OPEN/ident.json",
-      "name": "rust/mode_a/src/audit/registry.rs"
+      "name": "rust/building_maps/src/audit/registry.rs"
     },
     {
       "file": "docs/process/GATEWAYS_KEPT_OPEN/measurements/results/2026-12-26T10-13-08Z/commands.txt",

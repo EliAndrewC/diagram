@@ -8,7 +8,7 @@
 // The engine is one program and is not asked for its own timings: an edit to report them would move its build id, and so draw the whole
 // pool again for a measurement. A step ends instead at its file's mtime in the staging folder, which works because the engine writes a
 // building sheet's files in order: its svg, its png (unless the picture switch is set), its page (`draw` in
-// `rust/mode_a/src/compound/cli.rs`). A hamlet's driver writes its svg and manifest at once, so all of it is `generate`; a hand sheet
+// `rust/building_maps/src/compound/cli.rs`). A hamlet's driver writes its svg and manifest at once, so all of it is `generate`; a hand sheet
 // has no svg to generate, so its first step is `render`. A step whose file is not there writes no line, and the last step runs to the
 // engine's exit, whatever it did after its file.
 

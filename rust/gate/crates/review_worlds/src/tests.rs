@@ -29,14 +29,14 @@ fn a_held_repository_and_a_real_one_answer_alike() {
     let real = {
         // before the first held repository of this thread, so the `git` started is the real one
         let r = real_repo("real");
-        std::fs::write(r.join(".git/stale-mode-a"), "").unwrap();
+        std::fs::write(r.join(".git/stale-building-maps"), "").unwrap();
         put(&r, "a.txt", "a");
         commit(&r, "one");
         let tree = linked(&r);
         assert_eq!(common_dir(&tree), Some(r.join(".git")));
         let bin = r.join(".git/engine.bin").display().to_string();
         assert_eq!(launched(&r, "hamlet"), (Some(0), bin));
-        assert_eq!(launched(&r, "mode-a").0, Some(1));
+        assert_eq!(launched(&r, "building-maps").0, Some(1));
         sh(&r, "test \"$(make -s engine-key)\" = ''");
         (
             asked(&r, &["rev-list", "--count", "origin/main..HEAD"]),
@@ -45,12 +45,12 @@ fn a_held_repository_and_a_real_one_answer_alike() {
         )
     };
     let h = repo("held");
-    std::fs::write(h.join(".git/stale-mode-a"), "").unwrap();
+    std::fs::write(h.join(".git/stale-building-maps"), "").unwrap();
     put(&h, "a.txt", "a");
     commit(&h, "one");
     let bin = h.join(".git/engine.bin").display().to_string();
     assert_eq!(launched(&h, "hamlet"), (Some(0), bin));
-    assert_eq!(launched(&h, "mode-a").0, Some(1));
+    assert_eq!(launched(&h, "building-maps").0, Some(1));
     let lock = l7r_os::spawn::output(&mut Command::new("flock")).unwrap();
     assert_eq!(lock.status.code(), Some(0));
     let held = (

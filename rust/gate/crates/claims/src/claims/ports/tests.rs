@@ -32,7 +32,7 @@ fn port_src() -> String {
 
 fn cur() -> Cur {
     let mut cur = Cur::default();
-    for u in rust_units(&port_src(), "rust/mode_a/src/lib.rs").1 {
+    for u in rust_units(&port_src(), "rust/building_maps/src/lib.rs").1 {
         let u = Rc::new(u);
         for c in &u.claims {
             cur.insert(Row {
@@ -63,11 +63,11 @@ fn ports() -> Ports {
     Ports::from([
         (
             "l7r/diagram/m.py::SPAN".to_owned(),
-            port("rust/mode_a/src/lib.rs::SPAN"),
+            port("rust/building_maps/src/lib.rs::SPAN"),
         ),
         (
             "l7r/diagram/m.py::helper".to_owned(),
-            port("rust/mode_a/src/lib.rs::helper"),
+            port("rust/building_maps/src/lib.rs::helper"),
         ),
         (
             "l7r/diagram/m.py::tool".to_owned(),
@@ -75,7 +75,7 @@ fn ports() -> Ports {
         ),
         (
             "l7r/diagram/m.py::lost".to_owned(),
-            port("rust/mode_a/src/lib.rs::other"),
+            port("rust/building_maps/src/lib.rs::other"),
         ),
     ])
 }
@@ -84,10 +84,10 @@ fn ports() -> Ports {
 fn the_map_is_read_with_its_form_held() {
     let root = crate::checks::scratch("claims-ports-load");
     assert_eq!(load(&root).unwrap(), PortMap::default());
-    put(&root, PORTS, "{\"why\": \"w\", \"ports\": {\"l7r/diagram/m.py::SPAN\": {\"to\": \"rust/mode_a/src/lib.rs::SPAN\", \"by\": \"449 T999\"}}}");
+    put(&root, PORTS, "{\"why\": \"w\", \"ports\": {\"l7r/diagram/m.py::SPAN\": {\"to\": \"rust/building_maps/src/lib.rs::SPAN\", \"by\": \"449 T999\"}}}");
     assert_eq!(
         load(&root).unwrap().ports["l7r/diagram/m.py::SPAN"],
-        port("rust/mode_a/src/lib.rs::SPAN")
+        port("rust/building_maps/src/lib.rs::SPAN")
     );
     put(&root, PORTS, "{\"why\": \"w\"}");
     assert_eq!(load(&root).unwrap(), PortMap::default());
@@ -118,7 +118,7 @@ fn each_claim_meets_its_fate() {
     };
     assert_eq!(
         at("l7r/diagram/m.py::SPAN#span", Some(&span)),
-        Fate::Carried("rust/mode_a/src/lib.rs::SPAN#span".to_owned())
+        Fate::Carried("rust/building_maps/src/lib.rs::SPAN#span".to_owned())
     );
     let why = format!("{:?}", at("l7r/diagram/m.py::SPAN#span", None));
     assert!(why.contains("its claim's text is in neither its index row nor the merge base"));
@@ -141,7 +141,7 @@ fn each_claim_meets_its_fate() {
     assert!(
         why.contains("a tooling crate the claims walk prunes, and it cites research: a new ask")
     );
-    let nowhere = port("rust/mode_a/src/lib.rs::gone");
+    let nowhere = port("rust/building_maps/src/lib.rs::gone");
     let why = format!(
         "{:?}",
         fate("l7r/diagram/m.py::x#x", &nowhere, &cur, Some("x - NONE"))
@@ -157,7 +157,7 @@ fn index() -> Index {
         "l7r/diagram/m.py::lost#lost": {"verdict": "IN-STEP", "code": "py", "claim": norm("lost - NONE: x")},
         "l7r/diagram/m.py::lost#a decision": {"verdict": "UNCLAIMED", "code": "py"},
         "l7r/diagram/m.py::kept#kept": {"verdict": "IN-STEP", "code": "py"},
-        "rust/mode_a/src/lib.rs::SPAN#span": {"verdict": "IN-STEP", "code": "checked-already"},
+        "rust/building_maps/src/lib.rs::SPAN#span": {"verdict": "IN-STEP", "code": "checked-already"},
     })
     .as_object()
     .unwrap()
@@ -168,7 +168,7 @@ fn index() -> Index {
 fn the_carry_rekeys_drops_and_leaves_each_row() {
     let cur = cur();
     let mut idx = index();
-    idx.shift_remove("rust/mode_a/src/lib.rs::SPAN#span");
+    idx.shift_remove("rust/building_maps/src/lib.rs::SPAN#span");
     let mut asked = Vec::new();
     let span = norm(&span_line());
     let done = carry(&cur, &mut idx, &PortMap::from(ports()), &mut |k: &str| {
@@ -191,7 +191,7 @@ fn the_carry_rekeys_drops_and_leaves_each_row() {
     assert_eq!(done.dropped, ["l7r/diagram/m.py::tool#tool"]);
     assert_eq!(done.stuck.len(), 1);
     assert!(done.stuck[0].starts_with("unported: l7r/diagram/m.py::lost#lost"));
-    let row = &idx["rust/mode_a/src/lib.rs::SPAN#span"];
+    let row = &idx["rust/building_maps/src/lib.rs::SPAN#span"];
     assert_eq!(
         (
             row["verdict"].as_str(),
@@ -203,7 +203,7 @@ fn the_carry_rekeys_drops_and_leaves_each_row() {
     assert_eq!(row["pages"], json!({"0001-gap.html": "fp"}));
     assert_eq!(row["ported"], "l7r/diagram/m.py::SPAN#span");
     assert_eq!(
-        idx["rust/mode_a/src/lib.rs::helper#helper"]["ported"],
+        idx["rust/building_maps/src/lib.rs::helper#helper"]["ported"],
         "l7r/diagram/m.py::helper#helper"
     );
     for gone in ["l7r/diagram/m.py::SPAN#span", "l7r/diagram/m.py::tool#tool"] {
@@ -224,7 +224,7 @@ fn the_carry_rekeys_drops_and_leaves_each_row() {
     });
     assert_eq!(done.carried.len(), 2);
     assert_eq!(
-        idx["rust/mode_a/src/lib.rs::SPAN#span"],
+        idx["rust/building_maps/src/lib.rs::SPAN#span"],
         json!({"verdict": "IN-STEP", "code": "checked-already"})
     );
 }
@@ -252,8 +252,8 @@ fn the_deferred_list_follows_its_units() {
     assert!(carry_deferred(&mut d, &PortMap::from(ports()), &cur()));
     assert_eq!(
         d,
-        json!({"why": "w", "units": ["rust/mode_a/src/lib.rs::SPAN", "l7r/diagram/x.py::f"],
-        "keys": ["rust/mode_a/src/lib.rs::helper#helper"]})
+        json!({"why": "w", "units": ["rust/building_maps/src/lib.rs::SPAN", "l7r/diagram/x.py::f"],
+        "keys": ["rust/building_maps/src/lib.rs::helper#helper"]})
     );
     assert!(!carry_deferred(&mut d, &PortMap::from(ports()), &cur()));
     assert!(!carry_deferred(
@@ -266,7 +266,7 @@ fn the_deferred_list_follows_its_units() {
     // written as the list is kept: JSON indented by one space, its keys in their order
     assert_eq!(
         std::fs::read_to_string(root.join("docs/settings/claims-deferred.json")).unwrap(),
-        "{\n \"why\": \"w\",\n \"units\": [\n  \"rust/mode_a/src/lib.rs::SPAN\",\n  \"l7r/diagram/x.py::f\"\n ],\n \"keys\": [\n  \"rust/mode_a/src/lib.rs::helper#helper\"\n ]\n}\n"
+        "{\n \"why\": \"w\",\n \"units\": [\n  \"rust/building_maps/src/lib.rs::SPAN\",\n  \"l7r/diagram/x.py::f\"\n ],\n \"keys\": [\n  \"rust/building_maps/src/lib.rs::helper#helper\"\n ]\n}\n"
     );
     assert!(save_deferred(&root.join("no/such"), &d).is_err());
 }
@@ -311,7 +311,7 @@ fn the_push_refuses_a_claim_on_a_deleted_unit_no_port_carried() {
     assert_eq!(got.len(), 2, "{got:?}");
     // where a carried row was pruned by a later record, no carry is left to run, and its port's claim is owed as new
     let mut pruned: Map<String, Value> = now.clone();
-    pruned.shift_remove("rust/mode_a/src/lib.rs::helper#helper");
+    pruned.shift_remove("rust/building_maps/src/lib.rs::helper#helper");
     assert_eq!(
         unported(
             &cur,
@@ -328,13 +328,13 @@ fn the_push_refuses_a_claim_on_a_deleted_unit_no_port_carried() {
 // The round's record of a carried claim keeps the old key on the row it writes, so that the push can compare it with the Python's.
 #[test]
 fn the_round_records_a_carried_claim_keeping_its_old_key() {
-    let key = "rust/mode_a/src/lib.rs::SPAN#span";
+    let key = "rust/building_maps/src/lib.rs::SPAN#span";
     let index =
         json!({key: {"verdict": "IN-STEP", "code": "py", "ported": "l7r/diagram/m.py::SPAN#span"}})
             .as_object()
             .unwrap()
             .clone();
-    let units = json!({key: {"code": "rs", "core": "c", "research": "", "uid": "rust/mode_a/src/lib.rs::SPAN"},
+    let units = json!({key: {"code": "rs", "core": "c", "research": "", "uid": "rust/building_maps/src/lib.rs::SPAN"},
         "x.rs::f#f": {"code": "f", "core": "c", "research": "", "uid": "x.rs::f"}})
     .as_object()
     .unwrap()
@@ -353,7 +353,7 @@ fn the_round_records_a_carried_claim_keeping_its_old_key() {
 const OLD: &str = "l7r/diagram/m.py::OLD";
 const OLD_KEY: &str = "l7r/diagram/m.py::OLD#old ratio";
 // The finding against the rule: a claim of the same label on another unit with the same rule.
-const FINDING: &str = "rust/mode_a/src/old.rs::subjects#old ratio";
+const FINDING: &str = "rust/building_maps/src/old.rs::subjects#old ratio";
 
 fn retired_map() -> PortMap {
     PortMap {
@@ -399,7 +399,7 @@ fn a_retired_entry_is_read_with_its_form_held() {
     let root = crate::checks::scratch("claims-ports-retired-load");
     put(&root, &page(), "<p>the page</p>");
     let entry = |uid: &str, page: &str| {
-        json!({"why": "w", "ports": {"l7r/diagram/m.py::SPAN": {"to": "rust/mode_a/src/lib.rs::SPAN", "by": "449 T999"}},
+        json!({"why": "w", "ports": {"l7r/diagram/m.py::SPAN": {"to": "rust/building_maps/src/lib.rs::SPAN", "by": "449 T999"}},
             "retired": {uid: {"by": "449 T999", "page": page, "why": "the page overrules it", "finding": FINDING}}})
         .to_string()
     };
@@ -539,7 +539,7 @@ fn a_retirement_whose_finding_reads_in_step_is_a_new_ask() {
 #[test]
 fn a_retirement_whose_finding_names_another_label_is_a_new_ask() {
     // the finding is a DRIFTED row of the merge base, but of a claim with another label than the retired one
-    let other = "rust/mode_a/src/old.rs::subjects#another rule";
+    let other = "rust/building_maps/src/old.rs::subjects#another rule";
     let mut map = retired_map();
     map.retired.get_mut(OLD).unwrap().finding = other.to_owned();
     assert_eq!(
@@ -600,14 +600,14 @@ fn a_retired_claim_in_step_whose_finding_is_mislabeled_passes_and_its_row_drops(
 
 // Three more outcomes of a port: a relabeled claim, a split unit, and a NONE claim left behind in a file that a port deleted.
 
-const FIXED: &str = "rust/mode_a/src/lib.rs::FIXED#ratio";
+const FIXED: &str = "rust/building_maps/src/lib.rs::FIXED#ratio";
 const RATIO: &str = "l7r/diagram/n.py::RATIO#ratio";
 
 // The units of `cur`, a constant that carries a corrected claim, and those of `extra`.
 fn cur_of(extra: &[(&str, &str)]) -> Cur {
     let mut cur = cur();
     let fixed = "// Research: ratio - GUESS: no page gives it; the sanctuary may stray 3 ft\npub const FIXED: f64 = 3.0;\n";
-    let mut sources = vec![(fixed.to_owned(), "rust/mode_a/src/lib.rs".to_owned())];
+    let mut sources = vec![(fixed.to_owned(), "rust/building_maps/src/lib.rs".to_owned())];
     sources.extend(
         extra
             .iter()
@@ -664,13 +664,13 @@ fn a_relabeled_claim_goes_only_mislabeled_with_its_correction_checked() {
             super::settle(RATIO, p, &cur, idx, verdict, Some(&text))
         )
     };
-    let fixed = relabeled("rust/mode_a/src/lib.rs::FIXED");
+    let fixed = relabeled("rust/building_maps/src/lib.rs::FIXED");
     assert_eq!(
         at(&fixed, &relabel_index("MISLABELED", true), "MISLABELED"),
         format!("{:?}", Fate::Relabeled(FIXED.to_owned()))
     );
     // what each condition refuses: no `relabeled` flag, a verdict not MISLABELED, a correction not checked, no target with the label
-    let plain = port("rust/mode_a/src/lib.rs::FIXED");
+    let plain = port("rust/building_maps/src/lib.rs::FIXED");
     assert!(at(&plain, &relabel_index("MISLABELED", true), "MISLABELED")
         .contains("carries the label `ratio` but reads"));
     assert!(at(&fixed, &relabel_index("IN-STEP", true), "IN-STEP")
@@ -680,13 +680,13 @@ fn a_relabeled_claim_goes_only_mislabeled_with_its_correction_checked() {
         at(&fixed, &relabel_index("MISLABELED", false), "MISLABELED")
             .contains("has no checked row")
     );
-    let elsewhere = relabeled("rust/mode_a/src/lib.rs::helper");
+    let elsewhere = relabeled("rust/building_maps/src/lib.rs::helper");
     assert!(
         at(&elsewhere, &relabel_index("MISLABELED", true), "MISLABELED")
             .contains("carries a claim `ratio`: a new ask")
     );
     // a relabeled port that carries the claim word for word carries it
-    let span = relabeled("rust/mode_a/src/lib.rs::SPAN");
+    let span = relabeled("rust/building_maps/src/lib.rs::SPAN");
     assert_eq!(
         super::settle(
             SPAN,
@@ -736,14 +736,14 @@ fn a_relabeled_claim_goes_only_mislabeled_with_its_correction_checked() {
 #[test]
 fn a_split_unit_s_claims_go_each_to_the_target_carrying_its_text() {
     let root = crate::checks::scratch("claims-ports-split");
-    put(&root, PORTS, "{\"ports\": {\"l7r/diagram/m.py::both\": {\"to\": [\"rust/mode_a/src/lib.rs::SPAN\", \"rust/mode_a/src/lib.rs::helper\"], \"by\": \"449 T999\", \"relabeled\": false}}}");
+    put(&root, PORTS, "{\"ports\": {\"l7r/diagram/m.py::both\": {\"to\": [\"rust/building_maps/src/lib.rs::SPAN\", \"rust/building_maps/src/lib.rs::helper\"], \"by\": \"449 T999\", \"relabeled\": false}}}");
     let both = load(&root).unwrap().ports["l7r/diagram/m.py::both"].clone();
     assert_eq!(
         (both.targets(), both.relabeled),
         (
             vec![
-                "rust/mode_a/src/lib.rs::SPAN",
-                "rust/mode_a/src/lib.rs::helper"
+                "rust/building_maps/src/lib.rs::SPAN",
+                "rust/building_maps/src/lib.rs::helper"
             ],
             false
         )
@@ -767,12 +767,12 @@ fn a_split_unit_s_claims_go_each_to_the_target_carrying_its_text() {
         Fate::Carried(NEW_HELPER.to_owned())
     );
     let why = format!("{:?}", at("l7r/diagram/m.py::both#lost", "lost - NONE: x"));
-    assert!(why.contains("is on none of its targets (rust/mode_a/src/lib.rs::SPAN, rust/mode_a/src/lib.rs::helper): a new ask"));
+    assert!(why.contains("is on none of its targets (rust/building_maps/src/lib.rs::SPAN, rust/building_maps/src/lib.rs::helper): a new ask"));
 }
 
 const HELPER: &str = "helper - NONE: plumbing";
-const NEW_SPAN: &str = "rust/mode_a/src/lib.rs::SPAN#span";
-const NEW_HELPER: &str = "rust/mode_a/src/lib.rs::helper#helper";
+const NEW_SPAN: &str = "rust/building_maps/src/lib.rs::SPAN#span";
+const NEW_HELPER: &str = "rust/building_maps/src/lib.rs::helper#helper";
 const SPAN: &str = "l7r/diagram/m.py::SPAN#span";
 
 // The rows of a deleted file `c.py`: one claim carried, a NONE claim its port does not carry, a NONE claim on an unmapped unit, and
@@ -803,11 +803,11 @@ fn cut() -> PortMap {
     PortMap::from(Ports::from([
         (
             "l7r/diagram/c.py::SPAN".to_owned(),
-            port("rust/mode_a/src/lib.rs::SPAN"),
+            port("rust/building_maps/src/lib.rs::SPAN"),
         ),
         (
             "l7r/diagram/c.py::rx".to_owned(),
-            port("rust/mode_a/src/lib.rs::helper"),
+            port("rust/building_maps/src/lib.rs::helper"),
         ),
     ]))
 }
@@ -854,7 +854,7 @@ fn a_none_claim_left_behind_goes_only_with_its_whole_file() {
     let mut relabel = cut();
     relabel.ports.insert(
         "l7r/diagram/c.py::RATIO".to_owned(),
-        port("rust/mode_a/src/lib.rs::FIXED"),
+        port("rust/building_maps/src/lib.rs::FIXED"),
     );
     let done = carry(&cur, &mut idx, &relabel, &mut base_text);
     assert_eq!((done.orphaned.len(), done.stuck.len()), (0, 2), "{done:?}");
@@ -906,6 +906,7 @@ fn a_none_claim_left_behind_goes_only_with_its_whole_file() {
     };
     let got = unported(&cur, &held, &before, &cut(), &mut |_: &str| true);
     assert_eq!(got.len(), 5, "{got:?}");
-    assert!(got.iter().any(|l| l
-        .contains("rx#its salts - rust/mode_a/src/lib.rs::helper carries no claim `its salts`")));
+    assert!(got.iter().any(|l| l.contains(
+        "rx#its salts - rust/building_maps/src/lib.rs::helper carries no claim `its salts`"
+    )));
 }

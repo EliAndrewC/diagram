@@ -103,7 +103,7 @@ const NAMED: &str = "no entry names, 451 T320)";
 pub const PERFORMANCE_WAS: &str = r"
 ### {T} Performance checklist (docs/process/performance-checklist.md - prompts, never a gate; time is the goal, calls the measure)
 
-1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a Mode A stage)>
+1. **Where does the time go?** <the stage and the loop: its counted operations, `make work-budget` (a hamlet stage) or `make budget-sheets` (a building-map stage)>
 2. **Removes work, or only moves it?** <fewer candidates, a screen, a kept result, an index, an early stop, a better algorithm,
    a loop into C - or an inlining, a merge, a builtin written out: never the goal, only where the time evidence shows a gain>
 3. **What do you expect it to save, and why?** <a share of the stage's profiled time>

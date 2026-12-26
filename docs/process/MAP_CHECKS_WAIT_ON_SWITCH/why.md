@@ -3,13 +3,13 @@ asked that this stop until the maps are taken up again, to save memory, processo
 turn back on.
 
 - `map_crates_left_out`: the two are the only crates that serve the maps alone, and no other crate builds on either, so leaving them out
-  breaks no other build. Of the moves that made `rust/mode_a` due again, 98% came from a crate it builds on and not from map work,
+  breaks no other build. Of the moves that made `rust/building_maps` due again, 98% came from a crate it builds on and not from map work,
   measured 2026-12-16 (`history.md`'s first entry). What it saves was put at about 60
   machine-minutes a day, a GUESS from the cost of each build.
   - The cost he took: a process change that breaks the maps through a shared crate, or leaves a lint in them, is found only when the
     switch goes back on, and mended there in one pass.
 - `map_paths_skipped`: each of the three would else build a map program from the tree's sources.
-  - The code falls short in one place: the launcher's own suite, which the hook suites run, still runs `l7r-mode-a` twice and builds it
+  - The code falls short in one place: the launcher's own suite, which the hook suites run, still runs `l7r-building-maps` twice and builds it
     where it is stale. Filed.
   - `make done` still rolls the known hamlet seeds through `rust/phases`. The list of paths to skip does not name that roll, and no
     source says whether it was left on purpose.

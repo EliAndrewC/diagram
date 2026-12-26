@@ -19,7 +19,7 @@ cd "$TMP" || exit 1  # a path that comes out empty writes here, never in the tre
 A="$TMP/a" B="$TMP/b"; mkdir -p "$A/scripts/gates" "$A/scripts/hooks" "$A/scripts/container" "$A/.cargo"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$A/scripts/gates/"; cp "$ROOT/scripts/hooks/l7r-guard.sh" "$A/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$A/scripts/hooks/"
 mkdir -p "$A/rust"; : > "$A/rust/Cargo.toml"; : > "$A/rust/Cargo.lock"; : > "$A/.cargo/config.toml"; echo pin | tee "$A/scripts/container/onnxruntime.pin" > "$A/scripts/container/sccache.pin"
-for c in gate gate/crates/rustc guard phases embed mode_a browser; do
+for c in gate gate/crates/rustc guard phases embed building_maps browser; do
   mkdir -p "$A/rust/$c/src/tests"; echo "$c" > "$A/rust/$c/src/main.rs"; : > "$A/rust/$c/Cargo.toml"; echo t > "$A/rust/$c/src/tests/one.rs"
 done
 printf '[dependencies]\nl7r_gate_rustc = { path = "crates/rustc" }\n' > "$A/rust/gate/Cargo.toml"
@@ -270,7 +270,7 @@ again
 
 # 9. THE KEY HOLDS WHAT THE REAL TREE'S TOOLS READ: every file compiled in by path (`include_str!`, `#[path]`) from outside its own crate's
 # closure is listed for each binary that compiles it, or that binary is built by every tree, unkept. Each area's program too (S1845)
-programs="l7r-gate l7r-guard l7r-rust l7r-mode-a hamlet l7r-browser l7r-embed"
+programs="l7r-gate l7r-guard l7r-rust l7r-building-maps hamlet l7r-browser l7r-embed"
 for d in "$ROOT"/rust/gate/programs/*/src/main.rs; do d=${d%/src/main.rs}; programs+=" l7r-gate-${d##*/}"; done
 miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
   for b in $programs; do
@@ -295,7 +295,7 @@ looked() { # <binary> <launcher> <word>...: the keyed files under none of the pa
      { p = $0; while (!(p in at) && sub(/\/[^\/]*$/, "", p)); if (!(p in at)) print b ": " $0 }' "$T/log" - <<< "$STORE_LIST")
 }
 miss=$(G=scripts/gates/l7r-gate.sh
-  looked l7r-gate $G --version; looked l7r-guard scripts/hooks/l7r-guard.sh x; looked l7r-rust $G rust x; looked l7r-mode-a $G mode-a x
+  looked l7r-gate $G --version; looked l7r-guard scripts/hooks/l7r-guard.sh x; looked l7r-rust $G rust x; looked l7r-building-maps $G building-maps x
   looked hamlet $G hamlet x; looked l7r-browser $G browser x; looked l7r-embed $G embed x
   for v in checks:check measure:measure reviews:reviews lane:lane land:land task:task-add rest:stamp; do looked "l7r-gate-${v%%:*}" $G "${v##*:}"; done)
 is "every keyed file is among its launcher's sources" "" "$miss"

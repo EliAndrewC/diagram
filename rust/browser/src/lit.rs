@@ -1,6 +1,6 @@
-// The page lit, the browser half of `l7r-mode-a page-lit`: a map's page opened at 1400 x 1000, its raster awaited, zoomed past the raster
+// The page lit, the browser half of `l7r-building-maps page-lit`: a map's page opened at 1400 x 1000, its raster awaited, zoomed past the raster
 // switch with the page's own zoom key when asked, then two screenshots - nothing lit, then the class lit - each after the browser has
-// painted. What the pixels mean is that command's to say (`rust/mode_a/src/diagnostics/page_lit.rs`), which runs this as a program.
+// painted. What the pixels mean is that command's to say (`rust/building_maps/src/diagnostics/page_lit.rs`), which runs this as a program.
 //
 // Research: the lit page's browser half - NONE: a measurement's steps in the browser, no map decision
 

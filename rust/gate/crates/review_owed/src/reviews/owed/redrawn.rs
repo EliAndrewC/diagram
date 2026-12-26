@@ -96,13 +96,13 @@ const ENGINES: [Engine; 2] = [
         paths: &["rust/phases/src/driver.rs", "rust/phases/src/driver/"],
     },
     Engine {
-        what: "the Mode A compound engine",
+        what: "the compound engine",
         kind: Kind::Compound,
         marker: Marker::Attribute,
         paths: &[
-            "rust/mode_a/src/compound.rs",
-            "rust/mode_a/src/compound/emit.rs",
-            "rust/mode_a/src/compound/emit_parts.rs",
+            "rust/building_maps/src/compound.rs",
+            "rust/building_maps/src/compound/emit.rs",
+            "rust/building_maps/src/compound/emit_parts.rs",
         ],
     },
 ];

@@ -59,7 +59,7 @@ fn reads<'a>(attempt: &'a dyn Fn(&str) -> Option<(String, String)>) -> Reads<'a>
 #[test]
 fn a_slow_run_s_line_names_the_crates_it_picked_of_how_many() {
     let text = "== make check-tier rust-changed ==\n\
-        rust-checks: map-work off: the Rust checks of rust/mode_a, rust/phases skipped\n\
+        rust-checks: map-work off: the Rust checks of rust/building_maps, rust/phases skipped\n\
         rust-checks: test RUST_OWN=develop: 76 of 76 crate(s) whose own files changed since its merge base - rust/browser\n";
     assert_eq!(spent(text).picked, Some((76, 76)));
     assert_eq!(

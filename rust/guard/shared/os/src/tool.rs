@@ -143,7 +143,7 @@ thread_local! {
 // which tells the launcher not to walk its sources for that binary. The launcher honors it only where it names the very binary the call
 // would run, so for a verb of an area's program (`l7r-gate-<area>`), or for a binary named wrongly here, it changes nothing. The binary
 // may be stale; that is no harm, since a hook's query runs a stale binary in any case (`L7R_GATE_STALE_OK`), and so makes no walk where
-// the binary stands. A variant (`rust`, `browser`, `embed`, `mode-a`, `hamlet`) runs another binary from other sources, so its call
+// the binary stands. A variant (`rust`, `browser`, `embed`, `building-maps`, `hamlet`) runs another binary from other sources, so its call
 // neither keeps the name nor is given it.
 #[must_use]
 pub fn ask_gate(dir: &Path, script: &Path, args: &[&str], stdin: &str) -> Said {
@@ -182,7 +182,7 @@ pub fn ask_gate_within(dir: &Path, script: &Path, args: &[&str], limit: Duration
 fn gate_asked(script: &Path, args: &[&str], run: impl FnOnce(Command, &[&str]) -> Said) -> Said {
     let plain = !matches!(
         args.first().copied(),
-        Some("rust" | "browser" | "embed" | "mode-a" | "hamlet")
+        Some("rust" | "browser" | "embed" | "building-maps" | "hamlet")
     );
     let mut bash = command("bash");
     hook_query(&mut bash);

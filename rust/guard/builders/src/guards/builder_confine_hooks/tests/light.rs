@@ -76,7 +76,7 @@ fn built(makefile: &str) -> BTreeSet<String> {
     let re = |p: &str| l7r_text::regex::build(p).unwrap();
     let head = re(r"^([A-Za-z0-9_. -]+):(?!=)(.*)$");
     let mark = re(
-        r#"(?:l7r-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|mode-a|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|rust-compiles\.sh|"\$\$cargo""#,
+        r#"(?:l7r-gate\.sh"?|"\$\$g") (?:rust (?!(?:base|comments|format|fn-length)\b)|building-maps|hamlet|pool maps? )|\$\(HAMLET_RUN\)|hookrun\.sh|static-run\.sh|rust-compiles\.sh|"\$\$cargo""#,
     );
     let sub = re(r"\$\(MAKE\) (?:--no-print-directory )?([a-z_][\w-]*)");
     let mut runs: BTreeMap<String, BTreeSet<String>> = BTreeMap::new();

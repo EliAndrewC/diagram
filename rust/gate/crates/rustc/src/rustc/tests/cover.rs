@@ -551,7 +551,7 @@ fn a_workspace_coverage_build_holds_one_wide_slot_at_its_own_jobs() {
     }
 }
 
-// THE JOINED FAMILIES' ONE COVERAGE BUILD: the families `L7R_COVER_JOINED` names (by default browser, embed, gate, guard and `mode_a`)
+// THE JOINED FAMILIES' ONE COVERAGE BUILD: the families `L7R_COVER_JOINED` names (by default browser, embed, gate, guard and `building_maps`)
 // share one cover directory and one cargo call, so a crate two of them build on is compiled once; a family it does not name keeps its own,
 // and the knob empty gives every family its own again.
 #[test]

@@ -84,7 +84,11 @@ fn a_crate_with_a_carriage_return_gives_the_whole_walk_s_units() {
 fn only_the_files_crate_is_read_and_only_their_units_are_fingerprinted() {
     let root = fixture_with("claims-own-units-reads", &|root| {
         tree(root);
-        put(root, "rust/mode_a/src/lib.rs", "pub fn far_off() {}\n");
+        put(
+            root,
+            "rust/building_maps/src/lib.rs",
+            "pub fn far_off() {}\n",
+        );
     });
     SOURCE_READS.with(|n| n.set(0));
     TOKENIZED.with(|n| n.set(0));

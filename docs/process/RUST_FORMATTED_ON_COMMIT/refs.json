@@ -203,11 +203,11 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
-      "name": "rust/gate/crates/rustc"
+      "name": "rust/building_maps"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
-      "name": "rust/mode_a"
+      "name": "rust/gate/crates/rustc"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",

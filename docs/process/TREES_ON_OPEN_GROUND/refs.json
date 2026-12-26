@@ -21,11 +21,11 @@
     },
     {
       "file": "docs/process/TREES_ON_OPEN_GROUND/ident.json",
-      "name": "rust/mode_a/src/audit/registry.rs"
+      "name": "rust/building_maps/src/audit/registry.rs"
     },
     {
       "file": "docs/process/TREES_ON_OPEN_GROUND/ident.json",
-      "name": "rust/mode_a/src/caption_place/index.rs"
+      "name": "rust/building_maps/src/caption_place/index.rs"
     },
     {
       "file": "docs/process/TREES_ON_OPEN_GROUND/measurements/results/2026-12-26T10-13-08Z/commands.txt",

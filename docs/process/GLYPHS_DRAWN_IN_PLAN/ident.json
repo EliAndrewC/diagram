@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "arch_in_plan and well_gear of rust/mode_a/src/audit/registry.rs"
+      "what": "arch_in_plan and well_gear of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

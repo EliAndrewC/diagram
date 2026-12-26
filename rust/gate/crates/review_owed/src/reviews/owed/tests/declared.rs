@@ -26,10 +26,14 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     put(&r, "rust/phases/src/seat/tests.rs", "fn t() {}\n");
     put(
         &r,
-        "rust/mode_a/src/compound/layout.rs",
+        "rust/building_maps/src/compound/layout.rs",
         "pub fn court(w: f64) -> f64 {\n    w / 2.0\n}\n",
     );
-    put(&r, "rust/mode_a/src/compound/gen_tests.rs", "fn t() {}\n");
+    put(
+        &r,
+        "rust/building_maps/src/compound/gen_tests.rs",
+        "fn t() {}\n",
+    );
     commit(&r, "stages");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     let reset = || {
@@ -52,7 +56,7 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     );
     put(
         &r,
-        "rust/mode_a/src/compound/gen_tests.rs",
+        "rust/building_maps/src/compound/gen_tests.rs",
         "fn t() { let _ = 3; }\n",
     );
     assert_eq!(check_declared(&r), None);
@@ -73,13 +77,13 @@ fn a_rust_stages_change_is_refused_until_an_occasion_is_declared() {
     reset();
     swap(
         &r,
-        "rust/mode_a/src/compound/layout.rs",
+        "rust/building_maps/src/compound/layout.rs",
         "w / 2.0",
         "w / 3.0",
     );
     assert!(check_declared(&r)
         .unwrap()
-        .contains("(rust/mode_a/src/compound/layout.rs)"));
+        .contains("(rust/building_maps/src/compound/layout.rs)"));
     reset();
     gits(
         &r,

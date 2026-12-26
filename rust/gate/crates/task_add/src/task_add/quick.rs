@@ -31,9 +31,9 @@ const STAMP: &str = "state write green-local";
 static RECURSION: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|[;&|]\s*)(?:\S*/)?make\s"));
 
 // The one CHECK set aside, by a text of its own line: the building programs page's staleness check. It reads nothing a filing writes, and
-// a filing runs it on the tree's own `l7r-mode-a`, which may be older than the page and so red for no fault of the tree. The landing's
+// a filing runs it on the tree's own `l7r-building-maps`, which may be older than the page and so red for no fault of the tree. The landing's
 // `make quick` builds the tool and runs the check afresh.
-const UNREAD: &str = "mode-a building-programs";
+const UNREAD: &str = "building-maps building-programs";
 
 // A location's numbers: `:12`, `:12:3`, `line 12`, `lines 12`.
 static LOCATION: LazyLock<Regex> = LazyLock::new(|| re(r"(?::[0-9]+)+|\blines? [0-9]+"));

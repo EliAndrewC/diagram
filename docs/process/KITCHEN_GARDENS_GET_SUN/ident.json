@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "garden_sun of rust/mode_a/src/audit/registry.rs"
+      "what": "garden_sun of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

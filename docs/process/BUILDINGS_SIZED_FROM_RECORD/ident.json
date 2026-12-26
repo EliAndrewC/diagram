@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "size_bands and size_hierarchy of rust/mode_a/src/audit/registry.rs"
+      "what": "size_bands and size_hierarchy of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

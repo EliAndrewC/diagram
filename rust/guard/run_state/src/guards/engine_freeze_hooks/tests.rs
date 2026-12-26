@@ -236,7 +236,7 @@ fn every_roll_is_known_by_the_program_that_runs_it() {
             Some("work-budget"),
         ),
         (
-            "bash /t/scripts/gates/l7r-gate.sh rust hamlet --crate rust/mode_a",
+            "bash /t/scripts/gates/l7r-gate.sh rust hamlet --crate rust/building_maps",
             Some("work-budget"),
         ),
         (

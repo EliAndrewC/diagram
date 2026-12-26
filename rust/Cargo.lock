@@ -671,6 +671,31 @@ dependencies = [
 ]
 
 [[package]]
+name = "l7r_building_maps"
+version = "0.1.0"
+dependencies = [
+ "aho-corasick",
+ "fancy-regex",
+ "geo",
+ "i_overlay",
+ "image",
+ "jpeg-encoder",
+ "l7r_base",
+ "l7r_gate_core",
+ "l7r_gate_pool",
+ "l7r_gate_registry",
+ "l7r_gate_research",
+ "l7r_os",
+ "l7r_records",
+ "l7r_text",
+ "png 0.18.1",
+ "resvg",
+ "roxmltree 0.20.0",
+ "serde_json",
+ "tiff",
+]
+
+[[package]]
 name = "l7r_check_rounds"
 version = "0.1.0"
 dependencies = [
@@ -2365,31 +2390,6 @@ dependencies = [
  "l7r_os",
  "l7r_text",
  "serde_json",
-]
-
-[[package]]
-name = "l7r_mode_a"
-version = "0.1.0"
-dependencies = [
- "aho-corasick",
- "fancy-regex",
- "geo",
- "i_overlay",
- "image",
- "jpeg-encoder",
- "l7r_base",
- "l7r_gate_core",
- "l7r_gate_pool",
- "l7r_gate_registry",
- "l7r_gate_research",
- "l7r_os",
- "l7r_records",
- "l7r_text",
- "png 0.18.1",
- "resvg",
- "roxmltree 0.20.0",
- "serde_json",
- "tiff",
 ]
 
 [[package]]

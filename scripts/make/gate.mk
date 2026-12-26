@@ -142,13 +142,13 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 # PROCESS: GATE_PREFLIGHT_FIRST.quick_engine_last
 # PROCESS: SPEC_LINTED_BEFORE_REVIEW.run_before_round
 # THE CHEAP CHECKS FIRST (477 T409): the text, size and ident checks, then the tree-wide ones, then
-# the derived files; `mode-a building-programs --check` last, as it builds `l7r-mode-a` from this tree's sources where stale (342 s
+# the derived files; `building-maps building-programs --check` last, as it builds `l7r-building-maps` from this tree's sources where stale (342 s
 # cold in pool tree b4, 2026-12-12; every other line 0.07-3.4 s), so a red on md-size or process-idents comes back in seconds.
 # PROCESS: HOUSE_STYLE_CORRECTED.delta_fails_quick
 # PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
 _quick:
 	@$(MAKE) --no-print-directory _doc-checks
-	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's mode-a building-programs --check" || "$$g" mode-a building-programs --check
+	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's building-maps building-programs --check" || "$$g" building-maps building-programs --check
 	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
 	@$(STATE) green-local quick
 
@@ -188,7 +188,7 @@ bypass-audit:    ## [project] every escape token taken, with the reason its user
 	  printf "command line skips it, and a backgrounded run cannot be asked to reconsider - which is\n"; \
 	  printf "exactly how feature 126 ran the full gate THREE times against a standing instruction to\n"; \
 	  printf "run only the reference settlement. Every bypass was logged and none was stopped.\n\n"; \
-	  printf "  \033[1mmake rust-test CRATE=rust/mode_a\033[0m  the pool sweep: every pool sheet through its tier's checks\n"; \
+	  printf "  \033[1mmake rust-test CRATE=rust/building_maps\033[0m  the pool sweep: every pool sheet through its tier's checks\n"; \
 	  printf "  \033[1mmake done\033[0m        reference + lint/types + the suite (NOT the quick one)\n\n"; \
 	  printf "If you truly need the FULL set, run it in the FOREGROUND and answer the prompt.\n\n"; \
 	  $(LOGBYPASS) refused "$$why"; \

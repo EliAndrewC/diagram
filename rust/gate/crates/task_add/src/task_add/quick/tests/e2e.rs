@@ -12,7 +12,7 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     let (_dir, root) = quick_repo("task-add-quick-timed");
     real_quick();
     l7r_gate_core::ci::fixtures::put(&root, "early.sh", "exit 0\n");
-    let checks = "\t@sh early.sh\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@touch unread # mode-a building-programs --check\n";
+    let checks = "\t@sh early.sh\n\t@touch ruffed # python3 -m ruff check l7r/\n\t@touch unread # building-maps building-programs --check\n";
     l7r_gate_core::ci::fixtures::put(
         &root,
         "Makefile",

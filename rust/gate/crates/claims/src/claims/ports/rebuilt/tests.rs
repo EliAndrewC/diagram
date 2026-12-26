@@ -17,7 +17,7 @@ use crate::record::testkit::put;
 
 const FILE: &str = "l7r/diagram/m.py";
 const DERIVATION: &str = "specs/9001-x/derivations/T01-m.md";
-const NEW: &str = "rust/mode_a/src/m";
+const NEW: &str = "rust/building_maps/src/m";
 const OLD_A: &str = "l7r/diagram/m.py::A#a rule";
 const OLD_B: &str = "l7r/diagram/m.py::B#b rule";
 
@@ -155,7 +155,7 @@ fn a_file_not_on_its_tasks_old_code_line_is_refused() {
     std::fs::remove_dir_all(root.join("specs")).unwrap();
     let why = refused(
         &root,
-        &entry("9001 T01", &json!(NEW), "rust/mode_a/src/m.rs"),
+        &entry("9001 T01", &json!(NEW), "rust/building_maps/src/m.rs"),
     );
     assert!(why.contains("which is no task"), "{why}");
 }
@@ -224,14 +224,14 @@ fn a_glob_matches_as_path_glob_would() {
 #[test]
 fn as_covers_the_paths_at_and_under_it() {
     let to = rebuilt(false).to;
-    assert!(under("rust/mode_a/src/m.rs::f#rule", &to));
-    assert!(under("rust/mode_a/src/m/parts.rs::g#rule", &to));
+    assert!(under("rust/building_maps/src/m.rs::f#rule", &to));
+    assert!(under("rust/building_maps/src/m/parts.rs::g#rule", &to));
     assert!(under(
-        "rust/mode_a/src/m/deep/x.rs::g#rule",
+        "rust/building_maps/src/m/deep/x.rs::g#rule",
         &[NEW.to_owned()]
     ));
-    assert!(!under("rust/mode_a/src/m_other.rs::f#rule", &to));
-    assert!(!under("rust/mode_a/src/mx/parts.rs::f#rule", &to));
+    assert!(!under("rust/building_maps/src/m_other.rs::f#rule", &to));
+    assert!(!under("rust/building_maps/src/mx/parts.rs::f#rule", &to));
     assert_eq!(
         of(&map(false).rebuilt, "l7r/diagram/m.py::A"),
         Some(&rebuilt(false))
@@ -255,7 +255,7 @@ fn base() -> Index {
 fn cur() -> Cur {
     let mut cur = Cur::default();
     let src = "// Research: c rule - NONE: the rebuilt code's own\npub fn f() {}\n";
-    for u in rust_units(src, "rust/mode_a/src/m.rs").1 {
+    for u in rust_units(src, "rust/building_maps/src/m.rs").1 {
         let u = Rc::new(u);
         for c in &u.claims {
             cur.insert(Row {
@@ -305,12 +305,12 @@ fn a_file_not_listed_is_refused_naming_rebuilt() {
 fn an_owed_claim_under_as_is_refused() {
     // the rebuilt code's own claim is still owed; one owed elsewhere does not count
     let owed = [
-        "rust/mode_a/src/m.rs::f#c rule".to_owned(),
+        "rust/building_maps/src/m.rs::f#c rule".to_owned(),
         "rust/other.rs::g#x".to_owned(),
     ];
     assert_eq!(
         push(&map(false), &owed, &Index::new()),
-        ["unported: 2 claim(s) of l7r/diagram/m.py, rebuilt by 9001 T01 as rust/mode_a/src/m.rs, rust/mode_a/src/m/ - 1 claim(s) of the rebuilt code still owed (first rust/mode_a/src/m.rs::f#c rule): its old claims go only once the code doing its job now is checked - `make claims-owed`, then the claims round (ask:449-T152-rebuilt-claims)"]
+        ["unported: 2 claim(s) of l7r/diagram/m.py, rebuilt by 9001 T01 as rust/building_maps/src/m.rs, rust/building_maps/src/m/ - 1 claim(s) of the rebuilt code still owed (first rust/building_maps/src/m.rs::f#c rule): its old claims go only once the code doing its job now is checked - `make claims-owed`, then the claims round (ask:449-T152-rebuilt-claims)"]
     );
     // and with nothing owed under `as`, none
     assert!(push(&map(false), &owed[1..], &Index::new()).is_empty());
@@ -319,10 +319,10 @@ fn an_owed_claim_under_as_is_refused() {
 #[test]
 fn a_listed_file_still_present_is_refused() {
     // the file is still in the tree: that alone is refused, whatever the rebuilt code still owes
-    let owed = ["rust/mode_a/src/m.rs::f#c rule".to_owned()];
+    let owed = ["rust/building_maps/src/m.rs::f#c rule".to_owned()];
     assert_eq!(
         push(&map(true), &owed, &Index::new()),
-        ["unported: l7r/diagram/m.py - rebuilt (9001 T01) but still present: docs/settings/claims-ports.json's `rebuilt` names a file deleted once 9001 T01 rebuilt its job as rust/mode_a/src/m.rs, rust/mode_a/src/m/; delete the file, or take it out of `rebuilt`"]
+        ["unported: l7r/diagram/m.py - rebuilt (9001 T01) but still present: docs/settings/claims-ports.json's `rebuilt` names a file deleted once 9001 T01 rebuilt its job as rust/building_maps/src/m.rs, rust/building_maps/src/m/; delete the file, or take it out of `rebuilt`"]
     );
     // it is refused too where none of its claims wait to go
     assert_eq!(
@@ -376,7 +376,7 @@ fn a_unit_with_its_own_port_is_carried_there_not_dropped() {
     let ports: Ports = [(
         "l7r/diagram/m.py::A".to_owned(),
         Port {
-            to: "rust/mode_a/src/m.rs::f".to_owned(),
+            to: "rust/building_maps/src/m.rs::f".to_owned(),
             by: "9001 T00".to_owned(),
             ..Port::default()
         },
@@ -394,5 +394,5 @@ fn a_unit_with_its_own_port_is_carried_there_not_dropped() {
     )));
     let mut d = json!({"units": ["l7r/diagram/m.py::A", "l7r/diagram/m.py::B"]});
     assert!(carry_deferred(&mut d, &map, &cur()));
-    assert_eq!(d, json!({"units": ["rust/mode_a/src/m.rs::f"]}));
+    assert_eq!(d, json!({"units": ["rust/building_maps/src/m.rs::f"]}));
 }

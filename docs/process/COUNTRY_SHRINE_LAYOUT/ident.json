@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "sanctuary_on_axis, arch_on_approach, no_precinct_enclosure and hall_at_an_end of rust/mode_a/src/audit/registry.rs"
+      "what": "sanctuary_on_axis, arch_on_approach, no_precinct_enclosure and hall_at_an_end of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

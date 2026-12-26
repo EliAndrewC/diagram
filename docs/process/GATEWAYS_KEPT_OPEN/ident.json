@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "gate_widths, passage_blockers, postern_approach and gate_feeds_its_road of rust/mode_a/src/audit/registry.rs"
+      "what": "gate_widths, passage_blockers, postern_approach and gate_feeds_its_road of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

@@ -193,7 +193,7 @@ fn check(world: &World, cmd: &str, manifest: &Path, formatting_check: bool) -> R
         "test" | "test-counters" | "test-no-counters" => tested(world, cmd, manifest, false).0,
         "hamlet" => {
             // `HAMLET_BIN` runs another of the crate's binaries, and `HAMLET_DEV` runs it in the dev profile: the work-budget review counts
-            // a building map's work with `l7r-mode-a`, whose dev build shares the test builds' dependencies where a release build would
+            // a building map's work with `l7r-building-maps`, whose dev build shares the test builds' dependencies where a release build would
             // start from nothing.
             let mut args = vec!["run"];
             if !world.hamlet_dev {

@@ -17,6 +17,9 @@ pub const PAGE: &str = "docs/process/question-lists/types.md";
 // Each type, and its signs in that page as one expression over a task's line: the paths, commands and words that show it without anyone
 // judging it. What a line only names is no sign (S1586): a process decision, a path in a crate the guards and the gate share, a suite's own
 // file or a village lane in a task of the maps. Each sign was held against the types that S1578 gave the open tasks by reading.
+// `rust/mode_a` is the old name of `rust/building_maps` (503 T62): the lines read here were written over months, and those filed before the
+// rename keep it.
+//
 // A common word ("lane", "deleted") counts in the line's first 200 characters alone, where the work is named: past them such words were
 // wrong more often than right.
 const SIGNS: [(&str, &str); 12] = [
@@ -26,7 +29,7 @@ const SIGNS: [(&str, &str); 12] = [
     ),
     (
         "Lane",
-        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|l7r/diagram/|rust/(?:phases|mode_a|parked)|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
+        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|l7r/diagram/|rust/(?:phases|building_maps|mode_a|parked)|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
     ),
     (
         "Task handling",
@@ -50,7 +53,7 @@ const SIGNS: [(&str, &str); 12] = [
     ),
     (
         "Map",
-        r"rust/(?:phases|mode_a)|building-programs|impl-drift|\[kind: \w+/map\]",
+        r"rust/(?:phases|building_maps|mode_a)|building-programs|impl-drift|\[kind: \w+/map\]",
     ),
     (
         "Measurement",

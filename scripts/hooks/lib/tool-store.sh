@@ -41,7 +41,7 @@ tool_store_list() {
     l7r-gate) crate=rust/gate ;; l7r-rust) crate=rust/gate/crates/rustc ;; l7r-guard) crate=rust/guard ;;
     # each area's program of the gate (499 T38), keyed by its own crate's closure, so an edit of another area keeps its key
     l7r-gate-*) crate=rust/gate/programs/${2#l7r-gate-} ;;
-    l7r-mode-a) crate=rust/mode_a ;; hamlet) crate=rust/phases ;;
+    l7r-building-maps) crate=rust/building_maps ;; hamlet) crate=rust/phases ;;
     l7r-browser) crate=rust/browser ;; l7r-embed) crate=rust/embed ;;
     *) return 1 ;;
   esac

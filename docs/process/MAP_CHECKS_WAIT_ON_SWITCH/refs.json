@@ -69,11 +69,11 @@
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
-      "name": "rust/embed"
+      "name": "rust/building_maps"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
-      "name": "rust/mode_a"
+      "name": "rust/embed"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/CLAUDE.md",
@@ -117,7 +117,7 @@
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/why.md",
-      "name": "rust/mode_a"
+      "name": "rust/building_maps"
     },
     {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/why.md",

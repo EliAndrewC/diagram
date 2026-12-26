@@ -71,7 +71,7 @@ fn each_gate_judges_every_path_its_own_constants_name() {
     // a Rust engine crate, a new one too, and the program sections
     assert!(
         covered("claims", "rust/phases/src/sink.rs")
-            && covered("claims", "rust/mode_a/src/lib.rs")
+            && covered("claims", "rust/building_maps/src/lib.rs")
             && covered("claims", "map-data/buildings/programs/magistracies.md")
             && covered("claims", "map-data/buildings/types.json")
     );

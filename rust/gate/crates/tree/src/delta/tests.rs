@@ -182,7 +182,7 @@ fn a_key_over_some_paths_moves_with_them_alone() {
         .unwrap()
     };
     let before = key(&dir);
-    put(&dir, "rust/mode_a/b.rs", "fn g() {}\n");
+    put(&dir, "rust/building_maps/b.rs", "fn g() {}\n");
     put(&dir, "pool/t/a.notes.md", "kept out\n");
     assert_eq!(key(&dir), before);
     put(&dir, "pool/t/a.json", "{}\n");

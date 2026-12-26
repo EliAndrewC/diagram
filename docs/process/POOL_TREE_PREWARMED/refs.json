@@ -326,10 +326,6 @@
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
-      "name": "rust/mode_a"
-    },
-    {
-      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-05/468-t235-fixup-cover-prewarm/fixups.txt",
       "name": "rust/phases"
     },
     {
@@ -549,10 +545,6 @@
       "name": "rust/guard/shared"
     },
     {
-      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/fixups.txt",
-      "name": "rust/mode_a"
-    },
-    {
       "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
       "name": "rust/browser"
     },
@@ -683,10 +675,6 @@
     {
       "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
       "name": "rust/guard/shared"
-    },
-    {
-      "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/prewarm_logs.txt",
-      "name": "rust/mode_a"
     },
     {
       "file": "docs/process/POOL_TREE_PREWARMED/measurements/2026-12-06/468-t257-cover-prewarm/results.md",

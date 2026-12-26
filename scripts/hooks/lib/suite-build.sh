@@ -6,7 +6,7 @@
 # (hookrun.sh's), and the one a fixture's seam does not turn away.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.suite_waits_no_compile
 
-# suite_engine <name>: TOOLS_BIN, the tool store's newest build of an engine (mode-a, hamlet), of which no shared build is
+# suite_engine <name>: TOOLS_BIN, the tool store's newest build of an engine (building-maps, hamlet), of which no shared build is
 # kept. The store records no commit, so TOOLS_SHA is empty: always other code
 suite_engine() {
   TOOLS_SHA= TOOLS_BIN=

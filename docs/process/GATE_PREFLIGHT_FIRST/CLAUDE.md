@@ -13,7 +13,7 @@ checks crate's `derived_quick.rs`.
   A question that finds something ends the run. A quick check that fails is asked of `develop` at once, and ends the run unless `develop` fails alike.
 - `verified_skips`: where `state verified-done` holds and `FULL` is unset, the preflight stands aside and the gate reuses.
 - `derived_in_quick`: each file `cheap_first` regenerates has its check line in `make quick` and its row in `CHECKED`.
-- `quick_engine_last`: `make quick` runs its text, size and ident checks first and the engine build (`mode-a`) last.
+- `quick_engine_last`: `make quick` runs its text, size and ident checks first and the engine build (`building-maps`) last.
 - `tree_still`: after the preflight the gate snapshots HEAD and each tracked file of its own tree differing from it; a change
   before green fails the gate (`GATE NOT GREEN: the tree moved`), naming each file, or `HEAD`. No escape: leave the tree still, run `make done` again.
 - `write_held_while_gated`: a write, `git add`, commit or record-writing make landing in a tree whose own `make done` runs is refused.

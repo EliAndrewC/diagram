@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "privies_by_zone of rust/mode_a/src/audit/registry.rs"
+      "what": "privies_by_zone of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "reviewer",

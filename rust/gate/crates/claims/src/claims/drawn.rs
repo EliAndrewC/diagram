@@ -4,7 +4,7 @@
 // its pages, never by the Rust that draws the section. By those alone, a claim judged DRIFTED with `fix: code` would stand in `make
 // claims-report` after the code was mended, since nothing the index reads would have moved. So such a finding's row keeps a digest of
 // the building-map engine's sources (`drawn`), and the claim is owed again when the digest differs. The price is that every such
-// finding is judged once more after any change under `rust/mode_a/src`, whether or not the change draws its section.
+// finding is judged once more after any change under `rust/building_maps/src`, whether or not the change draws its section.
 
 use std::path::Path;
 
@@ -16,7 +16,7 @@ use super::index::field;
 // The reason given when such a finding is owed again.
 pub const DRAWN: &str = "the code that draws it changed since the finding";
 // The sources that draw the procedure sections' plans.
-const ENGINE: &str = "rust/mode_a/src";
+const ENGINE: &str = "rust/building_maps/src";
 
 fn walk(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
     let mut entries: Vec<_> = std::fs::read_dir(dir)
@@ -83,18 +83,18 @@ mod tests {
         };
         // the section says the porch is drawn 8 by 6 ft, and the code is what must be mended
         put(
-            "rust/mode_a/src/compound/layout.rs",
+            "rust/building_maps/src/compound/layout.rs",
             "const GENKAN: (f64, f64) = (8.0, 6.0);\n",
         );
-        put("rust/mode_a/src/notes.md", "not code\n");
+        put("rust/building_maps/src/notes.md", "not code\n");
         let at = drawn_by(&root);
         let known = json!({"verdict": "DRIFTED", "note": "known (417 T33): the porch is drawn 8 by 6 ft; fix: code; effect: a short porch", "drawn": at});
         assert!(!moved(&known, &root));
-        put("rust/mode_a/src/notes.md", "still not code\n");
+        put("rust/building_maps/src/notes.md", "still not code\n");
         assert!(!moved(&known, &root));
         // the code is mended: the finding is owed again, though no section or page moved
         put(
-            "rust/mode_a/src/compound/layout.rs",
+            "rust/building_maps/src/compound/layout.rs",
             "const GENKAN: (f64, f64) = (12.0, 9.0);\n",
         );
         assert!(moved(&known, &root));

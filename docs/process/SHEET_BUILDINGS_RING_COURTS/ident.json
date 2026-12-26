@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "two_court_zoning, perimeter_hugging and coverage_band of rust/mode_a/src/audit/registry.rs; rust/mode_a/src/compound/ground.rs refuses an unnamed void"
+      "what": "two_court_zoning, perimeter_hugging and coverage_band of rust/building_maps/src/audit/registry.rs; rust/building_maps/src/compound/ground.rs refuses an unnamed void"
     },
     {
       "kind": "reviewer",

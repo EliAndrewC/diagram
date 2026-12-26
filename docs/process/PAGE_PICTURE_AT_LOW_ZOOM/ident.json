@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/mode_a/src/raster.rs makes the picture on the render's own condition; rust/mode_a/src/page/merge.rs splits a scatter by its cells"
+      "what": "rust/building_maps/src/raster.rs makes the picture on the render's own condition; rust/building_maps/src/page/merge.rs splits a scatter by its cells"
     }
   ],
   "self_assessment": [
@@ -22,11 +22,11 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/mode_a/src/page/merge/tests.rs",
+      "tests": "rust/building_maps/src/page/merge/tests.rs",
       "why": "the merge's extents, no cell read"
     },
     {
-      "tests": "rust/mode_a/src/raster/tests.rs",
+      "tests": "rust/building_maps/src/raster/tests.rs",
       "why": "the renderer's own refusals and the id map's colors, no scale read"
     }
   ]

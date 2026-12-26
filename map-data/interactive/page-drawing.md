@@ -4,7 +4,7 @@ Load this file when: a page draws too many elements or merging changed the pictu
 view; or you edit what the wet paddy's pop-up says of the blue plots. What was decided, and why, is
 `docs/process/PAGE_PICTURE_AT_LOW_ZOOM/`.
 
-## `rust/mode_a/src/page/merge.rs`: which marks join into one path
+## `rust/building_maps/src/page/merge.rs`: which marks join into one path
 
 `merge_primitives` gathers lines, circles and ellipses of one style into one `<path>` wherever moving them cannot be seen:
 
@@ -14,7 +14,7 @@ view; or you edit what the wet paddy's pop-up says of the blue plots. What was d
 - a line has no fill, so it never counts as outlined. Getting that wrong takes every scatter apart again;
 - a mark whose extent cannot be worked out counts as in the way, and a circle is tested as a circle.
 
-## `rust/mode_a/src/raster.rs`: the picture and the map of kinds
+## `rust/building_maps/src/raster.rs`: the picture and the map of kinds
 
 - **The pointer over the picture** is answered from a second image, the class id map: the same drawing with one flat color a kind, its hit
   areas painted, no opacity and no smoothing, read from a canvas (`keyAtPoint` in `assets/page.js`). It agreed with the browser's own

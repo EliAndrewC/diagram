@@ -28,11 +28,11 @@ fn the_switch_is_off_only_where_the_record_says_off() {
 
 // Asserts MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept.
 #[test]
-fn the_map_crates_are_mode_a_and_phases_alone() {
-    assert_eq!(MAP_CRATES, ["rust/mode_a", "rust/phases"]);
-    assert!(is_map_crate("rust/mode_a"));
+fn the_map_crates_are_building_maps_and_phases_alone() {
+    assert_eq!(MAP_CRATES, ["rust/building_maps", "rust/phases"]);
+    assert!(is_map_crate("rust/building_maps"));
     assert!(is_map_crate("rust/phases/"));
-    assert!(is_map_crate("rust/mode_a/Cargo.toml"));
+    assert!(is_map_crate("rust/building_maps/Cargo.toml"));
     for kept in [
         "rust/browser",
         "rust/embed",
@@ -46,7 +46,8 @@ fn the_map_crates_are_mode_a_and_phases_alone() {
 // Asserts MAP_CHECKS_WAIT_ON_SWITCH.skip_named.
 #[test]
 fn a_skip_names_the_switch_and_its_restore() {
-    let line = skipped("make quick's mode-a building-programs --check");
-    assert!(line.starts_with("map-work off: make quick's mode-a building-programs --check skipped"));
+    let line = skipped("make quick's building-maps building-programs --check");
+    assert!(line
+        .starts_with("map-work off: make quick's building-maps building-programs --check skipped"));
     assert!(line.contains("make tiers SET=map-work=on"));
 }

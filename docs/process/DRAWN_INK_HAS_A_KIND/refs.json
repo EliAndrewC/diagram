@@ -13,7 +13,7 @@
   "named_by": [
     "docs/process/map-work-checklist.md",
     "map-data/buildings/checklist.md",
-    "rust/mode_a/src/tags.rs"
+    "rust/building_maps/src/tags.rs"
   ],
   "names": [
     {
@@ -30,7 +30,7 @@
     },
     {
       "file": "docs/process/DRAWN_INK_HAS_A_KIND/ident.json",
-      "name": "rust/mode_a/src/sheet/hand.rs"
+      "name": "rust/building_maps/src/sheet/hand.rs"
     },
     {
       "file": "docs/process/DRAWN_INK_HAS_A_KIND/ident.json",
@@ -55,7 +55,7 @@
       "rule": "DRAWN_INK_HAS_A_KIND.mark_tagged"
     },
     {
-      "file": "rust/mode_a/src/tags.rs",
+      "file": "rust/building_maps/src/tags.rs",
       "rule": "DRAWN_INK_HAS_A_KIND.exempt_by_ruling"
     }
   ]

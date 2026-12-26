@@ -24,7 +24,7 @@
     },
     {
       "kind": "tool",
-      "what": "rust/mode_a/src/compound/layout.rs refuses a program with a building its wall has no room for"
+      "what": "rust/building_maps/src/compound/layout.rs refuses a program with a building its wall has no room for"
     }
   ],
   "self_assessment": [

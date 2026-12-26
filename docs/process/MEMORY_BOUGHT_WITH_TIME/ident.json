@@ -21,7 +21,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/mode_a/src/raster/tests.rs",
+      "tests": "rust/building_maps/src/raster/tests.rs",
       "why": "the host read, a render's refusals and the id map's, which share a file with the worker setting; no rule of this card"
     },
     {

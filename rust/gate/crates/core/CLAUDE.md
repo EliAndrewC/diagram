@@ -1,6 +1,6 @@
 # `core` - what every crate of the gate reads
 
-Every crate of the gate but `pool` builds on it, and so does `rust/mode_a/`, so an edit here rebuilds them all. Look here before writing a helper.
+Every crate of the gate but `pool` builds on it, and so does `rust/building_maps/`, so an edit here rebuilds them all. Look here before writing a helper.
 
 | open (under `src/`) | when you need |
 |---|---|

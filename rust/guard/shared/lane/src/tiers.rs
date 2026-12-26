@@ -87,7 +87,7 @@ pub const RESTART_MAX: &str = "restart-max";
 // PROCESS: DEAD_RUNNER_RESTARTS_ITSELF.restarts_capped
 pub const RESTART_WINDOW_S: &str = "restart-window-s";
 
-// Whether the process checks build, test and run the map code, `rust/mode_a` and `rust/phases`, which can be switched off while
+// Whether the process checks build, test and run the map code, `rust/building_maps` and `rust/phases`, which can be switched off while
 // only process work runs: [`crate::map_work`].
 //
 // PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out

@@ -12,7 +12,7 @@
     },
     {
       "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/CLAUDE.md",
-      "name": "rust/mode_a/src/caption_place.rs"
+      "name": "rust/building_maps/src/caption_place.rs"
     },
     {
       "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/history.md",
@@ -24,7 +24,7 @@
     },
     {
       "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/ident.json",
-      "name": "rust/mode_a/src/caption_place.rs"
+      "name": "rust/building_maps/src/caption_place.rs"
     },
     {
       "file": "docs/process/CAPTIONS_PLACED_BY_ONE_PLACER/measurements/results/2026-12-26T10-13-08Z/commands.txt",

@@ -278,7 +278,7 @@ fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_n
     );
     // another binary of the crate, in the dev profile, as the review's counts of the building maps ask it
     let other = world.map(|w| World {
-        hamlet_bin: "l7r-mode-a".to_owned(),
+        hamlet_bin: "l7r-building-maps".to_owned(),
         hamlet_dev: true,
         ..w
     });
@@ -286,7 +286,7 @@ fn a_hamlet_run_takes_its_features_and_arguments_and_a_target_directory_can_be_n
     assert!(calls(&other)
         .last()
         .unwrap()
-        .starts_with("run --quiet --features counters --bin l7r-mode-a"));
+        .starts_with("run --quiet --features counters --bin l7r-building-maps"));
 }
 
 #[test]

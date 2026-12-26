@@ -387,8 +387,8 @@ fn a_derivation_in_plain_words_passes_and_one_naming_the_code_is_refused() {
 // A building-map derivation bundles in the pool sheets' form, and a stage of the roll's table cannot take that form to leave its
 // households.
 #[test]
-fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
-    let d = scratch("wbb-mode-a");
+fn a_building_maps_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
+    let d = scratch("wbb-building-maps");
     tree(&d);
     let t198 = include_str!("derivation/sheets/T198-placer.md");
     let rel = "specs/x/derivations/T198-placer.md";
@@ -403,8 +403,8 @@ fn a_mode_a_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() {
 }
 
 #[test]
-fn a_form_of_a_hamlet_stage_cannot_take_a_mode_a_form_and_with_no_table_any_stage_can() {
-    let d = scratch("wbb-mode-a-form");
+fn a_form_of_a_hamlet_stage_cannot_take_a_building_maps_form_and_with_no_table_any_stage_can() {
+    let d = scratch("wbb-building-maps-form");
     tree(&d);
     let t198 = include_str!("derivation/sheets/T198-placer.md");
     // a form of a roll's stage is the roll's

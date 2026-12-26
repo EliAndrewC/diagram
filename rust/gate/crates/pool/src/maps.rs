@@ -12,7 +12,7 @@
 //
 // The tier table ([`TIERS`]) has one row a tier, with its pool folders and its named reference map. A row's steps are the launcher's own
 // commands (`scripts/gates/l7r-gate.sh <words>`), so nothing here is an engine. A map is drawn by `pool map` and judged separately, by
-// `mode-a sweep <map>` for a building sheet or `hamlet --check <spec>` for a hamlet, because a draw does not run the tier's checks and
+// `building-maps sweep <map>` for a building sheet or `hamlet --check <spec>` for a hamlet, because a draw does not run the tier's checks and
 // a cached map runs nothing at all.
 //
 // A row's whole run draws every live map of its folders, the reference first, then judges the tier: the building-map crate's tests, its
@@ -38,8 +38,8 @@ const NAME: &str = "maps-state.json";
 // How a row's maps are judged.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Judge {
-    // `mode-a sweep <map>` for one sheet; the crate's tests and pool sweep for the tier.
-    ModeA,
+    // `building-maps sweep <map>` for one sheet; the crate's tests and pool sweep for the tier.
+    BuildingMaps,
     // `hamlet --check <spec>...` for the pool's hamlets; the cohort besides for the tier.
     Hamlet,
 }
@@ -64,10 +64,10 @@ pub const TIERS: &[Row] = &[
         judge: Judge::Hamlet,
     },
     Row {
-        name: "mode-a",
+        name: "building-maps",
         folders: &["magistracies", "country-shrines"],
         reference: "county-magistracy-example",
-        judge: Judge::ModeA,
+        judge: Judge::BuildingMaps,
     },
 ];
 
@@ -189,7 +189,7 @@ fn hamlet_check(maps: &[&Map]) -> Vec<String> {
 fn reference_steps(w: &Walk, row: &Row) -> Result<Vec<Step>, String> {
     let r = maps(w, row)?[0];
     let judged = match row.judge {
-        Judge::ModeA => vec!["mode-a".to_owned(), "sweep".to_owned(), r.rel()],
+        Judge::BuildingMaps => vec!["building-maps".to_owned(), "sweep".to_owned(), r.rel()],
         Judge::Hamlet => hamlet_check(&[r]),
     };
     Ok(vec![
@@ -208,9 +208,9 @@ fn wide_steps(w: &Walk, row: &Row) -> Result<Vec<Step>, String> {
     drawn.extend(all.iter().map(|m| m.rel()));
     let mut out = vec![step(format!("{}: every map drawn", row.name), drawn)];
     match row.judge {
-        Judge::ModeA => out.push(step(
+        Judge::BuildingMaps => out.push(step(
             format!("{}: the crate's tests and the pool sweep", row.name),
-            words(&["rust", "test", "--crate", "rust/mode_a"]),
+            words(&["rust", "test", "--crate", "rust/building_maps"]),
         )),
         Judge::Hamlet => {
             out.push(step(

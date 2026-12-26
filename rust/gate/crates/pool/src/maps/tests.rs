@@ -12,10 +12,10 @@ const ROWS: &[Row] = &[
         judge: Judge::Hamlet,
     },
     Row {
-        name: "mode-a",
+        name: "building-maps",
         folders: &["magistracies", "country-shrines"],
         reference: "c",
-        judge: Judge::ModeA,
+        judge: Judge::BuildingMaps,
     },
 ];
 
@@ -103,7 +103,7 @@ fn a_clean_reference_run_widens_to_every_tier() {
                 root.join("pool/hamlets/a/a.spec.json").display()
             ),
             "pool map pool/magistracies/c".to_owned(),
-            "mode-a sweep pool/magistracies/c".to_owned(),
+            "building-maps sweep pool/magistracies/c".to_owned(),
             "pool map pool/hamlets/a".to_owned(),
             format!(
                 "hamlet --check {}",
@@ -111,7 +111,7 @@ fn a_clean_reference_run_widens_to_every_tier() {
             ),
             "hamlet --cohort 1 48".to_owned(),
             "pool map pool/magistracies/c pool/magistracies/h".to_owned(),
-            "rust test --crate rust/mode_a".to_owned(),
+            "rust test --crate rust/building_maps".to_owned(),
         ]
     );
     assert!(out.contains("the reference maps are clean - widening"));
@@ -141,13 +141,13 @@ fn after_a_pass_every_tier_runs_whole_and_every_failure_is_reported() {
         last.failed,
         vec![
             "hamlets: the cohort, 48 seeds".to_owned(),
-            "mode-a: the crate's tests and the pool sweep".to_owned()
+            "building-maps: the crate's tests and the pool sweep".to_owned()
         ]
     );
     // the failure is read back: the next run is narrow again
     let mut f = Fake::default();
     let (out, _, _) = run(&root, ROWS, Scope::Auto, None, &mut f);
-    assert!(out.starts_with("make maps: last run FAILED on hamlets: the cohort, 48 seeds, mode-a: the crate's tests and the pool sweep -> the reference maps first"));
+    assert!(out.starts_with("make maps: last run FAILED on hamlets: the cohort, 48 seeds, building-maps: the crate's tests and the pool sweep -> the reference maps first"));
 }
 
 // SCOPE= says what is meant: `reference` after a pass runs the reference maps alone and widens nothing; `all` after a failure runs
@@ -178,7 +178,7 @@ fn tier_runs_its_row_alone() {
     let root = fixture("maps-tier");
     checkout(&root);
     let mut f = Fake::default();
-    let (_, _, code) = run(&root, ROWS, Scope::Reference, Some("mode-a"), &mut f);
+    let (_, _, code) = run(&root, ROWS, Scope::Reference, Some("building-maps"), &mut f);
     assert_eq!((code, f.ran.len()), (0, 2));
     assert!(f.ran.iter().all(|l| l.contains("magistracies")));
     let (_, err, code) = run(
@@ -189,7 +189,7 @@ fn tier_runs_its_row_alone() {
         &mut Fake::default(),
     );
     assert_eq!(code, 2);
-    assert!(err.contains("no tier row villages - the rows: hamlets, mode-a"));
+    assert!(err.contains("no tier row villages - the rows: hamlets, building-maps"));
 }
 
 // A reference map the walk does not find live in its row's folders is the row's first problem, named with the fix.
@@ -270,7 +270,7 @@ fn the_command_line() {
     let (out, _, code) = cli(&root, &["--scope", "reference", "--tier", "hamlets"]);
     assert_eq!(code, 1);
     assert!(out.contains("did not start"));
-    let (_, _, code) = cli(&root, &["--scope", "all", "--tier", "mode-a"]);
+    let (_, _, code) = cli(&root, &["--scope", "all", "--tier", "building-maps"]);
     assert_eq!(code, 1);
     let (_, _, code) = cli(&root, &["--scope", "auto"]);
     assert_eq!(code, 1);

@@ -57,7 +57,7 @@ pub(super) fn sizing(text: &str) -> Result<Option<Vec<String>>, String> {
         return Ok(None);
     }
     if !low.starts_with("pool sheets") {
-        return Err(format!("`Sizes:` names households (a hamlet stage) or pool sheets (a Mode A stage) - not `{said}`"));
+        return Err(format!("`Sizes:` names households (a hamlet stage) or pool sheets (a building-map stage) - not `{said}`"));
     }
     let rest = said.get("pool sheets".len()..).unwrap_or_default();
     let names: Vec<String> = rest

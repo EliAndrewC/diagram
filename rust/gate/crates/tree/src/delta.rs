@@ -17,10 +17,10 @@ use crate::codeid::{self, stated, Cache};
 // with no sweep of the pool having judged it. Of the entries that are not Rust:
 //
 // - A pool map's `.json` (its `.spec.json` or `.compound.json` among them) and `.svg` are its source. The pool sweep
-//   (`rust/mode_a/src/pool_sweep.rs`) judges the hand-drawn sheets. A rendered `.svg` is ignored by git and so never reaches a delta,
+//   (`rust/building_maps/src/pool_sweep.rs`) judges the hand-drawn sheets. A rendered `.svg` is ignored by git and so never reaches a delta,
 //   which is why the ending alone is enough to name the tracked sheets.
 // - A pool map's `.notes.md` counts, although documentation as a rule needs no gate, because the pool sweep reads it: a hand sheet's
-//   typed counts and `**On map**:` declaration, a hamlet's census block (`rust/mode_a/src/census/pool_check.rs`). The notes of the
+//   typed counts and `**On map**:` declaration, a hamlet's census block (`rust/building_maps/src/census/pool_check.rs`). The notes of the
 //   frozen maps (`pool/legacy/`) stay documentation: the pool sweep does not read them, and none
 //   carries a census block.
 // - `l7r/diagram/buildings/types.json`, or `map-data/buildings/types.json` once the folder has moved, counts because the

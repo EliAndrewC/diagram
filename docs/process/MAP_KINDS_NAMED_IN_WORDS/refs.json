@@ -24,6 +24,10 @@
     },
     {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
+      "name": "rust/building_maps"
+    },
+    {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
       "name": "503 T15"
     },
     {
@@ -43,20 +47,16 @@
       "name": "528 T27"
     },
     {
+      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/CLAUDE.md",
+      "name": "503 T62"
+    },
+    {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/results/2026-12-25T06-37-10Z/commands.txt",
       "name": "docs/records"
     },
     {
       "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/measurements/results/2026-12-25T06-37-10Z/counts.tsv",
       "name": "docs/records"
-    },
-    {
-      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/why.md",
-      "name": "docs/guidance"
-    },
-    {
-      "file": "docs/process/MAP_KINDS_NAMED_IN_WORDS/why.md",
-      "name": "rust/mode_a"
     }
   ],
   "rules": [

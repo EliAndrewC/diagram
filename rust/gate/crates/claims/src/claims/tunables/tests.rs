@@ -34,7 +34,7 @@ fn the_list_and_the_inline_audit() {
     // a crate new under `rust/` is audited, a tooling crate is not
     put(
         &root,
-        "rust/mode_a/src/lib.rs",
+        "rust/building_maps/src/lib.rs",
         "// Research: help - CONVENTION: 3 households\npub fn sheet() -> f64 {\n    77.5\n}\n\n// Research: plain - UNRESEARCHED\npub fn plain() {}\n",
     );
     put(
@@ -48,7 +48,7 @@ fn the_list_and_the_inline_audit() {
         found.iter().map(|f| f.1.as_str()).collect::<Vec<_>>(),
         vec![
             "rust/phases/src/lib.rs::Thing.m#method guess",
-            "rust/mode_a/src/lib.rs::sheet#help"
+            "rust/building_maps/src/lib.rs::sheet#help"
         ]
     );
     assert_eq!(tunables(&cur, "", false).len(), 4);
@@ -62,13 +62,13 @@ fn the_list_and_the_inline_audit() {
     assert!(
         shown.contains("  rust/phases/src/lib.rs:14 reach 3.25")
             && shown.contains("  rust/phases/src/lib.rs:23 m 42")
-            && shown.contains("  rust/mode_a/src/lib.rs:3 sheet 77.5")
+            && shown.contains("  rust/building_maps/src/lib.rs:3 sheet 77.5")
             && !shown.contains("66.5")
             && !shown.contains("8888")
             && !shown.contains(".py"),
     );
     let counted = render_inline(&inline, true);
-    assert!(counted.contains("  rust/mode_a/src/lib.rs"), "{counted}");
+    assert!(counted.contains("  rust/building_maps/src/lib.rs"));
     assert!(super::inline(&root, &cur, "rust/")
         .unwrap()
         .iter()

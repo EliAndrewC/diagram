@@ -609,7 +609,7 @@ push_cmd() {
   # (The Python call counts' review, `make perf-review` of feature 427 T03, ran here until feature 449 T223: its rule went with the
   # Python engine it counted (feature 444 T39), and a .PHONY name with no rule answered exit 0, so every push passed a review that
   # read nothing. The work budget's ratchet below is its successor; its recipe printed "suspended" and passed every push until
-  # feature 449 T224 had it count the stages through the Rust driver and l7r-mode-a's counting build.)
+  # feature 449 T224 had it count the stages through the Rust driver and l7r-building-maps's counting build.)
   # THE WORK BUDGET'S RATCHET (feature 443 FR-006, plan D7; 444 FR-022; 449 T224): an ACCEPTED hamlet stage's counted operations may
   # not grow past its accepted figure or twice its budget, nor a pool-sheet stage's past twice its budget on any sheet; a stage
   # nothing counts is printed, never passed silently; nothing to hold on a push with no engine code. No round-arbiter accept clears

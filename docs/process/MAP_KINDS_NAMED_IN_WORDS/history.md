@@ -23,3 +23,14 @@
   - `measurements/results/2026-12-25T06-37-10Z/` - lines still holding a letter: 70 in `docs/` outside its records, 29 in `rust/`, 16 in
     `research/`, 9 in the Makefile, 5 in `pool/` and `l7r/`, and none in any `CLAUDE.md`.
 - **Reopens**: a rule on what a map is called found in the tree that this card does not hold.
+
+## The code takes the words (2026-12-26, 503 T62)
+
+- **Weighed**: which words name the code: `building_maps`, or the whole phrase, `building_and_compound_maps`; and whether the old command
+  stays as a second name.
+- **Rejected**: the whole phrase: the crate's name heads every path and command, and its own guide opens by saying it draws both kinds.
+- **Rejected**: the old command kept beside the new: the letter would then stand in the launcher for good, and every caller is in this tree.
+- **Taken**: `no_mode_letters` as it stands, now met by the code: the crate is `rust/building_maps`, its program
+  `l7r-building-maps`, its command `building-maps`, and what the programs print says buildings, compounds or settlements. The letters left
+  in `docs/guidance/` went with it.
+- **Reopens**: a reader who takes the crate for buildings alone.

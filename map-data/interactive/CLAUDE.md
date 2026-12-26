@@ -1,7 +1,7 @@
 # `interactive/` - the clickable page of a map: its words, style and script
 
 A page shows a map a player can use: hover a feature and every feature of its kind lights up, click it and a pop-up (a modal) opens.
-This folder holds what the page says and how it looks; the Rust that reads it is in `rust/mode_a/` (the page) and
+This folder holds what the page says and how it looks; the Rust that reads it is in `rust/building_maps/` (the page) and
 `rust/gate/crates/` (the kinds, the research record). `make map MAP=pool/<tier>/<map>` writes the page of a building or compound map. A
 hamlet has no page: the kinds and pop-ups written for hamlets stand here and are checked, and `rust/phases/` records which kinds it drew.
 
@@ -32,11 +32,11 @@ In the Rust:
 | `rust/gate/crates/registry/src/headings.rs` | the push refused a kind's `Entry:` |
 | `rust/gate/crates/research/src/sources.rs` | a pop-up's references look wrong |
 | `rust/gate/crates/research/src/glossary.rs`, `citations.rs`, `record.rs` | the glossary's script; the works at the foot of a question's page; the record's site (`make record`) |
-| `rust/mode_a/src/page.rs`, `page/` | the page put together: `render.rs` the whole, `hits.rs` what takes the pointer, `explain.rs` the pop-ups' data, `merge.rs` marks joined into one path |
-| `rust/mode_a/src/raster.rs` | the picture shown when zoomed out, and the map of kinds that answers the pointer over it |
-| `rust/mode_a/src/sheet/page.rs` | a sheet cut into pieces by its tags, and the census of its ink |
-| `rust/mode_a/src/tags.rs` | how a drawn string says its kind: one key, a fill and a stroke of two kinds, parts of several, `"-"` for ruled not highlighted, or nothing |
-| `rust/mode_a/src/place.rs`, `notes.rs` | the title card; the facts a map's `.notes.md` gives its page |
+| `rust/building_maps/src/page.rs`, `page/` | the page put together: `render.rs` the whole, `hits.rs` what takes the pointer, `explain.rs` the pop-ups' data, `merge.rs` marks joined into one path |
+| `rust/building_maps/src/raster.rs` | the picture shown when zoomed out, and the map of kinds that answers the pointer over it |
+| `rust/building_maps/src/sheet/page.rs` | a sheet cut into pieces by its tags, and the census of its ink |
+| `rust/building_maps/src/tags.rs` | how a drawn string says its kind: one key, a fill and a stroke of two kinds, parts of several, `"-"` for ruled not highlighted, or nothing |
+| `rust/building_maps/src/place.rs`, `notes.rs` | the title card; the facts a map's `.notes.md` gives its page |
 
 [`page-drawing.md`](page-drawing.md): how marks join, the picture and the pointer, and the blue paddy plots.
 
@@ -83,7 +83,7 @@ features on the building diagram for each magistracy have a common source, such 
 place is enough to change it downstream."*
 
 - **Every drawn element or group carries `data-kind="<key>"`**, the nearest one winning, `"-"` for ink ruled not highlighted. A hand sheet's
-  tags are typed in its SVG; a generated compound's are written by `rust/mode_a/src/compound/`. A caption takes the kind of what it names,
+  tags are typed in its SVG; a generated compound's are written by `rust/building_maps/src/compound/`. A caption takes the kind of what it names,
   so that hovering either lights both.
 - **The key is one `SHEET` holds, with its modal file.** Ink with no kind, or a kind the registry does not know, fails `make map`. The
   hamlet's kinds are a separate registry, since a compound's well is written about a compound.
@@ -93,7 +93,7 @@ place is enough to change it downstream."*
   buildings or other features to get their own individual highlighting"*). Tag the hearth inside the kitchen's group, or give a part drawn
   elsewhere `data-part-of="<kind>"`. The kitchen then lights its hearth, and the hearth lights no kitchen.
 - **A room is drawn as its own floor**: a rect of the building's own fill, one a room, then the outline with `fill="none"`. The audit folds
-  those rects into their building (`rooms_folded`, `rust/mode_a/src/parse/shapes.rs`).
+  those rects into their building (`rooms_folded`, `rust/building_maps/src/parse/shapes.rs`).
 - What a building type must have is in `l7r/diagram/buildings/types.json`, which names these kinds and states no reason of its own.
 
 A new kind also needs its modal file. A row in `siblings.json` is for a hamlet's kind alone: one naming a sheet's kind is refused.
@@ -152,7 +152,7 @@ nothing, silently. So a typo in a key goes unsaid: draw the map again and open i
 - **An edit under `assets/` owes `make page-check`** and no gate. It runs no test: it records the state of `assets/` that the push asks
   for. A pop-up's words owe their own checks too: `make record-owed` names them.
 - **The tests** are beside the code: a modal file for every kind and none left over (`kinds/tests.rs`), the form refused (`about/tests.rs`), the
-  page's parts (`rust/mode_a/src/page/`), every pool sheet's page with a clean census (`rust/mode_a/src/pool_sweep.rs`).
+  page's parts (`rust/building_maps/src/page/`), every pool sheet's page with a clean census (`rust/building_maps/src/pool_sweep.rs`).
 - **No test drives `page.js` in a browser**, so after a change to it open a page and try it. `make page-lit` lights one kind on a page and
   says what else changed.
 - **No test may load a whole page in a browser, or time one.** The GM, 2026-09-07: *"the performance tests are never really going to be good enough to detect whether a human feels that the page is too

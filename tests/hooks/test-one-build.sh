@@ -73,7 +73,7 @@ found "a setting exported for every later call" 'export L7R_GUARD_OWN_BUILD=1' f
 found "a target of its own for the guard" 'export L7R_GUARD_TARGET="$HOME/.cache/l7r-cargo-target/mine"' found
 found "a comment" '# cargo build -p l7r_guard' passed
 found "a message that names the setting" 'echo "L7R_GATE_OWN_BUILD=1 builds and runs the tree'"'"'s own"' passed
-found "an engine's build" 'cargo build --release -p l7r_mode_a' passed
+found "an engine's build" 'cargo build --release -p l7r_building_maps' passed
 found "a call of the launcher" 'L7R_GATE_TOOLS=1 scripts/gates/l7r-gate.sh check x' passed
 rm "$TMP/r/scripts/new.sh"; printf 'tool:\n\t@cargo build --profile tool -p l7r_gate\n' > "$TMP/r/Makefile"
 is "a make recipe: found, and what to run instead said" \

@@ -22,7 +22,7 @@ static SCRATCH: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?:l7r-handoffs/\S*-scratch|/tmp/t\d+[a-z]?)/\S*run\.sh"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"(?:^|[\s;&|(`{/])(cargo|l7r-mode-a|l7r-gate(?:\.sh)?|python3?|git|curl|wget|pdftotext|pdftoppm|pdfinfo|convert|rsvg-convert)\b",
+        r"(?:^|[\s;&|(`{/])(cargo|l7r-building-maps|l7r-gate(?:\.sh)?|python3?|git|curl|wget|pdftotext|pdftoppm|pdfinfo|convert|rsvg-convert)\b",
     )
 });
 
@@ -47,7 +47,7 @@ pub fn class(command: &str) -> (&'static str, String) {
     let w = c[1].to_owned();
     let cat = match w.as_str() {
         "cargo" => "cargo, called directly",
-        "l7r-mode-a" => "the hamlet binary (l7r-mode-a)",
+        "l7r-building-maps" => "the hamlet binary (l7r-building-maps)",
         "l7r-gate" | "l7r-gate.sh" => "the gate binary, called directly",
         "python3" | "python" => "python3",
         "git" => "git",
@@ -125,7 +125,7 @@ mod tests {
             ("sleep 400", WAIT, "a wait loop (until/while/sleep)"),
             ("cd /c && .git/l7r-handoffs/T432-scratch/run.sh cutpad > /tmp/x.log", super::super::cats::MAPS, "a scratch run.sh sweep"),
             ("cd /c && cargo test -p x", "cargo, called directly", "cargo"),
-            ("target/release/l7r-mode-a hamlet 3", "the hamlet binary (l7r-mode-a)", "l7r-mode-a"),
+            ("target/release/l7r-building-maps hamlet 3", "the hamlet binary (l7r-building-maps)", "l7r-building-maps"),
             ("scripts/gates/l7r-gate.sh measure x", "the gate binary, called directly", "l7r-gate.sh"),
             ("python3 - <<'EOF'\nprint(1)\nEOF", "python3", "python3"),
             ("git -C /c log -3", "git", "git"),

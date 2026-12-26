@@ -170,7 +170,7 @@
       "off"
     ],
     "default": "on",
-    "sets": "whether the process checks build, test and run the map code (on), or leave out rust/mode_a and rust/phases - the Rust checks' crates, builder-checks' built-on compile, the lane's tiers - and skip make quick's mode-a building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
+    "sets": "whether the process checks build, test and run the map code (on), or leave out rust/building_maps and rust/phases - the Rust checks' crates, builder-checks' built-on compile, the lane's tiers - and skip make quick's building-maps building-programs --check, the work-budget review and render-sync's maps, each skip naming map-work (off)",
     "place": "never moved: it is off while no map work is done and on again when that work resumes, on the GM's word"
   },
   "validation": {

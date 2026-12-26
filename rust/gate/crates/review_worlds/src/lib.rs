@@ -74,7 +74,7 @@ pub fn tools(root: &Path) {
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     l7r_gate_core::write_executable(
         &root.join("scripts/gates/l7r-gate.sh"),
-        "#!/bin/sh\nd=$(dirname \"$0\")/../..\ng=\"$d/.git\"\n[ -f \"$g\" ] && read -r _ g < \"$g\"\ncase \"$1\" in hamlet|mode-a) [ -f \"$g/stale-$1\" ] && exit 1; echo \"$(cd \"$g\" && pwd)/engine.bin\"; exit 0;; esac\nif [ \"$1\" = check ]; then [ -f \"$d/.git/no-pattern\" ] && { echo no pattern >&2; exit 1; }; echo '(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:px|s)(?![\\w-])'; exit 0; fi\n[ -f .git/green ]\n",
+        "#!/bin/sh\nd=$(dirname \"$0\")/../..\ng=\"$d/.git\"\n[ -f \"$g\" ] && read -r _ g < \"$g\"\ncase \"$1\" in hamlet|building-maps) [ -f \"$g/stale-$1\" ] && exit 1; echo \"$(cd \"$g\" && pwd)/engine.bin\"; exit 0;; esac\nif [ \"$1\" = check ]; then [ -f \"$d/.git/no-pattern\" ] && { echo no pattern >&2; exit 1; }; echo '(?<![\\w.])\\d[\\d,]*(?:\\.\\d+)?\\s*(?:px|s)(?![\\w-])'; exit 0; fi\n[ -f .git/green ]\n",
     );
     put(
         root,
@@ -271,13 +271,27 @@ pub fn compound(root: &Path, name: &str, kinds: &[&str]) {
         &format!("pool/compounds/{name}/{name}.compound.json"),
         "{}",
     );
-    entry(root, "compounds", name, "mode-a", ".compound.json", ".svg");
+    entry(
+        root,
+        "compounds",
+        name,
+        "building-maps",
+        ".compound.json",
+        ".svg",
+    );
 }
 
 // Generated compound `name` drawn again as `svg`, and current: a change the code cannot tell is judged on the drawn marks.
 pub fn redraw(root: &Path, name: &str, svg: &str) {
     put(root, &format!("pool/compounds/{name}/{name}.svg"), svg);
-    entry(root, "compounds", name, "mode-a", ".compound.json", ".svg");
+    entry(
+        root,
+        "compounds",
+        name,
+        "building-maps",
+        ".compound.json",
+        ".svg",
+    );
 }
 
 // The generation cache's entry for `pool/<tier>/<name>`, drawn by `engine` (the stand-in the stub launcher names) from its spec, with

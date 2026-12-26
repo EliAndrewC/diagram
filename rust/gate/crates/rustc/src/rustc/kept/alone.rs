@@ -34,7 +34,7 @@
 //
 // A KEY SERVES ONE FAMILY, the crates under one directory of `rust/` (`units/<family>+<crate>-<check>`): a library is one unit for every
 // dependent only where its features are one set, which holds within a family (checked by `checks`' `guard_deps/feature_sets.rs`) and not
-// across them - `embed` and `mode_a` pull other features of outside
+// across them - `embed` and `building_maps` pull other features of outside
 // crates than the guard and the gate do. That check does not see an outside crate's features, so `rust/Cargo.toml` names those that would differ between the gate's
 // roots. A telling wrong for this cause costs a place in the lane, never a compile past the count, since the build still takes the
 // pool's tokens; its sign is a `slot-tell` 0 before `compiled` over 1.

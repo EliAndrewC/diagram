@@ -1,7 +1,7 @@
 // The engines a live map is drawn by, and each one's identity: its binary, taken once a run, and never its sources map by map.
 //
 // There are two: the hamlet driver (`rust/phases`' `hamlet`, which reads its spec and nothing else) and the building-map engine
-// (`l7r-mode-a`, whose `hand-sheet` and `compound` draw the sheets and report every file they read). Each is identified by its binary's GNU
+// (`l7r-building-maps`, whose `hand-sheet` and `compound` draw the sheets and report every file they read). Each is identified by its binary's GNU
 // build id, a hash the linker takes over the linked output, so any change to the engine or to what is compiled into it moves it. A binary
 // with no such note is hashed whole.
 //
@@ -22,7 +22,7 @@ use crate::walk::Kind;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Engine {
     Hamlet,
-    ModeA,
+    BuildingMaps,
 }
 
 impl Engine {
@@ -31,7 +31,7 @@ impl Engine {
     pub fn of(kind: Kind) -> Option<Self> {
         match kind {
             Kind::Hamlet => Some(Self::Hamlet),
-            Kind::Compound | Kind::HandSheet => Some(Self::ModeA),
+            Kind::Compound | Kind::HandSheet => Some(Self::BuildingMaps),
             Kind::Frozen | Kind::Report => None,
         }
     }
@@ -41,7 +41,7 @@ impl Engine {
     pub fn word(self) -> &'static str {
         match self {
             Self::Hamlet => "hamlet",
-            Self::ModeA => "mode-a",
+            Self::BuildingMaps => "building-maps",
         }
     }
 }
@@ -199,17 +199,17 @@ pub fn run(root: &Path, binary: &Path, args: &[String]) -> Result<Ran, String> {
 // What a live map's drawing is drawn from, as path prefixes from the tree's root. The review gate redraws maps only for a change that holds
 // one of these, so that a change to a tooling crate draws none.
 //
-// They are each engine's build sources (the launcher's `SOURCES` for `mode-a` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates
-// that `rust/mode_a/Cargo.toml` names, and the workspace's manifest, lock and linker config), and what the engines read that changes a
+// They are each engine's build sources (the launcher's `SOURCES` for `building-maps` and `hamlet` in `scripts/gates/l7r-gate.sh`, the path crates
+// that `rust/building_maps/Cargo.toml` names, and the workspace's manifest, lock and linker config), and what the engines read that changes a
 // drawing: the pool (its specs, hand sheets and notes) and the building types' declaration. Every file of a crate counts, not its `.rs`
 // files alone, because a data file compiled in (the `research` crate's `.tsv` tables) moves the binary's build id as code does.
 //
 // Two things are left out. What only the page reads (modal texts, `l7r/diagram/interactive/assets/choices.json`, the research fragments) does not change which
 // elements a map draws, and that is all the review gate asks; the cache still draws the sheet again for it. And of `rust/guard` only
 // `shared` is listed, the one part of it an engine links (the building-map engine; the hamlet driver links none); the launcher's staleness
-// check for `mode-a` counts all of `rust/guard`, which errs toward a rebuild.
+// check for `building-maps` counts all of `rust/guard`, which errs toward a rebuild.
 pub const DRAWN_FROM: [&str; 13] = [
-    "rust/mode_a/",
+    "rust/building_maps/",
     "rust/phases/",
     "rust/gate/crates/core/",
     "rust/gate/crates/pool/",

@@ -72,23 +72,23 @@ struct Counter {
     source: Source,
 }
 
-// The pool-sheet stages a counting command reaches, and the command. A counter in a crate outside its group's reads (`MODE_A_READS`,
+// The pool-sheet stages a counting command reaches, and the command. A counter in a crate outside its group's reads (`BUILDING_MAPS_READS`,
 // `PIPELINE_READS`) extends those reads, or its counts are kept past a change to its code.
 const SHEET_COUNTERS: [Counter; 3] = [
     Counter {
         stage: "placer",
         command: "caption-counts",
-        krate: "rust/mode_a",
-        bin: "l7r-mode-a",
-        group: "mode-a",
+        krate: "rust/building_maps",
+        bin: "l7r-building-maps",
+        group: "building-maps",
         source: Source::Sheet,
     },
     Counter {
         stage: "compound",
         command: "compound-counts",
-        krate: "rust/mode_a",
-        bin: "l7r-mode-a",
-        group: "mode-a",
+        krate: "rust/building_maps",
+        bin: "l7r-building-maps",
+        group: "building-maps",
         source: Source::Sheet,
     },
     // The whole pipeline stage: the walk, the index, and the generation cache's run when every map is already in it, which
@@ -116,7 +116,7 @@ const PIPELINE_READS: [&str; 13] = [
     "pool/legacy/",
     "l7r/diagram/",
     "map-data/",
-    "rust/mode_a/",
+    "rust/building_maps/",
     "rust/gate/crates/core/",
     "rust/gate/crates/registry/",
     "rust/gate/crates/research/",
@@ -124,9 +124,9 @@ const PIPELINE_READS: [&str; 13] = [
     "research/questions/",
 ];
 
-// What `l7r-mode-a`'s counts read: its crate, the crates it builds on by path, the manifests, the pool sheets and the building types.
-const MODE_A_READS: [&str; 11] = [
-    "rust/mode_a/",
+// What `l7r-building-maps`'s counts read: its crate, the crates it builds on by path, the manifests, the pool sheets and the building types.
+const BUILDING_MAPS_READS: [&str; 11] = [
+    "rust/building_maps/",
     "rust/gate/crates/core/",
     "rust/gate/crates/pool/",
     "rust/gate/crates/registry/",
@@ -143,7 +143,7 @@ fn group_reads(group: &str) -> &'static [&'static str] {
     if group == "pipeline" {
         &PIPELINE_READS
     } else {
-        &MODE_A_READS
+        &BUILDING_MAPS_READS
     }
 }
 
@@ -532,7 +532,7 @@ fn review(route: &str, root: &Path) -> Result<(i32, String), String> {
     if sheets {
         let mut text = String::new();
         let mut all_kept = true;
-        for group in ["mode-a", "pipeline"] {
+        for group in ["building-maps", "pipeline"] {
             let asked = asked_sheets(root, &table["sheet_stages"], group);
             let (counted, kept) = kept_or_run(root, group, group_reads(group), &asked, || {
                 sheet_counts(root, &table["sheet_stages"], group)

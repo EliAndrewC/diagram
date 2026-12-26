@@ -4,10 +4,10 @@
 # depends on it, not all 74,199 lines. `browser` is the one browser crate (feature 449 T146, `ask:449-phase4-slices` Q4), its own
 # binary `l7r-browser`: no gate or guard crate depends on it, so their builds never compile it. `embed` is the embedder (feature 449
 # T138, `ask:449-phase4-slices` Q11), its own binary `l7r-embed` for the same reason: ONNX Runtime's bindings and the tokenizer stay out
-# of the gate's and the guard's builds. `mode_a` is the engine of the building and compound maps (feature 449 T168, the engine port's step 1), its own binary
-# `l7r-mode-a` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
+# of the gate's and the guard's builds. `building_maps` is the engine of the building and compound maps (feature 449 T168, the engine port's step 1), its own binary
+# `l7r-building-maps` for the same reason: the geometry and rendering crates it will pull stay out of the gate's and the guard's builds.
 [workspace]
-members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "browser", "embed", "mode_a"]
+members = ["phases", "guard", "guard/run_state", "guard/command_rules", "guard/upkeep", "guard/session", "guard/builders", "guard/questions", "guard/tree_rules", "guard/shared/*", "gate", "gate/crates/*", "gate/programs/*", "browser", "embed", "building_maps"]
 resolver = "2"
 
 # PROCESS: RUST_BUILD_SETTINGS.one_feature_set
@@ -37,25 +37,25 @@ unicode-normalization = "=0.1.24"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # AN XML PARSER FOR WHAT PYTHON READ WITH `xml.etree` (feature 449 T174): `make size-table`'s Python read the plan with `ET.fromstring`, which
 # decodes entities and character references in an attribute, takes single quotes and refuses a sheet that is not well formed; the crate's
-# own tokenizer (`mode_a/src/sheet.rs`, `interactive/sheet.py`'s) does none of that, so a plan that differs from it there would read
+# own tokenizer (`building_maps/src/sheet.rs`, `interactive/sheet.py`'s) does none of that, so a plan that differs from it there would read
 # otherwise. roxmltree has no dependencies; its accept-or-refuse matched expat's on 28 of 30 probed forms, the other two
-# (`xmlns:p=""`, an undefined entity in an attribute under an external DTD) followed in `mode_a/src/etree.rs` (observed 2026-11-17,
+# (`xmlns:p=""`, an undefined entity in an attribute under an external DTD) followed in `building_maps/src/etree.rs` (observed 2026-11-17,
 # method: the same forms through CPython 3.14.4's `ET.fromstring` and roxmltree 0.20.0, scratchpad t174/xmlprobe).
-# PINNED (feature 449 T174), so that no update of `rust/Cargo.lock` moves it: `mode_a/src/etree.rs` rests on this version's refusals and on where it
+# PINNED (feature 449 T174), so that no update of `rust/Cargo.lock` moves it: `building_maps/src/etree.rs` rests on this version's refusals and on where it
 # places an unknown entity's error, so a later 0.20.x could move what the size table accepts
 roxmltree = "=0.20.0"
-# A PURE-RUST GEOMETRY FOR WHAT PYTHON ASKED OF SHAPELY (feature 449 T175): the audit's garden sun (`mode_a/src/audit/sun.rs`,
+# A PURE-RUST GEOMETRY FOR WHAT PYTHON ASKED OF SHAPELY (feature 449 T175): the audit's garden sun (`building_maps/src/audit/sun.rs`,
 # `pack_audit/sun.py`) unions each half hour's shadows and takes the bed's unshaded area; `geo`'s boolean ops (over `i_overlay`) do it
-# with no C library. PINNED, as roxmltree is, and its overlay crate with it (`mode_a/Cargo.toml`):
+# with no C library. PINNED, as roxmltree is, and its overlay crate with it (`building_maps/Cargo.toml`):
 # 0.33 asks rustc 1.88 and the toolchain is 1.87; the default features (a triangulator, a mesher, rayon's threads) are off, the sun
 # asking none of them. Where its float area differs from GEOS's, the lit verdict it feeds is held exactly by the crate's lockstep
-# (`mode_a/src/parse/lockstep_checks.rs`), the difference measured there.
+# (`building_maps/src/parse/lockstep_checks.rs`), the difference measured there.
 geo = { version = "=0.32.0", default-features = false }
 # the overlay crate `geo`'s boolean ops run on, pinned at the version 0.32.0 resolved to (observed 2026-11-17, `rust/Cargo.lock`): its
 # integer snapping is what an area differs from GEOS's by, so a later 4.0.x could move what the lockstep measured
 i_overlay = { version = "=4.0.7", default-features = false }
 # THE PAGE'S PICTURE ENCODED IN PROCESS (feature 449 T150, the engine port's step 2): the Python pasted resvg's PNG tiles and wrote the
-# picture as a JPEG in a PIL child (`interactive/raster.py`, deleted by T150's part B); `mode_a/src/raster/encode.rs` decodes the tiles with `png` and writes the
+# picture as a JPEG in a PIL child (`interactive/raster.py`, deleted by T150's part B); `building_maps/src/raster/encode.rs` decodes the tiles with `png` and writes the
 # JPEG with `jpeg-encoder` (quality 90, 4:4:4, its scalar path: the `simd` feature off). The renderer is the `resvg` crate below, whose PNGs
 # were the binary's byte for byte, so the id map's PNG is the Python's; the picture's pixels differ from PIL's by the encoders' rounding, measured by part A's
 # lockstep (within one level). PINNED, as roxmltree and geo are: 0.18.1 and 0.7.1 build on the 1.87 toolchain (their
@@ -67,7 +67,7 @@ jpeg-encoder = { version = "=0.7.1", default-features = false, features = ["std"
 # variants stands as a whole word in the modals' text; one substring search per variant took 0.35 s a page (observed 2026-11-18, method:
 # the page lockstep's cases timed), one Aho-Corasick pass over the text a few milliseconds. Already in the lock as `regex`'s, at this version.
 # its default features by name, as `regex-automata` asks them: by `default` they were another set, and the roots that name it (gate, measure,
-# mode_a) and every other compiled each library above it twice (489 T47)
+# building_maps) and every other compiled each library above it twice (489 T47)
 aho-corasick = { version = "=1.1.5", default-features = false, features = ["std", "perf-literal"] }
 # THE RENDERER AS A LIBRARY (feature 449 T150, FR-001's phase-4 paragraph; `ask:449-phase4-slices` Q7 as amended by `ask:449-engine-order`):
 # the page's picture and class id map drawn by the `resvg` crate in process, pinned to the version of the binary the Python ran (`resvg
@@ -80,7 +80,7 @@ resvg = { version = "=0.46.0" }
 # none of them (AVIF needs a plugin), and AVIF's encoder pulls a C toolchain.
 image = { version = "=0.25.9", default-features = false, features = ["png", "jpeg", "gif", "bmp", "tiff", "webp", "ico", "pnm", "tga", "qoi"] }
 # THE TWO TIFF FORMS THE `image` CRATE REFUSES (feature 449 T183, T150's finding): `make picture-diff` reads PIL's gray-with-alpha (`LA`)
-# and 8-bit palette (`P`) TIFFs through the `tiff` decoder the `image` crate itself runs on (`mode_a/src/diagnostics/image.rs`). Already in
+# and 8-bit palette (`P`) TIFFs through the `tiff` decoder the `image` crate itself runs on (`building_maps/src/diagnostics/image.rs`). Already in
 # the lock as `image`'s, at this version, so naming it builds nothing new.
 tiff = { version = "=0.10.3", default-features = false }
 
@@ -152,7 +152,7 @@ opt-level = 0
 [profile.dev.package.l7r_phases]
 opt-level = 2
 
-[profile.dev.package.l7r_mode_a]
+[profile.dev.package.l7r_building_maps]
 opt-level = 2
 
 # The guard's crates are at 0 as well (S1594, S1906): do not raise one for a time bar, which `stop_budget.rs` asks of the shipped guard.

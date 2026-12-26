@@ -20,7 +20,7 @@ use crate::walk::{walk, Map, DECLARATION, LIVE};
 // The stand-in building-map engine: `hand-sheet|compound <spec> --out <dir>`. It reads the paths `engine-reads` lists, then does what
 // `engine-mode` says (`refuse`, `census`, `nopng`, `touch:<path>` - append to a read while it runs - or nothing), writes the page,
 // the picture (none where `skip` exists) and, a compound, the sheet, and replies with its reads and the spec.
-fn mode_a(tree: &Path, mode: &str, args: &[&str]) -> Output {
+fn building_maps(tree: &Path, mode: &str, args: &[&str]) -> Output {
     let [cmd, spec, _, out] = args else {
         panic!("the building-map engine is asked so: {args:?}");
     };
@@ -99,7 +99,7 @@ fn engine(cmd: &Command, _: &str) -> Option<Output> {
     let args: Vec<&str> = cmd.get_args().filter_map(OsStr::to_str).collect();
     match binary.file_name()?.to_str()? {
         "hamlet" => Some(hamlet(&tree, &mode, &args)),
-        _ => Some(mode_a(&tree, &mode, &args)),
+        _ => Some(building_maps(&tree, &mode, &args)),
     }
 }
 
@@ -142,7 +142,7 @@ pub(crate) fn fixture(tag: &str) -> Fixture {
         put(&root, rel, text);
     }
     // each engine's file is what its identity is read from; what it does is [`engine`]'s
-    put(&root, "engines/mode-a", "the building-map engine");
+    put(&root, "engines/building-maps", "the building-map engine");
     put(&root, "engines/hamlet", "the hamlet driver");
     l7r_os::spawn::answering(Some(std::rc::Rc::new(engine)));
     put(
@@ -152,7 +152,7 @@ pub(crate) fn fixture(tag: &str) -> Fixture {
     );
     tick(&root);
     let stand = Stand(BTreeMap::from([
-        (Engine::ModeA, root.join("engines/mode-a")),
+        (Engine::BuildingMaps, root.join("engines/building-maps")),
         (Engine::Hamlet, root.join("engines/hamlet")),
     ]));
     Fixture {
@@ -295,7 +295,7 @@ fn the_warm_run_holds_every_row_by_its_stat_and_hashes_nothing() {
     let rows = 4;
     let artifacts = 2 + 3 + 2 + 2;
     // the stand-in engines are files with no build-id note, so each is hashed whole once a run (a real engine's id is its note: 0)
-    let script_blocks: u64 = ["engines/mode-a", "engines/hamlet"]
+    let script_blocks: u64 = ["engines/building-maps", "engines/hamlet"]
         .iter()
         .map(|e| {
             std::fs::metadata(f.root.join(e))
@@ -377,9 +377,12 @@ fn a_touched_file_is_rehashed_and_served_and_a_spec_edit_regenerates() {
 fn the_engine_and_the_picture_switch_key_the_map() {
     let mut f = fixture("engine");
     f.run(&["s"], false);
-    f.edit("engines/mode-a", "the building-map engine, rebuilt");
+    f.edit("engines/building-maps", "the building-map engine, rebuilt");
     assert!(!f.current("s"));
-    assert_eq!(why(&f.verdicts(&["s"])[0]), "its engine (mode-a) changed");
+    assert_eq!(
+        why(&f.verdicts(&["s"])[0]),
+        "its engine (building-maps) changed"
+    );
     put(&f.root, "skip", "");
     let v = f.verdicts(&["s"]);
     assert!(why(&v[0]).contains("picture switch"));
@@ -389,9 +392,9 @@ fn the_engine_and_the_picture_switch_key_the_map() {
         .join("entries/magistracies/s/s.png")
         .exists());
     assert_eq!(f.verdicts(&["s"]), [Verdict::Cached]);
-    f.stand.0.remove(&Engine::ModeA);
+    f.stand.0.remove(&Engine::BuildingMaps);
     assert!(!f.current("s"));
-    assert_eq!(why(&f.verdicts(&["s"])[0]), "no mode-a engine");
+    assert_eq!(why(&f.verdicts(&["s"])[0]), "no building-maps engine");
 }
 
 // An artifact gone from the map's folder is linked back from the entry and the map served; one edited in place (the entry's own file,

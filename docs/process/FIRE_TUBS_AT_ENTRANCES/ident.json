@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "fire_water_adrift, tubs_off_their_doors, fire_water_distribution, tubs_in_buildings and tubs_on_wells of rust/mode_a/src/audit/registry.rs"
+      "what": "fire_water_adrift, tubs_off_their_doors, fire_water_distribution, tubs_in_buildings and tubs_on_wells of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

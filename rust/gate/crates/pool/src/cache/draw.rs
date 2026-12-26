@@ -236,7 +236,7 @@ impl Run<'_> {
         let said = ran.stderr.clone();
         let reply: Value = serde_json::from_str(&ran.stdout).unwrap_or(Value::Null);
         let refused = match e {
-            Engine::ModeA => reply.is_null() || reply.get("error").is_some(),
+            Engine::BuildingMaps => reply.is_null() || reply.get("error").is_some(),
             Engine::Hamlet => ran.code != 0,
         };
         if refused {

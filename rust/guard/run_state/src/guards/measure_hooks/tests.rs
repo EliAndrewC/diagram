@@ -102,7 +102,10 @@ fn an_engine_edit_and_a_commit_reset_the_streak_and_a_test_edit_does_not() {
         assert!(run(&edit(test), &s).is_empty());
         assert_eq!(super::count(&s.streak), 1, "{test}");
     }
-    for engine in ["/r/rust/phases/src/ways.rs", "/r/rust/mode_a/Cargo.toml"] {
+    for engine in [
+        "/r/rust/phases/src/ways.rs",
+        "/r/rust/building_maps/Cargo.toml",
+    ] {
         std::fs::write(&s.streak, "1").unwrap();
         assert!(run(&edit(engine), &s).is_empty());
         assert_eq!(super::count(&s.streak), 0, "{engine}");

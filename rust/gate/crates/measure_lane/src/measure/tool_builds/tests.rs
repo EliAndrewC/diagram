@@ -288,8 +288,8 @@ fn a_changed_file_is_labeled_by_its_crate() {
     assert_eq!(label("rust/Cargo.lock").as_deref(), Some("workspace"));
     assert_eq!(label(".cargo/config.toml").as_deref(), Some("workspace"));
     assert_eq!(
-        label("rust/mode_a/src/a.rs").as_deref(),
-        Some("other:mode_a")
+        label("rust/building_maps/src/a.rs").as_deref(),
+        Some("other:building_maps")
     );
     assert_eq!(label("docs/a.md"), None);
     assert!(classify::paper_own("help").is_empty());

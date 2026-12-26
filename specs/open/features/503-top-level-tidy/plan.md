@@ -179,61 +179,7 @@ requirements stand in its parts.
 3. **What it must run before.** the criteria's check, T77
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
 
-<!-- plan-archive: T101 to T106 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
-### T58 repair r730 (builder-steps red in check-4134)
-
-**The cause.** Promotion asks `make builder-steps` of `develop`'s kept tools and builds none of its own (the GM, 2026-12-24, commit
-a209f79190). The tools from before this move look for `scripts/container/builder-report-format.md` by a path compiled into them, and the
-moved tree has nothing there. Behind that red stood a second, never reached: the list's rows for the moved files, renamed with them,
-are new steps to the check, each refused until a reader adopts it, though no builder reads a word more.
-
-**What is built.**
-
-- The check knows a file a builder reads by its own name, whatever folder holds it (`known`, `builder_steps/list.rs`). A file moved with its
-  text is the same step, now and at any later move; one that grew, or names a new command, is refused as before, and a file listed twice
-  still is.
-- A builders' folder with no file in it is refused (`builder_steps/ran.rs`). It read as nothing to check, so the old tools pass over the
-  moved files without a word.
-- The rows keep the old paths in this landing, since the old tools would refuse the new ones.
-- A short pointer stands at `scripts/container/builder-report-format.md`, for the old tools to read. It is an exception to FR-012,
-  which leaves no Markdown but a `CLAUDE.md` in `scripts/`, and S1899 deletes it and renames the rows once
-  `develop`'s tools read the new place.
-
-**Other sites.** The other paths compiled into this check (the hand-in's sources, the brief's, the builder's agent file) would fail the same
-way when moved. They are left: reading them from the list would not help the tools of today, and no task moves them.
-
-1. **The goal, in the world.** The instructions' move reaches `develop`, and a later move of a builder's file is not taken for new steps.
-2. **The constraints.** Promotion runs `develop`'s kept tools and builds none of its own. A step added to every builder is still judged
-   (`BUILDER_STEP_WEIGHED.row_judged`). FR-012.
-3. **Where each comes from.** G: his word of 2026-12-24, in commit a209f79190. G: 516's request, RN-242, for the list. G: 503's request, 10:15, for FR-012.
-4. **Do they describe the world here?** Yes: `make builder-steps` in this tree gave the gate's own red before the change and "73 steps listed, none
-   unlisted" after it, on `develop`'s kept tools, observed 2026-12-26.
-5. **The order.** Now, promotion having ejected T58; the pointer and the old row names go after it.
-6. **The exits.** Green: `make builder-steps` on the kept tools and the crates' tests pass. Red: what failed recorded and the task set down, a
-   claim that it cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None: one check, its cause read and reproduced.
-8. **The budget.** One landing.
-9. **Done, measured.** `a_file_moved_with_its_text_is_the_same_step` replays check-4134's move, and `make builder-checks` over the crates of T58 is green.
-10. **Before moving a constant.** N/A: no constant moves.
-11. **Before fitting things into room.** N/A: nothing is fitted into room.
-12. **Before any fix.** It breaks a check: `builder-steps` at the promotion, seen in `check-4134.log`.
-
-**Found and left?** none
-
-Questions taken out: Move - answered in `specs/open/features/503-top-level-tidy/tasks/closed/F503.T58.md`, the task this repairs
-
-**Performance work?** no
-
-**Decided by a measurement?** no
-
-### T61 repair r733 (a test closed a feature numbered below 375, which owes no report since T61)
-
-**Small change.** The test `a_batch_s_newly_closed_features_that_owe_are_named_with_the_commit_that_closed_each` (`rust/gate/crates/land_filing/src/file_staged/held/tests.rs`) closes feature `407-a` in place of `7-a`, and its comment says why the number matters. Since T61 (e98760029d) a feature in the closed folder, numbered below 375 and with no report, is taken as closed before the report existed, so `7-a` owed nothing and the check rightly named none.
-
-**Aims.** (1) Yes: the failure is real and repeats, shown twice in `/diagram/.git/l7r-lane/attempts/check-4157.log` and on develop alone in `check-4157-develop.log`. (2) The thing counted is right: one test of 250 in the crate failed, and every other crate's tests that name closed features passed in the same gate run. The code is right too: no feature in `specs/open/features/` is numbered below 375, and `closed_before_report` states the exemption is meant. (3) A number the report rule covers takes the cause away; no other site shares it, since no other test of that gate run failed.
-
-Questions taken out: Move - answered in `specs/open/features/503-top-level-tidy/tasks/closed/F503.T61.md`, the task this repairs
-
+<!-- plan-archive: T101 to T61 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
 ### T61 Approach (repair r733, checklist part A)
 
 1. **Before choosing an approach.** Read `closed_before_report` (`rust/gate/crates/reviews/src/reviews/closing.rs`), its comment and commit e98760029d: the exemption is meant, so the test's number changes and the code does not.

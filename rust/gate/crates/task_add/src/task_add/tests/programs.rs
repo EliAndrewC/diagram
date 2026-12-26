@@ -4,12 +4,12 @@ use super::{cli, quick_repo, words};
 use crate::held::{does, listing, LISTED};
 
 // `make task-add` runs quick's lines without building their tools first, so the building-programs line would run the tree's own
-// `l7r-mode-a`, which may be older than the page it checks and so red through no fault of the filing. The line reads nothing a
+// `l7r-building-maps`, which may be older than the page it checks and so red through no fault of the filing. The line reads nothing a
 // filing writes, so it is not run: a filing in such a tree is clean, and the stand-in for the stale binary never runs.
 #[test]
 fn a_stale_programs_check_is_not_run_over_a_filing() {
     let (_dir, root) = quick_repo("task-add-quick-programs");
-    let stale = "sh stale.sh mode-a building-programs --check";
+    let stale = "sh stale.sh building-maps building-programs --check";
     listing(&format!("{stale}\n{LISTED}"));
     does(stale, |at, _| {
         std::fs::write(at.join("programs-ran"), "").unwrap();

@@ -53,6 +53,7 @@
     "docs/process/claims-blocks.json",
     "docs/records/review-ledger/2026-12-146.md",
     "map-data/CLAUDE.md",
+    "rust/building_maps/src/raster.rs",
     "rust/embed/src/host.rs",
     "rust/embed/src/host/tests.rs",
     "rust/embed/src/lib.rs",
@@ -68,7 +69,6 @@
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
     "rust/guard/shared/os/src/arena.rs",
     "rust/guard/shared/os/src/arena/tests.rs",
-    "rust/mode_a/src/raster.rs",
     "scripts/gates/entry-gate.sh"
   ],
   "names": [
@@ -110,6 +110,10 @@
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
+      "name": "rust/building_maps/src/raster/tests.rs"
+    },
+    {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
       "name": "rust/embed/src/tests.rs"
     },
     {
@@ -129,23 +133,19 @@
       "name": "rust/guard/shared/os/src/arena/tests.rs"
     },
     {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/ident.json",
-      "name": "rust/mode_a/src/raster/tests.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/results/2026-12-23T17-31-51Z/commands.txt",
-      "name": "rust/mode_a/src/raster.rs"
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
+      "name": "rust/building_maps/src/raster.rs"
     },
     {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
       "name": "rust/gate/crates/record/src/record/places.rs"
-    },
-    {
-      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
-      "name": "rust/mode_a/src/raster.rs"
     }
   ],
   "rules": [
+    {
+      "file": "rust/building_maps/src/raster.rs",
+      "rule": "MEMORY_BOUGHT_WITH_TIME.width_measured"
+    },
     {
       "file": "rust/embed/src/host.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.search_model_one"
@@ -209,10 +209,6 @@
     {
       "file": "rust/guard/shared/os/src/arena/tests.rs",
       "rule": "MEMORY_BOUGHT_WITH_TIME.waiting_gives_memory_back"
-    },
-    {
-      "file": "rust/mode_a/src/raster.rs",
-      "rule": "MEMORY_BOUGHT_WITH_TIME.width_measured"
     },
     {
       "file": "scripts/gates/entry-gate.sh",

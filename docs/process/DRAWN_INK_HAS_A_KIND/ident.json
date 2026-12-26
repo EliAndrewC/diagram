@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "rust/mode_a/src/sheet/hand.rs fails a sheet with ink of no kind; a test of rust/phases/src/driver/tests.rs asks it of a hamlet"
+      "what": "rust/building_maps/src/sheet/hand.rs fails a sheet with ink of no kind; a test of rust/phases/src/driver/tests.rs asks it of a hamlet"
     },
     {
       "kind": "checklist",

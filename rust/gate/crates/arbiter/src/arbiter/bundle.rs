@@ -833,7 +833,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         if gaps.is_empty() {
             return reply_of_run(String::new(), String::new(), 0);
         }
-        return reply_of_run(String::new(), format!("arbiter-ask: {}. Roll the pool under every route the question offers (the sheets: `make rust-test CRATE=rust/mode_a`, the pool sweep; the hamlets: `make cohort`) and cite it - in WHY or a FILES= summary - before asking: `make arbiter-ask SUBJECT=... WHY=\"...\" FILES=\"<the summaries>\"`\n", gaps.join("; ")), 2);
+        return reply_of_run(String::new(), format!("arbiter-ask: {}. Roll the pool under every route the question offers (the sheets: `make rust-test CRATE=rust/building_maps`, the pool sweep; the hamlets: `make cohort`) and cite it - in WHY or a FILES= summary - before asking: `make arbiter-ask SUBJECT=... WHY=\"...\" FILES=\"<the summaries>\"`\n", gaps.join("; ")), 2);
     }
     let root = base.at(resolve(p.text("--root", ".")));
     let slug = {

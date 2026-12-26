@@ -55,7 +55,7 @@ fn world(
     .unwrap();
     let quote = |t: &str| t.replace('\t', "\\t").replace('\n', "\\n");
     let script = format!(
-        "#!/bin/sh\n[ \"$1 $2 $3\" = \"rust hamlet --crate\" ] && [ \"$HAMLET_FEATURES\" = counters ] || exit 9\necho \"$HAMLET_ARGS\" >> \"$0.calls\"\ncase \"$HAMLET_ARGS\" in\n  '--budget') printf '{}' ;;\n  '--budget polder') printf '{}' ;;\n  *-counts*) [ \"$HAMLET_BIN $HAMLET_DEV\" = 'l7r-mode-a 1' ] || exit 8; {totals} ;;\n  'counts pool') [ \"$HAMLET_BIN $HAMLET_DEV ${{4##*/rust/}}\" = 'l7r-pool 1 gate/crates/pool' ] || exit 6; echo '{{\"total\": 30}}' ;;\n  'counts pool/legacy') echo '{{\"total\": 12}}' ;;\n  *) exit 7 ;;\nesac\n",
+        "#!/bin/sh\n[ \"$1 $2 $3\" = \"rust hamlet --crate\" ] && [ \"$HAMLET_FEATURES\" = counters ] || exit 9\necho \"$HAMLET_ARGS\" >> \"$0.calls\"\ncase \"$HAMLET_ARGS\" in\n  '--budget') printf '{}' ;;\n  '--budget polder') printf '{}' ;;\n  *-counts*) [ \"$HAMLET_BIN $HAMLET_DEV\" = 'l7r-building-maps 1' ] || exit 8; {totals} ;;\n  'counts pool') [ \"$HAMLET_BIN $HAMLET_DEV ${{4##*/rust/}}\" = 'l7r-pool 1 gate/crates/pool' ] || exit 6; echo '{{\"total\": 30}}' ;;\n  'counts pool/legacy') echo '{{\"total\": 12}}' ;;\n  *) exit 7 ;;\nesac\n",
         quote(comb),
         quote(polder)
     );
@@ -249,7 +249,9 @@ fn nothing_is_held_on_a_direct_push_or_with_nothing_accepted() {
     assert_eq!((got.code, got.stdout.as_str()), (0, "work-budget-review: the push carries no engine code (route DIRECT) - nothing to hold\n"));
     assert_eq!(calls(&root), "");
     // a bare run, no ROUTE, holds as a GATED push does
-    assert!(route(&root, "").stderr.contains("on rust/mode_a failed"));
+    assert!(route(&root, "")
+        .stderr
+        .contains("on rust/building_maps failed"));
     let root = world(
         "wbr-empty",
         &json!({"stages": {"seat": {"status": "budgeted"}}}),
@@ -266,7 +268,7 @@ fn a_failed_run_or_an_unreadable_table_is_an_error() {
     let got = route(&root, "GATED");
     assert_eq!(got.code, 1);
     assert!(got.stderr.contains(
-        "the counting run `caption-counts pool/magistracies/hand/hand.svg` on rust/mode_a failed"
+        "the counting run `caption-counts pool/magistracies/hand/hand.svg` on rust/building_maps failed"
     ));
     let root = world("wbr-total", &table(), &comb(1), &polder(), "echo '{}'");
     assert!(route(&root, "GATED").stderr.contains("printed no total"));
@@ -374,12 +376,12 @@ fn a_frozen_map_moves_the_counts_of_its_own_readers_alone() {
             .unwrap()
             .1
     };
-    assert!(recounted("pipeline") && recounted("mode-a"));
+    assert!(recounted("pipeline") && recounted("building-maps"));
     let dir = root.join("pool/legacy/hamlets/h");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::write(dir.join("h.json"), "{}").unwrap();
     assert!(recounted("pipeline"));
-    assert!(!recounted("mode-a"));
+    assert!(!recounted("building-maps"));
 }
 
 #[test]
@@ -398,11 +400,11 @@ fn the_map_data_moves_the_counts_at_either_of_its_places() {
                 .unwrap()
                 .1
         };
-        assert!(recounted("pipeline") && recounted("mode-a"));
+        assert!(recounted("pipeline") && recounted("building-maps"));
         let dir = root.join(at).join("buildings");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("types.json"), "{\"new\": 1}").unwrap();
-        assert!(recounted("pipeline") && recounted("mode-a"), "{at}");
+        assert!(recounted("pipeline") && recounted("building-maps"), "{at}");
     }
 }
 

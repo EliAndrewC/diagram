@@ -5,7 +5,7 @@
 This is NOT a replacement for `ochiba-magistracy.svg`. It is the OUTPUT of feeding the
 EXISTING hand-authored Ochiba's real program (envelope, court-spine, and building masses
 measured off the finished map at 3 px = 1 ft) back through the perimeter-first compound generator
-(feature 008; rebuilt in Rust from its derivation by feature 449 T152, `rust/mode_a/src/compound/`), to test whether
+(feature 008; rebuilt in Rust from its derivation by feature 449 T152, `rust/building_maps/src/compound/`), to test whether
 the generator composes Ochiba the way the GM hand-composed it.
 
 Regenerate: `make map MAP=pool/magistracies/ochiba-roundtrip-test`. The program lives

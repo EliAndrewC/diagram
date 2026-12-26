@@ -145,7 +145,7 @@ So these are not Research, and each takes the type it is by:
 
 What the engine draws, and the claims in its code about why.
 
-- **Signs**: `rust/phases`, `rust/mode_a`, `building-programs`, `impl-drift`, a kind ending in `/map`.
+- **Signs**: `rust/phases`, `rust/building_maps`, `building-programs`, `impl-drift`, a kind ending in `/map`.
 - **Examples**:
   - 474 T05: the engine refused to seat a building in a pond's reeds, on a ruling nobody had recorded.
   - 474 T50: the choice of a country shrine's dedication carried the wrong research label.

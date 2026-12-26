@@ -16,13 +16,13 @@ fn a_stale_engine_is_named_with_the_units_it_hides() {
     commit(&r, "sheet");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     compound(&r, "c", &["gate", "genkan"]);
-    put(&r, ".git/stale-mode-a", "");
+    put(&r, ".git/stale-building-maps", "");
     let (_, units, problems) = all_owed(&r);
     assert!(units.is_empty(), "{units:?}");
     assert_eq!(problems.len(), 1, "{problems:?}");
     let line = &problems[0];
     for want in [
-        "the mode-a engine's binary is older than its sources",
+        "the building-maps engine's binary is older than its sources",
         "glyph-check--genkan--c, size-audit--genkan",
     ] {
         assert!(line.contains(want), "{want} not in {line}");

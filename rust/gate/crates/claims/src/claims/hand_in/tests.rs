@@ -159,7 +159,7 @@ fn a_claim_owed_because_the_engine_moved_is_the_builder_s_only_where_the_work_mo
         let root = crate::checks::scratch(tag);
         put(
             &root,
-            "rust/mode_a/src/compound/layout.rs",
+            "rust/building_maps/src/compound/layout.rs",
             &format!("const GENKAN: (f64, f64) = {genkan};\n"),
         );
         root

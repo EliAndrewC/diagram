@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "make building-programs CHECK=1; program_complete of rust/mode_a/src/audit/registry.rs reads the same file"
+      "what": "make building-programs CHECK=1; program_complete of rust/building_maps/src/audit/registry.rs reads the same file"
     },
     {
       "kind": "checklist",
@@ -26,11 +26,11 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/mode_a/src/programs/tests.rs::a_band_is_written_as_the_python_wrote_it",
+      "tests": "rust/building_maps/src/programs/tests.rs::a_band_is_written_as_the_python_wrote_it",
       "why": "how one number is spelled in a table"
     },
     {
-      "tests": "rust/mode_a/src/programs/tests.rs::the_command_line_is_read_as_argparse_read_it",
+      "tests": "rust/building_maps/src/programs/tests.rs::the_command_line_is_read_as_argparse_read_it",
       "why": "how the command's words are read"
     }
   ]

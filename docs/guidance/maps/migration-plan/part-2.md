@@ -101,7 +101,7 @@ real consumer, so the seam is observed rather than predicted.
 
 ## 9. Vocabulary
 
-- **Mode A / Mode B** - a compound plan (one building complex) vs a settlement map.
+- **Compound map / settlement map** - a compound plan (one building complex) vs a settlement map.
 - **Tier** - hamlet / village / town / provincial city / capital.
 - **Field archetype** - how the land is farmed; **overlay** - a permanent secondary use recolored
   onto some plots.

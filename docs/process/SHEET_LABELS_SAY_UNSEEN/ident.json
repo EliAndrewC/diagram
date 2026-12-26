@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "sheet_furniture and scale_bar_present of rust/mode_a/src/audit/registry.rs hold the boxes and the bar"
+      "what": "sheet_furniture and scale_bar_present of rust/building_maps/src/audit/registry.rs hold the boxes and the bar"
     },
     {
       "kind": "checklist",

@@ -98,7 +98,7 @@ fn a_new_constant_name_is_refused_a_moved_or_local_one_is_not() {
     );
     put(
         &dir,
-        "rust/mode_a/src/a.rs",
+        "rust/building_maps/src/a.rs",
         "const ENGINE_MAX_FT: u64 = 9;\n",
     );
     assert_eq!(judged(&dir).code, 0, "{:?}", judged(&dir));

@@ -4,7 +4,7 @@
 |---|---|
 | `gate/` | the tools behind `make`: checks, reviews, the landing, the lane, builders' trees, measurements (its own `CLAUDE.md`) |
 | `guard/` | the guards on Claude Code's tool calls (its own `CLAUDE.md`); `guard/shared/` holds the crates the guard and the gate both read |
-| `mode_a/` | the engine for building and compound maps (its own `CLAUDE.md`): [`gate/guide/01-mode-a.md`](gate/guide/01-mode-a.md) |
+| `building_maps/` | the engine for building and compound maps (its own `CLAUDE.md`): [`gate/guide/01-building-maps.md`](gate/guide/01-building-maps.md) |
 | `phases/` | the settlement map stages, `src/driver/` rolling a hamlet through them (its own `CLAUDE.md`) |
 | `browser/`, `embed/` | headless Chromium, and the research search's vectors: [`gate/guide/02-browser-embedder.md`](gate/guide/02-browser-embedder.md) |
 | `parked/` | later settlement stages that nothing compiles; not to be resumed without the GM (its own `CLAUDE.md`) |

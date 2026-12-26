@@ -2,7 +2,7 @@
 
 Building maps and settlement maps are one project in one repository.
 
-Working on the engine (`rust/mode_a/`, `rust/phases/`, and the data and words here in `l7r/diagram/`), as opposed to drawing a map with it
+Working on the engine (`rust/building_maps/`, `rust/phases/`, and the data and words here in `l7r/diagram/`), as opposed to drawing a map with it
 (that is [`docs/guidance/maps/usage.md`](../docs/guidance/maps/usage.md)). This file auto-loads under `l7r/diagram/`, and `pool/CLAUDE.md`
 imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
@@ -18,8 +18,8 @@ history, and nothing here is Python.
 | path | what is in it | open it when |
 |---|---|---|
 | `rust/phases/` ([its index](../rust/phases/CLAUDE.md)) | the hamlet generator, stage by stage. The stages set aside are in `rust/parked/` | you change how a hamlet is placed, drawn or checked |
-| `rust/mode_a/` ([its index](../rust/mode_a/CLAUDE.md)) | building and compound maps: a hand sheet's captions and page, a compound drawn whole from its `<map>.compound.json`, the audit | you change a building map's drawing, its checks or its page |
-| `rust/mode_a/src/caption_place.rs`, `caption_place/` | the one caption placer | you add a captioned feature (name its subject and declare its caption, never pick a seat), or a caption sits wrong |
+| `rust/building_maps/` ([its index](../rust/building_maps/CLAUDE.md)) | building and compound maps: a hand sheet's captions and page, a compound drawn whole from its `<map>.compound.json`, the audit | you change a building map's drawing, its checks or its page |
+| `rust/building_maps/src/caption_place.rs`, `caption_place/` | the one caption placer | you add a captioned feature (name its subject and declare its caption, never pick a seat), or a caption sits wrong |
 | `rust/gate/crates/pool/` ([`cache.md`](../rust/gate/crates/pool/cache.md)) | how a map is drawn again, cached and indexed: the pool walk, the generation cache, `make map`, `make render-sync` | the cache behaves oddly, or you change how drawing is driven |
 | [`interactive/`](interactive/CLAUDE.md) | the clickable page's words, style and script, and how a kind of feature is tagged | you add a kind, change what a pop-up says, or a sheet is refused for ink with no kind |
 | [`buildings/types.json`](buildings/types.json) | the building types, each declared once with its program | you add or change a building type |

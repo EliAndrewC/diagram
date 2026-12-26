@@ -6,7 +6,7 @@
 // PROCESS: RUST_BUILD_SETTINGS.one_feature_set
 // THE RULE: over the test build of each crate of the gate (`rust/gate` and all under it, its programs too), an outside library is
 // compiled with the same features whichever crate is the root; and so over the guard's (`rust/guard` and all under it). Each is a family
-// by itself, for a run joins its builds a family at a time (`rustc`'s `family`). `embed` and `mode_a` build sets of their own and are not judged.
+// by itself, for a run joins its builds a family at a time (`rustc`'s `family`). `embed` and `building_maps` build sets of their own and are not judged.
 //
 // WHY THE GUARD: `l7r_base` names `memchr`, which turns its `default` on for every crate that builds on the base. A crate split out below
 // the base gets `memchr` through `regex` alone, without it, and its own test build compiled `serde_json`, `fancy-regex` and the crates

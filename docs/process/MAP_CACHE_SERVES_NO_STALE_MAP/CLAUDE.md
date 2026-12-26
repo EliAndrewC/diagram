@@ -12,4 +12,4 @@ A map is served from the cache only while everything it was drawn from stands un
 **Asked, not refused**, so there is no escape:
 
 - `new_read_reported`: question 15 of `docs/process/map-work-checklist.md`: is a file the engine newly reads reported through
-  `reads::note` (`rust/mode_a/src/reads.rs`)?
+  `reads::note` (`rust/building_maps/src/reads.rs`)?

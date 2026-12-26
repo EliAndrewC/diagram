@@ -28,7 +28,7 @@ decided to let off.
 ## `every_crate_owes`
 
 - The crates are found by walking `rust/` for a manifest with a package, so a new one owes it with nobody adding it to a list.
-- The two crates left out are `rust/mode_a` and `rust/phases`, which draw maps and serve nothing else. They are out only while the switch
+- The two crates left out are `rust/building_maps` and `rust/phases`, which draw maps and serve nothing else. They are out only while the switch
   `map-work` stands at `off`, because the map work is on hold and compiling and testing them slowed every process change. The switch set
   to `on` ends it; `MAP_CHECKS_WAIT_ON_SWITCH` holds the reasons for the line.
 - It covers Rust alone: shell, the Makefile and the documents hold no line the run measures. It has no escape; a crate not worth

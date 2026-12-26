@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "well_gear and armory_site of rust/mode_a/src/audit/registry.rs hold two; rust/mode_a/src/compound/roll.rs makes the generator's rolls"
+      "what": "well_gear and armory_site of rust/building_maps/src/audit/registry.rs hold two; rust/building_maps/src/compound/roll.rs makes the generator's rolls"
     },
     {
       "kind": "checklist",

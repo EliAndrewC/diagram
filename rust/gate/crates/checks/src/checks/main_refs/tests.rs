@@ -11,7 +11,7 @@ fn a_source_that_names_main_is_named_by_its_line_unless_it_is_listed() {
     put(&root, "rust/gate/crates/a/src/a.rs", ask);
     put(&root, "rust/gate/crates/lands/src/deep/b.rs", ask);
     put(&root, "rust/gate/crates/a/src/a/tests.rs", ask);
-    put(&root, "rust/mode_a/src/c.rs", ask);
+    put(&root, "rust/building_maps/src/c.rs", ask);
     put(
         &root,
         "rust/guard/prose.rs",

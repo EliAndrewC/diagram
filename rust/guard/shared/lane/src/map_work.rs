@@ -1,8 +1,8 @@
 // The map-work switch: the map code left out of the checks while only the process tooling is worked. The tiers' knob `map-work`
 // ([`crate::tiers::MAP_WORK`]), read from the switch record's home as every knob is: `on`, the default, leaves every check whole;
-// `off` leaves the map-only crates, `rust/mode_a` and `rust/phases`, out of the Rust checks (the crates a run takes,
+// `off` leaves the map-only crates, `rust/building_maps` and `rust/phases`, out of the Rust checks (the crates a run takes,
 // builder-checks' built-on compile, the lane's tiers) and skips the process paths that build or run them (make
-// quick's `mode-a building-programs --check`, the landing's and the push's work-budget review, render-sync's maps), each skip
+// quick's `building-maps building-programs --check`, the landing's and the push's work-budget review, render-sync's maps), each skip
 // saying the switch's name. Never `rust/browser`, `rust/embed` or the gate crates `pool`, `registry`, `research` and `core`, which
 // `l7r-gate` builds or runs. The map crates' text is still read: a delta of their comments alone still runs house-style and the
 // citation checks, which build nothing.
@@ -17,7 +17,7 @@ use l7r_lane_facts::knobs;
 // The crates the switch leaves out, as directories from the repository's top: no gate or guard crate builds on either.
 //
 // PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.shared_crates_kept
-pub const MAP_CRATES: [&str; 2] = ["rust/mode_a", "rust/phases"];
+pub const MAP_CRATES: [&str; 2] = ["rust/building_maps", "rust/phases"];
 
 // Is the map work switched off for the tree holding `path`: its clone's record reads `map-work` `off`. No git directory, or a
 // record that does not read, is `on` - every check whole.

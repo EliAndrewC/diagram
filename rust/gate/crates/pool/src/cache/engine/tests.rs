@@ -83,13 +83,13 @@ fn a_binary_is_its_build_id_and_any_other_file_its_hash() {
 #[test]
 fn each_live_kind_names_its_engine() {
     assert_eq!(Engine::of(Kind::Hamlet), Some(Engine::Hamlet));
-    assert_eq!(Engine::of(Kind::Compound), Some(Engine::ModeA));
-    assert_eq!(Engine::of(Kind::HandSheet), Some(Engine::ModeA));
+    assert_eq!(Engine::of(Kind::Compound), Some(Engine::BuildingMaps));
+    assert_eq!(Engine::of(Kind::HandSheet), Some(Engine::BuildingMaps));
     assert_eq!(Engine::of(Kind::Frozen), None);
     assert_eq!(Engine::of(Kind::Report), None);
     assert_eq!(
-        (Engine::Hamlet.word(), Engine::ModeA.word()),
-        ("hamlet", "mode-a")
+        (Engine::Hamlet.word(), Engine::BuildingMaps.word()),
+        ("hamlet", "building-maps")
     );
 }
 
@@ -112,8 +112,8 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         build: true,
     };
     assert_eq!(
-        built.binary(Engine::ModeA).unwrap(),
-        Path::new("/bin/mode-a-1")
+        built.binary(Engine::BuildingMaps).unwrap(),
+        Path::new("/bin/building-maps-1")
     );
     assert!(built
         .binary(Engine::Hamlet)
@@ -124,7 +124,7 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         build: false,
     };
     assert!(stale
-        .binary(Engine::ModeA)
+        .binary(Engine::BuildingMaps)
         .unwrap_err()
         .contains("older than its sources"));
     let mut none = Launcher {
@@ -132,7 +132,7 @@ fn the_launcher_names_a_fresh_binary_or_says_why_not() {
         build: true,
     };
     assert!(none
-        .binary(Engine::ModeA)
+        .binary(Engine::BuildingMaps)
         .unwrap_err()
         .contains("did not start"));
     let ran = run(
@@ -170,7 +170,7 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
         assert!(!super::drawn_from(p), "{p}");
     }
     for p in [
-        "rust/mode_a/src/compound/cli.rs",
+        "rust/building_maps/src/compound/cli.rs",
         "rust/phases/src/lib.rs",
         "rust/gate/crates/pool/src/cache.rs",
         "rust/guard/shared/lane/src/tiers.rs",
@@ -183,15 +183,18 @@ fn a_drawing_is_drawn_from_its_engines_sources_and_specs_alone() {
     }
 }
 
-// The list holds what each engine is built from: every source the launcher's `mode-a` and `hamlet` arms walk for staleness, and every path
-// crate `rust/mode_a` names. An engine that comes to build on another crate fails here until the list names it. The launcher's walk of the
+// The list holds what each engine is built from: every source the launcher's `building-maps` and `hamlet` arms walk for staleness, and every path
+// crate `rust/building_maps` names. An engine that comes to build on another crate fails here until the list names it. The launcher's walk of the
 // whole of `rust/guard` is left out, since an engine links its `shared` crates alone.
 #[test]
 fn the_list_holds_every_source_the_launcher_builds_an_engine_from() {
     let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let launcher = std::fs::read_to_string(tree.join("scripts/gates/l7r-gate.sh")).unwrap();
     let mut seen = 0;
-    for arm in ["l7r_mode_a --bin l7r-mode-a", "l7r_phases --bin hamlet"] {
+    for arm in [
+        "l7r_building_maps --bin l7r-building-maps",
+        "l7r_phases --bin hamlet",
+    ] {
         let at = launcher.find(arm).unwrap();
         let line = launcher[at..]
             .lines()
@@ -207,7 +210,7 @@ fn the_list_holds_every_source_the_launcher_builds_an_engine_from() {
         }
     }
     assert!(seen >= 6, "{seen}");
-    let manifest = std::fs::read_to_string(tree.join("rust/mode_a/Cargo.toml")).unwrap();
+    let manifest = std::fs::read_to_string(tree.join("rust/building_maps/Cargo.toml")).unwrap();
     for dep in manifest.split("path = \"../").skip(1) {
         let dir = &dep[..dep.find('"').unwrap()];
         let drawn = super::drawn_from(&format!("rust/{dir}/src/lib.rs"));

@@ -1,7 +1,7 @@
 [
   {
     "tier": "magistracies",
-    "title": "Magistracies (Mode A compound plans)",
+    "title": "Magistracies (compound plans)",
     "program": "Magistrate's manor (county magistracy)",
     "hand_drawn": true,
     "map_keys": ["manors"],
@@ -331,7 +331,7 @@
   },
   {
     "tier": "country-shrines",
-    "title": "Country shrines (Mode A compound plans)",
+    "title": "Country shrines (compound plans)",
     "program": "Country shrine (a village district's shrine)",
     "hand_drawn": true,
     "map_keys": ["religious", "shrines"],

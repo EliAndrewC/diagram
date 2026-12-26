@@ -15,9 +15,9 @@ map:            ## [maps] draw ONE pool map through the generation cache (Rust s
 # THE ONE SELF-SCOPING COMMAND (GM 2026-08-23; rebuilt in Rust by feature 449 T252 on the GM's 2026-11-22 ruling): the
 # scope is read from how the last run went (.git/maps-state.json), never chosen by the session - the tier table and why are
 # rust/gate/crates/pool/src/maps.rs
-maps:           ## [maps] draw and check the pool, picking its own scope from how the last run went: after a failure (or none) each tier's reference map alone, stopping at the first problem and widening once clean; after a pass every tier whole, every failure reported (449 T252)   [SCOPE=reference|all] [TIER=hamlets|mode-a]
+maps:           ## [maps] draw and check the pool, picking its own scope from how the last run went: after a failure (or none) each tier's reference map alone, stopping at the first problem and widening once clean; after a pass every tier whole, every failure reported (449 T252)   [SCOPE=reference|all] [TIER=hamlets|building-maps]
 ##  SCOPE=reference|all  override the scope; by default it picks its own - the reference maps alone after a failed run, every tier whole after a clean one
-##  TIER=<row>           one row of the tier table (hamlets, mode-a)
+##  TIER=<row>           one row of the tier table (hamlets, building-maps)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" pool maps $(if $(SCOPE),--scope "$(SCOPE)",) $(if $(TIER),--tier "$(TIER)",)
 	@$(MAKE) --no-print-directory pool-index-if-stale
 
@@ -67,10 +67,10 @@ pool-index:     ## [maps] write the pool index, pool/index.html: every map of bo
 pool-index-if-stale: ## [maps] {internal} the pool index, written only when it differs (sync-in calls it)
 	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; L7R_GATE_STALE_OK=1 "$$g" pool index >/dev/null 2>&1 || "$$g" pool index >/dev/null
 
-compound:       ## [maps] compose a Mode A compound sheet from its feet-based program, drawn whole by the compound generator (Rust since 449 T152, `l7r-mode-a`) - a starting point the GM then refines by hand   SPEC=<map>.compound.json
+compound:       ## [maps] compose a compound sheet from its feet-based program, drawn whole by the compound generator (Rust since 449 T152, `l7r-building-maps`) - a starting point the GM then refines by hand   SPEC=<map>.compound.json
 ##  SPEC=<map>.compound.json  the program; the sheet, its picture and its page are written beside it as <map>.svg, .png, .html
 	@if [ -z "$(SPEC)" ]; then printf 'make compound: SPEC=<map>.compound.json is required - e.g. make compound SPEC=pool/magistracies/county-magistracy-example/county-magistracy-example.compound.json\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a compound "$(SPEC)"
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" building-maps compound "$(SPEC)"
 
 # MAIN'S RENDERS, THE RUST ONLY (feature 449 T222): every live map drawn or served through the generation cache, then the pool index, then
 # the record's site built when its stamp differs from its inputs - the three duties render_cache.py held, its log's three lines. A map that
@@ -93,30 +93,30 @@ render-sync: guard ## [maps] {internal} regenerate MAIN's renders (called by syn
 
 # ---- cheap: they read a recorded artifact ----
 
-pack-audit:     ## [diagnostics] empty space and geometry in a HAND-DRAWN Mode A compound SVG (Rust since 449 T175, `l7r-mode-a`)   ARGS=<in.svg>
-##  ARGS=<in.svg>  the Mode A compound SVG to measure
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a pack-audit $(ARGS)
+pack-audit:     ## [diagnostics] empty space and geometry in a HAND-DRAWN compound SVG (Rust since 449 T175, `l7r-building-maps`)   ARGS=<in.svg>
+##  ARGS=<in.svg>  the compound SVG to measure
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" building-maps pack-audit $(ARGS)
 
-sheet-render:   ## [maps] render a hand-drawn Mode A sheet with its captions placed by the ONE placer (feature 286; Rust since 449 T152, `l7r-mode-a`)   SHEET=<svg> OUT=<png>
+sheet-render:   ## [maps] render a hand-drawn building or compound sheet with its captions placed by the ONE placer (feature 286; Rust since 449 T152, `l7r-building-maps`)   SHEET=<svg> OUT=<png>
 ##  SHEET=<svg>         the hand-drawn sheet (its drawing and its captions' declarations)
 ##  OUT=<png>           the picture to write
 	@if [ -z "$(SHEET)" ] || [ -z "$(OUT)" ]; then printf 'make sheet-render: SHEET=<svg> and OUT=<png> are required - e.g. make sheet-render SHEET=pool/<tier>/<map>/<map>.svg OUT=/tmp/<map>.png\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a sheet-render "$(SHEET)" "$(OUT)"
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" building-maps sheet-render "$(SHEET)" "$(OUT)"
 
 page-lit:       ## [diagnostics] light ONE class on a map's page and report which classes' pixels change   MAP=<page.html> CLASS="<key>" [VECTOR=1] [OUT=lit.png]
-##  the reviewer's page measurement (feature 231): raster mode at the opening view, VECTOR=1 past the switch (Rust since 449 T150, `l7r-mode-a`, the browser `l7r-browser lit`)
+##  the reviewer's page measurement (feature 231): raster mode at the opening view, VECTOR=1 past the switch (Rust since 449 T150, `l7r-building-maps`, the browser `l7r-browser lit`)
 	@if [ -z "$(MAP)" ] || [ -z "$$CLASS" ]; then printf 'make page-lit: MAP=<page.html> CLASS="<class key>" are required - e.g. make page-lit MAP=pool/hamlets/kuwabata/kuwabata.html CLASS="mulberry dike"\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a page-lit "$(MAP)" "$$CLASS" $(if $(VECTOR),--vector,) $(if $(OUT),--out "$(OUT)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" building-maps page-lit "$(MAP)" "$$CLASS" $(if $(VECTOR),--vector,) $(if $(OUT),--out "$(OUT)",)
 
 picture-diff:   ## [diagnostics] two renders compared: the differing share, the max delta, the bbox, and whose ink   A=<png|svg> B=<png|svg> [PAGE=<the new .html>]
 ##  the reviewer's picture measurement (feature 231); an SVG argument is rendered by the engine's own rasterizer,
-##  and PAGE names the rendered page whose own id map says which class each differing pixel lies on (Rust since 449 T150, `l7r-mode-a`)
+##  and PAGE names the rendered page whose own id map says which class each differing pixel lies on (Rust since 449 T150, `l7r-building-maps`)
 	@if [ -z "$(A)" ] || [ -z "$(B)" ]; then printf 'make picture-diff: A=<render> B=<render> are required - e.g. make picture-diff A=main.png B=pool/hamlets/kuwabata/kuwabata.svg PAGE=pool/hamlets/kuwabata/kuwabata.html\n' >&2; exit 2; fi
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a picture-diff "$(A)" "$(B)" $(if $(PAGE),--page "$(PAGE)",) $(if $(SVG),--svg "$(SVG)",)
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" building-maps picture-diff "$(A)" "$(B)" $(if $(PAGE),--page "$(PAGE)",) $(if $(SVG),--svg "$(SVG)",)
 
-notes-census:   ## [diagnostics] refresh the derived counts inside each map's notes census block (Rust since 449 T170, `l7r-mode-a`)   M="pool/hamlets/*/*.json"
+notes-census:   ## [diagnostics] refresh the derived counts inside each map's notes census block (Rust since 449 T170, `l7r-building-maps`)   M="pool/hamlets/*/*.json"
 ##  M=<glob>  which manifests to refresh (default: every manifest in both pool trees)
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a notes-census $(or $(wildcard $(M)),$(wildcard pool/*/*/*.json) $(wildcard pool/legacy/*/*/*.json))
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" building-maps notes-census $(or $(wildcard $(M)),$(wildcard pool/*/*/*.json) $(wildcard pool/legacy/*/*/*.json))
 
-building-programs: ## [docs] render each declared building type's required-items table into its program, map-data/buildings/programs/<tier>.md, from map-data/buildings/types.json (feature 254; Rust since 449 T168, `l7r-mode-a`)   CHECK=1: exit 1 if stale
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" mode-a building-programs $(if $(CHECK),--check,)
+building-programs: ## [docs] render each declared building type's required-items table into its program, map-data/buildings/programs/<tier>.md, from map-data/buildings/types.json (feature 254; Rust since 449 T168, `l7r-building-maps`)   CHECK=1: exit 1 if stale
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" building-maps building-programs $(if $(CHECK),--check,)

@@ -2,16 +2,20 @@
 
 use super::v;
 
-// The binaries of the workspace's tracked crates: each manifest's `[[bin]]` names, and each file of a crate's `src/bin/` by its stem.
+// The binaries of the workspace's crates as they stand on disk, one moved and not yet committed read at its new path alone: each manifest's `[[bin]]` names, and each file of a crate's `src/bin/` by its stem.
 fn built() -> Vec<String> {
     let root = concat!(env!("CARGO_MANIFEST_DIR"), "/../../..");
-    let tracked = std::process::Command::new("git")
-        .args(["-C", root, "ls-files", "--"])
+    let listed = std::process::Command::new("git")
+        .args(["-C", root, "ls-files", "--cached", "--others"])
+        .args(["--exclude-standard", "--"])
         .args(["rust/*Cargo.toml", "rust/*/src/bin/*.rs"])
         .output()
         .unwrap();
     let mut names = Vec::new();
-    for path in String::from_utf8_lossy(&tracked.stdout).lines() {
+    for path in String::from_utf8_lossy(&listed.stdout).lines() {
+        if !std::path::Path::new(root).join(path).exists() {
+            continue;
+        }
         if let Some(stem) = path.strip_suffix(".rs") {
             names.extend(stem.rsplit('/').next().map(str::to_owned));
             continue;

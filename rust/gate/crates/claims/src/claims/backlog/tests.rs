@@ -36,7 +36,7 @@ fn tree(root: &Path) {
     // a stage's name is matched only in the stages' crate: the building-map crate's `labels/` is no stage's
     put(
         root,
-        "rust/mode_a/src/labels/place.rs",
+        "rust/building_maps/src/labels/place.rs",
         "// Research: a label's offset - UNRESEARCHED: 4 ft\npub fn place() {}\n",
     );
     put(root, "rust/phases/src/seat.rs", SEAT);
@@ -71,8 +71,8 @@ fn every_unresearched_claim_and_item_is_listed_by_its_code_file() {
 work a stage's own at its end (feature 451 T236; make research-backlog STAGE=<stage or path glob>)
 research/questions/0003-tree.drawing.html (no claim names the item)
   item   research/questions/0003-tree.drawing.html#gate - A gate, UNRESEARCHED. [no task]
-rust/mode_a/src/labels/place.rs
-  claim  rust/mode_a/src/labels/place.rs::place#a label's offset - 4 ft [no task]
+rust/building_maps/src/labels/place.rs
+  claim  rust/building_maps/src/labels/place.rs::place#a label's offset - 4 ft [no task]
 rust/phases/src/driver.rs
   claim  rust/phases/src/driver.rs::stage_seat#the grave - 13 ft [no task]
 rust/phases/src/seat.rs
@@ -111,7 +111,11 @@ fn a_stage_or_a_path_glob_narrows_it_and_anything_else_is_refused() {
     assert!(stage.stdout.contains(shared), "{}", stage.stdout);
     // the building-map crate's `labels/` is not the stage `labels`
     let labels = run(&root, &["--stage", "labels"]);
-    assert!(!labels.stdout.contains("mode_a"), "{}", labels.stdout);
+    assert!(
+        !labels.stdout.contains("building_maps"),
+        "{}",
+        labels.stdout
+    );
     assert!(
         stage.stdout.contains("seat/fords.rs::gapped"),
         "{}",

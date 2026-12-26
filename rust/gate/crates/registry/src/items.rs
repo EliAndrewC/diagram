@@ -9,7 +9,7 @@
 //
 // NNNN is where the item is expected, not a bond: an item moved to another question's page is still found while exactly one other question
 // tags its id, so moving it breaks no modal. Where two do, the reference is refused, naming both. The home question's pages, and the page a
-// moved item is found on, are told to the building maps' generation cache ([`take_read`], drained by `l7r_mode_a::reads::take`), so that a
+// moved item is found on, are told to the building maps' generation cache ([`take_read`], drained by `l7r_building_maps::reads::take`), so that a
 // cached sheet is drawn again after a relabel.
 //
 // [`restated`] keeps the About tab honest beside it. Where a page the modal cites tags an item as a guess, and an About sentence holds the

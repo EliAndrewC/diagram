@@ -294,10 +294,10 @@ grep -q '^call=2 inc=0 ' "$STALE_CALLS"; check "a link error naming no unit: the
 case $OUT in *"names no unit to drop, rebuilding once with CARGO_INCREMENTAL=0"*) : ;; *) echo "FAIL  the non-incremental retry says so: $OUT"; FAILED=1 ;; esac
 unset STALE_CALLS
 
-# ---- the building-map engine through the launcher (feature 449 T168): `l7r-gate.sh mode-a` builds and runs `l7r-mode-a`, its own program, and
+# ---- the building-map engine through the launcher (feature 449 T168): `l7r-gate.sh building-maps` builds and runs `l7r-building-maps`, its own program, and
 # `make building-programs CHECK=1`'s form of it finds the real page current ------------------------------------------------------------
-OUT=$("$STAMP" mode-a --version); check "mode-a: the launcher runs l7r-mode-a" 0 $?
-OUT=$(cd "$HERE/../.." && "$STAMP" mode-a building-programs --check); check "mode-a building-programs --check: the real page" 0 $?
+OUT=$("$STAMP" building-maps --version); check "building-maps: the launcher runs l7r-building-maps" 0 $?
+OUT=$(cd "$HERE/../.." && "$STAMP" building-maps building-programs --check); check "building-maps building-programs --check: the real page" 0 $?
 case $OUT in *"building-programs: map-data/buildings/programs/magistracies.md is current"*) : ;; *) echo "FAIL  the check's line: $OUT"; FAILED=1 ;; esac
 
 # ---- the hamlet driver through the launcher (feature 449 T221): `l7r-gate.sh hamlet` is the tool build of `rust/phases`' `hamlet`, the

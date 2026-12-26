@@ -1,5 +1,5 @@
 // A change to an engine's drawing code owes the glyph-check of each element it redraws, on scratch repositories whose
-// `rust/phases/src/driver/` and `rust/mode_a/src/compound*` hold small engines of the real ones' shape.
+// `rust/phases/src/driver/` and `rust/building_maps/src/compound*` hold small engines of the real ones' shape.
 
 use std::path::Path;
 
@@ -232,8 +232,8 @@ fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
         "fn t() { svg.kind(\"x\"); }\n",
     );
     put(&r, "rust/phases/src/driver.rs", "mod polder;\nmod svg;\n");
-    put(&r, "rust/mode_a/src/compound.rs", COMPOUND);
-    put(&r, "rust/mode_a/src/compound/emit.rs", EMIT);
+    put(&r, "rust/building_maps/src/compound.rs", COMPOUND);
+    put(&r, "rust/building_maps/src/compound/emit.rs", EMIT);
     commit(&r, "the engines");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     r
@@ -514,24 +514,34 @@ fn a_drawing_deleted_or_added_owes_its_kinds() {
 #[test]
 fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     let r = world("compound");
-    edit(&r, "rust/mode_a/src/compound/emit.rs", "#9C8C70", "#9C8C71");
+    edit(
+        &r,
+        "rust/building_maps/src/compound/emit.rs",
+        "#9C8C70",
+        "#9C8C71",
+    );
     assert_eq!(owed(&r), ["glyph-check--well--c"]);
     // a mark tagging its caller's kind: what it redraws is read from the drawing, here the hall's mark recolored; and no size-audit,
     // since a redrawn glyph's size is not new
     reset(&r);
-    edit(&r, "rust/mode_a/src/compound/emit.rs", "#E8D2A8", "#E8D2A9");
+    edit(
+        &r,
+        "rust/building_maps/src/compound/emit.rs",
+        "#E8D2A8",
+        "#E8D2A9",
+    );
     redraw(&r, "c", &C.replace("\"hall\"", "\"hall\" fill=\"#E8D2A9\""));
     let units = all_owed(&r).1;
     assert_eq!(
         units.iter().map(Unit::slug).collect::<Vec<_>>(),
         ["glyph-check--hall--c"]
     );
-    assert!(units[0].occasion.starts_with("the Mode A compound engine's drawing code changed (rust/mode_a/src/compound/emit.rs building)"));
+    assert!(units[0].occasion.starts_with("the compound engine's drawing code changed (rust/building_maps/src/compound/emit.rs building)"));
     redraw(&r, "c", C);
     reset(&r);
     edit(
         &r,
-        "rust/mode_a/src/compound.rs",
+        "rust/building_maps/src/compound.rs",
         "emit::building(&mut svg, k);",
         "emit::building(&mut svg, \"hall\");",
     );
@@ -541,21 +551,26 @@ fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
     reset(&r);
     edit(
         &r,
-        "rust/mode_a/src/compound/emit.rs",
+        "rust/building_maps/src/compound/emit.rs",
         "    well(s);\n",
         "    well(s);\n    well(s);\n",
     );
     assert_eq!(owed(&r), ["glyph-check--well--c"]);
     // a changed line naming its kind owes that kind alone: here the gate, on no map
     reset(&r);
-    edit(&r, "rust/mode_a/src/compound/emit.rs", "#B8B0A0", "#B8B0A1");
+    edit(
+        &r,
+        "rust/building_maps/src/compound/emit.rs",
+        "#B8B0A0",
+        "#B8B0A1",
+    );
     assert!(owed(&r).is_empty());
     reset(&r);
     // a writer method, its drawing unchanged: its uses reach the well's own mark, which the code tells, and `building`'s kind chosen at
     // run time, which it cannot - judged on the drawing, the hall is not redrawn
     edit(
         &r,
-        "rust/mode_a/src/compound/emit.rs",
+        "rust/building_maps/src/compound/emit.rs",
         "self.out.push_str(attrs);",
         "self.out.push_str(attrs.trim());",
     );
@@ -568,7 +583,7 @@ fn the_compound_engines_marks_owe_their_kinds_on_the_compound() {
 #[test]
 fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
     let r = world("literal");
-    let emit = "rust/mode_a/src/compound/emit.rs";
+    let emit = "rust/building_maps/src/compound/emit.rs";
     let runtime = r##"    s.rect(&format!(r#"fill="#E8D2A8" data-kind="{k}""#));"##;
     edit(
         &r,
@@ -584,7 +599,7 @@ fn a_changed_line_naming_its_kind_owes_that_kind_alone() {
         ["glyph-check--well--c"]
     );
     assert!(units[0].occasion.starts_with(
-        "'well' is redrawn: the Mode A compound engine's drawing code changed (rust/mode_a/src/compound/emit.rs building)"
+        "'well' is redrawn: the compound engine's drawing code changed (rust/building_maps/src/compound/emit.rs building)"
     ));
     // a caption's kind is named as its mark's is
     reset(&r);
@@ -761,7 +776,12 @@ fn where_the_code_cannot_tell_the_kinds_whose_marks_differ_are_owed() {
     compound(&r, "d", &["hall", "kiln", "-"]);
     commit(&r, "a second compound");
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
-    edit(&r, "rust/mode_a/src/compound/emit.rs", "#E8D2A8", "#E8D2A9");
+    edit(
+        &r,
+        "rust/building_maps/src/compound/emit.rs",
+        "#E8D2A8",
+        "#E8D2A9",
+    );
     // nothing drawn differs: nothing owed
     assert!(owed(&r).is_empty());
     // the hall redrawn on c: the hall alone, not the two legends
@@ -817,7 +837,12 @@ fn a_drawing_the_base_does_not_hold_owes_its_whole_legend() {
         "git rm -q --cached pool/compounds/c/c.svg && git commit -qm untracked",
     );
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
-    edit(&r, "rust/mode_a/src/compound/emit.rs", "#E8D2A8", "#E8D2A9");
+    edit(
+        &r,
+        "rust/building_maps/src/compound/emit.rs",
+        "#E8D2A8",
+        "#E8D2A9",
+    );
     // read alone: in the whole lookup each is owed first as new to c, its legend at the base read empty
     let (tree, base) = (super::super::Tree::read(&r), super::super::base_of(&r).0);
     let units = units(&tree, &base, &super::super::Legends::default());

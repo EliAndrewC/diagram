@@ -208,7 +208,7 @@ fn the_hooks_area_holds_the_makefile_the_suites_drive() {
 #[test]
 fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     // the hooks and the suites run the `l7r-guard` and `l7r-gate` binaries, so a guard or gate module edited alone owes them; an engine
-    // crate's Rust (mode_a, phases, browser, embed) is in neither binary and leaves the key where it was
+    // crate's Rust (building_maps, phases, browser, embed) is in neither binary and leaves the key where it was
     let dir = repo("hooks-rust");
     put(&dir, "Makefile", "land:\n");
     put(&dir, "rust/Cargo.toml", "[workspace]\n");
@@ -221,8 +221,8 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     put(&dir, "rust/gate/src/main.rs", "fn main() {}\n");
     put(&dir, "rust/gate/crates/land/Cargo.toml", "[package]\n");
     put(&dir, "rust/gate/crates/land_run/src/lib.rs", "fn l() {}\n");
-    put(&dir, "rust/mode_a/Cargo.toml", "[package]\n");
-    put(&dir, "rust/mode_a/src/lib.rs", "fn m() {}\n");
+    put(&dir, "rust/building_maps/Cargo.toml", "[package]\n");
+    put(&dir, "rust/building_maps/src/lib.rs", "fn m() {}\n");
     put(&dir, "rust/phases/src/lib.rs", "fn p() {}\n");
     put(&dir, "rust/guard/CLAUDE.md", "notes\n");
     commit(&dir);
@@ -235,7 +235,11 @@ fn the_hooks_area_holds_the_guard_and_gate_rust_the_suites_run() {
     );
     let key = |dir: &Path| call(dir, &["--key", "hooks"]).stdout;
     let before = key(&dir);
-    put(&dir, "rust/mode_a/src/lib.rs", "fn m() { let _ = 1; }\n");
+    put(
+        &dir,
+        "rust/building_maps/src/lib.rs",
+        "fn m() { let _ = 1; }\n",
+    );
     assert_eq!(key(&dir), before, "an engine crate's edit leaves the key");
     let guard = "rust/guard/src/guards/x_hooks.rs";
     put(&dir, guard, "// a comment\nfn f() {}\n");
@@ -284,7 +288,7 @@ fn validation_skips_hooks_test_when_no_hook_path_changed() {
     let outside = [
         "l7r/diagram/sheet.rs",
         "pool/hamlets/a/a.json",
-        "rust/mode_a/src/lib.rs",
+        "rust/building_maps/src/lib.rs",
         "research/x/a.md",
         "rust/gate/CLAUDE.md",
         "docs/process/process-decisions.md",

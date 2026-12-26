@@ -131,7 +131,7 @@ lazy!(
 );
 // Every program the workspace builds, the gate's one an area (`l7r-gate-land`, as `l7r_text::names::is_gate` reads them) by their form;
 // `tests/programs.rs` holds this to the workspace's manifests, so a program added outside that form is red there until it is named here.
-const BINARIES: &str = r"(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-mode-a|hamlet)(?:[^\w.-]|$)";
+const BINARIES: &str = r"(?:l7r-guard|l7r-gate(?:-[a-z]+)?|l7r-pool|l7r-rust|l7r-browser|l7r-embed|l7r-building-maps|hamlet)(?:[^\w.-]|$)";
 // a path's directories hold no `=`: `b=$d/tool/l7r-guard` binds the path and runs nothing. A whole `$(...)` can be part of a path, so
 // `$(pwd)/tool/l7r-guard` is a run, but a bare `)` cannot: `POS` takes the `(` in `ls $(pwd)/x` as a command's start, and the run would
 // begin at `pwd` and cross the `)`

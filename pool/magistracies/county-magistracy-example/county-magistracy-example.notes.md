@@ -1,7 +1,7 @@
 # county-magistracy-example - design notes (placer worked example)
 
 This is NOT a hand-authored map. It is the worked-example OUTPUT of the perimeter-first
-compound generator (feature 008; rebuilt in Rust from its derivation by feature 449 T152, `rust/mode_a/src/compound/`):
+compound generator (feature 008; rebuilt in Rust from its derivation, 449 T152, `rust/building_maps/src/compound/`):
 [`county-magistracy-example.compound.json`](county-magistracy-example.compound.json) declares a generic county magistracy
 entirely in FEET (envelope, the reserved court-spine, and buildings sized in feet with wall tags), and the generator composes it.
 

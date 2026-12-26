@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "viewbox_cropped and roads_leave_the_frame of rust/mode_a/src/audit/registry.rs"
+      "what": "viewbox_cropped and roads_leave_the_frame of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "checklist",

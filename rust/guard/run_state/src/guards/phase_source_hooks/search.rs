@@ -1,4 +1,4 @@
-// A search that prints the held code. A search of a parent directory (`grep -rn X rust/mode_a/src`) prints a held file's lines without
+// A search that prints the held code. A search of a parent directory (`grep -rn X rust/building_maps/src`) prints a held file's lines without
 // naming the file or its directory, so a rule that looks for those names alone lets it pass. Here a search is judged by the files it
 // reaches: the Grep tool, a shell `grep`, `egrep`, `fgrep`, `ugrep`, `rg`, `ag`, `git grep`, a `find` or any other command whose
 // output names files for a reader (a `find`'s `-exec`, an `xargs` later in the pipeline, a `$(...)` or backtick filling a reader's

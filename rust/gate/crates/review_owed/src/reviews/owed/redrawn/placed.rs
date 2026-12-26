@@ -2,7 +2,7 @@
 // (`docs/process/reviews/part-1.md`), but whether it re-places an element by substantially different rules cannot be read from the code:
 // that is the feature's to declare (`placement-changed:`, or `none: <why>`), and the push is refused until it does. The code:
 //
-// - a stage: every `.rs` file under `rust/phases/src/` and `rust/mode_a/src/compound/` that is no engine's drawing code (`ENGINES`)
+// - a stage: every `.rs` file under `rust/phases/src/` and `rust/building_maps/src/compound/` that is no engine's drawing code (`ENGINES`)
 //   and no test file (a name holding `tests`) - the hamlet's stages and the random source they draw from, and the compound's layout,
 //   parts, fixtures, ground and spec. Its change is any non-test item whose comment-free tokens differ (a `#[cfg(test)]` module, a
 //   comment, an import is none);
@@ -18,7 +18,7 @@ use std::path::Path;
 use super::{engine_reach, items, sides, sides_of, tokens, Files, Item, ENGINES};
 
 // The stages' roots (recursive): the hamlet's stages outside the driver and the compound's layout beside its marks.
-const STAGES: [&str; 2] = ["rust/phases/src/", "rust/mode_a/src/compound/"];
+const STAGES: [&str; 2] = ["rust/phases/src/", "rust/building_maps/src/compound/"];
 
 fn is_stage(path: &str) -> bool {
     let name = path.rsplit('/').next().unwrap_or(path);

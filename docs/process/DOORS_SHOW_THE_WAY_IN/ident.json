@@ -11,7 +11,7 @@
   "enforcement": [
     {
       "kind": "tool",
-      "what": "doors_off_their_walls, floating_doors and lodging_entrances of rust/mode_a/src/audit/registry.rs"
+      "what": "doors_off_their_walls, floating_doors and lodging_entrances of rust/building_maps/src/audit/registry.rs"
     },
     {
       "kind": "reviewer",

@@ -111,7 +111,7 @@ fn counts_on_the_pool_are_the_second_runs_and_name_what_it_did_not_serve() {
     assert_eq!((code, err.as_str()), (0, ""));
     let line: serde_json::Value = serde_json::from_str(out.trim()).unwrap();
     // nothing hashed but the stand-in engines, scripts with no build-id note, each whole once a run
-    let script_blocks: u64 = ["engines/mode-a", "engines/hamlet"]
+    let script_blocks: u64 = ["engines/building-maps", "engines/hamlet"]
         .iter()
         .map(|e| {
             std::fs::metadata(f.root.join(e))
@@ -166,7 +166,7 @@ fn currency_asks_each_engine_once_and_answers_as_is_current() {
         .map(|t| c.of(t))
         .collect();
     assert_eq!(asked, [true, true, true, true, false, false]);
-    assert_eq!(*asked_of.borrow(), [Engine::Hamlet, Engine::ModeA]);
+    assert_eq!(*asked_of.borrow(), [Engine::Hamlet, Engine::BuildingMaps]);
     f.edit("pool/magistracies/c/c.compound.json", "{\"edited\": 1}");
     assert!(!c.of("c"));
 }

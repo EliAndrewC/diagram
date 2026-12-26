@@ -171,7 +171,7 @@ fn the_shared_path_is_named_from_the_crate() {
         "../../../guard/shared"
     );
     assert_eq!(
-        shared_path(std::path::Path::new("rust/mode_a/Cargo.toml")),
+        shared_path(std::path::Path::new("rust/building_maps/Cargo.toml")),
         "../guard/shared"
     );
     assert_eq!(
@@ -199,10 +199,10 @@ fn the_guard_itself_a_target_and_a_hidden_directory_are_passed_and_the_root_defa
     put(&tree, "rust/.hidden/Cargo.toml", named);
     put(
         &tree,
-        "rust/mode_a/Cargo.toml",
-        "[package]\nname = \"l7r_mode_a\"\n",
+        "rust/building_maps/Cargo.toml",
+        "[package]\nname = \"l7r_building_maps\"\n",
     );
-    put(&tree, "rust/mode_a/notes.txt", "l7r_guard = 1\n");
+    put(&tree, "rust/building_maps/notes.txt", "l7r_guard = 1\n");
     let passed = cli(&[], &tree);
     assert_eq!(passed.code, 0, "{}", passed.stderr);
     assert!(
