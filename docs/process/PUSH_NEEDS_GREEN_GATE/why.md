@@ -47,6 +47,8 @@ That no work lands on a red gate was already the rule, but the push never knew w
 
 ## `unstamped_refused`
 
+- No area is kept only for a gate to skip by. The browser tests' was, and it went on being written after its reader had gone, since no push
+  would have missed it.
 - Each area is judged alone, since each has its own gate: a green `make hooks-test` says nothing of the engine. A change to a guard's
   Rust falls in two areas and owes both gates.
 - The engine's area is all Rust under `rust/`, with its Cargo files. It must hold every path that sends a push down the gated route, or
@@ -123,13 +125,6 @@ That no work lands on a red gate was already the rule, but the push never knew w
   the runner stops with its batch open, for the session to answer in the lane's tree. No source gives a further step.
 - It has no escape. `make land` asks the stamp before it pushes and does not read `GATE_STAMP_OK`; only `scripts/sync-with-main.sh
   done` does.
-
-## `skip_key_never_owed`
-
-- The stamp of the browser tests records that they were green, research pages included, so that a gate can skip them. It vouches for no
-  area of the push.
-- Nothing reads that stamp now: the step it skipped went with the Python tests. It is still written, and a task is filed for it.
-- It needs no escape, as it refuses nothing.
 
 ## `hash_tested_first`
 

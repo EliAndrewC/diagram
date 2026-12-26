@@ -117,9 +117,9 @@ printf '#!/bin/sh\nprintf "%%s\\n" "$*" >> "%s/stamp-calls"\ncase "$1 $2" in "st
 greens() { grep -E '^(stamp --write|state write)' "$D/stamp-calls" | tr '\n' ';'; : > "$D/stamp-calls"; }
 gate() { : > "$D/stamp-calls"; mk "$C" done MAKE=true IDLE_CTX=0 "$@"; }
 out=$(gate L7R_LANE_ATTEMPT=lane-1-1); got=$(greens)
-check "a make done told to keep nothing is green for every reader" '[ "$got" = "stamp --write diagram;stamp --write page;stamp --write browser;state write green-local done;" ] || { echo "$got $out"; false; }'
+check "a make done told to keep nothing is green for every reader" '[ "$got" = "stamp --write diagram;stamp --write page;state write green-local done;" ] || { echo "$got $out"; false; }'
 out=$(gate L7R_LANE_ATTEMPT=lane-1-2 L7R_KEPT_ACROSS="abc1234 lane-1-1 test"); got=$(greens)
-check "a make done told to keep crate checks across a fix-up is green for its own attempt alone" '[ "$got" = "stamp --write diagram --this-attempt;stamp --write page --this-attempt;stamp --write browser --this-attempt;state write green-local done --this-attempt;" ] || { echo "$got $out"; false; }'
+check "a make done told to keep crate checks across a fix-up is green for its own attempt alone" '[ "$got" = "stamp --write diagram --this-attempt;stamp --write page --this-attempt;state write green-local done --this-attempt;" ] || { echo "$got $out"; false; }'
 echo --this-attempt > "$D/verified"
 out=$(gate L7R_LANE_ATTEMPT=lane-1-2); got=$(greens)
 check "a make done standing on an attempt's green renews it for that attempt alone" '[ "$got" = "stamp --write diagram --this-attempt;state write green-local done reused;" ] || { echo "$got $out"; false; }'

@@ -22,9 +22,6 @@ struct Area {
     // PROCESS: PUSH_NEEDS_GREEN_GATE.comments_move_nothing
     // every file hashed by its bytes, so that a change to a comment counts too
     raw: bool,
-    // PROCESS: PUSH_NEEDS_GREEN_GATE.skip_key_never_owed
-    // a skip key for a gate, never a push obligation
-    skip_only: bool,
     // PROCESS: PUSH_NEEDS_GREEN_GATE.one_hooks_stamp
     // each file is named in the key by its path in the tree, so that every tree at that content has the same key: the correctness tier
     // stamps hooks in its own tree, and the lane's batch gate reads the stamp in another. The other areas name the absolute path, so
@@ -32,18 +29,7 @@ struct Area {
     relative: bool,
 }
 
-const AREAS: [Area; 4] = [
-    Area {
-        name: "browser",
-        patterns: &[
-            // no `.py`: none is tracked under `map-data/` or `tests/`
-            "map-data/interactive/assets/*",
-            "research/*.html",
-        ],
-        raw: true,
-        skip_only: true,
-        relative: false,
-    },
+const AREAS: [Area; 3] = [
     Area {
         name: "diagram",
         // every path that `delta::is_engine` names. A change to one missing here would owe the gate and leave this key unmoved, so
@@ -59,7 +45,6 @@ const AREAS: [Area; 4] = [
             "pool/*.notes.md",
         ],
         raw: false,
-        skip_only: false,
         relative: false,
     },
     Area {
@@ -99,14 +84,12 @@ const AREAS: [Area; 4] = [
             "rust/Cargo.lock",
         ],
         raw: false,
-        skip_only: false,
         relative: true,
     },
     Area {
         name: "page",
         patterns: &["map-data/interactive/assets/*"],
         raw: true,
-        skip_only: false,
         relative: false,
     },
 ];
@@ -228,37 +211,14 @@ fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
     Ok(files)
 }
 
-// What an area's key takes in that is no file of the area. For `browser` it is the Chromium the browser crate drives, since a browser
-// upgrade is an input to a browser test: the version that `scripts/container/chromium.pin` pins, the crate's one source for which
-// Chromium it launches, or `absent` where the tree has no pin.
-fn salt(area: &Area, root: &Path) -> String {
-    if area.name != "browser" {
-        return String::new();
-    }
-    std::fs::read_to_string(root.join("scripts/container/chromium.pin"))
-        .ok()
-        .and_then(|pin| {
-            pin.lines()
-                .find_map(|l| l.strip_prefix("CHROMIUM_VERSION="))
-                .map(|v| format!("chromium={}", v.trim()))
-        })
-        .unwrap_or_else(|| "absent".to_owned())
-}
-
 // The content hash of `files`: each path with its semantic id, or the sha of its bytes in a raw area; a file gone is `<missing>`.
 #[must_use]
-pub fn hash_files(files: &[PathBuf], root: &Path, raw: bool, salt_text: &str) -> String {
-    hash_named(files, root, raw, salt_text, false)
+pub fn hash_files(files: &[PathBuf], root: &Path, raw: bool) -> String {
+    hash_named(files, root, raw, false)
 }
 
 // [`hash_files`], each file named by its path under `root` where `relative` (an area's [`Area::relative`]).
-fn hash_named(
-    files: &[PathBuf],
-    root: &Path,
-    raw: bool,
-    salt_text: &str,
-    relative: bool,
-) -> String {
+fn hash_named(files: &[PathBuf], root: &Path, raw: bool, relative: bool) -> String {
     let readable: Vec<(PathBuf, Vec<u8>)> = files
         .iter()
         .filter(|p| p.is_file())
@@ -270,7 +230,7 @@ fn hash_named(
         codeid::content_ids(&readable, &mut Cache::at(root))
     };
     let mut by_path = readable.iter().map(|(p, _)| p).zip(ids);
-    let mut data = format!("{GATE_RECIPE}\0{salt_text}\0").into_bytes();
+    let mut data = format!("{GATE_RECIPE}\0\0").into_bytes();
     let mut next = by_path.next();
     for path in files {
         let named = if relative {
@@ -301,7 +261,6 @@ fn area_key(root: &Path, area: &Area) -> Result<String, String> {
         &area_files(root, area)?,
         root,
         area.raw,
-        &salt(area, root),
         area.relative,
     ))
 }
@@ -401,7 +360,7 @@ fn refusals(root: &Path, base: &str, attempt: Option<&str>) -> Result<Vec<String
     let diff = git(root, &["diff", "--no-renames", "--name-only", &since])?;
     let text = String::from_utf8_lossy(&diff).into_owned();
     let mut bad = Vec::new();
-    for area in AREAS.iter().filter(|a| !a.skip_only) {
+    for area in &AREAS {
         let excluded = exclusions(area, root);
         let touched = text.lines().any(|c| {
             !frozen_record(c)
@@ -480,7 +439,7 @@ fn selftest_in(dir: &Path, root: &Path, rows: &[Row]) -> Result<(), String> {
             Some(text) => stated(std::fs::write(&path, text), name)?,
             None => stated(std::fs::remove_file(&path), name)?,
         }
-        let now = hash_files(&files, root, false, "");
+        let now = hash_files(&files, root, false);
         if rule == Rule::Baseline {
             base = now;
         } else if (now == base) == (rule == Rule::Moves) {

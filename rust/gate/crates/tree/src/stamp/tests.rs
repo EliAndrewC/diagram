@@ -4,8 +4,7 @@ use std::path::{Path, PathBuf};
 
 use super::{
     answer, area_files, area_named, cli, coverage_sources, exclusions, hash_files, in_raw_area,
-    listing, matches, record, salt, selftest, selftest_in, selftest_reply, stamp_path, Rule,
-    GATE_RECIPE,
+    listing, matches, record, selftest, selftest_in, selftest_reply, stamp_path, Rule, GATE_RECIPE,
 };
 
 // The coordinator's tree of a develop branch layout, with no file yet: a linked worktree of a main checkout whose registry names it, so
@@ -81,7 +80,7 @@ fn the_exclusions_are_derived_from_the_coverage_config_and_fail_closed() {
     // what the coverage floor measures is hashed, though the area leaves it out
     assert!(!exclusions(diagram, &dir).contains(&"scripts/"));
     assert!(exclusions(diagram, &dir).contains(&"tests/"));
-    assert!(exclusions(area_named("browser").unwrap(), &dir).is_empty(),);
+    assert!(exclusions(area_named("page").unwrap(), &dir).is_empty(),);
     put(&dir, "pyproject.toml", "[tool.coverage.run]\nsource = []\n");
     assert_eq!(coverage_sources(&dir), ["map-data/"]);
 }
@@ -369,37 +368,14 @@ fn the_hooks_key_is_one_for_every_tree_at_that_content() {
 fn the_hash_is_salted_with_the_gate_s_standard_and_keeps_a_gone_file() {
     let dir = repo("hash");
     let gone = [dir.join("gone.txt")];
-    let hash = hash_files(&gone, &dir, false, "salt");
-    let text = format!("{GATE_RECIPE}\0salt\0{}\0<missing>\0", gone[0].display());
+    let hash = hash_files(&gone, &dir, false);
+    let text = format!("{GATE_RECIPE}\0\0{}\0<missing>\0", gone[0].display());
     assert_eq!(hash, l7r_base::sha256::hex(text.as_bytes()));
     put(&dir, "a.txt", "1\n");
     let file = [dir.join("a.txt")];
-    let semantic = hash_files(&file, &dir, false, "");
-    let raw = hash_files(&file, &dir, true, "");
+    let semantic = hash_files(&file, &dir, false);
+    let raw = hash_files(&file, &dir, true);
     assert_ne!(semantic, raw, "a blob id is not the sha of the bytes");
-}
-
-#[test]
-fn only_the_browser_area_has_a_salt() {
-    // the browser area's salt is the Chromium that the pin names, not the one installed
-    let dir = repo("salt");
-    assert_eq!(salt(area_named("browser").unwrap(), &dir), "absent");
-    put(
-        &dir,
-        "scripts/container/chromium.pin",
-        "# the pin\nCHROMIUM_VERSION=151.0.7922.34\nCHROMIUM_SHA256=x\n",
-    );
-    assert_eq!(
-        salt(area_named("browser").unwrap(), &dir),
-        "chromium=151.0.7922.34"
-    );
-    assert_eq!(salt(area_named("page").unwrap(), &dir), "");
-    put(
-        &dir,
-        "scripts/container/chromium.pin",
-        "# no version line\n",
-    );
-    assert_eq!(salt(area_named("browser").unwrap(), &dir), "absent");
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.stamped_on_green.
@@ -463,9 +439,8 @@ fn a_gate_whose_files_changed_while_it_ran_stamps_neither_content() {
 }
 
 // Asserts PUSH_NEEDS_GREEN_GATE.unstamped_refused.
-// Asserts PUSH_NEEDS_GREEN_GATE.skip_key_never_owed.
 #[test]
-fn each_area_names_its_own_gate_and_a_skip_key_owes_none() {
+fn each_area_names_its_own_gate() {
     let dir = repo("areas");
     put(&dir, "f.txt", "1\n");
     commit(&dir);
@@ -478,7 +453,6 @@ fn each_area_names_its_own_gate_and_a_skip_key_owes_none() {
         refused.stderr.contains("make hooks-test stamps it")
             && refused.stderr.contains("make page-check stamps it")
     );
-    assert!(!refused.stderr.contains("browser:"));
     assert_eq!(
         call(&dir, &["--raw-match"]).stdout,
         "map-data/interactive/assets/page.js
@@ -517,13 +491,14 @@ fn a_byte_hashed_area_is_a_pattern_and_keeps_the_old_answer_on_the_shared_root()
     );
     assert_eq!(bad.code, 1);
     for path in [
+        "map-data/interactive/assets/page.js",
         "map-data/interactive/assets/x.css",
-        concat!("research", "/anything.html"),
     ] {
         assert!(in_raw_area(path), "{path}");
     }
     for path in [
-        // the browser area names no `.py`
+        // no area hashes a research page
+        concat!("research", "/anything.html"),
         "map-data/interactive/page.py",
         "map-data/interactive/page-drawing.md",
         "map-data/ci/delta.py",
@@ -763,11 +738,7 @@ fn an_area_holds_the_map_data_s_files() {
         put(&dir, file, "{}\n");
     }
     commit(&dir);
-    for (area, file) in [
-        ("diagram", files[0]),
-        ("page", files[1]),
-        ("browser", files[1]),
-    ] {
+    for (area, file) in [("diagram", files[0]), ("page", files[1])] {
         let held = area_files(&dir, area_named(area).unwrap()).unwrap();
         assert!(held.contains(&dir.join(file)), "{area}: {held:?}");
     }

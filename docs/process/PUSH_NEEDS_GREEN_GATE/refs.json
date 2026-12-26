@@ -59,10 +59,6 @@
     },
     {
       "file": "rust/gate/crates/tree/src/stamp.rs",
-      "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.skip_key_never_owed"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/stamp.rs",
       "citation": "// PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     },
     {
@@ -172,6 +168,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "S1389"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "S1390"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -303,6 +303,10 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "scripts/make/gate.mk"
     },
     {
@@ -312,6 +316,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "S1389"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "S1390"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements.jsonl",
@@ -481,10 +489,6 @@
     },
     {
       "file": "rust/gate/crates/tree/src/stamp.rs",
-      "rule": "PUSH_NEEDS_GREEN_GATE.skip_key_never_owed"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/stamp.rs",
       "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     },
     {
@@ -514,10 +518,6 @@
     {
       "file": "rust/gate/crates/tree/src/stamp/tests.rs",
       "rule": "PUSH_NEEDS_GREEN_GATE.one_hooks_stamp"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/stamp/tests.rs",
-      "rule": "PUSH_NEEDS_GREEN_GATE.skip_key_never_owed"
     },
     {
       "file": "rust/gate/crates/tree/src/stamp/tests.rs",

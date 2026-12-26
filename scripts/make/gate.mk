@@ -61,7 +61,6 @@ done:          ## [tests] tier 3, the whole gate: lint, the static checks, the r
 	: "A RUN TOLD TO KEEP CHECKS ACROSS A FIX-UP IS GREEN FOR ITS OWN LANE ATTEMPT ALONE (standalone S9): the crate checks it kept did not run on the fixed code, so the next gate must find no green here and run them"; \
 	own=$${L7R_KEPT_ACROSS:+--this-attempt}; \
 	[ -n "$$root" ] && "$$root/scripts/gates/l7r-gate.sh" stamp --write diagram $$own && "$$root/scripts/gates/l7r-gate.sh" stamp --write page $$own || true; \
-	$(if $(BROWSER_SKIP),,[ -n "$$root" ] && "$$root/scripts/gates/l7r-gate.sh" stamp --write browser $$own || true;) \
 	RUN_MODE="$$mode" RUN_SELECTED="$$sel" RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" green; $(COMMIT_RUN_RECORD) green; \
 	root=$$(git rev-parse --show-toplevel); \
 	scp="$(if $(FULL),full,reference)"; \

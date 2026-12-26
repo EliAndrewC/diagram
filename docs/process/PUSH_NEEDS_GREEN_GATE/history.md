@@ -173,3 +173,13 @@
 - **Rejected**: the area dropped. The page's tests do read the assets, and an asset edit owes no `make done`, so nothing would
   run them before the push. A list of test names in place of the crate: it goes stale as tests move, and leaves no kept green to reuse.
 - **Reopens**: a page asset that breaks the page reaches main through a green `make page-check` while the map work is on.
+
+## The browser tests' stamp is dropped (2026-12-26, S1390)
+
+- **Weighed**: a further attempt after 206 and S1389, not enough because the reader of 206's stamp went with the Python tests (449 T78) while
+  its writers stayed, and S1389 stopped `make page-check` alone writing it. 206 meant it to let a gate skip the browser tests.
+  To give it a reader again, or to delete it.
+- **Taken**: deleted, and `skip_key_never_owed` with it, the rule for a stamp the push never asks for: no other area was one.
+  `unstamped_refused` now says that the push asks for every area. The keys of the areas that stay are unmoved.
+- **Rejected**: a reader, since `make done` has no browser step left for it to skip.
+- **Reopens**: a gate step is slow enough to want a skip of its own over files the push owes nothing for.
