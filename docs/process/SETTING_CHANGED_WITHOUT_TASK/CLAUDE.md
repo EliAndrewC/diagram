@@ -18,7 +18,14 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `judged_by_kind`: a value is judged on the tasks landed an hour, read by kind: compiled, documentation, research, and beside them the
   minutes a compiled task takes. A total that holds while compiled tasks fall or take longer is a squeeze, told as one and no gain; as a
   possible one where they got worse by what matters and `make how-sure` cannot tell. Which figure judges follows the kind put first for now, none unless whoever sets the value says so. No wait and no kill sends a value back.
-  Kept by hand from the setting's sheet (`docs/settings/sheets/CLAUDE.md`), whose figures `make tasks-landed` prints.
+  The trial's look applies it from the setting's sheet (`docs/settings/sheets/CLAUDE.md`); `make tasks-landed` prints the figures.
+- `trial_looked_at`: every command that sets a setting opens a trial of the value and never holds the set. It starts the sheet's commands
+  over the hours before, and shows whoever sets it each trial running on another setting, with the command that says whether the change
+  spoils it (`make trials SET= CHANGE= IS=<spoils|goes-on> WHY=`); unanswered, the sheet's own answer stands. `FIRST="<kinds>"` on the
+  set says which kinds of task are put first. The lane's runner takes the look once the sheet's hours have passed; its line, with every
+  other change of those hours, goes to `docs/settings/sheets/trials.jsonl`. The session is told once, and only of a figure that judges
+  called WORSE or of a squeeze nobody asked for. A spoiled trial is not judged. A set of a `never moved` setting makes its place
+  `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
 - `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree, as
   it runs: never from its own tree's copy, nor from an environment variable. `HAND_IN_BASE=` on a command is refused, naming the set to
   run instead. Any other setting's variable is ignored where the record is read, and nothing says so. Two exceptions: a build reads

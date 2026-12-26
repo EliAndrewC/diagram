@@ -596,6 +596,7 @@ mod owed;
 mod pace;
 mod resume;
 mod retry;
+mod trials;
 // what is asked before a start with no run list standing
 mod room;
 mod sized;

@@ -138,3 +138,19 @@
 - **Taken**: `limit_read_at_each_value`, in question 8 of the Measurement list. S1978 reads the plan-review limit again by it.
 - **Reopens**: a limit set from ranges after this date, found by whoever next moves it: then the words are not enough, and `make how-sure`
   is given a list of cases with their values to read it from.
+
+## A set takes its own figures, before and after (2026-12-26, 529 T11)
+
+- **Weighed**: how a set's figures of before and after come to be taken. Of 58 sets from 2026-12-01 to 2026-12-25 none had both from a tool,
+  and one trial was reckoned by hand from four commands.
+- **Rejected**: a set held until the trials running on other settings are over. The GM: "sometimes two settings will not affect each other
+  enough to invalidate the measurements" (`F529/request.md`); so whoever sets it is shown them and answers.
+- **Rejected**: the look started by the session's watchdog, as 529 plan D11 had it: the lane's runner lives without a session.
+- **Rejected**: the trial's line on the sheet's page: the page would pass its size limit within months, and a setting with no sheet has none.
+  It is weighed again if whoever judges a value is found to have read the sheet and missed `trials.jsonl`.
+- **Rejected**: a series of two values by turns judged by the tool. It judges one set; a series is given to `make how-sure` by its periods.
+- **Rejected**: `make measure-compare` run at the set: it reads both sides at once, so it runs once, at the look.
+- **Taken**: `trial_looked_at`, and `judged_by_kind` applied by the look where it was kept by hand. The 4 hours of a look are a GUESS that
+  a day of moves leaves room for: most looks will say CANNOT TELL.
+- **Reopens**: looks that go untaken because the runner stood still for a day; a series by turns reckoned by hand a second time; or, on
+  2027-01-26, fewer than 9 in 10 trials with both sets of figures.

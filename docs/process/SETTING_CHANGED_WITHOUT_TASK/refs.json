@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind -->"
     },
     {
+      "file": ".settings/sheets/CLAUDE.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at -->"
+    },
+    {
       "file": ".settings/sheets/general.md",
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
     },
@@ -20,6 +24,10 @@
     {
       "file": "docs/process/question-lists/measurements.md",
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_read_at_each_value -->"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/setting.rs",
@@ -44,6 +52,30 @@
     {
       "file": "rust/gate/crates/trials/src/measure/how_sure/known.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/record.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",
@@ -74,8 +106,16 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
     },
     {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     }
   ],
   "named_by": [
@@ -101,6 +141,8 @@
     "docs/process/question-lists/measurements.md",
     "docs/records/review-ledger/2026-12-148.md",
     "rust/gate/crates/lane/src/flow/tests/knob.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers.rs",
@@ -110,6 +152,11 @@
     "rust/gate/crates/trials/src/measure/how_sure.rs",
     "rust/gate/crates/trials/src/measure/how_sure/known.rs",
     "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/record.rs",
+    "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
     "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/tiers.rs",
@@ -117,6 +164,7 @@
     "rust/guard/shared/lane_facts/src/knobs.rs",
     "rust/guard/shared/lane_facts/src/knobs/list.rs",
     "rust/guard/shared/lane_facts/src/knobs/tests.rs",
+    "scripts/make/measure.mk",
     "scripts/make/switches.mk"
   ],
   "names": [
@@ -139,6 +187,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "name": "docs/settings/sheets/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": "docs/settings/sheets/trials.jsonl"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
@@ -210,7 +262,15 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "529 T11"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "530 T10"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -223,6 +283,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/gate/crates/trials/src/measure/how_sure/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "rust/gate/crates/trials/src/measure/setting_trials.rs"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -291,6 +355,10 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
     },
     {
+      "file": ".settings/sheets/CLAUDE.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": ".settings/sheets/general.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
@@ -315,12 +383,24 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/setting.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/setting/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/review/setting/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/tiers.rs",
@@ -357,6 +437,34 @@
     {
       "file": "rust/gate/crates/trials/src/measure/how_sure/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/look.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/opened.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/record.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
     {
       "file": "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
@@ -415,8 +523,16 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant"
     },
     {
+      "file": "scripts/make/measure.mk",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
       "file": "scripts/make/switches.mk",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     }
   ]
 }

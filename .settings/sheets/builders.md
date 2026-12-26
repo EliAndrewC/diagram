@@ -8,7 +8,7 @@ Load this file when: you set `builders`, or judge a value of it.
 | compiled tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | documentation tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | research tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
-| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | a fifth (GUESS) |
+| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
@@ -23,6 +23,8 @@ A longer wait for a compiler place is no fault of the count by itself: a builder
 (RN-252). A longer middle task takes no count back by itself either, but it is told, as a squeeze or a possible one. A count that is never reached while tasks wait has not been tried.
 
 ## Span
+
+Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
 
 By turns of two hours, the first half hour of each left out as a warm-up (GUESS): 22 turns a side show 2 an hour in all, 7 show 2
 compiled tasks an hour and 22 show 1, and 46 show a fifth of a compiled task's minutes. One run cannot show any of them, however long up to 48
@@ -39,6 +41,8 @@ hours: with two hours a side the minutes show a difference of 60 and no less. As
 Looked at and left off: `research-trees`, whose one move showed no more processor or memory for the builders than the evening explains.
 
 ## Past trials
+
+Since 529 T11: `make trials SET=builders`. Before it, by hand:
 
 No trial before 2026-12-25 said which kind was put first. Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.
 

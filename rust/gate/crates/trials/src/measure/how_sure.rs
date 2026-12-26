@@ -97,6 +97,10 @@ struct Told {
     matters: f64,
     // The range of the blocks drawn again, without the known scatter.
     drawn: Range,
+    // The range with it, by which the word is given.
+    range: Range,
+    // The middle of each side.
+    sides: (f64, f64),
 }
 
 impl Told {
@@ -168,22 +172,48 @@ fn told(
         word,
         matters,
         drawn,
+        range: r,
+        sides: (
+            middle(before, how).unwrap_or_default(),
+            middle(after, how).unwrap_or_default(),
+        ),
     })
 }
 
 // A squeeze: compiled tasks fewer, or longer, by what matters or more, whatever the total did. It is told where the word is unsure too,
 // since the minutes of one evening are seldom sure.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
-fn squeeze(figure: Figure, told: &Told) -> String {
-    let (worse, how) = match figure {
-        Figure::Compiled => (-told.drawn.diff, "fewer compiled tasks an hour"),
-        Figure::Minutes => (told.drawn.diff, "more minutes for a compiled task"),
-        _ => return String::new(),
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Squeeze {
+    No,
+    Possible,
+    Sure,
+}
+
+fn pressed(figure: Figure, told: &Told) -> Squeeze {
+    let worse = match figure {
+        Figure::Compiled => -told.drawn.diff,
+        Figure::Minutes => told.drawn.diff,
+        _ => return Squeeze::No,
     };
     match told.word {
-        Word::Worse => format!("A SQUEEZE of compiled work, {worse:.1} {how}: where the total is not WORSE, tell it as one and as no gain.\n"),
-        Word::CannotTell if worse >= told.matters => format!("A POSSIBLE SQUEEZE of compiled work, {worse:.1} {how}, past the {:.1} that would matter but not sure: tell it as one beside the total's word. It takes no value back by itself.\n", told.matters),
-        _ => String::new(),
+        Word::Worse => Squeeze::Sure,
+        Word::CannotTell if worse >= told.matters => Squeeze::Possible,
+        _ => Squeeze::No,
+    }
+}
+
+fn squeeze(figure: Figure, told: &Told) -> String {
+    let worse = told.drawn.diff.abs();
+    let how = if figure == Figure::Minutes {
+        "more minutes for a compiled task"
+    } else {
+        "fewer compiled tasks an hour"
+    };
+    match pressed(figure, told) {
+        Squeeze::Sure => format!("A SQUEEZE of compiled work, {worse:.1} {how}: where the total is not WORSE, tell it as one and as no gain.\n"),
+        Squeeze::Possible => format!("A POSSIBLE SQUEEZE of compiled work, {worse:.1} {how}, past the {:.1} that would matter but not sure: tell it as one beside the total's word. It takes no value back by itself.\n", told.matters),
+        Squeeze::No => String::new(),
     }
 }
 
@@ -267,9 +297,66 @@ pub(super) fn held(root: &Path, periods: &[Period]) -> Result<Vec<HandIn>, Strin
 // The hours the known scatter is read from: those named, or the week before `first`.
 fn scatter(p: &Parsed, now: f64, first: f64) -> Result<Period, String> {
     match p.text("--scatter", "") {
-        "" => Ok((first - KNOWN_DAYS * 86_400.0, first)),
+        "" => Ok(week_before(first)),
         named => period(named, now),
     }
+}
+
+// The blocks of a side's periods.
+fn blocks(ps: &[Period], figure: Figure, all: &[HandIn]) -> Vec<Block> {
+    ps.iter()
+        .flat_map(|p| cut(*p, BLOCK_H, figure, all))
+        .collect()
+}
+
+// One figure of two periods, as `make how-sure` reckons it.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub(super) struct Compared {
+    pub word: Word,
+    pub before: f64,
+    pub after: f64,
+    pub low: f64,
+    pub high: f64,
+    pub squeeze: Squeeze,
+}
+
+// The week before `first`, which the known scatter is read from.
+pub(super) fn week_before(first: f64) -> Period {
+    (first - KNOWN_DAYS * 86_400.0, first)
+}
+
+// `figure` of the two periods among the hand-ins `all`, which hold the week before the first too; `matters` as `MATTERS=` takes it.
+pub(super) fn compared(
+    all: &[HandIn],
+    figure: Figure,
+    matters: &str,
+    (before, after): (Period, Period),
+) -> Result<Compared, String> {
+    let known = Known {
+        over: week_before(before.0),
+        figure,
+        all,
+    };
+    let ask = Ask {
+        matters,
+        counts: Vec::new(),
+        less: figure == Figure::Minutes,
+        now: after.1,
+    };
+    let sides = (
+        &blocks(&[before], figure, all)[..],
+        &blocks(&[after], figure, all)[..],
+    );
+    let half = known.half(&[before], &[after]);
+    let told = told(&ask, figure.said(), figure.middle(), sides, half)?;
+    Ok(Compared {
+        word: told.word,
+        before: told.sides.0,
+        after: told.sides.1,
+        low: told.range.low,
+        high: told.range.high,
+        squeeze: pressed(figure, &told),
+    })
 }
 
 // Two sides of periods.
@@ -293,18 +380,16 @@ fn periods(p: &Parsed, ask: &mut Ask, root: &Path) -> Result<String, String> {
         all: &all,
     };
     ask.less |= figure == Figure::Minutes;
-    let blocks = |ps: &[Period]| -> Vec<Block> {
-        ps.iter()
-            .flat_map(|p| cut(*p, BLOCK_H, figure, &all))
-            .collect()
-    };
     let name = format!(
         "{}; the known scatter: {} to {}",
         figure.said(),
         stamp(over.0),
         stamp(over.1)
     );
-    let sides = (&blocks(&before)[..], &blocks(&after)[..]);
+    let sides = (
+        &blocks(&before, figure, &all)[..],
+        &blocks(&after, figure, &all)[..],
+    );
     let half = known.half(&before, &after);
     let mut told = told(ask, &name, figure.middle(), sides, half)?;
     told.text += &squeeze(figure, &told);

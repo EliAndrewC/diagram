@@ -195,7 +195,9 @@ pub(crate) fn cli_in(
             crate::tiers::set_here(c, cwd, pair, why, &now, &slots())
         }),
         // the record's commit, alone and filed onto `staging`, the last step of each target that writes a setting
-        ["setting-filed"] => crate::review::setting::cli(cwd, env("MSG").as_deref()),
+        ["setting-filed", paths @ ..] => {
+            crate::review::setting::cli(cwd, env("MSG").as_deref(), paths)
+        }
         // the tier review of a batch, `make tier-review`
         ["review", rest @ ..] => {
             in_clone(&|c| crate::review::cli(rest, c, cwd, &l7r_gate_core::record::repo::utc_now()))

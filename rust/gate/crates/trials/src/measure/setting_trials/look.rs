@@ -1,0 +1,308 @@
+// `measure trials look`: each trial whose span has passed, judged by its sheet's figures over the hours before and after the set. Its line
+// goes beside the sheets ([`KEPT`]) and to the trials' log; the runner tells the session what the log's line has under `tell`.
+
+use std::fmt::Write as _;
+use std::io::{BufRead as _, BufReader};
+use std::path::{Path, PathBuf};
+
+use l7r_text::names::lane_dir;
+use serde_json::{json, Map, Value};
+
+use super::record::{self, append, at, look_at, said, text, KEPT};
+use super::sheet::Sheet;
+use super::Place;
+use crate::measure::how_sure::known::{Figure, Period};
+use crate::measure::how_sure::sums::Word;
+use crate::measure::how_sure::{compared, held, stamp, week_before, Compared, Squeeze};
+
+// The seconds past its look after which a trial that still cannot be read is closed, not judged. GUESS.
+// PROCESS: GUESS
+const GIVEN_UP_S: f64 = 86_400.0;
+
+// The name of a figure in a trial's line, as `FIGURE=` takes it.
+const fn name(figure: Figure) -> &'static str {
+    match figure {
+        Figure::All => "all",
+        Figure::Compiled => "compiled",
+        Figure::Documentation => "documentation",
+        Figure::Research => "research",
+        Figure::Minutes => "minutes",
+    }
+}
+
+type Figures = Vec<(Figure, Result<Compared, String>)>;
+
+// What the figures say of a value: the word, and whether the session is told.
+#[derive(Debug, PartialEq, Eq)]
+pub struct Verdict {
+    pub word: String,
+    pub tell: bool,
+}
+
+// The word of a figure; one with nothing to compare cannot tell.
+fn word(figures: &Figures, figure: Figure) -> Word {
+    figures
+        .iter()
+        .find(|(f, _)| *f == figure)
+        .and_then(|(_, c)| c.as_ref().ok())
+        .map_or(Word::CannotTell, |c| c.word)
+}
+
+// The squeeze of compiled work, by its tasks or its minutes.
+fn squeezed(figures: &Figures) -> Squeeze {
+    let each: Vec<Squeeze> = figures
+        .iter()
+        .filter_map(|(_, c)| c.as_ref().ok().map(|c| c.squeeze))
+        .collect();
+    [Squeeze::Sure, Squeeze::Possible]
+        .into_iter()
+        .find(|s| each.contains(s))
+        .unwrap_or(Squeeze::No)
+}
+
+// The verdict with the kinds `first` put first: compiled work's own figures where it is among them, else the total, beside which a squeeze
+// is always written and told where no kind was put first.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.judged_by_kind
+pub fn verdict(figures: &Figures, first: &[String]) -> Verdict {
+    let squeeze = squeezed(figures);
+    let compiled = first.iter().any(|k| k == "compiled");
+    let judged = if compiled {
+        let both = [Figure::Compiled, Figure::Minutes].map(|f| word(figures, f));
+        [Word::Worse, Word::CannotTell, Word::Better]
+            .into_iter()
+            .find(|w| both.contains(w))
+            .unwrap_or(Word::Same)
+    } else {
+        word(figures, Figure::All)
+    };
+    let mut said = judged.said().to_owned();
+    // a total that fell too is a loss, not a squeeze
+    let pressed = squeeze != Squeeze::No && (compiled || judged != Word::Worse);
+    if pressed {
+        said += if squeeze == Squeeze::Sure {
+            ", a squeeze of compiled work"
+        } else {
+            ", a possible squeeze of compiled work"
+        };
+    }
+    Verdict {
+        word: said,
+        tell: judged == Word::Worse || pressed && (compiled || first.is_empty()),
+    }
+}
+
+fn shown(figures: &Figures) -> Value {
+    let round = |v: f64| (v * 10.0).round() / 10.0;
+    figures
+        .iter()
+        .map(|(f, c)| {
+            let row = match c {
+                Ok(c) => json!({"before": round(c.before), "after": round(c.after), "low": round(c.low), "high": round(c.high), "word": c.word.said()}),
+                Err(why) => json!({"none": why}),
+            };
+            (name(*f).to_owned(), row)
+        })
+        .collect::<Map<_, _>>()
+        .into()
+}
+
+// The page of a trial's commands over the hours before its set, or after it.
+pub fn page(common: &Path, set: &Value, side: &str) -> PathBuf {
+    let of = text(set, "trial").replace(':', "").replace('@', "-");
+    lane_dir(common).join(format!("trials/{of}-{side}.md"))
+}
+
+fn hours(p: Period) -> String {
+    format!("{}..{}", stamp(p.0), stamp(p.1))
+}
+
+// The hours a page's commands are run over.
+pub enum Side {
+    Before(Period),
+    // With the hours before, for a command that takes both at once.
+    After(Period, Period),
+}
+
+impl Side {
+    const fn name(&self) -> &'static str {
+        match self {
+            Self::Before(_) => "before",
+            Self::After(..) => "after",
+        }
+    }
+
+    // `command` with its hours filled in; none where it takes both sides and the later is not over.
+    fn line(&self, command: &str) -> Option<String> {
+        let both = command.contains("<before>");
+        let (over, command) = match self {
+            Self::Before(_) if both => return None,
+            Self::Before(p) => (p, command.to_owned()),
+            Self::After(before, p) => {
+                let filled = command
+                    .replace("<before>", &hours(*before))
+                    .replace("<after>", &hours(*p));
+                (p, filled)
+            }
+        };
+        let line = command.replace("<from>", &stamp(over.0));
+        Some(line.replace("<to>", &stamp(over.1)))
+    }
+}
+
+// The sheet's commands over a side's hours, each with its output, kept as its page; written once they have all ended. The commands that
+// gave no figure.
+pub fn kept(place: &Place, sheet: &Sheet, set: &Value, side: &Side) -> Result<Vec<String>, String> {
+    let (mut all, mut lacks) = (format!("# {}, {}\n", said(set), side.name()), Vec::new());
+    for line in sheet.commands.iter().filter_map(|c| side.line(c)) {
+        let (out, ended_well) = place.output(&line);
+        let _ = write!(all, "\n## `{line}`\n\n{out}");
+        if !ended_well {
+            lacks.push(line);
+        }
+    }
+    let page = page(&place.common, set, side.name());
+    std::fs::create_dir_all(page.parent().unwrap_or(&page))
+        .and_then(|()| std::fs::write(&page, all))
+        .map_err(|e| format!("{}: {e}", page.display()))?;
+    Ok(lacks)
+}
+
+// The counts in force that the sampler moved by itself within `over`, by the lane's log: no set of anyone's, and so no trial.
+fn steps(common: &Path, over: Period) -> Vec<Value> {
+    let Ok(file) = std::fs::File::open(lane_dir(common).join("lane.jsonl")) else {
+        return Vec::new();
+    };
+    BufReader::new(file)
+        .lines()
+        .map_while(Result::ok)
+        // the log is large, so a line is parsed only where it can be one
+        .filter(|l| l.contains("-auto\""))
+        .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
+        .filter(|l| l["event"] == "knob" && (over.0..over.1).contains(&at(l)))
+        .map(|l| json!({"setting": l["knob"], "from": l["from"], "to": l["to"], "utc": l["utc"]}))
+        .collect()
+}
+
+// Every other setting set within the trial's span, with what it does to the trial, who says so and why; and what spoils it.
+fn changes(rows: &[Value], set: &Value, sheet: &Sheet) -> (Vec<Value>, Vec<String>) {
+    let mut spoiled = Vec::new();
+    let all = record::changes(rows, set)
+        .map(|c| {
+            let s = record::stand(rows, set, c, sheet);
+            let by = if s.answered { "answered" } else { "the sheet: nobody answered" };
+            if s.spoils {
+                spoiled.push(format!("{}: {}", said(c), s.why));
+            }
+            json!({"setting": c["setting"], "from": c["from"], "to": c["to"], "utc": c["utc"], "is": if s.spoils { "spoils" } else { "goes-on" }, "why": s.why, "by": by})
+        })
+        .collect();
+    (all, spoiled)
+}
+
+// What the session is told.
+fn told(set: &Value, first: &[String], word: &str, figures: &Figures) -> String {
+    let put = if first.is_empty() {
+        "no kind put first".to_owned()
+    } else {
+        format!("{} put first", first.join(" and "))
+    };
+    let mut parts = Vec::new();
+    for (f, c) in figures {
+        if let Ok(c) = c {
+            parts.push(format!("{} {:.1} to {:.1}", name(*f), c.before, c.after));
+        }
+    }
+    format!(
+        "the trial of {}, set {}: {word} ({put}; tasks an hour and a compiled task's minutes, {}). Nothing is set back by itself: keep the value, or set it with its reason. All of it: make trials SET={}",
+        said(set),
+        text(set, "utc"),
+        parts.join(", "),
+        text(set, "setting")
+    )
+}
+
+// One trial judged: its line.
+fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value, String> {
+    let (_, sheet) = Sheet::of(&place.tree, text(set, "setting"))?;
+    let (before, after) = (record::before(rows, set, &sheet), record::after(set));
+    let first = record::first(rows, set);
+    let all = held(&place.tree, &[before, after, week_before(before.0)])?;
+    let figures: Figures = sheet
+        .judged
+        .iter()
+        .map(|(f, matters)| (*f, compared(&all, *f, matters, (before, after))))
+        .collect();
+    let (changes, spoiled) = changes(rows, set, &sheet);
+    let verdict = verdict(&figures, &first);
+    let (word, why, tell) = if spoiled.is_empty() {
+        let tell = verdict
+            .tell
+            .then(|| told(set, &first, &verdict.word, &figures));
+        (verdict.word, String::new(), tell)
+    } else {
+        let why = format!("spoiled by {}", spoiled.join("; "));
+        ("NOT JUDGED".to_owned(), why, None)
+    };
+    let mut lacks = Vec::new();
+    if !page(&place.common, set, "before").is_file() {
+        lacks = kept(place, &sheet, set, &Side::Before(before))?;
+    }
+    lacks.extend(kept(place, &sheet, set, &Side::After(before, after))?);
+    Ok(json!({
+        "trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now),
+        "why_set": set["why"], "first": first, "others": set["others"], "before": hours(before), "after": hours(after),
+        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "lacks": lacks, "word": word, "why": why, "tell": tell,
+    }))
+}
+
+// The line of a trial put beside the sheets, once.
+fn beside_the_sheets(place: &Place, line: &Value) -> Result<(), String> {
+    let file = place.tree.join(KEPT);
+    if record::lines(&file)
+        .iter()
+        .any(|l| l["trial"] == line["trial"])
+    {
+        return Ok(());
+    }
+    append(&file, line)
+}
+
+// Every trial due at `now` looked at, each by itself; what was found, and what could not be read. The log's line is written last, so a
+// look cut short is taken again.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
+pub fn look(place: &Place, now: f64) -> (String, String) {
+    let log = record::log(&place.common);
+    let rows = record::lines(&log);
+    let (mut out, mut failed) = (String::new(), String::new());
+    for set in record::open(&rows).filter(|s| look_at(s) <= now) {
+        let line = judged(place, &rows, set, now).or_else(|why| {
+            // one that no later look can read either is not asked for ever
+            if now - look_at(set) < GIVEN_UP_S {
+                return Err(why);
+            }
+            Ok(json!({"trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now), "first": set["first"], "word": "NOT JUDGED", "why": why}))
+        });
+        let done = line.and_then(|line| {
+            beside_the_sheets(place, &line)?;
+            let mut last = line.clone();
+            last["event"] = json!("look");
+            last["utc"] = json!(stamp(now));
+            append(&log, &last)?;
+            Ok(line)
+        });
+        match done {
+            Ok(line) => {
+                let _ = writeln!(out, "{}: {}", said(set), text(&line, "word"));
+            }
+            Err(why) => {
+                let _ = writeln!(
+                    failed,
+                    "trials: {} set {} has no look: {why}",
+                    said(set),
+                    stamp(at(set))
+                );
+            }
+        }
+    }
+    (out, failed)
+}

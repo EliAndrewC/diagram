@@ -6,7 +6,7 @@ use std::path::PathBuf;
 use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
 use l7r_gate_task_tree::told::repo;
 
-use super::RECORD;
+use super::{LIST, RECORD};
 use crate::dispatch::stand::{self, Stand};
 
 const MSG: &str = "chore: tiers research-trees=1 - a loop";
@@ -56,7 +56,7 @@ fn a_setting_is_committed_alone_and_filed_onto_staging_by_its_own_command() {
 #[test]
 fn off_staged_a_setting_is_committed_alone_and_nothing_is_filed() {
     let (dir, _) = world("setting-off", 0);
-    let said = super::cli(&dir, Some(MSG));
+    let said = super::cli(&dir, Some(MSG), &[]);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(head(&dir), (MSG.to_owned(), RECORD.to_owned()));
     assert_eq!(said.stdout, format!("\ncommitted: {SAID}\n"));
@@ -130,12 +130,49 @@ fn a_setting_is_committed_and_read_back_once_its_folder_has_moved() {
         let said = super::filed(&dir, MSG, staged, &gate);
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
         assert_eq!(head(&dir), (MSG.to_owned(), at.to_owned()));
-        assert_eq!(super::committed(&dir, "HEAD"), Some(text));
+        assert_eq!(super::committed(&dir, "HEAD", RECORD), Some(text));
     }
     // the commit from before the move is read by the name it holds
-    let first = super::committed(&dir, "HEAD~3");
+    let first = super::committed(&dir, "HEAD~3", RECORD);
     assert_eq!(first.as_deref(), Some("{\"research-trees\": 9}\n"));
     let said = super::filed(&dir, "", true, &gate);
     let command = format!("FILES=\"{at}\"");
     assert!(said.stderr.contains(&command), "{}", said.stderr);
+}
+
+// Catches a place changed by a set and left out of its commit, and somebody's other edit of the list taken into it.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn a_place_that_a_set_made_general_goes_with_it_and_no_other_edit_of_the_list_does() {
+    let (dir, gate) = world("setting-placed", 0);
+    let list = |place: &str, sets: &str| {
+        format!("{{\"a\": {{\"place\": \"{place}\", \"sets\": \"{sets}\"}}}}\n")
+    };
+    put(&dir, LIST, &list("never moved: a", "one"));
+    git(&dir, &["add", "--", LIST]);
+    git(&dir, &["commit", "-qm", "the list", "--", LIST]);
+    put(&dir, LIST, &list("general", "one"));
+    assert_eq!(super::filed(&dir, MSG, true, &gate).code, 0);
+    assert_eq!(head(&dir).1, format!("{LIST}\n{RECORD}"));
+    put(&dir, RECORD, "{\"research-trees\": 2}\n");
+    put(&dir, LIST, &list("general", "two"));
+    assert_eq!(super::filed(&dir, MSG, true, &gate).code, 0);
+    assert_eq!(head(&dir).1, RECORD);
+    // a list that does not read is no change of a place
+    put(&dir, RECORD, "{\"research-trees\": 3}\n");
+    put(&dir, LIST, "{\n");
+    assert_eq!(super::filed(&dir, MSG, false, &gate).code, 0);
+    assert_eq!(head(&dir).1, RECORD);
+}
+
+// Catches a look's line left uncommitted, the record taken into its commit, and a look with nothing new that fails.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn a_file_named_is_committed_in_the_records_place_and_nothing_new_is_no_failure() {
+    let (dir, _) = world("setting-named", 0);
+    let kept = "docs/settings/sheets/trials.jsonl";
+    assert_eq!(super::cli(&dir, Some(MSG), &[kept]).stdout, "");
+    put(&dir, kept, "{}\n");
+    assert_eq!(super::cli(&dir, Some(MSG), &[kept]).code, 0);
+    assert_eq!(head(&dir), (MSG.to_owned(), kept.to_owned()));
 }

@@ -8,7 +8,7 @@ Load this file when: you set `builders-light`, or judge a value of it.
 | compiled tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | documentation tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | research tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
-| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | a fifth (GUESS) |
+| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | what the documentation trees take: GiB a tree and of them all, cores in use | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, its lines by kind of tree, for hours since 529 T10 landed | not measured |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
@@ -31,6 +31,8 @@ count of processors each takes was in no sample before 529 T10, and F529.T13 wri
 
 ## Span
 
+Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
+
 By turns of two hours, the first half hour of each left out as a warm-up (GUESS): 22 turns a side show 2 an hour in all. A squeeze is asked by
 `make how-sure MATTERS=2 FIGURE=compiled`, 7 turns for 2 an hour, and `MATTERS=20% FIGURE=minutes`, 46 turns. A gain as large as that of 2026-12-25 shows in one run of five hours.
 
@@ -42,6 +44,8 @@ By turns of two hours, the first half hour of each left out as a warm-up (GUESS)
 Looked at and left off: `research-trees`. Its sessions compile nothing too, but no past trial shows what they take.
 
 ## Past trials
+
+Since 529 T11: `make trials SET=builders-light`. Before it, by hand:
 
 Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.
 

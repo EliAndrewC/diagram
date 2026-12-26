@@ -21,6 +21,14 @@
     {
       "kind": "tool",
       "what": "rust/guard/shared/lane_facts/src/knobs.rs is the one reader of the record, and knobs/list.rs of the list"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/trials/src/measure/setting_trials.rs is make trials and the steps behind it: a set opens its trial, and the look judges it by the sheet"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs starts each look when it is due, tells the session of a loss, and files a trial left with no look"
     }
   ],
   "self_assessment": [

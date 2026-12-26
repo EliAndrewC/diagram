@@ -8,6 +8,10 @@
 // is ([`super::at_once`]): under the tree's commit lock, kept by a ref until `staging` holds it. Any other tree has no line to file to:
 // there the record is committed on its HEAD and no more. A set that itself leaves `staged` cannot be filed either, since the filing's door
 // refuses at the base it leaves for; the reply says that, and what would drop the commit.
+//
+// A set that turned a setting's place to `general` (`measure trials began`) left that in the list of settings: the change goes with the record,
+// and any other edit of the list stays out. Files named on the command line are committed in the record's place: the look at a trial names
+// `docs/settings/sheets/trials.jsonl`, and says nothing where the file holds nothing new.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -22,40 +26,91 @@ use l7r_text::settings_dir;
 use super::{at_once, own};
 
 const RECORD: &str = "docs/settings/switches.json";
+const LIST: &str = "docs/settings/knobs.json";
 
-// The step run from `cwd`, the commit's subject `message`.
+// The step run from `cwd`, the commit's subject `message`, over the files `named`, or the record.
 #[must_use]
-pub fn cli(cwd: &Path, message: Option<&str>) -> Reply {
+pub fn cli(cwd: &Path, message: Option<&str>, named: &[&str]) -> Reply {
     let root = l7r_gate_task_base::place::repo_root(cwd);
     let staged = l7r_gate_task_add::task_add::coordinator::at_staged(&root);
     let gate = answering(&std::env::current_exe().unwrap_or_default(), LAND);
-    filed(&root, message.unwrap_or_default().trim(), staged, &gate)
+    let message = message.unwrap_or_default().trim();
+    if named.is_empty() {
+        return filed(&root, message, staged, &gate);
+    }
+    let new: Vec<&str> = named
+        .iter()
+        .copied()
+        .filter(|p| committed(&root, "HEAD", p) != std::fs::read_to_string(root.join(p)).ok())
+        .collect();
+    if new.is_empty() {
+        return Reply {
+            stdout: String::new(),
+            stderr: String::new(),
+            code: 0,
+        };
+    }
+    files_filed(&root, message, staged, &gate, &new)
 }
 
-// The record of `root` committed alone as `message`, and where `staged` filed onto `staging` through the gate binary `gate`. Exit 1
-// where it was not committed, or not filed; the setting is written either way, and the reply names the command that finishes it.
-// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
+// Whether the list of settings differs from HEAD's in nothing but places that became `general`.
+fn only_placed(root: &Path) -> bool {
+    let rows = |text: Option<String>| -> Option<serde_json::Map<String, serde_json::Value>> {
+        serde_json::from_str(&text?).ok()
+    };
+    let old = rows(committed(root, "HEAD", LIST));
+    let new = rows(std::fs::read_to_string(root.join(LIST)).ok());
+    let (Some(mut old), Some(new)) = (old, new) else {
+        return false;
+    };
+    for (name, row) in &mut old {
+        if new.get(name).is_some_and(|n| n["place"] == "general") {
+            row["place"] = "general".into();
+        }
+    }
+    old == new
+}
+
+// [`files_filed`] of the record, and of the list of settings where the set changed a place in it.
 #[must_use]
 pub fn filed(root: &Path, message: &str, staged: bool, gate: &Path) -> Reply {
+    let list = std::fs::read_to_string(root.join(LIST)).ok();
+    let placed = committed(root, "HEAD", LIST) != list && only_placed(root);
+    let files: &[&str] = if placed { &[RECORD, LIST] } else { &[RECORD] };
+    files_filed(root, message, staged, gate, files)
+}
+
+// `files` of `root` committed alone as `message`, and where `staged` filed onto `staging` through the gate binary `gate`. Exit 1
+// where it was not committed, or not filed; the setting is written either way, and the reply names the command that finishes it.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
+fn files_filed(root: &Path, message: &str, staged: bool, gate: &Path, files: &[&str]) -> Reply {
     let mut said = Reply {
         stdout: String::new(),
         stderr: String::new(),
         code: 0,
     };
-    let record = settings_dir::tracked(root, RECORD);
+    let tracked: Vec<String> = files
+        .iter()
+        .map(|f| settings_dir::tracked(root, f))
+        .collect();
     let done = if message.is_empty() {
         Err("MSG= names no subject".to_owned())
     } else if staged {
-        alone(root, message)
+        alone(root, message, files)
     } else {
-        git(root, &["add", "--", &record])
-            .and_then(|_| git(root, &["commit", "-q", "-m", message, "--", &record]))
+        let onto = |words: &[&str]| {
+            let paths = tracked.iter().map(String::as_str);
+            let all: Vec<&str> = words.iter().copied().chain(paths).collect();
+            git(root, &all)
+        };
+        onto(&["add", "--"])
+            .and_then(|_| onto(&["commit", "-q", "-m", message, "--"]))
             .map(|_| None)
             .ok_or_else(|| "git commit failed".to_owned())
     };
     match done {
         Err(why) => {
-            let _ = writeln!(said.stderr, "setting: written in {} but NOT committed ({why}) - run there: make file-staged MSG=\"<why>\" FILES=\"{record}\"", root.display());
+            let _ = writeln!(said.stderr, "setting: written in {} but NOT committed ({why}) - run there: make file-staged MSG=\"<why>\" FILES=\"{}\"", root.display(), tracked.join(" "));
             said.code = 1;
             said
         }
@@ -87,38 +142,40 @@ pub fn filed(root: &Path, message: &str, staged: bool, gate: &Path) -> Reply {
     }
 }
 
-// The record's text in the commit `rev`, by the name of its folder there.
-fn committed(root: &Path, rev: &str) -> Option<String> {
-    settings_dir::either(RECORD, |p| git(root, &["show", &format!("{rev}:{p}")]))
+// The text of the settings file `file` in the commit `rev`, by the name of its folder there.
+fn committed(root: &Path, rev: &str, file: &str) -> Option<String> {
+    settings_dir::either(file, |p| git(root, &["show", &format!("{rev}:{p}")]))
 }
 
 // Whether the commit just made on `root`'s HEAD took `hand-in-base` from `staged`.
 fn left_staged(root: &Path) -> bool {
     let staged = |rev: &str| {
-        let text = committed(root, rev).unwrap_or_default();
+        let text = committed(root, rev, RECORD).unwrap_or_default();
         let all: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
         all["hand-in-base"]["state"] == "staged"
     };
     staged("HEAD~1") && !staged("HEAD")
 }
 
-// The record's change against HEAD committed alone on it: the commit's short id.
-fn alone(root: &Path, message: &str) -> Result<Option<String>, String> {
-    let path = root.join(RECORD);
-    let before = committed(root, "HEAD");
-    let after = std::fs::read_to_string(&path).map_err(|e| format!("{RECORD}: {e}"))?;
-    if before.as_deref() == Some(after.as_str()) {
-        return Err(format!("{RECORD} holds nothing HEAD lacks"));
-    }
+// The change of `files` against HEAD committed alone on it: the commit's short id.
+fn alone(root: &Path, message: &str, files: &[&str]) -> Result<Option<String>, String> {
     let mut wrote = own::Wrote::default();
-    wrote.moved(
-        root,
-        Moved {
-            path,
-            before,
-            after: Some(after),
-        },
-    );
+    for file in files {
+        let path = root.join(file);
+        let before = committed(root, "HEAD", file);
+        let after = std::fs::read_to_string(&path).map_err(|e| format!("{file}: {e}"))?;
+        if before.as_deref() == Some(after.as_str()) {
+            return Err(format!("{file} holds nothing HEAD lacks"));
+        }
+        wrote.moved(
+            root,
+            Moved {
+                path,
+                before,
+                after: Some(after),
+            },
+        );
+    }
     own::commit(root, &wrote, message)
 }
 

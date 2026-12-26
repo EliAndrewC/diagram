@@ -1,5 +1,10 @@
 # The iteration switches and the validation tiers' settings; the hourly step-back turned off and on.
 
+# PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
+# THE TRIAL A SET OPENS (529 T11), run by every recipe that sets a setting, after the value is written and before its commit: it finds what was
+# set from the record, shows the trials it falls into and starts the figures of the hours before. Its exit is never asked: the value stands.
+TRIAL_BEGAN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials began --first "$$FIRST" || :
+
 switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244), then the tiers' knobs as make tiers shows them (461 T130)
 	@$(SWITCH) show
 claims-report-only: ## [project] CLAIMS AT REPORT - a claims finding refuses no landing and files no task; it is checked and listed by make claims-report (feature 445; the shipped state)   REASON="..."
@@ -27,12 +32,12 @@ research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass ru
 # A READ RUNS UNBUILT (495 T35, `UNBUILT` below): a pool tree on staging ahead of develop in a tool source matches no kept build, so its
 # first make tiers built l7r-gate - 87 such builds, 18,653 s, on 2026-12-18 and 19 (the tool-build lines of l7r-events/). A set judges.
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
-tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes, what it sets and its place - a sheet of its own, the general sheet (docs/settings/sheets/) or never moved and why (529 T09) -, read from the coordinator's tree's docs/settings/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed and, at hand-in-base staged, filed onto staging (527 T31) - an unknown knob or value refused with the list; make tiers-staged and make tiers-origin set both bases together   [SET=<knob>=<value> REASON="<why>"]
+tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): hand-in-base (clone, origin, staged), start-base (origin, develop), check-tier-checks, check-tier-wait-s, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes, what it sets and its place - a sheet of its own, the general sheet (docs/settings/sheets/) or never moved and why (529 T09) -, read from the coordinator's tree's docs/settings/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed and, at hand-in-base staged, filed onto staging (527 T31) - an unknown knob or value refused with the list; make tiers-staged and make tiers-origin set both bases together; a set opens a trial of the value, whose figures are taken by themselves (make trials)   [SET=<knob>=<value> REASON="<why>" [FIRST="<compiled|documentation|research>": the kinds of task put first for now, by which the trial is judged; none where left out]]
 ##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
 ##  REASON=<text>       why - recorded with who and when
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
 	  if [ -z "$$SET" ]; then $(UNBUILT) "$$gate" lane tiers; exit $$?; fi; \
-	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
+	  "$$gate" lane tiers set "$$SET" --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; $(TRIAL_BEGAN); \
 	  MSG="chore: tiers $$SET - $$REASON" "$$gate" lane setting-filed || exit 1; \
 	  exit $$rc
 # THE SWITCH (464 T05, 461 plan D24): both bases at once, one commit of the switch record each way.
@@ -44,7 +49,7 @@ tiers-origin:   ## [project] THE SWITCH BACK - start-base origin, then hand-in-b
 	@$(MAKE) --no-print-directory _tiers-switch WAY=origin
 # PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 # PROCESS: MEASURED_MAX_BUILDERS.raised_quickly
-builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's docs/settings/switches.json and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>"
+builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's docs/settings/switches.json and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>" [FIRST=, as make tiers takes it]
 ##  N=<count>      the builders at once, a whole number, at least 1
 ##  REASON=<text>  why - recorded with who and when
 	@[ -n "$(N)" ] || { printf 'make builders-set: N=<count> is required - make builders-set N=<count> REASON="<why>" (make tiers shows the count now)\n' >&2; exit 2; }
@@ -52,7 +57,7 @@ builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 46
 _tiers-switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make tiers-$(WAY) REASON="..."\n\n'; exit 1; }
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
-	  "$$gate" lane tiers $(WAY) --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; \
+	  "$$gate" lane tiers $(WAY) --why "$$REASON"; rc=$$?; [ $$rc != 2 ] || exit 2; $(TRIAL_BEGAN); \
 	  MSG="chore: tiers $(WAY) - $$REASON" "$$gate" lane setting-filed || exit 1; \
 	  exit $$rc
 # `lane setting-filed` commits the record alone and files it onto staging, in this recipe and the two above: a hand `git commit` stood on no
@@ -60,13 +65,15 @@ _tiers-switch:
 _switch:
 	@[ -n "$$REASON" ] || { printf '\n\033[1mREFUSED: a reason is required\033[0m - a reason someone will READ is a decision you have to defend.\n  make <target> REASON="..."\n\n'; exit 1; }
 	@$(SWITCH) set $(AXIS) $(STATE) --why "$$REASON"
+	@$(TRIAL_BEGAN)
 	@MSG="chore: $$MSG - $$REASON" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane setting-filed
 
-# the switch's file as git knows it, in $f: git adds nothing past the link that docs/settings becomes once the folder is .settings/ (503 T101)
-STEP_BACK_FILE = if [ -L docs/settings ]; then f=.settings/step-back.json; else f=docs/settings/step-back.json; fi
+# the switch's file as git knows it, in $f: git adds nothing past the link that docs/settings becomes once the folder is .settings/ (503 T101); in $i
+# the settings' index, whose line of the step-back says how a value of it is judged and changes at its first set (529 T11)
+STEP_BACK_FILE = if [ -L docs/settings ]; then f=.settings; else f=docs/settings; fi; i=$$f/CLAUDE.md; f=$$f/step-back.json; [ -f "$$i" ] || i=$$f
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-off:  ## [project] suspend the hourly step-back, not remove it: the hour comes due for nothing until step-back-on; the tripwire rulings stay (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && $(STEP_BACK_FILE) && git add "$$f" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" && echo "committed $$f"
+	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" "$$i" && echo "committed $$f"
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-on:   ## [project] resume the hourly step-back (feature 405 T43)   REASON="..."
-	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch on --why "$$REASON" && $(STEP_BACK_FILE) && git add "$$f" && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- "$$f" && echo "committed $$f"
+	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch on --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back resumed - $$REASON" -- "$$f" "$$i" && echo "committed $$f"

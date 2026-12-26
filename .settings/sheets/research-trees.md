@@ -8,7 +8,7 @@ Load this file when: you set `research-trees`, or judge a value of it.
 | compiled tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | documentation tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | research tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
-| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | a fifth (GUESS) |
+| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | what the research trees take: GiB a tree and of them all, cores in use | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, its lines by kind of tree, for hours since 529 T10 landed | not measured |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
@@ -26,6 +26,8 @@ about 1.3 GB while it runs (`make tiers`, the row of the archive searches), whic
 
 ## Span
 
+Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
+
 By turns of two hours, the first half hour of each left out as a warm-up (GUESS), while research tasks wait. How many is not known: in the
 week to 2026-12-26 a log counts them for a few hours alone. For the tasks they may squeeze, `make how-sure MATTERS=2 FIGURE=compiled`: 7 turns
 for 2 an hour, and `MATTERS=20% FIGURE=minutes`: 46 turns.
@@ -36,6 +38,8 @@ None is shown by a past trial. The one move below was looked at, and `builders`,
 hours.
 
 ## Past trials
+
+Since 529 T11: `make trials SET=research-trees`. Before it, by hand:
 
 9 since 2026-12-24, when it became a setting; no value has been tried to see how it goes. One move was made for another reason:
 

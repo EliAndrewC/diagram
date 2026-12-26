@@ -19,7 +19,7 @@ file: it is to say so, never to take the setting as unset.
   much of it a change needs, the limit and its reason, read as the tree has them, with no Rust to change.
   Its place - never moved: a limit says what the work should take, so it changes with that reason, in a task that argues it, and never
   because today's figures stand above it.
-- `sheets/` - the figures a setting's value is judged by, a page a setting; its `CLAUDE.md` holds their form.
+- `sheets/` - the figures a setting's value is judged by, a page a setting; its `CLAUDE.md` holds their form. `sheets/trials.jsonl` holds what each trial showed, written by the tool alone (`make trials`).
 - `builder-policy.txt` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.
 - `builder-steps.json` - every step a builder pays for, what it catches and costs and who approved it: `make builder-steps`; a new row

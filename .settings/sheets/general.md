@@ -7,15 +7,20 @@ it owes a sheet of its own (`CLAUDE.md` beside this file; the second time is a G
 
 | figure | part | command | counts from |
 |---|---|---|---|
-| tasks landed an hour, in all and for compiled, documentation and research tasks | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | what `make how-sure MATTERS=<it> BEFORE= AFTER=` calls BETTER or WORSE, `FIGURE=` naming the kind |
-| the middle minutes of a compiled task, from its take to its hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | the same, with `FIGURE=minutes` |
+| tasks landed an hour, in all | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
+| compiled tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
+| documentation tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
+| research tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
+| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | memory, processor and disk waits, and the minutes builders wait for a compiler | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | how long promotions take | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
 
-`<from>` and `<to>` are ISO UTC times. Take the figures over the span before the set, and again over the span after it.
+`<from>` and `<to>` are ISO UTC times. The set opens a trial, and a tool takes the figures over the span before the set and over the span after it.
 How they are read together, and what a squeeze is: `CLAUDE.md` beside this file, "How a value is judged".
 
 ## Span
+
+Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
 
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher -->
 Before the set, name the smallest difference that would matter and ask how long a run must be to show it: `make how-sure MATTERS=<it>`.
@@ -36,11 +41,10 @@ until the bug is mended, but for a rare exception such as urgent work held up, w
 
 ## Other settings that do affect a trial of it
 
-None is known for a setting with no sheet. For each setting that moved in the same hours (`make tiers` gives the time of each one's last
-set), say what it does and whether it could have moved the figures above, and why. Where it could, the trial is not judged; where it could
-not, the trial stands.
+None is known for a setting with no sheet, so another setting's change lets the trial go on unless somebody answers that it spoils it. Whoever
+sets the other one is shown the trial: say what that setting does, whether it could have moved the figures above, and why.
 
 ## Past trials
 
-They are not kept here. What the setting's last moves showed stands in the reasons of its commits:
+`make trials SET=<setting>`. What its moves before 529 T11 showed stands in the reasons of its commits:
 `git log --format='%ad %s' --grep='<setting>' -- docs/settings/switches.json`.

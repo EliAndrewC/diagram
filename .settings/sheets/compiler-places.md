@@ -8,13 +8,13 @@ Load this file when: you set `compiler-places`, or judge a value of it.
 | compiled tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | documentation tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
 | research tasks landed an hour | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 2 an hour (GUESS) |
-| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | a fifth (GUESS) |
+| middle minutes of a compiled task, take to hand-in | judged by | `make tasks-landed SINCE=<from> UNTIL=<to>` | 20% (GUESS) |
 | minutes waited for a first compiler place, its slot-wait minutes a tree-hour | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | minutes a started build had no further place to take, at most | explains | `make sampler-report SINCE=<from> UNTIL=<to>`, for hours since 529 T10 landed | not measured |
 | anonymous memory, memory stall and kills | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | processor stall and load against the cores | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
 | waits on the disk, its "io full avg60" and "io full avg300" | explains | `make sampler-report SINCE=<from> UNTIL=<to>` | not measured |
-| compile minutes, and the minutes work was blocked on a compile or a place | explains | `make measure-compare A=<from>..<to> B=<from>..<to>` | not measured |
+| compile minutes, and the minutes work was blocked on a compile or a place | explains | `make measure-compare A=<before> B=<after>` | not measured |
 | hand-in to `develop`, and `develop` to `main` | explains | `make tier-counts SINCE=<from> UNTIL=<to>` | not measured |
 
 How the five are read together, and what a kind put first changes: [CLAUDE.md](CLAUDE.md), "How a value is judged".
@@ -23,6 +23,8 @@ Compile minutes and waiting minutes are read together: a place more turns waitin
 compile grows by as much as the wait falls.
 
 ## Span
+
+Look after: 4 hours (GUESS), taken by itself; seldom long enough to be sure.
 
 By turns of two hours, the first half hour of each left out as a warm-up (GUESS): 7 turns a side show 2 compiled tasks an hour, 22 show 1, 22 show 2 in
 all and 46 a fifth of a compiled task's minutes. One run cannot, however long up to 48 hours. Ask again before a trial: `make how-sure MATTERS=2 FIGURE=compiled`. A build already running keeps the
@@ -37,6 +39,8 @@ Looked at and left off: `research-trees`, which has no trial that shows it. `cri
 same places and were never moved in a trial.
 
 ## Past trials
+
+Since 529 T11: `make trials SET=compiler-places`. Before it, by hand:
 
 Rates are tasks an hour: all, compiled, documentation; then the middle minutes of a compiled task.
 

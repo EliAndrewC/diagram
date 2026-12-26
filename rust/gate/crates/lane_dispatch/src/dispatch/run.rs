@@ -750,6 +750,8 @@ pub fn ends(
     made.extend(complaints::sweep(restart::At { common, env, now }, proc));
     // and the look at finished tasks, which shows what slows the builders
     made.extend(pace::sweep(restart::At { common, env, now }, proc));
+    // and the settings' trials whose hours have passed
+    made.extend(trials::sweep(restart::At { common, env, now }));
     if !l7r_lane::tiers::run_dispatches(common) {
         return made;
     }
@@ -924,6 +926,7 @@ pub mod misses;
 pub mod complaints;
 // the look at finished tasks every four hours, and its reader
 pub mod pace;
+pub mod trials;
 // the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;
 // a listed task its brief's size sets aside, said once
