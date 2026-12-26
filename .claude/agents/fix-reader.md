@@ -65,7 +65,8 @@ LEFT: <rule> at <file> (<why a builder is needed, a clause>)
 
 ## Held faults
 
-The prompt carries `TREE=`, `TASKS=<a file>`, each line an open task as `<feature> T<n> <its text>`, or `S<n> <its text>`, and `CLAIMS (<n>):`, numbered,
+The prompt carries `TREE=`, `TASKS=<a file>`, each line an open task as `<feature> T<n> <its text>`, or `S<n> <its text>`, each finding
+folded into the task after its text as `folded in: <finding>`, which the task holds as it does its text, and `CLAIMS (<n>):`, numbered,
 each a place in the code or a document with how it departs from the decision `IDENT`. For each claim, read whether one task there
 holds its FAULT: whether that task, done as its line says, ends the disagreement the claim names.
 

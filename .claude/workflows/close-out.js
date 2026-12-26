@@ -43,7 +43,7 @@ const HEAD = `CLOSE-OUT ${F} ${T} ${ID}`
 // heldCode's judge, and one that settles nothing is named in the run's line (500 T87). It is read at the filing, never in an earlier prompt, which would
 // miss the cache.
 const FILED = [].concat(A.filed || []).map(entry => {
-  const m = String(entry).match(/^(?:(\d+) (T\d+)|(S\d+)) (\S.*)$/)
+  const m = String(entry).match(/^(?:(\d+) (T\d+[a-z]?)|(S\d+[a-z]?)) (\S.*)$/)
   if (!m) throw new Error(`close-out: filed '${entry}' is no \`<feature> T<n> <claim>\` or \`S<n> <claim>\``)
   return { feature: m[1] || '', id: m[2] || m[3], key: m[4] }
 })
@@ -551,34 +551,36 @@ const driftOwed = text => {
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
 // A FAULT AN OPEN TASK HOLDS IS NOT FILED AGAIN (500 T87): the first two conversions closed filed 500 T77 beside T65 and 500 T82 and T83
 // beside T68, each a fault their own builder had filed, though `filed` named both tasks, its words matching no claim's key. So the open
-// tasks the conversion's builder filed (its report's `filed: T<n>`), those `filed` names and those whose line says the task found them,
-// in its feature, in a successor that takes the filings of a feature at its cap or among the standalone tasks, are written to one file
+// tasks the conversion's builder filed (its report's `filed: T<n>`), those `filed` names, those of any open feature that name a claim's file
+// (S1312: 519 T62 and 509 T49 held three of 519 T54's four faults, and both name its file) and those whose line,
+// or a finding folded into it, says the task found them, in its feature, in a successor that takes the filings of a feature at its cap or among the standalone tasks, are written to one file
 // by `make found-by` (`procedure::found_by`), which reads a task as a line or as a file of its own, where a search for lines here found
 // none of the second kind (498 T43), and which fails, so the close-out stops, where it cannot read them; and the fix-reader answers for
 // each code claim whether one of them holds it; a held claim is settled by that task as a filed one is. The conversion and its
 // close-out, `[procedure: ...]` lines, hold no fault. None open, nothing is asked. The successors since 522 T92: 519 T92's close-out,
 // 519 full, filed 522 T89 beside 522 T41, the same fault in that report's words.
 const heldBy = []
-const openTasks = pass => {
+const openTasks = (pass, claims) => {
   const file = `${OUT}/${F}-${T}-held${pass}.md`
-  const given = [...new Set(FILED.map(refOf))].map(r => `"${r}"`).join(' ')
-  const reported = `grep -oiE "\\bfiled(:| as) (([0-9]+ |F[0-9]+\\.)?T[0-9]+[a-z]?|S[0-9]+)\\b" ${take.path}/l7r-reports/${F}-${T}.md 2>/dev/null | sed -E "s/^[^ ]*( as)? //"`
+  const faulted = claims.map(c => c.key.split('::')[0]).filter(f => /^[\w.-]+(\/[\w.-]+)+$/.test(f))
+  const given = [...new Set([...FILED.map(refOf), ...faulted])].map(r => `"${r}"`).join(' ')
+  const reported = `grep -oiE "\\bfiled(:| as) (([0-9]+ |F[0-9]+\\.)?T[0-9]+[a-z]?|S[0-9]+[a-z]?)\\b" ${take.path}/l7r-reports/${F}-${T}.md 2>/dev/null | sed -E "s/^[^ ]*( as)? //"`
   const named = `{ ${given ? `printf "%s\\n" ${given}; ` : ''}${reported}; } | paste -sd,`
-  const body = `Run: cd ${TREE} && named=$(${named}) && make -s found-by F=${F} T=${T} NAMED="$named" > ${file} && if [ -s ${file} ]; then sed -E 's/^(S[0-9]+|[0-9]+ [^ ]+) .*/\\1/' ${file} | paste -sd,; else echo NONE; fi\nReturn its last line in line.`
+  const body = `Run: cd ${TREE} && named=$(${named}) && make -s found-by F=${F} T=${T} NAMED="$named" > ${file} && if [ -s ${file} ]; then sed -E 's/^(S[0-9]+[a-z]?|[0-9]+ [^ ]+) .*/\\1/' ${file} | paste -sd,; else echo NONE; fi\nReturn its last line in line.`
   return { file, step: `drift${pass} open tasks`, body }
 }
 const heldCode = async (pass, claims) => {
   if (!claims.length) return { free: [] }
-  const { file, step, body } = openTasks(pass)
+  const { file, step, body } = openTasks(pass, claims)
   const found = await run(step, body, 'Claims')
   if (failed(found)) return { stop: said(found) }
-  const open = [...found.line.matchAll(/\b(\d+ T\d+[a-z]?|S\d+)\b/g)].map(m => m[1])
+  const open = [...found.line.matchAll(/\b(\d+ T\d+[a-z]?|S\d+[a-z]?)\b/g)].map(m => m[1])
   if (!open.length) return { free: claims }
   const words = FILED.map(f => `\n- ${refOf(f)}: ${f.key}`).join('')
   const asked = `HELD FAULTS TREE=${TREE} IDENT=${ID} TASKS=${file}\nSay of each claim whether an open task in TASKS holds its fault, as your contract's "Held faults" says.${words && `\nNamed as filed before, in the session's words:${words}`}\nCLAIMS (${claims.length}):\n${claims.map((c, i) => `${i + 1}. ${c.key} - ${c.note}`).join('\n')}`
   // each claim's answer: its task, '' for none, null where the reply gave none that can be used, so nothing is filed on a guess
   const answersOf = reply => claims.map((_, i) => {
-    const m = String(reply ? reply.text : '').match(new RegExp(`^\\s*${i + 1}\\. (?:NOT HELD\\b|HELD (\\d+ T\\d+[a-z]?|S\\d+)\\b)`, 'm'))
+    const m = String(reply ? reply.text : '').match(new RegExp(`^\\s*${i + 1}\\. (?:NOT HELD\\b|HELD (\\d+ T\\d+[a-z]?|S\\d+[a-z]?)\\b)`, 'm'))
     return !m ? null : !m[1] ? '' : open.includes(m[1]) ? m[1] : null
   })
   let by = answersOf(await judge['fix-reader'](`held${pass}`, asked, 'Claims'))

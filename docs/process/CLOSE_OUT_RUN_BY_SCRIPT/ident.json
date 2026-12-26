@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A conversion's close-out is a task of its own, run by a script that holds its order and gives each judgment to an agent",
   "triggers": [
+    {"kind": "looks", "task": "S1312", "rule": "faults_filed_not_fixed", "figures": {"works": {"by_hand": "the session: code faults a close-out filed that a task open at that time held already; 3 of 4 about to be filed in 519 T54's on 2026-12-24, above 0 is a miss"}, "unbroken": {"by_hand": "the session: claims a close-out's last line gives as held by a task whose text and folded findings do not name the fault; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: claims settled by a task that only a folded finding or the faulted file's path brought to the list; 0 before S1312, below 1 at the third look is a miss"}}},
     {
       "kind": "event",
       "case": "close-out-runner takes over half of the tokens in more than half of the last 20 close-outs, or verdict-apply sets aside over half of the findings in as many; or the last old-layout decision is converted"

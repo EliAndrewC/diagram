@@ -395,6 +395,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "S1312"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "485 T24"
     },
     {
@@ -451,6 +455,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "498 T43"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "500 T33"
     },
     {
@@ -484,6 +492,18 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "500 T98"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "509 T49"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "519 T54"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "519 T62"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
@@ -576,6 +596,14 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "rust/guard/shared/records/src/procedure/close_out.rs"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "S1312"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "519 T54"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",

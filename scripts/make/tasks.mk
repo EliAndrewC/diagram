@@ -56,7 +56,7 @@ task-files:     ## [project] every task that is a file of its own, a line each: 
 
 .PHONY: found-by
 # PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed
-found-by:       ## [project] the open tasks that may hold a code fault of a conversion, a line each, for its close-out: those NAMED= names and those whose line says the conversion found them, in its feature, that feature's successors or the standalone tasks, each a line of a tasks.md or a file of its own (498 T43)   F=<feature> T=T<n> [NAMED="T65,486 T3,S12"]
+found-by:       ## [project] the open tasks that may hold a code fault of a conversion, a line each, for its close-out: those NAMED= names, those of any open feature that name a file whose path it gives, and those whose line, or a finding folded into it, says the conversion found them, in its feature, that feature's successors or the standalone tasks, each a line of a tasks.md or a file of its own (498 T43)   F=<feature> T=T<n> [NAMED="T65,486 T3,S12"]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" find --found-by "$(F)" "$(T)" "$(NAMED)"
 
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.tick_held

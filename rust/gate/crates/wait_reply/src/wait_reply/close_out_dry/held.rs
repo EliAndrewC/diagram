@@ -114,16 +114,16 @@ fn an_entry_of_filed_that_matches_nothing_is_named_in_the_run_s_line() {
 #[test]
 fn a_standalone_task_holds_a_fault_by_its_id_alone() {
     let filed = json!([format!("S7 {ROUTE}")]);
-    let (result, calls) = held_run(&filed, "485 T65a,S12", &["1. HELD S12 - its words"]);
+    let (result, calls) = held_run(&filed, "485 T65a,S12b", &["1. HELD S12b - its words"]);
     has(
         &result,
-        &format!("settled for the close: S7 S12; held by a task open already, not filed again: {HOOKS} (S12); entries of filed that matched no code claim: none;"),
+        &format!("settled for the close: S7 S12b; held by a task open already, not filed again: {HOOKS} (S12b); entries of filed that matched no code claim: none;"),
     );
     let asked = prompt_of(&calls, "fix-reader held1");
     has(&asked, &format!("\n- S7: {ROUTE}\nCLAIMS (1):\n1. "));
     let named = prompt_of(&calls, "runner drift1 naming");
-    has(&named, "filed as S7, S12.");
-    let (result, _) = held_run(&filed, "485 T65a,S12", &["1. HELD 485 T65a - its words"]);
+    has(&named, "filed as S7, S12b.");
+    let (result, _) = held_run(&filed, "485 T65a,S12b", &["1. HELD 485 T65a - its words"]);
     has(&result, &format!("{HOOKS} (485 T65a);"));
 }
 
@@ -135,14 +135,15 @@ mod e2e {
     use std::process::Command;
 
     // The open tasks' own command, run as the script sends it on real `bash`, `make` a stand-in that keeps what it was asked: which tasks
-    // are open is `make found-by`'s, tested with it. Catches a task of the builder's report or of `filed` not handed to it, one the
+    // are open is `make found-by`'s, tested with it. Catches a task of the builder's report or of `filed`, or
+    // the faulted file, not handed to it, one the
     // report did not file handed over, its answer cut to other ids, and a refusal read as no open task.
     // Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
     #[test]
     fn the_open_tasks_are_asked_of_the_gate_with_the_report_s_and_the_session_s() {
         let d = scratch("close-out-held");
         let at: &Path = &d;
-        put(at, "l7r-reports/485-T136.md", "CANDIDATES:\n- filed: T65 - the old lane tree\n- filed: 486 T3 another\n- filed as F486.T04, a third\n- filed: `x`\n- filed: S12 a wait\n- NOT filed: seen once, T70\n");
+        put(at, "l7r-reports/485-T136.md", "CANDIDATES:\n- filed: T65 - the old lane tree\n- filed: 486 T3 another\n- filed as F486.T04, a third\n- filed: `x`\n- filed: S12a a wait\n- NOT filed: seen once, T70\n");
         put(at, "l7r-close-out/x", "");
         let command = |filed: &Value| {
             let found = json!([drifted(&[(ROUTE, CODE)])]);
@@ -160,12 +161,12 @@ mod e2e {
             (String::from_utf8(out.stdout).unwrap(), out.status.success())
         };
         let asked = || std::fs::read_to_string(at.join("asked")).unwrap();
-        let both = "printf '485 T65 the old 9 T9\\n486 T04 x\\nS12 y\\n'";
+        let both = "printf '485 T65 the old 9 T9\\n486 T04 x\\nS12a y\\n'";
         let said = sh(both, &command(&json!(["487 T12 its words", "S7 a wait"])));
-        assert_eq!(said, ("485 T65,486 T04,S12\n".to_owned(), true));
+        assert_eq!(said, ("485 T65,486 T04,S12a\n".to_owned(), true));
         assert_eq!(
             asked(),
-            "-s\nfound-by\nF=485\nT=T136\nNAMED=487 T12,S7,T65,486 T3,F486.T04,S12\n"
+            "-s\nfound-by\nF=485\nT=T136\nNAMED=487 T12,S7,rust/gate/crates/land_run/src/route.rs,T65,486 T3,F486.T04,S12a\n"
         );
         let file = std::fs::read_to_string(at.join("l7r-close-out/485-T136-held1.md"));
         has(&file.unwrap(), "485 T65 the old 9 T9\n");
@@ -173,7 +174,10 @@ mod e2e {
         std::fs::remove_file(at.join("l7r-reports/485-T136.md")).unwrap();
         let none = command(&json!([]));
         assert_eq!(sh("true", &none), ("NONE\n".to_owned(), true));
-        assert_eq!(asked(), "-s\nfound-by\nF=485\nT=T136\nNAMED=\n");
+        assert_eq!(
+            asked(),
+            "-s\nfound-by\nF=485\nT=T136\nNAMED=rust/gate/crates/land_run/src/route.rs\n"
+        );
         // refused: the step fails, never `NONE`
         assert_eq!(sh("return 2", &none), (String::new(), false));
     }

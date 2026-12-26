@@ -2,6 +2,8 @@ use std::path::Path;
 
 use l7r_os::tempdir::TempDir;
 
+use crate::features::task_view::FOLDED;
+
 use super::open;
 
 fn put(at: &Path, rel: &str, text: &str) {
@@ -98,6 +100,63 @@ fn a_task_that_is_a_file_of_its_own_is_found_in_the_new_layout() {
         ids(&d, "F485.T65,T7,T66,S9,499 T5"),
         "485 T07,485 T65,485 T77,488 T41,488 T45,S12,S13,S7,S9"
     );
+}
+
+// Catches a fault folded into an open task lost, so filed again: its words left off the task's line, or a task that only a folded finding
+// says the conversion found left out, as a line or as a file; and a finding given to the box before its own.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
+#[test]
+fn a_finding_folded_into_a_task_is_on_that_task_s_line() {
+    let d = TempDir::new("found-by-folded");
+    l7r_os::testkit::tasks::put(
+        &d.join("specs/open/features/485-x"),
+        &format!("- [ ] T65 the lane tree\n      research: rendering\n{FOLDED}a wrong path\n{FOLDED}a lost edit\n- [x] T66 done\n{FOLDED}found by T136\n- [ ] T67 a guard\n{FOLDED}a form, by T136\n"),
+    );
+    let note = format!(
+        "---\nid: S7\ntitle: a wait\ntype: Lane\n---\n\n{FOLDED}a slip 485 T136 met\n\nWhy: 1.\n"
+    );
+    put(&d, "open/standalone-tasks/S7.md", &note);
+    let said = open(&d, ("485", "T136"), "T65").unwrap();
+    let ends: Vec<&str> = said
+        .lines()
+        .filter_map(|l| l.split_once("] "))
+        .map(|(_, l)| l)
+        .collect();
+    let want = [
+        "the lane tree folded in: a wrong path folded in: a lost edit",
+        "a guard folded in: a form, by T136",
+        "a wait folded in: a slip 485 T136 met",
+    ];
+    assert_eq!(ends, want, "{said}");
+}
+
+// Catches a fault filed again beside the open task that names its file, where neither it nor its feature is the conversion's: in another
+// feature, in a folded finding or alone; and a closed task, or one of a file whose name only begins the same, put in.
+// Asserts CLOSE_OUT_RUN_BY_SCRIPT.faults_filed_not_fixed.
+#[test]
+fn a_task_that_names_a_file_with_a_fault_is_found_wherever_it_is_open() {
+    let d = TempDir::new("found-by-path");
+    put(&d, "open/features/485-x/spec.md", "");
+    let own = "open/features/509-y/tasks";
+    file(&d, (own, "F509.T49"), "a guard (rust/a/b.rs: judge)", "");
+    file(&d, (own, "F509.T50"), "another guard, rust/a/b.rsx", "");
+    file(
+        &d,
+        (&format!("{own}/closed"), "F509.T51"),
+        "rust/a/b.rs",
+        "",
+    );
+    file(
+        &d,
+        ("open/standalone-tasks", "S8"),
+        "a wait in rust/a/c.rs",
+        "",
+    );
+    let note =
+        format!("---\nid: S9\ntitle: a wait\ntype: Lane\n---\n\n{FOLDED}a slip of rust/a/b.rs\n");
+    put(&d, "open/standalone-tasks/S9.md", &note);
+    assert_eq!(ids(&d, "rust/a/b.rs, rust/a/c.rs"), "509 T49,S8,S9");
+    assert_eq!(ids(&d, ""), "");
 }
 
 // Catches an empty list given for a feature that is not there or a list that cannot be read: each fault would be filed again.

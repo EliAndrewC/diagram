@@ -101,3 +101,15 @@
   - `measurements/results/2026-12-25T05-22-44Z/` - over 77 close-outs, `close-out-runner` took a median of 35% of a close-out's tokens
     (7% to 59%) and a close-out a median of 2.07M; raw tokens, so not to be set beside the weighted 25% of `order_is_code`.
 - **Reopens**: a rule of the close-out found in its code that this card does not hold.
+
+## The findings folded into a task, and the tasks that name the file (2026-12-26, S1312)
+
+- **Weighed**: a further attempt after 500 T87, 522 T92 and 498 T43, not enough because a plain bug: each looked for a task by who filed it, and
+  added the one place a case had shown. Open tasks, 519 T62 and 509 T49, held three of the four faults 519 T54's close-out was about to
+  file (2026-12-24). Both name the faulted file.
+- **Rejected**: every open task's text: over 700 standalone tasks alone, for one judge to read.
+- **Rejected**: the tasks the decision's history.md names: a fault newly filed stands in no history yet.
+- **Taken**: `faults_filed_not_fixed` as it reads; the list of open tasks takes any whose line, or a finding folded into it, names a claim's
+  file, and shows the folded findings.
+- **Reopens**: `faults_filed_not_fixed`: a close-out files a fault that an open task held already, or calls one held by a task that does not
+  name it.
