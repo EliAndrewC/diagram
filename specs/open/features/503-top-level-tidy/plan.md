@@ -177,3 +177,43 @@ requirements stand in its parts.
 2. **The population and the share sampled.** every file T75 changed or added, whole
 3. **What it must run before.** the criteria's check, T77
 4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
+
+### T101 repair r725 (snapshot check-4060 red in rust/gate/crates/plan test, develop red there alone: a test that failed for one hour of each day)
+
+- **Serves**: no requirement of 503. It is a repair of develop's own red, kept under T101 because a repair's section wants an open plan: the red
+  test is standalone S1103's and its file was last changed by S164, both closed, and T101's is the latest commit of a feature's task in that crate.
+- **The cause**: `a_tooling_task_is_asked_four_items_and_no_part_b` (`rust/gate/crates/plan/src/plan/approach/tests.rs`) asks that a message charging
+  T02 does not hold `T01`. The message also holds the time it was written, `(2026-12-26T01:12Z)`, taken from the clock, and from 01:00 to 01:59
+  UTC a time reads `T01:`. The product is right: it charged T02 alone. The test was wrong in that hour and green in the other 23.
+- **The fix**: the test hands `owe_all` a fixed time, which the function already takes, and the time is in the 01 hour, so the case that failed is
+  the one now run each time. It asks for the section's whole heading, `### T02 part B (2026-12-26T01:12Z)`, which names every task charged, so a
+  T01 charged beside T02 still fails it. No product code changes.
+- **Every other site**: observed 2026-12-25, method: `git grep` over `rust/` for each `contains("T<nn>")` with a number from 00 to 23, those that ask an
+  absence read against what writes their text. No other asks it of a text holding the clock's time: they read task files, plan sections and
+  fixtures, or a message whose time is fixed. An id held in a variable is outside that search.
+  One in the same file asked the presence of `T01` in such a message, so in that hour it would pass whoever was charged: it now asks `T01 owes`.
+
+Questions taken out: Move - the repair moves and renames nothing; T101's answers stand in `tasks/closed/F503.T101.md`.
+
+### T101 Approach (repair r725, checklist part A)
+
+1. **The goal, in the world.** Develop is green at every hour, and the promotion is no longer held by the time of day.
+2. **The constraints.** The test still fails where a tooling task is charged a part B; the message keeps its time.
+3. **Where each comes from.** The first: S1103's rule, `TASK_APPROACH_ANSWERED.tooling_asked_less`. The second: ours, since `make tick` asks a section
+   stamped after the charge. The cause: O, the gate's output, `check-4060.log` and `check-4060-develop.log`, both run in that hour.
+4. **Do they describe the world here?** Yes: the message in the log names T02 alone, and its only `T01` is the hour.
+5. **The order.** At once: the promotion to develop waits on it.
+6. **The exits.** Green: the crate's tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through
+   `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/plan"` green, the red test in it with its time in the 01 hour.
+10. **Before moving a constant.** N/A.
+11. **Before fitting things into room.** N/A.
+12. **Before any fix.** It breaks a check: the correctness tier's test of this crate, on develop and staging alike.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

@@ -630,7 +630,7 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     .unwrap();
     assert!(ruled_for(&root, "red-gate@3", &landing, &[], None)
         .unwrap()
-        .contains("T01"));
+        .contains("T01 owes"));
     assert!(ruled_for(&root, "hour:999-x@3", &landing, &named, None)
         .unwrap()
         .contains("T01 owes"));
@@ -796,8 +796,11 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     // a trigger charges the map task alone, and says nothing where only tooling work is in flight
     write(&(1..13).collect::<Vec<u32>>());
     let both = ["T01", "T02"].map(str::to_owned);
-    let said = owe_all(&root, "999-x", &both, "red-gate@x", "B", None);
-    assert!(said.contains("T02 owes") && !said.contains("T01"), "{said}");
+    // a time in the 01 UTC hour reads as a task id, `T01:12Z`: the section's own heading names who owes, whatever the hour
+    let hour = Some("2026-12-26T01:12:00Z");
+    let said = owe_all(&root, "999-x", &both, "red-gate@x", "B", hour);
+    let alone = said.contains("T02 owes") && said.contains("`### T02 part B (2026-12-26T01:12Z)`");
+    assert!(alone, "{said}");
     assert_eq!(owed_entries(&root).len(), 1);
     let active = json!({"feature": "999-x", "task": "T01"}).to_string();
     std::fs::write(root.join(".git/active-task"), active).unwrap();
