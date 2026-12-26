@@ -8,6 +8,7 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use l7r_lane::lane_log;
 use l7r_os::log::civil;
 use l7r_text::layout;
 use serde_json::{json, Value};
@@ -232,26 +233,14 @@ fn lane_run(root: &Path, run: &Run) -> bool {
     in_tree && (batch_open(&common, &run.batch) || runner_started(&common, run.me))
 }
 
-// Whether the lane's log has a `batch` line for `batch` with no `landed` or `stop` of it after. A `stop` marked open
-// (`l7r_lane_facts::runner::OPEN_FIELD`) ends nothing: it holds a change, not the batch. A line that does not parse is skipped, as the lane skips it.
-// The log is read here because the lane crate builds on this one.
+// Whether the newest batch `batch` of the lane's log is open, as the lane itself reads it (`l7r_lane::lane_log`).
 fn batch_open(common: &Path, batch: &str) -> bool {
-    let text = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap_or_default();
-    let mut open = false;
-    for line in text
-        .lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-    {
-        if line["batch"] == batch {
-            match line["event"].as_str().unwrap_or_default() {
-                "batch" => open = true,
-                "stop" if line[l7r_lane_facts::runner::OPEN_FIELD] == true => open = true,
-                "landed" | "stop" => open = false,
-                _ => {}
-            }
-        }
-    }
-    open
+    let log = lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
+    lane_log::batch_states(&log)
+        .iter()
+        .rev()
+        .find(|b| b.id == batch)
+        .is_some_and(lane_log::Batch::open)
 }
 
 // Whether `me` was started by the lane's runner: the pid in the lane's lock file is `me` or an ancestor of it, found through

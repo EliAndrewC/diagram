@@ -202,3 +202,12 @@
 - **Measurements**: `measurements/2026-12-26/standalone-s1516-what-builders-compile/results.md`.
 - **Reopens**: S1811's reading of a day with the filled cache: crates a task neither changed nor built on still past 10% (a GUESS) of its compile
   minutes though the cache holds them, by this record's `split.py`.
+
+## An open batch read as the lane reads it (2026-12-26, standalone S1203)
+
+- **Weighed**: a further attempt after 477 T248, not enough because it taught three hand readings of the lane's log one event, a stop
+  marked open, and left them hand readings: `again`, `taken`, `revert` and `flaky` after a plain stop still read as a closed batch.
+- **Taken**: `removed_by_pool`'s refusal to drop the lane's tree under an open batch, the red-run stop and the status line all ask
+  `lane_log::state_of`. Over 684 batches the readings differed for 2 to 4 minutes in each of three, after a `revert`.
+- **Rejected**: the missing events added to each list: the next event would be missed the same way.
+- **Reopens**: the lane's tree found dropped under an open batch, or a drop refused for a batch nobody works on.

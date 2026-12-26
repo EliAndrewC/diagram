@@ -3,6 +3,7 @@
   "summary": "A builder's worktree comes from the standing pool alone, so its cache is warm, and stays held while work goes on in it",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1203", "rule": "removed_by_pool", "figures": {"works": {"by_hand": "the session: `drop` lines of builder-pool.jsonl for the lane's tree at a time when a batch of l7r-lane/lane.jsonl was open; above 0 is a miss", "ongoing": true}, "unbroken": {"by_hand": "the session: batches of l7r-lane/lane.jsonl that lane_log reads as open though no runner works on them and a later batch has landed; 0 of 684 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: code under rust/gate/crates that decides from its own list of events whether a batch is open, and not by lane_log; 0 at S1203, above 0 is a miss"}}},
     {
       "kind": "event",
       "case": "`BUILDER_TREE_OK` escapes or refusals of correct work (make guard-log GUARD=builder-pool) above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-18); or a pool tree or its cache found gone with no drop line on the pool's log and no layout line on the lane's, or a builder's tree made by hand unrefused"

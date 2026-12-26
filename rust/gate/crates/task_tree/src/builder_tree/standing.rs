@@ -7,6 +7,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::Reply;
+use l7r_lane::lane_log;
 use l7r_records::features::marks;
 use l7r_text::builder_pool::{self, Tree};
 
@@ -144,14 +145,9 @@ pub(super) fn drop_tree(p: &Pool, arg: &str, env: &Env) -> Reply {
 }
 
 // Why the lane's tree may not go yet, None when it may: the lane's runner lives (it holds `l7r-lane/lane.lock`), its supervisor
-// is restarting it, or a batch of `l7r-lane/lane.jsonl` is open. A batch opens with its `batch` line and is ended by a `landed`
-// or a `stop` line that names it, unless that `stop` is marked open or a later line of the batch's work follows. The runner's own
+// is restarting it, or a batch of `l7r-lane/lane.jsonl` is open as the lane itself reads it (`l7r_lane::lane_log`). The runner's own
 // `stop` names no batch, which is then resumed at the next start.
-//
-// This is a reading of its own, narrower than `l7r_lane::lane_log::batches`: after a `stop`, only a `carry`, `eject`, `run`,
-// `attribute` or `push` line opens the batch again.
 fn lane_busy(common: &Path) -> Option<String> {
-    let dir = common.join("l7r-lane");
     // the shared probe releases the lock it took with `flock -u`. One that only closed its file could leave the lock held by a
     // copy of the descriptor in a child that another thread had forked, and the next probe would read a runner
     if l7r_lane_facts::runner::runner_lives(common) {
@@ -163,30 +159,12 @@ fn lane_busy(common: &Path) -> Option<String> {
             "the lane's runner is restarting under its supervisor - wait for it, then make lane-stop TIER=lane".to_owned(),
         );
     }
-    let mut batches: Vec<(String, bool)> = Vec::new();
-    let text = std::fs::read_to_string(dir.join("lane.jsonl")).unwrap_or_default();
-    for line in text
-        .lines()
-        .filter_map(|l| serde_json::from_str::<serde_json::Value>(l).ok())
-    {
-        let Some(id) = line["batch"].as_str() else {
-            continue;
-        };
-        let event = line["event"].as_str().unwrap_or_default();
-        if event == "batch" {
-            batches.push((id.to_owned(), true));
-        }
-        if let Some(b) = batches.iter_mut().rev().find(|b| b.0 == id) {
-            match event {
-                // a stop marked open (`l7r_lane_facts::runner::OPEN_FIELD`) sets down a change, not the batch
-                "stop" if line[l7r_lane_facts::runner::OPEN_FIELD] == true => b.1 = true,
-                "landed" | "stop" => b.1 = false,
-                "carry" | "eject" | "run" | "attribute" | "push" => b.1 = true,
-                _ => {}
-            }
-        }
-    }
-    let open: Vec<String> = batches.into_iter().filter(|b| b.1).map(|b| b.0).collect();
+    let log = lane_log::lines_of(&common.join("l7r-lane/lane.jsonl"));
+    let open: Vec<String> = lane_log::batch_states(&log)
+        .into_iter()
+        .filter(lane_log::Batch::open)
+        .map(|b| b.id)
+        .collect();
     (!open.is_empty()).then(|| format!("its batch {} is open in l7r-lane/lane.jsonl - make lane-start runs it to its landing or its stop", open.join(", ")))
 }
 

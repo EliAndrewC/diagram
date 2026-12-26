@@ -28,6 +28,14 @@ fn a_stop_marked_open_reads_the_batch_gating_again_and_a_plain_stop_ends_it() {
             local(BATCH_AT)
         )
     );
+    // a plain stop the batch goes on from, the held change's revert written after it
+    let revert = json!({"event": "revert", "batch": "lane-7", "change": "b"});
+    lines(root, &[formed.clone(), red.clone(), stop(false), revert]);
+    let said = segment(root);
+    assert!(
+        said.contains(" validating since ") && said.ends_with(" (gate run #2)\n"),
+        "{said}"
+    );
     lines(root, &[formed, red, stop(false)]);
     assert!(segment(root).ends_with(" · validation queue empty\n"));
 }

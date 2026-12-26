@@ -378,6 +378,24 @@ fn the_lane_s_tree_goes_by_the_drop_once_no_runner_lives_and_no_batch_is_open() 
     assert!(asked(&e)
         .stderr
         .contains("its batch b1 is open in l7r-lane/lane.jsonl"));
+    // a plain stop that a later line goes on from: the batch is open, as `l7r_lane::lane_log::batches` reads it
+    for on in [
+        r#"{"event":"again","batch":"b1"}"#,
+        r#"{"event":"taken","batch":"b1"}"#,
+        r#"{"event":"revert","batch":"b1"}"#,
+        r#"{"event":"flaky","batch":"b1","again":true}"#,
+    ] {
+        lane_log(
+            &root,
+            &[
+                r#"{"event":"batch","batch":"b1"}"#,
+                r#"{"event":"stop","batch":"b1","why":"arbiter"}"#,
+                on,
+            ],
+        );
+        let said = asked(&e).stderr;
+        assert!(said.contains("its batch b1 is open"), "{on}: {said}");
+    }
     // landed, then opened again by a run, then landed: no batch open, the lock file free
     lane_log(
         &root,

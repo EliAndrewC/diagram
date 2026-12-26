@@ -723,6 +723,13 @@ fn validating(
     replies: &[Value],
     log: &[&str],
 ) -> Option<(BatchState, Option<String>)> {
+    // ended or not as the lane reads it: a line after a plain stop can open the batch again
+    if matches!(
+        log::state_of(own),
+        log::BatchState::Landed | log::BatchState::Stopped
+    ) {
+        return None;
+    }
     // the repair of the batch's newest `fixup` line
     let mut fixer: Option<String> = None;
     let mut r = Running {
@@ -732,12 +739,8 @@ fn validating(
     for x in own {
         let event = x["event"].as_str().unwrap_or_default();
         match event {
-            // a stop marked open holds one change and not the batch: the rest is gated again
-            "stop" if x[l7r_lane_facts::runner::OPEN_FIELD] == true => {
-                (r.gate, r.end) = (true, None)
-            }
-            "landed" | "stop" => return None,
-            "carry" | "again" => (r.gate, r.end) = (true, None),
+            // the batch is open, so no stop here ended it: it held one change, and the rest is gated again
+            "landed" | "stop" | "carry" | "again" => (r.gate, r.end) = (true, None),
             "flaky" if x["again"] == true => (r.gate, r.end) = (true, None),
             "taken" if x["why"] == "fixup" => r.fixup = false,
             "taken" => (r.review, r.check, r.gate, r.end) = (false, false, !r.recheck, None),
