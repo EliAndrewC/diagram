@@ -5,12 +5,12 @@
 // fingerprint of the model and its text, so an update embeds only the passages that are new or changed and rewrites only their shards. A
 // change of model is a new folder, built whole.
 
-use std::collections::HashMap;
+use std::collections::{BTreeSet, HashMap};
 use std::path::Path;
 
 use l7r_gate_archive::store::Archive;
 
-use crate::corpus::{files, groups, text_of};
+use crate::corpus::{archived, files, groups, text_of, File};
 use crate::embed::Embed;
 use crate::npz::{f32_to_half, read, write, Shard};
 use crate::text::{fingerprint, first, passages, read_lossy, slice, squeeze, strip_html};
@@ -55,74 +55,143 @@ pub fn build(
         if !only.is_empty() && !only.contains(&shard) {
             continue;
         }
-        let mut items = Vec::new();
-        for f in &group {
-            let chars: Vec<char> = text_of(f)?.chars().collect();
-            for (s, e) in passages(&chars, PASSAGE_CHARS) {
-                items.push(Item {
-                    rel: f.rel.clone(),
-                    text: chars[s..e].iter().collect(),
-                    span: [int(s), int(e)],
-                });
-            }
-        }
-        let fps: Vec<String> = items.iter().map(|i| fingerprint(&i.text)).collect();
-        let path = out_dir.join(format!("{shard}.npz"));
-        let old = read(&path)?;
-        let mut have: HashMap<&str, &[u16]> = HashMap::new();
-        if let Some(o) = &old {
-            if o.fps == fps {
-                continue;
-            }
-            for (i, f) in o.fps.iter().enumerate() {
-                have.insert(
-                    f,
-                    o.vecs.get(i * o.dim..(i + 1) * o.dim).unwrap_or_default(),
-                );
-            }
-        }
-        let todo: Vec<usize> = (0..fps.len())
-            .filter(|&i| !have.contains_key(fps[i].as_str()))
-            .collect();
-        let texts: Vec<String> = todo.iter().map(|&i| items[i].text.clone()).collect();
-        let new = embed.embed(&texts)?;
-        // a passage twice in the shard takes the vector of its last embedding, so that both copies have one vector
-        let got: HashMap<&str, &Vec<f32>> =
-            todo.iter().map(|&i| fps[i].as_str()).zip(&new).collect();
-        if fps.is_empty() {
-            return Err(Error("need at least one array to stack".to_owned()));
-        }
-        let mut vecs = Vec::with_capacity(fps.len() * DIM);
-        for f in &fps {
-            match (have.get(f.as_str()), got.get(f.as_str())) {
-                (Some(kept), _) => vecs.extend_from_slice(kept),
-                (None, Some(v)) if v.len() == DIM => vecs.extend(v.iter().map(|x| f32_to_half(*x))),
-                _ => {
-                    return Err(Error(format!(
-                        "the embedder gave no {DIM}-long vector for a passage of {shard}"
-                    )))
-                }
-            }
-        }
-        let shard_data = Shard {
-            fps,
-            vecs,
-            dim: DIM,
-            paths: items.iter().map(|i| i.rel.clone()).collect(),
-            spans: items.iter().map(|i| i.span).collect(),
+        let Some(line) = refresh(&out_dir, &shard, group, None, embed, when)? else {
+            continue;
         };
-        write(&path, &shard_data, when)?;
-        say(&format!(
-            "semantic-index: {shard} - {} passages, {} embedded",
-            items.len(),
-            todo.len()
-        ));
+        say(&line);
         written.push(shard);
         if limit != 0 && int(written.len()) >= limit {
             break;
         }
     }
     Ok(written)
+}
+
+// One shard brought up to date from `group`, its files, and written where its passages changed: the line that says so, or none. With `new`,
+// only the files the shard holds already and those named are taken, so that adding a capture embeds none of the others still lacking.
+//
+// THE WRITERS' LOCK is held from its reading to its writing: two commands that archive at once would each write the shard without the
+// other's passages. It is not the archive's own lock, which a capture needs and an embedding of minutes would keep from it.
+fn refresh(
+    out_dir: &Path,
+    shard: &str,
+    mut group: Vec<File>,
+    new: Option<&BTreeSet<String>>,
+    embed: &mut dyn Embed,
+    when: (u16, u16),
+) -> Result<Option<String>> {
+    let path = out_dir.join(format!("{shard}.npz"));
+    let _lock = writers_lock(out_dir, LOCK_WAIT)?;
+    let old = read(&path)?;
+    if let Some(new) = new {
+        let held: BTreeSet<&String> = old.iter().flat_map(|o| &o.paths).collect();
+        group.retain(|f| new.contains(&f.rel) || held.contains(&f.rel));
+    }
+    let mut items = Vec::new();
+    for f in &group {
+        let chars: Vec<char> = text_of(f)?.chars().collect();
+        for (s, e) in passages(&chars, PASSAGE_CHARS) {
+            items.push(Item {
+                rel: f.rel.clone(),
+                text: chars[s..e].iter().collect(),
+                span: [int(s), int(e)],
+            });
+        }
+    }
+    let fps: Vec<String> = items.iter().map(|i| fingerprint(&i.text)).collect();
+    let mut have: HashMap<&str, &[u16]> = HashMap::new();
+    if let Some(o) = &old {
+        if o.fps == fps {
+            return Ok(None);
+        }
+        for (i, f) in o.fps.iter().enumerate() {
+            have.insert(
+                f,
+                o.vecs.get(i * o.dim..(i + 1) * o.dim).unwrap_or_default(),
+            );
+        }
+    }
+    let todo: Vec<usize> = (0..fps.len())
+        .filter(|&i| !have.contains_key(fps[i].as_str()))
+        .collect();
+    let texts: Vec<String> = todo.iter().map(|&i| items[i].text.clone()).collect();
+    let embedded = embed.embed(&texts)?;
+    // a passage twice in the shard takes the vector of its last embedding, so that both copies have one vector
+    let got: HashMap<&str, &Vec<f32>> = todo
+        .iter()
+        .map(|&i| fps[i].as_str())
+        .zip(&embedded)
+        .collect();
+    if fps.is_empty() {
+        return Err(Error("need at least one array to stack".to_owned()));
+    }
+    let mut vecs = Vec::with_capacity(fps.len() * DIM);
+    for f in &fps {
+        match (have.get(f.as_str()), got.get(f.as_str())) {
+            (Some(kept), _) => vecs.extend_from_slice(kept),
+            (None, Some(v)) if v.len() == DIM => vecs.extend(v.iter().map(|x| f32_to_half(*x))),
+            _ => {
+                return Err(Error(format!(
+                    "the embedder gave no {DIM}-long vector for a passage of {shard}"
+                )))
+            }
+        }
+    }
+    let shard_data = Shard {
+        fps,
+        vecs,
+        dim: DIM,
+        paths: items.iter().map(|i| i.rel.clone()).collect(),
+        spans: items.iter().map(|i| i.span).collect(),
+    };
+    write(&path, &shard_data, when)?;
+    Ok(Some(format!(
+        "semantic-index: {shard} - {} passages, {} embedded",
+        items.len(),
+        todo.len()
+    )))
+}
+
+// How long a shard's writer waits for another, in seconds.
+// PROCESS: GUESS
+const LOCK_WAIT: f64 = 600.0;
+
+// The lock of the index's writers, beside the archive's working copy, held while the file is open.
+fn writers_lock(out_dir: &Path, wait: f64) -> Result<std::fs::File> {
+    let copy = out_dir.ancestors().nth(2).unwrap_or(out_dir);
+    let at = copy.with_file_name("semantic-index.lock");
+    l7r_os::tool::flock_within(&at, wait)
+        .map_err(|e| Error(format!("{}: {e}", at.display())))?
+        .ok_or_else(|| Error(format!("{} is held by another build", at.display())))
+}
+
+// The archived texts named in `new` added to the index, the rest of what it lacks left out. The shards are written in the working copy,
+// where every search reads them, and not committed: a commit for each capture would grow the archive's history by a whole shard, about
+// 1 MB, each time. The next `make semantic-index` commits them.
+//
+// # Errors
+// As [`build`].
+pub fn add(
+    archive_dir: &Path,
+    new: &BTreeSet<String>,
+    embed: &mut dyn Embed,
+    when: (u16, u16),
+    say: &mut dyn FnMut(&str),
+) -> Result<()> {
+    for (shard, group) in groups(archived(archive_dir)) {
+        if group.iter().any(|f| new.contains(&f.rel)) {
+            let done = refresh(
+                &index_dir(archive_dir),
+                &shard,
+                group,
+                Some(new),
+                embed,
+                when,
+            )?;
+            done.iter().for_each(|line| say(line));
+        }
+    }
+    Ok(())
 }
 
 // The shards in the index folder, in name order.
@@ -227,34 +296,37 @@ pub fn preview(
     Ok(first(&squeeze(&slice(&chars, start, end)), width))
 }
 
-// Commit the shards written and push, under the archive's lock: empty on success or where nothing changed, else git's complaint about
-// the push.
+// Commit every shard that differs from its last commit, those [`add`] wrote among them, and push, under the archive's lock: empty on
+// success or where nothing changed, else git's complaint about the push.
 //
 // # Errors
 // The lock, a git step, or the push could not run.
-pub fn commit(store: &Archive, written: &[String], say: &mut dyn FnMut(&str)) -> Result<String> {
-    if written.is_empty() {
+pub fn commit(store: &Archive, say: &mut dyn FnMut(&str)) -> Result<String> {
+    if !index_dir(&store.dir).is_dir() {
         return Ok(String::new());
     }
     let failed = |e: l7r_gate_archive::Error| Error(e.to_string());
+    let folder = format!("{INDEX_DIR}/{MODEL_DIR}");
     let why = {
         let _lock = store.locked(600.0).map_err(failed)?;
-        store
-            .git(&["add", "--", &format!("{INDEX_DIR}/{MODEL_DIR}")], true)
-            .map_err(failed)?;
-        if store
-            .git(&["diff", "--cached", "--quiet"], false)
+        store.git(&["add", "--", &folder], true).map_err(failed)?;
+        let staged = store
+            .git(&["diff", "--cached", "--name-only", "--", &folder], true)
             .map_err(failed)?
-            .status
-            .success()
-        {
+            .stdout;
+        let staged = String::from_utf8_lossy(&staged).into_owned();
+        let shards: Vec<&str> = staged
+            .lines()
+            .filter_map(|l| l.rsplit('/').next()?.strip_suffix(".npz"))
+            .collect();
+        if shards.is_empty() {
             return Ok(String::new());
         }
-        let more = if written.len() > 8 { " ..." } else { "" };
+        let more = if shards.len() > 8 { " ..." } else { "" };
         let message = format!(
             "the semantic index ({MODEL}): {} shard(s) - {}{more}",
-            written.len(),
-            written[..written.len().min(8)].join(", ")
+            shards.len(),
+            shards[..shards.len().min(8)].join(", ")
         );
         store
             .git(&["commit", "-q", "-m", &message], true)

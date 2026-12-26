@@ -4,7 +4,9 @@ use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
 
-use super::{canon, canon_files, cli, close_rows, found, money, py_lines, site_tools};
+use super::{
+    archiving, canon, canon_files, cli, close_rows, found, looks_up, money, py_lines, site_tools,
+};
 
 fn words(list: &[&str]) -> Vec<String> {
     list.iter().map(|s| (*s).to_owned()).collect()
@@ -362,4 +364,27 @@ fn the_site_verbs_reach_the_research_crate() {
         (1, true)
     );
     assert_eq!(cli(&words(&["footnote-census", "--bogus"])).code, 2);
+}
+
+// A lookup taken for an archiving call lists the whole archive twice before it answers; an archiving call taken for a lookup leaves its
+// capture out of the search by meaning.
+#[test]
+fn only_the_calls_that_archive_nothing_are_lookups() {
+    for lookup in [
+        &["archive", "find", "--key", "k"][..],
+        &["sources", "lookup"],
+    ] {
+        assert!(looks_up(&words(lookup)), "{lookup:?}");
+        assert_eq!(archiving(&words(lookup), &|| found(&[])), found(&[]));
+    }
+    for archives in [
+        &["archive", "url", "u"][..],
+        &["archive", "backfill"],
+        &["archive", "inbox"],
+        &["sources", "outcome", "u", "opened"],
+        &["reserve"],
+        &["downloads", "ingest"],
+    ] {
+        assert!(!looks_up(&words(archives)), "{archives:?}");
+    }
 }

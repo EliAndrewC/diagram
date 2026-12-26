@@ -8,5 +8,6 @@ Paths are under `src/`.
 | `cli.rs` | the command lines |
 | `corpus.rs`, `text.rs` | what is indexed; how a page is read and cut into passages |
 | `index.rs`, `npz.rs`, `embed.rs` | the index built and committed in the archive; its files; the embedder asked, and how many searches may hold the model at once |
+| `lag.rs` | the archived pages the index lacks: counted in each answer, added as a command archives them |
 | `rank.rs` | similarity, and the order of ties |
 | `search.rs`, `search/measure.rs` | meaning and text searched together; its measures |

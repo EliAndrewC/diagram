@@ -111,6 +111,7 @@ fn a_build_refuses_what_the_python_raised() {
     .contains("stand-in refused"));
     put(&index_dir(&dir).join("ee.npz"), "not a shard");
     assert!(refused(&mut fake).contains("not a zip"));
+    std::fs::remove_file(index_dir(&dir).join("ee.npz")).unwrap();
     std::fs::create_dir_all(dir.join("ee/e2/x.txt")).unwrap();
     assert!(refused(&mut fake).contains("x.txt"));
     put(&w.root.join(q("1234abc.html")), "<p>x</p>");
@@ -179,21 +180,21 @@ fn the_shards_written_are_committed_and_pushed() {
     let store = w.store();
     let mut said = Vec::new();
     let mut say = |l: &str| said.push(l.to_owned());
-    assert_eq!(commit(&store, &[], &mut say).unwrap(), "");
+    assert_eq!(commit(&store, &mut say).unwrap(), "");
     let shards: Vec<String> = (0..9).map(|i| format!("s{i}")).collect();
     for s in &shards {
         put(&index_dir(&store.dir).join(format!("{s}.npz")), s);
     }
-    assert_eq!(commit(&store, &shards, &mut say).unwrap(), "");
+    assert_eq!(commit(&store, &mut say).unwrap(), "");
     assert_eq!(
         subjects(&w)[0],
         "the semantic index (Xenova/bge-m3-int8): 9 shard(s) - s0, s1, s2, s3, s4, s5, s6, s7 ..."
     );
-    // written, but the same bytes as committed: nothing to commit, nothing said
-    assert_eq!(commit(&store, &["s0".to_owned()], &mut say).unwrap(), "");
+    // the same bytes as committed: nothing to commit, nothing said
+    assert_eq!(commit(&store, &mut say).unwrap(), "");
     put(&index_dir(&store.dir).join("t.npz"), "t");
     std::fs::remove_dir_all(&w.remote).unwrap();
-    let why = commit(&store, &["t".to_owned()], &mut say).unwrap();
+    let why = commit(&store, &mut say).unwrap();
     assert!(!why.is_empty());
     assert_eq!(
         said,
@@ -204,9 +205,23 @@ fn the_shards_written_are_committed_and_pushed() {
     );
     // git itself refusing: the working copy gone
     std::fs::remove_dir_all(&store.dir).unwrap();
-    std::fs::create_dir_all(&store.dir).unwrap();
-    assert!(commit(&store, &["t".to_owned()], &mut quiet).is_err());
+    std::fs::create_dir_all(index_dir(&store.dir)).unwrap();
+    assert!(commit(&store, &mut quiet).is_err());
     let mut locked = store.clone();
     locked.home = Path::new("/proc/no/such").to_path_buf();
-    assert!(commit(&locked, &["t".to_owned()], &mut quiet).is_err());
+    assert!(commit(&locked, &mut quiet).is_err());
+}
+
+// Two commands that archive at once: the second writer waits, and a lock that cannot be made is an error and no unguarded write.
+#[test]
+fn a_shard_is_written_under_the_writers_lock() {
+    let w = World::new("sem-lock");
+    let nowhere = Path::new("/proc/no/such/semantic-index/model");
+    assert!(super::writers_lock(nowhere, 0.0).is_err());
+    let out = index_dir(&w.store().dir);
+    let held = super::writers_lock(&out, 0.0).unwrap();
+    let why = super::writers_lock(&out, 0.0).unwrap_err().0;
+    assert!(why.ends_with("semantic-index.lock is held by another build"));
+    drop(held);
+    assert!(super::writers_lock(&out, 0.0).is_ok());
 }

@@ -169,6 +169,20 @@ pub fn read(path: &Path) -> Result<Option<Shard>> {
     Ok(Some(s))
 }
 
+// The paths of the shard at `path` alone, its vectors not decoded.
+//
+// # Errors
+// As [`read`].
+pub fn paths(path: &Path) -> Result<Vec<String>> {
+    let z = std::fs::read(path).map_err(|e| bad(&e.to_string(), path))?;
+    let mut out = Vec::new();
+    for (_, body) in members(&z, path)?.iter().filter(|(n, _)| n == "paths.npy") {
+        let (descr, shape, data) = npy(body, path)?;
+        out = strings(&descr, &shape, data, path)?;
+    }
+    Ok(out)
+}
+
 // numpy's `.npy` file of `descr`, `shape` and `data` (`format.write_array`, version 1.0: the header's keys sorted, room for the first
 // axis to grow to 21 digits, padded to 64 bytes with spaces and a newline).
 fn npy_file(descr: &str, shape: &[usize], data: &[u8]) -> Vec<u8> {
@@ -322,7 +336,14 @@ pub fn write(path: &Path, s: &Shard, when: (u16, u16)) -> Result<()> {
     ];
     let dir = path.parent().unwrap_or(Path::new("."));
     std::fs::create_dir_all(dir).map_err(|e| bad(&e.to_string(), dir))?;
-    std::fs::write(path, zip(&files, when)).map_err(|e| bad(&e.to_string(), path))
+    // renamed into place, so that a search beside the write reads the old shard or the new one, never half of one
+    let part = path.with_extension("part");
+    std::fs::write(&part, zip(&files, when))
+        .and_then(|()| std::fs::rename(&part, path))
+        .map_err(|e| {
+            let _ = std::fs::remove_file(&part);
+            bad(&e.to_string(), path)
+        })
 }
 
 // The half-precision `h` as a float (numpy's `npy_halfbits_to_floatbits`).

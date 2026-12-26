@@ -103,6 +103,13 @@ fn production() -> Reach<'static> {
     }
 }
 
+// `step`, a command that may archive pages, with what it archived then added to the index ([`crate::lag::after`]).
+#[cfg(not(test))]
+#[must_use]
+pub fn archiving(step: &dyn Fn() -> Reply, cwd: &Path) -> Reply {
+    crate::lag::after(step, cwd, &production())
+}
+
 // [`cli`] with what it reaches handed in.
 #[must_use]
 pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
@@ -141,7 +148,7 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
                 "semantic-index: {} shard(s) written",
                 written.len()
             ));
-            match commit(&store, &written, &mut say) {
+            match commit(&store, &mut say) {
                 Ok(why) => reply(String::new(), String::new(), i32::from(!why.is_empty())),
                 Err(e) => reply(String::new(), format!("semantic-index: {e}\n"), 1),
             }
@@ -164,7 +171,10 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
             let dir = (reach.store)(&root, false).dir;
             let mut embed = (reach.embed)(&root, &home);
             let mut out = String::new();
-            let hits = match find(&dir, &p.positional[0], embed.as_mut(), k) {
+            let (note, hits) = crate::lag::beside(&dir, &root, true, || {
+                find(&dir, &p.positional[0], embed.as_mut(), k)
+            });
+            let hits = match hits {
                 Ok(h) => h,
                 Err(e) => return reply(out, format!("semantic-find: {e}\n"), 1),
             };
@@ -174,6 +184,10 @@ pub fn cli_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
                     "semantic-find: no index yet - run `make semantic-index`\n".to_owned(),
                     1,
                 );
+            }
+            match note {
+                Ok(note) => out.push_str(&note),
+                Err(e) => return reply(out, format!("semantic-find: {e}\n"), 1),
             }
             for (sim, rel, s, e) in hits {
                 match preview(&dir, &root, &rel, s, e, 240) {
@@ -308,20 +322,27 @@ pub fn search_with(args: &[String], cwd: &Path, reach: &Reach<'_>) -> Reply {
     }
     let key = p.text("--key", "");
     let mut embed = (reach.embed)(&root, &home);
-    let found = match search(
-        &dir,
-        &root,
-        &home,
-        &questions,
-        &term_sets,
-        embed.as_mut(),
-        key,
-        limits,
-    ) {
+    let (note, found) = crate::lag::beside(&dir, &root, !questions.is_empty(), || {
+        search(
+            &dir,
+            &root,
+            &home,
+            &questions,
+            &term_sets,
+            embed.as_mut(),
+            key,
+            limits,
+        )
+    });
+    let found = match found {
         Ok(f) => f,
         Err(e) => return reply(String::new(), format!("research-search: {e}\n"), 1),
     };
     let mut out = header(&questions, &term_sets, &found, key);
+    match note {
+        Ok(note) => out.push_str(&note),
+        Err(e) => return reply(out, format!("research-search: {e}\n"), 1),
+    }
     let terms = terms_of(&term_sets, &questions);
     match render(&dir, &root, &found.rows, &terms) {
         Ok(lines) => {

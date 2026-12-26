@@ -389,6 +389,40 @@ fn site_tools(verb: &str, rest: &[String], cwd: &Path, tree: &Path) -> Reply {
     })
 }
 
+// The calls of an archiving verb that archive nothing: listing the archive before and after one would only make its answer late.
+const LOOKUPS: [[&str; 2]; 6] = [
+    ["archive", "find"],
+    ["archive", "report"],
+    ["archive", "unheld"],
+    ["sources", "lookup"],
+    ["sources", "mark-filled"],
+    ["sources", "import"],
+];
+
+fn looks_up(args: &[String]) -> bool {
+    LOOKUPS.iter().any(|l| args.len() > 1 && args[..2] == l[..])
+}
+
+// `args`, a verb that may archive pages, run by `step`, what it archived then added to the search by meaning. A new such verb goes
+// through here.
+fn archiving(args: &[String], step: &dyn Fn() -> Reply) -> Reply {
+    if looks_up(args) {
+        return step();
+    }
+    adding(step)
+}
+
+#[cfg(not(test))]
+fn adding(step: &dyn Fn() -> Reply) -> Reply {
+    l7r_gate_semantic::cli::archiving(step, &current_dir())
+}
+
+// A test takes the step alone: the archive of the tree it runs in is the real one, and a session may capture a page meanwhile.
+#[cfg(test)]
+fn adding(step: &dyn Fn() -> Reply) -> Reply {
+    step()
+}
+
 // Every `l7r-gate record <verb>`, sent to the module or the crate that holds it.
 pub fn cli(args: &[String]) -> Reply {
     let rest = args.get(1..).unwrap_or(&[]);
@@ -404,7 +438,9 @@ pub fn cli(args: &[String]) -> Reply {
         Some("fragment-move") => fragment_move::cli(rest),
         Some("agent-census") => agent_census::cli(rest, &crate::measure::home()),
         Some("access-tags") => access_tags::cli(rest, &top_level()),
-        Some("downloads") => downloads::cli(rest, &top_level(), &l7r_gate_archive::cli::inbox_cli),
+        Some("downloads") => archiving(args, &|| {
+            downloads::cli(rest, &top_level(), &l7r_gate_archive::cli::inbox_cli)
+        }),
         Some(verb @ ("edit-route" | "moved-only" | "americanize")) => {
             leaves::cli(verb, rest, &mut std::io::stdin(), &current_dir())
         }
@@ -420,14 +456,14 @@ pub fn cli(args: &[String]) -> Reply {
         Some("style-prepass") => helpers::style_prepass(rest, &current_dir()),
         Some("source-pages") => helpers::source_pages(rest, &current_dir()),
         Some("apply-edits") => apply_edits::cli(rest, &current_dir()),
-        Some("reserve") => reserve::cli(rest, &current_dir()),
-        Some("sources") => sources::cli(rest, &current_dir()),
+        Some("reserve") => archiving(args, &|| reserve::cli(rest, &current_dir())),
+        Some("sources") => archiving(args, &|| sources::cli(rest, &current_dir())),
         Some("attempts") => sources::attempts_cli(rest, &current_dir()),
         Some("modal-bundle") => bundle::modal::cli(rest),
-        Some("archive") => l7r_gate_archive::cli::cli(rest, &current_dir()),
-        Some("uncited") => {
+        Some("archive") => archiving(args, &|| l7r_gate_archive::cli::cli(rest, &current_dir())),
+        Some("uncited") => archiving(args, &|| {
             l7r_gate_uncited::cli::cli(rest, &current_dir(), &reserve::reserve_uncited)
-        }
+        }),
         Some("semantic") => l7r_gate_semantic::cli::cli(rest, &current_dir()),
         Some("search") => l7r_gate_semantic::cli::search_cli(rest, &current_dir()),
         Some(

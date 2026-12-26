@@ -3,13 +3,14 @@
 // nearest it. [`search`] runs both searches in one call, because each finds sources the other misses.
 //
 // [`text`] reads a page and cuts it into passages, [`corpus`] lists the files by shard, [`index`] builds, finds and commits, [`npz`] is a
-// shard's file, [`embed`] gets the vectors from the `l7r-embed` program, [`rank`] orders by similarity, and [`cli`] holds the command
+// shard's file, [`lag`] says what the index lacks and adds what is archived, [`embed`] gets the vectors from the `l7r-embed` program, [`rank`] orders by similarity, and [`cli`] holds the command
 // lines.
 
 pub mod cli;
 pub mod corpus;
 pub mod embed;
 pub mod index;
+pub mod lag;
 pub mod npz;
 pub mod rank;
 pub mod search;

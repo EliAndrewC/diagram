@@ -69,15 +69,9 @@ pub fn record_shard(name: &str) -> Result<String> {
     Ok(format!("record-{:02}", num.div_euclid(RECORD_SHARD)))
 }
 
-// Every file of the corpus, in its order.
-#[expect(
-    clippy::case_sensitive_file_extension_comparisons,
-    reason = "`glob(\"*.html\")` is case-sensitive on POSIX, as the Python ran it"
-)]
-//
-// # Errors
-// A record page's number does not parse.
-pub fn files(archive_dir: &Path, root: &Path) -> Result<Vec<File>> {
+// The archive's texts, in their order.
+#[must_use]
+pub fn archived(archive_dir: &Path) -> Vec<File> {
     let mut out = Vec::new();
     if archive_dir.is_dir() {
         let mut found = Vec::new();
@@ -96,10 +90,30 @@ pub fn files(archive_dir: &Path, root: &Path) -> Result<Vec<File>> {
             });
         }
     }
-    for (name, _) in names(&root.join(QUESTIONS)) {
-        if !name.ends_with(".html") || name.ends_with(".originals.html") {
-            continue;
-        }
+    out
+}
+
+// The record's pages but their originals, by name.
+#[expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "`glob(\"*.html\")` is case-sensitive on POSIX, as the Python ran it"
+)]
+#[must_use]
+pub fn record_pages(root: &Path) -> Vec<String> {
+    names(&root.join(QUESTIONS))
+        .into_iter()
+        .map(|(name, _)| name)
+        .filter(|name| name.ends_with(".html") && !name.ends_with(".originals.html"))
+        .collect()
+}
+
+// Every file of the corpus, in its order.
+//
+// # Errors
+// A record page's number does not parse.
+pub fn files(archive_dir: &Path, root: &Path) -> Result<Vec<File>> {
+    let mut out = archived(archive_dir);
+    for name in record_pages(root) {
         out.push(File {
             shard: record_shard(&name)?,
             rel: format!("{QUESTIONS}/{name}"),

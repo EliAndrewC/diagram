@@ -237,6 +237,28 @@ fn a_search_over_a_built_index_through_the_command_line() {
     }
 }
 
+// Both searches by meaning say what the index lacks; a search by terms alone reads every text, so says nothing.
+#[test]
+fn a_search_says_how_many_archived_pages_the_index_lacks() {
+    let w = World::new("sem-cli-lag");
+    let run = Run {
+        w: &w,
+        said: RefCell::new(Vec::new()),
+        fail: false,
+    };
+    built(&w);
+    let told = "NOT SEARCHED BY MEANING, the index lacks them: 1 of the archive's 5 pages, 0 of the record's 7 - ";
+    let find = ["find", "roofs"];
+    assert!(!run.go(false, &find).0.stdout.contains("NOT SEARCHED"));
+    let late = w.store().dir.join("cd/late/20261225T000000Z/text.txt");
+    crate::testkit::put(&late, "Roofs of bark.");
+    assert!(run.go(false, &find).0.stdout.starts_with(told));
+    let found = run.go(true, &["--q", "roofs"]).0.stdout;
+    assert!(found.lines().nth(1).unwrap().starts_with(told));
+    let found = run.go(true, &["--terms", "bark"]).0.stdout;
+    assert!(!found.contains("NOT SEARCHED"));
+}
+
 // An embedder that fails, a page moved to its notes and a copy gone.
 #[test]
 fn a_search_whose_embedder_fails_or_whose_copy_is_gone() {
