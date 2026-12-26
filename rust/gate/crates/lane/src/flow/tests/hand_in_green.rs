@@ -1,11 +1,11 @@
 // A hand-in confirms the builder's green and tests nothing itself: with none it is refused at once, `staging` where it stood and the
 // tree still held; with one of exactly what the tree holds its work goes on to `staging`. A hand-in that tested would build again, for
-// many minutes, what its builder has tested already.
+// many minutes, what its builder has tested already. The ledger row it writes after that green names a decision, whose list holds it.
 
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::ci::fixtures::git;
+use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::{World, STAGING, WORK};
 
@@ -21,6 +21,16 @@ fn a_hand_in_with_no_green_of_its_work_is_refused_and_one_with_it_goes_to_stagin
         &w.tree.join(WRITER),
         &std::fs::read_to_string(script).unwrap(),
     );
+    // the work adds a decision, its list written as the builder's checks write it, and the decision's own review, traced to T01, names it in
+    // its ledger row
+    put(&w.tree, "docs/process/FLOW_RULE/CLAUDE.md", "the summary\n");
+    put(&w.tree, "docs/process/FLOW_RULE/why.md", "Why.\n");
+    l7r_gate_process_checks::checks::process_idents::regenerate_refs(&w.tree, &["FLOW_RULE"])
+        .unwrap();
+    let pass = serde_json::json!({"date": "2026-12-13", "check": "process-format", "agent": "flow-format",
+        "subject": "Review of FLOW_RULE - feature 900-flow, task T01", "segment": 0, "wall": "5 s",
+        "tokens": "1k in (0k cached) / 0.5k out"});
+    put(&w.common, "check-passes.jsonl", &format!("{pass}\n"));
     let was = w.tip(STAGING);
     let said = w.hand_in();
     assert_eq!(said.code, 2, "{}", said.stdout);
@@ -40,4 +50,10 @@ fn a_hand_in_with_no_green_of_its_work_is_refused_and_one_with_it_goes_to_stagin
     assert_eq!(said.code, 0, "{}", said.stderr);
     let tip = w.tip(STAGING);
     assert_eq!(git(&w.root, &["rev-parse", &format!("{tip}^")]), was);
+    // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
+    let rows = w.ledger_at(&tip);
+    assert!(rows.contains("FLOW_RULE"), "{rows}");
+    let list = format!("{tip}:docs/process/FLOW_RULE/refs.json");
+    let list = git(&w.root, &["show", &list]);
+    assert!(list.contains(l7r_records::ledger::folder::DIR), "{list}");
 }
