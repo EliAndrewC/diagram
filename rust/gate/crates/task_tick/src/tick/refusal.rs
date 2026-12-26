@@ -504,6 +504,9 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
         Some(gated).filter(|h| *h != task && l7r_gate_plan::plan::replaces_plan_review(dir, h))
     };
     let procedure = closing.is_some();
+    // a hand-in's tree holds its work alone, and under ten code lines it owes no answers and no part A; a tick by hand has no such tree
+    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
+    let small = !procedure && ask.changed.is_some() && l7r_gate_plan::plan::small_change(root);
     // PLAN_REVIEW_OK opens it as it opens any row the gate holds, and is recorded
     // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
     let (permitted, message) = if procedure {
@@ -532,14 +535,7 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     } else {
         String::new()
     };
-    let mut sections = task_sections(&plan_text);
-    // a hand-in's tree holds its work alone, and a small change owes no part A and the aims at most; a tick by hand has no such tree
-    // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
-    let small = !procedure && ask.changed.is_some() && {
-        let planned = sections.get(gated).map_or("", String::as_str);
-        l7r_gate_plan::plan::small_change(root, planned)
-    };
-    let section = sections.remove(task);
+    let section = task_sections(&plan_text).remove(task);
     let mut whys: Vec<String> = (!permitted)
         .then(|| strip(&message).to_owned())
         .into_iter()

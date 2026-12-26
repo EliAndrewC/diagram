@@ -12,7 +12,8 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::{commit_lines, reviewed_from, tree_lines};
+use l7r_gate_plan::plan::{commit_lines, tree_lines};
+use l7r_lane_facts::knobs;
 
 const LINE: &str = "**Small change.**";
 
@@ -32,7 +33,8 @@ pub(super) fn blocked(spec_dir: &Path, task: &str, section: &str, then: &str) ->
 
 // The refusal of a change of `lines` code lines, or None: `lines` is None where git gave no diff.
 fn over(root: &Path, task: &str, lines: Option<usize>, then: &str) -> Option<String> {
-    let most = reviewed_from(root);
+    // a record that does not read is a limit of none: every change is reviewed
+    let most = knobs::common_of(root).map_or(0, |c| knobs::count(&c, knobs::SMALL_CHANGE_LINES, 0));
     let Some(lines) = lines else {
         return Some(format!("{task}'s section says small change, but git gave no diff to count its lines in - run the same command again, or {}", review(then)));
     };

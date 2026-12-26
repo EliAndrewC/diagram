@@ -35,13 +35,6 @@ static NAMES: LazyLock<Regex> = LazyLock::new(|| {
 });
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(?:yes|no)\b"));
 const UNSETTLED: &str = "not settled";
-// The aims' answers as one paragraph, to the blank line or the heading after it, for a section that says small change.
-static AIMS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?m)^\*\*Aims\.\*\*[ \t]+([^\n]*(?:\n[^\n#][^\n]*)*)"));
-
-// How many questions the aim's list holds, each answered by its number in the paragraph.
-// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
-const AIM_QUESTIONS: usize = 3;
 
 // The places of a list's block, by the words that open each.
 const PLACES: [&str; 4] = [ANSWER, AFTER, TRIAL, COST];
@@ -315,56 +308,19 @@ pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option
     }
     let when = if done { "" } else { " due before the work" };
     let bound = super::super::small::UNDER;
-    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one whose section says small change its three aims alone: make it first, then ask again", whys.join("; "), an_answer()))
+    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them: make it first, then ask again", whys.join("; "), an_answer()))
 }
 
-// What a small change (`small.rs`) still owes of `task`'s questions, or None. Where its section says small change no plan review rules on
-// its three aims, so the builder answers them, in one `**Aims.**` paragraph or in the list; no other list is asked, since nobody would read
-// it. A task built inside another's section answers in its own list there, the paragraph being of the host's.
+// What a change under ten code lines still owes of `task`'s questions, or None. The plan review rules on its three aims, so where its
+// section says small change and no review will read it, the builder answers them; no other list is asked.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
 #[must_use]
 pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option<String> {
-    let own = task_sections(&once::text(&dir.join("plan.md"))).remove(task);
-    let said = own.filter(|s| host.is_none() && super::super::checklist::says_small_change(s));
-    let whys = match said.as_deref().and_then(paragraph) {
-        Some(said) => aims_faults(said),
-        None => unanswered(dir, task, host, done, Some(AIM.of)),
-    };
+    let whys = unanswered(dir, task, host, done, Some(AIM.of));
     if whys.is_empty() {
         return None;
     }
-    Some(format!("{task}'s section says small change, so no plan review rules on its three aims and its builder answers them - {}. One paragraph does, `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`, in place of every question list. {}", whys.join("; "), an_answer()))
-}
-
-// The `**Aims.**` paragraph of `section`, or None.
-fn paragraph(section: &str) -> Option<&str> {
-    let found = AIMS.captures(section).ok().flatten()?;
-    found.get(1).map(|m| m.as_str())
-}
-
-// What is wrong with the aims' paragraph `said`: a question whose `(<n>)` is not there or has no words after it, or nothing named in the
-// whole of it that can be looked up.
-fn aims_faults(said: &str) -> Vec<String> {
-    let mut parts = vec![""; AIM_QUESTIONS];
-    for (n, part) in parts.iter_mut().enumerate() {
-        let after = said.split_once(&format!("({})", n + 1));
-        let rest = after.map_or("", |(_, rest)| rest);
-        let next = rest.find(&format!("({})", n + 2)).unwrap_or(rest.len());
-        *part = rest[..next].trim();
-    }
-    let open: Vec<String> = (1..)
-        .zip(&parts)
-        .filter(|(_, p)| p.is_empty() || p.starts_with('<'))
-        .map(|(n, _)| format!("({n})"))
-        .collect();
-    if !open.is_empty() {
-        return vec![format!(
-            "its `**Aims.**` paragraph does not answer {}",
-            open.join(", ")
-        )];
-    }
-    let why = fault(said).map(|why| format!("its `**Aims.**` paragraph {why}"));
-    why.into_iter().collect()
+    Some(format!("{task}'s section says small change, so no plan review rules on its three aims and its builder answers them - {}. {}", whys.join("; "), an_answer()))
 }
 
 // How an answer is written, said after what is missing.

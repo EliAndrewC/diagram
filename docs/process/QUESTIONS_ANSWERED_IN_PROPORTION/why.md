@@ -12,9 +12,7 @@ item ticked without a thought, which makes the list useless, or one item setting
 - `unsettled_is_said`: without it, someone with no settled answer could only guess or start the costly review.
 - `small_change_asked_none`: a reviewer reads nine lines whole, so most of what the answers would tell stands in the diff, and the
   reviewer rules on the aim itself. What the answers cost a builder was never timed; 5 minutes a change is a GUESS.
-  From ten lines on, a change with no review is asked no more, since an answer is written for a reviewer to judge.
-- `aims_answered_unreviewed`: the GM asked for the three aims of every task, and with no review nobody else would ask them. Its limit: the
-  tool sees that each is answered, and nobody judges whether the answer is right.
+- `aims_answered_unreviewed`: the GM asked for the three aims of every task, and with no review nobody else would ask them.
 - `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways for
   a hook and a count are the session's choice, on points the GM left to it; the one for a check follows the hook's, with question 5
   added because a check that passes for the wrong reason looks just like one that works. No measurement chose any of them. What makes

@@ -11,10 +11,6 @@
     },
     {
       "file": "docs/instructions/builder/fix.md",
-      "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed -->"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
       "citation": "<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->"
     },
     {
@@ -139,10 +135,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
-      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
@@ -152,10 +144,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/small.rs",
-      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
@@ -322,10 +310,6 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
-      "name": "S1912"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "495 T43"
     },
     {
@@ -461,10 +445,6 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
-    },
-    {
-      "file": "docs/instructions/builder/fix.md",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
       "file": "docs/instructions/builder/fix.md",
@@ -669,10 +649,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/small.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/small/tests.rs",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/small/tests.rs",

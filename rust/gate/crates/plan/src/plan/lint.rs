@@ -858,7 +858,7 @@ pub(super) fn plan_refusal(
     excused: &dyn Fn(&str) -> bool,
     decides: &dyn Fn(&str) -> bool,
 ) -> String {
-    let small = super::small::tasks(&l7r_records::features::lookup::place_of(spec_dir).0, plan);
+    let small = super::small::tasks(&l7r_records::features::lookup::place_of(spec_dir).0);
     let mut found = Vec::new();
     for (body, offset) in bodies {
         let mut own = findings(spec_dir, body);

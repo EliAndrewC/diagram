@@ -289,7 +289,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     let top = l7r_records::features::lookup::place_of(&dir).0;
     // Every finding and the approach gate's refusal go in one report, so that one round of edits can answer them all.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
-    let small = small::held(&top, &section);
+    let small = small::held(&top);
     let mut found = lint::decide_findings(&dir, &section, &members);
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled`
     if small.is_some() {
@@ -641,7 +641,7 @@ pub fn approach_refusal(
 }
 
 // What the tick asks of a change's size: whether its hand-in is a small change, and the code lines of a tree's work and of one commit.
-pub use small::{commit_lines, reviewed_from, small_change, tree_lines};
+pub use small::{commit_lines, small_change, tree_lines};
 
 // The plan's finished sections moved to plan-done.md; the task ids moved.
 #[must_use]
