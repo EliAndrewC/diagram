@@ -232,6 +232,7 @@ pub fn text(batch: &str, shown: &[Shown], criteria: &str) -> String {
     }
     out.push_str("Classify every finding, one line each, exactly so:\n\n");
     let _ = writeln!(out, "    {FINDING}<commit, 7 or more hex> | <class> | dependent: yes|no | occurred: yes|no | <what is wrong and the fix>\n");
+    out.push_str(l7r_gate_core::change_kind::DOMAIN_ASKED);
     out.push_str("The class, one of:\n");
     for c in Class::ALL {
         let _ = writeln!(out, "- `{}`: {}", c.word(), c.means());

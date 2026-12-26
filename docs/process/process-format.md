@@ -33,7 +33,8 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   scenario 4).
 - `rule_names` (checked): the card's rules are list lines `` - `<name>`: ``, the name lowercase letters, digits and underscores
   opening with a letter, unique within the decision, none lettered; outside the directory a rule is `<IDENT>.<rule>`, inside it
-  bare, and each `<IDENT>.<rule>` names a rule of the card (US6 scenarios 5 to 7).
+  bare, and each `<IDENT>.<rule>` names a rule of the card (US6 scenarios 5 to 7),
+  save in `claims-index.json`, whose rows are recorded verdicts and keep the name they judged.
 - `no_clone_words` (checked): no "clone" in the card, in `why.md`, in `measurements/CLAUDE.md`, or in `history.md`'s Taken and
   Reopens bullets; a Weighed or Rejected bullet or a run's line keeps its date's term (US6 scenario 8, US7 scenario 5).
 - `escapes_backticked` (checked): an escape token, `[A-Z][A-Z0-9_]*_OK`, is written in backticks as the literal the guard matches

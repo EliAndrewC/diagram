@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.wrong_outcome -->"
     },
     {
+      "file": "docs/process/tooling-checklist.md",
+      "citation": "<!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->"
+    },
+    {
       "file": "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
       "citation": "// PROCESS: DEFECT_IS_WRONG_OUTCOME.outside_note_filed"
     }
@@ -43,6 +47,7 @@
     "docs/process/approach-checklist.md",
     "docs/process/feature-work/part-2.md",
     "docs/process/question-lists/maps.md",
+    "docs/process/tooling-checklist.md",
     "research/editing-the-record.md",
     "rust/gate/crates/owed/src/record/owed/answers/cli.rs",
     "rust/gate/crates/owed/src/record/owed/tests/noted.rs"
@@ -51,6 +56,10 @@
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/CLAUDE.md",
       "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/CLAUDE.md",
+      "name": "docs/process/tooling-checklist.md"
     },
     {
       "file": "docs/process/DEFECT_IS_WRONG_OUTCOME/criteria.md",
@@ -149,6 +158,10 @@
     {
       "file": "docs/process/feature-work/part-2.md",
       "rule": "DEFECT_IS_WRONG_OUTCOME.wrong_outcome"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "DEFECT_IS_WRONG_OUTCOME.effect_named"
     },
     {
       "file": "research/editing-the-record.md",

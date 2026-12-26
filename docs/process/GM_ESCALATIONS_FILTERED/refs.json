@@ -390,6 +390,7 @@
     "docs/process/process-decisions/part-1.md",
     "docs/process/reviewer-notes/part-21.md",
     "docs/process/reviews/escalation-check-promise.md",
+    "docs/process/tooling-checklist.md",
     "docs/records/measurements/2026-12-07/481-t02-count/groups.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/paths.tsv",
     "docs/records/measurements/2026-12-08/484-t01-inventory/per-file.tsv",
@@ -935,6 +936,10 @@
     {
       "file": "docs/process/reviews/escalation-check-promise.md",
       "rule": "GM_ESCALATIONS_FILTERED.standing_change_ruled"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
       "file": "docs/records/measurements/2026-12-25/494-t15-hook-output-cost/rewrites.txt",

@@ -139,6 +139,10 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "docs/process/claims-index.json"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S156"
     },
     {
@@ -220,6 +224,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "528 T13"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "529 T02"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",

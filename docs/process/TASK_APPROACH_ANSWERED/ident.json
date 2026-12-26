@@ -9,13 +9,16 @@
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/approach.rs, asked by make tick, make decide and make plan-delta"},
     {"kind": "tool", "what": "rust/gate/crates/task_tick/src/set_down.rs refuses make set-down while a part B waits on a ruling"},
+    {"kind": "tool", "what": "rust/gate/crates/core/src/change_kind.rs gives a carried finding its domain"},
     {"kind": "checklist", "what": "docs/process/approach-checklist.md"},
+    {"kind": "checklist", "what": "docs/process/tooling-checklist.md"},
     {"kind": "checklist", "what": "docs/process/map-work-checklist.md"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "what triggers owed, what was written and what was withdrawn, counted by the commands in a run's commands.txt"}
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/core/src/change_kind/tests.rs::a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept", "why": "how a task's line and its tag are found; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::the_checklist_s_items_are_read_by_part", "why": "how the checklist and a stamp are parsed, which the rules stand on; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::part_a_holds_the_constant_the_arithmetic_and_the_before_any_fix_items", "why": "which questions the checklist holds; the card names the file, not its items"},
     {"tests": "rust/gate/crates/plan/src/plan/approach/tests.rs::a_part_named_otherwise_is_shown_as_it_is", "why": "the wording of a part no trigger owes; no rule of this card"},
@@ -29,7 +32,6 @@
     {"tests": "rust/gate/crates/task_tick/src/tick/tests.rs", "why": "the tick's other refusals, its archive and its closing; no rule of this card"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs", "why": "the tick's other refusals, its archive and its closing; no rule of this card"},
     {"tests": "rust/gate/crates/plan/src/plan/template.rs", "why": "which text is an unfilled stub; what a section asks is asserted by the test that names it"},
-    {"tests": "rust/gate/crates/task_add/src/task_add/tests/kind.rs", "why": "the kind tag every filing carries; what the section asks is asserted by the test that names it"},
     {"tests": "rust/gate/crates/task_add/src/task_add/tests/own_file.rs", "why": "a task filed as a file of its own; what the section asks is asserted by the test that names it"},
     {"tests": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs", "why": "the tick's other refusals; no rule of this card"}
   ]

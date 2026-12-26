@@ -822,6 +822,7 @@
     "docs/process/process-decisions/part-11.md",
     "docs/process/process-decisions/part-6.md",
     "docs/process/question-lists/slow-run.md",
+    "docs/process/tooling-checklist.md",
     "docs/records/measurements/2026-12-15/citation-trials/COORDINATOR_KEPT_AWAKE.md",
     "docs/records/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",
@@ -1334,11 +1335,27 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "S153"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
       "name": "S1509"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
       "name": "S1532"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "468 T129"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "477 T486"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "477 T546"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
@@ -1363,6 +1380,18 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
       "name": "501 T07"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "524 T13"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "526 T20"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/05.md",
+      "name": "529 T02"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/06.md",
@@ -1909,6 +1938,10 @@
     {
       "file": "docs/process/question-lists/slow-run.md",
       "rule": "COORDINATOR_KEPT_AWAKE.slow_run_answered"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
       "file": "docs/records/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",

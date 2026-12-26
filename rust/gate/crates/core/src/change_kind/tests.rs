@@ -46,7 +46,9 @@ fn a_feature_s_lines_are_read_from_every_tasks_file_the_tagged_one_kept() {
     assert!(super::lines(root, "999").is_empty());
 }
 
-// A carried finding: a local fix in the domain of the first task it names whose line is tagged, else the tooling's.
+// A carried finding: a local fix in the domain of the first task it names whose line is tagged, then of its change's tasks, its files and
+// its reviewer's word; none where nothing says it. Would catch a default come back.
+// Asserts TASK_APPROACH_ANSWERED.finding_takes_domain.
 #[test]
 fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
     use crate::ci::fixtures::{put, scratch};
@@ -62,9 +64,12 @@ fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
         "specs/open/standalone-tasks/S2.md",
         "---\nid: S2\ntitle: alone\ntype: Lane\nkind: speed/map\n---\n",
     );
-    let carried = |title: &str| super::carried(root, title).written();
+    let from = |title: &str, parents: &[String]| {
+        super::carried(root, title, parents).map_or("none".to_owned(), |t| t.written())
+    };
+    let carried = |title: &str| from(title, &[]);
     assert_eq!(carried("a slip (edge, on abc, S2; lane-9)"), "local/map");
-    assert_eq!(carried("a slip (S3)"), "local/tooling");
+    assert_eq!(carried("a slip (S3)"), "none");
     assert_eq!(
         carried("a slip (edge, on abc, 477 T5; lane-9)"),
         "local/map"
@@ -73,10 +78,28 @@ fn a_carried_finding_is_a_local_fix_in_the_domain_of_the_change_it_names() {
         carried("a slip (477 T4, 477 T6: then 477 T05)"),
         "local/map"
     );
-    assert_eq!(carried("a slip (477 T4)"), "local/tooling");
+    assert_eq!(carried("a slip (477 T4)"), "none");
+    assert_eq!(carried("a slip (477 T99, 4770 T5, 477 Tx, 477 T)"), "none");
+    assert_eq!(carried("a slip"), "none");
+    // the change's own tasks, then the files, then the reviewer's word; files of both domains settle nothing
+    let parents = ["477 T4".to_owned(), "477 T5".to_owned()];
+    assert_eq!(from("a slip in rust/gate/src/a.rs", &parents), "local/map");
     assert_eq!(
-        carried("a slip (477 T99, 4770 T5, 477 Tx, 477 T)"),
+        carried("a slip in `./rust/gate/src/a.rs`:4"),
         "local/tooling"
     );
-    assert_eq!(carried("a slip"), "local/tooling");
+    assert_eq!(
+        carried("(rust/phases/src/a.rs) [domain: tooling]"),
+        "local/map"
+    );
+    let both = "rust/phases/src/a.rs beside docs/process/x.md";
+    assert_eq!(carried(both), "none");
+    assert_eq!(
+        carried(&format!("{both} [domain: Tooling]")),
+        "local/tooling"
+    );
+    assert_eq!(carried("a slip [domain: map]"), "local/map");
+    for odd in ["a slip [domain: engine]", "a slip [domain: map"] {
+        assert_eq!(carried(odd), "none");
+    }
 }

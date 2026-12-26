@@ -1,0 +1,134 @@
+# The tooling checklist (2026-12-26)
+<!-- PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain -->
+
+Load this file when: starting a task tagged `[kind: <kind>/tooling]`, whose plan section answers part A, and whose file carries the
+questions on a process change.
+
+**Tooling** here is our whole software factory: the process and its rules, and the tools, hooks, checks, lane, builders and reviews that
+carry it out. Work on the maps themselves, on the engine that draws them or on the research behind them answers the
+[map checklist](approach-checklist.md). Neither is a default: the domain in a task's `KIND=<kind>/<domain>` picks one, and a task that
+names no domain is refused. A fix made by hand, with no plan section, answers [hand-edit-checklist.md](hand-edit-checklist.md).
+
+The [question lists](question-lists/CLAUDE.md) of the task's own types ask the rest. Nothing here is asked again after a failure: tooling
+work owes no part B. The habits in part C of the map checklist hold for tooling work too.
+
+## A. At task start (the Approach block)
+<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->
+
+Answer each in the task's plan section, under its number. One line is enough where one line is true. The numbers are those of the same
+questions in the map checklist.
+
+1. **The goal, in the world.** What will be so when this is done, and for whom?
+3. **Where each comes from - checked, not remembered.** List each rule, threshold and limit the work is held to, and its source: **G**, a
+   ruling of the GM's, quoted and dated; **R**, a page of the research record; **O**, ours: a measurement, or a convenience. Find it before
+   answering. An **O** is a knob to move, never a target to defend. What only came of how the code was written is **O** too, and no reason
+   is thought up for it.
+9. **Done, measured.** What shows it done: the test that is red now, or the figure, beside what it is today. One goal: a second one found
+   on the way is a task of its own.
+12. **Before any fix.** What is actually wrong: the finding, the check or the tool this puts right? If nothing, it is not a defect
+   (`docs/process/feature-work/part-2.md`): a claim the code does not literally match, where the behavior is fine, is mended by restating
+   the claim.
+   <!-- PROCESS: DEFECT_IS_WRONG_OUTCOME.effect_named -->
+
+# The questions on a process change
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked -->
+
+**On trial.** `make task-add` writes these six into every tooling task's file, and `make plan-section` prints what settles each. Until 529
+T05 no tool refuses work that leaves them unanswered.
+
+A **process change** is any change to how our process behaves or what it asks: a rule, hook, check, tool, lane step, checklist or reviewer,
+a new setting, or what a setting does. A new value for a setting is none, nor is a file split, nor a bug that bears on no rule.
+
+The questions are answered before the work is built, as [answering.md](question-lists/answering.md) says. Where a type's list asks the same
+thing, one answer serves both: write it once and name it in the other (`as question 3 of the Hook list`).
+
+| # | The question | Any work |
+|---|---|---|
+| 1 | Which rule does this serve, change or add? | yes |
+| 2 | Is this a further attempt at something tried before? | yes |
+| 3 | Why was each earlier attempt not enough, and what in this work mends that? | yes |
+| 4 | Which three figures will show how it went? | yes |
+| 5 | Could the first figure look good while what was complained of goes on? | yes |
+| 6 | Which of the figures, if missed, would mean damage that goes on? | yes |
+
+## 1. Which rule does this serve, change or add?
+
+- **SETTLED BY**: the `rule` field of the task's file, written `serves`, `changes` or `adds` with `<IDENT>.<rule>`, and the rule's line on
+  its card, read now. Work that is no process change answers "no rule: " with a clause saying why, and leaves the other five.
+- **DEEPER WHEN**: no rule on a card fits, or two do. Then work `docs/process/placement-checklist.md`, and name an existing decision for a new rule
+  before a new decision. Where the work serves several, name each, the one its figures judge first.
+
+## 2. Is this a further attempt at something tried before?
+
+- **SETTLED BY**: `make rule-history RULE=<IDENT>.<rule> FILES="<the files the work touches>"`: the entries under TO READ FIRST opened, and each
+  that tried to mend the same trouble named by its task or date. None is an answer, with the command that showed it.
+- **DEEPER WHEN**: an entry's `Reopens` case has come true, which makes this a further attempt; or someone has complained of this trouble before
+  and the command shows no attempt. Then search the histories (`docs/process/*/history*`) in the words of the complaint. An attempt still being built,
+  or landed less than an hour ago, is named with why this work does not wait for it.
+
+## 3. Why was each earlier attempt not enough, and what in this work mends that?
+
+- **SETTLED BY**: for the latest attempt, and each earlier one whose reason differs, one reason in these words, with what shows it: a plain bug;
+  the rule was too loose; nothing enforced the rule; the wrong checklist was used; a question was missing; a reviewer did not see it; or
+  `other: ` with your own. Beside each, what this work brings against it, from the table in `docs/process/tooling-checklist.md`. A first attempt says so.
+- **DEEPER WHEN**: the history does not say why it fell short. Then write "not recorded" and what the code or the logs show. Only an open task
+  that mends the whole reason, and was open before this work and not filed by it, may stand in place of mending it here: name it.
+
+### What mends each reason
+
+| why it was not enough | what the same work brings |
+|---|---|
+| a plain bug | the test that would have caught it, and no more |
+| the rule was too loose | the rule reworded on its card, so that the case is plainly inside it |
+| nothing enforced the rule | something that does: a tool first, a checklist question or a reviewer's criterion where no tool can |
+| the wrong checklist was used | what let it be picked, mended |
+| a question was missing | the question, added to the list that should have asked it |
+| a reviewer did not see it | the criterion or the bundle that would have shown it |
+
+The entry the work writes in the rule's `history.md` says it in fixed words, so that a tool can count them. Its `Weighed` bullet opens:
+"a further attempt after <tasks>, not enough because <reason>".
+
+## 4. Which three figures will show how it went?
+
+- **SETTLED BY**: one figure that shows it works, one that shows it broke nothing else, and a count that shows it was used at all. Each with the
+  command that prints it, its value today, and the line it must stay on the right side of.
+- **DEEPER WHEN**: no command prints it. Then say so, and who reads it and how; or build the command where that is small. A change that owes an
+  audit entry writes its figures once, and the other place points to them.
+
+## 5. Could the first figure look good while what was complained of goes on?
+
+- **SETTLED BY**: the trouble in the words it was complained of, and one way it could go on with the figure unmoved. If there is one, take another
+  figure, or count beside it what it cannot see.
+- **DEEPER WHEN**: the work itself changes what the figure counts, leaves something out of it, or allows some form of the trouble. Then try that
+  form: does the figure show it?
+
+## 6. Which of the figures, if missed, would mean damage that goes on?
+
+- **SETTLED BY**: for each of the three, "ongoing damage", with what would be lost each hour, or "a minor miss". The mark settles how soon a miss
+  is worked on.
+- **DEEPER WHEN**: work could be lost or stopped with no figure of the three showing it. Then the figure that shows it broke nothing else is the
+  wrong one: take one that would.
+
+# The worked example: S1509
+<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice -->
+
+On 2026-12-25 the GM wrote "I'm still seeing some chattiness in the terminal also". S1509 was built that day. It had the runner take
+some steps that used to wake the session, and told the session to end a turn that had nothing to say with no text, "or a lone `.` where the
+harness needs some". The GM was then shown a message of one period: "I hope that the solution to our chattiness is not one-character
+messages, because that is just the worst of both worlds". The questions did not exist yet. The first column is what its plan section did
+say on each point.
+
+| # | What it answered at first | What it should have answered |
+|---|---|---|
+| 1 | Four rules changed or added, in no order; `COORDINATOR_KEPT_AWAKE.woken_only_to_act` among them. | changes `COORDINATOR_KEPT_AWAKE.woken_only_to_act`, first, since a wake that asks nothing is the trouble; then `GM_ESCALATIONS_FILTERED.unasked_turn_quiet`. |
+| 2 | After S153. | A further attempt. `make rule-history` shows 468 T129, 477 T486 and 477 T546 (2026-12-03 to 12-15), an entry of 2026-12-24 in no task, and 526 T20, 524 T13 and S153, all three of 2026-12-25. |
+| 3 | S153's line "leaves it to the session to be silent"; so its words were changed to say how such a turn ends. | 468 T129 to 526 T20: the rule was too loose, holding for one kind of line after another. 524 T13: nothing enforced the rule, since it only counts turns. S153: the rule was too loose. The cause under them all is **the needless wake**: of the 585 builders' ends its search read, 32 at most named a step the runner could take, and S1532 then found a command's end behind 144 of that day's 371 turns. Mend that first; how a turn ends matters less when it is not opened. |
+| 4 | Lines a turn the GM did not start, by `make session-turns`, fewer in the week after than in the week before (1.6 to 2.2). Nothing on what it might break, or on use. | Works: turns the GM did not start and that had nothing to tell, by what woke them. Broke nothing: an ask the session never heard of, wanted none, read from the lane's log. Used: steps the runner took at a builder's end. |
+| 5 | Not asked. A text with no letter or digit was left out of the count. | Yes. The lone `.` is a message to the GM, and the count passes over it: **the figure cannot see its own failure**. Count each turn that ends with nothing to tell, with no text, a lone mark or a stock line. And try the belief it rests on: does the harness need text at all? |
+| 6 | Not asked. | An ask that was lost is ongoing damage. The others are minor. |
+
+What followed: S1532, the same day, took the period out, counted the turns it had hidden, and had a hook keep a filing's end from waking the
+session. It was not enough either: S1588 came after it. The tries stand in the histories of `COORDINATOR_KEPT_AWAKE` and `GM_ESCALATIONS_FILTERED`.
+
+A second example, answered before it was built, is in S1530's file (`specs/closed/standalone-tasks/S1530.md`, "The questions feature 529 has
+asked of every process change"): a question to the GM that was named once and then forgotten.

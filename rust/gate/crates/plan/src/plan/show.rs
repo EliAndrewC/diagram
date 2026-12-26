@@ -343,7 +343,7 @@ pub(super) fn show(dir: &Path, words: &str, cite: bool) -> String {
                 out += &stub_lines(dir, task);
                 // and its question lists, which the builder answers whatever its section says
                 for (_, block, _) in blocks(&text) {
-                    if super::questions::held(&block) {
+                    if super::questions::holds_any(&block) {
                         out += &section(&format!("{task} ({file})"), &block, &mut printed);
                     }
                 }

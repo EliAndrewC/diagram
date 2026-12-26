@@ -101,7 +101,7 @@ pub const DOMAINS: [(&str, &[&str]); 2] = [
 ];
 
 // The form a refusal names.
-pub const FORM: &str = "KIND=<kind>/<domain>, the kind one of structural (changes a rule many parts rely on), mechanism (a new tool, check or record), local (a local fix), speed (the same outcome, faster) or docs (a measurement, a record or docs), the domain tooling or map (the map engine) - e.g. KIND=local/tooling";
+pub const FORM: &str = "KIND=<kind>/<domain>, the kind one of structural (changes a rule many parts rely on), mechanism (a new tool, check or record), local (a local fix), speed (the same outcome, faster) or docs (a measurement, a record or docs), the domain tooling (docs/process/tooling-checklist.md) or map (the map engine: docs/process/approach-checklist.md), which picks the checklist with no default - e.g. KIND=local/tooling";
 
 // A line's kind and domain, as written.
 #[derive(Debug, Clone, Copy, PartialEq)]

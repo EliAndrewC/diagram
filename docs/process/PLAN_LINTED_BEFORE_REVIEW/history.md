@@ -204,7 +204,7 @@
 
 - **Weighed**: item 6 asked by this lint of every block, against by the approach gate of the work that owes it.
 - **Taken**: `red_exit_routed` reads an item 6 where one is written. Tooling work is no longer asked the item
-  (`TASK_APPROACH_ANSWERED.tooling_asked_less`).
+  (`TASK_APPROACH_ANSWERED.checklist_by_domain`).
 - **Reopens**: a tooling task set down on its author's own word that it cannot be done.
 
 ## 2026-12-25: a small change's figures owe no label (S1839)

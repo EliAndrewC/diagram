@@ -120,6 +120,28 @@ fn a_reference_to_no_rule_of_its_decision_is_refused_a_process_line_s_too() {
     assert!(out.stderr.contains("2 problem(s)"), "{}", out.stderr);
 }
 
+// Would catch: a rule renamed held on the verdict recorded under its old name, which only a claims round writes again; and the citation
+// itself, under the old name, let through with it.
+#[test]
+fn a_recorded_verdict_naming_a_rule_since_renamed_is_not_refused_and_the_citation_is() {
+    let root = repo("pi-rules-verdict");
+    card(&root, CARD);
+    let old = "PROCESS: NEW_RULE.gone_rule";
+    put(
+        &root,
+        super::super::rules::VERDICTS,
+        &format!("{{\n \"claim\": \"// {old}\"\n}}\n"),
+    );
+    put(&root, "docs/elsewhere.md", &format!("<!-- {old} -->\n"));
+    refs(&root);
+    let out = run(&root, &[]);
+    refused(
+        &out,
+        "docs/elsewhere.md:1 names NEW_RULE.gone_rule, no rule of NEW_RULE",
+    );
+    assert!(!out.stderr.contains("claims-index.json"), "{}", out.stderr);
+}
+
 #[test]
 fn the_full_form_inside_its_own_files_is_refused_refs_json_aside() {
     let root = repo("pi-rules-own");

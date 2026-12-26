@@ -8,7 +8,7 @@ publish = false
 # What the tests read of the tree at run time (500 T42): the close-out workflow, each of whose filings `tests/close_out_filings.rs` takes
 # through this crate's checks. And the question lists a filing attaches (S1089). A change there runs it again.
 [package.metadata.l7r]
-reads = [".claude/workflows/close-out.js", "docs/process/question-lists/"]
+reads = [".claude/workflows/close-out.js", "docs/process/question-lists/", "docs/process/tooling-checklist.md"]
 
 [dependencies]
 fancy-regex = { workspace = true }

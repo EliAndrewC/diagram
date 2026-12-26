@@ -27,3 +27,14 @@ one such step and no more: a second reaches entries that have nothing to do with
 which are enough to choose what to read, and says of each why it is there. It judges nothing: whether an entry's `Reopens` case has come
 true is for the reader. The plan's reviewer is that reader, so the earlier attempts are put in the review's bundle, once a
 review, and only for a rule the work changes or adds: work that serves a rule as it stands decides nothing about it.
+
+`block_asked` goes by the domain and not by a task's types, since a process change can be of any type. It is written into the file, for a
+list nobody attached was the reason "Have we tried this before?" went unasked: it stood on the hooks' list and in no task. It is on
+trial because questions too strict would call first attempts repeats, and ones too loose would let repeats by: they are put to
+past cases first. Until then the reviewer is not told to judge them, for an unanswered one would then be blocked after all.
+
+`hand_fix_asked_too`: repeats are as often made in haste by hand. The scripts that ask for a hand fix's answers are the coordinating
+session's own, outside the repository, and count the first nine, until they have a command to ask by.
+
+`example_shown_twice`: a good answer alone would not show how an honest first answer goes wrong. The case shown named its figure and its earlier
+attempt, and still missed the cause and a figure that could not see its own failure.

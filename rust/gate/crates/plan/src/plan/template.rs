@@ -42,17 +42,17 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 **Decided by a measurement?** <no - or what was decided (adopted, declined, or left for more data) and the entry that records it, in docs/process/process-decisions.md or docs/process/audits/<slug>.md, naming each results file the task saved under docs/records/measurements/ (the push refuses one no entry names, 451 T320)>
 "#);
 
-// What stands in place of [`TEMPLATE`]'s numbered items in a tooling task's section: the questions the checklist marks `(tooling too)`,
-// under their own numbers.
+// What stands in place of [`TEMPLATE`]'s numbered items in a tooling task's section: part A of the tooling checklist
+// (`docs/process/tooling-checklist.md`), under its own numbers, a test of [`super::approach`] holding the two equal.
 const TOOLING_ITEMS: &str = "1. **The goal, in the world.** <what will be so when this is done, and for whom>
 3. **Where each comes from.** <each constraint it holds to, and its source - G: the GM's words; R: a page; O: a measurement, or ours to move>
 9. **Done, measured.** <the measurement that says it is done>
 12. **Before any fix.** <what is actually wrong: the finding, check or tool it puts right; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
 ";
 
-// The section `make task-add` writes for a task whose line is `line`: a tooling task's asks what [`TOOLING_ITEMS`] holds, any other's all
-// twelve.
-// PROCESS: `TASK_APPROACH_ANSWERED.tooling_asked_less`
+// The section `make task-add` writes for a task whose line is `line`: a tooling task's asks what [`TOOLING_ITEMS`] holds, a map task's all
+// twelve. One that names no domain is refused before it is written (`task_add`'s `kind.rs`).
+// PROCESS: `TASK_APPROACH_ANSWERED.checklist_by_domain`
 #[must_use]
 pub fn section_for(line: &str) -> String {
     if super::tooling_line(line) {
@@ -390,7 +390,7 @@ mod tests {
 
     // A tooling task is asked four questions and a map or untagged one all twelve, nothing else of the section differing, and both are
     // stubs `make task-withdraw` takes back.
-    // Asserts TASK_APPROACH_ANSWERED.tooling_asked_less.
+    // Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
     #[test]
     fn a_tooling_task_s_section_asks_four_questions_and_is_a_stub_too() {
         let numbered = |text: &str| -> Vec<String> {
