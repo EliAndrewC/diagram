@@ -53,10 +53,17 @@
     },
     {
       "name": "SHARE",
-      "value": 0.01,
+      "value": 0.05,
       "date": "2026-12-26",
       "measurement": null,
       "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:SHARE"
+    },
+    {
+      "name": "DAY_LOST_S",
+      "value": 200.0,
+      "date": "2026-12-26",
+      "measurement": null,
+      "at": "rust/gate/crates/lane_watch/src/watchdog/hooks.rs:DAY_LOST_S"
     },
     {
       "name": "SLOW_N",

@@ -315,7 +315,7 @@ pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
 }
 
 // The id of the task file at `path`.
-fn id_of(path: &str) -> &str {
+pub(super) fn id_of(path: &str) -> &str {
     let name = path.rsplit('/').next().unwrap_or_default();
     name.strip_suffix(".md").unwrap_or(name)
 }

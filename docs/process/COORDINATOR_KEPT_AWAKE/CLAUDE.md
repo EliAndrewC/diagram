@@ -58,6 +58,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   minutes (GUESS), and what the runner does. Time held on purpose, by a hold or a repair in work, is not counted. No other alarm says it; no escape.
 - `research_idle`: the watchdog also says, once, a research place (the knob `research-trees`) empty for 10 minutes (GUESS) while a
   pages tree holds work `staging` lacks or an open research task can start. No escape: `make pool-hold` the task, or lower the knob.
+- `filing_wakes_nobody`: a finding of the watchdog whose only answer is a filing, a slow hook or a tool built needlessly, wakes nobody. It is
+  left at once for promotion's runner, which after the next batch notes it in the open task that holds it, or files one; a filing refused is
+  said once a day. No escape.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run for 3
   minutes, whatever the reason, then every 10, till one runs. A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS),
   120 at most (GUESS). New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.

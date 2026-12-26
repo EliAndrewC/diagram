@@ -365,6 +365,7 @@
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COORDINATOR_HANDOVER_NOTE/history.md",
     "docs/process/COORDINATOR_HANDOVER_NOTE/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/summary.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/verdict-1.md",
@@ -1603,6 +1604,10 @@
     {
       "file": "CLAUDE.md",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.ends_own_sessions"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",

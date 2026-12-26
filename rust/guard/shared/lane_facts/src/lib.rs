@@ -15,3 +15,4 @@ pub mod shown;
 pub mod switches;
 pub mod tree_memory;
 pub mod wait_cond;
+pub mod watch_filing;

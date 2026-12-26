@@ -82,6 +82,7 @@ mod stray;
 mod tick;
 mod tick_lookup;
 mod waits;
+mod watched;
 mod withdrawn;
 
 const STAGING: &str = "refs/heads/staging";

@@ -46,6 +46,13 @@ fn a_needless_build_is_said_once_and_a_needed_one_never() {
     assert_eq!(one.kind, KIND);
     let want = "l7r-gate in b7 (S9), 60 s: own build asked -";
     assert!(one.line.contains(want), "{}", one.line);
+    let all = super::super::filing::of(&one);
+    assert_eq!(
+        (all.len(), all[0].header().as_str()),
+        (1, "watch: needless-tool-build")
+    );
+    let note = &all[0].note;
+    assert!(note.ends_with("(S9), 60 s: own build asked"), "{note}");
     let said = [
         json!({"event": "start"}),
         json!({"event": "wake", "found": [{"kind": KIND, "evidence": one.evidence}]}),

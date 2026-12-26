@@ -174,3 +174,9 @@
 - **Rejected**: the longer limit: a paused machine outlasts any.
 - **Taken**: `hung_build_cut` counts looks; the watch of `build_ends_with_run` does too. Both limits are unchanged.
 - **Reopens**: a build cut while it worked, or a hung one kept long past its limit because each look was slow.
+
+## A needless build is filed and wakes nobody (2026-12-26, S1828)
+
+- **Weighed**: the session woken to find the cause and file it, as it was 5 times in the week to 2026-12-26, or the task filed at once.
+- **Taken**: `unchanged_tool_not_built`: the task is filed with the builds named, since to find the cause is the task's own work.
+- **Reopens**: such builds going on for days while their task stands open.

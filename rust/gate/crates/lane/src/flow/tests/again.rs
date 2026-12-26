@@ -53,6 +53,17 @@ pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
     kept
 }
 
+// Another change on `staging`, for a second batch: its commit.
+pub(super) fn another(w: &World) -> String {
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    put(&lane, "notes/two.txt", "later\n");
+    git(&lane, &["add", "-A"]);
+    git(&lane, &["commit", "-qm", "900: two"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    w.tip(STAGING)
+}
+
 // Asserts RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone.
 #[test]
 fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
@@ -73,13 +84,7 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
     assert!(filed.contains("\nagain: notes t::held\n"), "{filed}");
     assert!(filed.contains("the flow's work"), "{filed}");
     // another change, its batch's rerun a note in the task that stands
-    let lane = w.lane();
-    git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    put(&lane, "notes/two.txt", "later\n");
-    git(&lane, &["add", "-A"]);
-    git(&lane, &["commit", "-qm", "900: two"]);
-    git(&lane, &["update-ref", STAGING, "HEAD"]);
-    let two = w.tip(STAGING);
+    let two = another(&w);
     assert!(w.promote_saying(&run));
     git(&w.root, &["merge-base", "--is-ancestor", &two, DEVELOP]);
     let noted = task();

@@ -58,7 +58,7 @@ pub struct Readers<'a> {
     pub line: &'a dyn Fn() -> Vec<Finding>,
     // The launchers behind `develop` and the build folders nobody owns, not said this hour ([`super::stray`]).
     pub stray: &'a dyn Fn() -> Vec<Finding>,
-    // The hooks that ran past their bound, each cause said once ([`super::hooks`]).
+    // The hooks that ran past their bound, each cause found once and left to be filed ([`super::hooks`]).
     pub hooks: &'a dyn Fn() -> Option<Finding>,
     // Promotion standing idle, or held on purpose, not said this period ([`super::idle`]).
     pub idle: &'a dyn Fn() -> Option<Finding>,

@@ -57,6 +57,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/watched.rs", "why": "what the watchdog found filed as a task or noted in one, COORDINATOR_KEPT_AWAKE.filing_wakes_nobody, asserted there; never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs", "why": "a busy day of the coordinating session's filed as a task, COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed, asserted there; never a tick"},
     {
       "tests": "rust/gate/crates/lane_tier/src/snapshot/tests/untested.rs",

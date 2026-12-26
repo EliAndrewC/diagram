@@ -365,3 +365,55 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(text(&root, "S2").contains("### S2 Questions: Lane, changed ("));
 }
+
+// Would catch a filing of the watchdog's that `make task-add` refuses, which would then wake the session for the very command it was to spare.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+#[test]
+fn what_the_watchdog_leaves_is_filed_as_it_stands() {
+    let (_dir, root) = laid("questions-watchdog");
+    let hook = l7r_lane_facts::watch_filing::Filing {
+        key: "k".to_owned(),
+        mark: "slow-hook a-hooks/part".to_owned(),
+        hook: "a-hooks/part".to_owned(),
+        title: "a-hooks/part ends in under 3 s: Stop a-hooks/part is slow in 10 of 49 run(s) of the last day, none of them in a stall of the machine: 8.9 s at the longest (session dee7e504, 2026-12-26T02:28:57Z); what it waits for is found first".to_owned(),
+        note: "to 2026-12-26T02:44:12Z, past 3 s: slow in 10 of 49 run(s), 60 s of slow runs together".to_owned(),
+        asks: "Find it.".to_owned(),
+        benefit: "1.0 min/day, the seconds its slow runs took in the day to 2026-12-26T02:44:12Z, by the watchdog".to_owned(),
+    };
+    let build = l7r_lane_facts::watch_filing::Filing {
+        mark: "needless-tool-build".to_owned(),
+        hook: String::new(),
+        benefit: String::new(),
+        title: "a builder built a tool its task had not changed: what took it past the kept build is found and mended".to_owned(),
+        ..hook.clone()
+    };
+    for (n, (one, questions)) in [
+        (&hook, "Questions: Speed-up"),
+        (&build, "Questions: Lane, mended"),
+    ]
+    .into_iter()
+    .enumerate()
+    {
+        put(&root, "own.md", &one.text());
+        let all = one.answers();
+        let rest: Vec<(&str, &str)> = all[1..].iter().map(|(k, v)| (*k, v.as_str())).collect();
+        let (said, _) = file(&root, &["--section", "own.md"], &all[0].1, &rest);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let filed = text(&root, &format!("S{}", n + 1));
+        let head = format!("\n{}\n", one.header());
+        assert!(
+            filed.contains(&head) && filed.contains(questions),
+            "{filed}"
+        );
+        assert!(filed.contains(&one.note), "{filed}");
+    }
+    // and its next figures are a note in that task
+    let env = env_of(&[("TASK_FOLD_INTO", "S1"), ("TASK_PRIORITY", "no")]);
+    let (said, _) = super::super::cli_wrote_with(&[], &root, &hook.note, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let noted = text(&root, "S1");
+    assert!(
+        noted.contains("folded in: to 2026-12-26T02:44:12Z"),
+        "{noted}"
+    );
+}

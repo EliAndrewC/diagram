@@ -212,3 +212,10 @@
 - **Taken**: the line of a hold the GM placed, once a day (`deliberate_stop`): 590 times in the session on 2026-12-24.
 - **Rejected**: these taken out whole: each still finds a fault that nothing else says.
 - **Reopens**: light work ready and untaken that the GM finds first, or a priority explained by a task that was itself stuck.
+
+## A finding that only has to be filed wakes nobody (2026-12-26, S1828)
+
+- **Weighed**: which of the watchdog's lines ask for a fixed command alone: 10 wakes in the week to 2026-12-26 asked for a filing.
+- **Rejected**: the runner repeating its own work unseen (the disk sweep, a research place, its restart): the line says that it failed.
+- **Taken**: `filing_wakes_nobody`, by the way a busy day is filed (`COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed`).
+- **Reopens**: another line that is only ever answered by its command, or a filing left waiting a day.

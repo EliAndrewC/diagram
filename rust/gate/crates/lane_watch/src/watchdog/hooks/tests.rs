@@ -1,10 +1,10 @@
-// A slow hook is a finding where its slow runs are a real share of its runs and lie outside every stall, until a wake has said it, and once.
+// A slow hook is a finding where its slow runs are a real share of its runs, or take long together, and lie outside every stall; and once.
 
 use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
 use super::super::{stamp, Finding};
-use super::{found, log_dir, named, stall, Places, KIND, OUTSIDE, QUIET_S, SLOW_S};
+use super::{found, log_dir, named, stall, tally, Places, KIND, OUTSIDE, QUIET_S, SLOW_S};
 
 const T: f64 = 1_798_200_000.0;
 
@@ -79,7 +79,7 @@ fn stalls(d: &TempDir) -> Vec<Value> {
     text.lines().map(read).collect()
 }
 
-// A hook is said at its third slow run where those are a hundredth of its runs, with its slowest step, and not again while the cause lasts.
+// A hook is said at its third slow run where those are a twentieth of its runs, with its slowest step, and not again while the cause lasts.
 // Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.
 #[test]
 fn a_slow_hook_is_said_once_with_its_slowest_step() {
@@ -90,7 +90,7 @@ fn a_slow_hook_is_said_once_with_its_slowest_step() {
             + &row(at, "UserPromptSubmit", "event-log-hooks", 0.1)
             + &row(at, "UserPromptSubmit", "(all)", secs + 0.1)
     };
-    calls(&d, 300, T, ("UserPromptSubmit", ""));
+    calls(&d, 60, T, ("UserPromptSubmit", ""));
     // a run at the bound, lines that do not read, and one before the hour that a check reads
     let mut rows = prompt(T - 4000.0, 90.0) + "torn\n" + &row(T, "Stop", "(all)", SLOW_S);
     rows += "a\tb\tc\tx\te\n";
@@ -100,7 +100,7 @@ fn a_slow_hook_is_said_once_with_its_slowest_step() {
     // the third has only just ended: the sample after it may not be there yet
     assert_eq!(ask(&d, &rows, &[], T + 50.0), "");
     let line = ask(&d, &rows, &[], T + 60.0);
-    let want = "watchdog: hook(s) past 3 s - UserPromptSubmit escalation-hooks/owed is slow in 3 of 300 run(s) of the last day, none of them in a stall of the machine: 9.9 s at the longest (session dee7e504, ";
+    let want = "watchdog: hook(s) past 3 s - UserPromptSubmit escalation-hooks/owed is slow in 3 of 60 run(s) of the last day, none of them in a stall of the machine: 9.9 s at the longest (session dee7e504, ";
     assert!(line.starts_with(want), "{line}");
     assert!(!line.contains("more"), "{line}");
     rows += &prompt(T + 70.0, 40.0);
@@ -122,7 +122,7 @@ fn a_slow_hook_is_said_once_with_its_slowest_step() {
 #[test]
 fn a_hook_that_runs_often_is_not_said_for_a_few_slow_runs() {
     let d = TempDir::new("watchdog-hooks-share");
-    calls(&d, 401, T, ("PreToolUse", "Bash"));
+    calls(&d, 81, T, ("PreToolUse", "Bash"));
     calls(&d, 40, T, ("PreToolUse", "Agent"));
     let slow = |tool: &str, guard: &str| -> String {
         let one = |i: u32| row_of((T + f64::from(i), "PreToolUse", tool), guard, 9.0, "s");
@@ -246,6 +246,45 @@ fn a_stall_written_twice_is_counted_once() {
     assert!(good, "{said}");
 }
 
+// Would catch a hook that loses more time than any other and is never filed, its share being small (`check-bundle-hooks` on Read, 3,461 s at
+// 3.0%); a task that cannot be found again by its hook; a title or a header broken over lines; and a small loser seen nowhere.
+// Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.
+#[test]
+fn a_cause_that_loses_long_is_filed_at_any_share_and_a_small_one_counted() {
+    let d = TempDir::new("watchdog-hooks-lost");
+    calls(&d, 1000, T, ("PreToolUse", "Read"));
+    let slow = |guard: &str, secs: f64| -> String {
+        let one = |i: u32| row_of((T + f64::from(i), "PreToolUse", "Read"), guard, secs, "s");
+        (0..4).map(one).collect()
+    };
+    let small = slow("a-hooks", 49.0);
+    assert_eq!(ask(&d, &small, &[], T + 30.0), "");
+    let said = tally(&d, T + 30.0);
+    let want = "1 cause(s) in the last day, 196 s together, each filed from 5% of its hook's runs or 200 s on; PreToolUse of Read a-hooks 4 of 1000 run(s), 196 s";
+    assert_eq!(said, want);
+    let d = TempDir::new("watchdog-hooks-lost-long");
+    calls(&d, 1000, T, ("PreToolUse", "Read"));
+    let found = check(&d, &slow("b-hooks\u{b}x", 50.0), &[], T + 30.0).unwrap();
+    let all = super::super::filing::of(&found);
+    let [one] = &all[..] else {
+        panic!("{all:?}");
+    };
+    assert_eq!(
+        (one.hook.as_str(), one.mark.as_str()),
+        ("b-hooks x", "slow-hook b-hooks x")
+    );
+    let benefit = "3.3 min/day, the seconds its slow runs took in the day to ";
+    assert!(one.benefit.starts_with(benefit), "{}", one.benefit);
+    let title = "b-hooks x ends in under 3 s: PreToolUse of Read b-hooks x is slow in 4 of 1000 run(s) of the last day";
+    assert!(one.title.starts_with(title), "{}", one.title);
+    assert!(
+        one.note.ends_with(", 200 s of slow runs together"),
+        "{}",
+        one.note
+    );
+    assert!(tally(&TempDir::new("watchdog-hooks-none"), T).starts_with("0 cause(s)"));
+}
+
 // Catches the mark of 2026-12-26: 11 causes were marked as said and 3 were in a wake, the session being at work at the others' checks.
 // Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.
 #[test]
@@ -298,7 +337,7 @@ fn many_causes_are_one_finding_the_slowest_first() {
     let line = ask(&d, &rows, &[], T + 20.0);
     let first = "3 s - PreToolUse b-hooks is slow in 3 of 3 run(s)";
     assert!(line.contains(first) && line.contains(": 45.0 s"), "{line}");
-    assert!(line.contains("; and 2 more - each is said once"), "{line}");
+    assert!(line.contains("; and 2 more - each is filed once"), "{line}");
 }
 
 // Asserts STOP_HOOKS_TIME_BUDGET.slow_hook_said.

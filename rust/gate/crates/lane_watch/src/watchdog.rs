@@ -19,6 +19,7 @@
 //   After a wake or a death, the `Watchdog` entry of the session's `Stop` (`l7r-guard --watchdog-start`) starts it again.
 // - A held tree with nothing left in it, whose builder ended with its report written or whose repair is closed, is freed by the
 //   watch itself, which then goes on ([`heal`]).
+// - A finding whose only answer is a filing is left for promotion's runner to file, and the watch goes on ([`filing`]).
 // - One runs for a clone: its lock ([`l7r_lane::lane_wake::WATCHDOG_LOCK`]) refuses a second, and the pool-idle Stop reads the
 //   lock as a sign that something will wake the session.
 //
@@ -39,6 +40,7 @@ use crate::{locks, real, turns};
 
 pub mod apart;
 pub mod disk;
+pub mod filing;
 pub mod find;
 pub mod flag;
 pub mod guard;
@@ -161,7 +163,7 @@ fn said(found: &[Finding]) -> Vec<Value> {
 }
 
 // The watch: writes its start line, then steps the wait every `poll_s` and makes a check every `every_s`. Each check first frees
-// the trees that can be freed (`heal`), waking no one. The watch ends, giving the lines to print, where
+// the trees that can be freed (`heal`) and then leaves what only has to be filed ([`filing`]), waking no one. The watch ends, giving the lines to print, where
 //
 // - a stop was recorded since it started;
 // - a restart was ([`restart`]), its line then [`restart::TAKEN`];
@@ -229,7 +231,7 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             }
             record(w.common, &line)?;
         }
-        let found = (w.find)();
+        let found = filing::left(w.common, now, (w.find)())?;
         let idle = idle();
         if found.is_empty() || idle.is_some_and(|i| i < w.idle_s) {
             continue;

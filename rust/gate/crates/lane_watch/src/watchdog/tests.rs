@@ -172,6 +172,65 @@ fn a_stop_recorded_since_its_start_ends_it_and_a_stop_needs_a_reason() {
     assert!(watch(&w).is_err());
 }
 
+// Would catch a filing that wakes the session, one held back while the session works, one not left at all, a finding with something to answer
+// swallowed beside it, and a filing marked as left that could not be written.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+// Asserts POOL_TREES_KEPT_BUSY.wake_elsewhere.
+#[test]
+fn a_finding_to_file_goes_to_the_runner_and_wakes_nobody() {
+    let t = told::dir("lane-watchdog-filing");
+    let common = t.path();
+    lane(common);
+    let one = |key: &str| l7r_lane_facts::watch_filing::Filing {
+        key: key.to_owned(),
+        ..Default::default()
+    };
+    let to_file = Finding {
+        evidence: super::filing::with(json!({"to": 5}), &[one("a"), one("b")]),
+        ..finding("needless-tool-build")
+    };
+    // the lane's directory holds a file where the filings go: nothing is left and nothing marked, and it is found again
+    let folder = l7r_text::names::lane_dir(common).join("to-file");
+    std::fs::write(&folder, "").unwrap();
+    let clock = Cell::new(0.0);
+    let checks = Cell::new(0);
+    let found = || {
+        checks.set(checks.get() + 1);
+        match checks.get() {
+            1 => vec![to_file.clone()],
+            2 => {
+                assert_eq!(lines(common).len(), 1);
+                std::fs::remove_file(&folder).unwrap();
+                vec![to_file.clone()]
+            }
+            3 => Vec::new(),
+            _ => vec![to_file.clone(), finding("pick")],
+        }
+    };
+    let w = Watch {
+        common,
+        poll_s: 60.0,
+        every_s: 60.0,
+        idle_s: 60.0,
+        now: &|| clock.get(),
+        sleep: &|s| clock.set(clock.get() + s),
+        find: &found,
+        // at work at the first three checks
+        active: &|| Some(if checks.get() < 4 { clock.get() } else { 0.0 }),
+        lane: &|| Ok(None),
+        heal: &Vec::new,
+        unattended: false,
+    };
+    assert_eq!(watch(&w).unwrap(), ["watchdog: pick holds", RESTART]);
+    let log = lines(common);
+    let events: Vec<_> = log.iter().map(|l| l["event"].as_str().unwrap()).collect();
+    assert_eq!(events, ["start", "filing", "filing", "wake"]);
+    assert_eq!(log[1]["found"][0]["evidence"], json!({"to": 5, "file": 2}));
+    assert_eq!(log[3]["found"].as_array().unwrap().len(), 1);
+    let left = l7r_lane_facts::watch_filing::waiting(common);
+    assert_eq!(left, [one("a"), one("b")]);
+}
+
 // The command: a knob that is no number refused, a second watchdog refused while one holds the lock, a lock that cannot be made the
 // error; and a whole run over an owed item due wakes at once with no transcript read (`LANE_WATCHDOG_S=0`).
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.

@@ -20,11 +20,12 @@ It covers the hooks that run as a session's turn ends (`Stop`), and the timing o
   ones asked for have not come in 10 minutes (`LOST_S`, a GUESS).
 - `stop_reads_kept`: a Stop goes by the same kept readings to say which owed items' conditions hold, and makes them itself in that same case
   alone. It reads the owed list and the clock itself, so an item closed is not named and one due by its date is.
-- `slow_hook_said`: the coordinator's watchdog reads how long each hook ran and says one past 3 seconds (the knob
-  `LANE_WATCHDOG_HOOK_S`, a GUESS) with its slowest step. A cause, an event with its tool and that step, is said once 3 of its slow runs
-  (`SLOW_N`, a GUESS) in a day are 1% or more of its runs (`SHARE`, a GUESS), a run in a stall of the machine left out. One prompt of 10
-  seconds (`PROMPT_S`, a GUESS) is said at once. It is said until a wake has named it, and again only after a day (`QUIET_S`, a GUESS)
-  without one. No lane hold silences it.
+- `slow_hook_said`: the coordinator's watchdog reads how long each hook ran and has one past 3 seconds (the knob
+  `LANE_WATCHDOG_HOOK_S`, a GUESS) filed with its slowest step, waking nobody (`COORDINATOR_KEPT_AWAKE.filing_wakes_nobody`): a note in the
+  open task that names the step, or a task. A cause, an event with its tool and that step, is filed once 3 of its slow runs (`SLOW_N`, a
+  GUESS) in a day are 5% or more of its runs (`SHARE`, a GUESS) or took 200 seconds together (`DAY_LOST_S`, a GUESS), a run in a stall of
+  the machine left out. One prompt of 10 seconds (`PROMPT_S`, a GUESS) is filed at once. It is filed again only after a day (`QUIET_S`, a
+  GUESS) without one. What is under both is counted in `make watchdog-report`. No lane hold silences it.
 - `stall_recorded`: a slow run is a stall's where the memory sampler shows the disk at 30% or more (`IO_FULL`, a GUESS) or memory at 10%
   (`MEM_FULL`, a GUESS) while it ran, or, with no sample, where another session's hook was slow too. Each stall is a line of `stalls.jsonl` in
   the lane's directory, with its hooks and what the machine was doing. `make watchdog-report` counts them, and none wakes the session.

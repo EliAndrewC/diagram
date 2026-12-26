@@ -166,3 +166,12 @@
   past 3.66. The first run in a new process, at a load near 30 to 40: the conditions 1.73 s before, 0.007 with the owed list after; the
   unfiled rule's changed files 1.40 s before, 0.12 after (S1818's plan section says how each was read).
 - **Reopens**: `docs/process/audits/stop-rules-quick.md`'s figure, or an owed item whose condition held and that no Stop and no wake named.
+
+## A slow hook is filed by the runner, by its share or its seconds (2026-12-26, S1828)
+
+- **Weighed**: a hook filed from 1 slow run in 100, in 20, or by the seconds it loses in a day. The wake at 03:17Z was for a hook slow in 33
+  of 2,884 runs.
+- **Rejected**: 1 in 20 alone: in the record of 2026-12-26T01-41-00Z the hook that lost the most, 3,461 s, was slow in 3.0% of its runs.
+- **Taken**: `slow_hook_said`: 1 in 20, or 200 seconds in a day, which files each hook that lost 316 s or more in that record's 33.6 hours and
+  not the next, at 210.
+- **Reopens**: `make watchdog-report` showing much time lost by causes under both, or tasks filed for hooks with nothing to mend.

@@ -98,6 +98,7 @@ mod review;
 mod unreverted;
 mod untested;
 mod waits;
+mod watched;
 
 pub use rest::{polled, Rest};
 pub use reverts::REVERTS;
@@ -274,6 +275,7 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         again::report(t, nth)?;
         look::filed(t)?;
         busy_day::filed(t)?;
+        watched::filed(t)?;
         if !ended? && first.is_none() {
             return Ok(true);
         }

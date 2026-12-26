@@ -4,7 +4,8 @@
 //
 // A build its builder gave a reason for (`OWN_BUILD_OK=`) ends otherwise and is never said: `make tool-builds` counts those apart.
 //
-// Said once: a check reads the builds that ended since the last wake that said any, and [`WINDOW_S`] back at most.
+// Found once: a check reads the builds that ended since the last line of the watchdog's log that holds any, and [`WINDOW_S`] back at most. It
+// wakes nobody: what took the build past the kept one is a task's to find, and promotion's runner files that task ([`super::filing`]).
 //
 // PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 
@@ -12,9 +13,10 @@ use std::io::{Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 use std::time::UNIX_EPOCH;
 
+use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
-use super::Finding;
+use super::{filing, Finding};
 
 // The finding's kind in the watchdog's log.
 pub const KIND: &str = "needless-tool-build";
@@ -104,14 +106,28 @@ pub fn found(events: &Path, log: &[Value], now: f64) -> Option<Finding> {
     if rest > 0 {
         named.push(&more);
     }
+    let builds = named.join("; ");
+    let own = Filing {
+        key: format!("{KIND} {}", super::stamp(*to)),
+        mark: KIND.to_owned(),
+        hook: String::new(),
+        title: "a builder built a tool its task had not changed, which a kept build should have spared: what took it past the kept build \
+                is found and mended"
+            .to_owned(),
+        note: format!("a tool its task had not changed was built: {builds}"),
+        asks: "Each build is a `tool-build` row of the event logs, its `kept_why` the reason the launcher gave (`tools_spare_build` in \
+               `scripts/hooks/lib/tool-source.sh`); the day's count is `make tool-builds`. Find what took it past the kept build, and mend \
+               that and every other place that shares it."
+            .to_owned(),
+        benefit: String::new(),
+    };
     Some(Finding {
         kind: KIND,
         line: format!(
-            "watchdog: a builder built a tool its task had not changed, which a kept build should have spared - {} - find what took it past \
-             the kept build and file it (make task-add); the day's count: make tool-builds",
-            named.join("; ")
+            "watchdog: a builder built a tool its task had not changed, which a kept build should have spared - {builds} - promotion's \
+             runner files it; the day's count: make tool-builds"
         ),
-        evidence: json!({"to": to, "builds": got.len()}),
+        evidence: filing::with(json!({"to": to, "builds": got.len()}), &[own]),
     })
 }
 
