@@ -192,7 +192,6 @@
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-45.md",
-    "docs/settings/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/land_run/src/parity.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/own_commit/tests.rs",

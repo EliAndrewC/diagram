@@ -202,3 +202,40 @@ requirements stand in its parts.
 **Performance work?** no
 
 **Decided by a measurement?** no
+
+### T106 repair r726 (snapshot check-4091 red in rust/gate/crates/land_carry test, develop red there alone: the settings folder moved, and the test's list of reasons did not)
+
+- **The cause.** `every_file_has_a_rule_or_a_reason` walks the files git lists and asks each for a merge rule or a reason that it needs none. Its
+  reason for the settings was written for `docs/settings/`; T106 moved the folder to `.settings/` and left a link, which git lists as the file
+  `docs/settings`, so neither name was covered: 12 files and the link, measured 2026-12-25 (the red test's own list in `check-4091.log`, counted). T106 changed no code, so its own checks ran no crate's tests.
+- **What changes.** In `rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs` alone: the reason stands for `.settings/`, unchanged in its
+  words, and the link has its own, as `legacy-hand-authored-pool` has. The sibling test, that git merges the known-failing seeds as a union, asked
+  by the old path alone, which is no longer the file's: it asks by both. No merge rule changes: `.gitattributes` names both since T101.
+- **Other sites of the cause.** Every reader that compares a settings path's text asks `l7r_text::settings_dir` (T101), looked through by
+  `git grep "settings_dir::"` and `git grep '"docs/settings'` over `rust`. Of the tests that list this repository's own files with `git ls-files`,
+  only this file's hold a list of folders. T110 holds the one reader found left, `refs.json`'s.
+
+Questions taken out: Move - the move is built and its questions are answered in T106's own closed file, `specs/open/features/503-top-level-tidy/tasks/closed/F503.T106.md`; this repair moves nothing.
+
+### T106 Approach (repair r726, checklist part A)
+
+1. **The goal, in the world.** Develop is green again, and the promotion goes on.
+2. **The constraints.** A new file that no rule merges and no reason names still turns the test red. No settings file gains a merge rule.
+3. **Where each comes from.** The first: `UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key`. The second: O, the list's own reason, that two
+   decisions of a person's that differ must stop. The cause: O, the gate's output, `check-4091.log` and `check-4091-develop.log`.
+4. **Do they describe the world here?** Yes: the log's 13 paths are the 12 files of `.settings/` that no rule merges, and the link, measured 2026-12-25 (the list in `check-4091.log`, counted).
+5. **The order.** At once: the promotion to develop waits on it.
+6. **The exits.** Green: the crate's tests pass. Red: what failed recorded and the task set down, a claim that it cannot be done ruled through
+   `make arbiter-ask`.
+7. **The search smell.** None.
+8. **The budget.** One landing.
+9. **Done, measured.** `make builder-checks CRATE="rust/gate/crates/land_carry"` green, the red test in it.
+10. **Before moving a constant.** N/A.
+11. **Before fitting things into room.** N/A.
+12. **Before any fix.** It breaks a check: the correctness tier's test of this crate, on develop and staging alike.
+
+**Found and left?** none
+
+**Performance work?** no
+
+**Decided by a measurement?** no

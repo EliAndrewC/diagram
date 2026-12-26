@@ -14,7 +14,7 @@ fn root() -> PathBuf {
 
 // The places whose files need no rule, each with why. A place that a tool rewrites whole is named by file and not by directory, so
 // that a new file beside it is asked for its rule.
-const NO_RULE_NEEDED: [(&str, &str); 14] = [
+const NO_RULE_NEEDED: [(&str, &str); 15] = [
     (
         "docs/generated/placement-stages-frozen/",
         "nothing rebuilds it",
@@ -33,9 +33,10 @@ const NO_RULE_NEEDED: [(&str, &str); 14] = [
     ),
     ("docs/records/review-ledger-r0.json", "a frozen record"),
     (
-        "docs/settings/",
+        ".settings/",
         "a person's decisions: two that differ must stop",
     ),
+    ("docs/settings", "a link to .settings/"),
     ("research/questions/", "a page a person writes, a file each"),
     (
         "research/sources/",
@@ -174,11 +175,11 @@ fn gitattributes_names_the_driver_of_each_keyed_file() {
         .filter(|l| !l.ends_with(": merge: keyed"))
         .collect();
     assert_eq!(other, Vec::<&str>::new());
-    let seeds = git(
-        &root(),
-        &["check-attr", "merge", "--", "docs/settings/known-seeds.txt"],
-    );
-    assert!(seeds.ends_with(": merge: union"), "{seeds}");
+    // by the settings folder's own name, and by its old one, which a tree on an older base still merges
+    for seeds in [".settings/known-seeds.txt", "docs/settings/known-seeds.txt"] {
+        let said = git(&root(), &["check-attr", "merge", "--", seeds]);
+        assert!(said.ends_with(": merge: union"), "{said}");
+    }
 }
 
 // Catches a rule that writes a file otherwise than its writer does, which every merge would then leave stale.
