@@ -12,7 +12,7 @@ that reading.
   - The checks' own reader splits on whitespace alone, so it refuses `read-only`. The reason for the difference is not recorded.
   - A decision may ask more of its own token, as `docs/process/FILE_LINE_CAP/` does, and never less. What each token opens, and for
     which cases, is the decision's whose guard reads it.
-  - The code falls short of the rule. `ESCALATION_OK` in an agent's prompt passes with no reason. `EXPEDITE_OK`, `CHECK_ORDER_OK`, `AGENT_PREFIX_OK`, `WAVE_OK`, `GP_OK` and a file's own
+  - The code falls short of the rule. `ESCALATION_OK` in an agent's prompt passes with no reason. `CHECK_ORDER_OK`, `AGENT_PREFIX_OK`, `WAVE_OK`, `GP_OK` and a file's own
     `CONFLICT_MARKERS_OK` are asked for two words and not for the eight characters.
     `make land` takes any `ARBITER_OK`, a single word too, and logs none.
   - In a command, words after a bare token are a reason only in a comment. Elsewhere they are the command's own, so

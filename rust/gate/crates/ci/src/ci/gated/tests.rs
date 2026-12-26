@@ -145,7 +145,8 @@ fn outside_make_the_route_refuses_and_names_the_target_and_under_it_answers() {
     assert!(!got.stderr.contains("make ci-status"));
 }
 
-// A failed condition passes on a reason of two words or more and says what it excused; one word or no reason leaves it failed.
+// A failed condition passes on a reason that clears the shared floor and says what it excused; one word, two words under eight characters or
+// no reason leaves it failed, and a reason not taken is said so.
 // Asserts EXPEDITE_BYPASSES_FULL_GATE.gate_excused.
 #[test]
 fn an_expedite_with_a_reason_excuses_the_two_green_conditions_and_says_so() {
@@ -163,7 +164,14 @@ fn an_expedite_with_a_reason_excuses_the_two_green_conditions_and_says_so() {
         )
         .passed
     );
-    assert!(!excused(green_since_edit(None, "h", None), Some("hurry")).passed);
+    for short in ["hurry", "a b", "go now"] {
+        let left = excused(green_since_edit(None, "h", None), Some(short));
+        assert!(!left.passed, "{short}");
+        assert_eq!(
+            left.why,
+            "no local check recorded - run `make done` first (EXPEDITE_OK not taken: its reason needs two words and eight characters)"
+        );
+    }
     assert!(!excused(green_since_edit(None, "h", None), None).passed);
 }
 

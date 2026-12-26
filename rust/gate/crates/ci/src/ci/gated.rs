@@ -7,6 +7,8 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
+use l7r_base::escape::enough;
+
 use super::features::{self, FeatureStatus};
 use super::via_make;
 use crate::delta;
@@ -57,19 +59,23 @@ fn merged_engine_green(st: Option<&State>, key: &str, attempt: Option<&str>) -> 
     }
 }
 
-// The bypass of the full gate: a failed condition on the green gate passes on `EXPEDITE_OK="<reason>"` of two words or more, and its
-// line says so and keeps what it would have refused for; an incomplete feature is never excused. The tests of the crates that changed
+// The bypass of the full gate: a failed condition on the green gate passes on `EXPEDITE_OK="<reason>"` that clears the shared floor
+// (`escape::enough`), and its line says so and keeps what it would have refused for; a shorter reason is said not taken; an incomplete feature is never excused. The tests of the crates that changed
 // are the caller's to have run, and the full `make done` is owed on main afterwards.
 // PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused
 fn excused(c: Condition, expedite: Option<&str>) -> Condition {
     match expedite {
-        Some(reason) if !c.passed && reason.split_whitespace().count() >= 2 => Condition {
+        Some(reason) if !c.passed && enough(reason) => Condition {
             name: c.name,
             passed: true,
             why: format!(
                 "EXPEDITED - {reason}; the full `make done` is owed on main afterwards (unexcused: {})",
                 c.why
             ),
+        },
+        Some(_) if !c.passed => Condition {
+            why: format!("{} (EXPEDITE_OK not taken: its reason needs two words and eight characters)", c.why),
+            ..c
         },
         _ => c,
     }

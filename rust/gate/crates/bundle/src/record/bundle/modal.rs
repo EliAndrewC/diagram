@@ -610,9 +610,9 @@ fn held_back(
     let store = store_in(root);
     // PROCESS: MODAL_ENTRY_DRIFT_CHECKED.moved_page_triaged
     let refused = triage::refusal_in(root, &store, m, for_, Some(&modal_rows))?;
-    if !refused.is_empty() && split(reason).len() < 2 {
+    if !refused.is_empty() && !l7r_base::escape::enough(reason) {
         run.warn(&format!(
-            "modal-bundle: {refused}. A check the GM asked for, or a backfill: REASON=\"<why>\""
+            "modal-bundle: {refused}. A check the GM asked for, or a backfill: REASON=\"<why, two words and eight characters>\""
         ));
         return Ok(Err(3));
     }

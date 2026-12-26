@@ -391,13 +391,13 @@ fn the_triage_holds_a_bundle_without_a_reason() {
         &mut run,
         &fresh,
         "hamlet/well",
-        &ask("modal-depiction", &o, "x", "an audit asked"),
+        &ask("modal-depiction", &o, "a b", "an audit asked"),
     )
     .unwrap();
     assert_eq!(code, 3);
-    assert!(run
-        .err
-        .contains("A check the GM asked for, or a backfill: REASON=\"<why>\""));
+    assert!(run.err.contains(
+        "A check the GM asked for, or a backfill: REASON=\"<why, two words and eight characters>\""
+    ));
     let mut run = run_on(&fresh);
     assert_eq!(
         bundle(

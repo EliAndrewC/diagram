@@ -78,9 +78,10 @@ fn what_the_scan_reads_and_leaves() {
         vec![(2, "x | grep -q y".to_owned())]
     );
     assert_eq!(scan("x | \\\n  grep -q y\n").len(), 1);
-    // the escape takes two words or more
+    // the escape takes two words and eight characters
     assert!(scan("run 'ps | grep -q make' # pipe-ok: a guard's payload").is_empty());
     assert_eq!(scan("run 'ps | grep -q make' # pipe-ok: payload").len(), 1);
+    assert_eq!(scan("run 'ps | grep -q make' # pipe-ok: a b").len(), 1);
 }
 
 #[test]

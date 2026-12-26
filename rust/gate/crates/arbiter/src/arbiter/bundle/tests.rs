@@ -329,10 +329,11 @@ fn a_batch_and_the_command_line() {
     );
     assert_eq!(bundle_cli(&root, &["round-3@449-T065-plan"]).code, 2);
     assert_eq!(bundle_cli(&root, &[]).code, 2);
-    assert_eq!(
-        bundle_cli(&root, &["ask:x", "--missing-ok", "gone"]).code,
-        2
-    );
+    for short in ["gone", "a b"] {
+        let refused = bundle_cli(&root, &["ask:x", "--missing-ok", short]);
+        assert_eq!(refused.code, 2, "{short}");
+        assert!(refused.stderr.contains("two words and eight characters"));
+    }
     assert_eq!(bundle_cli(&root, &["--bogus"]).code, 2);
     assert_eq!(bundle_cli(&root, &["--check-ask", "which word?"]).code, 0);
     let ask = bundle_cli(&root, &["--check-ask", "does the route regress the maps?"]);

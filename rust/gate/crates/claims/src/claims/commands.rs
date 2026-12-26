@@ -224,11 +224,6 @@ fn owed_cmd(
     Ok(0)
 }
 
-// How many words `text` holds, split at white space.
-fn words(text: &str) -> usize {
-    l7r_text::py_text::split(text).len()
-}
-
 // The MANIFEST's line naming the feature whose claims the round checks, for `make claims-checked` to read: F='s feature, else
 // none - never the tree's active feature, which `make claim` may have moved off the round's. With none named, a reply listing
 // notes is refused at the record unless F= is given there. `Err` where F= names no feature.
@@ -318,8 +313,8 @@ fn bundle_cmd(
     }
     let reason = p.text("--reason", "");
     let not_owed: Vec<&String> = keys.iter().filter(|k| !due.contains_key(*k)).collect();
-    if !not_owed.is_empty() && words(reason) < 2 {
-        o.warn(&format!("claims-bundle: {} of these claims are not owed (first: {}); a re-check needs REASON=\"<why>\"", not_owed.len(), not_owed[0]));
+    if !not_owed.is_empty() && !l7r_base::escape::enough(reason) {
+        o.warn(&format!("claims-bundle: {} of these claims are not owed (first: {}); a re-check needs REASON=\"<why, two words and eight characters>\"", not_owed.len(), not_owed[0]));
         return Ok(3);
     }
     let asked: Vec<(String, String)> = keys

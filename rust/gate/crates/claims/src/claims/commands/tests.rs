@@ -308,7 +308,7 @@ fn a_bundle_is_refused_on_what_it_cannot_name() {
             "--module",
             "rust/phases/src/lib.rs",
             "--reason",
-            "one",
+            "a b",
         ],
     );
     assert_eq!(got.code, 3);

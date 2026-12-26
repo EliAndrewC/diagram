@@ -841,8 +841,8 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
         s[s.len().saturating_sub(60)..].to_owned()
     };
     let missing_ok = l7r_text::py_text::strip(p.text("--missing-ok", "")).to_owned();
-    if !missing_ok.is_empty() && split(p.text("--missing-ok", "")).len() < 2 {
-        return reply_of_run(String::new(), "arbiter-bundle: MISSING_OK needs a reason of two words or more - MISSING_OK=\"<why the reply is gone>\"\n".to_owned(), 2);
+    if !missing_ok.is_empty() && !l7r_base::escape::enough(&missing_ok) {
+        return reply_of_run(String::new(), "arbiter-bundle: MISSING_OK needs a reason of two words and eight characters - MISSING_OK=\"<why the reply is gone>\"\n".to_owned(), 2);
     }
     if !p.on("--batch") && trigger.is_empty() {
         return reply_of_run(String::new(), "arbiter-bundle: name the TRIGGER the refusal named, or BATCH=1 for every owed round trigger of this feature at once\n".to_owned(), 2);

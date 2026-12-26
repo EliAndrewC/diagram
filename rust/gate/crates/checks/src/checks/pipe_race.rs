@@ -21,7 +21,7 @@ use super::{git_text, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-pipe-race";
 // The trees read, as `git ls-files` pathspecs.
 const SCOPE: [&str; 2] = ["tests", "scripts"];
-// A line's escape, for text that is never run as a pipe (a command a suite feeds a guard as payload): its reason, two words or more.
+// A line's escape, for text that is never run as a pipe (a command a suite feeds a guard as payload): its reason, held to the shared floor (`escape::enough`).
 const ESCAPE: &str = "# pipe-ok:";
 
 fn pattern(text: &str) -> Regex {
@@ -38,10 +38,10 @@ static EARLY: LazyLock<Regex> = LazyLock::new(|| {
 });
 static SHEBANG: LazyLock<Regex> = LazyLock::new(|| pattern(r"^#!.*\b(?:ba)?sh\b"));
 
-// Does this line escape the check, with a reason of two words or more?
+// Does this line escape the check, with a reason that clears the shared floor?
 fn escaped(line: &str) -> bool {
     line.split_once(ESCAPE)
-        .is_some_and(|(_, why)| why.split_whitespace().count() >= 2)
+        .is_some_and(|(_, why)| l7r_base::escape::enough(why))
 }
 
 // Does this (joined) line pipe into an early-exit grep?
@@ -125,7 +125,7 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     }
     let _ = writeln!(
         err,
-        "pipe-race: {} line(s) pipe into grep -q/-l/-m, which under pipefail reads a present line absent when the writer dies of SIGPIPE (451 T253) - grep a here-string instead: in a suite `seen VAR -q <pattern>` (source tests/hooks/seen.sh), in a script `grep -q <pattern> <<< \"$VAR\"`; a command's text captured first, `o=$(cmd) && seen o -q <pattern>`; a line never run as a pipe (a guard's payload) takes `{ESCAPE} <why, two words or more>`",
+        "pipe-race: {} line(s) pipe into grep -q/-l/-m, which under pipefail reads a present line absent when the writer dies of SIGPIPE (451 T253) - grep a here-string instead: in a suite `seen VAR -q <pattern>` (source tests/hooks/seen.sh), in a script `grep -q <pattern> <<< \"$VAR\"`; a command's text captured first, `o=$(cmd) && seen o -q <pattern>`; a line never run as a pipe (a guard's payload) takes `{ESCAPE} <why, two words and eight characters>`",
         bad.len()
     );
     Outcome::refuse(err)
