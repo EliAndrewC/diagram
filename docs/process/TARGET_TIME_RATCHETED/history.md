@@ -190,3 +190,17 @@
   median, as 196's spec, FR-004, has it (S1469, S1472, which were 527 T53 and T59).
 - **Rejected**: the state written again. There is no cache to read it from, so it would be one value for every run.
 - **Reopens**: `make done` again keeps work between runs, so that its full runs fall into two groups of times.
+
+## 2026-12-26: a program is the task's own where a crate below it is (S2038)
+
+- **Weighed**: a further attempt after S1992, not enough because of a plain bug: it knew a rebuilt program by its own crate alone. S90 changed the
+  `archive` crate, and the programs over it, due each time, counted 7. Counted again (measured 2026-12-26, `make pace SINCE= UNTIL=`, old build and
+  new): from 16:38Z to 20:39Z 0.2 a task to 0.0, with 4 of 97 tasks past the limit to none; from 12:38Z to 16:38Z 0.1, with S1961
+  (3 builds, all marked by the launcher) and S1933 (2) past it.
+- **Taken**: `finished_tasks_looked_at` asks of a rebuilt program whether it stands on a crate of the task's, at any depth, and reads the file its
+  build line gives as the reason. A build that the launcher marked `(tool unchanged)`, no reason given, is counted all the same: a changed shared
+  library alone is no cause to build a tool (`TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built`).
+- **Rejected**: the reason alone. It names one newer file and says "a listed source is gone" or "no record of a green build" where it names none.
+- **Rejected**: a program over a changed crate still counted where the base had moved. The task had changed the
+  tool's own code, which no kept build holds.
+- **Reopens**: a look whose reader finds a program named there that held the task's change.

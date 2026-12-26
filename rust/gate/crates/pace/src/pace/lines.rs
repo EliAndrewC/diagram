@@ -6,6 +6,7 @@ use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
 use std::path::Path;
 
 use serde::Deserialize;
+use serde_json::Value;
 
 // How far before the last look a line is still read: a task finished since may have begun before it, and whether a crate had been compiled
 // elsewhere is asked of the day before.
@@ -33,6 +34,10 @@ pub struct Line {
     pub task: Option<String>,
     pub code: Option<i64>,
     pub rebuilt: Vec<String>,
+    // why it was built: a tool's line holds one reason in words, a build's a list of them
+    wide: Value,
+    // why no kept build of the tool ran
+    kept_why: Option<String>,
     units: Vec<Unit>,
 }
 
@@ -95,6 +100,20 @@ impl Line {
             .strip_prefix("light")
             .or_else(|| tree.strip_prefix('b'));
         number.is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    }
+
+    // The file whose newer text had a tool built again, where that was the reason.
+    #[must_use]
+    pub fn newer(&self) -> Option<&str> {
+        self.wide.as_str()?.strip_prefix("newer: ")
+    }
+
+    // Whether the launcher found that the task had not changed the tool, and was given no reason to build it: a changed library that the tool only
+    // stands on is no such change. The words are those of `tools_unchanged_why` in `scripts/hooks/lib/tool-source.sh`.
+    #[must_use]
+    pub fn unchanged(&self) -> bool {
+        let why = self.kept_why.as_deref();
+        why.is_some_and(|w| w.ends_with(" (tool unchanged)"))
     }
 
     // Whether promotion's own test of `staging` ran it.

@@ -129,6 +129,8 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/SYNC_IN_LOCK_BOUNDED/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/history.md",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/build-slot/part-3.md",
     "docs/process/audits/build-slot/part-6.md",
     "docs/process/audits/build-slot/part-7.md",
@@ -1251,6 +1253,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
       "rule": "TOOL_BUILD_SHARED_BY_CONTENT.kept_by_last_use"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "rule": "TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/needless.rs",

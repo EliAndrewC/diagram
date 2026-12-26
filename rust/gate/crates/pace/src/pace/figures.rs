@@ -118,12 +118,18 @@ impl Work<'_> {
     }
 
     // Whether `l` built a tool again though nothing the task changed is in it. A call that found it as it should be compiled nothing.
+    // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
     fn needless_tool(&self, l: &Line) -> bool {
+        // what is in a tool is the crates below it too: one built again because a crate it stands on is the task's was due,
+        // but for a shared library, which the launcher has a kept build serve, and marks a build made all the same
+        let due = |c: &str| self.own.contains(c) || self.tree.stands_on(c, self.own);
         // a program's own name has dashes where its crate has none, or another name than its crate, which its unit tells
         let mut made = l.rebuilt.iter().map(|c| c.replace('-', "_"));
-        let its = made.any(|c| self.own.contains(&c))
-            || l.units().any(|(u, _)| self.own.contains(&u.name));
-        l.is("tool-build") && !l.rebuilt.is_empty() && !its
+        let its = made.any(|c| due(&c)) || l.units().any(|(u, _)| due(&u.name));
+        // the line's own reason names a file, which tells it where no crate it lists does
+        let edited = |f: &str| !self.own.is_disjoint(&self.tree.changed(&[f.to_owned()]));
+        let its = its || l.newer().is_some_and(edited);
+        l.is("tool-build") && !l.rebuilt.is_empty() && (l.unchanged() || !its)
     }
 
     // The figures of what `mine` compiled.

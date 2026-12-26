@@ -380,6 +380,52 @@ fn a_run_is_counted_once_and_a_crate_over_a_changed_one_is_due_again() {
     assert_eq!((of(REDS), of(TOOLS)), (2.0, 0.0));
 }
 
+// Catches a program built again because a crate it stands on is the task's counted as none of its own (S90 of 2026-12-26: `archive` changed, and
+// five builds of the programs over it counted), one that the launcher marked needless passed over, and a build line, whose reasons are a
+// list, no longer read.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_program_over_a_changed_crate_is_the_task_s_own_and_one_beside_it_is_not() {
+    let w = World::new("pace-tools");
+    w.file("rust/gate/low/src/lib.rs", "// one\n");
+    w.commit("S1: low");
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 20);
+    let s1 = ("S1", "b2");
+    let tool = |at: u32, fields: &Value| w.line(s1, "tool-build", at, fields);
+    let elsewhere = "newer: rust/guard/src/lib.rs";
+    // told by a crate it lists, by the crate of a program of another name, and by the file alone
+    tool(1, &json!({"rebuilt": ["l7r_top"], "wide": elsewhere}));
+    let program = [unit("l7r_top", "1", "opt 0", 5.0, "none")];
+    tool(
+        2,
+        &json!({"rebuilt": ["l7r-rust"], "units": program, "wide": elsewhere}),
+    );
+    let low = "newer: rust/gate/low/src/lib.rs";
+    tool(3, &json!({"rebuilt": ["l7r-rust"], "wide": low}));
+    // none of these is the task's: another crate's file, a crate below the changed one, a reason that names no file, and none
+    tool(4, &json!({"rebuilt": ["l7r_guard"], "wide": elsewhere}));
+    tool(
+        5,
+        &json!({"rebuilt": ["l7r_text"], "wide": "newer: rust/Cargo.lock"}),
+    );
+    tool(
+        6,
+        &json!({"rebuilt": ["l7r-rust"], "wide": "a listed source is gone"}),
+    );
+    tool(7, &json!({"rebuilt": ["l7r-rust"], "wide": null}));
+    // the launcher had a kept build for it: the task's by its crates and counted, unless its builder gave a reason
+    let marked = "own build asked (tool unchanged)";
+    tool(9, &json!({"rebuilt": ["l7r_top"], "kept_why": marked}));
+    let reason = "own build asked (tool unchanged, built for: a timing)";
+    tool(10, &json!({"rebuilt": ["l7r_top"], "kept_why": reason}));
+    let units = [unit("l7r_low", "1", "opt 0", 5.0, "file")];
+    w.line(s1, "build", 8, &json!({"units": units, "wide": ["a: b"]}));
+    let look = w.look(T0);
+    let f = figures(&look);
+    let of = |k: &str| f[k].as_f64().unwrap();
+    assert_eq!((of(TOOLS), of(EACH)), (5.0, 5.0));
+}
+
 // Catches a crate the shared cache served counted as one compiled (S1506's run 1020049 of 2026-12-26: 29 served and no miss, read as 181 s), a
 // run that was only served called a build, and a crate over a served one of a new text called a repeat.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.

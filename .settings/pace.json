@@ -43,7 +43,7 @@
   },
   {
     "name": "tools-not-its-own",
-    "says": "Programs of the tooling built again in the task's tree though it changed nothing in them",
+    "says": "Programs of the tooling built again in the task's tree though it changed neither them nor a crate they stand on, or changed only a shared library, which a kept build serves",
     "needs": "none",
     "limit": 1,
     "reason": "the kept builds serve a tree that did not change them; one lets a base newer than the kept build pass (a GUESS)"

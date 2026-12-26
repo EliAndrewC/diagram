@@ -50,6 +50,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/figures.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
       "file": "rust/gate/crates/pace/src/pace/limits.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -159,6 +163,7 @@
     "docs/process/TEST_COST_EARNED/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
+    "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/audits/citation-trials/526-T51.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling.md",
@@ -171,6 +176,7 @@
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
     "rust/gate/crates/pace/src/pace.rs",
     "rust/gate/crates/pace/src/pace/answers.rs",
+    "rust/gate/crates/pace/src/pace/figures.rs",
     "rust/gate/crates/pace/src/pace/limits.rs",
     "rust/gate/crates/pace/src/pace/mends.rs",
     "rust/gate/crates/pace/src/pace/page.rs",
@@ -217,6 +223,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S90"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1216"
     },
     {
@@ -230,6 +240,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1927"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1933"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -250,6 +264,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S2002"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2038"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -330,6 +348,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S1992"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2038"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
@@ -443,6 +465,10 @@
     },
     {
       "file": "rust/gate/crates/pace/src/pace/answers.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/figures.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
