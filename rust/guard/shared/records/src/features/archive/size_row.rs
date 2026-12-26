@@ -23,7 +23,7 @@ pub fn names(line: &str, of: &dyn Fn(&str) -> bool) -> bool {
 // with no baseline, and a file with no row, leave it as it stands.
 //
 // # Errors
-// A file that cannot be removed, or a baseline that cannot be written.
+// A file that cannot be removed, or a baseline that cannot be written or staged.
 pub(super) fn remove(path: &Path) -> Result<(), String> {
     io(path, std::fs::remove_file(path))?;
     // the tree the file is in, never one above it: a pool tree stands inside the main checkout
@@ -45,7 +45,7 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
 // The row of the file `from`, or the rows of the files under the directory `from`, given their paths under `to`, both from `root`, whose baseline is then staged.
 //
 // # Errors
-// A baseline that cannot be written.
+// A baseline that cannot be written or staged.
 pub fn moved(root: &Path, from: &str, to: &str) -> Result<(), String> {
     let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
     let under = format!("{from}/");
@@ -70,8 +70,7 @@ fn written(root: &Path, text: &str, now: &str) -> Result<(), String> {
     let at = root.join(BASELINE);
     io(&at, std::fs::write(&at, now))?;
     let tracked = l7r_text::settings_dir::tracked(root, BASELINE);
-    let _ = super::git(root, &["add", "--", &tracked]);
-    Ok(())
+    super::stage_paths(root, &[&tracked])
 }
 
 #[cfg(test)]

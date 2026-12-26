@@ -141,3 +141,14 @@ fn a_feature_in_both_folders_and_a_move_git_refuses_are_said() {
     let refused = format!("git mv {OPEN} {CLOSED}: ");
     assert!(why.starts_with(&refused), "{why}");
 }
+
+// A held index lock is said, never passed over: the ledger would stand written and unstaged with nobody told.
+// Asserts FEATURE_NAMED_BY_NUMBER.folder_follows_state.
+#[test]
+fn a_ledger_whose_staging_fails_says_so() {
+    let t = tree(OPEN, " ");
+    put(&t, COVERAGE, &format!("{OPEN}/plan.md\n"));
+    put(&t, ".git/index.lock", "");
+    let why = super::covered(t.path(), OPEN, CLOSED).unwrap_err();
+    assert!(why.contains("git add") && why.contains("index.lock"));
+}

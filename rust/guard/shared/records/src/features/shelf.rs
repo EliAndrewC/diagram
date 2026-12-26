@@ -88,7 +88,7 @@ fn covered(root: &Path, from: &str, to: &str) -> Result<(), String> {
         return Ok(());
     }
     archive::io(&at, std::fs::write(&at, now))?;
-    archive::io(root, archive::git(root, &["add", "--", COVERAGE])).map(drop)
+    archive::stage_paths(root, &[COVERAGE])
 }
 
 // [`settle`] of what the tree at `root` changed and has not committed: the plain tick's, which no commit of a tool's follows.

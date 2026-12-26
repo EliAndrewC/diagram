@@ -13,7 +13,7 @@ impl Series {
     // and the new parts written, feature-relative, in order (none where every part stands within). The file and the parts are staged.
     //
     // # Errors
-    // A file or part that cannot be written.
+    // A file or part that cannot be written, or a `git add` that fails (a held index lock).
     // PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole
     pub(super) fn roll_parts(
         &self,
@@ -22,6 +22,8 @@ impl Series {
         mut text: String,
     ) -> Result<(String, Vec<String>), String> {
         let mut written = Vec::new();
+        // each part cut short, with what it keeps: written once the new parts are staged
+        let mut cut = Vec::new();
         for part in self.listed(&text) {
             let at = d.join(&part);
             let whole = std::fs::read_to_string(&at).unwrap_or_default();
@@ -55,7 +57,7 @@ impl Series {
                 let file = d.join(path);
                 io(&file, std::fs::write(&file, part_text))?;
             }
-            io(&at, std::fs::write(&at, &whole[..opening + starts[keep]]))?;
+            cut.push((at, whole[..opening + starts[keep]].to_owned()));
             // listed, so its line stands in the list: the new parts' lines go right after it
             let from = text.find(self.mark).unwrap_or(0);
             let found = from + text[from..].find(&format!("- `{part}`")).unwrap_or(0);
@@ -68,9 +70,12 @@ impl Series {
             written.extend(new.into_iter().map(|(p, _)| p));
         }
         if !written.is_empty() {
-            let file = d.join(self.file);
-            io(&file, std::fs::write(&file, &text))?;
-            let _ = super::super::git(d, &["add", "-A", "--", self.file, self.dir]);
+            super::super::stage_parts(d, &written)?;
+            cut.push((d.join(self.file), text.clone()));
+            for (file, kept) in cut {
+                io(&file, std::fs::write(&file, kept))?;
+            }
+            super::super::stage_paths(d, &[self.file, self.dir])?;
         }
         Ok((text, written))
     }

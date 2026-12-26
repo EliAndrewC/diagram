@@ -178,7 +178,7 @@ pub fn split(feature: &str, text: &str, last: usize) -> Option<(String, Vec<(Str
 // split wrote: the parts written, feature-relative, none where it stands as it was.
 //
 // # Errors
-// A request that cannot be read, or a file that cannot be written.
+// A request that cannot be read, a file that cannot be written, or a `git add` that fails (a held index lock).
 pub fn write(d: &Path) -> Result<Vec<String>, String> {
     let at = d.join(REQUEST);
     let text = io(&at, std::fs::read_to_string(&at))?;
@@ -198,9 +198,10 @@ pub fn write(d: &Path) -> Result<Vec<String>, String> {
         io(&part, std::fs::write(&part, body))?;
         written.push(path);
     }
+    // staged, so that a filing of tracked changes carries the new parts
+    super::stage_parts(d, &written)?;
     io(&at, std::fs::write(&at, index))?;
-    // staged, so that a filing of tracked changes carries the new parts; outside a repository there is nothing to stage
-    let _ = super::git(d, &["add", "-A", "--", REQUEST, DIR]);
+    super::stage_paths(d, &[REQUEST, DIR])?;
     Ok(written)
 }
 

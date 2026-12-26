@@ -56,7 +56,7 @@ impl Series {
     // holds no unit twice.
     //
     // # Errors
-    // A file or part that cannot be written or removed.
+    // A file or part that cannot be written or removed, or a `git add` that fails (a held index lock).
     pub fn once(&self, d: &Path, stub: fn(&str) -> bool) -> Result<Vec<String>, String> {
         let at = d.join(self.file);
         let Ok(text) = std::fs::read_to_string(&at) else {
@@ -111,7 +111,7 @@ impl Series {
         if self.tidy(d)? && !changed.iter().any(|c| c == self.file) {
             changed.push(self.file.to_owned());
         }
-        let _ = super::super::git(d, &["add", "-A", "--", self.file, self.dir]);
+        super::super::stage_paths(d, &[self.file, self.dir])?;
         Ok(changed)
     }
 }

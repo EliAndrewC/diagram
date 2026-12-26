@@ -150,6 +150,7 @@
     "rust/guard/shared/records/src/features/archive/request/tests.rs",
     "rust/guard/shared/records/src/features/archive/series.rs",
     "rust/guard/shared/records/src/features/archive/series/parts.rs",
+    "rust/guard/shared/records/src/features/archive/series/tests.rs",
     "rust/guard/shared/records/src/ledger/folder.rs",
     "rust/guard/shared/records/src/ledger/folder/tests.rs",
     "scripts/make/gate.mk"
@@ -170,6 +171,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
       "name": "S1179"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "S1237"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
@@ -326,6 +331,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
       "name": "rust/guard/shared/records/src/ledger/folder/tests.rs"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "S1237"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/commands.txt",
@@ -503,6 +512,14 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/archive/series/parts.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/series/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.baseline_shrinks"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/series/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {

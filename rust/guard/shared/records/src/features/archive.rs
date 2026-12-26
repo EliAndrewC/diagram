@@ -522,6 +522,20 @@ pub fn stage_paths(d: &Path, paths: &[&str]) -> Result<(), String> {
     ))
 }
 
+// Stage the new `parts` a roll-over wrote in feature directory `d`, before the file that lists them is written. Where that fails they are
+// removed, so no list names a part a filing of tracked changes leaves behind, and the roll-over run again starts from the file whole.
+//
+// # Errors
+// As [`stage`].
+fn stage_parts(d: &Path, parts: &[String]) -> Result<(), String> {
+    let paths: Vec<&str> = parts.iter().map(String::as_str).collect();
+    stage_paths(d, &paths).inspect_err(|_| {
+        for part in parts {
+            let _ = std::fs::remove_file(d.join(part));
+        }
+    })
+}
+
 pub(super) fn git(d: &Path, args: &[&str]) -> std::io::Result<std::process::Output> {
     // `spawn::output` tries again a git that fails to start, as one may on a loaded machine
     l7r_os::spawn::output(

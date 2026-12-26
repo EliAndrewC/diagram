@@ -332,7 +332,7 @@ impl Series {
     // and the parts are staged.
     //
     // # Errors
-    // A file that cannot be read or written.
+    // A file that cannot be read or written, or a `git add` that fails (a held index lock).
     pub fn write_room(&self, d: &Path, adding: usize) -> Result<Vec<String>, String> {
         let at = d.join(self.file);
         let text = io(&at, std::fs::read_to_string(&at))?;
@@ -344,15 +344,17 @@ impl Series {
         };
         let dir = d.join(self.dir);
         io(&dir, std::fs::create_dir_all(&dir))?;
+        let mut new = Vec::new();
         for (path, body) in parts {
             let part = d.join(&path);
             io(&part, std::fs::write(&part, body))?;
-            written.push(path);
+            new.push(path);
         }
+        // staged, so a filing, which carries tracked changes alone, takes the new parts
+        super::stage_parts(d, &new)?;
+        written.extend(new);
         io(&at, std::fs::write(&at, file))?;
-        // staged, so a filing, which carries tracked changes alone, takes the new parts; a failure passes, since outside a
-        // repository there is nothing to stage
-        let _ = super::git(d, &["add", "-A", "--", self.file, self.dir]);
+        super::stage_paths(d, &[self.file, self.dir])?;
         Ok(written)
     }
 
@@ -367,7 +369,7 @@ impl Series {
     // the list itself where no part is left; whether anything changed.
     //
     // # Errors
-    // A file or part that cannot be written or removed.
+    // A file or part that cannot be written or removed, or a `git add` that fails (a held index lock).
     pub fn tidy(&self, d: &Path) -> Result<bool, String> {
         let at = d.join(self.file);
         let Ok(text) = std::fs::read_to_string(&at) else {
@@ -402,10 +404,13 @@ impl Series {
             format!("{}{kept}{}", &text[..mark], &text[end..])
         };
         io(&at, std::fs::write(&at, out))?;
-        let _ = super::git(d, &["add", "-A", "--", self.file, self.dir]);
+        super::stage_paths(d, &[self.file, self.dir])?;
         Ok(true)
     }
 }
 
 mod once;
 mod parts;
+
+#[cfg(test)]
+mod tests;

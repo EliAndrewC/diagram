@@ -114,3 +114,12 @@
 - **Rejected**: a higher allowance in `merge_passes_once`: a third merge passes any figure, and the lane would let such a part by too.
 - **Rejected**: the check moved after the merge for every file: a file no tool rolls would then be refused only once all was replayed.
 - **Reopens**: rows of the ledger moved between parts by hand again, once.
+
+## 2026-12-26: a roll-over that git refuses changes nothing (S1237)
+
+- **Weighed**: for `units_moved_whole`, a `git add` that fails under a held index lock. Seven writers dropped the failure, so a filing could
+  commit a list without the parts it names. Read in the code and never seen happen; each writer reported success under a held lock,
+  observed 2026-12-26, method: its new test on the old code.
+- **Taken**: the failure is returned, and the new parts are staged before the file that lists them is written, and removed where that fails.
+- **Rejected**: the error alone. The next run would find the file within the bar already, and stage nothing.
+- **Reopens**: a commit whose `plan.md`, `request.md` or `backfill.md` lists a part it lacks.
