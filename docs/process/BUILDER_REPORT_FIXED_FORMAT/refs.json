@@ -2,40 +2,40 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only -->"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines -->"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out -->"
     }
   ],
   "named_by": [
+    "docs/instructions/builder-report-format.md",
     "docs/process/audits/builder-report-format.md",
     "docs/process/audits/review-tier.md",
-    "docs/process/process-decisions/part-1.md",
-    "scripts/container/builder-report-format.md"
+    "docs/process/process-decisions/part-1.md"
   ],
   "names": [
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/CLAUDE.md",
-      "name": "scripts/container/builder-report-format.md"
+      "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -63,7 +63,7 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
-      "name": "scripts/container/builder-report-format.md"
+      "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
@@ -156,27 +156,27 @@
   ],
   "rules": [
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.caps_held"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.fields_fixed"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.headline_only"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.unbuilt_named"
     },
     {
-      "file": "scripts/container/builder-report-format.md",
+      "file": "docs/instructions/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.unused_left_out"
     }
   ]

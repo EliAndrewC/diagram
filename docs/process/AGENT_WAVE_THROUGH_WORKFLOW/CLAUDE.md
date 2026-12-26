@@ -9,7 +9,7 @@ A wave of four or more agents of one type runs as one check-wave workflow, which
 - `wave_ok_with_reason`: `WAVE_OK: <reason>` in the prompt, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, passes a batch
   that must be launched by hand together. It opens `fourth_launch_refused` alone.
 - `headless_wave_passes`: a headless session's fourth launch passes, and is recorded.
-- `wave_jobs_authorized`: `check-wave` runs the types of the WAVE JOBS list in `scripts/container/append-system-prompt.md`, for its
+- `wave_jobs_authorized`: `check-wave` runs the types of the WAVE JOBS list in `docs/instructions/append-system-prompt.md`, for its
   units and their verify steps; any other is refused, with no escape. Only the GM adds one. Instead: `Agent` calls, three to a
   message, as `fourth_launch_refused` says.
 - `units_guarded`: each unit of a run, and each verify step it declares, meets every `Agent` guard before the run starts; one

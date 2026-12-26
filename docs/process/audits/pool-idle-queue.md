@@ -13,7 +13,7 @@ cadence-days: 7
 covers: rust/guard/builders/src/guards/pool_idle_hooks.rs
 covers: rust/guard/shared/queue/src/builder_queue.rs
 covers: L7R_BUILDERS
-covers: rule of scripts/container/builder-brief.md: the queue is a file (queue.txt) and make builder-next names the next READY entry, its make builder-brief command pasted whole
+covers: rule of docs/instructions/builder-brief.md: the queue is a file (queue.txt) and make builder-next names the next READY entry, its make builder-brief command pasted whole
 ---
 
 451 T313, with T395 and the first half of T297 (`rust/guard/shared/queue/src/builder_queue.rs`, `rust/gate/crates/task_brief/src/builder_queue.rs`,
@@ -56,4 +56,4 @@ directory order, so in the live clone the guard could never have reached feature
 the unread queue is recorded only where no queue has an entry to hand out. `make queue` and `make builder-next` with no `F=`
 pass over such a file too, naming it on stderr (451 T418); with `F=` or `SPECIFY_FEATURE` they read the one queue.
 
-474 T24 read scripts/container/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of scripts/container/builder-brief.md` covers lines.
+474 T24 read docs/instructions/builder-brief.md whole on 2026-12-02: its rules this entry holds are the `rule of docs/instructions/builder-brief.md` covers lines.

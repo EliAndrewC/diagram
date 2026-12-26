@@ -95,7 +95,7 @@ cargo now joins one machine-wide pool of `L7R_BUILD_TOKENS` (8) tokens through a
 all 8, `L7R_BUILD_TOKENS_RESERVED` (2) kept for the tier's and the lane gate's builds; the slots stay as the bound on calls.
 Chosen by the building session under his words; its after-measurement is owed.
 
-**What followed.** `scripts/container/builder-brief.md`'s SIZING paragraph names the count; the frictions of running several
+**What followed.** `docs/instructions/builder-brief.md`'s SIZING paragraph names the count; the frictions of running several
 were fixed by 451 T245-T247 and T252-T257, with T271 (shared scratch and plan-review bundle directory) open. 451 T274 keeps the sampler as
 tooling (the first run was a hand-started loop): every `make builder-tree` starts the repository's one sampler (its pid file in the git common directory) where none runs, and
 `make sampler-report` gives a window's figures by the count of pool trees held (`docs/process/audits/memory-sampler.md`). The audit entry is

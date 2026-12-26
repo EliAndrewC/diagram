@@ -106,11 +106,11 @@ fn a_file_the_brief_orders_read_whole_is_read_whole() {
     let w = world(
         "whole-named",
         &["T06"],
-        "Read first: scripts/container/builder/common.md, fix.md.\nREPORT to x/470-T06.md as scripts/container/builder-report-format.md says.\nTHE TASK: mend src/big.rs, its figures in results.md",
+        "Read first: docs/instructions/builder/common.md, fix.md.\nREPORT to x/470-T06.md as docs/instructions/builder-report-format.md says.\nTHE TASK: mend src/big.rs, its figures in results.md",
     );
-    let common = file(&w, "scripts/container/builder/common.md", 200);
-    let fix = file(&w, "scripts/container/builder/fix.md", 200);
-    let format = file(&w, "scripts/container/builder-report-format.md", 200);
+    let common = file(&w, "docs/instructions/builder/common.md", 200);
+    let fix = file(&w, "docs/instructions/builder/fix.md", 200);
+    let format = file(&w, "docs/instructions/builder-report-format.md", 200);
     assert!(read(&w, &json!({ "file_path": common })).is_empty());
     assert!(read(&w, &json!({ "file_path": format })).is_empty());
     assert!(w
@@ -118,7 +118,7 @@ fn a_file_the_brief_orders_read_whole_is_read_whole() {
         .is_empty());
     // a near name, and files the brief names outside the lines that order a read: working reads, refused
     for name in [
-        "scripts/container/builder/prefix.md",
+        "docs/instructions/builder/prefix.md",
         "src/big.rs",
         "results.md",
     ] {

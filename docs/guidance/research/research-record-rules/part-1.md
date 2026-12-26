@@ -121,7 +121,7 @@ T<n>` when that task's next step waits on the page's result (research deciding w
 `Phase` line, and `make task-time` books the session's time as blocking that task. A brief without the line is refused (S1720), unless the start says it, `BLOCKS="<the same>"`, as for the general brief; a
 continuation, and a brief a `then:` step prints, take the line of the session before them. A `research-pass` dispatch needs the line too. **Coordination files by line**: 619 whole reads of the claims file, 418 of handoffs and 388 of checks
 reports carried about 60 M tokens (5%), so a session reads its own lines with `make lines FILE= KEY=` and adds one
-with `make append FILE= LINE=`. And a headless page session carries `scripts/container/page-session-rules.md` in
+with `make append FILE= LINE=`. And a headless page session carries `docs/instructions/page-session-rules.md` in
 place of the root CLAUDE.md (about 5,200 tokens a turn).
 
 This file auto-loads when a research entry is being written or changed - which is exactly when the

@@ -20,7 +20,7 @@ A script that says "the clone" means the coordinating session's tree, `/diagram/
 | `gates/l7r-gate.sh` | the launcher of the Rust tools: which binary runs, and when one is built |
 | `gates/` | the push's gates (`*-gate.sh`); `make static` and `make rust-compiles`; `make verify` (`review-tree.sh`, `verify_wait.sh`); a slow check's last output printed again (`last-run.sh`); `make callgrind`, the one measurement kept here: every other is `rust/gate/crates/measure/` |
 | `pages/` | research pages worked in headless sessions: the launcher |
-| `container/` | the container's setup and installs, the main session's added system prompt, the page sessions' rules, and the briefing of builders: `builder-brief.md` for the session that briefs, `builder/` for the builder |
+| `container/` | the container's setup, installs and version pins; the instructions given to sessions and builders are in `docs/instructions/` |
 
 Each guard's suite is `tests/hooks/test-<guard>.sh`, run by `make hooks-test`, which fails a guard that has none; the commands the
 suites replay are in `tests/hooks/fixtures/`.

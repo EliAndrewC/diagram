@@ -18,6 +18,14 @@
       "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
     },
     {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
+      "file": "docs/instructions/page-session-rules.md",
+      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
+    },
+    {
       "file": "docs/process/worktrees/part-2.md",
       "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused -->"
     },
@@ -66,14 +74,6 @@
       "citation": "// PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {
-      "file": "scripts/container/builder/common.md",
-      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
-    },
-    {
-      "file": "scripts/container/page-session-rules.md",
-      "citation": "<!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->"
-    },
-    {
       "file": "scripts/state-sync.sh",
       "citation": "# PROCESS: HISTORY_NEVER_REWRITTEN.force_push_refused"
     },
@@ -95,6 +95,8 @@
     ".claude/agents/spec-cycle.md",
     ".claude/agents/tier-cycle.md",
     ".claude/agents/verdict-apply.md",
+    "docs/instructions/builder/common.md",
+    "docs/instructions/page-session-rules.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
     "docs/process/HOST_REPO_NO_GIT_WRITES/CLAUDE.md",
@@ -137,8 +139,6 @@
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/rewrites/tests.rs",
     "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
-    "scripts/container/builder/common.md",
-    "scripts/container/page-session-rules.md",
     "scripts/state-sync.sh",
     "scripts/sync-with-main.sh",
     "scripts/take-tip.sh"
@@ -216,6 +216,14 @@
     },
     {
       "file": ".claude/agents/verdict-apply.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
+    },
+    {
+      "file": "docs/instructions/page-session-rules.md",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {
@@ -324,14 +332,6 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/repo_safety_hooks/tests.rs",
-      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
-    },
-    {
-      "file": "scripts/container/page-session-rules.md",
       "rule": "HISTORY_NEVER_REWRITTEN.rewrite_refused"
     },
     {

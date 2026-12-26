@@ -2,7 +2,7 @@ use super::alike;
 
 // `builder-steps` in check-3925: a file that `develop` had too long as well, by 57 bytes less.
 const BATCH: &str = "== make check-tier builder-steps ==
-check-builder-steps: \"read: scripts/container/builder/common.md\" is 15919 bytes, and its row says 14810: every builder reads what was added
+check-builder-steps: \"read: docs/instructions/builder/common.md\" is 15919 bytes, and its row says 14810: every builder reads what was added
 check-builder-steps: 1 problem(s) with docs/settings/builder-steps.json.
 make: *** [Makefile:1200: builder-steps] Error 1
 ";

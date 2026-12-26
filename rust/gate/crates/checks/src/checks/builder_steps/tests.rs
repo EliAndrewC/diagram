@@ -59,9 +59,9 @@ impl World {
             "\"\"\n",
         );
         for f in [
-            "scripts/container/builder/common.md",
+            "docs/instructions/builder/common.md",
             ".claude/agents/builder.md",
-            "scripts/container/builder-report-format.md",
+            "docs/instructions/builder-report-format.md",
         ] {
             w.put(f, "short\n");
         }
@@ -78,9 +78,9 @@ impl World {
         rows[3]["commands"] = json!(["builder-done"]);
         rows.extend(
             [
-                "scripts/container/builder/common.md",
+                "docs/instructions/builder/common.md",
                 ".claude/agents/builder.md",
-                "scripts/container/builder-report-format.md",
+                "docs/instructions/builder-report-format.md",
             ]
             .iter()
             .map(|f| answered(&format!("read: {f}"), 0.0)),
@@ -198,18 +198,18 @@ fn a_step_the_gm_had_taken_out_runs_again_only_on_his_word() {
 fn a_builder_s_file_that_grew_or_names_a_new_command_is_refused() {
     let w = World::new("steps-told");
     w.put(
-        "scripts/container/builder/common.md",
+        "docs/instructions/builder/common.md",
         "First `make new-thing`.\n",
     );
     w.refused(&["make new-thing", "commands lack"]);
     w.put(
-        "scripts/container/builder/common.md",
+        "docs/instructions/builder/common.md",
         &"a rule\n".repeat(200),
     );
     w.refused(&["is 1400 bytes, and its row says 0"]);
     // a citation is no rule: with 1,200 bytes of them beside it the file is still 1,400
     let cited = "<!-- PROCESS: A_RULE.one -->\n".repeat(41) + &"a rule\n".repeat(200);
-    w.put("scripts/container/builder/common.md", &cited);
+    w.put("docs/instructions/builder/common.md", &cited);
     w.refused(&["is 1400 bytes, and its row says 0"]);
     let mut rows = w.rows();
     rows[4]["bytes"] = json!(1400);

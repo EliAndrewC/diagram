@@ -128,7 +128,7 @@ This file is loaded on demand, so a declined option recorded here costs no auto-
 **Question.** A builder's report enters the coordinating session's context and is re-read on every later turn (the talk's item
 14). Would a fixed short format be shorter with nothing lost?
 
-**Decided** - adopted: `scripts/container/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `F503/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "The builders' report has a fixed format (2026-11-26)".
+**Decided** - adopted: `docs/instructions/builder-report-format.md`, read by a builder at its stop point. The GM, 2026-11-25, `F503/rulings-2026-11-25.md`, "The builders' report has a fixed format (2026-11-25)" (item 14's report format, adopted if shorter with nothing lost), and 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "The builders' report has a fixed format (2026-11-26)".
 
 **Measurement** (2026-11-26, read-only over the coordinating session's transcript;
 `docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/`,

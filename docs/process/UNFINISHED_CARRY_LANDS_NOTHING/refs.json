@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder-brief.md",
+      "citation": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->"
+    },
+    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->"
     },
@@ -94,10 +98,6 @@
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
     },
     {
-      "file": "scripts/container/builder-brief.md",
-      "citation": "<!-- PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command -->"
-    },
-    {
       "file": "scripts/container/setup-dev-env.sh",
       "citation": "# PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
@@ -115,6 +115,7 @@
     }
   ],
   "named_by": [
+    "docs/instructions/builder-brief.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/history.md",
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
@@ -194,7 +195,6 @@
     "rust/gate/crates/land_run/src/tests/unfinished.rs",
     "rust/gate/crates/lane/src/flow/tests/keyed.rs",
     "rust/gate/crates/lane/src/flow/tests/onto_staging.rs",
-    "scripts/container/builder-brief.md",
     "scripts/container/setup-dev-env.sh",
     "scripts/land-tooling.sh",
     "scripts/make/tiers.mk",
@@ -454,10 +454,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
-      "name": "scripts/container/builder-brief.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
       "name": "451 T104"
     },
     {
@@ -578,10 +574,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
-      "name": "scripts/container/builder-brief.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job1.txt",
       "name": "451 T104"
     },
     {
@@ -699,10 +691,6 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
       "name": "rust/gate/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
-      "name": "scripts/container/builder-brief.md"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-job2.txt",
@@ -1002,10 +990,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
-      "name": "scripts/container/builder-brief.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-plain.txt",
       "name": "451 T104"
     },
     {
@@ -1206,6 +1190,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/builder-brief.md",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
@@ -1489,10 +1477,6 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named"
-    },
-    {
-      "file": "scripts/container/builder-brief.md",
-      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carried_by_command"
     },
     {
       "file": "scripts/container/setup-dev-env.sh",

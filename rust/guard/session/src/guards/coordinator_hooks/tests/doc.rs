@@ -32,7 +32,7 @@ fn a_small_edit_of_a_md_doc_passes_and_is_told_its_filing() {
         "docs/guards.md",
         "research/CLAUDE.md",
         "rust/guard/CLAUDE.md",
-        "scripts/container/builder/common.md",
+        "docs/instructions/builder/common.md",
         ".claude/agents/builder.md",
         "specs/449-rust-codebase/port-talk-handoff.md",
         "docs/process/audits/coordinator-guard.md",

@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded -->"
     },
     {
+      "file": "docs/instructions/builder/common-end.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
+    },
+    {
       "file": "docs/process/process-format.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     },
@@ -32,14 +36,11 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
       "citation": "// PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
-    },
-    {
-      "file": "scripts/container/builder/common-end.md",
-      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     }
   ],
   "named_by": [
     "docs/guidance/research/research-doctrine.md",
+    "docs/instructions/builder/common-end.md",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
@@ -76,8 +77,7 @@
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/process_exits.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/exits.rs",
-    "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
-    "scripts/container/builder/common-end.md"
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs"
   ],
   "names": [
     {
@@ -159,6 +159,10 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded"
     },
     {
+      "file": "docs/instructions/builder/common-end.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
     },
@@ -204,10 +208,6 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/exits.rs",
-      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
-    },
-    {
-      "file": "scripts/container/builder/common-end.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     }
   ]

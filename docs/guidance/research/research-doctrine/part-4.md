@@ -106,7 +106,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   A write session takes at most four questions and ten new registry keys (feature 274: its cost grows with the square
   of its length); the runner refuses a larger brief unless it declares `<!-- page-load: kind=check|assertions|split|handover -->`,
   and `make reserve`'s eleventh key sends the rest to a continuation brief. Coordination files are read by line
-  (`make lines`) and written without reading (`make append`); a page session loads `scripts/container/page-session-rules.md`
+  (`make lines`) and written without reading (`make append`); a page session loads `docs/instructions/page-session-rules.md`
   in place of this file.
 
 ### Added since 2026-10-17

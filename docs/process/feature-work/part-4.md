@@ -101,7 +101,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   earlier dispatch of its type wherever it sits, and a 4th hand launch of a type within ten seconds (a wave goes through
   `check-wave`, amendment 7), `make agent-sync` writes a shared source
   into its agents' files, and `make subagent-cache` measures what each type writes fresh. The review agents are pre-authorized through
-  `scripts/container/append-system-prompt.md`; if one is skipped, check `type claude` first.
+  `docs/instructions/append-system-prompt.md`; if one is skipped, check `type claude` first.
 - **A decision is recorded where it is made** (feature 451 T320; the GM 2026-11-26, `F503/rulings-2026-11-26/part-2.md`, "A decision is recorded where it is made (2026-11-26)" -
   that day three declined options had a saved measurement and no entry until he asked). Whichever way a decision went - adopted,
   declined, or left for more data - its entry goes in `docs/process/process-decisions.md` (the question, the GM's words if he decided it,
@@ -140,7 +140,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_required -->
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first -->
 - A builder's brief is SIZED - one task, at most three jobs - and opens with the block `make builder-brief T= F= KIND=` prints
-  (`scripts/container/builder-brief.md`); a one-turn edit is the session's own.
+  (`docs/instructions/builder-brief.md`); a one-turn edit is the session's own.
 - `specs/` - the features and the standalone tasks. There is deliberately no single active-plan pointer; current status
   is the highest-numbered spec, its `tasks.md` and `git log`. A path in a spec before 329 that starts with
   the old skill directory (`.claude/skills/` + the project's name) now drops that prefix (the specs are history and keep their words); the Markdown that

@@ -7,9 +7,9 @@ use std::process::Command;
 
 const HAND_IN: &str = "rust/gate/crates/land_hand_in/src";
 const BRIEF: &str = "rust/gate/crates/task_brief/src/builder_brief";
-const READ: &str = "scripts/container/builder";
+const READ: &str = "docs/instructions/builder";
 const AGENT: &str = ".claude/agents/builder.md";
-const REPORT: &str = "scripts/container/builder-report-format.md";
+const REPORT: &str = "docs/instructions/builder-report-format.md";
 
 // A document a builder is given: the make targets it names, and the bytes of what it tells: a line citing a process decision names the
 // rule beside it and adds none, so it is not counted (check-3923, 2026-12-25: five such citations made the batch red).

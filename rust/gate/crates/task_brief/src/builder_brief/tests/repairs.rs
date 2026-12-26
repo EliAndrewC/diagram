@@ -75,7 +75,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     ));
     let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {at} onto it");
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
-    assert!(r.stdout.contains("Read first: scripts/container/builder/common.md, fixup.md. Scratch files: `/tmp/9001-t01-*`."));
+    assert!(r.stdout.contains("Read first: docs/instructions/builder/common.md, fixup.md. Scratch files: `/tmp/9001-t01-*`."));
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
     assert!(r.stdout.contains("\nMake no advisor (consult) call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));

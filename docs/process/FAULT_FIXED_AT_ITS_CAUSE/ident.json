@@ -10,7 +10,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "scripts/container/builder/fix.md, FIX THE CAUSE, NOT THE SYMPTOM, read by every fix builder; its answers stand in the plan section the plan review reads"
+      "what": "docs/instructions/builder/fix.md, FIX THE CAUSE, NOT THE SYMPTOM, read by every fix builder; its answers stand in the plan section the plan review reads"
     },
     {
       "kind": "checklist",

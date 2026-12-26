@@ -2,7 +2,7 @@
 
 <!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
 The real hand-in, filing, promotion, landing, ejection and tick, run on a scratch repository. A change to one of those steps extends its
-case, or adds one (`scripts/container/builder/common.md`). `tests.rs` makes the repository the cases share and names each case's
+case, or adds one (`docs/instructions/builder/common.md`). `tests.rs` makes the repository the cases share and names each case's
 module; a file's first lines say what its case shows. A case that crosses two steps is under the one it tests.
 
 | the step | the cases, in `tests/` |

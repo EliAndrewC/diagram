@@ -199,7 +199,7 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     assert!(n < 2000, "{n}");
     // a builder reads the rules every builder holds and its own kind's part, not the session's whole rules file
     let read = format!(
-        "\nRead first: scripts/container/builder/common.md, {}.md.",
+        "\nRead first: docs/instructions/builder/common.md, {}.md.",
         a[2]
     );
     assert!(r.stdout.contains(&read), "{}", r.stdout);
@@ -257,7 +257,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     for words in [
         "\nBlocks: none\n".to_owned(),
         format!("Tree (held for T01): {t} - `cd` into it in every command, work ONLY there, make or remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/9001-x`\n"),
-        "Read first: scripts/container/builder/common.md, fix.md. Scratch files: `/tmp/9001-t01-*`.\n".to_owned(),
+        "Read first: docs/instructions/builder/common.md, fix.md. Scratch files: `/tmp/9001-t01-*`.\n".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review (`make plan-delta F=9001`). No claims step: the promotion asks it. Review tier: builder.\n".to_owned(),
@@ -265,7 +265,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
         format!("{SHAPE}Make no advisor (consult) call.\n"),
         "FILE what you find and leave: `make task-add F=9001 TITLE=\"<title, paths, figures>\"`.\n".to_owned(),
         // the full report to a file, the final message its three-line headline
-        "REPORT to <git common dir>/l7r-reports/9001-T01.md as scripts/container/builder-report-format.md says; final message its 3-line headline.".to_owned(),
+        "REPORT to <git common dir>/l7r-reports/9001-T01.md as docs/instructions/builder-report-format.md says; final message its 3-line headline.".to_owned(),
         hand_in.to_owned(),
     ] {
         assert!(fix.stdout.contains(&words), "{words}\n{}", fix.stdout);

@@ -28,7 +28,7 @@ use l7r_text::names::STANDALONE;
 use l7r_text::py_text::is_standalone;
 
 // The brief of a research session, from the coordinator's tree's top.
-pub const BRIEF: &str = "scripts/container/research-any.md";
+pub const BRIEF: &str = "docs/instructions/research-any.md";
 // Where the open tasks are read: a filing lands there first.
 const STAGING: &str = "refs/heads/staging";
 

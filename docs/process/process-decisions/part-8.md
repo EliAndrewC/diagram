@@ -124,7 +124,7 @@ Part 8 of [process-decisions.md](../process-decisions.md), which lists every par
     - Split `rust/gate/CLAUDE.md` per crate: **477 T110**. It would save 78.3%, about 14.8M tokens a week (500 of the 654
       transcripts touched one crate).
     - Split `rust/guard/CLAUDE.md`, after 481 FR-009: **477 T111**.
-    - Trim `scripts/container/builder/common.md`: **477 T112**. It has 3.36M entry tokens over 877 builder reads, about 219k a
+    - Trim `docs/instructions/builder/common.md`: **477 T112**. It has 3.36M entry tokens over 877 builder reads, about 219k a
       week for each 1,000 bytes cut.
   - **Not filed:** the plan-section route, the generated review and check bundles (each read once by its reviewer) and the
     grepped large docs.

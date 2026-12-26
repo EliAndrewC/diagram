@@ -6,6 +6,8 @@ files were still used.
   leaves it to the tool that writes it. Process documents are one folder by the GM's ruling.
   - `guidance/` is how to do the work itself: the engine, the maps, the research record. `process/` is how the work is run: the decisions,
     worktrees, reviews, measuring, the container. Why the line is there is unexplained, no source giving a reason.
+  - `instructions/` is what a program hands a session or a builder as it starts. The GM asked that `scripts/` hold scripts and its Markdown
+    stand in `docs/` (F503 FR-012).
   - It covers what `docs/` and `dev/` held. The guides that stand beside the code they describe (a folder's `CLAUDE.md`,
     `rust/guard/guide/`, `rust/gate/guide/`), the research record, the features' specs and the maps' notes are outside it; why the
     line is there is unexplained, no source giving a reason.

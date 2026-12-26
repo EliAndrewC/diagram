@@ -58,7 +58,7 @@ const REGISTRY: [&str; 15] = [
     "rust/guard/questions/src/guards.rs",
     "rust/guard/tree_rules/src/guards.rs",
     "rust/guard/src/main.rs",
-    "scripts/container/builder-brief.md",
+    "docs/instructions/builder-brief.md",
 ];
 
 // A path's class: `spec` (a feature's `specs/` files), `generated`, `record-log` (an appended log: a `.jsonl`, the review

@@ -39,3 +39,12 @@
   - 528 T108, later that day: `units.py` then listed 33 in the records, more decisions having been written; 19 were moved and 14 stay, four for
     good and ten filed as S56.
 - **Reopens**: a rule on where a document stands that this card does not hold.
+
+## A folder for instructions (2026-12-26, F503.T58; F503 FR-012, 503 request.md, 10:15)
+
+- **Weighed**: where the Markdown of `scripts/container/` goes, since `scripts/` is to hold scripts alone: into `guidance/`, into
+  `process/`, or into a folder of its own.
+- **Rejected**: `guidance/` and `process/`: people and sessions look things up there. These files are handed to a session or a builder by
+  the program that starts it, so a change to them is reviewed as code is, and one folder lets that rule name them.
+- **Taken**: `one_tree_nested_by_kind` gains the kind `instructions/`.
+- **Reopens**: the GM's word on where these files stand.

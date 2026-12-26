@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/common-end.md",
+      "citation": "<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/kept_work.rs",
       "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept"
     },
@@ -80,13 +84,10 @@
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
       "citation": "// PROCESS: `UNCOMMITTED_WORK_NOT_DISCARDED`"
-    },
-    {
-      "file": "scripts/container/builder/common-end.md",
-      "citation": "<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->"
     }
   ],
   "named_by": [
+    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
@@ -119,7 +120,6 @@
     "rust/guard/tree_rules/src/guards/discard_hooks.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
-    "scripts/container/builder/common-end.md",
     "tests/hooks/test-discard-hooks.sh"
   ],
   "names": [
@@ -210,6 +210,10 @@
   ],
   "rules": [
     {
+      "file": "docs/instructions/builder/common-end.md",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"
     },
@@ -288,10 +292,6 @@
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes"
-    },
-    {
-      "file": "scripts/container/builder/common-end.md",
-      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
     },
     {
       "file": "tests/hooks/test-discard-hooks.sh",

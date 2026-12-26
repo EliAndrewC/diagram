@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->"
+    },
+    {
       "file": "docs/process/efficiency-tooling/part-3.md",
       "citation": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered -->"
     },
@@ -78,15 +82,12 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
     },
     {
-      "file": "scripts/container/builder/common.md",
-      "citation": "<!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->"
-    },
-    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     }
   ],
   "named_by": [
+    "docs/instructions/builder/common.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/why.md",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/measurements/quiz/2026-12-12T05-37-51Z/answers-full-source-2.md",
@@ -134,7 +135,6 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
-    "scripts/container/builder/common.md",
     "scripts/make/gate.mk",
     "tests/hooks/test-make-only-hooks.sh"
   ],
@@ -273,6 +273,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
+    },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/why.md",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
@@ -452,10 +456,6 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.run_by_target"
     },
     {
       "file": "scripts/make/gate.mk",

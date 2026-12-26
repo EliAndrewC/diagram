@@ -34,6 +34,10 @@
       "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
     },
     {
+      "file": "docs/instructions/page-session-rules.md",
+      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
+    },
+    {
       "file": "rust/gate/crates/research/src/pages.rs",
       "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.live_first_in_scripts"
     },
@@ -60,10 +64,6 @@
     {
       "file": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
       "citation": "// PROCESS: ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
-    },
-    {
-      "file": "scripts/container/page-session-rules.md",
-      "citation": "<!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->"
     }
   ],
   "named_by": [
@@ -73,6 +73,7 @@
     "docs/guidance/research/research-doctrine/part-1.md",
     "docs/guidance/research/research-doctrine/part-3.md",
     "docs/guidance/research/research-doctrine/part-4.md",
+    "docs/instructions/page-session-rules.md",
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/PAGE_FETCH_CHECKED_FIRST/CLAUDE.md",
     "docs/process/PAGE_FETCH_CHECKED_FIRST/history.md",
@@ -95,7 +96,6 @@
     "rust/guard/run_state/src/guards/blocked_fetch_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/archive_first_hooks.rs",
     "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
-    "scripts/container/page-session-rules.md",
     "tests/hooks/test-archive-first-hooks.sh",
     "tests/hooks/test-blocked-fetch-hooks.sh"
   ],
@@ -150,6 +150,10 @@
     },
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
+      "name": "docs/instructions/page-session-rules.md"
+    },
+    {
+      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
       "name": "research/downloads.md"
     },
     {
@@ -175,10 +179,6 @@
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
       "name": "rust/guard/tree_rules/src/guards/archive_first_hooks.rs"
-    },
-    {
-      "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
-      "name": "scripts/container/page-session-rules.md"
     },
     {
       "file": "docs/process/ARCHIVE_READ_BEFORE_WEB/ident.json",
@@ -224,6 +224,10 @@
     },
     {
       "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
+    },
+    {
+      "file": "docs/instructions/page-session-rules.md",
       "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
     },
     {
@@ -309,10 +313,6 @@
     {
       "file": "rust/guard/tree_rules/src/guards/archive_first_hooks/tests.rs",
       "rule": "ARCHIVE_READ_BEFORE_WEB.second_fetch_live"
-    },
-    {
-      "file": "scripts/container/page-session-rules.md",
-      "rule": "ARCHIVE_READ_BEFORE_WEB.local_before_web"
     },
     {
       "file": "tests/hooks/test-archive-first-hooks.sh",

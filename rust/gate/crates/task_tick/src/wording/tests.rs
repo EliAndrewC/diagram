@@ -280,7 +280,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
         "Makefile",
         "docs/settings/switches.json",
         ".claude/agents/b.md",
-        "scripts/container/builder/common.md",
+        "docs/instructions/builder/common.md",
         "rust/gate/crates/plan/CLAUDE.md",
     ] {
         let said = ask(&["specs/9001-x/plan.md", code]);

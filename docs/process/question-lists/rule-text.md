@@ -138,7 +138,7 @@ This is asked both ways: of the pages when a rule changes, and of the rule when 
 
 - **SETTLED BY**: who reads the page and when, and the bytes this change adds (`wc -c`). Reasons and history go where they are read only
   when wanted. For a page read now and then, that is all.
-- **DEEPER WHEN**: every session or every builder reads it, such as the root `CLAUDE.md` or `scripts/container/builder/`; or the change
+- **DEEPER WHEN**: every session or every builder reads it, such as the root `CLAUDE.md` or `docs/instructions/builder/`; or the change
   takes it near the 20,000 bytes a page may hold. Then multiply the bytes by its readings in a week, and look for as much to take out
   or move to a page fewer people read. Do not cut a page that is seldom read only to make it shorter.
 - **What happened**: one hook message appeared about 550 times in a session, and one feature's records added about 50,000 characters to

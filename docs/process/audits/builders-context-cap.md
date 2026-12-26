@@ -29,7 +29,7 @@ costs tokens. The lever named is the re-read: handoffs that name what to read, a
 The second audit of 2026-11-25 closed the talk's item 12 (`docs/process/process-decisions.md`, "The builders' context cap stays at 300k,
 builders stay, and briefs are sized"): the cap stays at 300k on the figures above, and the handoffs are met at the brief instead -
 what predicts one is the brief's jobs and files, not the cap (`builder-brief-sizing.md`, the SIZING rule of
-`scripts/container/builder-brief.md`).
+`docs/instructions/builder-brief.md`).
 
 THE WRAP-UP BAND (451 T417, 2026-11-27; `docs/process/process-decisions.md`, the cap's entry, "Amended 2026-11-27"): from the cap to
 `WRAP_UP_CEILING_TOKENS` (340,000, a GUESS knob, `context_cap_hooks/band.rs`) a builder may still run its stop point's own steps -

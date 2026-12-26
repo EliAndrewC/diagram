@@ -82,15 +82,15 @@
   "names": [
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
+      "name": "docs/instructions/builder"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
       "name": "docs/process/builder-step-checklist.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
       "name": "docs/settings/builder-steps.json"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/CLAUDE.md",
-      "name": "scripts/container/builder"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",

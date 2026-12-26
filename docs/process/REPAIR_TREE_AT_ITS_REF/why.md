@@ -5,7 +5,7 @@ goes in with its fix or the fix goes in alone.
   are one diff.
   - Where nothing lands through `staging`, no revert stands there to be undone, and the tree starts as any other does.
   - A batch's fix-up starts at its batch because its hand-in is one commit on that batch, which the batch's next attempt then runs
-    (`scripts/container/builder/fixup.md`).
+    (`docs/instructions/builder/fixup.md`).
 - `conflict_handed_out`: the conflict is its builder's to resolve, in the tree where the repair is made. A later change waits
   because git applies nothing over unmerged paths.
   - An apply that fails with no path unmerged leaves no conflict to hand out. No source gives a further reason for the refusal.

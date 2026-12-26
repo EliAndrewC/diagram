@@ -6,36 +6,39 @@
       "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->"
     },
     {
+      "file": "docs/instructions/builder-report-format.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code, TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.says_what_it_catches, TESTS_WRITTEN_WITH_CODE.no_logic_covered_only -->"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal -->"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
-    },
-    {
-      "file": "scripts/container/builder-report-format.md",
-      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code, TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.says_what_it_catches, TESTS_WRITTEN_WITH_CODE.no_logic_covered_only -->"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
-      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal -->"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
-      "citation": "<!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->"
     }
   ],
   "named_by": [
     "docs/guidance/engine/rust-code.md",
+    "docs/instructions/builder-report-format.md",
+    "docs/instructions/builder/common.md",
+    "docs/instructions/builder/fix.md",
     "docs/process/CHECK_PROVEN_TO_FIRE/refs.json",
     "docs/process/CONTAINER_KILL_REFUSED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
@@ -50,16 +53,9 @@
     "map-data/CLAUDE.md",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
     "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
-    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
-    "scripts/container/builder-report-format.md",
-    "scripts/container/builder/common.md",
-    "scripts/container/builder/fix.md"
+    "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs"
   ],
   "names": [
-    {
-      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
-      "name": "scripts/container/builder/common.md"
-    },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/history.md",
       "name": "468 T189"
@@ -94,15 +90,15 @@
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/ident.json",
+      "name": "docs/instructions/builder/common.md"
+    },
+    {
+      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests"
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/ident.json",
       "name": "rust/gate/crates/task_brief/src/builder_brief/tests.rs"
-    },
-    {
-      "file": "docs/process/TESTS_WRITTEN_WITH_CODE/ident.json",
-      "name": "scripts/container/builder/common.md"
     },
     {
       "file": "docs/process/TESTS_WRITTEN_WITH_CODE/measurements/2026-12-19/red-first/results.md",
@@ -223,6 +219,34 @@
       "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
     },
     {
+      "file": "docs/instructions/builder-report-format.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.no_logic_covered_only"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.says_what_it_catches"
+    },
+    {
+      "file": "docs/instructions/builder/common.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal"
+    },
+    {
+      "file": "docs/instructions/builder/fix.md",
+      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
+    },
+    {
       "file": "map-data/CLAUDE.md",
       "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
     },
@@ -248,34 +272,6 @@
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/tests/procedure.rs",
-      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
-    },
-    {
-      "file": "scripts/container/builder-report-format.md",
-      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "TESTS_WRITTEN_WITH_CODE.no_logic_covered_only"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "TESTS_WRITTEN_WITH_CODE.run_with_the_code"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "TESTS_WRITTEN_WITH_CODE.says_what_it_catches"
-    },
-    {
-      "file": "scripts/container/builder/common.md",
-      "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
-      "rule": "TESTS_WRITTEN_WITH_CODE.old_run_sends_no_signal"
-    },
-    {
-      "file": "scripts/container/builder/fix.md",
       "rule": "TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first"
     }
   ]

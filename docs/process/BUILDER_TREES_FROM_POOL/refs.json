@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/instructions/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->"
+    },
+    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->"
     },
@@ -102,10 +106,6 @@
       "citation": "// PROCESS: BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
     {
-      "file": "scripts/container/builder-brief.md",
-      "citation": "<!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->"
-    },
-    {
       "file": "scripts/hooks/lib/put-back.sh",
       "citation": "# PROCESS: BUILDER_TREES_FROM_POOL.put_back_file_compiled"
     },
@@ -132,6 +132,7 @@
   ],
   "named_by": [
     ".settings/tested-behaviors-baseline.jsonl",
+    "docs/instructions/builder-brief.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/history.md",
     "docs/process/BUILD_CACHE_OUTLIVES_CONTAINER/refs.json",
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
@@ -232,7 +233,6 @@
     "rust/guard/run_state/src/guards/builder_pool_hooks/tests.rs",
     "rust/guard/shared/text/src/builder_pool.rs",
     "rust/guard/shared/text/src/given_times.rs",
-    "scripts/container/builder-brief.md",
     "scripts/hooks/lib/put-back.sh",
     "scripts/make/plans.mk",
     "scripts/make/trees.mk",
@@ -656,6 +656,10 @@
   ],
   "rules": [
     {
+      "file": "docs/instructions/builder-brief.md",
+      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
+    },
+    {
       "file": "docs/process/DISK_SWEPT_BY_AGE/why.md",
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
@@ -870,10 +874,6 @@
     {
       "file": "rust/guard/shared/text/src/given_times.rs",
       "rule": "BUILDER_TREES_FROM_POOL.put_back_file_compiled"
-    },
-    {
-      "file": "scripts/container/builder-brief.md",
-      "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
     {
       "file": "scripts/hooks/lib/put-back.sh",

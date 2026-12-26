@@ -15,7 +15,7 @@
     },
     {
       "kind": "checklist",
-      "what": "scripts/container/builder/fixup.md tells the fix-up's builder the merge is theirs, and the fix-ups to take first"
+      "what": "docs/instructions/builder/fixup.md tells the fix-up's builder the merge is theirs, and the fix-ups to take first"
     },
     {
       "kind": "tool",
