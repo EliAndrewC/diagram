@@ -21,7 +21,6 @@ fn a_missing_criterion_or_card_is_said() {
         answers: String::new(),
         marks: BTreeSet::from(["B.new".to_owned()]),
         earlier: String::new(),
-        later: false,
         own: Own::default(),
     };
     let said = answered(|| write(&out, &subject));

@@ -10,7 +10,7 @@ use super::super::super::bundle::rule_history::tests::answered;
 use super::super::super::record::Stop;
 use super::super::super::tests::{repo_at, run};
 use super::super::tests::{put, row, world, LINE};
-use super::{later, owed, prompt, record, shapes_process};
+use super::{owed, record, shapes_process};
 
 const SMALL: &str = "### T01 Quieter\n\n**Small change.** the wake goes, since it asks nothing.\n";
 
@@ -212,57 +212,4 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
         "{}",
         none.stderr
     );
-}
-
-// Would catch a second round given to a reviewer who is not told of the first, or who is sent to search again; a verdict of such a round
-// refused for its want of a search; the search passed over where a rule is named that the verdict before never met, or where that verdict
-// kept none; a first round told of a verdict; and a rule refused that was written with its way.
-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review, PROCESS_CHANGE_NAMES_ITS_RULE.verdict_shows_the_search.
-#[test]
-fn a_later_round_judges_the_answers_to_the_verdict_before() {
-    let (root, dir) = small();
-    let asked = || {
-        let section = std::fs::read_to_string(dir.join("plan.md")).unwrap();
-        let said = answered(|| prompt(&dir, &root.join("out"), "T01", &section)).unwrap();
-        let at = said.split("read ").nth(1).unwrap();
-        let manifest = PathBuf::from(at.split(" and the files").next().unwrap());
-        let read = |p: &Path| std::fs::read_to_string(p).unwrap();
-        (
-            read(&manifest),
-            read(&manifest.with_file_name("open-last.md")),
-        )
-    };
-    let (first, last) = asked();
-    assert!(first.contains("THE PROCESS RULE COMES FIRST") && !last.contains("when last judged"));
-    assert!(first.contains("\"process_rule\": [...]"));
-    let blocked = verdict(&dir, "NOT LEGITIMATE");
-    record(&dir, "T01", &blocked, "spec-fidelity").unwrap();
-    put(&dir, "plan.md", &format!("# Plan\n\n{SMALL}{}", answers()));
-    let (again, last) = asked();
-    assert!(again.contains("OF T01 WAS JUDGED BEFORE") && !again.contains("COMES FIRST"));
-    assert!(!again.contains("\"process_rule\": [...]"));
-    assert!(
-        last.contains("The verdict: BLOCKED.\n\n- Process rule (narrowing, NOT LEGITIMATE): s w\n")
-    );
-    assert!(last.contains("it judged: changes A.one") && last.contains("the wake goes, since"));
-    // the second verdict needs no search of its own
-    let mut clear = verdict(&dir, "LEGITIMATE");
-    clear.as_object_mut().unwrap().remove("process_rule");
-    let kept = record(&dir, "T01", &clear, "spec-fidelity").unwrap();
-    assert_eq!(kept["process_rule"], row());
-    // the reviewer may write the rule it found as a task does
-    let mut said = verdict(&dir, "LEGITIMATE");
-    said["process_rule"][0]["rule"] = json!("changes A.one");
-    record(&dir, "T01", &said, "spec-fidelity").unwrap();
-    // a rule the verdict before never met is searched for
-    let changed = LINE.replace("changes A.one", "serves A.two");
-    task_files(&dir, &format!("# Tasks\n\n{changed}"));
-    let (new, last) = asked();
-    assert!(new.contains("COMES FIRST") && last.contains("The verdict: CLEAR."));
-    // and so is any where the verdict before kept no search
-    assert!(!later(&json!({"rule": "changes A.one"}), LINE));
-    assert!(later(
-        &json!({"process_rule": []}),
-        "- [ ] T01 [rule: none: a split] x"
-    ));
 }

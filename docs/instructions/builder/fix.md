@@ -40,8 +40,7 @@ BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839)
 
 A SMALL CHANGE TO OUR PROCESS, at any size (529 T05): where the task's field `rule` names a rule, keep `Questions: Process change` and
 answer its six; with `none:` it goes too. Write with the change a `PROCESS: <IDENT>.<rule>` line where it is carried, that decision's
-`history.md` entry, and its `looks` trigger in `ident.json`. `make decide` says what else is due, a review of the rule alone included. Its
-verdict BLOCKED: answer every point at once, since the next round judges those answers alone.
+`history.md` entry, and its `looks` trigger in `ident.json`. `make decide` says what else is due, a review of the rule alone included.
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.cause_and_sites_named -->
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.class_mended -->

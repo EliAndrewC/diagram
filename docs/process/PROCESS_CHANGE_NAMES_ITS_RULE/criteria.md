@@ -17,13 +17,5 @@ rule`.
   step, checklist or reviewer, a new setting, or what a setting does). A new value for a setting is none, nor is a file split, nor a bug
   that bears on no rule.
 
-**One verdict names all of it.** Rule on every entry `open-last.md` prints under TO READ FIRST, and where you ask for another rule, run its
-history and name its attempts too. What stands in no card or history, a commit or an audit's page alone, is noted and does not block.
-
-**A later round**, where the bundle holds a verdict before this one, judges the answers to it. It blocks on a point of that verdict left
-unanswered, and on an answer changed since that is wrong by the four above. An attempt that verdict could have named, and did not, blocks only where it
-shows that the work itself must change; else it is a note on a decision that is `within`. An entry that verdict passed is passed. Only a rule named since, which that
-verdict never met, has its history searched.
-
 Name what shows it: the entry's heading, or the rule's line on its card. `make decide` has refused a question left
 unanswered: judge what the answers say.

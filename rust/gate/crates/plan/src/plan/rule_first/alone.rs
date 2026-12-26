@@ -6,9 +6,6 @@
 // Who owes it: work whose task names a rule, or whose answer to the first question on a process change does, and any other that lands code
 // or changes what our people and agents are told to do ([`shapes_process`]), "no rule" being judged like any other answer. What is left out can
 // change nothing of our process: records, measurements and prose that asks nothing.
-//
-// A LATER ROUND IS NO NEW REVIEW ([`Alone::later`]). WHY: each round was given to a reviewer who was not told of the verdict before and searched
-// anew, so it blocked on attempts that the first could have named: 5 of the 6 second or later blocks of 7 tasks (2026-12-26, their transcripts).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
 
 use std::path::Path;
@@ -94,59 +91,6 @@ pub fn owed(
     Some(format!("{task} changes our process and owes no plan review, so its process rule is judged alone, and it {stands}: mend what the verdict names in its answers, if any, then make decide F={number} T={task}, and dispatch what it prints"))
 }
 
-// What the dispatch on a rule alone says beside a plan review's.
-pub(in crate::plan) struct Alone {
-    // the order given, and how the verdict is recorded
-    pub how: String,
-    // the verdict before, with what it judged; empty on a first round
-    pub before: String,
-    // is this round a look at the answers to that verdict?
-    pub later: bool,
-}
-
-// The last verdict on the rule of `task` that `record` holds, whatever answers it judged.
-fn last<'r>(record: &'r Value, task: &str) -> Option<&'r Value> {
-    record.get(RULES)?.get(task)
-}
-
-// Does a verdict on the rule that `line` now names look at the answers to `last` alone? Not where a rule is named that `last` never met: its
-// history was not searched.
-fn later(last: &Value, line: &str) -> bool {
-    let known = last.to_string();
-    let named = match rule::of_line(line).map(rule::read) {
-        Some(Ok(Said::Rules(all))) => all,
-        _ => Vec::new(),
-    };
-    !last[FOUND].is_null() && named.iter().all(|n| known.contains(&n.cited()))
-}
-
-// `last` as the next reviewer reads it: each decision, then the field and the section it judged.
-fn told(last: &Value) -> String {
-    let decisions: String = last["decisions"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .map(|d| {
-            let of = |key: &str| text_of(d, key).unwrap_or("-");
-            format!(
-                "- {} ({}, {}): {} {}\n",
-                of("id"),
-                of("class"),
-                of("ruling"),
-                of("summary"),
-                of("why")
-            )
-        })
-        .collect();
-    let of = |key: &str| text_of(last, key).unwrap_or("(not kept)");
-    format!(
-        "The verdict: {}.\n\n{decisions}\nThe `rule` field it judged: {}\n\nThe section it judged:\n\n{}\n",
-        of("verdict"),
-        of("rule"),
-        of("section")
-    )
-}
-
 // `make decide`'s dispatch on the process rule of `task` alone.
 pub(in crate::plan) fn prompt(
     spec_dir: &Path,
@@ -157,21 +101,8 @@ pub(in crate::plan) fn prompt(
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default();
     let feature = feature_name(spec_dir);
-    let record = review_record::value(spec_dir).unwrap_or_default();
-    let last = last(&record, task);
-    let later = last.is_some_and(|l| later(l, line));
-    let search = if later {
-        String::new()
-    } else {
-        format!(", \"{FOUND}\": [...]")
-    };
-    let how = format!("THIS TASK OWES NO PLAN REVIEW. Of all the above, judge its process rule and nothing else: no aim, no other decision, no question list.\nRecord it: the JSON is `{{\"answers_sha256\": \"{}\", \"decisions\": [...]{search}}}`, written under /tmp, then `make -C {} plan-verdict F={} TASK={task} RULE=1 FILE=<it> AS={REVIEWER}`.", answers_sha(line, section), bundle::tree_of(spec_dir), feature.split('-').next().unwrap_or_default());
-    let alone = Alone {
-        how,
-        before: last.map(told).unwrap_or_default(),
-        later,
-    };
-    bundle::prompt_of(spec_dir, out_root, task, Some(&alone))
+    let how = format!("THIS TASK OWES NO PLAN REVIEW. Of all the above, judge its process rule and nothing else: no aim, no other decision, no question list.\nRecord it: the JSON is `{{\"answers_sha256\": \"{}\", \"decisions\": [...], \"{FOUND}\": [...]}}`, written under /tmp, then `make -C {} plan-verdict F={} TASK={task} RULE=1 FILE=<it> AS={REVIEWER}`.", answers_sha(line, section), bundle::tree_of(spec_dir), feature.split('-').next().unwrap_or_default());
+    bundle::prompt_of(spec_dir, out_root, task, Some(&how))
 }
 
 // A judgment's decisions and the verdict they derive; one with none has judged nothing.
@@ -211,15 +142,9 @@ pub(in crate::plan) fn record(
         return Err(Stop::Refused(format!("answers_sha256 does not match {task}'s rule and answers - they changed while they were judged, or this is not the tree they were judged in")));
     }
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
+    let found = findings(&root, "HEAD", review, &[(task.to_owned(), line)])?;
+    let row = json!({"answers_sha256": sha, "reviewed": today(), "declared": declared, FOUND: found, "decisions": decisions, "verdict": verdict});
     let (was, mut out) = starting_record(spec_dir);
-    // a later round searches nothing again: the search of the one before stands
-    let mut review = review.clone();
-    if let Some(last) = last(&was, task).filter(|l| review[FOUND].is_null() && later(l, &line)) {
-        review[FOUND] = last[FOUND].clone();
-    }
-    let field = rule::of_line(&line).unwrap_or_default().to_owned();
-    let found = findings(&root, "HEAD", &review, &[(task.to_owned(), line)])?;
-    let row = json!({"answers_sha256": sha, "reviewed": today(), "declared": declared, FOUND: found, "decisions": decisions, "verdict": verdict, "rule": field, "section": section});
     out[RULES][task] = row.clone();
     rounds::keep(&mut out, spec_dir, &row, (declared, &today()));
     store(spec_dir, &was, &out)?;

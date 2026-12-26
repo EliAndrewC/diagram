@@ -127,12 +127,7 @@ fn fault(tree: &Path, base: &str, row: &Value) -> Option<String> {
         list.iter().all(said).then_some(list.len())
     };
     let named = row.get("rule").and_then(Value::as_str).unwrap_or_default();
-    let ways = ["serves ", "changes "];
-    let named = ways
-        .iter()
-        .find_map(|w| named.strip_prefix(w))
-        .unwrap_or(named);
-    // a rule is held to a card by the same reading as a task's own field, whether or not the reviewer wrote its way
+    // a rule is held to a card by the same reading as a task's own field
     let said = if named.trim_start().starts_with("none") {
         rule::read(named)
     } else {
