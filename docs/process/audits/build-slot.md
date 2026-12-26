@@ -84,6 +84,11 @@ file of its kind is held. Before, whoever looked first took it. Measured by
 (`docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md`): 24 waits of builder
 trees ran over 30 minutes, the longest 5,540 s, a median of 13 later-come waits of other trees served before each. The order moves
 waiting between builders and takes none off the total.
+**Measured after** by S1276 over the two days to 2026-12-26 00:00Z
+(`docs/records/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md`): 8 such waits, the longest 2,726 s, a median of 9
+served before each, and 291,613 s of waiting in all against 314,870 s. The order stays. 19 of the 76 builds served before those 8 had begun under
+another count of places, which is a line of its own (S1862); for 47 no log says which line they stood in (S1860), so whether a later build
+of the same kind still goes first is open until that is logged. Reopens where it is, and shows one passing a wait over 30 minutes.
 
 **What a step's span holds.** A coverage build's slot is taken before its phase's clock starts. A lint's, a test build's and a
 test run's phase lines span their wait, and the readers take the `slot-wait` line out first (`PHASE_COLUMNS`' order), so

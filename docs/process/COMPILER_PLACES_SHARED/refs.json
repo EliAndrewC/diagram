@@ -311,6 +311,7 @@
     "docs/process/container.md",
     "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/results.md",
     "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/tried.patch",
+    "docs/records/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md",
     "docs/records/review-ledger/2026-12-146.md",
     "docs/records/review-ledger/2026-12-149.md",
     "docs/records/review-ledger/2026-12-150.md",
@@ -737,6 +738,10 @@
     {
       "file": "docs/records/measurements/2026-12-25/standalone-s1781-joined-strict-lint/tried.patch",
       "rule": "COMPILER_PLACES_SHARED.builds_joined_by_family"
+    },
+    {
+      "file": "docs/records/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md",
+      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
     },
     {
       "file": "rust/gate/crates/measure_lane/src/measure/crate_split/build.rs",
