@@ -134,8 +134,7 @@ pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let ended: Vec<_> = ends.iter().map(|(t, _)| t.clone()).collect();
     let working = at_work::at_work(common, (&at_work::dirs(proc), now), &held, &ended);
     let runs = own_work::runs(proc);
-    let log = common.join(l7r_text::names::POOL_LOG);
-    let pool = l7r_lane::lane_log::lines_with(&log, &["\"brief\""]);
+    let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
     let on_hold = l7r_lane::pool_hold::read_at_work(common);

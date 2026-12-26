@@ -172,9 +172,8 @@ fn rust(common: &Path, now: &str, d: &Value) -> Result<(), String> {
 // Whether the hand-in of dispatch line `d`'s builder was turned back since it started: a [`BACK`] line of the pool's log for its tree.
 #[must_use]
 pub fn turned_back(common: &Path, d: &Value) -> bool {
-    let log = common.join(l7r_text::names::POOL_LOG);
     let since = started_at(d);
-    l7r_lane::lane_log::lines_with(&log, &["\"light-back\""])
+    l7r_lane::lane_log::kept::pool_lines(common, &["\"light-back\""])
         .iter()
         .any(|l| {
             l["event"] == BACK

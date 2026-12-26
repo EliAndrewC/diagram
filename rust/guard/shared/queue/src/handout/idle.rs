@@ -15,6 +15,7 @@
 // start: after either the runner resumes nothing by itself and wakes the session, whose `make restart-override` alone briefs the task
 // again in the tree (the lane's `dispatch/run/restart.rs`).
 
+use std::collections::HashMap;
 use std::path::Path;
 
 use serde_json::Value;
@@ -70,15 +71,61 @@ pub fn restarting(lane: &[Value], log: &Value) -> bool {
     last.is_some_and(|l| !(is(l, VERDICT) && [STOP, SPLIT].iter().any(|v| l["verdict"] == *v)))
 }
 
-// The time (as written) of the end that makes the hold `t` held idle by the lane's log `lane` and the pool's log `pool`: its
+// The lines of the lane's and the pool's logs that a hold is asked of, found by its tree in one pass over each log: a pass for each held tree
+// was a twelfth of `make builder-next`'s work (S1810).
+struct Lines<'a> {
+    lane: &'a [Value],
+    // The run list's dispatches by their tree, and the first end of each by its builder's output.
+    sent: HashMap<&'a str, Vec<&'a Value>>,
+    ends: HashMap<Option<&'a str>, &'a Value>,
+    // The pool's lines by their tree.
+    pool: HashMap<&'a str, Vec<&'a Value>>,
+}
+
+impl<'a> Lines<'a> {
+    fn of(lane: &'a [Value], pool: &'a [Value]) -> Self {
+        let mut sent: HashMap<_, Vec<_>> = HashMap::new();
+        let mut ends = HashMap::new();
+        for l in lane.iter().filter(|l| l["event"] == "move") {
+            match l["move"].as_str() {
+                Some(DISPATCHED) => {
+                    let tree = l[TREE].as_str().unwrap_or_default();
+                    sent.entry(tree).or_default().push(l);
+                }
+                Some(ENDED) => {
+                    ends.entry(l["agent_log"].as_str()).or_insert(l);
+                }
+                _ => {}
+            }
+        }
+        let mut by: HashMap<_, Vec<_>> = HashMap::new();
+        for l in pool {
+            let tree = l["tree"].as_str().unwrap_or_default();
+            by.entry(tree).or_default().push(l);
+        }
+        Self {
+            lane,
+            sent,
+            ends,
+            pool: by,
+        }
+    }
+
+    // The dispatches into `tree` and the pool's lines on it, each in its log's order.
+    fn on(&self, tree: &str) -> (&[&'a Value], &[&'a Value]) {
+        let sent = self.sent.get(tree).map_or(&[][..], Vec::as_slice);
+        (sent, self.pool.get(tree).map_or(&[][..], Vec::as_slice))
+    }
+}
+
+// The time (as written) of the end that makes the hold `t` held idle by the logs' lines `lines`: its
 // run-list builder's last `run-ended` at or after its `since`, with no `brief` line of its tree at or after that end; none where
 // the tree is free, its `since` does not parse, no such end is logged, or a brief followed it.
-#[must_use]
-pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
+fn ended(lines: &Lines, t: &Tree) -> Option<String> {
     let since = l7r_os::iso::parse(&t.since).filter(|_| !t.free())?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
-    let is = |l: &Value, m: &str| l["event"] == "move" && l["move"] == m;
+    let (sent, pool) = lines.on(&tree);
     // a repair's dispatch names `<holder> (repair <id>)`
     let named = |d: &Value| {
         d["task"].as_str().is_some_and(|x| {
@@ -87,35 +134,30 @@ pub fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
                     .is_some_and(|r| r.starts_with(" (repair "))
         })
     };
-    let end = lane
+    let end = sent
         .iter()
-        .filter(|d| is(d, DISPATCHED) && named(d) && d[TREE] == tree.as_str())
-        .filter_map(|d| {
-            lane.iter()
-                .find(|e| is(e, ENDED) && e["agent_log"] == d["agent_log"])
-        })
+        .filter(|d| named(d))
+        .filter_map(|d| lines.ends.get(&d["agent_log"].as_str()))
         .filter_map(|e| Some((at(e)?, e["utc"].as_str()?.to_owned(), &e["agent_log"])))
         .filter(|(when, ..)| *when >= since)
         .max_by(|a, b| a.0.total_cmp(&b.0))?;
-    if restarting(lane, end.2) {
+    if restarting(lines.lane, end.2) {
         return None;
     }
-    let briefed = pool.iter().any(|l| {
-        l["event"] == "brief" && l["tree"] == tree.as_str() && at(l).is_some_and(|b| b >= end.0)
-    });
+    let briefed = pool
+        .iter()
+        .any(|l| l["event"] == "brief" && at(l).is_some_and(|b| b >= end.0));
     (!briefed).then_some(end.1)
 }
 
-// Whether the builder last briefed into the hold `t` is the run list's, by the lane's log `lane` and the pool's `pool`. Its stop records
+// Whether the builder last briefed into the hold `t` is the run list's, by the logs' lines `lines`. Its stop records
 // an end as any headless builder's does, but that end is the runner's to read ([`ended`]), or a restart under review would lose its place.
-fn by_run_list(lane: &[Value], pool: &[Value], t: &Tree) -> bool {
-    let tree = t.tree.display().to_string();
-    let briefed = |l: &&Value| l["event"] == "brief" && l["tree"] == tree.as_str();
-    let last = pool.iter().rev().find(briefed);
+fn by_run_list(lines: &Lines, t: &Tree) -> bool {
+    let (sent, pool) = lines.on(&t.tree.display().to_string());
+    let last = pool.iter().rev().find(|l| l["event"] == "brief");
     let theirs = last.is_some_and(|l| l["hand"] == true || l["runner"] == true);
-    let sent = |l: &Value| l["move"] == DISPATCHED && l[TREE] == tree.as_str();
-    let since = |l: &Value| l["utc"].as_str() >= Some(t.since.as_str());
-    !theirs && lane.iter().any(|l| sent(l) && since(l))
+    let since = |l: &&Value| l["utc"].as_str() >= Some(t.since.as_str());
+    !theirs && sent.iter().any(since)
 }
 
 // The held-idle trees of `trees` (the module's doc) by the logs under the git common directory `common`, each with its end's time.
@@ -131,13 +173,15 @@ pub fn held_idle<'a>(
 ) -> Vec<(&'a Tree, String)> {
     let record = l7r_lane_facts::launched::path(common);
     let dirs = at_work::dirs(proc);
+    let lines = Lines::of(lane, pool);
     let inside = |t: &Tree| dirs.iter().any(|d| d.starts_with(&t.tree));
     trees
         .iter()
         .filter(|t| !t.reserved())
         .filter_map(|t| {
-            let own = || hand::ended(pool, t).filter(|_| !by_run_list(lane, pool, t));
-            Some((t, ended(lane, pool, t).or_else(own)?))
+            let on = lines.on(&t.tree.display().to_string()).1;
+            let own = || hand::ended(on, t).filter(|_| !by_run_list(&lines, t));
+            Some((t, ended(&lines, t).or_else(own)?))
         })
         .filter(|(t, _)| l7r_lane_facts::launched::working(&record, proc, &t.tree).is_none())
         .filter(|(t, _)| !inside(t))

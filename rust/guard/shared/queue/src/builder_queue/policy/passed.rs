@@ -125,8 +125,12 @@ pub(in crate::builder_queue) fn holds(
     clone: &std::path::Path,
     common: &std::path::Path,
 ) -> Vec<l7r_lane::pool_hold::Held> {
-    let mut held = l7r_lane::pool_hold::read(common);
-    held.retain(|h| crate::builder_queue::hold_on::stands(clone, common, h));
+    // read once a ranking, whose steps ask it five times; the lapses are told at each ask, since each walk under way keeps its own
+    let held = crate::builder_queue::memo::kept("standing holds", clone, || {
+        let mut held = l7r_lane::pool_hold::read(common);
+        held.retain(|h| crate::builder_queue::hold_on::stands(clone, common, h));
+        held
+    });
     for at in held.iter().filter_map(|h| h.until) {
         super::kept::lapses_at(at);
     }

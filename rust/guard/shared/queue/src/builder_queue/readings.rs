@@ -119,8 +119,11 @@ pub(super) fn waits(
     (id, title): (&str, &str),
     lands: &mut Lands,
 ) -> Result<Option<String>, String> {
-    let mut on: Vec<&str> = AFTER
-        .captures_iter(title)
+    // the plain word is looked for first, for speed: a line without it cannot match
+    let after = title.contains("after ").then(|| AFTER.captures_iter(title));
+    let mut on: Vec<&str> = after
+        .into_iter()
+        .flatten()
         .map_while(Result::ok)
         .filter_map(|c| c.get(1).map(|m| m.as_str()))
         .filter(|t| boxes.open(t, id))

@@ -93,7 +93,8 @@ const MOST_PARTS: usize = 8;
 // their order are those of one thread; a part whose thread cannot start is parsed on the caller's.
 #[must_use]
 pub fn parse_lines(text: &str) -> Vec<Value> {
-    parse_by(text, objects)
+    // a kept log's objects are each at its own size; a process that soon ends does not pay for the second copy that takes
+    parse_by(text, if tail::on() { objects } else { parsed })
 }
 
 // [`parse_lines`] by the parse `each` of a part.
@@ -105,13 +106,17 @@ fn parse_by(text: &str, each: fn(&str) -> Vec<Value>) -> Vec<Value> {
     on_threads(&parts, each, std::thread::Builder::new)
 }
 
-// A part's lines, each line's object in order and at its own size ([`tail::exact`]): [`parse_lines`]' parse of one part.
-fn objects(part: &str) -> Vec<Value> {
+// A part's lines, each line's object in order: [`parse_lines`]' parse of one part.
+fn parsed(part: &str) -> Vec<Value> {
     part.lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
         .filter(Value::is_object)
-        .map(tail::exact)
         .collect()
+}
+
+// [`parsed`], each object at its own size ([`tail::exact`]).
+fn objects(part: &str) -> Vec<Value> {
+    parsed(part).into_iter().map(tail::exact).collect()
 }
 
 // Runs each of `parts` through `each` on a thread of its own that `builder` makes, and returns their outputs in the parts' order. A part

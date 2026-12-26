@@ -145,10 +145,7 @@ impl Lights {
 
     fn back(&self, key: &str, task: &str) -> bool {
         let lines = self.back.get_or_init(|| {
-            l7r_lane::lane_log::lines_with(
-                &self.common.join(l7r_text::names::POOL_LOG),
-                &["\"light-back\""],
-            )
+            l7r_lane::lane_log::kept::pool_lines(&self.common, &["\"light-back\""])
         });
         lines.iter().any(|l| {
             l["event"] == BACK

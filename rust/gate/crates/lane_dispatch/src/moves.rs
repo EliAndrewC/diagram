@@ -174,11 +174,18 @@ fn on_main(common: &Path, now: &str) -> Vec<Value> {
 }
 
 // Before `make builder-next` reads the queue: the owed repairs of `cwd`'s clone that `origin/main` already holds are closed, so it
-// never names one whose builder would find nothing to do. Nothing outside a repository.
-pub fn before_next(cwd: &Path) {
-    if let Ok(Some(common)) = crate::git::common_dir(cwd) {
-        let _ = on_main(&common, &l7r_gate_core::record::repo::utc_now());
-    }
+// never names one whose builder would find nothing to do. Whether it closed one, which writes to both logs, so that a reading of them made
+// before is stale. Nothing outside a repository.
+#[must_use]
+pub fn before_next(cwd: &Path) -> bool {
+    let Ok(Some(common)) = crate::git::common_dir(cwd) else {
+        return false;
+    };
+    let now = l7r_gate_core::record::repo::utc_now();
+    let closed = crate::moot::on_main::held_by_main(&common, ON_MAIN_REASON, &now);
+    let wrote = !closed.is_empty();
+    let _ = moots(&common, closed, &now);
+    wrote
 }
 
 #[cfg(test)]

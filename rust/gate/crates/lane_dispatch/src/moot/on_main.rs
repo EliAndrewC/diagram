@@ -26,11 +26,14 @@ use super::{moot, on_base, Closed, MAIN, ON_MAIN};
 // moot on `reason` at `now`: each one closed.
 #[must_use]
 pub fn held_by_main(common: &Path, reason: &str, now: &str) -> Vec<Closed> {
-    let open = repairs::open(common);
+    // where a branch stands is asked once for them all; and `make builder-next` ranks over the same reading of the logs after this
+    let _tips = l7r_os::ref_tips::Reading::begin();
+    let read = l7r_queue::builder_queue::memo::reading(common);
+    let open = repairs::open_read(&read).to_vec();
     if open.is_empty() {
         return Vec::new();
     }
-    let lane = l7r_lane::lane_log::tail::rows(&common.join("l7r-lane/lane.jsonl"));
+    let lane = read.lane();
     let held = l7r_text::builder_pool::read(common);
     let mut out = Vec::new();
     for r in open {

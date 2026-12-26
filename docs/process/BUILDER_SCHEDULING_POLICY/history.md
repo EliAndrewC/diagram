@@ -237,8 +237,9 @@
 - **Weighed**: a ranking for each pick of the runner's sweep, against one for the whole sweep; and each part of `make builder-next` reading
   the lane's and the pool's logs for itself, against one reading shared.
 - **Taken**: the sweep's first ranking serves its later picks, made again where work moved and past 60 s (S1751); one reading a command
-  (S1768). The order is `one_ranking`'s, unchanged.
+  (S1768), which the lane's step before the ranking shares unless it wrote to the logs (S1810, 2026-12-26; figures in
+  `docs/process/audits/ranking-asks-refs-once.md`). The order is `one_ranking`'s, unchanged.
 - **Measurements**: `make builder-next` took 126 s of processor before S1751. On the kept build that holds both, at a load of 22 to 28, a
   median 4.0 s wall, and `make builder-brief` by hand 4.1 s; one run of five of each passed 5 s (S1790, 2026-12-25, `time`).
 - **Rejected**: a reading kept between runs: `docs/process/audits/declined-pool-idle-ranking-parts.md` declined it for the Stop.
-- **Reopens**: a median `make builder-next` past 5 s on a kept build at such a load; S1810 takes the rest.
+- **Reopens**: a median `make builder-next` past 5 s on a kept build at such a load.

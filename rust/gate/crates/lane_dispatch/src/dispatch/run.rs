@@ -707,8 +707,7 @@ pub fn outlived(common: &Path, now: &str, proc: &Path, grace: f64) -> Vec<Value>
 // The `withdrawn` lines of the pool's log under `common` (`make builder-done ALREADY_BUILT=`'s, the task crate's
 // `builder_done/withdrawn.rs`).
 fn withdrawals(common: &Path) -> Vec<Value> {
-    let log = common.join(l7r_text::names::POOL_LOG);
-    let mut lines = l7r_lane::lane_log::lines_with(&log, &["\"withdrawn\""]);
+    let mut lines = l7r_lane::lane_log::kept::pool_lines(common, &["\"withdrawn\""]);
     lines.retain(|l| l["event"] == "withdrawn");
     lines
 }

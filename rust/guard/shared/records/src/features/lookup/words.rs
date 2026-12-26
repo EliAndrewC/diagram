@@ -75,11 +75,9 @@ pub fn is_feature_id(word: &str) -> bool {
 
 // Whether two standalone ids hold one number, leading zeros dropped.
 pub(super) fn same_standalone(a: &str, b: &str) -> bool {
-    let bare = |id: &str| {
-        id.trim_start_matches('S')
-            .trim_start_matches('0')
-            .to_owned()
-    };
+    fn bare(id: &str) -> &str {
+        id.trim_start_matches('S').trim_start_matches('0')
+    }
     bare(a) == bare(b)
 }
 

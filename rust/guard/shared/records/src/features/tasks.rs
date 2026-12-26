@@ -395,7 +395,7 @@ fn parse_batch(
         let Some(end) = rest.iter().position(|b| *b == b'\n') else {
             break;
         };
-        let head = String::from_utf8_lossy(&rest[..end]).into_owned();
+        let head = l7r_text::lossy::text(&rest[..end]);
         rest = &rest[end + 1..];
         // `<oid> <type> <size>`, else `<name> missing` (or `ambiguous`), which carries no body
         let mut words = head.rsplitn(3, ' ');
@@ -410,10 +410,7 @@ fn parse_batch(
             break;
         };
         if kind == "blob" {
-            out.insert(
-                rel.as_ref().to_owned(),
-                Some(String::from_utf8_lossy(body).into_owned()),
-            );
+            out.insert(rel.as_ref().to_owned(), Some(l7r_text::lossy::text(body)));
         }
         rest = rest.get(size + 1..).unwrap_or_default();
     }

@@ -83,6 +83,10 @@ pub fn perf_tagged(title: &str) -> bool {
 
 // What a line's `(waits: ...)` clause names (`WAITS`).
 fn when(title: &str) -> Option<String> {
+    // the plain words first, for speed: every task's line is asked, and few have a clause
+    if !title.contains("(waits: ") {
+        return None;
+    }
     let w = WAITS.captures(title).ok().flatten()?;
     Some(w.get(1).or_else(|| w.get(2))?.as_str().trim().to_owned())
 }

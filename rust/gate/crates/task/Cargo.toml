@@ -15,6 +15,7 @@ l7r_gate_task_base = { path = "../task_base" }
 l7r_gate_task_brief = { path = "../task_brief" }
 l7r_gate_task_tick = { path = "../task_tick" }
 l7r_gate_task_tree = { path = "../task_tree" }
+l7r_queue = { path = "../../../guard/shared/queue" }
 
 [dev-dependencies]
 l7r_gate_core = { path = "../core", features = ["testkit"] }
@@ -23,6 +24,7 @@ l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
 l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
 l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
+l7r_lane = { path = "../../../guard/shared/lane" }
 
 [lints]
 workspace = true

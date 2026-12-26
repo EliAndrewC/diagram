@@ -101,6 +101,45 @@ fn done_of(l: &Value) -> Option<(&str, Vec<String>)> {
     Some((feature, tasks.split(',').map(str::to_owned).collect()))
 }
 
+// A done or moot line of the pool's log with the fields every entry asks of every line, looked up once: a ranking asked them of each line
+// again for each of some hundred entries, a twentieth of its work (S1810).
+struct Answer<'a> {
+    line: &'a Value,
+    commit: Option<&'a str>,
+    utc: Option<&'a str>,
+    handed_in: bool,
+}
+
+// The pool's [`Answer`]s in the log's order, and the first of them that names each commit.
+struct Answers<'a> {
+    lines: Vec<Answer<'a>>,
+    first: std::collections::HashMap<&'a str, usize>,
+}
+
+impl<'a> Answers<'a> {
+    fn of(dones: &[&'a Value]) -> Self {
+        let answer = |line: &'a Value| Answer {
+            line,
+            commit: line["commit"].as_str(),
+            utc: line["utc"].as_str(),
+            handed_in: line["handed_in"] == true,
+        };
+        let lines: Vec<Answer> = dones.iter().map(|d| answer(d)).collect();
+        let mut first = std::collections::HashMap::new();
+        for (i, l) in lines.iter().enumerate() {
+            if let Some(c) = l.commit {
+                first.entry(c).or_insert(i);
+            }
+        }
+        Self { lines, first }
+    }
+
+    // The first line naming the commit `c`.
+    fn first(&self, c: &str) -> Option<&Answer<'a>> {
+        self.first.get(c).map(|i| &self.lines[*i])
+    }
+}
+
 // Sets on `r`, an arbiter's repair, what its builder reads: its ruling's row in the clone, and the
 // attempt files of the batch's `stop` line for that trigger (space-joined there). The row is the last one holding `trigger`, as
 // `checks::arbiter::rulings_of` reads it, named by its file and line - the feature's directory where none holds it.
@@ -205,14 +244,10 @@ fn fixup(
 // line names them. A change whose done line is of a feature other than the entry's, `key`, names its tasks `<feature>:<task>`: the
 // entry is filed under its first change's feature, and a bare id there would name this feature's task of the same number. A change
 // that is a lane repair's hand-in (`main r<n>`) gives r<n>'s own entry's tasks, read from `own` ([`members`]).
-fn tasks_of(changes: &[String], dones: &[&Value], e: &Value, key: &str, own: &Own) -> Vec<String> {
+fn tasks_of(changes: &[String], dones: &Answers, e: &Value, key: &str, own: &Own) -> Vec<String> {
     let mut tasks: Vec<String> = Vec::new();
     for c in changes {
-        let Some((feature, named)) = dones
-            .iter()
-            .find(|d| d["commit"] == c.as_str())
-            .and_then(|d| done_of(d))
-        else {
+        let Some((feature, named)) = dones.first(c).and_then(|d| done_of(d.line)) else {
             continue;
         };
         for (feature, t) in members(&key_of(feature), named, own) {
@@ -416,7 +451,7 @@ fn open_in(
     let at = Reading {
         common,
         lane,
-        dones: &dones,
+        dones: &Answers::of(&dones),
         answers_of: &answers_of,
         ejects_of: &ejects_of,
         own: &own,
@@ -453,7 +488,7 @@ fn open_in(
 struct Reading<'a> {
     common: &'a Path,
     lane: &'a [Value],
-    dones: &'a [&'a Value],
+    dones: &'a Answers<'a>,
     answers_of: &'a std::collections::BTreeMap<&'a str, Vec<&'a Value>>,
     ejects_of: &'a std::collections::BTreeMap<&'a str, Vec<&'a Value>>,
     own: &'a Own,
@@ -523,25 +558,19 @@ fn ejected_open(
 // last of its `ejects` lines where no done line names them, so that a hand-in made while the batch was still open, before the
 // eject, supersedes it as one made after does.
 fn superseded(
-    dones: &[&Value],
+    dones: &Answers,
     changes: &[String],
     ejects: &[&Value],
     tasks: &[String],
     key: &str,
 ) -> bool {
-    let own = changes
-        .iter()
-        .filter_map(|c| dones.iter().find(|d| d["commit"] == c.as_str()))
-        .filter_map(|d| d["utc"].as_str())
-        .max();
+    let own = changes.iter().filter_map(|c| dones.first(c)?.utc).max();
     let last = own.or_else(|| ejects.iter().filter_map(|l| l["utc"].as_str()).max());
-    dones.iter().any(|d| {
-        d["handed_in"] == true
-            && d["utc"].as_str() > last
-            && !d["commit"]
-                .as_str()
-                .is_some_and(|c| changes.iter().any(|x| x == c))
-            && done_of(d).is_some_and(|(f, ts)| ts.iter().any(|t| names(tasks, key, f, t)))
+    dones.lines.iter().any(|d| {
+        d.handed_in
+            && d.utc > last
+            && !d.commit.is_some_and(|c| changes.iter().any(|x| x == c))
+            && done_of(d.line).is_some_and(|(f, ts)| ts.iter().any(|t| names(tasks, key, f, t)))
     })
 }
 

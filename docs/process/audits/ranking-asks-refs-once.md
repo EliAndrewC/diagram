@@ -35,3 +35,13 @@ started 127 gits before and 60 after, minutes apart. The processor time went fro
 
 Not taken: a git kept past its reading. Each would hold a process, and the lane's runner makes one ranking a sweep, so little is left to save.
 A count of git starts above 100 in one `make builder-next` (a GUESS) would say that the readers have come to start their own again.
+
+S1810, 2026-12-26: what was left was the ranking's own reading. The lane's step before the ranking parsed both logs, and the ranking parsed them
+again; the standalone task files of a commit were parsed for each asker; two readers went through the pool's 50 MB log whole; and the check for
+held trees whose builder ended went through all its lines for each tree. Each is now done once a reading (`rust/guard/shared/os/src/made.rs`,
+`handout/idle.rs`, `builder_queue/repairs.rs`, `rust/gate/crates/task/src/lane_door.rs`). One `make builder-next`, by callgrind: 6.94 billion
+instructions before, 4.96 after. By turns at a load of 50 to 60, seven pairs: a median 3.9 s of processor before, 3.2 s after, less in every pair.
+
+Its cost: the largest memory of a run went from some 160 MB to 186 MB, for a second or two. A log's lines are no longer copied to their exact size
+in a process that soon ends; that copy was a twentieth of the instructions. It would come back if memory, not processor time, were what a
+ranking runs short of.

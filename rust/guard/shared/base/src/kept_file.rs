@@ -108,7 +108,7 @@ pub fn text_kept_without(
     for (s, e) in cut(unended, tokens, key.as_deref()) {
         text.extend_from_slice(&unended[s..e]);
     }
-    String::from_utf8_lossy(&text).into_owned()
+    l7r_text::lossy::owned(text)
 }
 
 // A reader's facts, folded as the log grows: the state `S` that `fold` makes of `file`'s lines holding one of `tokens`, in order.

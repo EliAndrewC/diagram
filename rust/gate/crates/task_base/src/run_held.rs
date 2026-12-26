@@ -297,8 +297,7 @@ fn handed(common: &Path, key: &str, tasks: &[String]) -> Option<String> {
     let held = pool
         .iter()
         .find(|t| !t.free() && t.feature == key && tasks.iter().any(|x| t.tasks.contains(x)))?;
-    let log =
-        l7r_lane::lane_log::lines_with(&common.join(l7r_text::names::POOL_LOG), &["\"brief\""]);
+    let log = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
     let last = log.iter().rfind(|l| {
         l["event"] == "brief" && l["tree"].as_str().map(Path::new) == Some(held.tree.as_path())
     })?;

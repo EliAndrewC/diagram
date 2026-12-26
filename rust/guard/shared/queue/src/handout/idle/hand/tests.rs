@@ -7,6 +7,13 @@ use std::time::{Duration, SystemTime};
 use super::*;
 use l7r_os::tempdir::TempDir;
 
+// The rule over a whole log, its lines on the hold's tree picked as the caller picks them.
+fn ended(pool: &[Value], t: &Tree) -> Option<String> {
+    let tree = t.tree.display().to_string();
+    let on: Vec<&Value> = pool.iter().filter(|l| l["tree"] == tree.as_str()).collect();
+    super::ended(&on, t)
+}
+
 const SINCE: &str = "2026-12-21T12:24:05Z";
 const STARTED: &str = "2026-12-21T12:25:00.500Z";
 

@@ -31,7 +31,7 @@ fn reply(code: i32) -> Reply {
 fn each_step_a_verb_owes_is_asked_of_the_lane() {
     let d = TempDir::new("program-task-remote");
     let (lane, asked) = lane(Some(LANE));
-    lane.before_next(&d);
+    assert!(lane.before_next(&d), "another process may have written");
     assert_eq!(lane.task_add(&["a".to_owned()], &d).stdout, "lane");
     assert_eq!(lane.after_verb("pool-run", reply(0), &d).stdout, "lane");
     assert_eq!(
@@ -53,7 +53,7 @@ fn a_step_the_lane_would_pass_on_is_not_asked() {
 fn a_step_unanswered_is_said() {
     let d = TempDir::new("program-task-unanswered");
     let (lane, _asked) = lane(None);
-    lane.before_next(&d);
+    let _ = lane.before_next(&d);
     let r = lane.task_add(&[], &d);
     assert_eq!(r.code, 1);
     assert!(

@@ -70,6 +70,13 @@ pub(in crate::features) fn failed() {
     FAILED.set(FAILED.get() + 1);
 }
 
+// What `read` gives, and whether no git failed under it.
+pub(in crate::features) fn whole<T>(read: impl FnOnce() -> T) -> (T, bool) {
+    let before = FAILED.get();
+    let given = read();
+    (given, FAILED.get() == before)
+}
+
 fn kept<T>(f: impl FnOnce(&mut Kept) -> T) -> T {
     let with = |kept: &Mutex<Kept>| f(&mut kept.lock().unwrap_or_else(PoisonError::into_inner));
     #[cfg(not(test))]
@@ -117,7 +124,7 @@ impl Kept {
 fn git(dir: &Path, args: &[&str]) -> Option<String> {
     let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(args)).ok()?;
     let said = out.status.success().then_some(out.stdout)?;
-    Some(String::from_utf8_lossy(&said).into_owned())
+    Some(l7r_text::lossy::owned(said))
 }
 
 // The id of `rev`'s spec root, asked once a ranking ([`ref_tips`]); none where it has none.
@@ -142,12 +149,13 @@ pub fn of_root(dir: &Path, rev: &str, what: &str, read: impl FnOnce(&str) -> Str
     if let Some(text) = kept(|k| k.made.get(&key).cloned()) {
         return text;
     }
-    let before = FAILED.get();
-    if !is_id(rev) {
-        let _ = listing(dir, rev, &key.0, true);
-    }
-    let text = read(&at);
-    if FAILED.get() == before {
+    let (text, good) = whole(|| {
+        if !is_id(rev) {
+            let _ = listing(dir, rev, &key.0, true);
+        }
+        read(&at)
+    });
+    if good {
         kept(|k| {
             if k.all().any(|l| l.0 == key.0) {
                 k.made.insert(key, text.clone());

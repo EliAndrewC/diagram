@@ -80,16 +80,15 @@ fn of_hold(line: &Value, t: &Tree) -> Option<f64> {
     l7r_os::iso::parse(started).filter(|s| *s >= since)
 }
 
-// The time (as written) of the last recorded end of the hold `t` by the pool's log `pool`, where it stands (the module's doc).
+// The time (as written) of the last recorded end of the hold `t` by `pool`, the pool's lines on its tree, where it stands (the module's doc).
 #[must_use]
-pub fn ended(pool: &[Value], t: &Tree) -> Option<String> {
-    let of = |l| Some((l, of_hold(l, t)?));
+pub fn ended<'a>(pool: &[&'a Value], t: &Tree) -> Option<String> {
+    let of = |l: &&'a Value| Some((*l, of_hold(l, t)?));
     let (end, started): (&Value, f64) = pool.iter().rev().find_map(of)?;
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
-    let tree = t.tree.display().to_string();
-    let briefed = pool.iter().any(|l| {
-        l["event"] == "brief" && l["tree"] == tree.as_str() && at(l).is_some_and(|b| b >= started)
-    });
+    let briefed = pool
+        .iter()
+        .any(|l| l["event"] == "brief" && at(l).is_some_and(|b| b >= started));
     let last = at(end)? + MOVED_S;
     let on = end["transcript"]
         .as_str()

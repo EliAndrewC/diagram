@@ -270,10 +270,7 @@ fn close_out_args(o: &Of, lines: &[(&String, String)]) -> Result<String, String>
     let other = Some(o.key).filter(|k| *k != feature);
     let own = l7r_queue::builder_queue::policy::on_main::written(other, own);
     let name = format!("{feature} {task}");
-    let briefs = l7r_lane::lane_log::lines_with(
-        &o.common.join(l7r_text::names::POOL_LOG),
-        &["\"brief\"", &format!("\"{name}\"")],
-    );
+    let briefs = l7r_lane::lane_log::kept::pool_lines(o.common, &["\"brief\""]);
     let at = briefs
         .iter()
         .rfind(|l| l["event"] == "brief" && l["detail"] == name.as_str())

@@ -132,11 +132,12 @@ fn r329_s_change_standing_on_origin_main_is_closed_moot_by_the_runner() {
 #[test]
 fn builder_next_closes_it_first() {
     let w = world("on-main-next", true);
-    before_next(w.root());
+    assert!(before_next(w.root()));
     assert!(mooted(&w.pool(), "r329").is_some());
     assert!(open(&w.common).is_empty());
+    assert!(!before_next(w.root()), "nothing is left to close");
     let nowhere = TempDir::new("on-main-nowhere");
-    before_next(nowhere.path());
+    assert!(!before_next(nowhere.path()));
 }
 
 // A change only reverted on main, its line gone, is not moot: the entry is left owed.

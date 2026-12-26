@@ -7,6 +7,7 @@ pub mod builder_pool;
 pub mod env;
 pub mod kept_text;
 pub mod layout;
+pub mod lossy;
 pub mod map_data;
 pub mod names;
 pub mod py_text;

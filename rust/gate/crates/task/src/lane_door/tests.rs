@@ -1,9 +1,12 @@
 // The lane's door: each verb asks the lane the steps it owes, in order.
 
 use std::cell::RefCell;
-use std::path::Path;
+use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use l7r_gate_core::Reply;
+use l7r_lane::lane_wake::Reading;
+use l7r_queue::builder_queue::memo;
 
 use l7r_gate_task_base::testkit::{held_repo, root_of};
 
@@ -13,9 +16,57 @@ use super::{verb, LaneSteps};
 #[derive(Default)]
 struct Asked(RefCell<Vec<String>>);
 
+// A lane whose close reads the logs under `common` as the ranking does, keeping that reading, and answers `closed`.
+struct Reads {
+    common: PathBuf,
+    closed: bool,
+    made: RefCell<Option<Rc<Reading>>>,
+}
+
+impl LaneSteps for Reads {
+    fn before_next(&self, _: &Path) -> bool {
+        *self.made.borrow_mut() = Some(memo::reading(&self.common));
+        self.closed
+    }
+    fn task_add(&self, _: &[String], _: &Path) -> Reply {
+        unreachable!("builder-next files nothing")
+    }
+    fn after_verb(&self, _: &str, done: Reply, _: &Path) -> Reply {
+        done
+    }
+}
+
+// Whether the ranking after a close that answered `closed` read the logs through the close's own reading of them. That reading takes a log
+// at its first ask, so one the ranking asked does not hold a line written after it.
+fn shared(closed: bool) -> bool {
+    let dir = held_repo("lane-door-reading");
+    let root = root_of(&dir);
+    let common = root.join(".git");
+    let log = common.join("l7r-lane/lane.jsonl");
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    std::fs::write(&log, "{\"event\":\"batch\"}\n").unwrap();
+    let lane = Reads {
+        common,
+        closed,
+        made: RefCell::default(),
+    };
+    let _ = verb("builder-next", &[], &root, &lane);
+    std::fs::write(&log, "{\"event\":\"batch\"}\n{\"event\":\"batch\"}\n").unwrap();
+    let made = lane.made.take().unwrap();
+    made.lane().len() == 1
+}
+
+// Would catch: the logs parsed once for the close and again for the ranking, or a close's own line hidden from the ranking after it.
+// PROCESS: NONE (speed alone)
+#[test]
+fn the_close_and_the_ranking_share_a_reading_unless_the_close_wrote() {
+    assert_eq!((shared(false), shared(true)), (true, false));
+}
+
 impl LaneSteps for Asked {
-    fn before_next(&self, _: &Path) {
+    fn before_next(&self, _: &Path) -> bool {
         self.0.borrow_mut().push("before-next".to_owned());
+        false
     }
     fn task_add(&self, args: &[String], _: &Path) -> Reply {
         self.0

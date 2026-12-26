@@ -53,7 +53,14 @@ static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"^ask:set-down-(\d{3})(?:-|
 
 // `feature`'s newest set-down ruling ruled `continue` or `accept`, or None. A log that cannot be
 // read holds nothing: a hold only silences a nudge, so failing open costs a nudge, never a refusal.
+// Kept for a ranking, whose two holds of one ruling each ask it, and which reads every task's file.
 pub(super) fn newest(root: &Path, feature: &str) -> Option<Value> {
+    let at = root.join(feature);
+    crate::builder_queue::memo::kept("newest ruling", &at, || read_newest(root, feature))
+}
+
+// [`newest`] read afresh.
+fn read_newest(root: &Path, feature: &str) -> Option<Value> {
     let number = feature.split('-').next().unwrap_or(feature);
     let home = l7r_records::features::spec_dir::dir(root, feature);
     let text = l7r_records::features::rulings::text(&home);

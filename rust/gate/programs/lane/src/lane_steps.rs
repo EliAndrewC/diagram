@@ -19,8 +19,8 @@ pub struct InProcess {
 }
 
 impl l7r_gate_task::lane_door::LaneSteps for InProcess {
-    fn before_next(&self, cwd: &Path) {
-        l7r_gate_lane_dispatch::moves::before_next(cwd);
+    fn before_next(&self, cwd: &Path) -> bool {
+        l7r_gate_lane_dispatch::moves::before_next(cwd)
     }
     fn task_add(&self, args: &[String], cwd: &Path) -> Reply {
         l7r_gate_lane_dispatch::review::at_once::task_add(args, cwd)
@@ -96,7 +96,8 @@ fn answer(name: &str, v: &Value, cwd: &Path, exe: &Path) -> Option<Reply> {
     let text = |k: &str| v.get(k).and_then(Value::as_str).unwrap_or("").to_owned();
     Some(match name {
         "before-next" => {
-            lane.before_next(cwd);
+            // the asker is another process, which made no reading before
+            let _ = lane.before_next(cwd);
             said("", 0)
         }
         "task-add" => lane.task_add(&args, cwd),

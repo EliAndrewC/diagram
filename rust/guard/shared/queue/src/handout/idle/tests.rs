@@ -18,6 +18,11 @@ fn tree(path: &str, tasks: &[&str], since: &str) -> Tree {
     }
 }
 
+// The rule over whole logs, as one hold asks it.
+fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
+    super::ended(&Lines::of(lane, pool), t)
+}
+
 fn moved(m: &str, utc: &str, task: &str, log: &str, b: &str) -> Value {
     json!({"utc": utc, "event": "move", "move": m, "task": task, "agent_log": log, "builder": b})
 }

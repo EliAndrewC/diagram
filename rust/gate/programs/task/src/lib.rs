@@ -66,11 +66,12 @@ pub struct Remote {
 }
 
 impl LaneSteps for Remote {
-    fn before_next(&self, cwd: &Path) {
+    fn before_next(&self, cwd: &Path) -> bool {
         // the close adds nothing to the verb's reply; a step that went unanswered is said
         if let Err(why) = lane_ask::ask(&self.launcher, "before-next", &json!({}), cwd) {
             eprint!("{why}");
         }
+        true // the lane's process read the logs, and this one has made no reading of them to keep
     }
     fn task_add(&self, args: &[String], cwd: &Path) -> Reply {
         lane_ask::ask(&self.launcher, "task-add", &json!({"args": args}), cwd)

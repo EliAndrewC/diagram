@@ -41,6 +41,7 @@ impl Drop for Reading {
         let outer = self.0.take();
         if outer.is_none() {
             crate::objects::end();
+            crate::made::end();
         }
         TIPS.set(outer);
     }

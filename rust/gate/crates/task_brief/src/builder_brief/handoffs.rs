@@ -43,9 +43,8 @@ pub(super) fn earlier(key: &str, tasks: &[String], common: &Path) -> Option<Tree
     let ours = |t: &Tree| t.feature == key && tasks.iter().any(|x| t.tasks.contains(x));
     let held = builder_pool::read(common).into_iter().find(ours)?;
     let since = l7r_os::iso::parse(&held.since)?;
-    let log = common.join(l7r_text::names::POOL_LOG);
     let tree = held.tree.display().to_string();
-    let briefed = l7r_lane::lane_log::lines_with(&log, &["\"brief\""])
+    let briefed = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""])
         .iter()
         .filter(|l| l["event"] == "brief" && l["tree"] == tree.as_str())
         .filter_map(|l| l["utc"].as_str().and_then(l7r_os::iso::parse))

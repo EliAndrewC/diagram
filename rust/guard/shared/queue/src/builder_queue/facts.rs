@@ -1,6 +1,6 @@
 // The facts a queue's states are computed from.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::path::Path;
 
 use serde_json::Value;
@@ -18,9 +18,9 @@ pub(super) fn key_of(dir: &Path) -> String {
 // The repairs answered moot, and each repair's `done` commits ([`Reads`]' `answered`).
 type Answered = (BTreeSet<String>, BTreeMap<String, Vec<String>>);
 
-// A `done` line of the pool's log ([`Reads`]' `dones`): its tasks as (feature, task), each read by its own feature, and the entry
-// it names (`"entry": k`), none where it names none, and whether its commit is a build half's hand-in ([`facts_in`]'s `halves`).
-type Done = (Vec<(String, String)>, Option<usize>, bool);
+// A `done` line of the pool's log as one feature's board asks it ([`Reads`]' `dones`): its tasks of that feature, and the entry it
+// names (`"entry": k`), none where it names none, and whether its commit is a build half's hand-in ([`facts_in`]'s `halves`).
+type Done = (Vec<String>, Option<usize>, bool);
 
 // THE READS EVERY BOARD OF A RANKING SHARES: the pool's log, the lane's log, the hand-ins and the done refs, read once a ranking, and
 // which repair-answering commits `origin/main` holds, asked once and only where a board asks it. A ranking makes a board of every
@@ -40,9 +40,10 @@ pub struct Reads {
     // The repairs a `moot` line answers and each repair's `done` commits, from the pool's log in one pass the first time a board asks
     // ([`l7r_lane::lane_log::moots`], [`l7r_lane::lane_log::answers`]).
     answered: std::cell::OnceCell<Answered>,
-    // The pool log's `done` lines, each its tasks with their own features ([`l7r_text::names::own`]) and the entry it names, read
-    // the first time a board asks: splitting every line of the log for each board was a fifth of a ranking's work.
-    dones: std::cell::OnceCell<Vec<Done>>,
+    // The pool log's `done` lines by the features of their tasks ([`l7r_text::names::own`]), in the log's order, read the first time a
+    // board asks: splitting every line of the log for each board was a fifth of a ranking's work, and passing over every line for
+    // each a fortieth.
+    dones: std::cell::OnceCell<HashMap<String, Vec<Done>>>,
     // Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asks for one feature's `tasks.md` and `plan.md`
     // several times, and at `staged` each read is a git start.
     texts: std::cell::RefCell<BTreeMap<std::path::PathBuf, String>>,
@@ -127,9 +128,9 @@ impl Reads {
                     .is_some_and(|cs| cs.iter().any(|c| self.on_develop(clone, c))))
     }
 
-    // The pool log's `done` lines read once a ranking ([`Reads`]' `dones`).
-    fn dones(&self) -> &[Done] {
-        self.dones.get_or_init(|| {
+    // The pool log's `done` lines that name a task of the feature keyed `key`, all read once a ranking ([`Reads`]' `dones`).
+    fn dones(&self, key: &str) -> &[Done] {
+        let by = self.dones.get_or_init(|| {
             // the build halves' hand-in commits, their kinds folded from the briefs (the pool's reading keeps no brief line)
             let halves: BTreeSet<&str> = self
                 .all
@@ -137,23 +138,27 @@ impl Reads {
                 .filter(|h| h.build_half)
                 .map(|h| h.commit.as_str())
                 .collect();
-            self.pool
-                .iter()
-                .filter(|row| row["event"] == "done")
-                .map(|row| {
-                    let half = row["commit"].as_str().is_some_and(|c| halves.contains(c));
-                    let detail = row["detail"].as_str().unwrap_or_default();
-                    let (feature, ids) = detail.split_once(' ').unwrap_or_default();
-                    let tasks = list(ids)
-                        .iter()
-                        .map(|t| l7r_text::names::own(feature, t))
-                        .map(|(f, t)| (f.to_owned(), t.to_owned()))
-                        .collect();
-                    let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
-                    (tasks, entry, half)
-                })
-                .collect()
-        })
+            let mut by: HashMap<String, Vec<Done>> = HashMap::new();
+            for row in self.pool.iter().filter(|row| row["event"] == "done") {
+                let half = row["commit"].as_str().is_some_and(|c| halves.contains(c));
+                let detail = row["detail"].as_str().unwrap_or_default();
+                let (feature, ids) = detail.split_once(' ').unwrap_or_default();
+                // each task read by its own feature: `472 472:T26,470:T27` is 472's T26 and 470's T27, never a T27 of 472's
+                let mut tasks: BTreeMap<&str, Vec<String>> = BTreeMap::new();
+                let ids = list(ids);
+                for (f, t) in ids.iter().map(|t| l7r_text::names::own(feature, t)) {
+                    tasks.entry(f).or_default().push(t.to_owned());
+                }
+                let entry = row["entry"].as_u64().and_then(|k| usize::try_from(k).ok());
+                for (f, tasks) in tasks {
+                    by.entry(f.to_owned())
+                        .or_default()
+                        .push((tasks, entry, half));
+                }
+            }
+            by
+        });
+        by.get(key).map_or(&[], Vec::as_slice)
     }
 
     // The lane's log indexed by commit, built once a ranking.
@@ -383,40 +388,38 @@ pub(super) fn held_by_each(clone: &Path, asks: &[(&str, Vec<&str>)]) -> Vec<BTre
         let args: Vec<&str> = head.iter().chain(tail).copied().collect();
         git_ok(clone, &args).unwrap_or_default()
     };
-    let mut every: Vec<&str> = Vec::new();
-    for c in asks.iter().flat_map(|(_, cs)| cs.iter().copied()) {
-        if !c.is_empty() && !every.contains(&c) {
-            every.push(c);
-        }
-    }
+    let mut seen: HashSet<&str> = HashSet::new();
+    let all = asks.iter().flat_map(|(_, cs)| cs.iter().copied());
+    let every: Vec<&str> = all.filter(|c| !c.is_empty() && seen.insert(c)).collect();
     let known = if every.is_empty() {
         String::new()
     } else {
         run(&["rev-list", "--no-walk", "--ignore-missing"], &every)
     };
-    let known: Vec<&str> = known.lines().collect();
+    // in order, so that the ones a short name opens stand together
+    let known: BTreeSet<&str> = known.lines().collect();
     asks.iter()
         .map(|(rev, commits)| {
             let asked: Vec<&str> = commits.iter().copied().filter(|c| !c.is_empty()).collect();
             // the clone's names for this rev's own asks alone
-            let mine: Vec<&str> = known
+            let mine: BTreeSet<&str> = asked
                 .iter()
+                .flat_map(|c| known.range(*c..).take_while(move |k| k.starts_with(c)))
                 .copied()
-                .filter(|k| asked.iter().any(|c| k.starts_with(c)))
                 .collect();
             if mine.is_empty() {
                 return BTreeSet::new();
             }
             let lacks = run(
                 &["rev-list", "--ignore-missing", "--not", rev, "--not"],
-                &mine,
+                &mine.iter().copied().collect::<Vec<_>>(),
             );
             let lacks: BTreeSet<&str> = lacks.lines().collect();
-            asked
-                .into_iter()
-                .filter(|c| mine.iter().any(|k| k.starts_with(*c) && !lacks.contains(k)))
-                .map(str::to_owned)
-                .collect()
+            // in order, the ones a name opens stand together from where the name itself would
+            let held: BTreeSet<&str> = mine.into_iter().filter(|k| !lacks.contains(k)).collect();
+            let of = |c: &str| held.range(c..).next().is_some_and(|k| k.starts_with(c));
+            let kept = asked.into_iter().filter(|c| of(c));
+            kept.map(str::to_owned).collect()
         })
         .collect()
 }
@@ -448,24 +451,15 @@ pub fn facts_in(clone: &Path, dir: &Path, trees: &[Tree], reads: &Reads) -> Fact
         .collect();
     let (mut dones, mut named): (BTreeMap<String, usize>, Vec<_>) = (BTreeMap::new(), Vec::new());
     let mut halves: BTreeMap<String, usize> = BTreeMap::new();
-    for (owned, entry, half) in reads.dones() {
-        // each task read by its own feature: `472 472:T26,470:T27` is 472's T26 and 470's T27, never a T27 of 472's
-        let tasks: Vec<String> = owned
-            .iter()
-            .filter(|(f, _)| *f == key)
-            .map(|(_, t)| t.clone())
-            .collect();
-        if tasks.is_empty() {
-            continue;
-        }
+    for (tasks, entry, half) in reads.dones(&key) {
         match entry.filter(|k| *k > 0) {
-            Some(k) => named.push((tasks, k)),
+            Some(k) => named.push((tasks.clone(), k)),
             None => {
                 for t in tasks {
                     if *half {
                         *halves.entry(t.clone()).or_default() += 1;
                     }
-                    *dones.entry(t).or_default() += 1;
+                    *dones.entry(t.clone()).or_default() += 1;
                 }
             }
         }

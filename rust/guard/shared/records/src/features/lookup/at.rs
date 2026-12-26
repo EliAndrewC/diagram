@@ -224,7 +224,7 @@ impl At<'_> {
         };
         let text = |r: &String| {
             let bytes = std::fs::read(root.join(r)).ok()?;
-            Some(String::from_utf8_lossy(&bytes).into_owned())
+            Some(l7r_text::lossy::owned(bytes))
         };
         rels.iter().map(|r| (r.clone(), text(r))).collect()
     }

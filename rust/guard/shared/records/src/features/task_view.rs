@@ -85,8 +85,7 @@ pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
         .position(|h| is_home_dir(&Path::new("specs").join(h)))
     {
         let mut found = of_revision(dir, rev, &[&homes[..at], &homes[at + 1..]].concat());
-        let own = listed(At::Rev(dir, rev), None).unwrap_or_default();
-        found.insert(at, in_order(own));
+        found.insert(at, standalone_at(dir, rev));
         return found;
     }
     if homes.is_empty() {
@@ -101,6 +100,17 @@ pub fn of_revision(dir: &Path, rev: &str, homes: &[&str]) -> Vec<Vec<Listed>> {
         })
         .collect();
     listed_at(dir, rev, &homes)
+}
+
+// Every standalone task's file as `rev` holds it, parsed once a reading for a commit ([`l7r_os::made`]).
+fn standalone_at(dir: &Path, rev: &str) -> Vec<Listed> {
+    let at = l7r_os::ref_tips::pinned(dir, rev);
+    let made = l7r_os::made::of_commit("standalone task files", &at, || {
+        let (found, good) = super::tasks::listed::whole(|| listed(At::Rev(dir, &at), None));
+        let good = good && found.is_ok();
+        (in_order(found.unwrap_or_default()), good)
+    });
+    made.to_vec()
 }
 
 // The task files of each of the features named `names` as `rev` holds them, in whichever layout it keeps each: one `git ls-tree` for

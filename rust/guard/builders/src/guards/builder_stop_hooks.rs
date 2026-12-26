@@ -392,8 +392,7 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
 // nothing more. The gate asked after it would be wrong: the clone may stand behind `staging`, where the task is still open with its
 // unfilled stub, and a builder whose work is done would be held for a review.
 fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<String> {
-    let log = layout::common_dir(tree)?.join(l7r_text::names::POOL_LOG);
-    let lines = l7r_lane::lane_log::lines_with(&log, &["\"handed_in\""]);
+    let lines = l7r_lane::lane_log::kept::hand_in_lines(&layout::common_dir(tree)?);
     l7r_lane::lane_log::hand_ins(&lines)
         .into_iter()
         .rev()

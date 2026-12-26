@@ -371,6 +371,10 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "docs/process/audits/ranking-asks-refs-once.md"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "docs/settings/builder-policy.txt"
     },
     {

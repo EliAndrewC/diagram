@@ -24,7 +24,7 @@ use std::borrow::Borrow;
 use std::path::Path;
 
 use l7r_os::tool;
-use l7r_text::{builder_pool, names};
+use l7r_text::builder_pool;
 use serde_json::Value;
 
 use super::{lines_with, mooted, write};
@@ -43,7 +43,7 @@ fn held(common: &Path, tree: &Path) -> Option<Value> {
     let hold = builder_pool::read(common)
         .into_iter()
         .find(|t| !t.free() && t.tree == tree)?;
-    let pool = lines_with(&common.join(names::POOL_LOG), &["\"brief\"", "\"moot\""]);
+    let pool = super::kept::pool_lines(common, &["\"brief\"", "\"moot\""]);
     let of_tree = |l: &&Value| {
         l["event"] == "brief" && l["tree"].as_str().is_some_and(|t| Path::new(t) == tree)
     };
