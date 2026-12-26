@@ -76,6 +76,14 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/closed.rs",
       "citation": "// PROCESS: LATER_ROUND_READS_DIFF.verdict_recovered"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/unheld.rs",
+      "citation": "// PROCESS: LATER_ROUND_READS_DIFF.unheld_named"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/unheld.rs",
+      "citation": "// PROCESS: `LATER_ROUND_READS_DIFF`"
     }
   ],
   "named_by": [
@@ -124,9 +132,15 @@
     "rust/guard/session/src/guards/review_round_hooks/refused_tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests.rs",
     "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",
+    "rust/guard/session/src/guards/review_round_hooks/unheld.rs",
+    "rust/guard/session/src/guards/review_round_hooks/unheld_tests.rs",
     "tests/hooks/test-review-round-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
+      "name": "S1376"
+    },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/history.md",
       "name": "266 T13"
@@ -194,6 +208,10 @@
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/LATER_ROUND_READS_DIFF/ident.json",
+      "name": "S1376"
     },
     {
       "file": "docs/process/LATER_ROUND_READS_DIFF/measurements.jsonl",
@@ -424,6 +442,14 @@
     {
       "file": "rust/guard/session/src/guards/review_round_hooks/tree_tests.rs",
       "rule": "LATER_ROUND_READS_DIFF.snapshot_base"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/unheld.rs",
+      "rule": "LATER_ROUND_READS_DIFF.unheld_named"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/unheld_tests.rs",
+      "rule": "LATER_ROUND_READS_DIFF.unheld_named"
     },
     {
       "file": "tests/hooks/test-review-round-hooks.sh",

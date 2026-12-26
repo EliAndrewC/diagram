@@ -92,3 +92,12 @@
     the restructured spec the escape is meant for.
 - **Reopens**: the trigger of `ident.json`: the escapes growing common, most of them for new documents that the feature's snapshot makes
   into later rounds.
+
+## A changed file the snapshot does not hold is named (2026-12-26, S1376)
+
+- **Weighed**: how a reviewer learns of a changed file of a kind or size the snapshot leaves out. On 2026-12-24, 638 tracked files under
+  `specs/` were of other kinds, and a round whose only change was to one of them was told that nothing had changed.
+- **Rejected**: every file held whole, since logs and data tables would fill the diff the reviewer reads; and the times of the files
+  compared, since the work trees that share a snapshot write their files at different times.
+- **Taken**: `unheld_named`, a digest of each such file kept beside the snapshot and its path given after the diff.
+- **Reopens**: a later round whose list of such files is so long that the reviewer passes over the one that mattered.

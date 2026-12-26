@@ -34,9 +34,11 @@ checkout shares it. The message for a recorded round with no snapshot comes once
 A limit of `later_round_rewritten`'s diff: where a review cycle froze the request at its start, the request's files are left out,
 because words added to them later are the next amendment's. That rule is not this decision's: a decision still to be written will hold it.
 
-A fault of the code under `snapshot_base`: the snapshot holds only `md`, `json`, `txt`, `py`, `html` and `csv` files of at most 2,000,000
-bytes (`SNAP_MAX_BYTES`, a CONVENTION no source sizes). A change to any other file is missing from the diff, and nothing tells the
-reviewer so. Until it is mended, name such a file in the session's prompt.
+`unheld_named` exists because the snapshot holds only `md`, `json`, `txt`, `py`, `html` and `csv` files of at most 2,000,000 bytes
+(`SNAP_MAX_BYTES`, a CONVENTION no source sizes). A change to any other file is missing from the diff, and the reviewer could be told
+that nothing changed. The guard keeps such a file's digest in `unheld.json` beside the snapshot, not its text, and the reviewer reads the
+file where an item rests on it. A file now within the size that was over it is named and left out of the diff, which would show it as
+all new. A snapshot from before the digests were kept cannot tell what changed, so it says that once.
 
 `spent_when_sent` is needed because every guard judges a dispatch and none knows of another's refusal. The write waits until all of them
 have passed it.

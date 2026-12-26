@@ -264,9 +264,9 @@ fn has_review_round(spec_md: &Path) -> bool {
         .any(|w| entry.contains(w))
 }
 
-// Each file a snapshot holds, relative to `root`, in order.
-fn snap_files(root: &Path) -> Vec<PathBuf> {
-    fn walk_into(dir: &Path, root: &Path, out: &mut Vec<PathBuf>) {
+// Each file under `root`, relative to it and in order: those a snapshot holds, then those it leaves out.
+fn walked(root: &Path) -> (Vec<PathBuf>, Vec<PathBuf>) {
+    fn walk_into(dir: &Path, root: &Path, out: &mut (Vec<PathBuf>, Vec<PathBuf>)) {
         for entry in std::fs::read_dir(dir)
             .into_iter()
             .flatten()
@@ -277,19 +277,25 @@ fn snap_files(root: &Path) -> Vec<PathBuf> {
                 if entry.file_name() != "__pycache__" {
                     walk_into(&path, root, out);
                 }
-            } else if path
-                .extension()
-                .is_some_and(|e| SNAP_SUFFIXES.iter().any(|s| e == *s))
-                && entry.metadata().is_ok_and(|m| m.len() <= SNAP_MAX_BYTES)
-            {
-                out.extend(path.strip_prefix(root).ok().map(Path::to_path_buf));
+            } else {
+                let held = path
+                    .extension()
+                    .is_some_and(|e| SNAP_SUFFIXES.iter().any(|s| e == *s))
+                    && entry.metadata().is_ok_and(|m| m.len() <= SNAP_MAX_BYTES);
+                let side = if held { &mut out.0 } else { &mut out.1 };
+                side.extend(path.strip_prefix(root).ok().map(Path::to_path_buf));
             }
         }
     }
-    let mut out = Vec::new();
+    let mut out = (Vec::new(), Vec::new());
     walk_into(root, root, &mut out);
-    out.sort();
+    out.0.sort();
+    out.1.sort();
     out
+}
+
+fn snap_files(root: &Path) -> Vec<PathBuf> {
+    walked(root).0
 }
 
 fn take_snapshot(feature_dir: &Path, snap: &Path) {
@@ -317,14 +323,30 @@ fn is_request(rel: &Path) -> bool {
     rel == Path::new("request.md") || rel.starts_with("request")
 }
 
-// The unified diff of the feature directory against its snapshot; with `frozen`, without the request's files.
-fn diff_since(snap: &Path, feature_dir: &Path, frozen: bool) -> String {
+// What a later round is shown of the feature directory since the snapshot in `state`: the diff, then by path the changed files the
+// snapshot did not hold; with `frozen`, without the request's files. Empty where nothing changed. Beside it, how many were named.
+fn what_changed(state: &Path, feature_dir: &Path, frozen: bool) -> (String, usize) {
+    let left_out = |rel: &Path| frozen && is_request(rel);
+    let mut unheld = unheld::changed(state, feature_dir);
+    unheld.retain(|rel, _| !left_out(rel));
+    let mut diff = diff_since(&state.join("snapshot"), feature_dir, |rel| {
+        left_out(rel) || unheld.contains_key(rel)
+    });
+    if diff.is_empty() && !unheld.is_empty() {
+        "No file the snapshot holds changed.".clone_into(&mut diff);
+    }
+    let told = diff.trim_end().to_owned() + &unheld::told(&unheld);
+    (told, unheld.len())
+}
+
+// The unified diff of the feature directory against its snapshot, without the files `skipped` picks.
+fn diff_since(snap: &Path, feature_dir: &Path, skipped: impl Fn(&Path) -> bool) -> String {
     let mut names: Vec<PathBuf> = snap_files(snap);
     names.extend(snap_files(feature_dir));
     names.sort();
     names.dedup();
     let mut out = String::new();
-    for rel in names.into_iter().filter(|r| !(frozen && is_request(r))) {
+    for rel in names.into_iter().filter(|r| !skipped(r)) {
         let (old, new) = (
             text_lines(&snap.join(&rel)),
             text_lines(&feature_dir.join(&rel)),
@@ -444,6 +466,7 @@ fn commit(with: &Value) {
     let path = |key: &str| PathBuf::from(field(with, key));
     let state = path("state");
     take_snapshot(&path("feature_dir"), &state.join("snapshot"));
+    unheld::keep(&path("feature_dir"), &state);
     write_state(&state, with["round"].as_u64().unwrap_or(1));
     if let Some(pass_no) = with["pass"].as_u64() {
         write_pass(&state, pass_no);
@@ -678,7 +701,7 @@ fn later_round(
     };
     let mut note = search.note();
     let frozen = group_of(&REQUEST_AT, prompt);
-    let diff = diff_since(snap, feature_dir, frozen.is_some());
+    let (diff, named) = what_changed(state, feature_dir, frozen.is_some());
     let closed = !checks::arbiter::closed(root, &spec_cap_prefix(feature, read_pass(state)), None)
         .is_empty();
     let new_pass = word == "FAITHFUL"
@@ -723,7 +746,11 @@ fn later_round(
     answer.push(kept(feature_dir, state, round_no, Some(pass_no)));
     Outcome {
         answer,
-        ..outcome("rewrote", rule, format!("{feature} round {round_no}{note}"))
+        ..outcome(
+            "rewrote",
+            rule,
+            format!("{feature} round {round_no}, {named} unheld named{note}"),
+        )
     }
 }
 
@@ -935,6 +962,7 @@ pub fn cli(args: &[String]) -> Reply {
 mod closed;
 mod count;
 mod stale;
+mod unheld;
 
 use count::{block_reviews, rounds_in};
 #[cfg(test)]
@@ -954,5 +982,7 @@ mod ruled_tests;
 mod tests;
 #[cfg(test)]
 mod tree_tests;
+#[cfg(test)]
+mod unheld_tests;
 #[cfg(test)]
 mod unsearched_tests;
