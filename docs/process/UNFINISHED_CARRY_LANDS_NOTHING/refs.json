@@ -230,6 +230,10 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S1433"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S1468"
     },
     {
@@ -443,6 +447,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "S1433"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",

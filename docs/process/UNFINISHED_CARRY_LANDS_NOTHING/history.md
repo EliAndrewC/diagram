@@ -203,3 +203,13 @@
   `branch_merges_ruled_alike` asks the same rule, where a promotion had stopped on the same file.
 - **Rejected**: git's `union` merge for the two files: it joins lines, and can lay one section's heading among another's lines.
 - **Reopens**: a merge of these files loses a section or keeps one twice.
+
+## The printed command names every path (2026-12-26, S1433)
+
+- **Weighed**: a refusal over more than six paths put its prose's "and 3 more" inside the command, which git refused; a name with a space
+  or a letter git escapes broke the command too.
+- **Taken**: `finishing_command` holds at any number of paths: the prose names six and counts the rest, the command names all, quoted
+  for bash. The no-commit apply's unmerged line quotes its paths the same way.
+- **Rejected**: a command that takes the whole tree (`git add -A`, `restore --staged .`): it would also take paths the refusal does not
+  name, a tick's spared archive files among them.
+- **Reopens**: a printed finishing command fails when run as printed, or is too long for one.

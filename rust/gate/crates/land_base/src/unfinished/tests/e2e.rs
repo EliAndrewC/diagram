@@ -7,8 +7,8 @@ use crate::testkit::repo;
 // The printed command, run by the shell.
 fn run_printed(line: &str, after: &str) {
     let cmd = printed(line, after);
-    let mut sh = std::process::Command::new("sh");
-    let done = sh.args(["-c", cmd]).output().unwrap();
+    let mut bash = std::process::Command::new("bash");
+    let done = bash.args(["-c", cmd]).output().unwrap();
     assert!(done.status.success(), "{cmd}: {done:?}");
 }
 
@@ -117,4 +117,60 @@ fn a_pick_of_several_commits_paused_between_two_is_refused() {
     let stops = refusals(&root).unwrap();
     has(&stops[0], "a revert of several commits is in progress in ");
     has(&stops[0], "-c core.editor=true revert --continue`");
+}
+
+#[test]
+fn a_command_over_many_paths_and_names_the_shell_would_split_runs_as_printed() {
+    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.finishing_command.
+    // Catches a command holding the prose's "and 3 more", and a name with a space, an apostrophe or a letter git escapes left bare.
+    let (_dir, root) = repo("unfinished-many");
+    let names = [
+        "a.rs",
+        "b.rs",
+        "c.rs",
+        "d.rs",
+        "e.rs",
+        "f g.rs",
+        "it's.rs",
+        "d\u{14d}ba's.rs",
+        "$h.rs",
+    ];
+    let write = |text: &str| {
+        for name in names {
+            put(&root, &format!("rust/{name}"), text);
+        }
+    };
+    let commit = |text: &str| {
+        write(text);
+        git(&root, &["add", "-A"]);
+        git(&root, &["commit", "-qm", text]);
+    };
+    commit("base");
+    git(&root, &["checkout", "-q", "-b", "side"]);
+    commit("side");
+    git(&root, &["checkout", "-q", "main"]);
+    commit("main");
+    let (rc, _) = crate::unfinished::git(&root, &["cherry-pick", "side"]).unwrap();
+    assert_ne!(rc, 0);
+    // the pick in progress: its add takes all nine, and the pick then goes on
+    write("both");
+    let stops = refusals(&root).unwrap();
+    has(&stops[0], "resolve 9 unmerged path(s) (");
+    has(&stops[0], " and 3 more), `git -C ");
+    run_printed(&stops[0], "unmerged path(s)");
+    run_printed(&stops[0], "then ");
+    assert_eq!(refusals(&root).unwrap(), Vec::<String>::new());
+    // the same nine unmerged with nothing in progress, then staged
+    git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
+    let (rc, _) = crate::unfinished::git(&root, &["cherry-pick", "side"]).unwrap();
+    assert_ne!(rc, 0);
+    std::fs::remove_file(root.join(".git/CHERRY_PICK_HEAD")).unwrap();
+    write("both");
+    let stops = refusals(&root).unwrap();
+    has(&stops[0], "9 path(s) unmerged in ");
+    run_printed(&stops[0], "resolve each, then ");
+    let stops = refusals(&root).unwrap();
+    has(&stops[0], "9 staged path(s) stand uncommitted in ");
+    run_printed(&stops[0], "(or unstage them: ");
+    assert_eq!(refusals(&root).unwrap(), Vec::<String>::new());
 }

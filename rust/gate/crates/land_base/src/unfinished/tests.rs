@@ -117,6 +117,9 @@ fn unmerged_paths_and_staged_changes_are_refused_with_nothing_in_progress() {
     let stops = refusals(&root).unwrap();
     has(&stops[0], "9 staged path(s) stand uncommitted in ");
     has(&stops[0], "rust/n4.rs and 3 more) - commit them");
+    // the count stands in the prose alone: the command names all nine, and run as printed unstages them
+    run_printed(&stops[0], "(or unstage them: ");
+    assert_eq!(refusals(&root).unwrap(), Vec::<String>::new());
 }
 
 #[test]

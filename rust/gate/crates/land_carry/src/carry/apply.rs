@@ -19,7 +19,9 @@
 
 use std::path::Path;
 
-use super::super::unfinished::{asked_of, git, index_paths, lines, merge_tree, refusals};
+use super::super::unfinished::{
+    as_arguments, asked_of, git, index_paths, lines, merge_tree, refusals,
+};
 use super::keyed::NO_KEYED;
 use super::ledger::NO_UNION;
 use super::{resolve_all, Form, Rules, Said};
@@ -66,7 +68,7 @@ pub fn verified(
         .collect();
     if !unmerged.is_empty() {
         let (tree, names) = (root.display(), unmerged.join(" "));
-        every.push(format!("{} path(s) unmerged in {tree} ({names}) - resolve each and `git -C {tree} add -- {names}`, committing nothing: the no-commit form's caller commits", unmerged.len()));
+        every.push(format!("{} path(s) unmerged in {tree} ({names}) - resolve each and `git -C {tree} add -- {}`, committing nothing: the no-commit form's caller commits", unmerged.len(), as_arguments(&unmerged)));
     }
     let (count, lacks) = super::missing(root, sha, "HEAD", kept, Form::NoCommit)?;
     if !lacks.is_empty() {

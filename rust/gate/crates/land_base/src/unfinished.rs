@@ -23,7 +23,7 @@ use std::process::Command;
 
 use super::index_lock::past_lock;
 
-// How many paths a refusal names.
+// How many paths a refusal's prose names; its commands take every one.
 const SHOWN: usize = 6;
 
 // An operation git leaves standing in a tree's git directory: its marker there, its name, and git's verb for it.
@@ -235,7 +235,7 @@ pub fn git_dir(root: &Path) -> Result<PathBuf, String> {
     Ok(PathBuf::from(out.trim()))
 }
 
-// The first [`SHOWN`] of `paths`, and how many more.
+// The first [`SHOWN`] of `paths`, and how many more: for the prose alone, since a command holding the count does not run.
 fn shown(paths: &[String]) -> String {
     let mut out = paths
         .iter()
@@ -247,6 +247,19 @@ fn shown(paths: &[String]) -> String {
         let _ = write!(out, " and {} more", paths.len() - SHOWN);
     }
     out
+}
+
+// Every one of `paths`, as git's listing names them, as the arguments of a command bash runs: a name with a space or a sign the shell
+// reads is quoted, and one git wrote in its own quotes (`"d\305\215ba.json"`) becomes bash's `$'...'`, which reads the same escapes.
+#[must_use]
+pub fn as_arguments(paths: &[String]) -> String {
+    let plain = |c: char| c.is_ascii_alphanumeric() || "_./@%+=:,-".contains(c);
+    let quoted = |path: &String| match path.strip_prefix('"').and_then(|p| p.strip_suffix('"')) {
+        Some(escaped) => format!("$'{}'", escaped.replace('\'', "\\'")),
+        None if path.chars().all(plain) => path.clone(),
+        None => format!("'{}'", path.replace('\'', "'\\''")),
+    };
+    paths.iter().map(quoted).collect::<Vec<_>>().join(" ")
 }
 
 // What stands unfinished in `root`, one line a refusal, each ending in the command that finishes it; empty where nothing does.
@@ -300,9 +313,10 @@ fn asked_sparing(
         String::new()
     } else {
         format!(
-            "resolve {} unmerged path(s) ({names}), `git -C {tree} add -- {names}`, then ",
+            "resolve {} unmerged path(s) ({names}), `git -C {tree} add -- {every}`, then ",
             unmerged.len(),
-            names = shown(&unmerged)
+            names = shown(&unmerged),
+            every = as_arguments(&unmerged)
         )
     };
     // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.landing_step
@@ -331,17 +345,19 @@ fn asked_sparing(
     }
     if !unmerged.is_empty() {
         stops.push(format!(
-            "{} path(s) unmerged in {tree} ({names}) - resolve each, then `git -C {tree} add -- {names}` and commit",
+            "{} path(s) unmerged in {tree} ({names}) - resolve each, then `git -C {tree} add -- {every}` and commit",
             unmerged.len(),
-            names = shown(&unmerged)
+            names = shown(&unmerged),
+            every = as_arguments(&unmerged)
         ));
     }
     let staged: Vec<String> = staged.into_iter().filter(|p| !spared(p)).collect();
     if !staged.is_empty() {
         stops.push(format!(
-            "{} staged path(s) stand uncommitted in {tree} ({names}) - commit them: `git -C {tree} commit -m \"<what they are>\"` (or unstage them: `git -C {tree} restore --staged -- {names}`)",
+            "{} staged path(s) stand uncommitted in {tree} ({names}) - commit them: `git -C {tree} commit -m \"<what they are>\"` (or unstage them: `git -C {tree} restore --staged -- {every}`)",
             staged.len(),
-            names = shown(&staged)
+            names = shown(&staged),
+            every = as_arguments(&staged)
         ));
     }
     Ok((stops, unmerged))

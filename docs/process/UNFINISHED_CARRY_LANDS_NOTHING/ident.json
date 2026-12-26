@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1433", "rule": "finishing_command", "figures": {"works": {"by_hand": "the session: of the transcripts' calls that ran a command an 'unfinished:' refusal printed, those git or the shell refused; not known on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: 'unfinished:' refusals in the transcripts longer than 8,000 characters; not known on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: 'unfinished:' refusals in the transcripts whose prose says 'and <n> more'; not known on 2026-12-26, none by the third look is a miss"}}},
     {
       "kind": "event",
       "case": "more than 1 in 50 of the last 50 landed tasks had a landing refused over work that was not unfinished, as sessions report it (a GUESS), or one more landing lacks its task's code"
