@@ -142,6 +142,8 @@
   13 such turns after it landed: 5 showed a message, 44 words a turn, 321 of the 575 words in one list the GM had asked for; none of the 8
   texts held was news. That is over the bar below, and is judged at 100 turns (`docs/process/audits/unasked-turns-shown.md`). The half-hourly
   timer's turn was taken for the GM's, its mark keeping 200 characters of the prompt, and is known by those now.
+  - `measurements/results/2026-12-26T23-03-00Z/results.md`: the first 100 such turns (S1746), 19.7 words a turn, 13 showing a message, none of 97 held texts
+    news: kept, no mark narrowed. In the 70 after them 42.7 words a turn and 1 of 33 held texts news, for the look at 1,000 turns (S2058).
 - **Reopens**: over 30 words shown a turn or 1 turn in 3 showing any, news the GM had to ask for that a held text said, or a harness without
   that hook.
 

@@ -15,3 +15,5 @@
   nothing that mends it.
 - `results/2026-12-26T06-00-00Z/` - the number of the session's chattiness on each time it was called done, words a turn by the same steps, and a
   large model's reading of 231 of the GM's messages for a complaint and whether they had said it before.
+- `results/2026-12-26T23-03-00Z/` - the first 100 turns the GM did not start under the display hook, and the 70 after them: the words shown, every
+  held text read for news, and the verdicts on a wake.

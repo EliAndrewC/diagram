@@ -495,6 +495,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S1746"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1784"
     },
     {
@@ -512,6 +516,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S1897"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2058"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -812,6 +820,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-26T06-00-00Z/results.md",
       "name": "S1842"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-26T23-03-00Z/results.md",
+      "name": "S1746"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-26T23-03-00Z/results.md",
+      "name": "S2057"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
