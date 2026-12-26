@@ -186,6 +186,7 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
         answers: row["answers"].as_str().unwrap_or_default().to_owned() + "\n",
         marks: BTreeSet::new(),
         earlier: String::new(),
+        later: false,
         own: Own::of_commit(root, &id),
     };
     let order = write(&out, &subject);

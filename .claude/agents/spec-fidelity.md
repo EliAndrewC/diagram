@@ -175,6 +175,7 @@ no review.
 one or two of the answers name, the one thing of the repository you read. An answer that is not borne out is NOT LEGITIMATE.
 
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer -->
+**Where its MANIFEST says the process rule was judged before**, judge the answers to that verdict alone, in the order it gives, with no search.
 **Where its MANIFEST says the process rule comes first**, find that rule by yourself in the order it gives, before you open `open-last.md`,
 and rule by `rule-check.md`. For that search alone the repository is open: `make rule-history`, and the cards and histories under
 `docs/process/` of the tree, or the copy, that the MANIFEST names. The task's own file and `plan.md` stay closed, since they hold the answers.

@@ -15,7 +15,7 @@ use fancy_regex::{Captures, Regex};
 use serde_json::{json, Map, Value};
 
 use super::history::History;
-use super::rule_first;
+use super::rule_first::{self, alone::Alone};
 use super::sections::{block_digest, blocks, digest, re, task_sections};
 use super::status::{reviewed_blocks, text_of, REMOVED};
 
@@ -474,6 +474,18 @@ pub(super) fn build(
     earlier: &[(String, String, String)],
     how: &str,
 ) -> Result<PathBuf, String> {
+    build_for((spec_dir, out_root), name, under, earlier, (how, None))
+}
+
+// [`build`], for a review of the process rule `alone` too.
+fn build_for(
+    (spec_dir, out_root): (&Path, &Path),
+    name: &str,
+    under: &[(String, String)],
+    earlier: &[(String, String, String)],
+    (how, alone): (&str, Option<&Alone>),
+) -> Result<PathBuf, String> {
+    let rule_alone = alone;
     let feature = spec_dir
         .file_name()
         .unwrap_or_default()
@@ -605,7 +617,8 @@ pub(super) fn build(
             tasks: &judged,
             answers: super::questions::shown(&top, &said),
             marks,
-            earlier: was.concat(),
+            earlier: rule_alone.map_or_else(|| was.concat(), |a| a.before.clone()),
+            later: rule_alone.is_some_and(|a| a.later),
             own: rule_first::cut::Own::of_tasks(Path::new(&tree), &number_of(spec_dir), &judged),
         };
         rule_first::bundle::write(&out, &subject)
@@ -702,7 +715,7 @@ pub(super) fn prompt_of(
     spec_dir: &Path,
     out_root: &Path,
     task: &str,
-    alone: Option<&str>,
+    alone: Option<&Alone>,
 ) -> Result<String, String> {
     let plan = spec_dir.join("plan.md");
     let section = task_sections(&read(&plan)).remove(task).unwrap_or_default();
@@ -717,7 +730,7 @@ pub(super) fn prompt_of(
         .and_then(|s| History::new(&plan, "HEAD").section(task, s));
     let n = number_of(spec_dir);
     let how = format!("Record it: the JSON is `{{\"section_sha256\": \"{}\", \"decisions\": [...]}}`, written under /tmp, then `make -C {} plan-verdict F={n} TASK={task} FILE=<it> AS=spec-fidelity`.", digest(section.as_bytes()), tree_of(spec_dir));
-    let how = alone.map_or(how, str::to_owned);
+    let how = alone.map_or(how, |a| a.how.clone());
     let earlier: Vec<(String, String, String)> = was
         .into_iter()
         .map(|t| {
@@ -732,7 +745,7 @@ pub(super) fn prompt_of(
     // rewrite the first's bundle under the first's reviewer. The shape, `plan-<feature>-<task>-<8 hex>`, is the one the plan hold matches.
     let name = format!("{task}-{}", &digest(tree_of(spec_dir).as_bytes())[..8]);
     let under = [(format!("{SECTION_OF}{task}"), section.clone())];
-    let manifest = build(spec_dir, out_root, &name, &under, &earlier, &how)?;
+    let manifest = build_for((spec_dir, out_root), &name, &under, &earlier, (&how, alone))?;
     rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let what = if alone.is_some() {

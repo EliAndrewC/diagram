@@ -44,6 +44,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   plan review has its process rule judged alone: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
   verdict is CLEAR. It is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a
   checklist, a page of how the work is done. "No rule" said of such work is judged too.
+  The first verdict names all that blocks. A later one is given it, with what it judged, and judges the answers to it alone, with no new
+  search, unless a rule is named that it never met.
 - `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`.
 - `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in
   `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, and the verdict is kept
@@ -67,6 +69,6 @@ A process change is any change to how our process behaves or what it asks: a rul
   these forms. Instead: the rule that fits, found by `docs/process/placement-checklist.md`, or `adds`. No escape: `none: <why>` is there
   for work that has no rule.
 - `verdict_shows_the_search`: a verdict on such a task that does not say which rule the reviewer found, the words it searched for and the
-  attempts it found, `[]` for none. Instead: search, then add the field the refusal prints. No escape: it is a minute's work.
+  attempts it found, `[]` for none; a later round on the rule alone keeps the search of the one before. Instead: search, then add the field the refusal prints. No escape: it is a minute's work.
 - `hand_fix_answered_whole`: answers to the hand-edit checklist with one left out, or with a rule on no card. Instead: answer it; work that
   bears on no rule says `10.1 no rule: <why>`, and owes the other five of the tenth no answer.
