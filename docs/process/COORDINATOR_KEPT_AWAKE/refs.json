@@ -66,6 +66,10 @@
       "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.runner_takes_step`"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
+      "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/watched.rs",
       "citation": "// PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
@@ -856,6 +860,8 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/steps/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs",
     "rust/gate/crates/lane_dispatch/src/research/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/beside.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/watched.rs",
     "rust/gate/crates/lane_tier/src/snapshot/watched.rs",
     "rust/gate/crates/lane_watch/src/wake.rs",
@@ -1047,6 +1053,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2047"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S2049"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
@@ -1607,6 +1617,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S2047"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S2049"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2245,6 +2259,14 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/research/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/beside.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/watched.rs",

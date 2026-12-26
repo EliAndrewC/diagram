@@ -50,7 +50,7 @@ fn a_slow_hook_goes_from_the_watch_to_a_task_on_staging_and_then_a_note_in_it() 
         task()
     );
     left("8 of 20");
-    another(&w);
+    another(&w, "two");
     assert!(w.promote_saying(&|_, _| (0, String::new())));
     assert!(task().contains("folded in: 8 of 20"), "{}", task());
     let status = git(&w.coordinator, &["status", "--porcelain", "--", "specs"]);

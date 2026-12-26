@@ -1,5 +1,5 @@
 // WHAT THE COORDINATOR'S WATCHDOG FOUND THAT ONLY HAS TO BE FILED, on its way to a task. The watchdog (the lane's watch crate) leaves each
-// here, a file of its own in the lane's directory, and wakes nobody; promotion's runner files it after the next batch (the tier crate's
+// here, a file of its own in the lane's directory, and wakes nobody; promotion's runner files it beside the next batch's run (the tier crate's
 // `snapshot/watched.rs`). The two crates know nothing of each other, as with a busy day ([`super::busy_day`]).
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 

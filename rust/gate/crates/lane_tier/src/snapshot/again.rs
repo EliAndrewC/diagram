@@ -1,6 +1,6 @@
 // THE REPORT OF A TEST THAT FAILED AND THEN PASSED. Promotion runs a failed test again at once, alone
-// (`rust/gate/crates/rustc/src/rustc/again.rs`), and says each rerun on a line of the attempt's file, [`SAID`] and a JSON record. Once the
-// batch is dealt with, its lines are read here - its run's, its search's and those of its questions to `develop`, every file
+// (`rust/gate/crates/rustc/src/rustc/again.rs`), and says each rerun on a line of the attempt's file, [`SAID`] and a JSON record. As the
+// next batch begins, its lines are read here - its run's, its search's and those of its questions to `develop`, every file
 // `check-<n>*.log` - and each test that passed is reported ([`report`]):
 //
 // - Its two outputs are copied to `l7r-lane/again/<batch>/`, since the runs keep only their last 50. The folder's [`TASKS`] names the tasks
@@ -24,7 +24,7 @@ use l7r_records::features::lookup::{home, Kind};
 use l7r_text::layout::Layout;
 use serde_json::{json, Value};
 
-use super::Tier;
+use super::beside::Files;
 use crate::git::git;
 use crate::log;
 use crate::tier::{at, line, lines};
@@ -102,12 +102,12 @@ fn tests(records: &[Value], key: &str) -> BTreeMap<Test, Vec<usize>> {
     all
 }
 
-// The batch `check-<nth>`'s reruns reported, and those of the batch before it that a stopped runner left (the module's doc).
+// The reruns of the ended batch `check-<nth>` reported, and those of the batch before it that a stopped runner left (the module's doc).
 //
 // # Errors
 //
 // A file or a line of the log that could not be written.
-pub(super) fn report(t: &Tier, nth: usize) -> Result<(), String> {
+pub(super) fn report(t: &Files, nth: usize) -> Result<(), String> {
     for n in [nth.saturating_sub(1), nth] {
         let id = format!("check-{n}");
         let found = records(t.common, &id);
@@ -125,7 +125,7 @@ fn names_test(r: &Value, (krate, test): &Test) -> bool {
 }
 
 // Each test of `found`, the reruns of the batch `id`, that has no row yet: filed where it passed, and given its row.
-fn reported(t: &Tier, id: &str, found: &[Value]) -> Result<(), String> {
+fn reported(t: &Files, id: &str, found: &[Value]) -> Result<(), String> {
     let log = lines(t.common);
     let told = |test: &Test| log.iter().any(|r| names_test(r, test) && r["id"] == id);
     let row = log
@@ -134,7 +134,7 @@ fn reported(t: &Tier, id: &str, found: &[Value]) -> Result<(), String> {
     let sha = |key: &str| row.and_then(|r| r[key].as_str()).unwrap_or_default();
     let (s, d) = (sha("snapshot"), sha("develop"));
     let batch = Batch { id, s, d };
-    let now = (t.now)();
+    let now = t.now;
     for (test, cases) in tests(found, "failed") {
         if !told(&test) {
             let row = json!({"id": id, "crate": test.0, "test": test.1, "passed": false, "cases": cases.len(), "at": now});

@@ -136,6 +136,9 @@ fn each_test_that_passed_again_is_a_task_of_its_own_and_develop_has_moved() {
     batch(&w, 100.0, "rust/c/b.rs", &text);
     let change = w.tip(DEVELOP);
     assert!(holds(&w, DEVELOP, "rust/c/b.rs"));
+    // nothing is filed between the two batches, where every change behind would wait for it
+    assert_eq!((filer.count(), of(&w, "test-again").len()), (0, 0));
+    batch(&w, 101.0, "next.txt", "");
     let rows = of(&w, "test-again");
     assert_eq!(rows.len(), 2);
     for (n, (row, test)) in rows.iter().zip(["t::held", "t::new"]).enumerate() {
@@ -202,8 +205,10 @@ fn a_test_with_an_open_task_is_noted_in_it_and_its_outputs_go_with_the_task() {
     on_staging(&w.root, &format!("{TASKS}/S0.md"), Some(other));
     let text = said(&w, &["t::held"], &[]);
     batch(&w, 0.0, "a1.txt", &text);
-    batch(&w, 6.0 * DAY, "a2.txt", &text);
-    batch(&w, 14.0 * DAY, "a3.txt", &text);
+    // each batch's reruns are reported as the next begins: on days 1, 7 and 15
+    batch(&w, DAY, "a2.txt", &text);
+    batch(&w, 7.0 * DAY, "a3.txt", &text);
+    batch(&w, 15.0 * DAY, "rust/c/d.rs", &text);
     let asked = |key: &str| (0..3).map(|n| filer.told(n, key)).collect::<Vec<_>>();
     let own = |s: &str| Some(s.to_owned());
     assert_eq!(asked("TASK_FOLD_INTO"), [None, own("S1"), own("S1")]);
@@ -224,9 +229,9 @@ fn a_test_with_an_open_task_is_noted_in_it_and_its_outputs_go_with_the_task() {
     assert_eq!(tasks, ["S1", "S1", "S1"]);
     assert!((1..4).all(|n| kept(&w, &format!("check-{n}")).is_dir()));
     // a note names the changes by their commits
-    batch(&w, 15.0 * DAY, "rust/c/d.rs", &text);
-    let note = filer.told(3, "TASK_TITLE").unwrap();
     let change = w.tip(DEVELOP);
+    batch(&w, 15.5 * DAY, "a4.txt", "");
+    let note = filer.told(3, "TASK_TITLE").unwrap();
     assert!(
         note.ends_with(&format!("changes to the crate: {}", &change[..7])),
         "{note}"
@@ -244,6 +249,7 @@ fn a_batch_s_outputs_stay_while_one_task_filed_from_it_is_open() {
     let w = World::real("again-swept");
     let _filer = filer(&w);
     batch(&w, 0.0, "a1.txt", &said(&w, &["t::one", "t::two"], &[]));
+    batch(&w, 0.5, "a2.txt", "");
     for (n, id) in ["S1", "S2"].iter().enumerate() {
         assert!(kept(&w, "check-1").is_dir());
         on_staging(&w.root, &format!("{TASKS}/{id}.md"), None);
@@ -266,7 +272,8 @@ fn a_filing_that_fails_owes_its_command_and_keeps_its_outputs() {
     let text = said(&w, &["t::held"], &[]);
     std::fs::remove_file(w.common.join("again")).unwrap();
     batch(&w, 0.0, "a1.txt", &text);
-    assert!(holds(&w, DEVELOP, "a1.txt"));
+    batch(&w, 0.5, "a3.txt", "");
+    assert!(holds(&w, DEVELOP, "a1.txt") && holds(&w, DEVELOP, "a3.txt"));
     let row = &of(&w, "test-again")[0];
     assert_eq!((&row["passed"], &row["task"]), (&json!(true), &Value::Null));
     let owed = of(&w, "owed");
@@ -316,6 +323,7 @@ fn a_test_that_failed_again_has_a_row_and_no_task() {
     let w = World::real("again-red");
     let filer = filer(&w);
     batch(&w, 0.0, "bad.txt", &said(&w, &[], &["t::real"]));
+    batch(&w, 1.0, "good.txt", "");
     let rows = of(&w, "test-again");
     // one a batch: the reruns of its run and its search counted together, and those of the snapshot without the change
     let ids: Vec<&str> = rows.iter().filter_map(|r| r["id"].as_str()).collect();

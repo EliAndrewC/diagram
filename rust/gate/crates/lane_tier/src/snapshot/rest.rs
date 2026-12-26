@@ -12,6 +12,7 @@ use std::path::Path;
 
 use l7r_gate_reviews::reviews::tier_review;
 
+use super::beside::Way;
 use super::{fetch, pass, Seen, Tier};
 use crate::log;
 
@@ -19,7 +20,7 @@ use crate::log;
 #[derive(Debug, Default)]
 pub struct Rest(Option<Vec<String>>);
 
-// One poll of the tier's runner: [`super::step`], or nothing where nothing has moved since a pass that ran nothing.
+// One poll of the tier's runner: [`super::step`], its filings made on a thread beside each run, or nothing where nothing has moved since a pass that ran nothing.
 //
 // # Errors
 //
@@ -31,7 +32,7 @@ pub fn polled(t: &Tier, seen: &mut Option<Seen>, rest: &mut Rest) -> Result<bool
         return Ok(false);
     }
     rest.0 = None;
-    let ran = pass(t, seen)?;
+    let ran = pass(t, seen, Way::AtOnce)?;
     let waiting = seen
         .as_ref()
         .is_some_and(|x| (t.now)() - x.since < t.wait_s);

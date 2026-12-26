@@ -51,7 +51,8 @@
 //    command that needs them. After the direct route (step 5) it writes its `promoted` line ([`promoted`]) and ticks nothing,
 //    since a hand-in's commit already holds its task's tick.
 //
-//    Once the snapshot is dealt with, each test that failed in it and passed when run again alone is filed as a task (`again.rs`).
+//    Each test that failed in it and passed when run again alone is filed as a task (`again.rs`) beside the next snapshot's run, with
+//    whatever else waits to be filed (`beside.rs`).
 //
 // 4a. A green that does not merge with the filings `develop` took meanwhile is kept (`kept.rs`): what conflicts is owed on one
 //     line, and the promotion is tried again on the same run once `develop` moves.
@@ -83,6 +84,7 @@ use crate::log;
 use crate::tier::{at, line, lines, CLOSES, TAKEN};
 
 mod again;
+mod beside;
 mod busy_day;
 mod carry;
 mod checkout;
@@ -181,7 +183,8 @@ fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
     .collect()
 }
 
-// One step of the correctness tier (the module's doc): true where it ran a snapshot.
+// One step of the correctness tier (the module's doc), its filings made before each run and not beside it: true where it ran a snapshot.
+// The runner's own is [`polled`].
 //
 // # Errors
 //
@@ -189,7 +192,7 @@ fn chain(tree: &Path, from: &str, to: &str) -> Vec<String> {
 // missing, `develop` moved by another writer, or a line that could not be written - each naming it.
 pub fn step(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
     fetch(t);
-    pass(t, seen)
+    pass(t, seen, beside::Way::InTurn)
 }
 
 // `origin/main` brought up to date; a fetch that fails is no stop (the module's doc, step 1).
@@ -197,8 +200,8 @@ fn fetch(t: &Tier) {
     let _ = crate::git::git(t.common, &["fetch", "-q", "origin", "main"]);
 }
 
-// [`step`] over the `origin/main` last fetched.
-fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
+// [`step`] over the `origin/main` last fetched, the filings going `way` beside each run (`beside.rs`).
+fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, String> {
     let tree = (t.tree)("")?;
     let now = l7r_gate_core::record::repo::utc_now();
     match take_main(&tree, &now) {
@@ -287,12 +290,11 @@ fn pass(t: &Tier, seen: &mut Option<Seen>) -> Result<bool, String> {
         // the tier's lines are not held through the run's checks, which take minutes
         let nth = own.iter().filter(|l| l["event"] == "snapshot").count() + 1;
         drop(own);
-        let ended = run(t, nth, &at, &d, first.as_deref());
-        again::report(t, nth)?;
-        look::filed(t)?;
-        busy_day::filed(t)?;
-        watched::filed(t)?;
-        if !ended? && first.is_none() {
+        let checked = || run(t, nth, &at, &d, first.as_deref());
+        let (filed, ended) = beside::run(t, way, nth, checked);
+        let again = ended?;
+        filed?;
+        if !again && first.is_none() {
             return Ok(true);
         }
         own = lines(t.common);

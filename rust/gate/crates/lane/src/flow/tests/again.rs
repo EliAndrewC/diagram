@@ -1,6 +1,6 @@
 // A TEST THAT FAILED AND PASSED WHEN RUN AGAIN ALONE, THROUGH THE FLOW: T01's hand-in is promoted with its check's rerun line printed, the
-// test's task is filed from the coordinator's tree and stands on `staging`, and the next batch in which the test does so puts a note in that
-// task, on `staging` too, with nothing left uncommitted in the coordinator's tree. The filing program is a stand-in for `make task-add`'s
+// test's task is filed from the coordinator's tree as the next batch begins and stands on `staging`; that batch, in which the test does so
+// again, puts a note in the task as the one after it begins, on `staging` too, with nothing left uncommitted in the coordinator's tree. The filing program is a stand-in for `make task-add`'s
 // own writing; what commits its file and puts it on `staging` is the lane's.
 
 use std::path::Path;
@@ -52,13 +52,13 @@ pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
     kept
 }
 
-// Another change on `staging`, for a second batch: its commit.
-pub(super) fn another(w: &World) -> String {
+// Another change on `staging`, `name`, for a batch more: its commit.
+pub(super) fn another(w: &World, name: &str) -> String {
     let lane = w.lane();
     git(&lane, &["checkout", "-q", "--detach", STAGING]);
-    put(&lane, "notes/two.txt", "later\n");
+    put(&lane, &format!("notes/{name}.txt"), "later\n");
     git(&lane, &["add", "-A"]);
-    git(&lane, &["commit", "-qm", "900: two"]);
+    git(&lane, &["commit", "-qm", &format!("900: {name}")]);
     git(&lane, &["update-ref", STAGING, "HEAD"]);
     w.tip(STAGING)
 }
@@ -78,13 +78,15 @@ fn a_flaky_test_is_filed_once_and_noted_the_next_time_its_batches_promoted() {
     assert!(w.promote_saying(&run));
     // the batch promoted, and the task on `staging`
     git(&w.root, &["show", &format!("{DEVELOP}:{WORK}")]);
+    let two = another(&w, "two");
+    assert!(w.promote_saying(&run));
     let task = || git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
     let filed = task();
     assert!(filed.contains("\nagain: notes t::held\n"), "{filed}");
     assert!(filed.contains("the flow's work"), "{filed}");
     // another change, its batch's rerun a note in the task that stands
-    let two = another(&w);
-    assert!(w.promote_saying(&run));
+    another(&w, "three");
+    assert!(w.promote_saying(&|_, _| (0, String::new())));
     git(&w.root, &["merge-base", "--is-ancestor", &two, DEVELOP]);
     let noted = task();
     let note = "folded in: it failed and passed again in check-2";

@@ -1,15 +1,15 @@
 // A DAY ON WHICH THE COORDINATING SESSION WAS WOKEN, OR WORKED BY HAND, PAST ITS LINE FILES A TASK BY ITSELF, so that nobody has to notice
-// it: the day waits in the lane's directory (`l7r_lane_facts::busy_day`) and after the next batch is filed as a standalone task, by the
+// it: the day waits in the lane's directory (`l7r_lane_facts::busy_day`) and beside the next batch's run is filed as a standalone task, by the
 // program behind `make task-add`. One such task is open at a time (its header says [`HEADER`]); a day past the line meanwhile is dropped,
-// its figures still in `make session-turns`. A filing that fails is said once a day and tried again after the next batch.
+// its figures still in `make session-turns`. A filing that fails is said once a day and tried again beside the first batch an hour on.
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed
 
 use l7r_lane_facts::busy_day;
 use l7r_text::layout::Layout;
 
 use super::again::{open_with, Filing};
+use super::beside::Files;
 use super::look::{put_off, unfiled};
-use super::Tier;
 use crate::log;
 use crate::tier::at;
 
@@ -20,7 +20,7 @@ const EVENT: &str = "busy-day";
 //
 // # Errors
 // A file or a line of the log that could not be written.
-pub(super) fn filed(t: &Tier) -> Result<(), String> {
+pub(super) fn filed(t: &Files) -> Result<(), String> {
     let Some([day, said, figures]) = busy_day::waiting(t.common) else {
         return Ok(());
     };

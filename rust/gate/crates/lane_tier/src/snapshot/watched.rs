@@ -1,8 +1,8 @@
 // WHAT THE COORDINATOR'S WATCHDOG FOUND THAT ONLY HAS TO BE FILED IS FILED HERE, so that no wake asks the session for it: a slow hook, or a
-// tool built though its task had not changed it. Each waits in the lane's directory (`l7r_lane_facts::watch_filing`) until the next batch,
+// tool built though its task had not changed it. Each waits in the lane's directory (`l7r_lane_facts::watch_filing`) until the next batch's run,
 // and is then put as a note into the open task that holds it, or filed as a standalone task by the program behind `make task-add`. The open
 // task is the one whose header this wrote, or for a hook an open speed task whose title names its slow step, as one filed by hand does. A
-// filing that fails is said once a day and tried again after the first batch an hour on; the others go on.
+// filing that fails is said once a day and tried again beside the first batch an hour on; the others go on.
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 
 use l7r_gate_land_base::branches::STAGING;
@@ -13,8 +13,8 @@ use l7r_text::layout::Layout;
 use std::path::Path;
 
 use super::again::{id_of, open_with, Filing};
+use super::beside::Files;
 use super::look::{put_off, unfiled};
-use super::Tier;
 use crate::git::git;
 use crate::tier::at;
 
@@ -22,7 +22,7 @@ use crate::tier::at;
 //
 // # Errors
 // A file or a line of the log that could not be written.
-pub(super) fn filed(t: &Tier) -> Result<(), String> {
+pub(super) fn filed(t: &Files) -> Result<(), String> {
     let tree = Layout::from_common(t.common).coordinator();
     for found in watch_filing::waiting(t.common) {
         if put_off(t, &found.key) {

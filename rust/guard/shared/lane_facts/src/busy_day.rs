@@ -1,5 +1,5 @@
 // A DAY OF THE COORDINATING SESSION'S PAST ITS LINE, on its way to a task of its own. The count of its turns finds one as the day ends
-// (`make session-turns`'s, in the lane's watch crate), and the promotion's runner files it after the next batch (the tier crate's
+// (`make session-turns`'s, in the lane's watch crate), and the promotion's runner files it beside the next batch's run (the tier crate's
 // `snapshot/busy_day.rs`): the two crates know nothing of each other, so the day waits here between them, in the lane's directory.
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed
 

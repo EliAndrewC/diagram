@@ -826,6 +826,7 @@ mod another;
 mod base;
 mod base_lint;
 mod bases;
+mod beside;
 mod beyond;
 mod busy_day;
 mod carry;

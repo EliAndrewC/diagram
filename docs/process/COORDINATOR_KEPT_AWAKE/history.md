@@ -177,3 +177,15 @@
 - **Rejected**: a thread: the runner's restart would wait for it.
 - **Taken**: `filing_wakes_nobody`, as it now stands.
 - **Reopens**: a finding still unfiled a day on.
+
+## The runner's filings made beside a batch's checks (2026-12-26, S2049)
+
+- **Measurements**: 34 s for one filing and 54 s for two, each between two batches with every change behind waiting (`lane.jsonl`,
+  2026-12-26); 12 filings that day over 163 batches.
+- **Weighed**: a further attempt after 502 T38, e5924cd394, 525 T09 and S1419, not enough because other causes: each took one piece of work
+  out of the gap between two batches, and a filing that succeeds stayed in it. The filings on a thread beside the next batch's run, or on one after the batch.
+- **Rejected**: after the batch: S1419's reason stands, the runner's restart onto a newer tool would wait for the thread. Beside the run
+  it does not: the checks take minutes, and the restart comes after them.
+- **Taken**: `filing_wakes_nobody` as it now stands. What is found with no batch to follow waits for one, as before; a failed test's
+  report now waits for the next batch too.
+- **Reopens**: a finding still unfiled a day on, or a run that waits for its filings.

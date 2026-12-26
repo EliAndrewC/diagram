@@ -1,8 +1,8 @@
-// A LOOK AT HOW RIGHTLY NEW TASKS ARE LABELED IS FILED WHEN IT IS DUE, so that nobody has to remember it. After each batch the task files
+// A LOOK AT HOW RIGHTLY NEW TASKS ARE LABELED IS FILED WHEN IT IS DUE, so that nobody has to remember it. As each batch's run begins the task files
 // added on `staging` since the last look's base are counted, and at the setting `filing-look-every` the look is filed as a standalone
 // task, by the program behind `make task-add`, unless one is open (its header says [`HEADER`]). A builder makes the look with
 // `make filing-labels`, and its hand-in moves the base. With no look on record nothing is due. A filing that fails writes an `owed` line
-// with its command, one a [`SAID_S`], and is tried again after the first batch past [`AGAIN_S`].
+// with its command, one a [`SAID_S`], and is tried again beside the first batch past [`AGAIN_S`].
 // PROCESS: TASK_IS_ITS_OWN_FILE.labels_looked_at
 
 use l7r_gate_land_base::branches::STAGING;
@@ -13,7 +13,7 @@ use l7r_text::layout::Layout;
 use serde_json::json;
 
 use super::again::{open_with, Filing};
-use super::Tier;
+use super::beside::Files;
 use crate::git::git;
 use crate::log;
 use crate::tier::{at, line, lines};
@@ -28,14 +28,15 @@ const SAID_S: f64 = 86_400.0;
 // The event of a try that failed again and was not said.
 const UNFILED: &str = "unfiled";
 
-// How long a failed filing is not tried again, in seconds. It is made in promotion's own step, 8 to 47 s each with every change behind it
-// waiting: the few that failed on 2026-12-26 were tried after every batch, and each then stood 83 to 173 s where it had stood 6 to 12.
+// How long a failed filing is not tried again, in seconds. Made between two batches, where a filing then stood, the few that failed on
+// 2026-12-26 were tried after every one, and each then stood 83 to 173 s where it had stood 6 to 12. Beside a run they would still take a
+// processor from its checks.
 // PROCESS: GUESS - an hour
 const AGAIN_S: f64 = 3600.0;
 
 // Whether a filing under `event` failed less than [`AGAIN_S`] ago, so that this batch does not try it.
-pub(super) fn put_off(t: &Tier, event: &str) -> bool {
-    let now = (t.now)();
+pub(super) fn put_off(t: &Files, event: &str) -> bool {
+    let now = t.now;
     lines(t.common).iter().any(|r| {
         (r["event"] == "owed" || r["event"] == UNFILED)
             && r["why"] == event
@@ -47,7 +48,7 @@ pub(super) fn put_off(t: &Tier, event: &str) -> bool {
 //
 // # Errors
 // A file or a line of the log that could not be written.
-pub(super) fn filed(t: &Tier) -> Result<(), String> {
+pub(super) fn filed(t: &Files) -> Result<(), String> {
     let tree = Layout::from_common(t.common).coordinator();
     let kept = git(&tree, &["show", &format!("{STAGING}:{KEPT}")]).unwrap_or_default();
     let Some(since) = base(&kept) else {
@@ -77,12 +78,12 @@ pub(super) fn filed(t: &Tier) -> Result<(), String> {
 // # Errors
 // A line of the log that could not be written.
 pub(super) fn unfiled(
-    t: &Tier,
+    t: &Files,
     event: &str,
     what: &str,
     (why, filing): (&str, &Filing),
 ) -> Result<(), String> {
-    let now = (t.now)();
+    let now = t.now;
     let said = |r: &serde_json::Value| {
         r["event"] == "owed" && r["why"] == event && now - r["at"].as_f64().unwrap_or(0.0) < SAID_S
     };
