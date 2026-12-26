@@ -55,7 +55,7 @@ logged untyped && ok "...recorded" || no "not recorded"
 wf "$(script "// GP_OK: a deliberate general stage
 const r = await agent('summarize the file', {label: 'a', model: 'sonnet'})")"
 [ "$(rc)" -eq 0 ] && ok "GP_OK with a reason, and a model, passes" || no "the escape was refused" "(rc=$(rc)) $(head -3 "$T/err")"
-logged escape && ok "...and is recorded as an escape" || no "the escape is not recorded"
+logged "a deliberate general stage" && ok "...and is recorded with its reason" || no "the escape is not recorded"
 wf "$(script "// GP_OK: a deliberate general stage
 const r = await agent('summarize the file', {label: 'a'})")"
 [ "$(rc)" -eq 2 ] && grep -q 'no agentType is not measured' "$T/err" && grep -q 'agentType: "general-purpose"' "$T/err" && ok "...but an untyped stage with no model is refused: nobody measured what the default subagent runs on (451 T217)" || no "a model-less GP stage went" "(rc=$(rc))"

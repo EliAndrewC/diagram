@@ -18,10 +18,8 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
   that passes under the session's id, so a hand launch of that type within 10 seconds of a run of three or more units, or of a run
   refused after three units were recorded, is refused.
 - **`wave_ok_with_reason`: for a batch whose launches must go together by hand**, such as a seeded measurement, or a type that is no
-  wave job and must not wait for a second message. The floor of its reason is `docs/process/GUARD_ESCAPE_STATES_REASON/`'s,
-  which says where the code falls short of it. The guard records no use of it, so how often it is taken cannot be counted. The code
-  falls short in one way more, a fault: its pattern crosses line ends, so a bare token, or a one-word reason, followed by more text
-  passes.
+  wave job and must not wait for a second message. The floor of its reason is `docs/process/GUARD_ESCAPE_STATES_REASON/`'s, and
+  it is read to the end of the token's line and no further. The guard records each use with its reason.
 - **`headless_wave_passes`: it has no other route.** A headless session has no Workflow tool, and a workflow in the background would
   outlive it. Its agents return inside its own turn, so none of them wakes it.
 - **`wave_jobs_authorized`: Claude Code's default prompt tells a session to call Workflow only at the user's request, and it outranks
@@ -46,8 +44,7 @@ turn. So the saving is about 0.2 wakes a wave, real but small.
   (the probe named under `wave_through_check_wave`).
   The escape is for a stage no agent file fits. Such a stage only reads, because nobody measured which model the default
   subagent runs on; the model it must name is `docs/process/AGENT_MODEL_BY_WORK_KIND/`'s `scripts_held_alike`.
-  Its reason's floor is `wave_ok_with_reason`'s. The code falls short in one way more, a fault: the pattern of `GP_OK` crosses line
-  ends, so a bare token, or a one-word reason, followed by more text passes, and an untyped stage can run with no reason stated.
+  Its reason's floor is `wave_ok_with_reason`'s, read the same way.
 - **`wave_dispatch_waits`: a wave's agent starts late and is known only when it ends.** A long wave queues behind the workflow's cap
   on agents at once, so its dispatch counts as running for 30 minutes and the page it checks stays frozen meanwhile; still unseen
   after that, it no longer holds the page. No launch hook names a wave's agent, so it is paired with its dispatch by its prompt when

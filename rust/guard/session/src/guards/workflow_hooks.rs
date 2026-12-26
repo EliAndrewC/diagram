@@ -23,6 +23,7 @@ use serde_json::{json, Value};
 
 use crate::guards::agent_model_hooks::{decided, inheriting, session_type, INHERITS, READING};
 use crate::guards::builder_brief_hooks::{self, Said};
+use l7r_base::escape::sound_reason;
 use l7r_base::sha256;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -96,7 +97,7 @@ fn re(pattern: &str) -> Regex {
 }
 
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.untyped_call_refused
-static GP_ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"GP_OK\s*[=:]\s*["']?\S+\s+\S+"#));
+const GP_ESCAPE: &str = "GP_OK";
 static AGENT_TYPE: LazyLock<Regex> =
     LazyLock::new(|| re(r#"\bagentType\s*:\s*(?:(['"`])([\w-]+)\1|(\S))"#));
 static NAMES_WAVE: LazyLock<Regex> = LazyLock::new(|| re(r#"['"`]check-wave['"`]"#));
@@ -284,7 +285,7 @@ fn script_verdict(script: &str, root: &Path, own: &[&str]) -> String {
     {
         return "SCRIPT check-wave is run by name from the Workflow tool, its args written out, never from inside a script".to_owned();
     }
-    let gp = found(&GP_ESCAPE, script);
+    let gp = sound_reason(script, GP_ESCAPE).is_some();
     let (mut used, mut marked) = (false, false);
     let ours = defined(root);
     for call in calls(script, &AGENT_CALL) {
@@ -695,7 +696,7 @@ fn refusal(got: &str) -> String {
     let body = match kind {
         // The default subagent loads every CLAUDE.md and every tool, about 35k tokens; a typed agent whose file omits them loads
         // about 4k.
-        "UNTYPED" => format!("{}A default subagent costs ~35k tokens, a typed one ~4k. Pass agentType: \"<its .claude/agents/ name>\"\non every agent() call. A deliberate untyped stage, which may only read: GP_OK: <reason, two words or more> in the script and\nmodel: \"sonnet\" in the call.\n", bold(&format!("an agent() call with no agentType: {rest}"))),
+        "UNTYPED" => format!("{}A default subagent costs ~35k tokens, a typed one ~4k. Pass agentType: \"<its .claude/agents/ name>\"\non every agent() call. A deliberate untyped stage, which may only read: GP_OK: <reason, two words and eight characters or more> in the script and\nmodel: \"sonnet\" in the call.\n", bold(&format!("an agent() call with no agentType: {rest}"))),
         "MODEL" => format!("{}{MODEL_RULE}, so it runs on the\nsession's model.\n", bold(&format!("an ad-hoc agent() call names no model and carries no SESSION_MODEL: {rest}"))),
         "NAMED" => {
             let (model, call) = rest.split_once(' ').unwrap_or((rest, ""));
@@ -748,14 +749,8 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         "WAVE-PASSED" => vec![Answer::Notice(PASSED.to_owned())],
         "ESCAPED" | "MARKED" | "ESCAPED MARKED" => {
             if got.starts_with("ESCAPED") {
-                log::fire(
-                    "workflow",
-                    "escaped",
-                    "an untyped agent() stage, with a reason",
-                    "escape",
-                    &event.input,
-                    session,
-                );
+                let why = sound_reason(&script_of(event, ctx), GP_ESCAPE).unwrap_or_default();
+                log::fire("workflow", "escaped", &why, "escape", &event.input, session);
             }
             if got.ends_with("MARKED") {
                 log::fire(

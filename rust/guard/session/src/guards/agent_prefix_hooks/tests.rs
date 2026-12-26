@@ -68,8 +68,18 @@ fn the_escape_needs_a_reason() {
             &format!("Two. AGENT_PREFIX_OK: a seeded run\n{shared}"),
             200.0
         ),
-        Said::Escaped
+        Said::Escaped("m: a seeded run".to_owned())
     );
+    // two words under eight characters are no reason
+    assert!(matches!(
+        at(
+            &d,
+            "m",
+            &format!("Four. AGENT_PREFIX_OK: a b\n{shared}"),
+            250.0
+        ),
+        Said::Repeat(_)
+    ));
     assert!(matches!(
         at(&d, "m", &format!("Three. AGENT_PREFIX_OK\n{shared}"), 300.0),
         Said::Repeat(_)
@@ -94,6 +104,10 @@ fn a_fourth_launch_within_the_window_is_a_wave() {
     }
     assert_eq!(
         at(&d, "quote-check", "unit 3", 103.0),
+        Said::Wave("quote-check".to_owned())
+    );
+    assert_eq!(
+        at(&d, "quote-check", "go WAVE_OK: a b", 103.0),
         Said::Wave("quote-check".to_owned())
     );
     assert_eq!(
@@ -132,6 +146,7 @@ fn a_wave_let_through_gives_its_reason_to_the_record() {
     );
     assert_eq!(asked("quote-check", go, true), None);
     assert_eq!(asked("quote-check", "go WAVE_OK", false), None);
+    assert_eq!(asked("quote-check", "go WAVE_OK: a b", false), None);
 }
 
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
@@ -180,7 +195,7 @@ fn the_refusals_name_the_way_out_and_a_headless_wave_passes() {
         false,
     );
     assert!(
-        matches!(&judge(&event("m", &format!("Two.\n{shared}")), &s, &d, 300.0, false, false)[..], [Answer::Refuse(t)] if t.contains(".claude/agents/<name>.md") && t.contains("AGENT_PREFIX_OK: <reason, two words or more>"))
+        matches!(&judge(&event("m", &format!("Two.\n{shared}")), &s, &d, 300.0, false, false)[..], [Answer::Refuse(t)] if t.contains(".claude/agents/<name>.md") && t.contains("AGENT_PREFIX_OK: <reason, two words and eight characters or more>"))
     );
     assert!(judge(
         &event("m", &format!("Six. AGENT_PREFIX_OK: seeded here\n{shared}")),

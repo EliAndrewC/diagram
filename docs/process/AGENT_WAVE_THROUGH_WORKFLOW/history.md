@@ -101,3 +101,11 @@
 - **Rejected**: the text brought to the code: it would accept the two faults `why.md` states under `fourth_launch_refused` and
   `wave_ok_with_reason`.
 - **Reopens**: hand waves let through on a bare `WAVE_OK` prove as well justified on review as those whose prompt states a reason; hand launches sent within ten seconds of a check-wave run of their type are found to be that wave's overflow, waking the session as a hand wave does (522 T55).
+
+## The escape's reason read on its own line (2026-12-26, S1985)
+
+- **Weighed**: the pattern of `WAVE_OK` and `GP_OK` left as it is, as the withdrawal of 502 T60 had it, against the shared reader.
+- **Taken**: the shared reader, for the reasons in `docs/process/GUARD_ESCAPE_STATES_REASON/history.md` under S1985. The other faults of
+  502 T60 stay as they were left.
+- **Rejected**: the pattern left: it passes a token whose reason cannot be recorded.
+- **Reopens**: a prompt whose true reason stood on the line below its token, refused, once.

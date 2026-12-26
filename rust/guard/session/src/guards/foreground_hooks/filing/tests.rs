@@ -6,8 +6,8 @@ use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::super::tests::{ask, call, rewritten, told, world};
-use super::{apart, is};
-use l7r_hooks::protocol::Answer;
+use super::{answer, apart, is};
+use l7r_hooks::protocol::{Answer, Event};
 
 // The session's own shapes: a filing written plain, in a script the call writes and runs, and in one it runs that runs another. Would
 // catch a wake kept for a filing, and a wake taken from a command whose result the session needs or that cannot be read.
@@ -145,4 +145,22 @@ fn a_filing_is_run_as_a_quiet_job_unless_its_result_is_needed() {
     let bare = sent("WAKE_OK=1 make task-add TITLE=x", true);
     let refused = matches!(&bare[..], [Answer::Refuse(why)] if why.contains("WAKE_OK"));
     assert!(refused, "{bare:?}");
+}
+
+// Catches a filing kept by `WAKE_OK` whose record drops the reason, or calls it a rewrite.
+// Asserts COORDINATOR_KEPT_AWAKE.quiet_job.
+#[test]
+fn a_filing_kept_as_sent_gives_its_reason_to_the_record() {
+    let (_dir, clone) = world("filing-reason");
+    let input = json!({"command": "WAKE_OK=\"its id is needed next\" make task-add TITLE=x"});
+    let event = Event {
+        name: "PreToolUse".to_owned(),
+        input: call(&input),
+    };
+    let seen = std::cell::RefCell::new(Vec::new());
+    let fire = |kind: &str, detail: &str, rule: &str| {
+        seen.borrow_mut().push(format!("{kind}|{detail}|{rule}"));
+    };
+    assert!(answer(&event, &input, &clone, &fire).is_none());
+    assert_eq!(seen.into_inner(), ["escaped|its id is needed next|wake-ok"]);
 }

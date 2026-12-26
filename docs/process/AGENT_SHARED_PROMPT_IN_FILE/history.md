@@ -99,3 +99,11 @@
   sections: the first two read no more from the cache, and the third read less, 12,672 tokens against 12,967 (470 T105).
 - **Reopens**: a version of Claude Code whose launches share a cache point after the system prompt.
 - **Measurements**: 470 T105, `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md`.
+
+## The escape's reason read on its own line (2026-12-26, S1985)
+
+- **Weighed**: the pattern of `AGENT_PREFIX_OK` left as it is, as the withdrawal of 502 T60 had it, against the shared reader.
+- **Taken**: the shared reader, for the reasons in `docs/process/GUARD_ESCAPE_STATES_REASON/history.md` under S1985. The other faults of
+  502 T60 stay as they were left.
+- **Rejected**: the pattern left: it passes a token whose reason cannot be recorded.
+- **Reopens**: a prompt whose true reason stood on the line below its token, refused, once.

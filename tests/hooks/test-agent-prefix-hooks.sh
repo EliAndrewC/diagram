@@ -60,7 +60,7 @@ dispatch s1 modal-form "Read /tmp/l7r-check/x/MANIFEST.md and rule on it."
 dispatch s1 modal-form "Judge the shed's pop-up. AGENT_PREFIX_OK: a seeded measurement run
 $SHARED"
 [ "$(rc)" -eq 0 ] && ok "the escape, with a reason, passes" || no "the escape was refused" "(rc=$(rc))"
-logged escape && ok "...and is recorded" || no "the escape is not recorded"
+logged "modal-form: a seeded measurement run" && ok "...and is recorded with its reason" || no "the escape is not recorded"
 dispatch s1 modal-form "Judge the byre again. AGENT_PREFIX_OK
 $SHARED"
 [ "$(rc)" -eq 2 ] && ok "a bare escape with no reason does not" || no "a bare escape passed" "(rc=$(rc))"

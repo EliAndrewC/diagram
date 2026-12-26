@@ -48,5 +48,5 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
 - **`escape_with_reason`: for a repeat the file cannot take.** The cases met are a seeded measurement run, whose prompts must
   match, and a builder's printed brief sent again for a fix round. The reason is asked so the guard log shows which dispatches
   repeat a block by choice; a bare token is refused as if it were absent, and so is a one-word reason. The floor
-  is `GUARD_ESCAPE_STATES_REASON`'s for every guard's escape; its `why.md` says where the code falls short of it. One fault more: the
-  pattern crosses line ends, so a bare token or a one-word reason followed by more text passes.
+  is `GUARD_ESCAPE_STATES_REASON`'s for every guard's escape; a reason is
+  read to the end of the token's line and no further.

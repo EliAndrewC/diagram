@@ -47,6 +47,7 @@ expect "a filing is run as a quiet job" '.updatedInput | (has("run_in_background
 expect "a filing's notice says who hears of its end" '.additionalContext | contains("its failure wakes you, its good end does not")'
 run "" '{"command":"WAKE_OK=\"its id is needed\" make file-staged MSG=x","run_in_background":true}'
 expect_quiet "a filing whose result is needed"
+find "$GUARD_LOG_DIR" -type f -exec cat {} + | jq -se 'any(.[]; .event == "escaped" and .detail == "its id is needed")' >/dev/null && pass=$((pass+1)) || { fail=$((fail+1)); echo "FAIL: the kept filing is recorded without its reason"; }
 run a1 '{"command":"make file-staged"}'
 expect_quiet "a subagent"
 rm "$C/.git/builder-pool.json"

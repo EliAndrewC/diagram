@@ -66,8 +66,16 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "rust/guard/shared/base/src/escape.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
     },
     {
       "file": "rust/guard/shared/base/src/escape.rs",
@@ -109,10 +117,12 @@
     "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/CLAUDE.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
+    "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/history.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/refs.json",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/why.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/CLAUDE.md",
@@ -288,6 +298,10 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S1985"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "169 T02"
     },
     {
@@ -309,6 +323,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "496 T09"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "502 T60"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -679,6 +697,10 @@
     {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/shared/base/src/escape.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
     },
     {
       "file": "rust/guard/shared/base/src/escape.rs",

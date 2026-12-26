@@ -149,6 +149,18 @@ fn comment_at(line: &str) -> Option<usize> {
     })
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted
+// The first reason in `text`, a prompt's or a script's, that is given for `token` after a `:` or an `=` and clears the floor. The mark is asked
+// because prose names a token too: the words after a blank, or the line below, are no reason.
+#[must_use]
+pub fn sound_reason(text: &str, token: &str) -> Option<String> {
+    named(text, token)
+        .map(|at| &text[at + token.len()..])
+        .filter(|after| after.trim_start().starts_with([':', '=']))
+        .filter_map(stated)
+        .find(|why| enough(why))
+}
+
 // What an `*_OK` token in a command does.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Escape {
@@ -185,7 +197,7 @@ fn no_reason(token: &str) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::{enough, reason, used};
+    use super::{enough, reason, sound_reason, used};
 
     // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
     #[test]
@@ -212,6 +224,31 @@ mod tests {
         // Python's whitespace splits words, and a separator at either end makes an empty word, as `re.split` does
         assert!(enough("abcd\x1cefgh") && enough("-abcdefgh") && enough(" abcdefgh-"));
         assert!(!enough(" abcdefgh "));
+    }
+
+    // Catches a two-word reason under eight characters taken, and prose or the next line read as the reason.
+    // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
+    // Asserts GUARD_ESCAPE_STATES_REASON.prompt_excepted.
+    #[test]
+    fn a_prompt_s_reason_is_the_first_marked_one_over_the_floor() {
+        let said = |text: &str| sound_reason(text, "GP_OK");
+        assert_eq!(said("// GP_OK: one stage\nx").as_deref(), Some("one stage"));
+        assert_eq!(
+            said("a GP_OK=\"one stage\" b").as_deref(),
+            Some("one stage")
+        );
+        let later = "GP_OK: <why>\nGP_OK: one stage";
+        assert_eq!(said(later).as_deref(), Some("one stage"));
+        for short in [
+            "GP_OK: a b",
+            "GP_OK",
+            "GP_OK\nthe next line here",
+            "GP_OK:\nthe next line here",
+            "the GP_OK escape is not needed",
+            "MY_GP_OK: one stage",
+        ] {
+            assert_eq!(said(short), None, "{short}");
+        }
     }
 
     // Asserts GUARD_ESCAPE_STATES_REASON.used_not_mentioned.

@@ -161,7 +161,7 @@ pub(super) fn answer(
     event: &Event,
     input: &Value,
     clone: &Path,
-    record: &dyn Fn(&str),
+    fire: &dyn Fn(&str, &str, &str),
 ) -> Option<Vec<Answer>> {
     let (cmd, cwd) = (field(input, "command"), field(&event.input, "cwd"));
     if !is(cmd, Path::new(cwd)) {
@@ -169,15 +169,15 @@ pub(super) fn answer(
     }
     match escape_or_refuse(cmd, TOKEN) {
         Escape::Refused(why) => return Some(vec![Answer::Refuse(why)]),
-        Escape::Escaped(_) => {
-            record("wake-ok");
+        Escape::Escaped(why) => {
+            fire("escaped", &why, "wake-ok");
             return None;
         }
         Escape::None => {}
     }
     let id = field(&event.input, "tool_use_id");
     let ti = apart(input, id, Path::new(cwd), clone)?;
-    record("quiet-job");
+    fire("rewrote", &super::shown(cmd), "quiet-job");
     let mut answers = vec![Answer::Rewrite(ti)];
     let said = l7r_base::once::file(&common_of(clone), &event.input);
     if l7r_base::once::repeat(said.as_deref(), "quiet-job", QUIET, 0).is_none() {

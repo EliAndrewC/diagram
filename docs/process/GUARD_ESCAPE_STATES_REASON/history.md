@@ -124,3 +124,13 @@
 - **Rejected**: a test in each guard: a guard with none is silent, which is how six tokens went unrecorded.
 - **Taken**: `escape_recorded` is held by one scan, with a table of the places whose record stands elsewhere.
 - **Reopens**: a silent place found by hand that the scan passed, once.
+
+## The prompt escapes' reason read by one reader (2026-12-26, S1985)
+
+- **Weighed**: `AGENT_PREFIX_OK`, `WAVE_OK` and `GP_OK` left on patterns of their own, as the withdrawal of 502 T60 left the first two
+  (2026-12-23, on the GM's word: never seen to happen, and a hash store outweighs the fault), against the shared reader.
+- **Taken**: the shared reader, `sound_reason`. `escape_recorded` asks for the reason in the record, and a token passed on the words of the
+  next line has none to record. The log held fixed words for `AGENT_PREFIX_OK` and `GP_OK`, so it could not have shown the fault. No hash
+  store is needed for it, and S63 and 528 T93 have since kept the record and the floor for every token.
+- **Rejected**: recording the reason beside the old patterns: a pass with an empty reason would be logged.
+- **Reopens**: a prompt whose true reason stood on the line below its token, refused, once.

@@ -97,7 +97,14 @@ fn a_scripts_agent_calls_are_held_to_the_rules() {
         script("// GP_OK: a deliberate stage\nagent('x', {})", &d, &ctx)
             .starts_with("PINNED - agent('x'")
     );
-    assert!(script("// GP_OK\nagent('x', {model: 'sonnet'})", &d, &ctx).starts_with("UNTYPED"));
+    for short in ["GP_OK", "GP_OK: a b"] {
+        let said = script(
+            &format!("// {short}\nagent('x', {{model: 'sonnet'}})"),
+            &d,
+            &ctx,
+        );
+        assert!(said.starts_with("UNTYPED"), "{short}: {said}");
+    }
     assert_eq!(
         script("agent('x', {agentType: 'quote-check'})", &d, &ctx),
         "GUARDED quote-check"

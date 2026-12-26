@@ -49,6 +49,11 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     judge(event, session, root.as_deref().or(session.clone_dir()))
 }
 
+// The part of `cmd` a record holds.
+fn shown(cmd: &str) -> String {
+    cmd.chars().take(200).collect()
+}
+
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn
 pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> Vec<Answer> {
     let Some(input) = event.input.get("tool_input") else {
@@ -58,11 +63,11 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
         return Vec::new();
     };
     let cmd = field(input, "command");
-    let record = |rule: &str| {
-        let shown: String = cmd.chars().take(200).collect();
-        log::fire("foreground", "rewrote", &shown, rule, &event.input, session);
+    let fire = |kind: &str, detail: &str, rule: &str| {
+        log::fire("foreground", kind, detail, rule, &event.input, session);
     };
-    if let Some(answers) = filing::answer(event, input, clone, &record) {
+    let record = |rule: &str| fire("rewrote", &shown(cmd), rule);
+    if let Some(answers) = filing::answer(event, input, clone, &fire) {
         return answers;
     }
     if l7r_base::wait::background(input) {

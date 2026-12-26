@@ -20,7 +20,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::workflow_hooks::WAVE_JOBS;
-use l7r_base::escape::reason;
+use l7r_base::escape::sound_reason;
 use l7r_base::sha256;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -57,13 +57,9 @@ fn re(pattern: &str) -> Regex {
 }
 
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason
-static WAVE_ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"WAVE_OK\s*[=:]\s*["']?\S+\s+\S+"#));
+const WAVE_ESCAPE: &str = "WAVE_OK";
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason
-static ESCAPE: LazyLock<Regex> = LazyLock::new(|| re(r#"AGENT_PREFIX_OK\s*[=:]\s*["']?\S+\s+\S+"#));
-
-fn matches(pattern: &Regex, text: &str) -> bool {
-    pattern.is_match(text).unwrap_or(false)
-}
+const ESCAPE: &str = "AGENT_PREFIX_OK";
 
 fn width(line: &str) -> usize {
     line.chars().count()
@@ -169,7 +165,8 @@ fn remember(git_dir: &Path, session: &str, key: &str, prompt: &str, now: f64) {
 #[derive(Debug, PartialEq, Eq)]
 pub(crate) enum Said {
     Pass,
-    Escaped,
+    // Let through, on this reason.
+    Escaped(String),
     Wave(String),
     Repeat(String),
 }
@@ -188,10 +185,9 @@ pub(crate) fn verdict(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) 
     let rows = all_rows(git_dir, session);
     // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
     // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason
-    if !wave_unit && !matches(&WAVE_ESCAPE, prompt) && waved(&rows, kind, now) {
+    if !wave_unit && waved(&rows, kind, now) && sound_reason(prompt, WAVE_ESCAPE).is_none() {
         return Said::Wave(kind.to_owned());
     }
-    let escaped = matches(&ESCAPE, prompt);
     // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.prompts_compared
     let same_key = rows.iter().rev().filter(|r| field(r, "key") == key);
     for old in same_key {
@@ -199,9 +195,9 @@ pub(crate) fn verdict(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) 
             continue;
         };
         // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason
-        if escaped {
+        if let Some(why) = sound_reason(prompt, ESCAPE) {
             remember(git_dir, session, &key, prompt, now);
-            return Said::Escaped;
+            return Said::Escaped(format!("{kind}: {why}"));
         }
         let tail: String = prompt.chars().skip(start).collect();
         let head: String = tail.chars().take(70).collect();
@@ -230,38 +226,38 @@ fn wave_reason(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) -> Opti
     } else {
         kind
     };
-    if event.tool() != "Agent" || wave_unit || !matches(&WAVE_ESCAPE, prompt) {
+    if event.tool() != "Agent" || wave_unit {
         return None;
     }
+    let why = sound_reason(prompt, WAVE_ESCAPE)?;
     let rows = all_rows(git_dir, field(&event.input, "session_id"));
-    waved(&rows, kind, now).then(|| format!("{kind}: {}", reason(prompt, "WAVE_OK")))
+    waved(&rows, kind, now).then(|| format!("{kind}: {why}"))
 }
 
 fn bold(line: &str) -> String {
     format!("\nBLOCKED: {line}\n")
 }
 
-const TRAILER: &str = "(rust/guard/session/src/guards/agent_prefix_hooks.rs; feature 383 amendment 6; `make subagent-cache` measures it)";
-
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave
 // PROCESS: AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused
 fn wave_text(kind: &str) -> String {
+    let cost = "Each hand-launched agent wakes this session to re-read its whole context";
     let way = if WAVE_JOBS.contains(&kind) {
-        format!("  Workflow({{name: \"check-wave\", args: {{agentType: \"{kind}\", units: [{{label: \"<unit>\", prompt: \"<its prompt>\"}}, ...]}}}})\nTwo or three of a type stay plain Agent calls. If this batch must stay hand-launched: WAVE_OK: <reason> in the prompt.\n")
+        format!("{cost}; a workflow staggers the launches, wakes it once\nand applies the same checks to each unit:\n  Workflow({{name: \"check-wave\", args: {{agentType: \"{kind}\", units: [{{label: \"<unit>\", prompt: \"<its prompt>\"}}, ...]}}}})\nTwo or three of a type stay plain Agent calls. If this batch must stay hand-launched: WAVE_OK: <reason, two words and eight characters or more> in the prompt.")
     } else {
-        format!("`{kind}` is not one of check-wave's authorized jobs, so that route is closed to it: send at most three now and the\nrest in the next message, or, if this batch must go together: WAVE_OK: <reason> in the prompt.\n")
+        format!("{cost}, and `{kind}` is not one of check-wave's authorized jobs: send at most three now and the\nrest in the next message, or, if this batch must go together: WAVE_OK: <reason, two words and eight characters or more> in the prompt.")
     };
-    format!(
-        "{}Every agent launched by hand wakes the main session when it finishes, and each wake re-reads its whole context\n(5,544 wakes a month, a median 405k tokens each - feature 383 research R20). A workflow staggers the launches by itself\nand wakes the session once, and its guard holds each unit to every check this one would have:\n{way}{TRAILER}",
-        bold(&format!("a 4th `{kind}` launch within seconds - a wave goes through the check-wave workflow."))
-    )
+    let head = bold(&format!(
+        "a 4th `{kind}` launch within seconds - a wave goes through the check-wave workflow."
+    ));
+    format!("{head}{way}")
 }
 
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file
 // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused
 fn repeat_text(line: &str) -> String {
     format!(
-        "{}Only a subagent's agent file is cached across launches; text the launch prompts repeat is written fresh on every\ndispatch, wherever it sits. Move the shared text into the agent file (.claude/agents/<name>.md), or a new defined\nagent if this job recurs, and keep only what is particular to the unit in the prompt.\nIf this shape is right here: AGENT_PREFIX_OK: <reason, two words or more> in the prompt.\n",
+        "{}Only a subagent's agent file is cached across launches; text the launch prompts repeat is written fresh on every\ndispatch, wherever it sits. Move the shared text into the agent file (.claude/agents/<name>.md), or a new defined\nagent if this job recurs, and keep only what is particular to the unit in the prompt.\nIf this shape is right here: AGENT_PREFIX_OK: <reason, two words and eight characters or more> in the prompt.\n",
         bold(&format!("{line}."))
     )
 }
@@ -282,12 +278,9 @@ pub(crate) fn judge(
     }
     match verdict(event, git_dir, now, wave_unit) {
         Said::Pass => Vec::new(),
-        Said::Escaped => {
-            fire(
-                "escaped",
-                "a shared block after a differing part, with a reason",
-                "escape",
-            );
+        // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+        Said::Escaped(why) => {
+            fire("escaped", &why, "escape");
             Vec::new()
         }
         // A headless session has no Workflow tool, so launching by hand is its only route. Its agents return inside its own turn, so
