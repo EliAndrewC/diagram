@@ -1,6 +1,6 @@
 // A small change owes no plan review: a section with a `**Small change.** <what changes and why>` line of its own passes with none where
 // the work's code lines stay under the setting `small-change-lines`. The count is of the diff handed in, since a builder's guess before
-// the work is often short. Over 8 days the reviews of changes under 50 lines found a serious fault in 2% and an edge case in 5%, under the
+// the work is often short. Over 8 days the reviews of changes under 100 lines found a serious fault in 2% and an edge case in 7%, under the
 // GM's bars of 5% and 20% (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md`).
 //
 // The lines are counted by the plan gate's `small.rs`, which leaves out tests, comments and blank lines. It counts every file that lands

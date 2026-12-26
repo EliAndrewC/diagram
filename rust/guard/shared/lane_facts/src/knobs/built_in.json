@@ -39,5 +39,5 @@
   "critical-places": {"takes": "whole", "default": "2"},
   "short-places": {"takes": "whole", "default": "2"},
   "docs-apart-min": {"takes": "count", "default": "10"},
-  "small-change-lines": {"takes": "whole", "default": "50"}
+  "small-change-lines": {"takes": "whole", "default": "100"}
 }

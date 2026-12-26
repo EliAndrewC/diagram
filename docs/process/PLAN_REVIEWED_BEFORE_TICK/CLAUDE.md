@@ -24,7 +24,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `blocks_judged`: a verdict per block at its digest, given to the code handed in with it; none for a section whose filing
   checklist is answered, a measurement's by its Measurement question list, on work that lands no code;
 - `small_change_unreviewed`: none for a section that says `**Small change.** <what changes and why>` on a line of its own, while the
-  work's code lines stay under the setting `small-change-lines` (50; 0 reviews every change). The hand-in counts its tree's diff and the
+  work's code lines stay under the setting `small-change-lines` (100; 0 reviews every change). The hand-in counts its tree's diff and the
   tick each of the task's commits by itself; at the setting, or where git gives no diff, both refuse. The line does not pass a BLOCKED verdict;
 - `stub_removal_owes_nothing`: an unfilled `make task-add` stub, or an unfilled line of one, taken out after its CLEAR owes no second review;
 - `one_record_every_tree`: a verdict is written outside git, in `l7r-plan-reviews/` of the git common directory, and each tree

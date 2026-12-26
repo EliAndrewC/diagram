@@ -25,12 +25,12 @@ checks had run, so a wrong plan was found once it was built, and the builder the
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed -->
-A CHANGE UNDER 50 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW (S1836). Make
+A CHANGE UNDER 100 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW (S1836). Make
 it FIRST, since `make decide` counts the tree's diff, then write its section: two lines of their own, a blank line between, and nothing more.
 `**Small change.** <what changed and why>`
 `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`
 The stub's Aim list holds the aims' questions, `aim.md` what settles each; the paragraph names what shows it (a log, a test, a path). Delete the
-stub's question lists and Approach block: neither they nor labels are asked (S1912). Run `make decide`; send nothing to review. At 50 lines
+stub's question lists and Approach block: neither they nor labels are asked (S1912). Run `make decide`; send nothing to review. At 100 lines
 the hand-in refuses: take the first line out, answer the rest and send the section. A section once ruled BLOCKED still needs its CLEAR.
 Under ten lines the report is three lines (S1839).
 

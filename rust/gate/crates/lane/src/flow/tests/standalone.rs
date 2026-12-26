@@ -208,12 +208,12 @@ fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
         OPEN,
         &format!("{}\n{paragraph}\n\n{unread}", aims("<what>")),
     );
-    put(&w.tree, WORK, &LARGE.repeat(50));
+    put(&w.tree, WORK, &LARGE.repeat(100));
     let said = hand_in_as(&w, msg);
-    let why = "changes 50 code lines and only one under 50";
+    let why = "changes 100 code lines and only one under 100";
     assert!(said.stderr.contains(why), "{}", said.stderr);
     assert_eq!(w.tip(STAGING), was);
-    put(&w.tree, WORK, &LARGE.repeat(49));
+    put(&w.tree, WORK, &LARGE.repeat(99));
     handed(&hand_in_as(&w, msg));
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }

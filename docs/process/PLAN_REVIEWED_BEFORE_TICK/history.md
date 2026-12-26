@@ -197,6 +197,17 @@
   fault in 5% of them, or an edge case in 20%, puts the review back. Read beside them: whether the `**Aims.**` paragraphs are the same empty
   words each time (S1912). The date is taken out once it is done.
 
+## A small change's plan review: under 100 lines, not 50 (2026-12-26, S1972)
+
+- **Weighed**: the limit left at 50 code lines, against 100, on the same count. The GM, 2026-12-26: "With that threshold, it should be
+  under 100 lines, not, not under 50 lines [...] if it is like 5% or less, then should it not be 100 lines then where we skip?"
+- **Taken**: `small_change_unreviewed` at 100 lines. From 50 to 99 lines 6 of 216 reviews (3%) found something serious and 22 (10%) an edge
+  case, under his bars of 5% and 20% (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md`).
+- **Rejected**: 50 lines, S1836's choice. The 7% serious that kept it there assumed that a change had doubled in size after its block, which
+  was never measured.
+- **Reopens**: the look of 2027-01-02 reads the changes of 50 to 99 lines apart from the smaller, with their size before and after a block
+  where git shows it. A serious fault in 5% of them, or an edge case in 20%, puts the limit back at 50.
+
 ## A larger change's hand-in: with its verdict, or before it (2026-12-26, S1856)
 
 - **Weighed**: a change of 50 code lines or more handed in only on its CLEAR verdict, against handed in without waiting, a BLOCKED verdict

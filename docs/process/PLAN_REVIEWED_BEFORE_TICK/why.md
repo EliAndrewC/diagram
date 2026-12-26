@@ -16,11 +16,11 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
     written (`procedure-close-owed`); once it is, its own section's blocks are owed no judgment and `make plan-delta` bundles
     none, and a push ticking two such tasks names each. The builder's stop and the hand-in ask nothing of it.
     Do instead: the close-out, ended by `make procedure-close`.
-- **`small_change_unreviewed`: the review of a small change seldom finds anything.** Of 360 reviews of changes under 50 lines, 7 found
-  something serious and 19 an edge case, under the GM's bars of 5% and 20%
+- **`small_change_unreviewed`: the review of a small change seldom finds anything.** Of 576 reviews of changes under 100 lines, 13 found
+  something serious and 41 an edge case (from 50 to 99 lines alone, 6 and 22 of 216), under the GM's bars of 5% and 20%
   (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md`). The finished diff is counted because nobody knows the size
   before the work. Do instead, at the setting: take the line out and send the section to review.
-  - Its limit: about one serious fault a day, by those figures, is now found later or not at all.
+  - Its limit: one or two serious faults a day, by those figures (13 in 8 days), are now found later or not at all.
 - **`push_held`: a box can be ticked by a hand edit of `tasks.md`, which no tick refuses.** It is asked where the spec's
   review gate is, by the push to `main` (`sync-with-main`), the moment work becomes everyone's, and by each first pass, a
   landing's and a hand-in's, over its delta. It reads, at HEAD, each feature whose `specs/` directory the delta touches, its

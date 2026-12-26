@@ -327,9 +327,9 @@
   },
   "small-change-lines": {
     "takes": "whole",
-    "default": "50",
+    "default": "100",
     "sets": "the code lines from which a change owes its plan review: under it, a section that says `**Small change.**` hands in with none (0: every change is reviewed)",
-    "why": "Under 50 lines 2% of 360 reviews found a serious fault and 5% an edge case, under the GM's bars of 5% and 20% (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md).",
+    "why": "Under 100 lines 2% of 576 reviews found a serious fault and 7% an edge case, and from 50 to 99 alone 3% and 10% of 216, all under the GM's bars of 5% and 20% (docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-26/s1836-review-by-size/results.md).",
     "place": "never moved: it was set from what the reviews found by size, and moves only on another such count"
   },
   "filing-look-every": {
