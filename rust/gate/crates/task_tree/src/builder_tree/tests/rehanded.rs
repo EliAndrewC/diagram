@@ -136,4 +136,92 @@ fn a_repair_s_brief_on_a_plain_brief_s_tree_holding_work_is_refused_its_work_unt
     assert_eq!(held(), ["T01"]);
 }
 
+// This process put under the builder the runner launched into `tree`, pid 4242, alive on the test's `/proc`.
+fn launched_here(root: &Path, e: &Env, tree: &Path) {
+    let me = std::process::id();
+    put(&common_of(root), "l7r-lane/agents/launched.jsonl", &format!("{{\"utc\": \"2026-12-26T07:07:35Z\", \"tree\": \"{}\", \"pid\": 4242, \"marker\": \"run-9001-T01\", \"agent_log\": \"/l/a.log\"}}\n", tree.display()));
+    put(&e.proc, "4242/stat", "4242 (claude) S 1 1\n");
+    put(&e.proc, "4242/environ", "L7R_LANE_AGENT=run-9001-T01\0");
+    let stat = format!("{me} (l7r-gate) S 4242 1\n");
+    put(&e.proc, &format!("{me}/stat"), &stat);
+}
+
+// Would catch: the builder whose task was ejected refused its own tree or handed another, its work lost, the ejected change missing, or
+// the tree still read as a plain handout's, whose next brief would be refused.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_repair_taken_up_by_the_builder_at_work_there_keeps_its_tree_and_its_work_on_staging_with_the_change(
+) {
+    for work in [true, false] {
+        let (dir, root) = told::layout_world("pool-taken-up");
+        let e = staged(&dir);
+        let (tree, [_, s1]) = plain_first(&root, &e);
+        launched_here(&root, &e, &tree);
+        if work {
+            std::fs::write(tree.join("scripts/new.py"), "new\n").unwrap();
+        }
+        let r = brief(&root, "r1", &e);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        assert_eq!(r.stdout.trim(), tree.display().to_string());
+        let said = r
+            .stderr
+            .contains("its repair taken up by the builder at work there");
+        assert!(said, "{}", r.stderr);
+        assert_eq!(git(&tree, &["rev-parse", "HEAD"]), s1);
+        let n = std::fs::read_to_string(tree.join("scripts/n.py")).unwrap();
+        assert_eq!(n, "n = 1\n");
+        assert_eq!(tree.join("scripts/new.py").exists(), work);
+        let started = l7r_text::builder_pool::started(&common_of(&root), &tree).unwrap();
+        assert_eq!((started.start.as_str(), started.base), ("origin", s1));
+        // asked again, the repair's own hold: handed back as it stands
+        let again = brief(&root, "r1", &e);
+        assert!(
+            again.stderr.contains("already holds it"),
+            "{}",
+            again.stderr
+        );
+    }
+}
+
+// Would catch: a builder's own commit left behind by the move to the start, and a revert or a merge made over its work.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_repair_is_not_taken_up_over_a_commit_of_the_builder_s_own_nor_where_the_handout_reverts() {
+    let (dir, root) = told::layout_world("pool-taken-up-not");
+    let e = staged(&dir);
+    let (tree, [c1, _]) = plain_first(&root, &e);
+    launched_here(&root, &e, &tree);
+    std::fs::write(tree.join("scripts/new.py"), "new\n").unwrap();
+    let revert = format!("keep=revert:{c1}");
+    let ask = words(&["take", "T01", "9001", "at=refs/heads/staging", &revert]);
+    let r = super::run(&ask, &root, &e);
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(r.stderr.contains("carries work"), "{}", r.stderr);
+    commit(&tree, "scripts/own.py", "own\n");
+    let own = git(&tree, &["rev-parse", "HEAD"]);
+    let r = brief(&root, "r1", &e);
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(r.stderr.contains("carries work"), "{}", r.stderr);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), own);
+}
+
+// Would catch: the ejected change dropped where the tree's HEAD has come to hold it (a stopped hand-in moved it) since its handout
+// logged that it builds on it.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_change_the_tree_builds_on_and_now_holds_committed_is_applied_again() {
+    let (dir, root) = told::layout_world("pool-taken-up-committed");
+    let e = staged(&dir);
+    let (tree, [c1, s1]) = plain_first(&root, &e);
+    launched_here(&root, &e, &tree);
+    let log = common_of(&root).join("builder-pool.log");
+    let on = format!("{{\"utc\":\"2026-12-26T07:07:23Z\",\"event\":\"builds-on\",\"tree\":\"{}\",\"detail\":\"9001 T01\",\"commit\":\"{c1}\"}}\n", tree.display());
+    std::fs::write(&log, std::fs::read_to_string(&log).unwrap() + &on).unwrap();
+    let r = brief(&root, "r1", &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), s1);
+    let n = std::fs::read_to_string(tree.join("scripts/n.py")).unwrap();
+    assert_eq!(n, "n = 1\n");
+}
+
 mod e2e;

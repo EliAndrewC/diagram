@@ -20,3 +20,6 @@ goes in with its fix or the fix goes in alone.
   - An unmerged path is half resolved, and carrying it would lose what its builder has settled.
   - It is for a repair's ejected changes alone. Any other brief of more tasks than a tree is held for is refused, since a bundle is one hold.
   - A task already handed in from the tree stays handed in. Forgotten, it would be owed again and the tree never freed.
+- `taken_up_in_place`: that builder is the repair's one builder already, and the hand-in's refusal tells it to brief the repair on its tree.
+  - Released, the tree would be handed to nobody while its builder lives, and the builder would be given another.
+  - A commit of its own would be left behind by the move, and a merge or a revert is not made over a builder's work.

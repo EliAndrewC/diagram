@@ -543,8 +543,9 @@ fn take(
     let mut trees = builder_pool::read_all(&p.common);
     large::set(&p.clone);
     hooks_path::set(&p.clone);
-    // a repair's tree held for a part of its bundle, a later ejection having joined it, grown to the whole
-    if let Some(i) = grow::wanted(&trees, tasks, feature, keep) {
+    // a repair's tree held for a part of its bundle, a later ejection having joined it, grown to the whole; or the tree of the builder
+    // that takes up its own task's repair, kept
+    if let Some(i) = grow::kept(p, &trees, (tasks, feature), (at, keep), env) {
         drop(turn);
         let at_keep = (start.sha.as_str(), keep.unwrap_or_default());
         return grow::grow(p, &trees, i, (tasks, feature), at_keep, env);
@@ -775,7 +776,7 @@ pub fn run(args: &[String], cwd: &Path, env: &Env) -> Reply {
                 kept: args.iter().skip(3).any(|w| w == CONFLICT_KEPT),
             };
             // a repair's take of a tree a plain brief holds hands it out again, or refuses where it carries work
-            let again = match rehand::stale(&p, &tasks, &feature, at, env) {
+            let again = match rehand::stale(&p, &tasks, &feature, (at, keep), env) {
                 Ok(said) => said,
                 Err(refusal) => return refusal,
             };

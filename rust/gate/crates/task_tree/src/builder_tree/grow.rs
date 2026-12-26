@@ -17,6 +17,9 @@
 // and refuses, the hold not grown. A tree holding an unmerged path is refused, its edits untouched: what is being resolved there is its
 // builder's to finish.
 //
+// A repair taken up by the builder already at work in its task's tree goes the same way, its hold already whole (`rehand.rs`'s
+// `taken_up`): nothing may be released under it, and its work and the ejected change must stand in one tree at the start.
+//
 // The task branch stays where it stood: the tree is detached before it is moved, since a move on the branch would take it onto
 // `staging`'s tip, and the hand-in would read that commit as the task's own done commit and refuse. Once the grow holds, the branch is
 // dropped if it still stands at the hold's recorded base (`task_branch::dropped`); where the grow is refused the tree stands on it again.
@@ -28,22 +31,32 @@ use l7r_gate_core::Reply;
 use l7r_text::builder_pool::{self, Tree};
 
 use super::keep::{self, PICK};
-use super::{git, holds, lock, log_line, refused, save, text, Env, Pool};
+use super::{
+    base, git, handed_out_at, holds, lock, log_line, refused, rehand, save, text, Env, Pool,
+};
 use crate::dones::{apply_one, builds_on, built_on, rest};
 use crate::reply;
 
 // The tree of `trees` a take of `tasks` of `feature` with `keep` grows: one held by some of the tasks but not all, where the take
 // applies a repair's ejected changes (`keep=pick:...`); none otherwise, the take then going on as any other.
-pub(super) fn wanted(
-    trees: &[Tree],
-    tasks: &[String],
-    feature: &str,
-    keep: Option<&str>,
-) -> Option<usize> {
+fn wanted(trees: &[Tree], tasks: &[String], feature: &str, keep: Option<&str>) -> Option<usize> {
     keep?.strip_prefix(PICK)?.strip_prefix(':')?;
     trees
         .iter()
         .position(|t| holds(t, tasks, feature) && !tasks.iter().all(|x| t.tasks.contains(x)))
+}
+
+// The tree of `trees` a take of `tasks` of `feature` at `at` with `keep` keeps and carries on ([`grow`]): one it grows ([`wanted`]), or
+// the asking builder's own, its task's repair taken up there (`rehand.rs`'s `taken_up`).
+pub(super) fn kept(
+    p: &Pool,
+    trees: &[Tree],
+    (tasks, feature): (&[String], &str),
+    (at, keep): (Option<&str>, Option<&str>),
+    env: &Env,
+) -> Option<usize> {
+    let own = |t: &Tree| holds(t, tasks, feature) && rehand::taken_up(p, t, (at, keep), env);
+    wanted(trees, tasks, feature, keep).or_else(|| trees.iter().position(own))
 }
 
 // PROCESS: REPAIR_TREE_AT_ITS_REF.grown_for_joined_change
@@ -78,7 +91,7 @@ pub(super) fn grow(
     let new: Vec<&str> = shas
         .trim_start_matches(':')
         .split(',')
-        .filter(|s| !s.is_empty() && !before.iter().any(|b| b == s))
+        .filter(|s| !s.is_empty() && (!before.iter().any(|b| b == s) || committed(&tree, s)))
         .collect();
     // the hold's take line first, so the hold's reading (since its last take) finds what it builds on under its new holder; marked
     // `grown`, so the hand-in's reading of what was handed in reads past it
@@ -114,11 +127,37 @@ pub(super) fn grow(
     for t in current.iter_mut().filter(|t| t.tree == tree) {
         t.tasks.clone_from(&grown.tasks);
     }
-    let mut notes = format!("builder-tree: {} grown from {was} to {holder} (468 T201: a later ejection joined its repair), its edits carried onto {}\n{said}", tree.display(), start.get(..10).unwrap_or(start));
+    let how = if was == holder {
+        format!("kept for {holder}, its repair taken up by the builder at work there (S1887)")
+    } else {
+        format!("grown from {was} to {holder} (468 T201: a later ejection joined its repair)")
+    };
+    let mut notes = format!(
+        "builder-tree: {} {how}, its edits carried onto {}\n{said}",
+        tree.display(),
+        short(start)
+    );
     notes.push_str(&save(p, &current));
     drop(turn);
+    // a plain handout's tree is the repair's from here, its next brief handing it back as it stands
+    if rehand::plain(p, &tree) {
+        base::unbase(p, feature, tasks);
+        notes.push_str(&base::record(p, env, &tree, "origin", start));
+        handed_out_at(&tree, start);
+    }
     notes.push_str(&crate::go::go(&p.common, tasks, feature));
     reply(format!("{}\n", tree.display()), notes, 0)
+}
+
+// Whether `tree`'s HEAD holds the change `sha` committed and not reverted since. A change the tree builds on is in its edits, unless a
+// stopped hand-in has moved its HEAD to a `staging` that held it still: the edits then lack it, and it is applied again at the start,
+// which holds it reverted. A revert is a later commit whose message names the change and says so, the lane's and git's own alike.
+fn committed(tree: &Path, sha: &str) -> bool {
+    let since = format!("{sha}..HEAD");
+    git(tree, &["merge-base", "--is-ancestor", sha, "HEAD"]).0 == Some(0)
+        && !text(&git(tree, &["log", "--format=%B%x00", &since]).1)
+            .split('\0')
+            .any(|m| m.contains(short(sha)) && m.to_lowercase().contains("revert"))
 }
 
 // `tree`'s uncommitted edits carried onto `start` and each of `new` applied after them, for `holder` (the module's doc): what was said,

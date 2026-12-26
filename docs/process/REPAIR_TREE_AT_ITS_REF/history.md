@@ -66,3 +66,14 @@
 - **Rejected**: `BUILDER_TREES_FROM_POOL`: it says where a tree comes from and when it is freed, not what a repair's tree holds.
 - **Rejected**: `UNCOMMITTED_WORK_NOT_DISCARDED`: it refuses commands that lose work, which is one reason among several here.
 - **Reopens**: a tree grown for something other than a repair.
+
+## A builder whose task is thrown out while it works (2026-12-26, S1887)
+
+- **Weighed**: that builder refused, its work left for a second one; its tree released and handed out again, as for any plain hold; or the
+  tree kept, with its work moved to `staging` beside the change.
+- **Rejected**: refused: 529 T01's builder had finished and been reviewed when its repair r729 was filed. The refusal it met told it to brief
+  the repair on its tree, and the brief refused that as well, so the work waited for a second builder.
+- **Rejected**: released: a tree with a living builder is handed to nobody, so the builder would get another one.
+- **Taken**: `taken_up_in_place`, by the way `grown_for_joined_change` already carries work. The builder is known by its process, which runs under
+  the one the runner's launch record names for the tree. A merge or a revert is left out, since neither is made over a builder's work.
+- **Reopens**: work or the change missing from a hand-in made this way.

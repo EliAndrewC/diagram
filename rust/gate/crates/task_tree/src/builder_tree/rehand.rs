@@ -5,9 +5,15 @@
 // So where such a tree carries no work - its HEAD the base its start recorded, nothing changed in it - it is released and the
 // take goes on as the repair's handout ([`stale`]). Where it does carry work, the take is refused and the tree untouched: the
 // work is its builder's to hand in or let go, never moved under them.
+//
+// Where the take is that builder's own - its task was ejected while it worked, and it takes up the repair ([`taken_up`]) - the tree
+// stays theirs, with work or without: released, they would be handed another tree, this one holding a live builder. Their work is
+// carried onto the start and the ejected changes applied after it, by `grow.rs`.
 
 use l7r_gate_core::Reply;
 use l7r_text::builder_pool;
+
+use crate::run_held;
 
 use super::{freed, git, holds, occupied, refused, start, stopped_merge, text, Env, Pool};
 
@@ -22,7 +28,7 @@ pub fn stale(
     p: &Pool,
     tasks: &[String],
     feature: &str,
-    at: Option<&str>,
+    (at, keep): (Option<&str>, Option<&str>),
     env: &Env,
 ) -> Result<String, Reply> {
     let Some(at) = at else {
@@ -40,6 +46,9 @@ pub fn stale(
     else {
         return Ok(String::new());
     };
+    if taken_up(p, t, (Some(at), keep), env) {
+        return Ok(String::new());
+    }
     let shown = t.tree.display();
     let head = text(&git(&t.tree, &["rev-parse", "HEAD"]).1);
     let changed = text(&git(&t.tree, &["status", "--porcelain"]).1);
@@ -54,6 +63,38 @@ pub fn stale(
     // a release whose registry could not be saved leaves the hold, which the take then hands back as before, its failure said
     let said = freed(p, tasks, feature, env);
     Ok(format!("builder-tree: {shown} was held by {} from a plain handout at {}'s tip ({}), carrying no work: released, and handed out again as the repair's at {at} (477 T491)\n{}{}", t.holder(), started.start, short(&started.base), said.stdout, said.stderr))
+}
+
+// PROCESS: REPAIR_TREE_AT_ITS_REF.taken_up_in_place
+// Whether a repair's take at `at`, its `keep` given, is of its task's tree `t` by the builder the runner launched there, to be carried on in
+// place. Not so where:
+//
+// - the take names no ref, or a batch's: a plain brief's, a fix-up's;
+// - the hold is no plain handout's: the tree is the repair's already, and is handed back as it stands;
+// - the handout merges or reverts, which is not done over a builder's work;
+// - the tree's HEAD holds a commit of the builder's own, which the move to the start would leave behind.
+pub(super) fn taken_up(
+    p: &Pool,
+    t: &builder_pool::Tree,
+    (at, keep): (Option<&str>, Option<&str>),
+    env: &Env,
+) -> bool {
+    let held = |tip: &str| {
+        let ask = ["merge-base", "--is-ancestor", "HEAD", tip];
+        git(&t.tree, &ask).0 == Some(0)
+    };
+    plain(p, &t.tree)
+        && at.is_some_and(|a| !a.starts_with(start::BATCH))
+        && keep.is_none_or(|k| k.starts_with(super::keep::PICK))
+        && run_held::works_here(&p.common, &env.proc, &t.tree)
+        && ["refs/heads/staging", "refs/heads/develop"]
+            .into_iter()
+            .any(held)
+}
+
+// Whether the held tree `tree` stands from a plain handout, its recorded start one of [`PLAIN`].
+pub(super) fn plain(p: &Pool, tree: &std::path::Path) -> bool {
+    builder_pool::started(&p.common, tree).is_some_and(|s| PLAIN.contains(&s.start.as_str()))
 }
 
 // The batch's next fix-up, its tree still held by the last one's builder for a merge into `staging` (`stopped_merge.rs`). The

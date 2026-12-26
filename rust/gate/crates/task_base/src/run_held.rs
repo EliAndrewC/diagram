@@ -218,6 +218,15 @@ fn under(proc: &Path, me: u64, holder: u64) -> bool {
     .any(|p| p == holder)
 }
 
+// Whether this process runs under the builder the lane's runner launched into `tree`: the launch record under the git common directory
+// `common` names it alive under `proc`, and it is an ancestor of this process. The builder's own commands alone are so; the runner's,
+// the session's and another tree's builder's are not.
+#[must_use]
+pub fn works_here(common: &Path, proc: &Path, tree: &Path) -> bool {
+    launched::working(&launched::path(common), proc, tree)
+        .is_some_and(|l| under(proc, u64::from(std::process::id()), l.pid))
+}
+
 // THE TURN OF A BRIEF of `tasks` of feature `key` that is not under the runner's marker (the module's doc): its tasks' briefing locks,
 // held while the returned value lives, and whether it is the run list's own, a process under the runner that holds them (`proc` read
 // for the parents).

@@ -208,3 +208,23 @@ fn a_file_the_coarse_clock_dates_a_tick_before_its_stamp_was_written_after_it() 
     assert!(super::not_before(stamp - 0.01, stamp));
     assert!(!super::not_before(stamp - 1.0, stamp));
 }
+
+// Catches the runner, or a builder of another tree, taken for the one launched here, and a dead one's record believed.
+#[test]
+fn a_command_works_here_only_under_the_living_builder_launched_into_the_tree() {
+    let (_t, common, proc) = world("run-held-here");
+    let (b1, b2) = (Path::new("/w/b1"), Path::new("/w/b2"));
+    let launch = |tree: &Path, pid: u32| json!({"utc": "2026-12-26T07:07:35Z", "tree": tree, "pid": pid, "marker": "run-9001-T01", "agent_log": "/l/a.log"});
+    let record = l7r_lane_facts::launched::path(&common);
+    logged(&record, &[launch(b1, 4242), launch(b2, 4343)]);
+    process(&proc, 4242, 1, "run-9001-T01");
+    process(&proc, 4343, 1, "run-9001-T01");
+    // this process under a shell of b1's builder
+    process(&proc, u64::from(std::process::id()), 4300, "run-9001-T01");
+    process(&proc, 4300, 4242, "run-9001-T01");
+    assert!(super::works_here(&common, &proc, b1));
+    assert!(!super::works_here(&common, &proc, b2));
+    assert!(!super::works_here(&common, &proc, Path::new("/w/b3")));
+    std::fs::write(proc.join("4242/stat"), "4242 (p) Z 1 0 0").unwrap();
+    assert!(!super::works_here(&common, &proc, b1));
+}

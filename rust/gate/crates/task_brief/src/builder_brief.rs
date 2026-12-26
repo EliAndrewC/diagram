@@ -526,18 +526,13 @@ pub fn run(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str) -> Reply {
     hinted(args, cwd, env, sizing_ok, false)
 }
 
-// [`run`] with the coordinator's sweep hint.
+// The brief under the environment `env`, with the coordinator's sweep hint; the lane crate's flow test asks it whole.
+#[must_use]
 #[expect(
     clippy::too_many_lines,
     reason = "the brief's sizing, its tree and its block, one step each, in the order the command asks them"
 )]
-pub(crate) fn hinted(
-    args: &[String],
-    cwd: &Path,
-    env: &Env,
-    sizing_ok: &str,
-    sweep: bool,
-) -> Reply {
+pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bool) -> Reply {
     let args = match by_repair::filled(args, cwd) {
         Ok(filled) => filled,
         Err(why) => return refused(why),
@@ -631,6 +626,9 @@ pub(crate) fn hinted(
     }
     // the hold an earlier builder of this work stopped in, read before this brief's own line is logged
     let earlier = handoffs::earlier(held_key, held_tasks, &common);
+    // a repair taken up by the builder already at work in that tree
+    let own = |t: &l7r_text::builder_pool::Tree| run_held::works_here(&common, &env.proc, &t.tree);
+    let taken_up = repair.is_some() && earlier.as_ref().is_some_and(own);
     // A `why` `main` repair is held under the word `main` with its own id as its task: no feature directory, no task line
     let main = repair.as_ref().is_some_and(|r| r.key == MAIN_KEY);
     let (name, mut all) = match spec_of(&clone, &key, main, env.staged) {
@@ -863,7 +861,11 @@ pub(crate) fn hinted(
         } else {
             block
         };
-        let went = earlier.as_ref().map(|t| handoffs::go_on(&common, t));
+        let went = if taken_up {
+            Some(handoffs::TAKEN_UP.to_owned())
+        } else {
+            earlier.as_ref().map(|t| handoffs::go_on(&common, t))
+        };
         let after = went.unwrap_or_default() + &ruled;
         block.replacen('\n', &format!("\n{after}"), 1)
     };

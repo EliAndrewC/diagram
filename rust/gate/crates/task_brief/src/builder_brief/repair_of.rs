@@ -6,6 +6,7 @@ use l7r_queue::builder_queue::repairs::{self, Repair};
 
 use super::Ask;
 use crate::builder_tree::Env;
+use crate::run_held;
 
 // THE LANE'S REPAIR ENTRY `REPAIR=` names: none where it names none; refused where no open entry has that id (an answered or
 // superseded one included: its fresh builder was dispatched), or where the entry is not this brief's - its feature, its tasks and
@@ -38,14 +39,16 @@ pub(super) const RUNNER: &str = "runner";
 // builder has started only some time after its brief, and a hand brief made between the two would pass the first test.
 // `REPAIR_HAND_OK="<why>"` is the escape of both, said in the note this returns. The runner's own brief (`env.lane_agent`, its
 // marker set by the lane's `dispatch::builder::brief`) of a repair whose pool tree is held where the last brief of it was no
-// runner's is refused: that builder is the session's. The runner's brief of a tree its own brief holds (a restart) passes.
+// runner's is refused: that builder is the session's. The runner's brief of a tree its own brief holds (a restart) passes. So does
+// the brief of the builder the runner launched into that very tree ([`run_held::works_here`]): its task was ejected while it worked,
+// and it is the repair's one builder already. Refused, its finished work would wait for a second one.
 pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String, String> {
     let held = held_by(r, common);
     if env.lane_agent {
         let Some((tree, holder, runner)) = held else {
             return Ok(String::new());
         };
-        if runner {
+        if runner || run_held::works_here(common, &env.proc, &tree) {
             return Ok(String::new());
         }
         return Err(format!("builder-brief: refused - REPAIR={} is held by a hand brief in {} ({holder}): its builder is the session's, so the runner starts none (r213, 2026-12-04)\n", r.id, tree.display()));

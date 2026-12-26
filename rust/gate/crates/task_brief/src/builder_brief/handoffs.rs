@@ -52,6 +52,10 @@ pub(super) fn earlier(key: &str, tasks: &[String], common: &Path) -> Option<Tree
     briefed.then_some(held)
 }
 
+// The line a builder's own brief of its task's repair opens with, in place of [`go_on`]'s. The runner that launched it waits for the
+// report its first brief named, so a report at the repair's own path would read there as none.
+pub(super) const TAKEN_UP: &str = "TAKEN UP BY YOU: you are the builder already at work in this tree, and its next hand-in is this repair's; your work stands there uncommitted. Mend the repair's red in it, never start over, and write your report to the path your FIRST brief named, not the one below.\n";
+
 // THE LINE THAT SENDS A FRESH BUILDER ON FROM THE ONE BEFORE IT in the hold `held`, for a task and a lane's fix-up alike: the
 // handoffs it left ([`left`]), newest first, or with none the tree's own changes. A fresh builder whose brief names no handoff does
 // not read it.

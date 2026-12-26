@@ -179,6 +179,49 @@ fn an_ejected_task_s_repair_is_refused_by_name_until_its_tree_is_briefed_with_it
     );
 }
 
+// T01 EJECTED WHILE ITS BUILDER WORKS: the builder the runner launched into the tree is refused its hand-in, runs the brief that refusal
+// names on its own tree, keeps the tree and its work, and hands in the repair, which ticks T01. No second builder is briefed.
+#[test]
+fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_in() {
+    let w = World::new("flow-taken-up");
+    let repair = ejected(&w);
+    held_as_task(&w, None);
+    let base = w.tip(STAGING);
+    let start = "staging".to_owned();
+    builder_pool::set_started(&w.common, &w.tree, &builder_pool::Started { start, base }).unwrap();
+    // its done ref is the carry's, gone as a landing leaves it, for the refusal to be the tick's
+    let done = "refs/l7r/done/900-T01";
+    let kept = w.tip(done);
+    git(&w.root, &["update-ref", "-d", done]);
+    refused_unbriefed(&w, &repair);
+    git(&w.root, &["update-ref", done, &kept]);
+    let home = w.root.parent().unwrap();
+    let env = l7r_gate_task_tree::builder_tree::Env {
+        lane_agent: true,
+        ..l7r_gate_task_tree::world::staged(home)
+    };
+    let put = l7r_gate_core::ci::fixtures::put;
+    let line = json!({"utc": "2026-12-26T07:07:35Z", "tree": w.tree, "pid": 4242, "marker": "run-900-T01", "agent_log": "/l/a.log"});
+    put(
+        &w.common,
+        "l7r-lane/agents/launched.jsonl",
+        &format!("{line}\n"),
+    );
+    put(&env.proc, "4242/stat", "4242 (claude) S 1 1\n");
+    put(&env.proc, "4242/environ", "L7R_LANE_AGENT=run-900-T01\0");
+    let me = std::process::id();
+    put(
+        &env.proc,
+        &format!("{me}/stat"),
+        &format!("{me} (l7r-gate) S 4242 1\n"),
+    );
+    let ask = ["T01", FEATURE, "fix", "", "", "", "", "", "", &repair].map(str::to_owned);
+    let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
+    assert_eq!(briefed.code, 0, "{}", briefed.stderr);
+    handed(&hand_in_as(&w, "T01", FEATURE));
+    assert!(w.ticked_at(STAGING, "T01"));
+}
+
 // `T=<the repair> F=main` refused, its refusal holding `words`.
 fn refused_by_id(w: &World, repair: &str, words: &str) {
     let said = hand_in_as(w, repair, "main");
