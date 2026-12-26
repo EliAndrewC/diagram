@@ -7,7 +7,7 @@ use std::path::Path;
 use std::process::{Command, ExitStatus, Output};
 use std::rc::Rc;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 
 use super::super::super::tests::{fx, has, Fx, NOTE};
 use super::tasks;
@@ -378,8 +378,8 @@ fn the_landing_s_write_takes_its_own_pass_and_leaves_an_untraced_one_owed() {
 fn reviewed_plan(fx: &Fx) {
     let d = fx.root.join("specs/open/features/449-x");
     let plan = "# Plan\n\nThe fixture's plan.\n\n## T1 one\n\n- one decided\n\n## T2 two\n\n- two decided\n";
-    put(&d, "plan.md", plan);
-    let sha = l7r_base::sha256::hex(plan.as_bytes());
+    plan_files(&d, plan);
+    let sha = l7r_base::sha256::hex(whole_plan(&d).as_bytes());
     let review = format!("{{\"plan_sha256\": \"{sha}\", \"decisions\": []}}");
     put(&fx.root, "review-in.json", &review);
     let src = fx
@@ -391,7 +391,10 @@ fn reviewed_plan(fx: &Fx) {
     let recorded = l7r_gate_plan::plan::cli(&words, &fx.root);
     has(&recorded.stdout, "CLEAR recorded");
     std::fs::remove_file(fx.root.join("review-in.json")).unwrap();
-    fx.in_delta("specs/open/features/449-x/plan.md", plan);
+    fx.in_delta(
+        "specs/open/features/449-x/reviewed.md",
+        "the plan is reviewed\n",
+    );
 }
 
 // A batch landing of two tasks, the second's section changed since its review, is refused in the first pass, naming `make
@@ -406,10 +409,12 @@ fn a_batch_landing_whose_second_task_s_block_changed_since_its_review_is_refused
     reviewed_plan(&fx);
     assert_eq!(first_pass(&fx, &["T1", "T2"]), Vec::<String>::new());
     let d = fx.root.join("specs/open/features/449-x");
-    let changed = std::fs::read_to_string(d.join("plan.md"))
-        .unwrap()
-        .replace("- two decided", "- two decided again, another way");
-    fx.in_delta("specs/open/features/449-x/plan.md", &changed);
+    let changed = whole_plan(&d).replace("- two decided", "- two decided again, another way");
+    plan_files(&d, changed);
+    fx.in_delta(
+        "specs/open/features/449-x/changed.md",
+        "the second's section is changed\n",
+    );
     let stops = first_pass(&fx, &["T1", "T2"]);
     assert_eq!(stops.len(), 1, "{stops:?}");
     assert!(stops[0].starts_with("T2: "), "{stops:?}");

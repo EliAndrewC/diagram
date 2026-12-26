@@ -6,6 +6,8 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use super::{Ground, Policy};
+use l7r_records::features::archive::plan_parts;
+use l7r_records::features::task_view;
 use l7r_text::builder_pool::Tree;
 
 // The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
@@ -19,7 +21,7 @@ pub(super) fn boxes(dir: &Path, reads: &super::super::Reads) -> (Vec<(String, St
 
 // [`boxes`] read by `read` (a file's name to its text): a ranking's shared reads, or [`super::super::facts::spec_text`] alone.
 pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>, String) {
-    let open = read(l7r_records::features::tasks::OPEN)
+    let open: Vec<(String, String)> = read(l7r_records::features::tasks::OPEN)
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|l| {
@@ -27,8 +29,13 @@ pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>,
             l7r_text::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
         })
         .collect();
-    // the whole plan where `read` reads it, its rolled-over parts too
-    let plan = l7r_records::features::archive::plan_parts::full_with(&|n| Some(read(n)));
+    // the whole plan where `read` reads it, its rolled-over parts too, a part without its sections of open tasks: `read` gives plan.md
+    // with their files' text
+    let ids: Vec<&str> = open.iter().map(|(id, _)| id.as_str()).collect();
+    let plan = plan_parts::full_with(&|n| match n {
+        plan_parts::PLAN => Some(read(n)),
+        part => Some(task_view::apart_from(&read(part), &ids)),
+    });
     (open, plan)
 }
 

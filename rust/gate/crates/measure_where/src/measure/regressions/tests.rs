@@ -112,7 +112,11 @@ fn the_window_classes_each_filing_and_drops_none() {
     }
     // The feature's own report has no window: T0 is ticked and the old commit exists, so T5 and T7 count, but T2 is not ticked, so T10's
     // tag finds nothing.
-    let line = feature(root, &root.join("specs/open/features/471-x"), 4).unwrap();
+    // It reads each open task from its own file.
+    let home = root.join("specs/open/features/471-x");
+    let list = std::fs::read_to_string(home.join("tasks.md")).unwrap();
+    l7r_gate_core::ci::fixtures::task_files(&home, list);
+    let line = feature(root, &home, 4).unwrap();
     assert!(line.contains(": 2 of 4 (0.500, about 1 in 2.0) tagged of 4 tasks ticked; untagged `[bugfix]` lines naming a commit: 2; unclassified: 4 (all three counted: 8 of 4"), "{line}");
 }
 

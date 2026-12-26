@@ -1,6 +1,6 @@
 // A stub's leaving after a CLEAR owes no review; a written block's does.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::collections::BTreeSet;
 
 use serde_json::{json, Map, Value};
@@ -159,10 +159,10 @@ fn owes_nothing_once_gone(left: &str) {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the plan as reviewed"]);
     let after = || {
-        std::fs::write(dir.join("plan.md"), format!("# p\n\n{WRITTEN}")).unwrap();
+        plan_files(&dir, format!("# p\n\n{WRITTEN}"));
         let history = History::new(&dir.join("plan.md"), "HEAD");
         let got = (delta_keys(&dir, &history), owed_for(&dir, &["T05"]));
-        std::fs::write(dir.join("plan.md"), &was).unwrap();
+        plan_files(&dir, &was);
         got
     };
     record(&dir, &current(&[], "CLEAR", &was), "spec-fidelity", None).unwrap();

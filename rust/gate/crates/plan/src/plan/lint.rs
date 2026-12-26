@@ -838,14 +838,18 @@ pub(super) fn decide_findings(spec_dir: &Path, section: &str, tasks: &[String]) 
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.all_at_once`
 fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
     let read = |rel: &str| l7r_base::held::read(&spec_dir.join(rel));
-    let base = plan_parts::SERIES.full_with(&read);
+    let whole = plan_parts::SERIES.full_with(&read);
+    let files = super::once::files(spec_dir);
+    let base = task_view::apart(&whole, &files);
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    let in_file = task_view::place_in(&base, &super::once::files(spec_dir), at, |rel| {
+    let in_file = task_view::place_in(&base, &files, at, |rel| {
         l7r_base::held::read(&root.join(rel)).unwrap_or_default()
     });
-    match in_file.or_else(|| plan_parts::place_with(&read, at)) {
+    let in_plan = task_view::place_apart(&whole, &files, at);
+    match in_file.or_else(|| plan_parts::place_with(&read, in_plan)) {
         Some((file, line)) => format!("{file}:{line}"),
-        None => format!("plan.md:{}", line_at(plan, at)),
+        None if in_plan == at => format!("plan.md:{}", line_at(plan, at)),
+        None => format!("plan.md:{}", line_at(&whole, in_plan)),
     }
 }
 

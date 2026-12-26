@@ -862,7 +862,7 @@ fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Opti
         } else {
             narrowing.join(", ")
         };
-        return Some(("plan-review-blocked", format!("the plan review is BLOCKED ({named} ruled NOT LEGITIMATE) - withdraw or overrule the decision in plan.md, then {HOW}"), blocked));
+        return Some(("plan-review-blocked", format!("the plan review is BLOCKED ({named} ruled NOT LEGITIMATE) - withdraw or overrule the decision in its section, then {HOW}"), blocked));
     }
     None
 }

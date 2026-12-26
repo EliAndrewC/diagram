@@ -1,4 +1,4 @@
-// A filing takes the coordinator's own paths - the named files, the plan sections and the reports - and leaves another agent's draft
+// A filing takes the coordinator's own paths - the named files and the reports - and leaves another agent's draft
 // alone.
 
 use super::*;
@@ -194,78 +194,22 @@ fn a_named_path_is_the_path_or_under_a_named_directory() {
 pub(super) const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 const PLAN: &str = "# Plan\n\n### T9 (nine)\n\nthe nine\n\n## T20 - the close\n\nclosing\n";
 
-// `PLAN` with `section` put where `make task-add` puts it: before the feature's close heading.
-fn with_section(plan: &str, section: &str) -> String {
-    plan.replacen(
-        "## T20 - the close",
-        &format!("{}\n\n## T20 - the close", section.trim_end_matches('\n')),
-        1,
-    )
-}
-
-// A plan.md whose only change is the sections headed by the ids the clone's tasks.md adds - the template's or a `SECTION=` file's, with its
-// subheadings - is filed with them, so that a filing of a task needs no second one for the section `make task-add` wrote; a plan.md with
-// any other change is left, named.
+// A plan.md is no filing's own, a section of an open task added to it too, which its own file alone says: it is left, and named.
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
-fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_change() {
-    let w = with_a_foreign_draft("file-staged-task-add-section");
+fn a_filing_leaves_a_changed_plan_and_names_it() {
+    let w = with_a_foreign_draft("file-staged-plan-left");
     put(&w.root, PLAN_MD, PLAN);
     git(&w.root, &["add", PLAN_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
-    let both = format!("{PLAN_MD}\n{TASKS_MD}");
-    // the template's section, as task-add writes it: filed with the box
-    let stub = l7r_gate_plan::plan::template::stubs("T10")[1].clone();
-    put(&w.root, TASKS_MD, &list("- [ ] T10 filed\n"));
-    put(&w.root, PLAN_MD, &with_section(PLAN, &stub));
-    let said = file(&w.root, "451: T10 filed", &[], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(
-        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        both
-    );
-    assert!(!said.stdout.contains(PLAN_MD), "{}", said.stdout);
-    the_draft_stands(&w);
-    // a SECTION= file's own form, a subheading in it, filed too
-    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    let plan = std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap();
-    put(
-        &w.root,
-        TASKS_MD,
-        &tasks.replace("- [ ] T10 filed\n", "- [ ] T10 filed\n- [ ] T11 filed\n"),
-    );
     put(
         &w.root,
         PLAN_MD,
-        &with_section(
-            &plan,
-            "### T11 (a section file)\n\nbody\n\n#### its table\n\nrows\n",
-        ),
+        &format!("{PLAN}\n### T9 Approach (more)\n\nz\n"),
     );
-    let said = file(&w.root, "451: T11 filed", &[], None);
+    let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(
-        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        both
-    );
-    the_draft_stands(&w);
-    // a section and another change of plan.md: the box filed, the plan left and named
-    let tasks = std::fs::read_to_string(w.root.join(TASKS_MD)).unwrap();
-    let plan = std::fs::read_to_string(w.root.join(PLAN_MD)).unwrap();
-    put(
-        &w.root,
-        TASKS_MD,
-        &tasks.replace("- [ ] T11 filed\n", "- [ ] T11 filed\n- [ ] T12 filed\n"),
-    );
-    let edited = with_section(&plan, "### T12 (x)\n\ny\n").replace("the nine", "the nine, edited");
-    put(&w.root, PLAN_MD, &edited);
-    let said = file(&w.root, "451: T12 filed", &[], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(
-        git(&w.root, &["show", "--format=", "--name-only", "HEAD"]),
-        TASKS_MD
-    );
     let left = said
         .stdout
         .lines()
@@ -276,15 +220,6 @@ fn a_filing_takes_the_plan_sections_task_add_wrote_and_leaves_any_other_plan_cha
         "{}",
         said.stdout
     );
-    // a section under an id the clone's tasks.md does not add (T9's, already filed) is no task-add's: left, named
-    put(
-        &w.root,
-        PLAN_MD,
-        &with_section(&plan, "### T9 Approach (more)\n\nz\n"),
-    );
-    let said = file(&w.root, "", &[], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(said.stdout.contains(PLAN_MD), "{}", said.stdout);
     assert_eq!(
         git(&w.root, &["status", "--porcelain", "--untracked-files=no"]),
         format!("M {PLAN_MD}\n M {SPEC_MD}")

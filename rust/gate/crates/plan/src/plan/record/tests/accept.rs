@@ -1,7 +1,7 @@
 // The round arbiter's accept on one task's plan round is that task's verdict and no other's: it clears no block outside the task's
 // section, and it does write the task's own verdict, the one the tick, the push and `l7r-gate plan decided` read.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
@@ -34,7 +34,7 @@ fn accepted_on(trigger: &str, review: &str) -> (Held<PathBuf>, Value) {
         None,
     )
     .unwrap();
-    std::fs::write(dir.join("plan.md"), AFTER).unwrap();
+    plan_files(&dir, AFTER);
     let section = &task_sections(AFTER)["T01"];
     let blocked =
         json!({"section_sha256": digest(section.as_bytes()), "decisions": [narrow_bad()]});
@@ -55,7 +55,7 @@ fn accepted_on(trigger: &str, review: &str) -> (Held<PathBuf>, Value) {
 }
 
 fn owed_now(dir: &Path) -> Vec<String> {
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = whole_plan(&dir);
     let (owed, blocked) = block_status(&read(dir), &plan, &BTreeSet::new(), None, "");
     owed.into_iter().chain(blocked).collect()
 }
@@ -226,7 +226,7 @@ fn a_removed_block_is_dropped_only_for_the_task_the_question_names() {
         .map(|(k, b, _)| (k, json!(block_digest(&b))))
         .collect();
     let plan = format!("{BEFORE}\n### T01 old notes\n\nx\n\n### T02 old notes\n\ny\n");
-    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    plan_files(&dir, &plan);
     for (k, b, _) in blocks(&plan) {
         all.insert(k, json!(block_digest(&b)));
     }
@@ -237,7 +237,7 @@ fn a_removed_block_is_dropped_only_for_the_task_the_question_names() {
         None,
     )
     .unwrap();
-    std::fs::write(dir.join("plan.md"), BEFORE).unwrap();
+    plan_files(&dir, BEFORE);
     let trigger = "ask:243-T01-third-round";
     std::fs::write(
         dir.join("arbiter.jsonl"),

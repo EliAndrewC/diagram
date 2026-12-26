@@ -87,6 +87,10 @@ fn the_standalone_tasks_commits_and_ticks_are_read() {
 #[test]
 fn the_spec_tasks_and_starts_are_read() {
     let d = tree("measure-sources-tasks");
+    // an open task counts by its own file
+    let own = |t: &str| format!("specs/open/features/901-s/tasks/F901.{t}.md");
+    let text = |t: &str| format!("---\nid: F901.{t}\ntitle: a\ntype: Lane\n---\n");
+    put(&d, &own("T02"), &text("T02"));
     let rounds = spec_rounds("- Round 1 (x): CHANGES REQUIRED - a\n- spec-fidelity-verify, amendment 3 round 2 (y): NOT FAITHFUL\n- other\n");
     assert_eq!(rounds.items().len(), 2);
     assert_eq!(
@@ -102,14 +106,16 @@ fn the_spec_tasks_and_starts_are_read() {
         "specs/open/features/901-s/tasks.md",
         "- [x] T01\n- [x] T02\n",
     );
+    std::fs::remove_file(d.join(own("T02"))).unwrap();
     git(&d, "2026-11-01T12:00:00Z", &["commit", "-qam", "901 T02"]);
     assert_eq!(task_ticks(&d, "901-s").unwrap().len(), 2);
     // a task ticked and archived in one write is found in tasks-done.md, and the archive counts as tasks.md does
     put(
         &d,
         "specs/open/features/901-s/tasks.md",
-        "- [x] T01\n- [x] T02\n- [ ] T04\n",
+        "- [x] T01\n- [x] T02\n",
     );
+    put(&d, &own("T04"), &text("T04"));
     put(&d, "specs/open/features/901-s/tasks-done.md", "- [x] T03\n");
     git(&d, "2026-11-01T13:00:00Z", &["add", "-A"]);
     git(&d, "2026-11-01T13:00:00Z", &["commit", "-qm", "901 T03"]);
@@ -133,6 +139,7 @@ fn the_spec_tasks_and_starts_are_read() {
         "specs/open/features/901-s/tasks.md",
         "- [x] T01\n- [x] T02\n",
     );
+    std::fs::remove_file(d.join(own("T04"))).unwrap();
     put(&d, "specs/open/features/901-s/tasks-done.md", "- [x] T04\n");
     l7r_records::features::archive::fold(&s, false).unwrap();
     git(&d, "2026-11-01T15:00:00Z", &["add", "-A"]);

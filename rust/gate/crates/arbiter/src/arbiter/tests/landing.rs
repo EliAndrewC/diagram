@@ -375,8 +375,8 @@ fn pool_of(root: &Path, name: &str) -> PathBuf {
             r#"{"feature_directory": "specs/open/features/999-x"}"#.to_owned(),
         ),
         (
-            "specs/open/features/999-x/tasks.md",
-            "# Tasks\n\n- [ ] T01 a\n".to_owned(),
+            "specs/open/features/999-x/tasks/F999.T01.md",
+            "---\nid: F999.T01\ntitle: a\ntype: Lane\n---\n\nWhy.\n".to_owned(),
         ),
         (TEST, "fn t() {}\n".to_owned()),
     ] {

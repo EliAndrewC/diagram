@@ -76,7 +76,7 @@ call Bash '{"command":"find map-data -name \"*.py\" | wc -l"}'
 hold '' ''
 call Read "{\"file_path\":\"$R/map-data/hamletgen/water/fields.py\"}"
 grep -q 'greenfield' "$T/err" && no "a derivation that does not exist is named" || ok "no derivation recorded: none is invented"
-grep -q 'names no derivation' "$T/err" && ok "...and the message says where to look" || no "no pointer to the task block"
+grep -q 'no `derivation: <path>` line' "$T/err" && ok "...and the message says where to look" || no "no pointer to the task block"
 hold
 
 echo "2. what is not a read of the held code passes"

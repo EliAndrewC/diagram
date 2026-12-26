@@ -168,17 +168,6 @@ requirements stand in its parts.
 
 ## Task sections
 
-<!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
-- `plan/01-t54-to-t77.md`
-<!-- the open plan's parts end here: a section below it was added since the last split -->
-
-### T76 Filing checklist (in place of the plan review)
-
-1. **Every figure the line names.** the reader's findings, counted by kind, each with the line and what the tree shows
-2. **The population and the share sampled.** every file T75 changed or added, whole
-3. **What it must run before.** the criteria's check, T77
-4. **What is left and where filed.** <`Nothing left.`, or each part left and its open task, `filed as T<m>`>
-
 <!-- plan-archive: T101 to T108 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
 ### T108 Approach (repair r734, checklist part A)
 

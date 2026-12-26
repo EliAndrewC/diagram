@@ -1,5 +1,6 @@
 // The rows kept of the verdicts on a task's process rule.
 
+use l7r_gate_core::ci::fixtures::{plan_files, whole_plan};
 use l7r_records::features::review_record::{value, RULE_ROUNDS};
 use serde_json::{json, Value};
 
@@ -29,7 +30,7 @@ fn every_verdict_on_the_rule_is_a_row_with_the_answers_it_judged() {
             .unwrap()
             .clone()
     };
-    let plan = || std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = || whole_plan(&dir);
     let task = |ruling: &str| {
         let sha = digest(task_sections(&plan())["T01"].as_bytes());
         let v = json!({"section_sha256": sha, "decisions": ruled(ruling), "process_rule": row()});
@@ -46,9 +47,8 @@ fn every_verdict_on_the_rule_is_a_row_with_the_answers_it_judged() {
         (&json!("T01"), &json!("changes A.one"), &json!(WHO))
     );
     // the answers mended, and the verdict on the blocks of the plan
-    put(
+    plan_files(
         &dir,
-        "plan.md",
         &plan().replace("Answer**: changes", "Answer**: serves"),
     );
     let named: serde_json::Map<String, Value> = blocks(&plan())

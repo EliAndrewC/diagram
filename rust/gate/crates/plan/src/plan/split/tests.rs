@@ -1,6 +1,6 @@
 // `plan split` over scratch features: a closed feature's finished sections moved, its review left whole, its report cut; an open feature's open section left; a rerun moves nothing.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::fmt::Write as _;
 
 use serde_json::{json, Value};
@@ -87,9 +87,10 @@ fn an_open_feature_keeps_its_open_section_and_a_failed_part_is_named() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN), None, "451-x");
     task_files(&dir, "- [x] T05 five\n- [ ] T06 six\n");
+    plan_files(&dir, PLAN);
     std::fs::write(dir.join("report.md"), "# small\n").unwrap();
     assert_eq!(run(&root, &["split", "451"]).code, 0);
-    assert!(read(&dir, "plan.md").contains("### T06 part B"));
+    assert!(whole_plan(&dir).contains("### T06 part B"));
     assert_eq!(read(&dir, "report.md"), "# small\n");
     // a report part that cannot be written is the verb's failure
     let big = format!("# r\n\n## Big\n\n{}\n", "word ".repeat(20_000));
@@ -108,7 +109,8 @@ fn a_heading_s_example_ids_hold_no_section_back() {
     let plan = "### T05 (`T=\"T1,T2\"` read as one task)\n\nfive\n";
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, "- [x] T05 five\n- [ ] T06 six\n");
-    let src = write_json(&root, "w.json", &current(&[], "CLEAR", plan));
+    plan_files(&dir, &plan);
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &whole_plan(&dir)));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
         0

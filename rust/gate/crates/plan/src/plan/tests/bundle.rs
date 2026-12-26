@@ -1,7 +1,7 @@
 // A bundle's one plan section: `make decide T=a,b,c` reads it and prints one MODE 4 dispatch judging every task in it, its one verdict is
 // recorded under each task, and the tick, `plan decided` and the builder-stop guard read it as each task's.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use serde_json::{json, Value};
 
 use super::super::tick_gate;
@@ -108,7 +108,7 @@ fn a_bundle_s_one_verdict_is_each_task_s() {
     let staged = write_json(&root, "p.json", &whole);
     let at_stage = run(&root, &["record", "375", &staged, "--as", "spec-fidelity"]);
     assert_eq!(at_stage.code, 0, "{}", at_stage.stderr);
-    std::fs::write(dir.join("plan.md"), BUNDLE).unwrap();
+    plan_files(&dir, BUNDLE);
     let tree = root.display().to_string();
     let (open, _) = tick_gate(&dir, &root, None, "T07");
     assert!(!open, "the bundle's blocks are owed before its review");
@@ -201,7 +201,7 @@ fn decide_asks_the_approach_for_each_task_built_inside_the_section() {
     let said = "T08 is built inside T05's section, whose Approach block does not name T08";
     assert!(refused.stderr.contains(said), "{}", refused.stderr);
     let named = plan.replace("T07: the gate.", "T07: the gate; T08: the lane.");
-    std::fs::write(dir.join("plan.md"), named).unwrap();
+    plan_files(&dir, named);
     let decided = run(&root, &["decide", "375", "T05,T06,T07"]);
     assert_eq!(decided.code, 0, "{}", decided.stderr);
 }

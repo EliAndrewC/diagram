@@ -169,21 +169,23 @@ pub fn full_with(read: super::Read) -> String {
     SERIES.full_with(read)
 }
 
-// [`full_with`] reading feature directory `d`'s working tree, and the text of each open task that is a file of its own.
+// [`full_with`] reading feature directory `d`'s working tree, and the text of each open task that is a file of its own, which is all that is
+// read of it (`task_view::apart`).
 #[must_use]
 pub fn full(d: &Path) -> String {
     let files = task_view::of_dir(d);
-    task_view::with_sections(SERIES.full(d), &files, true)
+    task_view::with_sections(task_view::apart(&SERIES.full(d), &files), &files, true)
 }
 
 // [`full_with`] of the feature directory `home` (`specs/<name>`, a `/` after it or not) as the revision `rev` of the repository at
-// `dir` holds it, its files read by `read`, with the text of each open task that is a file of its own.
+// `dir` holds it, its files read by `read`, with the text of each open task that is a file of its own, as in [`full`].
 #[must_use]
 pub fn full_at(read: super::Read, dir: &Path, rev: &str, home: &str) -> String {
     let home = home.trim_end_matches('/');
     let home = home.strip_prefix("specs/").unwrap_or(home);
     let files = task_view::of_revision(dir, rev, &[home]).concat();
-    task_view::with_sections(SERIES.full_with(read), &files, true)
+    let own = task_view::apart(&SERIES.full_with(read), &files);
+    task_view::with_sections(own, &files, true)
 }
 
 // Where byte `at` of the whole plan [`full_with`] reads (each file read by `read`) stands: its file, feature-relative, and its

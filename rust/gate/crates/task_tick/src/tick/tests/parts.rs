@@ -1,6 +1,6 @@
 // Plans and open tasks rolled over into parts are read whole by the tick, and each change is made in the part that holds it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::put;
@@ -17,18 +17,19 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     let dir = held_repo("built-inside-parts");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
-    let host = "## T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
+    let host = "### T01 the task\n\n### T01 Approach (checklist part A)\n\n1. **one** answered, for T05 too\n\nBuilt here: T05 - the half it absorbed\n\n";
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
     let mut plan = format!("# plan\n\n## Task sections\n\n{host}{stub}\n");
     for n in 20..=31 {
         let _ = write!(plan, "## T{n} the task\n\n- {}\n\n", "a word ".repeat(285));
     }
-    put(&root, "specs/open/features/9001-x/plan.md", &plan);
     task_files(
         &root.join("specs/open/features/9001-x"),
-        "- [ ] T01 host\n- [ ] T05 absorbed\n",
+        "- [x] T01 host\n- [ ] T05 absorbed\n- [ ] T06 left open\n",
     );
-    let sec = l7r_os::plan_text::task_sections(&plan)
+    // the stub as a plan from before the task was a file holds it
+    put(&root, "specs/open/features/9001-x/plan.md", &plan);
+    let sec = l7r_os::plan_text::task_sections(&l7r_gate_core::ci::fixtures::whole_plan(&d))
         .remove("T01")
         .unwrap();
     let digest = l7r_base::sha256::hex(sec.as_bytes());
@@ -46,8 +47,10 @@ fn a_rolled_over_plan_s_stub_is_taken_from_its_part() {
     assert_eq!(ticked.code, 0, "{}", ticked.stderr);
     let said = format!("its unfilled plan stub removed from 9001-x/{}", parts[0]);
     assert!(ticked.stdout.contains(&said), "{}", ticked.stdout);
+    // the ticked host's section went to the finished ones, its own words whole
     let part = std::fs::read_to_string(d.join(&parts[0])).unwrap();
-    assert!(!part.contains("### T05") && part.contains("Built here: T05"));
+    let done = std::fs::read_to_string(d.join("plan-done.md")).unwrap();
+    assert!(!part.contains("### T05") && done.contains("Built here: T05"));
 }
 
 // A task that is a file of its own is ticked by its move to `tasks/closed/`, the list as it stood, and the other tasks' files left

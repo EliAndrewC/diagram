@@ -2,7 +2,7 @@
 // active feature's log, where its accept clears that feature's plan blocks, and an entry owed under no feature must go when it is
 // ruled, or it holds every check dispatch that reads it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -33,7 +33,7 @@ fn a_trigger_naming_its_feature_by_path_is_refused_and_nothing_is_written() {
     python_tools(&root);
     let d = root.join("specs/open/features/999-x");
     tasks(&d, "- [ ] T01 a\n");
-    std::fs::write(d.join("plan.md"), PLAN).unwrap();
+    plan_files(&d, PLAN);
     for (trigger, said) in [
         (
             "round:spec-fidelity|plan:specs/open/features/999-x#T01@3",
@@ -99,7 +99,7 @@ fn a_ruling_is_filed_in_the_feature_its_trigger_names_or_was_owed_in() {
     let other = root.join("specs/open/features/449-y");
     std::fs::create_dir_all(&other).unwrap();
     tasks(&other, "- [ ] T05 the bath\n");
-    std::fs::write(other.join("plan.md"), PLAN).unwrap();
+    plan_files(&other, PLAN);
     // a log's rows that are no ruling - a fix's settling, a line that is no JSON - are no trigger it has ruled
     std::fs::write(
         other.join("arbiter.jsonl"),
@@ -444,14 +444,14 @@ fn filed_under_the_landing(home: &str) {
     std::fs::write(root.join("docs/process/approach-checklist.md"), "1. one\n").unwrap();
     let active = root.join("specs/open/features/999-x");
     tasks(&active, "- [ ] T22 waiting\n");
-    std::fs::write(active.join("plan.md"), "# p\n\n### T22 w\n").unwrap();
+    plan_files(&active, "# p\n\n### T22 w\n");
     let landing = root.join(home);
     std::fs::create_dir_all(&landing).unwrap();
     tasks(
         &landing,
         "- [x] T63 landed\n- [ ] T74 open\n- [ ] T81 other\n",
     );
-    std::fs::write(landing.join("plan.md"), "# p\n\n### T74 a\n").unwrap();
+    plan_files(&landing, "# p\n\n### T74 a\n");
     owe(
         &root,
         &json!({"red-gate@1": {"kind": "red-gate", "detail": "a second red make done in a row", "unit": "", "t": 1, "home": "461-x", "tasks": ["T74", "T63"]}}),
@@ -814,7 +814,7 @@ fn a_plan_review_s_ruling_stays_in_the_tree_that_asked_it() {
     for tree in [&coord, &check] {
         let d = tree.join("specs/open/features/463-layout");
         tasks(&d, "- [ ] T05 the bath\n- [ ] T06 the well\n");
-        std::fs::write(d.join("plan.md"), PLAN).unwrap();
+        plan_files(&d, PLAN);
         std::fs::write(tree.join(".fake-answer"), "ok").unwrap();
     }
     let accept = rule_file(&check, "a.json", &accept());

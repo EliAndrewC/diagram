@@ -175,3 +175,15 @@
 - **Rejected**: the line dropped with nothing said: one written by hand would be work nobody knows is open, so `make spec-lint` names it, which also
   answers S1486, the first list of a feature written by hand.
 - **Reopens**: nothing foreseen.
+
+## An open task's plan section is read from its file alone (2026-12-26, S2014)
+
+- **Weighed**: the reading of an open task's section in `plan.md` or `plan/` kept beside its file's text, or taken out of every reader. That
+  day four such sections stood there, all of feature 503 (T71, T74, T76, T77), and were moved into their files; two repairs' of
+  ticked tasks stood there too (503 T108, 529 T09) (`git grep -nE '^###? [ST][0-9]+'` over the open features' plans).
+- **Taken**: `line_not_read` widened to the section; `make spec-lint` names one left in the plan. `make file-staged` no longer files a
+  changed `plan.md` as `make task-add`'s own: no filing has written there since S1950.
+- **Rejected**: no section read from `plan.md` at all: a repair of a ticked task writes its own there (`docs/instructions/builder/fix.md`).
+- **Rejected**: the section's old versions hidden too: the history of a plan (`plan/history.rs`) still shows what stood there, since it is read
+  for what a review saw.
+- **Reopens**: nothing foreseen.

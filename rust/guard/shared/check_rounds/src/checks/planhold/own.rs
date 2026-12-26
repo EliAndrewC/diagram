@@ -26,7 +26,7 @@ pub(super) fn found(root: &Path, feature: &str, task: &str, keys: &[String]) -> 
         let own = task_view::holding(&files, task).filter(|f| f.open);
         return own.map(|f| json!({"file": f.path})).into_iter().collect();
     }
-    let mut whole = SERIES.full(&dir);
+    let mut whole = task_view::apart(&SERIES.full(&dir), &files);
     let mut out = Vec::new();
     let mut starts = Vec::new();
     for f in files.iter().filter(|f| f.open) {

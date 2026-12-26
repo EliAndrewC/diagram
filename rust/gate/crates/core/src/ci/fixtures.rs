@@ -47,8 +47,10 @@ pub fn git_at(dir: &Path, when: &str, args: &[&str]) -> String {
 
 // Writes the tasks of `list`, one box line a task, as the files of the feature directory `d`, in place of those it had
 // (`l7r_os::testkit::tasks`). Its `tasks.md` stays as an open feature's stands: a heading, with a line that is no task's under it. A
-// directory whose name has no number holds feature 1's.
+// directory whose name has no number holds feature 1's. What the feature's plan said of each task stands after it where that task's section
+// belongs ([`plan_files`]).
 pub fn task_files(d: &Path, list: impl AsRef<str>) {
+    let plan = d.join("plan.md").is_file().then(|| whole_plan(d));
     let name = d.file_name().unwrap_or_default().to_string_lossy();
     let numbered = name.starts_with(|c: char| c.is_ascii_digit());
     let _ = std::fs::remove_dir_all(d.join("tasks"));
@@ -62,6 +64,69 @@ pub fn task_files(d: &Path, list: impl AsRef<str>) {
     if !own.exists() {
         put(d, "tasks.md", "# Tasks\n");
     }
+    if let Some(plan) = plan {
+        plan_files(d, &plan);
+    }
+}
+
+// The whole plan of the feature directory `d` as every reader has it: plan.md with its parts, and the text of each open task's file.
+pub fn whole_plan(d: &Path) -> String {
+    l7r_records::features::archive::plan_parts::full(d)
+}
+
+// Writes `plan`, a whole plan's text, as the feature directory `d` keeps one: each open task's sections in that task's file, in place of
+// those it had, and the rest in plan.md. The task files stand already ([`task_files`]).
+//
+// # Panics
+//
+// Where a file cannot be read or written, or is no task's: one in a directory whose name has no feature number is not.
+pub fn plan_files(d: &Path, plan: impl AsRef<str>) {
+    use l7r_records::features::{task_file, task_view};
+    let plan = plan.as_ref();
+    let files = task_view::of_dir(d);
+    let places = task_view::sections_of(plan, &files);
+    for file in files.iter().filter(|f| f.open) {
+        let at = task_view::on_disk(d, file);
+        let whole = std::fs::read_to_string(&at).unwrap();
+        let (fields, text) = task_file::split(&whole).unwrap();
+        let (notes, text) = task_view::notes_of(text.trim_start_matches('\n'));
+        // what stands before the task's first heading is its own still, and a reader's heading over it is no section
+        let own = text
+            .split("\n#")
+            .next()
+            .unwrap()
+            .trim_matches('\n')
+            .trim_end();
+        let own = if own.starts_with('#') { "" } else { own };
+        let over = format!(
+            "### {} ({})\n\n{}",
+            task_view::own_id(file),
+            file.task.as_ref().unwrap().title,
+            own.trim()
+        );
+        let mine = places
+            .iter()
+            .filter(|(id, _)| task_view::holding(&files, id).is_some_and(|f| f.path == file.path));
+        let mine = mine.map(|(_, (a, b))| &plan[*a..*b]);
+        let sections: String = mine
+            .filter(|s| own.is_empty() || s.trim() != over)
+            .collect();
+        let gap = if own.is_empty() || sections.is_empty() {
+            ""
+        } else {
+            "\n\n"
+        };
+        let turned = task_file::written(&fields, &format!("{own}{gap}{sections}"));
+        std::fs::write(&at, task_view::with_notes(&turned, notes).unwrap()).unwrap();
+    }
+    let rest = task_view::apart(plan, &files);
+    // a section moved leaves one line end, so the whole reads as it was given where the open tasks stand last and in order
+    let rest = if places.is_empty() {
+        rest
+    } else {
+        rest.trim_end().to_owned() + "\n"
+    };
+    put(d, "plan.md", &rest);
 }
 
 // # Panics

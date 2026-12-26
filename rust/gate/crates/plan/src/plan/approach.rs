@@ -342,6 +342,16 @@ pub(super) fn owe(
     owe_all(root, feature, &[task.to_owned()], trigger, part, now)
 }
 
+// Where a section of `task` is written, from the feature directory `dir`: its own file while it is open, else plan.md, where a finished
+// task's stands and one's with no file. Nobody reads an open task's section in plan.md.
+fn written_in(dir: &Path, task: &str) -> String {
+    use l7r_records::features::{archive::plan_parts::PLAN, task_view};
+    let own = task_view::file_of(dir, task).filter(|(_, open)| *open);
+    let own =
+        own.and_then(|(at, _)| Some(at.strip_prefix(dir).ok()?.to_string_lossy().into_owned()));
+    own.unwrap_or_else(|| PLAN.to_owned())
+}
+
 // Record that each of `tasks` owes `part` after `trigger`; the message naming the one block that answers for them all - a bundle heading,
 // `### T1, T2 part B (<UTC>)`, which [`task_blocks`] reads as each task's - or "" where none owes it: `tasks` is empty, or `part` is
 // B and all of them are tooling work.
@@ -386,7 +396,7 @@ fn owe_all(
         format!("### {named} Approach (re-answered {minute}Z)")
     };
     let title = part_title(part);
-    let place = format!("to {home}/plan.md directly after {first}'s other sections (never at the plan's end: {PLACE}), every item of part {part} it is asked numbered");
+    let place = format!("to {home}/{} directly after {first}'s other sections (never at the plan's end: {PLACE}), every item of part {part} it is asked numbered", written_in(&root.join(&home), first));
     if tasks.len() == 1 {
         return format!("approach owed: {trigger} - {first} owes the checklist's {title}, answered before the next attempt: add `{head}` {place}; `make tick` refuses {first} until it is there");
     }
@@ -468,7 +478,7 @@ pub(super) fn refusal_of(
             return Some(why);
         }
         let part_a_text = if host.is_some() { &both } else { &text };
-        if let Some(why) = part_a_refusal(part_a_text, &lines, (whose, tooling), &name) {
+        if let Some(why) = part_a_refusal(part_a_text, &lines, (whose, tooling), spec_dir) {
             return Some(why);
         }
     }
@@ -494,9 +504,11 @@ fn part_a_refusal(
     text: &str,
     lines: &str,
     (whose, tooling): (Whose<'_>, bool),
-    name: &str,
+    spec_dir: &Path,
 ) -> Option<String> {
     let (items, asked) = asked_items(lines, "A", tooling);
+    let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+    let place = |of: &str| format!("{name}/{}", written_in(spec_dir, of));
     let task = whose.task;
     let (exists, missing) = best(text, whose, "A", (&items, &asked), None);
     if let Some(host) = whose.host.filter(|_| !exists || !missing.is_empty()) {
@@ -505,10 +517,10 @@ fn part_a_refusal(
         } else {
             format!("does not name {task}")
         };
-        return Some(format!("{task} is built inside {host}'s section, whose Approach block {what} - in `### {host} Approach` of {name}/plan.md answer part A for {task} too, naming it in the items its own constraints touch"));
+        return Some(format!("{task} is built inside {host}'s section, whose Approach block {what} - in `### {host} Approach` of {} answer part A for {task} too, naming it in the items its own constraints touch", place(host)));
     }
     if !exists {
-        return Some(format!("{task} has no `### {task} Approach` block in {name}/plan.md - answer every item of the checklist's part A ({}) before it is ticked (feature 385 D8)", joined(&items)));
+        return Some(format!("{task} has no `### {task} Approach` block in {} - answer every item of the checklist's part A ({}) before it is ticked (feature 385 D8)", place(task), joined(&items)));
     }
     if !missing.is_empty() {
         return Some(format!(

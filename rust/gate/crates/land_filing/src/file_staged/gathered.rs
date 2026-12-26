@@ -43,13 +43,12 @@ pub(super) fn committed(
     let mut split = requests_split(tree, &changed)?;
     let (mut mine, mut left) = (Vec::new(), Vec::new());
     for p in changed.split('\0').map(str::trim).filter(|p| !p.is_empty()) {
-        // a plan.md is the coordinator's where its only change is the sections task-add wrote beside the boxes filed, and so are a
-        // feature's report.md and its report/ parts, which make feature-report WRITE=1 writes
+        // a feature's report.md and its report/ parts, which make feature-report WRITE=1 writes, are the coordinator's; a plan.md is not,
+        // since an open task's section stands in its own file
         if coordinator::kept_path(p)
             || super::super::carry::tasks_md(p)
             || report_path(p)
             || named(p, files)
-            || sections::task_add_s(tree, p)?
             // a file of rulings whose only change is done rows appended
             || done_rows::settled_s(tree, p)?
         {

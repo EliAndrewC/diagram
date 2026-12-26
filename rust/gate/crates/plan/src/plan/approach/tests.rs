@@ -2,7 +2,7 @@
 
 #![expect(clippy::format_collect, reason = "fixture text")]
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::{Path, PathBuf};
 
 use serde_json::json;
@@ -10,7 +10,7 @@ use serde_json::json;
 use super::super::tests::{git, repo};
 use super::{
     apart, best, future_refusal, future_stamps, in_flight, owe, owe_all, owed_entries, parse_utc,
-    part_items, refusal, refusal_of, ruled, ruled_for, split_items, unanswered, Whose,
+    part_items, refusal, refusal_of, ruled, ruled_for, split_items, unanswered, written_in, Whose,
 };
 
 const CHECKLIST: &str = "# Checklist\n\n## A. At task start\n\n1. **The goal.** x\n2. **The constraints.** y\n3. **Where from.** z\n\n## B. Repeated failure to achieve a goal\n\n1. **What refuses.** a\n2. **Again.** b\n\n## C. Habits\n\n1. **Edit once.** c\n";
@@ -33,7 +33,7 @@ fn feature() -> (l7r_os::tempdir::TempDir, PathBuf) {
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::create_dir_all(root.join("docs/process")).unwrap();
     std::fs::write(root.join("docs/process/approach-checklist.md"), CHECKLIST).unwrap();
-    std::fs::write(dir.join("plan.md"), PLAN).unwrap();
+    plan_files(&dir, PLAN);
     task_files(&dir, TASKS);
     std::fs::create_dir_all(root.join(".tooling")).unwrap();
     std::fs::write(
@@ -75,11 +75,10 @@ fn a_task_is_ticked_only_with_every_part_a_item_answered() {
     assert!(why(&dir, &root, "T02").contains("item(s) 2 unanswered"));
     let missing = why(&dir, &root, "T03");
     assert!(missing.contains("no `### T03 Approach` block") && missing.contains("(1, 2, 3)"));
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN}\n**Approach checklist**: `specs/open/features/999-x/thin.md`\n"),
-    )
-    .unwrap();
+    );
     assert!(why(&dir, &root, "T03").contains("no `### T03 Approach` block"));
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     assert_eq!(refusal(&dir, &root, "T03"), None);
@@ -100,7 +99,9 @@ fn a_trigger_owes_a_block_stamped_after_it() {
     assert!(
         msg.contains("part B - repeated failure to achieve a goal")
             && msg.contains("`### T01 part B (2026-10-17T21:40Z)`")
-            && msg.contains("plan.md directly after T01's other sections (never at the plan's end")
+            && msg.contains(
+                "tasks/F999.T01.md directly after T01's other sections (never at the plan's end"
+            )
     );
     owe(
         &root,
@@ -114,23 +115,20 @@ fn a_trigger_owes_a_block_stamped_after_it() {
     assert!(why(&dir, &root, "T01").contains("no block stamped after it"));
     assert!(why(&dir, &root, "T01")
         .contains("stamped at or after it, directly after T01's other sections"));
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN}\n### T01 part B (2026-10-17T21:00Z)\n\n1. x\n2. y\n"),
-    )
-    .unwrap();
+    );
     assert!(why(&dir, &root, "T01").contains("no block stamped after it"));
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN}\n### T01 part B (2026-10-17T21:45Z)\n\n1. the lane law\n"),
-    )
-    .unwrap();
+    );
     assert!(why(&dir, &root, "T01").contains("item(s) 2 unanswered"));
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN}\n### T01 part B (2026-10-17T21:45Z)\n\n1. the lane law\n2. R, checked\n"),
-    )
-    .unwrap();
+    );
     assert_eq!(refusal(&dir, &root, "T01"), None);
     assert!(!why(&dir, &root, "T02").contains("D9"));
     assert!(owe(
@@ -153,7 +151,10 @@ fn a_host_s_blocks_answer_for_a_task_built_inside_it_only_where_they_name_it() {
     let (root, dir) = feature();
     let asked =
         |part_a: bool| refusal_of(&dir, &root, "T03", Some("T01"), part_a).unwrap_or_default();
-    let write = |name: &str, text: &str| std::fs::write(dir.join(name), text).unwrap();
+    let write = |name: &str, text: &str| match name {
+        "plan.md" => plan_files(&dir, text),
+        _ => std::fs::write(dir.join(name), text).unwrap(),
+    };
     let line = PLAN.replacen(
         "3. **Where from.** R.\n",
         "3. **Where from.** R.\n\nBuilt here: T03 - its lane\n",
@@ -162,6 +163,9 @@ fn a_host_s_blocks_answer_for_a_task_built_inside_it_only_where_they_name_it() {
     write("plan.md", &line);
     let said = asked(true);
     let want = "T03 is built inside T01's section, whose Approach block does not name T03";
+    assert!(said.contains(want), "{said}");
+    // sent to the host's own file: its section in plan.md is read by nobody
+    let want = "in `### T01 Approach` of 999-x/tasks/F999.T01.md answer part A";
     assert!(said.contains(want), "{said}");
     assert_eq!(asked(false), "");
     let named = line.replacen("the law.", "the law; T03: the lane's.", 1);
@@ -190,6 +194,17 @@ fn a_host_s_blocks_answer_for_a_task_built_inside_it_only_where_they_name_it() {
     assert_eq!(asked(true), "");
 }
 
+// The place a refusal names for a section: an open task's own file, and plan.md for a finished task's and for one with no file. Sent to
+// plan.md for an open task, a builder would write words that no reader shows and spec-lint then refuses.
+// Asserts TASK_APPROACH_ANSWERED.answered_before_tick.
+#[test]
+fn a_section_is_asked_for_where_its_readers_read_it() {
+    let (_root, dir) = feature();
+    task_files(&dir, "- [ ] T01 open\n- [x] T02 finished\n");
+    let places = ["T01", "T02", "T09"].map(|t| written_in(&dir, t));
+    assert_eq!(places, ["tasks/F999.T01.md", "plan.md", "plan.md"]);
+}
+
 // Asserts TASK_APPROACH_ANSWERED.trigger_owes.
 #[test]
 fn an_hour_or_red_gate_ruling_owes_the_active_task_part_b() {
@@ -205,7 +220,7 @@ fn an_hour_or_red_gate_ruling_owes_the_active_task_part_b() {
         .map(|r| r["task"].as_str().unwrap().to_owned())
         .collect();
     assert_eq!(tasks, ["T01", "T01"]);
-    std::fs::write(dir.join("plan.md"), PLAN.replace("T01", "T09")).unwrap();
+    plan_files(&dir, PLAN.replace("T01", "T09"));
     assert!(ruled(&root, "hour:999-x@4", None).is_some());
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     assert_eq!(ruled(&root, "hour:999-x@5", None), None);
@@ -225,17 +240,15 @@ fn the_heading_owe_asks_for_passes_at_a_trigger_with_seconds() {
     );
     let head = msg.split('`').nth(1).unwrap().to_owned();
     assert_eq!(head, "### T01 part B (2026-10-18T10:25Z)");
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN}\n{head}\n\n1. the lane law\n2. R, checked\n"),
-    )
-    .unwrap();
+    );
     assert_eq!(refusal(&dir, &root, "T01"), None);
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN}\n### T01 part B (2026-10-18T10:24Z)\n\n1. the lane law\n2. R, checked\n"),
-    )
-    .unwrap();
+    );
     assert!(why(&dir, &root, "T01").contains("no block stamped after it"));
 }
 
@@ -252,7 +265,7 @@ fn a_stamp_ahead_is_asked_of_its_own_tasks_alone() {
     assert_eq!(future_refusal(plan, None, &|t| t == "T46"), None);
     assert!(future_refusal(plan, None, &|t| t == "T09").is_some());
     let (root, dir) = feature();
-    std::fs::write(dir.join("plan.md"), plan).unwrap();
+    plan_files(&dir, plan);
     assert!(!why(&dir, &root, "T01").contains("stamped after the clock"));
     assert!(why(&dir, &root, "T08").contains("stamped after the clock"));
 }
@@ -281,7 +294,7 @@ fn a_part_b_stamped_after_the_clock_is_refused() {
     );
     assert_eq!(future_refusal("", None, &every), None);
     let (root, dir) = feature();
-    std::fs::write(dir.join("plan.md"), "### T01 part B (2099-01-01T00:00Z)\n").unwrap();
+    plan_files(&dir, "### T01 part B (2099-01-01T00:00Z)\n");
     assert!(why(&dir, &root, "T01").contains("stamped after the clock"));
 }
 
@@ -332,7 +345,7 @@ fn item_12_is_owed_only_by_a_section_that_writes_it() {
         section("T05", "12. **Before any fix.**\n"),
     ]
     .concat();
-    std::fs::write(dir.join("plan.md"), plan).unwrap();
+    plan_files(&dir, plan);
     assert_eq!(refusal(&dir, &root, "T01"), None);
     for t in ["T02", "T03", "T05"] {
         assert!(why(&dir, &root, t).contains("item(s) 12 unanswered"), "{t}");
@@ -553,7 +566,7 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
             "Built here: T03 - the third's lane.\n\n**D1 - the lane.**",
         )
         .replace("a well.\n3.", "a well.\n2. **The constraints.** none.\n3.");
-    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    plan_files(&dir, &plan);
     git(&root, &["add", "-A"]);
     git(
         &root,
@@ -599,12 +612,12 @@ fn a_red_gate_ruling_owes_one_section_for_the_batch() {
         "## T02 - the second",
         &format!("{bundle}## T02 - the second"),
     );
-    std::fs::write(dir.join("plan.md"), &placed).unwrap();
+    plan_files(&dir, &placed);
     assert_eq!(why(&dir, &root, "T01"), "");
     assert_eq!(why(&dir, &root, "T02"), "");
     assert_eq!(apart(&placed, &["T01".to_owned(), "T02".to_owned()]), None);
     // T01 archived with its sections at its tick: T02's owed row is answered from plan-done.md
-    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    plan_files(&dir, &plan);
     std::fs::write(dir.join("plan-done.md"), format!("# Done\n\n{bundle}")).unwrap();
     assert_eq!(why(&dir, &root, "T02"), "");
     assert_eq!(owe_all(&root, "999-x", &[], "red-gate@x", "B", None), "");
@@ -626,11 +639,10 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
         &landing,
         "- [x] T63 landed\n- [ ] T74 open\n- [ ] T75 inside\n- [ ] T81 other\n",
     );
-    std::fs::write(
-        landing.join("plan.md"),
+    plan_files(
+        &landing,
         "# p\n\n### T74 a\n\nBuilt here: T75 - its lane.\n",
-    )
-    .unwrap();
+    );
     let named: Vec<String> = ["T74", "T63", "T75"].map(str::to_owned).to_vec();
     let msg = ruled_for(
         &root,
@@ -807,7 +819,7 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     };
     let write = |items: &[u32]| {
         let plan: String = ["T01", "T02", "T03"].map(|t| block(t, items)).concat();
-        std::fs::write(dir.join("plan.md"), plan).unwrap();
+        plan_files(&dir, plan);
     };
     write(&[1, 3, 9, 12]);
     assert_eq!(refusal(&dir, &root, "T01"), None);
@@ -824,13 +836,9 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     // an answer on the lines under its item is one; the form's words are none
     let under =
         "### T01 Approach\n\n1. **x.**\n   the goal\n3. **x.** a\n9. **x.** b\n12. **x.** c\n";
-    std::fs::write(dir.join("plan.md"), under).unwrap();
+    plan_files(&dir, under);
     assert_eq!(refusal(&dir, &root, "T01"), None);
-    std::fs::write(
-        dir.join("plan.md"),
-        under.replace("   the goal", "   <the goal>"),
-    )
-    .unwrap();
+    plan_files(&dir, under.replace("   the goal", "   <the goal>"));
     assert!(why(&dir, &root, "T01").contains("item(s) 1 unanswered"));
     // what is wrong is owed whether or not the section writes its line, and left empty it is named once
     write(&[1, 3, 9]);
@@ -839,7 +847,7 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
         "{}12.\n\nend\n",
         block("T01", &[1, 3, 9]).trim_end_matches('\n').to_owned() + "\n"
     );
-    std::fs::write(dir.join("plan.md"), empty).unwrap();
+    plan_files(&dir, empty);
     assert!(why(&dir, &root, "T01").contains("item(s) 12 unanswered"));
     // a closed task is read by its closed line
     std::fs::write(
@@ -847,7 +855,7 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
         "- [x] T04 [kind: docs/tooling] d\n",
     )
     .unwrap();
-    std::fs::write(dir.join("plan.md"), block("T04", &[1, 3, 9, 12])).unwrap();
+    plan_files(&dir, block("T04", &[1, 3, 9, 12]));
     assert_eq!(refusal(&dir, &root, "T04"), None);
     // a trigger charges the map task alone, and says nothing where only tooling work is in flight
     write(&(1..13).collect::<Vec<u32>>());
@@ -872,7 +880,7 @@ fn a_tooling_task_is_asked_four_items_and_no_part_b() {
     assert!(why(&dir, &root, "T01").contains("no block stamped after it"));
     let again = block("T01", &[1, 3, 9, 12])
         .replace("(checklist part A)", "(re-answered 2026-10-17T21:41Z)");
-    std::fs::write(dir.join("plan.md"), block("T01", &[1, 3, 9, 12]) + &again).unwrap();
+    plan_files(&dir, block("T01", &[1, 3, 9, 12]) + &again);
     assert_eq!(refusal(&dir, &root, "T01"), None);
 }
 

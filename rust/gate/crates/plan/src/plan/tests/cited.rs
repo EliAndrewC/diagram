@@ -2,11 +2,11 @@
 // section alone, so the feature's other blocks - the preamble, its summary, another task's section - stay owed while builders write in
 // parallel, and a tick that asked them would be refused though its own section is CLEAR.
 
-use l7r_gate_core::ci::fixtures::{relist, task_files};
+use l7r_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
 use std::path::PathBuf;
 
 use super::super::tick_gate;
-use super::{current, feature_at, repo, run, write_json};
+use super::{current, feature_at, git, repo, run, write_json};
 
 const T05: &str = "- the bath 10 x 8 ft (GUESS)";
 
@@ -19,11 +19,14 @@ fn edited(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     let dir = feature_at(&root, Some(&plan), None, "375-x");
     let boxes = "# Tasks\n\n- [x] T04 the drain\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
     task_files(&dir, boxes);
-    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &plan));
+    plan_files(&dir, &plan);
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &whole_plan(&dir)));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
         0
     );
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-q", "-m", "the plan as reviewed"]);
     let changed = plan
         .replace(
             "Each tub by a door.",
@@ -38,7 +41,7 @@ fn edited(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
             "- a well by the kitchen",
             "- a well by the kitchen, its depth to be measured",
         );
-    std::fs::write(dir.join("plan.md"), changed).unwrap();
+    plan_files(&dir, changed);
     (root, dir)
 }
 
@@ -69,12 +72,11 @@ fn a_tick_asks_its_own_section_and_what_it_cites_never_the_rest_of_the_plan() {
         !ok && why.contains("## T06 the wells") && !why.contains("preamble"),
         "{why}"
     );
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
-    std::fs::write(
-        dir.join("plan.md"),
+    let plan = whole_plan(&dir);
+    plan_files(
+        &dir,
         plan.replace(T05, "- the bath 30 x 20 ft with a second tub"),
-    )
-    .unwrap();
+    );
     let (ok, why) = tick_gate(&dir, &root, None, "T05");
     assert!(
         !ok && why.contains("## T05 the bath") && !why.contains("T04"),

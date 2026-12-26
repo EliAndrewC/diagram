@@ -14,6 +14,11 @@ const NOTE: &str = "specs/open/features/451-x/archive/INDEX.md";
 const ARBITER: &str = "specs/open/features/451-x/arbiter.jsonl";
 
 const OPEN: &str = "# Tasks\n\n## Tasks\n\n- [ ] T1 a\n      research: rendering\n- [ ] T2 c\n      research: rendering\n- [ ] T3 d\n      research: rendering\n- [ ] GM review (make gm-reviewed F=451) [lands-open]\n";
+// A task open beside them, a file of its own, by which the feature is still an open one.
+const BESIDE: (&str, &str) = (
+    "specs/open/features/451-x/tasks/F451.T5.md",
+    "---\nid: F451.T5\ntitle: f\ntype: Lane\n---\n\nWhy.\n",
+);
 const RULING: &str = "{\"trigger\": \"ask:t2-fix\", \"ruling\": \"continue\", \"tooling_fix\": \"build T2\", \"fix\": \"open\"}\n";
 // A `done` row in the older form, as a landing's tick once wrote it for the fix `ask:<t>-fix` of `t`, a task of the spec directory
 // `dir`: its note ends `(landed with <dir> <t>)`. Rows of this form still stand in the records.
@@ -25,7 +30,7 @@ const HEAD: &str = "# 451-x - tasks-done.md, part 1 (T2 to T2), cut by `make arc
 // The world after a change of T2 (and of T3 where `ticked` names both), the tick of `ticked`, and then a filing that rewrites T3's line
 // and adds T4, so that the reverse of the tick's diff would no longer apply. Returns the change's sha.
 fn ticked_world(tag: &str, ticked: &[&str]) -> (World, String) {
-    let w = World::new(tag, &[(TASKS_MD, OPEN), (ARBITER, RULING)]);
+    let w = World::new(tag, &[(TASKS_MD, OPEN), (ARBITER, RULING), BESIDE]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
     let mut open = OPEN.to_owned();
     let mut part = HEAD.to_owned();

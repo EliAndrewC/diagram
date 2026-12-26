@@ -1,6 +1,7 @@
 // `make plan-delta` reads each file once a call - plan.md, the review record, tasks.md, request.md, spec.md, and every archived record,
 // flat or in parts.
 
+use l7r_gate_core::ci::fixtures::plan_files;
 use std::path::Path;
 
 use serde_json::json;
@@ -30,12 +31,11 @@ fn changed(root: &Path) -> std::path::PathBuf {
     std::fs::write(dir.join("tasks-done.md"), TICKED).unwrap();
     git(root, &["add", "-A"]);
     git(root, &["commit", "-q", "-m", "plan"]);
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         PLAN.replace("one tub", "two tubs")
             .replace("one well", "two wells"),
-    )
-    .unwrap();
+    );
     dir
 }
 

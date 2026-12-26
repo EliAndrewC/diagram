@@ -1,7 +1,7 @@
 // The deferral's form through `make decide` and `make plan-delta`, and `DEFER_FORM_OK` on both. Each test has a feature of its own, since
 // the guard log the escape is read back from is one directory for the whole test process.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use super::super::tests::{current, feature_at, repo, run, run_deferred, write_json};
@@ -26,15 +26,11 @@ fn at(root: &Path, name: &str, found: &str) -> PathBuf {
 
 // The plan recorded CLEAR, then its block changed, so `make plan-delta` lints it.
 fn cleared_then_changed(root: &Path, dir: &Path, number: &str) {
-    let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let text = whole_plan(&dir);
     let src = write_json(root, "w.json", &current(&[], "CLEAR", &text));
     let got = run(root, &["record", number, &src, "--as", "spec-fidelity"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
-    std::fs::write(
-        dir.join("plan.md"),
-        text.replace("by the kitchen", "by the kitchen door"),
-    )
-    .unwrap();
+    plan_files(&dir, text.replace("by the kitchen", "by the kitchen door"));
 }
 
 // Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed and PLAN_LINTED_BEFORE_REVIEW.deferral_open.
@@ -55,7 +51,8 @@ fn decide_passes_a_formed_deferral_and_refuses_each_unformed_one() {
         let got = run(&root, &["decide", number, "T05"]);
         assert_eq!(got.code, 2, "{found}");
         assert!(got.stderr.contains(words), "{}", got.stderr);
-        assert!(got.stderr.contains("plan.md:8: "), "{}", got.stderr);
+        let place = format!("tasks/F{number}.T05.md:12: ");
+        assert!(got.stderr.contains(&place), "{}", got.stderr);
         assert!(got.stderr.contains("DEFER_FORM_OK"), "{}", got.stderr);
     }
 }
@@ -136,7 +133,7 @@ fn the_escape_needs_a_reason_and_leaves_the_other_findings() {
     }
     assert!(decided_under(&dir).is_empty());
     let text = plan(NO_ORDER).replace("the wells, by", "the check takes 48 s, by");
-    std::fs::write(dir.join("plan.md"), text).unwrap();
+    plan_files(&dir, text);
     let got = run_deferred(
         &root,
         &["decide", "491", "T05"],

@@ -177,7 +177,7 @@ fn with_derivation(at: &str, path: &str) {
     std::fs::write(format!("{at}/.git/phase-sources.json"), state.to_string()).unwrap();
 }
 
-// The compliant form a search refusal names (the text after `Search without them:`, up to the line's end).
+// The compliant form a search refusal names (the text after `Search without them:`, without the other way that stands after it).
 fn fix_of(got: &[Answer]) -> String {
     let [Answer::Refuse(text)] = got else {
         return String::new();
@@ -185,7 +185,9 @@ fn fix_of(got: &[Answer]) -> String {
     let line = text
         .lines()
         .find_map(|l| l.strip_prefix("Search without them:  "));
-    line.unwrap_or_default().to_owned()
+    let form = line.unwrap_or_default();
+    let alone = form.strip_suffix("  (or a narrower path that holds none of them)");
+    alone.unwrap_or(form).to_owned()
 }
 
 #[test]
@@ -357,11 +359,10 @@ fn the_refusal_names_the_derivation_the_task_recorded_or_none() {
     let read = || run("Read", &json!({"file_path": OLD}), &at);
     let none = read();
     assert!(!refused(&none, "water_greenfield.derivation.md"));
-    assert!(
-        refused(&none, "names no derivation")
-            && refused(&none, "specs/open/features/444-x/tasks.md")
-    );
-    assert!(refused(&none, "specs/open/features/444-x/plan.md"));
+    // it sends the reader to the task's own file, where alone its words are
+    let own = "specs/open/features/444-x/tasks/F444.T9.md";
+    assert!(refused(&none, "no `derivation: <path>` line") && refused(&none, own));
+    assert!(!refused(&none, "plan.md"));
     std::fs::create_dir_all(format!("{at}/specs/open/features/444-x/derivations")).unwrap();
     std::fs::write(
         format!("{at}/specs/open/features/444-x/derivations/T9-water.md"),
@@ -892,8 +893,7 @@ fn a_moved_feature_s_derivation_is_named_where_it_stands() {
     assert!(refused(&read(), &named));
     with_derivation(&at, "");
     let none = read();
-    assert!(refused(&none, &format!("{new}/tasks.md")));
-    assert!(refused(&none, &format!("{new}/plan.md")));
+    assert!(refused(&none, &format!("{new}/tasks/F444.T9.md")));
 }
 
 // Catches a hold for a standalone task, whose home has no tasks.md, read as no hold, so that its old code may be read.

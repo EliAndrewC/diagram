@@ -4,7 +4,7 @@
 
 use super::super::tick_gate;
 use super::{current, feature_at, repo, run, write_json, PLAN_TASKS};
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
@@ -24,7 +24,7 @@ fn a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section() {
     // T06's builder fills its heading, naming the ticked T04; nobody has reviewed it yet
     let named = "## T06 (filed by T04's review) the wells";
     let plan = PLAN_TASKS.replace("## T06 the wells", named);
-    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    plan_files(&dir, &plan);
     let ask = |t: &str| tick_gate(&dir, &root, None, t);
     // T05's tick asks T05's own section, never T06's open one
     assert_eq!(ask("T05"), (true, String::new()));
@@ -36,7 +36,7 @@ fn a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section() {
         "# plan\n\n",
         "# plan\n\n## The drains (T04)\n\n- one drain a tub\n\n",
     );
-    std::fs::write(dir.join("plan.md"), shared).unwrap();
+    plan_files(&dir, shared);
     let (ok, why) = ask("T05");
     assert!(ok && why.contains("## The drains (T04)"), "{why}");
 }

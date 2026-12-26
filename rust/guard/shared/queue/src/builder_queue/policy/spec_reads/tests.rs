@@ -2,7 +2,7 @@
 
 use l7r_records::features::archive::plan_parts::{END, MARK};
 
-// A plan rolled over into `plan/` parts is read whole, so a checklist heading in a part is the plan's.
+// A plan rolled over into `plan/` parts is read whole, a part's section of an open task aside, which only the task's file says.
 #[test]
 fn a_rolled_over_plan_is_read_with_its_parts() {
     let plan = format!("# plan\n\n{MARK}\n- `plan/01-t5.md`\n{END}\n\n### T9 (why)\n");
@@ -12,15 +12,12 @@ fn a_rolled_over_plan_is_read_with_its_parts() {
         // the one other file read is the plan's part, so no arm stands unreached
         n => {
             assert_eq!(n, "plan/01-t5.md");
-            "<!-- Part 1 -->\n\n### T5 Performance checklist\n".to_owned()
+            "<!-- Part 1 -->\n\n### T4 repair r1 (why)\n### T5 Performance checklist\n".to_owned()
         }
     };
     let (open, text) = super::boxes_by(&read);
     assert_eq!(open, [("T5".to_owned(), "perf".to_owned())]);
-    assert_eq!(
-        text,
-        "# plan\n\n### T5 Performance checklist\n### T9 (why)\n"
-    );
+    assert_eq!(text, "# plan\n\n### T4 repair r1 (why)\n### T9 (why)\n");
 }
 
 // The task map `specs/task-map.tsv`, a file beside the feature directories, is no feature's directory.

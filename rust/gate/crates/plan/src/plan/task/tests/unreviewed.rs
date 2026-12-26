@@ -1,7 +1,7 @@
 // A feature with ticked tasks and no plan review: a push asks its review only where it ticks a task, changes a section of the plan or takes
 // the record away; the hand-in is told of it.
 
-use l7r_gate_core::ci::fixtures::{relist, task_files};
+use l7r_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use super::super::super::template::stubs;
@@ -23,6 +23,12 @@ fn world(root: l7r_os::tempdir::TempDir) -> (l7r_os::tempdir::TempDir, PathBuf) 
 
 // `file` of the feature with `from` made `to`.
 fn edit(dir: &Path, file: &str, from: &str, to: &str) {
+    if file == "plan.md" {
+        let text = whole_plan(dir);
+        assert!(text.contains(from), "{file}: {from}");
+        plan_files(dir, text.replace(from, to));
+        return;
+    }
     let text = std::fs::read_to_string(dir.join(file)).unwrap();
     assert!(text.contains(from), "{file}: {from}");
     std::fs::write(dir.join(file), text.replace(from, to)).unwrap();
@@ -81,8 +87,8 @@ fn an_open_task_s_line_reworded_or_text_moved_unchanged_asks_no_plan_review() {
     // a task filed, its section the unfilled stub
     let filed = |d: &Path| {
         l7r_os::testkit::tasks::add(d, "- [ ] T06 the well\n");
-        let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
-        std::fs::write(d.join("plan.md"), format!("{plan}\n{}", stubs("T06")[0])).unwrap();
+        let plan = whole_plan(&d);
+        plan_files(&d, format!("{plan}\n{}", stubs("T06")[0]));
     };
     assert_eq!(pushed(filed), quiet);
 }
@@ -117,7 +123,7 @@ fn a_tick_or_a_changed_section_of_an_unreviewed_feature_still_asks_its_review() 
 #[test]
 fn a_checked_in_record_is_no_review_of_a_pushed_feature() {
     let ticked = |d: &Path| {
-        let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+        let plan = whole_plan(&d);
         let review = current(&[], "CLEAR", &plan).to_string();
         std::fs::write(d.join("plan-review.json"), review).unwrap();
         relist(d, "- [ ] T05", "- [x] T05");
@@ -253,7 +259,7 @@ fn a_move_is_held_for_what_it_brings_the_gate_to_refuse_and_not_for_what_stood()
 #[test]
 fn a_new_finding_on_a_feature_refused_already_holds_the_move() {
     let (root, dir) = world(repo());
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = whole_plan(&dir);
     let review = current(&[], "CLEAR", &plan).to_string();
     l7r_records::features::testkit::review(&dir, review);
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);

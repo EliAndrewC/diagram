@@ -1,6 +1,6 @@
 // A task built inside another's section: the line read, and the host found in plan.md or plan-done.md with its verdict.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use l7r_text::builder_pool;
 use serde_json::json;
 
@@ -37,7 +37,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
         format!("{HOST}{stub}\n### T20 (other)\n\ntext\n"),
         format!("### T20 (other)\n\ntext\n\n{HOST}{stub}"),
     ] {
-        std::fs::write(d.join("plan.md"), &plan).unwrap();
+        plan_files(&d, &plan);
         assert_eq!(built_inside(d, "T11").map(|h| h.clear), Some(false));
         l7r_records::features::testkit::review(&d, review_of(&plan, "T10").to_string());
         let want = Host {
@@ -49,21 +49,17 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
         assert_eq!(built_inside(d, "T11"), Some(want.clone()));
         // ...and still current once the stub is gone
         let left = without_stub(&plan, "T11").unwrap().unwrap();
-        std::fs::write(d.join("plan.md"), &left).unwrap();
+        plan_files(&d, &left);
         assert_eq!(built_inside(d, "T11"), Some(want));
         std::fs::remove_file(l7r_records::features::review_record::path(&d)).unwrap();
     }
     // a task no section names, and a section naming its own task
     assert_eq!(built_inside(d, "T14"), None);
-    std::fs::write(
-        d.join("plan.md"),
-        "### T14 (self)\n\nBuilt here: T14 - itself\n",
-    )
-    .unwrap();
+    plan_files(&d, "### T14 (self)\n\nBuilt here: T14 - itself\n");
     assert_eq!(built_inside(d, "T14"), None);
     // the host archived to plan-done.md at its tick, before this task's
     let done = format!("## archived\n\n{HOST}");
-    std::fs::write(d.join("plan.md"), &stub).unwrap();
+    plan_files(&d, &stub);
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
     l7r_records::features::testkit::review(&d, review_of(&done, "T10").to_string());
     let host = built_inside(d, "T12").unwrap();
@@ -115,7 +111,7 @@ fn a_host_builds_what_its_clear_open_section_names() {
     let dir = scratch("builds");
     let d = dir.path();
     let plan = format!("{HOST}Built here: T10 - itself\n");
-    std::fs::write(d.join("plan.md"), &plan).unwrap();
+    plan_files(&d, &plan);
     assert!(builds(d, "T10").is_empty());
     let review = review_of(&plan, "T10").to_string();
     l7r_records::features::testkit::review(&d, review);
@@ -139,13 +135,13 @@ fn a_host_whose_section_owes_no_review_builds_as_a_clear_one_does() {
         "#### T10 Decisions\n\n**Wording only.** the words\n\n",
     ] {
         let plan = format!("{HOST}{owes_none}");
-        std::fs::write(d.join("plan.md"), &plan).unwrap();
+        plan_files(&d, &plan);
         assert!(built_inside(d, "T11").unwrap().clear, "{owes_none}");
         assert_eq!(builds(d, "T10"), ["T11", "T12"], "{owes_none}");
     }
     // a checklist with an item unanswered still owes its review
     let half = format!("{HOST}{}", checklist.replace("Nothing left.", ""));
-    std::fs::write(d.join("plan.md"), half).unwrap();
+    plan_files(&d, half);
     assert!(!built_inside(d, "T11").unwrap().clear);
     assert!(builds(d, "T10").is_empty());
 }
@@ -177,7 +173,8 @@ fn a_built_inside_box_is_ticked_and_ends_with_the_tick_s_words() {
 #[test]
 fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
     let dir = scratch("built-here-decide");
-    let d = dir.path();
+    let d = &dir.path().join("specs/open/features/1-x");
+    std::fs::create_dir_all(d).unwrap();
     let section = "### T10 (host)\n\nBuilt here: T11 - one\nBuilt here: T12 - two\nBuilt here: T13 - three\nBuilt here: T14 - four\nBuilt here: T10 - self\nBuilt here: T15 - five\n";
     let tasks = "- [ ] T10 host\n- [ ] T11 open, stub\n- [ ] T12 open, filled\n- [x] T13 ticked by a landing\n";
     task_files(&d, tasks);
@@ -190,7 +187,7 @@ fn make_decide_holds_a_built_here_line_to_an_open_task_with_an_unfilled_stub() {
         "{section}\n{}\n### T12 (filled)\n\nthe wells drawn\n",
         stubs("T11")[2]
     );
-    std::fs::write(d.join("plan.md"), plan).unwrap();
+    plan_files(&d, plan);
     let members = ["T10".to_owned()];
     let found = super::decide_findings(d, section, &members);
     let said: Vec<&str> = found.iter().map(|(_, w)| w.as_str()).collect();
@@ -239,7 +236,7 @@ fn a_built_here_line_naming_a_task_another_builder_holds_is_refused() {
     std::fs::create_dir_all(&d).unwrap();
     std::fs::create_dir_all(r.join(".git")).unwrap();
     task_files(&d, "- [ ] T10 host\n- [ ] T11 one\n");
-    std::fs::write(d.join("plan.md"), &stubs("T11")[1]).unwrap();
+    plan_files(&d, &stubs("T11")[1]);
     let said = |trees: &[(&str, &str, &[&str])]| {
         let trees: Vec<builder_pool::Tree> = trees
             .iter()
@@ -280,9 +277,10 @@ fn the_bold_field_form_names_a_task_built_here_as_the_bare_line_does() {
     assert!(named("it says **Built here**: T11 - mid-line\n").is_empty());
     assert!(named("- **Built here: T11 - one star pair\n").is_empty());
     let dir = scratch("built-inside-bold");
-    let d = dir.path();
+    let d = &dir.path().join("specs/open/features/1-x");
+    std::fs::create_dir_all(d).unwrap();
     let done = format!("## archived\n\n{host}");
-    std::fs::write(d.join("plan.md"), &stubs("T17")[1]).unwrap();
+    plan_files(&d, &stubs("T17")[1]);
     std::fs::write(d.join("plan-done.md"), &done).unwrap();
     l7r_records::features::testkit::review(&d, review_of(&done, "T15").to_string());
     let got = built_inside(d, "T17").unwrap();
@@ -311,7 +309,7 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
     std::fs::create_dir_all(r.join(".git")).unwrap();
     let host = "### T436 (the host)\n\n- **Approach**: one change. Built here: T441 - mid-line, unread.\n\n";
     let plan = format!("{host}{}", stubs("T441")[1]);
-    std::fs::write(d.join("plan.md"), &plan).unwrap();
+    plan_files(&d, &plan);
     assert_eq!(built_inside(&d, "T441"), None);
     let log = [
         r#"{"event":"done","detail":"477 T436","commit":"a","also":["T441","T442","481:T09"]}"#,
@@ -332,7 +330,7 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
     l7r_records::features::testkit::review(&d, review_of(&plan, "T436").to_string());
     assert!(built_inside(&d, "T441").unwrap().clear);
     // the carrier archived at its tick: read in plan-done.md
-    std::fs::write(d.join("plan.md"), &stubs("T442")[1]).unwrap();
+    plan_files(&d, &stubs("T442")[1]);
     std::fs::write(d.join("plan-done.md"), format!("## archived\n\n{host}")).unwrap();
     let got = built_inside(&d, "T442").unwrap();
     assert!(got.archived && got.task == "T436");
@@ -347,22 +345,24 @@ fn a_task_a_hand_in_built_with_also_is_built_inside_its_carrier() {
 #[test]
 fn a_built_here_mid_line_is_flagged_with_the_own_line_form() {
     let dir = scratch("built-here-mid-line");
-    let d = dir.path();
+    let d = &dir.path().join("specs/open/features/1-x");
+    std::fs::create_dir_all(d).unwrap();
     task_files(&d, "- [ ] T10 host\n- [ ] T11 open\n");
-    std::fs::write(d.join("plan.md"), format!("{}\n", stubs("T11")[2])).unwrap();
     let section = "### T10 (host)\n\nthe count is asked of a name. Built here: T11 - the left count, filed by T10\n  Built here: T12 - indented\nwritten `Built here: T13 - quoted` in a span\nBuilt here: T11 - own line\n- **Built here**: T11 - bold field\n";
+    plan_files(&d, format!("{section}\n{}\n", stubs("T11")[2]));
+    let whole = whole_plan(d);
     let members = ["T10".to_owned()];
     let found = crate::plan::lint::decide_findings(d, section, &members);
-    let report = crate::plan::lint::decide_refusal(d, section, section, &found, None);
+    let report = crate::plan::lint::decide_refusal(d, &whole, section, &found, None);
     assert!(report.starts_with("2 findings"), "{report}");
     assert!(report.contains("not at a line's start, so no tick reads it"));
     let placed: Vec<&str> = report
         .lines()
-        .filter(|l| l.starts_with("  plan.md:"))
+        .filter(|l| l.starts_with("  tasks/F1.T10.md:"))
         .collect();
     let want = [
-        "  plan.md:3: T11 named mid-line: 'Built here: T11 - the left count, filed by T10'",
-        "  plan.md:4: T12 named mid-line: 'Built here: T12 - indented'",
+        "  tasks/F1.T10.md:9: T11 named mid-line: 'Built here: T11 - the left count, filed by T10'",
+        "  tasks/F1.T10.md:10: T12 named mid-line: 'Built here: T12 - indented'",
     ];
     assert_eq!(placed, want, "{report}");
 }

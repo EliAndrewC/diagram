@@ -90,6 +90,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported"
     },
     {
+      "file": "rust/guard/shared/records/src/features/task_view/apart.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/tasks/open_lines.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -168,6 +172,8 @@
     "rust/guard/shared/records/src/features/task_file.rs",
     "rust/guard/shared/records/src/features/task_file/tests.rs",
     "rust/guard/shared/records/src/features/task_view.rs",
+    "rust/guard/shared/records/src/features/task_view/apart.rs",
+    "rust/guard/shared/records/src/features/task_view/apart/tests.rs",
     "rust/guard/shared/records/src/features/task_view/tests.rs",
     "rust/guard/shared/records/src/features/tasks/open_lines.rs",
     "rust/guard/shared/records/src/features/tasks/open_lines/tests.rs",
@@ -192,6 +198,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": ".tooling/affects.json"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "docs/instructions/builder/fix.md"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -251,6 +261,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2014"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "497 T07"
     },
     {
@@ -283,7 +297,15 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "503 T108"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "528 T44"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "529 T09"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -352,6 +374,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S1950"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2014"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
@@ -1874,6 +1900,14 @@
     {
       "file": "rust/guard/shared/records/src/features/task_view.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.malformed_reported"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view/apart.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/task_view/apart/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
       "file": "rust/guard/shared/records/src/features/task_view/tests.rs",

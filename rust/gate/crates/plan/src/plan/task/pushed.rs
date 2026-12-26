@@ -56,7 +56,8 @@ impl Side {
         let at = |rel: &str| held.get(rel).cloned();
         let home = feature.strip_prefix("specs/").unwrap_or(feature);
         let files = task_view::of_revision(root, rev, &[home]).concat();
-        let plan = task_view::with_sections(archive::plan_parts::full_with(&at), &files, true);
+        let own = task_view::apart(&archive::plan_parts::full_with(&at), &files);
+        let plan = task_view::with_sections(own, &files, true);
         let done = task_view::with_sections(archive::text(&at, archive::PLAN_DONE), &files, false);
         // the verdicts stand outside git, whatever the revision
         let own = std::fs::read_to_string(review_record::path(&root.join(feature))).ok();

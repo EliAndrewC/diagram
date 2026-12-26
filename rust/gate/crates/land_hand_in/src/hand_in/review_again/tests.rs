@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, plan_files, put};
 use l7r_os::tempdir::TempDir;
 
 use super::super::tests::begun;
@@ -47,8 +47,8 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
     begun(&root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    put(&root, "specs/open/features/9001-x/plan.md", PLAN);
     l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/9001-x", &["T03 the task"]);
+    plan_files(&root.join("specs/open/features/9001-x"), PLAN);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T03: the change"]);
     let change = git(&root, &["rev-parse", "HEAD"]);
@@ -70,13 +70,12 @@ fn a_repair_handed_in_with_the_ejected_change_s_section_unchanged_is_refused() {
         format!("T03's plan section is the ejected change {short}'s, unchanged (repair r5)");
     assert!(why.starts_with(&opens), "{why}");
     // the section rewritten for the repair passes; another task's is not asked
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &PLAN.replace("ejected code's", "repair's"),
     );
     assert_eq!(refusal(&asked(&root, &tasks), &d, true), None);
-    put(&root, "specs/open/features/9001-x/plan.md", PLAN);
+    plan_files(&root.join("specs/open/features/9001-x"), PLAN);
     let other = vec!["T04".to_owned()];
     assert_eq!(refusal(&asked(&root, &other), &d, true), None);
 }
@@ -92,10 +91,10 @@ fn a_repair_spanning_features_is_asked_its_other_feature_s_section() {
     begun(&root);
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
-    put(&root, "specs/open/features/9001-x/plan.md", "# Plan\n");
     l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/9001-x", &["T01 the first"]);
-    put(&root, "specs/open/features/9002-y/plan.md", PLAN);
+    plan_files(&root.join("specs/open/features/9001-x"), "# Plan\n");
     l7r_gate_core::ci::fixtures::tasks(&root, "specs/open/features/9002-y", &["T03 the task"]);
+    plan_files(&root.join("specs/open/features/9002-y"), PLAN);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9002 T03: the change"]);
     let change = git(&root, &["rev-parse", "HEAD"]);
@@ -132,12 +131,12 @@ fn a_procedure_task_s_repair_owes_its_close_out_again_not_its_section() {
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     put(&root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    put(&root, "specs/open/features/9001-x/plan.md", PLAN);
     l7r_gate_core::ci::fixtures::tasks(
         &root,
         "specs/open/features/9001-x",
         &["T03 [procedure: conv] convert `AN_IDENT`"],
     );
+    plan_files(&root.join("specs/open/features/9001-x"), PLAN);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "9001 T03: the change"]);
     let change = git(&root, &["rev-parse", "HEAD"]);

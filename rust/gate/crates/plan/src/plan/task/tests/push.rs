@@ -3,7 +3,7 @@
 // section and every block outside a task's section would be refused though each landing task's own section is CLEAR. The tick is scoped the
 // same way.
 
-use l7r_gate_core::ci::fixtures::{relist, task_files};
+use l7r_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use super::super::super::status::{judge_held, push_scope};
@@ -38,7 +38,7 @@ fn base_of(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf, String) {
             "- a well by the kitchen",
             "- a well by the kitchen, its depth to be measured",
         );
-    std::fs::write(dir.join("plan.md"), stale).unwrap();
+    plan_files(&dir, stale);
     std::fs::remove_file(root.join("w.json")).unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
@@ -49,8 +49,8 @@ fn base_of(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf, String) {
 // T05 ticked, and `plan` applied to plan.md, committed: the push's range from `base`. The rules the push refused on, each feature's.
 fn landed(root: &Path, dir: &Path, base: &str, plan: impl Fn(&str) -> String) -> Vec<String> {
     relist(dir, "- [ ] T05", "- [x] T05");
-    let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
-    std::fs::write(dir.join("plan.md"), plan(&text)).unwrap();
+    let text = whole_plan(&dir);
+    plan_files(&dir, plan(&text));
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "work"]);
     push_owed(root, &format!("{base}...HEAD"), "HEAD")
@@ -149,7 +149,7 @@ fn a_push_whose_base_is_unread_keeps_the_whole_scope_of_451_t84() {
     let open = l7r_records::features::task_view::open_tasks(&dir);
     let (tasks, plan, review) = (
         open,
-        read("plan.md"),
+        whole_plan(&dir),
         l7r_records::features::review_record::text(&dir).unwrap(),
     );
     let held = |was: Option<(&str, &str)>| {
@@ -174,9 +174,9 @@ fn the_push_of_a_move_answers_for_no_moved_task_s_section() {
         let (root, dir, base) = base_of(T05);
         let ticked = "- [x] T06 [withdrawn: 2026-12-17: moved to 376 T01] the wells";
         relist(&dir, "- [ ] T06 the wells", ticked);
-        let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+        let text = whole_plan(&dir);
         let cut = "\n## T06 the wells\n\n- a well by the kitchen, its depth to be measured\n";
-        std::fs::write(dir.join("plan.md"), text.replace(cut, "")).unwrap();
+        plan_files(&dir, text.replace(cut, ""));
         std::fs::write(root.join(l7r_records::features::moved::MAP), map).unwrap();
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "the move"]);

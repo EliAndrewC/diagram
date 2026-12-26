@@ -2,7 +2,7 @@
 // pass) and the push hold it until `make procedure-close` writes its row, and a CLEAR verdict on its section stands for nothing. No
 // judgment owes its own blocks, and no `make plan-delta` bundle holds them; `make decide` names the close-out and passes.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use serde_json::{json, Value};
@@ -28,7 +28,8 @@ fn reviewed(tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     std::fs::write(procedures.join("keep.md"), procedure_file("nothing")).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     task_files(&dir, tasks);
-    let src = write_json(&root, "v.json", &current(&[], "CLEAR", PLAN_TASKS));
+    plan_files(&dir, PLAN_TASKS);
+    let src = write_json(&root, "v.json", &current(&[], "CLEAR", &whole_plan(&dir)));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
         0
@@ -52,7 +53,7 @@ fn edit_t06(dir: &Path) {
         "- a well by the kitchen",
         "- two wells, one by the gate (GUESS)",
     );
-    std::fs::write(dir.join("plan.md"), changed).unwrap();
+    plan_files(&dir, changed);
 }
 
 // A close-out task's hold names the conversion, whose record is its own.
@@ -202,7 +203,7 @@ fn a_push_of_two_open_procedure_tasks_names_both_and_owes_a_removed_own_section_
         "# Tasks\n\n- [x] T05 [procedure: conv] the bath\n- [x] T06 [procedure: conv] the wells\n",
     );
     let plan = PLAN_TASKS.replace("## T06 the wells\n\n- a well by the kitchen\n", "");
-    std::fs::write(dir.join("plan.md"), plan).unwrap();
+    plan_files(&dir, plan);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "both landed"]);
     let found: Vec<String> =

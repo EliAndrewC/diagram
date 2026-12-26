@@ -159,8 +159,12 @@ pub(super) fn heading_ids(heading: &str) -> Vec<String> {
 // line, which moves to tasks-done.md unasked: at review-tier `builder` a tick is refused an unreviewed section, and past it a builder asks
 // no plan review, so a verdict asked here would keep every finished section in plan.md, for each plan-section, decide, plan-delta and
 // review bundle to read.
+//
+// Found in the plan's own files, where [`take`] looks for them: in the whole plan the last of them is followed by the open tasks' files, and
+// so ends in a line end its file does not hold.
 fn archivable(dir: &Path) -> Vec<String> {
-    let text = read(&dir.join("plan.md"));
+    let head = l7r_base::held::read(&dir.join("plan.md")).unwrap_or_default();
+    let text = super::once::own_plan(dir, &head);
     let done = ticked(dir);
     let mut sections: Vec<String> = Vec::new();
     for (_, sec) in ordered_sections(&text) {
@@ -279,8 +283,8 @@ pub(super) fn archive(dir: &Path, when: Option<&str>) -> Vec<String> {
     for file in l7r_records::features::archive::plan_parts::files(dir) {
         let text = std::fs::read_to_string(&file).unwrap_or_default();
         let (out, here) = take(&text, &sections, &open_bundle, &day);
-        if !here.is_empty() {
-            let _ = std::fs::write(&file, out);
+        // a file that cannot be written keeps its sections: counted as moved, they would be found again at each pass, with no end
+        if !here.is_empty() && std::fs::write(&file, out).is_ok() {
             moved.extend(here);
         }
     }

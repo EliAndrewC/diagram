@@ -49,4 +49,5 @@ Tasks that share a list and a plan file conflict when two are filed at once, tho
   - A known field given twice is malformed, since no tool could tell which value was meant.
 - `line_not_read`: the open tasks moved once, by a script, and no tree or commit from before the move is left to bring a line in. While
   both forms were read, every reader and writer did its work twice, and a mistake in one of the two went unseen. A line that no tool reads
-  would be work nobody knows is open, so the check names it.
+  would be work nobody knows is open, so the check names it. A plan section was the same: one written in both places was shown
+  to a builder and a reviewer as one text, and an edit of either left the other standing.

@@ -115,13 +115,6 @@ fn with_task(root: &Path, id: &str) {
     tasks(root, HOME, &[&format!("{id} filed")]);
 }
 
-// The open tasks `ids`, each a file of its own in the tree `root`, for the open sections of a plan. T9 stands there already.
-fn with_tasks(root: &Path, ids: std::ops::RangeInclusive<usize>) {
-    for n in ids.filter(|n| *n != 9) {
-        with_task(root, &format!("T{n:02}"));
-    }
-}
-
 #[test]
 fn off_staged_on_each_ground_nothing_is_done() {
     let w = World::new(

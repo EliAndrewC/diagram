@@ -252,7 +252,7 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
         return Some(format!("{task}'s plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F={number} T={task}"));
     }
     if filled(read, task) {
-        return Some(format!("{task}'s plan section has been filled in ({name}/plan.md): it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first"));
+        return Some(format!("{task}'s plan section has been filled in: it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first"));
     }
     None
 }

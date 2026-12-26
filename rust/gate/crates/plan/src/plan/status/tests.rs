@@ -1,6 +1,6 @@
 // What a feature owes, block by block.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::collections::BTreeSet;
 
 use serde_json::{json, Value};
@@ -111,14 +111,14 @@ fn a_verdict_survives_a_typo_and_nothing_more() {
         ),
         ("the gatehouse.", "the gateway.", false),
     ] {
-        std::fs::write(dir.join("plan.md"), PLAN_375).unwrap();
+        plan_files(&dir, PLAN_375);
         assert!(
             !std::fs::read_to_string(l7r_records::features::review_record::path(&dir))
                 .unwrap()
                 .contains("plan_text")
         );
         assert_eq!(owed(&dir), None);
-        std::fs::write(dir.join("plan.md"), PLAN_375.replace(old, new)).unwrap();
+        plan_files(&dir, PLAN_375.replace(old, new));
         assert_eq!(owed(&dir).is_none(), keeps, "{old:?} -> {new:?}");
     }
 }
@@ -269,7 +269,7 @@ fn a_repoint_to_a_split_already_archived_leaves_the_section_reviewed() {
     let sec = "## T31 - x\n\nRow 841 is T32.\n\n";
     let review = task_review(sec, "T31");
     let text = format!("# Plan\n\n{}", sec.replace("T32", "T95"));
-    std::fs::write(dir.join("plan.md"), &text).unwrap();
+    plan_files(&dir, &text);
     std::fs::write(
         dir.join("plan-done.md"),
         "## T95 - the leg (found working T31)\n\nz\n",
@@ -506,7 +506,7 @@ fn an_edit_to_one_block_owes_that_block_alone() {
         "A note on the waves, 3 items.",
         "A note on the waves, 4 items, and a new rule.",
     );
-    std::fs::write(dir.join("plan.md"), &edited).unwrap();
+    plan_files(&dir, &edited);
     let (rule, reason) = owed(&dir).unwrap();
     assert!(
         rule == "plan-review-stale" && reason.contains("## Notes") && !reason.contains("Batch 1")
@@ -520,11 +520,7 @@ fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
     let dir = reviewed();
     let old = json!({"plan_sha256": digest(BLOCKS.as_bytes()), "plan_text": BLOCKS, "verdict": "CLEAR", "decisions": [within()]});
     l7r_records::features::testkit::review(&dir, old.to_string());
-    std::fs::write(
-        dir.join("plan.md"),
-        BLOCKS.replace("by the lane", "by the pond"),
-    )
-    .unwrap();
+    plan_files(&dir, BLOCKS.replace("by the lane", "by the pond"));
     assert!(owed(&dir).unwrap().1.contains("Wave 2 (T02)"));
     let slim = super::super::record::slim_record(&old);
     assert!(
@@ -537,11 +533,7 @@ fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
     );
     l7r_records::features::testkit::review(&dir, slim.to_string());
     assert!(owed(&dir).unwrap().1.contains("Wave 2 (T02)"));
-    std::fs::write(
-        dir.join("plan.md"),
-        BLOCKS.replace("checked once", "cheked once"),
-    )
-    .unwrap();
+    plan_files(&dir, BLOCKS.replace("checked once", "cheked once"));
     assert_eq!(owed(&dir), None);
 }
 
@@ -549,11 +541,7 @@ fn a_record_from_before_the_amendment_covers_the_blocks_it_reviewed() {
 #[test]
 fn a_block_deleted_by_hand_is_owed_and_its_removal_reviewed() {
     let dir = reviewed();
-    std::fs::write(
-        dir.join("plan.md"),
-        BLOCKS.replace(&task_sections(BLOCKS)["T02"], ""),
-    )
-    .unwrap();
+    plan_files(&dir, BLOCKS.replace(&task_sections(BLOCKS)["T02"], ""));
     let (rule, reason) = owed(&dir).unwrap();
     assert!(rule == "plan-review-stale" && reason.contains("(removed) ### Wave 2 (T02)"));
     super::super::record::record_blocks(

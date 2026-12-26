@@ -96,19 +96,30 @@ pub(super) fn read(path: &Path) -> Option<String> {
             if own == tasks::OPEN {
                 return Some(task_view::added(own, head, &files));
             }
-            let whole = plan_parts::SERIES.full_with(&|rel| {
-                if rel == own {
-                    Some(head.clone())
-                } else {
-                    l7r_base::held::read(&dir.join(rel))
-                }
-            });
-            Some(task_view::with_sections(whole, &files, true))
+            let whole = own_plan(dir, &head);
+            Some(task_view::with_sections(
+                task_view::apart(&whole, &files),
+                &files,
+                true,
+            ))
         })
         .as_ref()
         .clone(),
         _ => l7r_base::held::read(path),
     }
+}
+
+// The plan of the feature directory `dir` as its own files hold it, `head` the text of its plan.md: every part in its place, and nothing of a
+// task that is a file of its own.
+pub(super) fn own_plan(dir: &Path, head: &str) -> String {
+    use l7r_records::features::archive::plan_parts;
+    plan_parts::SERIES.full_with(&|rel| {
+        if rel == plan_parts::PLAN {
+            Some(head.to_owned())
+        } else {
+            l7r_base::held::read(&dir.join(rel))
+        }
+    })
 }
 
 // [`text`] of feature directory `dir`'s open tasks, read whole ([`read`]).

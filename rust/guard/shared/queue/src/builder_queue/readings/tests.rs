@@ -144,9 +144,12 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
     l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [ ] T02 [perf] (waits: a full day after T03 lands) the close\n- [ ] T03 later\n- [ ] T05 [perf] phase: homesteads, parked\n- [ ] T06 the checklist one\n");
     std::fs::write(
         c.join("specs/open/features/385-x/plan.md"),
-        "## a\n### T06 Performance checklist (prompts)\ntext ### T03 Performance checklist\n",
+        "## a\ntext ### T03 Performance checklist\n",
     )
     .unwrap();
+    let t06 = l7r_os::testkit::tasks::path(&c.join("specs/open/features/385-x"), "T06", true);
+    let own = std::fs::read_to_string(&t06).unwrap();
+    std::fs::write(&t06, own + "\n### T06 Performance checklist (prompts)\n").unwrap();
     std::fs::create_dir_all(c.join("rust/parked/src")).unwrap();
     std::fs::write(c.join("rust/parked/src/homesteads.rs"), "").unwrap();
     second(

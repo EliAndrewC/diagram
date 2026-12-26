@@ -1,5 +1,6 @@
 // What is hidden from a reviewer until it has searched, and what its verdict must show of the search.
 
+use l7r_gate_core::ci::fixtures::whole_plan;
 use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::TempDir;
@@ -156,7 +157,7 @@ fn a_rule_the_change_takes_out_may_be_the_one_found() {
 #[test]
 fn each_way_a_verdict_is_recorded_asks_for_the_search() {
     let (_root, dir) = world();
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = whole_plan(&dir);
     let section = task_sections(&plan)["T01"].clone();
     let key = "### T01 Quieter";
     let block = blocks(&plan)
@@ -293,8 +294,7 @@ fn a_later_round_s_earlier_answers_are_opened_last_too() {
 #[test]
 fn the_command_refuses_as_the_record_does() {
     let (root, dir) = world();
-    let section =
-        task_sections(&std::fs::read_to_string(dir.join("plan.md")).unwrap())["T01"].clone();
+    let section = task_sections(&whole_plan(&dir))["T01"].clone();
     let file = root.join("v.json");
     std::fs::write(
         &file,

@@ -1,6 +1,6 @@
 // The plan gate's command line, and what the other test modules share.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::Held;
@@ -48,7 +48,7 @@ pub(super) fn feature_at(
     )
     .unwrap();
     if let Some(text) = plan {
-        std::fs::write(dir.join("plan.md"), text).unwrap();
+        plan_files(&dir, text);
     }
     if let Some(value) = review {
         l7r_records::features::testkit::review(&dir, value.to_string());
@@ -250,6 +250,7 @@ fn the_decide_commands_and_the_guard_that_waits_for_them() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     task_files(&dir, "- [ ] T05 the bath\n- [ ] T06 the wells\n");
+    plan_files(&dir, PLAN_TASKS);
     let decided = run(&root, &["decide", "375", "T05"]);
     assert!(
         decided
@@ -424,25 +425,22 @@ fn the_delta_owes_changed_blocks_and_says_when_none_is() {
     assert!(run(&root, &["delta", "375"])
         .stdout
         .contains("no block of 375-x's plan is owed"));
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         PLAN_TASKS.replace("**D1 - a decision.**", "(observed 2099-01-01T00:00Z)"),
-    )
-    .unwrap();
+    );
     assert_eq!(run(&root, &["delta", "375"]).code, 0);
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN_TASKS}\n### T07 part B (2099-01-01T00:00Z)\n\nx\n"),
-    )
-    .unwrap();
+    );
     let ahead = run(&root, &["delta", "375"]);
     assert_eq!(ahead.code, 1);
     assert!(ahead.stderr.contains("stamped after the clock"));
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         format!("{PLAN_TASKS}\n## T07 x\n\nthe GM said \"words nobody said\".\n"),
-    )
-    .unwrap();
+    );
     let linted = run(&root, &["delta", "375"]);
     assert_eq!(linted.code, 1);
     assert!(linted.stderr.contains("refused, no bundle written"));
@@ -452,7 +450,7 @@ fn the_delta_owes_changed_blocks_and_says_when_none_is() {
         "x.json",
         &json!({"blocks": {"## T07 x": super::sections::block_digest("## T07 x\n")}, "decisions": []}),
     );
-    std::fs::write(dir.join("plan.md"), format!("{PLAN_TASKS}\n## T07 x\n")).unwrap();
+    plan_files(&dir, format!("{PLAN_TASKS}\n## T07 x\n"));
     let bad = current(
         &[narrow_bad()],
         "BLOCKED",
@@ -522,6 +520,7 @@ fn the_push_verb_lists_what_it_owes() {
     git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let dir = feature_at(&root, Some(PLAN), None, "001-a");
     task_files(&dir, TASKS.replace("- [ ] T01", "- [x] T01"));
+    plan_files(&dir, PLAN);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "work"]);
     let owed = run(&root, &["push"]);
@@ -627,11 +626,10 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
     );
     assert_eq!(bypass_records(&root), Vec::<Value>::new());
     // held: the bath's section changed after its review, at the tick and at the push
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         PLAN_TASKS.replace("10 x 8 ft", "30 x 20 ft with a second tub"),
-    )
-    .unwrap();
+    );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "edited"]);
     assert!(ask("the bath is superseded by 380").1.contains("BYPASSED"));
@@ -711,11 +709,7 @@ fn the_approach_verbs_record_their_run() {
     let refused = run(&root, &["approach", "owed", "375", "T05"]);
     assert_eq!(refused.code, 1);
     assert!(refused.stdout.contains("no `### T05 Approach`"));
-    std::fs::write(
-        dir.join("plan.md"),
-        "## T05 x\n\n### T05 Approach\n\n1. **a** b\n",
-    )
-    .unwrap();
+    plan_files(&dir, "## T05 x\n\n### T05 Approach\n\n1. **a** b\n");
     assert_eq!(run(&root, &["approach", "owed", "375", "T05"]).stdout, "");
     assert_eq!(run(&root, &["approach", "ruled", "x"]).stdout, "");
     assert_eq!(
@@ -780,7 +774,7 @@ fn the_verbs_report_what_is_owed_after_and_read_the_active_feature() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "reviewed"]);
     let changed = "### T05 Decisions\n\n**D1 - x.** a wholly different rule stated here\n";
-    std::fs::write(dir.join("plan.md"), format!("# p\n\n{changed}")).unwrap();
+    plan_files(&dir, format!("# p\n\n{changed}"));
     let src = write_json(
         &root,
         "b.json",
@@ -859,7 +853,7 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
             "- a well by the kitchen\n",
             "- a well by the kitchen, its depth to be measured\n",
         );
-    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    plan_files(&dir, &plan);
     let sha = run(&root, &["section-sha", "375", "T05"])
         .stdout
         .trim()
@@ -898,10 +892,10 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     }
     // a deferral that names no filed task holds the stop, whatever the verdict
     let deferred = format!("{plan}\n**Found and left?**\n- a leak in the drain, which floods the bath. Not fixed here: it needs a new pipe.\n");
-    std::fs::write(dir.join("plan.md"), &deferred).unwrap();
+    plan_files(&dir, &deferred);
     let held = run(&root, &["decided", &top, "375", "T06"]);
     assert!(held.stdout.contains("; and a found-and-left deferral names no filed open task - file it (`make task-add F=375"), "{}", held.stdout);
-    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    plan_files(&dir, &plan);
     // T06's own tick still owes its review
     let (ok, why) = ask("T06");
     assert!(!ok && why.contains("T06 the wells"), "{why}");
@@ -912,14 +906,13 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     assert!(ok && named, "{said}");
     task_files(&dir, boxes);
     // a block outside every task's section, changed: named to every tick, which none refuses on
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         plan.replace(
             "Each tub by a door.",
             "Each tub by a door, and a drain beside it.",
         ),
-    )
-    .unwrap();
+    );
     let (ok, why) = ask("T05");
     assert!(ok && why.contains("preamble"), "{why}");
 }

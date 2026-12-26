@@ -900,6 +900,8 @@ fn a_finding_in_a_rolled_over_plan_is_placed_by_its_file_and_line() {
 fn decide_places_a_finding_in_a_part_by_the_part_s_line() {
     let root = scratch("t331-decide-part");
     let dir = super::super::tests::feature_at(&root, Some("# Plan\n"), None, "998-x");
+    // a part holds the section of a task that is no file: an open task's is in its own
+    std::fs::remove_dir_all(dir.join("tasks")).unwrap();
     rolled_over(&dir, "## T01 a\n\nIt takes 48 s.\n");
     let got = run(&root, &["decide", "998", "T01"]);
     assert_eq!(got.code, 2, "{}", got.stderr);

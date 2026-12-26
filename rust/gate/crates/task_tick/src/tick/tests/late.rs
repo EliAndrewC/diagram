@@ -43,7 +43,10 @@ fn a_tick_keeps_a_late_note_open_as_a_box_of_its_own() {
     assert!(kept.contains(title), "{kept}");
     // the note that is not late stays in the ticked task's file, and the late one stands there no more
     let rode = read(&root, "closed/F9001.T02.md");
-    assert!(rode.ends_with(&format!("{FOLDED}a lint\n")), "{rode}");
+    assert!(
+        rode.matches(FOLDED).count() == 1 && rode.contains(&format!("{FOLDED}a lint\n")),
+        "{rode}"
+    );
 }
 
 // A note folded in under T02 after its hand-in's commit was made is not in that commit's file of T02, so its builder never saw it, and the
@@ -82,5 +85,8 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
     let title = format!("title: a slip (folded into T02 late, filed after T02's hand-in {short}:");
     assert!(kept.contains(&title), "{kept}");
     let rode = read(&root, "closed/F9001.T02.md");
-    assert!(rode.ends_with(&format!("{FOLDED}a lint\n")), "{rode}");
+    assert!(
+        rode.matches(FOLDED).count() == 1 && rode.contains(&format!("{FOLDED}a lint\n")),
+        "{rode}"
+    );
 }

@@ -20,15 +20,15 @@ fn row(file: &str) -> String {
     format!("{{\"file\":\"{file}\",\"bytes\":90000}}\n")
 }
 
-// An old feature's shape in feature 451: flat archives past the bar with their baseline rows, a plan.md past the bar, open tasks,
+// An old feature's shape in feature 451: flat archives past the bar with their baseline rows, a plan.md past the bar, its sections of tasks with no file, open tasks,
 // and a finished box that stands in tasks.md on `develop` too.
 fn world(tag: &str) -> World {
     let w = with_a_foreign_draft(tag);
     let long = "An archived line of a finished task.\n".repeat(700);
     assert!(long.len() > MD_BOUND);
-    let plan = (2..=10).fold("# Plan\n\n".to_owned(), |s, n| {
-        let body = "An open section's line, its task not yet built.\n".repeat(48);
-        format!("{s}### T{n:02} (an open section)\n\n{body}\n")
+    let plan = (32..=40).fold("# Plan\n\n".to_owned(), |s, n| {
+        let body = "A section's line, its task no file of its own.\n".repeat(48);
+        format!("{s}### T{n:02} (a section)\n\n{body}\n")
     });
     let list = "# Tasks\n\n- [x] T12 finished long ago\n";
     put(&w.root, TASKS_MD, list);
@@ -119,7 +119,7 @@ fn a_roll_over_takes_the_rows_of_the_files_it_removes_out_of_the_size_baseline()
     put(
         &w.root,
         PLAN_MD,
-        &format!("{plan}### T11 (a new section)\n\nNew.\n"),
+        &format!("{plan}### T41 (a new section)\n\nNew.\n"),
     );
     let named = [PLAN_MD.to_owned(), task_file(HOME, "T11")];
     let said = file(&w.root, "451 T11 filed", &named, None);

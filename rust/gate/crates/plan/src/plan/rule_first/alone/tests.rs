@@ -1,6 +1,6 @@
 // The process rule of work that no plan review reads: when it is owed, how it is asked, and what settles it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::TempDir;
@@ -25,7 +25,7 @@ fn answers() -> String {
 
 fn small() -> (TempDir, PathBuf) {
     let (root, dir) = world();
-    put(&dir, "plan.md", &format!("# Plan\n\n{SMALL}"));
+    plan_files(&dir, &format!("# Plan\n\n{SMALL}"));
     (root, dir)
 }
 
@@ -102,14 +102,12 @@ fn past_the_builder_s_tier_nothing_is_asked() {
     let root = repo_at("develop-to-main");
     let dir = root.join("specs/open/features/999-x");
     task_files(&dir, &format!("# Tasks\n\n{LINE}"));
-    put(&dir, "plan.md", SMALL);
+    plan_files(&dir, SMALL);
     assert_eq!(is_owed(&dir, SMALL, &[]), None);
 }
 
 fn verdict(dir: &Path, ruling: &str) -> Value {
-    let section = super::super::super::sections::task_sections(
-        &std::fs::read_to_string(dir.join("plan.md")).unwrap(),
-    );
+    let section = super::super::super::sections::task_sections(&whole_plan(&dir));
     let sha = super::answers_sha(
         LINE.trim_end(),
         section.get("T01").map_or("", String::as_str),
@@ -165,7 +163,7 @@ fn a_section_that_comes_to_stand_behind_the_answers_voids_no_verdict() {
         (&followed, &last),
         (&followed, &archived),
     ] {
-        put(&dir, "plan.md", judged);
+        plan_files(&dir, judged);
         record(&dir, "T01", &verdict(&dir, "LEGITIMATE"), "spec-fidelity").unwrap();
         assert_eq!(is_owed(&dir, &section(asked), &[]), None);
         let changed = section(asked).replace("shows it", "shows none");
@@ -191,7 +189,7 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
                 .stderr
                 .contains("holds none of the questions on a process change")
     );
-    put(&dir, "plan.md", &format!("# Plan\n\n{SMALL}{}", answers()));
+    plan_files(&dir, &format!("# Plan\n\n{SMALL}{}", answers()));
     let said = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(said.stdout.contains("(its process rule alone, 529 FR-010)"),);
     let file = root.join("v.json");
@@ -218,7 +216,7 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     let line = LINE.replace("[touches", "[procedure: conv] [touches");
     task_files(&dir, &format!("# Tasks\n\n{line}"));
     let plan = format!("# Plan\n\n### T01 Quieter\n\nx\n{}", answers());
-    put(&dir, "plan.md", &plan);
+    plan_files(&dir, &plan);
     let stands = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(stands.stdout.contains("replaces the plan review"),);
     task_files(
@@ -230,10 +228,10 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
     );
     let asked = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(asked.stdout.contains("(its process rule alone"),);
-    put(&dir, "plan.md", &plan.replace("6. **q**", "6. q"));
+    plan_files(&dir, &plan.replace("6. **q**", "6. q"));
     let open = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(open.code == 2 && open.stderr.contains("6 taken out of the list"));
-    put(&dir, "plan.md", &plan);
+    plan_files(&dir, &plan);
     std::fs::remove_file(dir.join("request.md")).unwrap();
     let none = answered(|| run(&root, &["decide", "999", "T01"]));
     assert!(
@@ -251,7 +249,7 @@ fn decide_asks_for_the_rule_alone_and_its_command_records_it() {
 fn a_later_round_judges_the_answers_to_the_verdict_before() {
     let (root, dir) = small();
     let asked = || {
-        let section = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+        let section = whole_plan(&dir);
         let said = answered(|| prompt(&dir, &root.join("out"), "T01", &section)).unwrap();
         let at = said.split("read ").nth(1).unwrap();
         let manifest = PathBuf::from(at.split(" and the files").next().unwrap());
@@ -266,7 +264,7 @@ fn a_later_round_judges_the_answers_to_the_verdict_before() {
     assert!(first.contains("\"process_rule\": [...]"));
     let blocked = verdict(&dir, "NOT LEGITIMATE");
     record(&dir, "T01", &blocked, "spec-fidelity").unwrap();
-    put(&dir, "plan.md", &format!("# Plan\n\n{SMALL}{}", answers()));
+    plan_files(&dir, &format!("# Plan\n\n{SMALL}{}", answers()));
     let (again, last) = asked();
     assert!(again.contains("OF T01 WAS JUDGED BEFORE") && !again.contains("COMES FIRST"));
     assert!(!again.contains("\"process_rule\": [...]"));

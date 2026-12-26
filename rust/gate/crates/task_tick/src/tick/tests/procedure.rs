@@ -2,8 +2,8 @@
 // the plan gate is not asked, so the close-out is asked by itself. It is put off at a hand-in (`Section::Closing`, and `Section::HandIn`
 // for a hand-in mixing it with a default task). Once `make procedure-close` writes its row the tick passes it.
 
-use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, put};
 use serde_json::json;
 
 use super::super::{checks, refusal::Section};
@@ -25,7 +25,7 @@ fn a_procedure_task_s_tick_asks_its_close_out_at_every_tier() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n",
     );
-    put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
+    plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section: Section| {
         checks(&root, &d, "n", &words(&["T06"]), false, &env, section)
@@ -65,7 +65,7 @@ fn plan_review_ok_opens_a_procedure_task_s_close_out_at_the_tick_recorded() {
         &root.join("specs/open/features/9001-x"),
         "- [ ] T06 [procedure: conv] b\n- [ ] T07 c\n",
     );
-    put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
+    plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
     let tree = root.to_string_lossy();
     let asked = |escaped: &str| {
         let env = env_of(&[("L7R_GATE_TREE", &tree), ("PLAN_REVIEW_OK", escaped)]);
@@ -109,7 +109,7 @@ fn a_task_built_inside_a_procedure_task_closes_on_its_close_out_row() {
     let plan = format!(
         "# plan\n\n## T06 the conversion\n\nBuilt here: T07 - the half it absorbed\n\n{stub}"
     );
-    put(&root, "specs/open/features/9001-x/plan.md", &plan);
+    plan_files(&root.join("specs/open/features/9001-x"), &plan);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section: Section| {
         checks(
@@ -157,9 +157,8 @@ fn make_tick_of_a_procedure_host_ticks_what_its_hand_in_built_with_also() {
     );
     let stub = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
     let filled = "### T09 (its own)\n\n- **Approach**: decided apart.\n\n";
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &format!("# plan\n\n{stub}{filled}"),
     );
     let done = [
@@ -251,7 +250,7 @@ fn a_task_s_unanswered_questions_hold_its_tick_at_every_tier() {
     let d = root.join("specs/open/features/9001-x");
     task_files(&root.join("specs/open/features/9001-x"), "- [ ] T06 b\n");
     let list = "# plan\n\n### T06 Questions: Lane, new (docs/process/question-lists/lane.md)\n\n1. **Is it asked for?**\n   - **Answer**: Yes.\n";
-    put(&root, "specs/open/features/9001-x/plan.md", list);
+    plan_files(&root.join("specs/open/features/9001-x"), list);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let asked = |section: Section| {
         checks(&root, &d, "n", &words(&["T06"]), false, &env, section)

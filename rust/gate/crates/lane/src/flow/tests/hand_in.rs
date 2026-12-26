@@ -2,7 +2,7 @@
 // lists written by its own tree's tool. What an accepted one carries is `accepted.rs`'s. Each case is a walk of some 130 git starts or
 // more, so the questions one walk can answer are asked of one.
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 use l7r_records::features::task_view::with_notes;
 use l7r_records::gm_questions::{self, Level, New, Status};
@@ -215,8 +215,8 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     let list = "## A. At task start\n\n1. one\n";
     put(&w.tree, "docs/process/approach-checklist.md", list);
     let stub = l7r_gate_plan::plan::template::stubs("T02")[1].clone();
-    let plan = format!("# Plan - feature 900, the flow test's feature\n\n## T01 the flow's first task\n\nBuilt here: T02 - the same work, which it absorbed\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\n{stub}");
-    put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
+    let plan = format!("# Plan - feature 900, the flow test's feature\n\n### T01 the flow's first task\n\nBuilt here: T02 - the same work, which it absorbed\n\n### T01 Approach (checklist part A)\n\n1. **one** answered\n\n{stub}");
+    plan_files(&w.tree.join(SPEC), &plan);
     let said = w.hand_in();
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     let by_tick = "hand-in: refused by the tick - nothing committed";
@@ -235,7 +235,7 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     // the review recorded, but the host's Approach names no T02: refused still, for T02 alone
     l7r_records::features::testkit::review(
         &w.tree.join(SPEC),
-        reviewed(&plan, "CLEAR").to_string(),
+        reviewed(&whole_plan(&w.tree.join(SPEC)), "CLEAR").to_string(),
     );
     let unnamed = w.hand_in();
     assert_eq!(unnamed.code, 2, "{}\n{}", unnamed.stdout, unnamed.stderr);
@@ -243,10 +243,10 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     assert!(unnamed.stderr.contains(why), "{}", unnamed.stderr);
     // answered: it names T02, and is reviewed again
     let plan = plan.replace("**one** answered", "**one** answered, for T02 too");
-    put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
+    plan_files(&w.tree.join(SPEC), &plan);
     l7r_records::features::testkit::review(
         &w.tree.join(SPEC),
-        reviewed(&plan, "CLEAR").to_string(),
+        reviewed(&whole_plan(&w.tree.join(SPEC)), "CLEAR").to_string(),
     );
     handed(&w.hand_in());
     // its own line, unknown where no home is set, the hand-in standing all the same
@@ -502,12 +502,8 @@ fn another_feature_s_task_built_here_is_withdrawn_in_the_hand_in_s_commit() {
     let w = World::new("flow-also-elsewhere");
     let other = "specs/open/features/901-y";
     let plan = l7r_gate_plan::plan::template::stubs("T07")[1].clone();
-    put(
-        &w.root,
-        &format!("{other}/plan.md"),
-        &format!("# Plan\n\n{plan}"),
-    );
     l7r_gate_core::ci::fixtures::tasks(&w.root, other, &["T07 the same fault", "T08 another"]);
+    plan_files(&w.root.join(other), format!("# Plan\n\n{plan}"));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "another feature"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
@@ -564,7 +560,7 @@ fn a_measurement_takes_in_another_by_its_section_s_line_or_by_also() {
             "docs/records/measurements/2026-12-25/count/results.md",
             "the figures\n",
         );
-        put(&w.tree, &format!("{SPEC}/plan.md"), &plan);
+        plan_files(&w.tree.join(SPEC), &plan);
         // the feature's review was held, of a section since archived: it says nothing of these two
         let held = serde_json::json!({"feature": "900-flow", "tasks": {}, "blocks": {"T09": {"verdict": "CLEAR", "sha256": "0"}}});
         l7r_records::features::testkit::review(&w.tree.join(SPEC), held.to_string());

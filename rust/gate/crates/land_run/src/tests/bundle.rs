@@ -4,7 +4,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 
 use super::{fx, listed, tasks, NOTE};
 use crate::Reply;
@@ -31,13 +31,13 @@ fn started_as_one(root: &Path) {
     // the feature's three small tasks as `make task-add` filed them, their templates reviewed at the plan stage
     put(root, ".gitignore", ".tooling/\n");
     l7r_gate_core::ci::fixtures::tasks(root, HOME, &FILED);
-    put(root, "specs/open/features/449-x/plan.md", TEMPLATES);
+    plan_files(&root.join("specs/open/features/449-x"), TEMPLATES);
     put(
         root,
         "specs/open/features/449-x/request.md",
         "# the request\n\n> the GM's words\n",
     );
-    let whole = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(TEMPLATES.as_bytes()), "decisions": [], "verdict": "CLEAR"});
+    let whole = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(whole_plan(&root.join(HOME)).as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let staged = verdict(root, "plan.json", &whole);
     let recorded = plan(root, &["record", "449", &staged, "--as", "spec-fidelity"]);
     assert_eq!(recorded.code, 0, "{}", recorded.stderr);
@@ -63,7 +63,7 @@ fn a_three_task_bundle_starts_decides_and_lands_as_one() {
     let root = fx.root.clone();
     started_as_one(&root);
     // the builder's work: the three templates made one bundle section, and each task's file
-    put(&root, "specs/open/features/449-x/plan.md", BUNDLE);
+    plan_files(&root.join("specs/open/features/449-x"), BUNDLE);
     for (t, f) in [
         ("T1", "docs/one.md"),
         ("T2", "docs/two.md"),

@@ -8,7 +8,7 @@
 use super::super::template::stubs;
 use super::super::tick_gate;
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 
 // The recorded stub of a withdrawn task, removed, is owed by no later tick - in tasks.md or archived in tasks-done.md - while a task ticked
 // any other way, the words `Withdrawn: <why>` with no date among them, still answers for its removed block.
@@ -19,18 +19,20 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     // reviewed whole, T06's unfilled stub among its blocks
     let [_, stub, ..] = stubs("T06");
-    let template = PLAN_TASKS.replace("## T06 the wells\n\n- a well by the kitchen\n", &stub);
+    let template = PLAN_TASKS.replace("## T06 the wells\n\n- a well by the kitchen\n", &stub)
+        + "\n## T07 the docs\n\n- the docs\n";
     let dir = feature_at(&root, Some(&template), None, "375-x");
-    let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
+    let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n- [ ] T07 the docs\n";
     task_files(&dir, boxes);
-    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &template));
+    plan_files(&dir, &template);
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &whole_plan(&dir)));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
         0
     );
     // T06 withdrawn: its stub gone from the plan, its box ticked with the dated word
-    let at = template.find(&stub).unwrap();
-    std::fs::write(dir.join("plan.md"), &template[..at]).unwrap();
+    let left = template.replace(&stub, "");
+    plan_files(&dir, &left);
     let ask = |t: &str| tick_gate(&dir, &root, None, t);
     let line = "- [x] T06 the wells Withdrawn 2026-11-26: a duplicate of T05";
     let ticked = |l: &str| boxes.replace("- [ ] T06 the wells", l);
@@ -39,23 +41,23 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let (ok, why) = ask("T05");
     assert!(ok && why.contains("(removed) ### T06"), "{why}");
     // the reviewed plan in the history, as a feature's is: the removed blocks read as the stub's, and nothing is owed
-    std::fs::write(dir.join("plan.md"), &template).unwrap();
+    plan_files(&dir, &template);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "the plan as reviewed"]);
-    std::fs::write(dir.join("plan.md"), &template[..at]).unwrap();
+    plan_files(&dir, &left);
     assert_eq!(ask("T05"), (true, String::new()));
     // archived by the next tick, it still holds none
-    task_files(&dir, "# Tasks\n\n- [ ] T05 the bath\n");
+    task_files(&dir, "# Tasks\n\n- [ ] T05 the bath\n- [ ] T07 the docs\n");
     std::fs::write(dir.join("tasks-done.md"), format!("# done\n\n{line}\n")).unwrap();
     assert_eq!(ask("T05"), (true, String::new()));
     std::fs::remove_file(dir.join("tasks-done.md")).unwrap();
     // a live block under a heading that only names the withdrawn task, changed: still answered for, as any ticked task's is
     task_files(&dir, ticked(line));
-    let noted = format!("{}## Notes (T06)\n\n- why it went\n", &template[..at]);
-    std::fs::write(dir.join("plan.md"), noted).unwrap();
+    let noted = format!("{left}\n## Notes (T06)\n\n- why it went\n");
+    plan_files(&dir, noted);
     let (ok, why) = ask("T05");
     assert!(ok && why.contains("## Notes (T06)"), "{why}");
-    std::fs::write(dir.join("plan.md"), &template[..at]).unwrap();
+    plan_files(&dir, &left);
     // ...and a box closed BUILT INSIDE another task's section (`inside::built_inside_box`): the same exemption
     task_files(&dir, ticked("- [x] T06 the wells built inside T05"));
     assert_eq!(ask("T05"), (true, String::new()));
@@ -82,7 +84,7 @@ fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     let line = "- [x] T06 the wells Withdrawn 2026-11-26: a duplicate of T05";
     let boxes = format!("# Tasks\n\n- [ ] T05 the bath\n{line}\n");
     task_files(&dir, boxes);
-    let src = write_json(&root, "w.json", &current(&[], "CLEAR", PLAN_TASKS));
+    let src = write_json(&root, "w.json", &current(&[], "CLEAR", &whole_plan(&dir)));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
         0
@@ -92,7 +94,7 @@ fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "the plan as reviewed"]);
     let at = PLAN_TASKS.find("## T06 the wells").unwrap();
-    std::fs::write(dir.join("plan.md"), &PLAN_TASKS[..at]).unwrap();
+    plan_files(&dir, &PLAN_TASKS[..at]);
     let (ok, why) = tick_gate(&dir, &root, None, "T05");
     assert!(ok && why.contains("(removed) ## T06 the wells"), "{why}");
 }

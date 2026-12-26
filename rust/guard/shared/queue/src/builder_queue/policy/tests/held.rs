@@ -328,7 +328,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
         &clone.join("specs/open/features/9101-open/spec.md"),
         &format!("# A feature\n\n**Status**: Open\n\n{FAITHFUL}"),
     );
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T14 [touches: shared::tree] (462 T134) the walk reads the `<` and `>` of a test\n- [ ] T37 [touches: shared::tree] the nesting quote scan (tree/quoted.rs nested_spans)\n- [ ] T15 plain work naming no path\n");
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/9101-open"), "- [ ] T14 [touches: shared::tree] the walk reads the `<` and `>` of a test\n- [ ] T37 [touches: tree/quoted.rs] the nesting quote scan\n- [ ] T15 plain work naming no path\n");
     let at = |b: &str| {
         clone
             .join(".worktrees")
@@ -339,7 +339,7 @@ fn an_unlisted_task_naming_its_crate_by_a_rust_name_is_held_back() {
     l7r_text::builder_pool::write(&clone.join(".git"), &[tree(&at("b1"), "9101", &["T14"])])
         .unwrap();
     let all = names(&ranked(&clone, "").work);
-    // neither line names a repository path: only the crate behind their Rust names shows that T37 clashes with T14's tree
+    // neither task's `touches` names a repository path: only the crate behind their Rust names shows that T37 clashes with T14's tree
     assert!(!all.contains(&"9101 T37".to_owned()), "{all:?}");
     assert!(all.contains(&"9101 T15".to_owned()), "{all:?}");
 }

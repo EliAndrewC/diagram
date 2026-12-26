@@ -4,7 +4,7 @@
 use super::super::status::judged;
 use super::super::{tick_gate, tick_gate_in, Shared};
 use super::{current, feature_at, git, repo, run, write_json, PLAN_TASKS};
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 
 // Three asks through one [`Shared`] judge the plan once and answer as three asks alone; a [`Shared`] made after the plan changed judges it
 // again.
@@ -28,7 +28,7 @@ fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
         "- a well by the kitchen",
         "- a well by the kitchen, its depth measured",
     );
-    std::fs::write(dir.join("plan.md"), &wells).unwrap();
+    plan_files(&dir, &wells);
     let asked = ["T05", "T06", "T05"];
     let alone: Vec<(bool, String)> = asked
         .iter()
@@ -44,14 +44,13 @@ fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
         .collect();
     assert_eq!((judged() - before, &together), (1, &alone));
     // a block outside every task's section changed: the next landing's own judgment names it to T05, unasked
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         wells.replace(
             "Each tub by a door.",
             "Each tub by a door, a drain beside it.",
         ),
-    )
-    .unwrap();
+    );
     let (before, next) = (judged(), Shared::default());
     let (ok, why) = tick_gate_in(&dir, &root, None, "T05", Some(&next));
     assert!(ok && why.contains("preamble"), "{why}");

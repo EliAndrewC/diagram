@@ -1,8 +1,8 @@
 // Tests of `l7r-gate task-withdraw`: a filed task ticked `Withdrawn`, its unfilled plan stub removed, who and why in the event log;
 // every refusal together and nothing written while one stands.
 
-use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use l7r_gate_plan::plan::template::stubs;
 
 use super::{cli, cli_with, code_commits, names, naming, without_stub};
@@ -144,25 +144,23 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let before = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);
     assert_eq!(said.code, 2);
-    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in (9001-x/plan.md): it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x/tasks.md\n";
+    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in: it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x/tasks.md\n";
     assert_eq!(said.stderr, want);
     assert_eq!(
         std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap(),
         before
     );
     // an unfilled stub with more under the task's headings is filled in; a stub alone, reviewed, carries a verdict
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &format!("{}### T02 Notes\n\nmore\n", stub("T02", false)),
     );
     let more = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
     assert!(more
         .stderr
         .contains("T02's plan section has been filled in"));
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &stub("T02", false),
     );
     l7r_records::features::testkit::review(
@@ -269,9 +267,8 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
 fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let dir = repo("withdraw-own");
     let root = root_of(&dir);
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &stub("T02", false),
     );
     let held = l7r_text::builder_pool::Tree {
@@ -321,9 +318,8 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         git(&root, &["commit", "-qm", message]);
         git(&root, &["rev-parse", "HEAD"])
     };
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &stub("T02", false),
     );
     let first = build("scripts/c.py", "9001 T02 and a deadlock: built by hand");
@@ -362,7 +358,7 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
         (stub("T02", false), ruled, true),
         ("### T02 (why)\n\nfilled\n".to_owned(), "{}", true),
     ] {
-        put(&root, "specs/open/features/9001-x/plan.md", &plan);
+        plan_files(&root.join("specs/open/features/9001-x"), &plan);
         l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), review);
         let one = read("9001").remove(0);
         assert_eq!((one.task.as_str(), one.decided), ("T02", decided));
@@ -372,6 +368,8 @@ fn a_task_whose_commit_staging_holds_closes_as_built_from_its_own_tree_alone() {
     let raised = super::built(&root, "9001", &t02, WHY).unwrap_err();
     assert!(raised.contains("Traceback"), "{raised}");
     l7r_records::features::testkit::review(&root.join("specs/open/features/9001-x"), "{}");
+    plan_files(&root.join("specs/open/features/9001-x"), "");
+    // the stub as a plan from before the task was a file holds it
     put(
         &root,
         "specs/open/features/9001-x/plan.md",
@@ -400,9 +398,8 @@ fn a_moved_task_s_commits_under_its_old_ids_are_its_own() {
         "8001 T622\t8002 T5\t2026-12-17\n8002 T5\t9001 T02\t2026-12-18\nS7\t9001 T01\t2026-12-18\n";
     assert!(l7r_records::features::moved::parse(map).is_ok());
     put(&root, l7r_records::features::moved::MAP, map);
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         "### T02 (why)\n\nfilled\n",
     );
     let build = |file: &str, message: &str| {
@@ -506,7 +503,7 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     let gm = "- [ ] GM review (make gm-reviewed F=9001)\n";
     let tasks = format!("# Tasks\n\n- [ ] T01 one\n- [x] T02 two\n{gm}");
     task_files(&root.join("specs/open/features/9001-x"), &tasks);
-    put(&root, "specs/open/features/9001-x/plan.md", "# Plan\n");
+    plan_files(&root.join("specs/open/features/9001-x"), "# Plan\n");
     assert!(super::last_boxes(&root, "9001", &words(&["T01"])));
     let refused = super::cli(&words(&["9001", "T01"]), &root, "a duplicate of T02");
     assert_eq!(refused.code, 2);
@@ -517,10 +514,10 @@ fn the_last_open_boxes_are_told_from_the_rest() {
     );
 }
 
-// In a plan rolled over into `plan/` parts, an unfilled stub in a part is removed from the part, and a filled section in a part
-// refuses the withdrawal as one in plan.md does.
+// In a plan rolled over into `plan/` parts, an unfilled stub in a part is removed from the part, and a filled section in the
+// task's own file refuses the withdrawal.
 #[test]
-fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there_refuses() {
+fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_refuses() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
     let dir = repo("withdraw-parts");
     let root = root_of(&dir);
@@ -531,6 +528,11 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_there
         &format!("{tasks}- [ ] T10 a duplicate\n- [ ] T11 worked\n"),
     );
     let plan = format!("# plan\n\n{MARK}\n- `plan/01-t10.md`\n{END}\n\n## T99 - the close\n");
+    // a task's filled section is in its own file; the stub stands as a plan from before the task was a file holds it
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
+        "## T11 (why)\n\nfilled in\n",
+    );
     put(&root, "specs/open/features/9001-x/plan.md", &plan);
     let part = format!(
         "<!-- Part 1 -->\n\n{}## T11 (why)\n\nfilled in\n",

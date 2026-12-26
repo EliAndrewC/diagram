@@ -4,7 +4,7 @@ use std::path::Path;
 use std::rc::Rc;
 use std::time::Duration;
 
-use l7r_gate_core::ci::fixtures::{git, put, scratch};
+use l7r_gate_core::ci::fixtures::{git, plan_files, put, scratch};
 use l7r_os::tempdir::TempDir;
 
 pub use crate::testkit::*;
@@ -521,11 +521,7 @@ fn a_landing_reads_its_own_escapes_and_logs_to_the_census() {
     let mut fx = fx("land-own-escapes");
     let d = fx.root.join("specs/open/features/449-x");
     // T1's own section written since the review: the tick asks it and no block outside it
-    put(
-        &d,
-        "plan.md",
-        "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n\n## T1 one\n\nT1's own section, written since its review.\n",
-    );
+    plan_files(&d, "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n\n## T1 one\n\nT1's own section, written since its review.\n");
     let pass = |fx: &Fx| {
         fx.land
             .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &super::Pass::Landing, None)

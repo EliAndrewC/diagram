@@ -1,8 +1,8 @@
 // `l7r-gate task-start`: the mark, the feature named, the start logged, a held feature refused, a phase task's old code held and any other
 // task's hold cleared.
 
-use l7r_gate_core::ci::fixtures::put;
 use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, put};
 
 use super::{cli, cli_with, task_block};
 use crate::tests::{env_of, held_repo, root_of};
@@ -252,9 +252,8 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
     let root = root_of(&dir);
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     // the mark that PERF=1 leaves: the checklist heading in the task's plan section
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &format!(
             "{}### T03 Performance checklist (prompts)\n",
             crate::tests::plan(&["T01", "T02", "T03"])
@@ -267,9 +266,8 @@ fn perf_1_s_checklist_and_another_active_feature_count_too() {
         "{}",
         said.stderr
     );
-    put(
-        &root,
-        "specs/open/features/9001-x/plan.md",
+    plan_files(
+        &root.join("specs/open/features/9001-x"),
         &crate::tests::plan(&["T01", "T02", "T03"]),
     );
     // a feature started in this clone, not set down since, holding one: named, of its own feature

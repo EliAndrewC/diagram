@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, plan_files, put};
 use serde_json::json;
 
 use super::{hand_in_refusal, refusal, started};
@@ -232,14 +232,16 @@ fn a_handed_in_task_is_read_by_its_own_done_commits_not_the_window() {
 fn a_tick_given_the_tree_s_changed_paths_reads_them_in_place_of_the_commits() {
     let (_dir, root) = started_before("wording-tick-changed");
     let d = root.join("specs/open/features/9001-x");
-    put(&root, "specs/open/features/9001-x/plan.md", SECTION);
+    plan_files(&root.join("specs/open/features/9001-x"), SECTION);
     commit_at(&root, "scripts/b.rs", "fn other() {}\n");
     let mut ask = crate::ask::ask(&root, &d, "T01", "n");
     let why = |ask: &crate::tick::Ask| crate::tick::refusal::refusal(ask, false, false).unwrap().0;
     let said = why(&ask);
     let off = said.contains("but scripts/b.rs changed in what runs");
     assert!(off, "{said}");
-    ask.changed = Some(vec!["specs/open/features/9001-x/plan.md".to_owned()]);
+    ask.changed = Some(vec![
+        "specs/open/features/9001-x/tasks/F9001.T01.md".to_owned()
+    ]);
     let said = why(&ask);
     assert!(!said.contains("changed in what runs"), "{said}");
 }

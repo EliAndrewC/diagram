@@ -1,8 +1,12 @@
-// Check 14: an open task on a line of `tasks.md`. Every reader leaves such a line out (`l7r_records::features::tasks::listed_in`), so the task
-// would be work nobody knows is open.
+// Check 14: an open task on a line of `tasks.md`, or its section in `plan.md` or a part of it. Every reader leaves both out
+// (`tasks::listed_in` and `task_view::apart` of `l7r_records::features`), so the task would be work nobody knows is open, and the section
+// words that no builder and no review is shown.
 // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
 
 use std::path::Path;
+
+use l7r_records::features::archive::plan_parts;
+use l7r_records::features::task_view;
 
 use super::read;
 
@@ -18,7 +22,24 @@ pub(super) fn check_open_lines(spec_dir: &Path) -> Vec<String> {
             n + 1
         ))
     });
-    open.collect()
+    open.chain(open_sections(spec_dir)).collect()
+}
+
+// The sections of the open tasks of `spec_dir` that stand in its plan's own files, a finding each.
+fn open_sections(spec_dir: &Path) -> Vec<String> {
+    let tasks = task_view::of_dir(spec_dir);
+    let mut out = Vec::new();
+    for file in plan_parts::files(spec_dir) {
+        let text = read(&file);
+        for (id, (at, _)) in task_view::sections_of(&text, &tasks) {
+            out.push(format!(
+                "{}:{}: the plan section of {id}, an open task, stands where no tool reads it - move it into the task's own file, under its header",
+                file.display(),
+                text[..at].matches('\n').count() + 1
+            ));
+        }
+    }
+    out
 }
 
 #[cfg(test)]

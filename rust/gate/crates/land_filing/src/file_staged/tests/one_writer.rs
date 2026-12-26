@@ -6,18 +6,18 @@ use l7r_records::features::archive::MD_BOUND;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{the_draft_stands, with_a_foreign_draft, with_tasks, HOME, SPEC_MD};
+use super::{the_draft_stands, with_a_foreign_draft, HOME, SPEC_MD};
 
 const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
-// A finished T01 section and the open sections of `ids`, each about 2,500 bytes, after a plan's head.
+// A finished T01 section and the sections of `ids`, tasks with no file of their own, each about 2,500 bytes, after a plan's head.
 fn plan_of(ids: std::ops::RangeInclusive<usize>) -> String {
     std::iter::once("# Plan\n\n### T01 (a finished section)\n\nDone.\n\n".to_owned())
         .chain(ids.map(|n| {
             format!(
-                "### T{n:02} (an open section)\n\n{}\n",
-                "An open section's line, its task not yet built.\n".repeat(48)
+                "### T{n:02} (a section)\n\n{}\n",
+                "A section's line, its task no file of its own.\n".repeat(48)
             )
         }))
         .collect()
@@ -41,22 +41,21 @@ fn at(w: &super::World, rev: &str, path: &str) -> String {
 #[test]
 fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_its_own() {
     let w = with_a_foreign_draft("file-staged-one-writer");
-    // T01 ticked on a line, the open ones each a file
+    // T01 ticked on a line
     put(&w.root, TASKS_MD, "- [x] T01 done\n");
-    with_tasks(&w.root, 2..=10);
-    put(&w.root, PLAN_MD, &plan_of(2..=4));
+    put(&w.root, PLAN_MD, &plan_of(32..=34));
     git(&w.root, &["add", "--", HOME]);
     git(&w.root, &["reset", "-q", "--", SPEC_MD]);
     git(&w.root, &["commit", "-qm", "the plan"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     // a hand-in moves staging meanwhile, so the filing replays
     w.hand_in(&[("docs/a-hand-in.md", "a hand-in's own file\n")]);
-    let whole = plan_of(2..=10);
+    let whole = plan_of(32..=40);
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
     put(&w.root, PLAN_MD, &whole);
     let said = file(
         &w.root,
-        "451 T05-T10's sections",
+        "451 T35-T40's sections",
         &[PLAN_MD.to_owned()],
         None,
     );

@@ -2,6 +2,7 @@
 // Decisions list owed - and what each kind of builder still owes when it hands in.
 
 use super::*;
+use l7r_gate_core::ci::fixtures::plan_files;
 
 // A landing's fixture (`fx`: its tools stubbed, its in-process asks faked) with a pool tree off its clone held by 449 T1, the
 // landing re-rooted at that tree, as [`super::super::first_pass`] roots it.
@@ -164,9 +165,8 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
 fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {
     let (fx, tree) = at_hand_in(tag);
     let stub = l7r_gate_plan::plan::template::stubs("T1")[1].clone();
-    put(
-        &tree,
-        "specs/open/features/449-x/plan.md",
+    plan_files(
+        &tree.join("specs/open/features/449-x"),
         &format!("# Plan\n\n{stub}"),
     );
     put(

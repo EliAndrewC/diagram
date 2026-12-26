@@ -1,4 +1,4 @@
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use serde_json::{json, Value};
 
 use super::super::super::history::History;
@@ -63,7 +63,7 @@ fn each_tree_reads_the_verdict_on_the_text_it_holds() {
     let owed = || delta_keys(&dir, &History::new(&dir.join("plan.md"), "HEAD"));
     assert_eq!(owed(), ["## Shared"]);
     let cut = PLAN.replace("## D4 - another\n\ny\n\n", "");
-    std::fs::write(dir.join("plan.md"), cut).unwrap();
+    plan_files(&dir, cut);
     assert_eq!(owed(), ["(removed) ## D4 - another", "## Shared"]);
 }
 

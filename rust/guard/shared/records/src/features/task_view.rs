@@ -1,6 +1,6 @@
 // A FEATURE'S TASK FILES AS LISTS WOULD HOLD THEM: each `tasks/F498.T06.md` as a box line, and its text as the section of a `plan.md`. The readers of a feature's whole tasks (`tasks::open_text`, `done_text`, `TextsAt`) and of its whole plan
 // (`plan_parts::full`) add these after the lists' own: an open task's line in a `tasks.md` is
-// read by nothing (`tasks::listed_in`).
+// read by nothing (`tasks::listed_in`), nor is its section in a `plan.md` ([`apart`]).
 //
 // FOR READING ALONE: nothing here writes a line or a section back. A writer changes the file itself ([`Listed::path`]), as [`close`] does,
 // or makes a new one ([`open_new`]).
@@ -142,13 +142,13 @@ pub fn adds_to(name: &str) -> bool {
 }
 
 // The text `text` of a feature's file `name` with what its open task files `files` add to it: their lines to `tasks.md`, whose own
-// open task lines are left out, their sections to `plan.md`, nothing to any other. For a reader that asks for a feature's files by name; a rolled-over text's parts are read
+// open task lines are left out, their sections to `plan.md`, whose own sections of them are left out ([`apart`]), nothing to any other. For a reader that asks for a feature's files by name; a rolled-over text's parts are read
 // after, in their place.
 #[must_use]
 pub fn added(name: &str, text: String, files: &[Listed]) -> String {
     match name {
         OPEN => joined(&listed_in(&text), &lines(files, true)),
-        PLAN => with_sections(text, files, true),
+        PLAN => with_sections(apart(&text, files), files, true),
         _ => text,
     }
 }
@@ -549,5 +549,7 @@ pub fn with_sections(plan: String, files: &[Listed], open: bool) -> String {
     out
 }
 
+mod apart;
+pub use apart::{apart, apart_from, place_apart, sections_of};
 #[cfg(test)]
 mod tests;

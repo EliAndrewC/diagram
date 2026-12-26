@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use l7r_os::tempdir::TempDir;
 
 use super::super::super::tests::root;
@@ -18,7 +18,7 @@ fn asked(dir: &Path, line: &str, plan: &str, host: Option<&str>) -> Option<Strin
     let dir = &dir.join("specs/open/features/999-x");
     std::fs::create_dir_all(dir).unwrap();
     task_files(dir, &format!("# Tasks\n\n{line}\n"));
-    std::fs::write(dir.join("plan.md"), format!("# Plan\n{plan}")).unwrap();
+    plan_files(&dir, format!("# Plan\n{plan}"));
     change_refusal(at, dir, "T07", host)
 }
 

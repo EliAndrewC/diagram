@@ -53,10 +53,21 @@ pub fn section_places(plan: &str, task: &str) -> Vec<(usize, usize)> {
     places
 }
 
-// [`ordered_sections`] as byte spans: a mentioned task's one heading, or each of a task's own headings not inside another.
-fn section_spans(plan: &str) -> Vec<(String, Vec<(usize, usize)>)> {
-    let heads: Vec<(usize, usize, &str)> = HEAD
-        .captures_iter(plan)
+// Each heading that is one task's or a bundle's own, in document order: the ids it opens with, and its section's bytes, to the next heading at
+// its level or above. A heading that only mentions a task is none.
+#[must_use]
+pub fn led_spans(plan: &str) -> Vec<(Vec<&str>, (usize, usize))> {
+    let heads = heads(plan);
+    let own = heads.iter().enumerate().map(|(i, (at, _, title))| {
+        let ids = leading_tasks(title.trim());
+        (ids, (*at, end_of(&heads, i, plan)))
+    });
+    own.filter(|(ids, _)| !ids.is_empty()).collect()
+}
+
+// Every heading of `plan`: where it starts, its level and its title.
+fn heads(plan: &str) -> Vec<(usize, usize, &str)> {
+    HEAD.captures_iter(plan)
         .map_while(Result::ok)
         .map(|c| {
             let at = c.get(0).map_or(0, |g| g.start());
@@ -66,19 +77,29 @@ fn section_spans(plan: &str) -> Vec<(String, Vec<(usize, usize)>)> {
                 c.get(2).map_or("", |g| g.as_str()),
             )
         })
-        .collect();
+        .collect()
+}
+
+// Where the section of heading `i` of `heads` ends in `plan`: at the next heading at its level or above.
+fn end_of(heads: &[(usize, usize, &str)], i: usize, plan: &str) -> usize {
+    heads[i + 1..]
+        .iter()
+        .find(|(_, level, _)| *level <= heads[i].1)
+        .map_or(plan.len(), |(at, ..)| *at)
+}
+
+// [`ordered_sections`] as byte spans: a mentioned task's one heading, or each of a task's own headings not inside another.
+fn section_spans(plan: &str) -> Vec<(String, Vec<(usize, usize)>)> {
+    let heads = heads(plan);
     let mut own: Vec<(String, Vec<(usize, usize)>)> = Vec::new();
     let mut mentioned: Vec<(String, Vec<(usize, usize)>)> = Vec::new();
-    for (i, (at, level, title)) in heads.iter().enumerate() {
+    for (i, (at, _, title)) in heads.iter().enumerate() {
         let ids: Vec<&str> = TASK_ID
             .find_iter(title)
             .map_while(Result::ok)
             .map(|m| m.as_str())
             .collect();
-        let end = heads[i + 1..]
-            .iter()
-            .find(|(_, lv, _)| lv <= level)
-            .map_or(plan.len(), |(a, ..)| *a);
+        let end = end_of(&heads, i, plan);
         let own_of = leading_tasks(title.trim());
         for t in ids {
             if own_of.contains(&t) {

@@ -13,7 +13,6 @@
 // 2. The clone's own changes are committed on its HEAD as `MSG`, refused with none given. They are:
 //    - changes to the files the coordinator keeps by hand (`l7r_paths::coordinator` lists them: a feature's `tasks.md`, `request.md` and
 //      a standalone task's file, the reviewer notes, the review ledger and a few more), and a new one of them under `docs/` (`new_kept`);
-//    - a plan.md whose only change is the sections `make task-add` wrote beside the boxes filed (`sections`);
 //    - a feature's `report.md` and the `report/` parts it links, new or tracked (`report_path`);
 //    - a file of rulings whose only change is done rows appended (`done_rows`);
 //    - the tick's staged archive writes;
@@ -754,7 +753,6 @@ pub mod register;
 mod replay;
 mod rolled;
 mod scale;
-mod sections;
 mod settled;
 mod steps;
 mod stopped;

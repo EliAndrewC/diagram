@@ -26,9 +26,9 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     let w = World::new("flow-filing-rolled");
     let c = &w.coordinator;
     let d = c.join(SPEC);
-    // a plan within the bar that the stub's room carries past it
+    // a plan within the bar that a stub's room carries past it, its sections of tasks with no open file
     let mut plan = "# Plan - feature 900\n\n## Task sections\n\n".to_owned();
-    for n in 1..=8 {
+    for n in 11..=18 {
         write!(
             plan,
             "### T{n} (a finding)\n\n- **Approach**: {}\n\n",
@@ -40,14 +40,14 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     put(c, &format!("{SPEC}/plan.md"), &plan);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "900: its plan"]);
-    // the filing: the roll-over (staged by it), then its box and stub
+    // the filing: the roll-over (staged by it), then its file, the stub in it
     let parts = plan_parts::write_room(&d, 3_000).unwrap();
     assert!(!parts.is_empty());
     let rolled = std::fs::read_to_string(d.join("plan.md")).unwrap();
     let mut moved = vec![Moved {
         path: d.join("plan.md"),
         before: Some(plan),
-        after: Some(rolled.clone()),
+        after: Some(rolled),
     }];
     for p in &parts {
         moved.push(Moved {
@@ -56,18 +56,11 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
             after: Some(std::fs::read_to_string(d.join(p)).unwrap()),
         });
     }
-    let mut change = |name: &str, before: String, after: String| {
-        put(c, &format!("{SPEC}/{name}"), &after);
-        moved.push(Moved {
-            path: d.join(name),
-            before: Some(before),
-            after: Some(after),
-        });
-    };
-    let stubbed = format!("{rolled}{STUB}");
-    change("plan.md", rolled, stubbed);
     l7r_gate_core::ci::fixtures::tasks(c, SPEC, &["T09 a finding"]);
-    let own = c.join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T09"));
+    let file = l7r_gate_core::ci::fixtures::task_file(SPEC, "T09");
+    let own = c.join(&file);
+    let filed = std::fs::read_to_string(&own).unwrap();
+    std::fs::write(&own, format!("{filed}\n{STUB}")).unwrap();
     moved.push(Moved {
         before: None,
         after: Some(std::fs::read_to_string(&own).unwrap()),
@@ -89,7 +82,7 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let tip = w.tip(STAGING);
-    let filed = git(&w.root, &["show", &format!("{tip}:{SPEC}/plan.md")]);
+    let filed = git(&w.root, &["show", &format!("{tip}:{file}")]);
     assert!(filed.contains("### T09 (<why: the finding>)"), "{filed}");
 }
 

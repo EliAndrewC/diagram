@@ -2,7 +2,7 @@
 // on nothing. It is left out of every bundle `make plan-delta` writes, and the arbiter's accept or process-fault on its round records no
 // verdict for it: it owes its first review once written, whatever was recorded before.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -104,7 +104,7 @@ fn blank_until_written(perf: bool) {
     assert!(!bundled(&root).contains("T07"));
     // its text first differs from the template: it is written, and owed
     let written = with_stub(perf).replace(FILLED, "the tub by the door");
-    std::fs::write(dir.join("plan.md"), &written).unwrap();
+    plan_files(&dir, &written);
     fresh_bundles(&root);
     let got = run(&root, &["delta", "375"]);
     assert!(got.stdout.contains("-blocks-T05-T07-"), "{}", got.stdout);
@@ -171,11 +171,7 @@ fn a_process_fault_on_a_stub_s_round_records_no_verdict_and_the_filled_section_o
         .collect();
     let old = json!({"blocks": stub_clear, "tasks": {"T07": {"section_sha256": digest(section.as_bytes()), "verdict": "CLEAR"}}});
     l7r_records::features::testkit::review(&dir, old.to_string());
-    std::fs::write(
-        dir.join("plan.md"),
-        plan.replace(FILLED, "the tub by the door"),
-    )
-    .unwrap();
+    plan_files(&dir, plan.replace(FILLED, "the tub by the door"));
     let got = run(&root, &["delta", "375"]);
     assert!(got.stdout.contains("-blocks-T05-T07-"), "{}", got.stdout);
     assert!(bundled(&root).contains("the tub by the door"));

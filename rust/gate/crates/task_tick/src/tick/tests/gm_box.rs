@@ -1,6 +1,6 @@
 // The last task's tick ticks the GM's review box where his review is owed nothing and the close check passes.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -23,12 +23,12 @@ fn the_last_tick_ticks_the_gm_box_where_no_row_waits_and_the_close_check_passes(
     let open = format!("- [x] T01 a\n- [ ] T02 b\n{gm}");
     let tasks = |d: &Path| std::fs::read_to_string(d.join("tasks.md")).unwrap();
     // each case from the same feature: its plan whole again and nothing archived (a tick moves T02's section and box)
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let plan = whole_plan(&d);
     let reset = |text: &str| {
-        std::fs::write(d.join("plan.md"), &plan).unwrap();
         let _ = std::fs::remove_file(d.join("plan-done.md"));
         let _ = std::fs::remove_file(d.join("tasks-done.md"));
         task_files(&d, text);
+        plan_files(&d, &plan);
     };
     // the close check owed (no report.md): T02 ticks, the box stays open and the tick says what it owes
     reset(&open);

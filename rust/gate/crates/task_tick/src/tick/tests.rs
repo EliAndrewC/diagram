@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::task_files;
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::{git, put};
+use l7r_gate_core::ci::fixtures::{git, plan_files, put, whole_plan};
 
 use super::{checks, cli, cli_with, repo_root, spec_dir, tick, Checked, Section};
 use crate::ask::ask;
@@ -197,7 +197,7 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     task_files(&d, "- [x] T01 a\n- [ ] T02 b\n");
     put(&d, "report.md", "# r\n");
     assert_eq!(first(&["T02"])[0].refusal, "");
-    let plan = std::fs::read_to_string(d.join("plan.md")).unwrap();
+    let plan = whole_plan(&d);
     let closed = tick(&ask(&root, &d, "T02", "n"), false, false);
     assert_eq!(closed.code, 0, "{}", closed.stderr);
     assert!(closed.stdout.contains("0 task(s) still open"));
@@ -214,8 +214,8 @@ fn the_last_tick_closes_only_past_the_closing_check_and_the_archive_is_recorded(
     let after = std::fs::read_to_string(d.join("plan.md")).unwrap();
     assert!(!after.contains("## T02"));
     // a closing check that cannot read its record raises (T02 reopened with its section back)
-    std::fs::write(d.join("plan.md"), &plan).unwrap();
     task_files(&d, "- [x] T01 a\n- [ ] T02 b\n");
+    plan_files(&d, &plan);
     put(&d, "measurements.json", "5");
     assert_eq!(tick(&ask(&root, &d, "T02", "n"), false, false).code, 1);
 }
@@ -225,10 +225,8 @@ fn a_finished_section_is_archived_at_the_tick() {
     let dir = held_repo("archive");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
-    // the plan reviewed CLEAR by the plan gate's own record, then T01's tick finishes its section
-    let text = std::fs::read_to_string(d.join("plan.md")).unwrap();
-    let files = l7r_records::features::task_view::of_dir(&d);
-    let text = l7r_records::features::task_view::with_sections(text, &files, true);
+    // the plan reviewed CLEAR by the plan gate's own record, then T01's tick archives the finished section of T09; T01's own goes with its file
+    let text = whole_plan(&d);
     let verdict = serde_json::json!({"plan_sha256": l7r_base::sha256::hex(text.as_bytes()), "decisions": [], "verdict": "CLEAR"});
     let file = dir.join("verdict.json");
     std::fs::write(&file, verdict.to_string()).unwrap();
@@ -250,7 +248,7 @@ fn a_finished_section_is_archived_at_the_tick() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(
         said.stdout
-            .ends_with("tick: archived the plan sections of T01, T09 to plan-done.md\n"),
+            .ends_with("tick: archived the plan sections of T09 to plan-done.md\n"),
         "{}",
         said.stdout
     );
@@ -497,7 +495,7 @@ fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
     let d = root.join("specs/open/features/9001-x");
     let tasks = "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n";
     task_files(&root.join("specs/open/features/9001-x"), tasks);
-    put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
+    plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
     let list = "## A. the approach\n\n1. one\n\n## B. when it resists\n\n1. two\n";
     put(&root, "docs/process/approach-checklist.md", list);
     crate::tests::at_tier(&root, "develop-to-main");
@@ -522,7 +520,7 @@ fn a_part_a_trigger_owes_holds_the_tick_past_the_builder_s_review_tier() {
         ticked.stderr
     );
     let answered = "# plan\n\n### T05 part B (2026-10-17T21:45Z)\n\n1. the law\n";
-    put(&root, "specs/open/features/9001-x/plan.md", answered);
+    plan_files(&root.join("specs/open/features/9001-x"), answered);
     assert_eq!(asked(Section::Owed), "");
 }
 
@@ -535,7 +533,7 @@ fn a_section_owed_later_puts_off_only_the_plan_gate_and_the_approach_ask() {
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let stub = l7r_gate_plan::plan::template::stubs("T05")[1].clone();
-    put(&root, "specs/open/features/9001-x/plan.md", &stub);
+    plan_files(&root.join("specs/open/features/9001-x"), &stub);
     task_files(
         &root.join("specs/open/features/9001-x"),
         "- [ ] T05 a build half\n- [ ] T06 left open\n",
@@ -583,7 +581,7 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
         &root.join("specs/open/features/9001-x"),
         "- [ ] T05 a task of a Decisions list\n- [ ] T06 left open\n",
     );
-    put(&root, "specs/open/features/9001-x/plan.md", "# plan\n");
+    plan_files(&root.join("specs/open/features/9001-x"), "# plan\n");
     let env = env_of(&[("L7R_GATE_TREE", &root.to_string_lossy())]);
     let asked = || {
         checks(&root, &d, "n", &words(&["T05"]), false, &env, Section::Owed)

@@ -1,6 +1,6 @@
 // The active task, a check's wait, the archive and the push.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files, whole_plan};
 use std::path::Path;
 
 use serde_json::json;
@@ -30,6 +30,7 @@ fn a_check_waits_for_its_task_s_decisions() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     task_files(&dir, "- [x] T04 done\n- [ ] T05 the bath\n- [ ] T07 docs\n");
+    plan_files(&dir, PLAN_TASKS);
     assert_eq!(decision_refusal(&root), "");
     assert_eq!(active_task(&root), (None, String::new()));
     activate(&root);
@@ -45,21 +46,17 @@ fn a_check_waits_for_its_task_s_decisions() {
         .contains("T05: its plan section carries no current CLEAR verdict - run `make decide F="));
     record(
         &dir,
-        &current(&[within()], "CLEAR", PLAN_TASKS),
+        &current(&[within()], "CLEAR", &whole_plan(&dir)),
         "spec-fidelity",
         None,
     )
     .unwrap();
     assert_eq!(decision_refusal(&root), "");
-    std::fs::write(
-        dir.join("plan.md"),
-        PLAN_TASKS.replace("10 x 8 ft", "12 x 9 ft"),
-    )
-    .unwrap();
+    plan_files(&dir, PLAN_TASKS.replace("10 x 8 ft", "12 x 9 ft"));
     assert!(decision_refusal(&root).contains("T05: its plan section"));
-    std::fs::write(dir.join("plan.md"), PLAN_TASKS).unwrap();
+    plan_files(&dir, PLAN_TASKS);
     std::fs::remove_file(l7r_records::features::review_record::path(&dir)).unwrap();
-    let sha = digest(task_sections(PLAN_TASKS)["T05"].as_bytes());
+    let sha = digest(task_sections(&whole_plan(&dir))["T05"].as_bytes());
     record_task(
         &dir,
         "T05",
@@ -78,7 +75,7 @@ fn a_check_waits_for_its_task_s_decisions() {
     assert!(decision_refusal(&root).contains("no section for this task"));
     record(
         &dir,
-        &current(&[within()], "CLEAR", PLAN_TASKS),
+        &current(&[within()], "CLEAR", &whole_plan(&dir)),
         "spec-fidelity",
         None,
     )
@@ -95,6 +92,7 @@ fn a_mark_naming_a_ticked_task_falls_back_to_the_first_open_task() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     task_files(&dir, "- [x] T04 done\n- [ ] T05 the bath\n- [ ] T07 docs\n");
+    plan_files(&dir, PLAN_TASKS);
     activate(&root);
     for (mark, want) in [("T07", "T07"), ("T04", "T05"), ("T99", "T05")] {
         std::fs::write(
@@ -198,7 +196,14 @@ fn ticked_feature(plan: &str, tasks: &str) -> l7r_os::tempdir::Held<std::path::P
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, tasks);
-    record(&dir, &current(&[], "CLEAR", plan), "spec-fidelity", None).unwrap();
+    plan_files(&dir, &plan);
+    record(
+        &dir,
+        &current(&[], "CLEAR", &whole_plan(&dir)),
+        "spec-fidelity",
+        None,
+    )
+    .unwrap();
     root.hold(dir)
 }
 
@@ -206,8 +211,11 @@ fn ticked_feature(plan: &str, tasks: &str) -> l7r_os::tempdir::Held<std::path::P
 fn the_archive_moves_ticked_cleared_sections_byte_for_byte() {
     let dir = ticked_feature(PLAN_TASKS, "- [x] T05 the bath\n- [ ] T06 the wells\n");
     assert_eq!(archive(&dir, Some("2026-01-01")), ["T05"]);
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
-    assert!(plan.contains("<!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-01-01 (feature 375 FR-044) -->\n## T06"));
+    let plan = whole_plan(&dir);
+    assert!(plan.contains(
+        "<!-- plan-archive: T05 to T05 moved to plan-done.md, 2026-01-01 (feature 375 FR-044) -->"
+    ));
+    assert!(plan.contains("\n\n## T06"));
     let done = std::fs::read_to_string(dir.join("plan-done.md")).unwrap();
     assert!(
         done.starts_with("# 375-x - the plan's finished sections")
@@ -231,10 +239,25 @@ fn a_marker_written_beside_a_run_of_markers_takes_them_into_one_line() {
         mark("T02", "T03", "2026-01-01"),
         mark("T04", "T04", "2026-01-02")
     );
-    let dir = ticked_feature(&plan, "- [ ] T01 open\n- [x] T05 w\n");
+    let dir = ticked_feature(&plan, "- [x] T05 w\n");
     assert_eq!(archive(&dir, Some("2026-01-03")), ["T05"]);
-    let after = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let after = whole_plan(&dir);
     assert_eq!(after, format!("{head}{}", mark("T02", "T05", "2026-01-03")));
+}
+
+// Would catch a plan.md that cannot be written archived again at every pass, its section found there each time, until the stack is gone.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+#[test]
+fn a_plan_that_cannot_be_written_keeps_its_sections() {
+    let dir = ticked_feature("# p\n\n## T01 a\n\nx\n", "- [x] T01 a\n");
+    let plan = dir.join("plan.md");
+    let was = std::fs::metadata(&plan).unwrap().permissions();
+    let mut held = was.clone();
+    held.set_readonly(true);
+    std::fs::set_permissions(&plan, held).unwrap();
+    assert!(archive(&dir, None).is_empty());
+    std::fs::set_permissions(&plan, was).unwrap();
+    assert!(whole_plan(&dir).contains("## T01 a") && !dir.join("plan-done.md").exists());
 }
 
 #[test]
@@ -242,9 +265,7 @@ fn a_run_of_sections_leaves_one_line_and_a_second_archive_appends() {
     let plan = "# p\n\n## T01 a\n\nx\n\n## T02 b\n\ny\n\n## T03 c\n\nz\n";
     let dir = ticked_feature(plan, "- [x] T01 a\n- [x] T02 b\n- [ ] T03 c\n");
     assert_eq!(archive(&dir, Some("2026-01-01")), ["T01", "T02"]);
-    assert!(std::fs::read_to_string(dir.join("plan.md"))
-        .unwrap()
-        .contains("T01 to T02 moved"));
+    assert!(whole_plan(&dir).contains("T01 to T02 moved"));
     task_files(&dir, "- [x] T01 a\n- [x] T02 b\n- [x] T03 c\n");
     assert_eq!(archive(&dir, Some("2026-01-02")), ["T03"]);
     let done = std::fs::read_to_string(dir.join("plan-done.md")).unwrap();
@@ -257,7 +278,7 @@ fn a_section_joined_from_two_places_is_moved_piece_by_piece() {
     let plan = "# p\n\n### T01 Approach\n\nfirst\n\n<!-- between -->\n\n## Other\n\nkept\n\n### T01 Decisions\n\nsecond\n";
     let dir = ticked_feature(plan, "- [x] T01 a\n");
     assert_eq!(archive(&dir, Some("2026-01-01")), ["T01"]);
-    let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let text = whole_plan(&dir);
     assert!(text.contains("## Other") && !text.contains("first") && !text.contains("second"));
     assert_eq!(text.matches("plan-archive:").count(), 2);
 }
@@ -275,8 +296,9 @@ fn a_ticked_section_moves_whatever_its_review() {
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     task_files(&dir, "- [x] T05 x\n- [ ] T06 y\n");
+    plan_files(&dir, PLAN_TASKS);
     assert_eq!(archive(&dir, None), ["T05"]);
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = whole_plan(&dir);
     assert!(plan.contains("## T06") && !plan.contains("## T05"));
 }
 
@@ -311,9 +333,10 @@ fn reviewed(tasks: &str, plan: &str) -> l7r_os::tempdir::Held<std::path::PathBuf
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "999-x");
     task_files(&dir, tasks);
+    plan_files(&dir, &plan);
     record(
         &dir,
-        &current(&[within()], "CLEAR", plan),
+        &current(&[within()], "CLEAR", &whole_plan(&dir)),
         "spec-fidelity",
         None,
     )
@@ -328,7 +351,7 @@ fn the_archive_moves_only_finished_clear_sections_and_owes_nothing() {
     let dir = reviewed("- [x] T01 the sty\n- [ ] T02 the well\n", BLOCKS);
     let sec = task_sections(BLOCKS)["T01"].clone();
     assert_eq!(archive(&dir, Some("2026-10-13")), ["T01"]);
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = whole_plan(&dir);
     assert!(
         !plan.contains(&sec)
             && plan.contains("<!-- plan-archive: T01 to T01 moved to plan-done.md, 2026-10-13")
@@ -339,9 +362,7 @@ fn the_archive_moves_only_finished_clear_sections_and_owes_nothing() {
     assert_eq!(owed(&dir), None);
     task_files(&dir, "- [x] T01 the sty\n- [x] T02 the well\n");
     assert_eq!(archive(&dir, None), ["T02"]);
-    assert!(!std::fs::read_to_string(dir.join("plan.md"))
-        .unwrap()
-        .contains("Wave 2"));
+    assert!(!whole_plan(&dir).contains("Wave 2"));
     assert_eq!(owed(&dir), None);
 }
 
@@ -349,11 +370,10 @@ fn the_archive_moves_only_finished_clear_sections_and_owes_nothing() {
 fn a_finished_section_a_typo_from_its_reviewed_text_is_archived() {
     let dir = reviewed("- [x] T01 the sty\n- [ ] T02 the well\n", BLOCKS);
     let sec = task_sections(BLOCKS)["T01"].clone();
-    std::fs::write(
-        dir.join("plan.md"),
+    plan_files(
+        &dir,
         BLOCKS.replace(&sec, &format!("{}\n\n\n", sec.trim_end_matches('\n'))),
-    )
-    .unwrap();
+    );
     git(
         dir.parent().unwrap().parent().unwrap(),
         &["commit", "-qam", "a blank line"],
@@ -368,7 +388,7 @@ fn a_task_whose_blocks_stand_in_two_places_is_archived_whole() {
     );
     let dir = reviewed("- [x] T01 the sty\n- [ ] T02 the well\n", &split);
     assert_eq!(archive(&dir, Some("2026-10-31")), ["T01", "T01"]);
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = whole_plan(&dir);
     assert!(
         !plan.to_lowercase().contains("the sty stands")
             && !plan.contains("the sty's door")
@@ -383,7 +403,7 @@ fn a_range_heading_and_its_tasks_own_blocks_are_archived_once_each() {
     let dir = reviewed("- [x] T01 the sty\n- [x] T02 the well\n", ranged);
     archive(&dir, Some("2026-11-08"));
     let done = std::fs::read_to_string(dir.join("plan-done.md")).unwrap();
-    let plan = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let plan = whole_plan(&dir);
     for heading in [
         "### T01-T02 - the yard",
         "### T02 Approach",
@@ -428,12 +448,12 @@ fn a_bundle_block_stays_while_any_task_it_lists_is_open() {
     let plan = "# p\n\n### T01 Approach\n\nfirst\n\n### T02 Approach\n\nsecond\n\n### T01, T02 part B (2026-01-01T00:00Z)\n\n1. shared\n";
     let dir = ticked_feature(plan, "- [x] T01 a\n- [ ] T02 b\n");
     assert_eq!(archive(&dir, Some("2026-01-01")), ["T01"]);
-    let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let text = whole_plan(&dir);
     let kept = text.contains("### T01, T02 part B") && text.contains("1. shared");
     assert!(!text.contains("first") && kept);
     task_files(&dir, "- [x] T01 a\n- [x] T02 b\n");
     assert_eq!(archive(&dir, Some("2026-01-02")), ["T02"]);
-    let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let text = whole_plan(&dir);
     assert!(!text.contains("part B") && !text.contains("second"));
 }
 
@@ -446,7 +466,14 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, "- [x] T01 a\n- [x] T02 b\n- [ ] T03 c\n");
-    record(&dir, &current(&[], "CLEAR", plan), "spec-fidelity", None).unwrap();
+    plan_files(&dir, &plan);
+    record(
+        &dir,
+        &current(&[], "CLEAR", &whole_plan(&dir)),
+        "spec-fidelity",
+        None,
+    )
+    .unwrap();
     let sha = digest(task_sections(plan)["T02"].as_bytes());
     record_task(
         &dir,
@@ -464,7 +491,7 @@ fn a_heading_that_names_a_ticked_task_leaves_none_of_its_own_section_behind() {
         json!(digest(b"the stub's text"));
     std::fs::write(&path, review.to_string()).unwrap();
     archive(&dir, Some("2026-11-27"));
-    let text = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let text = whole_plan(&dir);
     assert!(
         !text.contains("T02 Approach") && !text.contains("why\n") && text.contains("## T03 open")
     );

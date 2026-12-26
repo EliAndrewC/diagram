@@ -36,11 +36,6 @@ fn whole_in(series: &Series, tree: &Path, rev: &str, feature: &str) -> String {
     })
 }
 
-// Feature `feature`'s whole plan at `rev` ([`whole_in`]).
-fn whole_at(tree: &Path, rev: &str, feature: &str) -> String {
-    whole_in(&plan_parts::SERIES, tree, rev, feature)
-}
-
 // Feature `feature`'s tasks.md at `rev`, none where `rev` holds none.
 pub fn tasks_at(tree: &Path, rev: &str, feature: &str) -> Option<String> {
     let home = spec_dir::rel_at(tree, rev, feature);
@@ -55,21 +50,6 @@ pub fn only(tree: &Path, path: &str) -> bool {
         feature_in(s, path)
             .is_some_and(|f| whole_in(s, tree, "", f) == whole_in(s, tree, "HEAD", f))
     })
-}
-
-// Feature `feature`'s whole plan at HEAD, none where HEAD holds no plan.md of it. Compare it trimmed at its end, as [`super::sections`]
-// does.
-pub fn at_head(tree: &Path, feature: &str) -> Option<String> {
-    let (rc, _) = git(
-        tree,
-        &[
-            "cat-file",
-            "-e",
-            &format!("HEAD:{}/plan.md", spec_dir::rel_at(tree, "HEAD", feature)),
-        ],
-    )
-    .ok()?;
-    (rc == 0).then(|| whole_at(tree, "HEAD", feature))
 }
 
 // Each rolling file of `mine` (the paths the filing commits) past the md-size bar rolled over by its own tool and staged with its parts, so

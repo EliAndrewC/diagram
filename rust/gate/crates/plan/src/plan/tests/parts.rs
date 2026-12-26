@@ -1,7 +1,7 @@
 // A plan rolled over into `plan/` parts (`l7r_records::features::archive::plan_parts`) is read whole by `make plan-section`,
 // `make plan-delta`, `make decide` and the verdict's record, and the tick's archive takes a finished section from the part holding it.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::fmt::Write as _;
 
 use l7r_records::features::archive::plan_parts;
@@ -21,12 +21,13 @@ fn big() -> String {
     t
 }
 
-// Feature 375-x holding [`big`] reviewed CLEAR whole, its tasks `tasks`, then rolled over: (root, dir, the plan as it stood).
+// Feature 375-x holding [`big`] reviewed CLEAR whole, its tasks `tasks`, none of them open (an open one's section is in its file), then rolled over: (root, dir, the plan as it stood).
 fn rolled(tasks: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String) {
     let root = repo();
     let text = big();
     let dir = feature_at(&root, Some(&text), None, "375-x");
     task_files(&dir, tasks);
+    plan_files(&dir, &text);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &text));
     assert_eq!(
         run(&root, &["record", "375", &src, "--as", "spec-fidelity"]).code,
@@ -41,7 +42,7 @@ fn rolled(tasks: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf, String)
 // Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn a_rolled_over_plan_is_read_whole_by_its_readers() {
-    let (root, dir, text) = rolled("- [ ] T05 a\n- [ ] T16 b\n");
+    let (root, dir, text) = rolled("- [x] T05 a\n- [x] T16 b\n");
     assert_eq!(plan_parts::full(&dir), text);
     // the blocks moved, unchanged: nothing owed
     let delta = run(&root, &["delta", "375"]);
@@ -90,7 +91,7 @@ fn plan_split_rolls_a_plan_over_and_says_what_it_wrote() {
 // Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
 #[test]
 fn the_archive_takes_a_finished_section_from_the_part_holding_it() {
-    let (root, dir, _) = rolled("- [x] T05 a\n- [ ] T06 b\n");
+    let (root, dir, _) = rolled("- [x] T05 a\n");
     let said = run(&root, &["archive", "375"]).stdout;
     assert!(
         said.contains("1 task section(s) moved to 375-x/plan-done.md: T05"),

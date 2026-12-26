@@ -203,10 +203,13 @@ fn derivation_line(top: &str, state: &Value) -> String {
     } else {
         format!(" ({named}, which is not in the checkout)")
     };
+    // an open task's words are its file's alone, and no other task's stage is held
+    let own = l7r_records::features::task_view::file_of(&Path::new(top).join(&spec), task);
+    let own =
+        own.and_then(|(at, _)| Some(at.strip_prefix(top).ok()?.to_string_lossy().into_owned()));
+    let at = own.unwrap_or(spec);
     format!(
-        "Write it from its derivation - {task}'s block names no derivation in the checkout{missing}: look in its block in\n\
-{spec}/tasks.md and its section of {spec}/plan.md (a `derivation: <path>` line on the block is what\n\
-`make task-start` records for this message)"
+        "{at} has no `derivation: <path>` line whose file is in the checkout{missing}: read it to find the derivation."
     )
 }
 
@@ -416,22 +419,25 @@ pub(crate) fn judge(
         &event.input,
         session,
     );
+    // why the old code is held, the GM, 2026-10-30: "we are not trying to re-implement the same algorithms, because the old algorithms were
+    // computationally inefficient."
     let write_from = derivation_line(&top, &state);
     let (head, file) = match &hit {
         Hit::Read(file) => (
-            format!("BLOCKED: {file} is the old code of `{phase}`, and {feature} {task} rebuilds that stage from its derivation, not from today's code."),
+            format!("BLOCKED: {file} is the old code of `{phase}`. {feature} {task} rebuilds that stage: write it from its derivation, not from today's code."),
             file.clone(),
         ),
         Hit::Search(found) => {
             let shown = found.files.iter().take(6).cloned().collect::<Vec<_>>().join(", ");
             let more = found.files.len().saturating_sub(6);
             let more = if more > 0 { format!(" and {more} more") } else { String::new() };
+            let narrower = found.fix.starts_with("a narrower path");
+            let or = if narrower { "" } else { "  (or a narrower path that holds none of them)" };
             (
                 format!(
                     "BLOCKED: this search over {} prints lines of {shown}{more} - the old code of `{phase}`, which {feature} {task} rebuilds\n\
 from its derivation, not from today's code.\n\n\
-Search without them:  {}\n\
-   (or a narrower path that holds none of them)",
+Search without them:  {}{or}",
                     found.root, found.fix
                 ),
                 found.files[0].clone(),
@@ -440,8 +446,7 @@ Search without them:  {}\n\
     };
     vec![Answer::Refuse(format!(
         "{head}\n\n{write_from}\n\n\
-The GM, 2026-10-30: \"we are not trying to re-implement the same algorithms, because the old algorithms were\n\
-computationally inefficient.\" To replace the stage's thin Python function or delete the old module, open that one\n\
+To replace the stage's thin Python function or delete the old module, open that one\n\
 file for ten minutes:  make phase-read FILE={file} WHY=\"<why: 2+ words, 8+ characters>\"   (a shell read: PHASE_SOURCE_OK=\"<why: 2+ words, 8+ characters>\")"
     ))]
 }

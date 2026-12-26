@@ -1,6 +1,6 @@
 // What a small change is, and what its plan section owes and is still asked.
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use std::path::{Path, PathBuf};
 
 use l7r_text::builder_pool::{write as write_pool, Tree};
@@ -154,7 +154,7 @@ fn a_change_its_section_calls_small_is_asked_its_aims_alone_up_to_the_setting() 
     }
     let aims = "**Aims.** (1) No complaint. (2) No amount. (3) The bound in `rust/a.rs` goes.\n";
     let plan = body.replace(SAID, &format!("{SAID}\n{aims}"));
-    std::fs::write(dir.join("plan.md"), &plan).unwrap();
+    plan_files(&dir, &plan);
     let said = decide();
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(tasks(&root, &plan), ["T05"]);
@@ -202,7 +202,7 @@ fn a_change_in_documents_or_comments_alone_is_small_by_its_section_s_word() {
     let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` says the rule.\n";
     let body = format!("## T05 the bath\n\n{SAID}\n{aims}\nit takes 48 s.\n\n{LIST}");
     let (root, dir) = held("## T05 the bath\n");
-    std::fs::write(dir.join("plan.md"), &body).unwrap();
+    plan_files(&dir, &body);
     let small = |section: &str| work(&root, section).map(|s| s.lines);
     assert_eq!(small(SAID), None);
     let said = run(&root, &["decide", "375", "T05"]).stderr;

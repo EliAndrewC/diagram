@@ -2,6 +2,7 @@
 // may hold only the task's unfilled stub and another task's rounds, the arbiter would rule on the stub and never see the section
 // that its builder wrote.
 
+use l7r_gate_core::ci::fixtures::plan_files;
 use std::path::{Path, PathBuf};
 
 use l7r_check_rounds::checks::arbiter::rulings_of;
@@ -48,7 +49,7 @@ fn t78(tag: &str) -> (l7r_os::tempdir::Held<PathBuf>, PathBuf, PathBuf, PathBuf)
         let d = tree.join("specs/open/features/489-next");
         std::fs::create_dir_all(&d).unwrap();
         tasks(&d, "- [ ] T70 another\n- [ ] T78 the runner's wake\n");
-        std::fs::write(d.join("plan.md"), plan).unwrap();
+        plan_files(&d, plan);
         l7r_records::features::testkit::review(&d, rounds);
     }
     hold(&m, &b1, &["T78"]);
@@ -180,11 +181,10 @@ fn a_plan_ask_naming_a_held_task_is_bundled_and_ruled_there() {
 fn a_held_task_s_short_record_is_refused_whatever_the_reason() {
     let (_held, _m, coord, b1) = t78("t63-held-short");
     let [_, stub, ..] = crate::plan::template::stubs("T78");
-    std::fs::write(
-        b1.join("specs/open/features/489-next/plan.md"),
+    plan_files(
+        &b1.join("specs/open/features/489-next"),
         format!("# p\n\n{stub}"),
-    )
-    .unwrap();
+    );
     let (r, manifest) = bundled(&coord, ROUND, &["--missing-ok", "the section is late"]);
     assert_eq!(r.code, 2, "{}", r.stdout);
     assert!(manifest.is_empty(), "{manifest}");
@@ -221,7 +221,7 @@ fn a_plan_round_whose_section_is_a_stub_or_whose_rounds_are_missing_is_refused()
     }
     // written, with one round of the two
     let d = coord.join("specs/open/features/489-next");
-    std::fs::write(d.join("plan.md"), SECTION).unwrap();
+    plan_files(&d, SECTION);
     l7r_records::features::testkit::review(&d, review(&[("### T78 the runner's wake", "CLEAR")]));
     let (r, _) = bundled(&coord, ROUND, &[]);
     assert_eq!(r.code, 2, "{}", r.stdout);
@@ -253,7 +253,7 @@ fn a_repair_s_round_is_bundled_with_the_repair_s_own_rounds() {
     hold(&m, &b1, &[]);
     let d = coord.join("specs/open/features/489-next");
     let rep = "### T78 repair r640 (the batch's red)";
-    std::fs::write(d.join("plan.md"), format!("# p\n\n{rep}\n\nx\n")).unwrap();
+    plan_files(&d, format!("# p\n\n{rep}\n\nx\n"));
     let task = "### T78 the runner's wake";
     let settled = [(task, "BLOCKED"), (task, "CLEAR"), (rep, "BLOCKED")];
     l7r_records::features::testkit::review(&d, review(&settled));
