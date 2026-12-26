@@ -237,7 +237,7 @@ fn a_clear_task_section_records_its_blocks_reviewed() {
 // A BLOCKED section verdict is a round of the review-round guard's count: a row of `block_reviews` naming the section's blocks,
 // without which a third dispatch would go unheld. Its blocks' own verdicts stay unrecorded (only a CLEAR is their review), and the
 // same entry recorded again is the same round.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged, PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round.
 #[test]
 fn a_blocked_task_section_is_a_round_of_its_blocks() {
     let dir = feature(Some(PLAN_TASKS), None);
@@ -247,6 +247,8 @@ fn a_blocked_task_section_is_a_round_of_its_blocks() {
     let sf = "spec-fidelity";
     record_task(&dir, "T05", &blocked, sf, Some("2026-11-25")).unwrap();
     record_task(&dir, "T05", &blocked, sf, Some("2026-11-25")).unwrap();
+    // on a later day too, which once counted a round more (S1229)
+    record_task(&dir, "T05", &blocked, sf, Some("2026-11-26")).unwrap();
     let expect: Vec<String> = blocks(PLAN_TASKS)
         .into_iter()
         .map(|(k, ..)| k)

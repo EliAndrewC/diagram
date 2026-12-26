@@ -159,6 +159,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
@@ -531,6 +535,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1229"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1498"
     },
     {
@@ -579,11 +587,11 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "461 T136"
+      "name": "451 T240"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "477 T703"
+      "name": "461 T136"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -592,18 +600,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "485 T57"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "485 T130"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "489 T89"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "489 T90"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -852,6 +848,30 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/05.md",
       "name": "485 T02"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
+      "name": "477 T703"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
+      "name": "485 T24"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
+      "name": "485 T29"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
+      "name": "485 T130"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
+      "name": "489 T89"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
+      "name": "489 T90"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1112,6 +1132,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S1227"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S1229"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",

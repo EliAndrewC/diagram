@@ -35,7 +35,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
   (`RULED=<trigger>` waives scope);
 - `recorded_again_one_round`: a verdict its running review records again on the same text takes the place of the one before, one round
-  of the cap; another review of that text, or a verdict on an edited one, is a round of its own;
+  of the cap, and a task's BLOCKED verdict recorded again word for word is that same round on any day; another review of that text, or
+  a verdict on an edited one, is a round of its own;
 - `cited_request_in_bundle`: the review's bundle carries whole each other feature's request that a reviewed block or task line
   cites.
 

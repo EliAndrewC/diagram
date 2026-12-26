@@ -7,30 +7,6 @@
 - **Taken**: both, in `stub_removal_owes_nothing`.
 - **Reopens**: a decision removed with a line ruled unfilled.
 
-## A leftover stub removed after a CLEAR: reviewed again, or cleared by the tool (2026-12-18, 489 T90)
-
-- **Weighed**: a `make task-add` stub removed beside its task's written section owed as any removal, against owed by nobody.
-- **Rejected**: owed: 5 of the 32 reviews asked again after a CLEAR were for that alone, each CLEAR, 0.4 M tokens
-  (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t90-reviews-after-clear/results.md`).
-- **Rejected**: clearing more by tool: 23 of the other 27 changed what a section says, where only a reader can tell a
-  corrected figure from a changed decision; 3 were asked beside the first review and one mixed a stub with other text.
-- **Taken**: `stub_removal_owes_nothing`, its limits in why.md.
-- **Reopens**: a decision removed with a stub ruled unfilled.
-
-## A task that lands no code: reviewed, or a filing checklist in the review's place (2026-12-18, 489 T89)
-
-- **Weighed**: the plan review of a measurement task and of a task landing no code, against four questions its author answers
-  in the plan section.
-- **Rejected**: the review: 73 passes on tasks landing no code cost 9.5 M tokens and 1.68 h for 4 BLOCKED, each answered in
-  text alone, and both BLOCKED measurements had left a checklist question open
-  (`docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-18/489-t82-task-reviews/results.md`).
-- **Rejected**: the measurement tag alone as the test: 477 T703 carried it and landed a fix, so the files the work changes decide.
-- **Rejected**: a checklist the builder alone answers, at the end: the GM's yes was to a checklist answered when the task is
-  filed (489's `request.md`), and a sample or an order settled after the work is settled too late.
-- **Taken**: the checklist, in `blocks_judged`, asked by `make task-add` as why.md gives it, on the GM's yes (2026-12-18, 489's
-  `request.md`, "the audit's answers").
-- **Reopens**: tasks under a checklist reopened or repaired more often than reviewed ones, or code landed under one.
-
 ## A task with no review owed and no start: refused, or read from its brief (2026-12-20, 494 T73)
 
 - **Weighed**: the commits of a wording-only or checklist task, read from its `make task-start` alone, or from its brief where
@@ -98,14 +74,6 @@
   CLEAR by the plan review of 501 T32 (its D1 in 501's `plan-review.json`, 2026-12-24).
 - **Reopens**: a built task ticked in the withdrawal's form to pass the gate.
 
-## A close-out's evidence: the decision quiz kept, or dropped (2026-12-16, 485 T130)
-
-- **Weighed**: `make procedure-close` asking a passed quiz beside the format verdict, the triage and the scope, against asking none.
-- **Rejected**: the quiz: it was the trials' check, and took 8.7% of five close-outs' cost, its fix rounds not counted.
-- **Taken**: `reviewer_records` without it, the GM's word (485's `request.md`, "the close-out's decision quiz"); `make
-  decision-quiz` stays for a run by hand.
-- **Reopens**: a converted decision, its close-out clear, found to mislead a reader.
-
 ## A builder's plan review: after the work, or beside it (2026-12-23, 516 T28)
 
 - **Weighed**: the section written and sent once the work and its checks are done, against written and sent first, the work going on
@@ -169,6 +137,15 @@
 - **Taken**: `recorded_again_one_round`: the round's row carries the agent id of the running review, read from its plan hold, and
   the digest. Where no hold names one review alone (its agent ended, two at once), the verdict is a round, as before.
 - **Reopens**: a review refused by the cap for a round that no separate review made, or a section reviewed past the cap uncounted.
+
+## The same BLOCKED verdict recorded again on a later day (2026-12-26, S1229)
+
+- **Weighed**: a further attempt after 451 T240 and S1854, not enough because the first compared the day too and the second knows only a
+  review its plan hold names: a task's verdict known as a repeat by its text, decisions and day, against by its text and decisions alone.
+- **Rejected**: the day too: with no plan hold naming the review, the same verdict recorded on two days was two rounds (the test
+  `a_blocked_task_section_is_a_round_of_its_blocks`, run on the old code), so a task met the cap a round early.
+- **Taken**: the text and the decisions, in `recorded_again_one_round`: a separate review writes its decisions in words of its own.
+- **Reopens**: a separate review's BLOCKED verdict left uncounted because its decisions matched the last one's word for word.
 
 ## A small change's plan review (2026-12-26, S1836)
 

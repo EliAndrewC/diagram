@@ -230,15 +230,15 @@ pub(super) fn record_task(
         .collect();
     out.as_object_mut().into_iter().for_each(|o| {
         let tasks = o.entry("tasks").or_insert(json!({}));
-        let again = tasks.get(task) == Some(&entry);
+        let again = tasks.get(task).is_some_and(|was| undated(was) == undated(&entry));
         tasks[task] = entry.clone();
         for t in &shared {
             tasks[*t] = entry.clone();
         }
         // A BLOCKED section is a round of its blocks too: the review-round guard counts a task's plan rounds from `block_reviews`,
         // so without this row a section blocked again and again would never reach the cap. The blocks' own verdicts stay unwritten
-        // (only a CLEAR is their review, below). The same entry recorded again (section, day and decisions) is the same round, not
-        // another.
+        // (only a CLEAR is their review, below). The same entry recorded again (section and decisions, on whatever
+        // day) is the same round, not another.
         if verdict != "CLEAR" && !again {
             let mut keys: Vec<&String> = inside.keys().collect();
             keys.sort();
@@ -263,6 +263,14 @@ pub(super) fn record_task(
         judged_blocks(spec_dir, &named, declared, when)?;
     }
     Ok(entry)
+}
+
+// A task's recorded verdict without its day: a verdict recorded again on a later day is the same verdict.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.recorded_again_one_round
+fn undated(entry: &Value) -> Value {
+    let mut entry = entry.clone();
+    entry.as_object_mut().map(|e| e.shift_remove("reviewed"));
+    entry
 }
 
 // What `review` says its reviewer found of the process rules of the tasks that `headings` open ([`rule_first::findings`]).
