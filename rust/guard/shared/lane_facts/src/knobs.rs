@@ -299,9 +299,5 @@ pub fn builder_reuse_at(path: &Path) -> Reuse {
         .unwrap_or(Reuse::Fresh)
 }
 
-// A repository of the develop branch layout with a switch record, for the tests of every reader of a knob.
-#[cfg(any(test, feature = "test-env"))]
-pub mod testkit;
-
 #[cfg(test)]
 mod tests;

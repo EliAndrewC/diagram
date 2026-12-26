@@ -227,7 +227,6 @@ pub fn finder(what: &[u8]) -> memchr::memmem::Finder<'_> {
 }
 
 // Forget this thread's memory of every kept file: the next reading reads the kept files, as a new process does (a test's seam).
-#[cfg(any(test, feature = "test-env"))]
 pub fn forget() {
     MEMO.with_borrow_mut(HashMap::clear);
 }

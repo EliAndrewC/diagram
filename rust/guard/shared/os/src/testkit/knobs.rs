@@ -4,12 +4,15 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
-use super::list::LIST;
-use crate::switches::FILE;
-use l7r_os::tempdir::Held;
+use crate::tempdir::Held;
+
+// Where the readers in `l7r_lane_facts`, which stands above this crate, look for the record (`switches::FILE`) and the list
+// (`knobs::list::LIST`): its own tests read what is written here.
+const FILE: &str = "docs/settings/switches.json";
+const LIST: &str = "docs/settings/knobs.json";
 
 // A repository of the develop branch layout: the checkout holding the git common directory, its trees under `.worktrees/`, the
-// registry naming the coordinator's tree (`l7r_os::testkit::new_layout`), whose `docs/settings/switches.json` is the record
+// registry naming the coordinator's tree ([`super::new_layout`]), whose `docs/settings/switches.json` is the record
 // every reader reads.
 pub struct Repo {
     pub checkout: Held<PathBuf>,
@@ -28,7 +31,7 @@ impl Repo {
 // A repository of the new layout with no record.
 #[must_use]
 pub fn repo(name: &str) -> Repo {
-    let checkout = l7r_os::testkit::new_layout(name, true);
+    let checkout = super::new_layout(name, true);
     let common = checkout.join(".git");
     let coordinator = checkout.join(".worktrees/coordinator");
     Repo {

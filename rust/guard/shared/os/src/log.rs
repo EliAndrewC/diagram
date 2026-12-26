@@ -236,7 +236,6 @@ pub fn fire(
 // PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart
 // The tests' guard log: one directory for the whole crate, set once before any test logs. Were each module to set its own, it
 // would race another's read of the variable. Nothing in a program, which logs where its environment says (`env::real`).
-#[cfg(any(test, feature = "test-env"))]
 pub fn quiet() {
     static ONCE: std::sync::Once = std::sync::Once::new();
     if l7r_text::env::real() {
@@ -261,7 +260,6 @@ pub fn quiet() {
 
 // Whether `d` is a test process's guard log under this run's temp directory, still there: `beside_binary("guard-tests-log")` of
 // any process (`l7r-guard-tests-log-p<pid>-0`), which a hang pin's child inherits from its parent.
-#[cfg(any(test, feature = "test-env"))]
 fn a_test_log(d: &Path) -> bool {
     let shared = std::env::temp_dir().join(crate::tempdir::SHARED);
     let named = d.file_name().is_some_and(|n| {

@@ -50,8 +50,7 @@ pub mod write;
 // last line torn. A file past [`PART_BYTES`] is parsed in parts on threads of their own ([`parse_lines`]).
 #[must_use]
 pub fn lines_of(file: &Path) -> Vec<Value> {
-    #[cfg(any(test, feature = "test-env"))]
-    PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
+    note_parsed(file);
     tail::lines(file)
         .unwrap_or_else(|| parse_lines(&std::fs::read_to_string(file).unwrap_or_default()))
 }
@@ -62,8 +61,7 @@ pub fn lines_of(file: &Path) -> Vec<Value> {
 // `done` line comes without its `built_on`, as from the kept rows. The file is read a step at a time and its text never held whole.
 #[must_use]
 pub fn lines_with(file: &Path, tokens: &[&str]) -> Vec<Value> {
-    #[cfg(any(test, feature = "test-env"))]
-    PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
+    note_parsed(file);
     if let Some(kept) = tail::lines_holding(file, tokens) {
         return kept;
     }
@@ -166,16 +164,21 @@ fn parts(text: &str, least: usize, most: usize) -> Vec<&str> {
     out
 }
 
-#[cfg(any(test, feature = "test-env"))]
+// `file` counted among those parsed, in a test ([`PARSED`]); a program, which may run for days, keeps no list.
+fn note_parsed(file: &Path) {
+    if !l7r_text::env::real() {
+        PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
+    }
+}
+
 thread_local! {
     // The files [`lines_of`] parsed on this thread, in order, by which a test counts the log parses a Stop makes.
     pub static PARSED: std::cell::RefCell<Vec<std::path::PathBuf>> = const { std::cell::RefCell::new(Vec::new()) };
 }
 
-#[cfg(any(test, feature = "test-env"))]
 thread_local! {
     // How many times [`batches`] formed a log's batches on this thread, by which a test counts a Stop's.
-    // PROCESS: NONE (a test build's counter)
+    // PROCESS: NONE (a test's counter)
     pub static FORMED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
@@ -584,7 +587,6 @@ pub fn batch_states(log: &[Value]) -> Vec<Batch> {
 
 // Each batch of `log` in the order formed, with its lines, its state not read yet.
 fn gathered(log: &[Value]) -> Vec<(Batch, Vec<&Value>)> {
-    #[cfg(any(test, feature = "test-env"))]
     FORMED.set(FORMED.get() + 1);
     let mut out: Vec<(Batch, Vec<&Value>)> = Vec::new();
     for line in log {
@@ -731,15 +733,13 @@ pub fn ejected(commit: &str, log: &[Value]) -> bool {
     ejected_in(commit, log.iter())
 }
 
-#[cfg(any(test, feature = "test-env"))]
 thread_local! {
     // The log lines [`ejected_in`] read on this thread, by which a test counts how often a ranking scans the lane's log.
     pub static READ: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// One line read by [`ejected_in`], counted in a test build ([`READ`]); nothing otherwise.
+// One line read by [`ejected_in`], counted for a test ([`READ`]).
 fn read_one() {
-    #[cfg(any(test, feature = "test-env"))]
     READ.set(READ.get() + 1);
 }
 

@@ -510,7 +510,6 @@ fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option
 // # Panics
 //
 // Where `file` cannot be opened or its mtime set: the fixture would prove nothing.
-#[cfg(any(test, feature = "test-env"))]
 pub fn stale(file: &Path) {
     let old = std::time::SystemTime::UNIX_EPOCH + Duration::from_secs(1_000_000_000);
     let set = File::options()

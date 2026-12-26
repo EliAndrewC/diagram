@@ -11,6 +11,7 @@ use crate::tempdir::{Held, TempDir};
 use crate::tool::{ask, Said};
 
 pub mod git;
+pub mod knobs;
 pub use l7r_held_git::worktree;
 
 // What a stand-in launcher answers the words it is run with.

@@ -165,3 +165,14 @@
   copy of the tree would need its file, the lane's and the tools' among them, for no gain there.
 - **Taken**: `first_build_shared`: the wrapper, in trees a task holds; their older libraries are compiled again once.
 - **Reopens**: S1811's reading of real builds; at 19% or less it is taken out.
+
+## The guard's shared crates have no test feature (2026-12-26, S1867)
+
+- **Weighed**: `test-env` on for every crate's tests; or no feature, a test told from a program at run time.
+- **Rejected**: the feature on everywhere: a line in each of 69 manifests outside the guard, and 29 programs that would each have to say they are programs or
+  read an empty environment.
+- **Rejected**: the gate's tests left on the process's environment: that needs a list of whose tests are whose, and a session's exports
+  would go on reaching them.
+- **Taken**: `one_feature_set`, its held-apart rows (`APART`) and the refusal of the feature outside the guard (S1628) gone with the
+  feature. A test harness is known by the name cargo gives it, `deps/<crate>-<hash>`; anything else is a program.
+- **Reopens**: a test that reads what the session exported, or a program that reads an empty environment.

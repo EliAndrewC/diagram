@@ -121,8 +121,7 @@ pub fn record(
     if timings.is_empty() {
         return;
     }
-    // a test build's rows go to the crate's shared test log where the test names none, never to a session's
-    #[cfg(any(test, feature = "test-env"))]
+    // a test's rows go to the crate's shared test log where the test names none, never to a session's
     l7r_os::log::quiet();
     write_rows(
         &l7r_os::log::dir(),

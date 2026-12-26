@@ -119,7 +119,12 @@ fn returned(common: &Path) -> PathBuf {
 #[test]
 fn the_tier_s_runner_of_the_test_below() {
     let none = std::env::temp_dir().join(format!("t184-no-common-{}", std::process::id()));
-    let common = std::env::var("T184_RUNNER_COMMON").map_or(none, PathBuf::from);
+    let named = std::env::var("T184_RUNNER_COMMON").ok();
+    if named.is_some() {
+        // the child stands in for the program, so it reads the environment it was given
+        l7r_text::env::started();
+    }
+    let common = named.map_or(none, PathBuf::from);
     let done = crate::runner::check::work_cli(&common, &|k| std::env::var(k).ok());
     std::fs::write(returned(&common), done.stdout + &done.stderr).unwrap();
     let said = std::fs::read_to_string(returned(&common)).unwrap();

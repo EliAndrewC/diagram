@@ -11,8 +11,9 @@
 // NOT A FEW SHORT BUILDS: a joined build stands in the common line, and crates told alone would each have taken the short lane, whose line
 // is much the shorter. So where all a run owes is a few of those, nothing is joined (`once.rs`'s `SHORT`).
 //
-// A FAMILY, NOT EVERY CRATE: the guard's dev-dependencies turn on features of the shared crates (`test-env`) that one call would give
-// the gate's crates too, and cargo would compile them again for each crate's own ask (`cover.rs`'s `JOINED` says the same).
+// A FAMILY, NOT EVERY CRATE: outside libraries are held to one feature set within a family alone (`checks`' `outside_sets.rs`), and one
+// call over two families would join their features, so that cargo compiled them again for each crate's own ask. The crates the guard and
+// the gate share have the same features in both (S1867), so the second family's call finds them built.
 //
 // A RED JOINED BUILD says nothing of its own: it keeps no key, so each crate's ask builds it alone and the crate that fails to compile
 // names itself, as the coverage's does. Those builds follow on the place the joined one took (`slot/stay.rs`), so they wait for nothing. The lane reads it so too: its red `build` line, naming several crates, is no red unit

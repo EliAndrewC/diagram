@@ -6,7 +6,6 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::list::{Place, BUILT_IN, LIST, SHEETS};
-use super::testkit::{listed, recorded, repo, write};
 use super::{
     builder_reuse, builder_reuse_at, clone_of, common_of, embed_places_at, hand_in_base,
     review_tier, review_tier_at, value, Knob, Knobs, Reuse, ReviewTier, Takes, BUILDER_REUSE,
@@ -14,6 +13,7 @@ use super::{
 };
 use crate::switches::FILE;
 use l7r_os::tempdir::TempDir;
+use l7r_os::testkit::knobs::{listed, recorded, repo, write};
 use l7r_text::builder_pool::Base;
 
 // The knob `name` of a tree with no list of its own: the built-in row.

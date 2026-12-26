@@ -155,6 +155,8 @@ fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
     let Ok(words) = std::env::var(SHIM) else {
         return;
     };
+    // the child stands in for the program, so it reads the environment it was given
+    l7r_text::env::started();
     let args: Vec<String> = words.lines().skip(1).map(str::to_owned).collect();
     let cwd = std::env::current_dir().unwrap();
     let said = cli(

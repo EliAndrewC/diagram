@@ -17,7 +17,6 @@ name = "l7r_text"
 # THE TESTS' ENVIRONMENT FOR A DEPENDENT'S TESTS (feature 451 T58): `env` reads a test thread's own map in a test build (451 T32), which
 # `cfg(test)` alone gives this crate; the guard's and the other pieces' dev-dependencies turn it on, so their tests read their own map,
 # and a gate crate's tests, which never name it, read the process's.
-test-env = []
 
 [dependencies]
 # the hook protocol's JSON, read and written (feature 449 plan, Complexity Tracking)
@@ -29,13 +28,12 @@ fancy-regex = "0.14"
 
 # `l7r_os` stands above this crate; its tests' temporary directories and fixtures alone are used here, which cargo allows of a dev-dependency.
 # That build holds two copies of this crate, so a test passes `l7r_os` paths and strings, never a type of its own.
-# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
-# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+# ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
+# (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
 # `default` on, as the crates built beside this one have it, so one build serves both (S1652)
 memchr = "2"
-l7r_text = { path = ".", features = ["test-env"] }
-l7r_os = { path = "../os", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

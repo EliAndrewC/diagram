@@ -13,10 +13,6 @@ publish = false
 [lib]
 name = "l7r_lane"
 
-[features]
-# the base's and the records' (`test-env`), and this crate's own counters, for what a dependent's test build reads here
-test-env = ["l7r_text/test-env", "l7r_os/test-env", "l7r_base/test-env", "l7r_records/test-env", "l7r_lane_facts/test-env"]
-
 [dependencies]
 l7r_text = { path = "../text" }
 l7r_os = { path = "../os" }
@@ -33,17 +29,11 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # bytes searched by `memmem` (feature 451 T392); already built here as `serde_json`'s and `regex`'s dependency
 memchr = "2"
 
-# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
-# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+# ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
+# (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_text = { path = "../text", features = ["test-env"] }
-l7r_os = { path = "../os", features = ["test-env"] }
-l7r_base = { path = "../base", features = ["test-env"] }
-l7r_records = { path = "../records", features = ["test-env"] }
-l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
-l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
-l7r_lane_facts = { path = "../lane_facts", features = ["test-env"] }
-l7r_lane = { path = ".", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["testkit"] }
+l7r_tree_walk = { path = "../tree_walk" }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

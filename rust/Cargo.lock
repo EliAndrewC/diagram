@@ -655,7 +655,6 @@ name = "l7r_base"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
- "l7r_base",
  "l7r_os",
  "l7r_text",
  "memchr",
@@ -677,7 +676,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
- "l7r_check_rounds",
  "l7r_os",
  "l7r_records",
  "l7r_text",
@@ -2335,7 +2333,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_base",
- "l7r_hooks",
  "l7r_os",
  "l7r_records",
  "l7r_text",
@@ -2349,7 +2346,6 @@ version = "0.1.0"
 dependencies = [
  "l7r_base",
  "l7r_check_rounds",
- "l7r_lane",
  "l7r_lane_facts",
  "l7r_os",
  "l7r_records",
@@ -2365,7 +2361,6 @@ name = "l7r_lane_facts"
 version = "0.1.0"
 dependencies = [
  "l7r_base",
- "l7r_lane_facts",
  "l7r_os",
  "l7r_text",
  "serde_json",
@@ -2418,7 +2413,6 @@ dependencies = [
  "l7r_base",
  "l7r_check_rounds",
  "l7r_os",
- "l7r_paths",
  "l7r_records",
  "l7r_text",
  "l7r_tree_walk",
@@ -2453,7 +2447,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_os",
- "l7r_records",
  "l7r_text",
  "memchr",
  "serde_json",
@@ -2485,7 +2478,6 @@ version = "0.1.0"
 dependencies = [
  "fancy-regex",
  "l7r_os",
- "l7r_text",
  "memchr",
  "serde",
  "serde_json",
@@ -2498,7 +2490,6 @@ dependencies = [
  "fancy-regex",
  "l7r_os",
  "l7r_text",
- "l7r_tree_walk",
  "memchr",
  "serde_json",
 ]

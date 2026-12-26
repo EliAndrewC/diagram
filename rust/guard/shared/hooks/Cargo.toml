@@ -12,10 +12,6 @@ publish = false
 [lib]
 name = "l7r_hooks"
 
-[features]
-# the lower shared crates' `test-env`, for what a dependent's test build reads here
-test-env = ["l7r_text/test-env", "l7r_os/test-env", "l7r_base/test-env", "l7r_records/test-env"]
-
 [dependencies]
 l7r_text = { path = "../text" }
 l7r_os = { path = "../os" }
@@ -28,15 +24,10 @@ serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 # the guards' patterns, 43 of them with lookaround or backreferences (research R8)
 fancy-regex = "0.14"
 
-# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, itself included, so a test or coverage build
-# of the pieces and the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+# ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
+# (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_text = { path = "../text", features = ["test-env"] }
-l7r_os = { path = "../os", features = ["test-env"] }
-l7r_base = { path = "../base", features = ["test-env"] }
-l7r_records = { path = "../records", features = ["test-env"] }
-l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
-l7r_hooks = { path = ".", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

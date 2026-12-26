@@ -1,50 +1,54 @@
-// The process environment as the guards' code reads it. A normal build reads the process's own; a test build reads a map of the
+// The process environment as the shared crates' callers read it. A program reads the process's own; a test reads a map of the
 // test's own thread, empty until the test names a variable. So what a session has exported (`L7R_FEATURE_DIRECTORY`, say) never
 // reaches a test, and a test that names a variable never races another. Three variables are exceptions: `HOME` is the process's
 // where the test names none, because a test's world is built under the real home and temp directory; the guard log's
 // `GUARD_LOG_DIR` falls back to the process's, the crate's shared log (`log::dir`); and `CLONE_SESSIONS_DIR` is a directory that
 // does not exist where the test names neither it nor `HOME` ([`NO_SESSIONS`]).
 //
-// A BUILDER'S OWN GUARD IS A TEST BUILD'S TOO (`scripts/hooks/l7r-guard.sh`, S160): it is made from its tree's test build, `test-env` on,
-// so that it compiles the edited crates and links, and not the guard's whole family again for one feature. A guard must read the process's
-// environment all the same, so [`real`] tells a program from a test at run time, and no code asks it of the compiler: `check tree-scans`
-// refuses `cfg(not(any(test, feature = "test-env")))` anywhere but here.
+// TOLD AT RUN TIME, BY NO FEATURE (S1867): [`real`] tells a program from a test by the file the process runs, so one build of the shared
+// crates serves the guard's tests, the gate's and every program. A process it cannot place is a program: one that read an empty
+// environment would judge by none of its settings and say nothing.
 
-#[cfg(any(test, feature = "test-env"))]
+use std::cell::{Cell, RefCell};
+use std::collections::HashMap;
+use std::path::Path;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::OnceLock;
+
 thread_local! {
     // The tests' environment: each test thread its own, so a test that names a variable never races another.
-    pub static VARS: std::cell::RefCell<std::collections::HashMap<String, String>> = std::cell::RefCell::default();
+    pub static VARS: RefCell<HashMap<String, String>> = RefCell::default();
+    static AS_PROGRAM: Cell<bool> = const { Cell::new(false) };
 }
 
-#[cfg(any(test, feature = "test-env"))]
-static STARTED: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+static STARTED: AtomicBool = AtomicBool::new(false);
 
-#[cfg(any(test, feature = "test-env"))]
-thread_local! {
-    static AS_PROGRAM: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
-}
-
-// Said first by the guard's `main`: this process is a program, and no test.
+// Said first by the guard's `main`: this process is a program, whatever file it runs.
 pub fn started() {
-    #[cfg(any(test, feature = "test-env"))]
-    STARTED.store(true, std::sync::atomic::Ordering::Relaxed);
+    STARTED.store(true, Ordering::Relaxed);
 }
 
 // Whether this process is a program, and no test.
-#[cfg(not(any(test, feature = "test-env")))]
 #[must_use]
 pub fn real() -> bool {
-    true
+    static HARNESS: OnceLock<bool> = OnceLock::new();
+    STARTED.load(Ordering::Relaxed)
+        || AS_PROGRAM.with(Cell::get)
+        || !*HARNESS.get_or_init(|| std::env::current_exe().is_ok_and(|exe| harness(&exe)))
 }
 
-#[cfg(any(test, feature = "test-env"))]
-#[must_use]
-pub fn real() -> bool {
-    STARTED.load(std::sync::atomic::Ordering::Relaxed) || AS_PROGRAM.with(std::cell::Cell::get)
+// Whether `exe` is a test harness as cargo names one: `deps/<crate>-<16 hex digits>`. A program is run by the name cargo or a launcher
+// gives it outside `deps`. The kernel adds ` (deleted)` once a newer build has taken the file's place.
+fn harness(exe: &Path) -> bool {
+    let name = exe.file_name().unwrap_or_default().to_string_lossy();
+    let name = name.strip_suffix(" (deleted)").unwrap_or(&name);
+    exe.parent().is_some_and(|d| d.ends_with("deps"))
+        && name.rsplit_once('-').is_some_and(|(_, hash)| {
+            hash.len() == 16 && hash.bytes().all(|b| b.is_ascii_hexdigit())
+        })
 }
 
 // `f` run as a program runs it, on this thread only.
-#[cfg(any(test, feature = "test-env"))]
 pub fn as_program<R>(f: impl FnOnce() -> R) -> R {
     AS_PROGRAM.with(|a| a.set(true));
     let out = f();
@@ -55,7 +59,6 @@ pub fn as_program<R>(f: impl FnOnce() -> R) -> R {
 // An environment variable, None where unset or not text (`std::env::var(name).ok()`); in a test, of its thread's own map ([`held`]).
 #[must_use]
 pub fn opt(name: &str) -> Option<String> {
-    #[cfg(any(test, feature = "test-env"))]
     if !real() {
         return held(name);
     }
@@ -64,12 +67,10 @@ pub fn opt(name: &str) -> Option<String> {
 
 // The sessions directory of a test that names none: no such directory. The real home's holds a file for each session of the machine, a
 // hundred and more, and a test that asked a session's name parsed every one of them and could be answered by one.
-#[cfg(any(test, feature = "test-env"))]
 pub const NO_SESSIONS: &str = "/nonexistent/l7r-test-sessions";
 
 // An environment variable, read from the test thread's own map; `HOME`, where the test names none, the process's, and
 // `CLONE_SESSIONS_DIR`, where it names neither, [`NO_SESSIONS`].
-#[cfg(any(test, feature = "test-env"))]
 fn held(name: &str) -> Option<String> {
     let named = |n: &str| VARS.with(|v| v.borrow().get(n).cloned());
     named(name).or_else(|| match name {
@@ -86,14 +87,12 @@ pub fn var(name: &str) -> String {
 }
 
 // A test names a variable in its own thread's environment.
-#[cfg(any(test, feature = "test-env"))]
 pub fn set(name: &str, value: impl AsRef<std::ffi::OsStr>) {
     let value = value.as_ref().to_string_lossy().into_owned();
     VARS.with(|v| v.borrow_mut().insert(name.to_owned(), value));
 }
 
 // A test drops a variable from its own thread's environment.
-#[cfg(any(test, feature = "test-env"))]
 pub fn unset(name: &str) {
     VARS.with(|v| v.borrow_mut().remove(name));
 }
@@ -195,7 +194,7 @@ impl std::fmt::Debug for Rooted {
 
 #[cfg(test)]
 mod tests {
-    use super::{as_program, opt, real, set, started, unset, var, Rooted, NO_SESSIONS};
+    use super::{as_program, harness, opt, real, set, started, unset, var, Rooted, NO_SESSIONS};
     use std::path::Path;
 
     // The sessions directory of a test that names none is one that does not exist, never the real home's; a test that names a home,
@@ -251,7 +250,26 @@ mod tests {
         assert_eq!(proc.opt("L7R_EVENTS_DIR"), None);
     }
 
-    // A builder's own guard is built with `test-env` on: a program reads the process's environment, never the thread's map.
+    // Would catch a program told for a test, which would read an empty environment and judge by none of its settings, and a test told
+    // for a program, which would read what the session exported: each name a build, a launcher or the kernel gives an executable.
+    #[test]
+    fn a_harness_is_told_by_the_name_cargo_gives_it() {
+        for (exe, test) in [
+            ("/t/debug/deps/l7r_gate_lane-0123456789abcdef", true),
+            ("/t/debug/deps/l7r_text-0123456789abcdef (deleted)", true),
+            ("/t/debug/l7r-gate", false),
+            ("/t/debug/deps/l7r-gate", false),
+            ("/t/debug/deps/l7r_gate-0123456789abcdeg", false),
+            ("/t/debug/deps/l7r_gate-0123", false),
+            ("/kept/l7r_gate-0123456789abcdef", false),
+            ("/kept/l7r-gate (deleted)", false),
+            ("/", false),
+        ] {
+            assert_eq!(harness(Path::new(exe)), test, "{exe}");
+        }
+    }
+
+    // A program reads the process's environment, never the thread's map.
     #[test]
     fn a_program_built_as_the_tests_are_reads_the_processes_environment() {
         set("PATH", "/a/test's");

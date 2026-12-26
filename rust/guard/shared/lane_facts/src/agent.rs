@@ -83,7 +83,6 @@ pub fn lives(proc: &Path, pid: u64, batch: &str) -> bool {
 }
 
 // A session over the test process, for every guard's test that tells the coordinator from a builder.
-#[cfg(any(test, feature = "test-env"))]
 pub mod testkit;
 
 #[cfg(test)]

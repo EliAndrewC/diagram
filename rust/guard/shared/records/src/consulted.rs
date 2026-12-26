@@ -135,7 +135,6 @@ pub fn home(root: &Path) -> PathBuf {
 
 // An environment variable, "" where unset or not text; a test build reads the test thread's own map.
 pub use l7r_text::env::var;
-#[cfg(any(test, feature = "test-env"))]
 pub use l7r_text::env::VARS;
 
 // The feature, clone and session a ledger line is written under, as a mapping in that order.

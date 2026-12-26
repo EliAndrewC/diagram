@@ -20,13 +20,13 @@ use super::{tree_spare_at, TREE_SPARE};
 // the run list's dispatch knob
 use super::{run_dispatches, RUN_DISPATCH};
 use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
-use l7r_lane_facts::knobs::testkit::{listed, recorded, repo, write};
 use l7r_lane_facts::knobs::{
     builder_reuse, clone_of, embed_places_at, hand_in_base, review_tier, review_tier_at, value,
     Knob, Knobs, Reuse, ReviewTier, BUILDER_REUSE, HAND_IN_BASE, REVIEW_TIER,
 };
 use l7r_lane_facts::switches::FILE;
 use l7r_os::tempdir::TempDir;
+use l7r_os::testkit::knobs::{listed, recorded, repo, write};
 use l7r_text::builder_pool::Base;
 
 // The knob `name` of a tree with no list of its own: the built-in row.

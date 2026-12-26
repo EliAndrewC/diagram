@@ -123,7 +123,7 @@ fn a_dependency_s_test_files_and_notes_move_no_dependent_s_telling() {
     }
 }
 
-// A crate of another family builds `b` with features of its own (the guard's `test-env`), so `a`'s build of `b` is not its.
+// A crate of another family builds `b` with features of its own (as `embed` does an outside library), so `a`'s build of `b` is not its.
 #[test]
 fn a_dependency_another_family_s_build_compiled_is_not_fresh() {
     let (root, a, _) = siblings();

@@ -476,7 +476,7 @@ fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
     l7r_os::log::quiet();
     let f = Fixture::new("cap-set", &[call(320_000)], None);
     let set = |cap: &str| json!({"builder-context-cap": {"state": cap}});
-    let (t, _) = l7r_lane_facts::knobs::testkit::recorded("cap-set-record", &set("400000"));
+    let (t, _) = l7r_os::testkit::knobs::recorded("cap-set-record", &set("400000"));
     let e = Event {
         name: "PreToolUse".to_owned(),
         input: f.bash("builder", "make quick"),
@@ -490,7 +490,7 @@ fn a_cap_set_on_the_record_is_the_one_the_next_call_is_held_to() {
         ),
         ("250000", "past the cap of 250000."),
     ] {
-        l7r_lane_facts::knobs::testkit::write(t.path(), &set(cap).to_string());
+        l7r_os::testkit::knobs::write(t.path(), &set(cap).to_string());
         let said = format!("{:?}", ask());
         assert!(said.contains(words), "{said}");
     }

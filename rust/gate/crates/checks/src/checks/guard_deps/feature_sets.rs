@@ -27,24 +27,6 @@ use crate::checks::{git_z, Outcome};
 pub(in crate::checks) const USAGE_LOG_TOOL: &str = "check-feature-sets";
 const USAGE: &str = "usage: l7r-gate check feature-sets --delta ROOT\n";
 
-// PROCESS: RUST_BUILD_SETTINGS.one_feature_set
-// A feature that is NOT one set across the workspace, on purpose: the crate, the feature, and the directory whose crates alone are held
-// to it. The shared crates' `test-env` makes `env` read a test thread's own map. The guard's tests need that, and a gate crate's tests
-// read the process's environment, so only the guard's family is held to one set. No crate outside that directory may turn the feature on
-// (`strays`): cargo gives it to every crate of a joined build, and each one's own build then compiles the library again without it.
-const APART: [(&str, &str, &str); 10] = [
-    ("l7r_text", "test-env", "rust/guard"),
-    ("l7r_os", "test-env", "rust/guard"),
-    ("l7r_base", "test-env", "rust/guard"),
-    ("l7r_records", "test-env", "rust/guard"),
-    ("l7r_tree_walk", "test-env", "rust/guard"),
-    ("l7r_check_rounds", "test-env", "rust/guard"),
-    ("l7r_hooks", "test-env", "rust/guard"),
-    ("l7r_lane", "test-env", "rust/guard"),
-    ("l7r_lane_facts", "test-env", "rust/guard"),
-    ("l7r_paths", "test-env", "rust/guard"),
-];
-
 // What a manifest says of its crate.
 #[derive(Clone, Default)]
 struct Crate {
@@ -192,13 +174,7 @@ fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
     for (root, got) in &each {
         for (dir, features) in got {
             let name = &crates[dir].name;
-            let held = |f: &&&String| {
-                !features.contains(**f)
-                    && !APART
-                        .iter()
-                        .any(|(n, a, under)| n == name && a == **f && !root.starts_with(under))
-            };
-            for feature in most[dir].iter().filter(held) {
+            for feature in most[dir].iter().filter(|f| !features.contains(**f)) {
                 out.push(format!(
                     "{root}/Cargo.toml: its test build compiles {name} without `{feature}`, and another crate's compiles it with - add \
                      `{name} = {{ path = \"{}\", features = [\"{feature}\"] }}` to its [dev-dependencies], so the library is built \
@@ -211,52 +187,18 @@ fn problems(crates: &BTreeMap<String, Crate>) -> Vec<String> {
     out
 }
 
-// Each root outside a held-apart feature's own family whose test build turns it on, with the mend: one line a root.
-// PROCESS: RUST_BUILD_SETTINGS.one_feature_set
-fn strays(crates: &BTreeMap<String, Crate>) -> Vec<String> {
-    let mut out = Vec::new();
-    for root in crates.keys() {
-        let got = resolved(crates, root);
-        let on: Vec<String> = APART
-            .iter()
-            .filter(|(name, feature, under)| {
-                !root.starts_with(under)
-                    && got
-                        .iter()
-                        .any(|(dir, on)| crates[dir].name == *name && on.contains(*feature))
-            })
-            .map(|(name, feature, _)| format!("{name} with `{feature}`"))
-            .collect();
-        if !on.is_empty() {
-            out.push(format!(
-                "{root}/Cargo.toml: its test build compiles {}, a feature for the guard's own crates alone: a joined build gives it to every \
-                 crate beside this one, and each one's own build compiles the library and all above it again - take the feature out of \
-                 the line that names it, in this manifest or one it builds on, and write the test helper it gave in this crate's own tests",
-                on.join(", ")
-            ));
-        }
-    }
-    out
-}
-
-// THE ONE PLACE EACH OF THE TESTS' FEATURES IS ASKED OF THE COMPILER TO BE OFF: the feature, the place, and what tells the two apart at run
-// time. A builder's own program is built with them on (`program.rs`, and the guard's `env.rs`, S160), so code that is a program's only where
-// one is off would leave that program judging as a test does: no delta base, no pending message, a guard with no environment.
-const TOLD_APART: [(&str, &str, &str); 2] = [
-    (
-        "testkit",
-        "rust/gate/crates/core/src/program.rs",
-        "`l7r_gate_core::program::real()` or `env()`",
-    ),
-    (
-        "test-env",
-        "rust/guard/shared/text/src/env.rs",
-        "`l7r_text::env::real()` or `opt()`",
-    ),
-];
+// THE ONE PLACE THE TESTS' FEATURE IS ASKED OF THE COMPILER TO BE OFF: the feature, the place, and what tells the two apart at run
+// time. A builder's own program is built with it on (S134), so code that is a program's only where it is off would leave that program
+// judging as a test does: no delta base, no pending message. The guard's shared crates have no such feature (S1867).
+const TOLD_APART: (&str, &str, &str) = (
+    "testkit",
+    "rust/gate/crates/core/src/program.rs",
+    "`l7r_gate_core::program::real()` or `env()`",
+);
 
 // Each source under `root/rust` that says so elsewhere, with the mend.
 fn asked_of_the_compiler(root: &Path) -> Vec<String> {
+    let (feature, place, by) = TOLD_APART;
     let mut bad = Vec::new();
     for path in files_under(&root.join("rust"), ".rs") {
         let name = path
@@ -270,13 +212,11 @@ fn asked_of_the_compiler(root: &Path) -> Vec<String> {
             if !line.starts_with("#[cfg(not(") {
                 continue;
             }
-            for (feature, place, by) in TOLD_APART {
-                if name != place && line.contains(&format!("feature = \"{feature}\"")) {
-                    bad.push(format!(
-                        "{name}:{}: code for programs alone is told from a test's at run time, by {by}: a builder's own program is built with `{feature}` on and would lack this",
-                        at + 1
-                    ));
-                }
+            if name != place && line.contains(&format!("feature = \"{feature}\"")) {
+                bad.push(format!(
+                    "{name}:{}: code for programs alone is told from a test's at run time, by {by}: a builder's own program is built with `{feature}` on and would lack this",
+                    at + 1
+                ));
             }
         }
     }
@@ -287,7 +227,6 @@ fn asked_of_the_compiler(root: &Path) -> Vec<String> {
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let crates = read_all(root);
     let mut bad = problems(&crates);
-    bad.extend(strays(&crates));
     bad.extend(asked_of_the_compiler(root));
     bad.extend(too_few(&crates));
     bad
@@ -358,13 +297,13 @@ pub(in crate::checks) fn cli(args: &[String]) -> Outcome {
     if changed.is_empty() {
         return Outcome::out("check-feature-sets: no manifest under rust/ changed\n".to_owned());
     }
-    let judged = |crates: &BTreeMap<String, Crate>| [problems(crates), strays(crates)].concat();
     let crates = read_all(root);
-    let stood: BTreeSet<String> = judged(&before(root, &base, &changed, &crates))
+    let stood: BTreeSet<String> = problems(&before(root, &base, &changed, &crates))
         .into_iter()
         .collect();
-    let (old, mut new): (Vec<String>, Vec<String>) =
-        judged(&crates).into_iter().partition(|p| stood.contains(p));
+    let (old, mut new): (Vec<String>, Vec<String>) = problems(&crates)
+        .into_iter()
+        .partition(|p| stood.contains(p));
     new.extend(too_few(&crates));
     if new.is_empty() {
         return Outcome::out(format!(
@@ -446,77 +385,11 @@ mod tests {
 
     // Asserts RUST_BUILD_SETTINGS.one_feature_set.
     #[test]
-    fn a_feature_held_apart_is_one_set_in_its_own_family_alone() {
-        let shared = "[package]\nname = \"l7r_base\"\n[features]\ntest-env = []\n";
-        let guard = "[package]\nname = \"l7r_guard\"\n[dev-dependencies]\nl7r_base = { path = \"shared/base\", features = [\"test-env\"] }\n";
-        let gate = "[package]\nname = \"l7r_gate\"\n[dependencies]\nl7r_base = { path = \"../guard/shared/base\" }\n";
-        let crates: BTreeMap<String, Crate> = [
-            ("rust/guard/shared/base", shared),
-            ("rust/guard", guard),
-            ("rust/gate", gate),
-        ]
-        .into_iter()
-        .map(|(dir, text)| (dir.to_owned(), parse(dir, text)))
-        .collect();
-        let got = problems(&crates);
-        assert_eq!(got.len(), 1, "{got:#?}");
-        assert!(got[0].starts_with(
-        "rust/guard/shared/base/Cargo.toml: its test build compiles l7r_base without `test-env`"
-    ));
-    }
-
-    // The fault of 2026-12-25: a gate crate's dev-dependency turned a shared library's `test-env` on, and through it the base's.
-    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
-    #[test]
-    fn a_crate_outside_the_family_that_turns_its_feature_on_is_refused() {
-        let base = "[package]\nname = \"l7r_base\"\n[features]\ntest-env = []\ntestkit = []\n";
-        let facts = "[package]\nname = \"l7r_lane_facts\"\n[features]\ntest-env = [\"l7r_base/test-env\"]\n[dependencies]\n\
-                 l7r_base = { path = \"../base\" }\n[dev-dependencies]\nl7r_lane_facts = { path = \".\", features = [\"test-env\"] }\n";
-        let sampler = |section: &str, features: &str| {
-            format!(
-                "[package]\nname = \"sampler\"\n[dependencies]\nl7r_lane_facts = {{ path = \"../guard/shared/lane_facts\" }}\n[{section}]\n\
-                 l7r_base = {{ path = \"../guard/shared/base\", features = [\"testkit\"] }}\n\
-                 l7r_lane_facts = {{ path = \"../guard/shared/lane_facts\"{features} }}\n"
-            )
-        };
-        let above =
-            "[package]\nname = \"above\"\n[dependencies]\nsampler = { path = \"../sampler\" }\n";
-        let told = |sampler: &str| {
-            let crates: BTreeMap<String, Crate> = [
-                ("rust/guard/shared/base", base),
-                ("rust/guard/shared/lane_facts", facts),
-                ("rust/sampler", sampler),
-                ("rust/above", above),
-            ]
-            .into_iter()
-            .map(|(dir, text)| (dir.to_owned(), parse(dir, text)))
-            .collect();
-            strays(&crates)
-        };
-        let on = ", features = [\"test-env\"]";
-        let bad = told(&sampler("dev-dependencies", on));
-        assert_eq!(bad.len(), 1, "{bad:#?}");
-        assert!(bad[0].starts_with(
-            "rust/sampler/Cargo.toml: its test build compiles l7r_base with `test-env`, l7r_lane_facts with `test-env`, a feature for"
-        ));
-        // turned on for the program too, it reaches each crate built on this one
-        let bad = told(&sampler("dependencies", on));
-        assert_eq!(bad.len(), 2, "{bad:#?}");
-        // named with no feature, or with one that is no family's own, it passes
-        assert_eq!(told(&sampler("dev-dependencies", "")), Vec::<String>::new());
-    }
-
-    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
-    #[test]
     fn code_a_program_alone_has_is_refused_but_where_the_two_are_told_apart() {
         let root = l7r_os::tempdir::TempDir::new("feature-sets-apart");
         let off = "#[cfg(not(any(test, feature = \"testkit\")))]\nfn a() {}\n";
-        let env_off = "#[cfg(not(any(test, feature = \"test-env\")))]\nfn a() {}\n";
-        let (program, env) = (TOLD_APART[0].1, TOLD_APART[1].1);
         for (name, text) in [
-            (program, off),
-            (env, env_off),
-            ("rust/guard/c.rs", env_off),
+            (TOLD_APART.1, off),
             ("rust/gate/a.rs", off),
             ("rust/gate/notes.md", off),
             (
@@ -529,13 +402,8 @@ mod tests {
             std::fs::write(path, text).unwrap();
         }
         let bad = asked_of_the_compiler(&root);
-        assert_eq!(bad.len(), 2, "{bad:#?}");
-        for (at, by) in [
-            ("rust/gate/a.rs:1: ", "l7r_gate_core::program::real()"),
-            ("rust/guard/c.rs:1: ", "l7r_text::env::real()"),
-        ] {
-            assert!(bad.iter().any(|b| b.starts_with(at) && b.contains(by)));
-        }
+        assert_eq!(bad.len(), 1, "{bad:#?}");
+        assert!(bad[0].starts_with("rust/gate/a.rs:1: ") && bad[0].contains(TOLD_APART.2));
         assert!(scan(&root).contains(&bad[0]));
     }
 
@@ -594,31 +462,6 @@ mod tests {
         let got = asked(&dir);
         assert_eq!((got.code, got.stderr.as_str()), (0, ""));
         assert_eq!(got.stdout, "check-feature-sets: 4 manifest(s) changed, no library given a second feature set (34 crates read, 0 split(s) stood before)\n");
-    }
-
-    // The line of ed1be910c2 (2026-12-25): a gate crate naming a guard's shared library with `test-env`.
-    // Asserts RUST_BUILD_SETTINGS.one_feature_set.
-    #[test]
-    fn a_change_that_turns_on_a_feature_held_apart_is_refused() {
-        let dir = workspace("feature-sets-apart");
-        let facts = "[package]\nname = \"l7r_lane_facts\"\n[features]\ntest-env = []\n";
-        put(&dir, "rust/guard/shared/lane_facts/Cargo.toml", facts);
-        let sampler = |features: &str| {
-            format!("[package]\nname = \"sampler\"\n[dev-dependencies]\nl7r_lane_facts = {{ path = \"../guard/shared/lane_facts\"{features} }}\n")
-        };
-        put(&dir, "rust/sampler/Cargo.toml", &sampler(""));
-        commit(&dir);
-        based(&dir);
-        put(
-            &dir,
-            "rust/sampler/Cargo.toml",
-            &sampler(", features = [\"test-env\"]"),
-        );
-        let got = asked(&dir);
-        assert_eq!(got.code, 1);
-        assert!(got.stderr.contains(
-            "rust/sampler/Cargo.toml: its test build compiles l7r_lane_facts with `test-env`"
-        ));
     }
 
     // Would catch a builder refused for a split that stood before its change, a crate taken out read as one that stands, and a tree

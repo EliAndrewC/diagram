@@ -466,8 +466,8 @@ fn a_red_joined_compile_leaves_the_red_crate_to_name_itself() {
     assert!(!why.contains("FAILED on rust/gate/crates/land"), "{why}");
 }
 
-// Catches the gate's crates and the guard's named in one cargo call: the guard's tests turn `test-env` on in crates the gate's share, so
-// a call over both would compile those a second way. Whoever asks, tests and compiles alike.
+// Catches the gate's crates and the guard's named in one cargo call: outside libraries are held to one feature set within a family
+// alone, so a call over both could compile those a second way. Whoever asks, tests and compiles alike.
 // Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.
 #[test]
 fn no_cargo_call_names_crates_of_both_the_gate_and_the_guard() {

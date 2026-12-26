@@ -17,7 +17,6 @@ pub const SPAWN_TRIES: usize = 3;
 // The pause between two starts, in milliseconds: a GUESS (`docs/process/audits/spawn-tries.md`).
 pub const SPAWN_PAUSE_MS: u64 = 50;
 
-#[cfg(any(test, feature = "test-env"))]
 std::thread_local! {
     // The children [`spawn`] was asked to start on this thread: a test counts a reader's processes by it, each test its own thread,
     // so tests running beside it never move its count.
@@ -66,7 +65,6 @@ pub fn retried<T>(
 //
 // [`retried`]'s.
 pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
-    #[cfg(any(test, feature = "test-env"))]
     SPAWNED.with(|n| n.set(n.get() + 1));
     // the caller waits on the child next, some callers for minutes, so what this process has freed is given back first
     crate::arena::settle_often();

@@ -136,8 +136,8 @@ fn last_item(body: &str) -> bool {
     false
 }
 
-// Is `after` (what follows a `cfg`, its literals emptied by `code_only`) a test build's alone: `(test)`, or the shared crates'
-// `(any(test, feature = "test-env"))`?
+// Is `after` (what follows a `cfg`, its literals emptied by `code_only`) a test build's alone: `(test)`, or that of a crate
+// with a feature for its dependents' tests, `(any(test, feature = "testkit"))`?
 fn in_tests(after: &str) -> bool {
     after.starts_with("(test)") || after.starts_with("(any(test, feature = \"\"))]")
 }
@@ -247,7 +247,7 @@ fn reach(path: &str, text: &str, sources: &[&str]) -> Vec<String> {
             found.push(format!("the macro {w}!"));
         }
         // a cfg(test) item is compiled in the file's own crate's tests alone, never in the binary that writes an index; so is one
-        // under the shared crates' `test-env`, which dev-dependencies alone turn on. A cfg on the target's architecture picks
+        // under a crate's `testkit`, which dev-dependencies alone turn on. A cfg on the target's architecture picks
         // between this file's own code by the machine it compiles on, reaching no other file (`sha256.rs`' SHA-instruction rounds).
         if (w == "cfg" && !in_tests(after) && !on_arch(after)) || w == "cfg_attr" {
             found.push(format!("a {w} but the test module's"));
@@ -299,8 +299,8 @@ fn each_reach_rule_fires_on_a_file_that_breaks_it() {
     assert_eq!(reach("a/d.rs", clean, &names), Vec::<String>::new());
     // a cfg(test) item that is no test module is no finding of the last-item rule
     assert!(reach("a/d.rs", "#[cfg(test)]\nfn t() {}\n", &names).is_empty());
-    // nor is the shared crates' test-env item
-    let env = "#[cfg(any(test, feature = \"test-env\"))]\nfn t() {}\n";
+    // nor is a `testkit` item
+    let env = "#[cfg(any(test, feature = \"testkit\"))]\nfn t() {}\n";
     assert!(reach("a/d.rs", env, &names).is_empty());
     // a cfg on the architecture alone picks between the file's own code
     let arch = "#[cfg(target_arch = \"x86_64\")]\nfn f() {}\n#[cfg(not( target_arch = \"x86_64\" ))]\nfn f() {}\n";

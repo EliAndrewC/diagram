@@ -20,6 +20,8 @@ fn the_gate_s_arbiter_command_line_as_the_make_recipe_runs_it() {
     let Ok(words) = std::env::var(SHIM) else {
         return;
     };
+    // the child stands in for the program, so it reads the environment it was given
+    l7r_text::env::started();
     let args: Vec<String> = words.lines().map(str::to_owned).collect();
     let said = match args.first().map(String::as_str) {
         Some("arbiter") => l7r_gate_arbiter::arbiter::cli(&args[1..]),

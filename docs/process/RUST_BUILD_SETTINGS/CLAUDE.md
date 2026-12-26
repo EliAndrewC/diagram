@@ -12,8 +12,8 @@ changed on a timed trial of both sides, the compile and the run.
 - `linked_by_lld`: every build links with the toolchain's `rust-lld`, its path named in the one `.cargo/config.toml` at the root.
 - `one_feature_set`: a library is compiled with the same features whichever crate's test build asks for it. A crate names an outside
   library only as `{ workspace = true }`. A scan of `l7r-gate check tree-scans` fails on a split and names the mend, and
-  on code compiled only where `testkit` or `test-env` is off: a builder's own program or guard has it on. Apart on purpose:
-  `test-env` of the guard's shared crates, one set within the guard's family alone and refused in any other crate's test build; and the
+  on code compiled only where `testkit` is off: a builder's own program has it on. The guard's shared crates tell a test from a
+  program by the file the process runs, and by no feature, so one build of them serves the guard and the gate. Apart on purpose: the
   outside libraries of `embed` and `mode_a`, not judged. The gate's (its programs' too) and the guard's are judged, each within its own
   family.
   Where work changes a `Cargo.toml` under `rust/`, `make builder-checks` asks it of our own crates before anything compiles
@@ -28,5 +28,4 @@ changed on a timed trial of both sides, the compile and the run.
   with a reason. The guard's crates and `l7r_phases` keep a lint table of their own, which must hold the workspace's words.
 
 A split feature set and a broken lint are refused, and a linker path that is not the toolchain's. Cargo takes every other setting as
-written: no check refuses a changed value or a lint table that differs. One escape, `one_feature_set`'s: a named row of the scan (`APART`), for a feature that must
-differ by design, as `test-env` does. Any other split is mended in the manifest.
+written: no check refuses a changed value or a lint table that differs. There is no escape: a split is mended in the manifest.

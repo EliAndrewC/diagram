@@ -39,18 +39,10 @@ serde = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 fancy-regex = "0.14"
 
-# the tests read their own environment map (feature 451 T32, T58), one feature set over the guard's crates (451 T325)
+# ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
+# (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_text = { path = "../shared/text", features = ["test-env"] }
-l7r_os = { path = "../shared/os", features = ["test-env"] }
-l7r_base = { path = "../shared/base", features = ["test-env"] }
-l7r_paths = { path = "../shared/paths", features = ["test-env"] }
-l7r_records = { path = "../shared/records", features = ["test-env"] }
-l7r_check_rounds = { path = "../shared/check_rounds", features = ["test-env"] }
-l7r_tree_walk = { path = "../shared/tree_walk", features = ["test-env"] }
-l7r_hooks = { path = "../shared/hooks", features = ["test-env"] }
-l7r_lane = { path = "../shared/lane", features = ["test-env"] }
-l7r_lane_facts = { path = "../shared/lane_facts", features = ["test-env"] }
+l7r_os = { path = "../shared/os", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

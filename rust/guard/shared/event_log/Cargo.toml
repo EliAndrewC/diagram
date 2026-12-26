@@ -33,17 +33,10 @@ fancy-regex = "0.14"
 # where std's line-by-line `contains` on the decoded chunk took 51 to 103 ms, measured 2026-11-27 (`t392-pricing.tsv`)
 memchr = "2"
 
-# ONE FEATURE SET (feature 451 T325): every piece with `test-env` is named here with it, so a test or coverage build of the pieces and
-# the guard together compiles each once (`checks`' `guard_deps/feature_sets.rs`)
+# ONE FEATURE SET (feature 451 T325): `testkit` is named here on the os crate, so every test build has the one library
+# (`checks`' `guard_deps/feature_sets.rs`)
 [dev-dependencies]
-l7r_text = { path = "../text", features = ["test-env"] }
-l7r_os = { path = "../os", features = ["test-env"] }
-l7r_base = { path = "../base", features = ["test-env"] }
-l7r_records = { path = "../records", features = ["test-env"] }
-l7r_check_rounds = { path = "../check_rounds", features = ["test-env"] }
-l7r_tree_walk = { path = "../tree_walk", features = ["test-env"] }
-l7r_hooks = { path = "../hooks", features = ["test-env"] }
-l7r_lane_facts = { path = "../lane_facts", features = ["test-env"] }
+l7r_os = { path = "../os", features = ["testkit"] }
 
 [lints.clippy]
 all = { level = "deny", priority = -1 }

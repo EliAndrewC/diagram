@@ -14,8 +14,7 @@ use super::tail::Rows;
 // without its `built_on`. None for a missing file.
 #[must_use]
 pub fn lines_kept(file: &Path, common: &Path, tokens: &[&str]) -> Vec<Value> {
-    #[cfg(any(test, feature = "test-env"))]
-    super::PARSED.with_borrow_mut(|p| p.push(file.to_path_buf()));
+    super::note_parsed(file);
     if let Some(kept) = super::tail::lines_holding(file, tokens) {
         return kept;
     }

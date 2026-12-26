@@ -112,7 +112,7 @@ pub(super) fn built<'a>(world: &World, parts: &[Part<'a, '_>]) -> Vec<Built<'a>>
 fn asked(world: &World, part: &Part<'_, '_>, manifest: &Path, compile: bool) -> One {
     let (cmd, inputs) = (part.cmd, part.inputs);
     // The counting build is run only where there is one. A crate with no `counters` feature builds the same with `--all-features` as
-    // without (the test-only features some crates have, `testkit` and `test-env`, are on in the test build already), so its counting
+    // without (the test-only feature some crates have, `testkit`, is on in the test build already), so its counting
     // build would be its default test build run a second time.
     if cmd == "test-counters" && !features(manifest).iter().any(|f| f == "counters") {
         return (None, None, None);

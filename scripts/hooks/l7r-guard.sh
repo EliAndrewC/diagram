@@ -282,7 +282,7 @@ build() {
 # diagnostics are still rendered to the log (499 T62), when cargo ends. A build killed whole leaves them in guard.cargo.err
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.builder_build_cheap
 # A BUILDER'S OWN GUARD IS MADE FROM ITS TREE'S TEST BUILD (S160, as S134 has the gate's programs): `--examples`, of which the guard has none,
-# makes cargo count the dev-dependencies' features (`test-env`), the set the tests compiled every guard crate with. Without it the family is
+# makes cargo count the dev-dependencies' features (`testkit`), the set the tests compiled every guard crate with. Without it the family is
 # compiled again. Which of the two runs, a test or the guard: `rust/guard/shared/text/src/env.rs`
 cargo_run() {
   local pid watch rc cut="$TARGET/guard.cut" err="$TARGET/guard.cargo.err"

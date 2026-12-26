@@ -96,10 +96,13 @@ impl Lazy {
     }
 }
 
-// Every pattern `build` has built in this process, in order, in a test build. A pattern is built once a process, so a test counts
-// what a command builds in a process of its own (`shape/tests/builds.rs`).
-#[cfg(any(test, feature = "test-env"))]
+// The patterns `build` has built in this process, in order, the first [`COUNTED`] of them. A pattern is built once a process, so a test
+// counts what a command builds in a process of its own (`shape/tests/builds.rs`).
 pub static BUILT: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
+
+// PROCESS: NONE - how many patterns [`BUILT`] keeps: past what any one test builds (GUESS), so that a program which makes patterns at run
+// time for days holds a list with an end. This file names no other of ours, since the plan's digests are hashed over it.
+const COUNTED: usize = 4096;
 
 // `pattern` compiled with no step limit. It answers as `Regex::new` does, for a pattern written in the source and for one made at
 // run time alike.
@@ -112,12 +115,18 @@ pub static BUILT: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new
     reason = "`Regex::new`'s own signature, which every caller already handles"
 )]
 pub fn build(pattern: &str) -> Result<Regex, Error> {
-    #[cfg(any(test, feature = "test-env"))]
-    BUILT
-        .lock()
-        .unwrap_or_else(std::sync::PoisonError::into_inner)
-        .push(pattern.to_owned());
+    note(&BUILT, pattern);
     builder(pattern).build()
+}
+
+// `pattern` put at the end of `built`, where that holds fewer than [`COUNTED`].
+fn note(built: &std::sync::Mutex<Vec<String>>, pattern: &str) {
+    let mut built = built
+        .lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner);
+    if built.len() < COUNTED {
+        built.push(pattern.to_owned());
+    }
 }
 
 // A builder for `pattern` with the step limit lifted, for a caller that sets another option before `build()`.
@@ -130,7 +139,6 @@ pub fn builder(pattern: &str) -> RegexBuilder {
 
 // Whether `pattern` holds nothing the library splits it at - a lookaround, an atomic group, a word boundary - and so is built as one
 // engine: what a test holds a pattern to that every hook call reaches (the header above).
-#[cfg(any(test, feature = "test-env"))]
 #[must_use]
 pub fn whole(pattern: &str) -> bool {
     !["(?=", "(?!", "(?<=", "(?<!", "(?>", r"\b", r"\B"]
@@ -140,7 +148,20 @@ pub fn whole(pattern: &str) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use super::{build, whole, Lazy};
+    use super::{build, note, whole, Lazy, COUNTED};
+
+    // Would catch a program that makes patterns at run time keeping each one's text for as long as it runs.
+    #[test]
+    fn the_list_of_built_patterns_ends() {
+        let built = std::sync::Mutex::new(vec![String::new(); COUNTED - 1]);
+        note(&built, "last");
+        note(&built, "past");
+        let built = built.into_inner().unwrap();
+        assert_eq!(
+            (built.len(), built[COUNTED - 1].as_str()),
+            (COUNTED, "last")
+        );
+    }
 
     #[test]
     fn a_pattern_with_a_boundary_or_a_lookaround_is_not_whole() {
