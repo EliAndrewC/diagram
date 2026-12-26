@@ -183,6 +183,61 @@ fn a_repair_taken_up_by_the_builder_at_work_there_keeps_its_tree_and_its_work_on
     }
 }
 
+// The logs of a run-list builder briefed on T01 into `tree` and ended there: its brief, its dispatch and the end the runner logged.
+fn left_here(root: &Path, tree: &Path) {
+    let common = common_of(root);
+    let at = tree.display();
+    let more = |rel: &str, line: &str| {
+        let was = std::fs::read_to_string(common.join(rel)).unwrap();
+        put(&common, rel, &format!("{was}{line}\n"));
+    };
+    more("builder-pool.log", &format!("{{\"utc\": \"2026-11-26T12:00:01Z\", \"event\": \"brief\", \"tree\": \"{at}\", \"detail\": \"9001 T01\"}}"));
+    more("l7r-lane/lane.jsonl", &format!("{{\"utc\": \"2026-11-26T12:00:02Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\", \"builder\": \"{at}\"}}"));
+    more("l7r-lane/lane.jsonl", "{\"utc\": \"2026-11-26T13:00:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\"}");
+}
+
+// Would catch: the repair refused, its task's finished work waiting in the tree of an ended builder until someone frees it by hand (r729,
+// 2026-12-26), that work or the ejected change missing from the tree, and a commit of that builder's own left behind.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_repair_takes_up_the_tree_its_task_s_ended_run_list_builder_left_with_the_work_in_it() {
+    let (dir, root) = told::layout_world("pool-left");
+    let e = staged(&dir);
+    let (tree, [_, s1]) = plain_first(&root, &e);
+    std::fs::write(tree.join("scripts/new.py"), "new\n").unwrap();
+    let r = brief(&root, "r1", &e);
+    assert!(r.stderr.contains("carries work"), "{}", r.stderr);
+    left_here(&root, &tree);
+    let r = brief(&root, "r1", &e);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(r.stdout.trim(), tree.display().to_string());
+    let said = r
+        .stderr
+        .contains("taken up where its ended builder left it");
+    assert!(said, "{}", r.stderr);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), s1);
+    let read = |f: &str| std::fs::read_to_string(tree.join(f)).unwrap();
+    assert_eq!(
+        (read("scripts/n.py"), read("scripts/new.py")),
+        ("n = 1\n".to_owned(), "new\n".to_owned())
+    );
+}
+
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_commit_an_ended_builder_made_keeps_its_tree_from_the_repair() {
+    let (dir, root) = told::layout_world("pool-left-commit");
+    let e = staged(&dir);
+    let (tree, _) = plain_first(&root, &e);
+    left_here(&root, &tree);
+    commit(&tree, "scripts/own.py", "own\n");
+    let own = git(&tree, &["rev-parse", "HEAD"]);
+    let r = brief(&root, "r1", &e);
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(r.stderr.contains("carries work"), "{}", r.stderr);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), own);
+}
+
 // Would catch: a builder's own commit left behind by the move to the start, and a revert or a merge made over its work.
 // Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
 #[test]

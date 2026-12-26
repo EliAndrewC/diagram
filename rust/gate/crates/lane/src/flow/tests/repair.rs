@@ -222,6 +222,58 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
     assert!(w.ticked_at(STAGING, "T01"));
 }
 
+// T01 EJECTED, ITS RUN-LIST BUILDER ENDED WITH THE HAND-IN REFUSED, its work left uncommitted in the tree: once the runner logs that end the
+// repair is offered, its brief takes the tree up with the work, and its hand-in ticks T01. Nobody frees the tree.
+#[test]
+fn an_ejected_task_s_repair_takes_up_the_tree_its_ended_builder_left_and_hands_it_in() {
+    let w = World::new("flow-left");
+    let repair = ejected(&w);
+    held_as_task(&w, None);
+    // its done ref is the carry's, gone as a landing leaves it, for the refusal to be the tick's
+    let done = "refs/l7r/done/900-T01";
+    let kept = w.tip(done);
+    git(&w.root, &["update-ref", "-d", done]);
+    refused_unbriefed(&w, &repair);
+    git(&w.root, &["update-ref", done, &kept]);
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        "2026-12-16T16:28:30Z".clone_into(&mut t.since);
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    let base = w.tip(STAGING);
+    let start = "staging".to_owned();
+    builder_pool::set_started(&w.common, &w.tree, &builder_pool::Started { start, base }).unwrap();
+    let put = l7r_gate_core::ci::fixtures::put;
+    put(&w.tree, "notes/left.txt", "left\n");
+    let ready = || {
+        let offer = l7r_queue::builder_queue::repairs::offer(&w.common, &trees);
+        offer.ready.iter().any(|r| r.id == repair)
+    };
+    let log = "l7r-lane/lane.jsonl";
+    let more = |line: serde_json::Value| {
+        let was = std::fs::read_to_string(w.common.join(log)).unwrap();
+        put(&w.common, log, &format!("{was}{line}\n"));
+    };
+    more(
+        json!({"utc": "2026-12-16T16:28:32Z", "event": "move", "move": "run-dispatch", "task": format!("{FEATURE} T01"), "agent_log": "/l/a.log", "builder": w.tree}),
+    );
+    assert!(!ready());
+    more(
+        json!({"utc": "2026-12-16T17:00:00Z", "event": "move", "move": "run-ended", "agent_log": "/l/a.log"}),
+    );
+    assert!(ready());
+    let env = l7r_gate_task_tree::world::staged(w.root.parent().unwrap());
+    let ask = ["T01", FEATURE, "fix", "", "", "", "", "", "", &repair].map(str::to_owned);
+    let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
+    assert_eq!(briefed.code, 0, "{}", briefed.stderr);
+    handed(&hand_in_as(&w, "T01", FEATURE));
+    assert!(w.ticked_at(STAGING, "T01"));
+    git(
+        &w.root,
+        &["cat-file", "-e", &format!("{STAGING}:notes/left.txt")],
+    );
+}
+
 // `T=<the repair> F=main` refused, its refusal holding `words`.
 fn refused_by_id(w: &World, repair: &str, words: &str) {
     let said = hand_in_as(w, repair, "main");

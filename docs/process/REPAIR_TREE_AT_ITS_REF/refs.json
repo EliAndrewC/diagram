@@ -24,6 +24,10 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/rehand.rs",
       "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.taken_up_in_place"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/handout/idle/left.rs",
+      "citation": "// PROCESS: REPAIR_TREE_AT_ITS_REF.taken_up_in_place"
     }
   ],
   "named_by": [
@@ -46,7 +50,9 @@
     "rust/gate/crates/task_tree/src/builder_tree/tests/grow.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/grown.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded.rs",
-    "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs"
+    "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs",
+    "rust/guard/shared/queue/src/handout/idle/left.rs",
+    "rust/guard/shared/queue/src/handout/idle/left/tests.rs"
   ],
   "names": [
     {
@@ -56,6 +62,10 @@
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
       "name": "S1887"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "S1895"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
@@ -182,6 +192,14 @@
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/tests/repaired.rs",
       "rule": "REPAIR_TREE_AT_ITS_REF.conflict_handed_out"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/handout/idle/left.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.taken_up_in_place"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/handout/idle/left/tests.rs",
+      "rule": "REPAIR_TREE_AT_ITS_REF.taken_up_in_place"
     }
   ]
 }

@@ -27,6 +27,7 @@ use crate::builder_queue::memo;
 pub mod hand;
 
 pub mod at_work;
+pub mod left;
 pub mod own_work;
 pub mod stopped;
 
@@ -130,6 +131,12 @@ fn names(d: &Value, holder: &str) -> bool {
 // run-list builder's last `run-ended` at or after its `since`, with no `brief` line of its tree at or after that end; none where
 // the tree is free, its `since` does not parse, no such end is logged, or a brief followed it.
 fn ended(lines: &Lines, t: &Tree) -> Option<String> {
+    let (at, log) = last_end(lines, t)?;
+    (!restarting(lines.lane, log)).then_some(at)
+}
+
+// [`ended`]'s end and its builder's output, whether or not its restart is under review.
+fn last_end<'a>(lines: &Lines<'a>, t: &Tree) -> Option<(String, &'a Value)> {
     let since = l7r_os::iso::parse(&t.since).filter(|_| !t.free())?;
     let (holder, tree) = (t.holder(), t.tree.display().to_string());
     let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
@@ -141,13 +148,10 @@ fn ended(lines: &Lines, t: &Tree) -> Option<String> {
         .filter_map(|e| Some((at(e)?, e["utc"].as_str()?.to_owned(), &e["agent_log"])))
         .filter(|(when, ..)| *when >= since)
         .max_by(|a, b| a.0.total_cmp(&b.0))?;
-    if restarting(lines.lane, end.2) {
-        return None;
-    }
     let briefed = pool
         .iter()
         .any(|l| l["event"] == "brief" && at(l).is_some_and(|b| b >= end.0));
-    (!briefed).then_some(end.1)
+    (!briefed).then_some((end.1, end.2))
 }
 
 // Whether the builder last briefed into the hold `t` is the run list's, by the logs' lines `lines`. Its stop records an end as any headless
@@ -217,6 +221,12 @@ pub fn held_idle_in<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&
 
 // [`held_idle`] of the held trees `trees`, over the logs' lines read here.
 fn read_idle<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree, String)> {
+    let (lane, pool) = logs(common);
+    held_idle(common, proc, (&lane, &pool), trees)
+}
+
+// The lines of the lane's and the pool's logs under `common` that a hold is asked of.
+fn logs(common: &Path) -> (Vec<Value>, Vec<Value>) {
     let lane = l7r_lane::lane_log::kept::lines_kept(
         &l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG),
         common,
@@ -234,7 +244,7 @@ fn read_idle<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<(&'a Tree
         common,
         &["\"brief\"", "\"builder-ended\""],
     );
-    held_idle(common, proc, (&lane, &pool), trees)
+    (lane, pool)
 }
 
 // How a reader names the held-idle trees `idle`: `b2 (477 T656, its builder ended 2026-12-17T12:25:04Z)`, comma-separated.

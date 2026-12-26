@@ -373,6 +373,32 @@ fn in_flight_is_passed_over_and_an_integrate_entry_is_briefed_as_a_fix() {
     assert_eq!(ids(&offer(&common, &other).ready), ["r1", "r2", "r3"]);
 }
 
+// Would catch: a repair left unoffered behind the tree its task's run-list builder ended in, until someone frees the tree by hand (r729,
+// 2026-12-26).
+#[test]
+fn a_repair_is_offered_once_the_run_list_builder_that_held_its_task_s_tree_has_ended() {
+    let (_dir, common) = world("offer-left");
+    let tree = common.parent().unwrap().join(".worktrees/b0");
+    let held = vec![Tree {
+        tree: tree.clone(),
+        feature: "461".to_owned(),
+        tasks: vec!["T13".to_owned()],
+        since: "2026-11-28T02:30:00Z".to_owned(),
+    }];
+    let brief = serde_json::json!({"utc": "2026-11-28T02:30:01Z", "event": "brief", "tree": tree, "detail": "461 T13"});
+    put(
+        &common.join("builder-pool.log"),
+        &format!("{DONES}{brief}\n"),
+    );
+    let sent = serde_json::json!({"utc": "2026-11-28T02:30:02Z", "event": "move", "move": crate::handout::idle::DISPATCHED, "task": "461 T13", "agent_log": "/l/a.log", "builder": tree});
+    let lane = common.join("l7r-lane/lane.jsonl");
+    put(&lane, &format!("{LANE}{sent}\n"));
+    assert_eq!(ids(&offer(&common, &held).ready), ["r2", "r3"]);
+    let end = serde_json::json!({"utc": "2026-11-28T03:30:00Z", "event": "move", "move": crate::handout::idle::ENDED, "agent_log": "/l/a.log"});
+    put(&lane, &format!("{LANE}{sent}\n{end}\n"));
+    assert_eq!(ids(&offer(&common, &held).ready), ["r1", "r2", "r3"]);
+}
+
 // A kind that no brief takes (no writer files one) is passed over with why, never offered as a command that refuses.
 #[test]
 fn a_kind_no_brief_takes_is_passed_over() {

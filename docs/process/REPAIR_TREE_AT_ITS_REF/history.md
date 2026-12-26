@@ -79,3 +79,14 @@
 - **Taken**: the work is kept under a ref of the tree until the carry has ended. Before, a brief killed between the move to `staging` and
   the work's return left the tree without it, and the next brief carried nothing. Found by reading the code for the question lists.
 - **Reopens**: work or the change missing from a hand-in made this way.
+
+## A builder that ended with its task thrown out (2026-12-26, S1895)
+
+- **Weighed**: the repair waiting until someone frees the tree; the runner freeing the tree itself; or the repair taking the tree up, as a
+  living builder's own brief does.
+- **Rejected**: waiting: 529 T01's builder ended at 07:52Z with its work finished, and repair r729 had no builder until the tree was released
+  by hand at 07:56Z. The repair's offer and its brief both read the tree as another builder's.
+- **Rejected**: freed by the runner: the work would be set aside, and the next builder would have to find it.
+- **Taken**: `taken_up_in_place` holds after the builder's end as well. The end is the one the runner logs, so a tree the session briefed by hand
+  is still the session's.
+- **Reopens**: a repair that took a tree with a builder still at work in it, or work missing from a hand-in made this way.

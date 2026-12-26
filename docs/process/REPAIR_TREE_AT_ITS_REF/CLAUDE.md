@@ -9,13 +9,14 @@ A lane repair's builder starts in a tree that holds what is to be mended, whatev
   fails outright refuses the handout, and then the tree is put back.
 - `plain_hold_handed_out_again`: where a brief that named no repair already holds a tree for the task, and nothing was done in it, that tree
   is released and one is handed out as the repair's. Where it holds work - an uncommitted change, or a commit past where it
-  started - the take is refused and the tree is left untouched.
+  started - the take is refused and the tree is left untouched. `taken_up_in_place` keeps the tree instead.
 - `grown_for_joined_change`: where the tree is held for some of the repair's tasks and a later change has joined it, a brief of the whole
   repair keeps the tree and extends its hold. The tree moves to `staging`'s tip, the work in it is carried there uncommitted, and the
   joined change is applied after it. A tree with an unmerged path is refused and left untouched.
-- `taken_up_in_place`: where the task is thrown out while the builder the lane's runner started still works in that tree, that builder's own
-  brief of the repair keeps the tree, with work in it or none. It moves to `staging`'s tip, the work is carried there uncommitted, and the
-  repair's change is applied after it. Not so for a repair that merges or reverts, nor over a commit of the builder's own.
+- `taken_up_in_place`: a task's repair keeps the tree that a builder from the run list was briefed into on the task, with work in it or none.
+  While that builder works there, its own brief of the repair alone does; once the runner has logged its end, any brief of the repair does,
+  and the repair is offered. The tree moves to `staging`'s tip, the work is carried there uncommitted, and the repair's change is
+  applied after it. Not so for a repair that merges or reverts, nor over a commit of the builder's own.
   A brief killed while it carries the work, here or for `grown_for_joined_change`, loses none of it: asked again, it puts the tree back as it
   stood and starts over.
 

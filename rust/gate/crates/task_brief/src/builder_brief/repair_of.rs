@@ -1,8 +1,10 @@
 // The lane's repair entry a brief serves and its one builder.
 
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use l7r_queue::builder_queue::repairs::{self, Repair};
+use l7r_queue::handout::idle;
+use l7r_text::builder_pool::Tree;
 
 use super::Ask;
 use crate::builder_tree::Env;
@@ -41,26 +43,28 @@ pub(super) const RUNNER: &str = "runner";
 // marker set by the lane's `dispatch::builder::brief`) of a repair whose pool tree is held where the last brief of it was no
 // runner's is refused: that builder is the session's. The runner's brief of a tree its own brief holds (a restart) passes. So does
 // the brief of the builder the runner launched into that very tree ([`run_held::works_here`]): its task was ejected while it worked,
-// and it is the repair's one builder already. Refused, its finished work would wait for a second one.
+// and it is the repair's one builder already. Refused, its finished work would wait for a second one. So does the runner's brief of a tree
+// that its run list's builder was briefed into on the task and has left, ended ([`idle::left::left_by_run_list`]): that hold is no hand brief's.
 pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String, String> {
     let held = held_by(r, common);
     if env.lane_agent {
-        let Some((tree, holder, runner)) = held else {
+        let Some((t, runner)) = held else {
             return Ok(String::new());
         };
-        if runner || run_held::works_here(common, &env.proc, &tree) {
+        let left = || idle::left::left_by_run_list(common, &env.proc, &t);
+        if runner || run_held::works_here(common, &env.proc, &t.tree) || left() {
             return Ok(String::new());
         }
-        return Err(format!("builder-brief: refused - REPAIR={} is held by a hand brief in {} ({holder}): its builder is the session's, so the runner starts none (r213, 2026-12-04)\n", r.id, tree.display()));
+        return Err(format!("builder-brief: refused - REPAIR={} is held by a hand brief in {} ({}): its builder is the session's, so the runner starts none (r213, 2026-12-04)\n", r.id, t.tree.display(), t.holder()));
     }
-    if let Some((tree, holder, true)) = held {
+    if let Some((t, true)) = held {
         if l7r_base::escape::enough(&env.repair_hand) {
             return Ok(format!(
                 "builder-brief: REPAIR={} is held by the lane's runner's brief; briefed by hand on REPAIR_HAND_OK: {}\n",
                 r.id, env.repair_hand
             ));
         }
-        return Err(format!("builder-brief: refused - REPAIR={} is held by the lane's runner's brief in {} ({holder}): its builder is started, so a hand brief would start a second one in its tree (r385, 2026-12-08). Only where that builder is gone: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id, tree.display()));
+        return Err(format!("builder-brief: refused - REPAIR={} is held by the lane's runner's brief in {} ({}): its builder is started, so a hand brief would start a second one in its tree (r385, 2026-12-08). Only where that builder is gone: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id, t.tree.display(), t.holder()));
     }
     let owned = repairs::runner_owned_why(common);
     let Some((_, why)) = owned.iter().find(|(o, _)| *o == r.id) else {
@@ -75,12 +79,12 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
     Err(format!("builder-brief: refused - REPAIR={} is the lane's runner's: {why}. A hand brief would start a second builder for it (r213, 2026-12-04). Only where the runner cannot start it: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id))
 }
 
-// The pool tree held for repair `r` under `common` - its path, its holder and whether the last brief of `r` in the pool's log
+// The pool tree held for repair `r` under `common` and whether the last brief of `r` in the pool's log
 // was the lane's runner's ([`RUNNER`]); none where no tree is held for it.
-fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
+fn held_by(r: &Repair, common: &Path) -> Option<(Tree, bool)> {
     let pool = l7r_text::builder_pool::read(common);
     let t = pool
-        .iter()
+        .into_iter()
         .find(|t| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x)))?;
     let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
     let runner = log
@@ -89,7 +93,7 @@ fn held_by(r: &Repair, common: &Path) -> Option<(PathBuf, String, bool)> {
         .filter(|l| l["event"] == "brief" && l["repair"] == r.id.as_str())
         .next_back()
         .is_some_and(|l| l[RUNNER] == true);
-    Some((t.tree.clone(), t.holder(), runner))
+    Some((t, runner))
 }
 
 // A TASK OF AN OPEN REPAIR IS BRIEFED WITH IT: a brief naming no `REPAIR=` of a task in `bundle` (of feature `key`) that an open

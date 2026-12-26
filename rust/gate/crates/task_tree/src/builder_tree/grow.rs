@@ -17,8 +17,8 @@
 // and refuses, the hold not grown. A tree holding an unmerged path is refused, its edits untouched: what is being resolved there is its
 // builder's to finish.
 //
-// A repair taken up by the builder already at work in its task's tree goes the same way, its hold already whole (`rehand.rs`'s
-// `taken_up`): nothing may be released under it, and its work and the ejected change must stand in one tree at the start.
+// A repair taken up in its task's tree, by the builder at work there or after that builder ended, goes the same way, its hold already whole
+// (`rehand.rs`'s `taken_up`): the work and the ejected change must stand in one tree at the start, and none of it is lost.
 //
 // The work is kept under a ref of the tree from before it is moved until the carry has ended, so a run cut short loses none of it: the
 // next take starts over from there (`cut.rs`).
@@ -39,6 +39,7 @@ use super::{
 };
 use crate::dones::{apply_one, builds_on, built_on, rest};
 use crate::reply;
+use crate::run_held;
 use cut::Before;
 
 pub(super) mod cut;
@@ -53,7 +54,7 @@ fn wanted(trees: &[Tree], tasks: &[String], feature: &str, keep: Option<&str>) -
 }
 
 // The tree of `trees` a take of `tasks` of `feature` at `at` with `keep` keeps and carries on ([`grow`]): one it grows ([`wanted`]), or
-// the asking builder's own, its task's repair taken up there (`rehand.rs`'s `taken_up`).
+// the one its task's repair is taken up in (`rehand.rs`'s `taken_up`).
 pub(super) fn kept(
     p: &Pool,
     trees: &[Tree],
@@ -152,7 +153,12 @@ pub(super) fn grow(
         t.tasks.clone_from(&grown.tasks);
     }
     let how = if was == holder {
-        format!("kept for {holder}, its repair taken up by the builder at work there (S1887)")
+        let by = if run_held::works_here(&p.common, &env.proc, &tree) {
+            "by the builder at work there (S1887)"
+        } else {
+            "where its ended builder left it (S1895)"
+        };
+        format!("kept for {holder}, its repair taken up {by}")
     } else {
         format!("grown from {was} to {holder} (468 T201: a later ejection joined its repair)")
     };

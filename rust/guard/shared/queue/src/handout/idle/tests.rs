@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::*;
 use l7r_os::tempdir::TempDir;
 
-fn tree(path: &str, tasks: &[&str], since: &str) -> Tree {
+pub(super) fn tree(path: &str, tasks: &[&str], since: &str) -> Tree {
     Tree {
         tree: PathBuf::from(path),
         feature: "477".to_owned(),
@@ -23,11 +23,11 @@ fn ended(lane: &[Value], pool: &[Value], t: &Tree) -> Option<String> {
     super::ended(&Lines::of(lane, pool), t)
 }
 
-fn moved(m: &str, utc: &str, task: &str, log: &str, b: &str) -> Value {
+pub(super) fn moved(m: &str, utc: &str, task: &str, log: &str, b: &str) -> Value {
     json!({"utc": utc, "event": "move", "move": m, "task": task, "agent_log": log, "builder": b})
 }
 
-fn brief(utc: &str, b: &str) -> Value {
+pub(super) fn brief(utc: &str, b: &str) -> Value {
     json!({"utc": utc, "event": "brief", "tree": b, "detail": "477 T656"})
 }
 
@@ -120,7 +120,7 @@ fn a_hold_whose_run_list_builder_ended_since_it_was_taken_is_idle_until_briefed(
 }
 
 // A stand-in process `pid` under `proc`, running, its environment holding the runner's marker `mark`.
-fn process(proc: &Path, pid: u64, mark: &str) {
+pub(super) fn process(proc: &Path, pid: u64, mark: &str) {
     let at = proc.join(pid.to_string());
     std::fs::create_dir_all(&at).unwrap();
     std::fs::write(at.join("stat"), format!("{pid} (claude) S 1 0")).unwrap();
@@ -235,7 +235,7 @@ fn the_pool_idle_stop_s_count_leaves_a_held_idle_tree_out() {
 }
 
 // A restart move of the builder whose output is `/l/a.log`, as the lane's runner writes it.
-fn restart(m: &str, utc: &str, verdict: Option<&str>) -> Value {
+pub(super) fn restart(m: &str, utc: &str, verdict: Option<&str>) -> Value {
     let mut l =
         json!({"utc": utc, "event": "move", "move": m, "task": "497 T07", "of": "/l/a.log"});
     if let Some(v) = verdict {

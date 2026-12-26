@@ -44,7 +44,8 @@
 //
 // Of the open ones, [`offer`] passes over these with a line, and the rest are READY:
 // - IN FLIGHT - a pool tree is held for one of its tasks: a handout would hand that tree back to whoever holds it, and a repair is
-//   a fresh builder's;
+//   a fresh builder's. Not so a tree its run-list builder left, briefed on the task itself and ended ([`idle::left::left_by_run_list`]): the
+//   repair's brief takes that tree up with its work, and without it the repair would wait until someone freed the tree by hand;
 // - THE LANE'S RUNNER'S - a runner has started, or will start, its builder ([`runner`]);
 // - HELD, SET ASIDE OR WAITING ON A TOOLING FIX - `make pool-hold TASKS=r<n>`, a remembered `SCHED_OK` while the entry is
 //   unchanged, or a round-arbiter tooling fix open on `staging` in its feature ([`set_aside`]);
@@ -59,6 +60,8 @@
 // A missing file is no entry, read for nothing: the Stop guard asks this on every turn's end.
 
 use std::path::{Path, PathBuf};
+
+use crate::handout::idle;
 
 use serde_json::Value;
 
@@ -598,7 +601,8 @@ pub(crate) fn offer_in(held: &[Tree], read: &l7r_lane::lane_wake::Reading) -> Of
     for r in open {
         let owns = owned.iter().find(|(o, _)| *o == r.id).map(|(_, w)| *w);
         let holds = |t: &&Tree| t.feature == r.key && t.tasks.iter().any(|x| r.tasks.contains(x));
-        let why = if let Some(t) = held.iter().find(holds) {
+        let taken = |t: &&Tree| !idle::left::left_by_run_list(common, Path::new(idle::PROC), t);
+        let why = if let Some(t) = held.iter().find(holds).filter(taken) {
             Some(format!(
                 "in flight ({} holds {})",
                 t.holder(),

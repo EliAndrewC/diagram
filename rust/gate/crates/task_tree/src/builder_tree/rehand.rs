@@ -6,11 +6,15 @@
 // take goes on as the repair's handout ([`stale`]). Where it does carry work, the take is refused and the tree untouched: the
 // work is its builder's to hand in or let go, never moved under them.
 //
-// Where the take is that builder's own - its task was ejected while it worked, and it takes up the repair ([`taken_up`]) - the tree
-// stays theirs, with work or without: released, they would be handed another tree, this one holding a live builder. Their work is
-// carried onto the start and the ejected changes applied after it, by `grow.rs`.
+// Two takes keep the tree instead, with work or without ([`taken_up`]), the work carried onto the start and the ejected changes applied
+// after it by `grow.rs`:
+//
+// - that builder's own, its task ejected while it worked: released, they would be handed another tree, this one holding a live builder;
+// - any, where that builder was the run list's and has ended: nobody is left to hand its work in or let it go, and the refusal would hold
+//   the repair until someone freed the tree by hand.
 
 use l7r_gate_core::Reply;
+use l7r_queue::handout::idle;
 use l7r_text::builder_pool;
 
 use crate::run_held;
@@ -66,8 +70,8 @@ pub fn stale(
 }
 
 // PROCESS: REPAIR_TREE_AT_ITS_REF.taken_up_in_place
-// Whether a repair's take at `at`, its `keep` given, is of its task's tree `t` by the builder the runner launched there, to be carried on in
-// place. Not so where:
+// Whether a repair's take at `at`, its `keep` given, carries on its task's tree `t` in place: asked by the builder the runner launched
+// there, or by anyone once the run list's builder there has ended ([`idle::left::left_by_run_list`]). Not so where:
 //
 // - the take names no ref, or a batch's: a plain brief's, a fix-up's;
 // - the hold is no plain handout's: the tree is the repair's already, and is handed back as it stands;
@@ -86,11 +90,12 @@ pub(super) fn taken_up(
     plain(p, &t.tree)
         && at.is_some_and(|a| !a.starts_with(start::BATCH))
         && keep.is_none_or(|k| k.starts_with(super::keep::PICK))
-        && run_held::works_here(&p.common, &env.proc, &t.tree)
         && (grow::cut::at_work(&t.tree)
             || ["refs/heads/staging", "refs/heads/develop"]
                 .into_iter()
                 .any(held))
+        && (run_held::works_here(&p.common, &env.proc, &t.tree)
+            || idle::left::left_by_run_list(&p.common, &env.proc, t))
 }
 
 // Whether the held tree `tree` stands from a plain handout, its recorded start one of [`PLAIN`].

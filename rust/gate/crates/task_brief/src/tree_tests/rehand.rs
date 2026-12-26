@@ -181,4 +181,41 @@ fn the_builder_at_work_in_an_ejected_task_s_tree_takes_up_its_repair_there() {
     assert!(last.contains("\"repair\":\"r1\""), "{last}");
 }
 
+// The runner's brief of a repair whose task's tree a run-list builder ended in, under its marker and as the run list makes it. Would catch:
+// that hold called a hand brief's, and a fresh builder not sent on from the work and the notes there.
+// Asserts REPAIR_TREE_AT_ITS_REF.taken_up_in_place.
+#[test]
+fn a_repair_s_brief_goes_on_in_the_tree_its_task_s_ended_run_list_builder_left() {
+    for lane_agent in [true, false] {
+        let (dir, root, tree, _) = plain_first("pool-left-brief");
+        std::fs::write(tree.join("scripts/new.py"), "new\n").unwrap();
+        let e = Env {
+            lane_agent,
+            ..staged(&dir)
+        };
+        let common = common_of(&root);
+        // the plain brief of the fixture, made by hand there, logged as the run list's
+        let pool = std::fs::read_to_string(common.join("builder-pool.log")).unwrap();
+        put(
+            &common,
+            "builder-pool.log",
+            &pool.replace(",\"hand\":true", ""),
+        );
+        let was = std::fs::read_to_string(common.join("l7r-lane/lane.jsonl")).unwrap();
+        let at = tree.display();
+        put(&common, "l7r-lane/lane.jsonl", &format!("{was}{{\"utc\": \"2026-11-26T12:00:02Z\", \"event\": \"move\", \"move\": \"run-dispatch\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\", \"builder\": \"{at}\"}}\n{{\"utc\": \"2026-11-26T13:00:00Z\", \"event\": \"move\", \"move\": \"run-ended\", \"task\": \"9001 T01\", \"agent_log\": \"/l/a.log\"}}\n"));
+        let r = brief(&root, "r1", &e);
+        assert_eq!(r.code, 0, "{}", r.stderr);
+        assert!(r
+            .stdout
+            .lines()
+            .next()
+            .unwrap()
+            .ends_with(&format!("TREE={at}")));
+        assert!(r.stdout.contains("GO ON FROM IT"), "{}", r.stdout);
+        assert!(!r.stdout.contains("TAKEN UP BY YOU"), "{}", r.stdout);
+        assert!(tree.join("scripts/new.py").is_file());
+    }
+}
+
 mod e2e;
