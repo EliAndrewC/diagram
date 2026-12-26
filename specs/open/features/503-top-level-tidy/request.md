@@ -51,3 +51,7 @@ And, after the session answered that programs open these files by path:
 > same for 498 and 503 - I thought those were done or close to it.
 >
 > I'd like to prioritize closing out those features, since every open feature represents some amount of cognitive overhead for me to keep track of.  Any reason we can't finish their work soon?  Like witin the next hour or two?
+
+## 2026-12-25, 9:42 PM Eastern: splitting the Makefile moves out of this feature
+
+> splitting our `Makefile` can probably move out of feature 503 since the rest of that feature was about project organization and splitting the Makefile is a token efficiency thing.
