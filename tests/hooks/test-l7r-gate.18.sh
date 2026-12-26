@@ -113,6 +113,30 @@ build critical 1 8>&-; build gate "" 1 8>&-
 is "another kind's waiter holds nobody back" "critical gate " "$(order)"
 exec 8>&-
 
+# 7b. a waiter reads the count again at each look (S1862): begun at five places and raised to nine, it stands in the new count's line from its
+# first start on and takes a place past the five, ahead of a later build that looks oftener; cut to one, it takes none past the one
+# Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
+S0=$S S="$TMP/moves"; mkdir "$S"; rm -f "$TMP/order"
+line() { [ "$(ls "$S" | grep -c "^wait-0-4-2-$1-")" -eq "$2" ]; }
+at_one() { ls "$S" | grep -q '^wait-2-0-0-1-'; }
+tokens=(); for i in 0 1 2 3 4 5 6 7; do exec {fd}<> "$S/token-$i"; flock "$fd"; tokens+=("$fd"); done
+exec 8<> "$S/token-8"; flock 8; echo 5 > "$S/compiler-places"
+L7R_BUILD_SLOT_POLL=0.4 build older 8>&- & pids=($!); until_ line 5 1; began=$(ls "$S" | grep '^wait-')
+echo 9 > "$S/compiler-places"
+L7R_BUILD_SLOT_POLL=0.02 build younger 8>&- & pids+=($!); until_ line 9 2
+is "the count raised, both stand in one line, the older's start as it was" "${began/-5-/-9-}" "$(ls "$S" | grep '^wait-' | head -1)"
+exec 8>&-; wait "${pids[@]}"
+is "a place past the count it began with goes to the longest waiter" "older younger " "$(order)"
+rm -f "$TMP/order"; exec 8<> "$S/token-8"; flock 8
+L7R_BUILD_SLOT_POLL=0.02 build cut 8>&- & pids=($!); until_ line 9 1
+echo 1 > "$S/compiler-places"; until_ at_one
+exec 8>&-; sleep 0.3
+is "the count cut, a free place past it is not taken" "" "$(order)"
+echo 9 > "$S/compiler-places"; wait "${pids[@]}"
+is "and it is once the count is set back" "cut 0" "$(order)$(tickets)"
+for fd in "${tokens[@]}"; do exec {fd}>&-; done
+S=$S0
+
 # 8. a build waits for its target directory before a token (519 T13): held by cargo's lock, it takes no token, stands in no line, and leaves
 # both to another directory's build; it says what it waits on, and starts once the lock is let go
 # Asserts COMPILER_PLACES_SHARED.no_place_held_idle.

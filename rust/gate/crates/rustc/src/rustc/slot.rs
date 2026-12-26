@@ -274,13 +274,14 @@ impl Slots {
             .or_else(|| l7r_lane::compiler_places::WIDE.read(&dir))
             .unwrap_or(DEFAULT);
         let scratch = dir != default;
+        let critical = critical::marked(env);
         let ceiling = set(CEILING)
             .and_then(|v| v.trim().parse().ok())
             .unwrap_or(CEILING_S);
         Self {
             ceiling: Duration::from_secs(ceiling),
             scratch,
-            pool: pool::Pool::of(env, &default, critical::marked(env)),
+            pool: pool::Pool::of(env, &default, critical).map(|p| p.following(env, critical)),
             ..Self::at(dir, count)
         }
     }

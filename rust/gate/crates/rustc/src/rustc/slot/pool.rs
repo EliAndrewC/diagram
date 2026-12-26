@@ -81,6 +81,12 @@
 // wait is the slot's: booked as a `slot-wait` `Phase` line and said each minute, with no ceiling, since a call let go on without a
 // token would compile outside the count. A holder that dies frees its tokens, and one left with no compiler and no directory is
 // ended by the waiter (`orphan.rs`). Among waiters that may take the same tokens the longest waiter goes first (`ticket.rs`).
+//
+// A WAITER READS THE SETTINGS AT EACH LOOK ([`Pool::now`]): the counts and the policy's words. One that kept those it began with looked
+// only at the old count's tokens after `make tiers SET=compiler-places=<n>`, and its ticket named that count, so that later builds stood
+// in a line of their own: a build waited 2,170 s while the count moved four times and 16 later ones were served (2026-12-24). So where
+// the settings move, its ticket and its marks move with it, its start kept ([`InLine`]). A build that has its first token grows by the
+// settings it started under.
 
 use std::collections::BTreeMap;
 use std::ffi::CString;
@@ -184,6 +190,15 @@ pub(in crate::rustc) struct Pool {
     pub(in crate::rustc) first: bool,
     // How long the critical path's last token stands idle before a long build may start on it; none: never ([`Pool::borrowed`]).
     pub(in crate::rustc) lend: Option<Duration>,
+    // What its settings are read again by; none: they stand as they are.
+    pub(in crate::rustc) follows: Option<Follows>,
+}
+
+// How a run read its pool: whether as a critical one, and the settings its own environment gives, which no file changes.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(in crate::rustc) struct Follows {
+    critical: bool,
+    by_hand: BTreeMap<&'static str, String>,
 }
 
 impl Pool {
@@ -212,6 +227,43 @@ impl Pool {
             ninth: super::policy::ninth(env, dir),
             first: false,
             lend: super::policy::lend(env, dir),
+            follows: None,
+        })
+    }
+
+    // This pool, read by [`Pool::of`] from `env`, reading its settings again at each look of a wait.
+    pub(in crate::rustc) fn following(
+        self,
+        env: &dyn Fn(&str) -> Option<String>,
+        critical: bool,
+    ) -> Self {
+        let knobs = [
+            TOKENS,
+            RESERVED,
+            EXPRESS,
+            super::policy::KNOB,
+            super::policy::LEND,
+        ];
+        let by_hand = knobs.into_iter().filter_map(|k| Some((k, env(k)?)));
+        let follows = Some(Follows {
+            critical,
+            by_hand: by_hand.collect(),
+        });
+        Self { follows, ..self }
+    }
+
+    // This pool as its settings stand at this instant; none where it follows none.
+    // PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first
+    fn now(&self) -> Option<Self> {
+        let follows = self.follows.as_ref()?;
+        let env = |k: &str| follows.by_hand.get(k).cloned();
+        let read = Self::of(&env, &self.dir, follows.critical)?;
+        Some(Self {
+            lane: self.lane,
+            cgroup: self.cgroup.clone(),
+            first: self.first,
+            follows: self.follows.clone(),
+            ..read
         })
     }
 
@@ -443,22 +495,20 @@ impl Pool {
         &self,
         wait: Option<&Wait<'_>>,
     ) -> (Option<File>, Option<Duration>) {
-        if let Some(t) = self.first_free(None) {
+        let pool = self.now().unwrap_or_else(|| self.clone());
+        if let Some(t) = pool.first_free(None) {
             return (Some(t), None);
         }
         let Some(w) = wait else {
             return (None, None);
         };
         // the waiter's mark and its place in line, held for the wait
-        let want = self.want();
-        let own = Ticket::new(&self.dir, &self.kind());
+        let mut line = InLine::new(pool);
         let began = Instant::now();
         let mut said = Duration::ZERO;
         let mut idle = Vec::new();
-        let mut stood = None;
         let got = loop {
-            let free = self.first_free(own.as_ref());
-            if let Some(t) = free.or_else(|| self.borrowed(own.as_ref(), &mut stood)) {
+            if let Some(t) = line.look() {
                 break Some(t);
             }
             let waited = began.elapsed();
@@ -470,16 +520,51 @@ impl Pool {
                 (w.say)(&format!(
                     "rust-checks: waiting on a compiler token, {} s so far: all {} of the {} that it may start on held (477 T700)\n",
                     waited.as_secs(),
-                    self.range().len() + self.own().len(),
-                    self.counted()
+                    line.pool.range().len() + line.pool.own().len(),
+                    line.pool.counted()
                 ));
                 idle = super::orphan::swept(Path::new("/proc"), &self.dir, &idle, w.say);
             }
             l7r_os::arena::settle();
             std::thread::sleep(w.poll);
         };
-        drop((want, own));
+        drop(line);
         (got, Some(began.elapsed()))
+    }
+}
+
+// A call standing in line for its first token: the pool as its last look read it, its marks and its ticket.
+struct InLine {
+    pool: Pool,
+    want: Vec<File>,
+    own: Option<Ticket>,
+    // Since when each look found the critical path's last token idle (`Pool::borrowed`).
+    stood: Option<Instant>,
+}
+
+impl InLine {
+    fn new(pool: Pool) -> Self {
+        Self {
+            want: pool.want(),
+            own: Ticket::new(&pool.dir, &pool.kind()),
+            stood: None,
+            pool,
+        }
+    }
+
+    // One look, by the settings as they stand: where they moved, the call's marks and ticket first moved to the line of its kind now.
+    fn look(&mut self) -> Option<File> {
+        if let Some(now) = self.pool.now().filter(|now| *now != self.pool) {
+            self.want = now.want();
+            if let Some(t) = &mut self.own {
+                t.stand(&now.dir, &now.kind());
+            }
+            self.stood = None;
+            self.pool = now;
+        }
+        let own = self.own.as_ref();
+        let free = self.pool.first_free(own);
+        free.or_else(|| self.pool.borrowed(own, &mut self.stood))
     }
 }
 
@@ -585,7 +670,9 @@ pub(in crate::rustc) fn join(
     }
     env.remove(super::jobs::CARGO);
     let stop = Arc::new(AtomicBool::new(false));
-    let on = Broker::new(pool.clone(), end, QUIET).on(&first);
+    // the settings as they stand now: its first token was taken by them, however long the wait
+    let pool = pool.now().unwrap_or_else(|| pool.clone());
+    let on = Broker::new(pool, end, QUIET).on(&first);
     let s = Arc::clone(&stop);
     let broker = std::thread::spawn(move || broke(on, &s));
     Ok(Joined {

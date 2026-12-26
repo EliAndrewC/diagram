@@ -24,9 +24,10 @@ over it, eight stands where there is none, and a memory limit under 10 GiB lower
   | 12 | 2 | 2 | 8 |
 
   `token-quick`, a short build's extra first place, stands beside these at any count.
-- **While the count changes.** A build keeps the count it began with, waiting ones too. Old and new builds lock the same files, so no place is ever held
-  twice. After a cut, the builds on the places taken away finish there and no new one starts on them. Waiters of the two counts stand in two
-  lines, so for that while a later one may go first.
+- **While the count changes.** A waiting build reads the count again at each look, half a second apart, and keeps its place in line (S1862); one that has its
+  first place grows by the count it started under. All builds lock the same files, so no place is ever held
+  twice. After a cut, the builds on the places taken away finish there and no new one starts on them. Until S1862 a waiter kept the count it began
+  with, in a line of its own, and later builds went first.
 - **Not the record read by every build**, as 499 T83's unlanded branch had it (`e68999535c`, by `jq`). A kept tool knows its tokens' directory and no repository, and a test suite would read the live count.
   Price: the count stands in two places. `make tiers` says so where they differ, as after the cache is cleared, with the line that mends it.
 

@@ -23,6 +23,14 @@ fn wait(poll: u64) -> Wait<'static> {
     }
 }
 
+// `wait` given up after a minute, so that a test that goes wrong ends.
+fn brief(poll: u64) -> Wait<'static> {
+    Wait {
+        ceiling: Duration::from_secs(60),
+        ..wait(poll)
+    }
+}
+
 // The tickets that stand under `dir`.
 fn standing(dir: &Path) -> Vec<PathBuf> {
     std::fs::read_dir(dir)
@@ -162,4 +170,92 @@ fn a_kind_is_named_as_the_shell_names_it() {
     };
     let set = Pool::of(&by_hand, &dir, false).unwrap();
     assert_eq!(set.kind(), "wait-0-3-0-4-000-");
+}
+
+// A waiter that kept the count it began with looked only at the old count's tokens and stood in that count's line, so a build that
+// began at four places waited 2,170 s past 16 later ones while the count moved (S1276).
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
+#[test]
+fn a_waiter_reads_the_count_again_and_keeps_its_place_in_line() {
+    let dir = scratch("ticket-count-moves");
+    let lay = |n: &str| std::fs::write(dir.join("compiler-places"), n).unwrap();
+    let long = || {
+        Pool::of(&none, &dir, false)
+            .unwrap()
+            .following(&none, false)
+    };
+    let mut held: Vec<File> = (0..9)
+        .map(|i| pool_at(&dir, i + 1, i).take_free().unwrap())
+        .collect();
+    let stands = |kind: &str, n: usize| {
+        until(Duration::from_secs(60), Duration::from_millis(1), || {
+            let all = standing(&dir);
+            let of = |p: &&PathBuf| p.display().to_string().contains(kind);
+            all.len() == n && all.iter().filter(of).count() == n
+        })
+    };
+    let (tell, told) = mpsc::channel();
+    lay("5");
+    std::thread::scope(|s| {
+        let start = |who: &'static str, poll: u64| {
+            let (p, tell) = (long(), tell.clone());
+            s.spawn(move || {
+                let got = p.take_first(Some(&brief(poll))).0;
+                let name = got.as_ref().and_then(crate::rustc::slot::mark::token_name);
+                tell.send((who, name)).unwrap();
+            });
+        };
+        start("older", 20);
+        assert!(stands("wait-0-4-2-5-", 1));
+        let began = standing(&dir)[0].display().to_string();
+        // raised: the later build, which looks oftener, stands in one line with it, the ticket's start as it was
+        lay("9");
+        start("younger", 1);
+        assert!(stands("wait-0-4-2-9-", 2));
+        let moved = began.replace("wait-0-4-2-5-", "wait-0-4-2-9-");
+        assert!(standing(&dir).contains(&PathBuf::from(moved)));
+        // a token past the count it began with is free: the longest waiter's
+        drop(held.pop());
+        assert_eq!(told.recv().unwrap(), ("older", Some("token-8".to_owned())));
+    });
+    let second = told.recv().unwrap();
+    assert_eq!(second, ("younger", Some("token-8".to_owned())));
+}
+
+// Asserts COMPILER_PLACES_SHARED.longest_waiter_first.
+#[test]
+fn a_waiter_starts_on_no_token_past_a_lowered_count_and_marks_its_wait_anew() {
+    let dir = scratch("ticket-count-cut");
+    let lay = |n: &str| std::fs::write(dir.join("compiler-places"), n).unwrap();
+    let mut held: Vec<File> = (0..8)
+        .map(|i| pool_at(&dir, i + 1, i).take_free().unwrap())
+        .collect();
+    let long = Pool::of(&none, &dir, false)
+        .unwrap()
+        .following(&none, false);
+    let by_hand = |k: &str| (k == "L7R_BUILD_TOKENS").then(|| "8".to_owned());
+    let set = Pool::of(&by_hand, &dir, false).unwrap();
+    let set = set.following(&by_hand, false);
+    let comes =
+        |look: &dyn Fn() -> bool| until(Duration::from_secs(60), Duration::from_millis(1), look);
+    std::thread::scope(|s| {
+        let waiter = s.spawn(|| long.take_first(Some(&brief(1))).0);
+        assert!(comes(&|| standing(&dir).len() == 1));
+        assert!(!long.critical_wanted());
+        // at one place every build may start on it, so its wait is marked on every one's
+        lay("1");
+        assert!(comes(&|| long.critical_wanted()));
+        // two tokens past the count are free: it takes neither
+        held.truncate(6);
+        std::thread::sleep(Duration::from_millis(50));
+        assert!(!waiter.is_finished(), "it started past the count");
+        drop(held.remove(0));
+        let got = waiter.join().unwrap().unwrap();
+        let name = crate::rustc::slot::mark::token_name(&got);
+        assert_eq!(name.as_deref(), Some("token-0"));
+    });
+    // a run's own count stands over the one laid; waited for, as another test's child may still hold a copy of the waiter's marks
+    let own = set.take_first(Some(&brief(1))).0.unwrap();
+    let name = crate::rustc::slot::mark::token_name(&own).unwrap();
+    assert!(["token-6", "token-7"].contains(&name.as_str()), "{name}");
 }

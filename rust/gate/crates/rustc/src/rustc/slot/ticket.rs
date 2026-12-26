@@ -3,7 +3,8 @@
 // line by a TICKET: a file `wait-<kind>-<start>-<pid>-<n>` beside the tokens, its flock held for the wait, and a call takes a first
 // token only while no older ticket of its KIND is living. A call that has only just come has no ticket, so every living one is older.
 //
-// A KIND is the calls that may take the same tokens (`Pool::kind`): the rank, the count and what the policy gives. So a critical
+// A KIND is the calls that may take the same tokens (`Pool::kind`): the rank, the count and what the policy gives. A waiter whose
+// settings moved is of another kind from its next look on, and takes its ticket there, its start kept ([`Ticket::stand`]). So a critical
 // build never stands behind an ordinary one, nor a short one behind a long one, and no call is held back from a token that the one
 // ahead of it may not take: the line leaves no token idle. What a rank gives way to is `Pool::first_free`'s to say.
 //
@@ -32,6 +33,8 @@ static NEXT: AtomicUsize = AtomicUsize::new(0);
 pub(in crate::rustc) struct Ticket {
     pub(in crate::rustc) path: PathBuf,
     pub(in crate::rustc) file: File,
+    // Its name past the kind, the start first.
+    since: String,
 }
 
 impl Ticket {
@@ -43,7 +46,8 @@ impl Ticket {
             .as_nanos();
         let n = NEXT.fetch_add(1, Ordering::Relaxed);
         // the start at a fixed width, so that the names sort by it
-        let name = format!("{kind}{since:020}-{}-{n}", std::process::id());
+        let since = format!("{since:020}-{}-{n}", std::process::id());
+        let name = format!("{kind}{since}");
         // locked before it has its name: another's look would else find it unlocked and remove it as a dead waiter's
         let new = dir.join(format!("new-{name}"));
         let path = dir.join(name);
@@ -52,8 +56,19 @@ impl Ticket {
             .create_new(true)
             .open(&new)
             .ok()?;
-        (locked(&file, LOCK_EX | LOCK_NB) && std::fs::rename(&new, &path).is_ok())
-            .then_some(Self { path, file })
+        (locked(&file, LOCK_EX | LOCK_NB) && std::fs::rename(&new, &path).is_ok()).then_some(Self {
+            path,
+            file,
+            since,
+        })
+    }
+
+    // This ticket in the line of `kind`, behind those there that have waited longer. Its lock is the open file's, so no look finds it
+    // unlocked; one whose file someone removed only compares by its new name.
+    pub(in crate::rustc) fn stand(&mut self, dir: &Path, kind: &str) {
+        let path = dir.join(format!("{kind}{}", self.since));
+        let _ = std::fs::rename(&self.path, &path);
+        self.path = path;
     }
 }
 

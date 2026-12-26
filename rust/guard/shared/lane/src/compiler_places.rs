@@ -1,6 +1,6 @@
 // THE COMPILER PLACES, one count for the machine: how many compiler tokens every build shares (`rust/gate/crates/rustc/src/rustc/slot/pool.rs`),
 // as a setting. `make tiers SET=compiler-places=<n> REASON="<why>"` writes the record and a file of that name beside the tokens, and every
-// build that starts afterwards reads it: `pool.rs` through [`read`], `scripts/hooks/lib/build-slot-pool.sh` by the same rule in its
+// build that starts afterwards or waits for its first token reads it: `pool.rs` through [`read`], `scripts/hooks/lib/build-slot-pool.sh` by the same rule in its
 // `_build_slot_laid`. The builds' other counts are laid the same way ([`ALL`]): the wide slots, and the places kept for the critical
 // path's builds and the short ones.
 //

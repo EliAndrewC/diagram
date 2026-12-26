@@ -42,6 +42,7 @@ pub(super) fn pool_at(dir: &Path, count: usize, from: usize) -> Pool {
         ninth: false,
         first: false,
         lend: None,
+        follows: None,
     }
 }
 

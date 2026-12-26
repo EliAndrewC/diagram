@@ -155,6 +155,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "citation": "// PROCESS: COMPILER_PLACES_SHARED.longest_waiter_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "citation": "// PROCESS: COMPILER_PLACES_SHARED.one_pool"
     },
     {
@@ -367,18 +371,6 @@
   "names": [
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "docs/process/audits/build-slot.md"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "docs/process/audits/build-slot/part-2.md"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "docs/process/audits/build-slot/part-3.md"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/process/audits/build-slot/part-4.md"
     },
     {
@@ -392,10 +384,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/process/audits/build-slot/part-8.md"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "docs/records/measurements/2026-12-18/slot-queuing/results.md"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -419,6 +407,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "docs/records/measurements/2026-12-26/standalone-s1276-arrival-order-after/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "docs/settings/switches.json"
     },
     {
@@ -431,11 +423,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "451 T284"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "451 T347"
+      "name": "S1862"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -443,51 +431,7 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "477 T628"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "477 T676"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "477 T685"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "477 T689"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "477 T700"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "477 T706"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "477 T707"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "489 T47"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "489 T56"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "489 T57"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "489 T74"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "489 T76"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -495,23 +439,11 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "494 T58"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "494 T92"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "497 T11"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "497 T12"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "497 T31"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -524,14 +456,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "497 T76"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "497 T91"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "497 T96"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
@@ -596,6 +520,110 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "528 T34"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "docs/process/audits/build-slot.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "docs/process/audits/build-slot/part-2.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "docs/process/audits/build-slot/part-3.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "docs/process/audits/build-slot/part-4.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "docs/process/audits/build-slot/part-5.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "docs/records/measurements/2026-12-18/slot-queuing/results.md"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "451 T347"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "477 T628"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "477 T676"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "477 T685"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "477 T689"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "477 T700"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "477 T706"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "477 T707"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "489 T47"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "489 T56"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "489 T57"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "489 T74"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "489 T76"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "494 T58"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "497 T11"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "497 T31"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "497 T91"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "497 T96"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history/01.md",
+      "name": "497 T98"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
@@ -838,6 +866,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
       "rule": "COMPILER_PLACES_SHARED.idle_critical_place_lent"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
+      "rule": "COMPILER_PLACES_SHARED.longest_waiter_first"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
