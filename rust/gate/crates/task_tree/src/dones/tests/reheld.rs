@@ -89,6 +89,7 @@ fn a_tree_held_again_with_work_in_it_names_its_task_s_done_commit() {
     let p = pool(&root).ok().unwrap();
     assert_eq!(built_on(&p, &b1, "9001 T01"), [first.as_str()]);
     // the hand-in is refused until the commit's file is in the tree
+    rest::clear(&b1);
     let _ = rest::write(&b1, std::slice::from_ref(&first));
     let changed = |f: &str| (String::new(), f.to_owned());
     let own = [changed("scripts/own.py")];

@@ -209,6 +209,29 @@ fn a_staged_repair_whose_change_conflicts_is_handed_out_with_what_no_rule_resolv
     assert!(holds, "{log}");
 }
 
+// Catches the rest of a tree's hold before this one left standing by a repair whose changes all apply (S1207): the hand-in is then
+// refused for a change that is not this repair's.
+// Asserts REPAIR_TREE_AT_ITS_REF.conflict_handed_out.
+#[test]
+fn a_repair_handed_a_freed_tree_clears_the_rest_its_last_hold_left() {
+    use l7r_gate_task_tree::dones::rest;
+    let (dir, root) = layout_world("pool-repair-stale-rest");
+    let (ejected, _) = ejected_then_moved(&root, false, false);
+    let e = Env {
+        land: doors("specs/"),
+        ..staged(&dir)
+    };
+    let tree = briefed(&root, &e).1.unwrap();
+    crate::builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
+    git(&tree, &["reset", "-q", "--hard"]);
+    let _ = rest::write(&tree, &ejected);
+    assert!(rest::unapplied(&tree, &[]).is_some());
+    let (r, again) = briefed(&root, &e);
+    assert_eq!((r.code, again.as_ref()), (0, Some(&tree)), "{}", r.stderr);
+    assert!(rest::standing(&tree).is_empty());
+    assert_eq!(rest::unapplied(&tree, &[]), None);
+}
+
 // A conflict its rules resolve whole is handed out with nothing left; a resolve door that fails still refuses, the tree put back.
 // Asserts REPAIR_TREE_AT_ITS_REF.conflict_handed_out.
 #[test]
@@ -253,6 +276,12 @@ fn a_staged_repair_s_later_change_after_a_kept_conflict_is_named_in_the_rest() {
     let (r, tree) = briefed(&root, &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let tree = tree.unwrap();
+    // the tree freed with an older rest in it: the next handout's names its own changes alone
+    crate::builder_tree::run(&words(&["release", "T01", "9001"]), &root, &e);
+    git(&tree, &["reset", "-q", "--hard"]);
+    let _ = l7r_gate_task_tree::dones::rest::write(&tree, &["abc123".to_owned()]);
+    let (r, again) = briefed(&root, &e);
+    assert_eq!((r.code, again.as_ref()), (0, Some(&tree)), "{}", r.stderr);
     let rest =
         std::fs::read_to_string(l7r_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
     assert_eq!(rest, format!("make carry-stacked COMMIT={}\n", ejected[1]));

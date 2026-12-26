@@ -202,6 +202,8 @@ fn an_apply_that_cannot_end_puts_the_tree_back_as_it_stood_and_grows_no_hold() {
 fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined_change_named_in_the_rest(
 ) {
     let (dir, root, tree, [_, c2, _]) = joined("pool-grow-conflict", true);
+    // a change this hold's handout left to apply, not yet applied: the growth must not drop it
+    let _ = l7r_gate_task_tree::dones::rest::write(&tree, &["abc123".to_owned()]);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
@@ -216,7 +218,10 @@ fn work_that_conflicts_with_staging_s_tip_is_kept_for_the_builder_and_the_joined
     );
     let rest =
         std::fs::read_to_string(l7r_gate_task_tree::dones::rest::path(&tree).unwrap()).unwrap();
-    assert_eq!(rest, format!("make carry-stacked COMMIT={c2}\n"));
+    assert_eq!(
+        rest,
+        format!("make carry-stacked COMMIT=abc123\nmake carry-stacked COMMIT={c2}\n")
+    );
     // a tree holding an unmerged path is not grown again: its builder resolves it first
     let mut held = l7r_text::builder_pool::read_all(&common_of(&root));
     for t in held.iter_mut().filter(|t| t.tree == tree) {

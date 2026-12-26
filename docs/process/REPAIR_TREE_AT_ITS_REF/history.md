@@ -90,3 +90,16 @@
 - **Taken**: `taken_up_in_place` holds after the builder's end as well. The end is the one the runner logs, so a tree the session briefed by hand
   is still the session's.
 - **Reopens**: a repair that took a tree with a builder still at work in it, or work missing from a hand-in made this way.
+
+## The list of changes still to apply lasts one hold (2026-12-26, S1207)
+
+- **Weighed**: a first attempt at a bug read in the code. The tree's rest file (`rust/gate/crates/task_tree/src/dones/rest.rs`) names the
+  changes that a conflict stopped. It could be cleared by each kind of handout, at a tree's release, or once at the start of every handout.
+- **Rejected**: each kind of handout: only the one that builds on done commits did it, and a repair's was forgotten, so its hand-in could be
+  refused over a change of the tree's last task.
+- **Rejected**: at the release: a tree freed by hand and held again by its own tasks still owes what the file names.
+- **Rejected**: cleared as a repair's tree is grown: the file there is the same hold's. A growth that stopped in conflict wrote over it, which
+  lost its changes; it now adds to it.
+- **Taken**: cleared once, before a handout applies anything. Work kept from a task that was turned back or that waits keeps the list with it, and
+  its next tree names those changes again.
+- **Reopens**: a hand-in refused over a change its own hold never named, or one that lacks a change its rest named.

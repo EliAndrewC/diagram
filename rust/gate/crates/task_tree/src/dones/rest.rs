@@ -3,8 +3,11 @@
 // Where a change before the last stops the handout in conflict, the changes after it are not applied, because `git cherry-pick -n`
 // picks nothing over unmerged paths. They are written to a file in the tree's git directory instead, one command a line, each
 // `--stacked` over what the earlier ones left staged, for the builder to run in order once the conflict is resolved and added. The
-// handout's own line names the file. [`super::build_on::build_on`] clears it first, so that an old file does not name another
-// handout's changes; the other handouts that write one only write over it.
+// handout's own line names the file.
+//
+// The file belongs to one hold. Every handout clears it before it applies anything (`builder_tree`'s `warm_work`), whatever it then
+// applies, so that an old file does not name another handout's changes; a tree made new has none. Within the hold a later writer (a
+// grown repair, a tree held again) adds to what stands ([`write`]), because the changes named there are still to be applied.
 //
 // Every change named there is logged `builds-on`, so the hold's done supersedes its ref whether or not the builder ran its line,
 // and a skipped line would lose the change altogether. So while the file stands, the hand-in is refused where a named change has a
@@ -70,10 +73,18 @@ pub fn unapplied(tree: &Path, changed: &[(String, String)]) -> Option<String> {
     None
 }
 
-// Writes the rest `rest` of `tree`, one `make carry-stacked` line a change (`repairs::rest_line`), and returns what to say of it.
+// Adds `new` to `tree`'s rest, after what stands there and each change once, one `make carry-stacked` line a change
+// (`repairs::rest_line`), and returns what to say of the whole.
 // The line goes through make because a guard refuses the binary's own command to a builder.
+// PROCESS: REPAIR_TREE_AT_ITS_REF.conflict_handed_out
 #[must_use]
-pub fn write(tree: &Path, rest: &[String]) -> String {
+pub fn write(tree: &Path, new: &[String]) -> String {
+    let mut rest = standing(tree);
+    for sha in new {
+        if !rest.contains(sha) {
+            rest.push(sha.clone());
+        }
+    }
     let lines = rest.iter().fold(String::new(), |mut all, sha| {
         let _ = writeln!(all, "{}", repairs::rest_line(sha));
         all

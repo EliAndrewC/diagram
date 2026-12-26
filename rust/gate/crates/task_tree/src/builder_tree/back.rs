@@ -8,6 +8,8 @@
 // The Rust builder starts with that work ([`applied`]): the tasks' next handout applies the commit onto its start uncommitted. The done
 // commits a handout applies are left out, since the commit holds them already; each is logged `builds-on` again, so the hand-in
 // supersedes their refs. A conflict is left unmerged for the builder. A task handed in after that log line starts as any other.
+// A change the turned-back tree's rest still named (`dones/rest.rs`) may not be in that commit: the line keeps it as `rest`, and the
+// next tree's rest names it again, or the hand-in would supersede its ref with the change lost.
 //
 // A TASK THAT WAITS ON ANOTHER ([`waiting`], `make builder-done WAITS=`): its builder's work is kept the same way, at
 // `refs/l7r/keep/<feature>-<tasks>-waits`, by a [`WAIT_BACK`] line, and its next handout starts with it. That line is not the light
@@ -175,6 +177,7 @@ pub(super) fn kept(
     line["commit"] = json!(commit);
     line["ref"] = json!(name);
     line["on"] = json!(on);
+    line["rest"] = json!(rest::standing(tree));
     named(&p.common, (&held.feature, &held.tasks), &line);
     Ok((name, commit))
 }
@@ -257,12 +260,11 @@ pub fn applied(
     };
     let line = back_of(p, tasks, feature)?;
     let (commit, name) = (line["commit"].as_str()?, line["ref"].as_str()?);
-    let on: Vec<&str> = line["on"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(Value::as_str)
-        .collect();
+    let shas = |key: &str| -> Vec<String> {
+        let all = line[key].as_array().into_iter().flatten();
+        all.filter_map(Value::as_str).map(str::to_owned).collect()
+    };
+    let (on, mut later) = (shas("on"), shas("rest"));
     let whose = if line["event"] == WAIT_BACK {
         "the builder whose task waited"
     } else {
@@ -288,20 +290,24 @@ pub fn applied(
     }
     let new: Vec<String> = picks
         .split(',')
-        .filter(|s| !s.is_empty() && !on.contains(s))
         .map(str::to_owned)
+        .filter(|s| !s.is_empty() && !on.contains(s))
         .collect();
-    if left.is_empty() {
+    if left.is_empty() && later.is_empty() {
         let more = keep::picked(p, tree, holder, &new.join(","), true, env);
         return Some(more.map(|m| format!("{said}\n{m}")));
     }
     for sha in &new {
         builds_on(p, tree, holder, sha, env);
     }
-    let rest = if new.is_empty() {
+    later.extend(new);
+    let rest = if later.is_empty() {
         String::new()
     } else {
-        rest::write(tree, &new)
+        rest::write(tree, &later)
     };
+    if left.is_empty() {
+        return Some(Ok(format!("{said}\n{rest}")));
+    }
     Some(Ok(format!("{said}, IN CONFLICT - left unmerged for the builder: {} (resolve each, `git add` it)\n{rest}", left.join(" "))))
 }

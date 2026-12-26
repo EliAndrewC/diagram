@@ -644,7 +644,8 @@ fn take(
 }
 
 // The work a warm handout of `tasks` of `feature` starts with, applied onto `tree`, held for `holder`: a turned-back light builder's,
-// which holds what the rest would apply; else the tasks' done commits not yet carried, or `keep`'s. What was said.
+// which holds what the rest would apply; else the tasks' done commits not yet carried, or `keep`'s. What was said. The rest file of the
+// tree's hold before this one is cleared first, whichever of them is applied.
 fn warm_work(
     p: &Pool,
     tree: &Path,
@@ -652,6 +653,7 @@ fn warm_work(
     (start, how, keep): (&start::Start, How, Option<&str>),
     env: &Env,
 ) -> Result<String, String> {
+    crate::dones::rest::clear(tree);
     if let Some(back) = back::applied(p, tree, (tasks, feature), holder, keep, env) {
         return back;
     }

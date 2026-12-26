@@ -161,8 +161,7 @@ fn named(
     let on = built_on(p, tree, holder);
     let lacking = to_carry(tree, feature, tasks)?;
     let mut said = String::new();
-    let mut owed = rest::standing(tree);
-    let stood = owed.len();
+    let mut owed = Vec::new();
     for (sha, refs) in to_carry(&p.clone, feature, tasks)? {
         if on.contains(&sha) {
             continue;
@@ -178,7 +177,7 @@ fn named(
             owed.push(sha);
         }
     }
-    if owed.len() > stood {
+    if !owed.is_empty() {
         said.push_str(&rest::write(tree, &owed));
     }
     Ok(said)

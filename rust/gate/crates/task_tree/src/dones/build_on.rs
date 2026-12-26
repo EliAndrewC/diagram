@@ -211,7 +211,6 @@ pub fn build_on(
     env: &Env,
 ) -> Result<String, String> {
     let mut said = lost::kept_again(p, tasks, feature);
-    rest::clear(tree);
     let all = to_carry(&p.clone, feature, tasks)
         .map_err(|why| format!("builder-tree: refused - no tree handed out: {why}\n"))?;
     let logged = |sha: &str| builds_on(p, tree, holder, sha, env);

@@ -221,6 +221,8 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
     assert!(held().free());
     take(&root, &e);
     commit(&tree, "docs/guide.md", "a guide\n");
+    // a change its handout left to apply, not applied yet
+    let _ = crate::dones::rest::write(&tree, &["abc123".to_owned()]);
     assert!(waiting(&p, &held(), "no-such-commit", &e).is_err());
     assert!(!held().free());
     let (said, freed) = waiting(&p, &held(), &since, &e).unwrap();
@@ -234,9 +236,11 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
     let whose =
         "starts with the work of the builder whose task waited (refs/l7r/keep/9001-T01-waits, ";
     assert!(r.stderr.contains(whose), "{}", r.stderr);
-    assert!(PathBuf::from(r.stdout.trim())
-        .join("docs/guide.md")
-        .is_file());
+    let next = PathBuf::from(r.stdout.trim());
+    assert!(next.join("docs/guide.md").is_file());
+    // that change is named for the next builder, not lost with the hold it was left in
+    assert!(!r.stderr.contains("IN CONFLICT"), "{}", r.stderr);
+    assert_eq!(crate::dones::rest::standing(&next), ["abc123"]);
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(
         !log.contains(l7r_queue::builder_queue::light::BACK),
