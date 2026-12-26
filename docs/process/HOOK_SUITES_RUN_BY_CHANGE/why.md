@@ -9,6 +9,9 @@ own test covers that: each guard the binary holds needs its link and its suite. 
 name. The other suites run all the same when one is refused. What to do: link the guard to `guard-shim.sh` under the suite's name, add the
 name to the recipe, or remove the suite. `SUITE=<guard>` runs one guard's suite and does not ask.
 
+**A name nobody reads.** `unread_variable_refused` is there because make passes over a variable no recipe reads, so a wrong name for
+`SUITE=` runs every suite. What to do: use the name the refusal gives.
+
 **What a suite depends on.** `affected_alone` compares a digest of the suite's inputs with those it went green at. A suite with no
 digest runs, and so does one whose rendered messages were not kept. Those are the messages its guards printed in its last green run,
 kept by digest in `<git common dir>/hooks-test/rendered/`. The full run holds every suite's messages to their word budget and their

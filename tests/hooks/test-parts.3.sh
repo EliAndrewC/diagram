@@ -70,6 +70,20 @@ done
 git -C "$A" add -A; git -C "$A" -c user.name=t -c user.email=t@t commit -qm base
 out=$(mk "$A" hooks-test)
 check "reviewed, the main tree's run is green and skips every suite" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+# a variable the recipe does not read, meant to pick a suite, runs none (HOOKS_ONLY= ran all 96)
+# Asserts HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused.
+for v in HOOKS_ONLY=fx-hooks GUARD=fx-hooks; do
+  rc=0; out=$(mk "$A" hooks-test "$v") || rc=$?
+  check "hooks-test refuses ${v%%=*}=, no suite run" '[ "$rc" != 0 ] && case $out in *"it does not read ${v%%=*}=,"*"SUITE=<guard>"*) case $out in *"guard suites green"*) false ;; esac ;; *) echo "$out"; false ;; esac'
+done
+out=$(mk "$A" hooks-test HOOKS_JOBS=2 LAST_RUN_OK="a reason")
+check "... and takes one it reads, and an escape" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+printf 'over:\n\t@$(MAKE) --no-print-directory -f "$(REAL)" hooks-test\n' > "$D/over.mk"
+over() { ( cd "$A" && env -u MAKEFLAGS -u MAKELEVEL -u MFLAGS -u SUITE -u HOOKS_ALL -u HOOKS_OWN -u HOOKS_NAMED -u L7R_LANE_ATTEMPT -u L7R_KEPT_ACROSS make --no-print-directory -f "$D/over.mk" over REAL="$ROOT/Makefile" "$@" 2>&1 ); }
+out=$(over CRATE=x)
+check "... and under another make, that make's own variables" 'case $out in *"0 guard suites green, 15 unchanged"*) true ;; *) echo "$out"; false ;; esac'
+rc=0; out=$(over HOOKS_ONLY=x) || rc=$?
+check "... but no HOOKS_ name it does not read" '[ "$rc" != 0 ] && case $out in *"it does not read HOOKS_ONLY=,"*) true ;; *) echo "$out"; false ;; esac'
 count=$(mk "$A" guard-messages | sed -n 's/^guard-messages: \([0-9]*\) wordings, each reviewed.*/\1/p')
 check "its store holds every wording" '[ "${count:-0}" -ge 14 ]'
 
@@ -214,6 +228,8 @@ stub "$A/scripts/hooks/sx-hooks.sh"; suite "$A" sx-hooks.1 "the wording of the f
 out=$(mk "$A" guard-messages SUITE=sx-hooks.sh)
 check "a split suite's every shard runs and is judged" '[ "$(runs "$A" sx-hooks.1)" = 1 ] && [ "$(runs "$A" sx-hooks.2)" = 1 ] && [ "$(printf "%s\n" "$out" | grep -c "NOT REVIEWED: sx-hooks\.[12] ")" = 2 ]'
 check "... and it is stamped at its key with its shards, that key asked again as it went green (524 T92)" 'grep -q "^[0-9a-f]* test-sx-hooks.1.sh test-sx-hooks.2.sh$" "$A/.git/hooks-test/sx-hooks.sh"'
+out=$(mk "$A" hooks-test SUITE=sx-hooks.1)
+check "... and a shard asked for by itself is green, no file said to have changed under it" 'case $out in *"changed while it ran"*) echo "$out"; false ;; *"test-sx-hooks.1.sh green"*) true ;; *) echo "$out"; false ;; esac'
 stub "$A/scripts/hooks/nr-hooks.sh"; suite "$A" nr-hooks "a wording never run here"
 out=$(mk "$A" guard-messages SUITE=nr-hooks BUNDLE=1); rc=$?
 check "a bundle of a suite not yet run here is refused with the run to make first" '[ "$rc" != 0 ] && [ "$(runs "$A" nr-hooks)" = 0 ] && case $out in *"fix: make guard-messages SUITE=nr-hooks (BUNDLE=1 after it)"*) true ;; *) echo "$out"; false ;; esac'

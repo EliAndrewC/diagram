@@ -3,6 +3,7 @@
   "summary": "Every guard has a suite that runs, and a change runs again only the suites it can affect, side by side",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1269", "rule": "unread_variable_refused", "figures": {"works": {"by_hand": "the session: make hooks-test calls in the week of session transcripts given a name the target does not read, or an empty SUITE=, that ran a suite; above 0 is a miss"}, "unbroken": {"by_hand": "the session: the week of l7r-lane/attempts logs holding 'hooks-test: it does not read'; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: 'hooks-test: it does not read' answers in the month of session transcripts, below 1 a month (a GUESS) is a miss"}}},
     {
       "kind": "event",
       "case": "a full make hooks-test is red in a suite that an earlier run skipped on the same content, or that make hooks-changed left out"

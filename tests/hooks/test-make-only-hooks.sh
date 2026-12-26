@@ -376,11 +376,12 @@ echo "6. FREE TEXT REACHES A RECIPE'S TOOL UNCHANGED, THE SHELL NEVER READING IT
 # `make claims-bundle UNITS="...the required item is \`well\`"` ran `well`: the recipe put $(UNITS) inside a double-quoted shell
 # word. The real Makefile (MAKEFILE_UNDER_TEST= runs this section on another copy, which is how its red was shown) is driven in a
 # throwaway repository whose gate is a stub that writes the arguments and environment it was handed, one a line.
+# A recipe that stopped before its last call is red: the hand-in's case once passed on the layout call's MSG alone, no hand-in reached.
 MK=${MAKEFILE_UNDER_TEST:-}; [ -n "$MK" ] || { MK="$GUARD_LOG_ROOT/makefile-whole"; makefile_text "$HERE/../.." > "$MK"; }
 FX="$GUARD_LOG_ROOT/make-fixture"; mkdir -p "$FX/scripts/gates" "$FX/docs/settings"; cp "$MK" "$FX/Makefile"; echo '{}' > "$FX/docs/settings/switches.json"
 cat > "$FX/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
-case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state"|"measure trials") exit 0 ;; "lane setting-filed") printf '%s\n' "${MSG-}" > "$(git rev-parse --show-toplevel)/.setting"; exit 0 ;; "switches set") printf '%s\n' "$@" > docs/settings/switches.json ;; esac
+case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state"|"measure trials") exit 0 ;; "layout switch-home"|"layout coordinator") git rev-parse --show-toplevel; exit 0 ;; "lane setting-filed") printf '%s\n' "${MSG-}" > "$(git rev-parse --show-toplevel)/.setting"; exit 0 ;; "switches set") printf '%s\n' "$@" > docs/settings/switches.json ;; esac
 { printf '%s\n' "$@"; printf 'TICK_NOTE=%s\n' "${TICK_NOTE-}"; printf 'MSG=%s\n' "${MSG-}"; } > "$(git rev-parse --show-toplevel)/.argv"
 STUB
 chmod +x "$FX/scripts/gates/l7r-gate.sh"
@@ -392,10 +393,10 @@ V='a`touch ran1`b $(touch ran2) $HOME $$x ${y} "dq" '"'"'sq'"'"' \z'
 arrives() { # label expected-lines (consecutive, one argument a line) target VAR=value...
   local label=$1 want=$2; shift 2
   rm -f "$FX/.argv" "$FX/ran1" "$FX/ran2"
-  ( cd "$FX" && make --no-print-directory "$@" ) >/dev/null 2>&1
-  if [ -f "$FX/.argv" ] && [[ $'\n'"$(cat "$FX/.argv")"$'\n' == *$'\n'"$want"$'\n'* ]] && [ ! -e "$FX/ran1" ] && [ ! -e "$FX/ran2" ]; then
+  local rc=0; ( cd "$FX" && make --no-print-directory "$@" ) >/dev/null 2>&1 || rc=$?
+  if [ "$rc" = 0 ] && [ -f "$FX/.argv" ] && [[ $'\n'"$(cat "$FX/.argv")"$'\n' == *$'\n'"$want"$'\n'* ]] && [ ! -e "$FX/ran1" ] && [ ! -e "$FX/ran2" ]; then
     echo "  ok      $label"; PASS=$((PASS+1))
-  else echo "  FAIL    $label: the value did not arrive unchanged$([ -e "$FX/ran1" ] || [ -e "$FX/ran2" ] && echo ', and the shell RAN part of it') - the recipe must read it as \"\$\$NAME\", the name in FREE_TEXT"; FAIL=$((FAIL+1)); fi
+  else echo "  FAIL    $label: the value did not arrive unchanged (make's exit $rc)$([ -e "$FX/ran1" ] || [ -e "$FX/ran2" ] && echo ', and the shell RAN part of it') - the recipe must read it as \"\$\$NAME\", the name in FREE_TEXT"; FAIL=$((FAIL+1)); fi
 }
 arrives "a flag's value: make claims-bundle UNITS=" "$V" claims-bundle UNITS="$V"
 arrives "an environment variable the gate reads: make tick NOTE= (TICK_NOTE)" "TICK_NOTE=$V" tick F=449 T=T1 NOTE="$V"
@@ -419,7 +420,7 @@ arrives "a list made into flags: make archive-inbox MATCH= (--match per word)" "
 # by `MSG="$(printf ...)" make builder-done ... MSG="$MSG"`, where the shell expands $MSG before its prefix assignment holds, so
 # make was given an EMPTY MSG on its command line, which masks the environment's): the refusal of an empty one names that trap.
 # The hand-in is said to be held (500 T89), so the recipe runs here: else it starts over through last-run.sh, which the fixture lacks.
-L7R_HAND_IN_HELD=1 arrives "a multi-line MSG as make's argument: make builder-done MSG=" "MSG=subject"$'\n'$'\n'"Decisions: none" builder-done T=T1 F=9 MSG="subject
+L7R_HAND_IN_HELD=1 arrives "a multi-line MSG as make's argument: make builder-done MSG=" "land"$'\n'"--hand-in"$'\n'"T1"$'\n'"9"$'\n'"TICK_NOTE="$'\n'"MSG=subject"$'\n'$'\n'"Decisions: none" builder-done T=T1 F=9 MSG="subject
 
 Decisions: none"
 o=$(cd "$FX" && MSG="from the environment" make --no-print-directory builder-done T=T1 F=9 MSG="" 2>&1)

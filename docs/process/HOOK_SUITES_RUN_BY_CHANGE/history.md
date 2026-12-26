@@ -178,3 +178,14 @@
 - **Rejected**: one check at the end of the run that takes back the greens it kept: a run killed before it would leave them standing, and
   taking one back could drop another tree's honest green of the same content.
 - **Reopens**: the second derivation makes a full `make hooks-test` longer by more than 10% (a GUESS).
+
+## A variable the run does not read is refused (2026-12-26, S1269)
+
+- **Weighed**: a further attempt after 477 T182, not enough because it mended one name, `SUITE=`, and left every other passed over in silence.
+  `make hooks-test HOOKS_ONLY=context-cap-hooks` was meant to run one suite. Make passes over a name no recipe reads, so all
+  96 suites ran, 25 minutes (S1269's task line).
+- **Taken**: `unread_variable_refused`: the target typed by itself takes only the names it reads, an escape (`*_OK`) and the lane's `L7R_`
+  settings.
+- **Rejected**: reading `HOOKS_ONLY=` as a second name for `SUITE=`: the next wrong name would run every suite again.
+- **Rejected**: judging every name under another make too: that make's own variables reach this one, and are no mistake.
+- **Reopens**: a run refused for a variable it was right to be given.

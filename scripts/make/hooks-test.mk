@@ -1,5 +1,13 @@
 # The hook suites' run, one recipe.
 
+# A VARIABLE THIS RECIPE DOES NOT READ IS REFUSED: HOOKS_ONLY=context-cap-hooks, meant to run one suite, was passed over and all 96 ran.
+# Typed by itself, the target takes only the names below, an escape and the lane's own L7R_ settings; under another make, whose
+# variables reach it too, only a HOOKS_ name is judged.
+HOOKS_TEST_READS = HOOKS_ALL HOOKS_OWN HOOKS_NAMED HOOKS_JOBS SUITE CPU_COUNT LOGS %_OK L7R_%
+HOOKS_TEST_GIVEN = $(foreach v,$(.VARIABLES),$(if $(filter command,$(firstword $(origin $v))),$v))
+HOOKS_TEST_UNREAD = $(filter-out $(HOOKS_TEST_READS),$(if $(filter-out 0,$(MAKELEVEL))$(filter-out hooks-test hooks-changed,$(MAKECMDGOALS)),$(filter HOOKS_%,$(HOOKS_TEST_GIVEN)),$(HOOKS_TEST_GIVEN)))
+HOOKS_TEST_REFUSED = printf 'hooks-test: it does not read %s=, so no suite was run\n  fix: one suite: make hooks-test SUITE=<guard>; the changed ones: make hooks-test; every one: HOOKS_ALL=1\n' '$(firstword $(HOOKS_TEST_UNREAD))' >&2; exit 1
+# PROCESS: HOOK_SUITES_RUN_BY_CHANGE.unread_variable_refused
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.suite_on_no_roster_refused
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.affected_alone
 # PROCESS: HOOK_SUITES_RUN_BY_CHANGE.read_when_green
@@ -8,6 +16,7 @@
 # PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.self_test
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 hooks-test:    ## [tests] run every tests/hooks/test-*-hooks.sh, and prove each guard still has a companion; HOOKS_OWN=<rev> runs only the suites whose hook's own sources changed since its merge base with HEAD (l7r-guard deps --own, 461 T182), and each suite HOOKS_NAMED names besides (499 T04), writing the hooks stamp only where every suite is green or unchanged at its key and the messages check green (464 T65); SUITE=<guard> runs that one guard's suite, every shard, stamped at its key, and nothing else (477 T182)   [HOOKS_ALL=1] [HOOKS_OWN=<rev> [HOOKS_NAMED=<guard>,...]] [SUITE=<guard>]
+	@$(if $(HOOKS_TEST_UNREAD),$(HOOKS_TEST_REFUSED),:)
 	@root=$$(git rev-parse --show-toplevel); gitdir=$$(git rev-parse --path-format=absolute --git-common-dir); fail=""; n=0; skipped=0; unpicked=0; across=0; \
 	: "SUITE=<guard> RUNS THAT ONE GUARD'S SUITE (477 T182): hooks-test took no SUITE=, so 484 T28's builder, briefed to run one suite with it, got '0 guard suites green, 74 unchanged' and nothing run; it runs as make guard-messages SUITE= runs it (hookrun.sh --suite: every shard, even at a stamped key, stamped green), its wordings left to that target"; \
 	if [ -n "$(SUITE)" ]; then export L7R_SUITE_BUILD="$${L7R_SUITE_BUILD:-kept}"; st=$$("$$root/scripts/hooks/l7r-guard.sh" messages store "$$root") && [ -n "$$st" ] || { echo "hooks-test: no store of rendered messages (l7r-guard messages store $$root said nothing)" >&2; exit 1; }; \

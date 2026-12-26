@@ -5,6 +5,8 @@ Every guard has a suite that runs, and a change runs again only the suites it ca
 - `affected_alone`: `make hooks-test` skips a suite that went green on the content it depends on now. A change that reaches no suite
   runs none, and a full gate then skips the whole target (`PUSH_NEEDS_GREEN_GATE.hooks_test_skipped`). `HOOKS_ALL=1` runs every
   suite; `SUITE=<guard>` runs that guard's. A lane's fix-up attempt also skips the suites `CHECKS_RERUN_ONLY_WHAT_CHANGED` keeps.
+- `unread_variable_refused`: `make hooks-test` given a variable it does not read (`HOOKS_ONLY=`) runs nothing and names `SUITE=<guard>`.
+  Under another make, only a `HOOKS_` name is judged. No escape.
 - `derived_from_code`: what a suite depends on is worked out from code, through every helper it reaches, never listed by hand. A name
   in a comment or a docstring does not count.
 - `doubt_runs_it`: a dependency that may be there counts as one. `sync-with-main.sh`'s suite is held to all of `scripts/` and the

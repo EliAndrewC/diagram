@@ -561,7 +561,8 @@ if [ "$rc" -eq 0 ]; then
   M=${HOOKS_MESSAGES:-$GITDIR/hooks-test/messages}; R=$GITDIR/hooks-test/rendered
   mkdir -p "$M" "$R" && cat "$WORK/$ID.messages/messages.jsonl" > "$M/$ID.jsonl" 2>/dev/null || : > "$M/$ID.jsonl"
   [ ! -e "$WORK/other-build" ] || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }  # nor is a whole suite's stamped or shared (516)
-  J=$SUITE; [ -z "$K" ] || { shards_of "$HERE" "test-$GUARD"; J=$SH; }
+  # a shard asked for by itself (SUITE=parts.3) is the whole of its run: its key was taken with no shards beside it
+  J=$SUITE; [ -z "$K" ] || [ "$SUITE" = "test-$GUARD" ] || { shards_of "$HERE" "test-$GUARD"; J=$SH; }
   held_still "$WORK" "$GUARD" "$SHA" "$J" || { printf 'ok' > "$WORK/$ID.rc"; exit 0; }
   cp "$M/$ID.jsonl" "$R/.$ID.$$.part" && mv -f "$R/.$ID.$$.part" "$R/$ID@$SHA.jsonl"
   # a rendering a kept key (451 T304), the oldest past the bound removed
