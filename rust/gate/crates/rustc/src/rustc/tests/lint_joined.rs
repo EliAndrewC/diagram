@@ -150,7 +150,9 @@ fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_name
     let (root, world, _slots) = shape(|root, c| {
         if c.is("", &["--fix", "pkg-land"]) {
             std::fs::write(root.join(LAND).join("src/lib.rs"), "// broken\n").unwrap();
-            return says(101, "");
+            // the builder's edit of the other crate, made while the joined pass compiles: cargo does not name it
+            std::fs::write(root.join(LANE).join("src/lib.rs"), "// edited\n").unwrap();
+            return errs(101, "       Fixed crates/land/src/lib.rs (1 fix)\n");
         }
         if c.is("", &["--fix", "/lane/Cargo.toml"]) {
             return errs(101, "error[E0432]: lane\n");
@@ -161,6 +163,7 @@ fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_name
     assert_eq!(done.code, 1);
     assert_eq!(asked(&world)[..2], ["fix pkg-land+pkg-lane", "fix land"]);
     assert_eq!(lib(&root, LAND), "// x\n");
+    assert_eq!(lib(&root, LANE), "// edited\n");
     assert!(
         done.stdout.contains(&format!("lint --fix on {LAND}: ")),
         "{}",
@@ -173,6 +176,8 @@ fn a_joined_fix_that_breaks_a_build_is_put_back_and_the_crate_that_broke_it_name
         done.stderr
     );
     assert!(!done.stderr.contains(LAND), "{}", done.stderr);
+    let named = format!("rust-checks: lint --fix: a joined fix undone; left as edited meanwhile: {LANE}/src/lib.rs\n");
+    assert!(done.stderr.contains(&named), "{}", done.stderr);
 }
 
 // Asserts COMPILER_PLACES_SHARED.builds_joined_by_family.

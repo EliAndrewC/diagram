@@ -64,6 +64,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_fix.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_joined.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_rewrite.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_undo.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/lint_wide.rs", "why": "the lint, format, dead-code, function-length and comment-form checks, which read no coverage"},
     {"tests": "rust/gate/crates/rustc_base/src/tests.rs::a_directory_s_rust_text_is_its_rs_files_in_path_order", "why": "how a crate's sources are read; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc_base/src/tests.rs::blanked_text_is_the_code_alone_on_its_own_lines", "why": "how a source's comments and strings are blanked; no coverage is asked"},

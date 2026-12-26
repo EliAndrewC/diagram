@@ -3,8 +3,12 @@
 // red, and the next is still fixed. Where it can, it first fixes a family's crates together in one call a pass, which `lint_joined.rs`
 // tests; here each crate is fixed alone.
 
+use std::time::Duration;
+
 use super::fakes::{errs, says, world_of, Call};
+use super::slot::{quick, quiet, telling};
 use super::{calls, dispatch, parse, two_crates, world_with, Ran};
+use crate::rustc::slot::take;
 
 // A fake cargo that fails with `code` and `err` on a call opening with `with` that holds each of `parts`, and passes any other.
 fn red_on(
@@ -54,10 +58,11 @@ fn a_fix_runs_every_lint_pass_with_clippys_fix_then_formats_then_lints_each_crat
     let done = dispatch(&world, &words(&fix));
     assert_eq!(done.code, 0, "{}", done.stderr);
     let with = "--fix --allow-dirty --allow-staged";
+    // a fix pass runs without `--quiet`, which would keep back the names of the files cargo fixed (`lint/undo.rs`)
     let each = |c: &str| {
         [
-            format!("clippy --quiet --all-targets {with} @{c}"),
-            format!("clippy --quiet --all-targets --all-features {with} @{c}"),
+            format!("clippy --all-targets {with} @{c}"),
+            format!("clippy --all-targets --all-features {with} @{c}"),
             format!("fmt @{c}"),
             // the strict lint after it: its exit 0 says the crate is clean, which the lane's head start for a fix-up reads
             format!("clippy --quiet --all-targets --message-format=json-render-diagnostics @{c}"),
@@ -158,7 +163,7 @@ fn a_crate_whose_format_fails_after_its_fix_is_red_and_named() {
 }
 
 // A fake cargo that answers as `then` where that is red, and whose calls opening with `with` over `rust/a` that hold `part` leave `text` in
-// its `lib.rs`.
+// its `lib.rs` and name it as cargo names a file it fixed.
 fn leaving(
     root: &std::path::Path,
     (with, part, text): (&'static str, &'static str, &'static str),
@@ -166,13 +171,17 @@ fn leaving(
 ) -> impl Fn(&Call) -> Ran + Send + Sync {
     let lib = root.join("rust/a/src/lib.rs");
     move |c| {
-        let ran = then(c);
+        let mut ran = then(c);
         if ran.code == 0 && c.is(with, &[part, "/rust/a/"]) {
             std::fs::write(&lib, text).unwrap();
+            ran.stderr.push_str(NAMED);
         }
         ran
     }
 }
+
+// What cargo says of a file its fix pass rewrote.
+const NAMED: &str = "       Fixed src/lib.rs (1 fix)\n";
 
 // Clippy's fix passes of `rust/a` rewriting it, for `leaving`, and its format doing so.
 const FIXED: (&str, &str, &str) = ("clippy", "--fix", "fixed\n");
@@ -212,6 +221,92 @@ fn a_crate_whose_fixes_break_its_build_under_the_strict_lint_is_left_as_the_call
         std::fs::read_to_string(root.join("rust/a/src/lib.rs")).unwrap(),
         "//! x\n"
     );
+}
+
+// A fake cargo whose first fix pass of `rust/a` adds a line to its lib and names it, and whose second finds the build broken.
+fn fixes_then_breaks(
+    root: &std::path::Path,
+    beside: impl Fn() + Send + Sync,
+) -> impl Fn(&Call) -> Ran + Send + Sync {
+    let lib = root.join("rust/a/src/lib.rs");
+    move |c| {
+        if c.is("", &["--all-features", "--fix"]) {
+            return errs(101, "error[E0432]: unresolved import\n");
+        }
+        if c.is("", &["--fix"]) {
+            let text = std::fs::read_to_string(&lib).unwrap();
+            std::fs::write(&lib, text + "// clippy's\n").unwrap();
+            beside();
+            return errs(0, NAMED);
+        }
+        says(0, "")
+    }
+}
+
+#[test]
+fn an_edit_made_while_a_fix_pass_waits_for_its_slot_stands_where_the_fix_is_rolled_back() {
+    // the builder edits the file clippy goes on to fix: the fix goes, the edit it was made on stays
+    let (root, ..) = two_crates();
+    let lib = root.join("rust/a/src/lib.rs");
+    let slots = super::scratch("lint-fix-wait");
+    let mut world = world_of(&root, fixes_then_breaks(&root, || ()));
+    let holder = take(&quick(&slots, 1), "holder\n", &mut quiet).hold;
+    assert!(holder.is_some());
+    let (patient, waiting) = telling(&slots, 1);
+    world.slots = patient;
+    world.small.count = 0;
+    let code = std::thread::scope(|s| {
+        let call =
+            s.spawn(|| dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"])).code);
+        waiting.recv_timeout(Duration::from_secs(30)).unwrap();
+        std::fs::write(&lib, "// edited\n").unwrap();
+        drop(holder);
+        call.join().unwrap()
+    });
+    assert_eq!(code, 1);
+    assert_eq!(std::fs::read_to_string(&lib).unwrap(), "// edited\n");
+}
+
+#[test]
+fn an_edit_made_while_a_fix_pass_compiles_stands_where_the_fix_is_rolled_back() {
+    // cargo names the files it fixed, so another file that moved meanwhile is the builder's
+    let (root, ..) = two_crates();
+    let [lib, other] = ["lib.rs", "other.rs"].map(|f| root.join("rust/a/src").join(f));
+    std::fs::write(&other, "// other\n").unwrap();
+    let edit = {
+        let other = other.clone();
+        move || std::fs::write(&other, "// edited\n").unwrap()
+    };
+    let world = world_of(&root, fixes_then_breaks(&root, edit));
+    let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
+    assert_eq!(done.code, 1);
+    assert_eq!(std::fs::read_to_string(&other).unwrap(), "// edited\n");
+    let said = "1 file(s) as the call found them; left as edited meanwhile: rust/a/src/other.rs)";
+    assert!(done.stderr.contains(said), "{}", done.stderr);
+    assert_eq!(std::fs::read_to_string(&lib).unwrap(), "//! x\n");
+}
+
+#[test]
+fn an_edit_made_while_the_strict_lint_runs_stands_though_that_lint_finds_the_build_broken() {
+    // the edited file no longer holds what the fix left in it, so it is not the call's to put back
+    let (root, ..) = two_crates();
+    let lib = root.join("rust/a/src/lib.rs");
+    let strict = {
+        let lib = lib.clone();
+        move |c: &Call| {
+            if c.is("clippy", &["json", "/rust/a/"]) {
+                std::fs::write(&lib, "// edited\n").unwrap();
+                return errs(101, "error[E0432]: unresolved import\n");
+            }
+            says(0, "")
+        }
+    };
+    let world = world_of(&root, leaving(&root, FIXED, strict));
+    let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
+    assert_eq!(done.code, 1);
+    let said = "0 file(s) as the call found them; left as edited meanwhile: rust/a/src/lib.rs)";
+    assert!(done.stderr.contains(said), "{}", done.stderr);
+    assert_eq!(std::fs::read_to_string(&lib).unwrap(), "// edited\n");
 }
 
 #[test]

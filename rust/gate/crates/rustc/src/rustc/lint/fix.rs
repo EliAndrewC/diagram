@@ -6,8 +6,8 @@
 // Each crate in turn: every pass the lint runs ([`super::passes`]) with clippy's `--fix` (the machine-applicable suggestions only, by
 // clippy's own rule), then the format `make format` writes (`assertline::format_crate`), then THE STRICT LINT, the gate's own passes
 // under `-D warnings` ([`super::linted`]). A step that fails ends that crate's fix, its later steps not run, and the reply is red and
-// names it; the next crate is fixed all the same. A failure that broke the crate's build first puts its files back as the call found
-// them ([`failed`]).
+// names it; the next crate is fixed all the same. A failure that broke the crate's build first undoes what the call wrote there, and
+// no edit a builder made meanwhile ([`failed`], `undo.rs`).
 //
 // THE FIX PASSES DENY NO WARNING: under `-D warnings` a lint is an error, and cargo's fix backs out a file whose fixed build still
 // errs. So their exit 0 says nothing of what clippy left, and the strict lint after the format is what does. A call's exit 0 therefore
@@ -37,6 +37,7 @@ use std::time::SystemTime;
 use super::super::own_writes::own;
 use super::super::run::{cargo_fix, Ran};
 use super::super::{assertline, crates, shown, Kept, Reads, Verdict, World};
+use super::undo::{loud, sources, Files, Wrote};
 use crate::Reply;
 
 // What clippy is told beside each pass to make it fix: without the last two it refuses to edit a tree that an earlier pass or crate
@@ -81,36 +82,18 @@ pub(in crate::rustc) fn said(
     super::super::phase::wrote_with(world, STEP, (began, code), fields);
 }
 
-// The Rust sources under `dir` (no `target`, no dot directory) with their bytes, so that a fix can be undone.
-pub(super) fn sources(dir: &Path) -> Vec<(PathBuf, Vec<u8>)> {
-    let mut out = Vec::new();
-    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
-        let (path, name) = (e.path(), e.file_name());
-        let skip = name == "target" || name.to_string_lossy().starts_with('.');
-        if path.is_dir() && !skip {
-            out.extend(sources(&path));
-        } else if path.extension().is_some_and(|x| x == "rs") {
-            out.extend(std::fs::read(&path).ok().map(|b| (path, b)));
-        }
-    }
-    out
-}
-
-// A FIX THAT BROKE THE BUILD IS ROLLED BACK: `ran`'s words where its step failed, with the crate's files put back as `found` holds them
-// where its build broke. A build broke where a fix pass failed, which no `-D warnings` can have caused, or where the strict lint names
+// A FIX THAT BROKE THE BUILD IS ROLLED BACK: `ran`'s words where its step failed, with each file the call `wrote` put back where its
+// build broke. A build broke where a fix pass failed, which no `-D warnings` can have caused, or where the strict lint names
 // a compiler error (`error[E`). WHY: the lane commits what the call leaves as a builder's head start, and clippy can break a build, as
 // when its `--lib` pass takes out as unused an import that a test still uses. Rolled back, the red reaches the builder as the gate
 // named it. Where the strict lint names lints alone, the fixes stay.
-fn failed(ran: &Ran, step: &str, broke: bool, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
+fn failed(world: &World, ran: &Ran, step: &str, broke: bool, wrote: &Wrote) -> (i32, String) {
     let broke = broke || format!("{}{}", ran.stdout, ran.stderr).contains("error[E");
-    let undone = found
-        .iter()
-        .filter(|(p, b)| broke && std::fs::read(p).ok().as_ref() != Some(b))
-        .filter(|(p, b)| std::fs::write(p, b).is_ok())
-        .count();
     let back = if broke {
+        let (undone, left) = wrote.back(&world.root);
+        let sep = if left.is_empty() { "" } else { "; " };
         format!(
-            ": its build broken, its fixes rolled back, {undone} file(s) as the call found them"
+            ": its build broken, its fixes rolled back, {undone} file(s) as the call found them{sep}{left}"
         )
     } else {
         String::new()
@@ -127,57 +110,68 @@ fn failed(ran: &Ran, step: &str, broke: bool, found: &[(PathBuf, Vec<u8>)]) -> (
 // The crate's format, as `make format` writes it: its exit, and its words where it failed. A crate whose lint stands is formatted all
 // the same, because the lane also asks `lint --fix` of a crate red in `format` alone, and a lint key reads code, not whitespace, so it
 // does not see that red.
-pub(super) fn formatted(world: &World, manifest: &Path) -> (i32, String) {
+fn formatted(world: &World, manifest: &Path) -> (i32, String) {
     let ran = assertline::format_crate(world, manifest);
     let why = format!("format exit {})\n{}{}", ran.code, ran.stdout, ran.stderr);
     (ran.code, if ran.code == 0 { String::new() } else { why })
+}
+
+// [`formatted`], what it moved noted in `wrote`.
+pub(super) fn format_noted(world: &World, manifest: &Path, wrote: &mut Wrote) -> (i32, String) {
+    let at = manifest.parent().unwrap_or(&world.root);
+    let before = sources(at);
+    let done = formatted(world, manifest);
+    wrote.rewrite(&before, at);
+    done
 }
 
 // A crate whose lint stands: its format, then its strict lint where the format moved its files. Returns the exit and words of the first
 // that failed, 0 where none did, and whether the skip holds, which is where the format left the files as `found` holds them. WHY THE
 // SECOND LINT: the lane reads a call's exit 0 as every crate linting clean, so a crate the format moved cannot be passed on its old
 // lint.
-fn standing(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String, bool) {
-    let (code, why) = own(world, || formatted(world, manifest));
+fn standing(world: &World, manifest: &Path, found: &Files) -> (i32, String, bool) {
+    let mut wrote = Wrote::default();
+    let (code, why) = own(world, || format_noted(world, manifest, &mut wrote));
     if code != 0 {
         return (code, why, false);
     }
-    if sources(manifest.parent().unwrap_or(&world.root)) == found {
+    if sources(manifest.parent().unwrap_or(&world.root)) == *found {
         return (0, String::new(), true);
     }
     let (ran, _) = super::linted(world, manifest, None);
     if ran.code != 0 {
         let step = "still red under -D warnings after its format: ";
-        let (code, why) = own(world, || failed(&ran, step, false, found));
+        let (code, why) = own(world, || failed(world, &ran, step, false, &wrote));
         return (code, why, false);
     }
     (0, String::new(), false)
 }
 
-// Each file of `pre` put back as it was, which undoes a rewrite.
-pub(super) fn restored(pre: &[(PathBuf, Vec<u8>)]) {
-    for (path, bytes) in pre {
-        if std::fs::read(path).ok().as_ref() != Some(bytes) {
-            let _ = std::fs::write(path, bytes);
-        }
+// The call's rewrites undone, any file left standing named after `ran`'s words.
+fn put_back(world: &World, wrote: &Wrote, ran: &mut Ran) {
+    let (_, left) = wrote.back(&world.root);
+    if !left.is_empty() {
+        let _ = writeln!(ran.stderr, "the call's rewrites put back; {left}");
     }
 }
 
 // THE CALL'S OWN REWRITES ([`super::rewrite`]): where the red strict lint `ran` broke no build and names a site of `format_push_string`
 // or `format_collect`, each site is rewritten to `write!`, and the crate is formatted and linted strictly again. Returns the lint to
 // judge the crate by and the count rewritten. A rewrite whose format fails, or whose lint finds a build error, is put back and `ran`
-// stands, so a rewrite never hands on a worse red than the one it found.
-fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
+// stands, so a rewrite never hands on a worse red than the one it found; a file edited meanwhile is left and named after its words.
+fn rewrites(world: &World, manifest: &Path, mut ran: Ran) -> (Ran, usize) {
     let at = manifest.parent().unwrap_or(&world.root);
     let found = super::rewrite::sites(&ran.stderr);
     if found.is_empty() || ran.stderr.contains("error[E") {
         return (ran, 0);
     }
-    let pre = sources(at);
+    let mut wrote = Wrote::default();
     let count = own(world, || {
+        let before = sources(at);
         let count = super::rewrite::rewrite(at, &found);
-        if count > 0 && formatted(world, manifest).0 != 0 {
-            restored(&pre);
+        wrote.rewrite(&before, at);
+        if count > 0 && format_noted(world, manifest, &mut wrote).0 != 0 {
+            put_back(world, &wrote, &mut ran);
             return 0;
         }
         count
@@ -187,40 +181,44 @@ fn rewrites(world: &World, manifest: &Path, ran: Ran) -> (Ran, usize) {
     }
     let (again, _) = super::linted(world, manifest, None);
     if format!("{}{}", again.stdout, again.stderr).contains("error[E") {
-        own(world, || restored(&pre));
+        own(world, || put_back(world, &wrote, &mut ran));
         return (ran, 0);
     }
     (again, count)
 }
 
-// The fix passes, then the format: the exit and words of the first that failed, 0 where none did. Each write is said to the kept output
+// The fix passes, then the format, what each wrote noted in `wrote`: the exit and words of the first that failed, 0 where none did. A
+// pass's files are read once it holds its slot, so an edit made while it waited is what it found. Each write is said to the kept output
 // on its own, never the waits between them (`own_writes.rs`).
-fn machine(world: &World, manifest: &Path, found: &[(PathBuf, Vec<u8>)]) -> (i32, String) {
+fn machine(world: &World, manifest: &Path, wrote: &mut Wrote) -> (i32, String) {
+    let at = manifest.parent().unwrap_or(&world.root);
     let after = allowed(&HELD_BACK);
     let after: Vec<&str> = after.iter().map(String::as_str).collect();
     for words in super::passes(manifest) {
-        let all = [words, &FIX].concat();
-        let ran = cargo_fix(world, &all, manifest, &after);
+        let all = [loud(words).as_slice(), &FIX].concat();
+        let mut before = Files::new();
+        let ran = cargo_fix(world, &all, manifest, &after, &mut || before = sources(at));
+        wrote.pass(&before, at, &ran);
         if ran.code != 0 {
-            return own(world, || failed(&ran, "", true, found));
+            return own(world, || failed(world, &ran, "", true, wrote));
         }
     }
-    own(world, || formatted(world, manifest))
+    own(world, || format_noted(world, manifest, wrote))
 }
 
 // One crate's fix: its passes with `--fix`, its format, then its strict lint, and where that names a site the call can rewrite, the
 // rewrite and the strict lint again ([`rewrites`]). Returns the exit and words of the first that failed, 0 where none did, and the
-// count rewritten; a failure that broke the build leaves the files as the call found them ([`failed`]). Where `joined` is given, the
-// family's call has already made the fixes and the format, so only the strict lint is left, and those inputs tell it what that call
-// compiled.
+// count rewritten; a failure that broke the build undoes what the call wrote ([`failed`]). Where `joined` is given, the
+// family's call has already made the fixes and the format, which `wrote` holds, so only the strict lint is left, and those inputs tell
+// it what that call compiled.
 fn fixed(
     world: &World,
     manifest: &Path,
-    found: &[(PathBuf, Vec<u8>)],
+    mut wrote: Wrote,
     joined: Option<&Kept>,
 ) -> (i32, String, usize) {
     if joined.is_none() {
-        let (code, why) = machine(world, manifest, found);
+        let (code, why) = machine(world, manifest, &mut wrote);
         if code != 0 {
             return (code, why, 0);
         }
@@ -234,7 +232,7 @@ fn fixed(
     };
     if ran.code != 0 {
         let step = "still red under -D warnings after the fixes: ";
-        let (code, why) = own(world, || failed(&ran, step, false, found));
+        let (code, why) = own(world, || failed(world, &ran, step, false, &wrote));
         return (code, why, count);
     }
     (0, String::new(), count)
@@ -277,9 +275,9 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     let mut inputs = Kept::read(world, "lint", Reads::Source, &found);
     let mut out = Out::default();
     for group in red_first(world, &found) {
-        let joined = super::joined::fixed(world, &group, &found, &mut inputs);
+        let mut joined = super::joined::fixed(world, &group, &found, &mut inputs, &mut out.stderr);
         for manifest in &group {
-            let pre = joined.get(manifest).map(Vec::as_slice);
+            let pre = joined.remove(manifest);
             turn(world, manifest, (&found, pre), &mut inputs, &mut out);
         }
     }
@@ -296,11 +294,11 @@ pub(in crate::rustc) fn run(world: &World, named: &[String]) -> Reply {
     }
 }
 
-// A crate's files as a turn finds them, and as the call found them where its family's joined call fixed it.
-type Found<'a> = (&'a [PathBuf], Option<&'a [(PathBuf, Vec<u8>)]>);
+// The crates of the call, and what a crate's family's joined call wrote in it where one fixed it.
+type Found<'a> = (&'a [PathBuf], Option<Wrote>);
 
 // One crate's turn: passed over where its lint stands green, else fixed and judged, and its green kept where it is left clean. `pre` is
-// its files as the call found them where its family's joined call fixed it, none where not. Where the turn moved the crate's files the
+// what its family's joined call wrote in it, none where no such call fixed it. Where the turn moved the crate's files the
 // tree's content ids (`inputs`, of every crate `found`) are read again, so a later crate built on it is asked by what it now reads.
 fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Kept, out: &mut Out) {
     let dir = shown(world, manifest);
@@ -314,8 +312,8 @@ fn turn(world: &World, manifest: &Path, (found, pre): Found<'_>, inputs: &mut Ke
         let (code, why, kept) = standing(world, manifest, &before);
         (code, why, kept, 0)
     } else {
-        let joined = pre.map(|_| &*inputs);
-        let (code, why, count) = fixed(world, manifest, pre.unwrap_or(&before), joined);
+        let joined = pre.is_some().then_some(&*inputs);
+        let (code, why, count) = fixed(world, manifest, pre.unwrap_or_default(), joined);
         (code, why, false, count)
     };
     said(world, manifest, began, code, kept);

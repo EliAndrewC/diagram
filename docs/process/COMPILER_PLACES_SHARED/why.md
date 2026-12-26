@@ -43,7 +43,7 @@ every build slows. A limit on each build bounds the wrong thing, since a build a
   several crates; the compile itself takes about as long joined.
   - Each crate is judged and named by its own check after the joined call.
   - A joined call that fails says nothing of its own: the crate that fails names itself when it is asked alone. A joined fix that fails is
-    first put back whole.
+    first undone, a builder's edit made meanwhile left standing.
   - A joined call stands in the common line, so a few short builds wait less in turn in their lane. The two come out even at about nine by
     one day's mean waits, from which 8 is set, a GUESS. A critical run and a lint fix join their short ones too; no source says why.
   - A fresh run (`FRESH=1`, which takes no kept result) joins nothing: what a run owes is read from the kept results, and it reads none.

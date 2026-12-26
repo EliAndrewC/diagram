@@ -48,6 +48,7 @@ mod lint;
 mod lint_fix;
 mod lint_joined;
 mod lint_rewrite;
+mod lint_undo;
 mod lint_wide;
 mod map_work;
 mod named;

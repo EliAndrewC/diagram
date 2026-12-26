@@ -280,11 +280,18 @@ pub(super) fn cargo_small(world: &World, args: &[&str], manifest: &Path, after: 
 }
 
 // [`cargo_small`] for a pass that rewrites its crate (clippy's `--fix`): the slot is taken first, so that the code the rewrite is
-// vouched for is read after the wait for it, not before (`own_writes.rs`).
-pub(super) fn cargo_fix(world: &World, args: &[&str], manifest: &Path, after: &[&str]) -> Ran {
+// vouched for is read after the wait for it, not before (`own_writes.rs`). `held` is called once the slot is, before the pass begins.
+pub(super) fn cargo_fix(
+    world: &World,
+    args: &[&str],
+    manifest: &Path,
+    after: &[&str],
+    held: &mut dyn FnMut(),
+) -> Ran {
     let (all, mut env) = cargo_call(world, args, manifest, after, None);
     let _slot = slot::around_small(world, manifest, &all, &mut env);
     world.shared.one_path(world, &all, &mut env);
+    held();
     own_writes::own_in(world, &[shown(world, manifest)], || {
         run_in(Some(&world.root), &world.cargo, &all, &env)
     })

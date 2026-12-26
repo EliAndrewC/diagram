@@ -113,6 +113,29 @@ fn a_rewrite_whose_format_or_lint_breaks_is_put_back_and_the_first_red_stands() 
 }
 
 #[test]
+fn a_file_edited_after_a_rewrite_that_is_undone_is_left_and_named() {
+    let (root, ..) = two_crates();
+    std::fs::write(root.join("rust/a/src/lib.rs"), PUSHED).unwrap();
+    let diagnostics = said("format_push_string", "a/src/lib.rs:4:5");
+    let (at, lint) = (
+        root.to_path_buf(),
+        linting(&root, "push_str(&format!", &diagnostics),
+    );
+    let world = world_of(&root, move |c| {
+        if c.is("clippy", &["json", "/rust/a/"]) && lib(&at).contains("let _ =") {
+            std::fs::write(at.join("rust/a/src/lib.rs"), "// edited\n").unwrap();
+            return errs(101, "error[E0599]: no method\n");
+        }
+        lint(c)
+    });
+    let done = dispatch(&world, &words(&["lint", "--fix", "--crate", "rust/a"]));
+    assert_eq!(done.code, 1);
+    assert_eq!(lib(&root), "// edited\n");
+    let named = "the call's rewrites put back; left as edited meanwhile: rust/a/src/lib.rs\n";
+    assert!(done.stderr.contains(named), "{}", done.stderr);
+}
+
+#[test]
 fn a_red_with_no_site_to_rewrite_or_a_broken_build_is_left_to_the_builder() {
     // a site in no file of the crate, and a compiler error beside a site: nothing rewritten, the red as the lint named it
     for (diagnostics, held) in [

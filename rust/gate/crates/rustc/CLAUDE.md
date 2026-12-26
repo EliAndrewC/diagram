@@ -15,7 +15,7 @@
 | `rustc/standing.rs`, `kept/program.rs` | a promotion's crate tested without a build, only a file its tests read having moved; when its last program stands |
 | `rustc/comments.rs`, `light.rs` | a change of comments alone, which compiles nothing; a light tree, where nothing may |
 | `rustc/start.rs` | the commit a tree's change is read from |
-| `rustc/lint.rs`, `lint/` | the lint's passes; `make lint-fix` and what it rewrites (`fix.rs`, `rewrite.rs`, `joined.rs`); several at once (`wide.rs`) |
+| `rustc/lint.rs`, `lint/` | the lint's passes; `make lint-fix` and what it rewrites (`fix.rs`, `rewrite.rs`, `joined.rs`), and what it undoes of its own writes (`undo.rs`); several at once (`wide.rs`) |
 | `rustc/fn_length.rs`, `fn_length/split.rs`, `assertline.rs`, `dead.rs` | a function refused as too long; an assert line no passing test reaches; a `pub fn` nothing calls |
 | `rustc/fmtfile.rs` | `make format FILE=` or `CRATE=` |
 | `rustc/cover.rs`, `cover/red.rs` | the coverage run, and which step of it failed |

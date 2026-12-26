@@ -52,6 +52,7 @@ use super::{names_itself, phase, Kept, Ran, Told, World};
 pub(super) mod fix;
 mod joined;
 pub(super) mod rewrite;
+pub(super) mod undo;
 pub(super) mod wide;
 
 // What every pass is told after `--`: warnings denied, and clippy's lints run over the crate alone (`--no-deps`).
