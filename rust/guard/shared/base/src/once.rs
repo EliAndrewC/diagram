@@ -66,7 +66,7 @@ pub fn repeat(file: Option<&Path>, guard: &str, text: &str, now: i64) -> Option<
         return Some(since);
     }
     kept.insert(guard.to_owned(), json!({"hash": hash, "since": now}));
-    let _ = std::fs::write(file, Value::Object(kept).to_string());
+    let _ = l7r_os::file_swap::put(file, Value::Object(kept).to_string().as_bytes());
     None
 }
 
@@ -96,7 +96,7 @@ pub fn clear(file: Option<&Path>, guard: &str) {
     };
     let mut kept = record(file);
     if kept.remove(guard).is_some() {
-        let _ = std::fs::write(file, Value::Object(kept).to_string());
+        let _ = l7r_os::file_swap::put(file, Value::Object(kept).to_string().as_bytes());
     }
 }
 

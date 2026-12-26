@@ -349,21 +349,17 @@ fn read(file: &Path, clone: &Path, common: &Path, now: u64) -> Option<Ranking> {
     serde_json::from_str(body).ok()
 }
 
-// `ranking` kept at `file` with its `print`, through a scratch file and a rename (a Stop reading it never meets a torn file); a
+// `ranking` kept at `file` with its `print`, in one step (a Stop reading it never meets a torn file); a
 // write that fails keeps nothing, and the next Stop ranks afresh.
 fn write(file: &Path, print: &Print, ranking: &Ranking) {
     // the two serializations stand in one chain with the writes, so no early return is left that no input reaches
     let text = serde_json::to_string(print)
         .and_then(|head| Ok(format!("{head}\n{}\n", serde_json::to_string(ranking)?)));
-    let scratch = file.with_extension(format!("{}.tmp", std::process::id()));
-    let _ = text
-        .map_err(std::io::Error::from)
-        .and_then(|t| {
-            file.parent()
-                .map_or(Ok(()), std::fs::create_dir_all)
-                .and_then(|()| std::fs::write(&scratch, t))
-        })
-        .and_then(|()| std::fs::rename(&scratch, file));
+    let _ = text.map_err(std::io::Error::from).and_then(|t| {
+        file.parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| l7r_os::file_swap::put(file, t.as_bytes()))
+    });
 }
 
 // THE POOL-IDLE STOP'S RANKING: [`super::ranked_in`] of `clone` over `logs`, preferring no feature - the one last kept where

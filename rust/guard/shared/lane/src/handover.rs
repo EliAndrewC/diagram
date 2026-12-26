@@ -47,7 +47,7 @@ pub fn note(common: &Path, seen: &Seen) {
         "utc": seen.utc,
     });
     let _ = std::fs::create_dir_all(dir(common));
-    let _ = std::fs::write(dir(common).join(SESSION), body.to_string());
+    let _ = l7r_os::file_swap::put(&dir(common).join(SESSION), body.to_string().as_bytes());
 }
 
 // The coordinating session the last Stop wrote; None where none was written or it does not parse.

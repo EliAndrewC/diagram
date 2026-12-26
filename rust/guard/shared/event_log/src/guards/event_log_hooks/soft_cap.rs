@@ -108,5 +108,5 @@ pub(super) fn note(log: &Path, sid: &str, env: &dyn Fn(&str) -> Option<String>) 
     for r in rows {
         let _ = write_line(log, r);
     }
-    let _ = std::fs::write(&seen_path, Value::Object(seen).to_string());
+    let _ = l7r_os::file_swap::put(&seen_path, Value::Object(seen).to_string().as_bytes());
 }

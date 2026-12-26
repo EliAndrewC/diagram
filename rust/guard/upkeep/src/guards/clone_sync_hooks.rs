@@ -247,6 +247,8 @@ fn pretool(cx: &Ctx) -> Vec<Answer> {
     let claim = || {
         if !sid.is_empty() {
             let _ = std::fs::create_dir_all(cx.mapdir());
+            // written over with a truncate: the pages runner's `dispatcher` lists every claim (`pages/src/runner/work.rs`), and
+            // would take a swap's second file for one
             let _ = std::fs::write(cx.mapdir().join(sid), clone.to_string_lossy().as_bytes());
         }
     };

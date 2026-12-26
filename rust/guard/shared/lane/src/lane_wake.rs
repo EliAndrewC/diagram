@@ -114,9 +114,7 @@ fn take(dir: &Path) -> Vec<(String, bool)> {
         return Vec::new();
     };
     let lines = owed(&rest);
-    let tmp = dir.join(format!("{MARK}.{}", std::process::id()));
-    let _ =
-        std::fs::write(&tmp, to.to_string()).and_then(|()| std::fs::rename(&tmp, dir.join(MARK)));
+    let _ = l7r_os::file_swap::put(&dir.join(MARK), to.to_string().as_bytes());
     lines
 }
 

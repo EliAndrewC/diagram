@@ -153,14 +153,22 @@ struct Said {
     beside: String,
 }
 
-// Marks a report told: each file its marks name written, or removed where a mark holds no text.
+// Marks a report told: each file its marks name written, or removed where a mark holds no text. A background run's note is written over
+// with a truncate ([`background::is_note`]), any other mark swapped.
 pub(crate) fn told(mark: &Value) {
     let one = std::slice::from_ref(mark);
     for m in mark.as_array().map_or(one, Vec::as_slice) {
         let file = field(m, "file");
         let _ = m["text"].as_str().map_or_else(
             || std::fs::remove_file(file),
-            |text| std::fs::write(file, text),
+            |text| {
+                let at = Path::new(file);
+                if background::is_note(at) {
+                    std::fs::write(at, text)
+                } else {
+                    l7r_os::file_swap::put(at, text.as_bytes())
+                }
+            },
         );
     }
 }
@@ -462,7 +470,7 @@ fn hold(
     if pids.iter().all(|p| known.contains(&p.as_str())) {
         return None; // already told for every one of these runs: a turn may close deliberately
     }
-    let _ = std::fs::write(&told, pids.join(","));
+    let _ = l7r_os::file_swap::put(&told, pids.join(",").as_bytes());
     // the runs refused and no other live one, since the guard log's refusals are counted by the target named first
     let listed = unwatched
         .iter()

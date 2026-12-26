@@ -156,6 +156,12 @@ struct Noted {
     told: bool,
 }
 
+// Whether `file` is a run's note, whose directory [`all`] reads whole.
+pub(super) fn is_note(file: &Path) -> bool {
+    file.parent()
+        .is_some_and(|d| d.ends_with("background-runs"))
+}
+
 // The runs the tree has noted.
 fn all(clone: &Path) -> Vec<Noted> {
     std::fs::read_dir(dir(clone))
@@ -192,6 +198,7 @@ impl Noted {
         .to_string()
     }
 
+    // Written over with a truncate: [`all`] takes every file of the directory, so a swap's second file would be read as a run of its own.
     fn keep(&self) {
         let _ = std::fs::write(&self.file, self.row());
     }

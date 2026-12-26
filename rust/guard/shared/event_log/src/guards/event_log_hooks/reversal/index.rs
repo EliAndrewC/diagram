@@ -27,7 +27,6 @@ use std::fs::File;
 use std::io::Read;
 use std::os::unix::fs::{FileExt, MetadataExt};
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 
 use memchr::memmem::Finder;
 use serde_json::Value;
@@ -52,8 +51,8 @@ const WINDOW: u64 = 4096;
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const STALE: u64 = 1024 * 1024;
 
-// GUESS knob: how old a temporary index file must be before a write removes it. A hook killed between [`store`]'s write and its
-// rename leaves one that nothing else removes. A running writer's is seconds old at most, so an hour is far past any writer still
+// GUESS knob: how old a temporary index file must be before a write removes it. A hook killed between the swap's write and its
+// end leaves one that nothing else removes. A running writer's is seconds old at most, so an hour is far past any writer still
 // alive.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.reversal_tripped
 const SWEEP_AGE: std::time::Duration = std::time::Duration::from_secs(3600);
@@ -228,7 +227,7 @@ impl Read for From<'_> {
     }
 }
 
-// Removes every index's temporary file in `dir`, `.<name>.idx.<pid>.<n>.tmp`, older than [`SWEEP_AGE`]. Every feature's are removed
+// Removes every index's temporary file in `dir`, `<name>.<pid>.<n>.tmp`, older than [`SWEEP_AGE`]. Every feature's are removed
 // and not only those of the one being written, because a feature whose index is never written again would keep its own for good. A
 // file of any other name, or one whose age cannot be read, is left.
 fn sweep(dir: &Path) {
@@ -239,16 +238,11 @@ fn sweep(dir: &Path) {
         let name = e.file_name();
         let name = name.to_string_lossy();
         let temp = name
-            .strip_prefix('.')
-            .and_then(|n| n.strip_suffix(".tmp"))
-            .and_then(|n| n.rsplit_once(".idx."))
-            .is_some_and(|(stem, n)| {
-                !stem.is_empty()
-                    && n.split_once('.').is_some_and(|(pid, seq)| {
-                        [pid, seq]
-                            .iter()
-                            .all(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
-                    })
+            .strip_suffix(".tmp")
+            .map(|n| n.rsplitn(3, '.').collect::<Vec<_>>())
+            .is_some_and(|parts| {
+                let number = |d: &str| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit());
+                matches!(parts[..], [seq, pid, stem] if number(seq) && number(pid) && !stem.is_empty())
             });
         let old = e
             .metadata()
@@ -262,24 +256,14 @@ fn sweep(dir: &Path) {
     }
 }
 
-// The index written over `idx` through a temporary file of this process's own and a rename; a failure leaves what was there.
+// The index put over `idx` in one step; a failure leaves what was there.
 fn store(idx: &Path, tie: &Tie, rows: &[u8]) {
-    static SEQ: AtomicU64 = AtomicU64::new(0);
-    let (Some(dir), Some(name)) = (idx.parent(), idx.file_name()) else {
+    let Some(dir) = idx.parent() else {
         return;
     };
-    let tmp = dir.join(format!(
-        ".{}.{}.{}.tmp",
-        name.to_string_lossy(),
-        std::process::id(),
-        SEQ.fetch_add(1, Ordering::Relaxed)
-    ));
     sweep(dir);
-    let ok =
-        std::fs::create_dir_all(dir).is_ok() && std::fs::write(&tmp, encode(tie, rows)).is_ok();
-    if !(ok && std::fs::rename(&tmp, idx).is_ok()) {
-        let _ = std::fs::remove_file(&tmp);
-    }
+    let _ =
+        std::fs::create_dir_all(dir).and_then(|()| l7r_os::file_swap::put(idx, &encode(tie, rows)));
 }
 
 // The `old` digest of each earlier Edit of `path` in the open log at `log`, in the log's order, the same as [`super::replaced`]

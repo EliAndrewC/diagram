@@ -227,7 +227,8 @@ fn next_turn(dir: &Path) -> u64 {
         .ok()
         .and_then(|t| t.trim().parse::<u64>().ok())
         .map_or(0, |t| t.wrapping_add(1));
-    let _ = std::fs::write(&at, turn.to_string());
+    // 20 digits hold any turn, so each line covers the one before it
+    let _ = l7r_os::file_swap::first_line(&at, &turn.to_string(), 20);
     turn
 }
 
@@ -264,9 +265,8 @@ fn scan(dir: &Path, stale: u64, recent: u64, look: Look) -> Vec<Seen> {
         out.push(Seen { id, run, age, kind });
     }
     if new != old {
-        let tmp = known_path(dir).with_extension(format!("{}", std::process::id()));
-        let _ = std::fs::write(&tmp, Value::Object(new).to_string())
-            .and_then(|()| std::fs::rename(&tmp, known_path(dir)));
+        let text = Value::Object(new).to_string();
+        let _ = l7r_os::file_swap::put(&known_path(dir), text.as_bytes());
     }
     out
 }

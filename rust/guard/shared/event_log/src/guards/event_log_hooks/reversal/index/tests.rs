@@ -454,13 +454,13 @@ fn a_killed_hook_s_temporary_file_is_swept_at_the_next_write_once_it_is_old() {
         f
     };
     let old = super::SWEEP_AGE.as_secs() + 60;
-    let killed = aged(".f.idx.4242.0.tmp", old);
-    let other = aged(".g.idx.4243.7.tmp", old);
-    let young = aged(".f.idx.4244.1.tmp", 5);
+    let killed = aged("f.4242.0.tmp", old);
+    let other = aged("g.4243.7.tmp", old);
+    let young = aged("f.4244.1.tmp", 5);
     let kept = [
         aged("notes.tmp", old),
-        aged(".f.idx.tmp", old),
-        aged("f.idx.1.2.tmp", old),
+        aged("f.idx.tmp", old),
+        aged(".1.2.tmp", old),
     ];
     ask(&log, &p);
     assert!(killed.exists());

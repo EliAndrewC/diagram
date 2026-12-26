@@ -413,19 +413,19 @@ fn read_pass(state: &Path) -> u64 {
 
 fn write_state(state: &Path, round_no: u64) {
     let _ = std::fs::create_dir_all(state);
-    let _ = std::fs::write(state.join("round"), format!("{round_no}\n"));
+    let _ = l7r_os::file_swap::put(&state.join("round"), format!("{round_no}\n").as_bytes());
     let secs = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |d| d.as_secs());
     let (y, mo, d, h, mi, s) = civil(secs);
-    let _ = std::fs::write(
-        state.join("dispatched"),
-        format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z\n"),
+    let _ = l7r_os::file_swap::put(
+        &state.join("dispatched"),
+        format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z\n").as_bytes(),
     );
 }
 
 fn write_pass(state: &Path, pass_no: u64) {
-    let _ = std::fs::write(state.join("pass"), format!("{pass_no}\n"));
+    let _ = l7r_os::file_swap::put(&state.join("pass"), format!("{pass_no}\n").as_bytes());
 }
 
 // A ROUND IS SPENT ONLY ON A DISPATCH THAT GOES: the snapshot, the round and the pass are written once the call has passed every

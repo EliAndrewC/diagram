@@ -109,14 +109,14 @@ pub fn winding(common: &Path) -> Option<String> {
     ))
 }
 
-// `hold` recorded under `common`, written whole: beside the file, then renamed over it, so a reader sees no hold or all of it.
+// `hold` recorded under `common`, written whole, so a reader sees no hold or all of it. It is swapped in
+// ([`l7r_os::file_swap`]): one found empty after the machine stopped still reads as a hold.
 //
 // # Errors
 //
 // The directory or file that cannot be written, as a line naming it.
 pub fn write(common: &Path, hold: &Hold) -> Result<(), String> {
     let file = path(common);
-    let tmp = lane_dir(common).join(format!("{FILE}.{}", std::process::id()));
     let mut v = json!({"utc": hold.utc, "reason": hold.reason, "who": hold.who});
     // written only where it stands, so a plain hold's file has no such field
     if hold.wind_down {
@@ -124,8 +124,7 @@ pub fn write(common: &Path, hold: &Hold) -> Result<(), String> {
     }
     let text = v.to_string() + "\n";
     std::fs::create_dir_all(lane_dir(common))
-        .and_then(|()| std::fs::write(&tmp, text))
-        .and_then(|()| std::fs::rename(&tmp, &file))
+        .and_then(|()| l7r_os::file_swap::put(&file, text.as_bytes()))
         .map_err(|e| format!("lane: {}: {e}", file.display()))
 }
 

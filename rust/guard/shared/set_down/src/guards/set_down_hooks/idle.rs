@@ -235,7 +235,7 @@ fn keep_list(root: &Path, session: &str, listed: &[Value]) {
     let file = kept_list(root, session);
     let _ = file.parent().map(std::fs::create_dir_all);
     let kept = serde_json::json!({"at": super::now() / 1_000_000, "background_tasks": listed});
-    let _ = std::fs::write(file, kept.to_string());
+    let _ = l7r_os::file_swap::put(&file, kept.to_string().as_bytes());
 }
 
 // The status probe, `make builder-status`: the state of each builder comes from here and never from its last message. It says

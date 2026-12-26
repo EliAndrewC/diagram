@@ -86,7 +86,7 @@ fn count(streak: &Path) -> u64 {
 }
 
 fn reset(streak: &Path) {
-    let _ = std::fs::write(streak, "");
+    let _ = l7r_os::file_swap::put(streak, b"");
 }
 
 pub(crate) fn judge(event: &Event, session: &Session, s: &Seams) -> Vec<Answer> {
@@ -369,7 +369,7 @@ fn cadence(at: &Path, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
     }
     said.push_str(&id);
     said.push('\n');
-    let _ = std::fs::write(&marker, said); // once per green run: re-issuing goes through
+    let _ = l7r_os::file_swap::put(&marker, said.as_bytes()); // once per green run: re-issuing goes through
     log("blocked-cadence", "");
     Some(Answer::Refuse(format!(
         "BLOCKED (once): this tree's last full gate was GREEN {} min ago. Batch the expensive measurement; do not re-run it\n\
@@ -395,7 +395,7 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
         return vec![Answer::Refuse(STREAK_REFUSAL.to_owned())];
     }
     // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded
-    let _ = std::fs::write(&s.streak, n.to_string());
+    let _ = l7r_os::file_swap::put(&s.streak, n.to_string().as_bytes());
     if n != 1 {
         return Vec::new();
     }

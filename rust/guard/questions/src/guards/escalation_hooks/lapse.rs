@@ -227,7 +227,7 @@ fn taken(clone: &Path, session: &str, key: &str) -> bool {
         return false;
     }
     let _ = std::fs::create_dir_all(&dir);
-    std::fs::write(file, key).is_ok()
+    l7r_os::file_swap::put(&file, key.as_bytes()).is_ok()
 }
 
 // The block for the Stop `input`, or None. Its caller, the idle check, has passed over a sub-agent's Stop and a headless session's.

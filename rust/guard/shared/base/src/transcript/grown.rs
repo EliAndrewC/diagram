@@ -178,7 +178,7 @@ fn read_kept<F: Kept>(at: &Path, stamp: &str) -> Option<Entry<F>> {
     })
 }
 
-// `entry` kept at `at` through a scratch file and a rename, so a reader never meets a torn file; a write that fails keeps nothing,
+// `entry` kept at `at` in one step, so a reader never meets a torn file; a write that fails keeps nothing,
 // and the next process folds the transcript afresh.
 fn write_kept<F: Kept>(at: &Path, stamp: &str, entry: &Entry<F>) {
     let Head {
@@ -190,8 +190,7 @@ fn write_kept<F: Kept>(at: &Path, stamp: &str, entry: &Entry<F>) {
     let mut text = format!("{stamp} {dev} {ino} {len} {tail}\n");
     entry.facts.save(&mut text);
     text.push_str("end\n");
-    let scratch = at.with_extension(format!("{}.tmp", std::process::id()));
-    let _ = std::fs::write(&scratch, text).and_then(|()| std::fs::rename(&scratch, at));
+    let _ = l7r_os::file_swap::put(at, text.as_bytes());
 }
 
 // A search for `what`, built once a fold: a fold tests a line with it before reading the line as text, so a line naming nothing the fold

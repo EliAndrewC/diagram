@@ -356,7 +356,10 @@ fn permit(clone: &Path, at: f64) -> Option<String> {
 // PROCESS: `COORDINATOR_ONLY_ORCHESTRATES.edit_permit`
 fn grant(clone: &Path, at: f64, why: &str) {
     let store = common_of(clone).join(PERMIT_FILE);
-    let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
+    let _ = l7r_os::file_swap::put(
+        &store,
+        format!("{}\n", json!({"at": at, "reason": why})).as_bytes(),
+    );
 }
 
 // Whether the call is a top-level session's (no `agent_id`) whose own first prompt holds the `BUILDER-BRIEF` marker: a builder

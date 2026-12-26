@@ -65,7 +65,8 @@ fn dir(common: &Path) -> PathBuf {
     common.join(DIR)
 }
 
-// Marks the turn now opening as one the GM did not start.
+// Marks the turn now opening as one the GM did not start. Written over with a truncate: [`gm_wrote`] takes every other file of the
+// directory for a text held, and would take a swap's second file for one.
 pub fn quiet(common: &Path, session: &str) {
     let _ = std::fs::create_dir_all(dir(common));
     let _ = std::fs::write(dir(common).join(TURN), session);

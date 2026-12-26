@@ -46,7 +46,7 @@ pub fn write_pairing(clone: &Path, field: &str, value: &str) {
     let p = pairing_file(clone);
     let mut d = object(&p);
     d.insert(field.to_owned(), Value::String(value.to_owned()));
-    let _ = std::fs::write(&p, dumps(&Value::Object(d), 2));
+    let _ = l7r_os::file_swap::put(&p, dumps(&Value::Object(d), 2).as_bytes());
 }
 
 // The clock, which a test can set: `PAIR_NOW`, read only where the clone is a temporary tree.
@@ -91,7 +91,7 @@ pub fn record_dispatch(clone: &Path, map: &str, key: &str, at: i64, owed: &[Stri
     disp.insert(map.to_owned(), json!({"key": key, "at": at}));
     let after = complete(&disp);
     d.insert("dispatched".to_owned(), Value::Object(disp.clone()));
-    let _ = std::fs::write(&p, dumps(&Value::Object(d), 2));
+    let _ = l7r_os::file_swap::put(&p, dumps(&Value::Object(d), 2).as_bytes());
     if !after || before {
         return String::new();
     }
@@ -194,7 +194,7 @@ pub fn record_round(clone: &Path, unit: &str, key: &str, at: i64) {
     }
     units.insert(unit.to_owned(), Value::Array(keys));
     d.insert(f, Value::Object(units));
-    let _ = std::fs::write(&p, dumps(&Value::Object(d), 1));
+    let _ = l7r_os::file_swap::put(&p, dumps(&Value::Object(d), 1).as_bytes());
 }
 
 // An override's reason, kept where `make audit` reads it, the run records' store; nothing where the tree has no git directory.
@@ -240,7 +240,7 @@ pub fn engine_key(clone: &Path) -> String {
         .split_whitespace()
         .collect();
     if !key.is_empty() {
-        let _ = std::fs::write(&cache, &key);
+        let _ = l7r_os::file_swap::put(&cache, key.as_bytes());
     }
     key
 }

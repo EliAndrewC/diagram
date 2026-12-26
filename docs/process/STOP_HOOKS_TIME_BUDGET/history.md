@@ -122,3 +122,22 @@
     shown there. The lookup's window was timed only as a bare write: at the most 7 ms against 2.5 s.
 - **Reopens**: the check state found empty after the machine stopped, or one of the five guards past a second in more than 5 of the last 50
   landed tasks (10%, a GUESS).
+
+## The other hook states no longer wait for the disk (2026-12-25, S1737)
+
+- **Weighed**: for a small state replaced at an event, the rename or truncate as it was, the exchange, or a write in place.
+- **Rejected**: in place for a state read as a whole: a reader that takes no lock could see a part of it. It is taken for the one-line
+  prompt turn of `agent-stall-hooks`.
+- **Rejected**: the exchange for a record kept for good: the owed list and the rulings (`l7r-owed.jsonl`, `l7r-promises.jsonl`), the
+  pool's holds and the lane's log.
+- **Taken**: the exchange (`l7r_os::file_swap`) for the states made again, under `other_hook_asked_why`: the stall scan's types, the
+  escalation state and the prompt's readings, the agents' uncommitted edits, the lane's hold and its read mark, the reversal index, the
+  pairing state and the review rounds, the marks of what was said and the permits, and the caches kept between runs, of which the
+  pool's ranking is 13.6 MB. The notes in `background-runs`, the turn's mark in `gm-shown` and a session's claim on its tree keep the
+  truncate, since their readers take every file of the directory. The price is the one of S1476 above: after the machine stops such a file can be found empty. The hold then still reads as a hold, its reason lost. The read mark reads as none, so the
+  lane's old lines are said once more.
+- **Measurements**: the ways of replacing a file, 1,000 each in a random order, at load 22 to 39.
+  - `measurements/results/2026-12-25T23-42-00Z/` - at 200 bytes the exchange took a mean of 0.56 ms and 1.7 ms at the 99th percentile,
+    the rename 8.84 and 174.9, the truncate 10.15 and 184.1. No hook was timed whole, so the gain of a whole prompt or Stop is not shown.
+    An earlier run with all the ways on one file showed no clear gain, and its figures stand in `commands.txt`.
+- **Reopens**: one of these states found empty after the machine stopped, with work lost by it.

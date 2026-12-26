@@ -248,10 +248,9 @@ fn read_kept(kept_file: Option<&Path>) -> Map<String, Value> {
         .unwrap_or_default()
 }
 
-// The kept costs written whole by a rename. A failure is ignored because it costs the next run its speed, never its answer. The map
+// The kept costs written whole in one step. A failure is ignored because it costs the next run its speed, never its answer. The map
 // is lent to the dump and given back, not copied: it is large, and the run keeps it for a second write ([`keep_learned`]).
 fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
-    let tmp = kept_file.with_extension("tmp");
     let whole = Value::Object(std::mem::take(kept));
     let text = l7r_text::pyjson::dumps(&whole, None, true);
     if let Value::Object(m) = whole {
@@ -260,8 +259,7 @@ fn write_kept(kept_file: &Path, kept: &mut Map<String, Value>) {
     let _ = kept_file
         .parent()
         .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&tmp, text))
-        .and_then(|()| std::fs::rename(&tmp, kept_file));
+        .and_then(|()| l7r_os::file_swap::put(kept_file, text.as_bytes()));
 }
 
 // The pass with the cells laid over it, a new key after the pass's own.

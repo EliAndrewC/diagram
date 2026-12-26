@@ -88,9 +88,7 @@ impl Reads {
 
     fn keep(&self, clone: &Path, transcript: &str) {
         let v = json!({"at": now(), "transcript": transcript, "held": self.held, "taken": self.taken, "rule": self.rule});
-        let tmp = file(clone, &format!(".{}", std::process::id()));
-        let wrote = std::fs::write(&tmp, v.to_string());
-        if wrote.is_ok() && std::fs::rename(&tmp, file(clone, "")).is_ok() {
+        if l7r_os::file_swap::put(&file(clone, ""), v.to_string().as_bytes()).is_ok() {
             let _ = std::fs::remove_file(file(clone, ".asked"));
         }
     }

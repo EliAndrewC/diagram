@@ -567,10 +567,7 @@ fn write_fields(clone: &Path, fields: &[(&str, String)]) {
         state.insert((*k).to_owned(), Value::String(v.clone()));
     }
     if let Some(path) = state_path(clone) {
-        let tmp = path.with_extension("json.tmp");
-        if std::fs::write(&tmp, Value::Object(state).to_string()).is_ok() {
-            let _ = std::fs::rename(tmp, path);
-        }
+        let _ = l7r_os::file_swap::put(&path, Value::Object(state).to_string().as_bytes());
     }
 }
 

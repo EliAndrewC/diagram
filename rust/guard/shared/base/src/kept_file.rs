@@ -300,7 +300,7 @@ fn read_index(at: &Path, stamp: &str) -> Option<Index> {
     None
 }
 
-// `index` kept at `at` through a scratch file and a rename, so a reader never meets a torn file; a write that fails keeps nothing,
+// `index` kept at `at` in one step, so a reader never meets a torn file; a write that fails keeps nothing,
 // and the next reading scans the log afresh.
 fn write_index(at: &Path, stamp: &str, index: &Index) {
     use std::fmt::Write as _;
@@ -315,15 +315,13 @@ fn write_index(at: &Path, stamp: &str, index: &Index) {
     write_atomic(at, text.as_bytes());
 }
 
-// `bytes` written at `at` through a scratch file and a rename, so a reader never meets a torn file; a write that fails keeps
+// `bytes` put at `at` in one step, so a reader never meets a torn file; a write that fails keeps
 // nothing.
 fn write_atomic(at: &Path, bytes: &[u8]) {
-    let scratch = at.with_extension(format!("{}.tmp", std::process::id()));
     let _ = at
         .parent()
         .map_or(Ok(()), std::fs::create_dir_all)
-        .and_then(|()| std::fs::write(&scratch, bytes))
-        .and_then(|()| std::fs::rename(&scratch, at));
+        .and_then(|()| l7r_os::file_swap::put(at, bytes));
 }
 
 #[cfg(test)]

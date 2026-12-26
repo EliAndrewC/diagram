@@ -100,7 +100,10 @@ pub(super) fn escape(
     match escape_or_refuse(cmd, TOKEN) {
         Escape::Escaped(why) => {
             let store = common_of(clone).join(PERMIT_FILE);
-            let _ = std::fs::write(store, format!("{}\n", json!({"at": at, "reason": why})));
+            let _ = l7r_os::file_swap::put(
+                &store,
+                format!("{}\n", json!({"at": at, "reason": why})).as_bytes(),
+            );
             record("passed", &why, "scratch-read-ok");
             None
         }

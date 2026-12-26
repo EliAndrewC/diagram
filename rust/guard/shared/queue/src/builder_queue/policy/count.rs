@@ -33,19 +33,13 @@ pub(super) fn read(common: &Path, now: f64) -> Option<usize> {
     (young && parts.next()? == list(common)).then_some(count)
 }
 
-// `count` kept under `common` as made at `now`, through a scratch file and a rename; a write that fails keeps nothing. The time is cut to
+// `count` kept under `common` as made at `now`, in one step; a write that fails keeps nothing. The time is cut to
 // its whole second, never rounded up: a count of a second still to come reads as no count.
 pub(super) fn write(common: &Path, count: usize, now: f64) {
     let file = common.join(FILE);
-    let scratch = file.with_extension(format!("{}.tmp", std::process::id()));
+    let row = format!("{} {count} {}\n", now.floor(), list(common));
     let _ = std::fs::create_dir_all(common.join(l7r_base::kept_file::CACHE))
-        .and_then(|()| {
-            std::fs::write(
-                &scratch,
-                format!("{} {count} {}\n", now.floor(), list(common)),
-            )
-        })
-        .and_then(|()| std::fs::rename(&scratch, &file));
+        .and_then(|()| l7r_os::file_swap::put(&file, row.as_bytes()));
 }
 
 // The ranking `r` just made: its count kept under `common` where no run list stands, since one counts by its own rule.

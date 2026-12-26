@@ -147,7 +147,8 @@ pub fn line_due(common: &Path, clone: &Path, s: &Standing, now: f64) -> Option<S
         if said.is_some_and(|t| now - t < SAID_AGAIN_S) {
             return None;
         }
-        let _ = std::fs::write(&file, json!({"key": key, "t": now}).to_string() + "\n");
+        let row = json!({"key": key, "t": now}).to_string() + "\n";
+        let _ = l7r_os::file_swap::put(&file, row.as_bytes());
     }
     Some(line(s, clone))
 }
@@ -176,8 +177,9 @@ pub fn remind_once(common: &Path, clone: &Path, s: &Standing, due: bool) -> Opti
     if said || !due {
         return None;
     }
+    let row = json!({"key": key}).to_string() + "\n";
     let _ = std::fs::create_dir_all(lane_dir(common))
-        .and_then(|()| std::fs::write(&file, json!({"key": key}).to_string() + "\n"));
+        .and_then(|()| l7r_os::file_swap::put(&file, row.as_bytes()));
     Some(format!(
         "a deliberate stop has stood past its reminder bound: {}. Said once: if it is over, release it; if not, end the turn again\n",
         s.line(clone)

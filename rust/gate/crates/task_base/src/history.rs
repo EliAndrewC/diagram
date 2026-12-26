@@ -4,7 +4,7 @@
 //
 // It is `<common>/l7r-cache/history-<branch>.tsv`, its first line the commit it was read at. A reading asks git for what the branch has
 // gained since and puts it in front, so it costs what a push adds. Where the branch no longer holds that commit, or the file is missing
-// or torn, the whole history is read again. It is written beside and renamed over, so of two runs one's reading stands, never a mix.
+// or torn, the whole history is read again. It is put in one step, so of two runs one's reading stands, never a mix.
 //
 // Kept for the shared branches and the coordinator's HEAD alone, which are a few files of some megabytes: a builder's tree asks after its
 // own few commits, and one file for each of the trees would hold the same history over again.
@@ -87,10 +87,8 @@ pub fn of(clone: &Path, rev: &str) -> Option<String> {
     }
     let text = new + old;
     // a file that cannot be written costs the next run its speed, never its answer
-    let tmp = file.with_extension(format!("{}.tmp", std::process::id()));
     let _ = file.parent().map(std::fs::create_dir_all);
-    let _ = std::fs::write(&tmp, format!("{now}\n{text}"));
-    let _ = std::fs::rename(&tmp, &file);
+    let _ = l7r_os::file_swap::put(&file, format!("{now}\n{text}").as_bytes());
     Some(text)
 }
 

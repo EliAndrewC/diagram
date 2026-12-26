@@ -134,7 +134,7 @@ pub fn seen(common: &Path) -> (Option<f64>, Option<f64>) {
 // [`SEEN`] written; one that cannot be is written at the next pass.
 pub fn see(common: &Path, up: Option<f64>, said: Option<f64>) {
     let line = json!({"up": up, "said": said});
-    let _ = std::fs::write(lane_dir(common).join(SEEN), line.to_string());
+    let _ = l7r_os::file_swap::put(&lane_dir(common).join(SEEN), line.to_string().as_bytes());
 }
 
 // Whether a runner of the lane lives: validation's or promotion's.

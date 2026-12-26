@@ -67,11 +67,11 @@ pub(super) fn record(events: &Path, payload: &Value, t: &str) {
         .and_then(|(aid, task)| Some((task_file(events, &sid, &aid)?, task)))
     {
         let _ = file.parent().map(std::fs::create_dir_all);
-        let _ = std::fs::write(&file, format!("{task}\n"));
+        let _ = l7r_os::file_swap::put(&file, format!("{task}\n").as_bytes());
     }
     if let Some((file, tree)) = briefed(events, payload) {
         let _ = file.parent().map(std::fs::create_dir_all);
-        let _ = std::fs::write(&file, format!("{tree}\n"));
+        let _ = l7r_os::file_swap::put(&file, format!("{tree}\n").as_bytes());
     }
 }
 

@@ -109,10 +109,8 @@ fn load(common: &Path) -> Map<String, Value> {
 }
 
 fn save(common: &Path, all: &Map<String, Value>) {
-    let tmp = common.join(format!("{RECORD}.{}", std::process::id()));
-    if std::fs::write(&tmp, Value::Object(all.clone()).to_string()).is_ok() {
-        let _ = std::fs::rename(&tmp, common.join(RECORD));
-    }
+    let text = Value::Object(all.clone()).to_string();
+    let _ = l7r_os::file_swap::put(&common.join(RECORD), text.as_bytes());
 }
 
 // The files the agent's call edits, absolute.

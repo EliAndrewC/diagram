@@ -6,7 +6,7 @@
 //
 // WHO KEEPS IT: every writer of a feature's files - `make task-add`, the tick, `make builder-done`'s hand-in, `make file-staged` -
 // commits onto `staging`, and that commit is what moves the generation: a writer cannot forget to bump it, and a hand edit landed
-// there moves it too. The reader writes the index back through a scratch file and a rename, and a torn, missing or foreign file reads as
+// there moves it too. The reader puts the index back in one step, and a torn, missing or foreign file reads as
 // empty and is written whole again. Taking or releasing a pool tree, or holding a task (`make pool-hold`), changes no feature's files:
 // those are inputs of the ranking, which the kept ranking's own key covers (`policy::kept`).
 //
@@ -155,18 +155,16 @@ pub(crate) fn generations(clone: &Path) -> Option<(String, BTreeMap<String, Stri
     Some((commit, gens))
 }
 
-// `index` kept at `file` through a scratch file and a rename, so a reader never meets a torn file. A write that fails is ignored: it
+// `index` kept at `file` in one step, so a reader never meets a torn file. A write that fails is ignored: it
 // costs only that the next reading reads its moved features again.
 pub(crate) fn write(file: &Path, index: &impl serde::Serialize) {
-    let scratch = file.with_extension(format!("{}.tmp", std::process::id()));
     let _ = serde_json::to_string(index)
         .map_err(std::io::Error::from)
         .and_then(|t| {
             file.parent()
                 .map_or(Ok(()), std::fs::create_dir_all)
-                .and_then(|()| std::fs::write(&scratch, t))
-        })
-        .and_then(|()| std::fs::rename(&scratch, file));
+                .and_then(|()| l7r_os::file_swap::put(file, t.as_bytes()))
+        });
 }
 
 #[cfg(test)]

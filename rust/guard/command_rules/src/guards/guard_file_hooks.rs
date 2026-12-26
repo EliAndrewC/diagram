@@ -145,7 +145,7 @@ pub fn cli(args: &[String]) -> Reply {
         .map(|r| format!("{r}\n"))
         .collect::<Vec<_>>()
         .concat();
-    let _ = std::fs::write(&store, text);
+    let _ = l7r_os::file_swap::put(&store, text.as_bytes());
     let until = ask(
         Path::new("/"),
         "date",

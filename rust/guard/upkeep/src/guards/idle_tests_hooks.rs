@@ -285,14 +285,13 @@ pub(crate) fn judge(event: &Event, c: &Config, pwd: &str) -> Vec<Answer> {
         .collect()
 }
 
-// A state file or a record, written whole: beside the file under this process's own name, then renamed over it, so a reader sees
+// A state file or a record, put in one step ([`l7r_os::file_swap`]), so a reader sees
 // the old document or the new and never an empty or cut one. Do not write either in place: the arming rewrites its state file, to add
 // the timer's pid, while the timer it has just started reads it, and a timer that reads it cut short takes the arming for gone and
 // exits with no record and no word.
 fn write_json(path: &Path, v: &Value) {
-    let tmp = path.with_extension(format!("tmp{}", std::process::id()));
-    let _ = std::fs::write(&tmp, serde_json::to_string_pretty(v).unwrap_or_default())
-        .and_then(|()| std::fs::rename(&tmp, path));
+    let text = serde_json::to_string_pretty(v).unwrap_or_default();
+    let _ = l7r_os::file_swap::put(path, text.as_bytes());
 }
 
 // PROCESS: IDLE_SESSION_RUNS_TESTS.stop_arms
@@ -377,7 +376,7 @@ fn prompt(c: &Config, clone: &Path, session: &str) -> Option<String> {
     if std::fs::read_to_string(&seen).is_ok_and(|s| s.trim_end_matches('\n') == named) {
         return None;
     }
-    let _ = std::fs::write(&seen, format!("{named}\n"));
+    let _ = l7r_os::file_swap::put(&seen, format!("{named}\n").as_bytes());
     verdict(&latest)
 }
 

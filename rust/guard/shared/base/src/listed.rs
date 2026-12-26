@@ -77,7 +77,7 @@ fn kept_path(git_dir: &Path, items: &[String]) -> std::path::PathBuf {
 pub fn kept(git_dir: &Path, items: &[String]) -> String {
     let path = kept_path(git_dir, items);
     let wrote = std::fs::create_dir_all(git_dir.join("l7r-lists"))
-        .and_then(|()| std::fs::write(&path, items.join("\n") + "\n"));
+        .and_then(|()| l7r_os::file_swap::put(&path, (items.join("\n") + "\n").as_bytes()));
     if wrote.is_ok() {
         format!("cat {}", path.display())
     } else {

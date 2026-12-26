@@ -160,7 +160,8 @@ fn remember(git_dir: &Path, session: &str, key: &str, prompt: &str, now: f64) {
     let kept: String = prompt.chars().take(CAP).collect();
     rows.push(json!({"key": key, "prompt": kept, "t": now}).to_string());
     let from = rows.len().saturating_sub(KEEP);
-    let _ = std::fs::write(&path, rows[from..].join("\n") + "\n");
+    let text = rows[from..].join("\n") + "\n";
+    let _ = l7r_os::file_swap::put(&path, text.as_bytes());
 }
 
 // The verdict on one dispatch.

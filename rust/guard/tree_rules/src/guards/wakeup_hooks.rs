@@ -181,17 +181,14 @@ fn load(keep: &std::path::Path, path: &str, ino: u64) -> Option<(Seen, u64)> {
     Some((seen, v.get("offset")?.as_u64()?))
 }
 
-// Keep what the transcript's lines to `offset` said, written whole and renamed into place so no reader meets half of it.
+// Keep what the transcript's lines to `offset` said, put in one step so no reader meets half of it.
 fn save(keep: &std::path::Path, path: &str, ino: u64, offset: u64, seen: &Seen) {
     let mut prompts: Vec<&String> = seen.prompts.iter().collect();
     prompts.sort();
     let text = serde_json::json!({"path": path, "ino": ino, "offset": offset, "live": seen.live, "prompts": prompts});
     let Some(dir) = keep.parent() else { return };
     let _ = std::fs::create_dir_all(dir);
-    let fresh = keep.with_extension(format!("{}.tmp", std::process::id()));
-    if std::fs::write(&fresh, text.to_string()).is_ok() {
-        let _ = std::fs::rename(&fresh, keep);
-    }
+    let _ = l7r_os::file_swap::put(keep, text.to_string().as_bytes());
 }
 
 const OWN_PROMPT: &str = "BLOCKED: a live /loop paces itself with its OWN prompt - \"/loop <the loop input>\" - and this wakeup carries\nsomething else, which makes it a fallback timer riding on the loop (feature 263). Re-arm with the loop prompt.";
