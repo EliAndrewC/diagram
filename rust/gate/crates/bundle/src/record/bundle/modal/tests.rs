@@ -138,6 +138,15 @@ fn a_research_bundle_follows_a_splits_pointer() {
     assert!(text.contains("a page a split moved part of an Entry page to"));
 }
 
+// Each file of `made` was built for the check, so its row's origin is the command that built it, never a file that is not there, and the
+// MANIFEST says which file a finding on it names.
+fn made_rows_name_the_command(manifest: &str, made: &[&str]) {
+    for name in made {
+        assert!(manifest.contains(&format!("| `{name}` | `make modal-bundle` |")));
+    }
+    assert!(manifest.contains("a finding on it names the modal's own file, `map-data/interactive/assets/modals/hamlet/well.md`"));
+}
+
 // The modal-research bundle of a hamlet pop-up. The bundles of this file are spread over many tests, each on a scratch record of its own,
 // because a test may take a tenth of a second at most and a few bundles together take longer.
 #[test]
@@ -168,6 +177,7 @@ fn each_checks_bundle() {
             && text.contains("owed-checks: modal-research\nunit: modal-accuracy:hamlet/well ")
             && text.contains("page: research/questions/0094-trade.html ")
     );
+    made_rows_name_the_command(&text, &["candidates.md", "prepass.txt"]);
     let rules = std::fs::read_to_string(root.join("out/r/guidelines.txt")).unwrap();
     assert!(rules.starts_with("This modal is of the standard form") && !rules.contains("P-rules"));
 }
@@ -226,6 +236,7 @@ fn a_form_bundle_keeps_the_research_rounds_wording() {
     let scoped = second.starts_with("**Scope: the whole unit (451 T249).**")
         && second.contains("modal-form on modal:hamlet/well");
     assert!(scoped, "{top}");
+    made_rows_name_the_command(&top, &["research-held.md", "prepass.txt"]);
     assert!(research_held(&root, "sheet/well", "x").is_empty());
 }
 
@@ -652,6 +663,7 @@ fn a_form_bundle_shows_its_drawing_pages_new_labeled_items() {
     let manifest = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
     let line = format!("unit: modal-form:hamlet/well {}\n", form.fingerprint);
     assert!(manifest.contains(&line));
+    made_rows_name_the_command(&manifest, &["drawing-items.md"]);
     put(&root, crate::record::testkit::DRAWING, "<h2>How drawn</h2>\n<p>Drawn as a line, thin. A GUESS.<span class=\"item\" data-item=\"thin\" data-label=\"GUESS\"></span></p>\n");
     let mut run = run_on(&root);
     bundle(

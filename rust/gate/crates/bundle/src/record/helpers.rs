@@ -159,7 +159,7 @@ pub fn quote_verbatim(args: &[String], cwd: &Path) -> Reply {
     ];
     let parsed = match parse_with(args, &specs, 1) {
         Ok(p) => p,
-        Err(e) => return usage("quote_verbatim.py", &e),
+        Err(e) => return usage("make quote-verbatim", &e),
     };
     let q = parsed.positional.first().map_or("", String::as_str);
     let (within, root_arg) = (parsed.text("--in", ""), parsed.text("--root", "."));
@@ -308,7 +308,7 @@ pub fn record_prepass(args: &[String], cwd: &Path) -> Reply {
     ];
     let parsed = match parse_with(args, &specs, 1) {
         Ok(p) => p,
-        Err(e) => return usage("record_prepass.py", &e),
+        Err(e) => return usage("make record-prepass", &e),
     };
     let q = parsed.positional.first().map_or("", String::as_str);
     let (within, root_arg) = (parsed.text("--in", ""), parsed.text("--root", "."));
@@ -401,11 +401,11 @@ pub fn style_prepass(args: &[String], cwd: &Path) -> Reply {
         Ok(p) if !p.positional.is_empty() => p,
         Ok(_) => {
             return usage(
-                "style_prepass.py",
+                "make style-prepass",
                 "the following arguments are required: q",
             )
         }
-        Err(e) => return usage("style_prepass.py", &e),
+        Err(e) => return usage("make style-prepass", &e),
     };
     let q = &parsed.positional[0];
     let root = cwd.join(parsed.text("--root", "."));
@@ -529,11 +529,11 @@ pub fn source_pages(args: &[String], cwd: &Path) -> Reply {
         Ok(p) if !p.positional.is_empty() => p,
         Ok(_) => {
             return usage(
-                "source_pages.py",
+                "make source-pages",
                 "the following arguments are required: out, urls",
             )
         }
-        Err(e) => return usage("source_pages.py", &e),
+        Err(e) => return usage("make source-pages", &e),
     };
     let (out_arg, urls) = (&parsed.positional[0], &parsed.positional[1..]);
     let (question, sought) = (parsed.text("--question", ""), parsed.text("--sought", ""));

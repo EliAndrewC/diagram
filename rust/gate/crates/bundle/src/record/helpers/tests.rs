@@ -4,6 +4,7 @@
 use std::os::unix::fs::PermissionsExt as _;
 use std::path::{Path, PathBuf};
 
+use l7r_gate_core::Reply;
 use l7r_gate_research::fixture::{put, FILES};
 use l7r_gate_research::pages::{entry_dir, put as cache_put, Stored};
 use l7r_os::tempdir::TempDir;
@@ -45,6 +46,12 @@ fn cached(root: &Path) {
         &root.join("research"),
     )
     .unwrap();
+}
+
+// A command line that does not parse exits 2, its line opening with the command its reader runs.
+fn misparsed(got: &Reply, cmd: &str) {
+    assert_eq!(got.code, 2);
+    assert!(got.stderr.starts_with(&format!("{cmd}: error: ")));
 }
 
 #[test]
@@ -100,7 +107,7 @@ fn quote_verbatim_reports_each_question_and_writes_its_json() {
     let none = quote_verbatim(&a(&["--root", &r, "9999"]), &root);
     assert_eq!((none.code, none.stderr.as_str()), (2, "quote-verbatim: '9999' names no question - e.g. make quote-verbatim Q=0041 or IN=homesteads\n"));
     assert_eq!(quote_verbatim(&a(&["--root", &r]), &root).stderr, "quote-verbatim: 'nothing' names no question - e.g. make quote-verbatim Q=0041 or IN=homesteads\n");
-    assert_eq!(quote_verbatim(&a(&["--x"]), &root).code, 2);
+    misparsed(&quote_verbatim(&a(&["--x"]), &root), "make quote-verbatim");
     assert_eq!(
         quote_verbatim(&a(&["--root", &r, "--in", "nope"]), &root).code,
         2
@@ -213,7 +220,7 @@ fn record_prepass_lists_a_question_the_registry_and_a_section() {
         .code,
         1
     );
-    assert_eq!(record_prepass(&a(&["--y"]), &root).code, 2);
+    misparsed(&record_prepass(&a(&["--y"]), &root), "make record-prepass");
     std::fs::create_dir_all(root.join("map-data/interactive/assets")).unwrap();
     std::fs::write(root.join("map-data/interactive/assets/glossary.json"), "[]").unwrap();
     assert_eq!(record_prepass(&a(&["--root", &r, "0001"]), &root).code, 1);
@@ -239,8 +246,11 @@ fn style_prepass_reads_a_question_and_its_notes() {
         .stdout
         .contains("== 0001-paddies.html\nMETRIC WITHOUT A CONVERSION (0)"));
     assert_eq!(style_prepass(&a(&["--root", &r, "9999"]), &root).stderr, "style-prepass: no question is '9999' - name one by its number, e.g. make style-prepass Q=0041\n");
-    assert_eq!(style_prepass(&a(&["--root", &r]), &root).code, 2);
-    assert_eq!(style_prepass(&a(&["--z"]), &root).code, 2);
+    misparsed(
+        &style_prepass(&a(&["--root", &r]), &root),
+        "make style-prepass",
+    );
+    misparsed(&style_prepass(&a(&["--z"]), &root), "make style-prepass");
     std::fs::write(
         root.join("research/questions/0001-paddies.notes.html"),
         [0xff],
@@ -330,8 +340,11 @@ fn source_pages_saves_from_the_cache_and_refuses_without_a_reason() {
             .stderr
             .starts_with("source-pages: say what this read is for")
     );
-    assert_eq!(source_pages(&a(&[]), &root).code, 2);
-    assert_eq!(source_pages(&a(&[&out, "--bad"]), &root).code, 2);
+    misparsed(&source_pages(&a(&[]), &root), "make source-pages");
+    misparsed(
+        &source_pages(&a(&[&out, "--bad"]), &root),
+        "make source-pages",
+    );
     std::fs::write(root.join("research/source-attempts.jsonl"), "{\"url\": \"e.org/a\", \"question\": \"0001\", \"outcome\": \"not-found\", \"sought\": \"x\"}\n").unwrap();
     let judged = source_pages(
         &a(&[

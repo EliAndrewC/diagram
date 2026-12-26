@@ -13,7 +13,7 @@ use std::time::{Duration, Instant};
 use fancy_regex::Regex;
 use serde_json::{json, Map, Value};
 
-use super::modal::Put;
+use super::modal::{Put, ME};
 use super::{findall, py_str, pyre, relative, shown};
 use crate::record::modals::{self, Modal};
 use crate::record::owed::merge_base;
@@ -486,7 +486,7 @@ fn glyph_part(
                 )
             },
         );
-        put.put("glyph.txt", &format!("no crop: {why} - judge from the drawing pages, the claims and the geometry below, and say so.\n{shape}"), "scripts/record/modal_bundle.py", "why there is no crop, and the drawn geometry")?;
+        put.put("glyph.txt", &format!("no crop: {why} - judge from the drawing pages, the claims and the geometry below, and say so.\n{shape}"), ME, "why there is no crop, and the drawn geometry")?;
     }
     Ok(())
 }

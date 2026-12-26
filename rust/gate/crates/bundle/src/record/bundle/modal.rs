@@ -51,7 +51,8 @@ const BARRED: [&str; 10] = [
     r"\bsource(s)? (say|says|states)\b",
 ];
 const TOP: usize = 10;
-const ME: &str = "scripts/record/modal_bundle.py";
+// The origin of a file built for the check, which is a copy of none: the command that built it.
+pub(super) const ME: &str = "make modal-bundle";
 const ENTRY_PAGE: &str = "a page the modal's Entry names - what its statements must rest on";
 const MOVED_PAGE: &str =
     "a page a split moved part of an Entry page to (its pointer, feature 451 T185) - read as an Entry page";
@@ -648,7 +649,7 @@ fn manifest_lines(m: &Modal, for_: &str, put: &Put, beside: bool) -> Result<Vec<
     let mut manifest = vec![
         format!("# Check bundle - modal {}, for {for_}", m.cls),
         String::new(),
-        format!("Written {} by `make modal-bundle`. Every file here is a COPY. Read these and nothing under the repository (feature 250). A finding names the ORIGIN column - the file the session will edit.", today()),
+        format!("Written {} by `make modal-bundle`. Every file here is a COPY. Read these and nothing under the repository (feature 250). A finding names the ORIGIN column - the file the session will edit. A row whose origin is `{ME}` was built for this check: a finding on it names the modal's own file, `{}`.", today(), m.origin),
         String::new(),
         format!(
             "**Everything you need is in THIS file**, each copy under its origin below; read it once.{}",

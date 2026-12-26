@@ -93,6 +93,8 @@ fn no_crop_a_stale_page_and_the_failures() {
     assert!(std::fs::read_to_string(root.join("out/glyph.txt"))
         .unwrap()
         .starts_with("no crop: the kind `well` is drawn on no pool page"));
+    let text = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
+    assert!(text.contains("| `glyph.txt` | `make modal-bundle` |"));
 }
 
 // A pool page the browser could not crop is said so, and the bundle still built.
