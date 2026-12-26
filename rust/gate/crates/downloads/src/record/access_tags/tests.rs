@@ -90,6 +90,37 @@ fn a_manifest_row_gives_its_state() {
     assert_eq!(row_state(&json!({})), "bot-refused");
 }
 
+// Catches a failure that means the site never answered, or dropped the connection, tagged as the site refusing us. Each reason is one
+// the archive holds or curl printed against a local server that dropped it, but EHOSTUNREACH, Node's sister code to ENETUNREACH.
+#[test]
+fn a_site_that_gave_no_answer_is_down_and_one_that_answered_is_not() {
+    let s = |r: &str| {
+        row_state(
+            &json!({"outcome": "unreachable", "reason": format!("APIRequestContext.get: {r}")}),
+        )
+    };
+    for r in [
+        "getaddrinfo EAI_AGAIN h.invalid",
+        "getaddrinfo ENOTFOUND h.invalid",
+        "connect ENETUNREACH 64:ff9b::1:443 - Local (:::0)",
+        "connect EHOSTUNREACH 10.0.0.7:443",
+        "connect ECONNREFUSED 10.0.0.7:443",
+        "read ECONNRESET",
+        "socket hang up",
+        "Recv failure: Connection reset by peer",
+        "TLS connect error: error:0A000126:SSL routines::unexpected eof while reading",
+        "end of response with 497 bytes missing",
+    ] {
+        assert_eq!(s(r), "down", "{r}");
+    }
+    for r in [
+        "Max redirect count exceeded",
+        "TLS connect error: error:0A000152:SSL routines::unsafe legacy renegotiation disabled",
+    ] {
+        assert_eq!(s(r), "bot-refused", "{r}");
+    }
+}
+
 #[test]
 fn the_most_open_row_stands_dated_by_its_capture() {
     let root = tree("rows", "{}");

@@ -46,8 +46,13 @@ static TICKED_KEY: LazyLock<Regex> = LazyLock::new(|| compiled(r"`([a-z0-9][a-z0
 static KEY_LINE: LazyLock<Regex> = LazyLock::new(|| compiled(r"(?m)^- Key: (.+)$"));
 static LINK: LazyLock<Regex> = LazyLock::new(|| compiled(r"\]\((https?://[^)\s\x1c-\x1f]+)\)"));
 static HTTP: LazyLock<Regex> = LazyLock::new(|| compiled(r"HTTP (\d{3})"));
-static DOWN: LazyLock<Regex> =
-    LazyLock::new(|| compiled(r"(?i)Timeout|network|aborted|ECONN|ENOTFOUND|socket"));
+// A site that gave no answer or dropped the connection, in the words `rust/browser/src/get.rs` records: Node's codes, then curl's own
+// words for a connection dropped in the TLS handshake or partway through the body.
+static DOWN: LazyLock<Regex> = LazyLock::new(|| {
+    compiled(
+        r"(?i)Timeout|network|aborted|ECONN|ENOTFOUND|EAI_AGAIN|ENETUNREACH|EHOSTUNREACH|socket|connection reset|unexpected eof|bytes missing",
+    )
+});
 static DATE: LazyLock<Regex> = LazyLock::new(|| compiled(r"^\d{4}-\d{2}-\d{2}$"));
 
 fn found_groups(pattern: &Regex, text: &str) -> Vec<String> {
