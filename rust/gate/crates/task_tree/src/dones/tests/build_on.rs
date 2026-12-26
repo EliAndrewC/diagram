@@ -14,7 +14,7 @@ use crate::world::{common_of, pool_of, words};
 
 // `task`'s done commit made from `tree`'s edits with subject `msg`, kept under its done ref, the tree stepped back and released, as
 // `make builder-done` leaves it: the commit's sha.
-fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -> String {
+pub(super) fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -> String {
     git(tree, &["add", "-A"]);
     git(tree, &["commit", "-qm", msg]);
     let sha = git(tree, &["rev-parse", "HEAD"]);
@@ -30,7 +30,7 @@ fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -> String {
     sha
 }
 
-fn take(root: &Path, e: &Env, w: &[&str]) -> l7r_gate_core::Reply {
+pub(super) fn take(root: &Path, e: &Env, w: &[&str]) -> l7r_gate_core::Reply {
     builder_tree::run(&words(w), root, e)
 }
 

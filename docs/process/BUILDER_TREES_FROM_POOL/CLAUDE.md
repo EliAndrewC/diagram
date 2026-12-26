@@ -40,7 +40,8 @@ A builder's worktree comes from the standing pool alone, so its cache is warm, a
   the asking session names it. Instead: wait for the builder's report. Escape, where the builder is gone though it reads as at work:
   `RELEASE_OK="<why>"`, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks.
 - `freed_work_held_again`: a tree freed by hand with changes or a process still in it goes back, as it stands, to the tasks that held
-  it when they ask for a tree, past the gates on memory and the builder count. No escape.
+  it when they ask for a tree, past the gates on memory and the builder count. Their kept commits not yet carried are applied where the
+  tree is clean at its base, and otherwise logged and named for the builder to apply. No escape.
 - `ended_builders_tree_freed`: the watchdog frees, waking nobody, a held tree whose builder ended or whose repair is closed, where it has
   no live builder and carries no work. No escape.
 - `close_out_holds_tree`: a close-out holds the pool tree it runs in from its take to its record. No handout takes the tree; a

@@ -41,7 +41,9 @@ commands make, hand out and remove the trees, and a guard refuses the hand forms
   and a landing's own release are not asked, as the work is over by then.
 - **`freed_work_held_again`: a builder still running needs no new place.** The gates ask whether one more builder fits, and a plain
   handout would move the tree under the work. The pool's log must name these tasks in its last line on who held the tree, a release by
-  hand; a tree clean and empty takes the ordinary handout.
+  hand; a tree clean and empty takes the ordinary handout. The hand-in refuses while a commit of the task's own waits and the hold is not
+  logged as building on it, so a tree held again must answer for each. Nothing is applied over a builder's work: the commit is named
+  in the tree's list of changes left to apply, and the hand-in is refused while a file of it is unchanged there.
 - **`ended_builders_tree_freed`: such a tree needs nobody, and a wake costs the session a turn.** Left held, it keeps waiting work out of
   the pool. A builder's end counts where the lane's runner started it and its report is written; a closed repair's tree is freed at once by
   `make repair-moot`, and by the watchdog otherwise. "Carries no work" means git lists no change, new files included, or only a fix-up's

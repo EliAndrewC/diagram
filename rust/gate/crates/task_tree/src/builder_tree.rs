@@ -552,7 +552,7 @@ fn take(
     }
     // a tree freed by hand from these tasks with their work still in it is held again, past the gates below
     if let Some(again) = rehold::rehold(p, &mut trees, tasks, feature, env) {
-        return again;
+        return rehold::worked(p, turn, again, (tasks, feature), (&start, how, keep), env);
     }
     if let Some(answer) = settled::settled(p, &trees, tasks, feature, env) {
         return answer;

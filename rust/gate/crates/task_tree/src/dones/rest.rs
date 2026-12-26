@@ -37,6 +37,14 @@ pub fn clear(tree: &Path) {
     }
 }
 
+// The changes `tree`'s rest names, in its order; none where no rest stands.
+pub fn standing(tree: &Path) -> Vec<String> {
+    let lines = path(tree).and_then(|at| std::fs::read_to_string(at).map_err(|e| e.to_string()));
+    let lines = lines.unwrap_or_default();
+    let named = lines.lines().filter_map(|l| l.rsplit_once("COMMIT="));
+    named.map(|(_, sha)| sha.trim().to_owned()).collect()
+}
+
 // The refusal of a hand-in from `tree` while its rest stands and a change it names is not in the tree (this file's opening
 // comment); `changed` is the tree's paths against HEAD. None where no rest stands or every change is there.
 #[must_use]

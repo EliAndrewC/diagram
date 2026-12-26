@@ -58,6 +58,15 @@
 - **Reopens**: a hand-in refused because its tree was freed under it, once; or `RELEASE_OK` given over a builder that was gone, in more
   than 5 of the last 50 landed tasks (a GUESS, an upper bound, each taken as a task of its own).
 
+## A tree held again without its task's kept commit (2026-12-26, standalone S1009)
+
+- **Weighed**: the kept commit applied to every tree held again, against applied to a clean one and named in one with work in it; from
+  2026-12-19T13:37:04Z, when 494 T49's closing half got b5 back clean, without the build half's commit 0c7ac47700, and its hand-in
+  was refused for that commit with no command to answer by.
+- **Taken**: the second, `freed_work_held_again`: an apply over a builder's own edits could end in a conflict
+  they did not ask for, or put in twice what they hold already.
+- **Reopens**: a hand-in from a tree held again refused as done and not yet carried, once.
+
 ## Held trees that nobody works in (2026-12-15, 477 T547, 477 T582)
 
 - **Weighed**: the watchdog waking the session for every held tree with no live builder, against freeing those that need nobody. About
