@@ -50,7 +50,7 @@ pub fn unresolved(root: &Path, entry: &str) -> Vec<String> {
 }
 
 // The hamlet's kinds and the sheet's, each with the name the check gives it.
-type Blocks = [Vec<(String, FeatureClass)>; 2];
+pub(crate) type Blocks = [Vec<(String, FeatureClass)>; 2];
 
 // Both registries' kinds ([`named`]), or None where this tree has no engine, as in a repository the push's tests build: there is nothing
 // there to be right or wrong about, so the check passes.
@@ -64,8 +64,8 @@ fn loaded(root: &Path) -> Result<Option<Blocks>> {
     Ok(Some(named(root)?))
 }
 
-// The hamlet's kinds by their bare key and the sheet's as `sheet/<slug>`, each block sorted by key.
-fn named(root: &Path) -> Result<Blocks> {
+// Both registries' kinds under the names a report gives them: the hamlet's by their bare key and the sheet's as `sheet/<slug>`, each block sorted by key.
+pub(crate) fn named(root: &Path) -> Result<Blocks> {
     let block = |mut kinds: Vec<FeatureClass>, name: &dyn Fn(&str) -> String| {
         kinds.sort_by(|a, b| a.key.cmp(&b.key));
         kinds
@@ -220,7 +220,7 @@ pub fn silent_listing(root: &Path) -> Result<String> {
         }
         let _ = writeln!(
             out,
-            "  {rows} of {total} {what} name no section; the other {} must RESOLVE, checked at the gate and the push.",
+            "  {rows} of {total} {what} name no section; the other {} must RESOLVE, checked at the push.",
             total - rows
         );
     }

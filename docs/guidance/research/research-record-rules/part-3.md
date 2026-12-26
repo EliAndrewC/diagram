@@ -162,6 +162,6 @@ the changed research entry's own standing obligations and a green pass from eith
 any modal.
 
 **And a renamed heading owes its inbound links** - the rule this file already stated, now checked:
-`l7r-gate check entry-headings` (`rust/gate/crates/registry/src/headings.rs`, feature 449 T149) fails the gate and the push when a class's `Entry:` resolves to no
+`l7r-gate check entry-headings` (`rust/gate/crates/registry/src/headings.rs`, feature 449 T149) fails the push when a class's `Entry:` resolves to no
 section. A section deliberately not written is written in the declared form
 `research/contents.json#<section> (no dedicated entry - recorded as silent)`, which `make audit` enumerates.

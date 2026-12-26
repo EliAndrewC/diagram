@@ -20,13 +20,6 @@ pub fn modals(root: &Path, entry: &str) {
     siblings(root);
 }
 
-// The hamlet vocabulary's files alone and the sibling table: all that a reader of `classes` loads, and a smaller fixture keeps its tests
-// fast.
-pub fn hamlet(root: &Path, entry: &str) {
-    kinds(root, &HAMLET_REGISTRY, entry);
-    siblings(root);
-}
-
 fn kinds(root: &Path, registry: &Registry, entry: &str) {
     for (_, kind) in registry.kinds() {
         put(

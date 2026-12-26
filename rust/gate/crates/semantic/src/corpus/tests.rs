@@ -54,12 +54,17 @@ fn the_archive_then_the_record_in_python_s_order() {
         want.push((s.to_owned(), q(name)));
     }
     assert_eq!(got, want);
-    // the record's last page is a second run of `record-00`
+    // the record's last page stands apart from the other of `record-00`, and joins it
     let runs: Vec<(String, usize)> = groups(files(&a, &root).unwrap())
         .into_iter()
         .map(|(s, r)| (s, r.len()))
         .collect();
-    assert_eq!(runs.iter().filter(|(s, _)| s == "record-00").count(), 2);
+    let record: Vec<(&str, usize)> = runs
+        .iter()
+        .filter(|(s, _)| s.starts_with("record-"))
+        .map(|(s, n)| (s.as_str(), *n))
+        .collect();
+    assert_eq!(record, [("record-00", 2), ("record-02", 1)]);
     // no archive at all: the record alone
     assert_eq!(files(&dir.path().join("none"), &root).unwrap().len(), 3);
 }

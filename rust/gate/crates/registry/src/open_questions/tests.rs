@@ -16,7 +16,7 @@ fn record() -> l7r_os::tempdir::TempDir {
     git(&root, &["config", "user.email", "t@t"]);
     git(&root, &["config", "user.name", "t"]);
     let first = format!("{Q}/{}-a.html", "0001");
-    crate::testkit::hamlet(&root, &first);
+    crate::testkit::modals(&root, &first);
     put(&root, &first, "<h2 id=\"paddies-wet\">Are paddies wet? <em>Yes</em></h2>\n<!-- tags: subject=farming; level=x -->\n<p>One is a GUESS. Two follows. (A GUESS again.) x</p>\n<p>A GUESS. A GUESS.</p>\n<p>See <a href=\"0002-b.html#b-dry\">b</a> and <a href=\"#paddies-wet\">self</a> and <a href=\"0009-z.html#nowhere\">z</a>. A claim here.<sup class=\"fn\" data-note=\"n1\"></sup> more</p>\n<!-- a GUESS in a comment -->\n");
     put(&root, &format!("{Q}/0001-a.notes.html"), "<ol><li data-note=\"n1\">no publicly readable source <!-- c --></li>\n<li data-note=\"n2\">no publicly readable source; settled 2026-01-02</li>\n<li data-note=\"n3\">a source</li></ol>\n");
     put(
@@ -55,6 +55,17 @@ fn record() -> l7r_os::tempdir::TempDir {
         &root,
         &crate::about::modal_rel(&crate::kinds::HAMLET_REGISTRY, "byre"),
         &crate::testkit::modal("byre", &format!("{Q}/0011-three.html")),
+    );
+    // a question a building-map kind alone names
+    put(
+        &root,
+        &format!("{Q}/0013-sheet.html"),
+        "<h2 id=\"sheet-only\">Sheet only</h2>\n<p>A GUESS.</p>\n",
+    );
+    put(
+        &root,
+        &crate::about::modal_rel(&crate::kinds::SHEET_REGISTRY, "well"),
+        &crate::testkit::modal("well", &format!("{Q}/0013-sheet.html")),
     );
     put(
         &root,
@@ -96,12 +107,16 @@ fn every_guess_and_absence_with_the_features_it_touches() {
         "## B dry\n   {Q}/{}-b.html\n   map features: alder (through 'Are paddies wet? Yes'); ",
         "0002"
     );
+    let sheet = format!(
+        "## Sheet only\n   {Q}/{}-sheet.html\n   map features: sheet/well; ",
+        "0013"
+    );
     for want in [
         "OPEN RESEARCH QUESTIONS - read from the record and the tracked files now (feature 285)\n\n",
         "page                               questions  guesses  absences  settled\n",
         "farming                                    1        3         1        1\n",
-        "untagged                                   4        4         0        0\n",
-        "TOTAL                                      5        7         1        1\n",
+        "untagged                                   5        5         0        0\n",
+        "TOTAL                                      6        8         1        1\n",
         "GUESS lines outside the record: 3 (ABOUT 1, docs 2)\n",
         "subject: farming\n",
         first.as_str(),
@@ -110,6 +125,7 @@ fn every_guess_and_absence_with_the_features_it_touches() {
         "   - UNSOURCED (searched twice, settled): (the claim is not marked in the text)\n       no publicly readable source; settled 2026-01-02\n",
         second.as_str(),
         "## How B is drawn\n",
+        sheet.as_str(),
         "   map features: no map feature found depending on it\n",
         "GUESSES MARKED OUTSIDE THE RECORD\n",
         "\nABOUT\n   1: GUESS at the root\n",

@@ -17,7 +17,7 @@ use l7r_gate_research::sources::research_questions;
 use l7r_gate_research::Result;
 use l7r_text::py_text::{collapse, strip};
 
-use crate::about::classes;
+use crate::headings::named;
 
 static FRAGMENT: LazyLock<Regex> = LazyLock::new(|| py(r"^\d{4}-[^.]+(?:\.drawing)?\.html$"));
 static TAGS: LazyLock<Regex> = LazyLock::new(|| py(r"<!-- tags: subject=([a-z0-9-]+)"));
@@ -500,16 +500,18 @@ fn report(
 // The report over the tree at `root`.
 //
 // # Errors
-// The hamlet registry not loading.
+// Either registry not loading.
 pub fn run(root: &Path) -> Result<String> {
-    let classes = classes(root)?;
+    // both registries: a question may be named by a building-map kind alone
+    let kinds = named(root)?;
     let research = root.join("research");
     let qs = questions(root);
     // a class's questions, each by its anchor, which names its small page in the record's site; `Drawing:` is read with `Entry:`, since the
     // entry alone would leave every drawing page with no map feature
-    let entries: BTreeMap<String, Vec<String>> = classes
+    let entries: BTreeMap<String, Vec<String>> = kinds
         .iter()
-        .map(|fc| {
+        .flatten()
+        .map(|(name, fc)| {
             let named: Vec<&str> = [fc.entry.as_str(), fc.drawing.as_str()]
                 .into_iter()
                 .filter(|p| !p.is_empty())
@@ -521,7 +523,7 @@ pub fn run(root: &Path) -> Result<String> {
                     tail.strip_suffix(".html").unwrap_or(tail).to_owned()
                 })
                 .collect();
-            (fc.key.clone(), anchors)
+            (name.clone(), anchors)
         })
         .collect();
     let routes = class_routes(&entries, &qs);

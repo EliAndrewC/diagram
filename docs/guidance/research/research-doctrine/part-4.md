@@ -86,7 +86,7 @@ auto-loads when a session edits the record; the archive and the download list ar
   (`all.html`) - never committed, built on main by render-sync. A POINTER to the research - a code comment, a doc, a
   spec, an `Entry:` - names the FILE (`research/questions/NNNN-<heading id>.html`, or
   `research/contents.json#<section>` for a whole section), never a built page; `l7r-gate check research-pointers`
-  holds it at the gate and the push, and `make fragment-move FROM= TO=` renames a question with every pointer to it.
+  holds it at the gate's preflight and the push, and `make fragment-move FROM= TO=` renames a question with every pointer to it.
   Find a question with a glob on its heading id or a grep over `research/questions/` - there is no index - and never
   edit a built page; footnote numbers are allocated at build and are typed nowhere.
 - Reading and checking are dispatched to agents, in the background: `source-reader` (read what you

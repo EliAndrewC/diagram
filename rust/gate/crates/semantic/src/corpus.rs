@@ -137,14 +137,15 @@ pub fn text_of(f: &File) -> Result<String> {
     })
 }
 
-// The runs of files sharing a shard, in order.
+// The files of each shard, the shards in the order each is first met. Files of one shard may stand apart (a record page whose name opens
+// with no number is of `record-00`, after the numbered pages), and a shard is one file, so they are brought together here.
 #[must_use]
 pub fn groups(files: Vec<File>) -> Vec<(String, Vec<File>)> {
     let mut out: Vec<(String, Vec<File>)> = Vec::new();
     for f in files {
-        match out.last_mut() {
-            Some((shard, run)) if *shard == f.shard => run.push(f),
-            _ => out.push((f.shard.clone(), vec![f])),
+        match out.iter_mut().rev().find(|(shard, _)| *shard == f.shard) {
+            Some((_, group)) => group.push(f),
+            None => out.push((f.shard.clone(), vec![f])),
         }
     }
     out

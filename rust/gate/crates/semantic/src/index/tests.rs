@@ -78,6 +78,55 @@ fn a_build_embeds_only_what_is_new_and_writes_only_what_changed() {
     assert_eq!(run_build(&w, &mut fake, &[], -1).0, ["ab"]);
 }
 
+// Catches a rename the index never learns of: the texts, so the fingerprints, are the same, and only the path moved.
+#[test]
+fn a_file_renamed_in_its_shard_is_written_under_its_new_path() {
+    let w = World::new("sem-rename");
+    let dir = w.store().dir;
+    corpus(&dir, &w.root);
+    let mut fake = Fake::default();
+    run_build(&w, &mut fake, &[], 0);
+    let before = read(&index_dir(&dir).join("record-01.npz"))
+        .unwrap()
+        .unwrap();
+    std::fs::rename(
+        w.root.join(q("0102-roofs.html")),
+        w.root.join(q("0102-thatch.html")),
+    )
+    .unwrap();
+    let (written, said) = run_build(&w, &mut fake, &[], 0);
+    assert_eq!(written, ["record-01"]);
+    assert!(said[0].ends_with(", 0 embedded"), "{said:?}");
+    let after = read(&index_dir(&dir).join("record-01.npz"))
+        .unwrap()
+        .unwrap();
+    assert_eq!((&after.fps, &after.vecs), (&before.fps, &before.vecs));
+    for (path, span) in after.paths.iter().zip(&after.spans) {
+        preview(&dir, &w.root, path, span[0], span[1], 8).unwrap();
+    }
+    assert!(run_build(&w, &mut fake, &[], 0).0.is_empty());
+}
+
+// Catches a shard's second run written over its first: a record page whose name opens with no number falls in `record-00`, after every
+// numbered page.
+#[test]
+fn a_shard_whose_files_stand_apart_keeps_them_all() {
+    let w = World::new("sem-apart");
+    let dir = w.store().dir;
+    corpus(&dir, &w.root);
+    put(&w.root.join(q("0099-first.html")), "<p>first</p>");
+    put(&w.root.join(q("notes.html")), "<p>last</p>");
+    let mut fake = Fake::default();
+    let (written, _) = run_build(&w, &mut fake, &[], 0);
+    assert_eq!(written.iter().filter(|s| *s == "record-00").count(), 1);
+    let shard = read(&index_dir(&dir).join("record-00.npz"))
+        .unwrap()
+        .unwrap();
+    for name in ["0099-first.html", "notes.html"] {
+        assert!(shard.paths.contains(&q(name)), "{name}: {:?}", shard.paths);
+    }
+}
+
 #[test]
 fn a_build_refuses_what_the_python_raised() {
     let w = World::new("sem-build-bad");

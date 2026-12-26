@@ -31,9 +31,9 @@ fn int(v: usize) -> i64 {
 }
 
 // Bring every shard up to date: each passage's vector kept where its fingerprint is already in the shard, embedded where it is new; a shard
-// written only where its passages changed. `only` names the shards to do, all where it is empty. `limit` stops after that many shards
-// written, 0 for no limit; a run stopped early resumes where it left off, since each shard is written as it is done. Each shard written is
-// told to `say`; returns them.
+// written only where its passages changed, or a passage's file or place in it (a file renamed embeds nothing). `only` names the shards to
+// do, all where it is empty. `limit` stops after that many shards written, 0 for no limit; a run stopped early resumes where it left off,
+// since each shard is written as it is done. Each shard written is told to `say`; returns them.
 //
 // # Errors
 // A file cannot be read, a shard cannot be read or written or has no passage, a record page's number does not parse, or the embedder
@@ -49,8 +49,7 @@ pub fn build(
 ) -> Result<Vec<String>> {
     let out_dir = index_dir(archive_dir);
     let mut written = Vec::new();
-    // one shard in memory at a time: the corpus comes in path order, so a shard's files are contiguous, and the whole corpus, over a
-    // hundred million characters, is never held at once
+    // one shard's text in memory at a time: the whole corpus, over a hundred million characters, is never held at once
     for (shard, group) in groups(files(archive_dir, root)?) {
         if !only.is_empty() && !only.contains(&shard) {
             continue;
@@ -67,8 +66,9 @@ pub fn build(
     Ok(written)
 }
 
-// One shard brought up to date from `group`, its files, and written where its passages changed: the line that says so, or none. With `new`,
-// only the files the shard holds already and those named are taken, so that adding a capture embeds none of the others still lacking.
+// One shard brought up to date from `group`, its files, and written where its passages, their files or their places changed: the
+// line that says so, or none. With `new`, only the files the shard holds already and those named are taken, so that adding a capture
+// embeds none of the others still lacking.
 //
 // THE WRITERS' LOCK is held from its reading to its writing: two commands that archive at once would each write the shard without the
 // other's passages. It is not the archive's own lock, which a capture needs and an embedding of minutes would keep from it.
@@ -99,9 +99,11 @@ fn refresh(
         }
     }
     let fps: Vec<String> = items.iter().map(|i| fingerprint(&i.text)).collect();
+    let paths: Vec<String> = items.iter().map(|i| i.rel.clone()).collect();
+    let spans: Vec<[i64; 2]> = items.iter().map(|i| i.span).collect();
     let mut have: HashMap<&str, &[u16]> = HashMap::new();
     if let Some(o) = &old {
-        if o.fps == fps {
+        if o.fps == fps && o.paths == paths && o.spans == spans {
             return Ok(None);
         }
         for (i, f) in o.fps.iter().enumerate() {
@@ -141,8 +143,8 @@ fn refresh(
         fps,
         vecs,
         dim: DIM,
-        paths: items.iter().map(|i| i.rel.clone()).collect(),
-        spans: items.iter().map(|i| i.span).collect(),
+        paths,
+        spans,
     };
     write(&path, &shard_data, when)?;
     Ok(Some(format!(
