@@ -90,3 +90,10 @@ would then rest on the same reading that already picks the crates at the promoti
 crate. Tried on three crates with a crate added before each run: 3 test runs and 4 builds told wide on
 the old keys, none on the new; the seconds, at a load of 30 to 80, CANNOT TELL. What would reopen it: a red under `FRESH=1` in a crate whose kept result stood over such a change, or those
 empty builds coming to a minute of a landing.
+
+**WHY PROMOTION'S COMPILING GREW (2026-12-26, S1934):** 534 minutes in the two days to 2026-12-17 and 1,600 in the two days to 2026-12-26, for 148 and
+718 changes with Rust in them, so 3.6 and 2.2 minutes a change. ADOPTED, filed as S1943: a crate tested only because a file its tests read moved is
+compiled no more where its test binary stands (2,188 of 4,640 crates tested, 27 to 31% of the compiling, at most 200 minutes a day). TURNED DOWN: more memory or more
+cuts of the shared crates - promotion's compilers held 1.21 GiB at most in the time watched, and the cuts were measured before (`shared-crate-cuts.md`). What would change
+that: minutes a change back over 3.6, or a kill for memory while promotion compiles. Looked at again when S1943 lands, by its own before and after
+(`docs/records/measurements/2026-12-26/standalone-s1934-tier-builds/results.md`).
