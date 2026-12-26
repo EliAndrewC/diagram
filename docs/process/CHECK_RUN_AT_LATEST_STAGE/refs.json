@@ -7,6 +7,10 @@
     },
     {
       "file": "Makefile",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
+    },
+    {
+      "file": "Makefile",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
@@ -105,7 +109,8 @@
     "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
     "scripts/container/builder/common.md",
-    "scripts/gates/builder-green.sh"
+    "scripts/gates/builder-green.sh",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
@@ -142,11 +147,19 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/records/measurements/2026-12-25/s1831-small-change/results.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1513"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1747"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1831"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -240,6 +253,10 @@
     },
     {
       "file": "Makefile",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
+    },
+    {
+      "file": "Makefile",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
@@ -296,6 +313,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
@@ -349,6 +370,10 @@
     {
       "file": "scripts/gates/builder-green.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
     }
   ]
 }

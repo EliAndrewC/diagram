@@ -2095,7 +2095,7 @@ crate-checks:    ## [static] a task's crate-scoped checks while iterating - in a
 	held=$$("$$green" tree) || exit 1; \
 	for step in "test --cover-next" cover; do "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || exit 1; done; \
 	: "the crates' green kept for the hand-in of a fix-up or a repair, which confirms it (516 T01)"; \
-	"$$green" record "$$held" --tests $(CRATE)
+	"$$green" record "$$held" --tests $(CRATE) || [ $$? -eq 3 ]
 
 # THE LANE'S RE-CHECK ON STAGING'S TIP (465 T20): lane-55 filed repair r96 for a lint red staging's tip had already mended; the lane's
 # runner now runs the red's one step over its crates there, once, before it owes a repair or an eject for it.
@@ -2186,6 +2186,11 @@ rust-compiles:    ## [project] the landing lane's compile check of a fix-up carr
 # their full checks, and 7 of those compiled and tested again. make rust-test and make crate-checks refuse it too, any
 # compile being one its resolution owes again (the GM, 2026-12-24), but in a tree that is resolving one already (scripts/gates/meets-staging.sh).
 # PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused
+# DOCUMENTS THAT MOVED WHILE THE TESTS RAN (S1831) are asked again by themselves, this many times at most: a builder writes its plan
+# section beside the tests, and the whole green was lost for it 69 times on 2026-12-25.
+# PROCESS: GUESS
+# PROCESS: CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green
+DOCS_AGAIN = 3
 # the crates that hold process-idents: where the tree edits one, builder-checks shows its red and does not count it
 CHECKS_HELD = rust/gate/crates/checks rust/gate/crates/process_checks
 FEATURE_SETS = rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs
@@ -2217,7 +2222,10 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	*) "$$g" rust $$step $(foreach c,$(CRATE),--crate "$(c)") || rc=1 ;; esac; done; \
 	$(if $(filter-out 1,$(or $(BUILDER_COVER),0)),printf 'builder-checks: coverage not run - the landing tier measures it; write your tests aiming at 100%% (489 T69)\n';,if [ $$rc -eq 0 ]; then "$$g" rust cover $(foreach c,$(CRATE),--crate "$(c)") || { rc=1; printf 'builder-checks: coverage (above) - the landing tier refuses these lines in the crates you changed; drive each with a test, or delete it unreached (477 T678)\n'; }; else printf 'builder-checks: coverage not run - a red above first; run this again once it is mended (477 T678)\n'; fi;) ;; esac; \
 	$(if $(filter 1,$(BUILDER_LINT)),,[ "$$k" != code ] || printf 'builder-checks: lint skipped - the correctness tier reports a lint red without ejecting it and the one fix-up of the develop-to-main batch mends it (464 T153); BUILDER_LINT=1 runs it here, on a lint-repair brief only\n';) \
-	[ $$rc -ne 0 ] || "$$top/scripts/gates/builder-green.sh" record "$$held" $(CRATE) || rc=1; \
+	n=0; while [ $$rc -eq 0 ]; do \
+	  "$$top/scripts/gates/builder-green.sh" record "$$held" $(CRATE); c=$$?; [ $$c -ne 0 ] || break; \
+	  if [ $$c -ne 3 ] || [ $$n -ge $(DOCS_AGAIN) ]; then rc=1; printf 'builder-checks: green, but not kept (above) - run this again once the files stand still\n' >&2; \
+	  else n=$$((n + 1)); printf 'builder-checks: the crates keep their green - the checks that compile nothing are asked again, of the documents as they stand now\n'; quick; fi; done; \
 	exit $$rc
 
 # PROCESS: CODE_COMMENT_SAYS_WHY.one_comment_form

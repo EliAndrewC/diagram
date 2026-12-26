@@ -101,7 +101,9 @@ fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
     }
 }
 
-// The checks read the files as they went: a file moved meanwhile leaves no green, but for the lock their own builds write.
+// The checks read the files as they went: code moved meanwhile leaves no green, but for the lock their own builds write. Documents alone
+// leave the crates' green standing, and none of the checks that read them. Would catch a green thrown away for a plan section written
+// beside the tests, and one kept over other code or a setting.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
 #[test]
 fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
@@ -110,14 +112,50 @@ fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
     let (_, held) = run(&t01, &["tree"]);
     put(&t01, "rust/Cargo.lock", "# written by the build\n");
     assert!(run(&t01, &["record", &held, "one"]).0);
+    let greens = || {
+        let at = git(&t01, &["rev-parse", "--absolute-git-dir"]);
+        std::fs::read_to_string(Path::new(&at).join("builder-green")).unwrap()
+    };
     put(&t01, "docs/a.md", "a\n");
     let (ok, said) = run(&t01, &["record", &held, "one"]);
     assert!(!ok);
-    has(&said, "these moved while the checks ran");
+    has(&said, "only documents moved while the checks ran");
     has(&said, "docs/a.md");
+    assert!(greens().ends_with(&format!("{held} --tests one\n")));
+    // a repair's own mark is not written twice, and no crate leaves nothing to keep
+    assert!(!run(&t01, &["record", &held, "--tests", "two"]).0);
+    let kept = greens();
+    assert!(kept.ends_with(&format!("{held} --tests two\n")));
+    assert!(!run(&t01, &["record", &held]).0);
+    for (path, text) in [(".settings/a.json", "{}\n"), ("rust/one/src/lib.rs", "x\n")] {
+        put(&t01, path, text);
+        let (ok, said) = run(&t01, &["record", &held, "one"]);
+        assert!(!ok);
+        has(&said, "these moved while the checks ran");
+        has(&said, path);
+        std::fs::remove_file(t01.join(path)).unwrap();
+        git(&t01, &["checkout", "--", "rust"]);
+    }
+    assert_eq!(greens(), kept);
     assert!(!run(&t01, &["other"]).0);
     // the index stands as it was
     assert_eq!(git(&t01, &["diff", "--cached", "--name-only"]), "");
+}
+
+// Would catch a hand-in that asks for the crates again after a plan section was written while they were tested: the quick checks alone.
+// Asserts CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green.
+#[test]
+fn a_plan_section_written_while_the_tests_ran_costs_no_second_build() {
+    on_git();
+    let (_dir, root, t01, _t02) = world("confirmed-beside");
+    put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
+    let (_, held) = run(&t01, &["tree"]);
+    put(&t01, "specs/9002-y/notes.md", "a note\n");
+    assert!(!run(&t01, &["record", &held, "one"]).0);
+    let said = handed(&t01, "staged", &clear);
+    nothing_done(&root, &said, 2, "run `make builder-checks` with no CRATE=");
+    green(&t01, &[]);
+    landed(&handed(&t01, "staged", &clear));
 }
 
 // An edit of the same size made in the clock tick the tree's index was written in is in both readings of the tree: the hand-in's and

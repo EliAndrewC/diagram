@@ -113,3 +113,13 @@
 - **Taken**: no change here; promotion asks them still, and is to ask its quick checks first (F525.T02, F525.T03).
 - **Reopens**: the GM's word on the agent files; for the rest, the threshold of
   `docs/process/audits/declined-repository-questions-at-hand-in.md`.
+
+## A plan section written beside the tests (2026-12-25, S1831)
+
+- **Weighed**: a green over documents that moved while the tests ran thrown away, as it was; kept for the crates, the checks that compile
+  nothing left to the builder; or those asked again in the same run.
+- **Rejected**: the first: 69 such reds in 23 hours, and 254 minutes in all from each to its builder's next green, a median of 1.7
+  (`docs/records/measurements/2026-12-25/s1831-small-change/results.md`). The hand-in had let documents move after a green all along.
+- **Rejected**: the second: one more command for the builder, which the run can give itself.
+- **Taken**: `documents_moved_keep_green`.
+- **Reopens**: a promotion red in a crate whose test reads a document that moved in this way.

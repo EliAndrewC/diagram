@@ -175,6 +175,7 @@ step="\$1 \$2"; case "\$*" in *--refresh-work*) step="\$step --refresh-work" ;; 
 case "\$*" in *" --after /dev/fd/4") cat /dev/fd/4 > "$T/word"; [ -s "$T/word" ] || exit 1 ;; esac
 [ "\$step" != "check process-idents" ] || cat "$T/lists" 2>/dev/null
 echo "\$step" >> "$T/steps"
+[ ! -e "$T/during" ] || . "$T/during"
 while read -r code red; do [ "\$red" != "\$step" ] || { echo "the \$step red" >&2; exit "\$code"; }; done < "$T/exits"
 EOF
 chmod +x "$Q/scripts/gates/l7r-gate.sh"
@@ -233,6 +234,20 @@ rm -f "$GREEN"; steps code '1 check md-size'
 ok "a red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]'
 steps code ''
 ok "a green is kept with its tree and its crates" '[ "$RC" = 0 ] && [ "$(cat "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]'
+# S1831: a plan section written while the tests run. Would catch a green of the code lost for it, and one kept over code that moved.
+# Asserts CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green.
+AGAIN="check spec-lint,check md-size,check process-idents,check comment-form"; mkdir -p "$Q/specs"
+kept_now() { [ "$(tail -1 "$GREEN")" = "$(cd "$Q" && scripts/gates/builder-green.sh tree) rust/gate" ]; }
+rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> specs/plan.md' > "$T/during"; steps code ''
+ok "a document moved while the tests ran: the quick checks asked again, the crate not, and the green is of what stands" \
+   '[ "$RC" = 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN" ] && kept_now'
+rm -f "$GREEN"; echo 'case "$step" in "rust test") echo a >> specs/plan.md; echo "1 check spec-lint" > "'"$T"'/exits" ;; esac' > "$T/during"; steps code ''
+ok "a red in the document then: red, the crate keeping its own green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN" ] && [ "$(sed "s/^[0-9a-f]* //" "$GREEN")" = "--tests rust/gate" ]'
+rm -f "$GREEN"; echo 'case "$step" in "rust test" | "check md-size") echo a >> specs/plan.md ;; esac' > "$T/during"; steps code ''
+ok "a document that never stands still: red after three more looks" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,$AGAIN,$AGAIN,$AGAIN" ] && case $OUT in *"once the files stand still"*) true ;; *) false ;; esac'
+rm -f "$GREEN"; echo '[ "$step" != "rust test" ] || echo a >> rust/new.rs' > "$T/during"; steps code ''
+ok "code that moved: red, nothing asked again and no green" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT" ] && [ ! -e "$GREEN" ]'
+rm -f "$T/during" "$Q/rust/new.rs" "$Q/specs/plan.md"
 rm -f "$T/steps"; run "$Q" builder-checks; ASKED=$(paste -sd, "$T/steps")
 ok "no crate named: the quick checks but the format, nothing compiled, said, and a green naming none" \
    '[ "$RC" = 0 ] && [ "$ASKED" = "${QUICK/rust format,/}" ] && case $OUT in *"nothing was compiled or tested"*) true ;; *) false ;; esac && [ "$(tail -1 "$GREEN" | wc -w)" = 1 ]'
@@ -240,6 +255,8 @@ rm -f "$GREEN"; echo '1 rust cover' > "$T/exits"; run "$Q" crate-checks CRATE=ru
 ok "a make crate-checks red keeps no green" '[ "$RC" != 0 ] && [ ! -e "$GREEN" ]'
 : > "$T/exits"; run "$Q" crate-checks CRATE=rust/gate
 ok "its green is kept as one of the crates' tests alone" '[ "$RC" = 0 ] && case "$(cat "$GREEN")" in *" --tests rust/gate") true ;; *) false ;; esac'
+rm -f "$GREEN"; echo '[ "$step" != "rust cover" ] || echo a >> specs/plan.md' > "$T/during"; run "$Q" crate-checks CRATE=rust/gate; rm -f "$T/during" "$Q/specs/plan.md"
+ok "...and stands where a document moved while it ran" '[ "$RC" = 0 ] && case "$(cat "$GREEN")" in *" --tests rust/gate") true ;; *) false ;; esac'
 
 echo "case 11: a conflict with staging is told before anything compiles (scripts/gates/meets-staging.sh)"
 # Asserts CONFLICT_ASKED_BEFORE_COMPILE.conflict_refused.

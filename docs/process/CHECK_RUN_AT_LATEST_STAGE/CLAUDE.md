@@ -20,5 +20,8 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
 - `green_confirmed_at_hand_in`: a hand-in runs no test, compile or lint. It is refused, nothing done, unless `make builder-checks` stands
   green for exactly this tree and for the code of each crate the work changes. A batch's or a lane's repair is asked for its crates' green
   alone, a tree too old to keep greens for none. Instead: run the command the refusal names, hand in again. No escape.
+- `documents_moved_keep_green`: where only documents under `specs/` or `docs/` changed while `make builder-checks` ran, the crates keep
+  their green, and it asks the checks that compile nothing again by itself, three more times at most. Code or a setting that
+  changed leaves no green.
 
 Coverage's place is `COVERAGE_FLOOR_FULL.landing_tier_only`; what a new builder step must answer is `BUILDER_STEP_WEIGHED`.
