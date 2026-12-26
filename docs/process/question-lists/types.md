@@ -3,8 +3,9 @@
 The GM signed this page off on 2026-12-22 (495 T43; written by 495 T37, 2026-12-19; the shapes added after his first round and moved
 to [shapes.md](shapes.md) after his second, 500 T54, 2026-12-22). No tool reads this file; `make specs-move`
 (498 T12) and what reads or files a task after it (498 T37) have its types and signs copied in `work_type.rs`. Research was given a
-narrower meaning by the GM on 2026-12-25 (S1578), and Rule text took what it lost; the copy in `work_type.rs` still has the old signs
-until S1586 lands.
+narrower meaning by the GM on 2026-12-25 (S1578), and Rule text took what it lost. The signs were set again the same day against the
+types that 938 open tasks were given by reading (S1586), and what a line most often names only in passing was taken out. They stay
+rough: 367 of the 938 lines show exactly the types that reading gave (268 before).
 
 A **type** says what a piece of work is about, so that the questions worth asking about such work can be kept in one place. There
 are eleven, in two groups. The first eight say what the work touches; the last three say what it does. A task can be of several
@@ -39,8 +40,9 @@ A **shape** belongs to a whole feature, not to a task. It says how the feature g
 A hook runs by itself when a session or a builder uses a tool, sends a message or tries to stop. It can refuse, change or answer
 what they were doing. If someone has to run a command to get the answer, it is a Check instead.
 
-- **Signs**: `rust/guard/src/guards/`, `scripts/hooks/`, a name ending in `hooks`, the word "hook", `PreToolUse`,
-  `UserPromptSubmit`, "pool-idle Stop", `make-only`, `shared::tree`.
+- **Signs**: a `src/guards/` folder under `rust/guard/`, a name ending in `hooks`, the word "hook", `PreToolUse`,
+  `UserPromptSubmit`, "pool-idle Stop", `make-only`, `shared::tree`. No sign: any other path under `rust/guard/shared/`, which the tools
+  behind `make` read too, and `tests/hooks/`, `scripts/hooks/` and `make hooks-test`.
 - **Examples**:
   - 477 T180: the hook that runs on each of the GM's messages took over a minute and its answer was thrown away.
   - 467 T22: a question already checked and kept was refused again when it was asked in other words.
@@ -50,8 +52,9 @@ what they were doing. If someone has to run a command to get the answer, it is a
 
 Carrying, testing, sending back and landing work, from the hand-in on. Before the hand-in it is Task handling.
 
-- **Signs**: `rust/gate/crates/lane*`, `rust/gate/crates/land`, `make land`, `make carry`, `make file-staged`, `builder-done`, and
-  the words "lane", "landing", "hand-in", "fix-up", "correctness tier".
+- **Signs**: `rust/gate/crates/land`, `make land`, `make carry`, `make file-staged`, `builder-done`, and
+  the words "correctness tier"; and "lane", "landing", "hand-in" and "fix-up" in the line's first 200 characters. "Lane" is no sign where the line is of the maps,
+  whose villages have lanes too: a kind ending in `/map`, a path of the engine, or a word such as "village", "farm" or "cart".
 - **Examples**:
   - 468 T83: a hand-in took only the last commit and lost the one under it.
   - 486 T05: the hand-in itself ticks the task's box.
@@ -106,9 +109,10 @@ will act on the words. A comment in code is not this, unless it names a process 
 Documentation in the research record is here too: a page reworded, joined or corrected, a finding written down from a source we already
 hold, a figure looked up in our own archive. Nothing new is searched for, so it is not Research.
 
-- **Signs**: `docs/process`, `docs/guidance/`, `docs/gm-rulings`, `CLAUDE.md`, `scripts/container/`, `process-format`, the name of a
-  process decision in capitals, and the words "process decision" and "constitution". In the record: `research/questions/`,
-  `research/sources/`, "page session", a brief named `briefs/c<n>`, where the line asks for no new search.
+- **Signs**: `docs/process/`, `docs/guidance/`, `docs/gm-rulings`, `CLAUDE.md`, `scripts/container/`, `process-format`, a kind that is
+  `docs`. In the record: `research/questions/`, `research/sources/`, a brief named `briefs/c<n>`, where the line asks for no new search.
+  No sign: the name of a process decision, or the path of its folder or of an audit. Most lines that hold one only say which rule the
+  code serves.
 - **Examples**:
   - 486 T24: a ruling's page still described the old way a box was ticked.
   - 485 T37: the conversion procedure did not say how to cite a decision in a protected file.
@@ -175,8 +179,8 @@ The behavior stays as it was; the place, the name or the number of files changes
 of what they were part of (S1711: missed each time). The danger is always whoever still looks in the
 old place.
 
-- **Signs**: the words "split", "moved to", "moved into", "moved out", "renamed", "deleted" and "inventory", the old or new "layout"
-  or "shape", and the numbered steps of a migration.
+- **Signs**: the old or new "layout" or "shape", the numbered steps of a migration, and, in the line's first 200 characters, the words
+  "split", "moved to", "moved into", "moved out", "renamed", "deleted" and "inventory".
 - **Examples**:
   - 484 T13: the guides moved to one folder, sorted by subject.
   - 494 T39: shared code untangled so that it can be split.

@@ -15,15 +15,18 @@ use super::re;
 pub const PAGE: &str = "docs/process/question-lists/types.md";
 
 // Each type, and its signs in that page as one expression over a task's line: the paths, commands and words that show it without anyone
-// judging it.
+// judging it. What a line only names is no sign (S1586): a process decision, a path in a crate the guards and the gate share, a suite's own
+// file or a village lane in a task of the maps. Each sign was held against the types that S1578 gave the open tasks by reading.
+// A common word ("lane", "deleted") counts in the line's first 200 characters alone, where the work is named: past them such words were
+// wrong more often than right.
 const SIGNS: [(&str, &str); 11] = [
     (
         "Hook",
-        r"rust/guard/|scripts/hooks/|hooks?\b|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
+        r"rust/guard/(?:\w+/)*src/guards/|(?<!tests/)(?<!scripts/)(?<!l7r-)hooks?\b(?!-test)|PreToolUse|UserPromptSubmit|pool-idle Stop|make-only|shared::tree",
     ),
     (
         "Lane",
-        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|\b(?:lane|landing|hand-in|fix-up)s?\b|correctness tier",
+        r"rust/gate/crates/land|make (?:land|carry|file-staged)\b|builder-done|correctness tier|(?s:\A.{0,200}\b(?:landing|hand-in|fix-up)s?\b)|(?s:\A(?!.*(?:/map\]|l7r/diagram/|rust/(?:phases|mode_a|parked)|\bordinary lane|\b(?:brook|cart|farm|farmhouse|grove|hamlet|homestead|marsh|steading|village)s?\b)).{0,200}\blanes?\b)",
     ),
     (
         "Task handling",
@@ -35,15 +38,15 @@ const SIGNS: [(&str, &str); 11] = [
     ),
     (
         "Review",
-        r"\.claude/(?:agents|workflows)/|rust/gate/crates/(?:reviews|arbiter|plan)|spec-(?:cycle|amend|fidelity)|escalation-check|tier-cycle|\b(?:plan|tier) review",
+        r"\.claude/(?:agents|workflows)/|rust/gate/crates/(?:review|arbiter|plan)|spec-(?:cycle|amend|fidelity)|escalation-check|tier-cycle|\b(?:plan|tier) review",
     ),
     (
         "Rule text",
-        r"docs/(?:process|guidance|gm-rulings)|CLAUDE\.md|scripts/container/|process-format|\[kind: docs|\b[A-Z]{3,}(?:_[A-Z]+){2,}\b",
+        r"docs/process/(?![A-Z]|audits/)|docs/(?:guidance|gm-rulings)|CLAUDE\.md|scripts/container/|process-format|\[kind: docs|(?s:\A(?!.*(?:\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b)).*(?:(?<![\w/])research/(?:questions|sources)/|briefs/c\d))",
     ),
     (
         "Research",
-        r"(?<![\w/])research/|rust/gate/crates/(?:research|record|pages)|quote-check|source-reader|translation-(?:check|owed)|record-owed|page session|briefs/c\d",
+        r"\b(?:research|search)[ -]pass|\bsearch(?:es)? the (?:web|internet)\b",
     ),
     (
         "Map",
@@ -56,16 +59,31 @@ const SIGNS: [(&str, &str); 11] = [
     ("Speed-up", r"\[perf\]|\[kind: speed|min/day"),
     (
         "Move",
-        r"\bsplit\b|\bmoved (?:to|into|out)\b|\brenamed?\b|\bdeleted\b|\binventory\b|\b(?:old|new) (?:layout|shape)\b",
+        r"\b(?:old|new) (?:layout|shape)\b|(?s:\A.{0,200}(?<!not )\b(?:split|moved (?:to|into|out)|renamed?|deleted|inventory)\b)",
     ),
 ];
 
 static READ: LazyLock<Vec<(&'static str, Regex)>> =
     LazyLock::new(|| SIGNS.map(|(name, signs)| (name, re(signs))).to_vec());
 
-// The types whose signs `line`, a task's box line with its tags, holds, parted by commas; "" where it holds none.
+// How the title of a finding that a tier review's carry files opens: words of the lane and of the review, whatever the finding is on.
+static CARRIED: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"the tier review of batch [^:]+: (?:finding|the fix-up \S+ own finding) \S+ \([^)]*\) - ")
+});
+
+// The types whose signs `line`, a task's box line with its tags, holds, parted by commas; "" where it holds none. A carried finding is
+// read without the opening of its title, and with it where nothing else shows a type, so that the carry is never refused for want of one.
 #[must_use]
 pub fn of(line: &str) -> String {
+    let own = shown(&CARRIED.replace(line, ""));
+    if own.is_empty() {
+        shown(line)
+    } else {
+        own
+    }
+}
+
+fn shown(line: &str) -> String {
     let fits = READ
         .iter()
         .filter(|(_, signs)| signs.is_match(line).unwrap_or(false));

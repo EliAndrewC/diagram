@@ -87,8 +87,8 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
         (
             "S4",
             "Research, Lane",
-            "a finding, a tool, new",
-            ["Lane, new (", "Research, a finding and a tool ("],
+            "a finding, new, changed",
+            ["Lane, new and changed (", "Research, a finding ("],
         ),
     ] {
         let env = [KIND, ("TASK_TYPE", types), ("TASK_SORT", sort)];
@@ -294,7 +294,7 @@ fn the_types_the_words_show_and_the_filer_left_out_are_told() {
         KIND,
         ("TASK_TYPE", "lane"),
         ("TASK_SORT", "changed"),
-        ("TASK_FILES", "rust/guard/a.rs"),
+        ("TASK_FILES", "rust/guard/src/guards/a.rs"),
     ];
     let (said, _) = file(&root, &[], "a landing moved to the end", &lane);
     assert_eq!(said.code, 0, "{}", said.stderr);

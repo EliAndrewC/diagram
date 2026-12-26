@@ -69,7 +69,7 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
         ("Review", &["told"], vec![2, 4, 5, 6, 8, 9, 10]),
         ("Rule text", &["put right"], vec![2, 4, 5]),
         ("Map", &["a fault mended: 5"], vec![1, 2, 3, 4, 5, 6]),
-        ("Research", &["a finding"], vec![1, 3, 4, 5]),
+        ("Research", &["a finding"], vec![1, 2, 3, 4]),
         ("Move", &["moved or renamed"], vec![1, 2, 3, 4, 5, 8]),
     ] {
         let block = block(name, sorts);
@@ -105,9 +105,15 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
     let touches = "touches as well, added here in the same form.";
     assert!(block("Check", &["changed"]).contains(touches));
     assert!(!block("Check", &["new"]).contains(touches));
-    let two = block("Research", &["A finding", "a tool"]);
-    assert!(two.contains("### T07 Questions: Research, a finding and a tool (docs/"));
-    assert!(two.contains(" Asked: 1, 2, 3, 4, 5, 6, 7, 8.\n"));
+    let two = block("Task handling", &["A fault mended", "an order or a limit"]);
+    let heading = "### T07 Questions: Task handling, a fault mended and an order or a limit (docs/";
+    assert!(two.contains(heading), "{two}");
+    assert!(two.contains(" Asked: 1, 2, 4, 6, 7, 8, 9, 10.\n"));
+    // research is new research alone (S1578): work on the record's tools or a correction is of another type
+    assert_eq!(
+        of("Research").sorts(&root()).unwrap().unwrap(),
+        "Research: a finding (docs/process/question-lists/research.md)"
+    );
     let bare = of("Hook").attached(&root(), ("", &["new"]), false).unwrap();
     assert!(!bare.contains(TRIAL) && !bare.contains(COST));
 }

@@ -26,7 +26,7 @@ question's rows before you reword it.
   Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
 - `speed-ups.md` - the ten questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
   they took the place of the performance checklist's seven.
-- `research.md` - the questions for new research, a search of the internet for new sources; two of its columns are for older tasks (S1578).
+- `research.md` - the four questions for new research, a search of the internet for new sources (S1578, S1586).
   Written on 2026-12-25 (S1101), after the sign-off: the GM has not read it yet.
 - `maps.md` - the six questions for work on what the engine draws and on its claims about why, by the kind of change (S1102, not yet seen
   by the GM).

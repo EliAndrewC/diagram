@@ -3,8 +3,8 @@
 // "standalone ... instead of blockers for closing out the feature".
 //
 // A task only looks something up where Research is its one type, its kind is no code's (`docs/<domain>`, or none given) and its `research`
-// field says that it reads sources: `physical`, how a place was built or lived in, or `sources`. A fix of the research tools is of the
-// type Research too, and is not one: its field says `rendering`.
+// field says that it reads sources: `physical`, how a place was built or lived in, or `sources`. A fix of the research tools that
+// was filed as Research, before that type meant new sources alone (S1578), is not one: its field says `rendering`.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.lookup_let_go
 
 use std::collections::BTreeSet;
