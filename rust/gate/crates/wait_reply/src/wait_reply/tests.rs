@@ -376,6 +376,38 @@ fn a_plan_reviews_verdict_named_mid_sentence_ends_the_wait() {
     }
 }
 
+// A verdict that stands behind the name of what was judged, inside one bold span or in plain words, was missed, and the wait ran its full
+// time on a reply already in: 44 of 1,857 plan reviews in the 14 days to 2026-12-25. Each closing below is one a reviewer wrote. The
+// others name another verdict in passing, a word that only begins as one, or both words, and must stay no verdict.
+#[test]
+fn a_plan_reviews_verdict_behind_the_tasks_name_ends_the_wait() {
+    let form = Form::named("plan-review").expect("plan-review is a form");
+    for closing in [
+        "**S1783, round 2: CLEAR.**",
+        "**MODE 4 verdict: CLEAR**, recorded for feature 503, T84.",
+        "**MODE 4 verdict for S1751: BLOCKED.** I recorded it: 17 decisions, 4 of them narrowing.",
+        "**T12's verdict is CLEAR**, recorded for feature 528.",
+        "The verdict is CLEAR. Both changed T98 blocks stay within what the task asked for.",
+        "The plan verdict for **485 T51 is CLEAR**, and it is recorded with 5 decisions.",
+        "**The plan blocks for 500 T06 are BLOCKED.** I recorded the verdict for all 3 blocks.",
+        "**The plan review for feature 477, task T615, came back CLEAR**, and I recorded it.",
+        "**T10's plan review is recorded as CLEAR** for both blocks.",
+    ] {
+        let saved = final_reply(&transcript(closing), form);
+        assert_eq!(saved.as_deref(), Some(closing));
+    }
+    for other in [
+        "The verdict is CLEAR or BLOCKED once the bundle is read.",
+        "**What changed since round 1's CLEAR**",
+        "- **The plan's recorded CLEAR no longer covers one block.** Item 6 edited it.",
+        "**Aside, not a finding.** The old file is untracked: BLOCKED is what it records.",
+        "What is CLEARED first: the scratch files.",
+        "The knob reads mode:CLEAR for now.",
+    ] {
+        assert_eq!(final_reply(&transcript(other), form), None, "{other}");
+    }
+}
+
 // A drafter's open items (`FOR REVIEW:`) go to the round's reviewer, whose `RULED` and `NOT RULABLE` lines precede its verdict word: the
 // reviewer's reply is still closed by its verdict word alone, and the drafter's report that holds such items is still in its form.
 // Asserts SPEC_AMENDMENT_ONE_CYCLE.open_items_ruled_in_round.

@@ -37,7 +37,8 @@ pub enum Form {
     // `spec-amend`'s report: a line opening `COMMIT:` or `NOT SETTLED:`.
     SpecAmend,
     // A plan review's (`spec-fidelity` MODE 4, which a builder dispatches): a line that opens with `CLEAR` or `BLOCKED`, its markup and
-    // lead stripped as [`Form::SpecFidelity`]'s are, or that names one of them mid-sentence, bold or as `make plan-verdict` recorded it.
+    // lead stripped as [`Form::SpecFidelity`]'s are, or that names one of them mid-sentence: bold, as `make plan-verdict` recorded it, or
+    // behind the name of what was judged (`**S1783, round 2: CLEAR.**`).
     PlanReview,
     // The forms from here to [`Form::Builder`] are for agents waited on by hand, those of a procedure's close-out and of a decision quiz:
     // `process-format`'s line opening `process-format: `, `process-drift`'s opening `process-drift: `, the claims triage's `TOUCHES `
@@ -83,7 +84,7 @@ impl Form {
 
     // Whether one line of a message closes a reply of this form. A `spec-fidelity` verdict word counts only where it opens the line, once
     // its markup and a `Verdict:` lead are stripped, so that a sentence naming the words in passing - an interim plan's "I will return
-    // FAITHFUL or CHANGES REQUIRED" - is no verdict. A plan review's may also be named in mid-sentence (`verdict_named`).
+    // FAITHFUL or CHANGES REQUIRED" - is no verdict. A plan review's may also be named in mid-sentence (`verdict_named`, `verdict_follows`).
     fn closes(self, line: &str) -> bool {
         let bare = line.trim_start();
         match self {
@@ -93,7 +94,9 @@ impl Form {
                 verdict_opens(bare, &["FAITHFUL", "CHANGES REQUIRED", "NOT-REVIEWABLE"])
             }
             Self::PlanReview => {
-                verdict_opens(bare, &PLAN_VERDICTS) || verdict_named(bare, &PLAN_VERDICTS)
+                verdict_opens(bare, &PLAN_VERDICTS)
+                    || verdict_named(bare, &PLAN_VERDICTS)
+                    || verdict_follows(bare, &PLAN_VERDICTS)
             }
             Self::ProcessFormat => bare.starts_with("process-format: "),
             Self::ProcessDrift => bare.starts_with("process-drift: "),
@@ -116,6 +119,26 @@ fn verdict_named(line: &str, words: &[&str]) -> bool {
         line.contains(&format!("**{w}**")) || line.contains(&format!("plan-verdict: {w} recorded"))
     };
     words.iter().filter(named).count() == 1
+}
+
+// What stands directly before a verdict word that gives the verdict of the thing named ahead of it: `T50: CLEAR`, `the plan is BLOCKED`.
+const LEADS: [&str; 5] = [":", " is", " are", " came back", " recorded as"];
+
+// Whether the first sentence of `line`, its markup dropped, gives one of `words` as the verdict of what it names first: the word whole and
+// directly behind one of [`LEADS`]. A line that holds more than one of `words` is a plan, not a verdict, as in [`verdict_named`]; a word
+// behind anything else ("round 3's CLEAR", "still records BLOCKED") speaks of another verdict.
+fn verdict_follows(line: &str, words: &[&str]) -> bool {
+    let plain = line.replace(['*', '`'], "");
+    let first = plain.split(". ").next().unwrap_or_default();
+    let given = |w: &&&str| {
+        first.match_indices(**w).any(|(at, _)| {
+            let whole = !first[at + w.len()..].starts_with(|c: char| c.is_alphanumeric());
+            let before = &first[..at];
+            let lead = before.trim_end();
+            whole && lead.len() < before.len() && LEADS.iter().any(|l| lead.ends_with(l))
+        })
+    };
+    words.iter().filter(|w| plain.contains(**w)).count() == 1 && words.iter().any(|w| given(&w))
 }
 
 // Whether `bare` opens with one of `words` once its markup (`#`, `*`, `` ` ``, `-`, `>`) and a `Verdict:` lead are stripped.
