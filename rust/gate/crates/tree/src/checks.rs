@@ -127,7 +127,9 @@ fn reads(check: &str, path: &str) -> bool {
         "function-cap" => {
             own(check)
                 || path == "pyproject.toml"
-                || (python && under(&["l7r/", "tests/", "scripts/", "pool/"]))
+                || (python
+                    && under(&["l7r/", "tests/", "scripts/", "pool/"])
+                    && !under(&["pool/legacy/"]))
         }
         "partial-citations" => {
             under(&[

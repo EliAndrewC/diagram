@@ -679,7 +679,8 @@ fn a_dirty_trees_done_two_commits_behind_is_told_how_many_are_engine() {
 
 #[test]
 fn a_dirty_trees_run_behind_on_docs_alone_is_told_it_is_cheap() {
-    let w = dirty_behind("behind-docs", &["docs/y.md"]);
+    // a frozen map is no engine path, where it moves to either
+    let w = dirty_behind("behind-docs", &["docs/y.md", "pool/legacy/h/h.json"]);
     assert!(told(
         &make_in(&w, "make quick"),
         "no changed file is an engine path"

@@ -356,6 +356,32 @@ fn the_pipeline_is_held_per_tree_and_recounted_when_a_folder_gains_a_render() {
     assert_eq!(counted(&root), 2);
 }
 
+// A frozen map edited is counted again only where the group's reads name the frozen maps, in either of their places.
+#[test]
+fn a_frozen_map_moves_the_counts_of_its_own_readers_alone() {
+    for at in ["legacy-hand-authored-pool", "pool/legacy"] {
+        let root = world(
+            "wbr-frozen",
+            &table(),
+            &comb(110),
+            &polder(),
+            &totals(1, 1, 1),
+        );
+        let recounted = |group: &str| {
+            let reads = super::group_reads(group);
+            !super::kept_or_run(&root, group, reads, "", || Ok(String::new()))
+                .unwrap()
+                .1
+        };
+        assert!(recounted("pipeline") && recounted("mode-a"));
+        let dir = root.join(at).join("hamlets/h");
+        std::fs::create_dir_all(&dir).unwrap();
+        std::fs::write(dir.join("h.json"), "{}").unwrap();
+        assert!(recounted("pipeline"), "{at}");
+        assert!(!recounted("mode-a"), "{at}");
+    }
+}
+
 #[test]
 fn an_accepted_sheet_over_its_accepted_figure_is_refused() {
     // An accepted pool-sheet stage (`make budget-accept COUNTS=`) is held on each sheet to its accepted figure, as a hamlet stage is at

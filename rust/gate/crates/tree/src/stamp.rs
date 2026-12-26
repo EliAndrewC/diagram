@@ -201,6 +201,12 @@ fn exclusions(area: &Area, root: &Path) -> Vec<&'static str> {
         .collect()
 }
 
+// A frozen map's notes and drawing in `pool/legacy/`, which the patterns of `pool/` reach and `delta::is_engine` does not name: they
+// are documentation, as they are in `legacy-hand-authored-pool/`.
+fn frozen_record(path: &str) -> bool {
+    path.starts_with("pool/legacy/") && !path.ends_with(".json")
+}
+
 fn git(root: &Path, args: &[&str]) -> Result<Vec<u8>, String> {
     let done = stated(
         l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args(args)),
@@ -231,7 +237,11 @@ fn area_files(root: &Path, area: &Area) -> Result<Vec<PathBuf>, String> {
     let text = String::from_utf8_lossy(&out).into_owned();
     let mut files: Vec<PathBuf> = text
         .split('\0')
-        .filter(|l| !l.trim().is_empty() && !excluded.iter().any(|e| l.starts_with(e.as_str())))
+        .filter(|l| {
+            !l.trim().is_empty()
+                && !frozen_record(l)
+                && !excluded.iter().any(|e| l.starts_with(e.as_str()))
+        })
         .map(|l| root.join(l))
         .collect();
     files.sort();
@@ -420,7 +430,8 @@ fn refusals(root: &Path, base: &str, attempt: Option<&str>) -> Result<Vec<String
             .collect();
         let touched = text.lines().any(|c| {
             c.strip_prefix(head.as_str()).is_some_and(|rel| {
-                !excluded.iter().any(|e| c.starts_with(e.as_str()))
+                !frozen_record(c)
+                    && !excluded.iter().any(|e| c.starts_with(e.as_str()))
                     && area.patterns.iter().any(|p| matches(rel, p))
             })
         });

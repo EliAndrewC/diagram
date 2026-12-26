@@ -29,7 +29,11 @@ pub fn resolve<'a>(root: &Path, w: &'a Walk, target: &str) -> Result<&'a Map, St
         } else {
             at.parent().unwrap_or(at)
         };
-        w.maps.iter().find(|m| Path::new(&m.rel()) == folder)
+        // a frozen map's own folder may be another than the one it is named by
+        let own = root.join(folder);
+        w.maps
+            .iter()
+            .find(|m| Path::new(&m.rel()) == folder || m.dir == own)
     } else {
         w.folder(trimmed)
     };

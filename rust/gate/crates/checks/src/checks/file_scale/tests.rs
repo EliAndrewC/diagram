@@ -85,6 +85,7 @@ fn the_excluded_trees_are_not_scanned() {
     let dir = repo("skip");
     for rel in [
         "legacy-hand-authored-pool/a.rs",
+        "pool/legacy/a.rs",
         ".worktrees/b1/f.rs",
         "specs/c.rs",
         "x/__pycache__/d.rs",

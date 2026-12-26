@@ -106,6 +106,10 @@ pool/*/*/.*.render-cache
 legacy-hand-authored-pool/*/*/*.svg
 legacy-hand-authored-pool/*/*/*.png
 legacy-hand-authored-pool/*/*/*.html
+# the same three where the frozen maps move to, a link left at the old path (feature 503)
+pool/legacy/*/*/*.svg
+pool/legacy/*/*/*.png
+pool/legacy/*/*/*.html
 pool/index.html
 
 # THE RESEARCH RECORD'S BUILT PAGES (feature 301, GM 2026-10-01: "we should definitely stop checking the assembled

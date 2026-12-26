@@ -117,6 +117,36 @@ fn a_folder_is_found_by_name_and_its_files_asked_of_its_listing() {
     assert_eq!(w.in_tree(LIVE).count(), 5);
 }
 
+// The frozen maps moved to `pool/legacy/`, with a link at their old path or with nothing there, give the same maps of the same kinds and
+// the same reports, and `legacy` is no tier. While the old folder is a folder still, it is the one walked.
+// Asserts LEGACY_MAPS_FROZEN.tree_decides.
+#[test]
+fn the_frozen_maps_are_the_same_maps_once_moved_into_the_pool() {
+    let root = fixture("moved");
+    let before = walk(&root);
+    let old = root.join(LEGACY);
+    let moved = root.join("pool/legacy");
+    std::fs::create_dir_all(moved.join("villages/early")).unwrap();
+    assert_eq!(kinds(&walk(&root)), kinds(&before));
+    std::fs::remove_dir_all(&moved).unwrap();
+    std::fs::rename(&old, &moved).unwrap();
+    for linked in [false, true] {
+        if linked {
+            std::os::unix::fs::symlink("pool/legacy", &old).unwrap();
+        }
+        let w = walk(&root);
+        assert_eq!(kinds(&w), kinds(&before));
+        assert_eq!(w.reports, before.reports);
+        assert!(w.maps.iter().all(|m| m.tier != "legacy"));
+        assert_eq!(w.folder("v").unwrap().dir, moved.join("villages/v"));
+        // `make map` takes the new path, and the old one where the link stands
+        let named =
+            |target: &str| crate::map::resolve(&root, &w, target).is_ok_and(|m| m.name == "v");
+        assert!(named("pool/legacy/villages/v"));
+        assert_eq!(named("legacy-hand-authored-pool/villages/v"), linked);
+    }
+}
+
 // No declaration, or one that is not a list, declares no tier and is reported: an svg is then told no hand sheet. A tree that is not
 // there holds no maps.
 #[test]
@@ -230,7 +260,8 @@ fn the_real_pool_is_walked_whole_and_nothing_in_it_is_unclassified() {
     let mut folders = 0;
     for t in super::TREES {
         for tier in std::fs::read_dir(tree.join(t)).unwrap().flatten() {
-            if tier.path().is_dir() {
+            // the frozen maps' folder inside the live pool is no tier of it
+            if tier.path().is_dir() && !(t == LIVE && tier.file_name() == "legacy") {
                 folders += std::fs::read_dir(tier.path())
                     .unwrap()
                     .flatten()

@@ -100,13 +100,12 @@ fn a_second_red_gate_in_a_row_owes_the_arbiter_and_a_first_does_not() {
     write(&dir, FAILED, "quick").unwrap();
     assert!(!owed.exists());
     write(&dir, FAILED, "done").unwrap();
-    let text = std::fs::read_to_string(&owed).unwrap();
-    assert!(
-        text.contains("\"red-gate@")
-            && text.contains(
-                "\n  \"detail\": \"a second red make done in a row\",\n  \"kind\": \"red-gate\""
-            ),
-    );
+    let row: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&owed).unwrap()).unwrap();
+    let (trigger, row) = row.as_object().unwrap().iter().next().unwrap();
+    assert!(trigger.starts_with("red-gate@"), "{trigger}");
+    assert_eq!(row["detail"], "a second red make done in a row");
+    assert_eq!(row["kind"], "red-gate");
     second_red_gate(&dir, 0.0, &Run::default()).unwrap();
     let both: serde_json::Value =
         serde_json::from_str(&std::fs::read_to_string(&owed).unwrap()).unwrap();

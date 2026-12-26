@@ -158,9 +158,12 @@ fn kept_or_run(
     asked: &str,
     count: impl FnOnce() -> Result<String, String>,
 ) -> Result<(String, bool), String> {
-    // a `.py` under the reads is read by no counting run, so it stays out of the key
+    // a `.py` under the reads is read by no counting run, so it stays out of the key; so does a frozen map in `pool/legacy/`, which
+    // `pool/` reaches, where the reads do not name the frozen maps
+    let frozen = reads.contains(&"legacy-hand-authored-pool/");
     let key = worktree_key(root, reads, &|p| {
         Path::new(p).extension().is_none_or(|e| e != "py")
+            && (frozen || !p.starts_with("pool/legacy/"))
     })?;
     let dir = common_git_dir(root)
         .ok_or("work-budget-review: no git directory to keep the counts in")?

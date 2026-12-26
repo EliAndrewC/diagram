@@ -44,6 +44,8 @@ const SKIP_PARTS: [&str; 6] = [
 ];
 // PROCESS: FILE_LINE_CAP.crowded_directory_refused
 const MAX_DIR_FILES: usize = 5000;
+// The frozen maps' folder inside the pool, skipped as `legacy-hand-authored-pool` is.
+const SKIP_FROZEN: &str = "pool/legacy/";
 const DIR_SKIP_PARTS: [&str; 3] = [WORKTREES, ".git", "node_modules"];
 // PROCESS: FILE_LINE_CAP.split_into_directory
 // PROCESS: FILE_LINE_CAP.split_never_trimmed
@@ -94,7 +96,7 @@ fn listed(root: &Path, pathspec: &[&str]) -> Vec<String> {
 // A source file the bar reads: by its extension, a Makefile by its name, and any other name but a document's or data's where its first
 // bytes are `#!` (`scripts/hooks/l7r-hook`, a `sweep.pl`).
 fn wanted(root: &Path, rel: &str) -> bool {
-    if rel.split('/').any(|p| SKIP_PARTS.contains(&p)) {
+    if rel.starts_with(SKIP_FROZEN) || rel.split('/').any(|p| SKIP_PARTS.contains(&p)) {
         return false;
     }
     let name = rel.rsplit('/').next().unwrap_or(rel);

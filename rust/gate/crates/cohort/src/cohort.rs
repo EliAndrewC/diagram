@@ -33,14 +33,16 @@ const COMMAND: &str = "make cohort-landing";
 const SEEDS: usize = 48;
 const REFUSING: [&str; 3] = [" NEWLY FAILING", " WORSENED", " NO BASELINE"];
 
-// The paths whose bytes unchanged mean the same engine at once.
+// The paths whose bytes unchanged mean the same engine at once, the frozen maps in [`FROZEN`] apart.
 pub const ENGINE_PATHS: [&str; 2] = ["l7r", "pool"];
+// The frozen maps' folder inside the pool: no engine draws them.
+const FROZEN: &str = "pool/legacy/";
 
 // The files the landing counts as engine code, [`is_landing_engine`]'s paths. Not all of them are code. A live pool `.svg` and
 // `.notes.md` are here so that a landing that changes one is prepared for the gated push it goes through; the pool sweep reads the
 // notes. The building types' declaration is here because every compound is drawn from it.
 static ENGINE: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"^(l7r/.*\.py|l7r/(?:.*/)?buildings/types\.json|pool/.*\.gen\.py|pool/.*\.json|pool/.*\.svg|pool/.*\.notes\.md|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
+    l7r_text::regex::build(r"^(l7r/.*\.py|l7r/(?:.*/)?buildings/types\.json|pool/(?!legacy/).*\.(?:gen\.py|json|svg|notes\.md)|rust/.*\.rs|rust/(?:.*/)?Cargo\.(?:toml|lock))$")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -206,9 +208,10 @@ impl<'a> Repo<'a> {
                 .filter_map(|l| l.split_once('\t'))
                 .any(|(_, p)| {
                     let p = p.strip_prefix('"').unwrap_or(p);
-                    ENGINE_PATHS
-                        .iter()
-                        .any(|e| p == *e || p.starts_with(&format!("{e}/")))
+                    !p.starts_with(FROZEN)
+                        && ENGINE_PATHS
+                            .iter()
+                            .any(|e| p == *e || p.starts_with(&format!("{e}/")))
                 })
         });
         if same {
@@ -504,7 +507,7 @@ fn cohort_check(repo: &Repo<'_>) -> (Vec<String>, Vec<String>) {
         let maps: Vec<&str> = status
             .lines()
             .filter_map(|l| l.get(3..))
-            .filter(|p| crate::checks::has_ext(p, "json"))
+            .filter(|p| crate::checks::has_ext(p, "json") && !p.starts_with(FROZEN))
             .collect();
         if !maps.is_empty() {
             let _ = write!(why, "; the tree has uncommitted pool maps ({}) - the gate regenerated what the change moved: read each diff, commit it, then land again", maps.join(", "));

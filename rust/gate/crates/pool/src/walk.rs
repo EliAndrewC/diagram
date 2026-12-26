@@ -9,7 +9,7 @@
 // - else, in the legacy tree, a `<map>.json`: a frozen exhibit, listed and never keyed or regenerated;
 // - else nothing a map is made of: reported, never guessed at.
 //
-// No map file is read to classify it, nothing is stat-ed that the listings already tell, and git is not asked. The precedence alone tells
+// No map file is read to classify it, nothing is stat-ed that the listings already tell (which folder holds the legacy tree is asked once), and git is not asked. The precedence alone tells
 // a hand sheet's svg from one an engine wrote; asking which svg is tracked would mean reading the whole git index, tens of thousands of
 // entries, on every run. The one file read is the building types declaration, for its tiers.
 //
@@ -28,6 +28,8 @@ use crate::counts::Counts;
 pub const LIVE: &str = "pool";
 // The frozen exhibits: hand-authored maps awaiting conversion, never regenerated.
 pub const LEGACY: &str = "legacy-hand-authored-pool";
+// The folder of the live pool that the frozen exhibits move to, a link left at [`LEGACY`]: no tier of the live pool.
+const LEGACY_IN_POOL: &str = "legacy";
 // Both trees, the live pool first: the order every consumer meets their maps in.
 pub const TREES: [&str; 2] = [LIVE, LEGACY];
 // The building types declaration, whose objects' `tier`s are the building-map tiers a hand sheet is drawn in.
@@ -259,14 +261,33 @@ fn kind_of(f: &Found, declared_tier: bool, tree: &str) -> Kind {
     }
 }
 
+// The folder that holds the frozen exhibits: [`LEGACY`] while it is a folder of its own, else `pool/legacy/` once that is one. A map's
+// [`Map::rel`] names [`LEGACY`] either way, since the link there answers for it and that is the name its readers know.
+fn frozen_home(root: &Path) -> PathBuf {
+    let own = |p: &Path| std::fs::symlink_metadata(p).is_ok_and(|m| m.is_dir());
+    let (old, moved) = (root.join(LEGACY), root.join(LIVE).join(LEGACY_IN_POOL));
+    if !own(&old) && own(&moved) {
+        moved
+    } else {
+        old
+    }
+}
+
 // Walk both trees under `root`: each map folder listed once and classified once.
 #[must_use]
 pub fn walk(root: &Path) -> Walk {
     let mut w = Walk::default();
     let tiers = declared(root, &mut w.counts, &mut w.reports);
     for tree in TREES {
-        let base = root.join(tree);
-        for (tier, _) in list(&mut w, &base, tree).into_iter().filter(|(_, d)| *d) {
+        let base = if tree == LEGACY {
+            frozen_home(root)
+        } else {
+            root.join(tree)
+        };
+        for (tier, _) in list(&mut w, &base, tree)
+            .into_iter()
+            .filter(|(name, d)| *d && !(tree == LIVE && name == LEGACY_IN_POOL))
+        {
             w.counts.add(tree, "tier_lookup", 1);
             let declared_tier = tiers.contains(&tier);
             let tier_dir = base.join(&tier);

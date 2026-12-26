@@ -149,8 +149,25 @@ fn a_missing_cohort_names_the_pool_maps_the_gate_regenerated() {
     let (root, _, _) = work("maps", Some("integrated"));
     let r = Repo::new(&root);
     assert!(!check(&r).0[0].contains("uncommitted pool maps"));
+    // a frozen map is none the gate regenerates
+    put(&root, "pool/legacy/hamlets/y/y.json", "{}");
+    assert!(!check(&r).0[0].contains("uncommitted pool maps"));
     put(&root, "pool/hamlets/x/x.json", "{}");
     assert!(check(&r).0[0].contains("uncommitted pool maps (pool/hamlets/x/x.json)"));
+}
+
+// A frozen map edited, in either of its places, leaves the engine the same.
+// Asserts NO_KNOWN_REGRESSION_LANDS.cohort_required.
+#[test]
+fn a_frozen_map_edited_is_the_same_engine() {
+    let (root, _, _) = work("frozen", None);
+    let before = git(&root, &["rev-parse", "HEAD"]);
+    for at in ["legacy-hand-authored-pool", "pool/legacy"] {
+        commit(&root, &format!("{at}/hamlets/h/h.json"), "{}");
+        assert!(Repo::new(&root).same_by_key(&before, "HEAD"), "{at}");
+    }
+    commit(&root, "pool/hamlets/h/h.json", "{}");
+    assert!(!Repo::new(&root).same_by_key(&before, "HEAD"));
 }
 
 // A pair is counter-only where every engine file it modifies is the same bytes, as after a change of mode alone (below).
@@ -760,6 +777,8 @@ fn the_landing_engine_is_the_old_codeid_list() {
         "pool/a.py",
         "pool/a.md",
         "legacy-hand-authored-pool/hamlets/h/h.notes.md",
+        "pool/legacy/hamlets/h/h.notes.md",
+        "pool/legacy/hamlets/h/h.json",
         "xl7r/a.py",
     ] {
         assert!(!is_landing_engine(no), "{no}");

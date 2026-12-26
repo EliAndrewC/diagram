@@ -306,6 +306,23 @@ fn a_compound_drawing_not_current_is_a_problem_not_a_stale_legend() {
     );
 }
 
+// A frozen sheet or spec is drawing code in either of its places; its notes and manifest are not.
+#[test]
+fn a_frozen_maps_drawing_is_drawing_code_in_either_place() {
+    for at in ["legacy-hand-authored-pool", "pool/legacy"] {
+        for (file, is) in [
+            ("s.svg", true),
+            ("s.spec.json", true),
+            ("s.compound.json", true),
+            ("s.json", false),
+            ("s.notes.md", false),
+        ] {
+            let path = format!("{at}/compounds/s/{file}");
+            assert_eq!(super::found(&super::CODE, &path), is, "{path}");
+        }
+    }
+}
+
 // The base's census of a hamlet: main's mirror copy of its `.driver.json`, else (none there keeps a census) its tracked `<name>.json`
 // at the base, else the mirror's copy of that. The tree is the coordinator's worktree under `<checkout>/.worktrees/`, and main's mirror
 // is the layout resolver's main checkout.

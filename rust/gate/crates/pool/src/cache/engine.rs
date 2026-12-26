@@ -223,10 +223,10 @@ pub const DRAWN_FROM: [&str; 12] = [
     "l7r/diagram/buildings/types.json",
 ];
 
-// Whether a change to the repository-relative `path` can change a live map's drawing ([`DRAWN_FROM`]).
+// Whether a change to the repository-relative `path` can change a live map's drawing ([`DRAWN_FROM`]). A frozen map is never drawn.
 #[must_use]
 pub fn drawn_from(path: &str) -> bool {
-    DRAWN_FROM.iter().any(|p| path.starts_with(p))
+    !path.starts_with("pool/legacy/") && DRAWN_FROM.iter().any(|p| path.starts_with(p))
 }
 
 #[cfg(test)]
