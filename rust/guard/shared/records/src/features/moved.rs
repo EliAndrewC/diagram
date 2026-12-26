@@ -20,8 +20,8 @@ use l7r_text::names::STANDALONE;
 // The map, relative to the repository root: outside every feature directory, so no feature's close removes it.
 pub const MAP: &str = "specs/task-map.tsv";
 
-// A task as a reader names it across features: its feature's number and its id (`("477", "T241")`), "" and the id of a standalone
-// one (`("", "S123")`).
+// A task as a reader names it across features: its feature's key and its id: `("477", "T241")`, and `("standalone", "S123")` of a
+// standalone one, whose key is [`STANDALONE`] here as for every reader. The map's file alone names it by its bare id.
 pub type Reference = (String, String);
 
 // One line of the map: a task moved from `from` to `to` on `date`.
@@ -33,10 +33,10 @@ pub struct Move {
 }
 
 // `477 T241` read as a reference: a feature number and a task id, one space between. A standalone task is its id alone, `S123`, its
-// feature "": a feature's open task may be moved to a standalone one.
+// key [`STANDALONE`]: a feature's open task may be moved to a standalone one.
 fn reference(text: &str) -> Option<Reference> {
     if super::lookup::is_standalone(text) {
-        return Some((String::new(), text.to_owned()));
+        return Some((STANDALONE.to_owned(), text.to_owned()));
     }
     let (feature, task) = text.split_once(' ')?;
     let digits = !feature.is_empty() && feature.bytes().all(|b| b.is_ascii_digit());
@@ -156,15 +156,12 @@ fn before(moves: &[Move], at: &Reference) -> Vec<Reference> {
 }
 
 // Every feature and id a commit may name task `task` of feature `number` by: what it has now, then each it had before `moves` brought it
-// there (`493 T34`, then `477 T622`). The map names a standalone task by its id alone, a commit and every other reader by [`STANDALONE`].
+// there (`493 T34`, then `477 T622`).
 #[must_use]
 pub fn ids(moves: &[Move], number: &str, task: &str) -> Vec<Reference> {
-    let before = before(moves, &mapped(number, task));
-    let spelled = before
-        .into_iter()
-        .map(|(f, t)| (l7r_text::names::key_for(&f, &t).to_owned(), t));
+    let before = before(moves, &keyed(number, task));
     std::iter::once((number.to_owned(), task.to_owned()))
-        .chain(spelled)
+        .chain(before)
         .collect()
 }
 
@@ -177,14 +174,13 @@ pub fn would_loop(moves: &[Move], from: &Reference, to: &Reference) -> bool {
 // Where task `task` of feature `feature` (its number, `477`) stands now, by the map under `root`: itself where it never moved.
 #[must_use]
 pub fn resolve(root: &Path, feature: &str, task: &str) -> Reference {
-    follow(&moves(root), &mapped(feature, task))
-        .unwrap_or_else(|| (feature.to_owned(), task.to_owned()))
+    let from = keyed(feature, task);
+    follow(&moves(root), &from).unwrap_or(from)
 }
 
-// Task `task` of the feature keyed `feature` as the map names it, a standalone one under "".
-fn mapped(feature: &str, task: &str) -> Reference {
+// Task `task` as a [`Reference`], where its caller gave `feature`: a standalone one's key is [`STANDALONE`] whatever was given.
+fn keyed(feature: &str, task: &str) -> Reference {
     let key = l7r_text::names::key_for(feature, task);
-    let key = if key == STANDALONE { "" } else { key };
     (key.to_owned(), task.to_owned())
 }
 
@@ -210,7 +206,7 @@ pub fn moved_to(root: &Path, feature: &str, task: &str) -> Option<Reference> {
 // [`moved_to`] by the map `moves` as given: one a rev holds (`tasks::TextsAt::moves`), not a tree's.
 #[must_use]
 pub fn moved_in(moves: &[Move], feature: &str, task: &str) -> Option<Reference> {
-    follow(moves, &mapped(number(feature)?, task))
+    follow(moves, &keyed(number(feature)?, task))
 }
 
 // The feature number a text naming feature `number` and a task stands under now: an arbiter trigger (`ask:477-T241-...`) or a plan
@@ -230,14 +226,14 @@ pub fn feature_in(root: &Path, number: &str, text: &str) -> String {
 
 // A hand-in ref's name `<feature>-<task>` (`l7r_lane_facts::ref_names::names`) read where its task stands now: `477-T5` as `489-T7` where the map
 // under `root` moved it, or as `standalone-S123` where it is now a standalone task: the form every
-// other hand-in ref of it has and every reader compares (`l7r_lane::lane_log::ref_name`), the map alone naming it `S123`. Any other name as
+// other hand-in ref of it has and every reader compares (`l7r_lane::lane_log::ref_name`). Any other name as
 // written.
 #[must_use]
 pub fn resolve_name(root: &Path, name: &str) -> String {
     match name.rsplit_once('-') {
         Some((f, t)) if number(f) == Some(f) && l7r_text::py_text::is_feature_task(t) => {
             let (f, t) = resolve(root, f, t);
-            format!("{}-{t}", l7r_text::names::key_for(&f, &t))
+            format!("{f}-{t}")
         }
         _ => name.to_owned(),
     }

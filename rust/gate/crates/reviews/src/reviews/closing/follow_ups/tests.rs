@@ -94,6 +94,10 @@ fn the_task_filed_holds_its_items_and_its_id_is_given_once() {
         next_standalone(&r, &r.join("specs/open/standalone-tasks")),
         "S9"
     );
+    // nor is one that went into a feature, whose id the task map alone holds
+    put(&r, "specs/task-map.tsv", "S11\t489 T7\t2026-12-25\n");
+    let home = r.join("specs/open/standalone-tasks");
+    assert_eq!(next_standalone(&r, &home), "S12");
     let one = Item {
         key: "k".to_owned(),
         said: "over\n two lines".to_owned(),

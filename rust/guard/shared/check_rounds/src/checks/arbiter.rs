@@ -145,12 +145,12 @@ pub fn lane_ask(trigger: &str) -> bool {
 }
 
 // The directory of the feature `number` that `trigger` names, read where the trigger's task stands now: the standalone tasks' home where it
-// is one of theirs or was moved there (the map gives it no feature), else the one directory with that number. No listing of the features
+// is one of theirs or was moved there, else the one directory with that number. No listing of the features
 // holds that home, so a search by number alone never finds it.
 #[must_use]
 pub fn feature_now(root: &Path, number: &str, trigger: &str) -> Option<PathBuf> {
     let number = l7r_records::features::moved::feature_in(root, number, trigger);
-    if number.is_empty() || lookup::is_home(&number) {
+    if lookup::is_home(&number) {
         return lookup::dir_named(root, l7r_text::names::STANDALONE);
     }
     let dirs = spec_dirs(root, &format!("{number}-"));

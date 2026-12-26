@@ -149,17 +149,22 @@ fn a_state_reader_s_pair_and_a_trigger_s_feature_resolve_through_the_map() {
     assert_eq!(feature_in(&root, "477", "ask:lane-254"), "477");
 }
 
-// A feature's open task can become a standalone one, so a line may move a task to its id alone.
+// A feature's open task can become a standalone one, so a line may move a task to its id alone. Catches a reader given no feature for it,
+// where every reader knows the standalone tasks by `standalone`.
 // Asserts FEATURE_TASK_CAP.old_reference_followed.
 #[test]
 fn a_task_moved_to_a_standalone_one_is_read_as_its_id() {
+    let alone = || r("standalone", "S118");
     let dir = TempDir::new("moved-standalone");
     std::fs::create_dir_all(dir.join("specs")).unwrap();
     std::fs::write(dir.join(MAP), "494 T12\tS118\t2026-12-20\n").unwrap();
-    assert_eq!(resolve(&dir, "494", "T12"), r("", "S118"));
+    assert_eq!(resolve(&dir, "494", "T12"), alone());
+    assert_eq!(resolve(&dir, "standalone", "S118"), alone());
+    assert_eq!(moved_to(&dir, "494-x", "T12"), Some(alone()));
+    assert_eq!(feature_in(&dir, "494", "ask:494-T12-hour"), "standalone");
     assert_eq!(resolve_name(&dir, "494-T12"), "standalone-S118");
     let args = |tasks| resolve_args(&dir, "494", tasks);
-    assert_eq!(args("T12"), Some((String::new(), "S118".to_owned())));
+    assert_eq!(args("T12"), Some(alone()));
     assert_eq!(
         args("T1,T12"),
         Some(("494".to_owned(), "T1,S118".to_owned()))

@@ -136,3 +136,21 @@ fn a_fix_no_open_task_cites_names_the_citation_missing() {
     };
     assert_eq!(uncited(hour, None), None);
 }
+
+// Catches a fix read as worked by no one where its task became a standalone one, whose home no list of the features holds.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held.
+#[test]
+fn a_fix_whose_task_became_a_standalone_one_is_worked_where_a_builder_holds_it() {
+    let dir = world();
+    let root = dir.path();
+    let alone = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&alone).unwrap();
+    let text = "---\nid: S7\ntitle: the fix\n---\n\ntext\n";
+    std::fs::write(alone.join("S7.md"), text).unwrap();
+    let map = root.join(l7r_records::features::moved::MAP);
+    std::fs::write(map, "495 T30\tS7\t2026-12-25\n").unwrap();
+    let pending = ("495".to_owned(), "T30".to_owned());
+    assert!(!worked(fix(root), root, Some(&pending)));
+    builder(root, "standalone", "S7");
+    assert!(worked(fix(root), root, Some(&pending)));
+}

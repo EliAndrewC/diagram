@@ -1,5 +1,7 @@
 // A task found by its reference: a line of its feature's lists, or a file of its own.
 
+use l7r_text::names::STANDALONE;
+
 use super::words::own_id;
 use super::{feature, no_word, one, word, At, Feature, Folder, Missed, Word};
 use crate::features::archive::{self, tasks_parts, INDEX};
@@ -51,20 +53,22 @@ impl Task {
 // [`Missed`]: no reference to a task, found nowhere (its feature too), found twice or more, or the revision unreadable.
 pub fn task(at: At, reference: &str) -> Result<Task, Missed<Task>> {
     match word(reference) {
-        Some(Word::Standalone(id)) => match moved_to(at, l7r_text::names::STANDALONE, &id) {
-            Some((feature, id)) if !feature.is_empty() => of_feature(at, &feature, &id),
-            Some((_, id)) => standalone(at, &id),
-            None => standalone(at, &id),
-        },
-        Some(Word::Task { feature: key, id }) => match moved_to(at, &key, &id) {
-            Some((feature, id)) if feature.is_empty() => standalone(at, &id),
-            Some((feature, id)) => of_feature(at, &feature, &id),
-            None => of_feature(at, &key, &id),
-        },
+        Some(Word::Standalone(id)) => stands(at, STANDALONE, &id),
+        Some(Word::Task { feature: key, id }) => stands(at, &key, &id),
         Some(Word::Feature { key, .. }) => Err(Missed::NotOne(format!(
             "{key} is a feature, not a task: F498.T06 or 498 T06 names a task of one"
         ))),
         None => Err(Missed::NotOne(no_word(reference))),
+    }
+}
+
+// Task `id` of the feature keyed `key`, where the map has it now.
+fn stands(at: At, key: &str, id: &str) -> Result<Task, Missed<Task>> {
+    let (key, id) = moved_to(at, key, id).unwrap_or_else(|| (key.to_owned(), id.to_owned()));
+    if key == STANDALONE {
+        standalone(at, &id)
+    } else {
+        of_feature(at, &key, &id)
     }
 }
 

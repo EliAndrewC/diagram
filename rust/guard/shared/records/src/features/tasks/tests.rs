@@ -480,7 +480,7 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
     let root = tmp.path().to_path_buf();
     git_at(&root, &["init", "-q", "-b", "main"]);
     put(&root, "specs/9-x/tasks.md", "- [x] T1 a\n- [ ] T2 b\n");
-    let moved = "8 T1\t9 T1\t2026-12-18\n8 T2\t9 T2\t2026-12-18\n";
+    let moved = "8 T1\t9 T1\t2026-12-18\n8 T2\t9 T2\t2026-12-18\nS5\t9 T1\t2026-12-25\n8 T4\tS6\t2026-12-25\n";
     put(&root, super::super::moved::MAP, moved);
     git_at(&root, &["add", "-A"]);
     let who = ["-c", "user.email=t@t", "-c", "user.name=t"];
@@ -496,4 +496,7 @@ fn every_task_is_ticked_only_where_each_box_or_its_successor_s_is() {
     // moved: read at its successor; left by the move, its feature's directory gone: closed; a feature the rev does not know: open
     assert!(ticked("8", &["T1"]) && !ticked("8", &["T2"]) && ticked("8", &["T3"]));
     assert!(!ticked("7", &["T1"]));
+    // a standalone task moved into a feature is read there, and one that is no file yet is open though others were moved out
+    assert!(ticked("standalone", &["S5"]) && !ticked("standalone", &["S7"]));
+    assert!(!ticked("8", &["T4"]));
 }

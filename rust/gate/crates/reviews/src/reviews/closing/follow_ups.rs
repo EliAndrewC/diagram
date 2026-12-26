@@ -149,7 +149,7 @@ pub fn filed(root: &Path, name: Option<&str>) -> Vec<String> {
     found
 }
 
-// The ids the task map records as moved out of the feature numbered `number`, "" for the standalone tasks.
+// The ids the task map records as moved out of the feature keyed `number`.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
 #[must_use]
 pub fn left(root: &Path, number: &str) -> Vec<String> {
@@ -166,7 +166,7 @@ pub fn left(root: &Path, number: &str) -> Vec<String> {
 #[must_use]
 pub fn next_standalone(root: &Path, d: &Path) -> String {
     let mut stand = filed(root, None);
-    stand.extend(left(root, ""));
+    stand.extend(left(root, l7r_text::names::STANDALONE));
     let top = stand
         .iter()
         .filter_map(|id| id[1..].parse::<u128>().ok())

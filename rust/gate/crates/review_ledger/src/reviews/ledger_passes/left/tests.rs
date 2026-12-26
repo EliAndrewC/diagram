@@ -723,3 +723,22 @@ fn a_pass_naming_a_moved_task_is_left_to_the_task_where_it_stands_now() {
         got.stderr
     );
 }
+
+// Catches a plan review of a task that became a standalone one owed by every landing: its directory is on no list of the features.
+#[test]
+fn a_pass_naming_a_task_now_standalone_is_left_to_it() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.own_tasks_only.
+    let log = [review(
+        "r1",
+        "MODE 4: PLAN REVIEW of one task's section - feature 300-old, task T9 (a decision",
+    )];
+    let (_d, env) = world("left-standalone", &log);
+    let task = "---\nid: S7\ntitle: x\n---\n\ntext\n";
+    put(&env.cwd, "specs/open/standalone-tasks/S7.md", task);
+    let map = "300 T9\tS7\t2026-12-25\n";
+    put(&env.cwd, l7r_records::features::moved::MAP, map);
+    let other = ["--refuse", "--landing", "449-x", "--tasks", "T5"];
+    let got = cli(&args(&[&L[..], &other].concat()), &env);
+    assert!(got.stdout.contains("standalone-tasks S7"), "{}", got.stdout);
+    assert_eq!(got.code, 0, "{}", got.stderr);
+}

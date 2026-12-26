@@ -15,11 +15,12 @@ use std::path::Path;
 
 use l7r_check_rounds::checks::arbiter::{cited, ruled_tasks, spec_dirs};
 use l7r_records::features::moved::resolve;
+use l7r_records::features::spec_dir::matching;
 use l7r_records::features::tasks::{id_key, line_id, open_text};
 
 use crate::pool_hold::run;
 
-// A task: its feature's number and its id.
+// A task: its feature's key and its id.
 pub type Named = (String, String);
 
 // A fix open in a feature: the tree whose files are read, the feature's number, its rulings' rows and the ruling's trigger.
@@ -40,7 +41,7 @@ impl Fix<'_> {
 
 // Feature `feature`'s open task lines in `root`'s tree, by [`id_key`].
 fn open_lines(root: &Path, feature: &str) -> BTreeMap<String, String> {
-    match spec_dirs(root, &format!("{feature}-")).as_slice() {
+    match matching(root, feature).as_slice() {
         [one] => lines_in(one),
         _ => BTreeMap::new(),
     }

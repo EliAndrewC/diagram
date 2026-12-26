@@ -24,6 +24,7 @@ use l7r_records::features::numbered::{self, Kind};
 use l7r_records::features::task_turned::{lists, turned, Listed};
 use l7r_records::features::tasks::{done_text, id_key, line_id};
 use l7r_records::features::{moved, review_record, shelf, state, task_file, task_view, work_type};
+use l7r_text::names::STANDALONE;
 use serde_json::{json, Value};
 
 use super::{block_sha, held, is_of, number, queue_entries, Settings, MAP};
@@ -572,7 +573,10 @@ fn alone(root: &Path, open: &[PathBuf], pools: Pools, report: &mut Report) -> Re
 fn counted(root: &Path, report: &mut Report) -> Result<(), String> {
     let map = moved::read(root)?;
     let mut files: BTreeMap<(String, String), usize> = BTreeMap::new();
-    let mut dirs = vec![(String::new(), root.join("specs/open/standalone-tasks"))];
+    let mut dirs = vec![(
+        STANDALONE.to_owned(),
+        root.join("specs/open/standalone-tasks"),
+    )];
     for home in lookup::features(At::Tree(root), Which::All)? {
         let closed = home.folder == Some(Folder::Closed);
         report.features[usize::from(closed)] += 1;
@@ -593,10 +597,10 @@ fn counted(root: &Path, report: &mut Report) -> Result<(), String> {
         }
     }
     for task in &report.before {
-        let (num, id) = task.split_once(' ').unwrap_or(("", task));
+        let (num, id) = task.split_once(' ').unwrap_or((STANDALONE, task));
         let old = (num.to_owned(), id.to_owned());
         let (f, id) = moved::follow(&map, &old).unwrap_or(old);
-        let own = !f.is_empty();
+        let own = f != STANDALONE;
         match files.get(&(f, id_key(&id))) {
             Some(1) => report.after[usize::from(own)] += 1,
             found => {

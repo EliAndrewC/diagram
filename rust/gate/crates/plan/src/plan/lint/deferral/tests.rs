@@ -399,3 +399,25 @@ fn a_deferral_to_a_standalone_task_and_from_one_is_read() {
     assert_eq!(state(&home, "498 T1"), Ok(true));
     assert!(state(&home, "497 T1").is_err());
 }
+
+// Catches a filed task called unfiled once it became a standalone one: its old id read as a task of no feature.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.deferral_formed.
+#[test]
+fn a_deferral_filed_as_a_task_now_standalone_is_read_from_its_file() {
+    let root = scratch("deferral-standalone");
+    let (own, alone) = (
+        root.join("specs/477-capped"),
+        root.join("specs/open/standalone-tasks"),
+    );
+    for d in [&own, &alone] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    std::fs::write(own.join("tasks.md"), "- [ ] T750 the close\n").unwrap();
+    let task = "---\nid: S7\ntitle: x\n---\n\ntext\n";
+    std::fs::write(alone.join("S7.md"), task).unwrap();
+    std::fs::write(root.join("specs/task-map.tsv"), "476 T9\tS7\t2026-12-25\n").unwrap();
+    let why = "- The pause leaks. Not fixed here: outside the files.";
+    let s = sec(&format!("{why} Filed as 476 T9; lands before T750."));
+    let got = words(&unformed(&s, &boxes(&own)));
+    assert!(got.is_empty(), "{got:?}");
+}

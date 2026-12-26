@@ -195,19 +195,15 @@ pub(super) struct Feature {
     named: Vec<String>,
 }
 
-// The features whose directory in the clone at `root` opens with `number-` and holds a tasks file. No other feature's tasks are
-// read.
+// The features keyed `number` in the clone at `root` that keep tasks, the standalone tasks' home for `standalone`. No other feature's
+// tasks are read.
 fn numbered(root: &Path, number: &str) -> Vec<Feature> {
-    let prefix = format!("{number}-");
-    l7r_records::features::feature_dirs(&root.join("specs"))
+    l7r_records::features::spec_dir::matching(root, number)
         .iter()
+        .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
         .filter_map(|d| {
             let name = d.file_name()?.to_string_lossy().into_owned();
-            if !name.starts_with(&prefix) {
-                return None;
-            }
             // a tasks.md too long for one file is read with its parts
-            std::fs::read_to_string(d.join("tasks.md")).ok()?;
             let text = l7r_records::features::tasks::open_text(d).ok()?;
             Some(Feature {
                 boxes: open_boxes(&text),

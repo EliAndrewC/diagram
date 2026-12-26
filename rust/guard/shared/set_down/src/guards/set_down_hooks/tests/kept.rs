@@ -120,3 +120,28 @@ fn a_builder_named_by_a_moved_task_is_read_where_the_task_stands_now() {
         &mut Reads::default()
     ));
 }
+
+// Catches a standalone builder's stall never seen: the standalone tasks' home is on no list of the features, whether the brief names the
+// task by its id or by the one it had in a feature.
+#[test]
+fn a_builder_of_a_standalone_task_is_read_in_the_standalone_tasks_home() {
+    use super::super::stalls::{in_progress, Reads};
+    let (_dir, c, _tr) = world("kept-standalone", "no");
+    let alone = c.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&alone).unwrap();
+    let text = "---\nid: S7\ntitle: x\n---\n\ntext\n";
+    std::fs::write(alone.join("S7.md"), text).unwrap();
+    std::fs::write(
+        c.join(l7r_records::features::moved::MAP),
+        "300 T9\tS7\t2026-12-25\n",
+    )
+    .unwrap();
+    let starts = super::common(&c).join("task-starts.jsonl");
+    let start =
+        "{\"feature\": \"standalone-tasks\", \"task\": \"S7\", \"utc\": \"2026-12-25T10:00:00Z\"}\n";
+    std::fs::write(starts, start).unwrap();
+    let is = |f: &str, t: &str| in_progress(&c, f, &[t.to_owned()], &mut Reads::default());
+    assert!(is("standalone", "S7"));
+    assert!(is("300", "T9"));
+    assert!(!is("standalone", "S8"));
+}

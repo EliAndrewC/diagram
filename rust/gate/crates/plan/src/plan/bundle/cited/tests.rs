@@ -419,3 +419,29 @@ fn a_standalone_task_s_decision_is_read_from_its_own_file() {
         assert_eq!(cited.matches(bare).count(), 2, "{cited}");
     }
 }
+
+// Catches a cited decision reported as not found where its task became a standalone one, its section in the task's own file.
+#[test]
+fn a_decision_cited_by_a_task_now_standalone_is_read_from_its_file() {
+    let root = repo();
+    let dir = root.join("specs/461-x");
+    let alone = root.join("specs/open/standalone-tasks");
+    for d in [&dir, &alone] {
+        std::fs::create_dir_all(d).unwrap();
+    }
+    std::fs::write(dir.join("plan.md"), "# Plan\n").unwrap();
+    std::fs::write(dir.join("spec.md"), "## Requirements\n").unwrap();
+    std::fs::write(dir.join("request.md"), "> words\n").unwrap();
+    let task = "---\nid: S7\ntitle: x\n---\n\n### S7 (moved)\n\n- **D3. Moved here.** x\n\n- **Decisions**:\n\n1. **MOVED ONE.** y\n";
+    std::fs::write(alone.join("S7.md"), task).unwrap();
+    let map = root.join(l7r_records::features::moved::MAP);
+    std::fs::write(map, "300 T9\tS7\t2026-12-25\n").unwrap();
+    let body = "### T61 (x)\n\n2. **The constraints.** 300 T9's D3; 300 T9's Decision 1.\n";
+    let sections = under(&[("### T61 (x)", body)]);
+    let out = scratch("out-alone");
+    let m = build(&dir, &out, "T61", &sections, &[], "h").unwrap();
+    let cited = read(m.parent().unwrap(), "spec-cited.md");
+    assert!(cited.contains("- **D3. Moved here.**"), "{cited}");
+    assert!(cited.contains("<!-- S7, Decision 1 -->"), "{cited}");
+    assert!(!cited.contains("NOT FOUND"), "{cited}");
+}

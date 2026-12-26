@@ -50,25 +50,24 @@ pub fn open(root: &Path, (number, task): (&str, &str), named: &str) -> Result<St
         let words = if home == number { &near[..] } else { &far[..] };
         out.extend(lines(d, home, |_, line| finds(line, words))?);
     }
-    if let Some(d) = directory(root, "") {
-        out.extend(lines(&d, "", |_, line| finds(line, &far))?);
+    if let Some(d) = directory(root, STANDALONE) {
+        out.extend(lines(&d, STANDALONE, |_, line| finds(line, &far))?);
     }
     Ok(out.into_iter().collect())
 }
 
-// The feature ("" for a standalone task) and id `name` names, where the task stands now; none where it names no task.
+// The feature's key and the id `name` names, where the task stands now; none where it names no task.
 fn reference(root: &Path, number: &str, name: &str) -> Option<moved::Reference> {
     let whole = format!("{number} {name}");
     match word(name).or_else(|| word(&whole))? {
         Word::Task { feature, id } => Some(moved::resolve(root, &feature, &id)),
-        Word::Standalone(id) => Some((String::new(), id)),
+        Word::Standalone(id) => Some((STANDALONE.to_owned(), id)),
         Word::Feature { .. } => None,
     }
 }
 
-// The directory of the feature `home`, or of the standalone tasks for "".
+// The directory of the feature keyed `home`.
 fn directory(root: &Path, home: &str) -> Option<PathBuf> {
-    let home = if home.is_empty() { STANDALONE } else { home };
     let found = feature(At::Tree(root), home).ok()?;
     Some(root.join(found.path))
 }
@@ -78,9 +77,13 @@ fn lines(d: &Path, home: &str, wanted: impl Fn(&str, &str) -> bool) -> Result<Ve
     let text = open_text(d)?;
     let open = text.lines().filter(|l| l.starts_with("- [ ] "));
     let taken = open.filter(|l| !l.contains(OPEN) && line_id(l).is_some_and(|id| wanted(id, l)));
-    let gap = if home.is_empty() { "" } else { " " };
+    // a standalone task goes by its id alone
+    let home = match home {
+        STANDALONE => String::new(),
+        _ => format!("{home} "),
+    };
     Ok(taken
-        .map(|l| format!("{home}{gap}{}\n", &l["- [ ] ".len()..]))
+        .map(|l| format!("{home}{}\n", &l["- [ ] ".len()..]))
         .collect())
 }
 

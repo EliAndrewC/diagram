@@ -42,7 +42,7 @@ fn absent(root: &Path, d: &Path, task: &str) -> String {
     let from = number(d);
     let name = said(&from, task);
     if let Some((f, t)) = moved::moved_to(root, &from, task) {
-        let now = said(key_for(&f, &t), &t);
+        let now = said(&f, &t);
         return format!("{name} was moved already: it is {now} ({})", super::MAP);
     }
     match task_view::file_of(d, task) {

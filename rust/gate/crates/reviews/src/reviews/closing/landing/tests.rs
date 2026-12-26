@@ -175,7 +175,7 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     put(
         &root,
         l7r_records::features::moved::MAP,
-        "300 T241\t489 T7\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n",
+        "300 T241\t489 T7\t2026-12-17\n301 T1\t777 T1\t2026-12-17\n300 T9\tS7\t2026-12-25\n",
     );
     let at = |task: &str| task_of(&json!({"task": task}), &root);
     assert_eq!(
@@ -185,6 +185,11 @@ fn a_row_naming_a_moved_task_is_read_as_its_new_reference() {
     assert_eq!(
         at("300-lane T241"),
         Some(("489-next".to_owned(), "T7".to_owned()))
+    );
+    // moved to a standalone task: read in the standalone tasks' home, which no list of the features holds
+    assert_eq!(
+        at("300 T9"),
+        Some(("standalone-tasks".to_owned(), "S7".to_owned()))
     );
     assert_eq!(at("300 T5"), None);
     // moved to a number no directory holds: read as no task, not guessed

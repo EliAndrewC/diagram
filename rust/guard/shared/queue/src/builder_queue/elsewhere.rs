@@ -12,7 +12,6 @@ use std::path::Path;
 use super::{facts, Entry, Facts};
 use l7r_lane::queue_line::qualified;
 use l7r_text::builder_pool::Tree;
-use l7r_text::names::key_for;
 
 // Another feature as a wait reads it: its facts, and how many of each task's entries are ended ([`super::through`]).
 type Other = (Facts, BTreeMap<String, usize>);
@@ -35,8 +34,8 @@ pub(super) fn resolved(clone: &Path, key: &str, entries: Vec<Entry>) -> Vec<Entr
             for w in std::mem::take(&mut e.waits) {
                 let w = match qualified(&w) {
                     Some((f, t)) => match l7r_records::features::moved::resolve(clone, f, t) {
-                        (f, t) if key_for(&f, &t) == key => t,
-                        (f, t) => format!("{}:{t}", key_for(&f, &t)),
+                        (f, t) if f == key => t,
+                        (f, t) => format!("{f}:{t}"),
                     },
                     None => w,
                 };

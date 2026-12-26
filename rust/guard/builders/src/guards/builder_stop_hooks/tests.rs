@@ -883,3 +883,25 @@ fn the_brief_s_feature_is_found_in_either_layout() {
     put(&d.join("specs/451-empty/tasks.md"), "- [ ] T1 a\n");
     assert_eq!(super::spec_dir(d.path(), "451"), None);
 }
+
+// Catches a builder let go unheld where its task became a standalone one: read under no feature, it had no directory.
+// Asserts BUILDER_STOPS_READY_TO_LAND.not_ready_held.
+#[test]
+fn a_builder_briefed_by_a_task_now_standalone_is_held_on_it() {
+    let w = World::new("moved-standalone");
+    let map = w.tree.join(l7r_records::features::moved::MAP);
+    put(&map, "300 T9\tS7\t2026-12-25\n");
+    let task = "---\nid: S7\ntitle: the stop\n---\n\ntext\n";
+    put(&w.tree.join("specs/open/standalone-tasks/S7.md"), task);
+    put(
+        &w.common.join("task-starts.jsonl"),
+        "{\"feature\": \"standalone-tasks\", \"task\": \"S7\"}\n",
+    );
+    w.meta(1, "300 T9: the stop");
+    let asked = |_: &Path, args: &[&str]| {
+        assert_eq!(args[3..], ["standalone", "S7"]);
+        (1, NOT_DECIDED.to_owned())
+    };
+    let said = judge(&w.input("done"), &w.tree, None, &asked);
+    assert!(matches!(&said, Said::Held(..)), "{said:?}");
+}

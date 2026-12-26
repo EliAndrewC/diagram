@@ -77,7 +77,7 @@ pub fn task_of(row: &Value, root: &Path) -> Option<Ticked> {
     let (feature, id) = named.split_once(' ')?;
     // a task moved to another feature is read where it stands now
     if let Some((f, t)) = l7r_records::features::moved::moved_to(root, feature, id) {
-        return match spec_dirs(root, &format!("{f}-")).as_slice() {
+        return match l7r_records::features::spec_dir::matching(root, &f).as_slice() {
             [one] => Some((name(one), t)),
             _ => None,
         };

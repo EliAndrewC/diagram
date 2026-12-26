@@ -207,10 +207,7 @@ pub fn subject_tasks(subject: &str) -> Vec<(String, String)> {
 
 // The feature and task `f` `t` stands under now, by the task map.
 pub(super) fn now(clone: &Path, f: &str, t: &str) -> (String, String) {
-    // the map names a standalone task by its id alone
-    let f = if f == STANDALONE { "" } else { f };
-    let (f, t) = l7r_records::features::moved::resolve(clone, f, t);
-    (l7r_text::names::key_for(&f, &t).to_owned(), t)
+    l7r_records::features::moved::resolve(clone, f, t)
 }
 
 // The first task `line` names (other than `id` of `key`) whose done commit `staging` holds and `develop` lacks: by its done ref

@@ -76,7 +76,7 @@ pub(super) fn moved(repo: &Path, feature: String, task: String) -> (String, Stri
     let Some((number, id)) = l7r_records::features::moved::moved_to(repo, &feature, &task) else {
         return (feature, task);
     };
-    match l7r_check_rounds::checks::arbiter::spec_dirs(repo, &format!("{number}-")).as_slice() {
+    match l7r_records::features::spec_dir::matching(repo, &number).as_slice() {
         [one] => (super::super::gm_review::name(one), id),
         _ => (feature, task),
     }
