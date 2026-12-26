@@ -95,6 +95,9 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c2.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c2.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -484,6 +487,14 @@
     {
       "file": "docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/CLAUDE.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c2.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c2.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",

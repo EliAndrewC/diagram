@@ -28,3 +28,7 @@ more than 1 in 5 of its blocks (GUESS).
 figures, `UNJUDGED`, `FAILED` and `ASKED`, are printed by `make process-looks COUNT=1` and stand with their lines as the `looks` trigger of
 `DECISION_REMEASURED_AT_TRIGGER` (`docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json`). `FAULTS 0` once 20 changes have been asked about would
 mean taking the day's question out (GUESS).
+
+The trial before anything is refused (529 T04, 2026-12-26): five past repeats and two first attempts told apart, and six false answers of six blocked,
+in three rounds that changed the page twice (`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/results.md`). It was one run a case, so
+the first twenty process changes stay the test of it.

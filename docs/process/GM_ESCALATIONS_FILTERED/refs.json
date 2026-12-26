@@ -375,6 +375,10 @@
     "docs/process/MAPS_FOLLOW_RESEARCH_UNASKED/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c3.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RESEARCH_BEFORE_GUESS/history.md",
     "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -877,6 +881,22 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
+      "rule": "GM_ESCALATIONS_FILTERED.question_filtered"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c1.md",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r2-c3.md",
+      "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c4.md",
+      "rule": "GM_ESCALATIONS_FILTERED.one_off_owed"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",

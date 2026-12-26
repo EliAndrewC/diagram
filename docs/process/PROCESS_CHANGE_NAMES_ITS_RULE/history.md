@@ -91,3 +91,20 @@
   `judged_without_a_plan_review`.
 - **Reopens**: a hand fix on `develop` for over a day with no verdict (`make process-looks COUNT=1`, UNJUDGED), or a list that is mostly tools'
   commits.
+
+## The questions and the reviewer tried on past changes (2026-12-26, 529 T04)
+
+- **Weighed**: a further attempt after 529 T02, not enough because the rule was too loose: its `Reopens` case came true, a first attempt
+  called a repeat, and the cause that S1509 left standing was not brought out.
+- **Weighed**: an entry whose `Reopens` case came true makes a further attempt always, or only where the trouble is the one that entry set out to
+  mend.
+- **Taken**: only there, in `block_asked` and the reviewer's criterion alike. The two disagreed: a pause that outlived its cap was called a repeat of
+  the task that made the pause for another trouble.
+- **Weighed**: work that puts back what an earlier entry took out, for a new trouble that the entry brought.
+- **Rejected**: a first attempt, as the narrower words made it: lint put back into the builders (464 T123) then passed for one.
+- **Taken**: always a further attempt.
+- **Taken**: the cause under the attempts, asked once there are two: S1509's answers named each attempt's own reason, and that the needless wake was
+  left standing only in passing.
+- **Measurements**:
+  - `2026-12-26T18-18-32Z`: five repeats and two first attempts, all told apart in the last round; six false answers, all blocked.
+- **Reopens**: a repeat that the page's words call a first attempt, or a first one they call a repeat, found by the reviewer or after landing.

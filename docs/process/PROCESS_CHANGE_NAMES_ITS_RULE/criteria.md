@@ -8,7 +8,9 @@ rule`.
   must be the one its figures judge.
 - **`Attempts`**: an earlier attempt at the same trouble, one you found or one `open-last.md` prints, that the answers leave out or call no
   attempt. Same trouble means that what was complained of is the same, whatever the means: a second hook against needless wakes is a further
-  attempt though the first was a checklist. An entry that shares only the decision or the task is none.
+  attempt though the first was a checklist. Work that puts back what an entry took
+  out, or takes out what one put in, is a further attempt at that entry's trouble, whatever it is wanted for now. An entry that shares only the
+  decision or the task is none, nor is one whose work brought this trouble with it or left it aside and said so.
 - **`Reasons`**: a reason given for why an earlier attempt was not enough that its history entry contradicts, or a work that brings nothing
   against the reason it gives. "Not recorded" is an answer where the entry does not say.
 - **`No rule`**: "no rule" given for a process change: any change to how our process behaves or what it asks (a rule, hook, check, tool, lane

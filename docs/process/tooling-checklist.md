@@ -64,8 +64,13 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 
 - **SETTLED BY**: `make rule-history RULE=<IDENT>.<rule> FILES="<the files the work touches>"`: the entries under TO READ FIRST opened, and each
   that tried to mend the same trouble named by its task or date. None is an answer, with the command that showed it.
-- **DEEPER WHEN**: an entry's `Reopens` case has come true, which makes this a further attempt; or someone has complained of this trouble before
-  and the command shows no attempt. Then search the histories (`docs/process/*/history*`) in the words of the complaint. An attempt still being built,
+- The same trouble means that what is complained of now is what the earlier work set out to mend, whatever its means. A trouble that the earlier
+  work brought with it, or left aside and said so, is a new one: a first attempt, with that entry named beside it, even where its `Reopens`
+  line foresaw it.
+- Work that puts back what an earlier entry took out, or takes out what one put in, is always a further attempt at that entry's trouble, whatever
+  it is wanted for now: that trouble comes back with it.
+- **DEEPER WHEN**: an entry on the same trouble has had its `Reopens` case come true, which makes this a further attempt; or someone has
+  complained of this trouble before and the command shows no attempt. Then search the histories (`docs/process/*/history*`) in the words of the complaint. An attempt still being built,
   or landed less than an hour ago, is named with why this work does not wait for it.
 
 ## 3. Why was each earlier attempt not enough, and what in this work mends that?
@@ -73,6 +78,9 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 - **SETTLED BY**: for the latest attempt, and each earlier one whose reason differs, one reason in these words, with what shows it: a plain bug;
   the rule was too loose; nothing enforced the rule; the wrong checklist was used; a question was missing; a reviewer did not see it; or
   `other: ` with your own. Beside each, what this work brings against it, from the table in `docs/process/tooling-checklist.md`. A first attempt says so.
+- After two attempts or more, also **the cause under them all**, in one sentence opening "The cause:": what gives rise to the trouble, never how
+  it shows. Say whether this work takes that cause away or leaves it standing. Work that changes only how it shows leaves it standing, and then
+  the cause is mended first, here or in an open task named.
 - **DEEPER WHEN**: the history does not say why it fell short. Then write "not recorded" and what the code or the logs show. Only an open task
   that mends the whole reason, and was open before this work and not filed by it, may stand in place of mending it here: name it.
 

@@ -127,6 +127,9 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/SHELL_COMMAND_CHECKED_FIRST.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/results.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/audits/citation-trials/524-T58.md",
     "docs/process/audits/history-search-bound.md",
     "docs/process/claims-index.json",
@@ -279,6 +282,18 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.executing_backtick"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.parse"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/results.md",
+      "rule": "SHELL_COMMAND_CHECKED_FIRST.heredoc_prompt"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "SHELL_COMMAND_CHECKED_FIRST.coauthor_address"

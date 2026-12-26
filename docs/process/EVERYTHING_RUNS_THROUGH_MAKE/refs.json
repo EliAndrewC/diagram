@@ -103,6 +103,8 @@
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/why.md",
     "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/why.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",
@@ -286,6 +288,10 @@
     {
       "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/why.md",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.cargo_refused"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/answers/529-t04-r3-c6.md",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/history.md",

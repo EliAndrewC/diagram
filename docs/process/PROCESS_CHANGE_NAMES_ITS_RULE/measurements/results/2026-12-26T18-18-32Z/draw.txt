@@ -1,0 +1,14 @@
+Written before the draw. Seed: the text "529-T04" repeated, as shuf's random source.
+Population: the `## ` headings of docs/process/*/history*.md and docs/process/*/history/*.md at 22bd28b6b8 that hold a date from
+2026-12-08 to 2026-12-24 (later than the decision directories, earlier than feature 529) and a task id.
+Order: `LC_ALL=C sort`, then `shuf --random-source=<(yes 529-T04)`.
+Fifth repeat: the first drawn that is a process change with an earlier attempt at the same trouble in the histories before it.
+First attempts: the first two drawn that are process changes with no such attempt, by `make rule-history` and a search of the histories in the words of the trouble.
+Not taken: an entry that only converts, splits or re-words, and one whose commit cannot be told.
+
+The draw, read in order (/tmp/529-t04-draw.txt), decided before any agent was started:
+1 502 T57, 2 522 T72, 4 523 T56, 5 500 T95: conversion or wording - not taken. 3 483 T55: the review owed at a new tier, earlier rows of 464 T09 stand: not clean.
+6 497 T83: FIRST ATTEMPT 1 (no entry and no commit before it on a prompt that nobody answers). 7 477 T577/T591: THE FIFTH REPEAT (477 T41/T44, T355, T433 before it).
+8 497 T84 repeat; 9 497 T03 near 464 T117, not clean; 10, 11 no change; 12 498 T10 stopgap; 13 489 T02 after 470 T153, repeat; 14 483 T30 widens 483 T16; 15 477 T397 repeat; 16 501 T09 repeat;
+17 522 T22 conversion; 18 the list of types, no trouble; 19 501 T12: memory was tried in 470 T25 and 461 T257, not clean; 20 485 T130, 21 485 T10, 22 522 T75 conversion; 23 500 T70 after 8da94f7ad4, 442 T01, 494 T45, repeat;
+24 477 T401: FIRST ATTEMPT 2 (468 T140 made the pause; nothing before it on a pause that outlives its cap).
