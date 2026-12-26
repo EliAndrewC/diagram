@@ -43,5 +43,12 @@ move of `staging` in `specs/` alone, outside the features the work touches, cost
 
 A STOP WHOSE BUILDER HAS ENDED IS NOT RUN AGAIN BY THE LANE, left for more data (501 T81, 2026-12-24). With T91 live one hand-in of 24 that
 lost four swaps in a row had no builder left to run it again, and reached `staging` some 4 hours on; after 516 T01 none was seen
-(`docs/records/measurements/2026-12-23/501-t81-lost-swap-stops/results.md`). 519 T41 counts again over two days of 516 T01's hand-in and
-builds the second run only if such stops still happen.
+(`docs/records/measurements/2026-12-23/501-t81-lost-swap-stops/results.md`). 519 T41 (now S1281) was to count again.
+
+COUNTED AGAIN, AND THE SECOND RUN IS NOT BUILT (S1281, 2026-12-26). In the two days from 516 T01, with 770 swaps won, three hand-ins
+stopped on the bound, which is this entry's falsifier. Each was run again by its own builder and won 4 to 10 minutes later; none was left
+without one, so a second run by the lane would have had nothing to do
+(`docs/records/measurements/2026-12-26/s1281-lost-swap-stops/results.md`). All three came while a carry took a median 51 s from its settle
+to its tick (a longer span than the carry step alone); from 2026-12-25T06:45Z to 12-26T07:00Z that took 21 s and nothing stopped, so the
+bound stays 10. What would reopen it: one stop whose builder has ended, shown by `stops.sh <from> <to>` beside that file as a stop with no
+win after it.
