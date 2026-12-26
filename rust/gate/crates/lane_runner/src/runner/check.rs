@@ -217,15 +217,21 @@ fn start_by(
 
 // PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command
 // The tier's stop: the runner is asked to end after its snapshot in flight and waited for `wait_s`. With `now` its process group is
-// ended at once and its `stop` line written here. With no runner it says so. Exit 0, or 1 where the request could not be written.
+// ended at once and its `stop` line written here. With no runner it says so, and a lock held with no live
+// holder named is said to be held. Exit 0, or 1 where the request could not be written.
 #[must_use]
 pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
+    stop_within(common, now, wait_s, super::settle::SETTLE_S)
+}
+
+// [`stop`] with the wait for a runner that has not yet written its pid, `settle_s`, handed in.
+fn stop_within(common: &Path, now: bool, wait_s: f64, settle_s: f64) -> Reply {
     let lock = lock_path(common);
-    let Some(pid) = super::settle::settled_holder_at(&lock, super::settle::SETTLE_S) else {
-        return reply(
-            "lane: no correctness tier's runner\n".to_owned(),
-            String::new(),
-            0,
+    let Some(pid) = super::settle::settled_holder_at(&lock, settle_s) else {
+        return super::settle::no_holder(
+            &lock,
+            "the correctness tier's lock",
+            "no correctness tier's runner",
         );
     };
     if now {

@@ -30,6 +30,10 @@
       "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.stopped_by_command"
     },
     {
+      "file": "rust/gate/crates/lane_runner/src/runner/settle.rs",
+      "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.outcome_said_last"
+    },
+    {
       "file": "rust/gate/crates/lane_runner/src/runner/term.rs",
       "citation": "// PROCESS: LANE_STOPPED_BY_COMMAND.term_ends_group"
     },
@@ -84,11 +88,13 @@
     "docs/records/measurements/2026-12-19/citation-trials/BUILDER_TREES_FROM_POOL.md",
     "docs/records/measurements/2026-12-24/citation-trials/LANE_STOPPED_BY_COMMAND.md",
     "docs/records/review-ledger/2026-12-108.md",
+    "rust/gate/crates/lane/src/flow/tests/unnamed_stop.rs",
     "rust/gate/crates/lane/src/lane/stop.rs",
     "rust/gate/crates/lane/src/lane/stop/tests.rs",
     "rust/gate/crates/lane_runner/src/runner.rs",
     "rust/gate/crates/lane_runner/src/runner/check.rs",
     "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+    "rust/gate/crates/lane_runner/src/runner/settle.rs",
     "rust/gate/crates/lane_runner/src/runner/term.rs",
     "rust/gate/crates/lane_runner/src/runner/term/tests.rs",
     "rust/gate/crates/lane_runner/src/runner/tests.rs",
@@ -98,6 +104,10 @@
     "tests/hooks/test-builder-pool-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
+      "name": "S1665"
+    },
     {
       "file": "docs/process/LANE_STOPPED_BY_COMMAND/history.md",
       "name": "464 T58"
@@ -201,6 +211,10 @@
       "rule": "LANE_STOPPED_BY_COMMAND.tier_named"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/unnamed_stop.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.outcome_said_last"
+    },
+    {
       "file": "rust/gate/crates/lane/src/lane/stop.rs",
       "rule": "LANE_STOPPED_BY_COMMAND.outcome_said_last"
     },
@@ -234,7 +248,15 @@
     },
     {
       "file": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.outcome_said_last"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
       "rule": "LANE_STOPPED_BY_COMMAND.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/lane_runner/src/runner/settle.rs",
+      "rule": "LANE_STOPPED_BY_COMMAND.outcome_said_last"
     },
     {
       "file": "rust/gate/crates/lane_runner/src/runner/term.rs",

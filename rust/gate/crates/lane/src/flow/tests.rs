@@ -85,6 +85,7 @@ mod stopped;
 mod stray;
 mod tick;
 mod tick_lookup;
+mod unnamed_stop;
 mod waits;
 mod watched;
 mod withdrawn;

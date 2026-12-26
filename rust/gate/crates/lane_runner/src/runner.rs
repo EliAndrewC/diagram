@@ -483,17 +483,13 @@ pub fn stop(common: &Path, now: bool, wait_s: f64) -> Reply {
 
 // [`stop`] with the wait for a runner that has not yet written its pid, `settle_s`, handed in.
 fn stop_within(common: &Path, now: bool, wait_s: f64, settle_s: f64) -> Reply {
-    let Some(pid) = settle::settled_holder_at(&lock_path(common), settle_s) else {
-        let said = if held(common) {
-            "lane: the lock is held, but the lock file names no live holder of it (a runner taking it, not yet written) - nothing signalled; run make lane-stop again\n"
-        } else {
-            "lane: no runner\n"
-        };
-        return reply(said.to_owned(), String::new(), 0);
+    let lock = lock_path(common);
+    let Some(pid) = settle::settled_holder_at(&lock, settle_s) else {
+        return settle::no_holder(&lock, "the lock", "no runner");
     };
     if now {
         supervise::end(common, crate::supervised::Which::Lane); // its supervisor first, so that it restarts nothing
-        end_now(pid, &lock_path(common), wait_s);
+        end_now(pid, &lock, wait_s);
         let fields = json!({"pid": pid, "why": "make lane-stop NOW=1"});
         let wrote = log::append(
             common,

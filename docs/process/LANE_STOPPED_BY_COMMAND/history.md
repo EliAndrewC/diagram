@@ -1,3 +1,11 @@
+## 2026-12-26: a held lock with no live holder named is said to be held (S1665)
+
+- **Weighed**: `outcome_said_last`: the closing line already said that the lock was held, but the line promotion's runner's own stop prints
+  above it said there was no runner. Either that line takes the wording of validation's stop, or a stop that ends nothing also exits 1.
+- **Taken**: one wording for both runners' stops, exit 0 as before.
+- **Rejected**: exit 1: a stop has always exited 0 where it found nothing to end, and the line names the command to run again.
+- **Reopens**: a session or a tool took the exit 0 of such a stop for a runner ended.
+
 ## 2026-12-24: the guard reads a kill's options as the program does (523 T92)
 
 - **Weighed**: how the code is brought to `kill_refused` and `gate_pattern`, whose text

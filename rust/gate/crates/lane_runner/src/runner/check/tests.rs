@@ -11,7 +11,8 @@ use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{
-    argv, holder, lock_path, ready, snapshot_ref, start, stop, stop_path, work, work_cli, Run,
+    argv, holder, lock_path, ready, snapshot_ref, start, stop, stop_path, stop_within, work,
+    work_cli, Run,
 };
 use crate::runner::stand_in::{holding, on_clock};
 use crate::tier::{lines, TIER};
@@ -219,6 +220,28 @@ fn a_stop_while_the_runner_writes_its_pid_waits_for_it() {
     drop(runner);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     assert!(said.stderr.contains("check-stop-request"));
+}
+
+// A lock still held once the wait for the pid is over is a runner left alive: the stop says so, signals nothing and writes no
+// `stop` line. It would catch the stop saying that there is no runner. With the lock let go there is none, and it says that.
+// Asserts LANE_STOPPED_BY_COMMAND.outcome_said_last.
+#[test]
+fn a_stop_past_the_wait_says_the_lock_is_held_and_not_that_there_is_no_runner() {
+    let w = world("check-runner-stop-unnamed", true);
+    let lock = lock_path(&w.common);
+    std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
+    let runner = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
+    for now in [true, false] {
+        let said = stop_within(&w.common, now, 0.0, 0.0);
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+        assert_eq!(said.stdout, "lane: the correctness tier's lock is held, but the lock file names no live holder of it (a runner taking it, not yet written) - nothing signaled; run make lane-stop again\n");
+    }
+    assert!(!stop_path(&w.common).exists());
+    assert!(crate::log::read(&w.common).to_vec().is_empty());
+    // Let go by name: a child another test forks holds a copy of the lock until it execs.
+    l7r_os::tool::flock_released(&runner);
+    let gone = stop_within(&w.common, true, 0.0, 0.0);
+    assert_eq!(gone.stdout, "lane: no correctness tier's runner\n");
 }
 
 // The loop driven on a clock of its own, its steps answered from `steps` in turn and then with false.
