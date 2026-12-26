@@ -125,16 +125,24 @@ another step, at another time, or under another name.
 - **It would have caught**: the second and the third, which were measured and not taken up.
 - **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet.
 
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted -->
+
 ## 8. Did the whole get faster?
 
-- **SETTLED BY**: the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work
-  and how much else was running. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
+- **SETTLED BY**: one of two. **A small change is counted, not timed**: under ten lines of code (the larger of those added and those
+  taken out; tests, comments and blank lines apart), where a count on the old code and the new, by its own test or a counter, shows whole
+  pieces of work gone (programs started, files read, listings, builds) and question 6 found nothing that does more. Give the two counts and
+  write `not timed`: no old program is built or run against the new, and what question 5 expected stays a guess. **Any other change is
+  timed**: the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work and how much
+  else was running. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
 - **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less than half
   of what was expected came (GUESS). Then find what the time went to. If that cannot be found, say the gain was not shown. A timing
-  is evidence and never refuses a landing.
+  is evidence and never refuses a landing. A small change is timed after all where no count falls, as when the same work is run side by
+  side, where the count is of calls inside one program, or where someone is to be told the seconds it saved.
 - **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part, and the fixes were to
-  the re-run.
-- **It would have caught**: the first of those fixes, and so the choice of the next.
+  the re-run. And a change of nine lines (S1728) was done in about 25 minutes, its test having counted 12 listings and 12 reads fall to 1
+  and 6. It then took an hour more to build and run the whole program old and new, which changed nothing (S1831).
+- **It would have caught**: the first of those fixes, and so the choice of the next; and the hour.
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question.
 
@@ -159,6 +167,7 @@ another step, at another time, or under another name.
 - **SETTLED BY**: before, the time, the memory and the processor time it should take, each with its arithmetic, from what the task must
   read, keep and print, and never from the old figure. After, for each, `<n> times above` (what it takes now, divided by what it should),
   and what accounts for the rest. A rest nobody can explain is written `not accounted for`.
+  A small change counted and not timed (question 8) gives both from its count: the pieces done now, divided by those needed.
 - **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. Then it is not finished. Go on, or hand it in as a
   part and write `goes on in <id>`, the task that takes the rest, filed before the hand-in. The hand-in refuses it with neither.
 - **What happened**: a check whose git command takes 0.012 seconds was to come under 2 (RN-258). And a report's memory was to come

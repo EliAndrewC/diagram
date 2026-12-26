@@ -45,3 +45,16 @@
 - **Rejected**: the Measurement type owed by every tool that reads logs: nine more questions for one. Their own lists ask it in a sentence.
 - **Rejected**: the same refusal for a measurement: work measured far above its floor is a finding, not a fault of the measuring.
 - **Reopens**: over the two weeks after, speed-ups handed in without the arithmetic, or one reopened for the same slowness.
+
+## A pair of runs, or the count alone, for a small change (2026-12-25, S1837)
+
+- **Weighed**: whether every speed-up owes a run of the old program against the new, or a small one may rest on its count. Three speed-ups under
+  ten code lines were handed in from 2026-12-24T05Z to 12-26T03:46Z, and all three made the runs: S1728, S1606 and S1650.
+- **Taken**: `small_change_counted`: S1728's runs took about an hour of its 86 minutes and changed nothing
+  (`docs/records/measurements/2026-12-25/s1831-small-change/results.md`). S1606's, by turns, showed no gain past the old way's own spread.
+- **Taken**: counts of the whole program are spared with its times: S1728's hour went to counting git's starts in both programs.
+- **Rejected**: no timing for any small change: S1650 ran the same work side by side, so only its times, 24 s to 5 s, could show the gain.
+- **Rejected**: the look before the change dropped too: S1606's found that one rustfmt a file was the larger part, which became S1650.
+- **Rejected**: the count for a change of any size: a larger one may add work that its own count does not see.
+- **Rejected**: a refusal in the tooling: nothing refuses a timing made or left out, and a check would cost each small change another answer.
+- **Reopens**: a change so spared whose step is filed again as slow, or found to do more of something its count left out.

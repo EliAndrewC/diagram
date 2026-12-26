@@ -26,7 +26,9 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
 - **Time is evidence, read with judgment.** Compare under similar conditions where it is convenient - before and after
   alternated, best of a few, the spread shown - and read the totality of what was done. Time falling with
   calls confirms the work. Calls falling while time does not, across several comparisons, is a finding: it changes what you
-  try next. It is never a failed check, and a single run proves nothing either way.
+  try next. It is never a failed check, and a single run proves nothing either way. A change under ten lines of code whose count shows
+  whole pieces of work gone owes no such comparison (`TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted`; question 8 of
+  [speed-ups.md](question-lists/speed-ups.md)).
 - **The GM's words**: better timings are the goal of every performance ticket and never a gate (2026-10-27, `F435/request.md`,
   "Feature 435 - the GM's request, verbatim"); timings are still recorded, and the call counts are what is gated (2026-10-26,
   `F427/request.md`, "4. Decisions on the session's suggestions (2026-10-26)"); no perf review at a landing on main, a slowdown

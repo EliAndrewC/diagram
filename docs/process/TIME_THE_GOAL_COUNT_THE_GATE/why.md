@@ -22,6 +22,10 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `F435/req
   own, no load of the machine can turn it red, and any figure lands once the next task is named. A measurement is asked and not refused: it
   may have nothing to mend.
 - **`timing_two_sided`: a time from last week was taken on another load**, so only a pair says what the change did.
+- **`small_change_counted`: a program not started costs nothing, on any load**, so the count already shows the gain, and building the old program
+  and the new to run them costs more than the change did. It stops at calls inside a program, since those are what fell while the
+  time stood, and at work run side by side, where no count falls. The slow step is still taken apart once before the change: that
+  look, and not the pair after it, is what finds a larger cause. Ten lines is a GUESS, the size at which small changes were studied.
 - **`checklist_answered`: the questions keep the goal in sight from one speed task to the next.** The GM asked for a checklist that helps
   a session not to forget a step and is not itself the goal, so no answer is refused for its figure: an empty one is, and one that leaves work
   far above what it should take with no task to go on. It is asked where speed is the goal, since the

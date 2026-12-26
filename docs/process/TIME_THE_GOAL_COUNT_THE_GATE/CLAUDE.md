@@ -19,6 +19,9 @@ A speed change aims at time, and the count of work is what refuses
   it saves. A lower count with the same time is no gain: it is a finding that changes what is tried next.
 - `timing_two_sided`: a time is taken as evidence from both versions, one after the other by turns, on the same machine. A time of one
   version alone shows nothing.
+- `small_change_counted`: a speed-up under ten lines of code owes no run of the old program against the new, where a count on both shows whole
+  pieces of work gone (programs started, files read, listings, builds) and nothing else does more. It gives the counts, for question 12 too, and says `not timed`.
+  Timed all the same: a change whose count does not fall, one that counts calls inside a program, and one whose seconds are to be told.
 - `should_take_worked_out`: whoever makes something faster, reports a cost, or makes a tool that reads logs or transcripts works out first
   what the work should take in time, memory and processor time, from what it must read, keep and print, never from the old figure. Done, they say how
   many times above that it stands and what accounts for the rest. Ten times or more above, or a rest nobody can account for, is not finished.
