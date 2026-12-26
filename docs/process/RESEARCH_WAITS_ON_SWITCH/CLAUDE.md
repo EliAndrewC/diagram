@@ -6,6 +6,7 @@ The switch is the `research` entry of `docs/settings/switches.json`, `open` or `
   `make page-session` without `WORK=documentation` are refused, the refusal naming the switch, its reason and `make research-open`.
   Instead of a search pass, draw the decision as a best guess labeled `UNRESEARCHED`, which `make research-backlog` lists for later. A
   page session on the record, its archive or the sources cited there says `WORK=documentation`; one that searches the internet waits.
+  `make page-session STOP=<tree>`, which ends a queue, is let through.
 - `boxes_answered`: while it is `deferred`, a research box of a `research: physical` task whose search did not run stays unticked and is
   answered `deferred: UNRESEARCHED` on its own line; `make tick` takes that, `BOXES=1` or not. While it is `open`, `make tick`
   refuses the answer, with no escape: run the search and tick the box, or, where the GM defers research, throw the switch first. A

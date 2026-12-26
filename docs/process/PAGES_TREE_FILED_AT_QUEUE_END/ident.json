@@ -2,9 +2,12 @@
   "label": "CONVENTION",
   "summary": "A page-session queue files its own tree onto `staging` when its last session ends, and nobody files that tree under it",
   "values": [
-    {"name": "WHY_CHARS", "value": 200, "date": "2026-12-23", "measurement": null, "at": "rust/gate/crates/pages/src/runner/work.rs:WHY_CHARS"}
+    {"name": "WHY_CHARS", "value": 200, "date": "2026-12-23", "measurement": null, "at": "rust/gate/crates/pages/src/runner/work.rs:WHY_CHARS"},
+    {"name": "STOP_LOOK_S", "value": 2.0, "date": "2026-12-26", "measurement": null, "at": "rust/gate/crates/pages/src/runner/work.rs:STOP_LOOK_S"},
+    {"name": "LOOKS", "value": 60, "date": "2026-12-26", "measurement": null, "at": "rust/gate/crates/pages/src/stop.rs:LOOKS"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1267", "rule": "stopped_by_command", "figures": {"works": {"by_hand": "the session: the run logs, .git/page-sessions/run-*.log, written since the landing with a line that opens `STOPPED by make page-session` and no `ALL DONE` after it; 10 of 10 stops by hand had none on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: the run logs written since the landing that hold neither line and whose runner is gone; 0 in the 7 days to 2026-12-26, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the run logs written since the landing with a line that opens `STOPPED by make page-session`, below 1 is a miss"}}},
     {
       "kind": "event",
       "case": "a queue's end that could not run its filing at all, a checkout moved under a running page session, or page sessions given a hand-in of their own"
@@ -14,6 +17,10 @@
     {
       "kind": "tool",
       "what": "rust/gate/crates/pages/src/runner/work.rs marks the queue running, files its tree at its end and says how that went"
+    },
+    {
+      "kind": "tool",
+      "what": "rust/gate/crates/pages/src/stop.rs asks a running queue to stop and ends its session (make page-session STOP=)"
     },
     {
       "kind": "tool",

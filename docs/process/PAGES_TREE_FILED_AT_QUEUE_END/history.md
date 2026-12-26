@@ -92,3 +92,14 @@
 - **Taken**: before the filing the runner asks `record archive unheld` of the commit the queue started on, and the last line says `NOT
   ARCHIVED`. Two cited PDFs had stood in a session's downloads alone, the archive holding the site's error page, under a plain `ALL DONE`.
 - **Reopens**: a queue whose last line named a source that had a copy, or missed one that had none.
+
+## A queue is stopped by a command (2026-12-26, S1267)
+
+- **Weighed**: the runner ended from outside and its log's line written for it, against the runner asked to end itself.
+- **Rejected**: the first, which is what the coordinating session's own script did: the tree is left unfiled, `ALL DONE` is never written,
+  and a filing under way could be cut.
+- **Rejected**: a count of its own for `make page-session`: `research-trees`, 9 on the record, is that count, and a session started by hand
+  is counted. A resumed session got past it and is held to it since this task.
+- **Taken**: `stopped_by_command`. The request names the run log, so one left behind stops no later queue.
+- **Measurements**: none; the one case is that of 2026-12-23. 10 run logs of that day hold a `STOPPED` line, written by hand.
+- **Reopens**: a stopped queue whose log has no `STOPPED` line, or a stop that its runner did not answer within the minute.

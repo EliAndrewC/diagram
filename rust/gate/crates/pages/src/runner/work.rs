@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, ExitStatus, Stdio};
 
 use l7r_event_log::guards::event_log_hooks::{append_row_with, phase_row};
+use l7r_gate_core::page_queue::stop_asked;
 use l7r_gate_core::program::is_gate;
 use l7r_lane::pool_hold::category;
 use serde_json::Value;
@@ -225,6 +226,23 @@ fn then_briefs(script: &str, root: &str) -> Result<Vec<String>, String> {
         .collect())
 }
 
+// How often a wait looks for a stop, in seconds.
+// PROCESS: GUESS - short beside the minute `make page-session STOP=` waits
+const STOP_LOOK_S: f64 = 2.0;
+
+// `seconds` waited out, a look for a stop every `look` seconds: none, or why the queue was asked to stop meanwhile.
+fn napped(seconds: f64, look: f64, asked: &dyn Fn() -> Option<String>) -> Option<String> {
+    let until = std::time::Instant::now() + std::time::Duration::from_secs_f64(seconds);
+    loop {
+        let left = until.saturating_duration_since(std::time::Instant::now());
+        let why = asked();
+        if why.is_some() || left.is_zero() {
+            return why;
+        }
+        std::thread::sleep(left.min(std::time::Duration::from_secs_f64(look)));
+    }
+}
+
 // One session run to its end: its attempts, each beside a watch, resumed after a stall at once and after a failure past its wait; with
 // the queue's stop where a failure names a reset past [`RESET_BOUND`], which is never resumed.
 fn run_session(
@@ -232,6 +250,7 @@ fn run_session(
     item: &Value,
     env: &BTreeMap<String, String>,
     runlog: &mut File,
+    asked: &dyn Fn() -> Option<String>,
 ) -> Result<(i32, Option<String>), String> {
     let ctx = run.ctx;
     let (sid, log) = (field(item, "sid"), field(item, "log"));
@@ -273,6 +292,11 @@ fn run_session(
             .map_err(|e| format!("{}: {e}", cmd[0]));
         let (stalled, idle) = watch.stop();
         rc = code_of(status?);
+        // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command
+        // the stop ended this session, or it ended by itself meanwhile: neither is resumed
+        if let Some(why) = asked() {
+            return Ok((rc, Some(why)));
+        }
         let text = read_lossy(Path::new(&result)) + &read_lossy(Path::new(&stderr));
         if stalled {
             // PROCESS: HEADLESS_SESSION_RESUMED.stall_resumed
@@ -327,9 +351,10 @@ fn run_session(
             ),
         )?;
         #[allow(clippy::cast_precision_loss, reason = "a few hours' seconds")]
-        std::thread::sleep(std::time::Duration::from_secs_f64(
-            (wait as f64).min(run.times.retry_every),
-        ));
+        let nap = (wait as f64).min(run.times.retry_every);
+        if let Some(why) = napped(nap, run.times.check.min(STOP_LOOK_S), asked) {
+            return Ok((rc, Some(why)));
+        }
         attempt += 1;
         // PROCESS: HEADLESS_SESSION_RESUMED.reports_handed
         let returned = returned_file(log, &undelivered(&projects, sid))?;
@@ -457,8 +482,10 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
         .iter()
         .find(|(k, _)| k == BLOCKS)
         .and_then(|(_, b)| given(b));
+    let asked = || stop_asked(Path::new(ctx.root.trim_end_matches('/')), run_log);
     while let Some(item) = queue.pop_front() {
-        if let Some(why) = put_off(&common, began_at).filter(|_| !mid_page && !documents) {
+        let off = || put_off(&common, began_at).filter(|_| !mid_page && !documents);
+        if let Some(why) = asked().or_else(off) {
             stopped(&mut log, Stop::Refused(why), &mut queue)?;
             continue;
         }
@@ -487,7 +514,7 @@ pub fn work(run: &Run, queue: Vec<Value>, run_log: &str) -> Result<(), String> {
             .map_err(|e| format!("{index}: {e}"))?;
         say(&mut log, &format!("started {sid} {}", basename(brief)))?;
         let began = std::time::SystemTime::now();
-        let (rc, stop) = run_session(run, &item, &env, &mut log)?;
+        let (rc, stop) = run_session(run, &item, &env, &mut log, &asked)?;
         phase_line(run, &item, began, rc);
         say(&mut log, &format!("ended {sid} rc={rc}"))?;
         ledger_rows(run, &item);

@@ -63,6 +63,14 @@ fn deferred_refuses_a_research_pass_and_a_page_session_naming_the_switch() {
     ));
     let two = "make page-session BRIEF=a WORK=documentation && make page-session BRIEF=b";
     assert!(refused(&work(two), "DEFERRED"));
+    // a stop starts nothing; a start beside it is still one
+    assert!(work("make page-session STOP=pages4 REASON='a tenth'").is_empty());
+    assert!(refused(
+        &work("make page-session STOP= BRIEF=b"),
+        "DEFERRED"
+    ));
+    let beside = "make page-session STOP=pages4 REASON=x && make page-session BRIEF=b";
+    assert!(refused(&work(beside), "DEFERRED"));
     // a mention is not an invocation, and another agent or target is not research
     assert!(run(&dir, "Bash", &bash("grep -n page-session Makefile")).is_empty());
     assert!(run(&dir, "Bash", &bash("make research-backlog STAGE=seat")).is_empty());

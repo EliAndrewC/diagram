@@ -61,10 +61,18 @@ fn starts(event: &Event) -> Option<(&'static str, &str)> {
         "Bash" => {
             let cmd = field(input, "command");
             let starts = cmd.contains(PAGES) && targets(cmd).contains(PAGES);
-            (starts && !documentation(cmd)).then_some(("make page-session", cmd))
+            (starts && !stops(cmd) && !documentation(cmd)).then_some(("make page-session", cmd))
         }
         _ => None,
     }
+}
+
+// Whether every `make page-session` of `cmd` ends a queue (`STOP=<tree>`), which starts nothing.
+fn stops(cmd: &str) -> bool {
+    let calls = invoked(cmd);
+    let calls = calls.iter().filter(|c| c.contains(PAGES)).count();
+    let said = values(cmd, PAGES, "STOP");
+    said.len() >= calls && said.iter().all(|t| !t.is_empty())
 }
 
 // Whether every `make page-session` of `cmd` says that its work is documentation (`WORK=documentation`): on the record, its archive and

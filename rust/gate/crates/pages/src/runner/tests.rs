@@ -544,6 +544,8 @@ fn the_command_line_s_work_form() {
     let a = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
     assert_eq!(cli(&a(&["only-two", "x"]), exe, &esc, Vec::new()).code, 1);
     assert_eq!(cli(&a(&["--work", "r"]), exe, &esc, Vec::new()).code, 1);
+    let stop = cli(&a(&["--stop", "pages"]), exe, &esc, Vec::new());
+    assert!(stop.stderr.contains("NOT STOPPED - REASON="));
     assert!(cli(
         &a(&["--work", &root, "me", "[", "[]", "/l"]),
         exe,

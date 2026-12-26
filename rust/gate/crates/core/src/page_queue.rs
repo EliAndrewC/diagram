@@ -95,5 +95,28 @@ pub fn mark(tree: &Path, pid: u32, run_log: &str) -> Result<PathBuf, String> {
     Ok(at)
 }
 
+// The request file, beside the mark: a run log and why its queue is to stop.
+fn request(tree: &Path) -> PathBuf {
+    marker(tree).with_file_name("page-queue.stop")
+}
+
+// The queue of `run_log` in `tree` asked to stop, `why` its reason. It names the run log, so one left behind stops no later queue.
+//
+// # Errors
+//
+// The request cannot be written.
+pub fn ask_stop(tree: &Path, run_log: &str, why: &str) -> Result<(), String> {
+    let at = request(tree);
+    std::fs::write(&at, format!("{run_log}\n{why}\n")).map_err(|e| format!("{}: {e}", at.display()))
+}
+
+// Why the queue of `run_log` in `tree` was asked to stop; none where it was not.
+#[must_use]
+pub fn stop_asked(tree: &Path, run_log: &str) -> Option<String> {
+    let text = std::fs::read_to_string(request(tree)).ok()?;
+    let (of, why) = text.split_once('\n')?;
+    (of == run_log).then(|| why.trim_end().to_owned())
+}
+
 #[cfg(test)]
 mod tests;

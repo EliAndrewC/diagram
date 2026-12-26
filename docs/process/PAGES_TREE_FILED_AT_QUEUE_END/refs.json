@@ -62,6 +62,14 @@
       "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
     },
     {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/stop.rs",
+      "citation": "// PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
+    },
+    {
       "file": "scripts/make/tiers.mk",
       "citation": "# PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door"
     }
@@ -80,6 +88,8 @@
     "rust/gate/crates/pages/src/runner.rs",
     "rust/gate/crates/pages/src/runner/work.rs",
     "rust/gate/crates/pages/src/runner/work/tests.rs",
+    "rust/gate/crates/pages/src/stop.rs",
+    "rust/gate/crates/pages/src/trees/tests/stops.rs",
     "scripts/make/tiers.mk"
   ],
   "names": [
@@ -98,6 +108,10 @@
     {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
       "name": "S65"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
+      "name": "S1267"
     },
     {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/history.md",
@@ -156,6 +170,14 @@
       "name": "rust/gate/crates/pages/src/runner/work/tests.rs"
     },
     {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "rust/gate/crates/pages/src/stop.rs"
+    },
+    {
+      "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/ident.json",
+      "name": "S1267"
+    },
+    {
       "file": "docs/process/PAGES_TREE_FILED_AT_QUEUE_END/measurements/queue-stops.sh",
       "name": "research/archive"
     },
@@ -180,6 +202,10 @@
     {
       "file": "rust/gate/crates/core/src/page_queue/tests.rs",
       "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/core/src/page_queue/tests.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged.rs",
@@ -238,6 +264,10 @@
       "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
     },
     {
+      "file": "rust/gate/crates/pages/src/runner/work.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
+    },
+    {
       "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
       "rule": "PAGES_TREE_FILED_AT_QUEUE_END.current_build_at_end"
     },
@@ -252,6 +282,18 @@
     {
       "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
       "rule": "PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/runner/work/tests.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/stop.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/trees/tests/stops.rs",
+      "rule": "PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command"
     },
     {
       "file": "scripts/make/tiers.mk",

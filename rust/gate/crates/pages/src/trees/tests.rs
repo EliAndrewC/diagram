@@ -9,6 +9,7 @@ use l7r_text::builder_pool::{write, Tree, COORDINATOR};
 use super::{idle_cli, next, take_cli, World};
 
 mod claims;
+mod stops;
 
 struct Site {
     dir: l7r_os::tempdir::TempDir,
@@ -254,4 +255,24 @@ fn a_tree_named_is_the_one_taken_and_one_a_session_stands_in_is_at_work() {
     let (got, said) = s.take(&[]);
     assert_eq!(got, Err(2));
     assert!(said.contains("pages2 (a session stands in it)"), "{said}");
+}
+
+// Catches a session resumed past the count, its own tree idle, while every place is filled.
+#[test]
+fn a_resumed_session_is_held_to_the_count_too() {
+    let s = Site::new("trees-resume-count");
+    s.record("1");
+    assert_eq!(s.take(&[]).0.as_deref(), Ok("pages"));
+    s.ran_in("pages", "s-1");
+    s.record("2");
+    s.runs("pages", 1);
+    assert_eq!(s.take(&[]).0.as_deref(), Ok("pages2"));
+    s.ended(1);
+    s.runs("pages2", 2);
+    let resume = ["resume:s-1:a.md"];
+    assert_eq!(s.take(&resume).0.as_deref(), Ok("pages"));
+    s.record("1");
+    let (got, said) = s.take(&resume);
+    assert_eq!(got, Err(2), "{said}");
+    assert!(said.contains("1 research queue(s) run at once"), "{said}");
 }

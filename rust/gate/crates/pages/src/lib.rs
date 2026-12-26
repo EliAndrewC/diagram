@@ -1,5 +1,5 @@
 // The page sessions' tools, each a verb of `l7r-gate`: `page-session` ([`runner`], which `scripts/pages/page-session.sh` starts, and
-// [`trees`]), `brief-load` ([`brief_load`], the write cap's count, which the runner asks in process), `coord lines|append` ([`coord`],
+// [`trees`] and [`stop`]), `brief-load` ([`brief_load`], the write cap's count, which the runner asks in process), `coord lines|append` ([`coord`],
 // behind `make lines` and `make append`) and `research-claims` ([`research_claims`], behind `make research-claim` and `make
 // research-claims`). [`escape_log`] logs an escape taken outside a hook as a hook's is logged; the runner's write cap and the key cap of
 // `l7r-gate record reserve` ask it in process.
@@ -9,6 +9,7 @@ pub mod coord;
 pub mod escape_log;
 pub mod research_claims;
 pub mod runner;
+pub mod stop;
 pub mod taken;
 pub mod trees;
 

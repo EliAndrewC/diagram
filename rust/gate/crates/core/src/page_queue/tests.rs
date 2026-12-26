@@ -2,7 +2,7 @@
 
 use std::path::Path;
 
-use super::{hold, mark, marker, occupied, running, Running, MARKER};
+use super::{ask_stop, hold, mark, marker, occupied, running, stop_asked, Running, MARKER};
 
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
@@ -74,4 +74,18 @@ fn a_tree_is_occupied_by_its_queue_or_by_a_session_standing_in_it() {
     drop(marked);
     process("3", "claude\n", &tree);
     assert!(occupied(&tree, &proc));
+}
+
+// Catches a request left behind that stops the tree's next queue.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command.
+#[test]
+fn a_stop_is_asked_of_the_queue_of_one_run_log() {
+    let d = crate::ci::fixtures::scratch("page-queue-stop");
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    assert_eq!(stop_asked(&d, "/r/run-1.log"), None);
+    ask_stop(&d, "/r/run-1.log", "a tenth").unwrap();
+    assert_eq!(stop_asked(&d, "/r/run-1.log").as_deref(), Some("a tenth"));
+    assert_eq!(stop_asked(&d, "/r/run-2.log"), None);
+    let err = ask_stop(Path::new("/no/such/tree"), "/r/run-1.log", "x").unwrap_err();
+    assert!(err.contains("page-queue.stop: "), "{err}");
 }

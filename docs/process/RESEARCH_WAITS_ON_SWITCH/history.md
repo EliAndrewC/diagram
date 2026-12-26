@@ -110,3 +110,11 @@
 - **Rejected**: a refusal in the older layout too: each tree with a session of its own reads its own record there.
 - **Measurements**: none of how often it happened. S63 read the fault in the code, and S91's test showed the throw accepted there.
 - **Reopens**: a session that has to throw a switch from a tree of its own.
+
+## 2026-12-26: the stop of a page queue is let through (S1267)
+
+- **Weighed**: `make page-session STOP=` refused as every start is, or let through in `starts_refused`.
+- **Taken**: let through, where every `make page-session` of the command has it: it starts nothing, and a queue is most likely stopped
+  just after research is put off.
+- **Measurements**: none.
+- **Reopens**: a session started by a command that held `STOP=`.

@@ -7,8 +7,8 @@
 // `scripts/pages/page-session.sh` holds a lock, so two starts at once never choose one tree.
 //
 // AS MANY AT ONCE AS THE KNOB `research-trees` SAYS. A queue counts in whichever pages tree it runs, also in one numbered past the knob
-// after the knob was lowered. The tree chosen: the first idle one whose work `staging` holds, brought to `staging`'s tip (a queue that
-// starts from an old page writes over a newer one); else the first of the set not made yet, made there; else the first idle one that
+// after the knob was lowered, and a resumed session is held to it as any other. The tree chosen: the first idle
+// one whose work `staging` holds, brought to `staging`'s tip (a queue that starts from an old page writes over a newer one); else the first of the set not made yet, made there; else the first idle one that
 // still holds work its last filing left. A resumed session's tree is the one it ran in, since its transcript stands under that tree's
 // name. A start that names its tree (`make page-session TREE=pages4`, `--tree pages4` ahead of the briefs) gets that one or none.
 //
@@ -128,18 +128,22 @@ fn take(w: &World, briefs: &[String]) -> Result<(PathBuf, String), String> {
     let count = l7r_lane::tiers::research_trees(layout.common());
     let trees = made(&layout);
     let busy = |t: &Path| at_work(t, w.proc);
+    let full = || {
+        let queues: Vec<String> = trees.iter().filter_map(|t| busy(t)).collect();
+        if queues.len() < count {
+            return Ok(());
+        }
+        Err(format!("{count} research queue(s) run at once (make tiers SET=research-trees=<n> REASON=\"<why>\" sets the count) and {} are running: {} - start this one once one has ended (ALL DONE in its run log)", queues.len(), queues.join("; ")))
+    };
     for sid in resumed(briefs) {
         if let Some(tree) = home_of(&trees, w.home, sid) {
             return match busy(tree) {
                 Some(q) => Err(format!("session {sid} ran in {q}, where a queue is running - resume it once that queue has ended (ALL DONE in its run log)")),
-                None => Ok((tree.clone(), String::new())),
+                None => full().map(|()| (tree.clone(), String::new())),
             };
         }
     }
-    let queues: Vec<String> = trees.iter().filter_map(|t| busy(t)).collect();
-    if queues.len() >= count {
-        return Err(format!("{count} research queue(s) run at once (make tiers SET=research-trees=<n> REASON=\"<why>\" sets the count) and {} are running: {} - start this one once one has ended (ALL DONE in its run log)", queues.len(), queues.join("; ")));
-    }
+    full()?;
     let idle: Vec<&PathBuf> = trees
         .iter()
         .filter(|t| wanted(t) && busy(t).is_none())

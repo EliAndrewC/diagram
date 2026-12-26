@@ -30,3 +30,5 @@ The pages tree had no way to hand in. It is a linked worktree, which `make file-
   in the filing itself and not in `make file-pages` alone, so running the gate's own command is held too. Any other tree has its own way
   in: the coordinating session's `make file-staged`, a builder's `make builder-done`. No source gives a further reason for refusing them
   here.
+- `stopped_by_command`: only the runner files its tree and closes its log. On 2026-12-23 a tenth queue's runner was ended by hand: its log
+  had no last line, and the GM's status line read that session dead for nine minutes.

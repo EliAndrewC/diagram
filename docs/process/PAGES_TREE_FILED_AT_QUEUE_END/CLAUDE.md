@@ -18,5 +18,8 @@ and so on). The sessions commit their own work; these rules say how those commit
 - `own_door`: `make file-staged` in a pages tree is refused, its queue running or not. Instead: `make file-pages`, which files each pages
   tree with no queue running, wherever it is run. It is for an end that did not file: settle what the filing named in that tree, then
   run it. It takes no tree but a pages tree.
+- `stopped_by_command`: a queue is ended early by `make page-session STOP=<its pages tree> REASON="<why>"`, never by killing its runner. Its
+  session is ended and not resumed, no other starts, and the run log says `STOPPED by make page-session STOP=<tree>: <why>`; the end
+  is then a queue's usual one. The lane's runner fills the free place while work waits: to keep it empty, lower `research-trees` first.
 
 No escape opens any of these. How a filing lays its commits on `staging`: `FILING_REPLAYED_NEVER_MERGED`.

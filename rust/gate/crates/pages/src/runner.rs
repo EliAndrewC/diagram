@@ -502,6 +502,9 @@ pub fn cli(
         // the tree a queue is given, and the trees with no queue
         Some("--take") => return trees::take_cli(&world, &args[1..]),
         Some("--idle") => return trees::idle_cli(&world),
+        Some("--stop") => {
+            return crate::stop::cli(&world, &args[1..], &crate::stop::Act::standing())
+        }
         _ => return launch(args, exe, escape, "setsid"),
     }
     let [_, root, name, extra, queue, run_log] = args else {

@@ -963,3 +963,80 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         assert!(text.contains("filed rc=0"), "{text}");
     }
 }
+
+// Catches a stopped queue whose session is resumed as a failed one, at once or out of its wait, one that starts its next brief, and one
+// that leaves its log with no reason or its tree unfiled.
+// Asserts PAGES_TREE_FILED_AT_QUEUE_END.stopped_by_command.
+#[test]
+fn a_queue_asked_to_stop_resumes_nothing_and_ends_with_its_reason() {
+    // asked as the session runs, in the wait after its failure, and before the queue's first session
+    for (tag, during, sessions) in [
+        ("work-stop", true, 1),
+        ("work-stop-wait", false, 1),
+        ("work-stop-first", false, 0),
+    ] {
+        let w = world(tag);
+        let esc = escape_log::Env {
+            var: &unset_var,
+            cwd: PathBuf::from(&w.root),
+            command: String::new(),
+        };
+        let c = ctx(&w.root, &esc);
+        let (a, b) = (format!("{}/a.md", w.root), format!("{}/b.md", w.root));
+        for brief in [&a, &b] {
+            put(
+                Path::new(brief),
+                "<!-- page-load: kind=check -->\nBlocks: none",
+            );
+        }
+        let queue = queue_of(&c, &[a, b]);
+        let log = Path::new(&w.root).join("run.log");
+        let at = log.to_string_lossy().into_owned();
+        let ask = || {
+            l7r_gate_core::page_queue::ask_stop(Path::new(&w.root), &at, "by x: a tenth").unwrap()
+        };
+        if sessions == 0 {
+            ask();
+        }
+        let ran = std::cell::Cell::new(0);
+        let session = |_: &mut Command| {
+            ran.set(ran.get() + 1);
+            if during {
+                ask();
+            }
+            Command::new("false").status()
+        };
+        let mut times = quick();
+        times.after = 60.0;
+        times.retry_every = 60.0;
+        let run = Run {
+            ctx: &c,
+            environ: environ(&w, &stub_path(&w)),
+            home: w.home.clone(),
+            proc: w.stub.join("proc"),
+            times,
+            gate: w.stub.join("bin/l7r-gate"),
+            session: &session,
+        };
+        std::thread::scope(|s| {
+            if !during && sessions == 1 {
+                s.spawn(|| {
+                    while !std::fs::read_to_string(&at).is_ok_and(|t| t.contains("waiting")) {
+                        std::thread::sleep(std::time::Duration::from_millis(1));
+                    }
+                    ask();
+                });
+            }
+            work(&run, queue, &at).unwrap();
+        });
+        let text = log_of(&log);
+        assert_eq!(ran.get(), sessions, "{text}");
+        let said = text.lines().any(|l| l == "STOPPED by x: a tenth");
+        assert!(said, "{text}");
+        assert!(!text.contains(" b.md"), "{text}");
+        let last = text.lines().last().unwrap();
+        assert!(last.starts_with("ALL DONE"), "{text}");
+        let filed = std::fs::read_to_string(w.stub.join("gate-calls")).unwrap();
+        assert!(filed.contains("--file-pages"), "{filed}");
+    }
+}
