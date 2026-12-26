@@ -23,6 +23,7 @@
     ".claude/agents/modal-form.md",
     ".claude/agents/modal-research.md",
     "docs/guidance/maps/modals.md",
+    "l7r/diagram/interactive/page-drawing.md",
     "map-data/interactive/page-drawing.md"
   ],
   "names": [
@@ -55,6 +56,10 @@
     {
       "file": "docs/guidance/maps/modals.md",
       "rule": "MODAL_ONE_FOR_EVERY_MAP.true_everywhere"
+    },
+    {
+      "file": "l7r/diagram/interactive/page-drawing.md",
+      "rule": "MODAL_ONE_FOR_EVERY_MAP.both_tints_true"
     },
     {
       "file": "map-data/interactive/page-drawing.md",

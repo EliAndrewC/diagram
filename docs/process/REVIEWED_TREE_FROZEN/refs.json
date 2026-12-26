@@ -51,6 +51,7 @@
     "docs/records/measurements/2026-12-20/495-t87-conversion-dry-run/out.txt",
     "docs/records/measurements/2026-12-24/citation-trials/REVIEWED_TREE_FROZEN.md",
     "docs/records/review-ledger/2026-12-121.md",
+    "l7r/diagram/CLAUDE.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/plan/src/plan/engine_edit.rs",
     "rust/gate/crates/plan/src/plan/engine_edit/tests.rs",
@@ -128,6 +129,18 @@
     {
       "file": "docs/process/claims-index.json",
       "rule": "REVIEWED_TREE_FROZEN.stalled_stopped_first"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "REVIEWED_TREE_FROZEN.engine_edit_waits"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "REVIEWED_TREE_FROZEN.own_tree_alone"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "REVIEWED_TREE_FROZEN.roll_freezes_tree"
     },
     {
       "file": "map-data/CLAUDE.md",

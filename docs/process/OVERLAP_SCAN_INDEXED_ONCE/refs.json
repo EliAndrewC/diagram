@@ -14,6 +14,7 @@
     "docs/guidance/engine/performance.md",
     "docs/process/map-work-checklist.md",
     "docs/process/performance-checklist.md",
+    "l7r/diagram/CLAUDE.md",
     "map-data/CLAUDE.md",
     "rust/mode_a/src/caption_place/index.rs"
   ],
@@ -43,6 +44,10 @@
     {
       "file": "docs/process/map-work-checklist.md",
       "rule": "OVERLAP_SCAN_INDEXED_ONCE.scan_questioned"
+    },
+    {
+      "file": "l7r/diagram/CLAUDE.md",
+      "rule": "OVERLAP_SCAN_INDEXED_ONCE.check_not_coarsened"
     },
     {
       "file": "map-data/CLAUDE.md",
