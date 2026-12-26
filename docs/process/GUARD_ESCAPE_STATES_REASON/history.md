@@ -117,3 +117,10 @@
 - **Rejected**: dropping it: no ruling did, and 449's plan sections moved it only to a test in each guard as that guard was ported.
 - **Taken**: `escape_recorded` keeps it, and the code is to follow (S92).
 - **Reopens**: that check, once built, found to name no place that the guards' own tests miss.
+
+## The check built again (2026-12-26, S92)
+
+- **Weighed**: how the check finds a place: a test in each guard, or one scan of every file that reads a token.
+- **Rejected**: a test in each guard: a guard with none is silent, which is how six tokens went unrecorded.
+- **Taken**: `escape_recorded` is held by one scan, with a table of the places whose record stands elsewhere.
+- **Reopens**: a silent place found by hand that the scan passed, once.

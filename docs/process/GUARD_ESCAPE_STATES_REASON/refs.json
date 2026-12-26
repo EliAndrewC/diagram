@@ -10,6 +10,18 @@
       "citation": "# PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "rust/gate/crates/core/src/logs/usage.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
@@ -48,6 +60,10 @@
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/guard/shared/base/src/escape.rs",
@@ -93,6 +109,7 @@
     "docs/process/AGENT_MODEL_BY_WORK_KIND/history.md",
     "docs/process/AGENT_MODEL_BY_WORK_KIND/refs.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/CLAUDE.md",
+    "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/why.md",
     "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
@@ -232,6 +249,12 @@
     "docs/records/review-ledger/2026-12-122.md",
     "docs/records/review-ledger/2026-12-123.md",
     "docs/records/review-ledger/2026-12-146.md",
+    "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
+    "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",
+    "rust/gate/crates/checks/src/checks/question_size.rs",
+    "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+    "rust/gate/crates/ci/src/ci/gated.rs",
+    "rust/gate/crates/ci/src/ci/gated/tests.rs",
     "rust/gate/crates/core/src/logs/usage.rs",
     "rust/gate/crates/core/src/logs/usage/tests.rs",
     "rust/gate/crates/measure/src/measure/audit.rs",
@@ -243,12 +266,15 @@
     "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
+    "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+    "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
     "rust/guard/shared/base/src/escape.rs",
     "rust/guard/shared/base/src/escape/search.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
     "rust/guard/shared/records/src/records.rs",
     "scripts/hooks/lib/guardlog.sh",
+    "tests/hooks/test-agent-prefix-hooks.sh",
     "tests/hooks/test-escalation-hooks.sh"
   ],
   "names": [
@@ -322,6 +348,14 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/question_size/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/gate/crates/ci/src/ci/gated/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/gate/crates/core/src/logs/usage/tests.rs"
     },
     {
@@ -342,6 +376,10 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/guard/shared/base/src/escape.rs"
     },
     {
@@ -351,6 +389,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/guard/shared/records/src/records.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "tests/hooks/test-agent-prefix-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
@@ -370,7 +412,7 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
-      "name": "tests/hooks/test-guard-log.sh"
+      "name": "rust/gate/crates/checks/src/checks/documents/escape_records.rs"
     }
   ],
   "rules": [
@@ -385,6 +427,10 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/CLAUDE.md",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW/CLAUDE.md",
@@ -535,6 +581,30 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/question_size/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/ci/src/ci/gated/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "rust/gate/crates/core/src/logs/usage.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
@@ -603,6 +673,14 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "rust/guard/shared/base/src/escape.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
@@ -636,6 +714,10 @@
     },
     {
       "file": "scripts/hooks/lib/guardlog.sh",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "tests/hooks/test-agent-prefix-hooks.sh",
       "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {

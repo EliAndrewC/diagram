@@ -23,13 +23,13 @@ that reading.
     records. `make audit` prints the newest 8 with their reasons (a GUESS: no source gives a reason for the number); a feature with
     more reads the rest with `make guard-log EVENT=escaped`, which lists every one.
   - What else an entry holds is `docs/process/GUARD_FIRINGS_LOGGED/`'s.
-  - The code has no such check now. The one there was, over every token at each place it is let through, went with the Python tests and
-    was not ported; `tests/hooks/test-guard-log.sh` holds a row for each guard, not for each token.
+  - The check is the scan `escape-records` of `make static`. A file that reads a token records it, or has a row naming the line
+    that does. What the scan does not see is in the header of `rust/gate/crates/checks/src/checks/documents/escape_records.rs`.
   - That an entry names its rule, and that a guard's tests write to a log of their own, are `GUARD_FIRINGS_LOGGED`'s rules
     (`rule_named`, `suites_log_apart`).
   - The code falls short here too. `ESCALATION_OK` in a prompt is logged without what the session said.
     `GATE_RED_OK`, `GLYPH_DUE_OK` and `REVIEW_PREREQ_OK` keep their reason in the bypass records but not in the guard log.
-    `CHECK_ORDER_OK`'s reason goes into the bundle's manifest alone, and `EXPEDITE_OK`'s into the line the push prints.
+    `WAKE_OK`, `GP_OK` and `AGENT_PREFIX_OK` are logged without theirs.
 - **`used_not_mentioned`: a session that looks up how an escape works must not take it by looking.** Some guards clear their state when they are
   escaped, so a mention taken as a use would switch such a guard off and log a false escape.
   - An assignment written before a search command (`<TOKEN>="<why>" grep ...`) is a use, since that is the form the refusals print.

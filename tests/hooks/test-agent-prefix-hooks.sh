@@ -79,6 +79,7 @@ echo "4. a 4th launch of one type within seconds goes through the check-wave wor
 # Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.
 # Asserts AGENT_WAVE_THROUGH_WORKFLOW.fourth_launch_refused.
 # Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_ok_with_reason.
+# Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 # Asserts AGENT_WAVE_THROUGH_WORKFLOW.headless_wave_passes.
 for n in 1 2 3; do dispatch s4 quote-check "Read /tmp/l7r-check/q$n/MANIFEST.md and rule on it." 1; done
 [ "$(rc)" -eq 0 ] && ok "three quote-checks a second apart go by hand (the stagger is gone: the 2nd and 3rd pass)" || no "the 3rd was refused" "(rc=$(rc)) $(head -3 "$T/err")"
@@ -91,12 +92,14 @@ for n in 1 2 3 4; do dispatch s5 spec-fidelity "Review round $n of feature 9$n."
 [ "$(rc)" -eq 2 ] && grep -q "not one of check-wave's authorized jobs" "$T/err" && ! grep -q 'name: "check-wave"' "$T/err" && ok "a type check-wave will not take is told WAVE_OK is its way, not check-wave" || no "the refusal offered a closed route" "(rc=$(rc)) $(head -4 "$T/err")"
 dispatch s4 record-format "Read /tmp/l7r-check/r1/MANIFEST.md and rule on it." 1
 [ "$(rc)" -eq 0 ] && ok "another type is its own count" || no "another type was refused" "(rc=$(rc))"
-dispatch s4 quote-check "Read /tmp/l7r-check/q5/MANIFEST.md and rule on it. WAVE_OK: a seeded measurement batch" 1
+for n in 1 2 3; do dispatch s8 quote-check "Read /tmp/l7r-check/w$n/MANIFEST.md and rule on it." 1; done  # a wave of its own: s4's three have left the window
+dispatch s8 quote-check "Read /tmp/l7r-check/w4/MANIFEST.md and rule on it. WAVE_OK: a seeded measurement batch" 1
 [ "$(rc)" -eq 0 ] && ok "WAVE_OK with a reason passes" || no "the escape was refused" "(rc=$(rc))"
-NOW=$((NOW + 1)); jq -nc '{"session_id":"s4","cwd":$ARGS.positional[0],"tool_name":"Agent","tool_input":{"subagent_type":"quote-check","prompt":"Read /tmp/l7r-check/q6/MANIFEST.md and rule on it.","description":"x"}}' --args -- "$FIX" \
+logged wave-ok && logged "a seeded measurement batch" && ok "...recorded with its reason" || no "the wave let through is not recorded"
+NOW=$((NOW + 1)); jq -nc '{"session_id":"s8","cwd":$ARGS.positional[0],"tool_name":"Agent","tool_input":{"subagent_type":"quote-check","prompt":"Read /tmp/l7r-check/q6/MANIFEST.md and rule on it.","description":"x"}}' --args -- "$FIX" \
   | ( cd "$FIX" && L7R_AGENT_NOW="$NOW" L7R_WAVE_UNIT=1 "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"
 [ "$(rc)" -eq 0 ] && ok "a check-wave unit the Workflow guard feeds through is not counted as a hand launch" || no "a wave unit was refused as a wave" "(rc=$(rc))"
-dispatch s4 quote-check "Read /tmp/l7r-check/q7/MANIFEST.md and rule on it." 30
+dispatch s8 quote-check "Read /tmp/l7r-check/q7/MANIFEST.md and rule on it." 30
 [ "$(rc)" -eq 0 ] && ok "past the window, a launch goes by hand again" || no "refused past the window" "(rc=$(rc))"
 
 echo "-----"

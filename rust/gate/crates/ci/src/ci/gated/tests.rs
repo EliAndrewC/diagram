@@ -1,7 +1,7 @@
 // The route and a gated push's conditions, on a repository held in memory.
 
 use super::super::fixtures::{commit, git, held_repo};
-use super::{cli, entry, excused, green_since_edit, merged_engine_green};
+use super::{cli, entry, excused, green_since_edit, merged_engine_green, record_expedite};
 use crate::state;
 
 fn ask(dir: &std::path::Path, args: &[&str]) -> crate::Reply {
@@ -202,4 +202,19 @@ fn an_attempts_green_lets_no_other_push_by() {
     assert!(
         why.contains("for lane attempt lane-1-2 alone") && why.contains("run `make done` again")
     );
+}
+
+// An expedite is kept with its reason where it excused a condition, and a push that needed none keeps nothing.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+#[test]
+fn an_expedite_that_excused_a_condition_is_recorded_with_its_reason() {
+    let log = l7r_os::tempdir::TempDir::new("gated-expedite");
+    let why = Some("the staging chain");
+    record_expedite("  ok  green-since-edit: green\n", why, log.path());
+    record_expedite("  ok  green-since-edit: EXPEDITED - x\n", None, log.path());
+    assert_eq!(std::fs::read_dir(log.path()).unwrap().count(), 0);
+    record_expedite("  ok  green-since-edit: EXPEDITED - x\n", why, log.path());
+    let kept = std::fs::read_dir(log.path()).unwrap().next().unwrap();
+    let text = std::fs::read_to_string(kept.unwrap().path()).unwrap();
+    assert!(text.contains("the staging chain") && text.contains("expedite-ok"));
 }

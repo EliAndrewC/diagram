@@ -24,6 +24,7 @@
     {"tests": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs::a_file_unread_or_unwritten_is_the_pythons_raise", "why": "the exit when a file cannot be read or written"},
     {"tests": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs::a_bad_command_line_is_argparses_exit_two", "why": "the command line's own refusal"},
     {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::a_fourth_launch_within_the_window_is_a_wave", "why": "the hand-launched wave, AGENT_WAVE_THROUGH_WORKFLOW's rule, which the same guard file holds"},
+    {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::a_wave_let_through_gives_its_reason_to_the_record", "why": "the record of a wave let through, GUARD_ESCAPE_STATES_REASON.escape_recorded, which the same guard file holds"},
     {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::inside_a_repository_the_decider_is_reached", "why": "the hook's plumbing: a call in a repository reaches the decider"},
     {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs::the_switches_are_read_from_the_environment", "why": "the suite's clock and the wave rule's two switches"},
     {"tests": "tests/hooks/test-agent-prefix-hooks.sh", "why": "the hand-launched wave, AGENT_WAVE_THROUGH_WORKFLOW's rule, which the same guard file holds"}

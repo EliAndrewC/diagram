@@ -108,6 +108,32 @@ fn a_fourth_launch_within_the_window_is_a_wave() {
     assert_eq!(at(&d, "quote-check", "later", 200.0), Said::Pass);
 }
 
+// Only the launch `WAVE_OK` lets through is recorded, with its reason: not one within the count, nor a workflow's unit.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+#[test]
+fn a_wave_let_through_gives_its_reason_to_the_record() {
+    let d = store("wave-reason");
+    let go = "go WAVE_OK: a seeded batch";
+    let asked = |kind: &str, prompt: &str, unit: bool| {
+        super::wave_reason(&event(kind, prompt), &d, 103.0, unit)
+    };
+    assert_eq!(asked("quote-check", go, false), None);
+    for n in 0..3 {
+        at(&d, "quote-check", &format!("unit {n}"), 101.0);
+        at(&d, "", &format!("unit {n}"), 101.0);
+    }
+    assert_eq!(
+        asked("quote-check", go, false).as_deref(),
+        Some("quote-check: a seeded batch")
+    );
+    assert_eq!(
+        asked("", go, false).as_deref(),
+        Some("general-purpose: a seeded batch")
+    );
+    assert_eq!(asked("quote-check", go, true), None);
+    assert_eq!(asked("quote-check", "go WAVE_OK", false), None);
+}
+
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file.
 // Asserts AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason.
 // Asserts AGENT_WAVE_THROUGH_WORKFLOW.wave_through_check_wave.

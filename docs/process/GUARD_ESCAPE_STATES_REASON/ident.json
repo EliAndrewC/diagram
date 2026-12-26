@@ -10,7 +10,8 @@
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/shared/base/src/escape.rs, the one reader of a token and its reason, which the guards and the gate's escapes call"},
-    {"kind": "tool", "what": "the Makefile's LOGESCAPE and the gate scripts ask the same floor by l7r-gate escape reason-ok, and log the escape"}
+    {"kind": "tool", "what": "the Makefile's LOGESCAPE and the gate scripts ask the same floor by l7r-gate escape reason-ok, and log the escape"},
+    {"kind": "tool", "what": "the scan escape-records of l7r-gate check tree-scans, a step of make static: each file that reads an *_OK token records it, or has a row naming the line that does"}
   ],
   "self_assessment": [
     {"kind": "tool", "what": "the guard log's escapes, and its refusals of a token with no reason, counted by the commands in a run's commands.txt"}
@@ -24,6 +25,10 @@
     {"tests": "rust/guard/run_state/src/guards/pair_hooks/tests.rs", "why": "the pair guard's own rules on a gate or a review's dispatch, not how an escape is found or explained"},
     {"tests": "tests/hooks/test-pair-hooks.sh", "why": "the pair guard's own rules on a gate or a review's dispatch, not how an escape is found or explained"},
     {"tests": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs", "why": "the check rounds, holds and batches this file also keeps, not the escape it reads"},
-    {"tests": "rust/guard/shared/records/src/records.rs", "why": "where the run records stand in a checkout and its trees, not what an escape writes"}
+    {"tests": "rust/guard/shared/records/src/records.rs", "why": "where the run records stand in a checkout and its trees, not what an escape writes"},
+    {"tests": "rust/gate/crates/checks/src/checks/question_size/tests.rs", "why": "a question's size, its cap and its split (the other tests), not the record of a size edit let through"},
+    {"tests": "rust/gate/crates/ci/src/ci/gated/tests.rs", "why": "the route and a gated push's conditions, not the record of an expedite"},
+    {"tests": "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs", "why": "the repeated block and the hand-launched wave (AGENT_SHARED_PROMPT_IN_FILE, AGENT_WAVE_THROUGH_WORKFLOW), not the record of an escape"},
+    {"tests": "tests/hooks/test-agent-prefix-hooks.sh", "why": "the repeated block and the hand-launched wave (AGENT_SHARED_PROMPT_IN_FILE, AGENT_WAVE_THROUGH_WORKFLOW), not the record of an escape"}
   ]
 }

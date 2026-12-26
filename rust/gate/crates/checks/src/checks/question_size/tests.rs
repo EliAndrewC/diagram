@@ -1,7 +1,7 @@
 // A question's prose, and the questions a change touches.
 
 use super::super::tests::{based, commit, put, repo};
-use super::{changed, cli, cli_with, every, is_question, question_of, size, CAP};
+use super::{changed, cli, every, is_question, logged_to, question_of, size, CAP};
 
 const Q: &str = "research/questions/0001-a-question.html";
 
@@ -117,6 +117,15 @@ fn near_cap(body: &str) -> String {
     format!("<h2 id=\"q\">Q</h2>\n{pad}{body}\n")
 }
 
+// A run with its escape kept in a log of the tree's own.
+fn cli_with(
+    args: &[String],
+    root: &std::path::Path,
+    escape: Option<&str>,
+) -> crate::checks::Outcome {
+    logged_to(args, root, escape, &root.join(".git/guard-log"))
+}
+
 const KEPT: &str = "<li><strong>Old weirs.</strong><br>The intake works up to 1590 were mostly small, of timber frames packed with stone.</li>";
 const CUT: &str = "<li><strong>Old weirs.</strong><br>The intake works up to 1590 were small.</li>";
 
@@ -144,6 +153,14 @@ fn a_size_edit_that_drops_a_claim_is_refused_and_names_the_split() {
     assert!(stood
         .stdout
         .contains("SIZE_EDIT_OK: a restated source correction"));
+    // Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
+    let kept: Vec<_> = std::fs::read_dir(dir.join(".git/guard-log"))
+        .unwrap()
+        .flatten()
+        .collect();
+    assert_eq!(kept.len(), 1);
+    let entry = std::fs::read_to_string(kept[0].path()).unwrap();
+    assert!(entry.contains("a restated source correction") && entry.contains("size-edit-ok"));
     assert_eq!(cli(&["--all".to_owned()], &dir).code, 0);
 }
 

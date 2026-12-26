@@ -20,6 +20,7 @@ use fancy_regex::Regex;
 use serde_json::{json, Value};
 
 use crate::guards::workflow_hooks::WAVE_JOBS;
+use l7r_base::escape::reason;
 use l7r_base::sha256;
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -217,6 +218,25 @@ pub(crate) fn verdict(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) 
     Said::Pass
 }
 
+// The reason `WAVE_OK` gives, where this launch would be refused as a wave without it; asked before [`verdict`], which adds the launch to
+// the rows.
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+fn wave_reason(event: &Event, git_dir: &Path, now: f64, wave_unit: bool) -> Option<String> {
+    let null = Value::Null;
+    let ti = event.input.get("tool_input").unwrap_or(&null);
+    let (prompt, kind) = (field(ti, "prompt"), field(ti, "subagent_type"));
+    let kind = if kind.is_empty() {
+        "general-purpose"
+    } else {
+        kind
+    };
+    if event.tool() != "Agent" || wave_unit || !matches(&WAVE_ESCAPE, prompt) {
+        return None;
+    }
+    let rows = all_rows(git_dir, field(&event.input, "session_id"));
+    waved(&rows, kind, now).then(|| format!("{kind}: {}", reason(prompt, "WAVE_OK")))
+}
+
 fn bold(line: &str) -> String {
     format!("\nBLOCKED: {line}\n")
 }
@@ -257,6 +277,9 @@ pub(crate) fn judge(
     let fire = |kind: &str, detail: &str, rule: &str| {
         log::fire("agent-prefix", kind, detail, rule, &event.input, session);
     };
+    if let Some(why) = wave_reason(event, git_dir, now, wave_unit) {
+        fire("escaped", &why, "wave-ok");
+    }
     match verdict(event, git_dir, now, wave_unit) {
         Said::Pass => Vec::new(),
         Said::Escaped => {

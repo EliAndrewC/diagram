@@ -21,6 +21,7 @@ builder-brief:  ## [project] the standing block of a builder's brief, printed to
 	$(if $(SCHED_OK),$(LOGESCAPE) SCHED_OK "$$SCHED_OK",@:)
 	$(if $(BUILT_OK),$(LOGESCAPE) BUILT_OK "$$BUILT_OK",@:)
 	$(if $(HOLDER_OK),$(LOGESCAPE) HOLDER_OK "$$HOLDER_OK",@:)
+	$(if $(REPAIR_HAND_OK),$(LOGESCAPE) REPAIR_HAND_OK "$$REPAIR_HAND_OK",@:)
 	@[ -z "$${L7R_LANE_AGENT:-}" ] || export L7R_GATE_TOOLS=1; "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-brief "$(T)" "$(or $(F),$(SPECIFY_FEATURE))" "$$KIND" "$(JOBS)" "$(MEASURES)" "$(CRATE)" "$(BLOCKS)" "$(LOAD)" "$(REPAIR)" "$(CLOSE_OUT)"
 
 # A POOL TREE GOES TO ITS NEXT TASK AS SOON AS ITS BUILDER'S WORK IS COMMITTED (451 T394; the GM, 2026-11-27: "if our tooling

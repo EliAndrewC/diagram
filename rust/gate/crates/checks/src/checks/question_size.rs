@@ -174,10 +174,27 @@ fn size_edit_refusal(root: &Path, base: &str, q: &str, limit: usize) -> Option<S
 // static`), since one over the cap that no change touches would otherwise stand unseen. `--base` names the base a delta run diffs against,
 // by default the hand-in's base where one is named, else the merge base with `origin/main`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
-    cli_with(args, root, std::env::var("SIZE_EDIT_OK").ok().as_deref())
+    let escape = std::env::var("SIZE_EDIT_OK").ok();
+    logged_to(args, root, escape.as_deref(), &l7r_os::log::dir())
 }
 
-fn cli_with(args: &[String], root: &Path, escape: Option<&str>) -> Outcome {
+// The size edit of `q` that `SIZE_EDIT_OK` let through, kept in the guard log at `log`.
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+fn record_size_edit(root: &Path, q: &str, why: &str, log: &Path) {
+    let entry = l7r_os::log::Entry {
+        guard: "question-size",
+        event: "escaped",
+        detail: &format!("{q}: {why}"),
+        rule: "size-edit-ok",
+        context: None,
+        input: &serde_json::json!({ "cwd": root.to_string_lossy() }),
+        session_name: "",
+    };
+    let _ = l7r_os::log::write_at(log, &entry, std::time::SystemTime::now());
+}
+
+// [`cli`] with `SIZE_EDIT_OK`'s value handed in and an escape kept in the guard log at `log`.
+fn logged_to(args: &[String], root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
     if args.iter().any(|a| a == "--report") {
         return report(root);
     }
@@ -242,6 +259,7 @@ fn cli_with(args: &[String], root: &Path, escape: Option<&str>) -> Outcome {
             if let Some(refusal) = size_edit_refusal(root, &base, q, limit(q)) {
                 match escape {
                     Some(why) if l7r_base::escape::enough(why) => {
+                        record_size_edit(root, q, why, log);
                         let _ = writeln!(note, "question-size: {q}: a size edit's claim check stood aside - SIZE_EDIT_OK: {why}");
                     }
                     _ => err.push_str(&refusal),

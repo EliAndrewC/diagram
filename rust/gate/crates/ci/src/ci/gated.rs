@@ -81,6 +81,24 @@ fn excused(c: Condition, expedite: Option<&str>) -> Condition {
     }
 }
 
+// The expedite kept in the guard log at `log`, where the picture's `text` says a condition was excused on it.
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+fn record_expedite(text: &str, expedite: Option<&str>, log: &Path) {
+    let Some(why) = expedite.filter(|_| text.contains(": EXPEDITED - ")) else {
+        return;
+    };
+    let entry = l7r_os::log::Entry {
+        guard: "gated-check",
+        event: "escaped",
+        detail: why,
+        rule: "expedite-ok",
+        context: None,
+        input: &serde_json::Value::Null,
+        session_name: "",
+    };
+    let _ = l7r_os::log::write_at(log, &entry, std::time::SystemTime::now());
+}
+
 // PROCESS: PAID_CI_RUN_CONDITIONS.feature_complete
 fn feature_complete(f: &FeatureStatus) -> Condition {
     Condition {
@@ -207,6 +225,8 @@ fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
         ["gated-check"] => {
             fetch(root);
             picture(root, specify).map(|(text, verdict)| {
+                let expedite = std::env::var("EXPEDITE_OK").ok();
+                record_expedite(&text, expedite.as_deref(), &l7r_os::log::dir());
                 reply(
                     format!("{text}verdict: {verdict}\n"),
                     String::new(),
