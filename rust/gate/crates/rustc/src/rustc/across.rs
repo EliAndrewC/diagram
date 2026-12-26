@@ -10,7 +10,8 @@
 // check's key, so the next landing's gate runs it, and that is the backstop. A fresh run (`L7R_RUST_FRESH`) and a filtered one
 // stand on nothing.
 //
-// The variable's fourth word limits the keep to some crates; with none it holds for all, and any other word keeps nothing:
+// A check may carry a scope, `<check>:<scope>`, which limits its keep to some crates; with none it holds for all, and any other
+// scope keeps nothing:
 //
 // - [`UNTOUCHED`]: only a crate none of whose own inputs (`changed::owns`) the fix-up's commit changes. The lane asks it of a fix-up
 //   that answered a red test or coverage run, since its change can alter what the tests of the crates it touches find.
@@ -19,9 +20,8 @@
 //   commit touches and those built on them run again (`docs/process/process-decisions.md`, "Validation re-runs only what the
 //   fix-up touched").
 //
-// In both, every crate runs where git cannot read the commit. A check may carry a scope of its own, `<check>:<scope>`, which stands
-// over the fourth word; one without takes the fourth word's. The lane gives the one or the other, so with no fourth word a lint fix-up
-// can keep the tests everywhere (`test`) and the lint only out of its reach (`lint:reach`).
+// In both, every crate runs where git cannot read the commit. The scope is each check's own, so a lint fix-up can keep the tests
+// everywhere (`test`) and the lint only out of its reach (`lint:reach`).
 
 // PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.lint_fix_keeps_tests
 // PROCESS: CHECKS_RERUN_ONLY_WHAT_CHANGED.test_fix_keeps_untouched
@@ -41,9 +41,9 @@ use super::World;
 const ATTEMPT: &str = "L7R_LANE_ATTEMPT";
 // The variable naming what a fix-up's attempt keeps (the lane's).
 const ACROSS: &str = "L7R_KEPT_ACROSS";
-// The fourth word of [`ACROSS`] that limits its keep to the crates the fix-up's commit does not touch (the lane's).
+// A check's scope in [`ACROSS`] that limits its keep to the crates the fix-up's commit does not touch (the lane's).
 const UNTOUCHED: &str = "untouched";
-// The fourth word of [`ACROSS`] that limits its keep to the crates the fix-up's commit does not reach (the lane's).
+// A check's scope in [`ACROSS`] that limits its keep to the crates the fix-up's commit does not reach (the lane's).
 const REACH: &str = "reach";
 // The attempts a crate's check keeps marked (a GUESS knob: a batch's attempts before its one fix-up are few).
 const KEEP: usize = 8;
@@ -91,19 +91,18 @@ pub(super) fn stands(
     let (sha, attempt, checks) = (words.next()?, words.next()?, words.next()?);
     let inputs = inputs?;
     let at = marks(inputs, cmd, manifest)?;
-    // a check's own scope (`<check>:<scope>`) stands over the fourth word's
-    let (every, own) = (words.next(), scope_of(checks, cmd)?);
+    let scope = scope_of(checks, cmd)?;
     let kept = lines(&at).iter().any(|l| l == attempt)
-        && match Some(own).filter(|o| !o.is_empty()).or(every) {
-            None => true,
-            Some(UNTOUCHED) => touched(&world.root, sha).is_some_and(|files| {
+        && match scope {
+            "" => true,
+            UNTOUCHED => touched(&world.root, sha).is_some_and(|files| {
                 let parent = format!("{sha}^");
                 let shift = Shift::of(&world.root, (&parent, Some(sha)), &files);
                 !owns(inputs, (&world.root, cmd), manifest, (&files, &shift))
             }),
-            Some(REACH) => touched(&world.root, sha)
+            REACH => touched(&world.root, sha)
                 .is_some_and(|files| !inputs.reads_any(&world.root, cmd, manifest, &files)),
-            Some(_) => false,
+            _ => false,
         };
     kept.then(|| {
         let mut line = String::new();

@@ -120,7 +120,7 @@ fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_ot
     git(&root, &["add", "rust/a/src/lib.rs"]);
     git(&root, &["commit", "-qm", "the coverage fix-up"]);
     let sha = git(&root, &["rev-parse", "HEAD"]);
-    let across = format!("{sha} lane-1-1 test,cover untouched");
+    let across = format!("{sha} lane-1-1 test:untouched,cover:untouched");
     let world = told(world, &[(ATTEMPT, "lane-1-2"), (ACROSS, across.as_str())]);
     let kept = answer(&world, "test", &[], false);
     assert_eq!(kept.code, 0);
@@ -140,7 +140,7 @@ fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_ot
         world,
         &[
             (ATTEMPT, "lane-1-3"),
-            (ACROSS, "0000000000 lane-1-2 test untouched"),
+            (ACROSS, "0000000000 lane-1-2 test:untouched"),
         ],
     );
     assert!(!answer(&world, "test", &[], false)
@@ -148,7 +148,7 @@ fn an_untouched_keep_runs_the_crate_the_fix_up_s_commit_touches_and_keeps_the_ot
         .contains("kept across"));
     assert_eq!(test_runs(&world), 5);
     fixed(&root, &world, "sideways");
-    let world = told(world, &[(ACROSS, "abc1234567 lane-1-3 test sideways")]);
+    let world = told(world, &[(ACROSS, "abc1234567 lane-1-3 test:sideways")]);
     assert!(!answer(&world, "test", &[], false)
         .stdout
         .contains("kept across"));
@@ -185,7 +185,7 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     let sha = fix_up(&root, "rust/b/src/lib.rs", "//! b's fix\n");
     std::fs::write(root.join("rust/a/src/lib.rs"), "//! moved beside it\n").unwrap();
     test_binary(&world.target.join("exe"), "b's fix");
-    let across = format!("{sha} lane-1-1 test,cover reach");
+    let across = format!("{sha} lane-1-1 test:reach,cover:reach");
     let world = told(world, &[(ATTEMPT, "lane-1-2"), (ACROSS, across.as_str())]);
     let kept = answer(&world, "test", &[], false);
     assert_eq!(kept.code, 0);
@@ -196,12 +196,12 @@ fn a_reach_keep_runs_the_crates_the_fix_up_s_commit_reaches_and_keeps_the_rest()
     // a commit to rust/a reaches rust/b, which builds from it: both run, where `untouched` would keep rust/b
     let sha = fix_up(&root, "rust/a/src/lib.rs", "//! a's fix\n");
     test_binary(&world.target.join("exe"), "a's fix");
-    let across = format!("{sha} lane-1-1 test,cover reach");
+    let across = format!("{sha} lane-1-1 test:reach,cover:reach");
     let world = told(world, &[(ATTEMPT, "lane-1-3"), (ACROSS, across.as_str())]);
     let ran = answer(&world, "test", &[], false);
     assert_eq!(test_runs(&world), 5, "both run: {}", ran.stdout);
     assert!(!ran.stdout.contains("kept across"));
-    // a check's own scope, `<check>:<scope>` - `test:untouched` (a coverage gap's class) runs rust/a, which the
+    // the scope is each check's own: beside `cover:reach`, `test:untouched` (a coverage gap's class) runs rust/a, which the
     // commit touches, and stands rust/b, which builds from it
     let sha = fix_up(&root, "rust/a/src/lib.rs", "//! a's gap fix\n");
     test_binary(&world.target.join("exe"), "a's gap fix");
@@ -244,7 +244,7 @@ fn an_untouched_keep_reads_a_lock_change_for_the_crates_it_reaches() {
     assert_eq!(answer(&world, "test", &[], false).code, 0);
     let moved = format!("{}{of_b}{out}", entry("a", on_out));
     let sha = fix_up(&root, "rust/Cargo.lock", &moved);
-    let across = format!("{sha} lane-1-1 test untouched");
+    let across = format!("{sha} lane-1-1 test:untouched");
     let world = told(world, &[(ACROSS, across.as_str())]);
     let kept = answer(&world, "test", &[], false).stdout;
     let stands = |c: &str| kept.contains(&format!("test kept across fix-up {sha} on rust/{c}"));
