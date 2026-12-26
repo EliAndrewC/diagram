@@ -16,8 +16,8 @@
 // - Making is refused, and nothing made, outside the develop branch layout (no `.worktrees/` home), with no `staging`, for a dispatch
 //   name that is not one path segment of letters, digits, `-`, `_` or `.`, or where the tree stands already.
 // - The drop is refused while the tree holds work that `staging` lacks: an uncommitted change, a commit that `staging` lacks by content
-//   ([`crate::lacked`]), or a held filing's kept ref, which would go with the tree. The refusal names `make file-staged`; `REASON="<two
-//   words or more>"` drops the tree anyway and is printed.
+//   ([`crate::lacked`]), or a held filing's kept ref, which would go with the tree. The refusal names `make file-staged`; `REASON="<why>"`,
+//   held to the reason floor (`escape::enough`), drops the tree anyway and is printed.
 // PROCESS: GUESS - the tree's name, `paperwork-<dispatch>`: unresearched, the pool's own `b<n>` naming read for a role's tree.
 
 use std::path::{Path, PathBuf};
@@ -215,11 +215,11 @@ fn dropped(at: &Home, name: &str, reason: &str) -> Result<Reply, String> {
             tree.display()
         )));
     }
-    let forced = reason.split_whitespace().count() >= 2;
+    let forced = l7r_base::escape::enough(reason.trim());
     let held = if forced { Vec::new() } else { unfiled(&tree)? };
     if !held.is_empty() {
         return Ok(refused(&format!(
-            "{} holds work staging lacks: {} - file it there by make file-staged (COMMITTED=1 for its own commits), or REASON=\"<two words or more>\" drops it anyway",
+            "{} holds work staging lacks: {} - file it there by make file-staged (COMMITTED=1 for its own commits), or REASON=\"<two words and eight characters or more>\" drops it anyway",
             tree.display(),
             held.join("; ")
         )));

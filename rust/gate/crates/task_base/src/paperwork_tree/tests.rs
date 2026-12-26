@@ -150,8 +150,15 @@ fn a_clean_tree_drops_and_one_holding_unfiled_work_is_refused_but_for_a_reason()
         "{}",
         said.stderr
     );
-    // a one-word reason is none
-    assert_eq!(ask(&dir, &["drop", "a", "because"]).code, 2);
+    // a reason under the shared floor is none, one word or two short ones
+    for short in [&["because"][..], &["go", "on"]] {
+        let said = ask(&dir, &[&["drop", "a"], short].concat());
+        assert_eq!(said.code, 2);
+        assert!(said
+            .stderr
+            .contains("REASON=\"<two words and eight characters or more>\""));
+        assert!(tree.exists());
+    }
     let said = ask(&dir, &["drop", "a", "kept", "ref", "abandoned"]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(

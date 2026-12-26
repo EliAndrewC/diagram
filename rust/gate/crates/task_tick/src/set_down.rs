@@ -1,7 +1,7 @@
 // `l7r-gate set-down <feature>` - `make set-down F=<feature> WHY="<reason>"`: the feature's work is set down.
 //
 // It writes one row to `<git common dir>/set-downs.jsonl`, which the guard's `set_down_hooks` reads: a turn may then end with the feature's
-// tasks open, until the next `make task-start`. The reason (`SET_DOWN_WHY`) is two words or more, as every escape's is. Two things hold it
+// tasks open, until the next `make task-start`. The reason (`SET_DOWN_WHY`) is held to the reason floor (`escape::enough`), as every escape's is. Two things hold it
 // back, and `SET_DOWN_OK="<reason>"` escapes both (for the usage cap's wind-down, say), logged by the make target.
 //
 // - Work that resisted is set down on the arbiter's ruling. While an open task of the feature owes a part B (`approach-owed.json`) and the
@@ -15,7 +15,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_records::features::{rulings, splitlines};
 use l7r_text::layout;
-use l7r_text::py_text::{fmt_g, split, strip};
+use l7r_text::py_text::{fmt_g, strip};
 use l7r_text::pyjson::{dumps, py_str};
 use serde_json::{json, Map, Value};
 
@@ -335,10 +335,10 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
 fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     let why = env("SET_DOWN_WHY").unwrap_or_default();
     let why = strip(&why);
-    if args.len() != 1 || split(why).len() < 2 {
+    if args.len() != 1 || !l7r_base::escape::enough(why) {
         return reply(
             String::new(),
-            "usage: make set-down F=<feature> WHY=\"<why it stops here, two words or more>\"\n"
+            "usage: make set-down F=<feature> WHY=\"<why it stops here, two words and eight characters or more>\"\n"
                 .to_owned(),
             2,
         );

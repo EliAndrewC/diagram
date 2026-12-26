@@ -79,14 +79,16 @@ fn the_switch_suspends_and_resumes_with_a_reason() {
     let on = cp(&r, &["switch", "on", "--why", "  resume it  "]);
     assert_eq!(on.stdout, "step-back: resumed - resume it\n");
     assert!(suspended(&r).is_empty());
-    let short = cp(&r, &["switch", "off", "--why", "one"]);
-    assert_eq!(
-        (short.code, short.stderr.as_str()),
-        (
-            2,
-            "step-back: make step-back-off|step-back-on REASON=\"<why, two words or more>\"\n"
-        )
-    );
+    for why in ["one", "go on"] {
+        let short = cp(&r, &["switch", "off", "--why", why]);
+        assert_eq!(
+            (short.code, short.stderr.as_str()),
+            (
+                2,
+                "step-back: make step-back-off|step-back-on REASON=\"<why, two words and eight characters or more>\"\n"
+            )
+        );
+    }
     assert_eq!(cp(&r, &["switch", "--why", "two words"]).code, 2);
     let nogit = super::super::tests::dir("who");
     let by = Readings {

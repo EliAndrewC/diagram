@@ -37,6 +37,7 @@ fn a_set_down_is_recorded_once_its_reason_and_directory_hold() {
     ));
     for (args, why) in [
         (&["9001"][..], "one"),
+        (&["9001"][..], "go on"),
         (&[][..], "two words"),
         (&["9001", "x"][..], "two words"),
     ] {

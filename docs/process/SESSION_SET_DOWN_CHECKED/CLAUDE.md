@@ -4,7 +4,8 @@ A stopped session with work open is checked again after an idle wait
   block below, waking the session; no Stop is held over open tasks.
 - `open_work_told`: a session is told to go on, the next task named with its start command, or to set the feature down, where the
   feature last started has a task open, nothing runs and no set-down came since. A question to the GM is no way out. Instead: start
-  the task, or `make set-down F=<n> WHY="<two words or more>"`, which stands until the next `make task-start`.
+  the task, or `make set-down F=<n> WHY="<why>"`, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks, which stands until the
+  next `make task-start`.
 
 **Silent**:
 
