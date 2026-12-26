@@ -287,13 +287,15 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
         ("launched", "Agent") => {
             let (resp, background) = response_of(payload);
             let (tid, aid) = (text(payload, "tool_use_id"), text(&resp, "agentId"));
+            let reply_text = super::reply::response_text(&resp);
             take_lists(path, state, &rounds::touched(state, tid, aid));
+            take_lists(path, state, &rounds::block_pages(&reply_text));
             rounds::launched(
                 state,
                 tid,
                 aid,
                 background,
-                &super::reply::response_text(&resp),
+                &reply_text,
                 Some(&parent_of(path).join("check-replies")),
             );
             rounds::placed(state, aid, &launched_at(payload, aid));
@@ -321,6 +323,7 @@ fn book_keep(mode: &str, tool: &str, state: &mut Value, payload: &Value, path: &
                 text(payload, "agent_transcript_path"),
                 text(payload, "last_assistant_message"),
             );
+            take_lists(path, state, &rounds::block_pages(&reply_text));
             rounds::returned(
                 state,
                 text(payload, "agent_id"),
@@ -793,3 +796,6 @@ mod tests;
 
 #[cfg(test)]
 mod placed_tests;
+
+#[cfg(test)]
+mod side_by_side_tests;

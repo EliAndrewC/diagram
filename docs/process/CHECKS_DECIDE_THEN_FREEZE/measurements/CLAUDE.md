@@ -8,3 +8,5 @@
 - `results/2026-12-25T23-05-00Z/`: `bench.py`, a check's dispatch, launch and return and six launches at once on a copy of the live check
   state, two builds of the guard by turns.
 - `results/2026-12-26T01-02-00Z/`: `late.py`, how long after its dispatch a check's agent returned; and `bench.py` above run again.
+- `results/2026-12-26T21-50-00Z/`: `lost.py`, over every check on record: the replies that ended before a sibling sent on their page, and those that edit a
+  page their check was not sent on.

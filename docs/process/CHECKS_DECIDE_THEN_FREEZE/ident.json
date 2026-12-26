@@ -9,6 +9,7 @@
     {"name": "PLAN_PENDING_S", "value": 60, "date": "2026-10-19", "measurement": null, "at": "rust/guard/shared/check_rounds/src/checks/planhold.rs:PENDING_S"}
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1309", "rule": "round_edits_alone", "figures": {"works": {"by_hand": "the session: FREEZE_OK escapes in make guard-log GUARD=checks FULL=1 since the task landed whose reason says a returned reply's edits were missing from the round's list; 94 of 102 said the edit was the round's own from 2026-12-09 to 12-24, above 0 is a miss"}, "unbroken": {"by_hand": "the session: refusals in make guard-log GUARD=record-edit FULL=1 since the task landed that say an edit is none of the round's; 292 from 2026-12-09 to 12-24, and below 1 is a miss: the freeze refuses nothing"}, "used": {"by_hand": "the session: replies since the task landed that ended while a sibling sent on their page still ran, by measurements/results/2026-12-26T21-50-00Z/lost.py with its SINCE moved; 722 from 2026-12-09 to 12-26, below 1 is a miss"}}},
     {"kind": "event", "case": "FREEZE_OK taken in more than 5 of the last 100 landed tasks (a GUESS; a bound, each escape in the window's span taken as a task of its own), as make guard-log GUARD=checks EVENT=escaped shows"}
   ],
   "enforcement": [

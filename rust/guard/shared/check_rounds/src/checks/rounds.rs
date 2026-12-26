@@ -320,55 +320,45 @@ pub fn pair_wave(state: &mut Value, agent_id: &str, transcript: &str, now: f64) 
         .filter(|(k, d)| same_run(k, &tid) && d.get("marks").is_some())
         .map(|(k, _)| k.clone())
         .collect();
-    // Where a check outside the run has returned on a fresh subject and is not yet answered, the reset keeps that check's blocks, read
-    // from its kept reply, and drops the earlier round's. The freeze refuses to apply any block it no longer lists
-    // (`freeze::edit_refusal`).
     for k in run {
         let mut d = state["dispatches"][&k]
             .as_object()
             .cloned()
             .unwrap_or_default();
-        let fresh: Vec<String> = d
-            .get("marks")
-            .and_then(|m| m.get("fresh"))
-            .and_then(Value::as_array)
-            .into_iter()
-            .flatten()
-            .filter_map(|s| s.as_str().map(str::to_owned))
-            .collect();
-        let mut reset = Vec::new();
-        for s in fresh {
-            match outside_edits(state, &tid, &s) {
-                None => reset.push(json!(s)),
-                Some(keep) => array_mut(map_mut(state, "edits"), &s).retain(|e| keep.contains(e)),
-            }
-        }
-        d["marks"]["fresh"] = json!(reset);
         apply_marks(state, &mut d);
         state["dispatches"][&k] = Value::Object(d);
     }
 }
 
-// The EDIT blocks that dispatches outside wave row `tid`'s run returned on `subject`, read from their kept replies; None where none has
-// returned there unanswered.
-fn outside_edits(state: &Value, tid: &str, subject: &str) -> Option<Vec<Value>> {
-    let theirs: Vec<&Value> = state
-        .get("dispatches")
-        .and_then(Value::as_object)
+// The EDIT blocks that the returned and unanswered dispatches proposed for `subject`, read from their kept replies: every block of a
+// dispatch on the subject, and another's blocks on the subject's own page.
+fn returned_edits(state: &Value, subject: &str) -> Vec<Value> {
+    let names_page = |d: &Value| {
+        let files = d.get("edited").and_then(Value::as_array);
+        let mut paths = files.into_iter().flatten().filter_map(Value::as_str);
+        paths.any(|p| subject_of_path(p) == subject)
+    };
+    dispatches(state)
         .into_iter()
-        .flatten()
-        .filter(|(k, d)| {
-            !same_run(k, tid) && text(d, "state") == "returned" && has_subject(d, subject)
+        .filter(|d| text(d, "state") == "returned" && (has_subject(d, subject) || names_page(d)))
+        .flat_map(|d| {
+            let own = has_subject(d, subject);
+            reply::blocks(&reply::reply_file(text(d, "reply")))
+                .into_iter()
+                .filter(move |(p, _, _)| own || subject_of_path(p) == subject)
         })
-        .map(|(_, d)| d)
+        .map(|(p, o, n)| json!([p, o, n]))
+        .collect()
+}
+
+// The pages the EDIT blocks of `reply_text` name.
+pub(crate) fn block_pages(reply_text: &str) -> Vec<String> {
+    let pages: BTreeSet<String> = reply::blocks(reply_text)
+        .iter()
+        .map(|(path, _, _)| subject_of_path(path))
+        .filter(|s| !s.is_empty())
         .collect();
-    (!theirs.is_empty()).then(|| {
-        theirs
-            .iter()
-            .flat_map(|d| reply::blocks(&reply::reply_file(text(d, "reply"))))
-            .map(|(p, o, n)| json!([p, o, n]))
-            .collect()
-    })
+    pages.into_iter().collect()
 }
 
 // The pages whose edits and flags a launch of call `tid` or a return of agent `aid` may change: its own rows', or, for an agent no row
@@ -757,8 +747,13 @@ pub(crate) fn extend_unique(list: &mut Vec<Value>, keys: Option<&Value>) {
     }
 }
 
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone
 // Applies a launched dispatch's reading marks, once: its fresh rounds' edits reset, the sentences it has now seen and the notes it has
 // read added.
+//
+// A foreground check's launch is booked only when it returns, so its siblings may have returned before it: the reset keeps the blocks of
+// every check returned on the page and not yet answered, and drops the earlier round's. The freeze refuses any block no longer listed
+// (`freeze::edit_refusal`).
 fn apply_marks(state: &mut Value, d: &mut Map<String, Value>) {
     let marks = d.shift_remove("marks").unwrap_or(Value::Null);
     for s in marks
@@ -768,7 +763,8 @@ fn apply_marks(state: &mut Value, d: &mut Map<String, Value>) {
         .flatten()
         .filter_map(Value::as_str)
     {
-        map_mut(state, "edits").insert(s.to_owned(), json!([]));
+        let keep = returned_edits(state, s);
+        array_mut(map_mut(state, "edits"), s).retain(|e| keep.contains(e));
     }
     for (unit, keys) in marks
         .get("seen")
@@ -902,7 +898,13 @@ pub fn returned(state: &mut Value, agent_id: &str, reply_text: &str, keep: Optio
         if mine && text(&d, "state") == "running" {
             d["state"] = json!("returned");
             for (path, old, new) in reply::blocks(reply_text) {
-                for s in subjects_of(&d) {
+                let subjects = subjects_of(&d);
+                // A check bundled by source may edit a page that is none of its subjects: the freeze looks there for the block.
+                let page = subject_of_path(&path);
+                if !page.is_empty() && !subjects.contains(&page) {
+                    array_mut(map_mut(state, "edits"), &page).push(json!([path, old, new]));
+                }
+                for s in subjects {
                     array_mut(map_mut(state, "edits"), &s).push(json!([path, old, new]));
                     let unit = format!("{}|{s}", text(&d, "check"));
                     array_mut(map_mut(state, "own_edits"), &unit).push(json!(new));

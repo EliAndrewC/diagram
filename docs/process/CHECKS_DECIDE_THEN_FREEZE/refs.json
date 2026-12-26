@@ -95,6 +95,10 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
       "citation": "// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_not_resent"
     },
     {
@@ -189,6 +193,7 @@
     "rust/guard/run_state/src/guards/pair_hooks/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",
+    "rust/guard/shared/check_rounds/src/checks/handle/side_by_side_tests.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/planhold.rs",
     "rust/guard/shared/check_rounds/src/checks/planhold/own/tests.rs",
@@ -211,27 +216,15 @@
   "names": [
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1736"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "S1757"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
-      "name": "375 T13"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
-      "name": "383 T54"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
-      "name": "385 T85"
-    },
-    {
-      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
-      "name": "385 T148"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -260,6 +253,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "451 T387"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
+      "name": "451 T489"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
@@ -300,6 +297,22 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history.md",
       "name": "526 T40"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history/01.md",
+      "name": "375 T13"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history/01.md",
+      "name": "383 T54"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history/01.md",
+      "name": "385 T85"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/history/01.md",
+      "name": "385 T148"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
@@ -372,6 +385,10 @@
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
       "name": "tests/hooks/test-record-edit-hooks.sh"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
+      "name": "S1309"
     },
     {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/2026-11-27/t387-hold-writes/results.md",
@@ -584,6 +601,10 @@
       "rule": "CHECKS_DECIDE_THEN_FREEZE.plan_text_held"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle/side_by_side_tests.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.held_text_restored"
     },
@@ -638,6 +659,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
       "rule": "CHECKS_DECIDE_THEN_FREEZE.page_frozen"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
+      "rule": "CHECKS_DECIDE_THEN_FREEZE.round_edits_alone"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds.rs",
