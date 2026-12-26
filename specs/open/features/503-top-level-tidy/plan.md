@@ -167,78 +167,9 @@ requirements stand in its parts.
 
 ## Task sections
 
-### T54 (the legacy maps to `pool/legacy/`, behind a link)
-
-- **Serves**: FR-027, FR-009.
-- **What changes**: `git mv legacy-hand-authored-pool pool/legacy`, and the checked-in link at the old path. With it only what the move breaks: relative
-  links in the moved notes, one folder deeper, and the three size baseline rows that name them, measured 2026-12-25 (`grep -c legacy-hand-authored-pool
-  docs/settings/md-size-baseline.jsonl`). No code: that is T100's, before this.
-- **The untracked renders, by the session in `/diagram`** (`steps/legacy.md`, T100's): not handed in until `steps/legacy-sums.txt` shows all 39 copied and
-  matching, since the landing removes the originals from `/diagram`. After it the copies go to `pool/legacy/` and are compared again.
-- **Done**: `l7r-gate pool list` before and after gives the same maps of the same kinds (SC-004; the path it prints may be either until the readers
-  change), and all 39 renders match at `pool/legacy/`.
-
-### T58 (the builders' instructions to `docs/instructions/`)
-
-- **Serves**: FR-012.
-- **What changes**: each `.md` of `scripts/container/`, `builder/` kept as a folder; `rust/gate/crates/task_brief/src/builder_brief.rs`, `rust/gate/crates/land_carry/src/carry/overlap.rs`, `scripts/container/setup-dev-env.sh` and the page sessions' launcher read the new place.
-- **Not lost**: that a change of these files is read as code by the plan's checks, since builders run on them: `docs/instructions/` joins `.claude/` and `scripts/` in that rule (`rust/gate/crates/plan/src/plan/checklist.rs`).
-- **An open feature's branch**: as T57, for this task's old paths; found on 2026-12-22: 489 T10, 498 T15, 499 T63, 501 T14, 501 T81, and the spec of 457 (no tasks yet).
-- **Done**: each kind of brief builds from the new place, whole, and the brief builder's tests pass, a comparison with one built before being a signal to read; no Markdown but `CLAUDE.md` is left under `scripts/`.
-
-### T61 (`closed-before-375.txt` goes)
-
-- **Serves**: FR-013.
-- **What changes**: the reader asks whether the feature stands in 498's closed folder; the writer, the list, and what else names it go.
-- **Waits on another feature**: 498 T13, THE MOVE, open today. A wait clause takes this feature's tasks alone, so the coordinator sets it on the queue entry; a builder that finds no closed folder on `develop` stops and says so.
-- **Done**: a test that a feature closed before the report existed is not refused, and an open one still is.
-
-### T64 (the research pages)
-
-- **Serves**: FR-017, FR-018.
-- **What changes**: the `.html` pages of `research/` that name a mode or point into `docs/gm-rulings/`, `research/assets/site.js`, and the pages under `docs/generated/`, made again by their targets; the facts T42 and T43 left for a page, each stated there with a pointer to the dated rulings file that holds the words.
-- **Not lost**: quotations and citations, untouched; the record's own checks and `make record` are run on each page changed.
-
-### T80 (guidance a program names: pop-ups and usage)
-
-- **Serves**: FR-020.
-- **What changes**: `modals`, `modals-particular`, `usage` and `migration-plan`, with their parts, and any other of the folder the sorting marks, by the passed sorting, each with the program that names it, in one landing: the constant, the message, the test, the bundle's list, the comments.
-- **What waits**: as in T44.
-- **Not lost**: as T44, his words among them. A reading that feeds an agent's bundle still feeds it every passage it reads today that the sorting keeps; the bundle before and after is compared, each difference read.
-- **Done**: each program runs on the new path, and the old file is gone. The copies in the three modal agents are written again by `make agent-sync`.
-- **Named by a walk**: `docs_mechanism.rs` holds `usage.md` and `migration-plan.md` in its list and reads the parts beside them; the list and the parts move together, or leave it if the passage is dead.
-- **A passage to correct**: `usage/part-1.md` is headed "roughly to scale" over the true-size ruling.
-
-### T69 (`docs/records/` goes)
-
-- **Serves**: FR-022.
-- **What changes**: by `sorting/records.md`: the files that a string in code names, with the string; the messages of `parity.rs` and `scripts/sync-with-main.sh` as T40's verdict on the map has it; `docs/CLAUDE.md`; the folder.
-- **Done**: the folder is gone, and SC-002's grep for it is clean.
-
-### T71 (the lists beside their tools)
-
-- **Serves**: FR-024, FR-027.
-- **First, the verdicts missing**: a line in `sorting/settings.md` for each file or switch it lacks, asked again when the task starts. On 2026-12-25:
-  `knobs.json`, `builder-steps.json`, `ledger-readers.jsonl`, `sheets/`, `status-line.jinja`, and the switches `builders-light`, `compiler-places`,
-  `research-trees` and `other-cpu-cores`.
-- **What changes**: by `sorting/settings.md`, each list out of `.settings/`, where the whole-folder move put it. The link `docs/settings` goes last, once `git
-  grep` finds no live reader of it. The finished lists go in T103, but for what that had to leave: `claims-ports.json` with `claims/ports.rs`, since `claims rekey` ends in that module's answer (`commands.rs`) and wants an `Ok(0)` written, and `index.rs` reads its `PORTED`; `CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops` goes with them. `coverage-exempt.json` is S1059's, open today: this task takes the folder's last step after it, or carries that deletion out if it is still there. The files FR-024 names elsewhere, and the templates of `.tooling/`, go or move as T41's verdicts say; rows of the size baseline whose files are within the bar go.
-- **Not lost**: the baselines' rows, which only shrink; the hand-in's leave to prune them, by their new paths.
-- **An open feature's branch**: as T57, for this task's old paths; found on 2026-12-22: 444 T24, 444 T34, 444 T43, 478 T01, 489 T07, 490 T97, 497 T88, 499 T83, 500 T51, 500 T72, 501 T65, 501 T86.
-- **Done**: each check passes on the tree and its tests pass, the red fixtures among them; each moved list is shown to be read at its new path (an exception it allows passes, one it does not allow is refused), and the folder is gone.
-
-### T74 (`docs/guidance/` goes)
-
-- **Serves**: FR-003, FR-020.
-- **What changes**: what is left there, by now the indexes; each line of the sortings compared with the tree; the pointers left in comments, documents and agent files.
-- **Not lost**: as T73, for the GM's words quoted in the guidance.
-- **Done**: SC-003 for the guidance, and no file left in the folder.
-
-### T77 (the criteria checked)
-
-- **Serves**: SC-001 to SC-013.
-- **What it does**: `readings/criteria.md`, a section a criterion: the command run and what it gave. US3's sample: ten entries and ten rules (GUESS, the spec's) drawn by a script. SC-005's measure over three whole days after the split.
-- **Done**: each criterion met, or a task filed for what fails it.
+<!-- plan split into plan/ (477 T238): the open task sections that stood here are in the parts listed below, in order - read a task's by `make plan-section`, edit it in its part -->
+- `plan/01-t54-to-t77.md`
+<!-- the open plan's parts end here: a section below it was added since the last split -->
 
 ### T76 Filing checklist (in place of the plan review)
 
