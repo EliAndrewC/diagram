@@ -161,11 +161,8 @@ opt-level = 2
 [profile.dev.package.l7r_guard]
 opt-level = 2
 
-# its families (494 T41, 501 T46, 501 T94): the Stop's guards are their code
+# its families (494 T41, 501 T46, 501 T94): the Stop's guards are their code. `l7r_guard_command_rules` holds none and is at 0 (S1594).
 [profile.dev.package.l7r_guard_run_state]
-opt-level = 2
-
-[profile.dev.package.l7r_guard_command_rules]
 opt-level = 2
 
 [profile.dev.package.l7r_guard_upkeep]

@@ -190,3 +190,14 @@
   covers one of them beside the guard compiles the guard's crates in a second form, as it already did the gate's.
 - **Taken**: the guard named in `JOINED_DEFAULT` (`cover.rs`); no rule changes. `L7R_COVER_JOINED` still sets any family apart.
 - **Reopens**: a coverage build short of memory, or an outside library whose features differ between the guard and the gate.
+
+## The costliest guard crate unoptimized (2026-12-26, S1594)
+
+- **Weighed**: `l7r_guard_command_rules`, the crate that cost most to compile on 2026-12-25, at 0 or at 2, or cut in two.
+- **Rejected**: 2: 115 to 145 s of processor to compile it from nothing against 18, for a suite about a second cheaper. The entry stood for the
+  Stop's one second, and none of its guards runs at a Stop. The trial of 2026-12-23 priced all eight crates on a tree that keeps its build;
+  the event logs show this one built for 40 s or more once in 3.4 test steps.
+- **Rejected**: a cut: `l7r_guard` alone builds on it and uses all of it (`CRATE_SPLIT_BY_ITS_USERS.users_not_lines`).
+- **Taken**: 0, in `own_crates_unoptimized`. The other seven are S1906's: some hold the Stop's guards, whose test by hand reads a test build.
+- **Measurements**: `measurements/2026-12-26/command-rules-opt-level-0/results.md`.
+- **Reopens**: its suite over twice its time at 2, or a guard of the Stop's put in it.

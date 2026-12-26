@@ -37,6 +37,7 @@
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/ident.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
+    "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/history.md",
     "docs/process/FUNCTION_SPLIT_BY_STEPS/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
@@ -118,6 +119,10 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1628"
     },
     {
@@ -139,6 +144,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1869"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1906"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -747,6 +756,26 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/sum.py",
       "name": "477 T661"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/build.sh",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/results.md",
+      "name": "docs/process/audits/declined-rust-compile-levers.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/results.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/results.md",
+      "name": "S1594"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/command-rules-opt-level-0/steps.py",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",

@@ -84,6 +84,8 @@
   ],
   "named_by": [
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/history.md",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/audits/declined-rust-compile-levers.md",
     "docs/process/audits/shared-crate-cuts.md",
     "docs/records/review-ledger/2026-12-147.md",
@@ -317,6 +319,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "rule": "CRATE_SPLIT_BY_ITS_USERS.users_not_lines"
+    },
     {
       "file": "docs/process/audits/declined-rust-compile-levers.md",
       "rule": "CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut"
