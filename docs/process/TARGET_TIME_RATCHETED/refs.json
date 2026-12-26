@@ -230,6 +230,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1436"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1469"
     },
     {
@@ -387,6 +391,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S1216"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S1436"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",

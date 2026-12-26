@@ -3,8 +3,9 @@
 // Runtime ratchets: a target that gets slower fails, instead of getting slower quietly. The table is `docs/settings/ratchets.json`, one
 // row for each target. Four properties matter:
 //
-// - A ceiling stated in the table (`hard_ceiling`) is the bar while the row's baseline is at or below `hard_at_or_below`. Past that the
-//   ceiling is derived from the baseline ([`derive_ceiling`]).
+// - A ceiling stated in the table (`hard_ceiling`) is the bar whatever the baseline, so a baseline moved up never raises it. A row that
+//   also gives `hard_at_or_below` waits for its baseline to come down to that; until then, and where no ceiling is stated, the ceiling
+//   is derived from the baseline ([`derive_ceiling`]).
 // - The baseline is pinned, not rolling, and moves only with a written reason.
 // - What is compared, this run or the median of recent green runs, differs by target and by how many runs there are.
 // - A new target is a row, not a mechanism.
@@ -64,30 +65,29 @@ pub fn find(root: &Path, target: &str) -> Option<Ratchet> {
 }
 
 // PROCESS: TARGET_TIME_RATCHETED.ceiling_derived
-// The ceiling derived from a baseline, for a target with no stated ceiling in force; never above `hard` where one is given.
+// The ceiling derived from a baseline, for a target with no stated ceiling in force.
 #[expect(
     clippy::cast_possible_truncation,
     clippy::cast_precision_loss,
     reason = "Python's int(baseline * 1.3) of a small count of seconds"
 )]
 #[must_use]
-pub fn derive_ceiling(baseline: i64, hard: Option<i64>) -> i64 {
-    let grown = (baseline + 4).max((baseline as f64 * 1.3) as i64);
-    hard.map_or(grown, |h| h.min(grown))
+pub fn derive_ceiling(baseline: i64) -> i64 {
+    (baseline + 4).max((baseline as f64 * 1.3) as i64)
 }
 
 // PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
 // PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
-// The ceiling in force, and what is compared against it: while the baseline is at or below `hard_at_or_below`, the stated ceiling and
-// the run itself.
+// The ceiling in force, and what is compared against it: a stated ceiling is held against the run itself, from the start or, where the
+// row gives `hard_at_or_below`, once the baseline is at or below it.
 #[must_use]
 pub fn ceiling_for(r: &Ratchet) -> (i64, String) {
-    if let (Some(ceiling), Some(at)) = (r.hard_ceiling, r.hard_at_or_below) {
-        if r.baseline <= at {
+    if let Some(ceiling) = r.hard_ceiling {
+        if r.hard_at_or_below.is_none_or(|at| r.baseline <= at) {
             return (ceiling, "run".to_owned());
         }
     }
-    (derive_ceiling(r.baseline, None), r.compare.clone())
+    (derive_ceiling(r.baseline), r.compare.clone())
 }
 
 fn spin(n: u64) -> f64 {

@@ -30,13 +30,10 @@ fn runs(seconds: i64) -> Asked<'static> {
 
 // Asserts TARGET_TIME_RATCHETED.ceiling_derived.
 #[test]
-fn the_derivation_reproduces_the_gm_s_own_numbers_and_never_passes_them() {
-    assert_eq!(derive_ceiling(11, Some(15)), 15);
-    assert_eq!(derive_ceiling(35, Some(45)), 45);
-    for b in [11, 12, 20, 35, 100, 155, 310] {
-        assert!(derive_ceiling(b, Some(15)) <= 15);
-    }
-    assert_eq!(derive_ceiling(100, None), 130);
+fn the_derivation_reproduces_the_gm_s_own_numbers() {
+    assert_eq!(derive_ceiling(11), 15);
+    assert_eq!(derive_ceiling(35), 45);
+    assert_eq!(derive_ceiling(100), 130);
 }
 
 // Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
@@ -75,6 +72,22 @@ fn quick_is_judged_net_of_the_host_s_measured_slowdown() {
         ),
         (2, 4, 2, 3)
     );
+}
+
+// A pinned baseline that moved up would otherwise raise the bar the GM fixed: 16 s from a baseline of 12 s.
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+// Asserts TARGET_TIME_RATCHETED.ceiling_derived.
+#[test]
+fn quick_keeps_its_stated_ceiling_whatever_its_baseline() {
+    for baseline in [5, 11, 12, 40] {
+        let moved = Ratchet {
+            baseline,
+            ..real("quick")
+        };
+        assert_eq!(ceiling_for(&moved), (15, "run".to_owned()));
+        assert!(verdict("quick", Some(&moved), runs(14), 1.0).0);
+        assert!(!verdict("quick", Some(&moved), runs(15), 1.0).0);
+    }
 }
 
 // Asserts TARGET_TIME_RATCHETED.done_on_the_median.
@@ -183,7 +196,7 @@ fn ask(root: &Path, words: &[&str], run: &dyn Fn(usize) -> f64) -> crate::Reply 
 #[test]
 fn the_command_line_judges_says_and_measures_only_at_the_ceiling() {
     let root = tree(
-        &json!({"quick": {"baseline": 11, "reason": "r", "hard_ceiling": 15, "hard_at_or_below": 11, "compare": "run", "calibration_s": 1.0}, "done": {"baseline": 100, "compare": "median"}}),
+        &json!({"quick": {"baseline": 11, "reason": "r", "hard_ceiling": 15, "compare": "run", "calibration_s": 1.0}, "done": {"baseline": 100, "compare": "median"}}),
     );
     let calls = std::cell::Cell::new(0);
     let at_two = |_: usize| {

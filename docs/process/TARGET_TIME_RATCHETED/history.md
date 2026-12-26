@@ -110,3 +110,12 @@
 - **Rejected**: a red, or a line in the promotion itself. A time is no fault of the change that meets it, and a line in a log is read by nobody.
 - **Rejected**: the hook suites' own times counted here too. The gate keeps the last time of each alone, so there is no week to hold it against: a task of its own.
 - **Reopens**: a crate found slow by hand that no look named, or three looks in a row whose reader answers `CHANCE` to this figure.
+
+## 2026-12-26: the ceiling of `make quick` fixed at any baseline (S1436)
+
+- **Weighed**: a further attempt after feature 171, not enough because a plain bug: its spec fixes `make quick` at 15 s (FR-001), and the table made
+  that wait on a baseline of 11 s or less, as `make done`'s 45 s waits on 35 s. A baseline moved to 12 s gave 16 s. 526 T51 found it and filed it.
+- **Taken**: `ceiling_derived` and `quick_on_the_run` as they stand. The row of `make quick` names no baseline for its ceiling to wait for, and the
+  code reads such a ceiling as always in force. A test tries baselines of 5, 11, 12 and 40 s.
+- **Rejected**: the derived ceiling capped at the stated one for every row. `make done`, at a baseline of 400 s, would be held to 45 s and fail every run.
+- **Reopens**: the GM rules that a `make quick` over 15 s is to pass once its baseline is moved up for checks he wants.

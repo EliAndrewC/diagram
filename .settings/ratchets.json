@@ -3,7 +3,6 @@
     "baseline": 11,
     "reason": "measured 2026-08-29 after feature 158 took quick from 41 s to 10.5 s; the GM stated 15 s against this figure",
     "hard_ceiling": 15,
-    "hard_at_or_below": 11,
     "compare": "run",
     "armed": true,
     "calibration_s": 0.116,

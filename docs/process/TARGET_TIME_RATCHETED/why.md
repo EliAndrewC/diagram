@@ -24,7 +24,7 @@ one with another. Each step up was small, so no single run looked wrong.
 - `ceiling_derived`: the formula gives the GM's two numbers from the two times he reasoned from: 15 s from 11 s and 45 s from 35 s.
   That is the ground for using it on a target he has not named. His number caps it, or a baseline that crept up would loosen the
   bar just as the slowdown began. `make done` is outside the cap while its baseline is above 35 s, as 45 s would then fail every run.
-  The code has no cap for `make quick` once its baseline is over 11 s: at 12 s it would allow 16 s. That fault is filed.
+  `make quick`'s 15 s stands at any baseline: its row names none for the ceiling to wait for.
 - `baseline_pinned`: a committed number stays put until someone says why it should move, so a slowdown shows against it. A lowered
   one owes its reason too, or a bar gets pinned to one lucky run. The test reads the reasons in the table as they stand (`reason`)
   and compares no number with an earlier one. The decision asks for an ordinary
