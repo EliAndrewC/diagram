@@ -110,7 +110,7 @@ the titles).
 | T02 | FR-001, FR-002, FR-003, FR-007, FR-010 (the hand-edit checklist's lines), FR-011, FR-015 | the reviewer needs a block to judge |
 | T03 | FR-009, FR-010 (work with no plan review; the hand fix's answers kept) | the trial tries it |
 | T04 | FR-016 | nothing is refused before it passes |
-| T05 | FR-004 and FR-008 refused, the counts of FR-017 and FR-018 | the looks use its check |
+| T05 | FR-004, FR-008 and a change without FR-011's trigger refused, the counts of FR-017 and FR-018 | T08 reads its counts; its check is joined to the looks when it lands |
 | T06 | FR-011's figures as a trigger, FR-012, FR-013, FR-010 (a hand fix's looks) | the agent runs read its looks |
 | T07 | FR-014, FR-010 (the hand fix judged at its first look) | the feature's own figures |
 | T08 | FR-017, FR-018 (the reading and the recommendation) | the feature's close |

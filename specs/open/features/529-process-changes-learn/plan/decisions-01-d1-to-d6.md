@@ -68,7 +68,7 @@ entry says so.
   turns out. What it should have answered: the cause is the needless wake, which was left standing; and the count cannot see its own failure,
   so the turns that end with nothing to tell are counted as well. S1532 is named as what followed.
 - At the hand-in T05 refuses a process change whose rule is cited in none of the files it changed, or whose rule's history names no such
-  task. A rule taken away owes the entry alone.
+  task. A rule taken away owes the entry alone. It also refuses there a process change that wrote no `looks` trigger (D8).
 - The hand-edit checklist gains the same block as its question 10. The refusal for a hand fix is in the coordinating session's own scripts,
   outside the repository. So T03 adds `make hand-fix COMMIT= ANSWERS=<file>`, which checks the lines and keeps them in the git common
   directory, and the session's scripts call it. Those scripts are the session's to change, so T03's report tells it, on a line of its own,
