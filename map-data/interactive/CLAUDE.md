@@ -149,8 +149,8 @@ nothing, silently. So a typo in a key goes unsaid: draw the map again and open i
 ## Checking a change
 
 <!-- PROCESS: PUSH_NEEDS_GREEN_GATE.unstamped_refused -->
-- **An edit under `assets/` owes `make page-check`** and no gate. It runs no test: it records the state of `assets/` that the push asks
-  for. A pop-up's words owe their own checks too: `make record-owed` names them.
+- **An edit under `assets/` owes `make page-check`** and no gate. It runs the tests of `rust/building_maps`, which read
+  `assets/`, and where they are green writes the stamp the push asks for; while the map work is off it skips them and says so. A pop-up's words owe their own checks too: `make record-owed` names them.
 - **The tests** are beside the code: a modal file for every kind and none left over (`kinds/tests.rs`), the form refused (`about/tests.rs`), the
   page's parts (`rust/building_maps/src/page/`), every pool sheet's page with a clean census (`rust/building_maps/src/pool_sweep.rs`).
 - **No test drives `page.js` in a browser**, so after a change to it open a page and try it. `make page-lit` lights one kind on a page and

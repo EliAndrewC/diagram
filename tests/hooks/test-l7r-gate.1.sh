@@ -97,27 +97,6 @@ OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "asset edited a
 case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  stale page stamp must say the code differs: $OUT"; FAILED=1 ;; esac
 ( cd "$W" && "$STAMP" stamp --write page )
 
-# THE REGISTRY'S DOCSTRINGS ARE PAGE PROSE (feature 189): a docstring edit owes `page`, and a code edit in the same file `page`
-# too - never `diagram` since 477 T697 left `.py` out of it (the registry's Python, the feature's subject, left with 449 T149 and
-# T158). The new file is stamped in both areas first, so only the EDIT is judged.
-mkdir -p "$W/map-data/interactive/classes"
-printf 'class Farmhouse:\n    """What: a house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farmhouse"\n' > "$W/map-data/interactive/classes/homestead.py"
-git -C "$W" add -A; git -C "$W" commit -qm registry; ( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "registry file stamped in both areas -> allowed" 0 $?
-printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farmhouse"\n' > "$W/map-data/interactive/classes/homestead.py"
-git -C "$W" commit -qam prose
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a DOCSTRING edit in the registry -> refused (page)" 1 $?
-case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  the docstring edit must stale the page stamp: $OUT"; FAILED=1 ;; esac
-case $OUT in *"diagram:"*) echo "FAIL  a .py edit owes no diagram stamp since 477 T697: $OUT"; FAILED=1 ;; *) : ;; esac
-( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "page-check re-stamped -> the prose edit lands" 0 $?
-printf 'class Farmhouse:\n    """What: a thatched house.\n\n    Why: people.\n\n    Note: read.\n    """\n\n    key = "farm house"\n' > "$W/map-data/interactive/classes/homestead.py"
-git -C "$W" commit -qam code
-OUT=$(cd "$W" && "$STAMP" stamp --check origin/main 2>&1); check "a CODE edit in the registry -> refused" 1 $?
-case $OUT in *"page: the last green gate ran against DIFFERENT code"*) : ;; *) echo "FAIL  a code edit must owe the page stamp: $OUT"; FAILED=1 ;; esac
-case $OUT in *"diagram:"*) echo "FAIL  a .py code edit owes no diagram stamp since 477 T697: $OUT"; FAILED=1 ;; *) : ;; esac
-( cd "$W" && "$STAMP" stamp --write diagram && "$STAMP" stamp --write page )
-
 # a comment added AFTER the green run is not "different code" (GM 2026-08-26): the stamp hashes a .rs file's comment-free
 # tokens, so only a token that runs re-opens the gate; a .py file's docstring-stripped AST left with codeid.py (449 T247)
 mkdir -p "$W/rust/x"; printf 'fn f() -> i32 {\n    2\n}\n' > "$W/rust/x/m.rs"; git -C "$W" add -A; git -C "$W" commit -qm rs

@@ -33,7 +33,7 @@ is filled from the item. An attested item is outside it: it is no guess.
 **`other_checks_no_answer`** - Both read a research page and never open a modal.
 
 **`page_check_reports`** - A session in the middle of its edit has not finished what the report is about, so it is told there and stopped
-only at the push. The code falls short: `make page-check` now writes its two stamps and prints no modal. Until that is mended, `make
+only at the push. The code falls short: `make page-check` runs the page's tests and prints no modal. Until that is mended, `make
 record-owed` gives the list.
 
 **`push_refuses`** - It asks that each modal was answered, never that the answer was good, which a script cannot judge. An answer stands

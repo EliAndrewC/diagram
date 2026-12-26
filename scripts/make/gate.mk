@@ -112,8 +112,14 @@ RUNSTATS = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure
 COMMIT_RUN_RECORD = :
 
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
-page-check:     ## [tests] write the `page` and `browser` stamps - what an asset edit owes at push (its Python tests were deleted, feature 449 FR-001b)
-	@root=$$(git rev-parse --show-toplevel) && "$$root/scripts/gates/l7r-gate.sh" stamp --write page && "$$root/scripts/gates/l7r-gate.sh" stamp --write browser
+# THE PAGE'S TESTS, THEN ITS STAMP (S1389): the tests that read map-data/interactive/assets/ are all in rust/building_maps, whose kept green
+# an asset edit unkeys. The key is taken first, so an asset edited while they run is not stamped. While the map work is off the crate is left
+# out and the run says so, as in make done (MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out). The gate is called with no nested make: make runs
+# a line that names one even under -n, and a dry run would write the stamp.
+page-check:     ## [tests] what an asset edit owes at push: run the page's tests (rust/building_maps) and, only where they are green, write the `page` stamp
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; ran=$$("$$gate" stamp --key page) || exit 1; \
+	"$$gate" rust test --crate rust/building_maps || { printf 'page-check: the page tests did not pass (above), so no page stamp is written\n  fix: mend what they name, then make page-check again\n' >&2; exit 1; }; \
+	"$$gate" stamp --write page "$$ran"
 
 # THE SHARED DIFFERENTIAL RUNNER (feature 449 T161; the GM 2026-11-16 and 2026-11-11): every port's comparison runs here, not through a
 # hand-written driver loop. The default reruns only the sides whose key moved; VERIFY=1 reruns every new side and writes the report a

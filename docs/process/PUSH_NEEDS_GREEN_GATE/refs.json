@@ -138,6 +138,7 @@
     "rust/gate/crates/checks/src/checks/run_plausible.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/tests.rs",
+    "rust/gate/crates/cohort/src/make_docs/tests/page_check.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_run/src/long_runs.rs",
     "rust/gate/crates/land_run/src/long_runs/tests.rs",
@@ -158,11 +159,19 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "rust/building_maps"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "S9"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "S14"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "S1389"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -175,6 +184,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
       "name": "449 T070"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
+      "name": "449 T78"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
@@ -246,6 +259,14 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "map-data/interactive/assets"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "rust/building_maps"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/run_plausible.rs"
     },
     {
@@ -282,7 +303,15 @@
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "scripts/make/gate.mk"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
       "name": "scripts/sync-with-main.sh"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
+      "name": "S1389"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/measurements.jsonl",
@@ -303,6 +332,10 @@
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
       "name": "map-data/interactive/assets"
+    },
+    {
+      "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
+      "name": "rust/building_maps"
     },
     {
       "file": "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
@@ -397,6 +430,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/run_plausible/tests.rs",
       "rule": "PUSH_NEEDS_GREEN_GATE.too_fast_refused"
+    },
+    {
+      "file": "rust/gate/crates/cohort/src/make_docs/tests/page_check.rs",
+      "rule": "PUSH_NEEDS_GREEN_GATE.stamped_on_green"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",

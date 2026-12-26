@@ -161,3 +161,15 @@
   record by the same rule.
 - **Rejected**: a mark left by each kept crate for the gate to count, a second record that can be lost or left over.
 - **Reopens**: the gate after a fix-up's landing takes long though no crate was kept.
+
+## The page's stamp has tests behind it again (2026-12-26, S1389)
+
+- **Weighed**: a further attempt after 206, 524 T92, 526 T03 and S9, not enough because each mended another gate, or was undone here:
+  `make page-check` wrote its stamp having run nothing since 449 T78 deleted its Python tests. Either it runs the page's
+  Rust tests first, or the page's area goes.
+- **Taken**: `stamped_on_green`: it runs `rust/building_maps` and stamps the key taken before the run, on a green one alone. It writes the
+  browser tests' stamp no more, since it runs none.
+  While the map work is off the switch leaves the tests out and the stamp is written all the same, as `make done`'s is.
+- **Rejected**: the area dropped. The page's tests do read the assets, and an asset edit owes no `make done`, so nothing would
+  run them before the push. A list of test names in place of the crate: it goes stale as tests move, and leaves no kept green to reuse.
+- **Reopens**: a page asset that breaks the page reaches main through a green `make page-check` while the map work is on.

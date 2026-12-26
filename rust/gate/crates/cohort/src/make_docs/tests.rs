@@ -1,5 +1,7 @@
 // The make-target page: each part of a target's `##` line, the page's sections, and the check's verdicts and raises.
 
+mod page_check;
+
 use std::path::Path;
 
 use super::{check, cli, escape, parse, write, OUT};

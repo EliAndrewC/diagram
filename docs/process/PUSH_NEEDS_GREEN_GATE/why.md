@@ -17,8 +17,9 @@ That no work lands on a red gate was already the rule, but the push never knew w
   the fixed code, so the next gate runs them and finds the rest green. A gate that finds such a green verified renews it as it stands.
 - It asks what the run was told, not what was in the end kept. Where nothing was, the cost is one more gate, its crates all standing on
   their kept greens; a count that got lost would cost a crate's tests never run.
-- The code falls short for the page: `make page-check` runs no test since the page's Python tests were deleted, and stamps all the
-  same. Its stamp says that somebody ran the command. A task is filed for it.
+- `make page-check` runs the tests of the building-map crate, `rust/building_maps`: they alone read the page's assets. It takes the
+  assets' key first, so an asset edited while they run gets no stamp. While the map work is off that crate is left out of every run, this
+  one too: the run says so and stamps, as `make done` does. The push's own checks still read the pop-ups and the glossary then.
 - `make hooks-test` runs for minutes, so it hashes the hook paths before it picks a suite and stamps them only where they hash the same at
   its end. The run stays green, since no suite failed, and says that it wrote no stamp. An edit put back before the suites end is not seen.
 - It has no escape of its own.
@@ -55,8 +56,7 @@ That no work lands on a red gate was already the rule, but the push never knew w
   `make done`. A task is filed for the ruling.
 - The page's area is every file under `map-data/interactive/assets/`: the script, the style sheet, the pop-ups' texts and the
   glossary. It owes `make page-check` and not `make done`, because only the page reads those files, and a change of style is no reason
-  to run every test again. The area also names `classes/*.py` beside `assets/`, which matches no file now. The Rust that
-  writes the page is under `rust/`, so it is the engine's.
+  to run every test again. The Rust that writes the page is under `rust/`, so it is the engine's.
 - The guards' area is the hook paths listed under `hooks_test_skipped`.
 - A question git cannot answer refuses the push. Outside a git checkout the check stands aside, since there is no push to judge.
 - Its escape is `stamp_escape`'s.

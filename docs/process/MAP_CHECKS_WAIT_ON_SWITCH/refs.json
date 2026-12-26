@@ -266,6 +266,10 @@
     },
     {
       "file": "scripts/make/gate.mk",
+      "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out"
+    },
+    {
+      "file": "scripts/make/gate.mk",
       "rule": "MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped"
     },
     {
