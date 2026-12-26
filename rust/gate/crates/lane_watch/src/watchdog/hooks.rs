@@ -487,6 +487,7 @@ fn to_file(due: &Due, now: f64, bound: f64) -> Filing {
             super::stamp(now)
         ),
         hook,
+        ..Filing::default()
     }
 }
 

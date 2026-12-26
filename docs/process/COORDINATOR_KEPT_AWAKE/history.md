@@ -209,3 +209,9 @@
 - **Weighed**: the words of `session-desk.md` alone against a deletion, or a guard.
 - **Taken**: `desk_deletes_nothing`: the words were added after 28 GB of kept scratch was deleted, and nothing held them.
 - **Reopens**: an ask that waited and should not have, or a helper refused what it had to delete.
+
+## A process change that does ongoing damage skips the desk (2026-12-26, 529 T06)
+
+- **Weighed**: a helper of the desk told of it first, as of the other findings, or the session woken at once.
+- **Taken**: `desk_answers_first` lets it by with the three others: work is lost for as long as it goes on (529 FR-013).
+- **Reopens**: such a wake that asked nothing of the session.

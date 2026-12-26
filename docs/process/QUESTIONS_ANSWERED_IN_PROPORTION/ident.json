@@ -3,6 +3,7 @@
   "summary": "A question list is answered with as much care as each question asks for, and a feature's own questions once a phase",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1839", "rule": "small_change_asked_none", "landed": "206a488064", "figures": {"works": {"target": "task-time-turns-and-tokens SINCE={start}", "figure": "median task by minutes[^\\n]*\\s+([0-9.]+) min", "above": 21.2, "before": 21.2}, "unbroken": {"target": "pre-review-figures", "figure": "== last 60[\\s\\S]*?all changes: +n=[0-9]+ sum=[0-9]+ mean=([0-9.]+)", "above": 1, "before": 0.63}, "used": {"by_hand": "the session: closed tasks whose section says Small change, of all closed since"}}},
     {
       "kind": "event",
       "case": "the trial of the first twenty tasks that carry a list reports; or a second overhaul begins"

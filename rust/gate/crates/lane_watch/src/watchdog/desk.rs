@@ -44,9 +44,14 @@ pub const BOUND_S: f64 = 1800.0;
 // PROCESS: GUESS
 pub const STANDING_S: f64 = 1800.0;
 // The findings that wake the session at once: an agent's start that it alone can make, an urgent question of the GM's not yet put
-// to them, and a priority of theirs that is lost.
+// to them, a priority of theirs that is lost, and a process change that goes on doing damage.
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
-pub const AT_ONCE: [&str; 3] = ["dispatch", "gm-urgent", "priority-gone"];
+pub const AT_ONCE: [&str; 4] = [
+    "dispatch",
+    "gm-urgent",
+    "priority-gone",
+    super::looks::DAMAGE,
+];
 // How many helpers may work together: each holds a session's memory, and a day's wakes came three at a time only in its busiest minutes.
 // PROCESS: GUESS
 pub const MOST: usize = 3;

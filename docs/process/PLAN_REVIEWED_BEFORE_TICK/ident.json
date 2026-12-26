@@ -10,7 +10,7 @@
       "at": "rust/gate/crates/plan/src/plan/history/index.rs:TEXTS_CAP#1"
     }
   ],
-  "triggers": [{"kind": "date", "due": "2026-12-29"}, {"kind": "date", "due": "2027-01-02"}, {"kind": "event", "case": "landed tasks with a PLAN_REVIEW_OK escape (make guard-log GUARD=plan-gate) above 10% of the last 50, or a narrowing of the spec found landed in a plan block the gate let through"}],
+  "triggers": [{"kind": "looks", "task": "S1836", "rule": "small_change_unreviewed", "landed": "5a0fd8bcec", "figures": {"works": {"target": "task-time-turns-and-tokens SINCE={start}", "figure": "median task by minutes[^\\n]*\\s+([0-9.]+) min", "above": 21.2, "before": 21.2}, "unbroken": {"target": "pre-review-figures", "figure": "== last 60[\\s\\S]*?all changes: +n=[0-9]+ sum=[0-9]+ mean=([0-9.]+)", "above": 1, "before": 0.63}, "used": {"by_hand": "the session: closed tasks whose section says Small change, of all closed since"}}},{"kind": "date", "due": "2026-12-29"}, {"kind": "date", "due": "2027-01-02"}, {"kind": "event", "case": "landed tasks with a PLAN_REVIEW_OK escape (make guard-log GUARD=plan-gate) above 10% of the last 50, or a narrowing of the spec found landed in a plan block the gate let through"}],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan.rs refuses the tick, the landing's first pass and the hand-in, and answers the push for scripts/gates/plan-gate.sh"},
     {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/history/index.rs cites it at its knob constant(s)"}

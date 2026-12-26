@@ -1,0 +1,565 @@
+// `make process-looks`: the looks that are due taken, each a line of its decision's `measurements/looks.jsonl`, all of them one commit filed
+// onto `staging`. The coordinator's watchdog starts it (`lane_watch`'s `watchdog/looks.rs`).
+//
+// The triggers are read from `develop`, less those `staging` no longer holds, and the records from `staging`, where they are filed first. What
+// a miss asks for is done before the record is written, so a run cut short is done over and loses nothing: a filing kept again replaces the
+// first, and ongoing damage is said once.
+
+use std::fmt::Write as _;
+use std::io::Write as _;
+use std::path::Path;
+use std::process::{Command, Stdio};
+
+use l7r_lane_facts::watch_filing::Filing;
+use serde_json::{json, Value};
+
+use super::super::landed::{args, landed};
+use super::{earliest, line, next, stands, without, words, Stands, FIGURES, KIND};
+use crate::checks::{git_text, Outcome};
+
+// The seconds a figure's command may take.
+// PROCESS: GUESS
+const COMMAND_S: &str = "600";
+// The ref that holds the commit until it is filed.
+const REF: &str = "refs/l7r/looks";
+// In the lane's directory: the lock one run holds, and when the last good end was.
+const LOCK: &str = "looks.lock";
+pub const DONE: &str = "looks.json";
+// The misses that are ongoing damage, one a line, which the watchdog wakes the session with.
+pub const DAMAGE: &str = "looks-damage.jsonl";
+
+// What a run reads and calls, handed in so that a test can drive it.
+pub struct World<'a> {
+    // The coordinator's tree.
+    pub tree: &'a Path,
+    pub common: &'a Path,
+    pub now: f64,
+    // When the last run ended well, after which nothing now due was looked for; none where none did.
+    pub before: Option<f64>,
+    // A make target with its words run: what it printed, or none where it failed.
+    pub run: &'a dyn Fn(&str) -> Option<String>,
+    // A commit filed onto `staging`.
+    pub file: &'a dyn Fn(&str) -> Result<(), String>,
+}
+
+// One trigger that stands, with its start: the first tip of `develop` that held the change, and when.
+struct Standing {
+    ident: String,
+    trigger: Value,
+    records: String,
+    last: usize,
+    start: Option<(f64, String)>,
+}
+
+impl Standing {
+    fn is(&self, v: &Value) -> bool {
+        same(v, &self.trigger)
+    }
+
+    fn path(&self, file: &str) -> String {
+        format!("{}/{}/{file}", super::super::DIR, self.ident)
+    }
+}
+
+const RECORDS: &str = "measurements/looks.jsonl";
+
+fn same(a: &Value, b: &Value) -> bool {
+    words(a, "task") == words(b, "task") && words(a, "rule") == words(b, "rule")
+}
+
+fn utc(t: f64) -> String {
+    #[expect(
+        clippy::cast_possible_truncation,
+        clippy::cast_sign_loss,
+        reason = "a time of day after 1970"
+    )]
+    l7r_os::iso::utc(t as u64)
+}
+
+fn rows(text: &str) -> impl Iterator<Item = Value> + '_ {
+    text.lines().filter_map(|l| serde_json::from_str(l).ok())
+}
+
+impl World<'_> {
+    fn git(&self, args: &[&str]) -> String {
+        git_text(self.tree, args)
+    }
+
+    fn at(&self, rev: &str, path: &str) -> String {
+        self.git(&["show", &format!("{rev}:{path}")])
+    }
+
+    // The tips `develop` was promoted to, oldest first.
+    fn promoted(&self) -> Vec<(f64, String)> {
+        let log = l7r_text::names::lane_dir(self.common).join(l7r_text::names::LANE_LOG);
+        let text = std::fs::read_to_string(log).unwrap_or_default();
+        let lines = text.lines().filter(|l| l.contains("\"promoted\""));
+        lines
+            .filter_map(|l| serde_json::from_str::<Value>(l).ok())
+            .filter(|l| l["event"] == "promoted")
+            .filter_map(|l| {
+                let tip = l["develop"].as_str()?.to_owned();
+                Some((l7r_os::iso::parse(l["utc"].as_str()?)?, tip))
+            })
+            .collect()
+    }
+
+    // The first of the tips `promoted` that holds the change of trigger `t` in the file at `path`. A tip holds what the one before it did,
+    // so the first is found by halving.
+    fn start(&self, promoted: &[(f64, String)], path: &str, t: &Value) -> Option<(f64, String)> {
+        let landed = words(t, "landed");
+        let whole = self.git(&[
+            "rev-parse",
+            "-q",
+            "--verify",
+            &format!("{landed}^{{commit}}"),
+        ]);
+        let holds = |tip: &str| {
+            if landed.is_empty() {
+                let file = serde_json::from_str(&self.at(tip, path)).unwrap_or(Value::Null);
+                return triggers(&file, ident_of(path)).any(|x| same(&x, t));
+            }
+            !whole.is_empty() && self.git(&["merge-base", landed, tip]) == whole
+        };
+        let first = promoted.partition_point(|(_, tip)| !holds(tip));
+        promoted.get(first).cloned()
+    }
+
+    // Every trigger that stands.
+    fn standing(&self) -> Vec<Standing> {
+        let develop = l7r_os::work_base::of(self.tree);
+        let staging = l7r_os::work_base::handed_in(self.tree);
+        let files = format!("{}/*/ident.json", super::super::DIR);
+        let found = self.git(&["grep", "-l", "-F", "\"looks\"", develop, "--", &files]);
+        let promoted = self.promoted();
+        let mut out = Vec::new();
+        for path in found
+            .lines()
+            .filter_map(|l| l.split_once(':'))
+            .map(|(_, p)| p)
+        {
+            let read = |rev| serde_json::from_str(&self.at(rev, path)).unwrap_or(Value::Null);
+            let (here, kept): (Value, Value) = (read(develop), read(staging));
+            let ident = ident_of(path);
+            for trigger in
+                triggers(&here, ident).filter(|t| triggers(&kept, ident).any(|k| same(&k, t)))
+            {
+                let mut one = Standing {
+                    ident: ident.to_owned(),
+                    trigger,
+                    records: String::new(),
+                    last: 0,
+                    start: None,
+                };
+                one.records = self.at(staging, &one.path(RECORDS));
+                // the first look's record holds the start, so it is found once
+                let last = rows(&one.records).filter(|r| one.is(r)).last();
+                one.start = match &last {
+                    Some(r) => l7r_os::iso::parse(words(r, "start"))
+                        .map(|t| (t, words(r, "develop").to_owned())),
+                    None => self.start(&promoted, path, &one.trigger),
+                };
+                let look = last.and_then(|r| r["look"].as_u64()).unwrap_or(0);
+                one.last = usize::try_from(look).unwrap_or(0);
+                out.push(one);
+            }
+        }
+        out
+    }
+
+    // The look of `one` that is due, and the tasks landed since its start.
+    fn due(&self, one: &Standing) -> Option<(usize, usize)> {
+        let (start, tip) = one.start.as_ref()?;
+        let gone = self.now - start;
+        if gone < earliest(one.last)? {
+            return None;
+        }
+        let range = format!("{tip}..{}", l7r_os::work_base::of(self.tree));
+        let words = args(&range, None);
+        let words: Vec<&str> = words.iter().map(String::as_str).collect();
+        let tasks = landed(&self.git(&words), None);
+        next(one.last, tasks, gone).map(|n| (n, tasks))
+    }
+
+    // The other changes to the figure `f` of `one` in its span: those whose own looks still stand, and those recorded since its start.
+    fn beside(&self, all: &[Standing], one: &Standing, f: &Value) -> Vec<String> {
+        let start = one.start.as_ref().map_or(self.now, |s| s.0);
+        let names = |figures: &Value| {
+            FIGURES.into_iter().any(|n| {
+                let g = &figures[n];
+                words(g, "target") == words(f, "target") && words(g, "figure") == words(f, "figure")
+            })
+        };
+        let standing = all
+            .iter()
+            .filter(|o| !one.is(&o.trigger) && o.start.is_some())
+            .map(|o| o.trigger.clone());
+        let recorded = all.iter().flat_map(|o| rows(&o.records)).filter(|r| {
+            !one.is(r) && l7r_os::iso::parse(words(r, "start")).is_some_and(|t| t >= start)
+        });
+        let mut out: Vec<String> = standing
+            .chain(recorded)
+            .filter(|o| names(&o["figures"]))
+            .map(|o| format!("{} ({})", words(&o, "task"), words(&o, "rule")))
+            .collect();
+        out.sort();
+        out.dedup();
+        out
+    }
+
+    // Look `n` of `one` taken, `tasks` landed since its start: its record, what is past its line filed and ongoing damage said.
+    fn look(
+        &self,
+        all: &[Standing],
+        one: &Standing,
+        (n, tasks): (usize, usize),
+    ) -> Result<Value, String> {
+        let (start, tip) = one.start.clone().unwrap_or_default();
+        let (from, now) = (utc(start), utc(self.now));
+        let mut figures = json!({});
+        for name in FIGURES {
+            let f = &one.trigger["figures"][name];
+            let command = words(f, "target")
+                .replace("{start}", &from)
+                .replace("{now}", &now);
+            let printed = (!command.is_empty())
+                .then(|| (self.run)(&command))
+                .flatten();
+            let x = printed.and_then(|out| number(&out, words(f, "figure")));
+            let how = stands(name, f, n, x);
+            let mut row = f.clone();
+            row["ran"] = json!(command);
+            row["value"] = json!(x);
+            row["stands"] = json!(format!("{how:?}").to_lowercase());
+            let beside = self.beside(all, one, f);
+            if !beside.is_empty() && !command.is_empty() {
+                row["beside"] = json!(beside);
+            }
+            if matches!(how, Stands::Unread | Stands::Missed | Stands::Damage) {
+                self.missed(one, (n, name), &row, how == Stands::Damage)?;
+            }
+            figures[name] = row;
+        }
+        // how long it may have stood due: since its time had passed and the last run looked
+        let late = self
+            .before
+            .map(|b| (self.now - b.max(start + earliest(n - 1).unwrap_or(0.0))).round());
+        let mut record = json!({
+            "utc": now, "task": words(&one.trigger, "task"), "rule": words(&one.trigger, "rule"), "look": n,
+            "start": from, "develop": tip, "tasks": tasks, "late_s": late, "figures": figures,
+        });
+        if n > one.last + 1 {
+            record["passed_over"] = json!((one.last + 1..n).collect::<Vec<_>>());
+        }
+        Ok(record)
+    }
+
+    // The figure `row`, called `name`, past its line or unread at look `n` of `one`: left for promotion's runner to file, and said at once
+    // where it is ongoing damage.
+    fn missed(
+        &self,
+        one: &Standing,
+        (n, name): (usize, &str),
+        row: &Value,
+        damage: bool,
+    ) -> Result<(), String> {
+        let (task, rule) = (words(&one.trigger, "task"), words(&one.trigger, "rule"));
+        let said = if row["value"].is_null() {
+            format!("gives no number that `{}` matches", words(row, "figure"))
+        } else {
+            format!("is {}, {} its line", row["value"], line(row))
+        };
+        let before = match &row["before"] {
+            Value::Null => String::new(),
+            b => format!("; before the change it was {b}"),
+        };
+        let beside: Vec<&str> = row["beside"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(Value::as_str)
+            .collect();
+        let beside = if beside.is_empty() {
+            String::new()
+        } else {
+            format!("; the same figure was to be moved in this time by {} too, so neither is credited with it", beside.join(", "))
+        };
+        let note = format!(
+            "look {n} at {task}: its figure `{name}` {said} (`make {}`){before}{beside}",
+            words(row, "ran")
+        );
+        let mark = format!("look {task} {rule} {name}");
+        let filing = Filing {
+            key: format!("{mark} {n}"),
+            mark: mark.clone(),
+            title: format!("{task} did not do all it was for, by the figures it named ({rule}): {note}"),
+            note: note.clone(),
+            asks: format!("A further attempt at `{rule}`. The change stands and nothing was undone. Say first why it was not enough: read the figure's command, then what landed since."),
+            rule: format!("changes {rule}"),
+            first: damage,
+            ..Filing::default()
+        };
+        filing
+            .keep(self.common)
+            .map_err(|e| format!("the filing of {mark}: {e}"))?;
+        if !damage {
+            return Ok(());
+        }
+        let key = format!("{mark} {n}");
+        let at = l7r_text::names::lane_dir(self.common).join(DAMAGE);
+        let mut had = std::fs::read_to_string(&at).unwrap_or_default();
+        if rows(&had).any(|l| l["key"] == key.as_str()) {
+            return Ok(());
+        }
+        let line = format!("watchdog: ongoing damage from a process change - {note}; its task is filed first in the queue after the next batch");
+        let _ = writeln!(had, "{}", json!({"key": key, "line": line}));
+        std::fs::write(&at, had).map_err(|e| format!("{}: {e}", at.display()))
+    }
+
+    // The records `taken` written onto `staging` in one commit, each change's trigger cut out after its third look.
+    fn record(&self, taken: &[(&Standing, Value)]) -> Result<(), String> {
+        let staging = l7r_os::work_base::handed_in(self.tree);
+        let mut files: Vec<(String, String)> = Vec::new();
+        for (one, record) in taken {
+            let mut edit = |path: String, to: &dyn Fn(String) -> String| {
+                let at = files
+                    .iter()
+                    .position(|(p, _)| *p == path)
+                    .unwrap_or_else(|| {
+                        files.push((path.clone(), self.at(staging, &path)));
+                        files.len() - 1
+                    });
+                files[at].1 = to(std::mem::take(&mut files[at].1));
+            };
+            edit(one.path(RECORDS), &|had| format!("{had}{record}\n"));
+            if record["look"] == 3 {
+                let rule = words(record, "rule");
+                let (task, rule) = (
+                    words(record, "task"),
+                    rule.rsplit('.').next().unwrap_or(rule),
+                );
+                edit(one.path("ident.json"), &|had| {
+                    without(&had, task, rule).unwrap_or(had)
+                });
+            }
+        }
+        let names: Vec<String> = taken
+            .iter()
+            .map(|(_, r)| format!("{} look {}", words(r, "task"), r["look"]))
+            .collect();
+        let subject = format!(
+            "process-looks: {} taken (make process-looks)",
+            names.join(", ")
+        );
+        let base = self.git(&["rev-parse", staging]);
+        let who = self.git(&["var", "GIT_COMMITTER_IDENT"]);
+        let mut stream = format!(
+            "commit {REF}\ncommitter {}\ndata {}\n{subject}\nfrom {}\n",
+            who.trim(),
+            subject.len(),
+            base.trim()
+        );
+        for (path, text) in &files {
+            let _ = write!(
+                stream,
+                "M 100644 inline {path}\ndata {}\n{text}\n",
+                text.len()
+            );
+        }
+        imported(self.tree, &stream)?;
+        let made = self.git(&["rev-parse", REF]);
+        (self.file)(made.trim())
+    }
+}
+
+// The commit `stream` tells of, made by `git fast-import` in `tree`'s repository, with no working tree and no index.
+fn imported(tree: &Path, stream: &str) -> Result<(), String> {
+    let mut git = Command::new("git")
+        .arg("-C")
+        .arg(tree)
+        .args(["fast-import", "--quiet", "--force"])
+        .stdin(Stdio::piped())
+        .spawn()
+        .map_err(|e| format!("git fast-import: {e}"))?;
+    let wrote = git.stdin.take().map(|mut i| i.write_all(stream.as_bytes()));
+    let done = git.wait().map_err(|e| format!("git fast-import: {e}"))?;
+    match (wrote, done.success()) {
+        (Some(Ok(())), true) => Ok(()),
+        _ => Err("git fast-import made no commit".to_owned()),
+    }
+}
+
+// The number `pattern`'s first group finds in `out`.
+fn number(out: &str, pattern: &str) -> Option<f64> {
+    let caps = l7r_text::regex::build(pattern)
+        .ok()?
+        .captures(out)
+        .ok()
+        .flatten()?;
+    caps.get(1)?.as_str().trim().replace(',', "").parse().ok()
+}
+
+// The ident whose `ident.json` stands at `path`.
+fn ident_of(path: &str) -> &str {
+    path.split('/').rev().nth(1).unwrap_or_default()
+}
+
+// The `looks` triggers of the `ident.json` of `ident`, each rule with its decision before it, as every other file names it.
+fn triggers<'a>(file: &'a Value, ident: &'a str) -> impl Iterator<Item = Value> + 'a {
+    let all = file["triggers"].as_array().into_iter().flatten();
+    all.filter(|t| t["kind"] == KIND).map(move |t| {
+        let mut t = t.clone();
+        t["rule"] = Value::from(format!("{ident}.{}", words(&t, "rule")));
+        t
+    })
+}
+
+// The looks that are due taken: what was done, in words.
+//
+// # Errors
+// A filing, the word to the watchdog or the commit that could not be written; the looks are then due again.
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at
+pub fn take(w: &World) -> Result<String, String> {
+    let began = l7r_os::iso::now();
+    let all = w.standing();
+    let mut taken = Vec::new();
+    for one in &all {
+        if let Some(due) = w.due(one) {
+            taken.push((one, w.look(&all, one, due)?));
+        }
+    }
+    let took = (l7r_os::iso::now() - began).round();
+    for (_, r) in &mut taken {
+        r["run_s"] = json!(took);
+    }
+    if !taken.is_empty() {
+        w.record(&taken)?;
+    }
+    // said last, so that the others are taken: it would never come due, and no one would hear
+    let gone = |o: &&Standing| {
+        let at = words(&o.trigger, "landed");
+        !at.is_empty()
+            && w.git(&["rev-parse", "-q", "--verify", &format!("{at}^{{commit}}")])
+                .is_empty()
+    };
+    if let Some(o) = all.iter().find(gone) {
+        return Err(format!(
+            "{}'s looks trigger for {} names a commit nobody holds: {}",
+            o.ident,
+            words(&o.trigger, "task"),
+            words(&o.trigger, "landed")
+        ));
+    }
+    let lost = all.iter().filter(|o| o.start.is_none()).count();
+    let mut out = format!(
+        "process-looks: {} trigger(s) stand: {} look(s) taken, {} not due, {lost} not on develop yet\n",
+        all.len(),
+        taken.len(),
+        all.len() - taken.len() - lost
+    );
+    for (_, r) in &taken {
+        let of = |n: &str| {
+            format!(
+                "{n} {} ({})",
+                r["figures"][n]["value"],
+                words(&r["figures"][n], "stands")
+            )
+        };
+        let said = FIGURES.map(of).join(", ");
+        let _ = writeln!(out, "  {} look {}: {said}", words(r, "task"), r["look"]);
+    }
+    Ok(out)
+}
+
+// `make process-looks COUNT=1`: the looks on record on `staging`, those that may have waited past an hour, and the longest run.
+#[must_use]
+pub fn counted(root: &Path) -> Outcome {
+    let staging = l7r_os::work_base::handed_in(root);
+    let files = format!("{}/*/{RECORDS}", super::super::DIR);
+    let all = git_text(
+        root,
+        &["grep", "-h", "-F", "\"look\"", staging, "--", &files],
+    );
+    let all: Vec<Value> = rows(&all).collect();
+    let late = all
+        .iter()
+        .filter(|r| r["late_s"].as_f64().is_some_and(|s| s > 3_600.0))
+        .count();
+    let slowest = all
+        .iter()
+        .filter_map(|r| r["run_s"].as_f64())
+        .fold(0.0, f64::max);
+    Outcome::out(format!(
+        "TAKEN {} LATE {late} SLOWEST {slowest}\n",
+        all.len()
+    ))
+}
+
+// `make process-looks`, from any tree of the clone `root` is in: one run at a time, its good end stamped for the watchdog.
+#[must_use]
+pub fn cli(root: &Path) -> Outcome {
+    let common = git_text(
+        root,
+        &["rev-parse", "--path-format=absolute", "--git-common-dir"],
+    );
+    let common = Path::new(common.trim());
+    let tree = l7r_text::layout::Layout::from_common(common).coordinator();
+    let launcher = tree.join("scripts/gates/l7r-gate.sh");
+    let make = |target: &str| {
+        let words = format!("make -s {target}");
+        let mut c = kept(Command::new("timeout"));
+        c.args(["-k", "10", COMMAND_S, "bash", "-c", &words])
+            .current_dir(&tree);
+        let done = l7r_gate_core::spawn::output(&mut c)
+            .ok()
+            .filter(|o| o.status.success())?;
+        Some(String::from_utf8_lossy(&done.stdout).into_owned())
+    };
+    let file = |sha: &str| {
+        let mut c = kept(Command::new(&launcher));
+        c.args(["land", "--file-beside", sha]).current_dir(&tree);
+        let done = l7r_gate_core::spawn::output(&mut c).map_err(|e| e.to_string())?;
+        let said = String::from_utf8_lossy(&done.stderr).trim().to_owned();
+        done.status.success().then_some(()).ok_or(said)
+    };
+    let last =
+        std::fs::read_to_string(l7r_text::names::lane_dir(common).join(DONE)).unwrap_or_default();
+    let before = serde_json::from_str::<Value>(&last)
+        .ok()
+        .and_then(|v| v["done"].as_f64());
+    let now = l7r_os::iso::now();
+    guarded(&World {
+        tree: &tree,
+        common,
+        now,
+        before,
+        run: &make,
+        file: &file,
+    })
+}
+
+// `c` with the kept tools and nothing built.
+fn kept(mut c: Command) -> Command {
+    c.envs([("L7R_GATE_TOOLS", "1"), ("L7R_GATE_STALE_OK", "1")]);
+    c
+}
+
+// [`take`] under its lock, a second run ending at once, and its good end stamped.
+fn guarded(w: &World) -> Outcome {
+    let dir = l7r_text::names::lane_dir(w.common);
+    let lock = match l7r_os::tool::flock_within(&dir.join(LOCK), 0.0) {
+        Ok(Some(lock)) => lock,
+        Ok(None) => return Outcome::out("process-looks: another run takes the looks\n".to_owned()),
+        Err(e) => return Outcome::refuse(format!("process-looks: {e}\n")),
+    };
+    let stamp = |_: &String| std::fs::write(dir.join(DONE), json!({"done": w.now}).to_string());
+    let done = take(w).and_then(|said| stamp(&said).map(|()| said).map_err(|e| e.to_string()));
+    // let go for every copy of it: a child another thread starts may still hold one
+    l7r_os::tool::flock_released(&lock);
+    match done {
+        Ok(said) => Outcome::out(said),
+        Err(e) => Outcome::refuse(format!(
+            "process-looks: {e} - run make process-looks again\n"
+        )),
+    }
+}

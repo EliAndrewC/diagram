@@ -60,3 +60,12 @@
   `ident.json`, 2026-12-26).
 - **Taken**: `base_named_where_counted`, and `counted_from_last_measurement` now says in the `owed` line that a commit is not held here.
 - **Reopens**: a measurement whose commit nobody can name.
+
+## A process change is looked at after it lands (2026-12-26, 529 T06, 529 plan D8)
+
+- **Weighed**: a first attempt at this. Who takes the looks: the lane's runner or the watchdog. What a miss does: undo the change, or file a
+  task. How ongoing damage is said: by the lane's `owed` line, or as a finding of the watchdog's own.
+- **Rejected**: the runner, which is not up on a quiet day; the undoing, since the GM asked for a task whose place follows the harm; the
+  `owed` line, which goes to the desk's helper and need wake nobody (the plan review, round 1).
+- **Taken**: `process_change_looked_at`, a fifth kind of trigger under `trigger_says_when_owed`. The changes of the night before were given theirs.
+- **Reopens**: a process change found not to work by hand, though its looks had all passed.

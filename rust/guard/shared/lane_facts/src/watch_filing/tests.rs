@@ -14,6 +14,7 @@ fn one(key: &str, note: &str) -> Filing {
         note: note.to_owned(),
         asks: "Find it.".to_owned(),
         benefit: "1.0 min/day, counted".to_owned(),
+        ..Filing::default()
     }
 }
 
@@ -72,4 +73,24 @@ fn a_filing_s_task_carries_its_mark_and_its_figures() {
         (last(&a), last(&build)),
         ("TASK_BENEFIT", "TASK_DOCS_MINUTES")
     );
+}
+
+// Would catch a filing that loses the rule its task changes or its place in the queue, and one kept before these were asked dropped.
+#[test]
+fn a_filing_may_name_its_rule_and_go_first() {
+    let own = Filing {
+        rule: "changes A.one".to_owned(),
+        first: true,
+        ..one("k", "n")
+    };
+    assert_eq!(Filing::of(&own.json()), Some(own.clone()));
+    let said = own.answers();
+    assert!(said.contains(&("TASK_RULE", "changes A.one".to_owned())));
+    assert!(said.contains(&("TASK_PRIORITY", "first".to_owned())));
+    let mut old = one("k", "n").json();
+    old.as_object_mut()
+        .unwrap()
+        .retain(|k, _| k != "rule" && k != "first");
+    assert_eq!(Filing::of(&old), Some(one("k", "n")));
+    assert_eq!(one("k", "n").place(), "no");
 }

@@ -32,6 +32,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "builders 12", "rule": "count_recorded", "landed": "0c12f5ecb9", "figures": {"works": {"by_hand": "the session: tasks landed an hour, by make how-sure over blocks at 8 and at 12"}, "unbroken": {"by_hand": "the session: compile minutes for each change promotion carries, and the wait from staging to develop"}, "used": {"by_hand": "nobody need count it: the pool keeps to the count"}}},
     {
       "kind": "event",
       "case": "over the last 50 landed tasks a higher count landed no more an hour than the one before it (a GUESS)"

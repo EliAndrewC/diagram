@@ -300,7 +300,7 @@ fn values_triggers_and_retired_are_checked() {
     refused_for(&with("triggers", "[]"), "SOME_RULE names no trigger");
     refused_for(
         &with("triggers", "[{\"kind\": \"moon\"}]"),
-        "SOME_RULE's trigger 1 is of kind moon, not date, landings, figure or event",
+        "SOME_RULE's trigger 1 is of kind moon, not date, landings, figure, event or looks",
     );
     refused_for(
         &with("triggers", "[{\"kind\": \"date\", \"due\": \"soon\"}]"),

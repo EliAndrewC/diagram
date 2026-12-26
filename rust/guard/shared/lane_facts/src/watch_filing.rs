@@ -22,6 +22,10 @@ pub struct Filing {
     pub asks: String,
     // What mending a hook saves, as a speed task says it (`2.5 min/day, <source>`); "" where it is no hook.
     pub benefit: String,
+    // The process rule its task serves or changes, as `make task-add RULE=` takes it; "" where none is named.
+    pub rule: String,
+    // Whether its task is put first in the queue.
+    pub first: bool,
 }
 
 fn dir(common: &Path) -> PathBuf {
@@ -47,7 +51,7 @@ impl Filing {
 
     #[must_use]
     pub fn json(&self) -> Value {
-        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit})
+        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit, "rule": self.rule, "first": self.first})
     }
 
     // The filing that `v` holds; none where a field is missing.
@@ -62,6 +66,9 @@ impl Filing {
             note: text("note")?,
             asks: text("asks")?,
             benefit: text("benefit")?,
+            // one kept before these were asked names neither
+            rule: text("rule").unwrap_or_default(),
+            first: v["first"] == true,
         })
     }
 
@@ -104,7 +111,7 @@ impl Filing {
             ]
         };
         let all = [
-            ("TASK_PRIORITY", "no"),
+            ("TASK_PRIORITY", self.place()),
             ("TASK_BLOCKING", "0"),
             ("TASK_RESEARCH", "rendering"),
             ("TASK_SPEEDUP", "no: the watchdog's own filing"),
@@ -116,7 +123,20 @@ impl Filing {
         if !self.benefit.is_empty() {
             out.push(("TASK_BENEFIT", self.benefit.clone()));
         }
+        if !self.rule.is_empty() {
+            out.push(("TASK_RULE", self.rule.clone()));
+        }
         out
+    }
+
+    // Its place in the queue, as `make task-add PRIORITY=` takes it.
+    #[must_use]
+    pub fn place(&self) -> &'static str {
+        if self.first {
+            "first"
+        } else {
+            "no"
+        }
     }
 
     // Keeps it to be filed.

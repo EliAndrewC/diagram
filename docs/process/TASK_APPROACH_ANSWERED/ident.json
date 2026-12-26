@@ -3,6 +3,7 @@
   "summary": "A task's approach is answered in its plan before its tick, and again after a trigger",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "F529.T02", "rule": "checklist_by_domain", "landed": "7a5bee8ccb", "figures": {"works": {"by_hand": "the reviewer: open tasks that name no domain, 0 after it and 64 before"}, "unbroken": {"by_hand": "the reviewer: the block of 959 bytes a tooling task is given"}, "used": {"by_hand": "the reviewer: tooling tasks filed with the six questions"}}},
     {"kind": "event", "case": "a task that answered its Approach spends hours on a constraint nobody researched"},
     {"kind": "event", "case": "a task is refused for a part B it does not owe, or a heading written as asked is refused"}
   ],

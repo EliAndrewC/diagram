@@ -19,6 +19,7 @@ fn slow(w: &World, hook: &str, note: &str) -> Filing {
         note: note.to_owned(),
         asks: "Find it.".to_owned(),
         benefit: "1.0 min/day, counted".to_owned(),
+        ..Filing::default()
     };
     std::fs::create_dir_all(w.common.join("l7r-lane")).unwrap();
     one.keep(&w.common).unwrap();

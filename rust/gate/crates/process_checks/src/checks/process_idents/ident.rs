@@ -342,11 +342,11 @@ fn measured(name: &str, path: &Path, problems: &mut Vec<String>) {
 }
 
 // PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed
-// The triggers, which say when the decision is measured again: one or more, each of the four kinds in its form.
+// The triggers, which say when the decision is measured again: one or more, each of the five kinds in its form.
 fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
     let list = v.get("triggers").and_then(Value::as_array);
     if list.is_none_or(Vec::is_empty) {
-        problems.push(format!("{name} names no trigger - \"triggers\": a list of date, landings, figure or event (plan D12)"));
+        problems.push(format!("{name} names no trigger - \"triggers\": a list of date, landings, figure, event or looks (plan D12)"));
         return;
     }
     for (n, t) in list.into_iter().flatten().enumerate() {
@@ -364,9 +364,16 @@ fn triggers(name: &str, v: &Value, problems: &mut Vec<String>) {
                     && (t.get("above").and_then(Value::as_f64).is_some() || t.get("below").and_then(Value::as_f64).is_some()),
                 "target: a make target, figure: a pattern whose first group is the number, above or below: the line it crosses",
             ),
+            super::looks::KIND => {
+                let alone = list.is_some_and(|l| l.iter().all(|o| o["kind"] == super::looks::KIND));
+                if let Some(wants) = super::looks::form(t, alone) {
+                    problems.push(format!("{name}'s trigger {} ({kind}) wants {wants}", n + 1));
+                }
+                continue;
+            }
             "event" => (text(t, "case").is_some(), "case: the case in words"),
             _ => {
-                problems.push(format!("{name}'s trigger {} is of kind {kind}, not date, landings, figure or event (plan D12)", n + 1));
+                problems.push(format!("{name}'s trigger {} is of kind {kind}, not date, landings, figure, event or looks (plan D12)", n + 1));
                 continue;
             }
         };

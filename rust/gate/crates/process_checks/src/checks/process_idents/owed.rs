@@ -3,7 +3,8 @@
 // - a `landings` trigger is due once its count of tasks has landed on `develop` (`landed.rs`);
 // - a `figure` trigger's make target is run and its figure compared with its limit, only where a reader is handed in (by
 //   `make process-owed`, never by `make quick`, since running the target takes a run of its own);
-// - an `event` trigger is named there too, and never due by any tool.
+// - an `event` trigger is named there too, and never due by any tool;
+// - a `looks` trigger is listed there with its task, and its looks are taken by `make process-looks` (`looks.rs`).
 //
 // Once the decision is measured, a landings trigger counts the tasks in `<base>..develop`, where `base` is the commit that the last
 // line of its ident's `measurements.jsonl` names. Counted by day, a decision measured again on its `since` day would still owe that
@@ -15,8 +16,11 @@ use std::path::Path;
 use serde_json::Value;
 
 use super::landed::{args, landed};
-use super::Figure;
+use super::{looks, Figure};
 use crate::checks::git_text;
+
+// What opens the entry of a `looks` trigger among the events, by which it is printed apart from them.
+pub(super) const LOOKS: &str = "looks: ";
 
 // `git log` with `args`, as `git_text` reads it.
 fn log(root: &Path, args: &[String]) -> String {
@@ -199,6 +203,11 @@ pub(super) fn due(
                     figure(name, t, read, owed);
                 }
             }
+            looks::KIND if read.is_some() => events.push(format!(
+                "{LOOKS}{name}: {} ({}), taken by make process-looks as they come due",
+                words(t, "task"),
+                words(t, "rule")
+            )),
             "event" if read.is_some() => {
                 events.push(format!("{name}: its event trigger, {}", words(t, "case")));
             }

@@ -53,6 +53,7 @@ mod history_gaps;
 mod ident;
 mod landed;
 mod later;
+pub mod looks;
 mod measurement;
 mod named;
 mod of_ident;
@@ -552,6 +553,13 @@ pub fn cli(args: &[String]) -> Outcome {
     if let Some(m @ ("--format-owed" | "--format-bundle")) = args.first().map(String::as_str) {
         return review::cli(m, &args[1..]);
     }
+    if let [m, tree] = args {
+        match m.as_str() {
+            "--looks" => return looks::take::cli(Path::new(tree)),
+            "--looks-count" => return looks::take::counted(Path::new(tree)),
+            _ => {}
+        }
+    }
     if args.first().is_some_and(|a| a == "--rule-history") {
         return rule_history::cli(&args[1..]);
     }
@@ -646,7 +654,10 @@ fn judged(root: &Path, owed_flag: bool) -> Outcome {
             verdict
                 .events
                 .iter()
-                .map(|e| format!("check-process-idents: never due: {e}")),
+                .map(|e| match e.strip_prefix(owed::LOOKS) {
+                    Some(looks) => format!("check-process-idents: looks: {looks}"),
+                    None => format!("check-process-idents: never due: {e}"),
+                }),
         )
         .collect();
     let owed = if !verdict.owed_read {

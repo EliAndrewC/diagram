@@ -127,7 +127,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 - `values`, where a value stands: each `{name, value, date, measurement, at}`. `measurement` is its line in `measurements.jsonl`, or
   `null`. `at` is the code item that holds it (plan D13).
 <!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed -->
-- `triggers`, one or more (plan D12), each of four kinds:
+- `triggers`, one or more (plan D12), each of five kinds:
   - `{"kind": "date", "due": "YYYY-MM-DD"}`: due on that day.
   - `{"kind": "landings", "count": <n>, "since": "YYYY-MM-DD"}`: due once n tasks have landed on `develop` since that day.
   - `{"kind": "figure", "target": "<make target>", "figure": "<a pattern whose first group is the number>", "above": <n>}`, or
@@ -136,6 +136,10 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 <!-- PROCESS: IDENT_SPLIT_WHEN_OVERGROWN.first_case_writes_procedure -->
   - `{"kind": "event", "case": "<the case in words>"}`: never due by any tool. A meta-ident with no procedure yet has
     "the first case that arises".
+  - `{"kind": "looks", "task": "<what landed>", "rule": "<its rule, bare>", "figures": {"works": {}, "unbroken": {}, "used": {}}}`, beside a
+    trigger of another kind: the looks at a process change (529 T06). A figure holds `target` (`{start}` and `{now}` stand for the times),
+    `figure`, `above` or `below`, `before`, and `ongoing: true` where a miss is ongoing damage; or `by_hand`: who reads it and how. `used`
+    may say `by`, the look that judges it. `"landed": "<commit>"` where the change landed before its trigger was written.
 <!-- PROCESS: DECISION_SELF_ASSESSED.declared_apart -->
 - `enforcement` and `self_assessment`, two fields kept apart (plan D16; spec FR-018, FR-019). Each is either a list of `{kind, what}`,
   `kind` one of `tool`, `checklist` or `reviewer`, or `{"none": "<why>"}`.

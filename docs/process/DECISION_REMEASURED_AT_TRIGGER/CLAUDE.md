@@ -2,11 +2,12 @@ Every live decision names what makes it due to be measured again, and what is du
 
 Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`; a retired decision's are not read.
 
-- `trigger_says_when_owed`: a live decision names one trigger or more, or is refused. Each is of one of four kinds:
+- `trigger_says_when_owed`: a live decision names one trigger or more, or is refused. Each is of one of five kinds:
   - A `date` is due on its day, and until the day in the file is moved.
   - A `landings` is due once its count of tasks has landed.
   - A `figure` is due when the number a make target prints crosses a line. One that prints no such number is owed too, to be read by hand.
   - An `event` is a case in words, for what no tool can see. It is named and never due; someone who meets the case measures again.
+  - A `looks` stands for a process change that landed, beside a trigger of another kind (`process_change_looked_at`).
 - `owed_not_refused`: what is due is listed as `owed` and stops nothing. `make quick` lists the dates and the landings. `make
   process-owed` lists the figures too, and prints each event as `never due`. A check of one change, its base named, reads no landings.
   Instead of ignoring a line, measure the decision again and add the measurement to its `measurements.jsonl`. What clears the line:
@@ -18,6 +19,12 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
   `owed` line then says so.
 - `base_named_where_counted`: where a live decision has a landings trigger, the last line of its `measurements.jsonl` names a `base` in
   hexadecimal, or is refused. Whether that commit is held here is not asked. A decision with no landings trigger needs none.
+- `process_change_looked_at`: a change to our process writes a `looks` trigger in the decision of the rule it serves: its task, and three
+  figures, each with its command and its line or with who reads it - that it works, that it broke nothing else, that it was used. `make
+  process-looks`, started by the watchdog every ten minutes (GUESS), takes three looks once 10, 100 and 1,000 tasks and an hour, a day and a
+  week have passed, at the latest at three times the time (GUESSES), and records them in `measurements/looks.jsonl`, which restarts no count.
+  A figure past its line, or whose command gives no number, files a task and undoes nothing. One marked `ongoing` at twice its line is put
+  first and wakes the session. After the third look the trigger is taken out.
 - `landing_is_a_ticked_box`: a task has landed when its box is ticked on `develop` (`origin/main` where there is no `develop`), or its own
   file moves to the closed folder, whatever the commit's subject says. A withdrawn task, an amended line and a tick taken back count nothing.
 

@@ -43,7 +43,7 @@ fn noted(found: &Found, id: String) -> Filing {
     Filing {
         args: vec!["task-add".to_owned()],
         env: vec![
-            ("TASK_PRIORITY", "no".to_owned()),
+            ("TASK_PRIORITY", found.place().to_owned()),
             ("TASK_TITLE", found.note.clone()),
             ("TASK_FOLD_INTO", id.clone()),
         ],

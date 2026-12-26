@@ -30,6 +30,7 @@ fn a_slow_hook_goes_from_the_watch_to_a_task_on_staging_and_then_a_note_in_it() 
             note: note.to_owned(),
             asks: "Find it.".to_owned(),
             benefit: "1.0 min/day, counted".to_owned(),
+            ..Filing::default()
         };
         let found = Finding {
             kind: "slow-hook",

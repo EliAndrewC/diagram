@@ -24,3 +24,6 @@ the measurement old lets a tool say so, where before someone had to remember.
   - A tick taken back counts nothing because the landing was taken out again, as an eject does. For a withdrawn task and an amended line
     no source gives a reason.
   - It is counted on `develop` because work is compared with that branch everywhere (`WORK_COMPARED_WITH_DEVELOP`).
+- `process_change_looked_at`: a change made for a reason was said to work and nobody looked again, so the same fault came back as a new task.
+  The figures are named before the work, so that they are not chosen to flatter it. A miss undoes nothing: the figure says that the
+  change was not enough, not that the state before it was better. The watchdog starts the looks because it runs on a quiet day too.

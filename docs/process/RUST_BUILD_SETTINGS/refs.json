@@ -251,6 +251,18 @@
       "name": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S1867"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S1906"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
       "name": "449 T95"
     },

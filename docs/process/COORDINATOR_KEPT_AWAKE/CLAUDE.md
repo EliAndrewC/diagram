@@ -70,7 +70,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   till the GM is shown it (`GM_ESCALATIONS_FILTERED.gm_news_kept`). An ask no helper
   answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood. With three helpers at work (GUESS) an ask waits for
   one, 10 minutes at most (GUESS), then wakes it. An ask that judges the desk goes to a reader that did none of its work (`desk-read`).
-  A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of the GM's not put to them and a lost priority of theirs skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
+  A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of the GM's not put to them, a lost priority of theirs and a process change that goes on doing damage skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
   each 30 minutes. No escape: `run-dispatch` at `session` turns it off.
 - `desk_deletes_nothing`: a helper's command that deletes what cannot be brought back is refused: a file, folder, branch, stash or worktree, or a disk
   sweep at ages it set. Its own scratch, `/tmp/desk-<name>`, passes. No escape: the helper says it in a `SESSION:` line.

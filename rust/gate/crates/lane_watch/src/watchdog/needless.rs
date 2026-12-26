@@ -120,6 +120,7 @@ pub fn found(events: &Path, log: &[Value], now: f64) -> Option<Finding> {
                that and every other place that shares it."
             .to_owned(),
         benefit: String::new(),
+        ..Filing::default()
     };
     Some(Finding {
         kind: KIND,
