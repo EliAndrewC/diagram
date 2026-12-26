@@ -207,7 +207,7 @@ OUT=$(L7R_GATE_TARGET="$FT" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_FRESH="$FT/tool
 check "fresh: the named binary runs" 0 $?
 [ "$OUT" = "stub a b" ] && [ ! -e "$TMP/cargo.calls" ]; check "fresh: no walk, no build, though the sources are newer ($OUT)" 0 $?
 TOPDIR=$(cd "$HERE/../.." && pwd)
-[ "$(grep "$(printf '\tc-tree\t')" "$TMP/dep.log")" = "$(printf 's.sh\tc-tree\t%s\n' "$TOPDIR/rust/gate" "$TOPDIR/rust/guard" "$TOPDIR/rust/Cargo.toml" "$TOPDIR/rust/Cargo.lock" "$TOPDIR/.cargo/config.toml")" ]
+[ "$(grep "$(printf '\tc-tree\t')" "$TMP/dep.log")" = "$(printf 's.sh\tc-tree\t%s\n' "$TOPDIR/rust/gate" "$TOPDIR/scripts/container/sccache.pin" "$TOPDIR/rust/guard" "$TOPDIR/rust/Cargo.toml" "$TOPDIR/rust/Cargo.lock" "$TOPDIR/.cargo/config.toml")" ]
 check "fresh: the sources' roots in the recorder's log" 0 $?
 OUT=$(L7R_GATE_TARGET="$FT" L7R_GATE_CARGO="$TMP/cargo" L7R_GATE_FRESH="$TMP/elsewhere/l7r-gate" "$STAMP" a b 2>&1); check "another binary: walked, and the stale one built (the fake cargo fails)" 1 $?
 [ -s "$TMP/cargo.calls" ]; check "another binary: the build was tried" 0 $?

@@ -97,12 +97,31 @@ tools_closure() {
     }' "${roots[@]}")
 }
 
+# tools_outside <tree>: TOOLS_OUTSIDE, the absolute paths of the files that the crates in TOOLS_PATHS (`tools_closure`, asked before) compile
+# in from outside every crate of theirs. THE ONE TABLE of them (S1845): the store's key, the compare of a command's paths and an area's
+# program read it; the launchers' own lists, written out so that no call sources this file for them, are held to it by
+# test-l7r-gate.13.sh, which also reads every `include_str!` of the real tree against it. WHY: l7r_gate_rustc took in `sccache.pin`
+# (S1527) and no list was told: the store refused 245 builds of l7r-gate and l7r-rust from 2026-12-25T21:21Z to 2026-12-26T04:54Z
+# as `unkeyed`, so no tree was served one, and an edit of the pin alone left the binary there was running
+tools_outside() {
+  local d
+  TOOLS_OUTSIDE=()
+  for d in "${TOOLS_PATHS[@]}"; do
+    case ${d#"$1"/} in
+      rust/gate/crates/rustc) TOOLS_OUTSIDE+=("$1/scripts/container/sccache.pin") ;;
+      rust/guard/shared/os) TOOLS_OUTSIDE+=("$1/rust/gate/crates/record/src/record/html5_entities.tsv") ;;
+      rust/browser) TOOLS_OUTSIDE+=("$1/scripts/container/chromium.pin") ;;
+      rust/embed) TOOLS_OUTSIDE+=("$1/scripts/container/onnxruntime.pin") ;;
+    esac
+  done
+}
+
 # tools_command_paths <tree> <bin> <subcommand>: TOOLS_PATHS, every path whose edit can change what <bin> <subcommand> does (489 T64),
 # false where a crate among them has no manifest to walk. `tools_crate_of` names the crate the dispatch hands the subcommand to; a
 # verdict on a builder's edit must come from the code it judges (451 T41), so the rest the gate runs for it is added here: the dispatch
 # itself, the cohort and claims crates (the state rule's close check, handed in on every call), the lane crate for a task, tick or land
-# command (`task_verb`, `land_or_hand_in`), and the checks `push-checks` runs. Beside them the workspace's files, and the table of the
-# record crate that the guard's base crate compiles in.
+# command (`task_verb`, `land_or_hand_in`), and the checks `push-checks` runs. Beside them the workspace's files, and the
+# files those crates compile in from outside (`tools_outside`).
 tools_command_paths() {
   local tree=$1 d crates=()
   tools_crate_of "$2" "$3"
@@ -114,8 +133,9 @@ tools_command_paths() {
   fi
   tools_closure "$tree" "${crates[@]}"
   for d in "${TOOLS_PATHS[@]}"; do [ -e "$d/Cargo.toml" ] || return 1; done
+  tools_outside "$tree"
   [ "$2" = l7r-gate ] && TOOLS_PATHS+=("$tree/rust/gate/src" "$tree/rust/gate/Cargo.toml")
-  TOOLS_PATHS+=("$tree/rust/gate/crates/record/src/record/html5_entities.tsv" "$tree/rust/Cargo.toml" "$tree/rust/Cargo.lock" "$tree/.cargo/config.toml")
+  TOOLS_PATHS+=("${TOOLS_OUTSIDE[@]}" "$tree/rust/Cargo.toml" "$tree/rust/Cargo.lock" "$tree/.cargo/config.toml")
 }
 
 # tools_command_same <tree> <bin> <subcommand> <stamp dir> [kept]: TOOLS_BIN, a kept build's <bin> that holds a BUILDER'S tree's own

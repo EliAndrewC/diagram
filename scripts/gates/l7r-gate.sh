@@ -32,14 +32,17 @@ BIN="$TARGET/tool/l7r-gate"
 # crates/{core,comments,tree,rustc,rustc_base,memory} alone, so an edit of claims (say) no longer rebuilds the release `l7r-gate` before
 # `make rust-test` runs a test - 9.4 s of a claims edit's 15.5 s, 40 s of a core edit's 49 s (T92's after-figures, observed 2026-11-11).
 PKG=(-p l7r_gate --bin l7r-gate)
-SOURCES=("$TREE"/rust/gate)
+# GUARD_EDIT_OK: S1845 - the files a program compiles in from outside its crates, listed; no refusal changed
+# (`tools_outside`, ../hooks/lib/tool-command.sh: written out here and in the arms below, which source that file for nothing else)
+SOURCES=("$TREE"/rust/gate "$TREE"/scripts/container/sccache.pin)
 # the guard crates, which every binary but the hamlet driver builds on (its arm empties this, 462 T591); walked beside SOURCES
 GUARD_SRC=("$TREE"/rust/guard)
 if [ "${1:-}" = rust ]; then
   shift; BIN="$TARGET/tool/l7r-rust"; PKG=(-p l7r_gate_rustc --bin l7r-rust)
   # rustc_base beside rustc, which it was cut out of (501 T98), and memory, cut out of the shared base (519 T34):
   # unnamed here, a tree that edited one alone ran a kept build without the edit
-  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/comments "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base "$TREE"/rust/gate/crates/memory)
+  SOURCES=("$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/comments "$TREE"/rust/gate/crates/tree "$TREE"/rust/gate/crates/rustc "$TREE"/rust/gate/crates/rustc_base "$TREE"/rust/gate/crates/memory
+    "$TREE"/scripts/container/sccache.pin "$TREE"/rust/gate/crates/record/src/record/html5_entities.tsv)
 fi
 # THE BROWSER IS ITS OWN PROGRAM (feature 449 T146, `ask:449-phase4-slices` Q4): `browser <cmd>` runs `l7r-browser`, the one crate that
 # drives Chromium (`rust/browser/`), built alone from its own sources and the Chromium pin; neither `l7r-gate` nor `l7r-guard` depends
@@ -91,7 +94,8 @@ fi
 if [ "${1:-}" = mode-a ]; then
   shift; BIN="$TARGET/tool/l7r-mode-a"; PKG=(-p l7r_mode_a --bin l7r-mode-a)
   # GUARD_EDIT_OK: feature 449 T220 - the pool walk's crate, which the engine's pool sweep and audit build on
-  SOURCES=("$TREE"/rust/mode_a "$TREE"/rust/gate/crates/registry "$TREE"/rust/gate/crates/research "$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/pool)
+  SOURCES=("$TREE"/rust/mode_a "$TREE"/rust/gate/crates/registry "$TREE"/rust/gate/crates/research "$TREE"/rust/gate/crates/core "$TREE"/rust/gate/crates/pool
+    "$TREE"/rust/gate/crates/record/src/record/html5_entities.tsv)
 fi
 # THE HAMLET DRIVER AS AN ENGINE (feature 449 T221): `hamlet <spec>` runs `rust/phases`' `hamlet` binary built in the tool profile, so
 # the generation cache (`make map`) asks for it as it asks for `l7r-mode-a` - `L7R_GATE_PRINT_FRESH=1` builds it where stale and prints
@@ -143,7 +147,7 @@ gate_area() {
   [ -n "$GATE_AREA" ] || return 0
   BIN="$TARGET/tool/l7r-gate-$GATE_AREA"; PKG=(-p "l7r_gate_program_$GATE_AREA" --bin "l7r-gate-$GATE_AREA") TAG=.$GATE_AREA
   declare -F tools_closure > /dev/null || . "$HERE/../hooks/lib/tool-source.sh"
-  tools_closure "$TREE" "rust/gate/programs/$GATE_AREA"; SOURCES=("${TOOLS_PATHS[@]}")
+  tools_closure "$TREE" "rust/gate/programs/$GATE_AREA"; tools_outside "$TREE"; SOURCES=("${TOOLS_PATHS[@]}" "${TOOLS_OUTSIDE[@]}")
 }
 if [ "$BIN" = "$TARGET/tool/l7r-gate" ]; then
   whole=

@@ -8,7 +8,7 @@
 # copies' 65. `tools_same` (461 T213) shares the kept l7r-gate and l7r-rust by commit alone: never the guard or an engine, and never a
 # tree's build with another tree.
 #
-# THE KEY is the content a binary is built from: every file of its crate closure (`tools_closure`), the few compiled in from outside it, the workspace's manifest (the
+# THE KEY is the content a binary is built from: every file of its crate closure (`tools_closure`), the few compiled in from outside it (`tools_outside`), the workspace's manifest (the
 # profile), the lockfile, cargo's configuration and the toolchain. Files a tool build never reads - `tests/`, `tests.rs`, `*_tests.rs`,
 # `guide/`, `*.md` - are left out, so an edit of a test owes no build. So is what the lockfile and the manifest say of other crates
 # (`tool_store_shared`, 501 T97). WHAT HOLDS THAT TRUE: a build is kept only where cargo's own list
@@ -36,18 +36,18 @@ declare -F tools_closure > /dev/null || . "${BASH_SOURCE[0]%/*}/tool-source.sh"
 
 # tool_store_list <tree> <binary>: STORE_LIST, the keyed files from the tree's root, sorted; false for a binary with no crate here
 tool_store_list() {
-  local tree=$1 crate also=rust/gate/crates/record/src/record/html5_entities.tsv  # the guard's base crate compiles it in
+  local tree=$1 crate
   case $2 in
     l7r-gate) crate=rust/gate ;; l7r-rust) crate=rust/gate/crates/rustc ;; l7r-guard) crate=rust/guard ;;
     # each area's program of the gate (499 T38), keyed by its own crate's closure, so an edit of another area keeps its key
     l7r-gate-*) crate=rust/gate/programs/${2#l7r-gate-} ;;
     l7r-mode-a) crate=rust/mode_a ;; hamlet) crate=rust/phases ;;
-    l7r-browser) crate=rust/browser also=scripts/container/chromium.pin ;; l7r-embed) crate=rust/embed also=scripts/container/onnxruntime.pin ;;
+    l7r-browser) crate=rust/browser ;; l7r-embed) crate=rust/embed ;;
     *) return 1 ;;
   esac
   [ -d "$tree/$crate" ] || return 1
-  tools_closure "$tree" "$crate"
-  STORE_LIST=$(cd "$tree" 2>/dev/null && find "${TOOLS_PATHS[@]#"$tree"/}" "$also" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml rust-toolchain \
+  tools_closure "$tree" "$crate"; tools_outside "$tree"
+  STORE_LIST=$(cd "$tree" 2>/dev/null && find "${TOOLS_PATHS[@]#"$tree"/}" "${TOOLS_OUTSIDE[@]#"$tree"/}" rust/Cargo.toml rust/Cargo.lock .cargo/config.toml rust-toolchain \
     rust-toolchain.toml \( -type d \( -name tests -o -name guide \) -prune \) -o -type f ! -name tests.rs ! -name '*_tests.rs' ! -name '*.md' -print 2>/dev/null \
     | LC_ALL=C sort -u)
   [ -n "$STORE_LIST" ]

@@ -249,7 +249,7 @@ touch_sources
 out=$(L7R_GUARD_FRESH="$GOOD" L7R_TEST_DEP_LOG="$W/dep.log" L7R_TEST_DEP_FILE=s.sh run ok v9)
 check "fresh: the named binary runs" "$out" "v7 PreToolUse"
 check "fresh: no walk, no build, though the sources changed" "$(calls)" 8
-check "fresh: the sources' roots in the recorder's log" "$(grep "$(printf '\tc-tree\t')" "$W/dep.log")" "$(printf 's.sh\tc-tree\t%s\n' "$T/rust/guard" "$T/rust/Cargo.toml" "$T/rust/Cargo.lock" "$T/.cargo/config.toml")"
+check "fresh: the sources' roots in the recorder's log" "$(grep "$(printf '\tc-tree\t')" "$W/dep.log")" "$(printf 's.sh\tc-tree\t%s\n' "$T/rust/guard" "$T/rust/gate/crates/record/src/record/html5_entities.tsv" "$T/rust/Cargo.toml" "$T/rust/Cargo.lock" "$T/.cargo/config.toml")"
 out=$(L7R_GUARD_FRESH="$W/elsewhere/l7r-guard.good" run ok v9)
 check "another name: walked and built as before" "$out" "v9 PreToolUse"
 check "another name: one more build" "$(calls)" 9

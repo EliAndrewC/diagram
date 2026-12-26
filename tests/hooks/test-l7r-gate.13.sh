@@ -18,10 +18,11 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 cd "$TMP" || exit 1  # a path that comes out empty writes here, never in the tree
 A="$TMP/a" B="$TMP/b"; mkdir -p "$A/scripts/gates" "$A/scripts/hooks" "$A/scripts/container" "$A/.cargo"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$A/scripts/gates/"; cp "$ROOT/scripts/hooks/l7r-guard.sh" "$A/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$A/scripts/hooks/"
-mkdir -p "$A/rust"; : > "$A/rust/Cargo.toml"; : > "$A/rust/Cargo.lock"; : > "$A/.cargo/config.toml"; echo pin > "$A/scripts/container/onnxruntime.pin"
+mkdir -p "$A/rust"; : > "$A/rust/Cargo.toml"; : > "$A/rust/Cargo.lock"; : > "$A/.cargo/config.toml"; echo pin | tee "$A/scripts/container/onnxruntime.pin" > "$A/scripts/container/sccache.pin"
 for c in gate gate/crates/rustc guard phases embed mode_a browser; do
   mkdir -p "$A/rust/$c/src/tests"; echo "$c" > "$A/rust/$c/src/main.rs"; : > "$A/rust/$c/Cargo.toml"; echo t > "$A/rust/$c/src/tests/one.rs"
 done
+printf '[dependencies]\nl7r_gate_rustc = { path = "crates/rustc" }\n' > "$A/rust/gate/Cargo.toml"
 git init -q "$A" && git -C "$A" add -A && git -C "$A" commit -qm base && git clone -q "$A" "$B"
 # the toolchain the key names, and an account with no cargo of its own
 H="$TMP/home"; mkdir -p "$H/.rustup/update-hashes"; echo 1.87 > "$H/.rustup/settings.toml"; echo h > "$H/.rustup/update-hashes/x"
@@ -96,6 +97,18 @@ both "${base/1.0/1.1}" $'[profile.tool]\nincremental = true\n'; is "a library mo
 both "${base/\"ort\"]/\"ort 1.0\"]}" $'[profile.tool]\nincremental = true\n'; is "its own block moved: a build" "b l7r-embed," "$(served)"
 both "$base" $'[profile.tool]\nincremental = false\n'; is "the tool profile moved: a build" "b l7r-embed," "$(served)"
 git -C "$A" checkout -q -- .; git -C "$B" checkout -q -- .; rm -rf "$TMP/t-a" "$TMP/t-b"; run "$A" x > /dev/null; run "$B" x > /dev/null; built > /dev/null
+
+# 2b. A FILE COMPILED IN FROM OUTSIDE ITS CRATES (S1845, `tools_outside`): the compiler cache's pin, which the crate of the Rust checks
+# reads, is in the key of both programs built on it, so its build is kept, and an edit of it alone owes one. Catches the store
+# refusing each such build, and a tree running on with the binary of the old pin
+export ALSO=scripts/container/sccache.pin; rm -rf "$TMP/t-a" "$TMP/t-b"
+echo other | tee "$A/scripts/container/sccache.pin" > "$B/scripts/container/sccache.pin"
+run "$A" x > /dev/null; is "a build that read the pin: kept" "l7r-gate built" "$(last)"
+run "$A" rust x > /dev/null; is "and the Rust checks'" "l7r-rust built" "$(last)"
+is "a second tree: served both" "l7r-gate of a,l7r-rust of a" "$(run "$B" x),$(run "$B" rust x)"; built > /dev/null
+sleep 0.03; echo newer > "$B/scripts/container/sccache.pin"
+is "the pin alone edited: both built anew" "l7r-gate of b,l7r-rust of b,b l7r-gate,b l7r-rust," "$(run "$B" x),$(run "$B" rust x),$(built)"
+unset ALSO; git -C "$A" checkout -q -- .; git -C "$B" checkout -q -- .; rm -rf "$TMP/t-a" "$TMP/t-b"; run "$A" x > /dev/null; run "$B" x > /dev/null; built > /dev/null
 
 # 3. an edited source is built by its tree, and kept for the next that holds the same; an edit of a test alone is no new content
 echo edit >> "$B/rust/gate/src/main.rs"
@@ -256,9 +269,11 @@ is "a word over it: a build" "b l7r-gate," "$(built)"
 again
 
 # 9. THE KEY HOLDS WHAT THE REAL TREE'S TOOLS READ: every file compiled in by path (`include_str!`, `#[path]`) from outside its own crate's
-# closure is listed for each binary that compiles it, or that binary is built by every tree, unkept
+# closure is listed for each binary that compiles it, or that binary is built by every tree, unkept. Each area's program too (S1845)
+programs="l7r-gate l7r-guard l7r-rust l7r-mode-a hamlet l7r-browser l7r-embed"
+for d in "$ROOT"/rust/gate/programs/*/src/main.rs; do d=${d%/src/main.rs}; programs+=" l7r-gate-${d##*/}"; done
 miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
-  for b in l7r-gate l7r-guard l7r-rust l7r-mode-a hamlet l7r-browser l7r-embed; do
+  for b in $programs; do
     tool_store_list "$ROOT" "$b" || { echo "$b: no list"; continue; }
     (cd "$ROOT" && grep '\.rs$' <<< "$STORE_LIST" | xargs grep -oE '^[^/]*(include_(str|bytes)!\(|include!\(|#\[path = )"[^"]+"' /dev/null) | while IFS=: read -r f m; do
       m=${m%\"}; p=$(realpath -ms --relative-to="$ROOT" "$ROOT/${f%/*}/${m##*\"}")
@@ -266,4 +281,22 @@ miss=$(. "$ROOT/scripts/hooks/lib/tool-store.sh"
     done
   done | grep -vE 'reads .*(/tests/|tests\.rs$|_tests\.rs$)')
 is "every file the tools compile in is in their key" "" "$miss"
+
+# 9a. AND THE LAUNCHERS LOOK AT EACH OF THEM (S1845): what a launcher calls its program's sources, as its read recorder writes them, holds
+# every keyed file, or an edit of one it leaves out runs the binary there was. The real tree's launchers over a stand-in binary
+looked() { # <binary> <launcher> <word>...: the keyed files under none of the paths the launcher names
+  local b=$1 T="$TMP/look-$1" launcher=$2; local bin="$T/tool/$b"; shift 2
+  [ "$b" != l7r-guard ] || bin=$T/$b.good
+  mkdir -p "$T/tool"; printf '#!/bin/sh\nexit 0\n' > "$bin"; chmod +x "$bin"; : > "$T/log"
+  env -u L7R_TOOLS_DIR L7R_GUARD_TARGET="$T" L7R_GUARD_FRESH="$bin" L7R_GATE_TARGET="$T" L7R_GATE_FRESH="$bin" L7R_TEST_DEP_LOG="$T/log" \
+    "$ROOT/$launcher" "$@" > /dev/null 2>&1 < /dev/null
+  (. "$ROOT/scripts/hooks/lib/tool-store.sh"; tool_store_list "$ROOT" "$b"; [ -s "$T/log" ] || echo "$b: the launcher named nothing"
+   awk -F'\t' -v b="$b" -v root="$ROOT/" 'NR == FNR { p = $3; if (index(p, root) == 1) p = substr(p, length(root) + 1); at[p]; next }
+     { p = $0; while (!(p in at) && sub(/\/[^\/]*$/, "", p)); if (!(p in at)) print b ": " $0 }' "$T/log" - <<< "$STORE_LIST")
+}
+miss=$(G=scripts/gates/l7r-gate.sh
+  looked l7r-gate $G --version; looked l7r-guard scripts/hooks/l7r-guard.sh x; looked l7r-rust $G rust x; looked l7r-mode-a $G mode-a x
+  looked hamlet $G hamlet x; looked l7r-browser $G browser x; looked l7r-embed $G embed x
+  for v in checks:check measure:measure reviews:reviews lane:lane land:land task:task-add rest:stamp; do looked "l7r-gate-${v%%:*}" $G "${v##*:}"; done)
+is "every keyed file is among its launcher's sources" "" "$miss"
 exit "$FAILED"
