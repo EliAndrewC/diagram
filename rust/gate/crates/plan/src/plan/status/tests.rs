@@ -426,6 +426,40 @@ fn a_ticked_task_s_block_may_be_repointed_too() {
     assert_eq!(owed_of(&review, now, ""), ["## T31 - x"]);
 }
 
+// Catches the plan and its archive parsed again, for the tasks split off, at each block that changed; and a task's own heading taken for a
+// split of itself.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+#[test]
+fn the_splits_are_read_once_for_all_the_blocks_changed() {
+    let texts = |n: usize, id: &str| -> Vec<String> {
+        let one = |i| format!("## T{i} - x (found working T{i})\n\nRow 841 is {id}.\n");
+        (31..31 + n).map(one).collect()
+    };
+    let done = "## T95 - the leg (found working T31, found working T32, found working T33)\n\nz\n";
+    let parsed = |n| {
+        let recorded: serde_json::Map<String, Value> = texts(n, "T40")
+            .into_iter()
+            .map(|t| {
+                let key = t.lines().next().unwrap().to_owned();
+                (
+                    key,
+                    json!({"sha256": block_digest(&t), "verdict": "CLEAR", "text": t}),
+                )
+            })
+            .collect();
+        let before = super::super::sections::parses();
+        let owed = owed_of(
+            &json!({"blocks": recorded}),
+            &texts(n, "T95").concat(),
+            done,
+        );
+        assert_eq!(owed, Vec::<String>::new());
+        super::super::sections::parses() - before
+    };
+    // the sections, and the splits
+    assert_eq!((parsed(1), parsed(3)), (2, 2));
+}
+
 // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
 #[test]
 fn the_truth_of_a_recorded_digest() {

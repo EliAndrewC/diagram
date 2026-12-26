@@ -69,7 +69,7 @@ pub(super) fn replacing(root: &Path, tasks: &str, number: &str) -> Replacing {
 pub(super) fn replacing_in(spec_dir: &Path) -> Replacing {
     let tasks = l7r_records::features::tasks::joined(
         &super::once::tasks(spec_dir),
-        &l7r_records::features::tasks::done_text(spec_dir).unwrap_or_default(),
+        &super::once::tasks_done(spec_dir),
     );
     let dir = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     replacing(

@@ -15,7 +15,7 @@ pub(super) fn of(spec_dir: &Path, texts: &[&str]) -> String {
         return archive::request::full_with(spec_dir, super::once::text);
     }
     let named: Vec<&str> = texts.iter().flat_map(|t| headed(t)).collect();
-    task_view::of_dir(spec_dir)
+    super::once::files(spec_dir)
         .iter()
         .filter(|f| f.open && named.contains(&task_view::own_id(f)))
         .filter_map(|f| f.task.as_ref().ok())

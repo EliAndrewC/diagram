@@ -104,7 +104,7 @@ fn section_of(dir: &Path, task: &str) -> Option<String> {
             ))
         })
         .or_else(|| {
-            let files = task_view::of_dir(dir);
+            let files = super::super::once::files(dir);
             let section = task_view::section(task_view::holding(&files, task)?);
             (!section.is_empty()).then_some(section)
         })

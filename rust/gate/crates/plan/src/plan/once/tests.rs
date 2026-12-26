@@ -6,7 +6,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::tests::{feature_at, git, repo, run};
-use super::{held, read, reads};
+use super::{files, held, makes, read, reads};
 
 const PLAN: &str = concat!(
     "# plan\n\n### T05 (the bath)\n\n- **Approach**: one tub by the door.\n\n### T05 Approach (checklist part A)\n\n",
@@ -113,4 +113,34 @@ fn decide_reads_each_file_once_flat_and_split() {
     l7r_records::features::archive::fold(&dir, true).unwrap();
     assert!(dir.join("archive").is_dir());
     decided_once(&root);
+}
+
+// Catches the standalone tasks' files listed and parsed again for each block judged, and the texts, the boxes and the record made of them.
+// Outside a hold each is made anew, so that a call which writes reads what stands.
+#[test]
+fn what_is_made_of_the_task_files_is_made_once_a_call() {
+    let root = repo();
+    let home = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&home).unwrap();
+    for id in ["S2", "S3", "S4"] {
+        let text = format!("---\nid: {id}\ntitle: {id}'s bath\nkind: local/tooling\n---\n\n### {id} ({id}'s bath)\n\n- **Approach**: the bath moves.\n\n### {id} Approach (checklist part A)\n\n1. **The goal.** a bath\n");
+        std::fs::write(home.join(format!("{id}.md")), text).unwrap();
+    }
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S2, S3, S4: filed"]);
+    for verb in [
+        &["delta", "standalone"][..],
+        &["decide", "standalone", "S2"],
+    ] {
+        makes();
+        let got = run(&root, verb);
+        assert!(got.stdout.contains("MODE 4"), "{}", got.stderr);
+        let made = makes();
+        for what in ["task files", "task boxes", "plan.md", "tasks.md"] {
+            assert_eq!(made.get(what), Some(&1), "{verb:?}: {what} in {made:?}");
+        }
+        assert!(made.values().all(|n| *n == 1), "{verb:?}: {made:?}");
+    }
+    assert_eq!((files(&home).len(), files(&home).len()), (3, 3));
+    assert_eq!(makes()["task files"], 2);
 }

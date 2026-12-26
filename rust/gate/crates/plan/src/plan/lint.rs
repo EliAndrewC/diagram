@@ -795,7 +795,7 @@ fn place(spec_dir: &Path, plan: &str, at: usize) -> String {
     let read = |rel: &str| l7r_base::held::read(&spec_dir.join(rel));
     let base = plan_parts::SERIES.full_with(&read);
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    let in_file = task_view::place_in(&base, &task_view::of_dir(spec_dir), at, |rel| {
+    let in_file = task_view::place_in(&base, &super::once::files(spec_dir), at, |rel| {
         l7r_base::held::read(&root.join(rel)).unwrap_or_default()
     });
     match in_file.or_else(|| plan_parts::place_with(&read, at)) {

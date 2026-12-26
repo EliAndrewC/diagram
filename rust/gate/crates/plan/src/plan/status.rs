@@ -11,7 +11,7 @@ use super::history::History;
 use super::sections::{
     below_heading, block_digest, blocks, decides_nothing, digest, heading_text,
     lands_open_appended, leading_task, leading_tasks, quiet_out, repointed, stem, strip_archive,
-    task_sections, typo_only, PART_B,
+    task_sections, typo_only, Splits, PART_B,
 };
 
 mod kept;
@@ -66,9 +66,26 @@ pub(super) fn task_current(
     task: &str,
     history: Option<&History>,
 ) -> bool {
-    task_sections(plan)
-        .get(task)
-        .is_some_and(|section| section_current(review, plan, task, section, history))
+    task_sections(plan).get(task).is_some_and(|section| {
+        section_current(
+            review,
+            plan,
+            task,
+            section,
+            history,
+            &splits_of(plan, history),
+        )
+    })
+}
+
+// The splits of `plan` and the archive beside it, read where `history` says the plan stands.
+pub(super) fn splits_of<'p>(plan: &'p str, history: Option<&'p History>) -> Splits<'p> {
+    Splits::of(move || {
+        let done = history
+            .and_then(|h| h.path().parent().map(super::once::plan_done))
+            .unwrap_or_default();
+        format!("{plan}{done}")
+    })
 }
 
 // [`task_current`] of `task`'s `section`, as [`task_sections`] cut it from `plan`, so that a caller judging many sections parses them once.
@@ -78,6 +95,7 @@ pub(super) fn section_current(
     task: &str,
     section: &str,
     history: Option<&History>,
+    splits: &Splits<'_>,
 ) -> bool {
     let empty = json!({});
     let entry = review
@@ -101,10 +119,7 @@ pub(super) fn section_current(
     let earlier = strip_archive(&earlier);
     let section = super::questions::with_later(&earlier, &strip_archive(section));
     let (was, now) = (quiet_out(&earlier, plan), quiet_out(&section, plan));
-    let done = history
-        .and_then(|h| h.path().parent().map(super::once::plan_done))
-        .unwrap_or_default();
-    typo_only(&was, &now) || typo_only(&repointed(&was, &now, task, &format!("{plan}{done}")), &now)
+    typo_only(&was, &now) || typo_only(&repointed(&was, &now, task, splits), &now)
 }
 
 // `{key: {sha256, verdict}}` the record holds: its `blocks`, or, for an older record that keeps the whole plan's text and one verdict on
@@ -128,23 +143,33 @@ pub(super) fn reviewed_blocks(review: &Value) -> Map<String, Value> {
         .collect()
 }
 
-// The recorded entry this block was moved from: a recorded heading of the same stem, with the same text below its heading line.
+// The recorded entries under their headings' stems, each heading's stem taken once.
+type Stems<'v> = BTreeMap<String, Vec<(&'v String, &'v Value)>>;
+
+fn stems(have: &Map<String, Value>) -> Stems<'_> {
+    let mut found = Stems::new();
+    for (key, entry) in have.iter().filter(|(_, e)| e.is_object()) {
+        found.entry(stem(key)).or_default().push((key, entry));
+    }
+    found
+}
+
+// The recorded entry this block, of a heading the record lacks, was moved from: a recorded heading of the same stem, with the same text
+// below its heading line.
 fn moved_from(
-    have: &Map<String, Value>,
+    recorded: &Stems<'_>,
     key: &str,
     body: &str,
     history: Option<&History>,
 ) -> Option<Value> {
-    have.iter()
-        .filter(|(k, e)| *k != key && e.is_object() && stem(k) == stem(key))
-        .find_map(|(k, e)| {
-            let earlier = earlier_text(e, k, history)?;
-            (below_heading(&earlier) == below_heading(body)).then(|| {
-                let mut moved = e.clone();
-                moved["moved"] = json!(true);
-                moved
-            })
+    recorded.get(&stem(key))?.iter().find_map(|(k, e)| {
+        let earlier = earlier_text(e, k, history)?;
+        (below_heading(&earlier) == below_heading(body)).then(|| {
+            let mut moved = (*e).clone();
+            moved["moved"] = json!(true);
+            moved
         })
+    })
 }
 
 fn inside(spans: &[(usize, usize)], at: usize) -> bool {
@@ -162,7 +187,9 @@ pub(super) fn block_status(
     history: Option<&History>,
     done: &str,
 ) -> (Vec<String>, Vec<String>) {
-    block_status_of(review, plan, &task_sections(plan), ruled, history, done)
+    let splits = Splits::of(|| format!("{plan}{done}"));
+    let sections = task_sections(plan);
+    block_status_of(review, plan, &sections, ruled, history, done, &splits)
 }
 
 // [`block_status`] over `plan`'s `sections`, parsed once by its caller.
@@ -174,6 +201,7 @@ pub(super) fn block_status_of(
     ruled: &BTreeSet<String>,
     history: Option<&History>,
     done: &str,
+    splits: &Splits<'_>,
 ) -> (Vec<String>, Vec<String>) {
     let places = Places::of(plan);
     let out_of: Vec<(usize, usize)> = sections
@@ -190,6 +218,7 @@ pub(super) fn block_status_of(
     let (mut owed, mut blocked) = (Vec::new(), Vec::new());
     let empty = json!({});
     let now_blocks = blocks(plan);
+    let recorded = std::cell::OnceCell::new();
     for (key, body, at) in &now_blocks {
         let part_b = PART_B.is_match(key).unwrap_or(false);
         if inside(&out_of, *at)
@@ -202,7 +231,7 @@ pub(super) fn block_status_of(
         let moved = if have.contains_key(key) {
             stubs::copy_below(&have, key, body, history)
         } else {
-            moved_from(&have, key, body, history)
+            moved_from(recorded.get_or_init(|| stems(&have)), key, body, history)
         };
         let entry = moved.as_ref().or(have.get(key)).unwrap_or(&empty);
         if text_of(entry, "sha256") != Some(block_digest(body).as_str())
@@ -219,10 +248,7 @@ pub(super) fn block_status_of(
             let forgiven = earlier.is_some()
                 && (typo_only(&was, &current)
                     || own.is_some_and(|t| {
-                        typo_only(
-                            &repointed(&was, &current, t, &format!("{plan}{done}")),
-                            &current,
-                        )
+                        typo_only(&repointed(&was, &current, t, splits), &current)
                     }));
             if !forgiven {
                 owed.push(key.clone());
@@ -344,10 +370,11 @@ pub(super) fn ruled_tasks(
     plan: &str,
     sections: &BTreeMap<String, String>,
     history: Option<&History>,
+    splits: &Splits<'_>,
 ) -> BTreeSet<String> {
     sections
         .iter()
-        .filter(|(t, s)| section_current(review, plan, t, s, history))
+        .filter(|(t, s)| section_current(review, plan, t, s, history, splits))
         .map(|(t, _)| t.clone())
         .collect()
 }
@@ -408,7 +435,7 @@ pub(super) fn tick_held(
     let tasks = l7r_records::features::tasks::joined(
         // read whole, a rolled-over tasks.md's parts too
         &super::once::tasks(spec_dir),
-        &l7r_records::features::tasks::done_text(spec_dir).unwrap_or_default(),
+        &super::once::tasks_done(spec_dir),
     );
     // a plan or record missing is held whatever the scope ([`finish`])
     let Base::Judged { text, sections, .. } = base else {
@@ -747,8 +774,11 @@ fn base(
         review["blocks"] = Value::Object(whole);
     }
     let sections = task_sections(&text);
-    let ruled = ruled_tasks(&review, &text, &sections, history);
-    let (owed, blocked) = block_status_of(&review, &text, &sections, &ruled, history, done);
+    let splits = Splits::of(|| format!("{text}{done}"));
+    let ruled = ruled_tasks(&review, &text, &sections, history, &splits);
+    let (owed, blocked) =
+        block_status_of(&review, &text, &sections, &ruled, history, done, &splits);
+    drop(splits);
     Base::Judged {
         review,
         text,

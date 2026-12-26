@@ -126,6 +126,7 @@ pub(super) fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
+static FOUND_WORKING: LazyLock<Regex> = LazyLock::new(|| re(r"found working ([ST]\d+[a-z]?)\b"));
 static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"[A-Za-z0-9]+"));
 // A part B's heading, one task's or a bundle's (`### T5, T6 part B (`, the one section a red gate's ruling owes the batch).
 pub(super) static PART_B: LazyLock<Regex> =
@@ -202,26 +203,57 @@ pub(super) fn typo_only(old: &str, new: &str) -> bool {
         })
 }
 
-// `old`, a text of `task`'s, with one other task id in it renamed to a task split off from `task`, where that rename (typos aside)
-// is the whole edit; else `old` as it is. A split is recorded when the new task's heading says it was "found working <task>".
-pub(super) fn repointed(old: &str, new: &str, task: &str, plan: &str) -> String {
-    let marker = re(&format!(r"found working {}\b", fancy_regex::escape(task)));
-    let splits: Vec<String> = task_sections(plan)
-        .into_iter()
-        .filter(|(t, sec)| {
-            t != task
-                && marker
-                    .is_match(sec.split('\n').next().unwrap_or(""))
-                    .unwrap_or(false)
-        })
-        .map(|(t, _)| t)
-        .collect();
+// The tasks split off from each task of a plan and its archive, read on the first ask and kept: reading them parses both texts whole, and
+// a judgment asks once for each block that changed. A split is recorded when the new task's heading says it was "found working <task>".
+pub(super) struct Splits<'p> {
+    // the plan and its archive as one text
+    whole: Box<dyn Fn() -> String + 'p>,
+    of: std::cell::OnceCell<BTreeMap<String, Vec<String>>>,
+}
+
+impl<'p> Splits<'p> {
+    pub(super) fn of(whole: impl Fn() -> String + 'p) -> Self {
+        Self {
+            whole: Box::new(whole),
+            of: std::cell::OnceCell::new(),
+        }
+    }
+
+    // The tasks split off from `task`, in the order of their ids.
+    fn from(&self, task: &str) -> &[String] {
+        let read = || {
+            let mut of: BTreeMap<String, Vec<String>> = BTreeMap::new();
+            for (split, section) in task_sections(&(self.whole)()) {
+                let title = section.split('\n').next().unwrap_or("");
+                for found in FOUND_WORKING.captures_iter(title).map_while(Result::ok) {
+                    let first = of.entry(found[1].to_owned()).or_default();
+                    if split != found[1] && !first.contains(&split) {
+                        first.push(split.clone());
+                    }
+                }
+            }
+            of
+        };
+        self.of
+            .get_or_init(read)
+            .get(task)
+            .map_or(&[], Vec::as_slice)
+    }
+}
+
+// `old`, a text of `task`'s, with one other task id in it renamed to a task split off from `task` ([`Splits`]), where that rename (typos
+// aside) is the whole edit; else `old` as it is.
+pub(super) fn repointed(old: &str, new: &str, task: &str, splits: &Splits<'_>) -> String {
+    let splits = splits.from(task);
+    if splits.is_empty() {
+        return old.to_owned();
+    }
     let named: BTreeSet<&str> = TASK_ID
         .find_iter(old)
         .map_while(Result::ok)
         .map(|m| m.as_str())
         .collect();
-    for b in &splits {
+    for b in splits {
         for a in named.iter().filter(|a| **a != b && **a != task) {
             let candidate = re(&format!(r"\b{}\b", fancy_regex::escape(a)))
                 .replace_all(old, b.as_str())

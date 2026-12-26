@@ -7,35 +7,67 @@
 // record) holds nothing, and its reads through here are plain reads.
 //
 // The texts are `l7r_base::held`'s: the gate's `make decide` and `make plan-delta` hold the spec lint and the plan's call together, so
-// that the checks crate's lint and this crate read each file once between them; only the parsed review records are held here.
+// that the checks crate's lint and this crate read each file once between them.
+//
+// WHAT IS MADE OF THE FILES IS MADE ONCE TOO ([`made`]): a feature's task files listed and parsed, its joined texts, its review record, its
+// task boxes. A standalone task is a file of its own, so with the files alone held each asker parsed over a thousand of them again.
 
+use std::any::Any;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
+use l7r_records::features::task_file::Listed;
 use serde_json::{json, Value};
 
+type Made = HashMap<(&'static str, PathBuf), Rc<dyn Any>>;
+
 thread_local! {
-    // The review records parsed while held, by feature directory.
-    static RECORDS: RefCell<Option<HashMap<PathBuf, Rc<Value>>>> = const { RefCell::new(None) };
+    // What was made while held, by its maker's own word and the feature directory it was made of.
+    static MADE: RefCell<Option<Made>> = const { RefCell::new(None) };
 }
 
-// Ends the records' hold, a panic's unwinding included, and puts back the one it replaced.
-struct Release(Option<HashMap<PathBuf, Rc<Value>>>);
+// Ends the hold of what was made, a panic's unwinding included, and puts back the one it replaced.
+struct Release(Option<Made>);
 
 impl Drop for Release {
     fn drop(&mut self) {
         let before = self.0.take();
-        RECORDS.with(|h| *h.borrow_mut() = before);
+        MADE.with_borrow_mut(|m| *m = before);
     }
 }
 
 // `f`'s value, every read through this module during it held: each file read from disk once (a caller's hold joined).
 pub(super) fn held<T>(f: impl FnOnce() -> T) -> T {
-    let before = RECORDS.with(|h| h.borrow_mut().replace(HashMap::new()));
+    let before = MADE.with_borrow_mut(|m| m.replace(HashMap::new()));
     let _release = Release(before);
     l7r_base::held::held(f)
+}
+
+// What `make` gives as `what` of the feature directory `dir`: made once inside [`held`], each time outside it. One word names one type.
+pub(super) fn made<T: 'static>(what: &'static str, dir: &Path, make: impl FnOnce() -> T) -> Rc<T> {
+    let key = (what, dir.to_owned());
+    let kept = MADE.with_borrow(|m| m.as_ref().and_then(|m| m.get(&key).cloned()));
+    if let Some(kept) = kept.and_then(|k| k.downcast().ok()) {
+        return kept;
+    }
+    #[cfg(test)]
+    MAKES.with_borrow_mut(|n| *n.entry(what).or_default() += 1);
+    let new = Rc::new(make());
+    MADE.with_borrow_mut(|m| {
+        if let Some(m) = m.as_mut() {
+            m.insert(key, Rc::clone(&new) as Rc<dyn Any>);
+        }
+    });
+    new
+}
+
+// The task files of `dir` (`task_view::of_dir`).
+pub(super) fn files(dir: &Path) -> Rc<Vec<Listed>> {
+    made("task files", dir, || {
+        l7r_records::features::task_view::of_dir(dir)
+    })
 }
 
 // The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE: where it is rolled over into `plan/`
@@ -52,7 +84,7 @@ pub(super) fn read(path: &Path) -> Option<String> {
         _ => None,
     };
     match (series, path.parent()) {
-        (Some(series), Some(dir)) => {
+        (Some(series), Some(dir)) => made(series.file, dir, || {
             let head = match l7r_base::held::read(path) {
                 Some(head) => head,
                 // the standalone tasks' home has no plan and no list: every one of its tasks is a file
@@ -67,13 +99,15 @@ pub(super) fn read(path: &Path) -> Option<String> {
                 }
             });
             // a task that is a file of its own is read with them: its text with the plan, its line with the tasks
-            let files = task_view::of_dir(dir);
+            let files = files(dir);
             Some(if series.file == plan_parts::PLAN {
                 task_view::with_sections(whole, &files, true)
             } else {
                 joined(&whole, &task_view::lines(&files, true))
             })
-        }
+        })
+        .as_ref()
+        .clone(),
         _ => l7r_base::held::read(path),
     }
 }
@@ -95,45 +129,52 @@ pub(super) fn text(path: &Path) -> String {
 
 // Every archived plan section of `dir` (`archive::plan_done`, its parts and flat file read through here).
 pub(super) fn plan_done(dir: &Path) -> String {
-    use l7r_records::features::archive;
-    let done = archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE);
-    let files = l7r_records::features::task_view::of_dir(dir);
-    l7r_records::features::task_view::with_sections(done, &files, false)
+    use l7r_records::features::{archive, task_view};
+    let whole = made(archive::PLAN_DONE, dir, || {
+        let done = archive::text(&|rel| read(&dir.join(rel)), archive::PLAN_DONE);
+        task_view::with_sections(done, &files(dir), false)
+    });
+    whole.as_ref().clone()
 }
 
 // The archived tasks of `dir`, or "" (`tasks::done_text`, its parts and flat file read through here).
 pub(super) fn tasks_done(dir: &Path) -> String {
     use l7r_records::features::{archive, task_view, tasks};
-    let done = if dir.join(archive::DIR).is_dir() {
-        archive::text(&|rel| read(&dir.join(rel)), tasks::DONE)
-    } else {
-        text(&dir.join(tasks::DONE))
-    };
-    tasks::joined(&done, &task_view::lines(&task_view::of_dir(dir), false))
+    let whole = made(tasks::DONE, dir, || {
+        let done = if dir.join(archive::DIR).is_dir() {
+            archive::text(&|rel| read(&dir.join(rel)), tasks::DONE)
+        } else {
+            text(&dir.join(tasks::DONE))
+        };
+        tasks::joined(&done, &task_view::lines(&files(dir), false))
+    });
+    whole.as_ref().clone()
 }
 
 // `dir`'s review record, parsed (an empty object where it is missing or no JSON).
 pub(super) fn record(dir: &Path) -> Rc<Value> {
-    if let Some(have) = RECORDS.with(|h| h.borrow().as_ref().and_then(|r| r.get(dir).cloned())) {
-        return have;
-    }
-    let parsed = Rc::new(
+    made("review record", dir, || {
         super::status::reviewed(dir)
             .and_then(|t| serde_json::from_str(&t).ok())
-            .unwrap_or_else(|| json!({})),
-    );
-    RECORDS.with(|h| {
-        if let Some(records) = h.borrow_mut().as_mut() {
-            records.insert(dir.to_owned(), Rc::clone(&parsed));
-        }
-    });
-    parsed
+            .unwrap_or_else(|| json!({}))
+    })
 }
 
 // This thread's reads from disk through this module, by path, since the last call; the count is cleared.
 #[cfg(test)]
 pub(super) fn reads() -> HashMap<PathBuf, usize> {
     l7r_base::held::reads()
+}
+
+#[cfg(test)]
+thread_local! {
+    static MAKES: RefCell<HashMap<&'static str, usize>> = RefCell::default();
+}
+
+// How often this thread has made each thing [`made`] names since the last call; the count is cleared.
+#[cfg(test)]
+pub(super) fn makes() -> HashMap<&'static str, usize> {
+    MAKES.take()
 }
 
 #[cfg(test)]

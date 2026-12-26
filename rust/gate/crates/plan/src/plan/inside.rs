@@ -128,6 +128,7 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
         (read("plan.md"), Some(&history), false),
         (super::once::plan_done(dir), None, true),
     ] {
+        let splits = super::status::splits_of(&text, history);
         for (host, section) in task_sections(&text) {
             let Some(what) = pick(&host, &section) else {
                 continue;
@@ -151,7 +152,7 @@ fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Hos
                 .into_iter()
                 .flatten()
                 .any(|s| {
-                    section_current(review, &text, &host, s, history)
+                    section_current(review, &text, &host, s, history, &splits)
                         || section_clear(review, s, history)
                 });
             return Some(Host {

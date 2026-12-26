@@ -17,11 +17,16 @@ use super::text_of;
 // no JSON.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree
 pub(in super::super) fn reviewed(dir: &Path) -> Option<String> {
-    let own = l7r_base::held::read(&path(dir));
-    at_texts(own, || {
-        let plan = super::super::once::text(&dir.join("plan.md"));
-        [plan, super::super::once::plan_done(dir)]
-    })
+    let read = || {
+        let own = l7r_base::held::read(&path(dir));
+        at_texts(own, || {
+            let plan = super::super::once::text(&dir.join("plan.md"));
+            [plan, super::super::once::plan_done(dir)]
+        })
+    };
+    super::super::once::made("review text", dir, read)
+        .as_ref()
+        .clone()
 }
 
 // The same of a record's text, `own`. `texts`, the plan and its archive, are asked only where an entry has another to give way to.

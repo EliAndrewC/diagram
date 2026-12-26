@@ -48,7 +48,7 @@ fn archived(dir: &Path, name: &str) -> String {
 // `archived` with the text of each finished task of `dir` that is a file of its own.
 fn with_closed(dir: &Path, archived: String) -> String {
     use l7r_records::features::task_view;
-    task_view::with_sections(archived, &task_view::of_dir(dir), false)
+    task_view::with_sections(archived, &super::once::files(dir), false)
 }
 
 impl Plans<'_> {

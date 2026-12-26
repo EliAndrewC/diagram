@@ -11,6 +11,7 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
@@ -75,8 +76,13 @@ pub(super) struct Boxes {
     dir: PathBuf,
 }
 
-// The boxes of `spec_dir`'s `tasks.md` and `tasks-done.md`.
-pub(super) fn boxes(spec_dir: &Path) -> Boxes {
+// The boxes of `spec_dir`'s `tasks.md` and `tasks-done.md`, read once a call that holds its reads (`once::made`): the lint asks them for
+// each block.
+pub(super) fn boxes(spec_dir: &Path) -> Rc<Boxes> {
+    super::super::once::made("task boxes", spec_dir, || read_boxes(spec_dir))
+}
+
+fn read_boxes(spec_dir: &Path) -> Boxes {
     let mut out = Boxes {
         filed: BTreeSet::new(),
         open: BTreeSet::new(),

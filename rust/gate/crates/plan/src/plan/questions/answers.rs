@@ -277,7 +277,7 @@ fn aim_gone(task: &str, host: Option<&str>) -> String {
 
 // The lists the file of `task` says it was filed with; none where it is no file, or was filed before the field was written.
 fn filed_with(dir: &Path, task: &str) -> String {
-    let files = task_view::of_dir(dir);
+    let files = once::files(dir);
     let file = task_view::holding(&files, task).and_then(|f| f.task.as_ref().ok());
     file.and_then(|t| t.other(FIELD))
         .unwrap_or_default()
