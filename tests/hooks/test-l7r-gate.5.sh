@@ -36,7 +36,7 @@ echo "cargo-flags=${CARGO_MAKEFLAGS-unset}" >> "$JOBSLOG"
 # next and the case read `grown=token-0:free`, 499 T87)
 [ -n "${PROBE_GROW:-}" ] || for i in 0 2; do flock -n "$SLOTS/token-$i" true 2>/dev/null && echo "token-$i=free" >> "$JOBSLOG" || echo "token-$i=held" >> "$JOBSLOG"; done
 # PROBE_GROW: one more token read from the jobserver (the broker offers it), token-3 (PROBE_TOKEN) then held, and the byte given back
-if [ -n "${PROBE_GROW:-}" ] && [[ ${CARGO_MAKEFLAGS:-} == *fifo:* ]] && exec 7<> "${CARGO_MAKEFLAGS##*fifo:}" && read -r -N 1 -t 5 -u 7 b; then
+if [ -n "${PROBE_GROW:-}" ] && [[ ${CARGO_MAKEFLAGS:-} == *fifo:* ]] && exec 7<> "${CARGO_MAKEFLAGS##*fifo:}" && read -r -N 1 -t "${PROBE_WAIT:-5}" -u 7 b; then
   p=token-${PROBE_TOKEN:-3}; flock -n "$SLOTS/$p" true 2>/dev/null && echo "grown=$p:free" >> "$JOBSLOG" || echo "grown=$p:held" >> "$JOBSLOG"; printf %s "$b" >&7
 fi
 # PROBE_JSON: one artifact compiled, in cargo's JSON on stdout (499 T55)
@@ -542,9 +542,9 @@ is_ceiling "limit 8: the room slots are shut with the second (489 T74's)" "mark=
 limit 10; fresh; hold slot-1
 L7R_BUILD_SLOTS_ROOM=2 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
 is_ceiling "limit 10: both wide slots held: a room slot taken" "mark=1"
-limit 8
-fresh
-L7R_BUILD_SLOTS=2 gate x > /dev/null
+# (slot-1 let go: with both held it waited out a holder's 60 s and took slot-0, which the lowered count leaves open too, S1975)
+limit 8; release; fresh; hold slot-0
+L7R_BUILD_SLOTS=2 L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null
 is_ceiling "limit 8: a count set by hand stands" "mark=1"
 release; hold token-2 token-3
 # the token is freed once the build is seen waiting for one (`token-want` held), or after 10 s of no wait
@@ -625,6 +625,7 @@ pkill -P "${linker:-0}" 2>/dev/null; [ "${linker:-0}" -gt 1 ] && kill "$linker" 
 #     it grows by the lane's and the critical path's tokens while nobody entitled to them waits; a short build's first goes before a
 #     long one's; and `policy` beside the slots, holding `places`, brings back the four places
 # Asserts COMPILER_PLACES_SHARED.slots_hold_nothing_back.
+NONE=1.5  # PROCESS: GUESS - what a case that wants no token waits: three of the broker's looks; one offered came within 0.7 s (S1975)
 lent() { env -u L7R_BUILD_SLOTS_ROOM -u L7R_BUILD_TOKENS_EXPRESS "$@"; }
 fresh; hold slot-0 slot-1 slot-2 slot-3
 L7R_BUILD_SLOT_CEILING=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
@@ -635,7 +636,7 @@ is "lent: with the common tokens held a build grows by the lane's" "grown=token-
 # 499 T87: catches the fake cargo looking at a token by its lock while the broker chooses one, the flake of the case above
 is "lent: a build that grows has looked at no token before" "" "$(jobs_of token-0)$(jobs_of token-2)"
 release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-5 token-6 token-7
-PROBE_GROW=1 PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+PROBE_GROW=1 PROBE_WAIT=$NONE PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 # 511 T14: catches an ordinary build borrowing a token of the critical path's, a critical one kept off them, and a back-out's word unread
 is "kept back: an ordinary build never grows by the critical path's" "" "$(jobs_of grown)"
 fresh; : > "$JOBSLOG"
@@ -645,14 +646,14 @@ fresh; : > "$JOBSLOG"
 L7R_BUILD_POLICY=all PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "kept back: at the word all by the first" "grown=token-0:held" "$(jobs_of grown)"
 release; fresh; : > "$JOBSLOG"; hold token-2 token-3 token-4 token-5 token-6 token-7
-L7R_BUILD_CRITICAL=1 PROBE_GROW=1 PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+L7R_BUILD_CRITICAL=1 PROBE_GROW=1 PROBE_WAIT=$NONE PROBE_TOKEN=1 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 # S1716: catches a critical build that grows onto the place the next one starts on
 is "kept back: a critical build grows by neither, every other held" "" "$(jobs_of grown)"
 release; fresh; hold token-2 token-3 token-5 token-6 token-7
 bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-critical" & wanting=$!
 for _ in $(seq 100); do flock -n "$SLOTS/token-want-critical" true 2>/dev/null || break; sleep 0.05; done
 fresh; : > "$JOBSLOG"
-L7R_BUILD_POLICY=all PROBE_GROW=1 PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+L7R_BUILD_POLICY=all PROBE_GROW=1 PROBE_WAIT=$NONE PROBE_TOKEN=0 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "lent: none while a critical build waits for its first" "" "$(jobs_of grown)"
 release
 bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-lane" & wanting=$!
@@ -689,7 +690,7 @@ release
 bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-more" & wanting=$!
 for _ in $(seq 100); do [ "$(more)" = held ] && break; sleep 0.05; done
 fresh; : > "$JOBSLOG"
-PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+PROBE_GROW=1 PROBE_WAIT=$NONE PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "critical grows first: an ordinary build starts, and does not grow" "mark=1 " "$(last "$CALLS" | cut -d' ' -f1) $(jobs_of grown)"
 # A BUILDER'S GATE BUILD GOES FIRST (499 T57, a trial): a builder tree's l7r-gate build waiting for its first token marks
 # `token-want-gate`, which a long build's first gives way to; short of a further token it holds `token-want-gate-more`, which no other
@@ -718,7 +719,7 @@ release
 bash -c 'exec 9> "$1" && flock -s 9 && exec sleep 60' _ "$SLOTS/token-want-gate-more" & wanting=$!
 for _ in $(seq 100); do [ "$(mark_of token-want-gate-more)" = held ] && break; sleep 0.05; done
 fresh; : > "$JOBSLOG"
-PROBE_GROW=1 PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
+PROBE_GROW=1 PROBE_WAIT=$NONE PROBE_TOKEN=2 lent "$C/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1
 is "gate first: an ordinary build starts, and does not grow" "mark=1 " "$(last "$CALLS" | cut -d' ' -f1) $(jobs_of grown)"
 fresh; : > "$JOBSLOG"
 PROBE_GROW=1 PROBE_TOKEN=5 lent "$B/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1

@@ -342,13 +342,19 @@ build_id() {
 # The walk stays first: it is the cheaper look (21 ms against the list's 78, medians of 20 on a busy machine, 2026-12-19). A binary the
 # list clears is given its id again and the time of this look, as cargo's empty build gave them, so the next call's walk is clean. A
 # list that cannot tell, or that names another tree's sources (two trees of one name share a target), owes the build.
-stale() {
-  local us line
-  # a source put back at a time from before the build is made new and seen (S1880); asked with no build too, for its list (S1889)
+# `look`: whether a source moved since the build, one put back at a time from before it made new and seen (S1880, `lib/put-back.sh`)
+look() {
   . "$HERE/../hooks/lib/put-back.sh"
   sources_moved "$TREE" "$BIN" "${SOURCES[@]}" "${GUARD_SRC[@]}" "$TREE/rust/Cargo.toml" "$TREE/rust/Cargo.lock" "$TREE/.cargo/config.toml"
-  [ $? -eq 0 ] || [ ! -x "$BIN" ] || return 1
-  [ -x "$BIN" ] && [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ ${line#*: } == "$TREE"/* ]] || return 0
+}
+# WITH NO BINARY IT IS STALE, AND NOTHING IS LOOKED AT (S1975): the look's list of directories (S1889) is written where a build begins,
+# below. A builder's tree runs a kept build and has none of its own, so each start of this launcher there walked the sources twice and
+# wrote a list no build would read: 1,208 of them in one run of test-review-gate.sh.
+stale() {
+  local us line
+  [ -x "$BIN" ] || return 0
+  look; [ $? -eq 0 ] || return 1
+  [ -r "$BIN.d" ] && read -r line < "$BIN.d" && [[ ${line#*: } == "$TREE"/* ]] || return 0
   . "$HERE/../hooks/lib/build-slot.sh"
   # a hundredth of a second early, as a build's start is stamped: a file written from here on reads newer
   us=$((${EPOCHREALTIME/[.,]/} - 10000))
@@ -627,6 +633,7 @@ elif stale; then
     L7R_TOOL_BUILD_SLOT=${BUILD_SLOT_TOLD:-${L7R_TOOL_BUILD_SLOT:-}} L7R_BUILD_CRITICAL=$BUILD_SLOT_CRITICAL BUILD_SLOT_TARGET=$TARGET/$OUT HOME=$BUILD_SLOT_HOME build_slot_take "${TREE##*/} (pid $$): cargo build --profile $PROFILE ${PKG[*]}" "" "$TREE" "${BIN##*/}" tool-build "$BUILD_SLOT_AHEAD"
   }
   COMMAND=${1:-}
+  [ -x "$BIN" ] || look  # the list of directories as this build, or the store's, begins (`stale` writes none)
   if tool_store_turn take_slot; then
     tool_store_serve "${BIN##*/}" && { build_id; run_it "$@"; }
     tool_store_turn take_slot  # kept, but not to be copied: the store is off now, and this call builds

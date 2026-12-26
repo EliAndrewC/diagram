@@ -79,6 +79,8 @@ tree
 is "matching tree: the shared l7r-gate" "develop v1 l7r-gate x" "$(lgate x)"
 is "matching tree: the shared l7r-rust" "develop v1 l7r-rust y" "$(lgate rust y)"
 is "matching tree: no build of its own" 0 "$(owns)"
+# S1975: catches the launcher listing the sources' directories, twice a start, in a tree that has no build of its own to read the list
+is "matching tree: its sources not looked at, no list written" "" "$(find "$TMP/b1-target" -name '*.looked' 2>/dev/null)"
 is "matching tree: the answer is kept against the commit it matched" "$dev1" "$(cat "$TMP/b1-target/tool/.tools-same.l7r-gate" 2>/dev/null)"
 # an edit outside the tools' sources does not matter
 echo b > "$L/docs/x.md"
