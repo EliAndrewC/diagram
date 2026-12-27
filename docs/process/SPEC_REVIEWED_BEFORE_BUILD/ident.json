@@ -6,7 +6,8 @@
     {
       "kind": "event",
       "case": "refusals of a spec that was reviewed, or `REVIEW_GATE_OK` escapes citing a spec (make guard-log GUARD=review-gate), above 5 of the last 50 landed tasks (10%, an upper bound, each taken as a task of its own, a GUESS; 0 measured 2026-12-24); or a feature found built with no verdict on its spec"
-    }
+    },
+    {"kind": "looks", "task": "F530.T25", "rule": "independent_review", "figures": {"works": {"by_hand": "the session: specs a later round ruled FAITHFUL since the task landed whose work the GM then found to be another thing than he asked for, by the rows of make question-misses; none known by it on 2026-12-27, above 0 is a miss"}, "unbroken": {"by_hand": "the session: items a later round raised as met by the letter alone that the round arbiter or the GM then ruled wrong; 0 on 2026-12-27, above 0 is a miss"}, "used": {"by_hand": "the session: rows of .tooling/logs/review-ledger/ since the task landed that name spec-fidelity-verify and MODE 3; below 1 at the third look is a miss"}}}
   ],
   "enforcement": [
     {

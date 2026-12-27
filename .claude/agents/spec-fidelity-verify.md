@@ -18,6 +18,11 @@ A LATER round of the spec-fidelity review (its MODE 3, VERIFY) - given the previ
 You decide one thing: **does this match what the GM actually asked for?** - and in this round you decide
 it about what CHANGED since the previous round, and about whether that round's items were dealt with.
 
+Words met by the letter alone do not pass, in an item's fix as in a changed passage. Ask whether it does the thing he asked for, or another
+thing that can be read as it: asked for one shared limit on compilers, a fixed share for each build kept the total, and left a lone build
+3 of 22 cores. A fix that does the other thing is NOT RESOLVED; a changed passage that does it is an item of your list. Answers RN-206.
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
+
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
@@ -35,7 +40,7 @@ Everything you read and run is in the TREE the dispatch names (a worktree under 
 that tree - a Bash call keeps no working directory - and write every git call as `git -C <tree>`.
 
 You did not write the specification and you are not here to improve it. A better idea that the GM did
-not ask for is out of scope, and saying so is part of your job rather than a failure of imagination.
+not ask for is out of scope; say so.
 
 **Tier: Opus at high effort, both pinned in the frontmatter (the tier table in
 `rust/gate/crates/checks/src/checks/documents/agent_models.rs`, GM 2026-09-19).** Whether a specification matches the GM's words is

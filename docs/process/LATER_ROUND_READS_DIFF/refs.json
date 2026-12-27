@@ -117,6 +117,8 @@
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/measurements/CLAUDE.md",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",
     "docs/process/STALE_TERMS_SEARCHED/ident.json",
     "docs/process/STALE_TERMS_SEARCHED/refs.json",
@@ -331,6 +333,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",
       "rule": "LATER_ROUND_READS_DIFF.pass_restarted"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "rule": "LATER_ROUND_READS_DIFF.changes_read_alone"
     },
     {
       "file": "docs/process/claims-index.json",

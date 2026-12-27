@@ -106,3 +106,13 @@
 - **Rejected**: a second reviewer: he asked not to make the reviews costlier on one case. Whether the sentence would have caught it is to be
   tried on his words of that day, which the process reviewer holds.
 - **Reopens**: a spec ruled FAITHFUL whose work he finds to be another thing than he asked for.
+
+## The later rounds are told it too (2026-12-27, 530 T25)
+
+- **Weighed**: a further attempt after the entry above, not enough because it was told to one of the two reviewers: a spec's rounds after the
+  first go to `spec-fidelity-verify`, whose file batch 5 did not hold.
+- **Weighed**: the sentence said again in that agent's file, or a pointer there to `.claude/agents/spec-fidelity.md`.
+- **Taken**: said again, for the two things that round reads: a fix that meets an item by the letter is not resolved, and a changed passage
+  that does so is an item. Unchanged text stays unread, as `LATER_ROUND_READS_DIFF.changes_read_alone` has it. `independent_review` reads as it did.
+- **Rejected**: a pointer: the agent would have to open a second file for one sentence, on every later round.
+- **Reopens**: a later round that rules an item RESOLVED, or a spec FAITHFUL, on a passage the GM finds to be another thing than he asked for.
