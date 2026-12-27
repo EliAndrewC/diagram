@@ -169,7 +169,12 @@ fn minutes(at: f64, now: f64) -> i64 {
 // note that says the template's file does not read.
 #[must_use]
 pub(crate) fn line(common: &Path, cwd: &Path, asks: &dyn Asks) -> String {
-    let fields = fields(common, cwd, asks);
+    let mut fields = fields(common, cwd, asks);
+    // PROCESS: STATUS_LINE_SAYS_EACH_ONCE.empty_while_scheduled
+    // with the scheduler off, held trees stand empty by design. Only the line drops them: the watchdog's reading ([`shown`]) keeps them
+    if !l7r_lane::tiers::run_dispatches(common) {
+        fields.set("empty", Vec::<String>::new());
+    }
     let (line, note) = format::line(&l7r_lane_facts::knobs::clone_of(common), common, &fields);
     match note {
         Some(n) => format!("{line}{SEP}{n}"),

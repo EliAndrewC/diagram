@@ -25,7 +25,7 @@
 #   waiting                     the held trees with neither a builder nor such a run in them whose every task make pool-hold holds, a list
 #   asking                      those whose builder ended with a question for the session, unanswered for 15 minutes, a list
 #   asked                       those whose question is younger, a list the line leaves out
-#   empty                       the other held trees with neither, a list
+#   empty                       the other held trees with neither, a list; none while the scheduler is off
 #   promoting_state             an open snapshot's state, empty with none open: the names in `promotion_words` below
 #   promoting, promoting_run    its hand-ins, 0 where it carries filings alone; its run, 1 the first
 #   promoting_since, promoting_minutes   its start as H:MM; the whole minutes since

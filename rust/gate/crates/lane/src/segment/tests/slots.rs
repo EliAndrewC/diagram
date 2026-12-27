@@ -48,16 +48,29 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
     // no record: the knob's default, 4, and no tree held
     assert_eq!(whole(root), format!("{}{rest}", head(0, 4)));
     // the recorded count (make builders-set N=3), in the clone and in the coordinator's tree the registry below names
+    let scheduler = std::cell::Cell::new("runner");
     let record = |n: &str| {
-        let text = json!({"builders": {"state": n}}).to_string();
-        put(root, "docs/settings/switches.json", &text);
-        put(root, "coordinator/docs/settings/switches.json", &text);
+        let text = json!({"builders": {"state": n}, "run-dispatch": {"state": scheduler.get()}});
+        put(root, "docs/settings/switches.json", &text.to_string());
+        put(
+            root,
+            "coordinator/docs/settings/switches.json",
+            &text.to_string(),
+        );
     };
     record("3");
     assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
     // two trees held, no builder in either: none active, both named
     super::pool(root, "HEAD");
     let none = head(0, 3).replacen(" builders", " builders (empty: b1, b2)", 1);
+    assert_eq!(whole(root), format!("{none}{rest}"));
+    // Asserts STATUS_LINE_SAYS_EACH_ONCE.empty_while_scheduled.
+    // with the scheduler off they are not named, and are again once it is on
+    scheduler.set("session");
+    record("3");
+    assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));
+    scheduler.set("runner");
+    record("3");
     assert_eq!(whole(root), format!("{none}{rest}"));
     // each builder wrote an event-log line just now: both active; the reserved trees and the free one never
     let now = |tree: &str| {

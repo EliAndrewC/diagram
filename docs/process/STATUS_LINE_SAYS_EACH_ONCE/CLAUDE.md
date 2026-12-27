@@ -18,6 +18,7 @@ The status line says each fact once, counts only work under way or sure to start
   change's own ejection drops that change's entry.
 - `stuck_means_idle`: promotion reads `stuck` only once the search for the red's change is over with nothing taken out, and no check of the
   promotion runner's is running. Until then it reads `finding bad commit`.
+- `empty_while_scheduled`: the held trees with no builder in them are named only while the scheduler runs (`run-dispatch` at `runner`).
 - `busy_day_said`: once the coordinating session's turns today pass 300 (GUESS), the template has their number and three largest causes to
   print. It prints none of them now, at the GM's word (2026-12-25).
   The watchdog counts them from the session's transcript each minute. `make session-turns` prints each day's turns by cause, with the

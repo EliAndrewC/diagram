@@ -179,3 +179,11 @@
   with nothing taken out.
 - **Taken**: `stuck_means_idle` unchanged, the mark read; a held change names the round arbiter as what promotion waits for.
 - **Reopens**: `rechecking` on the line with no change taken off `staging` since the last snapshot.
+
+## The empty trees are not named with the scheduler off (2026-12-27)
+
+- **Weighed**: the condition in the template, on a new field; the list left out of the watchdog's reading too.
+- **Rejected**: the watchdog's: with the scheduler off the session hands out by hand, and an empty tree is still news to it.
+- **Taken**: `empty_while_scheduled`, in the line alone. The GM: "When the scheduler is turned off, can you make it so that the status line
+  doesn't show the `(empty: b1, b2, ...)` part?"
+- **Reopens**: a tree forgotten because the line did not name it.
