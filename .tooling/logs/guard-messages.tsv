@@ -184,6 +184,7 @@ key	verdict	chars	guard	kind	by	over	head
 36272510fcc3071a	PASS	601	agent-prefix-hooks	refuse	a6418ff26764dc897		BLOCKED: N characters of this prompt repeat an earlier `modal-form` dispatch's, from
 36350c81ddd7ab78	PASS	336	context-cap-hooks	refuse	a02ed2b4606289d5b		BLOCKED: a code builder does not dispatch impl-drift; the claims round is
 363cdb147eeeee2e	FAIL	827	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: the command does not parse: bash: -c: line N: syntax error:
+3670ab78609382d0	PASS	275	record-edit-hooks	refuse	message-check afed8c81529ec0dae		BLOCKED: the reply `$(ls` cannot be read before this command runs, and
 3710aaaa5d1707cb	PASS	337	shell-check-hooks	refuse	af182aec969551eba		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 375634ed4bcc0fdf	PASS	969	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 3798a4ec22a3cf50	BASELINE	144	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (make idle-tests; suspends N, deferrals
