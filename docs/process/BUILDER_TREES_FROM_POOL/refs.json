@@ -182,6 +182,8 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/POOL_TREE_PREWARMED/history.md",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
+    "docs/process/RED_BATCH_SEARCH/measurements/2026-12-27/standalone-s2081-red-stands/why.py",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/history.md",
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",

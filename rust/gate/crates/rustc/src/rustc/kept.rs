@@ -12,6 +12,7 @@ use l7r_base::sha256;
 use serde_json::Value;
 
 use super::{crates, own, re, run, rust_text, World};
+pub(super) use l7r_gate_rustc_base::built::{built_from, depended, rel_dir, relative, WORKSPACE};
 pub(super) use l7r_gate_rustc_base::{
     blanked, declared_reads, library_tests_only, metadata_list, under, unit_tests_only,
 };
@@ -46,18 +47,6 @@ use run_key::{keyed, run_key};
 pub(super) use said::bare;
 use stood::{keep_line, kept_lines, line_of, now, time_of};
 pub(super) use test_files::test_only;
-
-// What every crate's build reads beside its own sources: `.cargo/config.toml` holds its flags (the linker's among them), so a change to
-// it runs every check again.
-pub(super) const WORKSPACE: &[&str] = &[
-    "rust/Cargo.toml",
-    "rust/Cargo.lock",
-    ".cargo/config.toml",
-    "clippy.toml",
-    "rust/clippy.toml",
-    "rust-toolchain",
-    "rust-toolchain.toml",
-];
 
 // What rustfmt reads beside a crate's own files: its configuration, wherever rustfmt finds it, though none need be there.
 const RUSTFMT: [&str; 4] = [
@@ -162,83 +151,6 @@ fn blob_ids(root: &Path, paths: &[String]) -> Vec<String> {
     String::from_utf8_lossy(&out)
         .lines()
         .map(str::to_owned)
-        .collect()
-}
-
-pub(super) fn rel_dir(manifest: &Path, root: &Path) -> String {
-    format!(
-        "{}/",
-        manifest
-            .parent()
-            .unwrap_or(root)
-            .strip_prefix(root)
-            .unwrap_or(Path::new(""))
-            .display()
-    )
-}
-
-// A path relative to `base`, as a manifest writes a path dependency.
-pub(super) fn relative(to: &Path, base: &Path) -> String {
-    let (a, b): (Vec<_>, Vec<_>) = (to.components().collect(), base.components().collect());
-    let same = a.iter().zip(&b).take_while(|(x, y)| x == y).count();
-    let up = vec![".."; b.len() - same];
-    let down: Vec<String> = a[same..]
-        .iter()
-        .map(|c| c.as_os_str().to_string_lossy().into_owned())
-        .collect();
-    [up.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>(), down]
-        .concat()
-        .join("/")
-}
-
-// The crates of `all` that `manifest` builds from by path, and those they build from: a dependency's dependency's edit changes this
-// crate's build too.
-pub(super) fn depended<'a>(root: &Path, manifest: &Path, all: &'a [PathBuf]) -> Vec<&'a PathBuf> {
-    let mut found: Vec<&PathBuf> = Vec::new();
-    let mut todo = vec![manifest.to_path_buf()];
-    while let Some(at) = todo.pop() {
-        let text = std::fs::read_to_string(&at).unwrap_or_default();
-        let parent = at.parent().unwrap_or(root);
-        for m in all {
-            if m.as_path() != manifest
-                && !found.contains(&m)
-                && text.contains(&format!(
-                    "\"{}\"",
-                    relative(m.parent().unwrap_or(root), parent)
-                ))
-            {
-                found.push(m);
-                todo.push(m.clone());
-            }
-        }
-    }
-    found
-}
-
-// The crates of `all` that `manifest` itself names by path, its dev-dependencies' with them where `dev`.
-pub(super) fn built_from(root: &Path, manifest: &Path, all: &[PathBuf], dev: bool) -> Vec<PathBuf> {
-    let text = std::fs::read_to_string(manifest).unwrap_or_default();
-    let mut on = true;
-    let named: String = text
-        .lines()
-        .filter(|l| {
-            if l.starts_with('[') {
-                on = dev || !l.contains("dev-dependencies");
-            }
-            on
-        })
-        .map(|l| format!("{l}\n"))
-        .collect();
-    let dir = manifest.parent().unwrap_or(root);
-    all.iter()
-        .filter(|m| m.as_path() != manifest)
-        .filter(|m| {
-            named.contains(&format!(
-                "\"{}\"",
-                relative(m.parent().unwrap_or(root), dir)
-            ))
-        })
-        .cloned()
         .collect()
 }
 

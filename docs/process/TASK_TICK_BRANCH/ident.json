@@ -150,6 +150,7 @@
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/known.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/mends.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold); promotion_ticks_nothing is cited where a test asserts it"},
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/red_rests.rs", "why": "the promotion's snapshot mechanics (freeze, bisect, eject, the review hold): its tests assert RED_BATCH_SEARCH's rule"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/ejected.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},

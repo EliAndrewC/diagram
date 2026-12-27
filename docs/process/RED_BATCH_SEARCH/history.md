@@ -63,3 +63,21 @@
   file's name and lost the file's later hunks, so a commit that rewrote the repair's lines could be left out of its chain.
 - **Taken**: S129's parser there too, for `cut_at_chain_ends`; the rule's words stand. Read in the code and shown by a test, not seen in a batch.
 - **Reopens**: a commit that rewrote a repair's line found outside its chain.
+
+## A red already met in the search (2026-12-27, standalone S2081)
+
+- **Weighed**: a further attempt after 499 T36 and S2032, not enough because the rule was too loose: the one (`EXPENSIVE_RUN_NOT_REPEATED`) holds a
+  batch of validation's whose content has not moved, the other (`RED_CHARGED_TO_ITS_CAUSE`) holds snapshots while a red stands on the tip, and neither
+  reaches the parts of a search. The cause: each attempt knows a red by the whole of what was run, a batch or a snapshot,
+  and not by the inputs of the crates that failed, so the
+  same red under any other whole is run for again.
+- **Weighed**: 477 T500 (`LANE_CARRIED_PAST_A_STICK`) turned down running one red cut of validation's again, under the same cause.
+- **Weighed**: commit `fa15c41618` had the search take the answer of the very same tree, and left aside one that differs only where the red does not look.
+- **Weighed**: a red kept by the Rust checks beside their greens, for every run; or the search alone taking it.
+- **Rejected**: kept for every run: `CHECK_OUTLIVES_ITS_CALL` turned a kept red down, since it could outlive its mending, and
+  `RED_CHARGED_TO_ITS_CAUSE.asked_afresh` wants the machine asked again. In one search nothing is mended between two parts.
+- **Rejected**: the linking alone spared: 15 programs, 2.9 minutes, where the runs around them took 19.
+- **Taken**: `red_stands_where_crates_unmoved`.
+- **Measurements**: `measurements/2026-12-27/standalone-s2081-red-stands/results.md` - of 18 parts run in 7 searches it answers 6, all red when run, 19 of
+  72 minutes.
+- **Reopens**: a change ejected by a search that took a red so and found not to be the cause.

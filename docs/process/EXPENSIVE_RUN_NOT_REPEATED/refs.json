@@ -122,6 +122,8 @@
     "docs/process/ONE_AGENT_PER_JOB/refs.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/history.md",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
+    "docs/process/RED_BATCH_SEARCH/history.md",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",

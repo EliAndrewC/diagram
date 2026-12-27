@@ -14,5 +14,8 @@ parts until one change is left. These rules say what is split, where, and which 
 - `red_suite_run_on_prefix`: where promotion's snapshot is red in a guard's suite, each part it runs through `make hooks-changed` runs that
   suite by name, its hook changed there or not. A change the record charges with the suite is not ejected for it where the suite is red just
   before the change.
+- `red_stands_where_crates_unmoved`: a part of promotion's search is red without a run where it differs from a part already red, or from the
+  snapshot, in nothing that one's failing crates rest on: their own files and those of the crates they are built from, the workspace's
+  manifests, and what their tests declare they read or compile in. Only where failing Rust tests are all that run was red in.
 
 Nothing is refused, so there is no escape.

@@ -161,6 +161,7 @@
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
+    "docs/process/RED_BATCH_SEARCH/refs.json",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/CLAUDE.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/history.md",
     "docs/process/RED_CHANGE_TAKEN_OFF_STAGING/ident.json",
@@ -593,6 +594,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/placed.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/red_rests.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

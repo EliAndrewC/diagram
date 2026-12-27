@@ -33,3 +33,10 @@ cause, or read on the wrong one, it spends those runs and throws out sound work 
   - Where a fix on `staging` mends the red meanwhile, the change is not spared.
   - It is idle while promotion's checks (`check-tier-checks`) hold no hook target. They have held none since 2026-12-21, set so over reds of
     the environment (history.md); putting the target back is a filed task.
+- `red_stands_where_crates_unmoved`: the same tests over the same inputs fail again, and the run that says so takes 2 to 4 minutes while
+  `develop` waits.
+  - Every crate that failed has to stand unmoved, not one: the part takes the earlier run's output, and a red named there that the part
+    lacks would be charged to its last change.
+  - A crate that did not build names no test, and a red of another check has inputs no manifest states, so both are run.
+  - `staging`'s tip and `develop` are still asked afresh (`RED_CHARGED_TO_ITS_CAUSE.asked_afresh`): there the question is whether the
+    machine made the red.

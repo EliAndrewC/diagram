@@ -852,6 +852,7 @@ mod part;
 mod pin;
 mod placed;
 mod promoted;
+mod red_rests;
 mod reported;
 mod rest;
 mod reverts;

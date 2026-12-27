@@ -9,8 +9,8 @@
 // moved to it, and its `run` line says `another`. Read as red, such a prefix would end the search on a change that has nothing to
 // do with the snapshot's red.
 //
-// A prefix that adds nothing to a tree the search holds an answer for, or only a spec-only filing to a green one, takes that answer
-// and is not run (`known.rs`). Its `run` line names the commit answered for it (`same`), with no check, and `develop` moves to it
+// A prefix that adds nothing to a tree the search holds an answer for, only a spec-only filing to a green one, or nothing to a red one
+// that its failing crates rest on, takes that answer and is not run (`known.rs`). Its `run` line names the commit answered for it (`same`), with no check, and `develop` moves to it
 // as to any green prefix.
 
 use std::collections::HashMap;
@@ -569,6 +569,11 @@ impl Checked {
             ran: Vec::new(),
             silent: false,
         }
+    }
+
+    // Whether it was red in one check alone.
+    pub(super) fn one(&self) -> bool {
+        self.red.len() == 1
     }
 }
 

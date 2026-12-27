@@ -14,6 +14,7 @@ use fancy_regex::Regex;
 use l7r_gate_core::checks::has_ext;
 
 mod blank;
+pub mod built;
 pub mod line;
 pub mod specs;
 #[cfg(test)]
