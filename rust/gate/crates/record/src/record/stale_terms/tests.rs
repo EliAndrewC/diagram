@@ -5,8 +5,8 @@ use std::path::Path;
 use l7r_gate_core::record::testkit;
 
 use super::{
-    all_found, cli, criteria_left_behind, dirs_cli, read_dir, render, stale_candidates, tokens,
-    watched_lines, Candidate, Files,
+    all_found, cli, criteria_left_behind, dirs_cli, origins, read_dir, render, stale_candidates,
+    tokens, watched_lines, Candidate, Files,
 };
 
 fn files(list: &[(&str, &str)]) -> Files {
@@ -84,6 +84,69 @@ fn a_line_rewritten_from_one_naming_the_subject_was_revisited_on_purpose() {
     assert!(stale_candidates(&old, &new).is_empty());
     let fresh = files(&[("s.md", OLD), ("p.md", "about nothing\n")]);
     assert_eq!(stale_candidates(&fresh, &new).len(), 1);
+}
+
+// Two small trees, alike but for the line beside the stale one: whether that one named the subject says nothing about the
+// line the stale one came from, so it is listed in both.
+// Asserts STALE_TERMS_SEARCHED.rewritten_line_spared.
+#[test]
+fn a_stale_line_rewritten_beside_one_naming_the_subject_is_listed() {
+    let beside = |was: &str, is: &str| {
+        let was = format!("{was}\nthe checks go out at night\n");
+        let is = format!("{is}\nthe checks of `tier` go out on Sonnet\n");
+        let old = files(&[("s.md", OLD), ("p.md", &was)]);
+        let new = files(&[("s.md", NEW), ("p.md", &is)]);
+        let found = stale_candidates(&old, &new);
+        found.iter().map(|c| c.line).collect::<Vec<_>>()
+    };
+    assert_eq!(beside("about `tier` first", "about `tier` now"), [2]);
+    assert_eq!(beside("about nothing first", "about nothing now"), [2]);
+}
+
+const TIER: &str = "the `tier` runs daily";
+const NIGHT: &str = "checks go out at night";
+
+// The lines of a passage that comes back with more lines or fewer are each judged by the lines their kept words stood on.
+// Asserts STALE_TERMS_SEARCHED.rewritten_line_spared.
+#[test]
+fn a_passage_come_back_longer_or_shorter_gives_each_line_its_own_old_lines() {
+    // longer: a line split in two gives both halves itself, and its neighbor stays its own
+    assert_eq!(
+        origins(
+            &[TIER, NIGHT],
+            &["the `tier`", "runs daily", "checks go out"]
+        ),
+        [TIER, TIER, NIGHT]
+    );
+    // shorter: a line joined from two came from both
+    assert_eq!(
+        origins(&[TIER, NIGHT], &["`tier` runs daily, checks go out"]),
+        [format!("{TIER}\n{NIGHT}")]
+    );
+    // a line put in between kept words that stood together came from no line
+    assert_eq!(
+        origins(&[TIER, NIGHT], &[TIER, "wholly fresh", "checks go early"]),
+        [TIER, "", NIGHT]
+    );
+}
+
+// Asserts STALE_TERMS_SEARCHED.rewritten_line_spared.
+#[test]
+fn a_line_keeping_no_word_came_from_what_was_written_over_in_its_place() {
+    // the line no other line kept a word of, "the" being no kept word
+    assert_eq!(
+        origins(&[TIER, NIGHT], &["the `tier` rests", "the lane sleeps"]),
+        [TIER, NIGHT]
+    );
+    assert_eq!(
+        origins(&[TIER, NIGHT], &["the lane sleeps", "checks go early"]),
+        [TIER, NIGHT]
+    );
+    // where every old line there kept a word elsewhere, that line
+    assert_eq!(
+        origins(&[TIER], &["the `tier` rests", "lane sleeps"]),
+        [TIER, TIER]
+    );
 }
 
 // Asserts STALE_TERMS_SEARCHED.old_value_beside_subject.

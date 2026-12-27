@@ -31,6 +31,10 @@
     },
     {
       "file": "rust/gate/crates/record/src/record/stale_terms.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared"
+    },
+    {
+      "file": "rust/gate/crates/record/src/record/stale_terms.rs",
       "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
     },
     {
@@ -120,6 +124,10 @@
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
+      "name": "S1467"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/history.md",
       "name": "S1762"
     },
     {
@@ -201,6 +209,10 @@
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
       "name": "S1465"
+    },
+    {
+      "file": "docs/process/STALE_TERMS_SEARCHED/ident.json",
+      "name": "S1467"
     },
     {
       "file": "docs/process/STALE_TERMS_SEARCHED/measurements/results/2026-12-24T20-34-03Z/commands.txt",

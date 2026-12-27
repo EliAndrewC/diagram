@@ -188,8 +188,7 @@ fn passage_words<'a>(block: &[&'a str]) -> Vec<(usize, &'a str)> {
     out
 }
 
-// For each line of `new` the change replaced (counted from 1), the whole old block it replaced: a passage may come back with more
-// lines or fewer, so no line has one old line of its own.
+// For each line of `new` the change replaced (counted from 1), the old lines it came from, joined.
 // PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared
 fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
     let Some(old) = old else {
@@ -199,11 +198,70 @@ fn rewritten_from(old: Option<&String>, new: &str) -> HashMap<usize, String> {
     let mut out = HashMap::new();
     for (tag, i1, i2, j1, j2) in opcodes(&a, &b) {
         if tag == Tag::Replace {
-            let block = a[i1..i2].join("\n");
-            out.extend((j1..j2).map(|k| (k + 1, block.clone())));
+            let from = origins(&a[i1..i2], &b[j1..j2]);
+            out.extend((j1 + 1..=j2).zip(from));
         }
     }
     out
+}
+
+// For each line of a replaced passage's `new`, the lines of `old` it came from, joined: a passage may come back with more lines
+// or fewer, so the two are read word by word and not paired by their places.
+//
+// A line came from every old line that a word kept in it stood on. Where it keeps none, it came from the old lines written
+// over between the kept words on either side of it: those no other line kept a word of, or, where there is none, all of them.
+// A line put in between two kept words that stood together came from none, so it is searched as any other.
+//
+// By convention a kept word is one [`tokens`] reads: "the" or a dash stands in any two lines by chance.
+// PROCESS: STALE_TERMS_SEARCHED.rewritten_line_spared
+fn origins(old: &[&str], new: &[&str]) -> Vec<String> {
+    let (a, b) = (passage_words(old), passage_words(new));
+    let kept = kept_words(&a, &b);
+    let claimed: BTreeSet<usize> = kept.iter().map(|&(i, _)| a[i].0).collect();
+    (0..new.len())
+        .map(|line| {
+            let mut from: BTreeSet<usize> = kept
+                .iter()
+                .filter(|&&(_, j)| b[j].0 == line)
+                .map(|&(i, _)| a[i].0)
+                .collect();
+            if from.is_empty() {
+                from = written_over(&a, &b, &kept, line);
+                if !from.is_subset(&claimed) {
+                    from = from.difference(&claimed).copied().collect();
+                }
+            }
+            let lines: Vec<&str> = from.into_iter().map(|i| old[i]).collect();
+            lines.join("\n")
+        })
+        .collect()
+}
+
+// `(place in a, place in b)` of each word two passages keep, in order, their empty ends aside.
+fn kept_words(a: &[(usize, &str)], b: &[(usize, &str)]) -> Vec<(usize, usize)> {
+    let (at, bt): (Vec<&str>, Vec<&str>) = (
+        a.iter().map(|w| w.1).collect(),
+        b.iter().map(|w| w.1).collect(),
+    );
+    opcodes(&at, &bt)
+        .into_iter()
+        .filter(|op| op.0 == Tag::Equal)
+        .flat_map(|(_, i1, i2, j1, _)| (i1..i2).zip(j1..))
+        .filter(|&(i, _)| !tokens(at[i]).is_empty())
+        .collect()
+}
+
+// The lines of `a` with a word between the kept words on either side of `line` of `b`, which keeps none itself.
+fn written_over(
+    a: &[(usize, &str)],
+    b: &[(usize, &str)],
+    kept: &[(usize, usize)],
+    line: usize,
+) -> BTreeSet<usize> {
+    let after = kept.partition_point(|&(_, j)| b[j].0 < line);
+    let start = after.checked_sub(1).map_or(1, |k| kept[k].0 + 1);
+    let end = kept.get(after).map_or(a.len() - 1, |k| k.0);
+    a[start..end].iter().map(|w| w.0).collect()
 }
 
 // A file no candidate may come from: a skipped name or a skipped directory.

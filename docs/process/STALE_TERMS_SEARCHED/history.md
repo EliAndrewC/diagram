@@ -109,3 +109,14 @@
 - **Weighed**: the code brought to the text, as the close-out of 526 T48 settled: a round sent on `REVIEW_ROUND_OK` was never searched.
 - **Taken**: `searched_before_sent` holds a full reading as any later round. `STALE_TERMS_OK` beside the other escape sends it.
 - **Reopens**: full readings refused again and again for old values they were sent to judge.
+
+## A rewritten line answers for its own old lines (2026-12-26, S1467)
+
+- **Weighed**: `rewritten_line_spared` was carried out over the whole replaced passage, so a stale line rewritten beside one that named the
+  subject was not listed.
+- **Taken**: the rule's words stand and the code follows them. The passage is read word by word, and a new line came from the old lines its
+  kept words stood on. Over 168 past commits that changed a `spec.md`, the search named 504 lines against 502: two more, none lost.
+  One of the two is false, its own old line having named the subject in words not kept: the case the close-out of 526 T48 said would
+  reopen this. Taken all the same, at one false line in 168 commits.
+- **Rejected**: old line n for new line n: a passage may come back with more lines or fewer.
+- **Reopens**: lines named after a rewrite whose own old line named the subject, more than the one in 168 commits.

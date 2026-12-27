@@ -27,9 +27,10 @@ search finds that text for no model tokens. So it runs before the round is spent
   the forms `- **FR-001**` and `- **SC-001** (FR-001)`: a specification written in another form has no criterion checked. No source explains that bound.
 - `rewritten_line_spared`: the session has just been over that line on purpose. The subject's word in any form spares the line,
   even `end` inside "append", since a line rewritten from one that wrote the word was revisited on purpose. A line the change wrote
-  where the replaced passage held no such word is still searched. No source explains that bound.
-  - The code falls short. It reads the whole replaced passage, since a passage may come back with more lines or fewer, so it also spares
-    a stale line rewritten beside one that named the subject. The fault is filed.
+  where its own old lines held no such word is still searched. No source explains that bound.
+  - A passage may come back with more lines or fewer, so no line has an old line by its place. It came from each old line that a word kept
+    in it stood on, or, keeping none, from those written over where it stands. A line put in between kept words came from none.
+    A line only moved past another may therefore be named.
 - `records_not_searched` lists what keeps an old value rightly: the GM's own words, a history of what used to be, a dated note, recorded
   figures and verdicts, a harness's code, and research, whose tables keep the value that was tested. All else is searched, so that a kind
   of file nobody foresaw is not passed over, except a file of 1,000,000 bytes or more. No source explains that limit.
