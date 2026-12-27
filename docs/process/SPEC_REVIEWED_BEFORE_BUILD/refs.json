@@ -175,6 +175,10 @@
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
       "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
+      "name": ".tooling/logs/review-ledger"
     }
   ],
   "rules": [

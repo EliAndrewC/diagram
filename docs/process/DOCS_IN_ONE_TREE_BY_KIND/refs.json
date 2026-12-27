@@ -209,7 +209,47 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": ".tooling/templates"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "docs/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "pool/CONVERSION.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "research/citation-rules"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "research/citation-rules.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "research/editing-the-record.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "research/source-tags.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "rust/gate/crates/trials"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
@@ -218,6 +258,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
       "name": "specs/open/standalone-tasks/measurements"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "S1901"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",

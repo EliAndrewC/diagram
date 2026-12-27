@@ -1487,6 +1487,10 @@
       "name": "S2045"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "S2118"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/results/2026-12-25T05-15-27Z/commands.txt",
       "name": ".cargo/config.toml"
     },

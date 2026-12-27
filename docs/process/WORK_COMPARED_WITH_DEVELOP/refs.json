@@ -431,7 +431,19 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S1774"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S1776"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
       "name": "S2048"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S2147"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/results/2026-12-25T05-29-19Z/commands.txt",
