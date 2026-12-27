@@ -11,8 +11,9 @@ use super::*;
 fn an_edit_of_a_task_closed_meanwhile_goes_into_that_task_s_own_file() {
     let (_dir, root, base) = based(repo("followed-closed"));
     let edited = stub("S2").replace("---\n\n###", "---\n\nS2's answers.\n\n###");
+    // the heading stands on both sides: an edit beside a passage the base wrote over stops the carry (S1587)
     let section =
-        "### S2 (rebuilt)\n\nAll of it written over.\n\nMany words of what was built, and why.\n";
+        "### S1 (<why>)\n\nAll of it written over.\n\nMany words of what was built, and why.\n";
     let done = task(
         "S2",
         "title: the work of S2\ntype: Lane\nverify: DONE.",
