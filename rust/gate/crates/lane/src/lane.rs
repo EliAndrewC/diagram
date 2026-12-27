@@ -156,7 +156,7 @@ pub(crate) fn cli_in(
             let (change, reason) = (env("C"), env("REASON"));
             crate::tier_carry::carry(c, cwd, change.as_deref(), reason.as_deref())
         }),
-        // a fix of what turns promotion's batches red put onto develop at once, `make develop-fix C= BATCH= CRATE= REASON=`
+        // a fix of what stops promotion put onto develop at once, `make develop-fix C= CRATE= REASON= [BATCH=] [SKIP_CHECK=]`
         ["develop-fix"] => in_clone(&|c| develop_fix::cli(c, cwd, exe, env, (start_s, stop_s))),
         // an ask for the session's helper, `make desk ASK= | EVERY=`
         ["desk"] => in_clone(&|c| {

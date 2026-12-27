@@ -10,7 +10,7 @@ The correctness tier: a snapshot of `staging` checked, and `develop` moved to it
 |  | `snapshot/order.rs`: which checks go first, and which can compile; `early.rs` a quick one's failure told, asked of `develop`, and the run it ends; `questions.rs` what the runner asks before any check |  |
 |  | `snapshot/waits.rs`: a snapshot cut short of a hand-in built on an ejected change; `unreverted.rs` short of a red change that could not be reverted |  |
 |  | `snapshot/carry.rs`, `tier_carry.rs`: a cut carried on past that point, by itself or by `make tier-carry` |  |
-|  | `develop_fix.rs`: `make develop-fix`, a fix of what turns promotion's batches red put onto `develop` at once |  |
+|  | `develop_fix.rs`: `make develop-fix`, a fix of what stops promotion put onto `develop` at once; `develop_fix/stopped.rs`: what the log must show first; `snapshot/skipped.rs`: the check it skipped, run after |  |
 |  | `snapshot/again.rs`: a test that failed and passed when run again alone, filed as a task |  |
 |  | `snapshot/untested.rs`: a batch promoted with its Rust tests not run, owed to the session and tested by the next |  |
 |  | `snapshot/reverts.rs`: a snapshot refused because it undoes what `develop` holds; `closes.rs` because it closes a feature that owes its report |  |

@@ -19,5 +19,5 @@ Engine code lands only when the gated route's conditions pass
 
 A refusal pushes nothing and leaves the work in the tree. `make ci-status` shows the route and each condition.
 
-**Escape**: `EXPEDITE_OK="<reason>"` on the push excuses `green_since_edit` and `merged_engine_green` alone, for a change the GM has called
-an expedite (`docs/process/EXPEDITE_BYPASSES_FULL_GATE/`). The other rules have none.
+**Escape**: `EXPEDITE_OK="<reason>"` on the push excuses `green_since_edit` and `merged_engine_green` alone, for a fix of the
+gate itself that would wait behind it (`docs/process/EXPEDITE_BYPASSES_FULL_GATE/`). The other rules have none.

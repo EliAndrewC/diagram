@@ -11,6 +11,7 @@ use l7r_gate_land_base::branches::{DEVELOP, STAGING};
 use serde_json::json;
 
 use super::{develop_fix, Ask, Fix, EVENT, TRIES};
+use crate::snapshot::skipped;
 use crate::tier::{line, lines};
 
 const CRATE: &str = "rust/gate/crates/core";
@@ -22,6 +23,8 @@ struct World {
     // The change that waits on `staging`, and the fix after it.
     waiting: String,
     fix: String,
+    // The command's clock, before every commit unless a test moves it.
+    now: Cell<f64>,
 }
 
 // `files` committed on `at`, whose tree the main one is left in: the commit.
@@ -54,7 +57,12 @@ impl World {
         git(&root, &["update-ref", STAGING, &fix]);
         let common = root.join(".git");
         for (id, code) in [("check-7", 2), ("check-8", 0)] {
-            line(&common, "run", &json!({"id": id, "code": code})).unwrap();
+            line(
+                &common,
+                "run",
+                &json!({"id": id, "code": code, "red": ["builder-steps"]}),
+            )
+            .unwrap();
         }
         Self {
             _dir: dir,
@@ -62,6 +70,7 @@ impl World {
             common,
             waiting,
             fix,
+            now: Cell::new(100.0),
         }
     }
 
@@ -85,7 +94,24 @@ impl World {
             change: self.fix.clone(),
             batches: "check-7".to_owned(),
             crates: CRATE.to_owned(),
+            suites: String::new(),
             reason: "a test that fails by chance".to_owned(),
+            skip: String::new(),
+        }
+    }
+
+    // The clock put `minutes` after the fix was committed.
+    fn later(&self, minutes: f64) {
+        let at = git(&self.root, &["log", "-1", "--format=%ct", &self.fix]);
+        self.now.set(at.parse::<f64>().unwrap() + minutes * 60.0);
+    }
+
+    // The ask of a plain bug that turned check-7 red in `builder-steps`, that check left out.
+    fn ask_without(&self, skip: &str) -> Ask {
+        Ask {
+            skip: skip.to_owned(),
+            reason: "a bug of the check itself".to_owned(),
+            ..self.ask()
         }
     }
 
@@ -108,7 +134,7 @@ impl World {
         let fix = Fix {
             common: &self.common,
             cwd: &self.root,
-            now: &|| 100.0,
+            now: &|| self.now.get(),
             checks: &checks,
             make: &|tree, target, attempt| {
                 assert!(attempt.is_file());
@@ -144,7 +170,7 @@ impl World {
 
 // Another writer of `develop` beside the command, as `held::rival` is one of a repository in memory: before each of the next `swaps`
 // swaps it moves `develop` to whichever of `to` it does not stand at, and the swap is lost. The swap itself is still git's own.
-fn rival(root: &Path, to: [&str; 2], swaps: usize) {
+pub(crate) fn rival(root: &Path, to: [&str; 2], swaps: usize) {
     let (root, to) = (root.to_path_buf(), to.map(str::to_owned));
     let left = Cell::new(swaps);
     let own = move |args: &[&str]| {
@@ -172,8 +198,9 @@ fn afresh() -> String {
     format!("rust-test CRATE={CRATE} L7R_RUST_FRESH=1")
 }
 
-// Asserts EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it.
 // Asserts EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.gm_told_each_time.
 #[test]
 fn the_fix_alone_reaches_develop_after_its_tests_and_staging_holds_it() {
     let w = World::new("develop-fix");
@@ -222,6 +249,10 @@ fn the_fix_alone_reaches_develop_after_its_tests_and_staging_holds_it() {
         (&json!(["check-7"]), &json!([CRATE]))
     );
     assert_eq!(put["reason"], "a test that fails by chance");
+    let owed = all.iter().find(|l| l["event"] == "owed").unwrap();
+    let told = owed["line"].as_str().unwrap();
+    let both = told.contains("TELL THE GM") && told.contains("every check of promotion's");
+    assert!(both, "{told}");
     // asked again, develop holds it as a copy; and what develop holds itself is refused the same way
     let (r, did) = w.run(&w.ask());
     assert_eq!((r.code, did.len()), (1, 0));
@@ -233,7 +264,7 @@ fn the_fix_alone_reaches_develop_after_its_tests_and_staging_holds_it() {
     assert!(r.stderr.contains("already"), "{}", r.stderr);
 }
 
-// Asserts EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it.
 #[test]
 fn an_ask_the_command_is_not_for_is_refused_before_anything_runs() {
     let w = World::new("develop-fix-asks");
@@ -253,8 +284,8 @@ fn an_ask_the_command_is_not_for_is_refused_before_anything_runs() {
                 batches: own(","),
                 ..w.ask()
             },
-            2,
-            "make develop-fix C=",
+            1,
+            "promotion is not stopped",
         ),
         (
             Ask {
@@ -505,4 +536,124 @@ fn a_scratch_tree_that_cannot_be_brought_to_develop_is_said() {
     let w = World::new("develop-fix-tree");
     let e = super::picked(&w.root, &w.fix, "0123456789abcdef").unwrap_err();
     assert!(e.contains("could not be brought to 0123456789"), "{e}");
+}
+
+// Catches a fix held behind the check it mends, a skip nobody writes down, and any other check left out with it.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped.
+#[test]
+fn the_one_broken_check_is_left_out_named_and_owed() {
+    let w = World::new("develop-fix-skip");
+    let (r, did) = w.run(&w.ask_without("builder-steps"));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    let first = afresh();
+    let order = [first.as_str(), "rust-changed", "pause", "resume", "refresh"];
+    assert_eq!(did, order);
+    let all = lines(&w.common);
+    let of = |e: &str| all.iter().find(|l| l["event"] == e).unwrap();
+    let debt = of(skipped::EVENT);
+    let develop = w.tip(DEVELOP);
+    for (field, is) in [
+        ("state", "owed"),
+        ("check", "builder-steps"),
+        ("change", &w.fix),
+        ("to", &develop),
+    ] {
+        assert_eq!(debt[field], is, "{field}");
+    }
+    assert_eq!(of(EVENT)["skipped"], "builder-steps");
+    let told = of("owed")["line"].as_str().unwrap();
+    let named = told.contains("but builder-steps, which is broken");
+    assert!(named, "{told}");
+}
+
+// Catches a fix of a hook suite, in no crate, that the command has no way to take: the hang of 2026-12-01 was mended by one.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first.
+#[test]
+fn a_fix_in_no_crate_is_tested_by_the_suite_named() {
+    let w = World::new("develop-fix-suite");
+    let ask = Ask {
+        crates: String::new(),
+        suites: "sync-with-main".to_owned(),
+        ..w.ask()
+    };
+    let (r, did) = w.run(&ask);
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(
+        did[..2],
+        ["hooks-test SUITE=sync-with-main", "rust-changed"]
+    );
+}
+
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped.
+#[test]
+fn a_check_the_log_does_not_show_broken_is_not_left_out() {
+    let w = World::new("develop-fix-skip-no");
+    let tests = afresh();
+    for (skip, words) in [
+        ("rust-changed", "shows rust-changed broken"),
+        (
+            "lint-changed",
+            "names one check of promotion's that can stop it (rust-changed, builder-steps)",
+        ),
+        (tests.as_str(), "names one check"),
+        ("rust-changed builder-steps", "names one check"),
+    ] {
+        let (r, did) = w.run(&w.ask_without(skip));
+        w.refused(&r, 1, words);
+        assert!(did.is_empty(), "{did:?}");
+    }
+}
+
+// Catches a hang, which leaves no red run, and a change that only waits its turn read as one.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped.
+#[test]
+fn with_no_red_batch_promotion_must_have_stood_still_and_the_check_it_hangs_in_is_the_broken_one() {
+    let w = World::new("develop-fix-hung");
+    let hung = |skip: &str| Ask {
+        batches: String::new(),
+        ..w.ask_without(skip)
+    };
+    w.later(29.0);
+    w.refused(&w.run(&hung("")).0, 1, "promotion is not stopped");
+    w.later(31.0);
+    // no snapshot, one whose run ended, and one with no file of its attempt: none hangs
+    w.refused(
+        &w.run(&hung("rust-changed")).0,
+        1,
+        "shows rust-changed broken",
+    );
+    line(&w.common, "snapshot", &json!({"id": "check-8"})).unwrap();
+    w.refused(
+        &w.run(&hung("rust-changed")).0,
+        1,
+        "shows rust-changed broken",
+    );
+    line(&w.common, "snapshot", &json!({"id": "check-9"})).unwrap();
+    w.refused(
+        &w.run(&hung("rust-changed")).0,
+        1,
+        "shows rust-changed broken",
+    );
+    let dir = w.common.join(crate::log::DIR).join(crate::ask::ATTEMPTS);
+    std::fs::create_dir_all(&dir).unwrap();
+    let text = "== make check-tier builder-steps ==\nfine\n== make check-tier rust-changed RUST_OWN=abc ==\nrunning\n";
+    std::fs::write(dir.join("check-9.log"), text).unwrap();
+    w.refused(
+        &w.run(&hung("builder-steps")).0,
+        1,
+        "shows builder-steps broken",
+    );
+    let (r, did) = w.run(&hung("rust-changed"));
+    assert_eq!(r.code, 0, "{}", r.stderr);
+    assert_eq!(did[1], "builder-steps");
+    // a promotion a moment ago: the change waits its turn
+    let w = World::new("develop-fix-moved-now");
+    line(&w.common, "moved", &json!({"id": "check-8"})).unwrap();
+    w.later(29.0);
+    let ask = Ask {
+        batches: String::new(),
+        ..w.ask()
+    };
+    w.refused(&w.run(&ask).0, 1, "promotion is not stopped");
 }

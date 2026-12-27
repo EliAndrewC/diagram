@@ -148,6 +148,7 @@
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/history.md",
     "docs/process/DEVELOP_KEEPS_TICKED_WORK/refs.json",
+    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
@@ -666,6 +667,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/settled.rs"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

@@ -1,25 +1,29 @@
-An urgent fix goes ahead of the queue on its own tests, onto `main` or, where promotion is red by chance, `develop`
+A fix of what stops promotion goes onto `develop` at once; a check it skipped is run after, and a red takes it out
 
-- `named_expedite`: only a change the GM has called an expedite goes this way; a session never calls one itself. An urgent change he has
-  not named goes to `main` by the usual route, through `staging` and its promotion.
-- `broken_gate_gone_round`: the one exception for `main`. A fix that could reach `main` only through the gate or the promotion it mends goes round it as
-  soon as the cause is known. File it `[blocking]` (`make task-add BLOCKING=1`): its hand-in is run first in its
-  snapshot, and once green `main` takes it at once. Where the fault stops that run too, ask the GM at once, naming the gate and the
-  cause, and on their yes push it by `gate_excused`. `own_tests_first` and `gate_owed_after` hold.
-- `own_tests_first`: the tests of the crates it changes are run and green before it is pushed.
-- `gate_excused`: on the gated push, a reason excuses the two conditions that ask for a full local `make done`,
-  `green-local-since-edit` and `merged-engine-green`. The line printed keeps what was excused. The feature's own completeness and a merge
-  conflict are never excused.
-- `gate_owed_after`: the full `make done` runs on `main` once the change is there, and what it finds is fixed there.
-- `develop_for_chance_red`: the session puts a fix onto `develop` ahead of what waits on `staging`, with no word of the GM's asked, by
-  `make develop-fix` alone. The fix stands on `staging`, and it mends a fault that turned a promotion batch red for no change's fault,
-  such as a chance test. The command refuses a batch with no red run in the lane's log and asks why the red is no change's fault; that
-  answer is the session's own judgment. Any other change takes its turn.
-- `develop_tests_first`: the fix alone, on `develop`, passes the tests of the crates named, run afresh, and every check promotion runs. A
+Rules:
+
+- `mends_what_stops_it`: promotion is stopped, the cause is known, and the fix would wait behind the very thing it repairs: a test that
+  fails by chance, or a plain bug. The session then puts it onto `develop` by `make develop-fix`, asking nobody. The lane's log must show
+  the stop: a red run of each batch named, or `develop` not moved for 30 minutes (a GUESS) with a change waiting. Any other change takes
+  its turn, a session's own call that it is urgent included.
+- `develop_tests_first`: the fix goes in alone, after its own tests, run afresh, and every check promotion runs. Its own
+  tests are those of the crates (`CRATE=`) or, for a fix in no crate, of the hook suites (`SUITE=`) that cover it. A
   red moves nothing: mend the fix, hand it in and run the command again.
+- `broken_check_alone_skipped`: where one of promotion's own checks is what is broken, `SKIP_CHECK=` leaves out that one, by name, and the
+  lane's log keeps it. The log must show it broken: a named batch red in it, or the last batch hung inside it. Nothing else can be left out.
+- `skipped_check_run_after`: promotion's runner runs the skipped check on the fix as soon as the tools it runs hold the fix. If it is red,
+  the runner takes the fix back out of `develop` and `staging` and files its repair. No session has to remember it.
+- `gm_told_each_time`: a line of the lane's tells the session to tell the GM, once when a fix goes in and again if it is taken out.
+  Nothing waits for his answer.
+- `gate_excused`: a session sends such a fix to `main` only while validation is on, when a fix of the gate itself would wait behind that gate. Its own
+  tests green, the session pushes it with `EXPEDITE_OK`, which excuses `green-local-since-edit` and `merged-engine-green` and nothing
+  else, tells the GM, then runs the full `make done` on `main` and fixes what it finds.
 
-**Escape**: `EXPEDITE_OK="<reason>"` on the push, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks. It is what opens
-`gate_excused`; one word opens nothing. No check holds the other four rules for `main`. The two for `develop` have no escape: a fix they
-refuse waits for its promotion.
+A `[blocking]` task is another matter: its hand-in is put first in its batch, and once promoted promotion's runner tries it on `main` by
+itself (`COVERAGE_FLOOR_FULL.direct_route_unasked`), validation on or off. Use `make develop-fix` where that batch cannot get through.
 
-Kept by hand, cited nowhere: `named_expedite`, `own_tests_first`, `broken_gate_gone_round` and `gate_owed_after`, by the session that pushes the fix.
+**Escape**: `EXPEDITE_OK="<reason>"` on the push, the reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks; it opens `gate_excused`
+alone. The rules for `develop` have none: a fix the command refuses waits for its promotion.
+
+Kept by hand, by the session that pushes: the part of `gate_excused` that no push can see, which is when it may be used, the tests before
+it, the GM told and `make done` after.

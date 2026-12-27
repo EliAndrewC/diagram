@@ -164,8 +164,12 @@ pub const EVENTS: &[&str] = &[
     // `change`, `reason`, `ruling`; a snapshot that a waiting hand-in would cut at or before it runs whole
     "carried-past",
     // a fix put from `staging` onto `develop` at once (`lane_tier/src/develop_fix.rs`, `make develop-fix`): `change`, `from`, `to`,
-    // `staging`, `batches` (the snapshots its fault turned red), `crates`, `reason`, `minutes`, `attempt`
+    // `staging`, `batches` (the snapshots its fault turned red), `crates`, `reason`, `skipped` (the broken check left out), `minutes`,
+    // `attempt`
     "develop-fix",
+    // that check, which promotion runs on the fix once it works again (`lane_tier/src/snapshot/skipped.rs`): `state` (`owed`, then `green`,
+    // `out` where a red took the fix off `develop`, or `stands` where it could not), `check`, `change`, `from`, `to`
+    "skipped-check",
     // a runner's supervisor gave up restarting it past `restart-max` restarts within `restart-window-s`
     // (`lane_runner/src/runner/supervise.rs`): `supervisor` (`lane`, `check`), `tier` for the correctness tier's, `died` (the pid),
     // `restarts` (their times), `why`, `line`. The lane's wait owes it once; its `restart` lines carry `supervisor`, `died`, `why`, `n`,

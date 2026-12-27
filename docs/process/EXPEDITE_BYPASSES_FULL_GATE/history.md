@@ -78,3 +78,21 @@
   usual route, a fix by hand among them, so nothing changes in what is done.
 - **Rejected**: the sentence kept on this card alone: a hand fix is made without opening it.
 - **Reopens**: a fix made by hand pushed to `main` as an expedite.
+
+## The rule written again around `develop` (2026-12-27, S2197)
+
+- **Weighed**: a further attempt after 461 T101, 461 T130, 461 T232, 468 T44, 526 T42, 530 T13 and the two leaves of November 2026, not enough
+  because the rule was too loose, and in 530 T13 because nothing enforced the rule: the route was made when work landed on `main`, so a plain bug that stopped promotion had no command, only a push to `main` that waited on the GM. Its cause: the urgent route
+  led to `main` after the work had moved to `develop`. Asked whether the session may push such a fix unasked, the GM answered: "Why would main be in
+  the loop at all?  I thought develop was where these fixes matter.", "you do indeed have nmy permissioin" and "this should probably be its own process
+  decision, maybe?" (the task's own title keeps the words).
+- **Taken**: `mends_what_stops_it`, `broken_check_alone_skipped`, `skipped_check_run_after` and `gm_told_each_time`, with `develop_tests_first`
+  as it was, all held by `make develop-fix` and promotion's runner; and `gate_excused` as the one rule for `main`. They take the place of
+  `develop_for_chance_red`, `broken_gate_gone_round`, `named_expedite`, `own_tests_first` and `gate_owed_after`. His leave covers a fix of
+  what would hold it back and nothing wider, so `mends_what_stops_it` still sends every other urgent change by its turn.
+  Answers RN-030 with `mends_what_stops_it`. Answers RN-034 with `develop_tests_first`. Answers RN-066 with `mends_what_stops_it`.
+  Kept as it is, by the GM's own ruling of 2026-11-29 (`F503/rulings-2026-11-29.md`): the direct route of a `[blocking]` task to `main`, which
+  runs whether validation is on or not. His question of this day may bear on it, so the session tells him it is there.
+- **Rejected**: an ident of its own beside this one: two decisions would then say how an urgent fix goes, and the old one would hold a single
+  line for `main`. Promotion held until the skipped check has run: a failed build of the tools would hold back its own mend.
+- **Reopens**: a fix put on `develop` so that was no mend of what stopped promotion; or a skipped check still owed a day after its fix went in.

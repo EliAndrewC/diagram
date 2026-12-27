@@ -25,6 +25,7 @@ fn commit(w: &World, branch: &str, file: &str, text: &str) -> String {
     sha
 }
 
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it.
 #[test]
 fn a_fix_of_a_chance_red_goes_to_develop_ahead_of_the_hand_in_before_it() {
     let w = World::new("flow-develop-fix");
@@ -63,4 +64,47 @@ fn a_fix_of_a_chance_red_goes_to_develop_ahead_of_the_hand_in_before_it() {
     assert!(w.promote());
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
     assert!(files(DEVELOP).contains(WORK) && w.ticked_at(DEVELOP, "T01"));
+}
+
+// A FIX OF A BROKEN CHECK, put onto `develop` without that check: promotion's own step runs it once the runner's tools hold the fix, and
+// takes the fix back out of both branches where it is red.
+// Asserts EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after.
+#[test]
+fn a_fix_put_onto_develop_without_the_broken_check_is_taken_out_when_that_check_fails_it() {
+    let w = World::new("flow-develop-fix-skip");
+    let makefile = commit(&w, STAGING, "Makefile", MAKEFILE);
+    git(&w.root, &["update-ref", DEVELOP, &makefile]);
+    handed(&w.hand_in());
+    let red = json!({"id": "check-1", "code": 2, "red": ["builder-steps"]});
+    crate::tier::line(&w.common, "run", &red).unwrap();
+    let fix = commit(&w, STAGING, "notes/steady.txt", "steady\n");
+    let env = |k: &str| {
+        let v = match k {
+            "C" => fix.as_str(),
+            "BATCH" => "check-1",
+            "CRATE" => "rust/x",
+            "REASON" => "a bug of the check itself",
+            "SKIP_CHECK" => "builder-steps",
+            _ => return None,
+        };
+        Some(v.to_owned())
+    };
+    let words = ["develop-fix".to_owned()];
+    let r = crate::lane::cli(&words, &w.root, Path::new("/no/such/l7r-gate"), &env);
+    assert_eq!(r.code, 0, "{}{}", r.stdout, r.stderr);
+    let files = |r: &str| git(&w.root, &["ls-tree", "-r", "--name-only", r]);
+    assert!(files(DEVELOP).contains("notes/steady.txt"));
+    let built = json!({"ok": true, "built": w.tip(DEVELOP)});
+    crate::tier::line(&w.common, "rebuilt", &built).unwrap();
+    w.promote_by(&|_, target| i32::from(target == "builder-steps"));
+    assert!(!files(DEVELOP).contains("notes/steady.txt"));
+    assert!(!files(STAGING).contains("notes/steady.txt"));
+    assert!(files(STAGING).contains(WORK), "T01 is untouched");
+    let all = crate::log::read(&w.common);
+    let told = |l: &&serde_json::Value| {
+        l["line"]
+            .as_str()
+            .is_some_and(|s| s.contains("TELL THE GM"))
+    };
+    assert_eq!(all.iter().filter(told).count(), 2);
 }

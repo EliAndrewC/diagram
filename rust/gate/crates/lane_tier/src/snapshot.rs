@@ -70,6 +70,9 @@
 // 7. Before the tree is first brought, what a killed runner's check left running is ended, and a check that another live run's lock
 //    refused is asked again once that run has ended, never read as a red (`leftover.rs`).
 //
+// 8. Next, a check that a fix went onto `develop` without (`make develop-fix SKIP_CHECK=`) is run on that fix as soon as it works again, and
+//    a red one takes the fix back out (`skipped.rs`).
+//
 // Every line carries `"tier": "check"`, by which the lane's own readers tell it from the lane runner's lines. The tier's `owed`
 // lines still wake the session.
 
@@ -107,6 +110,7 @@ mod red;
 mod rest;
 mod reverts;
 mod review;
+pub mod skipped;
 mod unreverted;
 mod untested;
 mod waits;
@@ -209,6 +213,7 @@ fn fetch(t: &Tier) {
 // [`step`] over the `origin/main` last fetched, the filings going `way` beside each run (`beside.rs`).
 fn pass(t: &Tier, seen: &mut Option<Seen>, way: beside::Way) -> Result<bool, String> {
     leftover::ended(t.common)?;
+    skipped::ask(t)?;
     let tree = (t.tree)("")?;
     let now = l7r_gate_core::record::repo::utc_now();
     match take_main(&tree, &now) {

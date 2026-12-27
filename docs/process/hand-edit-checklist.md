@@ -1,10 +1,10 @@
 # The hand-edit checklist - v1 (2026-12-24)
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->
 
-<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.named_expedite, EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round -->
+<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it -->
 Load this file when: fixing something by hand, with no builder and no plan section; the fix is filed on `staging` and promoted as any other,
-so it is not the expedite of `docs/process/EXPEDITE_BYPASSES_FULL_GATE/`. A fix of the gate or the promotion it must itself pass goes round
-it, as `broken_gate_gone_round` there says. A hand edit meets none of
+and being made by hand does not send it ahead of its turn. A fix of what stops promotion goes onto `develop` at once, by `make develop-fix`
+(`docs/process/EXPEDITE_BYPASSES_FULL_GATE/`). A hand edit meets none of
 the questions a task answers in its plan (`approach-checklist.md` for the maps, `tooling-checklist.md` for the tooling); these stand in
 their place. The GM asked for it on 2026-12-24
 (RN-260). Answer each in a line before the first edit; the fix is not filed without the answers.

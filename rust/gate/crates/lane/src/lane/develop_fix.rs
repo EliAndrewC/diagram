@@ -27,7 +27,9 @@ pub(super) fn cli(
         change: word("C"),
         batches: word("BATCH"),
         crates: word("CRATE"),
+        suites: word("SUITE"),
         reason: word("REASON"),
+        skip: word("SKIP_CHECK"),
     };
     let fix = Fix {
         common,

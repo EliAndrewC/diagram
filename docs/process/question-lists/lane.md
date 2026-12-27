@@ -61,7 +61,7 @@ The lane's own tests, which run its real steps on a small made-up repository, ar
   put there.
 - **From**: RN-021, RN-026, RN-028, RN-064, RN-188. Answers RN-026. Answers RN-064. Answers RN-135. Answers RN-238. Answers RN-247.
 
-<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round -->
+<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it -->
 ## 3. Can it wait forever on another rule, or on its own fix?
 
 - **SETTLED BY**: two short lists, what it waits for and what waits for it, with nothing on both; and one sentence on how a fix for this

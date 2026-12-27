@@ -78,7 +78,7 @@ That no work lands on a red gate was already the rule, but the push never knew w
   one. That is the floor `docs/process/GUARD_ESCAPE_STATES_REASON/` sets for every guard's escape, a ruling, not measured. It skips
   this check and `hash_tested_first`'s, and no other check of the push.
 - The first case is a gate that was green on the content while the stamp differs, as when the same change landed by another route. The
-  second is a fix so urgent that the GM let it bypass the gate, the full gate then running on main and its reds fixed there. The gated
+  second is a fix of the gate itself that would wait behind it, the full gate then running on main and its reds fixed there. The gated
   route has conditions of its own, whose escape is `EXPEDITE_OK` (`docs/process/EXPEDITE_BYPASSES_FULL_GATE/`).
 - A gate that has not been run is no case for it: run the gate named.
 

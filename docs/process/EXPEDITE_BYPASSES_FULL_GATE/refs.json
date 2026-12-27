@@ -3,11 +3,11 @@
   "citations": [
     {
       "file": "docs/process/hand-edit-checklist.md",
-      "citation": "<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.named_expedite, EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round -->"
+      "citation": "<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it -->"
     },
     {
       "file": "docs/process/question-lists/lane.md",
-      "citation": "<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round -->"
+      "citation": "<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it -->"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
@@ -15,15 +15,28 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
-      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red"
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
-      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first"
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gm_told_each_time"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it, EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
+      "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after"
     }
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/history.md",
     "docs/process/CRUCIAL_DEFECT_NOT_DEFERRED/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
@@ -38,18 +51,27 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/why.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/TASK_TICK_BRANCH/ident.json",
+    "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/hand-edit-checklist.md",
     "docs/process/question-lists/lane.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
+    "rust/gate/crates/lane/src/flow/tests/develop_fix.rs",
     "rust/gate/crates/lane_tier/src/develop_fix.rs",
-    "rust/gate/crates/lane_tier/src/develop_fix/tests.rs"
+    "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs"
   ],
   "names": [
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
       "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "S2197"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
@@ -102,20 +124,24 @@
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
       "name": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
+      "name": "S2197"
     }
   ],
   "rules": [
     {
       "file": "docs/process/hand-edit-checklist.md",
-      "rule": "EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round"
-    },
-    {
-      "file": "docs/process/hand-edit-checklist.md",
-      "rule": "EXPEDITE_BYPASSES_FULL_GATE.named_expedite"
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it"
     },
     {
       "file": "docs/process/question-lists/lane.md",
-      "rule": "EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round"
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it"
     },
     {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
@@ -126,20 +152,60 @@
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/develop_fix.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/develop_fix.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
-      "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red"
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first"
     },
     {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gm_told_each_time"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
-      "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_for_chance_red"
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.develop_tests_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gm_told_each_time"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.broken_check_alone_skipped"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.gm_told_each_time"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after"
     }
   ]
 }
