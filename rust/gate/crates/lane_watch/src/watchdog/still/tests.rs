@@ -159,8 +159,11 @@ fn a_waiter_another_project_and_a_dead_shell_are_passed_over() {
     link(&m, &w.proc.join("20/cwd"));
     w.put(&P(24, "make", 21, 0, &["make", "watchdog"], &m, &w.output));
     assert!(read().is_empty());
-    w.put(&P(24, "make", 21, 0, &["make", "land"], &m, &w.output));
-    assert_eq!(read().len(), 1);
+    // `make owe` waits on nothing, so one that hangs is said like any other command
+    for target in ["land", "owe"] {
+        w.put(&P(24, "make", 21, 0, &["make", target], &m, &w.output));
+        assert_eq!(read().len(), 1, "{target}");
+    }
     std::fs::write(w.proc.join("20/stat"), "20 (bash) Z 10 0\n").unwrap();
     // its subshell, its own parent gone, is read as the command
     assert_eq!(read().iter().map(|c| c.pid).collect::<Vec<_>>(), [21]);

@@ -256,6 +256,7 @@ key	verdict	chars	guard	kind	by	over	head
 4c368da51eb64fb4	PASS	1140	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: the command does not parse: bash: -c: line N: syntax error
 4c879dec1c5fe15e	PASS	340	make-only-hooks	refuse	a60527a8eaf0bd4f0		BLOCKED: a Rust binary run directly rather than through make. Run this
 4cd80388689c259a	PASS	674	escalation-hooks	refuse	message-check aaea2ee4507ebb08d		OFFER UNFILTERED: your final message offers a decision back to the GM
+4d065d8aea406020	PASS	123	foreground-hooks	notice	name alone, from 28b085e7144d6ade, 118 characters: make owe -> make wait-for		foreground: `make wait-for` was started in the background. Its completion notice wakes
 4d5d0ef5ffff5461	BASELINE	753	coordinator-hooks	refuse	unreviewed - coordinator, its refusals reworded by S96 alone, a family of 25 keys: 312 shown in its busiest 7 days, 246,480 characters at most, under 25 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: .gitignore - the coordinating session writes only a feature's tasks.md and
 4de363438cf11795	PASS	400	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): the marker's tree <path> is not held by N TN
 4dec25fde06e6c29	PASS	570	guard-file-hooks	refuse	message-check abbb8075fabe88f65		BLOCKED: <path> is a GUARD, not ordinary source. If the edit is

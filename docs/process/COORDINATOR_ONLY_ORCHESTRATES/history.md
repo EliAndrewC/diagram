@@ -230,3 +230,11 @@
 - **Rejected**: left there: nothing reads the file since S1872, so an edit of it would change nothing and say it had.
 - **Taken**: `other_writes` holds it; a wait the session decides goes in `make pool-hold`.
 - **Reopens**: a file of the pool's that the session must write by hand.
+
+## `make owe` no longer started in the background (2026-12-26, S1544)
+
+- **Weighed**: a further attempt after 526 T20, S1532, not enough because a plain bug in the first, which ended `make owe`'s wait to
+  spare the session a wake and left it among the `SLOW` targets, and other: the second covered filings alone. `owe` kept there, or dropped.
+- **Rejected**: kept: it waits on nothing since 526 T20, and started in the background its end wakes the session.
+- **Taken**: `long_calls_leave_turn` as it stands, `owe` a call like any other: in the foreground, up to the cap.
+- **Reopens**: `make owe` calls that often run past the cap.

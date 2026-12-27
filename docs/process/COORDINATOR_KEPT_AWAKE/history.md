@@ -189,3 +189,11 @@
 - **Taken**: `filing_wakes_nobody` as it now stands. What is found with no batch to follow waits for one, as before; a failed test's
   report now waits for the next batch too.
 - **Reopens**: a finding still unfiled a day on, or a run that waits for its filings.
+
+## `make owe` no longer passed over as a waiter (2026-12-26, S1544)
+
+- **Weighed**: a further attempt after 489 T78, not enough because other: its list of waiters was right when written, and 526 T20 then
+  ended `make owe`'s wait and left the name there, so one that hung was never said. The name dropped, or kept.
+- **Rejected**: kept: the target now returns at once, so one still for 20 minutes is hung.
+- **Taken**: `still_command_said` as it stands, `owe` out of its waiters.
+- **Reopens**: a `make owe` said as still while it was at work.

@@ -57,7 +57,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
 - **`long_calls_leave_turn`: while a foreground call runs, the GM's question waits behind it.** How long was the session's own
   choice of `timeout`, call by call. Past its `timeout` Claude Code moves a call to the background, still running, and wakes the
   session at its end, so a lowered one loses no work. In the background a `timeout` is instead how long the call may live, so a
-  `SLOW` target's is dropped. `SLOW` (`file-staged`, `task-add`, `prioritize`, `owe`, `wait-for`) only saves the known-slow ones
+  `SLOW` target's is dropped. `SLOW` (`file-staged`, `task-add`, `prioritize`, `wait-for`) only saves the known-slow ones
   the wait up to the cap; no source gives a figure for how slow each is. A call in the background already is left as it stands.
   The cap, `FOREGROUND_S` (5 s), is a GUESS, the GM's own figure, to be tuned by trying. The guard's notice says to go on and not
   run the call again. It is said once until the cap changes or a compaction forgets it, and at each `SLOW` call. Who the session

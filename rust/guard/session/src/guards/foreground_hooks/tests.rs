@@ -103,7 +103,7 @@ fn a_known_slow_target_starts_in_the_background_with_no_timeout_to_stop_it() {
 fn a_slow_target_is_backgrounded_with_the_cap_lifted_too() {
     let (_dir, clone) = world("slow-uncapped");
     knob(&clone, "0");
-    let got = ask(&clone, &call(&json!({"command": "make owe"})));
+    let got = ask(&clone, &call(&json!({"command": "make wait-for"})));
     assert_eq!(rewritten(&got).unwrap()["run_in_background"], true);
 }
 
@@ -114,6 +114,8 @@ fn any_other_foreground_call_is_capped_at_the_knob() {
     let timeout = |ti: Value| rewritten(&ask(&clone, &call(&ti))).map(|t| t["timeout"].clone());
     // unset is the harness's 120 s
     assert_eq!(timeout(json!({"command": "ls"})), Some(json!(5_000)));
+    // it waits on nothing: in the background its end would wake the session
+    assert_eq!(timeout(json!({"command": "make owe"})), Some(json!(5_000)));
     let long = json!({"command": "make lane", "timeout": 500_000});
     assert_eq!(timeout(long.clone()), Some(json!(5_000)));
     for stands in [5_000, 4_000] {

@@ -38,7 +38,7 @@ pub const FILE: &str = "still.json";
 // What marks the command line of every shell that the harness's Bash tool starts.
 const SNAPSHOT: &str = "/shell-snapshots/";
 // The make targets that wait by design.
-const WAITERS: [&str; 5] = ["lane-wait", "watchdog", "wait-for", "owe", "wait-reply"];
+const WAITERS: [&str; 4] = ["lane-wait", "watchdog", "wait-for", "wait-reply"];
 // GUESS: the most characters of a command that are said, two lines of a terminal.
 // PROCESS: GUESS
 const SHOWN: usize = 160;

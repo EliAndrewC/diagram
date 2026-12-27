@@ -42,7 +42,7 @@ pub const GUARD: Guard = Guard {
 
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn
 // The make targets known to be slow: most calls of the first three run past 15 s.
-pub(crate) const SLOW: [&str; 5] = ["file-staged", "task-add", "prioritize", "owe", "wait-for"];
+pub(crate) const SLOW: [&str; 4] = ["file-staged", "task-add", "prioritize", "wait-for"];
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     let root = l7r_text::env::opt("COORDINATOR_ROOT").map(std::path::PathBuf::from);

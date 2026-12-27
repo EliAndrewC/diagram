@@ -116,7 +116,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
 - **`lane_stall_said`: a quiet wait holds the heartbeat back while the runners live.** The 20 minutes are meant to outlast an ordinary red's
   search and eject. A red someone deals with needs no one woken. Do instead: file the red's repair, or ask the arbiter.
 - **`still_command_said`: a hung command keeps its agent waiting with nothing to say so.** Passed over are the `make` targets that wait by
-  design, `WAITERS` in `watchdog/still.rs`: `lane-wait`, `watchdog`, `wait-for`, `owe`, `wait-reply`. Why no other command is there is
+  design, `WAITERS` in `watchdog/still.rs`: `lane-wait`, `watchdog`, `wait-for`, `wait-reply`. Why no other command is there is
   unexplained. The 20 minutes are meant to outlast a compile's wait for its turn, unmeasured. Do instead: run the kill the line gives, or
   leave a command meant to wait.
 - **`stray_code_said`: old code at work breaks nothing the other findings read.** Every process lives, every branch moves. 12 hours is past

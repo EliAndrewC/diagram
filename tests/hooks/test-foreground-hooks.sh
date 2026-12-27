@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # test-foreground-hooks.sh - prove foreground-hooks still bites (feature 501 T30, S1532): the coordinating session's `make file-staged` runs
-# as a quiet job, its `make owe` starts in the background with its timeout dropped, any other foreground call is capped at the knob coordinator-foreground-s and told so once;
+# as a quiet job, its `make wait-for` starts in the background with its timeout dropped, any other foreground call is capped at the knob coordinator-foreground-s and told so once;
 # a call already in the background, a subagent and a clone with no pool pass. Red when the guard is deleted: no rewrite.
 set -u
 HOOK="$(cd "$(dirname "$0")" && pwd)/foreground-hooks.sh"
@@ -29,9 +29,9 @@ expect_quiet() {  # <what>
 
 # --- the coordinating session's calls, and who passes
 # Asserts COORDINATOR_ONLY_ORCHESTRATES.long_calls_leave_turn.
-run "" '{"command":"make owe WHAT=x","timeout":500000}'
-expect "a slow target is backgrounded, its timeout dropped" '.updatedInput == {"command":"make owe WHAT=x","run_in_background":true}'
-expect "a slow target's notice names it" '.additionalContext | contains("`make owe` was started in the background")'
+run "" '{"command":"make wait-for COND=x","timeout":500000}'
+expect "a slow target is backgrounded, its timeout dropped" '.updatedInput == {"command":"make wait-for COND=x","run_in_background":true}'
+expect "a slow target's notice names it" '.additionalContext | contains("`make wait-for` was started in the background")'
 run "" '{"command":"git log","timeout":500000}'
 expect "a foreground call is capped" '.updatedInput.timeout == 5000'
 expect "the cap's notice names the cap and the knob" '.additionalContext | contains("capped at 5 s (to change: make tiers SET=coordinator-foreground-s=")'
