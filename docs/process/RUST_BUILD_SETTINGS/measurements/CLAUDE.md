@@ -4,6 +4,7 @@
   `bench.sh` under `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-16/rust-opt-level-0/`.
 - `2026-11-26/feature-unify/` - compiler runs before and after each library had one feature set.
 - `2026-12-26/standalone-s1947-filled-cache/` - a cold tree over the cache promotion fills: what it is served, and what the fill adds.
+- `2026-12-26/standalone-s2067-kept-state/` - why promotion missed in the cache what it had stored, and the cost of compiling without kept state.
 - `2026-12-26/standalone-s2033-cache-misses/` - which libraries a tree misses in the filled cache, and what the cache drops first.
 - `2026-12-26/guard-crates-opt-level-0/` - the guard's other seven crates unoptimized: their builds and their suites.
 - `2026-12-26/command-rules-opt-level-0/` - one guard crate unoptimized: its build, its suite, how often it is built from nothing.

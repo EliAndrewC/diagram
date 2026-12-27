@@ -126,23 +126,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "rust/Cargo.toml"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "rust/gate/crates/core/src/program.rs"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "rust/guard/command_rules"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "S134"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "S160"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -214,59 +198,7 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "444 T34"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "477 T648"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "477 T655"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "477 T661"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "477 T680"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "477 T691"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "477 T735"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "489 T49"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "494 T40"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "494 T41"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "501 T46"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "501 T94"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "502 T02"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "528 T09"
+      "name": "S2067"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/01.md",
@@ -303,6 +235,78 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/01.md",
       "name": "497 T06"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "rust/gate/crates/core/src/program.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "S134"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "S160"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "444 T34"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "477 T648"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "477 T655"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "477 T661"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "477 T680"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "477 T691"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "477 T735"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "489 T49"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "494 T40"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "494 T41"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "501 T46"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "501 T94"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "502 T02"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/02.md",
+      "name": "528 T09"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -1319,6 +1323,30 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2045-asked-again/results.md",
       "name": "S2045"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
+      "name": "docs/process/BUILDER_TREES_FROM_POOL/measurements/2026-12-26/standalone-s1749-same-content"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
+      "name": "S1947"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
+      "name": "S2005"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
+      "name": "S2045"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
+      "name": "S2067"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
