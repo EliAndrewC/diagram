@@ -9,8 +9,9 @@ use l7r_os::tempdir::Held;
 
 use serde_json::{json, Value};
 
+use super::super::super::history::History;
 use super::super::super::sections::{block_digest, blocks, digest, task_sections};
-use super::super::super::status::{block_status, owed_for, task_current, tick_held};
+use super::super::super::status::{block_status, delta_keys, owed_for, task_current};
 use super::super::super::task::task_refusal;
 use super::super::super::tests::{feature, narrow_bad};
 use super::super::{arbiter_accept, record_blocks, record_task};
@@ -103,10 +104,10 @@ fn an_accepted_task_reads_as_decided_where_its_blocks_cannot_carry_it() {
     // the reviewer's BLOCKED entry is kept beside the accept, never lost
     assert_eq!(entry["accepted_over"]["verdict"], "BLOCKED");
     assert_eq!(entry["accepted_over"]["declared"], "spec-fidelity");
-    // the shared block is still owed, but a tick of T01 asks its own blocks alone and names the shared one unasked
+    // the shared block is still owed, but a tick of T01 asks its own blocks alone
     assert_eq!(owed_for(&dir, &["T01"]), None);
-    let unasked = tick_held(&dir, &["T01"], None, true).1;
-    assert_eq!(unasked, ["## Shared"], "{unasked:?}");
+    let history = History::new(&dir.join("plan.md"), "HEAD");
+    assert!(delta_keys(&dir, &history).contains(&"## Shared".to_owned()));
     assert!(task_current(&read(&dir), AFTER, "T01", None));
     // the other task is not decided by T01's accept
     assert!(!task_refusal(root, "243", "T02").is_empty());

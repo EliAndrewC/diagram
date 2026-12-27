@@ -40,8 +40,8 @@ source: rust/gate/crates/plan/src/plan.rs, tick_gate_in, the refusal at line 207
 ## Q3
 kind: scenario
 question: In a busy feature under review-tier builder, a builder's task T308 has its own plan section reviewed CLEAR, but the preamble, ## Summary and other builders' sections were edited since their reviews. The builder runs `make tick`. Is it refused?
-answer: No. A tick asks only its own section, the ticked tasks' sections it cites, and the blocks outside every task's section that hold a feature-level decision (D<n>) it cites. The tick passes, and names the rest still owed - "not asked of T308, which neither owns nor cites them: N other block(s) of plan.md owe a review (...) - `make plan-delta F=<n>` builds it" - without refusing on them. Those blocks are left to `make plan-delta` and the push.
-source: rust/gate/crates/plan/src/plan.rs, tick_gate_in, the unasked note at line 200 (the pass at line 202), the scope from status.rs `cited_scope` / `tick_held`; task 477 T311 (specs/477-lane-builder-followups/archive/tasks-done/104-T311-T311.md)
+answer: No. A tick asks only its own section, the ticked tasks' sections it cites, and the blocks outside every task's section that hold a feature-level decision (D<n>) it cites. The tick passes and does not speak of the rest. Those blocks are left to `make plan-delta` and the push.
+source: rust/gate/crates/plan/src/plan.rs, tick_gate_in, the scope from status.rs `cited_scope` / `tick_held`; task 477 T311 (specs/477-lane-builder-followups/archive/tasks-done/104-T311-T311.md), S2101
 
 ## Q4
 kind: scenario

@@ -79,7 +79,7 @@ pub(in super::super) fn scope_of(tasks: &str, asked: &[&str]) -> Scope {
 // TICKED task's section (a decision already landed, which the tick relies on) and a block outside every task's section that holds a cited
 // feature-level decision (`D<n>`, as `make plan-section` finds one). An open task it names is a filing or a task to land later: its own
 // tick asks its section. The rest of the plan - the preamble and summary, the ticked tasks it does not cite, another builder's section - is
-// no tick's to ask; [`super::tick_held`] names it, unasked. WHY: under review-tier builder each builder's review clears its own section
+// no tick's to ask; `make plan-delta` builds it. WHY: under review-tier builder each builder's review clears its own section
 // alone, so in a busy feature every other block stays owed, and a tick that asked them all would be refused though its own section is
 // CLEAR.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`

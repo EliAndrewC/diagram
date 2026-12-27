@@ -18,7 +18,11 @@ where a feature's tick has only its own feature's to list. Most standalone tasks
 `git diff` and a `git status` of the whole tree each time. Both are now made once, held (`l7r_os::held`) from the first refusal to the first
 write. The landing's first pass (`checks_of`) and the hand-in's `found` step (`section_built.rs`) hold theirs the same way.
 
-Not taken here: the plan gate judges every open standalone task's section to answer for one. It was 3.2 of the 4.0 s of processor time left
-in one unoptimized run, and is S2101's.
+**The plan gate judged every open standalone task's section to answer for one**, 3.2 of the 4.0 s of processor time left in one unoptimized run.
+S2101 (2026-12-26) has it ask which blocks the tick answers for before it judges any (`plan/status.rs`, `owed_in`), and drops the note that
+named the rest. One tick's refusals on the real files, the old program and the new by turns, 12 of each, at a load of 42 to 57: the middles 9.3 s
+and 4.9 s of wall time, 6.4 s and 4.6 s of processor time, the new way less in 10 of 12 pairs; `make how-sure` says CANNOT TELL, for the load moved
+single runs fourfold. The gate's part alone: 4.8 to 7.9 s before, 0.4 to 0.5 s after (four runs each, one program after the other). The count is
+sure: of some 2,000 blocks it judges those of the asked task and what it cites, and the answers were the same for the 80 tasks tried.
 
 Not taken: a reading kept between runs, which would need a check that no file had changed.

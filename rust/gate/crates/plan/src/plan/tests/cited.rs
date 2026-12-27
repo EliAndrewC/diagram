@@ -5,6 +5,7 @@
 use l7r_gate_core::ci::fixtures::{plan_files, relist, task_files, whole_plan};
 use std::path::PathBuf;
 
+use super::super::status::{blocks_judged, owed_for};
 use super::super::tick_gate;
 use super::{current, feature_at, git, repo, run, write_json};
 
@@ -48,23 +49,13 @@ fn edited(t05: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn a_tick_asks_its_own_section_and_what_it_cites_never_the_rest_of_the_plan() {
-    // T05 cites nothing: the stale preamble, summary, ticked T04 and open T06 refuse nothing, and are named as not asked
+    // T05 cites nothing: the stale preamble, summary, ticked T04 and open T06 refuse nothing and are not spoken of
     let (root, dir) = edited(T05);
-    let (ok, said) = tick_gate(&dir, &root, None, "T05");
-    assert!(ok, "{said}");
-    assert!(
-        said.contains("not asked of T05")
-            && said.contains("preamble")
-            && said.contains("make plan-delta F=375"),
-        "{said}"
-    );
-    // past three, the rest counted; T06 ticked is one more unasked
+    let quiet = (true, String::new());
+    assert_eq!(tick_gate(&dir, &root, None, "T05"), quiet);
+    // ...nor is T06's once it is ticked
     relist(&dir, "- [ ] T06", "- [x] T06");
-    let (ok, said) = tick_gate(&dir, &root, None, "T05");
-    assert!(
-        ok && said.contains("4 other block(s)") && said.contains(" and 1 more)"),
-        "{said}"
-    );
+    assert_eq!(tick_gate(&dir, &root, None, "T05"), quiet);
     relist(&dir, "- [x] T06", "- [ ] T06");
     // T06's own section still holds its own tick, and T05's own edit holds T05's
     let (ok, why) = tick_gate(&dir, &root, None, "T06");
@@ -100,4 +91,20 @@ fn a_tick_asks_its_own_section_and_what_it_cites_never_the_rest_of_the_plan() {
     let (root, dir) = edited("- the bath 10 x 8 ft (GUESS); its well filed as T06");
     let (ok, said) = tick_gate(&dir, &root, None, "T05");
     assert!(ok && !said.contains("T06"), "{said}");
+}
+
+// Would catch a tick that judges the whole plan to answer for one section: every open standalone task's section stands in one plan (S2101).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+#[test]
+fn a_tick_judges_the_blocks_it_answers_for_and_no_other() {
+    let judged_for = |t05: &str| {
+        let (_root, dir) = edited(t05);
+        let before = blocks_judged();
+        let held = owed_for(&dir, &["T05"]);
+        (blocks_judged() - before, held.is_some())
+    };
+    assert_eq!(judged_for(T05), (1, false));
+    // ...and with the ticked T04's section, which it cites
+    let citing = "- the bath 10 x 8 ft (GUESS), drained as T04 decides";
+    assert_eq!(judged_for(citing), (2, true));
 }

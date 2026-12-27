@@ -1,4 +1,4 @@
-// A landing's first pass judges its feature's plan once, not once a task: judging a 1 MB plan.md takes about 2.4 s. A [`Shared`] keeps the
+// A landing's first pass reads its feature's plan once, not once a task: a 1 MB plan.md takes seconds. A [`Shared`] keeps the
 // task-free part for the asks made through it; each task is told what it was told alone.
 
 use super::super::status::judged;
@@ -43,16 +43,16 @@ fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
         .map(|t| tick_gate_in(&dir, &root, None, t, Some(&shared)))
         .collect();
     assert_eq!((judged() - before, &together), (1, &alone));
-    // a block outside every task's section changed: the next landing's own judgment names it to T05, unasked
+    // T05's own section changed: the next landing reads the plan again and holds it
     plan_files(
         &dir,
         wells.replace(
-            "Each tub by a door.",
-            "Each tub by a door, a drain beside it.",
+            "- the bath 10 x 8 ft (GUESS)",
+            "- the bath 30 x 20 ft with a second tub",
         ),
     );
     let (before, next) = (judged(), Shared::default());
     let (ok, why) = tick_gate_in(&dir, &root, None, "T05", Some(&next));
-    assert!(ok && why.contains("preamble"), "{why}");
+    assert!(!ok && why.contains("T05 the bath"), "{why}");
     assert_eq!(judged() - before, 1);
 }

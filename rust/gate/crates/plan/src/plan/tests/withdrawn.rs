@@ -2,8 +2,8 @@
 // from plan.md; a stub a review had recorded is then a `(removed)` block of a ticked task with no CLEAR verdict, though nobody decided
 // anything in it. So a withdrawn task's removed block that was a block of its unfilled stub owes nothing
 // ([`l7r_records::features::withdrawn_box`], the one rule of the form; `template::stub_block`, the one stub test), while a live block that
-// names it and has no other owner is still answered for - and so is a removed block that was filled in. A later tick, which cites none of
-// these, names the ones still owed, unasked; the push answers for them.
+// names it and has no other owner is still answered for - and so is a removed block that was filled in. The task's own tick and the push
+// answer for them; a later tick, which cites none of these, is asked none.
 
 use super::super::template::stubs;
 use super::super::tick_gate;
@@ -38,29 +38,37 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
     let ticked = |l: &str| boxes.replace("- [ ] T06 the wells", l);
     task_files(&dir, ticked(line));
     // its earlier text unread (no commit holds the plan the review read): not known to be the stub, so answered for
-    let (ok, why) = ask("T05");
-    assert!(ok && why.contains("(removed) ### T06"), "{why}");
+    let (ok, why) = ask("T06");
+    assert!(!ok && why.contains("(removed) ### T06"), "{why}");
+    assert_eq!(ask("T05"), (true, String::new()));
     // the reviewed plan in the history, as a feature's is: the removed blocks read as the stub's, and nothing is owed
     plan_files(&dir, &template);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "the plan as reviewed"]);
     plan_files(&dir, &left);
-    assert_eq!(ask("T05"), (true, String::new()));
+    for t in ["T05", "T06"] {
+        assert_eq!(ask(t), (true, String::new()));
+    }
     // archived by the next tick, it still holds none
     task_files(&dir, "# Tasks\n\n- [ ] T05 the bath\n- [ ] T07 the docs\n");
     std::fs::write(dir.join("tasks-done.md"), format!("# done\n\n{line}\n")).unwrap();
-    assert_eq!(ask("T05"), (true, String::new()));
+    for t in ["T05", "T06"] {
+        assert_eq!(ask(t), (true, String::new()));
+    }
     std::fs::remove_file(dir.join("tasks-done.md")).unwrap();
     // a live block under a heading that only names the withdrawn task, changed: still answered for, as any ticked task's is
     task_files(&dir, ticked(line));
     let noted = format!("{left}\n## Notes (T06)\n\n- why it went\n");
     plan_files(&dir, noted);
-    let (ok, why) = ask("T05");
-    assert!(ok && why.contains("## Notes (T06)"), "{why}");
+    let (ok, why) = ask("T06");
+    assert!(!ok && why.contains("## Notes (T06)"), "{why}");
+    assert_eq!(ask("T05"), (true, String::new()));
     plan_files(&dir, &left);
     // ...and a box closed BUILT INSIDE another task's section (`inside::built_inside_box`): the same exemption
     task_files(&dir, ticked("- [x] T06 the wells built inside T05"));
-    assert_eq!(ask("T05"), (true, String::new()));
+    for t in ["T05", "T06"] {
+        assert_eq!(ask(t), (true, String::new()));
+    }
     // ticked by a landing, or with the word and no date (a title may quote that form): its removed block is answered for
     for other in [
         "- [x] T06 the wells",
@@ -68,8 +76,8 @@ fn a_withdrawn_task_s_removed_stub_holds_no_later_tick() {
         "- [x] T06 the wells built inside T05 and more words",
     ] {
         task_files(&dir, ticked(other));
-        let (ok, why) = ask("T05");
-        assert!(ok && why.contains("(removed) ### T06"), "{other}: {why}");
+        let (ok, why) = ask("T06");
+        assert!(!ok && why.contains("(removed) ### T06"), "{other}: {why}");
     }
 }
 
@@ -95,6 +103,6 @@ fn a_withdrawn_form_box_whose_filled_block_was_removed_is_still_answered_for() {
     git(&root, &["commit", "-q", "-m", "the plan as reviewed"]);
     let at = PLAN_TASKS.find("## T06 the wells").unwrap();
     plan_files(&dir, &PLAN_TASKS[..at]);
-    let (ok, why) = tick_gate(&dir, &root, None, "T05");
-    assert!(ok && why.contains("(removed) ## T06 the wells"), "{why}");
+    let (ok, why) = tick_gate(&dir, &root, None, "T06");
+    assert!(!ok && why.contains("(removed) ## T06 the wells"), "{why}");
 }

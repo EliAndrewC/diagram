@@ -43,18 +43,23 @@ pub(in super::super) fn at_texts(
     }
     for text in texts() {
         for (key, body, _) in blocks(&text) {
-            take(&mut record, KEYED[0], &key, &block_digest(&body));
+            take(&mut record, KEYED[0], &key, || block_digest(&body));
         }
         for (task, section) in task_sections(&text) {
-            take(&mut record, KEYED[1], &task, &digest(section.as_bytes()));
+            take(&mut record, KEYED[1], &task, || digest(section.as_bytes()));
         }
     }
     Some(record.to_string())
 }
 
-// The entry on the text of digest `at` as `record[map][key]`, where the one there is on another text or there is none.
-fn take(record: &mut Value, (map, field): (&str, &str), key: &str, at: &str) {
-    let on_it = |e: &&Value| text_of(e, field) == Some(at);
+// The entry on the text of digest `at` as `record[map][key]`, where the one there is on another text or there is none. The digest is made
+// only where the record keeps an earlier entry of `key` to take: of some 2,000 blocks few have one.
+fn take(record: &mut Value, (map, field): (&str, &str), key: &str, at: impl FnOnce() -> String) {
+    if earlier(record, map, key).is_empty() {
+        return;
+    }
+    let at = at();
+    let on_it = |e: &&Value| text_of(e, field) == Some(at.as_str());
     let there = record.get(map).and_then(|m| m.get(key));
     if there.is_some_and(|e| on_it(&e)) {
         return;

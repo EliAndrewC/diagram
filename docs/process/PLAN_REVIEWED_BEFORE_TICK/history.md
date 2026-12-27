@@ -212,3 +212,13 @@
 - **Rejected**: no block of any ticked task: a section edited after its tick, nothing of it archived, would be read by nobody.
 - **Taken**: the second, in `tick_scope`, for a push's cited tasks too.
 - **Reopens**: a new decision landed under an archived task's heading with no judgment having asked for it.
+
+## The rest of a plan still owed: named at each tick, or left to `make plan-delta` (2026-12-26, S2101)
+
+- **Weighed**: a further attempt after 477 T311, not enough because other: it took the rest of the plan out of what refuses a tick, but still
+  judged all of it, to name what was owed. That against judging the blocks the tick answers for and no other.
+- **Rejected**: the naming: every open standalone section stands in one plan, 713 that day, and judging them was most of a tick's processor
+  time; the note listed other builders' unwritten sections, which the builder told of them may not edit.
+- **Rejected**: the naming kept for a feature's tick alone: a second way for the same question, to say what `make plan-delta` says.
+- **Taken**: the scope asked first, in `tick_scope`; a push and `make plan-delta` judge only what they answer for in the same way.
+- **Reopens**: a block owed a review that reached `main`, which the note at a tick would have shown in time.

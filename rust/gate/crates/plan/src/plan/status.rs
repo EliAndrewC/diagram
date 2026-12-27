@@ -175,8 +175,8 @@ fn moved_from(
     })
 }
 
-fn inside(spans: &[(usize, usize)], at: usize) -> bool {
-    spans.iter().any(|(lo, hi)| *lo <= at && at < *hi)
+fn inside((lo, hi): (usize, usize), at: usize) -> bool {
+    lo <= at && at < hi
 }
 
 // (the blocks owed a review, the blocks BLOCKED): every block, judged against the record's verdict at its digest, a typo-scale change
@@ -191,50 +191,44 @@ pub(super) fn block_status(
     done: &str,
 ) -> (Vec<String>, Vec<String>) {
     let splits = Splits::of(|| format!("{plan}{done}"));
-    let sections = task_sections(plan);
-    block_status_of(review, plan, &sections, ruled, history, done, &splits)
+    let layout = Layout::of(review, plan, &task_sections(plan), done);
+    let ruled = |t: &str| ruled.contains(t);
+    block_status_of(plan, &layout, &ruled, history, done, &splits, &|_| true)
 }
 
-// [`block_status`] over `plan`'s `sections`, parsed once by its caller.
+// [`block_status`] over the blocks `wanted` names alone (a removed one as `(removed) <key>`), the plan and its record read once into
+// `layout` by its caller; `ruled` is asked of the tasks whose sections hold such a block, and of no other.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
-pub(super) fn block_status_of(
-    review: &Value,
+fn block_status_of(
     plan: &str,
-    sections: &BTreeMap<String, String>,
-    ruled: &BTreeSet<String>,
+    layout: &Layout,
+    ruled: &dyn Fn(&str) -> bool,
     history: Option<&History>,
     done: &str,
     splits: &Splits<'_>,
+    wanted: &dyn Fn(&str) -> bool,
 ) -> (Vec<String>, Vec<String>) {
-    let places = Places::of(plan);
-    let out_of: Vec<(usize, usize)> = sections
-        .iter()
-        .filter(|(t, _)| ruled.contains(*t))
-        .filter_map(|(_, s)| places.span_of(s))
-        .collect();
-    let words: Vec<(usize, usize)> = sections
-        .values()
-        .filter(|s| super::checklist::unreviewed(s))
-        .filter_map(|s| places.span_of(s))
-        .collect();
-    let have = reviewed_blocks(review);
+    let have = &layout.have;
     let (mut owed, mut blocked) = (Vec::new(), Vec::new());
     let empty = json!({});
-    let now_blocks = blocks(plan);
     let recorded = std::cell::OnceCell::new();
-    for (key, body, at) in &now_blocks {
+    for (key, body, at) in layout.blocks.iter().filter(|(k, ..)| wanted(k)) {
+        #[cfg(test)]
+        BLOCKS.with(|n| n.set(n.get() + 1));
         let part_b = PART_B.is_match(key).unwrap_or(false);
-        if inside(&out_of, *at)
-            || (!part_b && inside(&words, *at))
+        let holding = || layout.spans.iter().filter(|(.., s)| inside(*s, *at));
+        if holding().any(|(t, ..)| ruled(t))
+            || (!part_b
+                && holding().any(|(.., (lo, hi))| super::checklist::unreviewed(&plan[*lo..*hi])))
             || (key == "preamble" && strip_archive(body).trim().is_empty())
             || decides_nothing(key, body, plan, done)
         {
             continue;
         }
         let moved = if have.contains_key(key) {
-            stubs::copy_below(&have, key, body, history)
+            stubs::copy_below(have, key, body, history)
         } else {
-            moved_from(recorded.get_or_init(|| stems(&have)), key, body, history)
+            moved_from(recorded.get_or_init(|| stems(have)), key, body, history)
         };
         let entry = moved.as_ref().or(have.get(key)).unwrap_or(&empty);
         if text_of(entry, "sha256") != Some(block_digest(body).as_str())
@@ -265,7 +259,7 @@ pub(super) fn block_status_of(
             _ => owed.push(key.clone()),
         }
     }
-    owed.extend(removed_blocks(&have, &now_blocks, history, done));
+    owed.extend(removed_blocks(layout, history, done, wanted));
     (owed, blocked)
 }
 
@@ -292,7 +286,9 @@ pub fn unwritten(plan: &str) -> BTreeSet<String> {
 // written, so a reviewer handed one spends a round on nothing; the tick of its own task still owes it (`kept`).
 pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String>) -> Vec<String> {
     // nothing to leave out: the plan is not read for it
-    if keys.is_empty() {
+    let other =
+        |k: &String| matches!(leading_tasks(&heading_text(k))[..], [t] if !kept.contains(t));
+    if !keys.iter().any(other) {
         return keys;
     }
     let blank = unwritten(plan);
@@ -313,12 +309,23 @@ pub(super) fn written_only(keys: Vec<String>, plan: &str, kept: &BTreeSet<String
 // ([`stubs`]).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 fn removed_blocks(
-    have: &Map<String, Value>,
-    now_blocks: &[(String, String, usize)],
+    layout: &Layout,
     history: Option<&History>,
     done: &str,
+    wanted: &dyn Fn(&str) -> bool,
 ) -> Vec<String> {
+    let now_blocks = &layout.blocks;
+    let gone: Vec<(&String, &Value)> = layout
+        .have
+        .iter()
+        .filter(|(k, e)| *k != "preamble" && e.is_object() && !layout.offsets.contains_key(*k))
+        .filter(|(k, _)| wanted(&format!("{REMOVED}{k}")))
+        .collect();
     let mut owed = Vec::new();
+    // none to look for: the archive is not read for it
+    if gone.is_empty() {
+        return owed;
+    }
     let done_blocks = if done.is_empty() {
         Vec::new()
     } else {
@@ -332,20 +339,15 @@ fn removed_blocks(
         .iter()
         .map(|(k, b, _)| (k.as_str(), b.as_str()))
         .collect();
-    let current: BTreeSet<&str> = now_blocks.iter().map(|(k, ..)| k.as_str()).collect();
     let live: BTreeSet<(String, String)> = now_blocks
         .iter()
         .chain(&done_blocks)
         .map(|(k, b, _)| (stem(k), below_heading(b)))
         .collect();
     let kept: Vec<&(String, String, usize)> = now_blocks.iter().chain(&done_blocks).collect();
-    for (key, entry) in have {
+    for (key, entry) in gone {
         let sha = text_of(entry, "sha256").unwrap_or("");
-        if current.contains(key.as_str())
-            || key == "preamble"
-            || !entry.is_object()
-            || (!sha.is_empty() && archived.contains(sha))
-        {
+        if !sha.is_empty() && archived.contains(sha) {
             continue;
         }
         let earlier = earlier_text(entry, key, history);
@@ -367,22 +369,6 @@ fn removed_blocks(
     owed
 }
 
-// Every task whose section carries its own current verdict, each judged on its section of `sections`, which the caller parsed once: parsing
-// them again for each task took about 1.8 s a judgment on a 1 MB plan.md of some 300 sections.
-pub(super) fn ruled_tasks(
-    review: &Value,
-    plan: &str,
-    sections: &BTreeMap<String, String>,
-    history: Option<&History>,
-    splits: &Splits<'_>,
-) -> BTreeSet<String> {
-    sections
-        .iter()
-        .filter(|(t, s)| section_current(review, plan, t, s, history, splits))
-        .map(|(t, _)| t.clone())
-        .collect()
-}
-
 // (rule, reason) when a feature owes a plan review, from the plan's bytes and the record's text.
 pub(super) fn judge(
     plan: Option<&[u8]>,
@@ -400,35 +386,25 @@ pub(super) fn owed_for(spec_dir: &Path, asked: &[&str]) -> Option<(&'static str,
 
 // [`owed_for`] with the blocks the judgment listed ([`judge_held`]), which an honored escape's record carries.
 pub(super) fn held_for(spec_dir: &Path, asked: &[&str]) -> Option<Held> {
-    held_in(spec_dir, asked, None)
+    tick_held(spec_dir, asked, None)
 }
 
-// The part of a tick's plan judgment that no task changes - the plan, its review record and plan-done.md read and judged ([`Base`]) - kept
+// The part of a tick's plan judgment that no task changes - the plan, its review record and plan-done.md read and parsed ([`Base`]) - kept
 // for every tick asked through it. WHY: a landing's first pass (`tick::checks` in the `task_tick` crate) asks once for each of its tasks,
-// and judging a 1 MB plan.md took about 2.4 s each time. One is made for one `checks` call, which writes nothing the judgment reads, and
+// and reading a 1 MB plan.md whole each time is seconds. One is made for one `checks` call, which writes nothing the judgment reads, and
 // dropped with it; a tick that writes (the tick itself, its archive) asks without one, so a judgment never outlives the files it read.
 #[derive(Default)]
 pub struct Shared(std::cell::OnceCell<Base>);
 
-// [`held_for`], the task-free judgment taken from `shared` where one is given and made there on its first ask.
-pub(super) fn held_in(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>) -> Option<Held> {
-    tick_held(spec_dir, asked, shared, false).0
-}
-
-// [`held_in`]'s answer, a tick's scope ([`cited_scope`]), and - `unasked` true and it holding nothing - the blocks the wider scope
-// ([`scope_of`]: every ticked task's section, every block outside a task's section) still owes, which the tick names and leaves to
-// `make plan-delta`.
+// [`held_for`], what no task changes taken from `shared` where one is given and made there on its first ask. The blocks of a tick's scope
+// ([`cited_scope`]) are judged and no other: what the rest of the plan owes is `make plan-delta`'s to say. WHY: every open standalone
+// task's section stands in one plan, and judging some 700 of them to answer for one was most of a tick's time (S2101).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`
-pub(super) fn tick_held(
-    spec_dir: &Path,
-    asked: &[&str],
-    shared: Option<&Shared>,
-    unasked: bool,
-) -> (Option<Held>, Vec<String>) {
+pub(super) fn tick_held(spec_dir: &Path, asked: &[&str], shared: Option<&Shared>) -> Option<Held> {
     let plan_path = spec_dir.join("plan.md");
     let history = History::new(&plan_path, "HEAD");
-    let judged = || read_base(spec_dir, &history, false);
+    let judged = || read_base(spec_dir, false);
     let owned;
     let base = if let Some(s) = shared {
         s.0.get_or_init(judged)
@@ -443,43 +419,29 @@ pub(super) fn tick_held(
     );
     // a plan or record missing is held whatever the scope ([`finish`])
     let Base::Judged { text, sections, .. } = base else {
-        return (finish(base, Some(&history), None), Vec::new());
+        return finish(base, Some(&history), None);
     };
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let number = name.split('-').next().unwrap_or_default();
-    let procedures =
-        super::procedure::replacing(&super::procedure::root_of(spec_dir), &tasks, number);
     let mut scope = cited_scope(&tasks, asked, text, sections, number);
-    scope.procedures.clone_from(&procedures);
-    let held = finish(base, Some(&history), Some(&scope));
-    let rest = if unasked && held.is_none() {
-        let mut wide = scope_of(&tasks, asked);
-        wide.procedures = procedures;
-        wide.deciding = scope.deciding;
-        finish(base, Some(&history), Some(&wide)).map_or_else(Vec::new, |(.., keys)| keys)
-    } else {
-        Vec::new()
-    };
-    (held, rest)
+    scope.procedures =
+        super::procedure::replacing(&super::procedure::root_of(spec_dir), &tasks, number);
+    finish(base, Some(&history), Some(&scope))
 }
 
 // What [`in_scope`] reads of a plan and its record whatever the scope: the recorded blocks, each task section's place and whether it is its
-// task's own (its first heading opens with the id) or a heading that only names it, each block's offset, and the tasks plan-done.md holds a
-// heading of.
+// task's own (its first heading opens with the id) or a heading that only names it, the plan's blocks, each one's offset, and the tasks
+// plan-done.md holds a heading of.
 pub(super) struct Layout {
     have: Map<String, Value>,
     spans: Vec<(String, bool, (usize, usize))>,
+    blocks: Vec<(String, String, usize)>,
     offsets: BTreeMap<String, usize>,
     archived: BTreeSet<String>,
 }
 
 impl Layout {
-    fn of(
-        review: &Value,
-        plan: &str,
-        sections: &BTreeMap<String, String>,
-        archived: &BTreeSet<String>,
-    ) -> Self {
+    fn of(review: &Value, plan: &str, sections: &BTreeMap<String, String>, done: &str) -> Self {
         let places = Places::of(plan);
         let spans = sections
             .iter()
@@ -489,17 +451,20 @@ impl Layout {
                 places.span_of(s).map(|at| (t.clone(), own, at))
             })
             .collect();
-        let offsets = blocks(plan).into_iter().map(|(k, _, at)| (k, at)).collect();
+        let blocks = blocks(plan);
+        let offsets = blocks.iter().map(|(k, _, at)| (k.clone(), *at)).collect();
         Self {
             have: reviewed_blocks(review),
             spans,
+            blocks,
             offsets,
-            archived: archived.clone(),
+            archived: archived_tasks(done),
         }
     }
 }
 
-// The keys of `keys` that a judgment of the scope `held` answers for:
+// Whether a judgment of the scope `held` answers for block `key`, `stub_of` saying whether a removed block was one of its task's unfilled
+// stub:
 // - a block outside every task's section, where `held.outside` names it or is None;
 // - a block of a task's section, only where the scope holds the task: an open task's section is reviewed when its own task is decided, not
 // before another task's tick; nor where the archive holds the task and the scope does not decide it, its section having left with its own tick;
@@ -513,25 +478,19 @@ impl Layout {
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`
 fn in_scope(
-    keys: Vec<String>,
+    key: &str,
     review: &Value,
     layout: &Layout,
     held: &Scope,
-    history: Option<&History>,
-) -> Vec<String> {
+    stub_of: &dyn Fn(&str, &str) -> bool,
+) -> bool {
     let scope = &held.tasks;
     let Layout {
-        have,
         spans,
         offsets,
         archived,
+        ..
     } = layout;
-    // was the removed block a block of the task's unfilled stub (`template::stub_block`, the test `make task-withdraw` removes a
-    // section by)? Its earlier text unread - no kept text, no history at its digest - it is not known to be one, and is owed
-    let stub_of = |gone: &str, t: &str| {
-        let was = have.get(gone).and_then(|e| earlier_text(e, gone, history));
-        was.is_some_and(|text| super::template::stub_block(t, &text))
-    };
     let cleared = |t: &str| {
         review
             .get("tasks")
@@ -542,40 +501,36 @@ fn in_scope(
     // a task archived at its own tick has answered for its blocks there, one left behind in plan.md too: none is a sibling's to answer for
     let settled =
         |t: &str| archived.contains(t) && held.deciding.as_ref().is_some_and(|d| !d.contains(t));
-    keys.into_iter()
-        .filter(|key| {
-            if let Some(gone) = key.strip_prefix(REMOVED) {
-                let title = heading_text(gone);
-                let own = leading_tasks(&title);
-                // a withdrawn task's removed block that was its unfilled stub: nothing decided, nothing owed. The box's form alone exempts
-                // nothing: a filled block removed beside a hand-written `Withdrawn` box is a decision
-                let owes = |t: &&str| {
-                    let stub = held.withdrawn.contains(*t) && stub_of(gone, t);
-                    scope.contains(*t) && !cleared(t) && !stub && !settled(t)
-                };
-                // a removed block outside every task's section: a tick's scope never holds it, what the tick cites being read from the live
-                // plan; a push's does where the push removes it
-                let shared = held.outside.as_ref().is_none_or(|keys| keys.contains(gone));
-                return (own.is_empty() && shared) || own.iter().any(owes);
-            }
-            // a block inside no task's section where the scope answers for it; inside several (a bundle's) where `scope` holds any of them;
-            // inside a task's own section, never for a task a heading there only names: once that task's own section is archived, the
-            // heading that names it is all plan.md holds under its id, and every later tick answering for it would be refused on a section
-            // that is not its own
-            offsets.get(key).is_none_or(|at| {
-                let owners: Vec<&(String, bool, (usize, usize))> = spans
-                    .iter()
-                    .filter(|(_, _, span)| inside(&[*span], *at))
-                    .collect();
-                let owned = owners.iter().any(|(_, own, _)| *own);
-                let shared = held.outside.as_ref().is_none_or(|keys| keys.contains(key));
-                (owners.is_empty() && shared)
-                    || owners
-                        .iter()
-                        .any(|(t, own, _)| (*own || !owned) && scope.contains(t) && !settled(t))
-            })
-        })
-        .collect()
+    if let Some(gone) = key.strip_prefix(REMOVED) {
+        let title = heading_text(gone);
+        let own = leading_tasks(&title);
+        // a withdrawn task's removed block that was its unfilled stub: nothing decided, nothing owed. The box's form alone exempts
+        // nothing: a filled block removed beside a hand-written `Withdrawn` box is a decision
+        let owes = |t: &&str| {
+            let stub = held.withdrawn.contains(*t) && stub_of(gone, t);
+            scope.contains(*t) && !cleared(t) && !stub && !settled(t)
+        };
+        // a removed block outside every task's section: a tick's scope never holds it, what the tick cites being read from the live
+        // plan; a push's does where the push removes it
+        let shared = held.outside.as_ref().is_none_or(|keys| keys.contains(gone));
+        return (own.is_empty() && shared) || own.iter().any(owes);
+    }
+    // a block inside no task's section where the scope answers for it; inside several (a bundle's) where `scope` holds any of them;
+    // inside a task's own section, never for a task a heading there only names: once that task's own section is archived, the
+    // heading that names it is all plan.md holds under its id, and every later tick answering for it would be refused on a section
+    // that is not its own
+    offsets.get(key).is_none_or(|at| {
+        let owners: Vec<&(String, bool, (usize, usize))> = spans
+            .iter()
+            .filter(|(_, _, span)| inside(*span, *at))
+            .collect();
+        let owned = owners.iter().any(|(_, own, _)| *own);
+        let shared = held.outside.as_ref().is_none_or(|keys| keys.contains(key));
+        (owners.is_empty() && shared)
+            || owners
+                .iter()
+                .any(|(t, own, _)| (*own || !owned) && scope.contains(t) && !settled(t))
+    })
 }
 
 // Whether block `key` is one of the own blocks of a task of `tasks`: inside its own section (its heading opens with the id), or a removed
@@ -590,7 +545,7 @@ fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>)
         layout
             .spans
             .iter()
-            .any(|(t, own, span)| *own && inside(&[*span], *at) && tasks.contains_key(t))
+            .any(|(t, own, span)| *own && inside(*span, *at) && tasks.contains_key(t))
     })
 }
 
@@ -606,12 +561,9 @@ fn procedure_block(key: &str, layout: &Layout, tasks: &BTreeMap<String, String>)
 // ANOTHER TREE'S BLOCK IS NO REMOVAL OF THIS ONE'S: the record is every tree's, so it holds shared blocks (`## D7 ...`) this tree never had. A
 // shared block is said removed only where the plan at HEAD holds it.
 pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
-    let base = read_base(spec_dir, history, true);
+    let base = read_base(spec_dir, true);
     let Base::Judged {
-        sections,
-        owed,
-        blocked,
-        ..
+        review, sections, ..
     } = &base
     else {
         return Vec::new();
@@ -625,8 +577,8 @@ pub(super) fn delta_keys(spec_dir: &Path, history: &History) -> Vec<String> {
         every.tasks.extend(own);
     } else {
         every.tasks.extend(sections.keys().cloned());
-        for key in owed.iter().chain(blocked) {
-            let title = heading_text(key.strip_prefix(REMOVED).unwrap_or(key));
+        for key in reviewed_blocks(review).keys() {
+            let title = heading_text(key);
             every
                 .tasks
                 .extend(leading_tasks(&title).into_iter().map(str::to_owned));
@@ -672,19 +624,21 @@ pub(super) fn decided_here(spec_dir: &Path) -> Option<BTreeSet<String>> {
 // [`base`] of `spec_dir`'s whole plan, review record and plan-done.md, each read through [`super::once`]: the tick's and plan-delta's one
 // read. `delta`, plan-delta's read, takes a missing or unparsed record as `{}`, as `make plan-delta` bundles a first review where a tick is
 // held for it.
-fn read_base(spec_dir: &Path, history: &History, delta: bool) -> Base {
+fn read_base(spec_dir: &Path, delta: bool) -> Base {
     let plan = super::once::plan_bytes(spec_dir);
     let mut review = reviewed(spec_dir);
-    let parsed = review
-        .as_deref()
-        .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok());
+    let parsed = |review: &Option<String>| {
+        review
+            .as_deref()
+            .is_some_and(|r| serde_json::from_str::<Value>(r).is_ok())
+    };
     // the standalone tasks have no plan stage, so a record not begun owes each task its own review and never a whole plan's
     let unbegun = review.is_none() && l7r_records::features::lookup::is_home_dir(spec_dir);
-    if (delta || unbegun) && !parsed {
+    if (delta || unbegun) && !parsed(&review) {
         review = Some("{}".to_owned());
     }
     let done = super::once::plan_done(spec_dir);
-    base(plan.as_deref(), review.as_deref(), Some(history), &done)
+    base(plan.as_deref(), review.as_deref(), &done)
 }
 
 // [`judge`], the blocks read only as far as `scope` reaches ([`in_scope`]); None reads every block.
@@ -712,11 +666,11 @@ pub(super) fn judge_held(
     done: &str,
     scope: Option<&Scope>,
 ) -> Option<Held> {
-    finish(&base(plan, review_text, history, done), history, scope)
+    finish(&base(plan, review_text, done), history, scope)
 }
 
 // What a judgment reads before its scope: a plan or record missing (its answer whatever the scope), or the record, the plan's
-// text and the blocks owed and BLOCKED over the whole plan ([`ruled_tasks`], [`block_status`]), which no task changes.
+// text and its archive's, which no task changes. No block is judged here: [`owed_in`] judges those its scope reaches.
 pub(super) enum Base {
     Missing(Held),
     Judged {
@@ -724,10 +678,9 @@ pub(super) enum Base {
         text: String,
         // the plan's task sections, parsed once for the judgment and its scoped asks
         sections: BTreeMap<String, String>,
-        owed: Vec<String>,
-        blocked: Vec<String>,
-        // the tasks plan-done.md holds a heading of
-        archived: BTreeSet<String>,
+        // plan-done.md
+        done: String,
+        splits: Splits<'static>,
         // made on the first scoped ask, kept for the rest
         layout: Box<std::cell::OnceCell<Layout>>,
         // set where no review is recorded yet
@@ -736,12 +689,7 @@ pub(super) enum Base {
 }
 
 // [`Base`] of a plan, its record and plan-done.md.
-fn base(
-    plan: Option<&[u8]>,
-    review_text: Option<&str>,
-    history: Option<&History>,
-    done: &str,
-) -> Base {
+fn base(plan: Option<&[u8]>, review_text: Option<&str>, done: &str) -> Base {
     #[cfg(test)]
     JUDGED.with(|n| n.set(n.get() + 1));
     let Some(plan) = plan else {
@@ -768,18 +716,14 @@ fn base(
         review["blocks"] = Value::Object(whole);
     }
     let sections = task_sections(&text);
-    let splits = Splits::of(|| format!("{text}{done}"));
-    let ruled = ruled_tasks(&review, &text, &sections, history, &splits);
-    let (owed, blocked) =
-        block_status_of(&review, &text, &sections, &ruled, history, done, &splits);
-    drop(splits);
+    let whole = (text.clone(), done.to_owned());
+    let splits = Splits::of(move || format!("{}{}", whole.0, whole.1));
     Base::Judged {
         review,
         text,
         sections,
-        owed,
-        blocked,
-        archived: archived_tasks(done),
+        done: done.to_owned(),
+        splits,
         layout: Box::default(),
         unbegun,
     }
@@ -889,21 +833,36 @@ fn owed_in(
         review,
         text,
         sections,
-        owed,
-        blocked,
-        archived,
+        done,
+        splits,
         layout,
         ..
     } = base
     {
-        keys = (
-            written_only(owed.clone(), text, kept),
-            written_only(blocked.clone(), text, kept),
-        );
+        let layout = layout.get_or_init(|| Layout::of(review, text, sections, done));
+        let judged = std::cell::RefCell::new(BTreeMap::new());
+        // the task's section carries its own current verdict
+        let ruled = |t: &str| {
+            let current = || section_current(review, text, t, &sections[t], history, splits);
+            *judged
+                .borrow_mut()
+                .entry(t.to_owned())
+                .or_insert_with(current)
+        };
+        // the scope is asked before a block is judged: whether a removed one was a stub, which may read git, waits for the few it reaches
+        let wanted = |k: &str| scope.is_none_or(|s| in_scope(k, review, layout, s, &|_, _| false));
+        keys = block_status_of(text, layout, &ruled, history, done, splits, &wanted);
         if let Some(scope) = scope {
-            let layout = layout.get_or_init(|| Layout::of(review, text, sections, archived));
-            keys.0 = in_scope(keys.0, review, layout, scope, history);
-            keys.1 = in_scope(keys.1, review, layout, scope, history);
+            // was the removed block a block of the task's unfilled stub (`template::stub_block`, the test `make task-withdraw` removes a
+            // section by)? Its earlier text unread - no kept text, no history at its digest - it is not known to be one, and is owed
+            let stub_of = |gone: &str, t: &str| {
+                let was = layout.have.get(gone);
+                let was = was.and_then(|e| earlier_text(e, gone, history));
+                was.is_some_and(|text| super::template::stub_block(t, &text))
+            };
+            let reached = |k: &String| in_scope(k, review, layout, scope, &stub_of);
+            keys.0.retain(reached);
+            keys.1.retain(reached);
             // a task whose procedure replaces the plan review owes none of its own blocks, whatever verdict they carry: its close-out
             // record stands for the review
             if !scope.procedures.tasks.is_empty() {
@@ -912,6 +871,10 @@ fn owed_in(
                 keys.1.retain(theirs);
             }
         }
+        keys = (
+            written_only(keys.0, text, kept),
+            written_only(keys.1, text, kept),
+        );
     }
     keys
 }
@@ -971,15 +934,23 @@ pub(super) fn owed(spec_dir: &Path) -> Option<(&'static str, String)> {
     )
 }
 
-// How many whole-plan judgments ([`Base`]) this thread has made, for the tests.
+// How many whole plans ([`Base`]) read to be judged by this thread, for the tests.
 #[cfg(test)]
 pub(super) fn judged() -> usize {
     JUDGED.with(std::cell::Cell::get)
 }
 
+// How many blocks of a plan this thread has judged, for the tests.
+#[cfg(test)]
+pub(super) fn blocks_judged() -> usize {
+    BLOCKS.with(std::cell::Cell::get)
+}
+
 #[cfg(test)]
 thread_local! {
     static JUDGED: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
+    // PROCESS: NONE
+    static BLOCKS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
 // Whether the verdict on `was` stands for `now`: they differ by typos alone, unfilled template lines taken out aside.

@@ -31,12 +31,13 @@ fn a_ticked_task_named_in_an_open_task_s_heading_owns_none_of_its_section() {
     // T06's own tick still owes it
     let (ok, why) = ask("T06");
     assert!(!ok && why.contains(named), "{why}");
-    // a heading naming T04 that is no task's own answers to T04's tick; T05's tick, whose section does not cite T04, names it unasked
+    // a heading naming T04 that is no task's own answers to T04's tick; T05's tick, whose section does not cite T04, is asked nothing of it
     let shared = plan.replace(
         "# plan\n\n",
         "# plan\n\n## The drains (T04)\n\n- one drain a tub\n\n",
     );
     plan_files(&dir, shared);
-    let (ok, why) = ask("T05");
-    assert!(ok && why.contains("## The drains (T04)"), "{why}");
+    assert_eq!(ask("T05"), (true, String::new()));
+    let (ok, why) = ask("T04");
+    assert!(!ok && why.contains("## The drains (T04)"), "{why}");
 }

@@ -823,8 +823,8 @@ fn what_the_other_tools_ask_of_the_plan_answers_nothing_on_an_empty_tree() {
     assert!(super::arbiter_accept_listed(&root, "t").blocks.is_empty());
 }
 
-// A TICK ASKS ITS OWN TASK'S SECTION AND WHAT IT CITES, and names the ticked tasks' sections and the blocks outside every task's section
-// unasked - never an open task's section, which its own tick asks. A tick that asked the whole feature would be refused on other tasks'
+// A TICK ASKS ITS OWN TASK'S SECTION AND WHAT IT CITES, and no other block: not a ticked task's section, one outside every task's
+// section, or an open task's, which its own tick asks. A tick that asked the whole feature would be refused on other tasks'
 // work.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
@@ -899,13 +899,11 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
     // T06's own tick still owes its review
     let (ok, why) = ask("T06");
     assert!(!ok && why.contains("T06 the wells"), "{why}");
-    // T06 ticked: its section answers to the push, and a later tick that cites none of it names it unasked
+    // T06 ticked: its section answers to the push, and a later tick that cites none of it is asked nothing
     task_files(&dir, boxes.replace("- [ ] T06", "- [x] T06"));
-    let (ok, said) = ask("T05");
-    let named = said.contains("not asked of T05") && said.contains("T06 the wells");
-    assert!(ok && named, "{said}");
+    assert_eq!(ask("T05"), (true, String::new()));
     task_files(&dir, boxes);
-    // a block outside every task's section, changed: named to every tick, which none refuses on
+    // a block outside every task's section, changed: asked of no tick that does not cite it
     plan_files(
         &dir,
         plan.replace(
@@ -913,6 +911,5 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
             "Each tub by a door, and a drain beside it.",
         ),
     );
-    let (ok, why) = ask("T05");
-    assert!(ok && why.contains("preamble"), "{why}");
+    assert_eq!(ask("T05"), (true, String::new()));
 }

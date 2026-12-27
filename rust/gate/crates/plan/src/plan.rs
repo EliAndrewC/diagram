@@ -180,7 +180,7 @@ pub fn tick_gate(
     tick_gate_in(spec_dir, root, escaped, task, None)
 }
 
-// [`tick_gate`], the plan's task-free judgment kept in `shared` for every task asked through it, so that a landing's first pass judges its
+// [`tick_gate`], the plan's task-free reading kept in `shared` for every task asked through it, so that a landing's first pass reads its
 // feature's plan once, not once a task; what each task is told, and what the gate logs and records for it, is the same either way.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.escape_when_held`
@@ -192,33 +192,14 @@ pub fn tick_gate_in(
     task: &str,
     shared: Option<&Shared>,
 ) -> (bool, String) {
-    let (held, unasked) = status::tick_held(spec_dir, &[task], shared, true);
-    let Some((rule, reason, blocks)) = held else {
+    let Some((rule, reason, blocks)) = status::tick_held(spec_dir, &[task], shared) else {
         // An escape the gate has nothing to honor is dropped, never recorded: the tick proceeds on the gate's own answer, so no reason is
         // asked of it and nothing is written to the guard log or the bypass records.
-        let mut said: Vec<String> = escaped
-            .filter(|e| !e.is_empty())
-            .map(|_| "tick: the plan gate owes nothing - drop PLAN_REVIEW_OK".to_owned())
-            .into_iter()
-            .collect();
-        // A tick asks its own section and what it cites: the rest of the plan still owed is named, never refused on.
-        if !unasked.is_empty() {
-            let number = spec_dir.file_name().unwrap_or_default().to_string_lossy();
-            let number = number.split('-').next().unwrap_or_default();
-            let shown: Vec<String> = unasked
-                .iter()
-                .take(3)
-                .map(|k| k.chars().take(60).collect())
-                .collect();
-            let more = unasked.len().saturating_sub(3);
-            let more = if more > 0 {
-                format!(" and {more} more")
-            } else {
-                String::new()
-            };
-            said.push(format!("tick: not asked of {task}, which neither owns nor cites them: {} other block(s) of plan.md owe a review ({}{more}) - `make plan-delta F={number}` builds it", unasked.len(), shown.join(", ")));
-        }
-        return (true, said.join("\n"));
+        let dropped = escaped.filter(|e| !e.is_empty());
+        let said = dropped.map_or("", |_| {
+            "tick: the plan gate owes nothing - drop PLAN_REVIEW_OK"
+        });
+        return (true, said.to_owned());
     };
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let Some(why) = escaped.filter(|e| !e.is_empty()) else {
