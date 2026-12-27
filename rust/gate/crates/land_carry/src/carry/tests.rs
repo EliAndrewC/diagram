@@ -530,19 +530,27 @@ fn hold(root: &Path, tree: &Path, task: &str) {
     builder_pool::write(&common, &pool).unwrap();
 }
 
-// Runs `make builder-done T=<task> F=9001 MSG=<subject>` in the coordinator's tree and returns the commit it kept under the task's ref.
+// Runs `make builder-done T=<task> F=9001 MSG=<subject>` in the coordinator's tree and returns the commit it kept on the task's branch.
 fn done(root: &Path, task: &str, subject: &str) -> String {
     let args = [task.to_owned(), "9001".to_owned()];
     let said = l7r_gate_task_brief::builder_done::cli_with(&args, &coordinator(root), subject, "");
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    git(root, &["rev-parse", &format!("refs/l7r/done/9001-{task}")])
+    git(
+        root,
+        &["rev-parse", &format!("refs/heads/task/9001-{task}")],
+    )
 }
 
-// The done refs that the repository still keeps.
+// The refs that still say a commit waits on its carry: a hand-in's task branches, and the done refs.
 fn waiting(root: &Path) -> String {
     git(
         root,
-        &["for-each-ref", "--format=%(refname)", "refs/l7r/done"],
+        &[
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/l7r/done",
+            "refs/heads/task",
+        ],
     )
 }
 
@@ -581,7 +589,7 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
     has(&said.stdout, &format!("carry: {} carried into", &sha[..10]));
     has(
         &said.stdout,
-        "; no longer waiting on its carry: refs/l7r/done/9001-T01\n",
+        "; no longer waiting on its carry: refs/heads/task/9001-T01\n",
     );
     assert_eq!(waiting(&root), "");
     assert_eq!(
@@ -613,13 +621,13 @@ fn a_done_commit_is_carried_by_its_ref_after_its_tree_went_to_the_next_task() {
         "the same fix, landed by the coordinator",
         &[("rust/twice.rs", "fn twice() {}\n")],
     );
-    assert_eq!(waiting(&root), "refs/l7r/done/9001-T03");
+    assert_eq!(waiting(&root), "refs/heads/task/9001-T03");
     let said = cli(&[String::new(), twice.clone()], &tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(&said.stdout, "already holds its changes - nothing to carry");
     has(
         &said.stdout,
-        "; no longer waiting on its carry: refs/l7r/done/9001-T03\n",
+        "; no longer waiting on its carry: refs/heads/task/9001-T03\n",
     );
     assert_eq!(waiting(&root), "");
     // a done commit that is itself in HEAD's history: said, and its ref spent
@@ -681,7 +689,7 @@ fn a_carry_outside_the_coordinator_s_tree_keeps_the_done_ref_it_still_waits_on()
         ],
     );
     let kept = format!(
-        "still waiting on its carry into {}, which this tree is not: refs/l7r/done/9001-T01 kept\n",
+        "still waiting on its carry into {}, which this tree is not: refs/heads/task/9001-T01 kept\n",
         tree.display()
     );
     // carried into the scratch tree, then found in its history, then carried into the main checkout: the ref stays each time
@@ -693,13 +701,13 @@ fn a_carry_outside_the_coordinator_s_tree_keeps_the_done_ref_it_still_waits_on()
         assert_eq!((said.code, said.stderr.as_str()), (0, ""));
         has(&said.stdout, &kept);
     }
-    assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
+    assert_eq!(waiting(&root), "refs/heads/task/9001-T01");
     // the carry in the coordinator's tree spends it
     let said = cli(&[String::new(), sha], &tree);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
-        "; no longer waiting on its carry: refs/l7r/done/9001-T01\n",
+        "; no longer waiting on its carry: refs/heads/task/9001-T01\n",
     );
     assert_eq!(waiting(&root), "");
 }

@@ -1,4 +1,4 @@
-// A fix-up handed in after the lane ended its batch, and carried from a pool tree. Its done refs would wait for a carry into the
+// A fix-up handed in after the lane ended its batch, and carried from a pool tree. The refs that keep it would wait for a carry into the
 // coordinator's tree that never comes, the batch being gone, and its tasks would read as waiting on a carry for good. The carry of such
 // a commit, from any tree, therefore parks them at `refs/l7r/fixup-ended/<batch>`.
 
@@ -34,7 +34,7 @@ fn lane(common: &std::path::Path, sha: &str, ended: bool) {
 }
 
 #[test]
-fn an_ended_batch_s_fix_up_carried_from_a_pool_tree_is_parked_off_its_done_refs() {
+fn an_ended_batch_s_fix_up_carried_from_a_pool_tree_is_parked_off_its_task_branch() {
     let (dir, root, builder) = trees("carry-ended-fixup");
     git(&builder, &["checkout", "-q", "--detach"]);
     hold(&root, &builder, "T01");
@@ -56,23 +56,23 @@ fn an_ended_batch_s_fix_up_carried_from_a_pool_tree_is_parked_off_its_done_refs(
     lane(&common, &sha, false);
     let said = cli(&[String::new(), sha.clone()], &scratch);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    has(&said.stdout, "refs/l7r/done/9001-T01 kept\n");
-    assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
+    has(&said.stdout, "refs/heads/task/9001-T01 kept\n");
+    assert_eq!(waiting(&root), "refs/heads/task/9001-T01");
     // the batch ended, but the parking ref cannot be written since a ref stands below it: nothing is parked and the ref stays
     lane(&common, &sha, true);
     let blocker = format!("{KEPT}lane-78/x");
     git(&root, &["update-ref", &blocker, &sha]);
     let said = cli(&[String::new(), sha.clone()], &scratch);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    has(&said.stdout, "refs/l7r/done/9001-T01 kept\n");
-    assert_eq!(waiting(&root), "refs/l7r/done/9001-T01");
+    has(&said.stdout, "refs/heads/task/9001-T01 kept\n");
+    assert_eq!(waiting(&root), "refs/heads/task/9001-T01");
     git(&root, &["update-ref", "-d", &blocker]);
     // the batch ended: the carry closes it, with the commit kept off the refs that a carry spends
     let said = cli(&[String::new(), sha.clone()], &scratch);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     has(
         &said.stdout,
-        &format!("; fix-up r124's batch lane-78 has ended, so this carry closes it: refs/l7r/done/9001-T01 parked at {KEPT}lane-78\n"),
+        &format!("; fix-up r124's batch lane-78 has ended, so this carry closes it: refs/heads/task/9001-T01 parked at {KEPT}lane-78\n"),
     );
     assert_eq!(waiting(&root), "");
     assert_eq!(git(&root, &["rev-parse", &format!("{KEPT}lane-78")]), sha);

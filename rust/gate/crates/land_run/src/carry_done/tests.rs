@@ -36,11 +36,16 @@ fn kept(fx: &Fx, tree: &Path, task: &str, rel: &str, at: u64) -> String {
     sha
 }
 
-// The done refs the clone still keeps.
+// The refs the clone still keeps for a carry: done refs, and the task branches of hand-ins.
 fn waiting(root: &Path) -> String {
     git(
         root,
-        &["for-each-ref", "--format=%(refname)", "refs/l7r/done"],
+        &[
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/l7r/done",
+            "refs/heads/task",
+        ],
     )
 }
 
@@ -69,7 +74,7 @@ fn a_landing_carries_its_tasks_done_commit_before_its_first_pass() {
     let args = ["T1".to_owned(), F.to_owned()];
     let said = l7r_gate_task_brief::builder_done::cli_with(&args, &fx.root, "449 T1: built", "");
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-    let sha = git(&fx.root, &["rev-parse", "refs/l7r/done/449-T1"]);
+    let sha = git(&fx.root, &["rev-parse", "refs/heads/task/449-T1"]);
     *fx.answers.holding.borrow_mut() = "T9 nine  <- the active task\n".to_owned();
     assert_eq!(landed(&fx, &["T1"]), Ok(2));
     let (out, err) = fx.said();
