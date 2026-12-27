@@ -813,3 +813,88 @@ fn a_swap_git_refuses_on_a_held_lock_puts_the_tree_back_at_its_head() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!held(&root));
 }
+
+// The tree's own git directory, where its `index.lock` stands.
+fn own(tree: &Path) -> PathBuf {
+    PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"]))
+}
+
+// Catches a step between the move to `staging`'s tip and the swap whose failure leaves the withdrawal half written: here the
+// commit's message cannot be written, a directory standing in its place.
+#[test]
+fn a_step_that_fails_outright_puts_the_tree_back() {
+    let (_dir, root, tree) = world("built-step");
+    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
+    let message = own(&tree).join("already-built-message");
+    std::fs::create_dir(&message).unwrap();
+    let said = ran(&tree, "c 0123", Base::Staged);
+    assert_eq!((said.code, tip(&root)), (1, was));
+    has(
+        &said.stderr,
+        "nothing committed, the tree back at its HEAD and still held",
+    );
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
+    // so the next run withdraws the task
+    std::fs::remove_dir(&message).unwrap();
+    let said = ran(&tree, "c 0123", Base::Staged);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!held(&root));
+}
+
+// Catches a put-back that fails with git's words alone, as on 2026-12-25: the tree's index lock taken while the withdrawal is
+// written and held past every try. What stopped the withdrawal, each path left and the commands that put them back are said, and
+// those commands do it.
+#[test]
+fn a_put_back_that_fails_names_the_paths_left_and_how_to_put_them_back() {
+    let (_dir, root, tree) = world("built-left");
+    let was = last_box(&root);
+    let head = git(&tree, &["rev-parse", "HEAD"]);
+    let lock = own(&tree).join("index.lock");
+    let locked = |t: &Path, f: &str| {
+        std::fs::write(&lock, "").unwrap();
+        reported(t, f)?;
+        Err("no event log\n".to_owned())
+    };
+    let close = Close {
+        moot: &no_moot,
+        report: &locked,
+    };
+    let said = ran_with(&tree, "c 0123", Base::Staged, &close);
+    assert_eq!((said.code, tip(&root)), (1, was));
+    has(&said.stderr, "could not be written: no event log");
+    has(&said.stderr, "index.lock");
+    has(&said.stderr, "?? specs/open/features/9001-x/report.md");
+    let back = format!("checkout -q -f --detach {head} && ");
+    has(&said.stderr, &back);
+    assert!(held(&root));
+    std::fs::remove_file(&lock).unwrap();
+    let (_, command) = said.stderr.split_once("put it back with `").unwrap();
+    let (command, _) = command.split_once('`').unwrap();
+    let at = format!("git -C {} ", tree.display());
+    let ran = command.split(" && ").map(|one| {
+        let (_, args) = one.split_once(&at).unwrap();
+        git(&tree, &args.split(' ').collect::<Vec<_>>())
+    });
+    assert_eq!(ran.count(), 2);
+    assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
+    assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
+}
+
+// What stopped a withdrawal is said whichever way it stopped, where the put-back's own failure is added to it.
+#[test]
+fn each_way_a_withdrawal_stops_says_its_cause() {
+    use super::super::already_built::{stopped, Onto};
+    let base = Reply {
+        code: 2,
+        stdout: String::new(),
+        stderr: "no staging\n".to_owned(),
+    };
+    let says = |came: Result<Onto, String>, why: &str| assert_eq!(stopped(&came), why);
+    says(Err("git add failed".to_owned()), "git add failed");
+    says(Ok(Onto::Refused("a refusal\n".to_owned())), "a refusal");
+    says(Ok(Onto::Base(base)), "no staging");
+    says(Ok(Onto::Nothing), "nothing was left to write");
+    let lost = "the swap of refs/heads/staging was lost every time";
+    says(Ok(Onto::Lost), lost);
+}

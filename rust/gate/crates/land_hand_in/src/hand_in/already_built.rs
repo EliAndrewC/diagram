@@ -216,7 +216,7 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
 }
 
 // What [`onto_staging`] came to.
-enum Onto {
+pub(super) enum Onto {
     // Committed as the sha and `staging` moved to it, with what the reply says of it.
     Moved(String, String),
     // The write refused, the tree back at its HEAD.
@@ -238,12 +238,28 @@ fn lost() -> Reply {
 // written, or the refusal.
 type Write<'a> = dyn Fn(&Path) -> Result<Option<(String, String)>, String> + 'a;
 
-// Steps 2 and 3 (the module's doc): the tree of `f` detached at `staging`'s tip, `write` asked there, its writes committed and
-// `staging` swapped to them. A lost swap writes again on the tip that stands, at most [`HAND_IN_TRIES`] times. Anything but a move
-// puts the tree back at its HEAD.
+// [`written`], and the tree put back at its HEAD after anything but a move of `staging`, whichever step it stopped at: a step that
+// left its writes in the tree would have the next run refused for a change the builder never made.
 fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
     let tree = f.tree();
     let head = must(tree, &["rev-parse", "HEAD"])?;
+    let came = written(f, write);
+    if matches!(came, Ok(Onto::Moved(..))) {
+        return came;
+    }
+    if let Err(why) = back(tree, &head) {
+        return Err(left(tree, &head, &stopped(&came), &why));
+    }
+    came.map_err(|why| {
+        format!("{why}\nnothing committed, the tree back at its HEAD and still held; run it again")
+    })
+}
+
+// Steps 2 and 3 (the module's doc): the tree of `f` detached at `staging`'s tip, `write` asked there, its writes committed and
+// `staging` swapped to them. A lost swap writes again on the tip that stands, at most [`HAND_IN_TRIES`] times. The tree is left
+// where it stopped, for [`onto_staging`] to put back.
+fn written(f: &Found, write: &Write) -> Result<Onto, String> {
+    let tree = f.tree();
     let file = git_dir(tree)?.join("already-built-message");
     for _ in 0..=HAND_IN_TRIES {
         let tip = match staged::base(tree)? {
@@ -253,47 +269,46 @@ fn onto_staging(f: &Found, write: &Write) -> Result<Onto, String> {
         must(tree, &["checkout", "-q", "--detach", &tip])?;
         let (message, moved) = match write(tree) {
             Ok(Some(w)) => w,
-            Ok(None) => {
-                back(tree, &head)?;
-                return Ok(Onto::Nothing);
-            }
-            Err(refusal) => {
-                back(tree, &head)?;
-                return Ok(Onto::Refused(refusal));
-            }
+            Ok(None) => return Ok(Onto::Nothing),
+            Err(refusal) => return Ok(Onto::Refused(refusal)),
         };
         super::io(std::fs::write(&file, message))?;
         // the last box ticked closes the feature, which goes to the closed ones in the same commit
         if let Err(why) = l7r_records::features::shelf::settle_uncommitted(tree) {
-            back(tree, &head)?;
             return Ok(Onto::Refused(format!(
                 "builder-done: refused - nothing done: {why}\n"
             )));
         }
         staging::all(tree)?;
-        let committed = must(tree, &["commit", "-q", "-F", &file.to_string_lossy()]);
-        if let Err(why) = committed {
-            back(tree, &head)?;
-            return Err(format!(
-                "{why} - nothing committed, the tree back at its HEAD and still held"
-            ));
-        }
+        must(tree, &["commit", "-q", "-F", &file.to_string_lossy()])?;
         let sha = must(tree, &["rev-parse", "HEAD"])?;
         staged::between();
-        match branches::advance(tree, STAGING, &sha, &tip) {
-            Ok(Swap::Moved) => return Ok(Onto::Moved(sha, moved)),
-            Ok(Swap::Lost(_)) => {}
-            // git's lock on the ref held past the wait
-            Err(why) => {
-                back(tree, &head)?;
-                return Err(format!(
-                    "{why}\nnothing committed, the tree back at its HEAD and still held; run it again"
-                ));
-            }
+        // refused where git's lock on the ref is held past the wait
+        if let Swap::Moved = branches::advance(tree, STAGING, &sha, &tip)? {
+            return Ok(Onto::Moved(sha, moved));
         }
     }
-    back(tree, &head)?;
     Ok(Onto::Lost)
+}
+
+// What stopped a withdrawal, in the words it would have been answered with.
+pub(super) fn stopped(came: &Result<Onto, String>) -> String {
+    let why = match came {
+        Err(why) | Ok(Onto::Refused(why)) => why,
+        Ok(Onto::Base(refusal)) => &refusal.stderr,
+        Ok(Onto::Lost) => return format!("the swap of {STAGING} was lost every time"),
+        Ok(_) => "nothing was left to write",
+    };
+    why.trim_end().to_owned()
+}
+
+// A put-back that failed too (`why`; git waited for a taken index lock already): what `stopped` the withdrawal, each path left in
+// `tree`, and the commands that put it back at `head`.
+fn left(tree: &Path, head: &str, stopped: &str, why: &str) -> String {
+    let paths = git(tree, &["status", "--porcelain", "-uall"])
+        .map_or_else(|e| e, |(_, out)| out.trim_end().to_owned());
+    let t = tree.display();
+    format!("{stopped}\nthe withdrawal is not made, and {t} could not be put back at its HEAD: {why}\nleft in it, none of it yours:\n{paths}\nonce no git runs there, put it back with `DISCARD_OK=\"a stopped withdrawal put back\" git -C {t} checkout -q -f --detach {head} && git -C {t} clean -fdq`, then run it again")
 }
 
 // The commit's message: the withdrawal's, or where every task was `ticked` the tick's subject in its place.

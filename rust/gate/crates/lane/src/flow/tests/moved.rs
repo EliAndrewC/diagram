@@ -235,6 +235,7 @@ fn a_move_that_keeps_the_closing_feature_s_directory_passes_the_push_s_plan_gate
 
 // A task built under its old reference and moved with its box still open (493 T34, built as 477 T622): its builder finds `staging` holding
 // the code and closes it by `ALREADY_BUILT=`, the box ticked under its new id with the old commit named and its plan section kept.
+// Catches a withdrawal cut short that leaves its writes in the tree, which the next run would refuse as the builder's own change.
 #[test]
 fn a_task_moved_after_its_code_landed_closes_as_already_built() {
     let w = World::new("flow-moved-built");
@@ -251,6 +252,17 @@ fn a_task_moved_after_its_code_landed_closes_as_already_built() {
         _ => String::new(),
     };
     let args = [task.clone(), feature];
+    // cut short once the tree stands on staging's tip with the box ticked (the commit's message cannot be written), it moves nothing and
+    // leaves nothing, so the same command closes the task
+    let message = l7r_text::layout::own_git_dir(&w.tree).join("already-built-message");
+    std::fs::create_dir(&message).unwrap();
+    let was = (w.tip(STAGING), git(&w.tree, &["rev-parse", "HEAD"]));
+    let cut = l7r_gate_land::hand_in_with(&args, &w.tree, &var);
+    assert_eq!(cut.code, 1, "{}", cut.stdout);
+    let now = (w.tip(STAGING), git(&w.tree, &["rev-parse", "HEAD"]));
+    assert_eq!(now, was);
+    assert_eq!(git(&w.tree, &["status", "--porcelain", "-uall"]), "");
+    std::fs::remove_dir(&message).unwrap();
     let said = l7r_gate_land::hand_in_with(&args, &w.tree, &var);
     handed(&said);
     let kept = format!("{task} ticked, its plan section kept");
