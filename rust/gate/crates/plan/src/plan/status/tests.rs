@@ -725,7 +725,7 @@ fn a_missing_base_owes_no_key() {
 // A CLEAR section rewritten and then archived matches no reviewed digest, so its recorded block reads as removed (511 T23's two, which
 // BLOCKED 511 T15's review on 2026-12-23). It is asked where its own task is decided - the task's tick, a plan-delta outside the builders'
 // trees or in one held for a repair - and never of a sibling's builder, whose section may cite the task.
-// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged, PLAN_REVIEWED_BEFORE_TICK.tick_scope.
 #[test]
 fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
     let plan = "# p\n\n### T15 the queue\n\n- as T23 has it\n";
@@ -760,8 +760,16 @@ fn an_archived_task_s_rewritten_block_is_owed_by_its_own_task_alone() {
     assert_eq!(held("519-y", &["511:T23"]), vec![gone.clone()]);
     assert_eq!(held("511-x", &["r12"]), both);
     let asked = |t: &str| super::held_for(&dir, &[t]).unwrap().2;
+    assert_eq!(asked("T15"), vec![own.clone()]);
+    assert_eq!(asked("T23"), vec![gone.clone()]);
+    // a block the archive left behind in plan.md (528 T93's Approach, on which T73's tick was refused) is likewise its own task's alone
+    let left = "### T23 Approach (checklist part A)";
+    let was = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    let with_left = format!("{was}\n{left}\n\n1. dig it by the gate\n");
+    std::fs::write(dir.join("plan.md"), with_left).unwrap();
     assert_eq!(asked("T15"), vec![own]);
-    assert_eq!(asked("T23"), vec![gone]);
+    assert!(asked("T23").contains(&left.to_owned()));
+    std::fs::write(dir.join("plan.md"), was).unwrap();
     // a block that left the plan with nothing of its task archived is a removal, a sibling's builder asked it as before
     std::fs::remove_file(dir.join("plan-done.md")).unwrap();
     assert_eq!(held("511-x", &["T15"]), both);

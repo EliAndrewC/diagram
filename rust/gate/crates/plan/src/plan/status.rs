@@ -502,7 +502,7 @@ impl Layout {
 // The keys of `keys` that a judgment of the scope `held` answers for:
 // - a block outside every task's section, where `held.outside` names it or is None;
 // - a block of a task's section, only where the scope holds the task: an open task's section is reviewed when its own task is decided, not
-// before another task's tick;
+// before another task's tick; nor where the archive holds the task and the scope does not decide it, its section having left with its own tick;
 // - a `(removed)` block of a task's own (its heading opens with the id), only where the scope holds the task and its section carries no
 // CLEAR task verdict, which answers for every block it had - and never where the task was withdrawn and the block was a block of its
 // unfilled stub (its earlier text unread, it is owed); nor where the archive holds the task and the scope does not decide it
@@ -511,6 +511,7 @@ impl Layout {
 // A heading that only names a task makes it the owner of no block inside another task's own section.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_scope`
 fn in_scope(
     keys: Vec<String>,
     review: &Value,
@@ -538,6 +539,9 @@ fn in_scope(
             .and_then(|e| text_of(e, "verdict"))
             == Some("CLEAR")
     };
+    // a task archived at its own tick has answered for its blocks there, one left behind in plan.md too: none is a sibling's to answer for
+    let settled =
+        |t: &str| archived.contains(t) && held.deciding.as_ref().is_some_and(|d| !d.contains(t));
     keys.into_iter()
         .filter(|key| {
             if let Some(gone) = key.strip_prefix(REMOVED) {
@@ -547,10 +551,7 @@ fn in_scope(
                 // nothing: a filled block removed beside a hand-written `Withdrawn` box is a decision
                 let owes = |t: &&str| {
                     let stub = held.withdrawn.contains(*t) && stub_of(gone, t);
-                    // archived at its own tick, it is that task's to answer for, never a sibling's
-                    let decides = held.deciding.as_ref().is_none_or(|d| d.contains(*t));
-                    let settled = archived.contains(*t) && !decides;
-                    scope.contains(*t) && !cleared(t) && !stub && !settled
+                    scope.contains(*t) && !cleared(t) && !stub && !settled(t)
                 };
                 // a removed block outside every task's section: a tick's scope never holds it, what the tick cites being read from the live
                 // plan; a push's does where the push removes it
@@ -571,7 +572,7 @@ fn in_scope(
                 (owners.is_empty() && shared)
                     || owners
                         .iter()
-                        .any(|(t, own, _)| (*own || !owned) && scope.contains(t))
+                        .any(|(t, own, _)| (*own || !owned) && scope.contains(t) && !settled(t))
             })
         })
         .collect()

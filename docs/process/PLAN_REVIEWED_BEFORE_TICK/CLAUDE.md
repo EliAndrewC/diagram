@@ -17,8 +17,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 
 **Owed:**
 
-- `tick_scope`: the task's own section (its bundle's, or its host's) and the ticked sections and `D<n>` blocks it cites; the
-  rest is named, never refused on;
+- `tick_scope`: the task's own section (its bundle's, or its host's) and the ticked sections and `D<n>` blocks it cites, but no
+  block of another task whose section is archived; the rest is named, never refused on;
 - `push_scope`: each task it ticks, as its tick does, and each block it changes that a ticked task or no
   task owns; one that does neither, nor takes a review record away, owes nothing;
 - `blocks_judged`: a verdict per block at its digest, given to the code handed in with it; none for a section whose filing

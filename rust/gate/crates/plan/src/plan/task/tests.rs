@@ -283,6 +283,23 @@ fn a_section_joined_from_two_places_is_moved_piece_by_piece() {
     assert_eq!(text.matches("plan-archive:").count(), 2);
 }
 
+// Catches the last section of plan.md left behind in part: with an open task's file read after it, the plan's text parts the two by a blank
+// line that plan.md does not hold, so a search for the section as read there finds its last block nowhere (528 T93's Approach block).
+// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.
+#[test]
+fn a_ticked_section_that_ends_the_plan_leaves_with_every_block() {
+    let plan = "# p\n\n### T01 (why)\n\nfirst\n\n### T01 Approach (checklist part A)\n\nsecond\n\n### T02 (why)\n\nopen\n";
+    let dir = ticked_feature(plan, "- [x] T01 a\n- [ ] T02 b\n");
+    let own = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    std::fs::write(dir.join("plan.md"), own.trim_end().to_owned() + "\n").unwrap();
+    assert!(super::super::once::text(&dir.join("plan.md")).contains("second\n\n### T02"));
+    assert_eq!(archive(&dir, Some("2026-01-01")), ["T01"]);
+    let after = std::fs::read_to_string(dir.join("plan.md")).unwrap();
+    assert!(!after.contains("### T01"), "{after}");
+    let done = std::fs::read_to_string(dir.join("plan-done.md")).unwrap();
+    assert!(done.contains("first\n\n### T01 Approach (checklist part A)\n\nsecond\n"));
+}
+
 #[test]
 fn nothing_ticked_stays() {
     let open = ticked_feature(PLAN_TASKS, "- [ ] T05 x\n- [ ] T06 y\n");

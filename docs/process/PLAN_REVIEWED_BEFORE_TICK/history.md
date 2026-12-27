@@ -222,3 +222,14 @@
 - **Rejected**: a missing record read as empty for all: a task with no section, or a section taken out, would then owe nothing.
 - **Taken**: the narrower hold, in `tick_held` and `push_held`. A record that is not JSON still holds all: it may have held a BLOCKED.
 - **Reopens**: a decision landed in a feature with no review under a section said to owe none.
+
+## An archived task's block left in the open plan: asked of a tick that cites the task, or of its own task (2026-12-26, S1495)
+
+- **Weighed**: a further attempt after 451 T84, 477 T311, 477 T317, 519 T21, S1835, not enough because the rule was too loose: each left one
+  more kind of another task's block unasked, and none an archived task's block still in the plan. That a citing tick answers for each block
+  of a ticked task that the plan holds, against none where the archive holds the task and the tick does not decide it.
+- **Rejected**: the first: 528 T73's hand-in (2026-12-25) was refused on 528 T93's Approach block, left behind when the filing checklist that
+  stood for its review was archived, and passed on `PLAN_REVIEW_OK`. T93 had answered at its own tick.
+- **Rejected**: no block of any ticked task: a section edited after its tick, nothing of it archived, would be read by nobody.
+- **Taken**: the second, in `tick_scope`, for a push's cited tasks too.
+- **Reopens**: a new decision landed under an archived task's heading with no judgment having asked for it.
