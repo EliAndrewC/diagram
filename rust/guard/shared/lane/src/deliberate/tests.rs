@@ -134,7 +134,15 @@ fn a_hold_of_the_gm_s_is_said_once_a_day() {
     let clone = Path::new("/c");
     let first = standing("2026-11-28T19:00:00Z", Some(60.0), 1);
     lane_hold::write(t.path(), &first.hold).unwrap();
-    let said = |s: &Standing, now: f64| line_due(t.path(), clone, s, now).is_some();
+    let due = |s: &Standing, now: f64| line_due(t.path(), clone, s, now);
+    let said = |s: &Standing, now: f64| {
+        due(s, now).is_some_and(|(_, record)| {
+            record.iter().for_each(super::said);
+            true
+        })
+    };
+    // a saying another guard's refusal dropped is not recorded, so the line is still due
+    assert!(due(&first, 990.0).is_some() && due(&first, 991.0).is_some());
     assert!(said(&first, 1000.0));
     assert!(!said(&first, 1000.0 + SAID_AGAIN_S - 1.0));
     assert!(said(&first, 1000.0 + SAID_AGAIN_S));

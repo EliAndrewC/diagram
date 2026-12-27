@@ -132,10 +132,17 @@ pub const SAID: &str = "deliberate-said.json";
 pub const SAID_AGAIN_S: f64 = 24.0 * 60.0 * 60.0;
 
 // [`line`] at `now` (seconds since the epoch), but for a hold of the GM's own ([`gms`]) once in [`SAID_AGAIN_S`]: at every Stop it stood in
-// the session 590 times on 2026-12-24. A record that cannot be written gives the line all the same.
+// the session 590 times on 2026-12-24. With it the record of that saying, which [`said`] writes once the Stop has passed every guard,
+// since another's refusal drops the line. A record that cannot be written gives the line all the same.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 #[must_use]
-pub fn line_due(common: &Path, clone: &Path, s: &Standing, now: f64) -> Option<String> {
+pub fn line_due(
+    common: &Path,
+    clone: &Path,
+    s: &Standing,
+    now: f64,
+) -> Option<(String, Option<Value>)> {
+    let mut record = None;
     if gms(common, s) {
         let file = lane_dir(common).join(SAID);
         let key = format!("hold@{}", s.hold.utc);
@@ -148,9 +155,15 @@ pub fn line_due(common: &Path, clone: &Path, s: &Standing, now: f64) -> Option<S
             return None;
         }
         let row = json!({"key": key, "t": now}).to_string() + "\n";
-        let _ = l7r_os::file_swap::put(&file, row.as_bytes());
+        record = Some(json!({"file": file, "row": row}));
     }
-    Some(line(s, clone))
+    Some((line(s, clone), record))
+}
+
+// Writes [`line_due`]'s record.
+pub fn said(record: &Value) {
+    let of = |k: &str| record[k].as_str().unwrap_or_default();
+    let _ = l7r_os::file_swap::put(Path::new(of("file")), of("row").as_bytes());
 }
 
 // The bound: `DELIBERATE_STOP_REMIND_S` from `env`, else [`REMIND_S`]; a value that is no number is the default's.

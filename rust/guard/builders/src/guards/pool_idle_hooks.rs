@@ -53,7 +53,7 @@ use fancy_regex::Regex;
 
 use l7r_base::state::field;
 use l7r_hooks::protocol::timing::part;
-use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_hooks::protocol::{Answer, Event, Guard, OnPass};
 use l7r_lane::lane_hold;
 use l7r_lane::lane_wake;
 use l7r_lane_facts::agent;
@@ -214,8 +214,16 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .zip(clone)
         .zip(read.as_ref())
         .filter(|_| block.is_empty())
-        .and_then(|((s, c), r)| deliberate::passing(c, r.common(), here.as_deref(), &s))
-        .map(|line| format!("pool-idle: {line}"));
+        .and_then(|((s, c), r)| deliberate::passing(c, r.common(), here.as_deref(), &s));
+    let (said, record) = said.unzip();
+    let said = said.map(|line| format!("pool-idle: {line}"));
+    // the day's saying is recorded once the Stop passes: another guard's refusal drops the line
+    let record = record.flatten().map(|with| {
+        Answer::OnPass(OnPass {
+            apply: l7r_lane::deliberate::said,
+            with,
+        })
+    });
     // THE READING IS NOT FREED: freeing the two logs' parsed values was a measurable share of the whole Stop's work, and the hook's
     // process ends with its answer; it holds no file or lock, so leaving it to the exit loses nothing.
     std::mem::forget(read);
@@ -223,6 +231,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .then_some(Answer::StopBlock(block))
         .into_iter()
         .chain(said.into_iter().chain(lifted).map(Answer::Print))
+        .chain(record)
         .collect()
 }
 

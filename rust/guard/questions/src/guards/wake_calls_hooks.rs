@@ -44,7 +44,7 @@ use crate::guards::escalation_hooks::backward;
 use crate::guards::escalation_hooks::promise::boundary;
 use l7r_base::state::field;
 use l7r_event_log::guards::event_log_hooks::append_row_with;
-use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_hooks::protocol::{notice_once, Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_text::layout::common_git_dir;
@@ -299,9 +299,10 @@ pub(crate) fn judge(
     // PROCESS: GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told
     // PROCESS: GM_MESSAGE_ACKNOWLEDGED.text_is_no_bar
     let mut answers = Vec::new();
-    if !w.heard.is_empty()
-        && l7r_base::once::repeat(said.as_deref(), "gm-mid-turn", &w.heard, 0).is_none()
-    {
+    if !w.heard.is_empty() {
+        answers = notice_once(said.as_deref(), "gm-mid-turn", &w.heard, heard(&w));
+    }
+    if !answers.is_empty() {
         log::fire(
             "wake-calls",
             "reminded",
@@ -310,14 +311,14 @@ pub(crate) fn judge(
             &event.input,
             session,
         );
-        answers.push(Answer::Notice(heard(&w)));
     }
     // PROCESS: TOOL_CALLS_BATCHED.wake_turns_noticed
     if w.kind.is_empty() || w.turns <= bar || !w.first {
         return answers;
     }
     // Once a wake: repeated on each later turn, the notice would only add to the context it is meant to spare.
-    if l7r_base::once::repeat(said.as_deref(), "wake-calls", &w.at, 0).is_some() {
+    let told = notice_once(said.as_deref(), "wake-calls", &w.at, notice(&w, bar));
+    if told.is_empty() {
         return answers;
     }
     let detail = format!("turn {} since the {} at {}", w.turns, w.kind, w.at);
@@ -329,7 +330,7 @@ pub(crate) fn judge(
         &event.input,
         session,
     );
-    answers.push(Answer::Notice(notice(&w, bar)));
+    answers.extend(told);
     answers
 }
 

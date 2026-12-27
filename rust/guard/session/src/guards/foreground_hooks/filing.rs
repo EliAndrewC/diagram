@@ -19,7 +19,7 @@ use crate::guards::coordinator_hooks::common_of;
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::make::invoked;
 use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event};
+use l7r_hooks::protocol::{notice_once, Answer, Event};
 use l7r_lane::quiet_job::{dir, FILING, FILINGS, RECORDS};
 use l7r_text::layout::Layout;
 use l7r_text::shape::strip_heredocs;
@@ -180,9 +180,12 @@ pub(super) fn answer(
     fire("rewrote", &super::shown(cmd), "quiet-job");
     let mut answers = vec![Answer::Rewrite(ti)];
     let said = l7r_base::once::file(&common_of(clone), &event.input);
-    if l7r_base::once::repeat(said.as_deref(), "quiet-job", QUIET, 0).is_none() {
-        answers.push(Answer::Notice(QUIET.to_owned()));
-    }
+    answers.extend(notice_once(
+        said.as_deref(),
+        "quiet-job",
+        QUIET,
+        QUIET.to_owned(),
+    ));
     Some(answers)
 }
 

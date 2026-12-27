@@ -33,7 +33,21 @@ fn knob(clone: &Path, seconds: &str) {
     );
 }
 
+// The answers to `input` where every other guard passes it: the writes kept for that are made, and left out.
 pub(super) fn ask(clone: &Path, input: &Value) -> Vec<Answer> {
+    let mut answers = asked(clone, input);
+    answers.retain(|a| match a {
+        Answer::OnPass(w) => {
+            (w.apply)(&w.with);
+            false
+        }
+        _ => true,
+    });
+    answers
+}
+
+// The answers as the guard gives them, its kept writes not made: what stands where another guard refuses the call.
+pub(super) fn asked(clone: &Path, input: &Value) -> Vec<Answer> {
     l7r_os::log::quiet();
     let e = Event {
         name: "PreToolUse".to_owned(),
@@ -116,6 +130,8 @@ fn any_other_foreground_call_is_capped_at_the_knob() {
 fn the_cap_is_said_once_until_it_changes() {
     let (_dir, clone) = world("once");
     let ls = call(&json!({"command": "ls"}));
+    // said beside a call another guard refuses, it is lost, so it is still to be said
+    assert!(told(&asked(&clone, &ls)).is_some());
     let first = ask(&clone, &ls);
     let said = told(&first).unwrap();
     assert!(said.contains("capped at 5 s (to change: make tiers SET=coordinator-foreground-s="));

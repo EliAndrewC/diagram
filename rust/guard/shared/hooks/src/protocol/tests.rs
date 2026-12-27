@@ -445,6 +445,24 @@ fn keeps(e: &Event, _: &Session) -> Vec<Answer> {
     })]
 }
 
+fn once(e: &Event, _: &Session) -> Vec<Answer> {
+    let path = e.input["tool_input"]["command"].as_str().unwrap();
+    super::notice_once(Some(path.as_ref()), "k", "text", "told".to_owned())
+}
+
+// Catches a notice said once that a refused call used up; with no record to keep, it is said at each call.
+#[test]
+fn a_notice_said_once_is_said_again_where_the_call_was_refused() {
+    let d = l7r_os::tempdir::TempDir::new("protocol-notice-once");
+    let at = d.join("said.json");
+    let mut call = bash(&at.to_string_lossy());
+    assert_eq!(run(&mut call, &[guard(once), guard(refuse)]).code, 2);
+    assert!(run(&mut call, &[guard(once)]).stdout.contains("told"));
+    assert_eq!(run(&mut call, &[guard(once)]).stdout, "");
+    let unkept = super::notice_once(None, "k", "text", "told".to_owned());
+    assert_eq!(unkept, [Answer::Notice("told".to_owned())]);
+}
+
 // A guard's kept write is applied only when no guard refuses or holds the call, whichever guard decides first.
 #[test]
 fn a_kept_write_waits_for_the_call_to_pass() {

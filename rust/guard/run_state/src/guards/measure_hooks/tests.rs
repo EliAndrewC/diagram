@@ -33,8 +33,34 @@ fn bash(cmd: &str, dir: &Path) -> Event {
     }
 }
 
+// The answers to `e` where every other guard passes it: the writes kept for that are made, and left out.
 fn run(e: &Event, s: &Seams) -> Vec<Answer> {
-    judge(e, &Session::from_input(&json!({})), s)
+    let mut answers = judge(e, &Session::from_input(&json!({})), s);
+    answers.retain(|a| match a {
+        Answer::OnPass(w) => {
+            (w.apply)(&w.with);
+            false
+        }
+        _ => true,
+    });
+    answers
+}
+
+// Catches a first run that another guard refused counted all the same: its reminder is dropped with it, and the run sent again would
+// be refused as the streak's second.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
+#[test]
+fn a_run_another_guard_refused_is_not_counted_and_its_reminder_is_said_again() {
+    let (root, s) = tree("refused");
+    let event = bash("make done FULL=1", &root);
+    let answers = judge(&event, &Session::from_input(&json!({})), &s);
+    assert!(matches!(
+        answers[..],
+        [Answer::Notice(_), Answer::OnPass(_)]
+    ));
+    assert_eq!(super::count(&s.streak), 0);
+    assert!(matches!(run(&event, &s)[..], [Answer::Notice(_)]));
+    assert_eq!(super::count(&s.streak), 1);
 }
 
 // A run record of `target`, begun at `start`, made in the tree at `d`.

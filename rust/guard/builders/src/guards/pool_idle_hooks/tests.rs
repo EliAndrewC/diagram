@@ -253,7 +253,7 @@ fn a_hold_of_the_gm_s_is_said_at_a_passing_stop_of_the_coordinator_s_alone() {
     let s = super::deliberate::read(&stop("done"), Some(&clone), Some(&r), HELD_AT).unwrap();
     let at = |here: &Path| super::deliberate::passing(&clone, &common, Some(here), &s);
     assert_eq!(at(&clone.join("elsewhere")), None);
-    assert!(at(&clone).unwrap().contains("the GM's wind-down"));
+    assert!(at(&clone).unwrap().0.contains("the GM's wind-down"));
 }
 
 // Through the guard's own run: a hand-in waits under a months-old hold with no `make lane-wait` running. The lane rule's `Held`

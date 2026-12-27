@@ -62,14 +62,14 @@ pub(super) fn remind(
 }
 
 // The hold's line at a passing Stop of the session standing in `here`: at each, but a hold of the GM's own once a day
-// (`l7r_lane::deliberate::line_due`) and to the coordinator alone, so that no other session uses it up.
+// (`l7r_lane::deliberate::line_due`) and to the coordinator alone, so that no other session uses it up; with it, that saying's record.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.deliberate_stop`
 pub(super) fn passing(
     clone: &Path,
     common: &Path,
     here: Option<&Path>,
     s: &Standing,
-) -> Option<String> {
+) -> Option<(String, Option<Value>)> {
     if deliberate::gms(common, s) && !coordinators(common, here) {
         return None;
     }

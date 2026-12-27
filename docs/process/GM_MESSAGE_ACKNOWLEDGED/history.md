@@ -26,3 +26,12 @@
   - `measurements/results/2026-12-25T06-46-00Z/` - from 2026-12-12 to 2026-12-25, a line came in time after 164 of 202 messages told, and
     after 48 of 69 in the two days when the guard took the coordinating session for another's child and told it nothing (mended by 502
     T36). 15 were not told because their call was refused.
+
+## A notice lost with a refused call is told on the next (2026-12-26, S1482)
+
+- **Weighed**: a further attempt after 522 T52, not enough because it moved the mark of `finished_run_hooks` alone. When a message counts as
+  told: when the guard decides to tell it, or when the call it is told beside has passed every guard.
+- **Rejected**: when the guard decides: another guard's refusal drops the notice, and the message was then never told, 15 times from
+  2026-12-12 to 2026-12-25 (the run in the entry above).
+- **Taken**: `mid_turn_message_told`, its words unchanged: the message is recorded as told once the call passes.
+- **Reopens**: a message not told because its call was refused, at a look at S1482's figures.

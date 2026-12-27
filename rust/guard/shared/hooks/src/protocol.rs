@@ -52,6 +52,30 @@ pub struct OnPass {
     pub with: Value,
 }
 
+// The notice `line`, said once in the session's said-once record `file` (`l7r_base::once`) under `key` while `text` is unchanged: none
+// where it was said, else the notice and the record of it. The record is written only where the call passes, since a refusal by any
+// guard drops the notice: recorded at the decision, it would never be said.
+#[must_use]
+pub fn notice_once(file: Option<&Path>, key: &str, text: &str, line: String) -> Vec<Answer> {
+    let Some(file) = file else {
+        return vec![Answer::Notice(line)];
+    };
+    if l7r_base::once::since(file, key, text).is_some() {
+        return Vec::new();
+    }
+    let noted = |with: &Value| {
+        let of = |k: &str| with[k].as_str().unwrap_or_default();
+        l7r_base::once::note(Path::new(of("file")), of("key"), of("text"), 0);
+    };
+    vec![
+        Answer::Notice(line),
+        Answer::OnPass(OnPass {
+            apply: noted,
+            with: json!({"file": file, "key": key, "text": text}),
+        }),
+    ]
+}
+
 // A guard: its name as the guard log names it, the events it decides, the tools it takes (a settings matcher: `*`, or names joined
 // by `|`), and its decider - a function of the event returning its answers, none for an allow.
 pub struct Guard {

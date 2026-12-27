@@ -25,7 +25,15 @@
   "names": [
     {
       "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
+      "name": "S1482"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
       "name": "477 T353"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
+      "name": "522 T52"
     },
     {
       "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/history.md",
@@ -46,6 +54,10 @@
     {
       "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
       "name": "tests/hooks/test-wake-calls-hooks.sh"
+    },
+    {
+      "file": "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
+      "name": "S1482"
     }
   ],
   "rules": [

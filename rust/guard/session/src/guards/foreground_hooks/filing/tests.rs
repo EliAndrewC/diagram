@@ -5,7 +5,7 @@ use std::path::Path;
 use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
-use super::super::tests::{ask, call, rewritten, told, world};
+use super::super::tests::{ask, asked, call, rewritten, told, world};
 use super::{answer, apart, is};
 use l7r_hooks::protocol::{Answer, Event};
 
@@ -125,6 +125,10 @@ fn a_filing_is_run_as_a_quiet_job_unless_its_result_is_needed() {
         c["cwd"] = json!(clone);
         ask(&clone, &c)
     };
+    // told beside a call another guard refuses, the session is still to be told
+    let mut lost = call(&json!({"command": "make file-staged MSG=x"}));
+    lost["cwd"] = json!(clone);
+    assert!(told(&asked(&clone, &lost)).is_some());
     let first = sent("make file-staged MSG=x", true);
     let line = rewritten(&first).unwrap();
     assert!(line.get("run_in_background").is_none());

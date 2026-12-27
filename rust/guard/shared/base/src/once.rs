@@ -56,18 +56,30 @@ pub fn say(file: Option<&Path>, guard: &str, text: &str, now: i64) -> String {
 #[must_use]
 pub fn repeat(file: Option<&Path>, guard: &str, text: &str, now: i64) -> Option<i64> {
     let file = file?;
+    let since = since(file, guard, text);
+    if since.is_none() {
+        note(file, guard, text, now);
+    }
+    since
+}
+
+// [`repeat`]'s question alone, recording nothing. What a guard says beside a call that another guard may still refuse is asked by this,
+// and recorded by [`note`] once the call has passed (`l7r_hooks::protocol::notice_once`).
+#[must_use]
+pub fn since(file: &Path, guard: &str, text: &str) -> Option<i64> {
     let hash = crate::sha256::hex(text.as_bytes());
-    let mut kept = record(file);
-    if let Some(since) = kept
+    record(file)
         .get(guard)
         .filter(|k| k.get("hash").and_then(Value::as_str) == Some(hash.as_str()))
         .and_then(|k| k.get("since").and_then(Value::as_i64))
-    {
-        return Some(since);
-    }
+}
+
+// Records `guard`'s `text` as said in full at `now`.
+pub fn note(file: &Path, guard: &str, text: &str, now: i64) {
+    let mut kept = record(file);
+    let hash = crate::sha256::hex(text.as_bytes());
     kept.insert(guard.to_owned(), json!({"hash": hash, "since": now}));
     let _ = l7r_os::file_swap::put(file, Value::Object(kept).to_string().as_bytes());
-    None
 }
 
 // `HH:MM` (UTC) of `at`, seconds past the epoch.

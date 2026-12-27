@@ -70,7 +70,21 @@ fn transcript(clone: &Path, wake: &str, turns: usize) -> String {
     path.to_string_lossy().into_owned()
 }
 
+// The answers to an event where every other guard passes it: the writes kept for that are made, and left out.
 pub(super) fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
+    let mut answers = asked(clone, name, input);
+    answers.retain(|a| match a {
+        Answer::OnPass(w) => {
+            (w.apply)(&w.with);
+            false
+        }
+        _ => true,
+    });
+    answers
+}
+
+// The answers as the guard gives them, its kept writes not made: what stands where another guard refuses the call.
+fn asked(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
     l7r_os::log::quiet();
     l7r_text::env::set("L7R_EVENTS_DIR", clone.join("events"));
     let e = Event {
@@ -85,9 +99,12 @@ pub(super) fn ask(clone: &Path, name: &str, input: &Value) -> Vec<Answer> {
     )
 }
 
+fn bash(clone: &Path, path: &str, id: &str) -> Value {
+    json!({"tool_name": "Bash", "tool_input": {"command": "true"}, "tool_use_id": id, "transcript_path": path, "session_id": "s1", "cwd": clone})
+}
+
 fn pre(clone: &Path, path: &str, id: &str) -> Vec<Answer> {
-    let input = json!({"tool_name": "Bash", "tool_input": {"command": "true"}, "tool_use_id": id, "transcript_path": path, "session_id": "s1", "cwd": clone});
-    ask(clone, "PreToolUse", &input)
+    ask(clone, "PreToolUse", &bash(clone, path, id))
 }
 
 fn lines(clone: &Path) -> Vec<Value> {
@@ -394,6 +411,26 @@ acknowledge it in one line of text before your next tool call.";
     // a later message is told again
     let later = mid_turn(&clone, &[queued("human", "2026-12-10T13:26:20.499Z")]);
     assert_eq!(pre(&clone, &later, "u2").len(), 1);
+}
+
+// Catches a notice noted as said beside a call that another guard refuses, which drops it: 15 of the GM's messages of 2026-12-12 to
+// 2026-12-25 were told so and never again. The wake's notice is kept the same way, and each is said once the call passes.
+// Asserts GM_MESSAGE_ACKNOWLEDGED.mid_turn_message_told.
+// Asserts TOOL_CALLS_BATCHED.wake_turns_noticed.
+#[test]
+fn a_notice_on_a_call_another_guard_refuses_is_told_on_the_next_one() {
+    let (_dir, clone) = world("refused");
+    let heard = mid_turn(&clone, &[queued("human", "2026-12-10T13:25:34.857Z")]);
+    let past = transcript(&clone, "<task-notification>", 5);
+    for (path, id) in [(&heard, "u2"), (&past, "u5")] {
+        let refused = asked(&clone, "PreToolUse", &bash(&clone, path, id));
+        assert!(matches!(
+            refused[..],
+            [Answer::Notice(_), Answer::OnPass(_)]
+        ));
+        assert_eq!(pre(&clone, path, id).len(), 1, "{id}");
+        assert!(pre(&clone, path, id).is_empty(), "{id}");
+    }
 }
 
 // A line of text after the message does not silence the notice, since a hook cannot tell an acknowledgement from a progress line.

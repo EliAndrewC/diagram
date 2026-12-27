@@ -25,7 +25,7 @@ use serde_json::Value;
 
 use crate::guards::coordinator_hooks::{common_of, coordinating};
 use l7r_base::state::field;
-use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_hooks::protocol::{notice_once, Answer, Event, Guard};
 use l7r_lane_facts::{knobs::foreground_s, knobs::COORDINATOR_FOREGROUND_S};
 use l7r_os::log;
 use l7r_os::session::Session;
@@ -98,9 +98,12 @@ pub(crate) fn judge(event: &Event, session: &Session, clone: Option<&Path>) -> V
     let text = notice(cap);
     // said once until the cap changes or a compaction forgets it: the harness says each move itself
     let said = l7r_base::once::file(&common, &event.input);
-    if l7r_base::once::repeat(said.as_deref(), "foreground", &text, 0).is_none() {
-        answers.push(Answer::Notice(text));
-    }
+    answers.extend(notice_once(
+        said.as_deref(),
+        "foreground",
+        &text,
+        text.clone(),
+    ));
     answers
 }
 

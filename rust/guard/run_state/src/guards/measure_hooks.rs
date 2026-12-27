@@ -7,11 +7,11 @@
 use std::path::{Path, PathBuf};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::{field, session_file};
-use l7r_hooks::protocol::{Answer, Event, Guard};
+use l7r_hooks::protocol::{Answer, Event, Guard, OnPass};
 use l7r_os::log::fire;
 use l7r_os::session::Session;
 use l7r_os::tool::ask_gate;
@@ -395,9 +395,17 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
         return vec![Answer::Refuse(STREAK_REFUSAL.to_owned())];
     }
     // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded
-    let _ = l7r_os::file_swap::put(&s.streak, n.to_string().as_bytes());
+    // counted once the call has passed: a run another guard refused was not made, and its reminder was dropped with it
+    let counted = Answer::OnPass(OnPass {
+        apply: |with| {
+            let file = with["file"].as_str().unwrap_or_default();
+            let n = with["n"].to_string();
+            let _ = l7r_os::file_swap::put(Path::new(file), n.as_bytes());
+        },
+        with: json!({"file": s.streak, "n": n}),
+    });
     if n != 1 {
-        return Vec::new();
+        return vec![counted];
     }
     log("reminded", "");
     let cost = ask_gate(
@@ -414,14 +422,15 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
     } else {
         String::new()
     };
-    vec![Answer::Notice(format!(
+    let reminder = Answer::Notice(format!(
         "REMINDER (measure-hooks, once per batch of work): this is the expensive measurement. {line}The NEXT one in this streak is \
 refused unless an engine edit or a git commit comes between - a test edit deliberately does not reset it, because writing one test \
 and re-measuring is the loop this guard exists to stop (measured on feature 146: about an hour of re-deriving a coverage worklist \
 the session already had). Work from the list instead: write the whole batch, run `make quick` or `make rust-test CRATE=...` between \
 edits, and ask `make static` which lines no test reaches - its cover step lists them file by file, each crate's run again only when \
 its inputs moved - and the commonest wrong answer is that the test covered the guard ABOVE the branch it was aimed at."
-    ))]
+    ));
+    vec![reminder, counted]
 }
 
 const STREAK_REFUSAL: &str = "BLOCKED: that is the second EXPENSIVE measurement in a row with no engine change and no commit between.
