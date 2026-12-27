@@ -1,0 +1,84 @@
+# Feature 531: the scheduler works only what the GM designates, and what comes of it
+
+**Created**: 2026-12-27
+
+**Status**: Draft
+
+**Affects**: tooling.
+
+**Approved**: the GM, 2026-12-27, "So yes, please build that and only that."
+
+**Input**: `request.md`, "2026-12-27, about 9:25 AM Eastern: the question" and "2026-12-27, about 9:35 AM Eastern: the GM's answer",
+which approves Q7 as put in the section between them
+
+## Why
+
+When usage is limited the GM wants "to designate a set of tasks/features to do, along with whatever fixes and followup tasks get
+automatically filed", without "putting everything ELSE on hold", and expects "this to come up a lot" (2026-12-27).
+
+## Scope
+
+In: Q7 as he approved it, "designate tasks or whole features, and the scheduler works only those, plus what they wait on and the repairs
+and follow-ups they lead to [...] until your usage resets or you say stop", and the status line showing it.
+
+Out:
+
+- the work he names to follow the build (S2117, 503, 529, 530, the needless rebuilds): the mode's first use, done by the session;
+- a priority threshold, his other idea, which the answer he approved replaced: "Priorities still set the order within the set";
+- an end at a time of one's choosing: he agreed two ends, the reset and his word.
+
+## The mode
+
+Today's nearest thing is the run list (`make pool-run`, `rust/guard/shared/lane/src/pool_hold/run.rs`): it takes single tasks in a given
+order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEPT_BUSY.run_list` and `BUILDER_SCHEDULING_POLICY`.
+
+- **FR-001**: One command, `make designate WORK="530 503 S2117"`, sets the designated work, tasks and whole features together; `ADD=` and
+  `DROP=` change it, `CLEAR=1` ends it. While it stands the scheduler hands out members of the set and nothing else.
+- **FR-002**: A designated feature brings in each of its open tasks, one filed later too.
+- **FR-003**: The set is transitive ("it could be transitive"), with no limit of depth or count: whatever a member waits on is a member, in
+  its own feature or another, and so is every follow-up filed from a member's work, whoever files it: a filing from
+  its builder's tree is known by the tree, and one from elsewhere names on `make task-add` the member it comes of. A
+  follow-up stays in once the task it came of is done.
+- **FR-004**: "any promotion repair or validation fix-up is automatically 'designated'", whatever work it repairs, and so are its
+  follow-ups.
+- **FR-005**: Nothing else enters. Any other filing is filed as ever and passed over, whatever its kind, class or place in
+  `make prioritize`'s list, and no hold is written on it, so that ending the mode leaves nothing to clear.
+- **FR-006**: The ranking that stands without the mode orders the members; the order they are named in does not.
+- **FR-007**: The mode ends by itself when the account's weekly usage resets, the first reset after it was set, or at `CLEAR=1`. The
+  ordinary ranking then stands again. Where no usage reading is at hand as it is set, the first one that comes gives the reset.
+- **FR-008**: When every member is done, nothing else is handed out while the mode stands, and the session is told so once.
+- **FR-009**: A pause, the soft cap's included, works as today, and designating lifts none: he will "designate a bunch of tasks
+  and then have you turn the scheduler back on".
+- **FR-010**: What is on hold stays on hold when it becomes a member: a task held for the GM or the session, research while its switch is
+  off, a map category.
+- **FR-011**: `make designate` alone lists what was designated, every open member with why it is in, and every held member with its hold's
+  reason.
+- **FR-012**: The status line shows the mode, as `only: 530, 503, S2117`, through a field of `docs/settings/status-line.jinja`, and its
+  count of queued tasks counts members alone. With no designation the line is as today.
+- **FR-013**: The watchdog "will just work as intended when running in this mode": it does not wake the session over trees left empty
+  because no member can start, nor over work outside the set, beyond FR-008's one message. Its other findings stand.
+
+## Success Criteria
+
+- **SC-001**: A test designates one feature and one task over a queue that also holds unrelated tasks ranked higher. The picks are, in the
+  ranking's order, only the members: the feature's tasks, one filed after, a task of another feature that a member waits on, a follow-up of
+  a follow-up, and a repair with its follow-up. An unrelated filing is not picked and carries no hold.
+- **SC-002**: A test passes the reset, and another gives `CLEAR=1`: the next pick is the ordinary ranking's, with no hold left behind.
+- **SC-003**: Tests show a held member named with its reason and not picked, a set worked out said once with nothing else picked, and the
+  watchdog silent over the empty trees.
+- **SC-004**: `make status-line` prints `only:` with what was designated, and a queued count equal to the members waiting.
+
+## Choices
+
+The session's, not the GM's words:
+
+- The command's name and arguments, and FR-011's listing.
+- "Usage resets" is read as the weekly reset, the one his soft cap is counted by.
+- FR-010: designating a held task does not lift its hold. The hold was a decision of its own, and the listing makes it seen.
+- A builder already at work on a task outside the set finishes it, as under the soft cap's pause; no new one starts on such a task.
+- A follow-up filed before its parent was designated is not looked for, since a filing's parent is not written on the task
+  today (`rust/gate/crates/task_add/src/task_add/parents.rs` hands it to the run list and the priority); `ADD=` takes it.
+- `DROP=` takes back what was designated, and with it whatever was in only on its account. One task is kept out by holding it.
+- The mode extends the run list if it can, rather than standing beside it; whether `make pool-run` stays as it is, the plan decides.
+
+## Review history
