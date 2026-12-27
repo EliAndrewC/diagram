@@ -63,6 +63,10 @@
     },
     {
       "file": "rust/guard/shared/os/src/log.rs",
+      "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.rule_named"
+    },
+    {
+      "file": "rust/guard/shared/os/src/log.rs",
       "citation": "// PROCESS: GUARD_FIRINGS_LOGGED.suites_log_apart"
     },
     {
@@ -144,11 +148,19 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "S1363"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "S1867"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "162 T02"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "449 T78"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
@@ -225,6 +237,10 @@
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "tests/hooks/test-idle-tests-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "S1363"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/why.md",

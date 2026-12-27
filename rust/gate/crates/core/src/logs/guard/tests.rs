@@ -55,7 +55,7 @@ fn an_entry_takes_the_shells_arguments_and_the_input_on_stdin() {
             Value::Null
         )
     );
-    // no rule and no context: the event is the rule; a context that is JSON is its value, else its text
+    // no rule and no context: the entry says it names none; a context that is JSON is its value, else its text
     cli(
         &args(&["g", "blocked", "d", "unknown"]),
         &mut &b"not json"[..],
@@ -64,7 +64,7 @@ fn an_entry_takes_the_shells_arguments_and_the_input_on_stdin() {
     let (v, _) = only(&d);
     assert_eq!(
         (v["rule"].as_str(), v["session"].as_str()),
-        (Some("blocked"), Some("unknown"))
+        (Some("no-rule"), Some("unknown"))
     );
     cli(
         &args(&["g", "e", "d", "unknown", "r", "{\"k\": 1}"]),

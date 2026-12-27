@@ -498,6 +498,15 @@ pub(crate) fn arbiter(clone: &Path, reads: &Reads) -> Option<String> {
     ))
 }
 
+// The text a command was given as an entry's rule, or `none`, a rule of its own, where it was given none.
+fn given_or<'a>(given: &'a str, none: &'a str) -> &'a str {
+    if given.trim().is_empty() {
+        none
+    } else {
+        given
+    }
+}
+
 pub(super) fn record(guard: &str, event: &str, detail: &str, rule: &str) {
     let _ = log::write(&log::Entry {
         guard,
@@ -605,7 +614,7 @@ fn done(clone: &Path, id: &str, note: &str) -> Reply {
     });
     match closed {
         Ok(what) => {
-            record("owed", "done", &what, note);
+            record("owed", "done", &what, given_or(note, "no-note"));
             ok(format!("closed #{id}: {what}"))
         }
         Err(why) => no(&why),
@@ -644,7 +653,7 @@ fn ruled(clone: &Path, ruling: &str, promise: &str, named: &str) -> Reply {
     all.push(json!({"utc": stamp(now()), "ruling": ruling, "promise": promise, "named": named}));
     write_rows(&path, &all);
     let event = format!("ruled-{}", ruling.to_lowercase());
-    record("promise", &event, promise, named);
+    record("promise", &event, promise, given_or(named, "no-name"));
     let tail = if ruling == "NOT-ENFORCED" {
         "\nsay in the final message that it is an intention and no guarantee"
     } else {

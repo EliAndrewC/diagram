@@ -73,6 +73,30 @@ fn record(d: &Path, name: &str, target: &str, start: &str, seconds: &Value, resu
     std::fs::write(month.join(name), r.to_string()).unwrap();
 }
 
+// Catches a branch logged under its event's name, so that its entry named no rule.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
+// Asserts EXPENSIVE_RUN_NOT_REPEATED.green_gate_cadence.
+#[test]
+fn each_branch_is_logged_under_its_rule() {
+    let (root, s) = tree("rules");
+    let rows = l7r_os::testkit::logged(|| {
+        run(&bash("make done FULL=1", &root), &s);
+        run(&bash("make done FULL=1", &root), &s);
+        let start = "1970-01-12T13:00:00Z";
+        record(&root, "a.json", "done", start, &json!(60), "green");
+        run(&bash("make done", &root), &s);
+    });
+    assert_eq!(
+        rows,
+        [
+            "measure blocked streak-refused-once",
+            "measure blocked-cadence green-gate-cadence",
+            "measure reminded first-run-reminded",
+        ]
+    );
+}
+
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded.
 #[test]

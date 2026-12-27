@@ -115,3 +115,14 @@
   S1867 had refused the other way for the programs that would each have to say it; all but two that link the shared crates did.
 - **Taken**: `suites_log_apart`; `RUST_BUILD_SETTINGS.one_feature_set` holds how the two are told apart.
 - **Reopens**: a fixture's row in the live log from a test program built after this landed.
+
+## An entry given no rule: its event's name, a refusal, or a rule that says so (2026-12-26, S1363)
+
+- **Weighed**: a further attempt after 168, not enough because nothing enforced the rule: its test went with the Python tests (449 T78).
+  The branches known to give no rule mended alone, against a writer that lets none pass; and for the writer, an entry left out, one kept
+  under a name of its own, or a test that fails.
+- **Rejected**: the branches alone: 523 T46 knew of three, and the archive of the log showed two more, `make owed-done` and `make
+  promise-ruled` given no note. The entry left out: the log would no longer show that the guard acted.
+- **Taken**: `rule_named`, by `l7r_os::log::write_entry`: a test that writes such an entry fails, and a program keeps it as `no-rule`. The
+  five branches give their rules.
+- **Reopens**: an entry in the live log whose rule is `no-rule`.

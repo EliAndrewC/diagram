@@ -712,7 +712,8 @@ pub(crate) enum Report {
     Silent,
     Corrected(Value, String, &'static str),
     Warned(String),
-    Refused(String),
+    // what it found, and the rule that refuses it
+    Refused(String, &'static str),
 }
 
 fn first_six(items: &[String]) -> String {
@@ -906,12 +907,15 @@ pub(crate) fn report(event: &Event) -> Report {
         }
     };
     let shown: Vec<String> = hits.iter().take(6).map(span).collect();
-    Report::Refused(format!(
-        "{}{}",
-        shown.join(" | "),
-        gm.then_some(" [the GM own words - not corrected, only reported]")
-            .unwrap_or_default()
-    ))
+    let (tail, rule) = if gm {
+        (
+            " [the GM own words - not corrected, only reported]",
+            "gm-words",
+        )
+    } else {
+        ("", "uncorrected-edit")
+    };
+    Report::Refused(format!("{}{tail}", shown.join(" | ")), rule)
 }
 
 // The refusal. It says how to keep a quotation, because text that quotes someone must keep its own spelling, and the guard leaves a
@@ -955,8 +959,17 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
             );
             vec![Answer::Notice(note)]
         }
-        Report::Refused(what) => {
-            log::fire("house-style", "blocked", &shown, "", &event.input, session);
+        // PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused
+        // PROCESS: HOUSE_STYLE_CORRECTED.gm_words_reported
+        Report::Refused(what, rule) => {
+            log::fire(
+                "house-style",
+                "blocked",
+                &shown,
+                rule,
+                &event.input,
+                session,
+            );
             vec![Answer::Refuse(refusal(&what))]
         }
     }

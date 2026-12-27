@@ -27,7 +27,7 @@
 # THE RULE IS THE FOURTH FIELD (feature 168, GM 2026-08-30: *"the firing log should record more data
 # for us to be able to use to make improvements in the future"*). Several guards enforce more than one
 # thing, and "no-poll fired 32 times" cannot say which of its three rules is carrying the cost - the
-# unit a future improvement acts on is a RULE, not a script. Absent, it records as the event.
+# unit a future improvement acts on is a RULE, not a script. Absent, it records as `no-rule`.
 #
 # PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 # AN ESCAPE IS A BRANCH, and the one that matters most: the escape RATE is what this project has

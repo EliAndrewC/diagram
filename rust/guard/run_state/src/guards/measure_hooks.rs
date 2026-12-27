@@ -370,7 +370,7 @@ fn cadence(at: &Path, s: &Seams, log: &dyn Fn(&str, &str)) -> Option<Answer> {
     said.push_str(&id);
     said.push('\n');
     let _ = l7r_os::file_swap::put(&marker, said.as_bytes()); // once per green run: re-issuing goes through
-    log("blocked-cadence", "");
+    log("blocked-cadence", "green-gate-cadence");
     Some(Answer::Refuse(format!(
         "BLOCKED (once): this tree's last full gate was GREEN {} min ago. Batch the expensive measurement; do not re-run it\n\
          after every small round of changes (GM 2026-10-08).\n\n\
@@ -391,7 +391,7 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
     // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.streak_refused_once
     if n > s.budget {
         reset(&s.streak); // block ONCE - re-issuing goes straight through, so this cannot deadlock
-        log("blocked", "");
+        log("blocked", "streak-refused-once");
         return vec![Answer::Refuse(STREAK_REFUSAL.to_owned())];
     }
     // PROCESS: EXPENSIVE_RUN_NOT_REPEATED.first_run_reminded
@@ -407,7 +407,7 @@ fn streak(_event: &Event, s: &Seams, log: &dyn Fn(&str, &str)) -> Vec<Answer> {
     if n != 1 {
         return vec![counted];
     }
-    log("reminded", "");
+    log("reminded", "first-run-reminded");
     let cost = ask_gate(
         &s.tree,
         &l7r_base::kept_tree::files(&s.tree).join("scripts/gates/l7r-gate.sh"),

@@ -177,14 +177,16 @@ fn the_gms_own_words_are_only_reported() {
     let path = "specs/open/features/100-x/request.md";
     // the word is named in a code span: the record keeps the text, and the house-style check of the push would refuse it bare
     let named = format!("`{WORD}` [the GM own words");
-    assert!(matches!(report(&edit(path, WORD)), Report::Refused(t) if t.contains(&named)));
+    assert!(
+        matches!(report(&edit(path, WORD)), Report::Refused(t, "gm-words") if t.contains(&named))
+    );
     // ...and in the new layout
     let moved = report(&edit("specs/open/features/100-x/request.md", WORD));
-    assert!(matches!(moved, Report::Refused(t) if t.contains(&named)));
+    assert!(matches!(moved, Report::Refused(t, "gm-words") if t.contains(&named)));
     // ...and a dash, named in words, bare
     let dash = report(&edit(path, "a \u{2014} b"));
     assert!(
-        matches!(dash, Report::Refused(t) if t.starts_with("em-dash (U+2014) [the GM own words"))
+        matches!(dash, Report::Refused(t, "gm-words") if t.starts_with("em-dash (U+2014) [the GM own words"))
     );
     let warned = report(&bash(&format!(
         "echo {WORD} >> specs/open/features/100-x/request.md"
@@ -264,6 +266,28 @@ fn a_sed_beside_a_write_is_named_in_the_note_and_an_en_dash_is_corrected() {
     );
     let en = report(&edit("/r/a.py", &format!("a {} b", super::EN)));
     assert_eq!(updated(&en, "new_string").as_deref(), Some("a - b"));
+}
+
+// Catches a refusal logged under its event's name, so that its entry named no rule: the GM's words, and a hit that no correction
+// reaches, here a word that only the two texts of one call make together.
+// Asserts HOUSE_STYLE_CORRECTED.gm_words_reported.
+// Asserts HOUSE_STYLE_CORRECTED.corrected_not_refused.
+#[test]
+fn a_refusal_is_logged_under_its_rule() {
+    let mut halves = edit("/r/a.py", &WORD[..3]);
+    halves.input["tool_input"]["content"] = json!(&WORD[3..]);
+    halves.input["tool_input"]["old_string"] = json!(WORD);
+    let rows = l7r_os::testkit::logged(|| {
+        answers(&edit("specs/open/features/1-x/request.md", WORD));
+        answers(&halves);
+    });
+    assert_eq!(
+        rows,
+        [
+            "house-style blocked gm-words",
+            "house-style blocked uncorrected-edit"
+        ]
+    );
 }
 
 #[test]

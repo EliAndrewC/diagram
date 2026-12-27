@@ -67,6 +67,26 @@ pub fn says(code: i32, out: &str) -> Said {
     }
 }
 
+// The guard-log entries that `f` writes on this thread, each `<guard> <event> <rule>`, in order of their text.
+pub fn logged(f: impl FnOnce()) -> Vec<String> {
+    let log = TempDir::new("logged");
+    l7r_text::env::set("GUARD_LOG_DIR", &*log);
+    f();
+    l7r_text::env::unset("GUARD_LOG_DIR");
+    let mut rows: Vec<String> = std::fs::read_dir(&*log)
+        .unwrap()
+        .map(|entry| {
+            let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+            let row: serde_json::Value = serde_json::from_str(&text).unwrap();
+            ["guard", "event", "rule"]
+                .map(|k| row[k].as_str().unwrap().to_owned())
+                .join(" ")
+        })
+        .collect();
+    rows.sort();
+    rows
+}
+
 // A fresh directory for one test, removed when the test lets it go.
 pub fn dir(name: &str) -> TempDir {
     TempDir::new(&format!("guard-checks-{name}"))

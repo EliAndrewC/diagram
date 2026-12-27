@@ -91,6 +91,27 @@ fn the_list_s_commands() {
     );
 }
 
+// Catches an entry that names no rule because the command was given no note, or no name.
+// Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
+#[test]
+fn a_command_given_no_note_is_logged_under_a_rule_all_the_same() {
+    let d = world("no-note");
+    let at = d.to_string_lossy().into_owned();
+    let rows = l7r_os::testkit::logged(|| {
+        run(&["owe", &at, "file it", "the landing"]);
+        run(&["owed-done", &at, "1"]);
+        run(&["promise-ruled", &at, "NOT-ENFORCED", "read less"]);
+    });
+    assert_eq!(
+        rows,
+        [
+            "owed done no-note",
+            "owed owed the landing",
+            "promise ruled-not-enforced no-name",
+        ]
+    );
+}
+
 // Asserts GM_ESCALATIONS_FILTERED.standing_change_ruled.
 #[test]
 fn a_ruling_is_one_of_four_and_names_its_guard_or_task() {

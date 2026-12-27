@@ -3,7 +3,8 @@ Every acting branch of a guard records what it did, naming its rule, so what a g
 - `act_logged`: every branch of every guard that blocks, rewrites, reminds or lets a call through on an escape writes an entry
   to the guard log, `~/.claude/guard-log/`. A pass is logged too where the guard's own code names it with a rule. A
   test drives each guard with a real payload and asserts the event and rule of the entry that lands.
-- `rule_named`: the entry names the guard and the rule that acted, not the guard alone.
+- `rule_named`: the entry names the guard and the rule that acted, not the guard alone. An entry given no rule fails the test that
+  writes it; outside a test it is kept, its rule `no-rule`.
 - `one_file_each`: an entry is a file of its own, by `LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry`.
 - `log_on_host`: the log is one for the whole host, outside every tree and not versioned.
 - `audit_fields`: an entry holds the time, the session's id and name, the directory, the tool, the whole command or path, and what

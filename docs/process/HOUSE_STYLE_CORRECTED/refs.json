@@ -87,11 +87,19 @@
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.corrected_not_refused"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.fix_warned"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
       "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.fix_warned"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",
+      "citation": "// PROCESS: HOUSE_STYLE_CORRECTED.gm_words_reported"
     },
     {
       "file": "rust/guard/shared/hooks/src/guards/house_style_hooks.rs",

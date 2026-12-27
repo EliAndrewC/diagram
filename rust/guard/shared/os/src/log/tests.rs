@@ -17,7 +17,7 @@ fn a_firing_is_one_file_with_todays_fields() {
         guard: "make-only",
         event: "blocked",
         detail: &"x".repeat(250),
-        rule: "",
+        rule: "r",
         context: Some(json!({"why": 1})),
         input: &input,
         session_name: "",
@@ -37,7 +37,7 @@ fn a_firing_is_one_file_with_todays_fields() {
             v["session_name"].as_str(),
             v["command"].as_str()
         ),
-        (Some("blocked"), Some("sid"), Some("ls"))
+        (Some("r"), Some("sid"), Some("ls"))
     );
     assert_eq!(v["detail"].as_str().unwrap().len(), 200);
     let bare = json!({});
@@ -80,6 +80,34 @@ fn a_firing_is_one_file_with_todays_fields() {
     );
 }
 
+// Catches a branch that gives no rule: once it was logged under its event's name, in silence. Under a test it is refused; a program's
+// entry is kept and says that it names none.
+// Asserts GUARD_FIRINGS_LOGGED.rule_named.
+#[test]
+fn an_entry_with_no_rule_fails_a_test_and_says_so_in_a_program() {
+    let d = crate::tempdir::TempDir::new("guard-log-no-rule");
+    let input = json!({});
+    let e = Entry {
+        guard: "g",
+        event: "blocked",
+        detail: "",
+        rule: "",
+        context: None,
+        input: &input,
+        session_name: "",
+    };
+    let write = || write_at(&d, &e, UNIX_EPOCH);
+    let refused = std::panic::catch_unwind(std::panic::AssertUnwindSafe(write)).unwrap_err();
+    assert_eq!(
+        refused.downcast_ref::<String>().unwrap(),
+        "g blocked: no rule"
+    );
+    assert_eq!(std::fs::read_dir(&*d).unwrap().count(), 0);
+    let kept = l7r_text::env::as_program(write).unwrap();
+    let row: Value = serde_json::from_str(&std::fs::read_to_string(kept).unwrap()).unwrap();
+    assert_eq!(row["rule"], super::NO_RULE);
+}
+
 // An entry's text, byte for byte that of Python's `json.dumps(indent=2)` with these fields in this order.
 // Asserts GUARD_FIRINGS_LOGGED.audit_fields.
 #[test]
@@ -92,7 +120,7 @@ fn the_shells_entry_is_pythons_text() {
         guard: "g",
         event: "blocked",
         detail: "d",
-        rule: "",
+        rule: "r",
         context: Some(json!([1, 2.0])),
         input: &input,
         session_name: "",
@@ -100,7 +128,7 @@ fn the_shells_entry_is_pythons_text() {
     let text = std::fs::read_to_string(write_entry(&d, &e, "S", at).unwrap()).unwrap();
     assert_eq!(
         text,
-        "{\n  \"utc\": \"2026-11-08T04:34:56Z\",\n  \"guard\": \"g\",\n  \"event\": \"blocked\",\n  \"rule\": \"blocked\",\n  \"session\": 7,\n  \"session_name\": 7,\n  \"cwd\": [\n    \"/a\"\n  ],\n  \"tool\": \"\",\n  \"transcript\": \"\",\n  \"detail\": \"d\",\n  \"command\": \"caf\\u00e9\\u007f\",\n  \"context\": [\n    1,\n    2.0\n  ]\n}"
+        "{\n  \"utc\": \"2026-11-08T04:34:56Z\",\n  \"guard\": \"g\",\n  \"event\": \"blocked\",\n  \"rule\": \"r\",\n  \"session\": 7,\n  \"session_name\": 7,\n  \"cwd\": [\n    \"/a\"\n  ],\n  \"tool\": \"\",\n  \"transcript\": \"\",\n  \"detail\": \"d\",\n  \"command\": \"caf\\u00e9\\u007f\",\n  \"context\": [\n    1,\n    2.0\n  ]\n}"
     );
     // the caller's session where the input names none; `unknown` and `nosession` are none
     let session = |input: &Value, sid: &str| {
@@ -108,7 +136,7 @@ fn the_shells_entry_is_pythons_text() {
             guard: "g",
             event: "e",
             detail: "",
-            rule: "",
+            rule: "r",
             context: None,
             input,
             session_name: "",
@@ -215,7 +243,7 @@ fn a_test_that_asks_for_no_log_writes_to_none_of_a_sessions() {
             guard: "g",
             event: "blocked",
             detail: "",
-            rule: "",
+            rule: "r",
             context: None,
             input: &input,
             session_name: "",

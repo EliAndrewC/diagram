@@ -53,7 +53,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // PROCESS: GATE_RUNS_WHOLE_SUITE.quick_folded
     // PROCESS: GATE_RUNS_WHOLE_SUITE.unsure_left_alone
     if let Some(combined) = combine(cmd) {
-        log("rewrote", &shown, "");
+        log("rewrote", &shown, "quick-folded");
         let mut rewritten = ti.clone();
         rewritten["command"] = Value::String(combined);
         return vec![

@@ -43,6 +43,16 @@ fn a_longer_token_is_not_this_guard_s_escape() {
     assert!(run(&bash("make done  # REVIEW_GATE_OK")).is_empty());
 }
 
+// Catches the rewrite logged under its event's name, so that its entry named no rule.
+// Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
+#[test]
+fn the_rewrite_is_logged_under_its_rule() {
+    let rows = l7r_os::testkit::logged(|| {
+        run(&bash("make quick && make done"));
+    });
+    assert_eq!(rows, ["gate rewrote quick-folded"]);
+}
+
 // Asserts GATE_RUNS_WHOLE_SUITE.quick_folded.
 #[test]
 fn quick_beside_done_is_rewritten_to_doc_checks() {

@@ -15,7 +15,7 @@ use std::os::unix::ffi::OsStrExt as _;
 use std::path::Path;
 use std::time::SystemTime;
 
-use l7r_os::log::{surrogate_escaped, write_entry, Entry};
+use l7r_os::log::{surrogate_escaped, write_entry, Entry, NO_RULE};
 use l7r_os::session::Session;
 use l7r_text::pyjson::{loads, plain};
 use serde_json::{json, Value};
@@ -47,7 +47,10 @@ pub fn cli(args: &[OsString], stdin: &mut dyn Read, dir: &Path) -> Reply {
             code: 2,
         };
     }
-    let rule = rest.first().map_or("", String::as_str);
+    let rule = rest
+        .first()
+        .filter(|r| !r.is_empty())
+        .map_or(NO_RULE, String::as_str);
     let context = rest
         .get(1)
         .filter(|c| !c.is_empty())

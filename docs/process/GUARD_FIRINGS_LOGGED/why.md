@@ -14,8 +14,8 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   A guard with no row there is refused. The rows cover each guard and not each branch: another branch is its guard's own suite's to
   test, and where that suite does not, a branch that logs nothing passes unseen.
 - `rule_named`: several guards enforce more than one thing, and a guard's count cannot say which rule carries the cost; a rule is
-  what a later change acts on. A fault of the code: a branch that gives no rule is recorded under its event's name, so its entry
-  names none.
+  what a later change acts on. An entry with none is kept outside a test, because a lost one would hide that the guard acted, and is
+  not given its event's name, which reads as a rule. A rule that is given but bears its event's name, as `failed-open` does, passes.
 - `one_file_each`: this log is outside git and meets no merge; what it shares with the pointed-to rule's logs is several sessions
   writing at once. Two entries in one microsecond are both kept, the later at the next free microsecond.
 - `log_on_host`: a guard fires for commands that name no tree, and one place holds them all. The host packs each day before today into
@@ -24,7 +24,8 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
 - `audit_fields`: whether a refused command could have been rewritten safely is seen only from the whole command and where it ran. The
   session's name is found when the guard fires, because the transcripts a later search would read are deleted after 30 days. `detail`
   alone is cut, at 200 characters, for the readers that came before; no source gives a reason for the 200. An entry written outside a
-  hook has an empty directory, and its session is `unknown` only where the environment names none.
+  hook has an empty directory. Written from a shell, it takes the session that the environment names, and `unknown` where that names
+  none; written by one of the project's Rust commands, it says `unknown` always.
 - `failure_swallowed`: the entry is a record of the guard's work and no part of it, so a full or unwritable log loses the entry and
   the guard answers as it would have.
 - `census_rates`: the rate is the escapes over the escapes and blocks together, so a guard that does neither has none. The census and
@@ -48,8 +49,8 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   against. A later row can be told, and the rate is given over those. Below 20 rows one row moves the rate by five points or more, so
   until then the line says how many are missing.
 - `suites_log_apart`: a census its own tests write to answers nothing, and that had happened. A suite sets `GUARD_LOG_DIR` to a
-  directory of its own; a Rust test's process is given one by `l7r_os::log::dir`, whether or not the test asks. A fault of the code: a
-  test program copied out of cargo's `deps/` and run from there is taken for a real program, and writes to the live log.
+  directory of its own; a Rust test's process is given one by `l7r_os::log::dir`, whether or not the test asks, and
+  wherever its program is run from.
 - `runner_exempt`: the log measures what a guard costs a session, and `idle-tests` runs tests while a session is idle: it refuses,
   rewrites and corrects no command. It stops there: `agent-stall`, which also runs on its own, is logged, because its report is a
   reminder to the session.

@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1363", "rule": "rule_named", "figures": {"works": {"by_hand": "the session: guard log entries, live and archived, whose rule is no-rule or their event's name, but for l7r-guard's and l7r-gate's, which name their rules so; 71 in the 30 days to 2026-12-26, above 0 of those written since it landed is a miss"}, "unbroken": {"by_hand": "the session: l7r-guard's develop-crashed entries whose detail says no rule, a guard stopped by the writer's check outside a test; 0 on 2026-12-26, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: entries whose rule is quick-folded, streak-refused-once, first-run-reminded, green-gate-cadence, gm-words, uncorrected-edit, no-note or no-name; 0 on 2026-12-26, below 1 at the third look is a miss"}}},
     {
       "kind": "event",
       "case": "a guard acts and the guard log holds no entry of it, or make audit prints a guard's escape rate as 100% though it refuses"

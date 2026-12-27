@@ -15,8 +15,8 @@ use serde_json::{json, Map, Value};
 
 use l7r_text::pyjson::{dumps, truthy};
 
-// One firing: the guard, its event (`blocked`, `escaped`, `rewrote`, ...), the detail (cut at 200 characters), the rule (the event
-// where none is given), the guard's own decision inputs, the hook input and the session's name and id.
+// One firing: the guard, its event (`blocked`, `escaped`, `rewrote`, ...), the detail (cut at 200 characters), the rule (never
+// empty: [`NO_RULE`]), the guard's own decision inputs, the hook input and the session's name and id.
 pub struct Entry<'a> {
     pub guard: &'a str,
     pub event: &'a str,
@@ -25,6 +25,21 @@ pub struct Entry<'a> {
     pub context: Option<Value>,
     pub input: &'a Value,
     pub session_name: &'a str,
+}
+
+// The rule of an entry whose caller gave none. It names the gap: under the event's name, as it was once written, such an entry read as
+// one whose rule and event share a name, and nobody saw that a branch gave no rule.
+pub const NO_RULE: &str = "no-rule";
+
+// PROCESS: GUARD_FIRINGS_LOGGED.rule_named
+// The rule as an entry holds it. A test whose guard gives none fails here; a program keeps the entry, under [`NO_RULE`], since the log
+// must never cost a guard its answer.
+fn rule_of<'a>(e: &Entry<'a>) -> &'a str {
+    if !e.rule.is_empty() {
+        return e.rule;
+    }
+    assert!(l7r_text::env::real(), "{} {}: no rule", e.guard, e.event);
+    NO_RULE
 }
 
 // PROCESS: GUARD_FIRINGS_LOGGED.log_on_host
@@ -109,7 +124,7 @@ pub fn write_entry(dir: &Path, e: &Entry, sid: &str, now: SystemTime) -> Option<
     };
     let entry = json!({
         "utc": format!("{year:04}-{month:02}-{day:02}T{hour:02}:{min:02}:{sec:02}Z"), "guard": e.guard, "event": e.event,
-        "rule": if e.rule.is_empty() { e.event } else { e.rule }, "session": session, "session_name": name, "cwd": field("cwd"),
+        "rule": rule_of(e), "session": session, "session_name": name, "cwd": field("cwd"),
         "tool": field("tool_name"), "transcript": field("transcript_path"), "detail": e.detail.chars().take(200).collect::<String>(),
         "command": command, "context": e.context.clone().unwrap_or(Value::Null),
     });
