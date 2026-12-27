@@ -10,6 +10,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
+source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 H="$HERE"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
@@ -73,14 +74,14 @@ agent t5 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>&1
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t5","tool_input":{},"tool_response":{"status":"async_launched","agentId":"ag5"}}))' "$C" | "$H/checks-hooks.sh" launched
 edit "about 10 by 8 feet" "about 10 by 8 ft"; rc=$?
 [ "$rc" = 2 ] && ok "a new round freezes the page again" || no "not frozen" "rc=$rc"
-out="$( cd "$C" && "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the agent died silently" )"  # what `make check-closed` runs
+out="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the agent died silently" )"  # what `make check-closed` runs
 edit "about 10 by 8 feet" "about 10 by 8 ft"; rc=$?
 [ "$rc" = 2 ] && seen out -q "0 silent dispatch(es)" && ok "make check-closed leaves a LIVE check alone (only a silent one closes)" || no "check-closed closed a live check" "rc=$rc $out"
 # a check the session STOPPED itself (TaskStop) never returns: AGENT= closes it though it is not silent (374, arbiter hour 4)
-out="$( cd "$C" && "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the session stopped it" ag9 )"
+out="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the session stopped it" ag9 )"
 seen out -q "0 silent dispatch(es)" && ok "AGENT= closes only the agent it names" || no "AGENT= closed another agent's check" "$out"
-out="$( cd "$C" && "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the session stopped it" ag5 )"
-again="$( cd "$C" && "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "nothing left running now" )"
+out="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "the session stopped it" ag5 )"
+again="$( cd "$C" && under_make "$HERE/../../scripts/gates/l7r-gate.sh" checks-close q:0105 "nothing left running now" )"
 seen out -q "1 silent dispatch(es)" && ! seen again -q "still running" && ok "make check-closed AGENT= closes the check the session stopped: nothing is left running on its page" || no "the stopped check still counts as running" "$out / $again"
 # --- what the freeze leaves alone, and its log line
 # Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen.
@@ -95,7 +96,8 @@ grep -rq "frozen-while-checked" "$GUARD_LOG_ROOT" && ok "the refusal is recorded
 # FR-003(a) DECIDE FIRST: a task whose plan section has no verdict yet holds its checks
 mkdir -p "$C/specs/open/features/999-x"
 printf -- '- [ ] T01 the bath\n' > "$C/specs/open/features/999-x/tasks.md" && task_files "$C/specs/open/features/999-x"
-printf '# plan\n\n## T01 the bath\n\n- 10 x 8 ft\n' > "$C/specs/open/features/999-x/plan.md"
+printf '# plan\n' > "$C/specs/open/features/999-x/plan.md"
+printf '\n### T01 the bath\n\n- 10 x 8 ft\n' >> "$C/specs/open/features/999-x/tasks/F999.T01.md"  # a task's section stands in its own file
 printf 'owed-checks: record-format\nunit: record-format:0200 abc\n' > "$T/b/MANIFEST.md"
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"tool_name":"Agent","tool_use_id":"t9","tool_input":{"subagent_type":"record-format","prompt":"999 T01: Read "+sys.argv[2]}}))' "$C" "$T/b/MANIFEST.md" \
   | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?

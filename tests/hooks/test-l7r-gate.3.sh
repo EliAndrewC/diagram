@@ -5,6 +5,7 @@
 set -uo pipefail
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAMP="$HERE/../../scripts/gates/l7r-gate.sh"  # the Rust gate (a .py file's id its blob id since 449 T247 deleted codeid.py)
+. "$HERE/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
 TMP=$(mktemp -d); trap 'rm -rf "$TMP"' EXIT
 FAILED=0
 check() { # label expected-rc actual-rc
@@ -54,7 +55,7 @@ git init -q --bare -b main "$S/remote.git"; git clone -q "$S/remote.git" "$S/hom
 mkdir -p "$S/home/source-archive/ab/abc/20260101T000000Z"; printf 'Thatched roofs were renewed every twenty years.\n' > "$S/home/source-archive/ab/abc/20260101T000000Z/text.txt"
 git -C "$S/home/source-archive" -c user.name=t -c user.email=t@t commit -q --allow-empty -m seed; git -C "$S/home/source-archive" push -q origin HEAD:main
 ONE=$(servers)
-sem() { (cd "$S/repo" && L7R_SOURCES_HOME="$S/home" DIAGRAM_SECRETS="$S/no-secrets.ini" GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t "$STAMP" record "$@" 2>&1); }
+sem() { (cd "$S/repo" && L7R_SOURCES_HOME="$S/home" DIAGRAM_SECRETS="$S/no-secrets.ini" GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t under_make "$STAMP" record "$@" 2>&1); }
 OUT=$(sem semantic build); check "record semantic build: embedded, committed and pushed" 0 $?
 case $OUT in "semantic-index: ab - 1 passages, 1 embedded
 semantic-index: record-00 - 1 passages, 1 embedded

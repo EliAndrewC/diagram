@@ -8,6 +8,7 @@
 set -uo pipefail
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
+source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 HOOK="$HERE/review-round-hooks.sh"
 GUARD_LOG_ROOT=$(mktemp -d); export GUARD_LOG_DIR="$GUARD_LOG_ROOT"
@@ -317,14 +318,11 @@ printf -- '- [ ] T01 elsewhere\n' > "$SC/specs/open/features/387-z/tasks.md" && 
 printf '{"feature_directory": "specs/open/features/386-y"}' > "$SC/.tooling/feature.json"
 printf '{"feature": "386-y", "task": "T14"}' > "$SC/.git/active-task"
 SECTION="MODE 4: PLAN REVIEW of one task's section - feature 386-y, task T14 (a decision preflight, feature 375 FR-003a), on its bundle: read $T/plan-386-y-T14/MANIFEST.md and the files beside it, and nothing in the repository."
-# The tool records a verdict only under a make of its own tree. A builder's run of this suite is cut loose from the make that started
-# it, so the call has one of its own, in that tree, its goal given on the command line.
-RECORD="record-in-fixture: ; @cd '$SC' && '$GATE' plan record-task 386-y T14 '$T/verdict.json' --as spec-fidelity"
 sagent() { jq -nc '{"session_id":"t-rr-section","cwd":$ARGS.positional[1],"tool_name":"Agent","tool_input":{"subagent_type":"spec-fidelity","prompt":$ARGS.positional[0]}}' --args -- "$1" "$SC" | ( cd "$SC" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"; }
 blocked_verdict() { # what the reviewer records: the section's digest, a NOT LEGITIMATE narrowing ($1 its id)
   sha=$( cd "$SC" && "$GATE" plan section-sha 386-y T14 | tr -d '[:space:]' )
   jq -nc --arg sha "$sha" --arg id "$1" '{"section_sha256": $sha, "decisions": [{"id": $id, "summary": "the toe left unmeasured", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "w"}]}' > "$T/verdict.json"
-  make -s -C "$HERE/../.." --eval="$RECORD" record-in-fixture >/dev/null 2>"$T/rec-err" || no "the plan tool refused the verdict" "$(head -c 200 "$T/rec-err")"
+  ( cd "$SC" && under_make "$GATE" plan record-task 386-y T14 "$T/verdict.json" --as spec-fidelity ) >/dev/null 2>"$T/rec-err" || no "the plan tool refused the verdict" "$(head -c 200 "$T/rec-err")"
 }
 sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "round 1 is dispatched" || no "round 1 was held" "(rc=$(rc))"
 blocked_verdict D1

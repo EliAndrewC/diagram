@@ -6,6 +6,7 @@ set -u
 unset L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY  # a builder exports its own feature, which would stand over the fixture's (7 cases red, S1176)
 source "$(dirname "${BASH_SOURCE[0]}")/seen.sh"  # seen VAR <grep args>: a run's text grepped from a here-string, never a pipe (451 T253)
 source "$(dirname "${BASH_SOURCE[0]}")/task-files.sh"  # task_files, task_done: a list's open tasks as files (S1950)
+source "$(dirname "${BASH_SOURCE[0]}")/under-make.sh"  # under_make: an operation that asks for make, run under one (S2159)
 # feature 449 T006: the guard is Rust now - the link `pair-hooks.sh` beside this suite runs `l7r-guard --only pair-hooks` through
 # the wrapper (tests/hooks/guard-shim.sh), and every case below replays against it unchanged
 HOOK="$(cd "$(dirname "$0")" && pwd)/pair-hooks.sh"
@@ -141,16 +142,17 @@ rm -f "$G/pairing-state.json"
 check "a settlement-review alone is refused" '[ "$(rc_pretool "$REVIEW")" -eq 2 ]'
 # decide first judges a review on its own task, the mark's only where it names none (S1311)
 # Asserts CHECKS_DECIDE_THEN_FREEZE.decided_first.
-# through the real gate, as the guard asks it: T2's section carries no verdict, T1 has none and owes none
+# through the real gate, as the guard asks it: T1, the first open, has a section with no verdict, T2 has none and owes none
 cp "$CLONE/.tooling/feature.json" "$TMP/feature.json" 2>/dev/null
 mkdir -p "$CLONE/.tooling" "$CLONE/specs/open/features/449-x"
 printf '{"feature_directory": "specs/open/features/449-x"}\n' > "$CLONE/.tooling/feature.json"
-printf -- '- [ ] T2 two\n- [ ] T1 one\n' > "$CLONE/specs/open/features/449-x/tasks.md"
-printf '# plan\n\n## T2 two\n\n- a decision\n' > "$CLONE/specs/open/features/449-x/plan.md"
+printf -- '- [ ] T2 two\n- [ ] T1 one\n' > "$CLONE/specs/open/features/449-x/tasks.md"; task_files "$CLONE/specs/open/features/449-x"
+printf '# plan\n' > "$CLONE/specs/open/features/449-x/plan.md"
+printf '\n### T1 one\n\n- a decision\n' >> "$CLONE/specs/open/features/449-x/tasks/F449.T1.md"  # a task's section stands in its own file
 UNNAMED=$(run_pretool "$REVIEW")
-check "a review that names no task is held by the mark and told to name its task" 'grep -q "names no task it serves" <<< "$UNNAMED" && grep -q "449-x T2" <<< "$UNNAMED"'
-NAMED=$(run_pretool "$(stdin_for Agent '{"subagent_type":"settlement-review","description":"449 T1: review the map","prompt":"review the map"}')")
-check "...and one that names a decided task is not held by the mark's" '! grep -q "449-x T2" <<< "$NAMED"'
+check "a review that names no task is held by the mark and told to name its task" 'grep -q "names no task it serves" <<< "$UNNAMED" && grep -q "449-x T1" <<< "$UNNAMED"'
+NAMED=$(run_pretool "$(stdin_for Agent '{"subagent_type":"settlement-review","description":"449 T2: review the map","prompt":"review the map"}')")
+check "...and one that names a decided task is not held by the mark's" '! grep -q "449-x T1" <<< "$NAMED"'
 rm -rf "$CLONE/specs" "$CLONE/.tooling/feature.json"; [ ! -f "$TMP/feature.json" ] || cp "$TMP/feature.json" "$CLONE/.tooling/feature.json"
 }
 
@@ -317,7 +319,7 @@ mkdir -p "$CLONE/specs/open/features/240-x"
 printf '{"m:canopy-clear":{"value":0,"unit":"px","command":"make x","taken":"2026-09-13","verifies":"F1","subject":"settlement-review--testmap","quantity":"board to crown edge","source":"tree_crowns"}}' > "$CLONE/specs/open/features/240-x/measurements.json"
 check "...and runs once a record verifies that finding" '[ "$(rc_pretool "$REVIEW")" -eq 0 ]'
 rm -rf "$CLONE/specs"
-( cd "$CLONE" && "$REAL_GATE" reviews prereq accept --clone "$CLONE" --map settlement-review--testmap --finding F1 --reason "left on purpose for the fixture" >/dev/null )
+( cd "$CLONE" && under_make "$REAL_GATE" reviews prereq accept --clone "$CLONE" --map settlement-review--testmap --finding F1 --reason "left on purpose for the fixture" >/dev/null )
 check "...or once the finding is ACCEPTED with a reason" '[ "$(rc_pretool "$REVIEW")" -eq 0 ]'
 
 # FR-004: a review of fixes needs the gate green, not merely running

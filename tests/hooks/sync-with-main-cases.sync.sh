@@ -365,7 +365,7 @@ echo "36. sync-in's take-tip over the clone's own tick and an uncommitted tasks.
 # the pulls' tasks driver (461 T240) settles for the tick
 D=$(topology archive)
 c="$D/main/.worktrees/c"
-split() { ( cd "$1" && scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
+split() { ( cd "$1" && under_make scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/461-x && printf '# plan\n' > specs/open/features/461-x/plan.md \
   && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T193 one-nine-three\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
   && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
@@ -608,7 +608,7 @@ echo "44. the edit hook's sync-in takes main through take-tip with its archive's
 D=$(topology hook-take)
 local c real glog; c="$D/main/.worktrees/c"; glog="$D/gate-calls"
 real=$(cd "$HERE/../.." && pwd)/scripts/gates/l7r-gate.sh
-split() { ( cd "$1" && scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
+split() { ( cd "$1" && under_make scripts/gates/l7r-gate.sh plan split 461 >/dev/null ); }
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p specs/open/features/461-x && printf '# plan\n' > specs/open/features/461-x/plan.md \
   && printf -- '- [ ] T92 ninety-two\n- [ ] T300 three hundred\n- [ ] T240 two-four-oh\n' > specs/open/features/461-x/tasks.md \
   && printf '# 461-x - ticked\n\n- [x] T1 one\n' > specs/open/features/461-x/tasks-done.md && split . && git add -A && git commit -qm archive \
@@ -792,7 +792,7 @@ gh=$(git -C "$D/github.git" rev-parse main)
 [ "$(git -C "$M" rev-parse refs/remotes/origin/main)" != "$gh" ] && yes_ || no_ "the fixture's origin/main already holds the push"
 git -C "$M" worktree add -q --detach "$l" origin/main
 ( cd "$l" && echo landed > note.md && git add -A && git commit -qm "landed" )
-OUT=$(cd "$l" && CI_ROUTE=DIRECT CI_MERGE=false CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" push 2>&1); check "the landing's push over it" 0 $?
+OUT=$(cd "$l" && CI_ROUTE=DIRECT CI_MERGE=false CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" done 2>&1); check "the landing's push over it" 0 $?
 git -C "$D/github.git" merge-base --is-ancestor "$gh" main && git -C "$D/github.git" cat-file -e main:note.md && yes_ || no_ "GitHub main does not hold both pushes: $OUT"
 for _ in $(seq 1 300); do [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && break; sleep 0.05; done
 follows "$M" && [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the landing did not leave the mirror at develop with main followed"

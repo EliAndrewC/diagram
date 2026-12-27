@@ -51,3 +51,17 @@ task_done() {
   mkdir -p "$dir/tasks/closed"
   sed '0,/^type: /s//verify: DONE.\n&/' "$dir/tasks/$file" > "$dir/tasks/closed/$file" && rm "$dir/tasks/$file"
 }
+
+# `task_files_only <feature dir>`: the short list as an open feature keeps its tasks now, each a file and no list left, which spec-lint
+# refuses there (S1536): the open tasks by `task_files`, each `- [x] T3 title` line a file in `tasks/closed/`, any other line dropped.
+task_files_only() {
+  local dir="${1%/}" name home id title
+  name="${dir##*/}"; home="F$((10#${name%%-*}))"
+  task_files "$dir"
+  rm -rf "$dir/tasks/closed"
+  while read -r _ _ id title; do
+    mkdir -p "$dir/tasks/closed"
+    printf -- '---\nid: %s.%s\ntitle: %s\nverify: DONE.\ntype: Check\n---\n\n' "$home" "$id" "$title" > "$dir/tasks/closed/$home.$id.md"
+  done < <(grep '^- \[x\] T[0-9]' "$dir/tasks.md")
+  rm "$dir/tasks.md"
+}

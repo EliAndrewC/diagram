@@ -171,3 +171,13 @@
   a refused subcommand found needed for correct work that no make target does.
 - **Measurements**: in the transcripts of the 7 days to 2026-12-26, about 26 `cargo metadata`, 21 `cargo --version` or `-V` and 5
   `cargo tree` where a command can start (method: the Bash calls' text searched, quoted text and heredocs left in, so a rough count).
+
+## The suites run an operation under a make of their own (2026-12-27, S2159)
+
+- **Weighed**: a first attempt at a trouble the entry of S1324 brought: a suite is cut loose from the make that started it, so an
+  operation called on its fixture was refused, and six suites were red. A make for the call, against a way round the refusal.
+- **Taken**: the first, `run_under_make` unchanged: `tests/hooks/under-make.sh` runs the call under a make in the gate's own tree, since
+  the operation asks for a make there and not in the fixture's repository.
+- **Rejected**: a value in the environment by which a suite says who it is, which any session can set (127 FR-003); a make in the scratch
+  repository, which the refusal takes for another project's; a make written into each suite, as review-round-hooks had (S2157).
+- **Reopens**: a suite found red on the refusal again.
