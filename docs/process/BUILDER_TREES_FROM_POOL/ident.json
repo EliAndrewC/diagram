@@ -117,10 +117,6 @@
       "why": "the overlap a handout says (451 T408, 470 T30), a notice of the handout's - no tree made or removed"
     },
     {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/held_filing/",
-      "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
-    },
-    {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/hooks_path.rs",
       "why": "the handout's own steps (base, sampler, holds, credentials), beside the making of a tree that made_by_pool holds"
     },
