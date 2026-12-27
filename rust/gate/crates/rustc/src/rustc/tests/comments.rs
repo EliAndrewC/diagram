@@ -143,10 +143,11 @@ fn a_deletion_compiles_nothing_in_a_light_tree_alone() {
     }
 }
 
-// Catches a move of research data, its bytes unchanged, read as code in a light tree (S1627, 2026-12-25).
+// Catches a move of research data, its bytes unchanged (S1627, 2026-12-25), or a page of the record rewritten (S154, 2026-12-25), read as
+// code in a light tree, and the reason asked for a file gone beside it counting that page.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing.
 #[test]
-fn a_move_of_research_data_compiles_nothing_in_a_light_tree() {
+fn the_research_record_moved_or_written_compiles_nothing_in_a_light_tree() {
     let dir = l7r_os::tempdir::TempDir::new("s1809-move");
     let root = dir.path().join("light1");
     let works = root.join("research/sources/010-works-cited");
@@ -159,9 +160,20 @@ fn a_move_of_research_data_compiles_nothing_in_a_light_tree() {
     let (got, why) = verdict(&root, "base");
     assert_eq!(got, "comments", "{why}");
     assert!(
-        why.contains("1 file(s) of research data are moved"),
+        why.contains("0 file(s) of the research record are written and 1 moved"),
         "{why}"
     );
     std::fs::write(works.join("a/1.html"), "<p>2</p>\n").unwrap();
+    let (got, why) = verdict(&root, "base");
+    assert_eq!(got, "comments", "{why}");
+    assert!(why.contains("1 file(s) are gone or only lose"), "{why}");
+    std::fs::write(works.join("1.html"), "<p>3</p>\n").unwrap();
+    let (got, why) = verdict(&root, "base");
+    assert_eq!(got, "comments", "{why}");
+    assert!(
+        why.contains("2 file(s) of the research record are written and 0 moved"),
+        "{why}"
+    );
+    std::fs::write(root.join("a.rs"), "fn a() {}\n").unwrap();
     assert_eq!(verdict(&root, "base").0, "code");
 }

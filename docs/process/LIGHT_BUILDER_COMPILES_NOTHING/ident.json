@@ -3,6 +3,7 @@
   "summary": "A light builder's tree compiles nothing, so it hands in documents, comments and deletions with a stated reason",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S1779", "rule": "code_turned_back", "figures": {"works": {"by_hand": "the session: light-back lines of builder-pool.log since the landing whose kept commit changes data files of the research record and documents alone; 3 of 57 before 2026-12-26 (S81, S1464, S154), above 0 is a miss"}, "unbroken": {"by_hand": "the session: changes of the record handed in from a light tree whose batch a red in a file of research/ or the glossary ejected, by l7r-lane/lane.jsonl; 0 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: hand-ins from a tree named light<N> whose commit writes or changes a data file of the research record; 0 on 2026-12-26, below 1 at the third look is a miss"}}},
     {
       "kind": "event",
       "case": "over 5 of the last 50 tasks handed a light tree turned back (10%, a GUESS; 19 of 502 on 2026-12-25), or code handed in from a light tree"

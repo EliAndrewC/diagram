@@ -20,7 +20,7 @@
 use std::path::Path;
 
 use l7r_base::escape::enough;
-use l7r_gate_comments::comment_form::only::comments_only;
+use l7r_gate_comments::comment_form::only::{comments_only, of_record};
 use l7r_gate_core::change_kind::{of, OPEN};
 use l7r_lane_facts::knobs::docs_apart_at;
 use l7r_queue::builder_queue::light;
@@ -48,7 +48,7 @@ fn light_file(path: &str) -> bool {
     let folder = Path::new(path).extension().is_none()
         && homes.iter().any(|d| path.starts_with(d))
         && !l7r_text::settings_dir::holds(path);
-    folder || comments_only(path, "one", "other")
+    folder || of_record(path) || comments_only(path, "one", "other")
 }
 
 // Does `text` name files, every one of them a document? A file is a word with a folder and an extension, a `:<line>` after it or not.

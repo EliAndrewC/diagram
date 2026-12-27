@@ -1,4 +1,4 @@
-// A light builder's hand-in takes documents, comments and deletions alone: its tree compiled nothing, so a change of code there was
+// A light builder's hand-in takes documents, comments and deletions alone, the research record a document too: its tree compiled nothing, so a change of code there was
 // checked by nobody. A deletion of code is taken where the commit's message says why it is safe and no code still names a file that is
 // gone (`l7r_gate_comments::comment_form::deletes`); promotion tests it, and a red there ejects it. This is asked of every hand-in from a tree named `light<N>`, a repair's and a close-out's too, by the rule `make
 // builder-checks` has for a comment-only delta (`l7r_gate_comments::comment_form::only`). Anything else is refused and turned back: the
@@ -22,7 +22,7 @@ use super::super::unfinished::{git, git_dir, lines};
 use super::{must, said, scratch_ref, FILES};
 
 // The refusal of `f`'s hand-in from a light tree, its work turned back or (a conversion's) left held; none where its tree is a Rust
-// builder's, it changes documents and comments alone or moves research data unchanged, it only deletes and says why that is safe, or (`bring`) nothing is handed in.
+// builder's, it changes documents and comments alone or writes the research record or moves its data unchanged, it only deletes and says why that is safe, or (`bring`) nothing is handed in.
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
 // PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back
 pub fn judged(f: &Found, bring: bool) -> Result<Option<Reply>, String> {

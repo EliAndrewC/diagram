@@ -11,7 +11,10 @@ const FIX: &str = "[kind: local/map] the gate refuses";
 const CODE: (&str, &str) = ("TASK_LANDS_CODE", "the gate's refusal");
 const NONE: (&str, &str) = ("TASK_LANDS_CODE", "None");
 const SHORT: (&str, &str) = ("TASK_DOCS_MINUTES", "9");
-const DOCUMENT: (&str, &str) = ("TASK_FILES", "docs/process/X, docs/a.md");
+const DOCUMENT: (&str, &str) = (
+    "TASK_FILES",
+    "docs/process/X, docs/a.md, research/questions/0001-a.html",
+);
 const MIXED: (&str, &str) = (
     "TASK_FILES",
     "docs/a.md rust/gate/a.rs docs/settings/knobs.json",

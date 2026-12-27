@@ -109,7 +109,7 @@ const COLLECTIONS: [(&str, bool); 4] = [
 ];
 
 // Is `path` a data file that is an entry of one of those folders? Moved from one place there to another with its text unchanged, it is no
-// change of code; its text changed, added or gone, it is still read as code ([`super::deletes::read`]).
+// change of code; gone, it is still a deletion ([`super::deletes::read`]).
 pub(super) fn filed(path: &str) -> bool {
     let named = l7r_text::map_data::named(path);
     let entry = |(dir, direct): &(&str, bool)| {
@@ -118,6 +118,15 @@ pub(super) fn filed(path: &str) -> bool {
         })
     };
     data(path) && COLLECTIONS.iter().any(entry)
+}
+
+// Is `path` a data file of the research record: a page, its notes and originals, a source, a glossary term, or a table or log that stands
+// with them? The record is documentation, so its text written or changed is a document's; a file of it that goes is a deletion, since
+// code opens some of the tables by name.
+// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back
+#[must_use]
+pub fn of_record(path: &str) -> bool {
+    data(path) && (path.starts_with("research/") || filed(path))
 }
 
 // Is `path` research data that names files without any code opening them by it: a file of those folders, or a log of past work, one

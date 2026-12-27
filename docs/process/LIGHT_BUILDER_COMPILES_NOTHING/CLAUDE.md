@@ -6,7 +6,8 @@ A light tree is a pool tree named `light<N>`, which has no build cache. Which ta
 - `nothing_compiles_there`: in a light tree cargo, rustc, each make target that builds, every compiling step of `l7r-gate rust` and
   a drawing program are refused. The project's own tools and a guard's suite run on develop's kept build. Instead: check with
   `make builder-checks` and `make doc-checks`.
-- `code_turned_back`: a hand-in from a light tree takes what is safe unbuilt: documents, files changed in their comments alone, a
+- `code_turned_back`: a hand-in from a light tree takes what is safe unbuilt: documents, the research record's pages, sources,
+  glossary terms and tables written or changed among them, files changed in their comments alone, a
   research data file moved with its text unchanged that no code still names by its old path, and a
   deletion of code, Rust too, whose message says why it is safe, `Deletion safe: <what goes> - <why it is safe>`. What the deletion leaves
   behind goes with it (a `mod` line, a `use` name, a call's argument, an array's length), but no code is added or rewritten, and none may

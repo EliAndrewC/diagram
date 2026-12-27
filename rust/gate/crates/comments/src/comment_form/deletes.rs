@@ -1,6 +1,7 @@
 // WHAT ONLY DELETES: whether a change of code takes something out and adds nothing, for a light builder's tree, which compiles nothing.
 // Its hand-in takes such a change where a reason it is safe is stated ([`reason`]) and no code still names a file that is gone
-// ([`Deletions::named`]); a move of research data, bytes unchanged, needs no reason ([`filed`]). Promotion then tests it, and a red there is ejected. `make builder-checks` reads a change by the same rule
+// ([`Deletions::named`]); a file of the research record written or changed ([`of_record`]), or moved with its bytes unchanged ([`filed`]),
+// needs no reason. Promotion then tests it, and a red there is ejected. `make builder-checks` reads a change by the same rule
 // (the rustc crate's `comments.rs`), so a tree it passes is not turned back.
 //
 // A file that stays is read by its words and marks, comments left out: those left must be old ones, in the old order. So a deletion may
@@ -11,7 +12,7 @@
 use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
-use super::only::{filed, hashed, uncommented};
+use super::only::{filed, hashed, of_record, uncommented};
 use super::strip;
 use l7r_gate_core::record::repo::cat_blobs;
 
@@ -120,6 +121,8 @@ pub struct Deletions {
     pub more: Vec<String>,
     // the new path of each file of research data that moved with its text unchanged ([`filed`])
     pub moved: Vec<String>,
+    // the files of the research record written or changed ([`of_record`])
+    pub record: Vec<String>,
     // is anything taken out, a file moved apart? Such a change states its reason.
     pub lost: bool,
     // each file gone that code still names, with the first file that names it; not asked where `more` holds a path, which settles it
@@ -127,8 +130,8 @@ pub struct Deletions {
 }
 
 impl Deletions {
-    // What a light tree's hand-in would turn the change back for, a phrase each; none where it only deletes and moves data, and no
-    // code names a file that is gone.
+    // What a light tree's hand-in would turn the change back for, a phrase each; none where it only deletes, moves data and
+    // writes the record, and no code names a file that is gone.
     #[must_use]
     pub fn stops(&self) -> Vec<String> {
         let named = self.named.iter();
@@ -162,12 +165,18 @@ pub fn read(root: &Path, from: &str, code: &[String]) -> Result<Deletions, Strin
         if let Some(n) = went.filter(|n| **n > 0 && old.is_empty() && filed(path)) {
             *n -= 1;
             out.moved.push((*path).clone());
+        } else if of_record(path)
+            && !old.contains(char::REPLACEMENT_CHARACTER)
+            && new.as_ref().is_ok_and(|new| !new.is_empty())
+        {
+            // one emptied is a deletion, as one gone is
+            out.record.push((*path).clone());
         } else if !(text(old) && new.is_ok_and(|new| cut(path, old, &new))) {
             out.more.push((*path).clone());
         }
     }
     // a move is two paths, the old and the new
-    out.lost = code.len() > 2 * out.moved.len() + out.more.len();
+    out.lost = code.len() > 2 * out.moved.len() + out.record.len() + out.more.len();
     if out.more.is_empty() {
         let gone: Vec<&str> = gone.iter().map(|(path, _)| path.as_str()).collect();
         out.named = named::named(root, &gone)?;

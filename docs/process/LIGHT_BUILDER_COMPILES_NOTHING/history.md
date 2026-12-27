@@ -116,3 +116,17 @@
   whole question, asked again of S1627's move: 118 and 128 s with the search mended alone, 21.8 and 4.8 s once the old texts were read by id
   (`cat_blobs` in `rust/gate/crates/core/src/record/repo.rs`).
 - **Reopens**: a crate compiles in an entry of the four folders, code opens one by its name, or a move taken so is ejected.
+
+## The research record is a document (2026-12-26, S1779)
+
+- **Weighed**: a further attempt after 500 T35, S1769 and S1809, not enough because the rule was too loose. A task that writes record pages
+  briefed to a Rust builder; the question pages alone taken; or every data file of the research record, what stands with a page included.
+- **Taken**: the last, in `code_turned_back`: a page, a source, a glossary term, a table or a log, written or changed, with no reason asked.
+  `make task-add FILES=` reads the same files as documents. The checks the record owes are asked there as in any tree.
+- **Rejected**: the Rust builder: the record is documentation by the GM's word, and no crate compiles a file of it in, so nothing is gained.
+- **Rejected**: the pages alone: S154's 34 files held the sources and the log of source attempts beside its pages.
+- **Rejected**: one gone or emptied taken so too: it is a deletion, its reason asked and the code searched for its name, since code opens
+  some tables by name and takes one that is gone for an empty one (S1809).
+- **Measurements**: of the 57 `light-back` lines of the pool's log on 2026-12-26, 3 are of tasks that changed record files and documents alone:
+  S81, S1464 and S154, all of 2026-12-25 (the files of each line's kept commit).
+- **Reopens**: a crate compiles in a file of `research/`, or a change of the record taken so is ejected.

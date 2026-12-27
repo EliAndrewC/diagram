@@ -231,10 +231,12 @@ fn research_data_moved_with_its_bytes_unchanged_is_neither_code_nor_a_deletion()
     let got = read(&root, &from, &code).unwrap();
     assert_eq!((got.moved.len(), got.lost), (20, false));
     assert!(got.stops().is_empty(), "{got:?}");
-    // a second copy of a moved file is one added
+    // a second copy of a moved file is one written
     put(&root, &format!("{CITED}/b/3.html"), "<p>3</p>\n");
     code.push(format!("{CITED}/b/3.html"));
-    assert_eq!(read(&root, &from, &code).unwrap().stops(), code[40..]);
+    let got = read(&root, &from, &code).unwrap();
+    assert_eq!((got.moved.len(), got.lost), (20, false));
+    assert_eq!((got.record.len(), got.stops().len()), (1, 0));
     // a file that goes beside the moves is a deletion, whose reason is asked
     code.pop();
     std::fs::remove_file(root.join(&code[1])).unwrap();
@@ -246,7 +248,7 @@ fn research_data_moved_with_its_bytes_unchanged_is_neither_code_nor_a_deletion()
     );
 }
 
-// Each beside a move that would pass: a byte changed, a place outside the research folders, and a script that names an old path, found
+// Each beside a move that would pass: a byte changed, so that the old file is one gone, a place outside the research folders, and a script that names an old path, found
 // though the search was made by the folder.
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
@@ -261,11 +263,65 @@ fn a_move_that_changes_a_file_leaves_the_folders_or_is_still_named_stops() {
     let said = read(&root, &from, &code).unwrap().stops();
     assert_eq!(said, [format!("{CITED}/7.html, which run.sh still names")]);
     put(&root, &code[1], "<p>other</p>\n");
-    assert_eq!(read(&root, &from, &code).unwrap().stops(), code[1..2]);
+    std::fs::remove_file(root.join("run.sh")).unwrap();
+    let got = read(&root, &from, &code).unwrap();
+    assert_eq!((got.moved.len(), got.lost), (19, true));
+    assert_eq!((&got.record[..], got.stops().len()), (&code[1..2], 0));
     let away = ["scripts/0.html".to_owned()];
     put(&root, &away[0], "<p>0</p>\n");
     let code = [&code[..1], &away].concat();
     assert_eq!(read(&root, &from, &code).unwrap().stops(), away);
+}
+
+// Catches a page of the record, or a table or log that stands with it, read as code when its words change (S154, 2026-12-25), and a table
+// emptied or gone, or a program among them, taken as one written.
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn the_research_record_written_or_changed_is_a_document() {
+    let root = repo("deletes-record");
+    let [page, table] = ["research/questions/0001-a.html", "research/contents.json"];
+    put(&root, page, "<p>a</p>\n");
+    put(&root, "run.sh", "cat research/contents.json\n");
+    commit(&root, table, "{}\n");
+    let from = git(&root, &["rev-parse", "HEAD"]);
+    put(&root, page, "<p>b</p>\n");
+    put(&root, table, "{\"a\": 1}\n");
+    let new = [
+        "research/questions/0002-b.html",
+        "research/questions/0002-b.notes.html",
+        "research/source-attempts.jsonl",
+        "map-data/interactive/assets/glossary/1-oban.json",
+    ];
+    for path in new {
+        put(&root, path, "new\n");
+    }
+    let code: Vec<String> = [page, table]
+        .iter()
+        .chain(&new)
+        .map(|p| (*p).to_owned())
+        .collect();
+    let got = read(&root, &from, &code).unwrap();
+    assert_eq!((&got.record, got.lost), (&code, false));
+    assert!(got.stops().is_empty(), "{got:?}");
+
+    put(&root, table, "");
+    let got = read(&root, &from, &code[1..2]).unwrap();
+    assert_eq!((got.record.len(), got.lost), (0, true));
+    std::fs::remove_file(root.join(table)).unwrap();
+    let said = read(&root, &from, &code[1..2]).unwrap().stops();
+    assert_eq!(said, [format!("{table}, which run.sh still names")]);
+
+    let not = [
+        "research/assets/a.js",
+        "map-data/interactive/assets/choices.json",
+    ];
+    let not = not.map(str::to_owned);
+    for path in &not {
+        put(&root, path, "new\n");
+    }
+    std::fs::write(root.join(page), [0xff_u8, 0xfe]).unwrap();
+    let code = [&not[..], &code[..1]].concat();
+    assert_eq!(read(&root, &from, &code).unwrap().stops(), code);
 }
 
 // Catches a search given a pattern for each of thousands of files, which took about 10 minutes, and one that loses a file at the root.

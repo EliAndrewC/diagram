@@ -34,6 +34,10 @@
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
+      "file": "rust/gate/crates/comments/src/comment_form/only.rs",
+      "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
       "citation": "// PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
@@ -120,6 +124,18 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S81"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S154"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S1464"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "S1513"
     },
     {
@@ -129,6 +145,10 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
       "name": "S1769"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
+      "name": "S1779"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/history.md",
@@ -217,6 +237,22 @@
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
       "name": "tests/hooks/test-builder-confine-hooks.sh"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "S81"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "S154"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "S1464"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
+      "name": "S1779"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",

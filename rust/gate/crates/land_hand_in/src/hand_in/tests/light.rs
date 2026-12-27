@@ -217,6 +217,22 @@ fn research_data_moved_unchanged_is_handed_in_from_a_light_tree() {
     assert_eq!(git(&root, &["show", &format!("{DONE}:{new}")]), "<p>1</p>");
 }
 
+// Catches record pages written in a light tree turned back as more than documents (S154, 2026-12-25).
+// Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
+#[test]
+fn record_pages_are_handed_in_from_a_light_tree() {
+    let (_dir, root, tree) = light("light-record", "[kind: docs/tooling] the figures written");
+    let [old, new] = ["0001-a", "0002-b"].map(|f| format!("research/questions/{f}.html"));
+    commit(&root, "a page", &[(&old, "<p>1</p>\n")]);
+    handed_out(&root, &tree);
+    put(&tree, &old, "<p>2</p>\n");
+    put(&tree, &new, "<p>3</p>\n");
+    landed(&saying(&tree, "the figures written"));
+    for (path, text) in [(&old, "<p>2</p>"), (&new, "<p>3</p>")] {
+        assert_eq!(git(&root, &["show", &format!("{DONE}:{path}")]), text);
+    }
+}
+
 // Asserts LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back.
 #[test]
 fn a_deletion_without_a_reason_or_still_named_is_turned_back() {
