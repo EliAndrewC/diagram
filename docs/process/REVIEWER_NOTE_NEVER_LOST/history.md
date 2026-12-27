@@ -157,3 +157,15 @@
   where a rule was made for it.
 - **Rejected**: the pointer in the decision's entry alone: two of the seven notes are met by a guide's words, with no rule.
 - **Reopens**: a pointer in one of these files found at a paragraph that does not answer its note.
+
+## The first wave of the coverage check, and what became of it (2026-12-27, 530 T20)
+
+- **Weighed**: a further attempt after 530 T14, 530 T16, 530 T17, not enough because other: each pointed at what answers a note, and nobody
+  had read the rest of its words against that. The first use of `coverage_judged_when_asked` on every note marked as addressed did: 136 notes in 17 bundles, 54 ruled `CAPTURED`,
+  82 `PARTIAL` and none `MISSED`. Each `PARTIAL` mended, or its mark put back to `partly` with what is left.
+- **Taken**: eight mended whole and nine in part, by a few words in a standing question, a card or a history or by a pointer; the 74 not
+  mended whole are marked `partly`. A mended note was
+  judged again by the builder that mended it, against its words, and its mark says so: the store holds no new ruling of the agent for it.
+  Five new pointers serve `pointer_names_the_note`.
+- **Rejected**: a task for each note left: what is real work is proposed by subject, and what is small or overtaken stays in its mark.
+- **Reopens**: a note mended here that a later wave rules `PARTIAL` on the words this one took as mended.

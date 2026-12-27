@@ -61,6 +61,7 @@ The lane's own tests, which run its real steps on a small made-up repository, ar
   put there.
 - **From**: RN-021, RN-026, RN-028, RN-064, RN-188. Answers RN-026. Answers RN-064. Answers RN-135. Answers RN-238. Answers RN-247.
 
+<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round -->
 ## 3. Can it wait forever on another rule, or on its own fix?
 
 - **SETTLED BY**: two short lists, what it waits for and what waits for it, with nothing on both; and one sentence on how a fix for this
@@ -127,14 +128,17 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 
 - **SETTLED BY**: for each check the change adds, moves or repeats, one sentence on what harm is done if the next stage finds the fault
   instead. "It is found later" is no harm; "it breaks other people's work" is. Then what is run again after a fix, and what in the
-  fix could have broken each.
+  fix could have broken each. A change to a stage is judged by the tasks an hour through the stage that the next task waits for, and
+  beside that stands what it spends elsewhere: builders, build places, tokens, and how far `main` falls behind.
 - **DEEPER WHEN**: the check is being moved earlier, or a run repeats something the fix could not have broken. Then count how often the
-  fault got past the later stage in the last month and what the check costs at each run. With no such count, it stays where it is.
+  fault got past the later stage in the last month and what the check costs at each run. With no such count, it stays where it is,
+  and the later stage is mended: its red names the change at fault and shows the line, and nothing is run again on a fault already known.
 - **What happened**: retesting everything built on one change took 12.6 minutes, and none of that night's seven failures was of the kind
   it looks for.
 - **It would have caught**: that retest, and the checks moved earlier again and again because a later stage had found something.
 - **From**: RN-036, RN-047, RN-048, RN-051, RN-065, RN-080, RN-090, RN-104, RN-105, RN-106, RN-113, RN-127, RN-157, RN-164, RN-167,
-  RN-174, RN-175, RN-210, RN-213; reversed: review-tier. Answers RN-127. Answers RN-213.
+  RN-174, RN-175, RN-210, RN-213; reversed: review-tier. Answers RN-036. Answers RN-127.
+  Answers RN-213.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
 

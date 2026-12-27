@@ -84,9 +84,9 @@ Count the minutes and tokens of filing, briefing, reviewing and closing. Every t
 
 - **SETTLED BY**: each point where the main session is woken or asked, and what it decides there that a script, a saved workflow or an
   agent could not. A point where it decides nothing is given to a program. The same goes for anything that works only if the session
-  remembers it. Where the work goes to an agent, three things weighed together: how much sooner the session is free for the GM, the tokens the
-  agent adds, and what it does worse for lacking what the session knows. A little more time or tokens is a good trade; many more tokens, or
-  worse work, is not.
+  remembers it: count the times it was forgotten or broken. Where the work goes to an agent, three things weighed together: how much
+  sooner the session is free for the GM, the tokens the agent adds, and what it does worse for lacking what the session knows. A little
+  more time or tokens is a good trade; many more tokens, or worse work, is not.
 - **DEEPER WHEN**: a point decides nothing and there is a reason to leave it with the session. Then write that reason down, and how
   many times a day it will happen.
 - **What happened**: the session made 1,237 calls in one night, most of them to answer routine notices. The GM's own messages waited
@@ -127,7 +127,8 @@ This is about task lists, briefs, reports and the files a builder is told to rea
 A rule may keep tasks apart, or a limit may say how many run at once.
 
 - **SETTLED BY**: what `make builder-next` passes over now, and why, with five of those read: would each really have clashed? For a
-  limit, the thing that runs out, a reading showing that it does, and whether the number was measured or is a guess.
+  limit, the thing that runs out, a reading showing that it does, and whether the number was measured or is a guess. A reading of memory
+  counts what is in use, without the page cache, which the kernel gives back when it is needed.
 - **DEEPER WHEN**: one of the five would not have clashed, trees stand free while tasks wait, or the number is a guess or older than the
   last change to what it limits. Then count over a day what the rule held back (`make pool-count` for the trees) against the clashes
   it prevented. A limit on builders is judged by tasks landed an hour, not by memory.
@@ -154,7 +155,8 @@ A rule may keep tasks apart, or a limit may say how many run at once.
 ## 9. Can it stand still, or happen twice, with nobody noticing?
 
 - **SETTLED BY**: each thing it waits for or can be refused by, with what starts it again and what tells someone if that never comes.
-  The name of a test for two of the same at once: two filings, or two builders for one task. For a rule that stops work, the
+  The name of a test for two of the same at once: two filings, or two builders for one task. For two different jobs side by side, what
+  both can write: files, the shared git directory, temporary directories, locks, the machine itself. For a rule that stops work, the
   result that stops it, and when the rule itself ends.
 - **DEEPER WHEN**: something it waits for can itself be waiting for this, or a wait has no end that a program sees. Then write out
   the ring, each rule with what it needs and what it holds, and say which one gives way. A state with no test gets one.

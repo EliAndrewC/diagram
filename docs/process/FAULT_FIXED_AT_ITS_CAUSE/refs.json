@@ -34,6 +34,10 @@
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->"
     },
     {
+      "file": "docs/process/question-lists/aim.md",
+      "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
+    },
+    {
       "file": "docs/process/question-lists/checks.md",
       "citation": "<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->"
     }
@@ -51,6 +55,7 @@
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/hand-edit-checklist.md",
+    "docs/process/question-lists/aim.md",
     "docs/process/question-lists/checks.md"
   ],
   "names": [
@@ -100,11 +105,19 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "527 T16"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "528 T25"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
       "name": "530 T10"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "name": "530 T20"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
@@ -113,6 +126,14 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": "docs/process/question-lists/aim.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
@@ -155,6 +176,10 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised"
+    },
+    {
+      "file": "docs/process/question-lists/aim.md",
+      "rule": "FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended"
     },
     {
       "file": "docs/process/question-lists/checks.md",

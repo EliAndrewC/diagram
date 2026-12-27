@@ -72,6 +72,7 @@ marked GUESS has not been measured.
 - **What happened**: a builder may read only so much of a file in one call, to save tokens. The bar then refused the very rules that every
   builder is told to read whole (S1506).
 - **It would have caught**: that refusal, had one builder's start been tried under the bar.
+- **From**: S1506. Answers RN-134.
 
 ## 6. Are the tokens gone, or spent somewhere else?
 

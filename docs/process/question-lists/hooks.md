@@ -93,7 +93,8 @@ A hook is the safety net, not the normal way the work gets done. A stop is neede
 alone can make.
 
 - **SETTLED BY**: how many times it stepped in last week and how often its way round was used (`make guard-log`), with five of the
-  firings read: what did each change? For a new hook, how often it would have fired over last week's work.
+  firings read: what did each change? Also how often it stopped the same thing more than once in one session. For a new hook, how often it
+  would have fired over last week's work.
 - **DEEPER WHEN**: it steps in more than ten times a day (GUESS), its way round is used for more than one firing in ten (GUESS),
   or one of the five asked for no decision. Then read 20 of them, or all if fewer.
 - **What happened**: 37 turns were forced in one morning, and about 14 of them needed no decision. The idle-builder hook later

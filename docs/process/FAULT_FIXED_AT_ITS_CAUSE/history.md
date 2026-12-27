@@ -76,3 +76,12 @@
 - **Taken**: question 3 of `docs/process/question-lists/aim.md`, for `limit_not_raised` and `load_kept_until_mended`; the plan review blocks
   an aim that hides a fault. What was turned down is in `QUESTIONS_ANSWERED_IN_PROPORTION`'s history.
 - **Reopens**: a task the GM says hides a fault though that question was answered.
+
+## A fix shown to hold under the load, not at rest (2026-12-27, 530 T20)
+
+- **Weighed**: a further attempt after 530 T10, 527 T16, not enough because the rule was too loose: both kept the load on and did not say what
+  shows that the mend holds. The case is in RN-255: a watchdog's fix, called done at 19 MB, did not hold.
+- **Taken**: `load_kept_until_mended` asks for a reading taken under the load that brought the fault out, and question 3 of
+  `docs/process/question-lists/aim.md` asks it of every planned task.
+- **Rejected**: question 9 of the list for a check alone: it is asked of tests, and the watchdog is none.
+- **Reopens**: a fix of a fault that load brought out, called done on a reading at rest, that did not hold.

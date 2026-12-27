@@ -67,6 +67,8 @@
 - **Taken**: at once, on the GM's words that 461 T232's line holds (`direct_route_unasked`). The coverage run stands open, not
   rejected: 477 T22 put an uncovered line on main and every batch after it went red, and 477 T32, which asked for the run, built none
   and left it to the GM (697ab83175's message), since it reverses what he accepted and adds minutes to each blocking hand-in.
+  Closed by the GM's words of 2026-12-05 (`F503/rulings-2026-12-07.md`, RN-097): a bypass that skips coverage is "perfectly okay", and he
+  does not agree that the direct route letting changes through without it is the real failure (read so on 2026-12-27, 530 T20).
   Answers RN-097 with `direct_route_unasked`.
 - **Rejected**: the wait - the change was holding up everything else.
 - **Reopens**: more than 20 of the last 200 changes to reach main take this route (10%, a GUESS).

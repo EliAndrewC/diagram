@@ -152,7 +152,7 @@
 - **Rejected**: every slow check: `closing-checks`, `static` and `hooks-test` are the landing tier's to run.
 - **Taken**: `last_output_answers`, for `builder-checks`, `crate-checks` and `rust-test`, few as those 2 were: over the week the same
   record counts 50 more reruns after a finished run, 19 read only through a pipe and 31 with the output in a log. The killed runs, the
-  larger cause, went to `CHECK_OUTLIVES_ITS_CALL`.
+  larger cause, went to `CHECK_OUTLIVES_ITS_CALL`. Answers RN-210 with `last_output_answers`.
 - **Reopens**: one wrong answer, or the escapes, each taken as a task of its own, past 20% of the last 500 landed tasks (a GUESS, and a
   bound from above, since a row names no task).
 

@@ -119,7 +119,9 @@ that can hold it (`CHECK_RUN_AT_LATEST_STAGE`). Being found earlier is not a rea
 - **SETTLED BY**: one line on what makes it run again, and one change that rightly does not. One line on what it holds while it runs, such as
   a build place, a lock or a builder's tree, and whether it is using it all that time.
 - **DEEPER WHEN**: it runs again after a change that could not alter its answer, or it holds something shared while it waits or does something
-  else. Then time a day's runs and count the ones that could not have come out differently. If it builds code, count the builds too.
+  else. Then time a day's runs and count the ones that could not have come out differently. If it builds code, count the builds too,
+  and time a new tree's first run against its second: where the first is much slower, say whether it could start from a copy of a cache
+  that another tree holds.
 - **What happened**: tests kept a build place for 133 minutes while building nothing. One task of about 1,200 lines ran the tests 19 times.
 - **It would have caught**: the build place. The 19 runs only if the count had been looked at.
 - **From**: RN-002, RN-015, RN-061, RN-065, RN-080, RN-084, RN-113, RN-123; reversed: cover-one-wide-slot; `CHECKS_RERUN_ONLY_WHAT_CHANGED`.
@@ -132,6 +134,8 @@ that can hold it (`CHECK_RUN_AT_LATEST_STAGE`). Being found earlier is not a rea
   when it gets slower, and by which count.
 - **DEEPER WHEN**: a limit has no measurement, or what it was measured under has changed; it goes red with nothing changed; or a run now takes
   half as long again as it did (GUESS). Then measure again: the same thing five times unchanged for a limit, or where the added time went.
+  For a limit also: what would happen at half of it and at double, how often it stops something and what each stop costs, and whether one
+  number fits every case or a usual one with named exceptions does.
 - **What happened**: an old limit sent work back over chance differences. A 20% allowance then let the time grow anyway. And one set of tests
   went from 9 to 487 seconds with nothing watching.
 - **It would have caught**: the old limit. The 487 seconds only if the comparison is made by a tool, since nobody looks by hand.
@@ -145,7 +149,8 @@ The real thing is a real copy of the project, a real program such as git, the cl
 - **SETTLED BY**: its time, and one line on what it starts or reads outside itself. If that is nothing, stop.
 - **DEEPER WHEN**: it starts a program, reads the clock, waits for a time or takes 100 ms or more. Then say what a test on plain values would
   miss. If nothing, rewrite it so (`TESTS_DECIDE_ON_VALUES`). If something, keep it, and run it several times on a busy machine (`make
-  under-load`). A test that failed by chance is always run so, before its fix and after.
+  under-load`), with no more copies than show the fault: it slows everyone else's work. A test that failed by chance is always run so,
+  before its fix and after.
 - **What happened**: 2,969 of 9,507 tests took 96% of the time, mostly by working with real copies of the project.
 - **It would have caught**: most of them, one at a time, as each was written.
 - **From**: RN-194, RN-195, RN-201; 462 T638. Answers RN-138. Answers RN-194.

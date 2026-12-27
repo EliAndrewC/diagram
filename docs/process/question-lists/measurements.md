@@ -156,12 +156,14 @@ counted, and is the number measured or a guess?
 ## 10. Is everything that was asked answered, and the rest written down?
 
 - **SETTLED BY**: each part of the request, with where its answer is. Anything not answered, with its own task. What was decided,
-  including what was turned down.
+  including what was turned down, with the deciding figure before and after. A setting is put back on that figure, or on a limit named
+  before the start, and on no other.
 - **DEEPER WHEN**: something was turned down. Then its record also says what would change our mind.
 - **What happened**: two tasks were marked done by measurements that had finished neither. Three ideas were measured and
   dropped, with no record until the GM asked.
 - **It would have caught**: all five.
 - **From**: 461 T83 and T148 (`docs/instructions/builder/measurement.md`); RN-136; the filing checklist's first and fourth items.
+  Answers RN-072.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
 

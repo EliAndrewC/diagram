@@ -122,7 +122,8 @@ another step, at another time, or under another name.
 
 - **SETTLED BY**: one line on what is now done less, later or not at all, and what would show if that mattered. For a result that is
   kept and used again: everything it depends on, and which of those would not be noticed if it changed. For work started early: how
-  often it would be thrown away. For a cheaper model or a shorter text: one past case that the old way got right, tried the new way.
+  often it would be thrown away; what it shares with the work it runs beside (a cache, a tree, a build place); and what it leaves broken
+  there if it is cut short. For a cheaper model or a shorter text: one past case that the old way got right, tried the new way.
 - **DEEPER WHEN**: a kept result depends on something that would not be noticed, or the early work would be thrown away more than one
   time in ten (GUESS). For the first, write a test in which that thing changes, or do not keep the result. For the second, set the
   minutes thrown away against those saved.
@@ -227,7 +228,7 @@ and the commands.
 
 # Tried on five past cases
 
-This was done on paper on 2026-12-25, from the records. All five are speed-ups that went wrong or fell short. Questions 4 and 8 were partly
+Done on paper on 2026-12-25, from the records of five speed-ups that went wrong or fell short. Questions 4 and 8 were partly
 written from the first, which proves little. The other four were chosen because no collected question names them.
 
 | Case | What went wrong | Caught by |
@@ -240,8 +241,8 @@ written from the first, which proves little. The other four were chosen because 
 
 What the trial shows:
 
-- **All five were caught, but that says less than it seems.** The line in question 7 about kept results was written with the last case
-  in mind. The questions as collected ask only whether the cost in quality is fair, and would probably have missed it.
+- **All five were caught, but that says less than it seems**: the line in question 7 about kept results was written with the last case
+  in mind.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long nine answers take. That needs real use.
 
 # What was left out, and where it went

@@ -60,8 +60,11 @@
   through what it mends. On 2026-12-01 a test that hung stopped promotion; its fix waited behind it and `main` stood still for about 2.5
   hours (`F503/rulings-2026-12-02.md`, RN-066, and the note).
 - **Taken**: `broken_gate_gone_round`. The `[blocking]` route was built already, with no card saying so. That the session may take the push
-  itself where that route is stopped too is read from the GM's question there, why it had not gone by the bypass the first time; it
-  narrows his earlier `named_expedite`. Answers RN-066 with `broken_gate_gone_round`.
+  itself where that route is stopped too is read from the GM's question there, why it had not gone by the bypass the first time. Nearer
+  grounds are his of 2026-11-30 (`F503/rulings-2026-11-30.md`, RN-057 and RN-058): "you should be able to escalate those fixes to bypass
+  the normal processes when necessary, right?", and why he had to remind the session of the bypass. `named_expedite`, which this
+  narrows, is no ruling of his: it is the session's reading of his words, told to him (put right by 530 T20).
+  Answers RN-066 with `broken_gate_gone_round`.
   Put right the same day by the coordinating session: the push itself waits for the GM's yes, as `named_expedite` has it. A question of theirs
   is not a leave, so whether the session may push unasked has been put to them; their answer settles this.
 - **Rejected**: his word asked each time: the wait he objected to would be longer by it.

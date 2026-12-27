@@ -242,6 +242,10 @@
       "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
     },
     {
+      "file": "docs/process/question-lists/rule-text.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.outside_practice_dated"
+    },
+    {
       "file": "docs/process/question-lists/speed-ups.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.declined_recorded"
     },

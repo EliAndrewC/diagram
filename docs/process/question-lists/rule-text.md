@@ -131,6 +131,8 @@ This is asked both ways: of the pages when a rule changes, and of the rule when 
 
 - **SETTLED BY**: the entry in the decision's `history.md`, or in the audit register: what was weighed, what was taken and why, what was
   turned down and why, and what would change our mind. "Nothing else was considered" is an answer, and the entry says so.
+  For a new way of working, also what others do about the same trouble: one search of the web, or the entry of an earlier one
+  (`DECISION_RECORDED_WHERE_MADE.outside_practice_dated`).
 - **DEEPER WHEN**: the entry tells what was done, such as a check that was run, and not what was chosen; or an idea was measured and
   dropped. Then write the choice, or give the dropped idea its own entry with its figure and date.
 - **What happened**: three ideas had been measured and dropped with no record until the GM asked. 54 findings in ten decisions were for
@@ -184,4 +186,5 @@ where they ask nearly the same thing. Of "how large may a feature grow, and who 
 first stands under Task handling.
 
 Of the 16 asked of every type, nine are here, in questions 1, 2, 5 and 7, because they have caught something in this kind of work. The
-others, such as "what do others already do?", are not repeated here, as in the list for hooks.
+others are not repeated here, as in the list for hooks. "What do others already do?" was one of them until 2026-12-27, when question 8
+took it in for a new way of working (530 T20, RN-012).

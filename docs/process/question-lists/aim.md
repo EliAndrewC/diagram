@@ -42,13 +42,15 @@ complaint: say which it is, name what shows it, and go on.
   background jobs or helpers finishing, then is that the rigfht number? Are we running too much stuff ourselves?'" About 40 of the 56
   that ended that evening were the coordinating session's own commands, work it should have handed out (S1783's file).
 
+<!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->
 ## 3. Does the change take the cause away, or leave it broken and hide it?
 
 Hiding is a message silenced or put off, a limit raised, a retry, a check that goes on unanswered, a wait added, load lowered so that the
 fault does not show.
 
 - **SETTLED BY**: the cause, with the line, log or measurement that shows it, and which part of the change takes it away. Where nothing is
-  broken, say so and name what the change adds or records.
+  broken, say so and name what the change adds or records. For a fault that load brought out, also the reading, under that load and not
+  at rest, that will show the fix holds.
 - **DEEPER WHEN**: the change does one of the things above, or no part of it reaches the cause. Then stop: this is no longer the task.
   Turn the task to the cause, its title too. Something that hides may stand beside the mend of the cause, never in its place, and the
   answer says what ends it.

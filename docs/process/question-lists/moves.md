@@ -102,7 +102,8 @@ A test, a check or a review that looks in the old place finds nothing there, and
 - **SETTLED BY**: for each part, one sentence on what it is about, and who needs it without the others. For code, also which parts must
   be built again when one changes, how often it changes, and what the split costs once, which a replay of the saving leaves out: tests
   moved away from the code they cover, more manifests, and dead builds in every tree's cache. The hourly sweep takes only the builds that a
-  `Cargo.lock` or `Cargo.toml` proves dead, so say whether this split leaves any other. For a page, which reader now opens fewer words.
+  `Cargo.lock` or `Cargo.toml` proves dead, so say whether this split leaves any other. Say too whether it puts generic code where two
+  crates meet, which can make every build of its users slower. For a page, which reader now opens fewer words.
 - **DEEPER WHEN**: most users need every part, or the line was drawn by size alone. Then list who uses what, from the imports or the
   links, and draw the line there. If no line separates them, do not split it for speed or for reading; where a size limit forces it,
   say so.
@@ -110,7 +111,7 @@ A test, a check or a review that looks in the old place finds nothing there, and
   lines", and nobody had looked at which part uses which. And crate splits left builds that nothing could use again and the
   sweep of the day did not know as dead: 105.8 GB by 2026-12-19, and 95.7 GB by 2026-12-22.
 - **It would have caught**: those two plans, which the GM's questions stopped, and the dead builds, both times.
-- **From**: RN-123, RN-202, RN-207. Answers RN-202. Answers RN-233.
+- **From**: RN-123, RN-202, RN-207. Answers RN-202. Answers RN-207. Answers RN-233.
 
 ## 7. Is anything lost that we would want back?
 
