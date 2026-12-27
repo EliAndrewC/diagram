@@ -78,3 +78,13 @@
 - **Rejected**: 4,096 MiB, which would have been short 35% of the time.
 - **Rejected**: the free memory as the landing's test workers read it, which counts the file cache as in use.
 - **Reopens**: the guard on memory kills the server again, more than once in a week (a GUESS).
+
+## A place is unlocked by name when it is let go (2026-12-26, S1609)
+
+- **Weighed**: a further attempt after 463 T104, 464 T22 and 477 T403, not enough because other: each had one taker wait until the lock
+  was free, and the lock still outlived its holder. A child another thread is starting has a copy of the lock's open file until its
+  exec, and the lock lasts as long as any copy. With children starting beside it, 290 of 3,000 places let go read as held at the next look.
+- **Taken**: `l7r_os::tool::Held`, which unlocks for every copy when it is dropped, for the places of `record_takes_turns` and the backup
+  push's lock. None of 3,000 then read as held.
+- **Rejected**: the test loosened to allow more looks: the wait on a place no one holds is real, a second at each look.
+- **Reopens**: a place no command holds is read as held.

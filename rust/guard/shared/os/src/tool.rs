@@ -504,6 +504,15 @@ pub fn flock_released(lock: &File) {
     let _ = taken("flock", lock, "--unlock");
 }
 
+// A lock [`flock_within`] gave, let go by [`flock_released`] when this is dropped, so that the next taker finds it free at once.
+pub struct Held(pub File);
+
+impl Drop for Held {
+    fn drop(&mut self) {
+        flock_released(&self.0);
+    }
+}
+
 // [`flock_within`] by `program`, so a test can name one that cannot be started.
 fn within_by(program: &str, path: &Path, timeout: f64) -> std::io::Result<Option<File>> {
     use std::os::unix::fs::OpenOptionsExt as _;
@@ -572,7 +581,8 @@ mod tests {
 
     use super::{
         ask, ask_gate, ask_gate_built, ask_gate_within, ask_git_private, ask_started, ask_within,
-        flock, flock_released, flock_within, gate_binary, stale, taken, within, within_by, UNBUILT,
+        flock, flock_released, flock_within, gate_binary, stale, taken, within, within_by, Held,
+        UNBUILT,
     };
 
     // Catches a program started for a look, for a free lock or for a lock let go: the one named here cannot be started, as under EAGAIN or
@@ -604,6 +614,18 @@ mod tests {
         flock_released(&held);
         flock_released(&other);
         assert!(taken(none, &other, "-x").unwrap());
+    }
+
+    // Catches a lock let go by its file's closing alone: a child being started has a copy of the open file, which would keep it.
+    #[test]
+    fn a_held_lock_dropped_is_free_though_a_copy_of_its_file_is_open() {
+        let dir = crate::tempdir::TempDir::new("tool-flock-held");
+        let lock = dir.path().join("lock");
+        let held = Held(flock_within(&lock, 0.0).unwrap().unwrap());
+        let _copy = held.0.try_clone().unwrap();
+        assert!(flock_within(&lock, 0.0).unwrap().is_none());
+        drop(held);
+        assert!(flock_within(&lock, 0.0).unwrap().is_some());
     }
 
     // A wait stands in one `flock` a second at a time, after a look that starts none, so that the lane's watch can see it. It

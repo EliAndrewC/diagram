@@ -712,11 +712,10 @@ fn the_record_and_glossary_rows_run_in_process() {
 static ASKED: std::sync::Mutex<Vec<String>> = std::sync::Mutex::new(Vec::new());
 static PLACE: std::sync::Mutex<Option<PathBuf>> = std::sync::Mutex::new(None);
 
-// Whether another call could take the test's place within `wait` seconds. A place let go reads held a moment longer, while a child
-// another test's thread forked holds its file, so the ask after a row waits; the ask inside a row does not.
-fn place_free(wait: f64) -> bool {
+// Whether another call could take the test's place now.
+fn place_free() -> bool {
     let at = PLACE.lock().unwrap().clone().unwrap();
-    l7r_os::tool::flock_within(&at, wait).unwrap().is_some()
+    l7r_os::tool::flock_within(&at, 0.0).unwrap().is_some()
 }
 
 // A row asked in process holds what the caller hands it for its command form, from before its check to its end, and a row run as a
@@ -728,7 +727,7 @@ fn a_row_in_process_holds_its_place_while_its_check_runs() {
         Tool::InProcess(|_| super::Reply {
             stdout: String::new(),
             stderr: String::new(),
-            code: i32::from(place_free(0.0)),
+            code: i32::from(place_free()),
         }),
         &["record", "check", "record"],
         "its check ran with no place held",
@@ -742,12 +741,14 @@ fn a_row_in_process_holds_its_place_while_its_check_runs() {
         hold: |words| {
             ASKED.lock().unwrap().push(words.join(" "));
             let at = PLACE.lock().unwrap().clone()?;
-            l7r_os::tool::flock_within(&at, 0.0).unwrap()
+            l7r_os::tool::flock_within(&at, 0.0)
+                .unwrap()
+                .map(l7r_os::tool::Held)
         },
         ..tools(&root, true)
     };
     let ran = run_checks(&tools, &[HEAVY, COMMAND], &root, &[]);
     assert_eq!((ran.code, ran.stderr.as_str()), (0, ""));
     assert_eq!(*ASKED.lock().unwrap(), ["record check record"]);
-    assert!(place_free(10.0));
+    assert!(place_free());
 }

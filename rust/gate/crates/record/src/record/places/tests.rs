@@ -97,6 +97,20 @@ fn a_call_past_the_count_waits_naming_the_holders_and_takes_the_place_let_go() {
     assert_eq!(mark, "three");
 }
 
+// Catches a place let go by its file's closing alone: a child another thread is starting has a copy of the open file until its exec,
+// and the next call then waits on a place no one holds.
+// Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
+#[test]
+fn a_place_let_go_is_free_at_once_though_a_copy_of_its_file_is_open() {
+    let tmp = TempDir::new("record-places-copy");
+    let (first, _) = said(0, None, |w| take(tmp.path(), 1, "one", w));
+    let first = first.unwrap();
+    let _copy = first.0.try_clone().unwrap();
+    drop(first);
+    let (next, lines) = said(0, Some(0), |w| take(tmp.path(), 1, "two", w));
+    assert!(next.is_some() && lines.is_empty(), "{lines:?}");
+}
+
 // Asserts MEMORY_BOUGHT_WITH_TIME.record_takes_turns.
 #[test]
 fn a_wait_past_the_longest_and_a_directory_that_cannot_be_made_run_with_no_place() {
@@ -136,13 +150,11 @@ fn a_heavy_command_alone_holds_a_place_and_only_where_the_wrapper_names_the_dire
     for &command in HEAVY {
         assert!(asked(command, &named).is_some(), "{command}");
     }
-    // in whichever place: a child another test starts holds a place let go until its exec
-    let marks: Vec<String> = std::fs::read_dir(tmp.path())
-        .unwrap()
-        .map(|e| std::fs::read_to_string(e.unwrap().path()).unwrap())
-        .collect();
+    // each let its place go, so the last took the first one again
+    let mark = std::fs::read_to_string(tmp.path().join("place-0")).unwrap();
     let last = "(arbiter bundle in /no/such/tree)";
-    assert!(marks.iter().any(|m| m.ends_with(last)), "{marks:?}");
+    assert!(mark.ends_with(last), "{mark}");
+    assert!(!tmp.path().join("place-1").exists());
     // a stamped check of another command, which may be a heavy one itself, holds none: that command takes its own
     for command in [
         "record search",

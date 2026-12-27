@@ -20,6 +20,8 @@ use std::io::{Read as _, Seek as _, Write as _};
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 
+use l7r_os::tool::Held;
+
 // The commands that hold a place, each as `l7r-gate` is given it: every one measured past about 150 MB, the bar of 511 T93 (a GUESS).
 // `record check` runs any command it is handed under its stamp, which may be a heavy one itself: only its own site build,
 // `record check record`, holds one, or that command would wait on the place its own caller holds. The arbiter's bundle asks the
@@ -65,15 +67,17 @@ const POLL: Duration = Duration::from_secs(1);
 const NOTICE: Duration = Duration::from_secs(60);
 
 // The first free place of `dir`, held and marked with `who`; else what the held ones say of their holders.
-fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<File, Vec<String>>> {
+fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<Held, Vec<String>>> {
     let mut holders = Vec::new();
     for i in 0..count {
         let at = dir.join(format!("place-{i}"));
-        if let Some(mut file) = l7r_os::tool::flock_within(&at, 0.0)? {
+        if let Some(file) = l7r_os::tool::flock_within(&at, 0.0)? {
+            let mut held = Held(file);
+            let file = &mut held.0;
             file.set_len(0)?;
             file.rewind()?;
             file.write_all(who.as_bytes())?;
-            return Ok(Ok(file));
+            return Ok(Ok(held));
         }
         let mut said = String::new();
         File::open(&at)?.read_to_string(&mut said)?;
@@ -83,13 +87,14 @@ fn look(dir: &Path, count: usize, who: &str) -> std::io::Result<Result<File, Vec
 }
 
 // PROCESS: MEMORY_BOUGHT_WITH_TIME.record_takes_turns
-// One of `dir`'s `count` places, held as `who` until the file is dropped; None where the call runs without one.
-pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<File> {
+// One of `dir`'s `count` places, held as `who` until it is dropped, and free then at once, whatever child another thread is
+// starting (it has a copy of the open file until its exec); None where the call runs without one.
+pub fn take(dir: &Path, count: usize, who: &str, wait: &Wait) -> Option<Held> {
     let began = Instant::now();
     let mut said: Option<Instant> = None;
     loop {
         let holders = match look(dir, count, who) {
-            Ok(Ok(file)) => return Some(file),
+            Ok(Ok(held)) => return Some(held),
             Ok(Err(holders)) => holders.join("; "),
             Err(e) => {
                 (wait.say)(&format!(
@@ -133,7 +138,7 @@ pub fn held(
     var: &dyn Fn(&str) -> String,
     cwd: &Path,
     (say, pause): (&dyn Fn(&str), &dyn Fn(Duration)),
-) -> Option<File> {
+) -> Option<Held> {
     let command = heavy(area, args)?;
     let dir = Some(PathBuf::from(var(DIR_VAR))).filter(|d| !d.as_os_str().is_empty())?;
     let who = format!(
@@ -162,7 +167,7 @@ fn env(key: &str) -> String {
 
 // [`held`] for this process: its own environment and directory, its waits said on stderr.
 #[must_use]
-pub fn held_here(area: &str, args: &[String]) -> Option<File> {
+pub fn held_here(area: &str, args: &[String]) -> Option<Held> {
     let cwd = std::env::current_dir().unwrap_or_default();
     held(area, args, &env, &cwd, (&said, &std::thread::sleep))
 }
@@ -170,7 +175,7 @@ pub fn held_here(area: &str, args: &[String]) -> Option<File> {
 // [`held_here`] for a row the push checks run in their own process, `words` its command form. A hand-in names its base in
 // `L7R_DELTA_BASE` and waits with no end; without one the call is a landing's, the lane held, and waits [`PUSH_MOST`].
 #[must_use]
-pub fn held_in_push(words: &[&str]) -> Option<File> {
+pub fn held_in_push(words: &[&str]) -> Option<Held> {
     let (area, args) = words.split_first()?;
     let args: Vec<String> = args.iter().map(|&a| a.to_owned()).collect();
     let cwd = std::env::current_dir().unwrap_or_default();
