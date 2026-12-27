@@ -98,7 +98,6 @@ fn each_step_after_a_hand_in_is_asked_where_the_lane_would_act() {
         *asked.borrow(),
         format!("on-hand-in {{\"args\":[\"--hand-in\",\"a\"],{done},\"serves\":true}}\ncheck-tier {{\"args\":[\"--hand-in\",\"a\"],{done},\"staged\":true}}\n")
     );
-    assert!(lane.serves_hand_ins(&Ok(l7r_text::builder_pool::Base::Origin)));
 }
 
 #[test]
@@ -119,7 +118,7 @@ fn a_step_unanswered_is_said_and_the_verb_s_reply_kept() {
 fn the_land_verbs_reach_the_land_crate_and_no_other() {
     let _none = l7r_gate_core::ci::fixtures::no_repo("program-verbs");
     let d = TempDir::new("program-land-verbs");
-    let (lane, asked) = lane(Some(LANE));
+    let (lane, _asked) = lane(Some(LANE));
     // the carry refused for its usage outside a repository, as `l7r_gate_land::cli` answers it
     let carry = words(&["--carry"]);
     let r = dispatch_with(&[words(&["land"]), carry.clone()].concat(), &lane, &d).unwrap();

@@ -1,7 +1,7 @@
 // THE COORDINATOR'S FILING ONTO `staging` AT ONCE. A task that `make task-add` leaves uncommitted in the coordinator's tree waits for a
 // later `make file-staged`, and until then no builder briefed off `staging` can find it.
 //
-// So at `hand-in-base` `staged` a filing kept in the coordinator's tree or a paperwork dispatch's (`task_add::coordinator::at_staged`)
+// So a filing kept in the coordinator's tree or a paperwork dispatch's (`task_add::coordinator::at_staged`)
 // commits what it wrote, and only that, on the tree's HEAD: a new task's own file, or the note put in an open one's, laid onto HEAD's
 // text by the tier review carry's [`super::own::commit`], so another writer's uncommitted edit of the same file stays in the tree. It
 // then files that HEAD onto `staging` by `land --file-staged` with `COMMITTED=1` (by ref, nothing else committed). The task's file holds

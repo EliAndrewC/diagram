@@ -36,7 +36,7 @@ fn a_carry_formats_and_writes_rows_for_nothing_already_done() {
                 std::fs::write(&log, format!("{pass}\n")).unwrap();
             }
         });
-        let said = handed(&t01, "staged", &clear);
+        let said = handed(&t01, &clear);
         landed(&said);
         has(&said.stdout, "1 time(s) after a lost swap");
         let count = std::fs::read_to_string(&ran).unwrap().lines().count();

@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_records::features::tasks;
 use l7r_records::procedure::close_out;
-use l7r_text::builder_pool::{self, Base, Tree};
+use l7r_text::builder_pool::{self, Tree};
 
 use super::super::super::tests::has;
 use super::super::run;
@@ -58,18 +58,19 @@ fn closes_out(tag: &str, more: &[String], home: &str) {
     put(&tree, "specs/open/features/449-x/arbiter.jsonl", "{\"trigger\": \"ask:x-y\", \"kind\": \"ask\", \"asked\": \"n\", \"ruling\": \"continue\", \"what\": \"n\"}\n");
     let hand_in = |(feature, task): (&str, &str), msg: &str| {
         let args = [task.to_owned(), feature.to_owned()];
-        run(&args, &tree, (msg, "", ""), &Ok(Base::Staged), &|a| {
-            super::pass(&fx.land, a)
-        })
+        run(&args, &tree, (msg, "", ""), &|a| super::pass(&fx.land, a))
     };
     let of = |feature: &str| tasks::all_text_at(&fx.root, "refs/heads/staging", feature);
     let all = || of("449") + &of("450");
     let msg = "449 T1: X_Y converted\n\nLeaves open: T1\n\nDecisions: none";
     // a first pass's refusal files it once, the rerun taking the task the tree holds
     let args = ["T1".to_owned(), "449".to_owned()];
-    let stop = run(&args, &tree, (msg, "", ""), &Ok(Base::Staged), &|_| {
-        vec!["a reason".to_owned()]
-    });
+    let stop = run(
+        &args,
+        &tree,
+        (msg, "", ""),
+        &|_| vec!["a reason".to_owned()],
+    );
     has(&stop.stderr, "refused by the first pass");
     super::landed(&hand_in(("449", "T1"), msg));
     let own = close_out::task_for(&of(home), "449", "T1").unwrap();

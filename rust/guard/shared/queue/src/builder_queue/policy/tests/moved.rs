@@ -92,35 +92,28 @@ fn every_reader_answers_alike_wherever_the_features_stand() {
     let late = "- [x] T1 a\n- [ ] T2 left behind\n- [ ] T3 filed late\n";
     tasks("469-done", late);
     committed(&clone, "a late filing");
-    for at in ["clone", "staged"] {
-        let set = format!("{{\"hand-in-base\": {{\"state\": \"{at}\"}}}}\n");
-        put(&clone.join("docs/settings/switches.json"), &set);
-        committed(&clone, "the tiers");
-        let was = git(&clone, &["rev-parse", "HEAD"]);
-        let today = answers(&clone);
-        for holds in [
-            "closed 469 T3",
-            "walked 462-efficiency-backlog",
-            "held Some(\"ask:set-down-470-x\")",
-        ] {
-            assert!(today.iter().any(|a| a == holds), "{holds}: {today:#?}");
-        }
-        assert!(!today.iter().any(|a| a == "closed 469 T2"), "{today:#?}");
-        assert!(today.iter().any(|a| a.contains("- [x] T01 archived")));
-        // staging moved, the clone's tree not there yet
-        moved(&clone, "469-done");
-        committed(&clone, "moved");
-        git(&clone, &["checkout", "-q", "--detach", &was]);
-        assert!(clone.join("specs/open/features/469-done").is_dir());
-        assert_eq!(answers(&clone), today, "{at}: staging alone");
-        let absent = super::super::run::staged_dir(&clone, "469").unwrap();
-        assert_eq!(absent, clone.join("specs/closed/features/469-done"));
-        git(&clone, &["checkout", "-q", "--detach", facts::STAGING]);
-        assert!(!clone.join("specs/open/features/469-done").exists());
-        assert_eq!(answers(&clone), today, "{at}: both");
-        git(&clone, &["checkout", "-q", "--detach", &was]);
-        git(&clone, &["update-ref", facts::STAGING, &was]);
+    let was = git(&clone, &["rev-parse", "HEAD"]);
+    let today = answers(&clone);
+    for holds in [
+        "closed 469 T3",
+        "walked 462-efficiency-backlog",
+        "held Some(\"ask:set-down-470-x\")",
+    ] {
+        assert!(today.iter().any(|a| a == holds), "{holds}: {today:#?}");
     }
+    assert!(!today.iter().any(|a| a == "closed 469 T2"), "{today:#?}");
+    assert!(today.iter().any(|a| a.contains("- [x] T01 archived")));
+    // staging moved, the clone's tree not there yet
+    moved(&clone, "469-done");
+    committed(&clone, "moved");
+    git(&clone, &["checkout", "-q", "--detach", &was]);
+    assert!(clone.join("specs/open/features/469-done").is_dir());
+    assert_eq!(answers(&clone), today, "staging alone");
+    let absent = super::super::run::staged_dir(&clone, "469").unwrap();
+    assert_eq!(absent, clone.join("specs/closed/features/469-done"));
+    git(&clone, &["checkout", "-q", "--detach", facts::STAGING]);
+    assert!(!clone.join("specs/open/features/469-done").exists());
+    assert_eq!(answers(&clone), today, "both");
 }
 
 // Catches a filing's commit looked for at one path: a line filed on `staging` in the open folder, its feature closed since.

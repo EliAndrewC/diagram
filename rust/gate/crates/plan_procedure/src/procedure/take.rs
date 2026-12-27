@@ -26,7 +26,7 @@ use l7r_text::builder_pool;
 
 use super::close::scope;
 
-// The branch a hand-in lands on (the knob `hand-in-base`'s `staged`).
+// The branch a hand-in lands on.
 const STAGING: &str = "refs/heads/staging";
 
 // `git -C root <args>`: whether it succeeded, and its output.

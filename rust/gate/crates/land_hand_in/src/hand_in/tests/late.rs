@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_plan::plan::folded::{FOLDED, LATE};
 
-use super::{clear, commit, filed, handed, handed_out, landed, pool, DONE};
+use super::{clear, commit, filed, handed, handed_at_head, handed_out, landed, pool, DONE};
 
 const AT: &str = "specs/open/features/9001-x/tasks/F9001.T01.md";
 
@@ -42,7 +42,7 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
     let lib = ("rust/lib.rs", "fn base() {}\n");
     commit(&root, "a later note", &[(AT, &unseen), lib]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     assert_eq!(said.code, 2, "{}", said.stderr);
     commit(
         &root,
@@ -51,7 +51,7 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_resume_whose_base_moved() {
     );
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    let resumed = handed(&tree, "clone", &clear);
+    let resumed = handed_at_head(&tree, &clear);
     landed(&resumed);
     assert!(
         resumed.stdout.contains("the base moved"),
@@ -86,7 +86,7 @@ fn a_late_note_the_base_held_keeps_its_mark_across_a_lost_swap_s_carry() {
             landed(&super::staged::second(&t02_));
         }
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     landed(&said);
     assert!(said.stdout.contains("after a lost swap"), "{}", said.stdout);
     assert!(
@@ -108,13 +108,13 @@ fn a_stop_with_no_held_file_resumes_from_its_scratch_commit() {
         &[(AT, &seen), ("rust/lib.rs", "fn base() {}\n")],
     );
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     assert_eq!(said.code, 2, "{}", said.stderr);
     let files = git(&tree, &["rev-parse", "--absolute-git-dir"]);
     std::fs::remove_file(std::path::Path::new(&files).join("l7r-hand-in/9001-T01.held")).unwrap();
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    landed(&handed(&tree, "clone", &clear));
+    landed(&handed_at_head(&tree, &clear));
     kept_open(&root, "a quote");
 }
 
@@ -130,7 +130,7 @@ fn a_late_note_in_a_task_s_own_file_is_unmarked_where_the_tree_held_it() {
     let unseen = format!("{seen}{FOLDED}a slip{LATE}t01 held T01]\n");
     commit(&root, "a later note", &[(own, &unseen)]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert!(said.stdout.contains("a quote"), "{}", said.stdout);
     let at = |rel: &str| {

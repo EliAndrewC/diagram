@@ -117,8 +117,8 @@ fn none_made(_: &[String]) -> Option<String> {
     None
 }
 
-// An outside carry is made of the fix-up's files among the ejected ones. One that cannot be made (here for want of the `staged`
-// setting) keeps the fix-up whole and says why, as any carry does. One whose delta is nothing but those files is kept and owes no
+// An outside carry is made of the fix-up's files among the ejected ones. One that cannot be made (here for want of a
+// `staging`) keeps the fix-up whole and says why, as any carry does. One whose delta is nothing but those files is kept and owes no
 // carry. One that mends none of them is carried whole.
 #[test]
 fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
@@ -129,7 +129,7 @@ fn an_outside_carry_that_cannot_be_made_keeps_the_fix_up_and_says_why() {
         asked.set(m.to_vec());
         Some("de17a".to_owned())
     };
-    let tail = "is kept at refs/l7r/fixup-ended/lane-9, not carried: hand-in-base is not staged - carry it onto staging by hand, then make file-staged";
+    let tail = "is kept at refs/l7r/fixup-ended/lane-9, not carried: there is no staging - carry it onto staging by hand, then make file-staged";
     let kept = vec!["refs/l7r/fixup-ended/lane-9 c0ffee".to_owned()];
     let (said, refs) =
         recorded(|at| super::outside_carry_on(at.clone, at, &fix, "lane-9", &mend, made));
@@ -185,7 +185,7 @@ fn a_stopped_carry_that_cannot_be_filed_keeps_the_hand_words() {
     assert_eq!(entry.kind, l7r_queue::builder_queue::repairs::INTEGRATE);
 }
 
-// `make lane-end`'s words of an ended batch's fix-up: none where none was asked, and where no `staged` setting lets it be carried,
+// `make lane-end`'s words of an ended batch's fix-up: none where none was asked, and where no `staging` stands to carry it onto,
 // the commit kept and said.
 #[test]
 fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
@@ -196,7 +196,7 @@ fn an_ended_batch_s_fix_up_is_said_and_one_never_asked_is_not() {
     );
     let fix = fix();
     let (said, refs) = recorded(|at| super::carry(at.clone, at, &fix, "lane-13", "on a ruling"));
-    let kept = "is kept at refs/l7r/fixup-ended/lane-13, not carried: hand-in-base is not staged";
+    let kept = "is kept at refs/l7r/fixup-ended/lane-13, not carried: there is no staging";
     assert!(said.contains(kept), "{said}");
     assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
 }
@@ -246,7 +246,7 @@ fn an_ended_batch_s_fix_up_goes_by_what_landed_and_what_was_ejected() {
     assert_eq!(reads.get(), 1);
 }
 
-// Each road's words, where no `staged` setting lets the fix-up be carried: kept, never said carried - a mend main lacks kept whole.
+// Each road's words, where no `staging` stands to carry the fix-up onto: kept, never said carried - a mend main lacks kept whole.
 #[test]
 fn each_road_s_words_name_the_fix_up_and_where_it_is_kept() {
     let fix = fix();
@@ -257,7 +257,7 @@ fn each_road_s_words_name_the_fix_up_and_where_it_is_kept() {
     let head =
         said.starts_with("; its fix-up r34 (c0ffee) is kept at refs/l7r/fixup-ended/lane-13");
     assert!(head, "{said}");
-    assert!(said.contains("hand-in-base is not staged"), "{said}");
+    assert!(said.contains("there is no staging"), "{said}");
     assert_eq!(refs, ["refs/l7r/fixup-ended/lane-13 c0ffee"]);
     let (said, refs) = take(super::Road::Mend(vec!["x.txt".to_owned()]));
     let named = said.contains("kept at refs/l7r/fixup-ended/lane-13");

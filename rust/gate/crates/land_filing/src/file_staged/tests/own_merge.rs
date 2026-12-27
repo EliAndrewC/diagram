@@ -9,7 +9,7 @@ use l7r_queue::builder_queue::staging_start::DEVELOP;
 use super::super::super::branches::STAGING;
 use super::super::pages::file_pages;
 use super::pages::{commit_on, merged_on, pages_tree};
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 const C: &str = "docs/c.md";
 const SETTLED: &str = "the hand-in's line, and the page session's\n";
@@ -42,7 +42,7 @@ fn stops(w: &World, pages: &Path, [tip, head]: [&str; 2]) {
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_conflict_the_tree_s_own_merge_settled_files_though_staging_moved_since() {
-    let w = World::new("file-pages-own-merge", STAGED);
+    let w = World::new("file-pages-own-merge", UNSET);
     let (pages, merge) = settled(&w);
     let tip = w.hand_in(&[("rust/later.rs", "fn l() {}\n")]);
     let said = file_pages(&pages);
@@ -62,7 +62,7 @@ fn a_conflict_the_tree_s_own_merge_settled_files_though_staging_moved_since() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_conflict_with_what_staging_took_after_the_merge_still_stops() {
-    let w = World::new("file-pages-own-merge-conflict", STAGED);
+    let w = World::new("file-pages-own-merge-conflict", UNSET);
     let (pages, merge) = settled(&w);
     let tip = w.hand_in(&[(C, "a later hand-in's line\n")]);
     stops(&w, &pages, [&tip, &merge]);
@@ -72,7 +72,7 @@ fn a_conflict_with_what_staging_took_after_the_merge_still_stops() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_tree_that_never_merged_staging_stops_though_its_end_would_merge() {
-    let w = World::new("file-pages-no-merge", STAGED);
+    let w = World::new("file-pages-no-merge", UNSET);
     let pages = pages_tree(&w);
     commit_on(&pages, "HEAD", &[(C, "a page's line\n")], "a page's line");
     git(&pages, &["rm", "-q", C]);
@@ -86,7 +86,7 @@ fn a_tree_that_never_merged_staging_stops_though_its_end_would_merge() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_tree_holding_a_commit_of_develop_s_that_staging_lacks_stops() {
-    let w = World::new("file-pages-own-merge-develop", STAGED);
+    let w = World::new("file-pages-own-merge-develop", UNSET);
     let (pages, merge) = settled(&w);
     let theirs = commit_on(
         &w.tool,

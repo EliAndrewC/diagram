@@ -68,13 +68,12 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
     assert!(held_by(&asked, "refs/heads/nothing").is_empty());
     assert!(held_by(&[unknown], "refs/heads/develop").is_empty());
     assert!(held_by(&[], "refs/heads/develop").is_empty());
-    // spec_texts: the clone's files, then staging's at staged, each as spec_text reads it
+    // spec_texts: the clone's files, then staging's once there is one, each as spec_text reads it
     let dirs = vec![
         clone.join(b),
         clone.join(a),
         clone.join("specs/open/features/3-none"),
     ];
-    git(&clone, &["update-ref", "refs/heads/staging", &one]);
     put(&clone.join(a).join("spec.md"), "one, edited\n");
     let each = || -> Vec<String> { dirs.iter().map(|d| spec_text(d, "spec.md")).collect() };
     assert_eq!(
@@ -82,10 +81,7 @@ fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_d
         vec!["two\n", "one, edited\n", ""]
     );
     assert_eq!(spec_texts(&dirs, "spec.md"), each());
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
+    git(&clone, &["update-ref", "refs/heads/staging", &one]);
     assert_eq!(spec_texts(&dirs, "spec.md"), vec!["", "one\n", ""]);
     assert_eq!(spec_texts(&dirs, "spec.md"), each());
     assert!(spec_texts(&[], "spec.md").is_empty());
@@ -132,9 +128,8 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     l7r_os::testkit::tasks::put(&b, "- [ ] T2 two\n");
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
-    git(&clone, &["branch", "staging"]);
     l7r_os::testkit::tasks::put(&a, "- [ ] T1 one, in the clone\n");
-    // not staged: the clone's own files, preload reading nothing
+    // no `staging`: the clone's own files, preload reading nothing
     let reads = super::Reads::of(&clone, &clone.join(".git"));
     reads.preload(&[a.clone(), b.clone()]);
     assert_eq!(reads.spec(&a, "tasks.md"), spec_text(&a, "tasks.md"));
@@ -142,10 +137,7 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
         reads.spec(&a, "tasks.md"),
         "- [ ] T1 [touches: none] one, in the clone\n"
     );
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
+    git(&clone, &["branch", "staging"]);
     let reads = super::Reads::of(&clone, &clone.join(".git"));
     reads.preload(&[
         a.clone(),
@@ -206,10 +198,6 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["branch", "staging"]);
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
     let dirs = [a.clone(), b.clone(), c.clone()];
     let want: Vec<String> = dirs.iter().map(|d| super::done_text(d)).collect();
     assert!(want[1].contains("T7") && want[1].contains("T8"), "{want:?}");
@@ -218,9 +206,10 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     let before = asked();
     reads.preload(&dirs);
     let preloaded = asked();
-    // the lists and the plans, the archives, and one listing of every feature's task files with one read of them (498 T07)
+    // the lists and the plans, the archives, and one listing of every feature's task files with one read of them (498 T07);
+    // and first whether there is a `staging`
     let calls = preloaded - before;
-    assert!((1..=4).contains(&calls), "{calls}");
+    assert!((1..=5).contains(&calls), "{calls}");
     let got: Vec<String> = dirs.iter().map(|d| reads.done(d)).collect();
     assert_eq!(got, want);
     // Reads::done started no git after the preload
@@ -256,10 +245,6 @@ fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {
     let both = [tasks, "- [ ] T1 [touches: none] plain\n"];
     for staged in [false, true] {
         if staged {
-            put(
-                &clone.join("docs/settings/switches.json"),
-                "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-            );
             // the clone's own files gone: `staging`'s are read
             for d in [&a, &b] {
                 std::fs::remove_dir_all(d.join("tasks")).unwrap();

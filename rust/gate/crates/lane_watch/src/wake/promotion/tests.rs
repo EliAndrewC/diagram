@@ -70,7 +70,7 @@ fn a_repair_no_builder_holds_past_its_bound_wakes_the_wait_once() {
         now: &now,
         sleep: &sleep,
         alive: &alive,
-        waiting: None,
+        waiting: &Vec::new,
         offer: None,
         drained: None,
         briefs: &Vec::new,

@@ -127,3 +127,14 @@
 - **Taken**: `starts_at_develop` with no setting; `make tiers-staged` and `make tiers-origin`, which set it with `hand-in-base`, go too.
   The setting's own reason, author and date stand in `docs/process/audits/start-base.md`.
 - **Reopens**: as the start itself does (2026-11-28, above); the way back is then built again.
+
+## No setting for where a hand-in goes (2026-12-27, S1776)
+
+- **Weighed**: a further attempt after 461 T134, 464 T05, 503 T104 and S1774, not enough because the first two kept `origin` as a value with no
+  time set for it to go, the third ran in a tree that compiles nothing, and S1774 took out the start's setting alone and left the refusal
+  of this one's `origin` in its place.
+- **Rejected**: the setting kept beside its refusal: a choice whose other values are refused or unused is no choice, and the code asked it at every
+  hand-in, handout, filing and Stop.
+- **Taken**: `starts_at_develop` with the hand-in onto `staging` a fact of the code. The setting's row stays in
+  `switches.json`, read by the shell launchers alone, and in `knobs.json` with `staged` its one value, until S2147 takes both.
+- **Reopens**: as the start itself does (2026-11-28, above).

@@ -506,7 +506,6 @@ fn a_repair_answered_by_a_ruling_s_commit_on_staging_closes_and_leaves_its_task_
     let hand = crate::hold::Hand {
         common: Some(w.common.clone()),
         cwd: w.tree.clone(),
-        serve: false,
         start: &|| unreachable!("no hold is lifted here"),
         wait_s: 0.0,
         say: &|_| {},

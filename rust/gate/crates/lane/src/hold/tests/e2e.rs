@@ -39,17 +39,17 @@ fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase
             code: 3,
         }
     };
-    // a hand-in queued under the hold: told that the lane serves no hand-ins, the release starts nothing; told that it does, it starts the
-    // runner, whose reply and exit are the release's
-    hand_in(root, &sha);
+    // nothing queued: the release starts nothing
     placed(&common);
-    let quiet = release(&common, false, &start);
+    let quiet = release(&common, &start);
     assert_eq!((quiet.code, calls.get()), (0, 0));
     assert!(quiet
         .stdout
         .ends_with("lane: no runner started: nothing waits for one\n"));
+    // a hand-in queued under the hold: the release starts the runner, whose reply and exit are its own
+    hand_in(root, &sha);
     placed(&common);
-    let served = release(&common, true, &start);
+    let served = release(&common, &start);
     assert_eq!(
         (served.code, served.stderr.as_str(), calls.get()),
         (3, "said\n", 1)
@@ -63,6 +63,6 @@ fn a_release_starts_the_runner_where_a_hand_in_or_an_open_batch_waits_from_phase
     std::fs::remove_file(common.join("builder-pool.log")).unwrap();
     waiting(&common);
     placed(&common);
-    assert_eq!(release(&common, true, &start).code, 3);
+    assert_eq!(release(&common, &start).code, 3);
     assert_eq!(calls.get(), 2);
 }

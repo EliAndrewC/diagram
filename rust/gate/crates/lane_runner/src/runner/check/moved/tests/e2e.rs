@@ -83,8 +83,8 @@ fn a_tier_runner_whose_lane_tree_s_tool_moved_goes_on_as_that_build_same_pid_loc
     let own = lines(&w.common);
     let events: Vec<&str> = own.iter().filter_map(|l| l["event"].as_str()).collect();
     // The old build ran no snapshot: there are its start, the build of the tool, and its stop naming the move.
-    assert_eq!(events, ["start", "rebuild", "rebuilt", "stop"]);
-    assert_eq!(own[3]["why"], json!(format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &head[..10])));
+    assert_eq!(events, ["start", "rebuilt", "stop"]);
+    assert_eq!(own[2]["why"], json!(format!("the lane's tree's tool moved under this runner (its build is of aaaaaaaaaa, the tree's tool now of {}): the runner goes on as the tree's, the same pid (461 T153)", &head[..10])));
     let stopped = stop(&w.common, true, 5.0);
     assert_eq!(
         stopped.stdout,

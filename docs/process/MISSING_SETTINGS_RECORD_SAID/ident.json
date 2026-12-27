@@ -44,10 +44,6 @@
     {
       "tests": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "why": "the hour, the hold and the step-back itself, not what a missing switch file means"
-    },
-    {
-      "tests": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
-      "why": "how the lane forms a batch once its settings record is read"
     }
   ]
 }

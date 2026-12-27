@@ -40,7 +40,6 @@
     "rust/gate/crates/ci/src/ci/switches/tests.rs",
     "rust/gate/crates/core/src/cohort.rs",
     "rust/gate/crates/core/src/cohort/tests.rs",
-    "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
     "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",
     "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
     "rust/guard/shared/base/src/settings.rs",
@@ -94,10 +93,6 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
       "name": "rust/gate/crates/core/src/cohort/tests.rs"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
-      "name": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/ident.json",
@@ -216,10 +211,6 @@
     {
       "file": "rust/gate/crates/core/src/cohort/tests.rs",
       "rule": "MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile"
-    },
-    {
-      "file": "rust/gate/crates/lane_snapshot/src/run/form/tests.rs",
-      "rule": "MISSING_SETTINGS_RECORD_SAID.never_read_as_unset"
     },
     {
       "file": "rust/gate/crates/review_owed/src/reviews/checkpoint.rs",

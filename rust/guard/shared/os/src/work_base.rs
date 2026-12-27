@@ -54,6 +54,14 @@ pub fn handed_in(dir: &Path) -> &'static str {
     }
 }
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
+// Whether `dir`'s repository has the tiers' branch `staging`, which hand-ins and filings land on. One without it (a scratch repository, a
+// plain checkout) reads its own files where a clone of the tiers reads `staging`'s.
+#[must_use]
+pub fn tiered(dir: &Path) -> bool {
+    stands(dir, STAGING)
+}
+
 // HEAD's merge base with [`of`]'s branch: where the work in `dir` began. Empty where there is none.
 #[must_use]
 pub fn merge_base(dir: &Path) -> String {

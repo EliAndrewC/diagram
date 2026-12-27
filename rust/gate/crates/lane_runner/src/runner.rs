@@ -214,14 +214,12 @@ fn unbuilt_why(by: Option<&str>) -> String {
 }
 
 // The program the runner runs: `scripts/gates/l7r-gate.sh` of the tree that starts the runners ([`launcher_tree`]: the
-// coordinator's at the `staged` base, else the lane's), where that script stands. It sees that the tool is built, the tree's own
-// `l7r-gate` or, at the `staged` base, develop's build of it ([`TOOLS`]), and `exec`s it, so the runner's command line is still
+// coordinator's), where that script stands. It sees that the tool is built, develop's build of it ([`TOOLS`]), and `exec`s it, so the runner's command line is still
 // `<binary> lane --work <common>`, which the stall watchdog looks for. The caller's own binary, `fallback`, would be a builder's
 // tree's, rebuilt or removed under the runner; it serves only where there is no such tree yet, or in a scratch repository.
 #[must_use]
 pub fn runner_exe(common: &Path, fallback: &Path) -> PathBuf {
-    launcher_tree(common)
-        .map(|t| t.join("scripts/gates/l7r-gate.sh"))
+    Some(launcher_tree(common).join("scripts/gates/l7r-gate.sh"))
         .filter(|p| p.is_file())
         .unwrap_or_else(|| fallback.to_path_buf())
 }
@@ -785,8 +783,8 @@ fn ended(
     }
 }
 
-// Every hand-in starts the lane's runner, where the lane serves hand-ins (`serves`, by `l7r_lane::lane_wake::serves_hand_ins`).
-// Where it does not, the coordinator lands by hand, and a runner that batched the same hand-ins would race it. A refused hand-in
+// Every hand-in starts the lane's runner, where it put work in the lane (`serves`): a tree only brought
+// onto `staging` did not. A refused hand-in
 // starts nothing. The start's lines come after the hand-in's, and its failure never changes the hand-in's exit. `land` is the
 // arguments of `l7r-gate land`; any verb but `--hand-in` passes through untouched.
 #[must_use]
@@ -810,8 +808,8 @@ pub fn on_hand_in(land: &[String], mut done: Reply, serves: bool, cwd: &Path, ex
 
 // Starts the correctness tier's runner after each verb that can put a commit on `staging`: a hand-in, a filing (`--file-staged`),
 // the page-session queue's filing (`--file-pages`) and a tick (`--tick`). A filing that started none would wait on `staging`, and
-// `make builder-next` would offer tasks that no tree cut from `develop` holds. `staged` says whether the clone's hand-in base is
-// `staged`, and only then is anything started. A hold does not keep it from starting, since this tier writes neither main nor the
+// `make builder-next` would offer tasks that no tree cut from `develop` holds. `staged` says whether the verb put one there,
+// and only then is anything started. A hold does not keep it from starting, since this tier writes neither main nor the
 // lane's tree. A verb that was refused starts nothing, and the start's failure never changes the verb's exit.
 #[must_use]
 pub fn on_hand_in_check_tier(

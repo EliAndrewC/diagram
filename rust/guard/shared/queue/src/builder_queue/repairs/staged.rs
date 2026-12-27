@@ -379,9 +379,6 @@ pub(super) fn empty_apply(common: &Path, r: &Repair) -> Option<String> {
     if r.why == "arbiter" && !asks_no_process(&r.units) {
         return None;
     }
-    if !super::super::memo::shared_knob_is(common, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
-        return None;
-    }
     let read = |args: &[&str]| {
         l7r_os::spawn::output(Command::new("git").arg("-C").arg(common).args(args))
             .ok()

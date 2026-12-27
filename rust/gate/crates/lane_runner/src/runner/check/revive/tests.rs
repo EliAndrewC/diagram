@@ -59,13 +59,12 @@ impl World {
         .unwrap();
     }
 
-    fn ask<'a>(&'a self, now: f64, staged: bool, start: &'a dyn Fn() -> Reply) -> Ask<'a> {
+    fn ask<'a>(&'a self, now: f64, start: &'a dyn Fn() -> Reply) -> Ask<'a> {
         Ask {
             common: &self.common,
             proc: &self.proc,
             cgroup: &self.cgroup,
             now,
-            staged,
             start,
         }
     }
@@ -136,13 +135,13 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     };
     let mut watch = Watch::default();
     // Seen for the first time: the grace runs.
-    assert_eq!(look(&w.ask(1000.0, true, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(1000.0, &start), &mut watch), None);
     assert_eq!(
-        look(&w.ask(1000.0 + GRACE_S - 1.0, true, &start), &mut watch),
+        look(&w.ask(1000.0 + GRACE_S - 1.0, &start), &mut watch),
         None
     );
     assert_eq!(calls.get(), 0);
-    let line = look(&w.ask(1000.0 + GRACE_S, true, &start), &mut watch).unwrap();
+    let line = look(&w.ask(1000.0 + GRACE_S, &start), &mut watch).unwrap();
     assert_eq!(calls.get(), 1);
     assert_eq!(line["outcome"], "restarted");
     assert_eq!(line["killed"], 41);
@@ -164,7 +163,7 @@ fn a_killed_tier_is_restarted_past_the_grace_under_the_line_and_says_so() {
     assert_eq!(w.restarts().len(), 1);
     assert_eq!(w.restarts()[0]["tier"], TIER);
     // It runs now, so nothing more is done.
-    assert_eq!(look(&w.ask(2000.0, true, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(2000.0, &start), &mut watch), None);
     assert_eq!(calls.get(), 1);
 }
 
@@ -182,18 +181,18 @@ fn past_the_line_the_restart_waits_said_once_and_goes_once_under() {
         said("", "")
     };
     let mut watch = Watch::default();
-    assert_eq!(look(&w.ask(0.0, true, &start), &mut watch), None);
-    let line = look(&w.ask(GRACE_S, true, &start), &mut watch).unwrap();
+    assert_eq!(look(&w.ask(0.0, &start), &mut watch), None);
+    let line = look(&w.ask(GRACE_S, &start), &mut watch).unwrap();
     assert_eq!(line["outcome"], "held");
     assert!(line["why"]
         .as_str()
         .unwrap()
         .contains("waits for memory under the handout's line (5.59 GiB in use"));
     // Said once for each kill.
-    assert_eq!(look(&w.ask(GRACE_S + 5.0, true, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(GRACE_S + 5.0, &start), &mut watch), None);
     assert_eq!(calls.get(), 0);
     w.uses(2_000_000_000);
-    let line = look(&w.ask(GRACE_S + 10.0, true, &start), &mut watch).unwrap();
+    let line = look(&w.ask(GRACE_S + 10.0, &start), &mut watch).unwrap();
     assert_eq!(line["outcome"], "restarted");
     assert_eq!(calls.get(), 1);
     assert_eq!(w.restarts().len(), 2);
@@ -211,8 +210,8 @@ fn a_failed_start_is_said_once_and_tried_again_after_the_grace() {
         said("", "lane: the build failed\n")
     };
     let mut watch = Watch::default();
-    assert_eq!(look(&w.ask(0.0, true, &start), &mut watch), None);
-    let line = look(&w.ask(GRACE_S, true, &start), &mut watch).unwrap();
+    assert_eq!(look(&w.ask(0.0, &start), &mut watch), None);
+    let line = look(&w.ask(GRACE_S, &start), &mut watch).unwrap();
     assert_eq!(line["outcome"], "failed");
     assert!(line.get("used").is_none());
     assert!(line["why"]
@@ -220,17 +219,17 @@ fn a_failed_start_is_said_once_and_tried_again_after_the_grace() {
         .unwrap()
         .ends_with("its restart failed (no memory reading): lane: the build failed"));
     // The grace runs again.
-    assert_eq!(look(&w.ask(GRACE_S + 5.0, true, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(GRACE_S + 5.0, &start), &mut watch), None);
     assert_eq!(calls.get(), 1);
     // It was tried and not said again.
-    assert_eq!(look(&w.ask(2.0 * GRACE_S, true, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(2.0 * GRACE_S, &start), &mut watch), None);
     assert_eq!(calls.get(), 2);
     assert_eq!(w.restarts().len(), 1);
 }
 
 // Asserts DEAD_RUNNER_RESTARTS_ITSELF.unsupervised_promotion_restarted.
 #[test]
-fn nothing_is_restarted_off_staged_while_held_or_after_a_stop() {
+fn nothing_is_restarted_while_held_or_after_a_stop() {
     let w = world("revive-none");
     w.uses(1_000_000_000);
     w.tier("start", 41);
@@ -240,19 +239,15 @@ fn nothing_is_restarted_off_staged_while_held_or_after_a_stop() {
         said("", "")
     };
     let mut watch = Watch::default();
-    for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
-        // Not at the `staged` base.
-        assert_eq!(look(&w.ask(now, false, &start), &mut watch), None);
-    }
     let lock = hold(&w.common);
     for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
         // The tier's lock is held.
-        assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
+        assert_eq!(look(&w.ask(now, &start), &mut watch), None);
     }
     drop(lock);
     w.tier("stop", 41);
     for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
-        assert_eq!(look(&w.ask(now, true, &start), &mut watch), None, "stopped");
+        assert_eq!(look(&w.ask(now, &start), &mut watch), None, "stopped");
     }
     assert_eq!(calls.get(), 0);
     assert!(w.restarts().is_empty());
@@ -269,11 +264,11 @@ fn a_new_kill_restarts_its_grace() {
     w.tier("start", 41);
     let start = || said("", "");
     let mut watch = Watch::default();
-    assert_eq!(look(&w.ask(0.0, true, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(0.0, &start), &mut watch), None);
     w.tier("start", 42);
     // Pid 42 is seen for the first time now.
-    assert_eq!(look(&w.ask(GRACE_S, true, &start), &mut watch), None);
-    let line = look(&w.ask(2.0 * GRACE_S, true, &start), &mut watch).unwrap();
+    assert_eq!(look(&w.ask(GRACE_S, &start), &mut watch), None);
+    let line = look(&w.ask(2.0 * GRACE_S, &start), &mut watch).unwrap();
     assert_eq!(line["killed"], 42);
 }
 
@@ -329,15 +324,12 @@ fn a_tier_stopped_on_an_error_is_restarted_past_its_wait_and_says_the_error() {
     assert_eq!(killed(&w.common), None);
     assert_eq!(errored(&w.common), Some((41, why.to_owned())));
     let mut watch = Watch::default();
-    assert_eq!(look(&w.ask(0.0, true, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(0.0, &start), &mut watch), None);
     // A kill's grace is shorter than the wait after an error.
-    assert_eq!(look(&w.ask(GRACE_S, true, &start), &mut watch), None);
-    assert_eq!(
-        look(&w.ask(ERROR_WAIT_S - 1.0, true, &start), &mut watch),
-        None
-    );
+    assert_eq!(look(&w.ask(GRACE_S, &start), &mut watch), None);
+    assert_eq!(look(&w.ask(ERROR_WAIT_S - 1.0, &start), &mut watch), None);
     assert_eq!(calls.get(), 0);
-    let line = look(&w.ask(ERROR_WAIT_S, true, &start), &mut watch).unwrap();
+    let line = look(&w.ask(ERROR_WAIT_S, &start), &mut watch).unwrap();
     assert_eq!(calls.get(), 1);
     assert_eq!(line["outcome"], "restarted");
     assert_eq!(line["errored"], 41);
@@ -365,14 +357,14 @@ fn a_death_a_live_tier_supervisor_watches_is_left_to_it() {
     let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap().unwrap();
     let mut watch = Watch::default();
     for now in [0.0, GRACE_S, 2.0 * GRACE_S] {
-        assert_eq!(look(&w.ask(now, true, &start), &mut watch), None);
+        assert_eq!(look(&w.ask(now, &start), &mut watch), None);
     }
     assert_eq!(calls.get(), 0);
     // Let go by `flock -u` and not by the drop alone: a child that another test's thread forked keeps a copy of the descriptor a
     // moment longer, and the supervisor would still read as live.
     assert!(l7r_os::tool::flock(&held, "-u"));
     drop(held);
-    assert_eq!(look(&w.ask(3.0 * GRACE_S, true, &start), &mut watch), None);
-    assert!(look(&w.ask(4.0 * GRACE_S, true, &start), &mut watch).is_some());
+    assert_eq!(look(&w.ask(3.0 * GRACE_S, &start), &mut watch), None);
+    assert!(look(&w.ask(4.0 * GRACE_S, &start), &mut watch).is_some());
     assert_eq!(calls.get(), 1);
 }

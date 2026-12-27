@@ -87,7 +87,7 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
 
 // THE BOXES A CLOSE LEFT BEHIND: for each of `features` (directory names under `specs/`), the task ids its `tasks.md` held, open
 // or ticked, at the newest commit that changed its spec's `**Status**:` line - the close - on the rev the ranking reads
-// ([`super::super::facts::STAGING`] at `hand-in-base` `staged`, else `HEAD`). A box held then is work the close left behind on
+// ([`super::super::facts::STAGING`] else `HEAD` in a repository with no `staging`). A box held then is work the close left behind on
 // purpose, not a finding filed after it, so [`passed`] does not name it. A feature no commit closes has no entry and each of its
 // open boxes is named, since no close dates it and hiding a box is the worse mistake. ONE `git log` over every feature's spec,
 // then a few git reads a feature (its tasks.md, its task files); asked only where an open box is left to name.
@@ -100,7 +100,7 @@ fn at_close(clone: &Path, features: &[&str]) -> HashMap<String, BTreeSet<String>
     if features.is_empty() {
         return HashMap::new();
     }
-    let staged = super::super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
+    let staged = l7r_os::work_base::tiered(clone);
     if !staged {
         return closes(clone, "HEAD", features);
     }

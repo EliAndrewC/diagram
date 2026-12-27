@@ -1,7 +1,6 @@
 // The command a stopped hand-in prints to run it again.
 
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
-use l7r_text::builder_pool::Base;
 
 use super::{onto_staging, Hand};
 
@@ -21,15 +20,10 @@ pub(super) fn rerun(hand: &Hand) -> String {
             hand.f.command()
         };
     };
-    let staged = hand.knob == Base::Staged;
     // the coordinator's tree by the layout resolver, never the common directory's parent, which can be the main checkout instead
-    let top = if staged {
-        l7r_text::layout::Layout::from_common(hand.f.common()).coordinator()
-    } else {
-        hand.tree.clone()
-    };
+    let top = l7r_text::layout::Layout::from_common(hand.f.common()).coordinator();
     let launcher = top.join("scripts/gates/l7r-gate.sh");
-    let mut script = hand.f.script_command(&launcher, staged);
+    let mut script = hand.f.script_command(&launcher, true);
     if hand.named.bring {
         script = script.replacen("&& ", &format!("&& {}=1 ", onto_staging::VAR), 1);
     }

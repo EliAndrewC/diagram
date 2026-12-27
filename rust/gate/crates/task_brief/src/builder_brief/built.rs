@@ -9,7 +9,7 @@
 // So a brief (no lane repair) reads each task's line for the two forms of evidence the tools can check, and where either stands it
 // is refused before a tree is taken, the withdrawal named: a `repair r<n>` some `done` line of the pool's log answers (its
 // `repair_of`) with a commit `staging`, `develop` or `origin/main` holds, that line not the task's own; and a `key <16 hex>` the
-// guard messages' record holds `PASS` (read where the task's line is: `staging`'s at `hand-in-base` `staged`). The evidence says
+// guard messages' record holds `PASS` (read where the task's line is: `staging`'s). The evidence says
 // the work may be built, not that it is - a line may name a repair to say what it broke - so `BUILT_OK="<why>"` briefs it anyway,
 // said on the brief's notes. The check sits at the brief, which `offered.rs` shares, and not in the queue's ranking, because a task
 // briefed by hand may be none the ranking sees: an id with a letter after its digits is no task to the queue's reader.

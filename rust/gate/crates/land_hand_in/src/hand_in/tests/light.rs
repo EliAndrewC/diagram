@@ -9,8 +9,8 @@ use l7r_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::{
-    clear, commit, files, handed, handed_out, holds, landed, nothing_done, pool, register, DONE,
-    SCRATCH,
+    clear, commit, files, handed_at_head, handed_out, holds, landed, nothing_done, pool, register,
+    DONE, SCRATCH,
 };
 
 const PAGE: &str = "docs/generated/make-targets.html";
@@ -57,7 +57,7 @@ fn documents_and_comments_are_handed_in_from_a_light_tree() {
     // a conversion's recorded measurement
     let row = "{\"date\": \"2026-11-28\", \"command\": \"x\"}\n";
     put(&tree, "docs/process/X/measurements.jsonl", row);
-    landed(&handed(&tree, "clone", &clear));
+    landed(&handed_at_head(&tree, &clear));
     assert!(holds(&root, DONE));
 }
 
@@ -74,7 +74,7 @@ fn the_stop_point_s_own_records_are_handed_in_from_a_light_tree() {
     ] {
         put(&tree, record, "{}\n");
     }
-    landed(&handed(&tree, "clone", &clear));
+    landed(&handed_at_head(&tree, &clear));
     assert!(holds(&root, DONE));
 }
 
@@ -84,7 +84,7 @@ fn code_from_a_light_tree_is_turned_back_with_its_work_kept() {
     let (_dir, root, tree) = light("light-back", "[kind: docs/tooling] a guide");
     put(&tree, "docs/guide.md", "a guide\n");
     put(&tree, "rust/a.rs", "// two\nfn b() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     assert_eq!(said.code, 2, "{}", said.stderr);
     has(&said.stderr, "hand-in: TURNED BACK - ");
     has(&said.stderr, "(rust/a.rs)");
@@ -110,7 +110,7 @@ fn a_conversion_with_code_is_refused_and_keeps_its_tree() {
         "[kind: docs/tooling] [procedure: process-decision-conversion] convert `X`",
     );
     put(&tree, "rust/a.rs", "// one\nfn b() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(&root, &said, 2, "A conversion is not turned back: take that change out, file it as a task of its own (make task-add F=9001 ");
     assert!(!holds(&root, KEPT));
     assert_eq!(git(&tree, &["status", "--porcelain"]), "M rust/a.rs");
@@ -123,14 +123,14 @@ fn a_resumed_hand_in_is_judged_once_its_conflict_is_resolved() {
     let (_dir, root, tree) = light("light-resume", "[kind: docs/tooling] a guide");
     commit(&root, "later", &[("rust/a.rs", "// base\nfn a() {}\n")]);
     put(&tree, "rust/a.rs", "// mine\nfn a() {}\n");
-    let stopped = handed(&tree, "clone", &clear);
+    let stopped = handed_at_head(&tree, &clear);
     assert_eq!(stopped.code, 2, "{}", stopped.stderr);
     has(&stopped.stderr, "STOPPED");
-    let again = handed(&tree, "clone", &clear);
+    let again = handed_at_head(&tree, &clear);
     has(&again.stderr, "STOPPED");
     put(&tree, "rust/a.rs", "// both\nfn c() {}\n");
     git(&tree, &["add", "rust/a.rs"]);
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     has(&said.stderr, "TURNED BACK");
     assert!(free(&root) && !holds(&root, SCRATCH) && !files(&tree).exists());
 }
@@ -147,7 +147,7 @@ fn a_commit_made_in_a_light_tree_is_judged_from_the_base_its_handout_recorded() 
     };
     builder_pool::set_started(&root.join(".git"), &tree, &started).unwrap();
     commit(&tree, "by hand", &[("rust/a.rs", "// one\nfn b() {}\n")]);
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     has(&said.stderr, "TURNED BACK");
     has(&said.stderr, "(rust/a.rs)");
     assert_eq!(git(&root, &["rev-parse", &format!("{KEPT}^")]), base);
@@ -156,7 +156,7 @@ fn a_commit_made_in_a_light_tree_is_judged_from_the_base_its_handout_recorded() 
 
 // The hand-in of `tree` by the message `msg`.
 fn saying(tree: &Path, msg: &str) -> l7r_gate_core::Reply {
-    super::handed_saying(tree, "clone", &clear, msg)
+    super::handed_at_head_saying(tree, &clear, msg)
 }
 
 const WHY: &str = "the work\n\nDeletion safe: rust/a.rs - git grep finds no mod line and no caller";
@@ -196,8 +196,8 @@ fn a_make_target_s_deletion_is_handed_in_with_its_page_regenerated() {
     assert!(page.contains("1 documented"), "{page}");
     let why = "the work\n\nDeletion safe: make old - git grep finds no caller";
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = builder_pool::hand_in_base(Some("clone"));
-    let said = super::super::run(&args, &tree, (why, "an unused target", ""), &base, &clear);
+    super::at_head(&tree);
+    let said = super::super::run(&args, &tree, (why, "an unused target", ""), &clear);
     landed(&said);
     assert!(holds(&root, DONE));
 }

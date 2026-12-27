@@ -10,7 +10,7 @@
 //
 // Then `staging` is moved to the commit by the swap (`branches::advance`, the one function that moves it).
 //
-// The base is the tree's HEAD, not what the knob `hand-in-base` or the registry's recorded start says, since the handout stood the
+// The base is the tree's HEAD, not what the registry's recorded start says, since the handout stood the
 // tree at `staging`'s tip. A HEAD that is not on `staging`'s chain is a commit made by hand and is refused, unless it is the tree's
 // own base as the lane made it; that work is first committed there and carried onto `staging`'s tip ([`based`]). The steps:
 //
@@ -147,7 +147,6 @@ pub fn handed(f: &Found) -> Result<Reply, String> {
             note: text.lines().next().unwrap_or_default(),
             message: &text,
             kind: &kind,
-            staged: true,
         };
         let mut whys: Vec<String> = decisions::refusal(&asked).into_iter().collect();
         // and which rule of a process decision the repair's own work changes; for a merge, what neither parent holds

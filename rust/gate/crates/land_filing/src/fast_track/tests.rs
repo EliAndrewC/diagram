@@ -1,7 +1,6 @@
 // The fast track's grounds - which filings hold files under `specs/` alone, each wait said, nothing said where nothing is new - and the correctness tier's move of
 // `develop` over a filing put there while it ran: merged and held by `staging`, a move by code still the caller's error.
 
-use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -32,11 +31,7 @@ pub(super) fn tiers(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf)
 fn tiers_in(
     (dir, root): (l7r_os::tempdir::TempDir, std::path::PathBuf),
 ) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
-    put(
-        &root,
-        "docs/settings/switches.json",
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
+    put(&root, "docs/settings/switches.json", "{}\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the switch"]);
     git(&root, &["checkout", "-q", "--detach"]);

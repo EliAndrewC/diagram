@@ -16,7 +16,7 @@ fn put(path: &Path, text: &str) {
 
 use crate::testkit::git;
 
-// A clone at `hand-in-base` `staged` whose `staging` holds an open feature, a done one and a draft, each with a tasks.md.
+// A clone whose `staging` holds an open feature, a done one and a draft, each with a tasks.md.
 fn clone(tmp: &TempDir) -> std::path::PathBuf {
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
@@ -32,10 +32,6 @@ fn clone(tmp: &TempDir) -> std::path::PathBuf {
         );
         l7r_os::testkit::tasks::put(&clone.join("specs/open/features").join(f), "- [ ] T1 one\n");
     }
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "one"]);
     git(&clone, &["branch", "staging"]);
@@ -78,21 +74,18 @@ fn a_moved_or_new_feature_is_read_again_and_the_rest_kept() {
     assert_eq!(read(&clone), (0, all));
 }
 
-// Not `staged`: every spec read from the clone's own files, and no index kept; a torn index reads as none and is
+// No `staging`: every spec read from the clone's own files, and no index kept; a torn index reads as none and is
 // written again whole.
 #[test]
 fn unstaged_reads_every_spec_and_a_torn_index_is_read_afresh() {
     let tmp = TempDir::new("task-index-unstaged");
     let clone = clone(&tmp);
     let index = clone.join(".git").join(super::FILE);
-    put(&clone.join("docs/settings/switches.json"), "{}\n");
+    git(&clone, &["update-ref", "-d", "refs/heads/staging"]);
     assert_eq!(read(&clone), (3, vec!["1-open".to_owned()]));
     assert_eq!(read(&clone), (3, vec!["1-open".to_owned()]));
     assert!(!index.exists());
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
+    git(&clone, &["branch", "staging"]);
     put(&index, "{torn");
     assert_eq!(read(&clone), (3, vec!["1-open".to_owned()]));
     assert_eq!(read(&clone), (0, vec!["1-open".to_owned()]));

@@ -10,12 +10,15 @@ use serde_json::json;
 use super::{hand_in, lines, local, pool_log, segment, BATCH_AT};
 use l7r_gate_core::ci::fixtures::put;
 
-// The clone's hand-ins taken onto `staging`: the hand-in base of the two stages, where the record is read in either layout (a
-// registry naming a coordinator's tree reads it there).
+// The two stages' branches as a clone of the tiers has them: `staging` made at its HEAD where it has none.
 pub(super) fn staged(root: &Path) {
-    let record = r#"{"hand-in-base": {"state": "staged"}}"#;
-    put(root, "docs/settings/switches.json", record);
-    put(root, "coordinator/docs/settings/switches.json", record);
+    if l7r_os::work_base::tiered(root) {
+        return;
+    }
+    let head = tip(root, "HEAD");
+    point(root, "refs/heads/staging", &head);
+    // and as the files git keeps, which the look for the branch reads
+    crate::asks::tests::openable(root);
 }
 
 // What `make lane` says of the hand-ins waiting, the tail of its first line about the hand-ins.

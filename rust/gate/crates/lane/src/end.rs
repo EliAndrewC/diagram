@@ -20,7 +20,7 @@
 // - while a runner lives, which would resume the batch under the line (exit 1);
 // - where the log has no such batch, or it is not open (exit 1).
 //
-// ITS FIX-UP IS NOT LOST WITH THE REF (`crate::fixup_carry`). One that arrived is carried onto `staging` where `hand-in-base` is `staged`;
+// ITS FIX-UP IS NOT LOST WITH THE REF (`crate::fixup_carry`). One that arrived is carried onto `staging`;
 // one that is not to be carried is kept at `refs/l7r/fixup-ended/<id>` and named in the `owed` line. One whose carry onto `staging` stopped
 // is filed as an integrate repair, and that filing answers its own entry moot and parks its done refs, so that no second entry is left for
 // the same commit.

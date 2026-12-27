@@ -5,7 +5,7 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::tests::{commit, files, handed_out, holds, nothing_done, pool, SCRATCH};
@@ -113,8 +113,7 @@ fn the_first_work_is_remembered_for_the_same_hold_alone() {
     // the hand-in that follows leaves nothing of it
     let args = ["T01".to_owned(), "9001".to_owned()];
     let words = ("9001 T01: the work", "");
-    let base = Ok(Base::Staged);
-    let said = run_named(&args, &tree, words, Named::default(), &base, &none);
+    let said = run_named(&args, &tree, words, Named::default(), &none);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert!(!kept.exists());
 }

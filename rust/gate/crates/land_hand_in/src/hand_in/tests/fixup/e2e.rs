@@ -8,14 +8,14 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
     on_git();
     let (_dir, root, tree, base) = awaiting("fixup-refused");
     // nothing to commit: the tree's own refusal
-    let empty = handed(&tree, "origin", &clear);
+    let empty = handed(&tree, &clear);
     assert_eq!(empty.code, 2);
     has(&empty.stderr, "refused - nothing to commit in ");
     put(&tree, REACH, "fn reach() {}\n");
     // a commit git refuses: nothing committed, nothing left staged
     let hook = root.join(".git/hooks/pre-commit");
     write_executable(&hook, "#!/bin/sh\necho no >&2\nexit 1\n");
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     refused(
         &root,
         &tree,
@@ -32,7 +32,7 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
         &hook,
         "#!/bin/sh\n[ \"$1\" = prepared ] || exit 0\nwhile read -r old new name; do case \"$name\" in refs/l7r/batch/*) exit 1 ;; esac; done\nexit 0\n",
     );
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     let why = format!(
         "hand-in: refused - nothing handed in: {AT} could not be moved from the batch's base "
     );
@@ -46,14 +46,14 @@ fn a_fix_up_s_hand_in_refuses_with_the_work_left_in_the_tree() {
         &[("rust/x/tests/hand.rs", "fn hand() {}\n")],
     );
     put(&tree, "rust/x/tests/more.rs", "fn more() {}\n");
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     let why = format!("a commit made by hand stands there. Put its work back uncommitted on the base (git -C {} reset -q --soft {base})", tree.display());
     refused(&root, &tree, &base, &said, 2, &why);
     // the batch's ref moved off its base: the entry is no longer open
     git(&tree, &["reset", "-q", "--soft", &base]);
     let other = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", AT, &other]);
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));
     has(
         &said.stderr,
@@ -78,7 +78,7 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
         "{\"event\": \"landed\", \"batch\": \"9001-1\", \"ended\": {\"why\": \"superseded\"}}\n";
     put(&root, ".git/l7r-lane/lane.jsonl", &format!("{text}{ended}"));
     git(&root, &["update-ref", "-d", AT]);
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stdout.as_str()), (2, ""));
     has(
         &said.stderr,
@@ -94,7 +94,7 @@ fn a_superseded_batch_s_fix_up_the_tree_cannot_commit_is_refused_the_tree_held()
     put(&tree, REACH, "fn reach() {}\n");
     let hook = root.join(".git/hooks/pre-commit");
     write_executable(&hook, "#!/bin/sh\nexit 1\n");
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     has(
         &said.stderr,
@@ -112,9 +112,9 @@ fn a_fix_up_is_handed_in_only_with_a_green_over_its_crates() {
     put(&tree, "scripts/gates/builder-green.sh", "#!/bin/sh\n");
     put(&tree, "rust/x/Cargo.toml", "[package]\n");
     put(&tree, "rust/x/src/lib.rs", "fn x() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed(&tree, &clear);
     refused(&root, &tree, &base, &said, 2, "CRATE=\"rust/x\"");
     super::super::super::confirmed::tests::green(&tree, &["--tests", "x"]);
-    let said = handed(&tree, "clone", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!(said.code, 0, "{}", said.stderr);
 }

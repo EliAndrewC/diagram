@@ -38,16 +38,14 @@ fn ten(edits: &[(usize, &str)]) -> String {
 // Runs git for the readers' and actors' calls at once: `staging` read and moved by the swap, the outside delta made in a scratch
 // index, the kept ref written, and the batch's end reading `origin/main` and `staging`.
 //
-// Under the `staged` setting the fix-up is carried onto `staging` whole, or but for the ejected change's files, the commit then
+// The fix-up is carried onto `staging` whole, or but for the ejected change's files, the commit then
 // kept for that change's repair. One that mends only those files is kept and owes no carry.
 #[test]
-fn under_the_staged_setting_a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
-    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
+fn a_fix_up_is_carried_whole_or_but_for_the_ejected_files() {
     let kept = "refs/l7r/fixup-ended/lane-13";
     let (dir, fix) = world("lane-end-staged");
     let p: &Path = dir.path();
     let common = p.join(".git");
-    put(p, "docs/settings/switches.json", staged);
     let lines = [
         serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
         serde_json::json!({"event": "fixed", "batch": "lane-13", "commit": fix.commit, "code": 0}),
@@ -130,8 +128,8 @@ fn a_fix_up_that_could_not_be_kept_is_said_with_the_command_that_keeps_it() {
 
 // Runs git because `diff-tree` reads the ejected change's files and the fix-up's own, and `merge-base` reads `staging`.
 //
-// A batch that landed nothing and ejected a change, its fix-up mending none of that change's files, with no `staged` setting: the
-// fix-up is kept whole and said so, and `staging` is left where it was. Once `staging` holds the fix-up, the batch ended on a
+// A batch that landed nothing and ejected a change, its fix-up mending none of that change's files, in a clone with no `staging`:
+// the fix-up is kept whole and said so. Once `staging` holds the fix-up, the batch ended on a
 // ruling owes no carry.
 #[test]
 fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_carried() {
@@ -140,6 +138,7 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     let p: &Path = dir.path();
     let common = p.join(".git");
     let base = git(p, &["rev-parse", STAGING]);
+    git(p, &["update-ref", "-d", STAGING]);
     let lines = [
         serde_json::json!({"event": "fixup", "batch": "lane-13", "repair": "r34", "n": 1}),
         serde_json::json!({"event": "eject", "batch": "lane-13", "change": base}),
@@ -149,10 +148,9 @@ fn an_outside_road_with_no_mend_keeps_the_fix_up_and_one_staging_holds_is_not_ca
     let said = super::super::keeping(p, |at| {
         super::super::taken(&common, at, &fix, ("lane-13", &lines), road, || false)
     });
-    let words = "is kept at refs/l7r/fixup-ended/lane-13, not carried: hand-in-base is not staged";
+    let words = "is kept at refs/l7r/fixup-ended/lane-13, not carried: there is no staging";
     assert!(said.contains(words), "{said}");
     assert_eq!(git(p, &["rev-parse", kept]), fix.commit);
-    assert_eq!(git(p, &["rev-parse", STAGING]), base);
 
     git(p, &["update-ref", STAGING, &fix.commit]);
     let said = super::super::carried(&common, &lines, "lane-13", "ask:lane-13");

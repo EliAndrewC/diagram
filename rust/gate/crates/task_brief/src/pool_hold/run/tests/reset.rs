@@ -114,11 +114,6 @@ fn a_task_filed_in_a_feature_only_staging_holds_is_taken() {
     git(&root, &["commit", "-qm", "9002 filed onto staging"]);
     git(&root, &["checkout", "-q", "main"]);
     assert!(!root.join("specs/open/features/9002-y").exists());
-    put(
-        &root,
-        "docs/settings/switches.json",
-        "{\"hand-in-base\": {\"state\": \"staged\"}}",
-    );
     let set = run(&root, &words("9002 T01", ""), "u");
     assert_eq!(set.code, 0, "{}{}", set.stdout, set.stderr);
     assert_eq!(pool_hold::run::read(&common).unwrap().tasks, ["9002 T01"]);

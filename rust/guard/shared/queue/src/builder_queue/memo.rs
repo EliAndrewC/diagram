@@ -73,24 +73,20 @@ pub fn reading(common: &Path) -> Rc<l7r_lane::lane_wake::Reading> {
     })
 }
 
-// Whether the knob `name` of `clone`'s switch record reads `word`; false where it cannot be read. Kept a ranking, since one ranking
-// asks for a knob many times, each a read of the record.
-pub fn knob_is(clone: &Path, name: &'static str, word: &str) -> bool {
-    let read = || l7r_lane_facts::knobs::value(clone, name).unwrap_or_default();
-    kept(name, clone, read) == word
-}
-
-// [`knob_is`] of the record the repository whose git common directory is `common` reads ([`l7r_lane_facts::knobs::clone_of`]).
+// Whether the knob `name` reads `word` in the switch record that the repository whose git common directory is `common` reads
+// ([`l7r_lane_facts::knobs::clone_of`]); false where it cannot be read. Kept a ranking, since one ranking asks for a knob many
+// times, each a read of the record.
 pub fn shared_knob_is(common: &Path, name: &'static str, word: &str) -> bool {
     let clone = kept("switch home", common, || {
         l7r_lane_facts::knobs::clone_of(common)
     });
-    knob_is(&clone, name, word)
+    let read = || l7r_lane_facts::knobs::value(&clone, name).unwrap_or_default();
+    kept(name, &clone, read) == word
 }
 
 #[cfg(test)]
 mod tests {
-    use super::{kept, knob_is, reading, shared_knob_is, Rc, Scope};
+    use super::{kept, reading, shared_knob_is, Rc, Scope};
     use std::path::Path;
 
     // A reading is kept while a scope stands - an inner scope keeping the outer's - and read afresh outside one.
@@ -171,26 +167,21 @@ mod tests {
         std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
         std::fs::create_dir_all(&common).unwrap();
         let set = |word: &str| {
-            let text = format!("{{\"hand-in-base\": {{\"state\": \"{word}\"}}}}");
+            let text = format!("{{\"review-tier\": {{\"state\": \"{word}\"}}}}");
             std::fs::write(clone.join(l7r_lane_facts::switches::FILE), text).unwrap();
         };
-        let name = l7r_lane_facts::knobs::HAND_IN_BASE;
-        let both = |word: &str| {
-            [
-                knob_is(&clone, name, word),
-                shared_knob_is(&common, name, word),
-            ]
-        };
-        set("staged");
-        assert_eq!(both("staged"), [true, true]);
+        let name = l7r_lane_facts::knobs::REVIEW_TIER;
+        let is = |word: &str| shared_knob_is(&common, name, word);
+        set("builder");
+        assert!(is("builder"));
         {
             let _ranking = Scope::begin();
-            assert_eq!(both("staged"), [true, true]);
-            set("origin");
-            assert_eq!(both("staged"), [true, true]);
+            assert!(is("builder"));
+            set("develop-to-main");
+            assert!(is("builder"));
         }
-        assert_eq!(both("staged"), [false, false]);
-        set("no such base");
-        assert_eq!(both("no such base"), [false, false]);
+        assert!(!is("builder"));
+        set("no such tier");
+        assert!(!is("no such tier"));
     }
 }

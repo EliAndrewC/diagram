@@ -6,11 +6,10 @@ use std::process::Command;
 
 use serde_json::json;
 
-use super::{holds, holds_at, serves_hand_ins};
+use super::holds;
 use l7r_lane_facts::runner::RUNNER_LOCK;
 use l7r_os::tempdir::TempDir;
 use l7r_os::tool::flock;
-use l7r_text::builder_pool::Base;
 use l7r_text::names::lane_dir;
 use l7r_text::names::LANE_LOG;
 
@@ -20,21 +19,9 @@ fn lane(common: &Path, lines: &[serde_json::Value]) {
     std::fs::write(lane_dir(common).join(LANE_LOG), text).unwrap();
 }
 
-// The record at `tree` says the hand-in base: the knob is the coordinator's tree's `docs/settings/switches.json`, never the
-// environment.
-fn knob(tree: &Path, base: &str) {
-    std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
-    let record = json!({"hand-in-base": {"state": base}});
-    std::fs::write(
-        tree.join(l7r_lane_facts::switches::FILE),
-        record.to_string(),
-    )
-    .unwrap();
-}
-
 // A checkout of the develop branch layout at `t`: its git common directory, whose registry names the coordinator's tree under
-// `.worktrees/` - the tree whose record says the hand-in base. Returns the common directory and that tree.
-fn checkout(t: &TempDir) -> (PathBuf, PathBuf) {
+// `.worktrees/`. Returns the common directory.
+fn checkout(t: &TempDir) -> PathBuf {
     let common = t.path().join(".git");
     let coordinator = t.path().join(".worktrees/coordinator");
     std::fs::create_dir_all(&common).unwrap();
@@ -45,7 +32,7 @@ fn checkout(t: &TempDir) -> (PathBuf, PathBuf) {
         since: String::new(),
     };
     l7r_text::builder_pool::write(&common, &[entry]).unwrap();
-    (common, coordinator)
+    common
 }
 
 // `git -C <repo> <args>`'s trimmed stdout, the repository held in memory (`testkit::git`).
@@ -80,7 +67,7 @@ fn done(commit: &str, detail: &str) -> String {
 #[test]
 fn an_open_batch_is_held_until_it_lands_or_stops_and_a_resumed_one_again() {
     let t = TempDir::new("lane-holds-batch");
-    let (common, _) = checkout(&t);
+    let common = checkout(&t);
     assert_eq!(holds(&common), None);
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
     lane(&common, std::slice::from_ref(&batch));
@@ -102,19 +89,14 @@ fn an_open_batch_is_held_until_it_lands_or_stops_and_a_resumed_one_again() {
 }
 
 #[test]
-fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
-    // the base `clone`, named, since an unset one serves hand-ins
+fn a_waiting_hand_in_is_held_until_the_lane_s_lines_say_it_ended() {
     let t = TempDir::new("lane-holds-hand-in");
     let shas = repo(&t, &["one", "two"]);
-    let (common, coordinator) = checkout(&t);
-    knob(&coordinator, "clone");
+    let common = checkout(&t);
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     lane(&common, &[json!({"event": "start"})]);
-    // no runner, the hand-in landed by hand - nothing held
-    assert_eq!(holds(&common), None);
-    let lock = std::fs::File::create(lane_dir(&common).join(RUNNER_LOCK)).unwrap();
-    assert!(flock(&lock, "-x"));
+    // no runner lives: held all the same, since one is owed
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds(&common), Some(want));
     // landed, or ejected, by the lane's own lines: nothing held
@@ -152,89 +134,45 @@ fn a_waiting_hand_in_is_held_only_while_the_runner_lives() {
     assert_eq!(holds(&common), Some(want));
     git(t.path(), &["update-ref", "-d", "refs/l7r/done/461-T12"]);
     assert_eq!(holds(&common), None);
-    assert!(flock(&lock, "-u"));
 }
 
-// On a base that serves hand-ins every hand-in starts the runner, so a waiting hand-in no runner serves - its start failed, perhaps
-// before the lane wrote any line - holds the stop, which keeps armed the wait that says the death; on `clone` it holds nothing.
+// Every hand-in starts the runner, so a waiting hand-in no runner serves - its start failed, perhaps
+// before the lane wrote any line - holds the stop, which keeps armed the wait that says the death.
 #[test]
-fn from_phase_2_s_base_a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() {
+fn a_waiting_hand_in_holds_with_no_runner_and_no_lane_log() {
     let t = TempDir::new("lane-holds-origin");
     let shas = repo(&t, &["one"]);
-    let (common, coordinator) = checkout(&t);
+    let common = checkout(&t);
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     // no hand-in on the pool's log yet: nothing held
-    assert_eq!(holds_at(&common, true), None);
+    assert_eq!(holds(&common), None);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
-    // no entry in the coordinator's record is origin, and the environment says nothing
-    l7r_text::env::set("HAND_IN_BASE", "clone");
     assert_eq!(holds(&common), Some(want.clone()));
-    for serves in ["origin", "staged"] {
-        knob(&coordinator, serves);
-        assert_eq!(holds(&common), Some(want.clone()));
-    }
-    l7r_text::env::set("HAND_IN_BASE", "origin");
-    for quiet in ["clone", "soon"] {
-        knob(&coordinator, quiet);
-        assert_eq!(holds(&common), None);
-    }
-    assert_eq!(holds_at(&common, true), Some(want.clone()));
-    assert_eq!(holds_at(&common, false), None);
     // with the lane's log, a runner that idled out: the same
     let idle = [
         json!({"event": "start"}),
         json!({"event": "stop", "why": "idle"}),
     ];
     lane(&common, &idle);
-    assert_eq!(holds_at(&common, true), Some(want));
-    assert_eq!(holds_at(&common, false), None);
-    // landed by the lane: nothing held on either base
+    assert_eq!(holds(&common), Some(want));
+    // landed by the lane: nothing held
     let landed = json!({"event": "landed", "batch": "461-1", "landed": [shas[0]]});
     lane(&common, &[landed]);
-    assert_eq!(holds_at(&common, true), None);
-}
-
-// The lane serves hand-ins at `origin` and at `staged`; `clone` and a refused value start nothing.
-#[test]
-fn the_lane_serves_hand_ins_at_origin_and_staged_alone() {
-    assert!(serves_hand_ins(&Ok(Base::Origin)));
-    assert!(serves_hand_ins(&Ok(Base::Staged)));
-    assert!(!serves_hand_ins(&Ok(Base::Clone)));
-    assert!(!serves_hand_ins(&Err("soon".to_owned())));
+    assert_eq!(holds(&common), None);
 }
 
 // A `knob` line is no batch's and no hand-in's: inside an open batch it changes nothing held.
 #[test]
 fn a_knob_line_on_the_lane_s_log_changes_nothing_held() {
     let t = TempDir::new("lane-holds-knob");
-    let (common, _) = checkout(&t);
+    let common = checkout(&t);
     let batch = json!({"event": "batch", "batch": "461-1", "changes": ["abcdef1"]});
-    let knob = json!({"event": "knob", "knob": "hand-in-base", "from": "origin", "to": "staged", "why": "w", "who": "E"});
+    let knob = json!({"event": "knob", "knob": "review-tier", "from": "builder", "to": "develop-to-main", "why": "w", "who": "E"});
     lane(&common, &[batch.clone(), knob.clone()]);
     assert_eq!(holds(&common).as_deref(), Some("batch 461-1 is open"));
     let landed = json!({"event": "landed", "batch": "461-1"});
     lane(&common, &[batch, landed, knob]);
-    assert_eq!(holds(&common), None);
-}
-
-// In the develop branch layout the hand-in base is the coordinator's tree's record (the registry's `coordinator` entry), not the
-// common directory's parent's: a hand-in no runner serves holds the stop where the coordinator's record serves hand-ins, whatever
-// the checkout's own record says.
-#[test]
-fn in_the_new_layout_the_base_is_the_coordinator_s_record() {
-    let t = TempDir::new("lane-holds-layout");
-    let shas = repo(&t, &["one"]);
-    let (common, coordinator) = checkout(&t);
-    git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
-    std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
-    // the checkout's own record says `clone`, the coordinator's serves hand-ins: the coordinator's is read
-    knob(t.path(), "clone");
-    knob(&coordinator, "staged");
-    let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
-    assert_eq!(holds(&common), Some(want));
-    knob(&coordinator, "clone");
-    knob(t.path(), "staged");
     assert_eq!(holds(&common), None);
 }
 
@@ -254,12 +192,12 @@ fn a_hand_in_origin_main_already_holds_holds_nothing() {
         &["update-ref", "refs/remotes/origin/main", &shas[0]],
     );
     let want = format!("hand-in 461 T13 ({}) waiting", &shas[1][..10]);
-    assert_eq!(holds_at(&common, true), Some(want));
+    assert_eq!(holds(&common), Some(want));
     git(
         t.path(),
         &["update-ref", "refs/remotes/origin/main", &shas[1]],
     );
-    assert_eq!(holds_at(&common, true), None);
+    assert_eq!(holds(&common), None);
 }
 
 // A hand-in kept on its handout's task branch waits as one under a done ref does - the branch read by `task_refs`, here a two-task
@@ -274,13 +212,13 @@ fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
         done(&shas[0], "461 T12,T14"),
     )
     .unwrap();
-    assert_eq!(holds_at(&common, true), None);
+    assert_eq!(holds(&common), None);
     git(
         t.path(),
         &["update-ref", "refs/heads/task/461-T12+T14", &shas[0]],
     );
     let want = format!("hand-in 461 T12,T14 ({}) waiting", &shas[0][..10]);
-    assert_eq!(holds_at(&common, true), Some(want));
+    assert_eq!(holds(&common), Some(want));
 }
 
 // Validation switched off, an open batch is parked - no hold - and a hand-in waits only until `develop` holds it, main not moving
@@ -290,7 +228,8 @@ fn a_hand_in_kept_on_a_task_branch_waits_as_one_under_a_done_ref() {
 fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     let t = TempDir::new("lane-holds-validation");
     let shas = repo(&t, &["one", "two"]);
-    let (common, coordinator) = checkout(&t);
+    let common = checkout(&t);
+    let coordinator = t.path().join(".worktrees/coordinator");
     git(
         t.path(),
         &["update-ref", "refs/remotes/origin/main", &shas[0]],
@@ -300,10 +239,7 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     std::fs::write(common.join("builder-pool.log"), done(&shas[1], "489 T1")).unwrap();
     let batch = json!({"event": "batch", "batch": "lane-569", "changes": ["abcdef1"]});
     lane(&common, &[json!({"event": "start"}), batch]);
-    assert_eq!(
-        holds_at(&common, true).as_deref(),
-        Some("batch lane-569 is open")
-    );
+    assert_eq!(holds(&common).as_deref(), Some("batch lane-569 is open"));
     std::fs::create_dir_all(coordinator.join("docs/settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
     std::fs::write(
@@ -312,7 +248,7 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     )
     .unwrap();
     // the batch parked holds nothing; the hand-in develop lacks still waits, the switch named
-    let held = holds_at(&common, true).unwrap();
+    let held = holds(&common).unwrap();
     let head = format!(
         "hand-in 489 T1 ({}) waiting to reach develop - validation is OFF by the switch (",
         &shas[1][..10]
@@ -321,37 +257,33 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     assert!(held.ends_with(", by E: the GM: main can wait)"), "{held}");
     // once develop holds it, nothing: origin/main behind it is no stall
     git(t.path(), &["update-ref", "refs/heads/develop", &shas[1]]);
-    assert_eq!(holds_at(&common, true), None);
+    assert_eq!(holds(&common), None);
 }
 
-// On the base `clone` a waiting hand-in holds the Stop while a supervisor restarts the runner - its lock
+// A waiting hand-in holds the Stop while a supervisor restarts the runner - its lock
 // (`l7r-lane/supervise-lane.lock`) held, the runner's free - as while the runner lives: the restart serves it within the grace.
 #[test]
 fn a_waiting_hand_in_is_held_while_the_supervisor_restarts_the_runner() {
     let t = TempDir::new("lane-holds-restart");
     let shas = repo(&t, &["one"]);
-    let (common, coordinator) = checkout(&t);
-    knob(&coordinator, "clone");
+    let common = checkout(&t);
     git(t.path(), &["update-ref", "refs/l7r/done/461-T12", &shas[0]]);
     std::fs::write(common.join("builder-pool.log"), done(&shas[0], "461 T12")).unwrap();
     lane(&common, &[json!({"event": "start"})]);
-    assert_eq!(holds(&common), None);
     let lock = std::fs::File::create(lane_dir(&common).join("supervise-lane.lock")).unwrap();
     assert!(flock(&lock, "-x"));
     let want = format!("hand-in 461 T12 ({}) waiting", &shas[0][..10]);
     assert_eq!(holds(&common), Some(want));
     assert!(super::runner_restarting(&common) && !l7r_lane_facts::runner::runner_lives(&common));
-    assert!(super::runner_or_restart(&common));
     // the correctness tier's supervisor is not the lane's
     assert!(flock(&lock, "-u"));
     let check = std::fs::File::create(lane_dir(&common).join("supervise-check.lock")).unwrap();
     assert!(flock(&check, "-x"));
-    assert_eq!(holds(&common), None);
     assert!(super::check_restarting(&common) && !super::runner_restarting(&common));
     assert!(flock(&check, "-u"));
     // a runner living is not restarting, its supervisor's lock held or not
     let runner = std::fs::File::create(lane_dir(&common).join(RUNNER_LOCK)).unwrap();
     assert!(flock(&runner, "-x") && flock(&lock, "-x"));
-    assert!(!super::runner_restarting(&common) && super::runner_or_restart(&common));
+    assert!(!super::runner_restarting(&common));
     assert!(flock(&runner, "-u") && flock(&lock, "-u"));
 }

@@ -33,7 +33,6 @@ fn asked<'a>(tree: &'a Path, message: &'a str, kind: &'a str) -> Asked<'a> {
         note: "461 T171: the knob",
         message,
         kind,
-        staged: false,
     }
 }
 

@@ -3,8 +3,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
-use super::super::file;
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 const TOOL: &str = "rust/tool.rs";
 
@@ -18,7 +17,7 @@ fn lines(first: &str, n: usize) -> String {
 // Asserts FILE_LINE_CAP.filing_asked.
 #[test]
 fn a_filing_that_leaves_a_source_file_past_the_line_bar_is_refused_and_one_at_the_bar_files() {
-    let w = World::new("file-staged-scale", STAGED);
+    let w = World::new("file-staged-scale", UNSET);
     put(&w.root, "rust/older.rs", &lines("// older", 1_200));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "an older long file"]);
@@ -46,7 +45,7 @@ fn a_filing_that_leaves_a_source_file_past_the_line_bar_is_refused_and_one_at_th
 // Asserts FILE_LINE_CAP.filing_asked.
 #[test]
 fn a_file_past_the_bar_only_once_merged_with_staging_s_is_refused() {
-    let w = World::new("file-staged-scale-merged", STAGED);
+    let w = World::new("file-staged-scale-merged", UNSET);
     put(&w.root, TOOL, &lines("// tool", 900));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the tool"]);

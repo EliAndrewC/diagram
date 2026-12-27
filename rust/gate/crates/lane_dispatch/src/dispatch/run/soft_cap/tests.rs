@@ -94,10 +94,8 @@ fn at_the_cap_the_runner_pauses_once_and_the_pause_lifts_when_the_cap_is_raised(
 #[test]
 fn with_no_run_list_the_runner_pauses_once_in_each_week() {
     use l7r_lane::{tiers::set, tiers::RUN_DISPATCH};
-    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let (t, common) = repo("soft-cap-weeks");
     let by = crate::dispatch::run::tests::BY;
-    set(t.path(), HAND_IN_BASE, "staged", by).unwrap();
     set(t.path(), RUN_DISPATCH, "runner", by).unwrap();
     let dir = t.path().join("caps");
     std::fs::create_dir_all(&dir).unwrap();

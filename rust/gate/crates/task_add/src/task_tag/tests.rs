@@ -73,17 +73,12 @@ fn the_command_tags_the_task_in_its_file() {
     assert_eq!(crate::task_tag::cli(&[], &root).code, 2);
 }
 
-// At `hand-in-base` `staged` the reply says to file the tag onto staging, so that the queue reads it. The command's own entry is
+// The reply says to file the tag onto staging, so that the queue reads it. The command's own entry is
 // called, which reads the process's environment.
 #[test]
-fn at_staged_the_tag_is_filed_onto_staging() {
+fn the_reply_says_to_file_the_tag_onto_staging() {
     let dir = repo("tag-staged");
     let root = root_of(&dir);
-    put(
-        &root,
-        "docs/settings/switches.json",
-        r#"{"hand-in-base": {"state": "staged", "why": "a test"}}"#,
-    );
     let said = crate::task_tag::cli(&words(&["9001", "T02", "bugfix"]), &root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let out = said.stdout;

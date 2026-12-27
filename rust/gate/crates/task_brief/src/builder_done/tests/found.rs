@@ -14,10 +14,7 @@ fn a_found_tree_says_its_command_and_its_commit_s_message() {
     let w = world("done-found", "T01");
     let found = |msg: &str| w.found("T01", msg).ok().unwrap();
     let f = found(" the subject ");
-    assert_eq!(
-        (f.tree(), f.clone_head(), f.feature()),
-        (w.b1.as_path(), HEAD, "9001")
-    );
+    assert_eq!((f.tree(), f.feature()), (w.b1.as_path(), "9001"));
     assert_eq!(f.tasks(), ["T01".to_owned()]);
     assert_eq!(f.common(), w.common);
     let command = "make builder-done T=T01 F=9001 MSG='the subject'";

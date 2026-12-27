@@ -4,7 +4,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::super::branches::STAGING;
 use super::super::super::file;
-use super::super::{World, STAGED};
+use super::super::{World, UNSET};
 
 // A pick that refuses to start - an untracked file in its way in the scratch tree, here a post-checkout hook's - stops the filing,
 // `staging` unmoved, the commit and git's words named.
@@ -12,7 +12,7 @@ use super::super::{World, STAGED};
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_pick_that_refuses_to_start_stops_the_filing_with_staging_unmoved() {
-    let w = World::on_git("file-staged-replay-refused", STAGED);
+    let w = World::on_git("file-staged-replay-refused", UNSET);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, "docs/records/x.md", "x\n");
     git(&w.root, &["add", "-A"]);

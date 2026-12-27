@@ -3,7 +3,7 @@
 // leaves the page alone, even a stale one.
 
 use super::super::run;
-use super::{clear, commit, done, git, handed, landed, pool, CLONE, DONE};
+use super::{clear, commit, done, git, handed_at_head, landed, pool, DONE};
 use l7r_gate_cohort::make_docs;
 use l7r_gate_core::ci::fixtures::put;
 
@@ -36,11 +36,11 @@ fn a_hand_in_that_changes_the_makefile_commits_its_page_regenerated() {
         &format!("{BASE}new: ## [project] a new target\n\t@echo new\n"),
     );
     let args = ["T01".to_owned(), "9001".to_owned()];
+    super::at_head(&tree);
     let said = run(
         &args,
         &tree,
         ("9001 T01: the work", "the reason", ""),
-        &CLONE,
         &clear,
     );
     landed(&said);
@@ -76,7 +76,8 @@ fn a_hand_in_that_changes_a_file_the_makefile_includes_commits_the_page_regenera
     );
     let args = ["T01".to_owned(), "9001".to_owned()];
     let words = ("9001 T01: the work", "the reason", "");
-    let said = run(&args, &tree, words, &CLONE, &clear);
+    super::at_head(&tree);
+    let said = run(&args, &tree, words, &clear);
     landed(&said);
     assert_eq!(done(&root).1, format!("{PAGE}\n{}", piece[0]));
     let page = git(&root, &["show", &format!("{DONE}:{PAGE}")]);
@@ -91,7 +92,7 @@ fn a_hand_in_that_leaves_the_makefile_alone_leaves_the_page_alone() {
     commit(&root, "a stale page", &[(PAGE, "stale\n")]);
     super::handed_out(&root, &tree);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert_eq!(done(&root).1, "rust/held.rs");
     assert!(!said.stdout.contains("regenerated"), "{}", said.stdout);

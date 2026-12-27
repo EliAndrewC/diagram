@@ -9,7 +9,7 @@ use serde_json::json;
 
 use super::super::super::tests::has;
 use super::super::file;
-use super::super::tests::{World, HOME, STAGED};
+use super::super::tests::{World, HOME, UNSET};
 use super::{days_ago, refusal};
 
 const COST: &str = "5 s | 1k in (0k cached) / 0.5k out |";
@@ -40,7 +40,7 @@ fn logged(log: &Path) -> String {
 #[test]
 fn an_old_pass_of_the_session_s_stops_its_filing_until_the_same_filing_carries_its_row() {
     // Asserts CHECK_PASS_OWES_LEDGER_ROW.push_refuses.
-    let w = World::new("own-passes-filing", STAGED);
+    let w = World::new("own-passes-filing", UNSET);
     put(
         &w.root,
         ".git/check-passes.jsonl",

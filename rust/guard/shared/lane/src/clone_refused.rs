@@ -1,7 +1,7 @@
 // PROCESS: `POOL_TREES_KEPT_BUSY.no_handout_passes`
 // The refusal that every handout meets because of the clone's own commits, on record. Before any tree is touched `make builder-tree`
 // refuses a take while the coordinator's clone holds work that its hand-in's base lacks
-// (`rust/gate/crates/task_tree/src/builder_tree/settled.rs`: at `hand-in-base` `staged` its own commits that `staging` lacks, which `make
+// (`rust/gate/crates/task_tree/src/builder_tree/settled.rs`: its own commits that `staging` lacks, which `make
 // file-staged` files; at `origin` its commits that `origin/main` lacks, which are pushed first). That refusal is about the clone and not
 // the task picked, so every take meets it, a lane repair's too, until `staging` or `origin/main` moves. It is therefore recorded with the
 // two tips it was read against ([`record`], `pool-clone-refused.json` of the git common directory), and a take that passes the check clears

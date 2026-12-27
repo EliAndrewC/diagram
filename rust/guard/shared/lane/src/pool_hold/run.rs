@@ -203,8 +203,8 @@ pub fn worked(common: &Path) -> Option<Run> {
 }
 
 // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the ranking worked with no run list standing
-// The run the runner starts builders from under `common`: the list, else its stand-in where the `run-dispatch` knob is `runner`,
-// whichever runner starts them (`crate::lane_wake::in_promotion`); none where neither is.
+// The run the runner starts builders from under `common`: the list, else its stand-in where the `run-dispatch` knob is `runner`;
+// none where neither is.
 #[must_use]
 pub fn dispatching(common: &Path) -> Option<Run> {
     read(common).or_else(|| {

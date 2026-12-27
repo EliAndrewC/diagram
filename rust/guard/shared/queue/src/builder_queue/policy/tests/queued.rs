@@ -159,10 +159,6 @@ fn a_feature_staging_alone_holds_is_read_there() {
     commit(&clone, "9002 filed onto staging");
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     std::fs::remove_dir_all(clone.join("specs/open/features/9002-new")).unwrap();
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}",
-    );
     list(&clone, &["9002 T02", "9002 T01"], &[]);
     assert_eq!(now(&clone), ["9002 T02", "9002 T01"]);
 }

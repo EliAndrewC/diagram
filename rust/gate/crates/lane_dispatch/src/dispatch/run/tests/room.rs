@@ -6,7 +6,6 @@ use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::SeqCst};
 
 use l7r_lane::pool_hold::run::STAND_IN;
 use l7r_lane::{tiers::set, tiers::RUN_DISPATCH, tiers::START_ROOM_MIB, tiers::START_STALL_PCT};
-use l7r_lane_facts::knobs::HAND_IN_BASE;
 use serde_json::json;
 
 use super::super::{
@@ -34,7 +33,6 @@ fn cgroup(dir: &Path, mib: u64, stall: &str) {
 #[test]
 fn no_builder_is_started_without_room_or_under_a_memory_stall() {
     let (t, common) = repo("s4-room");
-    set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
     set(t.path(), RUN_DISPATCH, "runner", BY).unwrap();
     let cg = t.path().join("cg");
     let env = |k: &str| match k {

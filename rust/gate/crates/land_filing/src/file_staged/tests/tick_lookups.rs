@@ -4,7 +4,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::tick::tick;
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 const LOOKUP: &str = "specs/open/features/451-x/tasks/F451.T12.md";
 
@@ -34,7 +34,7 @@ fn looking(tag: &str, knob: &str, reported: bool) -> World {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_that_leaves_only_lookups_files_them_as_standalone_in_its_commit() {
-    let w = looking("tick-lookups", STAGED, true);
+    let w = looking("tick-lookups", UNSET, true);
     let mine = "specs/open/standalone-tasks/S1.md";
     put(
         &w.root,
@@ -55,22 +55,13 @@ fn a_tick_that_leaves_only_lookups_files_them_as_standalone_in_its_commit() {
     assert!(said.stdout.contains(&left), "{}", said.stdout);
 }
 
-// Off `staged` the move is made too, and left uncommitted as the tick is. A feature that owes a measurement refuses the tick, with every
+// A feature that owes a measurement refuses the tick, with every
 // file, the index and `staging` as they were, the report written for it among them.
 // Asserts FEATURE_CLOSES_WITH_REPORT.lookup_let_go.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
-fn a_tick_off_staged_lets_them_go_and_a_refused_one_writes_nothing() {
-    let origin = "{\"hand-in-base\": {\"state\": \"origin\"}}\n";
-    let w = looking("tick-lookups-origin", origin, true);
-    let head = w.rev("HEAD");
-    let said = tick(&w.root, "T9");
-    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    assert!(w.root.join("specs/open/standalone-tasks/S2.md").is_file());
-    assert!(!w.root.join(LOOKUP).exists());
-    assert_eq!(w.rev("HEAD"), head);
-
-    let w = looking("tick-lookups-refused", STAGED, false);
+fn a_refused_tick_writes_nothing() {
+    let w = looking("tick-lookups-refused", UNSET, false);
     let carries = "# Y\n\n`Carried: SC-001 -> 451 speed`\n";
     put(&w.root, "specs/open/features/452-y/spec.md", carries);
     git(&w.root, &["add", "-A"]);
@@ -95,7 +86,7 @@ fn a_tick_off_staged_lets_them_go_and_a_refused_one_writes_nothing() {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_last_tick_writes_the_report_and_files_it() {
-    let w = looking("tick-report", STAGED, false);
+    let w = looking("tick-report", UNSET, false);
     let said = tick(&w.root, "T9");
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let all = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING, "specs"]);
@@ -104,7 +95,7 @@ fn a_last_tick_writes_the_report_and_files_it() {
         "{all}"
     );
     // a directory where the report's parts are named
-    let w = looking("tick-report-refused", STAGED, false);
+    let w = looking("tick-report-refused", UNSET, false);
     std::fs::create_dir_all(w.root.join("specs/open/features/451-x/report.md")).unwrap();
     let was = w.rev(STAGING);
     let said = tick(&w.root, "T9");

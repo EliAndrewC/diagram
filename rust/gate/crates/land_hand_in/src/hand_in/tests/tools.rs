@@ -18,7 +18,6 @@ fn asked<'a>(tree: &'a Path, kind: &'a str) -> Asked<'a> {
         note: "r1: the fix",
         message: "r1: the fix",
         kind,
-        staged: false,
     }
 }
 

@@ -1,4 +1,4 @@
-// The hand-in onto `staging`, the knob `hand-in-base` at `staged`:
+// The hand-in onto `staging`:
 //
 // - The base is `staging`'s tip ([`base`]). Nothing is fetched: `staging` is the clone's own ref and nothing here reads
 //   `origin/main`. The tree is detached there and the scratch commit applied as at every base. A conflict there is with another
@@ -17,16 +17,14 @@
 // - A build half goes onto `staging` as any other hand-in does, so its code lands at once. Its task stays open for its closing half:
 //   nothing is ticked (`own_tick.rs`) and its message says so ([`left_open`]). Kept off `staging` until its closing half handed in,
 //   a green fix would reach nobody for as long as that half waited for a builder.
-// - The `done` line's `base` ([`word`]) says which: `staged`, `origin` or `clone`. (`start` is an older line's, of a build half kept
-//   off `staging`.)
+// - The `done` line's `base` ([`WORD`]) says `staged`. (`origin`, `clone` and `start`, a build half kept off `staging`, are older lines'.)
 //
-// Under every setting a stop on a conflict writes one `hand-in-conflict` line on the pool's log ([`stopped`]), so that the
+// A stop on a conflict writes one `hand-in-conflict` line on the pool's log ([`stopped`]), so that the
 // conflicts met at the hand-in can be counted against those returned later (`make tier-counts`).
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_queue::builder_queue::policy::completes;
-use l7r_text::builder_pool::Base;
 
 use super::super::branches::{self, short, Swap, STAGING};
 use super::super::carry::apply::Applied;
@@ -41,6 +39,8 @@ pub const HAND_IN_TRIES: usize = 10;
 // The kind a build half's brief names (`builder_brief.rs`).
 const BUILD_HALF: &str = "build-half";
 
+// A build half's section is its closing half's to write, and its box that half's to tick: its hand-in is asked neither.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`
 pub(super) fn build_half(f: &Found) -> bool {
     f.kind().as_deref() == Some(BUILD_HALF)
 }
@@ -57,24 +57,13 @@ pub(super) fn left_open(f: &Found, message: String) -> String {
     format!("{subject}\n\n{} {tasks}\n{body}", completes::LEAVES)
 }
 
-// Whether this hand-in's commit moves `staging`: at `staged`.
-pub fn onto(knob: Base) -> bool {
-    knob == Base::Staged
-}
+// The `done` line's `base`: the word of the base the commit stands on, which the lane's batches read.
+pub const WORD: &str = "staged";
 
-// The `done` line's `base`: the word of the base the commit stands on.
-pub fn word(knob: Base) -> &'static str {
-    match knob {
-        Base::Clone => "clone",
-        Base::Origin => "origin",
-        Base::Staged => "staged",
-    }
-}
-
-// The base at `staged`: `staging`'s tip. A `staging` that does not exist is the refusal to say, nothing done.
+// The hand-in base: `staging`'s tip. A `staging` that does not exist is the refusal to say, nothing done.
 pub fn base(tree: &std::path::Path) -> Result<Result<String, Reply>, String> {
     Ok(branches::tip(tree, STAGING)?.ok_or_else(|| {
-        said(format!("hand-in: refused - nothing done: hand-in-base is staged and {STAGING} does not exist - make tiers-init in the clone makes it, then run this again\n"), 2)
+        said(format!("hand-in: refused - nothing done: {STAGING} does not exist - make tiers-init in the clone makes it, then run this again\n"), 2)
     }))
 }
 
@@ -147,11 +136,10 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
 }
 
 // What the kept line adds at `staged`: `staging` moved, and how many lost swaps were carried first.
-pub(super) fn said_moved(onto: bool, tries: usize) -> String {
-    match (onto, tries) {
-        (false, _) => String::new(),
-        (true, 0) => format!(", {STAGING} moved to it"),
-        (true, n) => format!(
+pub(super) fn said_moved(tries: usize) -> String {
+    match tries {
+        0 => format!(", {STAGING} moved to it"),
+        n => format!(
             ", {STAGING} moved to it (carried onto its new tip {n} time(s) after a lost swap)"
         ),
     }

@@ -106,12 +106,8 @@ fn only_a_box_filed_after_the_close_is_named() {
         names,
         ["9135 T2", "9135 T3", "9135 T4", "9135 T5", "9134 T6", "9134 T7"]
     );
-    // at hand-in-base `staged` the queue reads staging's tip, not the tree: the close dated there, and of the boxes only T6, which
+    // with a `staging` the queue reads its tip, not the tree: the close dated there, and of the boxes only T6, which
     // staging holds (9135 and T7 are uncommitted)
-    put(
-        &clone.join(l7r_lane_facts::switches::FILE),
-        r#"{"hand-in-base": {"state": "staged"}}"#,
-    );
     crate::testkit::git(
         &clone,
         &["update-ref", crate::builder_queue::facts::STAGING, "HEAD"],
@@ -124,17 +120,13 @@ fn only_a_box_filed_after_the_close_is_named() {
     assert_eq!(staged, ["9134 T6"]);
 }
 
-// The close's `git log` walks every commit of `staging`, which takes seconds. At `staged` a feature's boxes at its close are
+// The close's `git log` walks every commit of `staging`, which takes seconds. A feature's boxes at its close are
 // therefore kept by its generation: a second reading over an unchanged `staging` walks no log, and a feature reopened and closed
 // again on `staging` is read at its new close.
 #[test]
 fn a_close_is_kept_until_its_feature_moves_on_staging() {
     let (_dir, clone) = world("closed-kept", "");
     answered(&clone);
-    put(
-        &clone.join(l7r_lane_facts::switches::FILE),
-        r#"{"hand-in-base": {"state": "staged"}}"#,
-    );
     let staging = || {
         crate::testkit::git(
             &clone,

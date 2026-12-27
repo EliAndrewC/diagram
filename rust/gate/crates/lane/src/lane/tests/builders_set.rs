@@ -29,13 +29,13 @@ fn the_eject_verb_reads_batch_change_and_reason_from_the_environment() {
 
 // `make tiers` reaches the tier crate's own function, the record shown and nothing written.
 #[test]
-fn the_tiers_verbs_are_asked_of_the_clone() {
+fn the_tiers_verb_is_asked_of_the_clone() {
     let dir = repo("lane-tiers-verbs");
     let tree = dir.path();
     // the tree a knob is set in is asked of `git` by the tier crate
     openable(tree);
     let shown = ask(&["tiers"], tree);
     assert_eq!(shown.code, 0);
-    assert!(shown.stdout.contains("hand-in-base       origin"));
+    assert!(shown.stdout.contains("review-tier        develop-to-main"));
     assert!(unwritten(dir.path(), tree));
 }

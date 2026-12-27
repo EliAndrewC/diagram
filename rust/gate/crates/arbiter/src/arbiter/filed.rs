@@ -1,4 +1,4 @@
-// A ruling filed by its own command. A ruling's row written into the coordinator's tree, while `hand-in-base` is `staged`, is
+// A ruling filed by its own command. A ruling's row written into the coordinator's tree is
 // committed alone there and filed onto `staging` at once through `make file-staged COMMITTED=1`'s door (`land --file-staged`). A row
 // left uncommitted there stops the tree's move onto `staging`'s tip once `staging` changes that file too, and the coordinator's turn
 // is then held open until it is filed. A plain filing would commit every other edit of the session's standing in the tree too, half
@@ -16,20 +16,19 @@ use std::process::Command;
 use l7r_gate_reviews::reviews::{clone_kept, clone_lock};
 use l7r_records::features::lookup::place_of;
 use l7r_records::features::rulings;
-use l7r_text::builder_pool::Base;
 use l7r_text::layout::Layout;
 
-// Whether `tree` is the coordinator's tree of its layout, filings going to `staging`.
+// Whether `tree` is the coordinator's tree of its layout, in a repository that has the `staging` a filing goes to.
 fn at_staged(tree: &Path) -> bool {
     let canon = |p: &Path| std::fs::canonicalize(p).ok();
     Layout::of(tree).is_some_and(|l| {
         canon(&l.coordinator()).is_some_and(|c| canon(tree) == Some(c))
-            && l7r_lane_facts::knobs::hand_in_base(l.common()) == Ok(Base::Staged)
+            && l7r_os::work_base::tiered(tree)
     })
 }
 
 // The line said of the ruling on `trigger` recorded in the feature directory `d`, and the command's exit code: its row filed through
-// the gate's launcher under its tree, or no line where `d`'s tree is no coordinator's at `staged` or the row stands committed.
+// the gate's launcher under its tree, or no line where `d`'s tree is no coordinator's or the row stands committed.
 pub(super) fn row_filed(d: &Path, trigger: &str) -> (String, i32) {
     // in either layout of `specs/`
     let tree = place_of(d).0;

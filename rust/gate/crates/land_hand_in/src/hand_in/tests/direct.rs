@@ -56,7 +56,7 @@ fn a_blocking_tooling_hand_in_lands_on_main_at_once_by_land_tooling_s_route() {
     put(&tree, "tests/hooks/test-x.sh", "fixed\n");
     put(&tree, "scripts/x.sh", "fixed\n");
     let seam = Seam::set(Ok("land-tooling: landed on main".to_owned()));
-    let said = handed(&tree, "staged", &clear);
+    let said = handed(&tree, &clear);
     landed(&said);
     let sha = git(&root, &["rev-parse", DONE]);
     assert_eq!(git(&root, &["rev-parse", "refs/heads/staging"]), sha);
@@ -83,7 +83,7 @@ fn a_route_that_refuses_leaves_the_hand_in_in_the_queue_and_says_why() {
     let (_dir, root, tree) = world("direct-refused", "[blocking] the hang's fix");
     put(&tree, "tests/hooks/test-x.sh", "fixed\n");
     let _seam = Seam::set(Err("the checks failed in the worktree".to_owned()));
-    let said = handed(&tree, "staged", &clear);
+    let said = handed(&tree, &clear);
     landed(&said);
     assert_eq!(
         git(&root, &["rev-parse", "refs/heads/staging"]),
@@ -109,7 +109,7 @@ fn a_hand_in_not_tagged_blocking_or_not_tooling_only_never_runs_the_route() {
         put(&tree, "scripts/x.sh", "fixed\n");
         put(&tree, file, "x\n");
         let seam = Seam::set(Ok(String::new()));
-        let said = handed(&tree, "staged", &clear);
+        let said = handed(&tree, &clear);
         landed(&said);
         assert!(seam.0.borrow().is_empty(), "{tag}");
         assert!(
@@ -117,12 +117,6 @@ fn a_hand_in_not_tagged_blocking_or_not_tooling_only_never_runs_the_route() {
             "{tag}"
         );
     }
-    // ...nor where the hand-in moves no `staging` (the knob at clone)
-    let (_dir, _root, tree) = world("direct-clone", "[blocking] a fix");
-    put(&tree, "scripts/x.sh", "fixed\n");
-    let seam = Seam::set(Ok(String::new()));
-    landed(&handed(&tree, "clone", &clear));
-    assert!(seam.0.borrow().is_empty());
 }
 
 // Code moved into `scripts/` is not tooling only: the hand-in takes the code away from where it stood.
@@ -135,7 +129,7 @@ fn a_blocking_hand_in_that_moves_code_into_tooling_never_runs_the_route() {
     std::fs::remove_file(tree.join("rust/x.rs")).unwrap();
     put(&tree, "scripts/x.rs", "fn f() {}\n");
     let seam = Seam::set(Ok(String::new()));
-    landed(&handed(&tree, "staged", &clear));
+    landed(&handed(&tree, &clear));
     assert!(seam.0.borrow().is_empty());
 }
 
@@ -145,7 +139,7 @@ fn a_file_the_tick_moved_keeps_a_blocking_tooling_hand_in_on_the_route() {
     let (_dir, root, tree) = world("direct-tick-moves", "[blocking] a fix");
     put(&tree, "scripts/x.sh", "fixed\n");
     let seam = Seam::set(Ok(String::new()));
-    landed(&handed(&tree, "staged", &clear));
+    landed(&handed(&tree, &clear));
     let gone = ["show", "--no-renames", "--format=", "--name-only", DONE];
     has(
         &git(&root, &gone),

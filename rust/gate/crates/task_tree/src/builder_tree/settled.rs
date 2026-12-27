@@ -9,27 +9,10 @@ use l7r_text::builder_pool::Tree;
 use super::{holds, refused, text, Env, Pool};
 use crate::{git, reply};
 
-// Why the clone's own commits hold a handout, none where they do not. A hand-in applies onto `origin/main`, so a tree handed out
-// on a clone HEAD ahead of it would build on work - a filed task's plan stub, say - that the hand-in's base lacks. The refusal
-// gives the count of the clone's commits that `origin/main` lacks, with the push that sends them, or says that `origin/main`
-// cannot be read. It is read from the clone's own copy with no fetch: a push that lands moves that copy for every tree, and a
-// fetch would cost each handout a round over the network.
-//
-// At `staged` the coordinator never pushes to main: its commits go onto `staging` by `make file-staged`, so none
-// of them counts there ([`unfiled`]).
+// Why no tree is handed out for the state of the clone, none where one is. A hand-in applies onto `staging`, and the coordinator's commits
+// go there too, by `make file-staged`, so none of them counts here ([`unfiled`]). A repository without the tiers is asked nothing.
 pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
-    if !env.origin {
-        return None;
-    }
-    if env.staged {
-        return unfiled(p);
-    }
-    let (rc, out) = git(&p.clone, &["rev-list", "--count", "origin/main..HEAD"]);
-    let n = text(&out);
-    if rc != Some(0) {
-        return Some(format!("builder-tree: refused - no tree handed out: origin/main cannot be read in {} (git rev-list origin/main..HEAD failed), and from phase 2's base (hand-in-base origin or staged, 461 D13) a handout waits until the clone's HEAD holds nothing origin/main lacks: git -C {} fetch origin, then make builder-tree again\n", p.clone.display(), p.clone.display()));
-    }
-    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) origin/main lacks, and from phase 2's base (hand-in-base origin or staged, 461 D13) a builder's hand-in applies onto origin/main, which would lack them - push them first: {}/scripts/sync-with-main.sh done, then make builder-tree again\n", p.clone.display()))
+    env.staged.then(|| unfiled(p)).flatten()
 }
 
 // What a take answers before any tree is touched: the tree the tasks already hold, or why none is handed out yet.
@@ -51,7 +34,7 @@ pub(super) fn settled(
             0,
         ));
     }
-    // first, what the clone's settings refuse (`env.knobs`): the old variable given, or a start base not yet built. Then the
+    // first, what the clone's settings refuse (`env.knobs`): a record that does not parse. Then the
     // clone's own commits. Last, the task's own done commit not yet carried: the handout builds on it (`crate::dones::build_on`),
     // or, with no program known that could apply it, waits, since the next builder would otherwise start without it
     let knobs = (!env.knobs.is_empty()).then(|| {
@@ -69,13 +52,13 @@ pub(super) fn settled(
     None
 }
 
-// [`unpushed`]'s answer `why`, recorded. It is about the clone, not the task picked, so every take meets it until `staging` or
-// `origin/main` moves. It is therefore recorded against those tips (`l7r_lane::clone_refused`), where the Stop guard for an idle
+// [`unpushed`]'s answer `why`, recorded. It is about the clone, not the task picked, so every take meets it until `staging`
+// moves. It is therefore recorded against the tips (`l7r_lane::clone_refused`), where the Stop guard for an idle
 // pool reads it and names it once, in place of a pick that no handout serves. A take that passes the check clears it. Where
-// `env.origin` is unset nothing is checked and nothing recorded. A record that cannot be written costs only one needless block at
+// `env.staged` is unset nothing is checked and nothing recorded. A record that cannot be written costs only one needless block at
 // that Stop.
 fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
-    if env.origin {
+    if env.staged {
         let _ = match &why {
             Some(w) => l7r_lane::clone_refused::record(&p.common, w),
             None => l7r_lane::clone_refused::clear(&p.common),
@@ -84,7 +67,7 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
     why
 }
 
-// [`unpushed`] at `staged`: refused only where `refs/heads/staging` cannot be read.
+// [`unpushed`] where the tiers stand: refused only where `refs/heads/staging` cannot be read.
 //
 // None of the clone's commits that `staging` lacks refuses a handout. The tree is checked out at `develop`'s tip, or `staging`'s
 // (`base.rs`), never at the clone's HEAD, and the hand-in applies onto `staging`, so no unfiled commit reaches a builder's tree or its
@@ -95,7 +78,7 @@ fn unfiled(p: &Pool) -> Option<String> {
         &p.clone,
         &["rev-parse", "-q", "--verify", super::start::STAGING],
     );
-    (rc != Some(0)).then(|| format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-parse refs/heads/staging failed), and at hand-in-base staged a hand-in lands on staging: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()))
+    (rc != Some(0)).then(|| format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-parse refs/heads/staging failed), and a hand-in lands on staging: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()))
 }
 
 // What a `develop` handout's filing of the clone's HEAD onto `staging` (`filing.rs`) may carry: Ok with the count of the clone's

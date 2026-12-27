@@ -15,7 +15,7 @@
 // running, ends it as `idle`, but never while it starts the pool's builders, whose trees come free at any time. Every line it writes carries `"tier": "check"`, its `start` and `stop` lines too, so that nothing
 // takes them for the lane runner's.
 //
-// At the `staged` base this runner also starts the pool's builders and reads their ends (`l7r_lane::lane_wake::promotion_dispatches`),
+// This runner also starts the pool's builders and reads their ends (`l7r_lane::lane_wake::promotion_dispatches`),
 // on threads beside its loop (`crate::dispatch::run::with_beside`): a check takes from minutes to two hours, and a freed tree must not
 // wait for it. Validation's runner does so elsewhere. It would be the wrong one here, since a hold or validation switched off, which
 // keep work from main alone, would then leave every tree empty.
@@ -465,9 +465,8 @@ fn work_cli_with(
     let own = env(l7r_gate_core::build::ENV);
     let (mut seen, found) = (None, std::cell::RefCell::new(None));
     let mut asked = || {
-        // read at each ask: the base can be set while the runner lives
         let tree = crate::built::launcher_tree(common);
-        let m = moved::outrun(common, tree.as_deref(), own.as_deref(), &mut seen);
+        let m = moved::outrun(common, &tree, own.as_deref(), &mut seen);
         let why = m.as_ref().map(|m| m.why.clone());
         *found.borrow_mut() = m;
         why

@@ -18,14 +18,12 @@ use crate::log;
 fn hand<'a>(
     common: Option<&Path>,
     cwd: &Path,
-    serve: bool,
     start: &'a dyn Fn() -> Reply,
     say: &'a dyn Fn(&str),
 ) -> Hand<'a> {
     Hand {
         common: common.map(Path::to_path_buf),
         cwd: cwd.to_path_buf(),
-        serve,
         start,
         wait_s: 0.0,
         say,
@@ -60,7 +58,7 @@ fn a_hand_landing_places_the_hold_where_none_stands_and_lifts_it_starting_the_ru
             code: 0,
         }
     };
-    let h = hand(Some(&common), root, true, &start, &say);
+    let h = hand(Some(&common), root, &start, &say);
     h.place("the hand landing of 461 T12");
     let held = standing(&common).expect("placed");
     assert_eq!(held.reason, "the hand landing of 461 T12");
@@ -95,7 +93,7 @@ fn a_hold_placed_by_hand_survives_the_hand_landing() {
     let say = |l: &str| said.borrow_mut().push_str(l);
     let start = || unreachable!();
     let mine = placed(&common);
-    let h = hand(Some(&common), root, true, &start, &say);
+    let h = hand(Some(&common), root, &start, &say);
     h.place("the hand landing of 461 T12");
     h.lift();
     assert_eq!(standing(&common), Some(mine));
@@ -119,7 +117,7 @@ fn a_hold_that_replaced_the_landing_s_own_stands_and_one_lifted_already_is_said(
     let said = RefCell::new(String::new());
     let say = |l: &str| said.borrow_mut().push_str(l);
     let start = || unreachable!();
-    let h = hand(Some(&common), root, true, &start, &say);
+    let h = hand(Some(&common), root, &start, &say);
     h.place("the hand landing of 461 T12");
     let other = Hold {
         utc: "2026-11-28T19:30:00Z".to_owned(),
@@ -134,7 +132,7 @@ fn a_hold_that_replaced_the_landing_s_own_stands_and_one_lifted_already_is_said(
         .borrow()
         .contains("lane: the hold this hand landing placed was replaced ("));
     // placed, then lifted by hand while the landing ran
-    let h = hand(Some(&common), root, true, &start, &say);
+    let h = hand(Some(&common), root, &start, &say);
     lane_hold::remove(&common).unwrap();
     h.place("the hand landing of 461 T13");
     lane_hold::remove(&common).unwrap();
@@ -153,12 +151,12 @@ fn nothing_is_held_outside_a_repository_or_where_the_placing_failed() {
     let said = RefCell::new(String::new());
     let say = |l: &str| said.borrow_mut().push_str(l);
     let start = || unreachable!();
-    let nowhere = hand(None, root, true, &start, &say);
+    let nowhere = hand(None, root, &start, &say);
     nowhere.place("the hand landing of 461 T12");
     nowhere.lift();
     assert_eq!(said.borrow().as_str(), "");
     // a reason of one word is refused by the hold's own floor: nothing placed, nothing lifted
-    let thin = hand(Some(&common), root, true, &start, &say);
+    let thin = hand(Some(&common), root, &start, &say);
     thin.place("x");
     thin.lift();
     assert_eq!(standing(&common), None);
@@ -185,9 +183,9 @@ fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
         }
     };
     // the landing that placed it is gone: a fresh hand, as land-stop's own process makes, lifts it
-    hand(Some(&common), root, true, &start, &say).place("the hand landing of 461 T12");
+    hand(Some(&common), root, &start, &say).place("the hand landing of 461 T12");
     waiting(&common);
-    let h = hand(Some(&common), root, true, &start, &say);
+    let h = hand(Some(&common), root, &start, &say);
     said.borrow_mut().clear();
     h.lift_stopped();
     assert_eq!(standing(&common), None);
@@ -225,7 +223,7 @@ fn a_stopped_hand_landing_s_hold_is_lifted_and_no_other() {
     assert!(said
         .borrow()
         .contains("is no stopped landing's of this tree - it stands"));
-    hand(None, root, true, &start, &say).lift_stopped();
+    hand(None, root, &start, &say).lift_stopped();
     assert_eq!(calls.get(), 1);
 }
 
@@ -241,7 +239,7 @@ fn the_seam_s_moot_is_make_repair_moot_s_and_outside_a_repository_an_error() {
         code: 0,
     };
     let say = |_: &str| {};
-    let h = hand(Some(&root.join(".git")), root, true, &start, &say);
+    let h = hand(Some(&root.join(".git")), root, &start, &say);
     let said = h.moot("r404", "already built - fixed elsewhere");
     assert_eq!(said.code, 1, "{said:?}");
     assert!(
@@ -250,7 +248,7 @@ fn the_seam_s_moot_is_make_repair_moot_s_and_outside_a_repository_an_error() {
         "{}",
         said.stderr
     );
-    let none = hand(None, root, true, &start, &say).moot("r404", "already built - x y");
+    let none = hand(None, root, &start, &say).moot("r404", "already built - x y");
     assert_eq!(none.code, 1);
     assert!(
         none.stderr.contains("is in no git repository"),

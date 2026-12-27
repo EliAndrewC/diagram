@@ -4,7 +4,7 @@ use std::path::PathBuf;
 
 use l7r_gate_core::ci::fixtures::git;
 use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Base, Tree};
+use l7r_text::builder_pool::{self, Tree};
 
 use super::super::super::super::tests::has;
 use super::super::commit;
@@ -28,7 +28,7 @@ fn looking(tag: &str) -> (TempDir, PathBuf, PathBuf) {
 #[test]
 fn a_last_box_beside_a_lookup_is_ticked_and_the_lookup_goes_standalone() {
     let (_dir, root, tree) = looking("built-lookup");
-    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    let said = ran(&tree, "commit 0123abcd holds it");
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     has(&said.stdout, "the feature's last box, its report written");
     let now = tip(&root);
@@ -51,7 +51,7 @@ fn a_lookup_another_builder_has_stays_and_is_said() {
         since: String::new(),
     });
     builder_pool::write(&common, &trees).unwrap();
-    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    let said = ran(&tree, "commit 0123abcd holds it");
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     has(
         &said.stdout,
@@ -73,7 +73,7 @@ fn a_move_that_is_refused_leaves_nothing_done() {
     commit(&root, "a map", &[("specs/task-map.tsv", "no map line\n")]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
-    let said = ran(&tree, "commit 0123abcd holds it", Base::Staged);
+    let said = ran(&tree, "commit 0123abcd holds it");
     let why = "builder-done: refused - nothing done: 9001's last open tasks only look something up, and could not be made standalone:\ntask-move: refused, nothing written - ";
     refused(&root, &tree, &said, why, (&was, &head));
 }

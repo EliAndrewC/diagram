@@ -1,8 +1,5 @@
-// A hand-in whose every task runs a procedure that replaces the plan review puts the section's asks off, as a build half's are
-// ([`super::section_of`]). It has no section, and its close-out (the process-format runs, the triage) is the session's dispatch
-// after the hand-in, so asking for it here would wait on what cannot run yet. The tick, the push and the landing's first pass still
-// hold the task until `make procedure-close` records its close-out.
-// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`
+// What a hand-in asks of a task whose procedure replaces the plan review. It has no section, and its close-out (the process-format runs,
+// the triage) is the session's dispatch after the hand-in, so its box waits for `make procedure-close` (`own_tick.rs`).
 
 // The scope of a procedure task's work is asked here ([`refused`]): what the close-out holds the task's commit to - a conversion's
 // directory and the comments citing its ident - is asked of the work before the hand-in does anything with it, and of what a stop's
@@ -12,22 +9,9 @@
 
 use std::path::Path;
 
-use l7r_gate_task_tick::tick::{spec_dir, Section};
+use l7r_gate_task_tick::tick::spec_dir;
 
 use super::{kept_work, Found};
-
-// [`super::section_of`] for a hand-in of `tasks` of `dir`.
-// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
-pub(super) fn section_for(kind: &str, dir: &Path, tasks: &[String]) -> Section {
-    if !tasks.is_empty()
-        && tasks
-            .iter()
-            .all(|t| l7r_gate_plan::plan::replaces_plan_review(dir, t))
-    {
-        return Section::Closing;
-    }
-    super::section_of(kind)
-}
 
 // The refusal of a hand-in whose work, uncommitted on `tree`'s HEAD, holds a file out of the scope of one of its tasks
 // ([`out_of_scope`]), nothing done; none where each is within it. `kept` is the work's commit where this run made one.

@@ -1,13 +1,11 @@
 {
   "hand-in-base": {
     "takes": [
-      "clone",
-      "origin",
       "staged"
     ],
-    "default": "origin",
-    "sets": "where make builder-done applies a builder's work: the clone's HEAD, origin/main after a fetch, or staging's tip",
-    "place": "never moved: it says which branch work lands on, set once when the branches came in"
+    "default": "staged",
+    "sets": "nothing any more: every hand-in goes onto staging's tip; the shell launchers still read the row, which goes with them (S2147)",
+    "place": "never moved: one value is left, and the row is kept only while a script reads it"
   },
   "check-tier-checks": {
     "takes": "targets",

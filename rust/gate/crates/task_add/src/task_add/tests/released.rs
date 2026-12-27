@@ -1,5 +1,5 @@
 // `make task-add` in a pool tree no task holds (its hand-in done) commits the filing there and files it onto `staging` through
-// `land --file-onto-staging HEAD`. It is refused, nothing written, where `hand-in-base` is not `staged`. A filing in a tree held by
+// `land --file-onto-staging HEAD`. A filing in a tree held by
 // a briefed builder is left for its hand-in, or refused where that hand-in would keep it off `staging`.
 
 use l7r_gate_core::ci::fixtures::task_files;
@@ -11,12 +11,10 @@ use super::env_of;
 use super::{common_of, landed, quick_repo, tree, words};
 use crate::held::does;
 
-// [`quick_repo`]'s develop branch layout with its pool tree `.worktrees/b1`, held by `tasks`, the coordinator's tree's switch record
-// at `base`; the stand-in gate binary exits `code`. Answers b1.
+// [`quick_repo`]'s develop branch layout with its pool tree `.worktrees/b1`, held by `tasks`; the stand-in gate binary exits `code`. Answers b1.
 fn pool(
     tag: &str,
     tasks: &[&str],
-    base: &str,
     code: i32,
 ) -> (l7r_gate_task_tree::told::Told, std::path::PathBuf) {
     let (dir, coordinator) = quick_repo(tag);
@@ -29,19 +27,9 @@ fn pool(
         "specs/open/features/9001-x/plan.md",
         "## T04 - the close\n",
     );
-    put(
-        &coordinator,
-        ".gitignore",
-        "docs/settings/switches.json\ngate.log\n",
-    );
+    put(&coordinator, ".gitignore", "gate.log\n");
     landed(&coordinator);
-    if !base.is_empty() {
-        put(
-            &coordinator,
-            "docs/settings/switches.json",
-            &format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"),
-        );
-    }
+    crate::git(&coordinator, &["update-ref", "refs/heads/staging", "HEAD"]);
     let b1 = tree(&coordinator, "b1");
     registry(
         &b1,
@@ -102,7 +90,7 @@ fn dirty(root: &Path) -> String {
 
 #[test]
 fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
-    let (dir, root) = pool("released-staged", &[], "staged", 0);
+    let (dir, root) = pool("released-staged", &[], 0);
     let said = filed(&dir, &root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(
@@ -142,7 +130,7 @@ fn a_released_tree_s_filing_is_committed_and_filed_onto_staging() {
 // A task's own file from a released tree is committed alone and filed onto staging as a task is.
 #[test]
 fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
-    let (dir, root) = pool("released-own-file", &[], "staged", 0);
+    let (dir, root) = pool("released-own-file", &[], 0);
     let gate = dir.join("gate").to_string_lossy().into_owned();
     let env = env_of(&[("L7R_GATE_BIN", &gate)]);
     for (words, id, rel) in [
@@ -174,7 +162,7 @@ fn a_released_tree_s_own_file_is_committed_and_filed_onto_staging() {
 // A note folded from a released tree is committed and filed onto staging as a task is.
 #[test]
 fn a_released_tree_s_folded_note_is_committed_and_filed() {
-    let (dir, root) = pool("released-fold", &[], "staged", 0);
+    let (dir, root) = pool("released-fold", &[], 0);
     put(
         &root,
         "specs/open/features/9001-x/tasks/F9001.T03.md",
@@ -194,7 +182,7 @@ fn a_released_tree_s_folded_note_is_committed_and_filed() {
 
 #[test]
 fn a_filing_the_door_cannot_file_says_the_command_that_does() {
-    let (dir, root) = pool("released-door-red", &[], "staged", 1);
+    let (dir, root) = pool("released-door-red", &[], 1);
     let said = filed(&dir, &root);
     assert_eq!(said.code, 1);
     assert!(head_subject(&root).contains("T05 filed from the pool tree"));
@@ -217,7 +205,7 @@ fn a_filing_the_door_cannot_file_says_the_command_that_does() {
 
 #[test]
 fn a_filing_its_commit_refuses_is_written_and_said() {
-    let (dir, root) = pool("released-commit-red", &[], "staged", 0);
+    let (dir, root) = pool("released-commit-red", &[], 0);
     // the commit is to be signed, by a program that fails
     crate::git(&root, &["config", "commit.gpgsign", "true"]);
     crate::git(&root, &["config", "gpg.program", "false"]);
@@ -232,31 +220,8 @@ fn a_filing_its_commit_refuses_is_written_and_said() {
 }
 
 #[test]
-fn a_released_tree_off_staged_is_refused_with_nothing_written() {
-    let (dir, root) = pool("released-origin", &[], "", 0);
-    let before = super::bytes(&root);
-    let said = filed(&dir, &root);
-    assert_eq!(said.code, 2);
-    assert!(
-        said.stderr.contains("refused - nothing written")
-            && said.stderr.contains(
-                "File it before make builder-done, or from the coordinator's tree: make task-add"
-            ),
-        "{}",
-        said.stderr
-    );
-    // where to file it is the coordinator's tree, never the checkout whose common directory it is
-    let here = format!(
-        "make task-add F=9001 TITLE=\"...\" in {}\n",
-        coordinator(&root).display()
-    );
-    assert!(said.stderr.ends_with(&here), "{}", said.stderr);
-    assert_eq!(super::bytes(&root), before);
-}
-
-#[test]
 fn a_held_tree_s_filing_is_left_for_its_hand_in() {
-    let (dir, root) = pool("released-held", &["T01"], "staged", 0);
+    let (dir, root) = pool("released-held", &["T01"], 0);
     let said = filed(&dir, &root);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(head_subject(&root), "the test's files");
@@ -286,48 +251,43 @@ fn reserved(root: &Path) -> String {
 // it is refused, nothing written and no id reserved, naming the filing from the coordinator's tree.
 #[test]
 fn a_fix_up_s_tree_refuses_a_filing_its_hand_in_would_keep_off_staging() {
-    for (tag, kind, base) in [
-        ("held-fixup", "fixup", "staged"),
-        ("held-fixup-origin", "fixup", ""),
-    ] {
-        let (dir, root) = pool(tag, &["T01"], base, 0);
-        briefed(&root, "T01", kind);
-        let before = super::bytes(&root);
-        let said = filed(&dir, &root);
-        assert_eq!(said.code, 2, "{kind} {base}: {}", said.stdout);
-        assert!(
-            said.stderr
-                .starts_with("task-add: refused - nothing written, no id taken: ")
-                && said
-                    .stderr
-                    .contains(&format!("is held by 9001 T01, briefed as {kind}")),
-            "{}",
-            said.stderr
-        );
-        assert!(
-            said.stderr.contains("NOT filed: ")
-                && said
-                    .stderr
-                    .contains("make task-add F=9001 TITLE=\"a late find\""),
-            "{}",
-            said.stderr
-        );
-        let from = format!(
-            "files it from the coordinator's tree {}: ",
-            coordinator(&root).display()
-        );
-        assert!(said.stderr.contains(&from), "{}", said.stderr);
-        assert_eq!(super::bytes(&root), before);
-        assert!(!reserved(&root).contains("T05"), "{}", reserved(&root));
-        assert!(!dir.join("gate.log").exists());
-    }
+    let (dir, root) = pool("held-fixup", &["T01"], 0);
+    briefed(&root, "T01", "fixup");
+    let before = super::bytes(&root);
+    let said = filed(&dir, &root);
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    assert!(
+        said.stderr
+            .starts_with("task-add: refused - nothing written, no id taken: ")
+            && said
+                .stderr
+                .contains("is held by 9001 T01, briefed as fixup"),
+        "{}",
+        said.stderr
+    );
+    assert!(
+        said.stderr.contains("NOT filed: ")
+            && said
+                .stderr
+                .contains("make task-add F=9001 TITLE=\"a late find\""),
+        "{}",
+        said.stderr
+    );
+    let from = format!(
+        "files it from the coordinator's tree {}: ",
+        coordinator(&root).display()
+    );
+    assert!(said.stderr.contains(&from), "{}", said.stderr);
+    assert_eq!(super::bytes(&root), before);
+    assert!(!reserved(&root).contains("T05"), "{}", reserved(&root));
+    assert!(!dir.join("gate.log").exists());
 }
 
 // A held entry whose tree is gone, and whose path therefore cannot be resolved, is passed over, and the fix-up's tree is still
 // found and refused.
 #[test]
 fn a_held_entry_whose_tree_is_gone_is_passed_over() {
-    let (dir, root) = pool("held-gone", &["T01"], "staged", 0);
+    let (dir, root) = pool("held-gone", &["T01"], 0);
     briefed(&root, "T01", "fixup");
     registry(
         &root,
@@ -344,12 +304,8 @@ fn a_held_entry_whose_tree_is_gone_is_passed_over() {
 // A build half's hand-in goes where a fix's does, so the tree of each files, the file left for the hand-in.
 #[test]
 fn a_build_half_and_a_fix_file_for_their_hand_in() {
-    for (tag, kind, base) in [
-        ("held-build-half-origin", "build-half", ""),
-        ("held-build-half", "build-half", "staged"),
-        ("held-fix", "fix", "staged"),
-    ] {
-        let (dir, root) = pool(tag, &["T01"], base, 0);
+    for (tag, kind) in [("held-build-half", "build-half"), ("held-fix", "fix")] {
+        let (dir, root) = pool(tag, &["T01"], 0);
         briefed(&root, "T01", kind);
         let said = filed(&dir, &root);
         assert_eq!(said.code, 0, "{kind}: {}", said.stderr);
@@ -362,7 +318,7 @@ fn a_build_half_and_a_fix_file_for_their_hand_in() {
 // from.
 #[test]
 fn a_filing_by_the_task_program_goes_through_the_launcher() {
-    let (dir, root) = pool("released-task-program", &[], "staged", 0);
+    let (dir, root) = pool("released-task-program", &[], 0);
     let tree = dir.join("gate-tree");
     door(&dir, &tree.join("scripts/gates/l7r-gate.sh"), 0);
     let env = env_of(&[
@@ -379,29 +335,20 @@ fn a_filing_by_the_task_program_goes_through_the_launcher() {
 // is said; a root that does not exist is no pool tree.
 #[test]
 fn no_gate_named_runs_the_binary_itself_and_a_missing_root_is_no_pool_tree() {
-    let (_dir, root) = pool("released-self", &[], "staged", 0);
+    let (_dir, root) = pool("released-self", &[], 0);
     let said = super::super::cli_with(&words(&["9001"]), &root, "a late find", &env_of(&[]));
     assert_eq!(said.code, 1);
     assert!(said.stderr.contains("NOT filed onto staging"));
     assert!(super::super::released::of(&root.join("no-such-dir")).is_none());
 }
 
-// A released tree that git does not answer for (its `.git` a FILE) is still found in the pool by the layout resolver and refused
-// off `staged`, nothing written. Were git's empty answer read as no registry, the filing would go ahead and raise on a lock under
-// `<tree>/.git`, a file.
+// A released tree that git does not answer for (its `.git` a FILE) is still found in the pool by the layout resolver. Were
+// git's empty answer read as no registry, the filing would go ahead and raise on a lock under `<tree>/.git`, a file.
 #[test]
 fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
-    let (dir, b1) = pool("layout-unanswered", &[], "", 0);
+    let (_dir, b1) = pool("layout-unanswered", &[], 0);
     std::fs::remove_file(common_of(&b1).join("worktrees/b1/HEAD")).unwrap();
-    let before = super::bytes(&b1);
-    let said = filed(&dir, &b1);
-    assert_eq!(said.code, 2, "{}{}", said.stdout, said.stderr);
-    assert!(
-        said.stderr.contains("is a pool tree no task holds"),
-        "{}",
-        said.stderr
-    );
-    assert_eq!(super::bytes(&b1), before);
+    assert!(super::super::released::of(&b1).is_some());
 }
 
 // A filing in a held tree waits for the hand-in that runs there, which then releases the tree. It reads the tree's state after the wait, so
@@ -409,7 +356,7 @@ fn a_released_tree_git_cannot_answer_for_is_still_a_released_tree() {
 #[test]
 fn a_filing_that_waited_out_the_hand_in_files_onto_staging() {
     for (note, subject) in [("", "F9001.T05"), ("T03", "9001 T03's folded note")] {
-        let (dir, root) = pool("held-then-released", &["T01"], "staged", 0);
+        let (dir, root) = pool("held-then-released", &["T01"], 0);
         let own = "---\nid: F9001.T03\ntitle: open\ntype: Lane\n---\n";
         put(&root, "specs/open/features/9001-x/tasks/F9001.T03.md", own);
         freed_by_the_hand_in(&dir, &root);
@@ -421,20 +368,6 @@ fn a_filing_that_waited_out_the_hand_in_files_onto_staging() {
         assert_eq!(head_subject(&root), want);
         assert!(dir.join("gate.log").exists(), "not filed onto staging");
     }
-}
-
-// The same filing at `hand-in-base` `origin`: nothing would carry it from the released tree, so it is refused and nothing written.
-#[test]
-fn a_filing_that_waited_out_the_hand_in_at_origin_is_refused() {
-    let (dir, root) = pool("held-then-released-origin", &["T01"], "origin", 0);
-    freed_by_the_hand_in(&dir, &root);
-    let before = super::bytes(&root);
-    let said = filed(&dir, &root);
-    assert_eq!(said.code, 2, "{}", said.stderr);
-    let why = "hand-in-base is not staged";
-    assert!(said.stderr.contains(why), "{}", said.stderr);
-    assert_eq!(super::bytes(&root), before);
-    assert!(!dir.join("gate.log").exists());
 }
 
 // A hand-in holds `root`'s lock when a filing asks for it, the lock asked after the feature's own, and has released the tree by its end.
@@ -449,7 +382,7 @@ fn freed_by_the_hand_in(dir: &l7r_gate_task_tree::told::Told, root: &Path) {
 // not refused. The tick keeps such a note open as a task of its own.
 #[test]
 fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
-    let (_dir, b1) = pool("fold-in-flight", &["T03"], "staged", 0);
+    let (_dir, b1) = pool("fold-in-flight", &["T03"], 0);
     let root = coordinator(&b1);
     put(
         &root,
@@ -495,13 +428,13 @@ fn a_note_folded_into_a_task_in_flight_is_marked_late_and_said() {
     );
 }
 
-// A filing goes onto `staging` at once from the coordinator's tree or a paperwork tree, at `hand-in-base` `staged` alone: not off
-// `staged`, not from a pool tree, not from a directory in no repository. `cli_kind_wrote` (`make task-add`'s own entry, its kind
+// A filing goes onto `staging` at once from the coordinator's tree or a paperwork tree alone: not where
+// there is no `staging`, not from a pool tree, not from a directory in no repository. `cli_kind_wrote` (`make task-add`'s own entry, its kind
 // asked) names what a kept filing wrote, which the lane's `review::at_once` commits alone.
 #[test]
-fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alone() {
+fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_alone() {
     use super::super::coordinator::at_staged;
-    let (_dir, b1) = pool("at-staged", &[], "staged", 0);
+    let (_dir, b1) = pool("at-staged", &[], 0);
     assert!(at_staged(&coordinator(&b1)));
     assert!(!at_staged(&b1));
     // and from a paperwork dispatch's marked tree: left uncommitted there, the filing would not be on `staging`, where the
@@ -512,7 +445,8 @@ fn a_filing_goes_onto_staging_at_once_from_the_coordinator_s_tree_at_staged_alon
     assert!(at_staged(&paper));
     let nowhere = l7r_os::tempdir::TempDir::new("at-staged-nowhere");
     assert!(!at_staged(nowhere.path()));
-    let (_dir, b1) = pool("at-origin", &[], "", 0);
+    let (_dir, b1) = pool("at-no-staging", &[], 0);
+    crate::git(&b1, &["update-ref", "-d", "refs/heads/staging"]);
     assert!(!at_staged(&coordinator(&b1)));
     // the CLI's own filing, its kind refused where none is given (the process names no TASK_KIND in a test)
     let (said, wrote) =
@@ -529,10 +463,10 @@ fn taken_unbriefed(root: &Path, tasks: &str) {
 }
 
 // A filing in a tree held with no builder briefed, whose hand-in never comes, is committed and filed onto staging as a released
-// tree's is. Off `staged` it is refused in its own words, nothing written.
+// tree's is.
 #[test]
 fn an_unbriefed_hold_s_filing_is_committed_and_filed_onto_staging() {
-    let (dir, root) = pool("unbriefed-staged", &["T08"], "staged", 0);
+    let (dir, root) = pool("unbriefed-staged", &["T08"], 0);
     taken_unbriefed(&root, "T08");
     let said = filed(&dir, &root);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -554,15 +488,4 @@ fn an_unbriefed_hold_s_filing_is_committed_and_filed_onto_staging() {
         "{}",
         said.stdout
     );
-    let (dir, root) = pool("unbriefed-origin", &["T08"], "", 0);
-    taken_unbriefed(&root, "T08");
-    let before = super::bytes(&root);
-    let said = filed(&dir, &root);
-    assert_eq!(said.code, 2, "{}", said.stdout);
-    assert!(
-        said.stderr.contains("is held by 9001 T08 with no builder briefed in it, so no hand-in carries it (500 T16), and hand-in-base is not staged"),
-        "{}",
-        said.stderr
-    );
-    assert_eq!(super::bytes(&root), before);
 }

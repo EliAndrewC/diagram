@@ -4,13 +4,13 @@
 use std::path::PathBuf;
 
 use l7r_gate_core::program::{answering, LAND, MEASURE};
-use l7r_lane::tiers;
 use l7r_lane_facts::knobs;
 use l7r_text::builder_pool;
+use l7r_text::layout::{Layout, Shape};
 
 #[expect(
     clippy::struct_excessive_bools,
-    reason = "independent facts of the run's world (the hand-in base's two readings, the start base, the runner's brief, a close-out's), each read and tested apart"
+    reason = "independent facts of the run's world (whether it files onto `staging`, the runner's brief, a close-out's), each read and tested apart"
 )]
 #[derive(Clone)]
 pub struct Env {
@@ -40,12 +40,7 @@ pub struct Env {
     // The program and arguments that apply a done commit onto a handed-out tree uncommitted - the gate binary's `land --carry
     // --no-commit`, given `""` and the sha, run in the tree; empty where the binary is not known.
     pub apply: Vec<String>,
-    // The clone's `hand-in-base` is not `clone` (`l7r_lane_facts::knobs::hand_in_base`; `staged` counts too): a handout is refused while the
-    // clone's HEAD holds commits its hand-in's base lacks, but at `staged` (`settled.rs`), and a done commit is
-    // carried once `origin/main` holds it.
-    pub origin: bool,
-    // The hand-in base is `staged`: the clone files onto `staging` (`make file-staged`), so its commits are counted against `staging`,
-    // not `origin/main`, and the brief reads `staging`'s tasks.
+    // The clone files onto `staging` ([`staged`]): the brief reads `staging`'s tasks. A repository without the tiers reads its own files.
     pub staged: bool,
     // The gate binary's `land`, whose doors a handout runs (`base.rs`, `keep.rs`); empty where the binary is not known.
     pub land: Vec<String>,
@@ -100,16 +95,11 @@ impl Env {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
         // a git that could not name the clone's common directory hands out no tree, saying why: read as no repository, it would
         // hand one out on the defaults
-        let (origin, knobs, staged) = match crate::common_text(cwd) {
-            Ok(common) => {
-                let (origin, knobs) = knobs(&common, &var(builder_pool::HAND_IN_BASE));
-                (origin, knobs, staged(&common))
+        let knobs = match crate::common_text(cwd) {
+            Ok(common) => knobs(&common),
+            Err(why) => {
+                format!("the clone's switches cannot be read: {why}")
             }
-            Err(why) => (
-                true,
-                format!("the clone's switches cannot be read: {why}"),
-                false,
-            ),
         };
         let or = |n: &str, d: &str| {
             Some(var(n))
@@ -139,8 +129,7 @@ impl Env {
             land: land_words(std::env::current_exe().ok()),
             beside: beside_words(std::env::current_exe().ok()),
             limit: vec!["timeout".to_owned(), FILING_S.to_string()],
-            origin,
-            staged,
+            staged: staged(cwd),
             knobs,
             sched: var("SCHED_OK"),
             built: var("BUILT_OK"),
@@ -163,24 +152,20 @@ impl Env {
 }
 
 // What the clone's knobs say to a handout, read from the switch record of the clone whose git common directory is `common` ("" outside a
-// repository: the defaults). First, [`Env::origin`]: true at every hand-in base but `clone`, and at a value the reader refuses, the
-// stricter reading. Then why no tree is handed out, empty where one is: a `HAND_IN_BASE=` still given in the environment (`var`),
-// refused naming `make tiers`, or a record that does not parse.
-pub(super) fn knobs(common: &str, var: &str) -> (bool, String) {
+// repository: the defaults): why no tree is handed out, empty where one is - a record that does not parse.
+pub(super) fn knobs(common: &str) -> String {
     if common.is_empty() {
-        return (true, String::new());
+        return String::new();
     }
-    let common = std::path::Path::new(common);
-    let origin = knobs::hand_in_base(common) != Ok(builder_pool::Base::Clone);
-    let held =
-        tiers::env_refusal(Some(var)).or_else(|| knobs::record(&knobs::clone_of(common)).err());
-    (origin, held.unwrap_or_default())
+    let record = knobs::record(&knobs::clone_of(std::path::Path::new(common)));
+    record.err().unwrap_or_default()
 }
 
-// Whether the clone whose git common directory is `common` ("" outside a repository) hands in at `staged`.
-pub fn staged(common: &str) -> bool {
-    !common.is_empty()
-        && knobs::hand_in_base(std::path::Path::new(common)) == Ok(builder_pool::Base::Staged)
+// Whether the repository `dir` is in files onto `staging`: one that has the branch, or one of the layout, whose missing `staging` a
+// handout then refuses (`settled.rs`) instead of reading the clone's own files unsaid.
+pub fn staged(dir: &std::path::Path) -> bool {
+    l7r_os::work_base::tiered(dir)
+        || Layout::of(dir).is_some_and(|layout| layout.shape() == Shape::Layout)
 }
 
 // The words that ask for the clone's sampler: `measure sampler start` of the program that answers it for the gate binary `exe`

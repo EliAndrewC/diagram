@@ -9,7 +9,7 @@ use crate::testkit::git;
 const FEATURE: &str = "specs/open/features/461-landing-lane";
 
 // The clone's specs committed and `develop` there, then each task of `filings` filed in 461 in a commit of its subject, `staging`
-// moved onto them; the tiers at `hand-in-base` `staged`.
+// moved onto them.
 fn tiers(clone: &Path, filings: &[(&str, &str)]) {
     git(clone, &["add", "-A"]);
     git(clone, &["commit", "-q", "-m", "the record"]);
@@ -20,10 +20,6 @@ fn tiers(clone: &Path, filings: &[(&str, &str)]) {
         git(clone, &["commit", "-q", "-m", subject]);
     }
     git(clone, &["update-ref", "refs/heads/staging", "HEAD"]);
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
 }
 
 fn why_of(r: &Ranking, name: &str) -> Option<String> {

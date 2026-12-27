@@ -35,32 +35,10 @@ fn handed_unfiled(said: &l7r_gate_core::Reply) {
     );
 }
 
-// The tiers allow `hand-in-base` `clone`, and there the clone's HEAD is routinely not under `staging`.
-// The filing is for `staged` alone, so the handout neither files nor asks the door, which refuses off `staged` and would so refuse
-// every handout in that setting.
-#[test]
-fn a_develop_start_off_staged_files_nothing_onto_staging() {
-    let (dir, root) = layout_world("pool-develop-clone");
-    let mut e = at_develop(&dir);
-    // the real door refuses off `staged`
-    e.land = doors(REFUSING);
-    // main at the start; staging there too; the clone's HEAD a commit past them, as a clone handing in from itself stands
-    let main = git(&root, &["rev-parse", "HEAD"]);
-    git(&root, &["update-ref", "refs/remotes/origin/main", &main]);
-    git(&root, &["update-ref", "refs/heads/develop", &main]);
-    git(&root, &["update-ref", STAGING, &main]);
-    commit(&root, "scripts/own.py", "own = 1\n");
-    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    handed_filed(&said);
-    assert!(!said.stderr.contains("file-staged"), "{}", said.stderr);
-    assert_eq!(git(&root, &["rev-parse", STAGING]), main);
-}
-
 // The world of a filing: `develop`, `staging` and main at one commit, the clone's HEAD a spec commit past them, `land` answering as `doors`.
 fn ahead(tag: &str, doors: Vec<String>) -> (Told, std::path::PathBuf, crate::builder_tree::Env) {
     let (dir, root) = layout_world(tag);
     let e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         land: doors,
         ..at_develop(&dir)
@@ -166,7 +144,6 @@ fn a_filing_past_its_limit_is_ended_and_said() {
 fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused() {
     let (dir, root) = layout_world("pool-spec-cycle");
     let e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -226,7 +203,6 @@ fn at_staged_the_clone_s_spec_cycle_commits_are_filed_by_the_handout_not_refused
 fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds() {
     let (dir, root) = layout_world("pool-held-draft");
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -275,7 +251,6 @@ fn at_staged_a_held_spec_draft_refuses_no_brief_for_what_staging_already_holds()
 fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() {
     let (dir, root) = layout_world("pool-held-append");
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -308,7 +283,6 @@ fn at_staged_a_held_spec_draft_refuses_no_handout_for_lines_staging_grew_past() 
 fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-moved-past");
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -341,7 +315,6 @@ fn at_staged_a_commit_whose_blob_staging_held_and_moved_past_refuses_no_handout(
 fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-renamed");
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -375,7 +348,6 @@ fn at_staged_a_commit_to_a_file_staging_moved_refuses_no_handout() {
 fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
     let (dir, root) = layout_world("pool-held-moved-back");
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -413,7 +385,6 @@ fn at_staged_a_commit_to_a_moved_name_staging_moved_back_refuses_no_handout() {
 fn split_world(name: &str, added: &str) -> (Told, crate::builder_tree::Env, std::path::PathBuf) {
     let (dir, root) = layout_world(name);
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -472,7 +443,6 @@ fn at_staged_a_split_file_missing_an_added_line_still_refuses() {
 fn at_staged_a_removed_line_that_opens_with_dashes_is_a_change_staging_lacks() {
     let (dir, root) = layout_world("pool-held-dashes");
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -503,7 +473,6 @@ fn superseded_world(
 ) -> (Told, crate::builder_tree::Env, std::path::PathBuf) {
     let (dir, root) = layout_world(name);
     let mut e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };
@@ -560,7 +529,6 @@ fn at_staged_superseded_edits_staging_lacks_still_refuse() {
 fn at_staged_a_develop_start_whose_own_commits_cannot_be_read_files_nothing_and_hands_out() {
     let (dir, root) = layout_world("pool-own-unread");
     let e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         ..at_develop(&dir)
     };

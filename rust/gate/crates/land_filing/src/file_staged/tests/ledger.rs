@@ -10,7 +10,7 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::super::pages::file_pages_at;
 use super::pages::{commit_on, merged_on, pages_tree};
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 fn at(n: u32) -> String {
     format!("{DIR}/{}", l7r_records::ledger::folder::name("2026-12", n))
@@ -43,7 +43,7 @@ fn held(w: &World, rev: &str) -> Vec<String> {
 
 // The clone and `staging` at a first part of 14 rows, about 15,000 bytes, under the real attributes and size rows.
 fn world(tag: &str) -> (World, String) {
-    let w = World::new(tag, STAGED);
+    let w = World::new(tag, UNSET);
     let first = format!("{}{}", head("2026-12", 1), rows("b", 14));
     put(
         &w.root,

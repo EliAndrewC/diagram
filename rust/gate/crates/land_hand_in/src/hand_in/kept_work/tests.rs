@@ -1,9 +1,8 @@
 // A hand-in's work kept as a commit whatever stops it.
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_text::builder_pool::Base;
 
-use super::super::tests::{holds, pool};
+use super::super::tests::{at_head, holds, pool};
 use super::super::{none as clear, run, Asked};
 use super::{snapshot_by, snapshot_of, WORK};
 
@@ -16,15 +15,10 @@ const T01: &str = "refs/l7r/hand-in-work/9001-T01";
 fn a_refused_hand_in_s_work_is_a_commit_with_the_last_edits_and_a_landed_one_s_is_dropped() {
     let (_dir, root, tree) = pool("hand-in-work");
     let refuse = |_: &Asked| vec!["not yet".to_owned()];
+    at_head(&tree);
     let hand = |first: &dyn Fn(&Asked) -> Vec<String>| {
         let args = ["T01".to_owned(), "9001".to_owned()];
-        run(
-            &args,
-            &tree,
-            ("9001 T01: the work", "", ""),
-            &Ok(Base::Clone),
-            first,
-        )
+        run(&args, &tree, ("9001 T01: the work", "", ""), first)
     };
     put(&tree, "rust/new.rs", "fn one() {}\n");
     let said = hand(&refuse);
@@ -80,13 +74,7 @@ fn work_that_cannot_be_kept_is_refused_with_nothing_done() {
     put(&tree, "rust/new.rs", "fn one() {}\n");
     git(&tree, &["init", "-q", "rust/inner"]);
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let said = run(
-        &args,
-        &tree,
-        ("9001 T01: the work", "", ""),
-        &Ok(Base::Clone),
-        &clear,
-    );
+    let said = run(&args, &tree, ("9001 T01: the work", "", ""), &clear);
     assert_eq!(said.code, 2);
     assert!(said.stderr.starts_with("hand-in: refused - nothing done, the work not yet kept as a commit: git add -A failed in "), "{}", said.stderr);
     assert!(git(&tree, &["status", "--porcelain"]).contains("rust/new.rs"));

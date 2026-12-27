@@ -6,14 +6,14 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 const NEW_MD: &str = "specs/open/features/451-x/new.md";
 
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn files_already_committed_are_said_and_the_clone_s_head_is_filed() {
-    let w = World::new("file-staged-committed", STAGED);
+    let w = World::new("file-staged-committed", UNSET);
     put(&w.root, NEW_MD, "new\n");
     git(&w.root, &["add", "--", NEW_MD]);
     git(&w.root, &["commit", "-qm", "committed by hand"]);
@@ -71,7 +71,7 @@ fn files_already_committed_are_said_and_the_clone_s_head_is_filed() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_deletion_already_committed_is_said_and_the_clone_s_head_is_filed() {
-    let w = World::new("file-staged-deleted", STAGED);
+    let w = World::new("file-staged-deleted", UNSET);
     put(&w.root, NEW_MD, "new\n");
     git(&w.root, &["add", "--", NEW_MD]);
     git(&w.root, &["commit", "-qm", "added"]);
@@ -112,7 +112,7 @@ const DONE: &str = "{\"fix_of\":\"ask:a\",\"status\":\"done\",\"note\":\"n (land
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_held_home_s_done_row_is_committed_with_the_filing() {
-    let w = World::new("file-staged-done-row", STAGED);
+    let w = World::new("file-staged-done-row", UNSET);
     put(&w.root, LOG, OPEN);
     git(&w.root, &["add", "--", LOG]);
     git(&w.root, &["commit", "-qm", "a ruling"]);

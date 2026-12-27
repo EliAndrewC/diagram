@@ -1,21 +1,19 @@
-// The develop-to-main tier's snapshot batch on real repositories: the world the end-to-end tests share, with the staged setting, hand-ins
+// The develop-to-main tier's snapshot batch on real repositories: the world the end-to-end tests share, with the three branches, hand-ins
 // and filings on `develop`. What the run decides between its calls is tested on values in
 // `run/snapshot/rounds/tests.rs`; a batch from its freeze to its landing is `e2e/placed.rs`'s.
 
 use super::*;
 
 impl World {
-    // The staged setting: the clone's record's `hand-in-base` `staged`, and `staging` and `develop` made at `origin/main` - its
+    // `staging` and `develop` made at `origin/main`, the clone's record's
     // `review-tier` `builder`, so no tier review is asked (the tests of one are in `e2e/review.rs`, [`Self::reviewed`]).
     pub(in super::super) fn staged(&self) {
-        self.switches(
-            r#"{"hand-in-base": {"state": "staged"}, "review-tier": {"state": "builder"}}"#,
-        );
+        self.switches(r#"{"review-tier": {"state": "builder"}}"#);
     }
 
-    // The staged setting with `review-tier` at its default, `develop-to-main`: the snapshot batch asks its tier review.
+    // [`Self::staged`] with `review-tier` at its default, `develop-to-main`: the snapshot batch asks its tier review.
     pub(super) fn reviewed(&self) {
-        self.switches(r#"{"hand-in-base": {"state": "staged"}}"#);
+        self.switches("{}");
     }
 
     fn switches(&self, record: &str) {

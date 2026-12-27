@@ -6,7 +6,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::super::branches::STAGING;
 use super::super::file_from;
 use super::super::kept_ref::REF;
-use super::{hand_in_at, World, FAITHFUL_SPEC, STAGED};
+use super::{hand_in_at, World, FAITHFUL_SPEC, UNSET};
 
 const SPEC: &str = "specs/open/features/479-p/spec.md";
 const DRAFT: &str = "specs/open/features/467-a/spec.md";
@@ -16,7 +16,7 @@ const DRAFT: &str = "specs/open/features/467-a/spec.md";
 #[test]
 fn a_filing_with_everything_held_keeps_the_place_so_a_filed_spec_changed_on_staging_stops_nothing()
 {
-    let w = World::new("file-staged-held-idle", STAGED);
+    let w = World::new("file-staged-held-idle", UNSET);
     let committed = |rel: &str, text: &str, subject: &str| {
         put(&w.root, rel, text);
         git(&w.root, &["add", "-A"]);

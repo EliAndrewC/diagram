@@ -1,6 +1,6 @@
 // PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real
 // The flow test's world: a checkout with a bare origin, `main`, `staging` and `develop` at one commit holding feature 900's spec.md,
-// tasks.md and plan.md, the coordinator's tree named in the registry with the knob `hand-in-base` at `staged`, and one pool tree held by
+// tasks.md and plan.md, the coordinator's tree named in the registry, and one pool tree held by
 // 900 T01, handed out at `staging`'s tip as a handout leaves it. What runs is real: the hand-in is `land --hand-in` itself
 // (`l7r_gate_land::hand_in_with`, `make builder-done`'s own run), the promotion the correctness tier's step (`crate::snapshot::step`), the
 // landing in the lane's tree the lane's `make land` (`l7r_gate_land::land_with` with its variables), main merged back the tier's next step,
@@ -69,6 +69,7 @@ mod merge_back;
 mod misses;
 mod moved;
 mod new_files;
+mod old_base_row;
 mod old_history;
 mod one_id;
 mod onto_staging;

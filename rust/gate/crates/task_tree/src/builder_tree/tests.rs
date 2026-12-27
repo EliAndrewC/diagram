@@ -509,50 +509,9 @@ fn a_warm_handout_drops_the_tree_s_rendered_messages_and_its_greens() {
     assert!(!own.join("builder-green").exists());
 }
 
+// The handout reads the clone's switch record: one that does not parse is refused, no tree handed out.
 #[test]
-fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushed() {
-    // the hand-in applies onto origin/main, so a tree handed out over the clone's unpushed commits would build on work that its
-    // hand-in's base lacks
-    let (dir, root) = layout_world("pool-unpushed");
-    let mut e = env(&dir);
-    e.origin = true;
-    // the world's guard-wrapper commit is the clone's own: origin/main lacks it
-    let said = run(&words(&["take", "T01", "9001"]), &root, &e);
-    assert_eq!((said.code, said.stdout.as_str()), (2, ""));
-    let push = format!(
-        "push them first: {}/scripts/sync-with-main.sh done, then make builder-tree again\n",
-        root.display()
-    );
-    assert!(
-        said.stderr
-            .contains("the clone's HEAD holds 1 commit(s) origin/main lacks")
-            && said.stderr.ends_with(&push)
-    );
-    assert!(pool_of(&root).is_empty());
-    // where hand-ins start from the clone, it is handed out
-    e.origin = false;
-    let clone_base = run(&words(&["take", "T02", "9001"]), &root, &e);
-    assert_eq!(clone_base.code, 0);
-    // pushed, the handout goes ahead where hand-ins apply onto origin/main too
-    git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    e.origin = true;
-    assert_eq!(run(&words(&["take", "T01", "9001"]), &root, &e).code, 0);
-    // an origin/main the clone cannot read refuses too, naming the fetch
-    git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);
-    let unread = run(&words(&["take", "T03", "9001"]), &root, &e);
-    assert_eq!(unread.code, 2);
-    assert!(
-        unread.stderr.contains("origin/main cannot be read in")
-            && unread
-                .stderr
-                .contains(&format!("git -C {} fetch origin", root.display()))
-    );
-}
-
-// The handout reads the clone's switch record: `origin` is on at every hand-in base but `clone` (so at `staged`), a record
-// that does not parse hands nothing out, and the old variable is refused, naming `make tiers`.
-#[test]
-fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
+fn the_handout_reads_the_clone_s_record_and_refuses_one_that_does_not_parse() {
     let (dir, root) = layout_world("pool-knobs");
     let common = common_of(&root).to_string_lossy().into_owned();
     let record = |body: &str| {
@@ -560,26 +519,13 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
         std::fs::write(root.join("docs/settings/switches.json"), body).unwrap();
     };
     // no record, and outside a repository: the defaults, and nothing refused
-    assert_eq!(super::knobs(&common, ""), (true, String::new()));
-    assert_eq!(super::knobs("", ""), (true, String::new()));
-    for (base, origin) in [
-        ("clone", false),
-        ("origin", true),
-        ("staged", true),
-        ("soon", true),
-    ] {
-        record(&format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"));
-        assert_eq!(super::knobs(&common, ""), (origin, String::new()));
-        // only `staged` files onto staging
-        assert_eq!(super::env::staged(&common), base == "staged");
-    }
-    assert!(!super::env::staged(""));
-    let given = super::knobs(&common, "clone").1;
-    assert!(
-        given.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
-    );
+    assert_eq!(super::knobs(&common), "");
+    assert_eq!(super::knobs(""), "");
+    record("{\"review-tier\": {\"state\": \"builder\"}}");
+    assert_eq!(super::knobs(&common), "");
     record("{");
-    assert!(super::knobs(&common, "").1.contains("MALFORMED"));
+    let given = super::knobs(&common);
+    assert!(given.contains("MALFORMED"), "{given}");
     // the handout says it and hands nothing out; with the knob back, it hands a tree out
     let mut e = env(&dir);
     e.knobs = given.clone();
@@ -595,6 +541,19 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
     // the process's own reading: this test's working directory is a tree of some clone or none, and either way it reads
     let live = Env::live();
     assert!(live.knobs.is_empty() || live.knobs.contains("make tiers SET="));
+}
+
+// Catches a scratch repository read as one of the tiers, one with the branch read as without it, and a layout that lost `staging` read as
+// a scratch repository: its handout is to refuse, not to read the clone's own files unsaid.
+#[test]
+fn a_repository_of_the_layout_or_with_staging_files_onto_it() {
+    let (_layout, root) = layout_world("pool-files-onto");
+    assert!(super::env::staged(&root));
+    let plain = crate::told::repo("pool-files-plain");
+    assert!(!super::env::staged(plain.path()));
+    let head = git(plain.path(), &["rev-parse", "HEAD"]);
+    git(plain.path(), &["update-ref", "refs/heads/staging", &head]);
+    assert!(super::env::staged(plain.path()));
 }
 
 mod back;

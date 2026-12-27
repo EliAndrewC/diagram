@@ -8,8 +8,6 @@ use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_lane_facts::knobs;
-use l7r_text::builder_pool::Base;
 use l7r_text::layout::Layout;
 use l7r_text::settings_dir;
 use serde_json::{Map, Value};
@@ -31,11 +29,8 @@ fn state(all: &Map<String, Value>, name: &str) -> String {
     state.unwrap_or("its default").to_owned()
 }
 
-// The line of each setting that differs, "" where none does, where `hand-in-base` is not `staged`, or where a record does not read.
+// The line of each setting that differs, "" where none does, or where a record does not read.
 pub(super) fn said(common: &Path) -> String {
-    if knobs::hand_in_base(common) != Ok(Base::Staged) {
-        return String::new();
-    }
     differing(&Layout::from_common(common).switch_home()).unwrap_or_default()
 }
 

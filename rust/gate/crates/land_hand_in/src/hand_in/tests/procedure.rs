@@ -1,40 +1,12 @@
-// A hand-in whose every task runs a procedure that replaces the plan review puts its section's asks off, as a build half's are: the
-// close-out is the session's dispatch after the hand-in. A hand-in with any other task owes them as its kind does.
+// What a hand-in asks of a task that runs a procedure: its opening check's questions, and that no file is out of its scope.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_tick::tick::Section;
 use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::Base;
 
 use super::super::super::tests::has;
-use super::super::procedure::{out_of_scope, section_for, unanswered};
+use super::super::procedure::{out_of_scope, unanswered};
 use super::super::run;
-
-// Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
-#[test]
-fn a_hand_in_of_procedure_tasks_alone_puts_the_section_off() {
-    let dir = TempDir::new("hand-in-procedure");
-    let root = dir.path();
-    put(root, "docs/process/procedures/conv.md", "# x\n\n## Opening check\n\nreplaces: plan review\n\n- One ident.\n\n## Working checklist\n\n- Read once.\n\n## Close-out\n\n- `make procedure-close F=<feature> T=<task>`.\n");
-    l7r_gate_core::ci::fixtures::tasks(
-        root,
-        "specs/open/features/9001-x",
-        &[
-            "T01 [procedure: conv] a",
-            "T02 b",
-            "T03 [procedure: conv] c",
-        ],
-    );
-    let d = root.join("specs/open/features/9001-x");
-    let of = |tasks: &[&str], kind: &str| {
-        let tasks: Vec<String> = tasks.iter().map(|t| (*t).to_owned()).collect();
-        section_for(kind, &d, &tasks)
-    };
-    assert_eq!(of(&["T01", "T03"], "fix"), Section::Closing);
-    assert_eq!(of(&["T01", "T02"], "fix"), Section::HandIn);
-    assert_eq!(of(&["T02"], "build-half"), Section::Closing);
-    assert_eq!(of(&[], "fix"), Section::HandIn);
-}
 
 // Would catch: a procedure task handed in with its questions open, which nobody is left to answer at its close-out.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
@@ -82,7 +54,6 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
     let d = root.join("specs/open/features/9001-x");
     let tree = root.to_string_lossy().into_owned();
     let env = move |k: &str| (k == "L7R_GATE_TREE").then(|| tree.clone());
-    let tasks = vec!["T01".to_owned(), "T02".to_owned()];
     let asked = |section: Section| {
         let one = ["T01".to_owned()];
         l7r_gate_task_tick::tick::checks_of(root, &d, "n", (&one, &[]), false, &env, section)
@@ -90,7 +61,7 @@ fn a_mixed_hand_in_asks_nothing_of_its_procedure_task_s_close_out() {
             .remove(0)
             .refusal
     };
-    let got = asked(section_for("fix", &d, &tasks));
+    let got = asked(Section::HandIn);
     assert!(!got.contains("close-out is unrecorded"), "{got}");
     let tick = asked(Section::Owed);
     assert!(tick.contains("close-out is unrecorded"), "{tick}");
@@ -116,12 +87,7 @@ fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
     git(&tree, &["checkout", "-q", "--detach", "refs/heads/staging"]);
     let args = ["T1".to_owned(), "449".to_owned()];
     let msg = "449 T1: X_Y converted\n\nLeaves open: T1\n\nDecisions: none";
-    let staged = Ok(Base::Staged);
-    let hand_in = || {
-        run(&args, &tree, (msg, "", ""), &staged, &|a| {
-            super::pass(&fx.land, a)
-        })
-    };
+    let hand_in = || run(&args, &tree, (msg, "", ""), &|a| super::pass(&fx.land, a));
     let refused = |reason: &str| {
         let said = hand_in();
         super::nothing_done(
@@ -144,9 +110,12 @@ fn a_file_out_of_a_procedure_task_s_scope_refuses_its_hand_in_by_name() {
     assert!(ok, "{unread:?}");
     // taken out, and stopped by a first pass: a file added meanwhile is refused on the resume
     std::fs::remove_file(tree.join("rust/held.rs")).unwrap();
-    let stop = run(&args, &tree, (msg, "", ""), &staged, &|_| {
-        vec!["a reason".to_owned()]
-    });
+    let stop = run(
+        &args,
+        &tree,
+        (msg, "", ""),
+        &|_| vec!["a reason".to_owned()],
+    );
     has(&stop.stderr, "refused by the first pass");
     put(&tree, "rust/late.rs", "fn late() {}\n");
     refused("T1: rust/late.rs is outside docs/process/X_Y/");

@@ -265,10 +265,9 @@ fn a_rest_whose_change_the_tree_lacks_refuses_the_hand_in() {
 // Catches a done read that did not start listed as no done commit waiting.
 #[test]
 fn a_listing_whose_done_read_failed_says_why() {
-    let (dir, root) = layout_world("listing-unread");
+    let (_dir, root) = layout_world("listing-unread");
     let p = pool(&root);
-    let e = env(&dir);
-    let said = l7r_gate_task_base::with_git("/no/such/git", || crate::dones::listed(&p, &e));
+    let said = l7r_gate_task_base::with_git("/no/such/git", || crate::dones::listed(&p));
     assert!(
         said.starts_with("builder-trees: the done commits ("),
         "{said}"

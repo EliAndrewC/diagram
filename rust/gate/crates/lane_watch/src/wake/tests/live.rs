@@ -34,7 +34,7 @@ pub(super) fn run_live_at(
         now: &now,
         sleep: &sleep,
         alive: &alive,
-        waiting: None,
+        waiting: &Vec::new,
         offer: None,
         drained: None,
         briefs: &Vec::new,
@@ -245,7 +245,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     };
     l7r_lane::lane_hold::write(c, &hold).unwrap();
     // hand-ins wait and no runner serves them, far past the grace: quiet, ended only by a line
-    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+    let (got, _) = run_on(c, false, &waiting, &|n| {
         if n == 20 {
             owed(c, "lane: held on");
         }
@@ -257,7 +257,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
         "batch",
         &json!({"batch": "461-1", "changes": ["a1b2c3d4e5f6"]}),
     );
-    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+    let (got, _) = run_on(c, false, &waiting, &|n| {
         if n == 20 {
             line(c, "owed", &json!({"line": "lane: still held"}));
         }
@@ -265,7 +265,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     assert_eq!(got.unwrap(), ["lane: still held"]);
     assert!(!log::read(c).to_vec().iter().any(|l| l["why"] == DEAD));
     // released at the tenth sleep with no runner started: the death said one grace later, six polls on
-    let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
+    let (got, sleeps) = run_on(c, false, &waiting, &|n| {
         if n == 10 {
             assert_eq!(l7r_lane::lane_hold::remove(c), Ok(true));
         }
@@ -276,7 +276,7 @@ fn under_a_hold_no_runner_is_no_fault_and_the_grace_runs_from_the_release() {
     let t = told::dir("lane-wake-held-queued");
     let c = t.path();
     l7r_lane::lane_hold::write(c, &hold).unwrap();
-    let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| {
+    let (got, sleeps) = run_on(c, false, &waiting, &|n| {
         if n == 10 {
             assert_eq!(l7r_lane::lane_hold::remove(c), Ok(true));
         }
@@ -304,7 +304,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     };
     l7r_lane::lane_hold::write(c, &old).unwrap();
     // stale from the tenth sleep, nothing waiting under it: quiet, ended only by a line
-    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+    let (got, _) = run_on(c, false, &waiting, &|n| {
         if n == 20 {
             owed(c, "lane: idle under it");
         }
@@ -312,7 +312,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
     assert_eq!(got.unwrap(), ["lane: idle under it"]);
     // a hand-in waits: young for nine sleeps, said at the tenth, when the hold is 1050 s old
     ins.borrow_mut().push(one);
-    let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| assert!(n < 50));
+    let (got, sleeps) = run_on(c, false, &waiting, &|n| assert!(n < 50));
     assert_eq!(
         got.unwrap(),
         ["lane: the lane is still HELD (17 min, by the coordinator: a landing by hand) and 1 hand-in(s) wait under it, which no runner serves until it is released - make lane-release lifts the hold and starts the runner"]
@@ -329,7 +329,7 @@ fn a_hold_gone_stale_over_waiting_work_wakes_the_wait_once() {
         "batch",
         &json!({"batch": "461-1", "changes": ["a1b2c3d4e5f6"]}),
     );
-    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+    let (got, _) = run_on(c, false, &waiting, &|n| {
         if n == 20 {
             owed(c, "lane: next");
         }

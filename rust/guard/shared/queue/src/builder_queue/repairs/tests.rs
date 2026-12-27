@@ -819,10 +819,6 @@ fn a_repair_whose_changes_staging_already_holds_is_passed_over_naming_repair_moo
     assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
     // the knob in the coordinator's tree, the registry's, never the checkout
     registry(&common, &[]);
-    put(
-        &coordinator(&common).join(l7r_lane_facts::switches::FILE),
-        r#"{"hand-in-base": {"state": "staged"}}"#,
-    );
     // staged, the change only reverted on staging: its apply brings it back - offered
     assert_eq!(ids(&offer(&common, &[]).ready), ["r9"]);
     // put back on staging by hand: the apply is empty - passed over, naming the command that closes it
@@ -866,10 +862,6 @@ fn an_empty_apply_repair_moot_would_refuse_stays_offered() {
     let common = checkout.join(".git");
     // the knob in the coordinator's tree, the registry's, never the checkout
     registry(&common, &[]);
-    put(
-        &coordinator(&common).join(l7r_lane_facts::switches::FILE),
-        r#"{"hand-in-base": {"state": "staged"}}"#,
-    );
     let entry = |id: &str, task: &str, change: &str, why: &str, unit: &str| {
         format!(
             r#"{{"utc": "2026-12-02T03:00:00Z", "repair": "{id}", "feature": "463-x", "tasks": ["{task}"], "kind": "fix", "ejected": ["{change}"], "batch": "lane-75", "why": "{why}", "units": ["{unit}"], "attempt": "ask:lane-463-{task}"}}"#

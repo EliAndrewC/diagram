@@ -189,7 +189,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     std::fs::remove_file(common.join(l7r_lane::clone_refused::FILE)).unwrap();
     l7r_lane::pool_hold::pause(&common, "the GM's pause", "2026-12-12T12:00:00Z").unwrap();
     assert!(free_pick(&common).is_empty());
-    // Of a run list the lane's runner takes (run-dispatch=runner, its lock held), the watchdog's free tree is offered nothing, where the
+    // Of a run list promotion's runner takes (run-dispatch=runner, its lock held), the watchdog's free tree is offered nothing, where the
     // runner's own walk (free_verdict) names the pick it briefs.
     l7r_lane::pool_hold::resume(&common).unwrap();
     let names = l7r_lane::pool_hold::run::parse("451 T3").unwrap();
@@ -203,7 +203,7 @@ fn a_free_tree_is_offered_the_pick_with_a_builder_in_flight_beside_it() {
     assert_eq!(free_pick(&common), ["451 T3"]);
     let lane = l7r_text::names::lane_dir(&common);
     std::fs::create_dir_all(&lane).unwrap();
-    let lock = lane.join(l7r_lane_facts::runner::RUNNER_LOCK);
+    let lock = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
     let held = l7r_os::tool::flock_within(&lock, 1.0).unwrap();
     let held = held.unwrap();
     assert!(free_pick(&common).is_empty());
@@ -324,6 +324,8 @@ fn a_free_tree_is_offered_no_pick_the_brief_refuses_as_built() {
         ".tooling/logs/guard-messages.tsv",
         "key\tverdict\nff8983905809d86d\tPASS\n",
     );
+    git(&repo, &["add", "-A"]);
+    git(&repo, &[&id[..], &["commit", "-qm", "judged"]].concat());
     assert_eq!(
         free_pick(&common).first().map(String::as_str),
         Some("451 T4")
@@ -447,7 +449,6 @@ fn a_held_tree_no_fix_holds_makes_room_only_below_the_count() {
 fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_taken() {
     use l7r_gate_core::ci::fixtures::{git, put};
     use l7r_lane::tiers::{set, By, RUN_DISPATCH};
-    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let t = told::dir("lane-offer-light");
     let repo = t.path().join("repo");
     std::fs::create_dir_all(&repo).unwrap();
@@ -457,7 +458,6 @@ fn a_research_pick_is_passed_over_unnamed_in_the_escape_and_a_documentation_one_
         who: "test",
         utc: "2026-12-23T12:00:00Z",
     };
-    set(&repo, HAND_IN_BASE, "staged", by).unwrap();
     set(&repo, RUN_DISPATCH, "runner", by).unwrap();
     let common = repo.join(".git");
     let commit = |tasks: &[&str]| {

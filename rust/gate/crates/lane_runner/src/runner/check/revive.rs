@@ -1,6 +1,6 @@
 // Starts the correctness tier's runner again after it was killed or stopped on an error. Without this it would come back only at
 // the next hand-in or filing, and nothing would be promoted to `develop` until then. The lane's runner looks before each of its own
-// steps ([`with`]), and acts only at the `staged` base, where a hand-in would start the tier too, and only where no supervisor
+// steps ([`with`]), and acts only where no supervisor
 // watches the tier's runner: a live one restarts it itself.
 //
 // A runner was killed where its lock is free and its last line in the lane's log is no `stop`, since every end that the runner or
@@ -49,8 +49,6 @@ pub struct Ask<'a> {
     pub cgroup: &'a Path,
     // Seconds since the epoch.
     pub now: f64,
-    // Whether the clone's hand-in base is `staged`.
-    pub staged: bool,
     // The tier's start.
     pub start: &'a dyn Fn() -> Reply,
 }
@@ -98,7 +96,7 @@ pub fn look(ask: &Ask, watch: &mut Watch) -> Option<Value> {
     // A live supervisor restarts its runner itself, and counts the restart toward its cap. This look acts only where there is none,
     // for one because it was killed with its runner.
     let supervised = crate::supervised::held(common, crate::supervised::Which::Check);
-    let dead = (ask.staged && !supervised && !super::super::held_at(&super::lock_path(common)))
+    let dead = (!supervised && !super::super::held_at(&super::lock_path(common)))
         .then(|| {
             killed(common)
                 .map(|p| (p, None))
@@ -185,8 +183,6 @@ pub fn with<'a>(
     let mut watch = Watch::default();
     let exe = std::env::current_exe().unwrap_or_default();
     move || {
-        let staged =
-            l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged);
         let start = live_start(common, &exe);
         let ask = Ask {
             common,
@@ -196,7 +192,6 @@ pub fn with<'a>(
                 .duration_since(std::time::UNIX_EPOCH)
                 .unwrap_or_default()
                 .as_secs_f64(),
-            staged,
             start: &start,
         };
         look(&ask, &mut watch);

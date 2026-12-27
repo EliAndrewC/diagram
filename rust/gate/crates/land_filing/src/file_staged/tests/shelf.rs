@@ -7,7 +7,7 @@ use l7r_records::features::archive::size_row::BASELINE;
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::file;
-use super::{World, FAITHFUL_SPEC, STAGED};
+use super::{World, FAITHFUL_SPEC, UNSET};
 
 const OPEN: &str = "specs/open/features/451-x";
 const CLOSED: &str = "specs/closed/features/451-x";
@@ -59,7 +59,7 @@ fn stands(w: &World, home: &str) {
 
 #[test]
 fn a_last_tick_filed_closes_the_feature_and_a_task_filed_on_it_opens_it_again() {
-    let w = world("file-staged-shelf", STAGED, true);
+    let w = world("file-staged-shelf", UNSET, true);
     tick(&w.root, OPEN, &["T2"]);
     let said = filed(&w);
     let moved = "451-x is closed, so moved to specs/closed/features/";
@@ -77,7 +77,7 @@ fn a_last_tick_filed_closes_the_feature_and_a_task_filed_on_it_opens_it_again() 
 
 #[test]
 fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
-    let knob = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
+    let knob = UNSET;
     let w = world("file-staged-shelf-status", knob, true);
     let was = w.rev(DEVELOP);
     let spec = FAITHFUL_SPEC.replace("**Status**: Draft", "**Status**: Withdrawn - no need");
@@ -92,7 +92,7 @@ fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
 // Closed with no report.md, the feature is held back: `staging` keeps it in the open folder, its row with it, and nothing in the closed one.
 #[test]
 fn a_closing_held_back_leaves_the_feature_where_it_stood_once() {
-    let w = world("file-staged-shelf-held", STAGED, false);
+    let w = world("file-staged-shelf-held", UNSET, false);
     tick(&w.root, OPEN, &["T2"]);
     let said = filed(&w);
     assert!(said.contains("held back"), "{said}");

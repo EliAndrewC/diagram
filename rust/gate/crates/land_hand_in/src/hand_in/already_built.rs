@@ -3,8 +3,7 @@
 // held) and file the withdrawal onto `staging` by hand.
 //
 // 1. Refused, nothing done: no evidence; a tree that carries any change of its own, since that is work to hand in and not a
-//    withdrawal ([`carried`]); a hand-in base off `staging` (the knob `hand-in-base` at `origin` or `clone`), the
-//    commands to run by hand named. That last one is a decision: at the other settings a hand-in goes to a lane this does not feed.
+//    withdrawal ([`carried`]).
 // 2. The tree is detached at `staging`'s tip, where the task's line is read, and the withdrawal written as `make task-withdraw`
 //    writes it, its reason `already built - <evidence>`. Every refusal of a withdrawal stands but the hold and the start that are
 //    this tree's own, and a commit of the task's own that `staging` holds, which the box names (`task_withdraw::in_own_tree`). A
@@ -40,13 +39,13 @@ use l7r_gate_task_add::task_withdraw::{self, already_ticked, in_own_tree, last_b
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick;
 use l7r_gate_task_tree::builder_tree::{self, every_path};
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::super::branches::{self, Swap, STAGING};
 use super::super::closing_report;
 use super::staged::{self, HAND_IN_TRIES};
 use super::unclosed::{self, Unclosed};
-use super::{followed, git, git_dir, must, said, staging};
+use super::{git, git_dir, must, said, staging};
 
 mod moot;
 use moot::moot_ticked;
@@ -59,23 +58,13 @@ pub(in super::super) struct Close<'a> {
     pub report: &'a dyn Fn(&Path, &str) -> Result<(), String>,
 }
 
-// `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading, `model` the
+// `make builder-done T= F= ALREADY_BUILT="<evidence>"`: `args` the hand-in's (`<tasks> <feature>`), `model` the
 // session's, which the commit names.
-pub fn built(
-    args: &[String],
-    cwd: &Path,
-    (evidence, model): (&str, &str),
-    base: &Result<Base, String>,
-    close: &Close,
-) -> Reply {
+pub fn built(args: &[String], cwd: &Path, (evidence, model): (&str, &str), close: &Close) -> Reply {
     let evidence = evidence.trim();
     if evidence.is_empty() {
         return said("builder-done: refused - nothing done: ALREADY_BUILT names the commit or the evidence that the task is built: make builder-done T=<task> F=<feature> ALREADY_BUILT=\"<commit, or where it is built>\"\n".to_owned(), 2);
     }
-    let knob = match base {
-        Ok(b) => *b,
-        Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
-    };
     let arg = |i: usize| args.get(i).map_or("", String::as_str);
     let (tasks, feature) = (
         builder_tree::task_list(arg(0)),
@@ -94,12 +83,11 @@ pub fn built(
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
-    closed(&f, knob, evidence, close)
-        .unwrap_or_else(|why| said(format!("builder-done: {why}\n"), 1))
+    closed(&f, evidence, close).unwrap_or_else(|why| said(format!("builder-done: {why}\n"), 1))
 }
 
 // Steps 1 (the tree and the base) to 4.
-fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply, String> {
+fn closed(f: &Found, evidence: &str, close: &Close) -> Result<Reply, String> {
     let tree = f.tree();
     let (tasks, feature) = (f.tasks().join(","), f.feature());
     f.sweep();
@@ -128,7 +116,7 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
                 r.code,
             ));
         }
-        return moot_ticked(f, knob, &repair, &why, close).map(|t| {
+        return moot_ticked(f, &repair, &why, close).map(|t| {
             let mut out = f.mooted(
                 &repair,
                 evidence,
@@ -139,10 +127,6 @@ fn closed(f: &Found, knob: Base, evidence: &str, close: &Close) -> Result<Reply,
             out.stderr.insert_str(0, &t.refusal);
             out
         });
-    }
-    let base = followed(f, knob);
-    if !staged::onto(base) {
-        return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT files the withdrawal onto {STAGING}, and hand-in-base is {} for {} - close it by hand: make builder-tree-release T={tasks} F={feature}, then make task-withdraw F={feature} T={tasks} WHY=\"already built - {evidence}\" and scripts/sync-with-main.sh done in the clone\n", staged::word(base), tree.display()), 2));
     }
     let left: RefCell<Vec<Unclosed>> = RefCell::default();
     let write = |tree: &Path| {

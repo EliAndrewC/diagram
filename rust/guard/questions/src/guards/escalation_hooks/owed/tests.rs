@@ -272,15 +272,9 @@ fn a_file_ruling_tags_its_task_bugfix_or_names_the_filing() {
     assert!(err.contains("NAMED=\"461 T89\""), "{err}");
     // nothing refused was recorded
     assert_eq!(rulings_since(&d, "").len(), 4);
-    // at hand-in-base staged the tag is filed onto staging; a task's file that cannot be written is refused, nothing recorded
+    // the tag is filed onto staging; a task's file that cannot be written is refused, nothing recorded
     l7r_os::testkit::tasks::add(&dir, "- [ ] T94 at staged\n- [ ] T95 unwritable\n");
     let shut = dir.join("tasks/F461.T95.md");
-    std::fs::create_dir_all(d.join("docs/settings")).unwrap();
-    std::fs::write(
-        d.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    )
-    .unwrap();
     let (out, _, code) = run(&["promise-ruled", &at, "FILE", "x y", "461 T94"]);
     assert_eq!(code, 0);
     assert!(out.contains("make file-staged MSG="));

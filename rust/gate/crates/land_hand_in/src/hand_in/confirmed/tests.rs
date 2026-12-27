@@ -72,14 +72,14 @@ fn a_tree_with_no_green_says_so() {
     let (_dir, root, t01, _t02) = world("confirmed-none");
     put(&t01, "docs/a.md", "a\n");
     let none = "(none stands in this tree)";
-    nothing_done(&root, &handed(&t01, "staged", &clear), 2, none);
+    nothing_done(&root, &handed(&t01, &clear), 2, none);
     let gone = "0123456789012345678901234567890123456789 one\n";
     let at = git(&t01, &["rev-parse", "--absolute-git-dir"]);
     std::fs::write(Path::new(&at).join("builder-green"), gone).unwrap();
-    nothing_done(&root, &handed(&t01, "staged", &clear), 2, none);
+    nothing_done(&root, &handed(&t01, &clear), 2, none);
     put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
     let crates = "CRATE=\"rust/one\"";
-    nothing_done(&root, &handed(&t01, "staged", &clear), 2, crates);
+    nothing_done(&root, &handed(&t01, &clear), 2, crates);
 }
 
 #[test]

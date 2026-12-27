@@ -8,7 +8,7 @@ pub(super) const DRAFT: &str = "# a spec-amend's half-written draft\n";
 
 // A clone whose `staging` and HEAD hold a feature's spec.md, which a dispatched agent has begun to rewrite in the clone.
 pub(super) fn with_a_foreign_draft(tag: &str) -> World {
-    let w = World::new(tag, STAGED);
+    let w = World::new(tag, UNSET);
     put(&w.root, SPEC_MD, &format!("{FAITHFUL_SPEC}- the spec\n"));
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the spec"]);

@@ -369,7 +369,7 @@ fn the_ancestry_of_many_waiting_hand_ins_costs_what_a_few_cost() {
                 count.set(count.get() + 1);
                 None
             })));
-        let held = crate::lane_wake::holds_at(t.path(), true);
+        let held = crate::lane_wake::holds(t.path());
         let r = crate::lane_wake::Reading::new(t.path().to_path_buf());
         let s = super::stall_in(&r, 1e12, 3600.0).unwrap();
         l7r_os::spawn::answering(counted);

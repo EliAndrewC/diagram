@@ -6,11 +6,9 @@ use std::path::Path;
 use l7r_gate_task_add::task_withdraw::{last_boxes, Built};
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tick::tick;
-use l7r_text::builder_pool::Base;
 
 use super::super::super::branches::STAGING;
-use super::super::followed;
-use super::super::staged::{self, HAND_IN_TRIES};
+use super::super::staged::HAND_IN_TRIES;
 use super::super::unclosed::{self, Unclosed};
 use super::{onto_staging, ticked, Close, Onto, LAST, REPAIRED};
 
@@ -48,11 +46,9 @@ impl Ticked {
 // A decision: a refused tick (an open fix of the round arbiter's, a closing check) does not undo the moot, which is the lane's
 // answer and stands. The tree is put back and freed, the one line ends with the tick owed, and the refusal is said on stderr; the
 // queue passes the tasks over as owed their tick (`builder_queue::policy::on_main`). A change found on `staging` alone ticks
-// nothing here, its tasks being owed their promotion. With a hand-in base off `staging` nothing is ticked either, and the reply
-// names the `make tick` owed.
+// nothing here, its tasks being owed their promotion.
 pub(super) fn moot_ticked(
     f: &Found,
-    knob: Base,
     repair: &str,
     why: &str,
     close: &Close,
@@ -66,13 +62,6 @@ pub(super) fn moot_ticked(
         .map(|(k, ts)| format!("{k} {}", ts.join(",")))
         .collect::<Vec<_>>()
         .join("; ");
-    let base = followed(f, knob);
-    if !staged::onto(base) {
-        return Ok(Ticked::quiet(format!(
-            "make tick owes {names}: hand-in-base is {}, and this ticks onto {STAGING} only",
-            staged::word(base)
-        )));
-    }
     let left: RefCell<Vec<Unclosed>> = RefCell::default();
     let write = |tree: &Path| {
         let mut done = Vec::new();

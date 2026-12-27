@@ -25,16 +25,15 @@ fn write(d: &Path, rel: &str, text: &str) {
     std::fs::write(at, text).unwrap();
 }
 
-// The checkout's coordinator's tree, detached at `staging`'s tip, with `hand-in-base` at `base`.
-fn world(tag: &str, base: &str) -> l7r_os::tempdir::Held<PathBuf> {
+// The checkout's coordinator's tree, detached at `staging`'s tip.
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     l7r_os::log::quiet();
     let d = l7r_os::tempdir::TempDir::new(&format!("guard-unfiled-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
     git(&main, &["init", "-q", "-b", "main"]);
     l7r_os::testkit::tasks::put(&main.join(FEATURE), "- [ ] T01 one\n");
-    let set = json!({"hand-in-base": {"state": base}});
-    write(&main, SWITCHES, &set.to_string());
+    write(&main, SWITCHES, "{}\n");
     git(&main, &["add", "-A"]);
     git(&main, &["commit", "-q", "-m", "base"]);
     git(&main, &["branch", "staging"]);
@@ -86,7 +85,7 @@ fn idle(d: &Path) -> String {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn the_coordinator_s_unfiled_commits_hold_the_stop() {
-    let d = world("commits", "staged");
+    let d = world("commits");
     assert_eq!(idle(&d), "");
     commit(&d, "- [ ] T01 one\n- [ ] T02 two\n", "494 T02: its line");
     let got = idle(&d);
@@ -108,9 +107,8 @@ fn the_coordinator_s_unfiled_commits_hold_the_stop() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn the_coordinator_s_unfiled_edits_hold_the_stop() {
-    let d = world("edits", "staged");
-    let set = json!({"hand-in-base": {"state": "staged"}, "x": 1});
-    write(&d, SWITCHES, &set.to_string());
+    let d = world("edits");
+    write(&d, SWITCHES, "{\"x\": 1}\n");
     assert_eq!(idle(&d), "");
     l7r_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T01 one, corrected\n");
     let got = idle(&d);
@@ -127,7 +125,7 @@ fn the_coordinator_s_unfiled_edits_hold_the_stop() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn the_coordinator_s_new_files_hold_the_stop() {
-    let d = world("new", "staged");
+    let d = world("new");
     write(&d, "specs/open/features/495-y/tasks/F495.T01.md", "x\n");
     write(&d, "specs/open/features/494-x/notes.txt", "x\n");
     assert_eq!(idle(&d), "");
@@ -155,7 +153,7 @@ fn the_coordinator_s_new_files_hold_the_stop() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_held_directory_passes() {
-    let d = world("held", "staged");
+    let d = world("held");
     commit(&d, "- [ ] T01 one\n- [ ] T02 two\n", "the held one");
     git(&d, &["update-ref", KEPT, "HEAD"]);
     assert_eq!(idle(&d), "");
@@ -168,7 +166,7 @@ fn a_held_directory_passes() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_running_filing_passes() {
-    let d = world("running", "staged");
+    let d = world("running");
     commit(&d, "- [ ] T02 two\n", "unfiled");
     let shell = |c: &str| json!({"id": "b1", "type": "shell", "command": c});
     for (t, passes) in [
@@ -216,7 +214,7 @@ fn a_running_filing_passes() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_pass_stands_for_the_commits_it_named() {
-    let d = world("pass", "staged");
+    let d = world("pass");
     commit(&d, "- [ ] T02 two\n", "unfiled");
     assert!(idle(&d).contains("make stop-pass RULE=unfiled"));
     let words = [
@@ -232,14 +230,11 @@ fn a_pass_stands_for_the_commits_it_named() {
     assert!(idle(&d).contains("a later one"));
 }
 
-// Only the coordinator's tree, and only while filings go to `staging`.
+// Only the coordinator's tree.
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
-fn another_tree_or_base_is_not_judged() {
-    let d = world("origin", "origin");
-    commit(&d, "- [ ] T02 two\n", "unfiled");
-    assert_eq!(idle(&d), "");
-    let d = world("other", "staged");
+fn another_tree_is_not_judged() {
+    let d = world("other");
     let main = checkout(&d);
     commit(&main, "- [ ] T02 two\n", "main's own");
     assert_eq!(idle(&main), "");
@@ -255,7 +250,7 @@ fn another_tree_or_base_is_not_judged() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_running_agent_passes_its_own_work_alone() {
-    let d = world("agent", "staged");
+    let d = world("agent");
     // its kind and its feature stand in its meta and its prompt, the entry naming neither
     let of = |id: &str, kind: &str, description: &str, prompt: &str| {
         let at = format!("none/subagents/agent-{id}");
@@ -342,7 +337,7 @@ fn on_staging(main: &Path, rel: &str, text: &str, subject: &str) {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_commit_replayed_beside_another_box_is_filed_by_content() {
-    let d = world("content", "staged");
+    let d = world("content");
     commit(&d, "- [ ] T01 one\n- [ ] T02 two\n", "494 T02: its line");
     let main = checkout(&d);
     on_staging(
@@ -386,7 +381,7 @@ fn a_commit_replayed_beside_another_box_is_filed_by_content() {
 // Asserts COORDINATOR_KEPT_AWAKE.wait_for_conditions.
 #[test]
 fn a_tree_left_behind_names_the_files_that_hold_it_and_their_filing() {
-    let d = world("behind", "staged");
+    let d = world("behind");
     commit(&d, "- [ ] T01 one\n- [ ] T02 two\n", "494 T02: its line");
     let main = checkout(&d);
     let head = git_stdout(&d, &["rev-parse", "HEAD"]);

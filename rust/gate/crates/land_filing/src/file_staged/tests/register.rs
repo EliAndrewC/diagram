@@ -8,7 +8,7 @@ use l7r_gate_task_base::testkit::quiet_census;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{own, with_task, World, STAGED};
+use super::{own, with_task, World, UNSET};
 
 const FIGURES: &str = "docs/process/NO_POLLING/measurements/2026-12-18/trials/results.md";
 const ENTRY: &str = "docs/process/audits/trials.md";
@@ -29,7 +29,7 @@ fn logged_apart(root: &Path) -> bool {
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_files() {
-    let w = World::new("file-staged-register", STAGED);
+    let w = World::new("file-staged-register", UNSET);
     let tip = w.rev(STAGING);
     put(&w.root, FIGURES, "48.2 min\n");
     let said = file(&w.root, "the trials", &[FIGURES.to_owned()], None);
@@ -72,7 +72,7 @@ fn a_filing_of_a_measurement_no_entry_names_is_refused_and_one_with_its_entry_fi
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
-    let w = World::new("file-staged-register-agent", STAGED);
+    let w = World::new("file-staged-register-agent", UNSET);
     let tip = w.rev(STAGING);
     let agent = ".claude/agents/new-check.md";
     put(&w.root, agent, "---\nname: new-check\n---\n");
@@ -88,7 +88,7 @@ fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.filing_asked.
 #[test]
 fn an_older_entrys_fault_is_told_to_a_filing_and_refuses_the_one_that_edits_it() {
-    let w = World::new("file-staged-register-older", STAGED);
+    let w = World::new("file-staged-register-older", UNSET);
     put(&w.root, ENTRY, "---\nkind: adopted\n---\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "a malformed entry"]);

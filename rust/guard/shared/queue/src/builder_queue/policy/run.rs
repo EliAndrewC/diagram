@@ -226,7 +226,7 @@ pub enum Mark {
 }
 
 // The box of the listed `name` (`477 T424`) under `clone`, read where the ranking reads a feature's tasks
-// ([`crate::builder_queue::facts::spec_text`]: `staging` at `hand-in-base` `staged`), its archive beside it. A feature whose
+// ([`crate::builder_queue::facts::spec_text`]: `staging`), its archive beside it. A feature whose
 // directory the clone's tree lacks is found on `staging`, so one just filed there can be listed before the coordinator's tree
 // takes it. A repair's id is [`Mark::Open`].
 #[must_use]

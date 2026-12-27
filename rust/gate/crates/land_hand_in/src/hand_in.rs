@@ -7,13 +7,9 @@
 //
 // 1. The refusals of a tree not ready are asked (`Found::unready`: an unfinished operation, an unmerged path, a conflict's markers,
 //    nothing to commit, a guard file with no `GUARD=`, an earlier done commit of the task neither carried nor built on by the
-//    tree's handout), and nothing is done on any. At `staged` one more: no green `make builder-checks` stands for what the tree
+//    tree's handout), and nothing is done on any. And no green `make builder-checks` stands for what the tree
 //    holds (`confirmed.rs`). The hand-in confirms that green and tests, builds and checks nothing itself.
-// 2. The base is found. The knob `hand-in-base` (a GUESS knob, `docs/process/audits/hand-in-base.md`) is read by [`base`] from the
-//    clone's switch record: `origin`, the default, is `origin/main` after `git fetch origin`; `clone` is the clone's HEAD; `staged`
-//    is `staging`'s tip ([`staged`]). A
-//    tree the registry records started at `develop` or `staging` goes onto `staging` whatever the knob says ([`followed`]). The
-//    base is found before the scratch commit is made, so a fetch that fails leaves none to undo.
+// 2. The base is found: `staging`'s tip ([`staged`]), before the scratch commit is made, so a refusal here leaves none to undo.
 // 3. The work is committed as a scratch commit on the tree's HEAD, kept at `refs/l7r/hand-in/<feature>-<task>`, one ref a task, and
 //    the base's sha is written to `<the tree's git dir>/l7r-hand-in/<feature>-<first task>.base`.
 // 4. The tree is detached at the base and the scratch commit applied by the carry's rules, uncommitted (`carry::apply`). Its
@@ -34,16 +30,15 @@
 //
 //    Then the base is read again ([`base_now`]). Where other work landed while the builder resolved, a commit on the old base would
 //    leave its conflicts to the lane, so the work as resolved becomes a new scratch commit on the old base and step 4 runs again
-//    onto the new one: the builder resolves only what is new. A run that still stops asks no fetch.
+//    onto the new one: the builder resolves only what is new.
 // 6. Everything is staged, a conflict's markers in a staged file are refused, and the first pass is asked ([`first_pass`]) with
 //    HEAD at the base and the work applied. A refusal prints each reason with its fixing command and commits nothing, and the next
-//    run resumes at step 5. The kind the tree's builder was briefed as says what the plan section owes ([`section_of`]). A hand-in
-//    given `ARBITER_FIX=` first writes that fix's done row into the tree ([`pass_with`]). At `staged` the landing's first pass is
-//    not asked, only what the work itself must answer ([`pass`]).
+//    run resumes at step 5. A hand-in given `ARBITER_FIX=` first writes that fix's done row into the tree ([`pass_with`]). The
+//    landing's first pass is not asked, only what the work itself must answer ([`pass`]).
 // 7. Everything is staged again, since the end of step 4 reads the working tree and not the index, and since the records a clear
 //    first pass writes go into the commit with the work. Each task the hand-in completes is ticked in the tree (`own_tick.rs`), a
 //    refused tick refusing the hand-in. All of it is committed on the base with the scratch commit's author and time. A base that
-//    already holds every change hands nothing in: that is said, with the release to run. At `staged` the commit then moves
+//    already holds every change hands nothing in: that is said, with the release to run. The commit then moves
 //    `staging` by the swap, a lost swap carried onto the new tip ([`staged`]).
 // 8. The commit is kept (`Found::kept`: the done ref, the `done` line, the tree released, the next dispatch printed), and the
 //    scratch refs and this tree's hand-in files are deleted.
@@ -64,18 +59,15 @@ use std::time::SystemTime;
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
-use l7r_gate_task_tick::tick::Section;
 use l7r_gate_task_tree::builder_tree::built_times;
 use l7r_lane::lane_log::ref_name;
-use l7r_lane::tiers;
-use l7r_lane_facts::knobs;
 use l7r_queue::builder_queue::repairs;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::carry::apply::{apply_onto, ended, verified, Applied};
 use super::carry::{relaid, resolve_all, Form};
 use super::unfinished::{git, git_dir, lines};
-use super::{Land, Pass};
+use super::Land;
 use crate::{must, REFS};
 
 // The scratch ref of one `task` of `feature`'s hand-in, under the task's own feature ([`ref_name`]).
@@ -99,28 +91,12 @@ pub struct Asked<'a> {
     pub message: &'a str,
     // The kind the tree's builder was briefed as (`Found::kind`), "" where no brief names one.
     pub kind: &'a str,
-    // Whether the hand-in runs at `hand-in-base` `staged`, where the landing's first pass is not asked ([`pass`]).
-    pub staged: bool,
-}
-
-// What a builder's kind owes of its plan section at the hand-in. A build half's section is its closing half's to write, so the
-// section's asks and the feature-close check are put off to it ([`Section::Closing`]). Every other kind owes the section here, a
-// measurement too, since the hand-in's own tick asks it: refused here, a stub is answered together with the first pass's other
-// reasons. The kind is read from the pool's log, where `make builder-brief` wrote it, and never named by the builder.
-// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`
-pub(super) fn section_of(kind: &str) -> Section {
-    if kind == "build-half" {
-        Section::Closing
-    } else {
-        Section::HandIn
-    }
 }
 
 // What asks the first pass, a test's own in its place: each reason the applied tree is refused, with its fixing command.
 pub(super) type FirstPass<'a> = &'a dyn Fn(&Asked) -> Vec<String>;
 
-// `l7r-gate land --hand-in <tasks> <feature>`: its variables from the environment, its base from the clone's switch record
-// ([`base`]). `hold` is the lane's door, through which an already-built repair is answered moot.
+// `l7r-gate land --hand-in <tasks> <feature>`: its variables from the environment. `hold` is the lane's door, through which an already-built repair is answered moot.
 pub fn cli(args: &[String], cwd: &Path, hold: &dyn super::HandHold) -> Reply {
     cli_held(
         args,
@@ -159,12 +135,12 @@ pub(super) fn cli_with(
     // a task its builder found already built is closed from its own tree, with nothing of it to hand in (`already_built.rs`)
     if !var("ALREADY_BUILT").trim().is_empty() {
         let evidence = var("ALREADY_BUILT");
-        return built(args, cwd, (&evidence, &model), &base(cwd), close);
+        return built(args, cwd, (&evidence, &model), close);
     }
     // a task its builder found must wait on another frees its tree, the wait written in its own file (`waiting.rs`)
     if !var(waiting::VAR).trim().is_empty() {
         let waits = var(waiting::VAR);
-        return waiting::run(args, cwd, (&waits, &model), &base(cwd));
+        return waiting::run(args, cwd, (&waits, &model));
     }
     // each task `ALSO=` names, built in full by this hand-in, is written into the message as its `Built here:` line
     let msg = match builder_done::also(&msg, &var("ALSO")) {
@@ -188,7 +164,7 @@ pub(super) fn cli_with(
     // a hand-in that rests on the round arbiter's ruling, or on a revert its resolver names, says so in its message
     let msg = reverted::into_msg(&waived::into_msg(&msg, &ruled), &reverted);
     let first = asking(fix_of(var), var(GATE_TREE), &home);
-    run_named(args, cwd, (&msg, &guard), named, &base(cwd), &first)
+    run_named(args, cwd, (&msg, &guard), named, &first)
 }
 
 // The tree of the hand-in's tools, which `l7r-gate.sh` sets; read through `var`, so a test's hand-in runs its own.
@@ -255,27 +231,6 @@ pub(super) fn pass_with(land: &Land, fix: Option<&Fix>, asked: &Asked) -> Vec<St
     pass(land, asked)
 }
 
-// The base a hand-in lands on, the knob `hand-in-base`. It is read from the clone's switch record, found from the git common
-// directory of `cwd`, so that a builder's tree at an older commit reads what the coordinator set. A `HAND_IN_BASE=` in the
-// environment is refused with `make tiers` named, since a process with a value of its own could disagree with the others.
-//
-// # Errors
-// The variable given; `cwd` in no repository; a record or a value the reader refuses, in words that name the knob's values.
-pub fn base(cwd: &Path) -> Result<Base, String> {
-    base_of(
-        cwd,
-        std::env::var(builder_pool::HAND_IN_BASE).ok().as_deref(),
-    )
-}
-
-// [`base`] with the variable's value given.
-pub(super) fn base_of(cwd: &Path, var: Option<&str>) -> Result<Base, String> {
-    if let Some(why) = tiers::env_refusal(var) {
-        return Err(why);
-    }
-    knobs::hand_in_base(&common_of(cwd)?)
-}
-
 // The first pass at hand-in as the process asks it: a landing rooted at the builder's tree - never at `cwd`, since the registry
 // finds the tree and `make builder-done` may be run from the clone - its tools where a landing's are.
 pub(super) fn first_pass(fix: Option<&Fix>, from: (&str, &str), asked: &Asked) -> Vec<String> {
@@ -314,24 +269,12 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
             .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")]);
     }
     // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told
-    // At `staged` the landing's own first pass is not asked: the push table, the claims gate, the record step and the review and
+    // The landing's own first pass is not asked: the push table, the claims gate, the record step and the review and
     // entry gates are asked once, for main, by the promotion of develop to main, and a task's own tick checks by the hand-in's tick
     // (`own_tick.rs`). What stays here is what the commit itself must answer and `make builder-checks` cannot know: its message, its
     // tasks and its plan section.
-    let mut reasons = if asked.staged {
-        Vec::new()
-    } else {
-        let at = Pass::HandIn {
-            base: asked.base.to_owned(),
-            section: procedure::section_for(asked.kind, &d, asked.tasks),
-        };
-        land.cheap_refusals(&d, asked.tasks, asked.note, &at, None)
-            .unwrap_or_else(|why| vec![format!("the first pass could not be asked: {why}")])
-    };
-    // a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths
-    if asked.staged {
-        reasons.extend(wording::refusals(asked, &d));
-    }
+    // First, a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths.
+    let mut reasons = wording::refusals(asked, &d);
     // the questions of a procedure task, whose box waits for its close-out: no other tick would ask its builder
     reasons.extend(procedure::unanswered(
         asked.tree,
@@ -453,8 +396,6 @@ struct Hand<'a> {
     green: String,
     // What the write of the ledger rows said, once this run has written them (`rows.rs`).
     rows: Option<String>,
-    // The knob's value this hand-in runs under.
-    knob: Base,
     // How many times a lost swap of `staging` was carried onto its new tip in this run.
     tries: usize,
     // Whether the work standing applied is a carried commit's, its first pass already answered.
@@ -551,14 +492,13 @@ pub fn run(
     args: &[String],
     cwd: &Path,
     (msg, guard, moved): (&str, &str, &str),
-    base: &Result<Base, String>,
     first: FirstPass,
 ) -> Reply {
     let named = Named {
         moved,
         ..Named::default()
     };
-    run_named(args, cwd, (msg, guard), named, base, first)
+    run_named(args, cwd, (msg, guard), named, first)
 }
 
 // The hand-in, `named` what its resolver named on the resume.
@@ -567,13 +507,8 @@ pub(super) fn run_named(
     cwd: &Path,
     (msg, guard): (&str, &str),
     named: Named,
-    base: &Result<Base, String>,
     first: FirstPass,
 ) -> Reply {
-    let base = match base {
-        Ok(b) => *b,
-        Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
-    };
     let began = SystemTime::now();
     let words = Words {
         msg,
@@ -622,12 +557,12 @@ pub(super) fn run_named(
     } else if let Some(judged) = light::judged(&f, named.bring).transpose() {
         judged
     } else if fixup::is(&f) {
-        fixup::handed(&f, followed(&f, base), first)
+        fixup::handed(&f, first)
     } else if integrate::is(&f) {
         // a repair of a merge or a revert on `staging`: its own commit there, its base the repair's (`integrate.rs`)
         integrate::handed(&f)
     } else {
-        handed(&f, base, first, (named, work.as_deref()))
+        handed(&f, first, (named, work.as_deref()))
     };
     let mut done = done.unwrap_or_else(|why| said(format!("hand-in: {why}\n"), 2));
     let told = scratch.said();
@@ -649,12 +584,10 @@ pub(super) fn run_named(
 // The hand-in of a task's work, `kept` its commit where this run made one ([`kept_work::keep`]).
 fn handed(
     f: &Found,
-    base: Base,
     first: FirstPass,
     (named, kept): (Named, Option<&str>),
 ) -> Result<Reply, String> {
     let began = SystemTime::now();
-    let base = followed(f, base);
     let tree = f.tree().to_path_buf();
     let key = ref_name(f.feature(), &f.tasks()[0]);
     let files = git_dir(&tree)?.join(FILES);
@@ -672,7 +605,6 @@ fn handed(
         unmoved: String::new(),
         green: String::new(),
         rows: None,
-        knob: base,
         tries: 0,
         carried: false,
         named,
@@ -690,7 +622,7 @@ fn handed(
     } else if named.bring {
         f.unfit()
     } else {
-        unready(f, (&hand.tree, kept), base)?
+        unready(f, (&hand.tree, kept))?
     };
     stepped(f, "ready", began, if unready.is_some() { 2 } else { 0 });
     if let Some(why) = unready {
@@ -698,10 +630,10 @@ fn handed(
         return Ok(said(why, 2));
     }
     // work brought alone was asked no green, and commits folded back were no part of what the green's lists were told from
-    if base == Base::Staged && !named.bring && folded.is_none() {
+    if !named.bring && folded.is_none() {
         hand.green = confirmed::listed_on(&hand.tree)?;
     }
-    let now = base_now(f, &hand.tree, base);
+    let now = base_now(f, &hand.tree);
     if !matches!(now, Ok(Ok(_))) {
         since_base::unfold(&hand.tree, folded.as_deref())?;
     }
@@ -716,13 +648,9 @@ fn handed(
 }
 
 // Why the tree's work may not be handed in as it stands, its scratch commit not yet made.
-fn unready(
-    f: &Found,
-    (tree, kept): (&Path, Option<&str>),
-    base: Base,
-) -> Result<Option<String>, String> {
+fn unready(f: &Found, (tree, kept): (&Path, Option<&str>)) -> Result<Option<String>, String> {
     let why = f.unready().or_else(|| procedure::refused(f, tree, kept));
-    if why.is_some() || base != Base::Staged {
+    if why.is_some() {
         return Ok(why);
     }
     confirmed::refused(tree, kept)
@@ -873,8 +801,8 @@ fn resume(hand: &mut Hand, scratch: &str, first: FirstPass) -> Result<Reply, Str
         return Ok(said(why, 2));
     }
     // the work stands resolved and verified on the base this hand-in stopped on, and a commit there is stale on arrival where the
-    // base moved while the builder resolved. Asked only here, so a run that still stops asks no fetch.
-    let now = match base_now(hand.f, &hand.tree, hand.knob)? {
+    // base moved while the builder resolved.
+    let now = match base_now(hand.f, &hand.tree)? {
         Ok(now) => now,
         Err(refusal) => return Ok(refusal),
     };
@@ -946,10 +874,7 @@ use already_built::{built, Close};
 mod based;
 mod claims_owed;
 mod closing;
-pub use based::followed_base;
-#[cfg(test)]
-use based::followed_base_of;
-use based::{base_now, followed};
+use based::base_now;
 mod committed;
 use committed::committed;
 mod completes;

@@ -6,7 +6,6 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, plan_files, put};
 use l7r_gate_core::Reply;
-use l7r_text::builder_pool::Base;
 
 use super::super::super::tests::has;
 use super::super::run;
@@ -22,9 +21,7 @@ const PLAN: &str =
 fn at(fx: &super::Fx, tree: &Path) -> Reply {
     let args = ["T1".to_owned(), "449".to_owned()];
     let msg = "449 T1: the words\n\nDecisions: none";
-    run(&args, tree, (msg, "", ""), &Ok(Base::Staged), &|a| {
-        super::pass(&fx.land, a)
-    })
+    run(&args, tree, (msg, "", ""), &|a| super::pass(&fx.land, a))
 }
 
 // The fixture's tree held for 449 T1 at `staged`, its section wording only.
@@ -99,7 +96,6 @@ fn a_base_git_cannot_diff_against_leaves_the_untracked_paths_alone() {
         note: "",
         message: "",
         kind: "",
-        staged: true,
     };
     // `git diff` against no ref fails and names nothing; the untracked file is still read
     assert_eq!(

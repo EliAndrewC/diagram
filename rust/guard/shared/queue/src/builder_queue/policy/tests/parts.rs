@@ -5,7 +5,7 @@
 use super::*;
 use std::fmt::Write as _;
 
-// 461 on `staging` with `n` more open tasks, each a file of its own, and a plan of `n` parts, at `hand-in-base` `staged`; the tree's own copy
+// 461 on `staging` with `n` more open tasks, each a file of its own, and a plan of `n` parts; the tree's own copy
 // is left as it was.
 fn split(clone: &Path, n: usize) {
     let git = |args: &[&str]| crate::testkit::git(clone, args);
@@ -32,10 +32,6 @@ fn split(clone: &Path, n: usize) {
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
     let _ = std::fs::remove_dir_all(d.join("tasks"));
     let _ = std::fs::remove_dir_all(d.join("plan"));
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}",
-    );
 }
 
 // The git commands one ranking of the clone asks, after its `n` tasks are filed; it asserts that each is offered.

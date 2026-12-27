@@ -97,23 +97,6 @@ fn a_setting_that_cannot_be_committed_is_said_with_the_command_that_does_it() {
     assert!(!dir.join("gate.log").exists());
 }
 
-// The set that leaves `staged` is committed and not filed, and says so: its own commit is at risk until it is on main.
-// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
-#[test]
-fn the_set_that_leaves_staged_says_it_is_not_filed() {
-    let (dir, gate) = world("setting-leaves", 0);
-    let record = |base: &str| format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}\n");
-    put(&dir, RECORD, &record("staged"));
-    let first = super::filed(&dir, MSG, false, &gate);
-    assert_eq!(first.stdout, format!("\ncommitted: {SAID}\n"));
-    put(&dir, RECORD, &record("origin"));
-    let said = super::filed(&dir, "chore: tiers origin - back", false, &gate);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    let want = "\nsetting: not filed onto staging, which hand-in-base has just left - ";
-    assert!(said.stdout.contains(want), "{}", said.stdout);
-    assert!(!dir.join("gate.log").exists());
-}
-
 // Once the settings' folder has moved behind a link, git adds nothing by the old path: a set would be written and never committed.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]

@@ -10,7 +10,7 @@ use std::rc::Rc;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 use serde_json::Value;
 
 use super::super::super::tests::has;
@@ -46,13 +46,7 @@ pub(crate) fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 // T02's hand-in at `staged`.
 pub(crate) fn second(t02: &Path) -> Reply {
     let args = ["T02".to_owned(), "9001".to_owned()];
-    run(
-        &args,
-        t02,
-        ("9001 T02: b", "", ""),
-        &Ok(Base::Staged),
-        &clear,
-    )
+    run(&args, t02, ("9001 T02: b", "", ""), &clear)
 }
 
 fn tip(root: &Path) -> String {
@@ -89,7 +83,7 @@ fn a_hand_in_lands_on_staging_s_tip_and_moves_staging_to_it() {
     let (_dir, root, t01, _t02) = two("staged-plain");
     let was = tip(&root);
     put(&t01, "rust/a.rs", "fn a() {}\n");
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     landed(&said);
     has(&said.stdout, ", refs/heads/staging moved to it\n");
     assert_eq!(done(&root), (was, "rust/a.rs".to_owned()));
@@ -133,7 +127,7 @@ fn two_hand_ins_racing_one_tip_the_loser_is_carried_and_landed_on_the_new_tip() 
             landed(&second(&t02_));
         }
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     landed(&said);
     has(
         &said.stdout,
@@ -178,7 +172,7 @@ fn a_conflict_with_another_builder_s_hand_in_is_left_in_the_tree_with_its_line()
     landed(&second(&t02));
     let b = tip(&root);
     put(&t01, "rust/lib.rs", "fn ours() {}\n");
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
     has(&said.stderr, "rust/lib.rs (");
     // left in the tree on T02's hand-in, staging unmoved, one line on the pool's log
@@ -192,11 +186,11 @@ fn a_conflict_with_another_builder_s_hand_in_is_left_in_the_tree_with_its_line()
     assert_eq!(stop[0]["tasks"], serde_json::json!(["T01"]));
     has(stop[0]["paths"][0].as_str().unwrap(), "rust/lib.rs (");
     // a re-run still stopped writes no second line; resolved, it lands on staging
-    nothing_done(&root, &handed(&t01, "staged", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed(&t01, &clear), 2, "STOPPED");
     assert_eq!(events(&root, "hand-in-conflict").len(), 1);
     put(&t01, "rust/lib.rs", "fn ours() {}\nfn theirs() {}\n");
     git(&t01, &["add", "--", "rust/lib.rs"]);
-    landed(&handed(&t01, "staged", &clear));
+    landed(&handed(&t01, &clear));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
 }
 
@@ -213,7 +207,7 @@ fn a_carry_that_stops_in_conflict_is_the_builder_s_on_the_new_tip() {
             landed(&second(&t02_));
         }
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
     let b = git(&root, &["rev-parse", "refs/heads/task/9001-T02"]);
     assert_eq!(
@@ -245,7 +239,7 @@ fn a_build_half_s_hand_in_goes_onto_staging_its_task_left_open() {
     let args = ["T01".to_owned(), "9001".to_owned()];
     // a rest it filed as another task asks no account of its own task, which its closing half finishes
     let msg = "9001 T01: the work\n\nA find filed as T02";
-    let said = run(&args, &t01, (msg, "", ""), &Ok(Base::Staged), &clear);
+    let said = run(&args, &t01, (msg, "", ""), &clear);
     landed(&said);
     assert_eq!(done(&root), (later, "rust/a.rs".to_owned()));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
@@ -276,7 +270,7 @@ fn a_build_half_that_completes_its_task_lands_on_staging_as_a_fix_does() {
     put(&t01, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
     let msg = "9001 T01: the work\n\nCompletes: T01";
-    let said = run(&args, &t01, (msg, "", ""), &Ok(Base::Staged), &clear);
+    let said = run(&args, &t01, (msg, "", ""), &clear);
     landed(&said);
     has(&said.stdout, ", refs/heads/staging moved to it\n");
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
@@ -317,7 +311,7 @@ fn a_failed_rekey_is_said_after_a_carry_that_asks_none() {
             moved(&root_, "rust/c.rs");
         }
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     landed(&said);
     has(&said.stdout, "1 time(s) after a lost swap)");
     has(&said.stdout, "hand-in: `claims rekey` FAILED (exit 1)");
@@ -338,7 +332,7 @@ fn a_filing_that_takes_the_swap_costs_the_swap_alone() {
             moved(&root_, "specs/open/features/900-other/tasks.md");
         }
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     landed(&said);
     has(
         &said.stdout,
@@ -377,7 +371,7 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
         calls_.set(calls_.get() + 1);
         moved(&root_, "rust/theirs.rs");
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     assert_eq!(said.code, 1, "{}", said.stdout);
     has(
         &said.stderr,
@@ -391,7 +385,7 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     // the writer stops: the next run resumes, applies the work onto the tip as it is now and lands
     drop(seam);
     let now = tip(&root);
-    let resumed = handed(&t01, "staged", &clear);
+    let resumed = handed(&t01, &clear);
     landed(&resumed);
     assert_eq!(done(&root), (now, "rust/a.rs".to_owned()));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
@@ -415,16 +409,14 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
         );
         (fx, tree)
     };
-    let at = |fx: &super::Fx, tree: &Path, knob: Base| {
+    let at = |fx: &super::Fx, tree: &Path| {
         let args = ["T1".to_owned(), "449".to_owned()];
         let msg = "449 T1: the work\n\nDecisions: none";
-        run(&args, tree, (msg, "", ""), &Ok(knob), &|a| {
-            super::pass(&fx.land, a)
-        })
+        run(&args, tree, (msg, "", ""), &|a| super::pass(&fx.land, a))
     };
     let (fx, tree) = refusing("staged-no-first-pass");
     let was = tip(&fx.root);
-    let said = at(&fx, &tree, Base::Staged);
+    let said = at(&fx, &tree);
     landed(&said);
     assert_eq!(
         tip(&fx.root),
@@ -439,13 +431,6 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
     let clone = fx.root.display().to_string();
     let push = super::push_call(&fx).replace(&clone, &tree.display().to_string());
     assert!(!log.contains(&push), "{log}");
-    let (fx, tree) = refusing("clone-first-pass");
-    let said = at(&fx, &tree, Base::Clone);
-    super::refused_by_the_first_pass(
-        &fx,
-        &said,
-        "plan-gate.sh: T1's plan review is owed - make plan-delta F=449",
-    );
 }
 
 #[test]
@@ -466,7 +451,7 @@ fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base()
             std::fs::create_dir_all(&file).unwrap();
         }
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     assert_ne!(said.code, 0);
     has(
         &said.stderr,
@@ -481,94 +466,6 @@ fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base()
     );
 }
 
-// A tree the registry records as started at `develop` hands in onto `staging`'s tip although the knob says `origin`, and no fetch is
-// asked; a tree started at `origin` keeps the knob's own base.
-#[test]
-fn a_tree_started_at_develop_hands_in_onto_staging_whatever_the_knob_says() {
-    let (_dir, root, t01, t02) = two("staged-start-develop");
-    let common = root.join(".git");
-    let at = |tree: &Path, start: &str| {
-        let s = builder_pool::Started {
-            start: start.to_owned(),
-            base: git(&root, &["rev-parse", "HEAD"]),
-        };
-        builder_pool::set_started(&common, tree, &s).unwrap();
-    };
-    at(&t01, "develop");
-    at(&t02, "origin");
-    let was = tip(&root);
-    put(&t01, "rust/a.rs", "fn a() {}\n");
-    let said = handed(&t01, "origin", &clear);
-    landed(&said);
-    has(&said.stdout, ", refs/heads/staging moved to it\n");
-    assert_eq!(done(&root), (was, "rust/a.rs".to_owned()));
-    assert_eq!(events(&root, "done").pop().unwrap()["base"], "staged");
-    // the tree started at origin keeps the knob's base: origin/main after a fetch, which this clone has no remote to answer
-    put(&t02, "rust/b.rs", "fn b() {}\n");
-    let args = ["T02".to_owned(), "9001".to_owned()];
-    let said = run(
-        &args,
-        &t02,
-        ("9001 T02: b", "", ""),
-        &Ok(Base::Origin),
-        &clear,
-    );
-    has(&said.stderr, "git fetch origin failed");
-    assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
-}
-
-// The runner that the binary starts after a hand-in is chosen by the base the hand-in goes to, not by the knob alone. A tree started at
-// `develop` hands in onto `staging` at the knob `origin`, so its start owes the correctness tier's runner as the knob `staged` would. A
-// tree started at `origin`, tasks that hold no tree and a landing's arguments read the knob, and a refused knob is the same refusal.
-#[test]
-fn the_runner_start_reads_the_base_a_tree_started_at_develop_hands_in_onto() {
-    use super::super::{base_of, followed_base, followed_base_of};
-    let (_dir, root, t01, t02) = two("followed-base");
-    let common = root.join(".git");
-    let at = |tree: &Path, start: &str| {
-        let s = builder_pool::Started {
-            start: start.to_owned(),
-            base: git(&root, &["rev-parse", "HEAD"]),
-        };
-        builder_pool::set_started(&common, tree, &s).unwrap();
-    };
-    at(&t01, "develop");
-    at(&t02, "origin");
-    let words = |w: &[&str]| w.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
-    // the knob alone says origin
-    assert_eq!(base_of(&root, None), Ok(Base::Origin));
-    // from the clone or from the tree, the feature by key or by its directory's name
-    for (cwd, feature) in [
-        (&root, "9001"),
-        (&t01, "specs/open/features/9001-a-feature"),
-    ] {
-        let args = words(&["--hand-in", "T01", feature]);
-        assert_eq!(followed_base_of(&args, cwd, None), Ok(Base::Staged));
-    }
-    let args = words(&["--hand-in", "T01", "9001"]);
-    assert_eq!(followed_base(&args, &root), Ok(Base::Staged));
-    // a tree started at staging's tip hands in onto staging too
-    at(&t01, "staging");
-    assert_eq!(followed_base(&args, &root), Ok(Base::Staged));
-    at(&t01, "develop");
-    // the knob's own reading wherever the start is not develop
-    for args in [
-        words(&["--hand-in", "T02", "9001"]),
-        words(&["--hand-in", "T09", "9001"]),
-        words(&["--hand-in", "T01", "9002"]),
-        words(&["--hand-in", "T01"]),
-        words(&["F=464", "T01", "9001"]),
-    ] {
-        assert_eq!(
-            followed_base_of(&args, &root, None),
-            Ok(Base::Origin),
-            "{args:?}"
-        );
-    }
-    let err = followed_base_of(&args, &root, Some("clone")).unwrap_err();
-    assert!(err.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
-}
-
 // `staging`'s lock held past the wait by another git process leaves the work as a stop that the next run resumes: HEAD on its base, the
 // scratch ref standing. Were HEAD left on the new commit, the rerun would be refused as no longer on its base.
 #[test]
@@ -579,7 +476,7 @@ fn a_swap_git_refuses_on_a_held_lock_leaves_the_work_for_the_next_run_to_land() 
     let lock = root.join(".git/refs/heads/staging.lock");
     let held = lock.clone();
     let seam = Seam::set(move || std::fs::write(&held, "").unwrap());
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     drop(seam);
     assert_eq!(
         (git(&t01, &["rev-parse", "HEAD"]), tip(&root)),
@@ -591,7 +488,7 @@ fn a_swap_git_refuses_on_a_held_lock_leaves_the_work_for_the_next_run_to_land() 
     assert!(holds(&root, SCRATCH));
     // the lock gone, the same command lands it
     std::fs::remove_file(lock).unwrap();
-    landed(&handed(&t01, "staged", &clear));
+    landed(&handed(&t01, &clear));
     assert_eq!(done(&root), (was, "rust/a.rs".to_owned()));
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
     assert!(!holds(&root, SCRATCH));

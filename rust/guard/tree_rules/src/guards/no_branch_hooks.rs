@@ -4,14 +4,13 @@
 // is the escape (a throwaway bisect, another session's work), and another repository under `/host-l7r-repo` is not this guard's business.
 // What makes a branch is read in one place ([`made`]).
 // It also keeps the lane's two branches, `staging` and `develop`, the tools' alone ([`tiers`], [`descent`]), a handout's `task/` branch
-// `make builder-tree`'s alone ([`task`]) and, while `hand-in-base` is `staged`, main the lane's alone ([`main_push`]).
+// `make builder-tree`'s alone ([`task`]) and main the lane's alone ([`main_push`]).
 
 use l7r_base::escape::{escape_or_refuse, Escape};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
-use l7r_tree_walk::tree;
 
 // The guard.
 pub const GUARD: Guard = Guard {
@@ -45,7 +44,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         return Vec::new();
     }
     let shown: String = cmd.chars().take(200).collect();
-    // at hand-in-base staged a session's push to main is refused before NO_BRANCH_OK is read, which does not excuse it
+    // a session's push to main is refused before NO_BRANCH_OK is read, which does not excuse it
     if let Some(refused) = to_main(cmd, &shown, event, session) {
         return vec![refused];
     }

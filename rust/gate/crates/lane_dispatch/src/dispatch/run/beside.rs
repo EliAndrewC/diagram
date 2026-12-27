@@ -58,7 +58,7 @@ pub fn with_beside_as<T>(
     // the runner's memory arenas are capped before its sweeps' threads are started (`l7r_base`'s `arena.rs`)
     l7r_os::arena::cap();
     let stop = std::sync::atomic::AtomicBool::new(false);
-    let starts = || l7r_lane::lane_wake::in_promotion(common) == (which == Which::Check);
+    let starts = || which == Which::Check;
     let poll_s = poll_s.max(POLL_MIN_S);
     let stopping = || stop.load(std::sync::atomic::Ordering::Relaxed);
     std::thread::scope(|s| {

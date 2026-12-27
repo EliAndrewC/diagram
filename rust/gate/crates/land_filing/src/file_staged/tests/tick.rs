@@ -1,4 +1,4 @@
-// `make tick` (`land --tick`) in the coordinator's tree where `hand-in-base` is `staged` commits its tick and files that commit onto
+// `make tick` (`land --tick`) in the coordinator's tree commits its tick and files that commit onto
 // `staging` by ref; refused in a pool tree, naming the hand-in; the tick alone at any other base and for its other forms.
 
 use std::path::Path;
@@ -8,7 +8,7 @@ use l7r_gate_core::Reply;
 
 use super::super::super::branches::STAGING;
 use super::super::tick::{cli, tick_with};
-use super::{World, HOME, STAGED, TASKS_MD};
+use super::{World, HOME, UNSET};
 
 // A clone at `knob` whose feature 451 holds T9, T10 and T11 open, committed and filed, so a tick of T9 or T10 closes nothing.
 fn world(tag: &str, knob: &str) -> World {
@@ -39,7 +39,7 @@ fn open(tree: &Path, task: &str) -> bool {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
-    let w = world("tick-filed", STAGED);
+    let w = world("tick-filed", UNSET);
     let (was, main) = (w.rev(STAGING), w.rev("main"));
     // a tracked change not the tick's is left as it stands and named
     put(&w.root, "rust/lib.rs", "fn b() {}\n");
@@ -73,7 +73,7 @@ fn a_tick_in_the_clone_is_committed_and_filed_onto_staging_main_unmoved() {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
-    let w = world("tick-pool", STAGED);
+    let w = world("tick-pool", UNSET);
     let common = w.root.join(".git");
     let mut trees = l7r_text::builder_pool::read_all(&common);
     trees.push(l7r_text::builder_pool::Tree {
@@ -92,22 +92,8 @@ fn a_tick_in_a_pool_tree_is_refused_naming_the_hand_in() {
 
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
-fn off_staged_the_tick_alone_commits_nothing() {
-    let w = world(
-        "tick-origin",
-        "{\"hand-in-base\": {\"state\": \"origin\"}}\n",
-    );
-    let head = w.rev("HEAD");
-    let said = tick(&w.root, "T9");
-    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
-    assert!(open(&w.root, "T10") && !open(&w.root, "T9"));
-    assert_eq!(w.rev("HEAD"), head);
-}
-
-// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
-#[test]
 fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
-    let w = world("tick-forms", STAGED);
+    let w = world("tick-forms", UNSET);
     let (head, was) = (w.rev("HEAD"), w.rev(STAGING));
     // --resolve, the process's environment read
     let said = cli(&words(&["--resolve", "451"]), &w.root);
@@ -144,7 +130,7 @@ fn the_tick_s_other_forms_and_its_refusals_pass_through_committing_nothing() {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_is_filed_alone_past_another_commit_s_stop() {
-    let w = world("tick-stopped", STAGED);
+    let w = world("tick-stopped", UNSET);
     // the clone's own unfiled commit and a hand-in on staging change one file two ways: no rule merges it
     put(&w.root, "rust/lib.rs", "fn mine() {}\n");
     git(&w.root, &["commit", "-qam", "the clone's own"]);
@@ -168,7 +154,7 @@ fn a_tick_is_filed_alone_past_another_commit_s_stop() {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_that_stops_itself_stays_committed_and_says_how_to_file_it() {
-    let w = world("tick-stops", STAGED);
+    let w = world("tick-stops", UNSET);
     // staging has dropped the file the tick writes: no rule lays the tick there
     git(&w.tool, &["checkout", "-q", "--detach", STAGING]);
     git(&w.tool, &["rm", "-q", &task_file(HOME, "T9")]);
@@ -189,7 +175,7 @@ fn a_tick_that_stops_itself_stays_committed_and_says_how_to_file_it() {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_that_writes_nothing_commits_and_files_nothing() {
-    let w = world("tick-nothing", STAGED);
+    let w = world("tick-nothing", UNSET);
     let (head, was) = (w.rev("HEAD"), w.rev(STAGING));
     let none = tick_with(&words(&["999", "T9", "x"]), &w.root, &|_| None);
     assert_eq!(none.code, 2, "{}", none.stderr);
@@ -214,7 +200,7 @@ fn a_tick_that_writes_nothing_commits_and_files_nothing() {
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_standalone_task_s_tick_is_filed_with_its_own_file_alone() {
-    let w = world("tick-standalone", STAGED);
+    let w = world("tick-standalone", UNSET);
     let file = |id: &str| format!("---\nid: {id}\ntitle: {id} said\ntype: Lane\n---\n\nWhy.\n");
     let open = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
     let closed = |id: &str| format!("specs/closed/standalone-tasks/{id}.md");

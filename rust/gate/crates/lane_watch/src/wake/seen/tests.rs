@@ -209,7 +209,7 @@ fn a_poll_on_a_long_log_reads_what_was_added_and_keeps_little() {
         now: &now,
         sleep: &drop,
         alive: &|| true,
-        waiting: None,
+        waiting: &Vec::new,
         offer: None,
         drained: None,
         briefs: &Vec::new,

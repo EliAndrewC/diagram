@@ -40,8 +40,8 @@ pub(super) struct World {
     pub(super) land: PathBuf,
 }
 
-// A clone with the tiers' branches, and the lane's tree in the pool's registry with [`STAMPED`] for its launcher. The tree's tool
-// is built from its HEAD, which is not [`OWN`].
+// A clone with the tiers' branches, and the tree that starts the runners, the registry's coordinator's, with [`STAMPED`] for its
+// launcher. The tree's tool is built from its HEAD, which is not [`OWN`].
 pub(super) fn world(tag: &str) -> World {
     let dir = scratch(tag);
     let clone = dir.path().join("repo");
@@ -80,13 +80,7 @@ fn made(repo: Result<Told, TempDir>, clone: &Path) -> World {
     // The described tree writes its files with no executable bit, which git's checkout would keep.
     l7r_gate_core::write_executable(&land.join("scripts/gates/l7r-gate.sh"), STAMPED);
     let common = clone.join(".git");
-    let entry = l7r_text::builder_pool::Tree {
-        tree: land.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
-        since: "2026-11-29T00:00:00Z".to_owned(),
-    };
-    l7r_text::builder_pool::write(&common, &[entry]).unwrap();
+    l7r_gate_core::ci::layout_world::name_coordinator(&common, &land);
     let head = git(&land, &["rev-parse", "HEAD"]);
     std::fs::write(
         common.join("tool.build.json"),
@@ -134,18 +128,11 @@ fn the_loop_ends_on_a_moved_tool_with_its_stop_line_before_any_step() {
 #[test]
 fn a_move_of_documents_alone_leaves_the_runner_running_and_one_of_the_program_replaces_it() {
     let w = world("check-moved-documents");
-    let clone = w.common.parent().unwrap();
-    let by = l7r_lane::tiers::By {
-        why: "t",
-        who: "test",
-        utc: "2026-12-24T12:00:00Z",
-    };
-    l7r_lane::tiers::set(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let own = r#"{"commit": "documents-alone", "dirty": {}}"#;
     let tool = w.common.join("tool");
     std::os::unix::fs::symlink(std::env::current_exe().unwrap(), &tool).unwrap();
     let mut seen = None;
-    let mut asked = || outrun(&w.common, Some(&w.land), Some(own), &mut seen).map(|m| m.why);
+    let mut asked = || outrun(&w.common, &w.land, Some(own), &mut seen).map(|m| m.why);
     let steps = std::cell::Cell::new(0);
     // each step moves `develop`: the first a filing's, the second a tool's
     let mut step = || {
@@ -179,28 +166,16 @@ fn a_move_of_documents_alone_leaves_the_runner_running_and_one_of_the_program_re
     assert_eq!(events, ["start", "rebuilt", "rebuilt", "rebuilt", "stop"]);
 }
 
-// Sets the clone's `hand-in-base` to `staged`.
-fn staged(w: &World) {
-    let by = l7r_lane::tiers::By {
-        why: "t",
-        who: "test",
-        utc: "2026-12-24T18:30:00Z",
-    };
-    let clone = w.common.parent().unwrap();
-    l7r_lane::tiers::set(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
-}
-
 // Catches a promotion that stands still for the tools: while develop's build is owed each step runs, on the build that stands and with
 // no `rebuild` line for the status line to show, and once it is there it is taken before the step after.
 #[test]
 fn a_batch_is_formed_while_a_refresh_runs_and_the_new_build_is_taken_before_the_one_after() {
     let w = world("check-moved-owed");
-    staged(&w);
     let put = |name: &str, text: &str| std::fs::write(w.common.join(name), text).unwrap();
     put("tool.build.json", OWN);
     put("owed", "");
     let mut seen = None;
-    let mut asked = || outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).map(|m| m.why);
+    let mut asked = || outrun(&w.common, &w.land, Some(OWN), &mut seen).map(|m| m.why);
     let steps = std::cell::Cell::new(0);
     let mut step = || {
         steps.set(steps.get() + 1);
@@ -235,7 +210,6 @@ fn a_batch_is_formed_while_a_refresh_runs_and_the_new_build_is_taken_before_the_
 fn an_owed_build_is_asked_for_at_each_step_until_it_is_there_and_a_newer_kept_one_is_taken_meanwhile(
 ) {
     let w = world("check-moved-again");
-    staged(&w);
     let put = |name: &str, text: &str| std::fs::write(w.common.join(name), text).unwrap();
     put("tool.build.json", OWN);
     put("owed", "");
@@ -244,7 +218,7 @@ fn an_owed_build_is_asked_for_at_each_step_until_it_is_there_and_a_newer_kept_on
         .unwrap()
         .unwrap();
     let mut seen = None;
-    let mut ask = || outrun(&w.common, Some(&w.land), Some(OWN), &mut seen);
+    let mut ask = || outrun(&w.common, &w.land, Some(OWN), &mut seen);
     let asked = || {
         std::fs::read_to_string(w.common.join("asked"))
             .unwrap()
@@ -262,102 +236,52 @@ fn an_owed_build_is_asked_for_at_each_step_until_it_is_there_and_a_newer_kept_on
     assert_eq!(asked(), 4);
 }
 
-// It asks once for each HEAD of the lane's tree. It never asks with no lane's tree, under a hold or while another holds the tree,
-// and a build that fails leaves the runner on its own build.
+// It asks once for each tip of `develop`, never of a launcher's tree that is no repository, and a build that fails leaves the runner on
+// its own build.
 #[test]
-fn the_ask_is_made_once_a_head_and_never_while_the_tree_or_the_lane_is_held() {
+fn the_ask_is_made_once_a_tip_and_a_failed_build_leaves_the_runner_on_its_own() {
     let w = world("check-outrun");
-    let head = git(&w.land, &["rev-parse", "HEAD"]);
+    let head = git(&w.land, &["rev-parse", "refs/heads/develop"]);
     let mut seen = None;
-    // No lane's tree, or one that is no repository: nothing is asked.
-    assert!(outrun(&w.common, None, Some(OWN), &mut seen).is_none());
-    assert!(outrun(&w.common, Some(Path::new("/nowhere")), Some(OWN), &mut seen).is_none());
+    assert!(outrun(&w.common, Path::new("/nowhere"), Some(OWN), &mut seen).is_none());
     assert_eq!(seen, None);
-    // A hold stands: it does not ask now, but does once the hold is lifted.
-    let standing = l7r_lane::lane_hold::Hold {
-        utc: "2026-11-29T05:00:00Z".to_owned(),
-        reason: "a landing by hand".to_owned(),
-        who: "the tree c".to_owned(),
-        wind_down: false,
-    };
-    l7r_lane::lane_hold::write(&w.common, &standing).unwrap();
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
-    l7r_lane::lane_hold::remove(&w.common).unwrap();
-    // A batch holds the tree: put off.
-    let batch = crate::tree_lock::take(&w.common, "a batch")
-        .unwrap()
-        .unwrap();
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
-    assert_eq!(seen, None);
-    drop(batch);
     // Asked: the tool moved.
-    let m = outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).unwrap();
+    let m = outrun(&w.common, &w.land, Some(OWN), &mut seen).unwrap();
     assert_eq!(m.launcher, w.land.join("scripts/gates/l7r-gate.sh"));
     assert_eq!(seen.as_deref(), Some(head.as_str()));
-    // The same HEAD: not asked again.
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
-    // A new HEAD whose build fails: the runner stays on its own build, and the HEAD is marked as asked.
+    // The same tip: not asked again.
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_none());
+    // A new tip whose build fails: the runner stays on its own build, and the tip is marked as asked.
     commit(&w.land, "b.txt", "b\n");
-    git(&w.land, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&w.land, &["update-ref", "refs/heads/develop", "HEAD"]);
     std::fs::write(w.common.join("build-fails"), "").unwrap();
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_none());
     assert_eq!(seen, Some(git(&w.land, &["rev-parse", "HEAD"])));
 }
 
-// A tree whose HEAD `origin/main` does not hold is at an open batch's carry, which is unlanded code: the batch let the lock go
-// while it waits for its review or its fix-up. The ask is put off with the HEAD not marked as seen, and made once `origin/main`
-// holds it.
-#[test]
-fn a_tree_at_an_open_batch_s_carry_is_not_asked_until_origin_main_holds_its_head() {
-    let w = world("check-outrun-carry");
-    let mut seen = None;
-    commit(&w.land, "carried.txt", "a batch's carry\n");
-    let head = git(&w.land, &["rev-parse", "HEAD"]);
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
-    assert_eq!(seen, None);
-    // Landed: `origin/main` is at the carry, so the tree holds landed code and the ask is made.
-    git(&w.land, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
-    assert_eq!(seen.as_deref(), Some(head.as_str()));
-}
-
-// Under the staged tiers the runner is develop's build of the tools. So the ask follows the tip of `develop`: it is made even while
+// The runner is develop's build of the tools. So the ask follows the tip of `develop`: it is made even while
 // the lane's tree stands at a carry that `origin/main` lacks, and made again only once `develop` moves.
 #[test]
-fn under_the_staged_tiers_the_ask_follows_develop_not_the_lane_tree() {
+fn the_ask_follows_develop_not_the_lane_tree() {
     let w = world("check-outrun-develop");
-    let clone = w.common.parent().unwrap();
-    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
-    std::fs::write(
-        clone.join("docs/settings/switches.json"),
-        r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#,
-    )
-    .unwrap();
     let mut seen = None;
     commit(&w.land, "carried.txt", "a batch's carry\n");
     let develop = git(&w.land, &["rev-parse", "refs/heads/develop"]);
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_some());
     assert_eq!(seen.as_deref(), Some(develop.as_str()));
     // The lane's tree moves again and `develop` does not: not asked.
     commit(&w.land, "again.txt", "another carry\n");
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_none());
     // `develop` moves: asked.
     git(&w.land, &["update-ref", "refs/heads/develop", "HEAD"]);
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_some());
 }
 
 // Catches a runner that promotes and starts builders for days as the binary it was started from: a hold on validation, under which
 // it goes on, stops no ask of `develop`'s build, which is made apart from the lane's tree.
 #[test]
-fn under_a_hold_at_staged_the_check_runner_still_follows_develop() {
+fn under_a_hold_the_check_runner_still_follows_develop() {
     let w = world("check-outrun-held");
-    let by = l7r_lane::tiers::By {
-        why: "511 T23",
-        who: "test",
-        utc: "2026-12-23T12:00:00Z",
-    };
-    let clone = w.common.parent().unwrap();
-    l7r_lane::tiers::set(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let hold = l7r_lane::lane_hold::Hold {
         utc: "2026-12-22T19:24:00Z".to_owned(),
         reason: "validation held".to_owned(),
@@ -366,7 +290,7 @@ fn under_a_hold_at_staged_the_check_runner_still_follows_develop() {
     };
     l7r_lane::lane_hold::write(&w.common, &hold).unwrap();
     let mut seen = None;
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_some());
     assert_eq!(
         seen,
         Some(git(&w.land, &["rev-parse", "refs/heads/develop"]))
@@ -391,8 +315,8 @@ fn an_exec_that_fails_ends_the_tier_s_runner_with_a_second_stop_line_its_lock_le
     );
     assert_eq!((done.stderr, done.code), (format!("{said}\n"), 1));
     let own = lines(&w.common);
-    assert_eq!(own.len(), 5);
-    assert_eq!(own[4]["why"], json!(format!("error: {said}")));
+    assert_eq!(own.len(), 4);
+    assert_eq!(own[3]["why"], json!(format!("error: {said}")));
     assert!(!crate::locks::held_at(&lock_path(&w.common)));
 }
 
@@ -411,39 +335,35 @@ fn the_tier_s_real_exec_of_a_launcher_that_is_gone_returns_its_error() {
     assert!(kind.as_deref().is_none_or(|k| k == "NotFound"), "{kind:?}");
 }
 
-// An ask that builds says so in the lane's log, with a `rebuild` line of the tier's as the build starts and a `rebuilt` line as it
-// ends. A build can take minutes, and the status line would otherwise show a runner that does nothing. An ask that builds nothing
-// writes neither.
+// An ask that builds says so in the lane's log, with the tier's `rebuilt` line once it is settled and no `rebuild` line, since this
+// runner stands still for no build. An ask that builds nothing writes none.
 #[test]
-fn the_ask_that_builds_writes_its_rebuild_and_rebuilt_lines_and_one_that_builds_nothing_none() {
+fn the_ask_that_builds_writes_its_rebuilt_line_and_one_that_builds_nothing_none() {
     let w = world("check-outrun-lines");
     let mut seen = None;
     let pid = std::process::id();
     // No id was handed to this runner: nothing is built and nothing said.
-    assert!(outrun(&w.common, Some(&w.land), None, &mut seen).is_none());
+    assert!(outrun(&w.common, &w.land, None, &mut seen).is_none());
     assert!(lines(&w.common).is_empty());
     seen = None;
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_some());
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_some());
     let own = lines(&w.common);
     let events: Vec<&str> = own.iter().filter_map(|l| l["event"].as_str()).collect();
-    assert_eq!(events, ["rebuild", "rebuilt"]);
+    assert_eq!(events, ["rebuilt"]);
+    assert_eq!(own[0]["pid"], json!(pid));
     assert_eq!(
-        (&own[0]["tier"], &own[0]["pid"]),
-        (&json!("check"), &json!(pid))
-    );
-    assert_eq!(
-        (&own[1]["tier"], &own[1]["moved"], &own[1]["ok"]),
+        (&own[0]["tier"], &own[0]["moved"], &own[0]["ok"]),
         (&json!("check"), &json!(true), &json!(true))
     );
-    assert!(own[1]["seconds"].as_f64().is_some_and(|s| s >= 0.0));
+    assert!(own[0]["seconds"].as_f64().is_some_and(|s| s >= 0.0));
     // A build that fails writes its `rebuilt` line too, with `ok` false.
     commit(&w.land, "b.txt", "b\n");
-    git(&w.land, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    git(&w.land, &["update-ref", "refs/heads/develop", "HEAD"]);
     std::fs::write(w.common.join("build-fails"), "").unwrap();
-    assert!(outrun(&w.common, Some(&w.land), Some(OWN), &mut seen).is_none());
+    assert!(outrun(&w.common, &w.land, Some(OWN), &mut seen).is_none());
     let own = lines(&w.common);
     assert_eq!(
-        (&own[3]["event"], &own[3]["moved"], &own[3]["ok"]),
+        (&own[1]["event"], &own[1]["moved"], &own[1]["ok"]),
         (&json!("rebuilt"), &json!(false), &json!(false))
     );
 }

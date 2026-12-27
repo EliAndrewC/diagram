@@ -35,41 +35,40 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert_eq!(shown.code, 0);
     assert!(shown
         .stdout
-        .contains("  hand-in-base       origin                 (default)\n"));
+        .contains("  review-tier        develop-to-main        (default)\n"));
     let set = super::set(
         &common,
         &coordinator,
-        "hand-in-base=clone",
+        "review-tier=builder",
         " phase 1 again ",
         NOW,
     );
     assert_eq!((set.code, set.stderr.as_str()), (0, ""));
     assert!(set.stdout.starts_with(
-        "tiers: hand-in-base origin -> clone\ntiers (the coordinator's tree's docs/settings/switches.json;"
+        "tiers: review-tier develop-to-main -> builder\ntiers (the coordinator's tree's docs/settings/switches.json;"
     ));
-    assert!(set.stdout.contains("  hand-in-base       clone                  since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
-    assert_eq!(
-        l7r_lane_facts::knobs::hand_in_base(&common),
-        Ok(l7r_text::builder_pool::Base::Clone)
-    );
+    assert!(set.stdout.contains("  review-tier        builder                since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
+    assert!(l7r_lane_facts::knobs::review_tier(&common)
+        .unwrap()
+        .at_builder());
     let line = log::read(&common).to_vec().pop().unwrap();
-    let want = json!({"utc": NOW, "event": "knob", "knob": "hand-in-base", "from": "origin", "to": "clone", "why": "phase 1 again", "who": "Tester"});
+    let want = json!({"utc": NOW, "event": "knob", "knob": "review-tier", "from": "develop-to-main", "to": "builder", "why": "phase 1 again", "who": "Tester"});
     assert_eq!(line, want);
-    let staged = super::set(
+    let batched = super::set(
         &common,
         &coordinator,
-        "hand-in-base=staged",
+        "review-tier=staged-to-develop",
         "the three branches",
         NOW,
     );
-    assert_eq!(staged.code, 0);
+    assert_eq!(batched.code, 0);
     // the change and the record, no note between them
     assert!(
-        staged
+        batched
             .stdout
-            .starts_with("tiers: hand-in-base clone -> staged\ntiers ("),
+            .starts_with("tiers: review-tier builder -> staged-to-develop\ntiers ("),
         "{}",
-        staged.stdout
+        batched.stdout
     );
     assert_eq!(log::read(&common).to_vec().len(), 2);
     // a knob line is no batch's and no hand-in's: the lane reads as it did
@@ -78,7 +77,8 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     assert!(coordinator.join("docs/settings/switches.json").is_file());
     assert!(!dir.path().join("docs/settings/switches.json").exists());
     let shown = super::show(&common).stdout;
-    assert!(shown.contains("  hand-in-base       staged "), "{shown}");
+    let row = "  review-tier        staged-to-develop ";
+    assert!(shown.contains(row), "{shown}");
 }
 
 // Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
@@ -107,7 +107,7 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
     // a pool tree and the main checkout alike are told the coordinator's tree
     for elsewhere in [tree.as_path(), dir.path()] {
         nothing(
-            &super::set(&common, elsewhere, "hand-in-base=clone", "w", NOW),
+            &super::set(&common, elsewhere, "review-tier=builder", "w", NOW),
             &format!(
                 "and this tree is {} - run it in {}",
                 elsewhere.display(),
@@ -116,19 +116,19 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
         );
     }
     nothing(
-        &super::set(&common, &coordinator, "hand-in-base", "w", NOW),
-        "SET=hand-in-base names no value - make tiers SET=<knob>=<value>",
+        &super::set(&common, &coordinator, "review-tier", "w", NOW),
+        "SET=review-tier names no value - make tiers SET=<knob>=<value>",
     );
     nothing(
-        &super::set(&common, &coordinator, "hand-in-base=soon", "w", NOW),
-        "hand-in-base takes clone, origin, staged, not \"soon\"",
+        &super::set(&common, &coordinator, "review-tier=soon", "w", NOW),
+        "review-tier takes builder, staged-to-develop, develop-to-main, not \"soon\"",
     );
     nothing(
-        &super::set(&common, &coordinator, "base=clone", "w", NOW),
-        "no knob \"base\": the knobs are hand-in-base, check-tier-checks",
+        &super::set(&common, &coordinator, "base=builder", "w", NOW),
+        "no knob \"base\": the knobs are check-tier-checks",
     );
     nothing(
-        &super::set(&common, &coordinator, "hand-in-base=clone", "", NOW),
+        &super::set(&common, &coordinator, "review-tier=builder", "", NOW),
         "a reason is required (REASON=...)",
     );
     nothing(

@@ -38,14 +38,13 @@ pub const STRIPPED: &[&str] = &[
 
 // The names [`needed`] keeps whole: the shell's and the machine's own, the push's credentials, and the lane's one setting with no
 // prefix of its own.
-const NEEDED: [&str; 26] = [
+const NEEDED: [&str; 25] = [
     "AI_AGENT",
     "BASH_ENV",
     "COLORTERM",
     "COLUMNS",
     "GH_TOKEN",
     "GITHUB_TOKEN",
-    "HAND_IN_BASE",
     "HOME",
     "HOSTNAME",
     "INVOCATION_ID",

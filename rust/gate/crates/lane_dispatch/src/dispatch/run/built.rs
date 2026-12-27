@@ -46,12 +46,11 @@ pub fn said(common: &Path, now: &str, moved: bool) -> Vec<Value> {
     };
     let told = said_once::told(common, &run, BUILT);
     let tree = crate::git::pool_tree(common);
-    let staged =
-        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged);
     let whose = match run.designated {
         Some(_) => "the designated",
         None => "the run list's",
     };
+    let staged = l7r_os::work_base::tiered(common);
     let mut specs = BTreeMap::new();
     let mut made = Vec::new();
     for (key, task) in asked(common, &tree, &run, moved) {

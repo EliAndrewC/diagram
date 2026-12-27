@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::{file, file_committed};
-use super::{own, with_task, World, STAGED};
+use super::{own, with_task, World, UNSET};
 
 // The tree's HEAD reflog actions newer than `since` entries back from now - each entry's first word (`commit`, `checkout`, `merge`,
 // `reset`), newest first.
@@ -40,7 +40,7 @@ fn their_commit(w: &World, rel: &str) {
 #[test]
 fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_commit_made_meanwhile_stands(
 ) {
-    let w = World::new("file-staged-by-ref", STAGED);
+    let w = World::new("file-staged-by-ref", UNSET);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     with_task(&w.root, "T10");
     let before = reflog_len(&w);
@@ -117,7 +117,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
 #[test]
 fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_merges() {
     use super::super::kept_ref::{from, set, REF};
-    let w = World::new("file-staged-kept-ref", STAGED);
+    let w = World::new("file-staged-kept-ref", UNSET);
     let head = w.rev("HEAD");
     assert_eq!(from(&w.root, &head).unwrap(), head);
     // a ref HEAD holds
@@ -157,7 +157,7 @@ fn a_filing_files_head_merged_with_the_kept_ref_only_where_head_lacks_it_and_it_
 fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
     use super::super::kept_ref::{beside, set, REF};
     use super::super::Done;
-    let w = World::new("file-staged-kept-moved", STAGED);
+    let w = World::new("file-staged-kept-moved", UNSET);
     let head = w.rev("HEAD");
     set(&w.root, Some(&head)).unwrap();
     let d = Done {
@@ -184,7 +184,7 @@ fn a_filing_holding_nothing_keeps_the_ref_of_a_clone_that_moved_on() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_merge_taken.
 #[test]
 fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping_staging_first() {
-    let w = World::new("file-staged-second-parent", STAGED);
+    let w = World::new("file-staged-second-parent", UNSET);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     with_task(&w.root, "T10");
     git(&w.root, &["add", "-A"]);

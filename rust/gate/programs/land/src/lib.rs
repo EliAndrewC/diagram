@@ -10,7 +10,6 @@ use l7r_gate_core::Reply;
 use l7r_gate_land::lane_door::{HeldLanding, LaneSteps};
 use l7r_gate_land_run::HandHold;
 use l7r_gate_program::lane_ask;
-use l7r_text::builder_pool::Base;
 use serde_json::{json, Value};
 
 // The program's name, its `[[bin]]`.
@@ -75,11 +74,8 @@ impl LaneSteps for Remote {
         lane_ask::ask(&self.launcher, "land-held", &json!({"args": args}), cwd)
             .unwrap_or_else(lane_ask::refused)
     }
-    fn serves_hand_ins(&self, base: &Result<Base, String>) -> bool {
-        l7r_lane::lane_wake::serves_hand_ins(base)
-    }
     fn on_hand_in(&self, args: &[String], done: Reply, serves: bool, cwd: &Path) -> Reply {
-        // only a hand-in, and only where the lane serves hand-ins, starts the lane's runner
+        // only a hand-in that handed work in starts the lane's runner
         // (`l7r_gate_lane_runner::runner::on_hand_in`)
         if args.first().map(String::as_str) != Some("--hand-in") || !serves {
             return done;

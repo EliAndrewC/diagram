@@ -3,7 +3,6 @@
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_text::builder_pool::Base;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::common_dir;
@@ -43,9 +42,6 @@ pub fn file_beside(clone: &Path, sha: &str) -> Reply {
 
 fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     let common = common_dir(tree)?;
-    if l7r_lane_facts::knobs::hand_in_base(&common) != Ok(Base::Staged) {
-        return Ok(refused("hand-in-base is not staged, so the clone's commits are not filed onto staging (make tiers says the setting)"));
-    }
     let mut open = refusals_sparing(tree, &|_| false)?;
     open.extend(lines(
         &git(tree, &["status", "--porcelain", "--untracked-files=no"])?.1,

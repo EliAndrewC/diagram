@@ -8,7 +8,6 @@ use std::rc::Rc;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::Base;
 
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
@@ -30,12 +29,11 @@ fn world(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     (dir, root, tree)
 }
 
-fn ran(tree: &Path, on: &str, knob: Base) -> Reply {
+fn ran(tree: &Path, on: &str) -> Reply {
     run(
         &["T01".to_owned(), "9001".to_owned()],
         tree,
         (on, "claude-opus-5-5"),
-        &Ok(knob),
     )
 }
 
@@ -84,7 +82,7 @@ fn a_waiting_task_s_wait_is_on_staging_its_work_kept_and_its_tree_freed() {
             moved(&other, 1);
         }
     });
-    let said = ran(&tree, "T02", Base::Staged);
+    let said = ran(&tree, "T02");
     BETWEEN.with(|b| *b.borrow_mut() = None);
     assert_eq!(
         (said.code, said.stderr.as_str()),
@@ -136,7 +134,7 @@ fn a_tree_with_no_work_keeps_none_and_a_wait_already_written_is_not_written_agai
     commit(&root, "the wait", &[(OWN, &waits)]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     let was = git(&root, &["rev-parse", STAGING]);
-    let said = ran(&tree, "T02", Base::Staged);
+    let said = ran(&tree, "T02");
     assert_eq!(said.code, 0, "{}", said.stderr);
     has(&said.stdout, "already said");
     has(&said.stdout, "it held no work to keep");
@@ -147,23 +145,16 @@ fn a_tree_with_no_work_keeps_none_and_a_wait_already_written_is_not_written_agai
 #[test]
 fn a_wait_that_cannot_be_written_is_refused_with_the_tree_as_it_stood() {
     let (_dir, root, tree) = world("waits-refused");
-    for (on, knob, why) in [
-        ("T09", Base::Staged, "T09 has no box"),
-        ("GM", Base::Staged, "WAITS=GM is no task"),
-        ("T02", Base::Clone, "hand-in-base is clone"),
-    ] {
-        refused(&root, &tree, &ran(&tree, on, knob), why);
+    for (on, why) in [("T09", "T09 has no box"), ("GM", "WAITS=GM is no task")] {
+        refused(&root, &tree, &ran(&tree, on), why);
     }
-    let args = ["T01".to_owned(), "9001".to_owned()];
-    let unread = run(&args, &tree, ("T02", ""), &Err("no such base".to_owned()));
-    refused(&root, &tree, &unread, "no such base");
     let other = ["T02".to_owned(), "9001".to_owned()];
-    let none = run(&other, &tree, ("T01", ""), &Ok(Base::Staged));
+    let none = run(&other, &tree, ("T01", ""));
     refused(&root, &tree, &none, "holds no pool tree");
     // a cherry-pick under way
     let pick = git(&tree, &["rev-parse", "--absolute-git-dir"]) + "/CHERRY_PICK_HEAD";
     std::fs::write(&pick, git(&tree, &["rev-parse", "HEAD"])).unwrap();
-    let picking = ran(&tree, "T02", Base::Staged);
+    let picking = ran(&tree, "T02");
     refused(
         &root,
         &tree,
@@ -175,13 +166,13 @@ fn a_wait_that_cannot_be_written_is_refused_with_the_tree_as_it_stood() {
     let brief = format!("{{\"event\": \"brief\", \"tree\": \"{}\", \"detail\": \"9001 T01\", \"repair\": \"r7\"}}\n", tree.display());
     let log = root.join(".git/builder-pool.log");
     std::fs::write(&log, brief).unwrap();
-    let repair = ran(&tree, "T02", Base::Staged);
+    let repair = ran(&tree, "T02");
     refused(&root, &tree, &repair, "this tree is lane repair r7's");
     std::fs::remove_file(&log).unwrap();
     // no staging
     let tip = git(&root, &["rev-parse", STAGING]);
     git(&root, &["update-ref", "-d", STAGING]);
-    let said = ran(&tree, "T02", Base::Staged);
+    let said = ran(&tree, "T02");
     has(&said.stderr, "refs/heads/staging does not exist");
     git(&root, &["update-ref", STAGING, &tip]);
     untouched(&root, &tree);
@@ -195,7 +186,7 @@ fn a_swap_lost_every_time_leaves_the_tree_held_with_its_work() {
         n.set(n.get() + 1);
         moved(&other, n.get());
     });
-    let said = ran(&tree, "T02", Base::Staged);
+    let said = ran(&tree, "T02");
     BETWEEN.with(|b| *b.borrow_mut() = None);
     assert_eq!((said.code, said.stdout.as_str()), (1, ""));
     has(
@@ -213,7 +204,7 @@ fn work_that_cannot_be_kept_keeps_the_tree_and_a_second_run_ends_it() {
     let lock = root.join(".git").join(format!("{KEPT}.lock"));
     std::fs::create_dir_all(lock.parent().unwrap()).unwrap();
     std::fs::write(&lock, "").unwrap();
-    let said = ran(&tree, "T02", Base::Staged);
+    let said = ran(&tree, "T02");
     assert_eq!(said.code, 1, "{}", said.stdout);
     has(
         &said.stderr,
@@ -221,7 +212,7 @@ fn work_that_cannot_be_kept_keeps_the_tree_and_a_second_run_ends_it() {
     );
     assert!(held(&root) && tree.join("rust/new.rs").is_file());
     std::fs::remove_file(&lock).unwrap();
-    let again = ran(&tree, "T02", Base::Staged);
+    let again = ran(&tree, "T02");
     assert_eq!(again.code, 0, "{}", again.stderr);
     assert!(!held(&root) && holds(&root, KEPT));
 }
@@ -243,10 +234,7 @@ fn waits_given_to_the_hand_in_ends_the_task_here() {
     };
     let args = ["T01".to_owned(), "9001".to_owned()];
     let said = super::super::cli_with(&args, &tree, &var, &close);
-    refused(
-        &root,
-        &tree,
-        &said,
-        "WAITS writes the wait onto refs/heads/staging",
-    );
+    assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+    has(&said.stdout, "9001 T01 waits on T02");
+    assert!(!held(&root) && holds(&root, KEPT));
 }

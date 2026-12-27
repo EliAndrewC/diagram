@@ -33,7 +33,7 @@
 //
 // What is carried ([`uncarried`], which `make builder-trees` lists after the trees): a done commit waits while its ref stands and the
 // clone's HEAD holds no commit of its author's time and subject. A commit the lane ejected still waits, though the history holds it. `make
-// builder-trees` asks the same of `origin/main` where `hand-in-base` is not `clone`, since the lane lands there. `make carry` in the clone
+// builder-trees` asks the same of `origin/main`, since the lane lands there. `make carry` in the clone
 // deletes the ref at its verified end, so the ref alone would do for a commit carried by that command. The second test is for a commit
 // that reached HEAD another way, such as a carry stopped on a conflict and finished by hand. A carry is a cherry-pick, so the carried
 // commit has another id and `git branch --contains` never names it, but a cherry-pick keeps the author's time and the subject. A patch-id
@@ -344,12 +344,6 @@ impl Found {
     #[must_use]
     pub fn tree(&self) -> &Path {
         &self.tree
-    }
-
-    // The clone's HEAD when the tree was found: where a hand-in applies the work while `hand-in-base` is `clone`.
-    #[must_use]
-    pub fn clone_head(&self) -> &str {
-        &self.p.head
     }
 
     // The tasks, in the hold's order: the first names a hand-in's own files.

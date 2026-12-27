@@ -12,7 +12,6 @@ use crate::tests::{env_of, held_repo, root_of, REASON};
 
 mod absorbed;
 mod ejected;
-use absorbed::absorbed;
 
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
@@ -602,7 +601,7 @@ fn past_the_builder_s_review_tier_a_task_with_no_plan_section_passes_the_plan_ga
     assert!(!asks, "{got}");
 }
 
-// While the tiers are live (`hand-in-base` `staged`) a hand `make tick` in a tree with `main` checked out is refused, naming the filing
+// While the tiers are live (`staging` stands) a hand `make tick` in a tree with `main` checked out is refused, naming the filing
 // onto `staging`, because main and `staging` would diverge in tasks.md. A landing's tick (the lane's) and a tick in a tree detached at
 // `staging`'s tip still tick.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
@@ -611,8 +610,9 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     let dir = held_repo("tick-on-main");
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
-    let switches = serde_json::json!({"review-tier": {"state": "builder"}, "hand-in-base": {"state": "staged"}});
+    let switches = serde_json::json!({"review-tier": {"state": "builder"}});
     put(&root, l7r_lane_facts::switches::FILE, &switches.to_string());
+    git(&root, &["branch", "staging"]);
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);
     assert!(
@@ -638,12 +638,8 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
         "{}",
         landed.stderr
     );
-    // off staged a hand tick on main: ticked as before
-    put(
-        &root,
-        l7r_lane_facts::switches::FILE,
-        &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
-    );
+    // in a repository with no staging a hand tick on main: ticked as before
+    git(&root, &["update-ref", "-d", "refs/heads/staging"]);
     let plain = tick(&ask(&root, &d, "T01", "n"), true, false);
     assert!(
         !plain.stderr.contains("has main checked out"),

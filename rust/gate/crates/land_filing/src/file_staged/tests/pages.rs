@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::pages::{file_pages, file_pages_in, synced};
-use super::{World, STAGED};
+use super::{World, UNSET};
 use l7r_gate_land_base::testkit::TASKS;
 
 const PAGE: &str = "research/questions/0001-x.html";
@@ -19,7 +19,7 @@ const PAGE: &str = "research/questions/0001-x.html";
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
 fn a_hand_filing_under_a_running_queue_is_refused() {
-    let w = World::new("file-pages-running", STAGED);
+    let w = World::new("file-pages-running", UNSET);
     let pages = pages_tree(&w);
     page_commit(&pages, "<p>one</p>\n");
     let before = w.rev(STAGING);
@@ -47,7 +47,7 @@ fn a_hand_filing_under_a_running_queue_is_refused() {
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.running_queue_held.
 #[test]
 fn a_mark_left_by_a_killed_runner_holds_nothing() {
-    let w = World::new("file-pages-stale", STAGED);
+    let w = World::new("file-pages-stale", UNSET);
     let pages = pages_tree(&w);
     let made = page_commit(&pages, "<p>one</p>\n");
     let mark = l7r_text::layout::own_git_dir(&pages).join("page-queue.running");
@@ -95,7 +95,7 @@ fn page_commit(pages: &std::path::Path, text: &str) -> String {
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end.
 #[test]
 fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_tip() {
-    let w = World::new("file-pages", STAGED);
+    let w = World::new("file-pages", UNSET);
     let pages = pages_tree(&w);
     let made = page_commit(&pages, "<p>one</p>\n");
     // the binary's arm, run by the page-session runner in the tree
@@ -128,7 +128,7 @@ fn the_pages_tree_s_commits_are_filed_onto_staging_and_the_tree_stands_at_its_ti
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.queue_files_at_end.
 #[test]
 fn two_queues_trees_are_each_filed_by_their_own_end() {
-    let w = World::new("file-pages-two", STAGED);
+    let w = World::new("file-pages-two", UNSET);
     let (one, two) = (pages_tree(&w), pages_named(&w, "pages11"));
     page_commit(&one, "<p>one</p>\n");
     put(&two, "research/questions/0002-y.html", "<p>two</p>\n");
@@ -145,7 +145,7 @@ fn two_queues_trees_are_each_filed_by_their_own_end() {
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue.
 #[test]
 fn a_queue_that_committed_nothing_still_syncs_the_tree_to_staging_s_tip() {
-    let w = World::new("file-pages-sync", STAGED);
+    let w = World::new("file-pages-sync", UNSET);
     let pages = pages_tree(&w);
     let tip = w.hand_in(&[("docs/a.md", "a hand-in\n")]);
     // a session's uncommitted edit of a file the tip did not change rides along
@@ -184,7 +184,7 @@ fn a_queue_that_committed_nothing_still_syncs_the_tree_to_staging_s_tip() {
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.own_door.
 #[test]
 fn only_the_pages_tree_files_by_its_door_and_the_hand_door_refuses_it() {
-    let w = World::new("file-pages-doors", STAGED);
+    let w = World::new("file-pages-doors", UNSET);
     let pages = pages_tree(&w);
     page_commit(&pages, "<p>one</p>\n");
     let before = w.rev(STAGING);
@@ -214,15 +214,12 @@ fn only_the_pages_tree_files_by_its_door_and_the_hand_door_refuses_it() {
         );
     }
     assert_eq!(w.rev(STAGING), before);
-    let off = World::new("file-pages-off", "{}\n");
-    let pages = pages_tree(&off);
-    assert_eq!(file_pages(&pages).code, 2);
-    assert_eq!(file_pages(&off.dir.join("nowhere")).code, 1);
+    assert_eq!(file_pages(&w.dir.join("nowhere")).code, 1);
 }
 
 #[test]
 fn a_sync_stopped_by_a_session_s_untracked_file_says_so_and_leaves_the_tree() {
-    let w = World::new("file-pages-stopped", STAGED);
+    let w = World::new("file-pages-stopped", UNSET);
     let pages = pages_tree(&w);
     let head = git(&pages, &["rev-parse", "HEAD"]);
     w.hand_in(&[("docs/a.md", "a hand-in\n")]);
@@ -247,7 +244,7 @@ fn a_sync_stopped_by_a_session_s_untracked_file_says_so_and_leaves_the_tree() {
 
 #[test]
 fn a_tree_with_no_staging_branch_is_not_synced() {
-    let w = World::new("file-pages-no-staging", STAGED);
+    let w = World::new("file-pages-no-staging", UNSET);
     let pages = pages_tree(&w);
     git(&w.root, &["update-ref", "-d", STAGING]);
     assert_eq!(synced(&pages), Ok(String::new()));
@@ -256,7 +253,7 @@ fn a_tree_with_no_staging_branch_is_not_synced() {
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.synced_for_next_queue.
 #[test]
 fn a_filing_its_merge_stops_is_not_synced() {
-    let w = World::new("file-pages-merge-stops", STAGED);
+    let w = World::new("file-pages-merge-stops", UNSET);
     let pages = pages_tree(&w);
     put(&pages, "docs/c.md", "the page session's line\n");
     git(&pages, &["add", "-A"]);
@@ -314,7 +311,7 @@ pub(super) fn merged_on(
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_rules() {
-    let w = World::new("file-pages-crossed", STAGED);
+    let w = World::new("file-pages-crossed", UNSET);
     let at = |extra: &str| TASKS.replace("- [ ] T9 nine\n", &format!("- [ ] T9 nine\n{extra}"));
     let r = w.hand_in(&[(TASKS_MD, &at("- [ ] T19 r\n"))]);
     let pages = pages_tree(&w);
@@ -364,7 +361,7 @@ fn a_criss_cross_merge_and_a_checks_brief_the_session_appended_to_file_by_the_ru
 // Asserts PAGES_TREE_FILED_AT_QUEUE_END.own_door.
 #[test]
 fn a_stopped_filing_names_make_file_pages() {
-    let w = World::new("file-pages-stop-door", STAGED);
+    let w = World::new("file-pages-stop-door", UNSET);
     let pages = pages_tree(&w);
     commit_on(
         &pages,
@@ -403,7 +400,7 @@ fn no_pages_tree_reply_names_make_file_staged() {
         assert!(!text.contains("make file-staged"), "{text}");
     };
     // a draft spec a page session committed: held back, the tree keeping it
-    let w = World::new("file-pages-held-door", STAGED);
+    let w = World::new("file-pages-held-door", UNSET);
     let pages = pages_tree(&w);
     commit_on(
         &pages,
@@ -418,7 +415,7 @@ fn no_pages_tree_reply_names_make_file_staged() {
     assert_eq!(said.code, 0, "{}", said.stderr);
     names_its_own_door(&said, "held back");
     // every swap lost to a hand-in: the tree's commit left unfiled
-    let w = World::new("file-pages-lost-door", STAGED);
+    let w = World::new("file-pages-lost-door", UNSET);
     let pages = pages_tree(&w);
     page_commit(&pages, "<p>one</p>\n");
     let (tool, k) = (w.tool.clone(), std::cell::Cell::new(0));
@@ -430,7 +427,7 @@ fn no_pages_tree_reply_names_make_file_staged() {
     assert_eq!(said.code, 1, "{}", said.stdout);
     names_its_own_door(&said, "times running");
     // a commit made in the tree while the filing ran: left there
-    let w = World::new("file-pages-under-door", STAGED);
+    let w = World::new("file-pages-under-door", UNSET);
     let pages = pages_tree(&w);
     page_commit(&pages, "<p>one</p>\n");
     let tree = pages.clone();
@@ -454,7 +451,7 @@ fn a_pages_filing_whose_move_stops_leaves_the_tree_and_names_where_to_go() {
         ("file-pages-move-stops", false),
         ("file-pages-held-move-stops", true),
     ] {
-        let w = World::new(tag, STAGED);
+        let w = World::new(tag, UNSET);
         let pages = pages_tree(&w);
         let mut files = vec![(PAGE, "<p>one</p>\n")];
         if held {

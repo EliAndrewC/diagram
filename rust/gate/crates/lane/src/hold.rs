@@ -158,11 +158,10 @@ fn runner_said(common: &Path, winding: bool, ended: &dyn Fn() -> bool) -> String
     }
 }
 
-// `make lane-release`: the hold under `common` removed and its `release` line written. Then, where `serve` (the hand-in base is one at
-// which the lane serves hand-ins) and a batch is open or a hand-in waits, the runner is started through `start`, whose reply follows and
+// `make lane-release`: the hold under `common` removed and its `release` line written. Then, where a batch is open or a hand-in waits, the runner is started through `start`, whose reply follows and
 // whose exit is this one's. With no hold, says so, exit 0.
 #[must_use]
-pub fn release(common: &Path, serve: bool, start: &dyn Fn() -> Reply) -> Reply {
+pub fn release(common: &Path, start: &dyn Fn() -> Reply) -> Reply {
     let Some(h) = standing(common) else {
         return reply("lane: no hold stands\n".to_owned(), String::new(), 0);
     };
@@ -180,7 +179,7 @@ pub fn release(common: &Path, serve: bool, start: &dyn Fn() -> Reply) -> Reply {
     }
     let mut out = format!("lane: released (held {})\n", h.said(now()));
     let open = log::batches(&log::read(common)).iter().any(Batch::open);
-    if !(serve && (open || !crate::waiting::waiting_on(common).is_empty())) {
+    if !open && crate::waiting::waiting_on(common).is_empty() {
         out.push_str("lane: no runner started: nothing waits for one\n");
         return reply(out, String::new(), 0);
     }
@@ -194,8 +193,6 @@ pub struct Hand<'a> {
     pub common: Option<PathBuf>,
     // The tree the landing runs in, which names the holder.
     pub cwd: PathBuf,
-    // Whether the lane serves hand-ins at the hand-in base: the release then starts the runner where work waits.
-    pub serve: bool,
     // The runner's start, as `make lane-release` runs it.
     pub start: &'a dyn Fn() -> Reply,
     // How long the placing waits for a running runner's batch in flight.
@@ -231,7 +228,7 @@ impl l7r_gate_land_run::HandHold for Hand<'_> {
         };
         match standing(common) {
             Some(h) if h == mine => {
-                let r = release(common, self.serve, self.start);
+                let r = release(common, self.start);
                 (self.say)(&(r.stdout + &r.stderr));
             }
             Some(h) => (self.say)(&format!(
@@ -248,7 +245,7 @@ impl l7r_gate_land_run::HandHold for Hand<'_> {
         };
         match standing(common) {
             Some(h) if h.reason.starts_with(l7r_gate_land_run::HAND_HOLD) && h.who == tree_of(&self.cwd) => {
-                let r = release(common, self.serve, self.start);
+                let r = release(common, self.start);
                 (self.say)(&(r.stdout + &r.stderr));
             }
             Some(h) => (self.say)(&format!(

@@ -71,7 +71,7 @@ const TWO: &str = "refs/heads/task/9001-T01+T02";
 fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the_next_handout() {
     let (_dir, root, e, b1) = held("done-one", "T01");
     let head = git(&root, &["rev-parse", "HEAD"]);
-    assert!(list(&root, &e).ends_with("builder-trees: no done commit waits on its carry\n"));
+    assert!(list(&root, &e).contains("builder-trees: no done commit waits on the lane ("));
     put(&b1, "scripts/a.py", "x = 2\n");
     put(&b1, "scripts/new.py", "y = 1\n");
     put(&b1, "default_1.profraw", "");
@@ -135,11 +135,11 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert!(said.stdout.ends_with(&land), "{}", said.stdout);
     let order = "the next dispatch FIRST, the landing after it";
     assert!(said.stdout.contains(order));
-    // the reader: the commit done and not yet carried, with its carry
+    // the reader: the commit done, waiting on the lane
     let listed = list(&root, &e);
-    assert!(listed.contains("builder-trees: commits done and not yet carried into"));
+    assert!(listed.contains("builder-trees: commits done and not yet on "));
     assert!(listed.contains(&format!(
-        "  {}  9001-T01  9001 T01: the reader reads\n    {carry}\n",
+        "  {}  9001-T01  9001 T01: the reader reads\n",
         &sha[..10]
     )));
     // the tree's next handout: the done commit is still there to carry
@@ -152,14 +152,15 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
         std::fs::read_to_string(root.join("scripts/new.py")).unwrap(),
         "y = 1\n"
     );
-    // carried: the reader lets it go, and the next done drops its ref
-    assert!(list(&root, &e).ends_with("builder-trees: no done commit waits on its carry\n"));
+    // on develop: the reader lets it go, and the next done drops its ref
+    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
+    assert!(list(&root, &e).contains("builder-trees: no done commit waits on the lane ("));
     put(&b1, "scripts/b.py", "z = 1\n");
     assert_eq!(done(&root, &e, "T02", "9001 T02: the second", "").code, 0);
     assert_eq!(refs(&root), "refs/heads/task/9001-T02");
-    // a done ref the log names no tree for is carried from the clone
+    // a done ref the log names no tree for is listed all the same
     std::fs::remove_file(common_of(&root).join("builder-pool.log")).unwrap();
-    assert!(list(&root, &e).contains(&format!("make carry FROM={} COMMIT=", root.display())));
+    assert!(list(&root, &e).contains("  9001-T02  9001 T02: the second\n"));
 }
 
 // A handout stands on its task branch at its base, a hand-in keeps its commit there in place of the done

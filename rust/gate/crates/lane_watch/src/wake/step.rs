@@ -118,10 +118,7 @@ impl Waiter {
             let held = crate::hold::standing(w.common).filter(|_| !alive);
             let fresh =
                 |h: &l7r_lane::lane_hold::Hold| h.age_s((w.now)()).is_some_and(|s| s < w.hold_s);
-            let waiting = w
-                .waiting
-                .filter(|_| !alive && !held.as_ref().is_some_and(fresh))
-                .map(|asked| asked());
+            let waiting = (!alive && !held.as_ref().is_some_and(fresh)).then(|| (w.waiting)());
             // a batch too long without its fix-up is said whether the runner lives or not. `full` keeps the correctness tier's
             // lines, by which the heartbeat tells whether promotion idle was said
             let full = self.log.read();

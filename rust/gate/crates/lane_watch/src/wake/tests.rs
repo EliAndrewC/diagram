@@ -65,14 +65,14 @@ fn run(
     alive: bool,
     at_sleep: &dyn Fn(usize),
 ) -> (Result<Vec<String>, String>, usize) {
-    run_on(common, alive, None, at_sleep)
+    run_on(common, alive, &Vec::new, at_sleep)
 }
 
-// [`run`] with the hand-ins waiting given, as where a hand-in starts the runner.
+// [`run`] with the hand-ins waiting given.
 fn run_on(
     common: &Path,
     alive: bool,
-    waiting: Option<&dyn Fn() -> Vec<HandIn>>,
+    waiting: &dyn Fn() -> Vec<HandIn>,
     at_sleep: &dyn Fn(usize),
 ) -> (Result<Vec<String>, String>, usize) {
     let clock = Cell::new(1000.0);
@@ -387,7 +387,7 @@ fn a_runner_seen_inside_the_grace_starts_it_again() {
         now: &now,
         sleep: &sleep,
         alive: &alive,
-        waiting: None,
+        waiting: &Vec::new,
         offer: None,
         drained: None,
         briefs: &Vec::new,
@@ -437,7 +437,7 @@ fn a_dead_line_that_cannot_be_written_is_an_error() {
     );
     let file = log::path(c);
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o444)).unwrap();
-    let got = wait_cli(c, &|k| (k != "HAND_IN_BASE").then(|| "0".to_owned()));
+    let got = wait_cli(c, &|_| Some("0".to_owned()));
     std::fs::set_permissions(&file, std::fs::Permissions::from_mode(0o644)).unwrap();
     assert_eq!(got.code, 1);
     assert!(got.stderr.contains("lane.jsonl"));
@@ -454,24 +454,24 @@ fn hand_in(tasks: &str, commit: &str, at: &str) -> HandIn {
     }
 }
 
-// Where every hand-in starts the runner, a waiting hand-in that no runner serves (its start failed) is said once after the grace,
-// and a later one whose start fails too is said itself. Where the coordinator lands hand-ins by hand, waiting ones are quiet.
+// A waiting hand-in that no runner serves (its start failed) is said once after the grace, and a later one whose start fails too is
+// said itself. With none waiting, no runner is no fault.
 #[test]
-fn a_waiting_hand_in_no_runner_serves_is_said_once_from_phase_2_s_base() {
+fn a_waiting_hand_in_no_runner_serves_is_said_once() {
     let t = told::dir("lane-wake-unserved");
     let c = t.path();
     let one = hand_in("T12", "a1b2c3d4e5f6", "2026-11-28T04:00:00Z");
     let ins = RefCell::new(vec![one.clone()]);
     let waiting = || ins.borrow().clone();
-    // hand-ins landed by hand (no hand-ins given): quiet far past the grace
-    let (got, _) = run_on(c, false, None, &|n| {
+    // no hand-in waiting: quiet far past the grace
+    let (got, _) = run_on(c, false, &Vec::new, &|n| {
         if n == 20 {
             owed(c, "lane: phase 1");
         }
     });
     assert_eq!(got.unwrap(), ["lane: phase 1"]);
-    // a hand-in starts the runner, and the lane has no line at all: said after the grace, naming the hand-in
-    let (got, sleeps) = run_on(c, false, Some(&waiting), &|n| assert!(n < 50));
+    // one waits, and the lane has no line at all: said after the grace, naming the hand-in
+    let (got, sleeps) = run_on(c, false, &waiting, &|n| assert!(n < 50));
     assert_eq!(
         got.unwrap(),
         ["lane: the runner is not running and 1 hand-in(s) wait with no batch formed (461 T12 (a1b2c3d4e5); no runner has started) - make lane-start starts it"]
@@ -483,7 +483,7 @@ fn a_waiting_hand_in_no_runner_serves_is_said_once_from_phase_2_s_base() {
         (Some(DEAD), &json!(["a1b2c3d4e5f6"]))
     );
     // said once: the re-armed wait blocks until another line
-    let (got, _) = run_on(c, false, Some(&waiting), &|n| {
+    let (got, _) = run_on(c, false, &waiting, &|n| {
         if n == 20 {
             owed(c, "lane: next");
         }
@@ -500,13 +500,13 @@ fn a_waiting_hand_in_no_runner_serves_is_said_once_from_phase_2_s_base() {
     assert_eq!(run(c, false, &nothing).0.unwrap(), ["x"]);
     let two = hand_in("T14", "f6e5d4c3b2a1", "2026-11-28T05:00:00Z");
     ins.borrow_mut().push(two);
-    let (got, _) = run_on(c, false, Some(&waiting), &|n| assert!(n < 50));
+    let (got, _) = run_on(c, false, &waiting, &|n| assert!(n < 50));
     assert_eq!(
         got.unwrap(),
         ["lane: the runner is not running and 1 hand-in(s) wait with no batch formed (461 T14 (f6e5d4c3b2); it stopped: idle) - make lane-start starts it"]
     );
     // a live runner serves them: quiet
-    let (got, _) = run_on(c, true, Some(&waiting), &|n| {
+    let (got, _) = run_on(c, true, &waiting, &|n| {
         if n == 20 {
             owed(c, "lane: live");
         }
@@ -550,11 +550,9 @@ pub(super) fn git(repo: &Path, args: &[&str]) -> String {
     String::from_utf8_lossy(&out.stdout).trim().to_owned()
 }
 
-// The command on a real repository with a done ref, its pool line and no runner. With the clone's `hand-in-base` at `origin` or
-// `staged` the hand-in is said, and at `clone` it is not. A `HAND_IN_BASE=` in the environment is refused. What waits is read as
-// `make lane` reads it: nothing once the lane has landed it or `origin/main` holds it, and nothing with no pool log.
+// The command on a real repository with a done ref, its pool line and no runner: the hand-in is said. What waits is read as `make lane` reads it: nothing once the lane has landed it or `origin/main` holds it, and nothing with no pool log.
 #[test]
-fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
+fn the_command_says_a_real_hand_in_no_runner_serves() {
     let t = told::dir("lane-wake-unserved-cli");
     git(t.path(), &["init", "-q"]);
     git(
@@ -568,35 +566,9 @@ fn the_command_from_phase_2_s_base_says_a_real_hand_in_no_runner_serves() {
     let done = json!({"event": "done", "handed_in": true, "detail": "461 T12", "commit": sha, "utc": "2026-11-28T04:00:00Z"});
     std::fs::write(common.join("builder-pool.log"), format!("{done}\n")).unwrap();
     assert_eq!(waiting_on(&common).len(), 1);
-    let env = |k: &str| (k != "HAND_IN_BASE").then(|| "0".to_owned());
-    let knob = |base: &str| {
-        let record = json!({"hand-in-base": {"state": base}}).to_string();
-        l7r_gate_core::ci::fixtures::put(t.path(), "docs/settings/switches.json", &record);
-    };
-    // the environment variable of the same name, given: refused, naming the command that sets the base
-    let given = wait_cli(&common, &|_| Some("clone".to_owned()));
-    assert_eq!((given.code, given.stdout.as_str()), (2, ""));
-    assert!(given
-        .stderr
-        .starts_with("lane: HAND_IN_BASE=clone is no longer read from the environment (461 T130)"));
-    knob("clone");
-    // the base at `clone`: no death line, the wait ended by the next line written
-    let c = common.clone();
-    let host = described::host(move |n| {
-        if n == 3 {
-            owed(&c, "lane: phase 1");
-        }
-    });
-    let quiet = wait_cli(&common, &|k| {
-        (k != "HAND_IN_BASE").then(|| "0.01".to_owned())
-    });
-    drop(host);
-    assert_eq!(quiet.stdout, "lane: phase 1\n");
-    assert!(!log::read(&common).to_vec().iter().any(|l| l["why"] == DEAD));
     // the death is owed at once (grace 0)
     let _host = described::host(nothing);
-    knob("staged");
-    let got = wait_cli(&common, &env);
+    let got = wait_cli(&common, &|_| Some("0".to_owned()));
     assert_eq!(got.code, 0);
     assert!(got.stdout.contains(&format!("461 T12 ({})", &sha[..10])));
     // origin/main holds it: landed, nothing waits
@@ -715,8 +687,6 @@ fn the_live_wait_s_seams_each_answer() {
     let t = told::dir("lane-wake-live-seams");
     git(t.path(), &["init", "-q", "-b", "main"]);
     let common = t.path().join(".git");
-    let record = json!({"hand-in-base": {"state": "staged"}}).to_string();
-    l7r_gate_core::ci::fixtures::put(t.path(), "docs/settings/switches.json", &record);
     let by = l7r_lane::tiers::By {
         why: "489 T73's test",
         who: "test",
@@ -737,12 +707,12 @@ fn the_live_wait_s_seams_each_answer() {
         let began = std::time::Instant::now();
         (w.sleep)(0.01);
         let slept = began.elapsed() >= std::time::Duration::from_millis(10);
-        let waiting = w.waiting.map(|f| f().len());
+        let waiting = (w.waiting)().len();
         let quiet = w.quiet.as_ref().map(|q| (q.alive)());
         let _ = w.drained.map(|f| f());
         ((w.now)() > 0.0, slept, (w.alive)(), waiting, quiet)
     });
-    assert_eq!(asked.unwrap(), (true, true, false, Some(0), Some(false)));
+    assert_eq!(asked.unwrap(), (true, true, false, 0, Some(false)));
 }
 
 // The resident anonymous memory of this process, in MB.

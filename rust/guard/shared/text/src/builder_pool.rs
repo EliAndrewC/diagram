@@ -112,38 +112,6 @@ pub fn is_light(path: &Path) -> bool {
         .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
 }
 
-// The name of an environment variable that is refused where a command is given it (`l7r_lane::tiers::env_refusal`), because the
-// hand-in's base is a setting of the whole clone: the knob `hand-in-base` in its switch record, which says where `make
-// builder-done` applies a builder's work and so where that work lands. The hand-in, the start of its runner, the handout, the
-// lane's wake and the Stop rule all read it through `l7r_lane_facts::knobs::hand_in_base`, which reads the word by [`hand_in_base`], so
-// that they never disagree. Were each to have a default of its own, work could be handed in where no runner starts to land it.
-// The reading of the word is here because the guard and the gate share it, and the guard reaches no gate crate.
-pub const HAND_IN_BASE: &str = "HAND_IN_BASE";
-
-// Where a hand-in applies the work (the knob `hand-in-base`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Base {
-    // `clone`: the clone's HEAD; the coordinator carries and lands in its clone.
-    Clone,
-    // `origin`, or unset: `origin/main` after a fetch; the lane lands.
-    Origin,
-    // `staged`: `staging`'s tip, from which work goes on to `develop` and then `main`.
-    Staged,
-}
-
-// The hand-in base's value read: unset or empty is `origin`; any word but the three is refused.
-//
-// # Errors
-// A value that is none of `origin`, `clone` and `staged`, in words that name all three.
-pub fn hand_in_base(value: Option<&str>) -> Result<Base, String> {
-    match value.unwrap_or_default() {
-        "" | "origin" => Ok(Base::Origin),
-        "clone" => Ok(Base::Clone),
-        "staged" => Ok(Base::Staged),
-        other => Err(format!("the hand-in base (hand-in-base) is origin (origin/main after a fetch, phase 2, the default), clone (the clone's HEAD, phase 1) or staged (staging's tip, the three branches), not {other:?}")),
-    }
-}
-
 // One pool tree: where it is, and the feature and tasks holding it since `since` (free since then where `tasks` is empty).
 #[derive(Debug, Clone, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct Tree {
@@ -761,24 +729,6 @@ mod tests {
             let want = held.map(PathBuf::from);
             assert_eq!(got, want, "{feature} {task}");
         }
-    }
-
-    #[test]
-    fn the_hand_in_s_base_is_origin_unless_the_knob_says_clone() {
-        // with the knob unset a hand-in lands on origin/main
-        for unset in [None, Some(""), Some("origin")] {
-            assert_eq!(hand_in_base(unset), Ok(Base::Origin));
-        }
-        assert_eq!(hand_in_base(Some("clone")), Ok(Base::Clone));
-        // the third value, and a refusal that names all three
-        assert_eq!(hand_in_base(Some("staged")), Ok(Base::Staged));
-        let err = hand_in_base(Some("elsewhere")).unwrap_err();
-        assert!(
-            err.contains("origin (origin/main")
-                && err.contains("clone (the clone's HEAD")
-                && err.contains("or staged (staging's tip")
-                && err.contains("\"elsewhere\"")
-        );
     }
 
     // The cap is the builder count plus the spare trees, each the recorded one else its default.

@@ -8,9 +8,7 @@ use l7r_records::features::tasks::all_text_at;
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{with_task, World};
-
-const AT_DEVELOP: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
+use super::{World, UNSET};
 
 // A new task's file, its path and its text.
 fn new_task(w: &World, id: &str) -> [String; 1] {
@@ -23,7 +21,7 @@ fn new_task(w: &World, id: &str) -> [String; 1] {
 // A clone, `develop` at `staging`'s tip, then a hand-in of code on `staging` the tier has not promoted -
 // `staging` ahead of `develop`, as it stands while its snapshot is red.
 fn ahead(tag: &str) -> (World, String) {
-    let w = World::new(tag, AT_DEVELOP);
+    let w = World::new(tag, UNSET);
     git(&w.root, &["update-ref", DEVELOP, STAGING]);
     let d = w.rev(DEVELOP);
     w.hand_in(&[("rust/red.rs", "fn red() { panic!() }\n")]);

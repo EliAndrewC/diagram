@@ -10,7 +10,6 @@ use l7r_gate_core::Reply;
 use l7r_gate_land::lane_door::{HeldLanding, LaneSteps as _};
 use l7r_gate_program::lane_ask::{reply_json, reply_of, words};
 use l7r_gate_task::lane_door::LaneSteps as _;
-use l7r_text::builder_pool::Base;
 use serde_json::Value;
 
 // The lane in process: `exe` the binary the lane's runner is started from.
@@ -33,9 +32,6 @@ impl l7r_gate_task::lane_door::LaneSteps for InProcess {
 impl l7r_gate_land::lane_door::LaneSteps for InProcess {
     fn held(&self, args: &[String], cwd: &Path, land: &HeldLanding<'_>) -> Reply {
         l7r_gate_lane::lane::held(args, cwd, &self.exe, land)
-    }
-    fn serves_hand_ins(&self, base: &Result<Base, String>) -> bool {
-        l7r_lane::lane_wake::serves_hand_ins(base)
     }
     fn on_hand_in(&self, args: &[String], done: Reply, serves: bool, cwd: &Path) -> Reply {
         l7r_gate_lane_runner::runner::on_hand_in(args, done, serves, cwd, &self.exe)
@@ -148,7 +144,6 @@ mod tests {
             (r.code, r.stdout, r.stderr),
             (plain.code, plain.stdout, plain.stderr)
         );
-        assert!(lane.serves_hand_ins(&Ok(l7r_text::builder_pool::Base::Origin)));
     }
 
     // Each step the task and land programs ask is answered by the same step in process, its reply written to the file named; a

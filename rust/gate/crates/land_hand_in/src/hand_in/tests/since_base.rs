@@ -9,7 +9,7 @@ use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool::{self, Started};
 
 use super::super::none as clear;
-use super::{commit, done, handed, landed, nothing_done, pool};
+use super::{commit, done, handed, handed_at_head, landed, nothing_done, pool};
 
 // The tree's start recorded on the registry as a handout records it, its base `base`.
 fn started_at(root: &Path, tree: &Path, base: &str) {
@@ -33,7 +33,7 @@ fn a_two_commit_tree_hands_in_every_commit_since_its_base() {
     );
     commit(&tree, "own", &[("rust/own.rs", "fn own() {}\n")]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     let names = "rust/carried.rs\nrust/held.rs\nrust/own.rs".to_owned();
     assert_eq!(done(&root), (head, names));
@@ -50,7 +50,7 @@ fn a_tree_whose_work_is_all_committed_hands_it_in() {
         &[("rust/carried.rs", "fn carried() {}\n")],
     );
     commit(&tree, "own", &[("rust/own.rs", "fn own() {}\n")]);
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     let names = "rust/carried.rs\nrust/own.rs".to_owned();
     assert_eq!(done(&root), (head, names));
@@ -64,7 +64,7 @@ fn a_refusal_leaves_the_tree_s_commits_as_they_were() {
     commit(&tree, "carried", &[("Makefile", "all:\n")]);
     let tip = git(&tree, &["rev-parse", "HEAD"]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     let why = "builder-done: refused - nothing done: the commit changes a guard file (Makefile)";
     nothing_done(&root, &said, 2, why);
     // nothing done: the commit stands where it stood, the work still uncommitted on it
@@ -78,7 +78,7 @@ fn a_tree_with_no_recorded_start_folds_nothing() {
     // no start recorded: the commit is not the hand-in's, only the uncommitted work is
     commit(&tree, "kept", &[("rust/kept.rs", "fn kept() {}\n")]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     let head = git(&root, &["rev-parse", "HEAD"]);
     assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
@@ -95,7 +95,7 @@ fn a_recorded_base_the_tree_does_not_descend_from_folds_nothing() {
     started_at(&root, &tree, &later);
     commit(&tree, "kept", &[("rust/kept.rs", "fn kept() {}\n")]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
 }
@@ -117,17 +117,18 @@ fn moved_onto(tag: &str, kept_at: &str) -> (TempDir, PathBuf, PathBuf, String) {
 #[test]
 fn a_tree_moved_onto_another_task_s_branch_hands_in_only_its_own_work() {
     let (_dir, root, tree, head) = moved_onto("hand-in-moved-branch", "refs/heads/task/9001-T02");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
 }
 
 #[test]
 fn a_tree_moved_onto_staging_s_tip_hands_in_only_its_own_work() {
-    let (_dir, root, tree, head) = moved_onto("hand-in-moved-staging", "refs/heads/staging");
-    let said = handed(&tree, "clone", &clear);
+    let (_dir, root, tree, _head) = moved_onto("hand-in-moved-staging", "refs/heads/staging");
+    let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
+    let said = handed(&tree, &clear);
     landed(&said);
-    assert_eq!(done(&root), (head, "rust/held.rs".to_owned()));
+    assert_eq!(done(&root), (tip, "rust/held.rs".to_owned()));
 }
 
 #[test]
@@ -139,7 +140,7 @@ fn a_carry_by_hand_on_another_task_s_commit_is_still_folded() {
         "carried",
         &[("rust/carried.rs", "fn carried() {}\n")],
     );
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert_eq!(
         done(&root),

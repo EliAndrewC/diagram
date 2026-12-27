@@ -223,3 +223,12 @@
 - **Rejected**: the section's text put into the claim's fingerprint: every edit of a section would then owe each of its claims a full check
   where a triage does.
 - **Reopens**: a claim owed for a change's own edit that its hand-in called the landing's, at a `hand-in-base` other than `staged`.
+
+## 2026-12-27: `hand_in_own_claims` names the one pass that still asks it (S1776)
+
+- **Weighed**: a further attempt after 461 T40, 528 T61, not enough because each bounded the rule by the setting `hand-in-base`, which is gone:
+  the rule struck with the setting, or kept for whatever still divides the owed claims.
+- **Taken**: `hand_in_own_claims` kept, by the pass and not by a setting: the lane asks the claims gate over its own lint fixes in a
+  batch's fix-up, with their base (`Land::fixup_refusals`), so the division (`claims/hand_in.rs`) is reached still.
+- **Rejected**: striking it: those lint fixes would be refused for a claim another task of the batch left owed.
+- **Reopens**: the lane's lint fixes asked no claims gate.

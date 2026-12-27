@@ -15,8 +15,6 @@ use crate::world::common_of;
 #[test]
 fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_few() {
     let (_dir, root) = layout_world("queue-walk-asks");
-    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
-    put(&root, "docs/settings/switches.json", staged);
     // enough features that their files are read over one listing of the spec root, as the repository's are
     let asked = |features: usize| {
         for n in 0..features {
@@ -124,7 +122,8 @@ fn while_every_take_is_refused_for_the_clone_s_own_commits_no_pick_is_named() {
     put(&root, "specs/open/features/9001-x/spec.md", OPEN_SPEC);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "tasks"]);
-    git(&root, &["update-ref", "refs/heads/staging", "HEAD~1"]);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    git(&root, &["commit", "-q", "--allow-empty", "-m", "unfiled"]);
     let common = common_of(&root);
     l7r_lane::clone_refused::record(
         &common,

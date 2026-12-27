@@ -10,21 +10,16 @@ use l7r_gate_core::Reply;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, run};
-use super::{commit, handed_out, landed, nothing_done, pool, CLONE, DONE};
+use super::{commit, handed_out, landed, nothing_done, pool, DONE};
 
 const DISPATCH: &str = "fn dispatch(verb: &str) {\n    match verb {\n        \"--a\" => a(),\n        _ => {}\n    }\n}\n";
 const ARM: &str = "        \"--b\" => b(),\n";
 
-// 9001 T01's hand-in at the clone's HEAD, `MOVED` given as `moved`.
+// 9001 T01's hand-in onto `staging` at the clone's HEAD, `MOVED` given as `moved`.
 fn handed(tree: &Path, moved: &str) -> Reply {
+    super::at_head(tree);
     let args = ["T01".to_owned(), "9001".to_owned()];
-    run(
-        &args,
-        tree,
-        ("9001 T01: the work", "", moved),
-        &CLONE,
-        &clear,
-    )
+    run(&args, tree, ("9001 T01: the work", "", moved), &clear)
 }
 
 // The world: the builder adds an arm to `rust/lib.rs`'s dispatch while the base moves the dispatch into `rust/verbs.rs`; the

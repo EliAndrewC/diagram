@@ -16,6 +16,7 @@ pub(super) fn conflicting(w: &World, tree: &Path, merge: &'static [&'static str]
     git(&w.main, &["add", "f"]);
     git(&w.main, &["commit", "-q", "-m", "theirs"]);
     git(&w.main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    w.develops();
     w.fetch();
     sync_merges(merge);
 }

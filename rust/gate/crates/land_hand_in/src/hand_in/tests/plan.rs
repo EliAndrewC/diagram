@@ -6,7 +6,7 @@
 use l7r_gate_core::ci::fixtures::{git, put, task_files, tick};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
-use super::{clear, commit, filed, handed, handed_out, landed, pool, DONE};
+use super::{clear, commit, filed, handed_at_head, handed_out, landed, pool, DONE};
 
 const PLAN: &str = "specs/open/features/9001-x/plan.md";
 
@@ -36,7 +36,7 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
     assert!(filled.len() > MD_BOUND, "{}", filled.len());
     put(&tree, PLAN, &filled);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert!(said.stdout.contains("hand-in: specs/open/features/9001-x/plan.md was past the 20000-byte md-size bar, so it rolled over (make plan-split, 477 T328): its oldest open sections moved whole into specs/open/features/9001-x/plan/01-"), "{}", said.stdout);
     let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{PLAN}")]);
@@ -62,14 +62,6 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
     assert!(filled_in, "{done}");
 }
 
-// Task `n`'s open box, about 900 bytes.
-fn task(n: usize) -> String {
-    format!(
-        "- [ ] T{n:02} an open task {}\n      research: rendering\n",
-        "word ".repeat(170)
-    )
-}
-
 // The request.md of the hand-in's feature, past the md-size bar, is split into its `request/` parts as the plan and the tasks roll
 // over, so that the commit holds it within the bar and the GM's words are read back whole.
 // Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
@@ -90,7 +82,7 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
     put(&tree, REQUEST, &whole);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert!(said.stdout.contains("hand-in: specs/open/features/9001-x/request.md was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into specs/open/features/9001-x/request/01-"), "{}", said.stdout);
     let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{REQUEST}")]);
@@ -131,7 +123,7 @@ fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
         "# Feature 9001 request\n\n## 2026-12-01: the GM's words\n\nHe said a short thing.\n";
     put(&tree, REQUEST, small);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert!(!said.stdout.contains("request-split"), "{}", said.stdout);
     assert_eq!(
@@ -184,7 +176,7 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
     assert!(grown.len() > MD_BOUND, "{}", grown.len());
     put(&tree, INDEX, &grown);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert!(said.stdout.contains("hand-in: rust/gate/crates/demo/CLAUDE.md, a crate's row index, rolled over by topic (477 T423): rows moved into rust/gate/crates/demo/guide/01-carry-rows.md, rust/gate/crates/demo/guide/02-widget-rows.md"), "{}", said.stdout);
     let show = |rel: &str| git(&root, &["show", &format!("{DONE}:{rel}")]);
@@ -221,7 +213,7 @@ fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
     let grown = index(&format!("{}{}", row("kept_1.rs", 1), row("kept_2.rs", 2)));
     put(&tree, INDEX, &grown);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert!(
         !said.stdout.contains("rolled over by topic"),
@@ -250,7 +242,7 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
     );
     put(&tree, PLAN, "# Plan\n\n### T01 (the fix)\n\nFilled in.\n");
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     // the tick archived T01's sections with its box, so the whole plan is plan.md and plan-done.md, and the feature closed
     let whole = ["plan.md", "plan-done.md"]
@@ -320,7 +312,7 @@ fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhil
         }
     }
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     for d in dirs {
         let show = |rel: &str| git(&root, &["show", &format!("{DONE}:{d}/{rel}")]) + "\n";

@@ -9,8 +9,7 @@ use l7r_gate_core::ci::fixtures::git;
 use l7r_gate_core::Reply;
 
 use super::{
-    built, commit, has, held, of, repair_ran, repair_world, reported, tip, Close, BETWEEN, HOME,
-    STAGING,
+    built, commit, has, held, of, repair_ran, repair_world, tip, Close, BETWEEN, HOME, STAGING,
 };
 
 const CHANGE: &str = "562ef8922f209e81cad0218252944feb4391d3f1";
@@ -166,13 +165,7 @@ fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
         report: &|_: &Path, _: &str| Err("no event log\n".to_owned()),
     };
     let args = ["r9".to_owned(), "main".to_owned()];
-    let said = built(
-        &args,
-        &tree,
-        ("fixed by 9b15", ""),
-        &Ok(l7r_text::builder_pool::Base::Staged),
-        &close,
-    );
+    let said = built(&args, &tree, ("fixed by 9b15", ""), &close);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     has(
         &said.stdout,
@@ -185,32 +178,6 @@ fn a_refused_tick_leaves_the_moot_and_says_the_tick_owed() {
     assert_eq!(tip(&root), was);
     assert_eq!(git(&tree, &["status", "--porcelain", "-uall"]), "");
     assert!(!held(&root));
-}
-
-// A hand-in base off staging ticks nothing and says the tick owed.
-#[test]
-fn a_base_off_staging_says_the_tick_owed() {
-    let (_dir, root, tree) = repair_world("moot-origin");
-    let was = tip(&root);
-    let moot = |_: &str, _: &str| moot_on(&root, "9001 T01", "origin/main");
-    let close = Close {
-        moot: &moot,
-        report: &reported,
-    };
-    let args = ["r9".to_owned(), "main".to_owned()];
-    let said = built(
-        &args,
-        &tree,
-        ("fixed by 9b15", ""),
-        &Ok(l7r_text::builder_pool::Base::Origin),
-        &close,
-    );
-    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    has(
-        &said.stdout,
-        "make tick owes 9001 T01: hand-in-base is origin",
-    );
-    assert_eq!(tip(&root), was);
 }
 
 // A tick refused on a task that is not the feature's last box (here a `research: physical` task with a research box open): the

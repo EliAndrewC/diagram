@@ -1,4 +1,4 @@
-// The tick filed onto `staging`: `make tick`, which is `l7r-gate land --tick`. Where `hand-in-base` is `staged`, in the coordinator's tree,
+// The tick filed onto `staging`: `make tick`, which is `l7r-gate land --tick`. In the coordinator's tree,
 // it runs the tick (`l7r_gate_task_tick::tick`), commits what the tick wrote ([`TICKED`] and the archive's writes, [`archive::WRITTEN`]) as
 // one commit, and files that commit by ref as `make file-staged COMMITTED=1` does ([`super::filing`]), never pushing main. So a ticked box
 // reaches the branch the queue reads without anyone having to remember a second command. `--archive <feature>`, the tick's archive step
@@ -6,12 +6,11 @@
 //
 // In a builder's pool tree it is refused before anything is ticked, naming the hand-in: a builder's tick is its hand-in's.
 //
-// It is the tick alone, nothing committed or filed, at any other `hand-in-base`; for `--land-check` and `--resolve`, which print JSON and
+// It is the tick alone, nothing committed or filed, for `--land-check` and `--resolve`, which print JSON and
 // write no tracked file; for `--landing`, the form of a tick made by a landing, which is never filed from here; and for a command line too
 // short to name a task, which the tick answers with its usage.
 //
-// A tick that leaves its feature nothing open but tasks that only look something up makes those standalone (`task_add::lookups`), at every
-// `hand-in-base`; where the tick is filed, its one commit takes what that move wrote ([`Moving`]).
+// A tick that leaves its feature nothing open but tasks that only look something up makes those standalone (`task_add::lookups`); where the tick is filed, its one commit takes what that move wrote ([`Moving`]).
 // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 
 use std::fmt::Write as _;
@@ -22,7 +21,7 @@ use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_add::task_add::lookups::Letting;
 use l7r_gate_task_tick::tick::{self, Env};
 use l7r_records::features::archive;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use lookups::Moving;
 
@@ -83,11 +82,6 @@ fn run(words: &[String], cwd: &Path, env: Env) -> Result<Reply, String> {
         return Ok(said(String::new(), format!("{why}\n"), 2));
     }
     let letting = Letting { tree: &root, env };
-    if l7r_lane_facts::knobs::hand_in_base(&common) != Ok(Base::Staged) {
-        return report::beside(&root, (feature, task), &letting, &|| {
-            tick::cli_letting(words, cwd, env, Some(&letting))
-        });
-    }
     if let Some(why) = ground(&root, Door::Clone)? {
         return Ok(said(
             String::new(),

@@ -48,7 +48,6 @@ fn new_shape(w: &World) -> PathBuf {
         utc: "2026-12-02T00:00:00Z",
     };
     tiers::set(&coordinator, knobs::REVIEW_TIER, "builder", by).unwrap();
-    tiers::set(&coordinator, knobs::HAND_IN_BASE, "staged", by).unwrap();
     coordinator
 }
 

@@ -3,7 +3,7 @@
 
 use std::path::{Path, PathBuf};
 
-use super::{done, handed, landed, nothing_done, pool};
+use super::{done, handed_at_head, landed, nothing_done, pool};
 use l7r_gate_core::ci::fixtures::{git, put};
 
 // The tree's own aside directory.
@@ -19,7 +19,7 @@ fn a_builder_s_scratch_is_left_out_of_the_hand_in_said_and_put_back() {
     put(&tree, ".scratch/497-t13-done.log", "a log\n");
     put(&tree, ".scratch/deep/497-t13-branch.json", "{}\n");
     put(&tree, "main-r278-done.out", "");
-    let said = handed(&tree, "clone", &super::clear);
+    let said = handed_at_head(&tree, &super::clear);
     landed(&said);
     assert_eq!(done(&root).1, "rust/held.rs", "{}", said.stdout);
     let line = "hand-in: left out of the hand-in: 3 file(s) of a builder's scratch (.scratch/, a root *.out) - never committed, put back in the tree (497 T13)\n";
@@ -36,7 +36,7 @@ fn a_builder_s_scratch_is_left_out_of_the_hand_in_said_and_put_back() {
 fn a_tree_with_no_scratch_says_nothing_of_it_and_an_out_file_below_the_root_is_work() {
     let (_dir, root, tree) = pool("hand-in-scratch-none");
     put(&tree, "rust/held.out", "kept\n");
-    let said = handed(&tree, "clone", &super::clear);
+    let said = handed_at_head(&tree, &super::clear);
     landed(&said);
     assert_eq!(done(&root).1, "rust/held.out");
     assert!(!said.stdout.contains("left out"), "{}", said.stdout);
@@ -48,7 +48,7 @@ fn scratch_a_killed_run_left_aside_is_put_back_by_the_next_run() {
     let (_dir, root, tree) = pool("hand-in-scratch-killed");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     put(&aside(&tree), ".scratch/497-t13-left.log", "left\n");
-    let said = handed(&tree, "clone", &super::clear);
+    let said = handed_at_head(&tree, &super::clear);
     landed(&said);
     assert_eq!(done(&root).1, "rust/held.rs");
     has_back(&tree, ".scratch/497-t13-left.log", "left\n");
@@ -69,7 +69,7 @@ fn scratch_that_cannot_be_set_aside_refuses_with_nothing_done_and_stays_in_the_t
     git(&tree, &["add", "-f", ".scratch/497-t13-forced.log"]);
     // a file where the aside directory goes: no move into it can be made
     std::fs::write(aside(&tree), "in the way").unwrap();
-    let said = handed(&tree, "clone", &super::clear);
+    let said = handed_at_head(&tree, &super::clear);
     nothing_done(&root, &said, 2, "hand-in: refused - nothing done: ");
     has_back(&tree, ".scratch/497-t13-done.log", "a log\n");
     has_back(&tree, ".scratch/497-t13-forced.log", "forced\n");
@@ -96,7 +96,7 @@ fn scratch_staged_by_force_is_left_out_and_comes_back_untracked() {
     git(&tree, &[&["add", "-f", "--"][..], &forced].concat());
     // staged and then deleted: only the index holds it
     std::fs::remove_file(tree.join(forced[1])).unwrap();
-    let said = handed(&tree, "clone", &super::clear);
+    let said = handed_at_head(&tree, &super::clear);
     landed(&said);
     assert_eq!(done(&root).1, "rust/held.rs", "{}", said.stdout);
     let line = "hand-in: left out of the hand-in: 2 file(s) of a builder's scratch";

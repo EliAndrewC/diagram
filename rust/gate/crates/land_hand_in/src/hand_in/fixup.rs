@@ -24,7 +24,7 @@
 //    new and the old value: the lane's `fixup::arrived` takes exactly that, one commit whose first parent is the base. A ref that
 //    moved meanwhile, or a commit git refuses, puts the work back uncommitted on the base.
 // 6. It is kept: the `done` line naming the entry it answers (`Found::fixed_line`), then the tree released (`Found::fixed_end`).
-//    Between them, at `hand-in-base` `staged`, the batch with its fix-up is merged into `staging` ([`merge`]), which alone can hold
+//    Between them, the batch with its fix-up is merged into `staging` ([`merge`]), which alone can hold
 //    the tree.
 //
 // A batch the lane ended as superseded is asked before step 1 ([`ended`]): its entry is closed, and its fix-up's work is committed
@@ -41,7 +41,6 @@ use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tree::builder_tree::stopped_merge::{self, Owed, OWED};
 use l7r_lane::repair_type::Repair;
 use l7r_queue::builder_queue::repairs;
-use l7r_text::builder_pool::Base;
 
 use super::super::unfinished::{git, git_dir};
 use super::{confirmed, io, lined, must, pass, said, staging, stepped, Asked, FirstPass, Hand};
@@ -77,7 +76,6 @@ pub fn lane_pass(tree: &std::path::Path, base: &str, feature: &str, message: &st
             note: message.lines().next().unwrap_or_default(),
             message,
             kind: repairs::FIXUP,
-            staged: false,
         },
     )
 }
@@ -92,7 +90,7 @@ fn settle(f: &Found) -> Result<std::path::PathBuf, String> {
 }
 
 // The fix-up handed in (the module's doc), each step its own Phase line, named as a queue hand-in's are.
-pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> {
+pub fn handed(f: &Found, first: FirstPass) -> Result<Reply, String> {
     let tree = f.tree();
     let (at, again) = (tree.display(), f.command());
     let id = f.repair().unwrap_or_default();
@@ -137,7 +135,6 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
         Ok(r) => r,
         Err(refusal) => return Ok(refusal),
     };
-    let onto_staging = base == Base::Staged;
     let (base, short) = (r.base.as_str(), Hand::short(&r.base));
     // timed by `stepped`, not `lined`: the settle refuses nothing, so a refusal's arm would be a line no test reaches
     let began = SystemTime::now();
@@ -154,7 +151,6 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
         note: subject.lines().next().unwrap_or_default(),
         message: &subject,
         kind: repairs::FIXUP,
-        staged: false,
     });
     stepped(f, "first-pass", began, i32::from(!reasons.is_empty()));
     if !reasons.is_empty() {
@@ -185,7 +181,7 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
     if let Err(refusal) = swapped {
         return Ok(refusal);
     }
-    let mut kept = kept(f, &r, &sha, onto_staging)?;
+    let mut kept = kept(f, &r, &sha)?;
     if kept.code == OWED {
         return Ok(kept);
     }
@@ -196,25 +192,17 @@ pub fn handed(f: &Found, base: Base, first: FirstPass) -> Result<Reply, String> 
     Ok(kept)
 }
 
-// The fix-up `sha`, the batch's already, kept (the module's doc, 6): its line, its merge into `staging` where `merged`, its tree's end.
-fn kept(f: &Found, r: &Repair, sha: &str, merged: bool) -> Result<Reply, String> {
+// The fix-up `sha`, the batch's already, kept (the module's doc, 6): its line, its merge into `staging`.
+fn kept(f: &Found, r: &Repair, sha: &str) -> Result<Reply, String> {
     let owed = Owed {
         repair: r.id.clone(),
         batch: r.batch.clone(),
         commit: sha.to_owned(),
     };
     // the mark first: a run cut short between the two is finished by the same command
-    if merged {
-        stopped_merge::mark(f.tree(), &owed)?;
-    }
+    stopped_merge::mark(f.tree(), &owed)?;
     f.fixed_line(sha);
-    if merged {
-        return merge::first(f, &owed);
-    }
-    let began = SystemTime::now();
-    let kept = f.fixed_end(sha, &r.at);
-    stepped(f, "keep", began, kept.code);
-    Ok(kept)
+    merge::first(f, &owed)
 }
 
 pub mod ended;

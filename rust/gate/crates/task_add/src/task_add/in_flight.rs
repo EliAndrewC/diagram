@@ -11,7 +11,7 @@ use std::path::{Path, PathBuf};
 // The per-tree lock a filing's writes and a hand-in's run share.
 const LOCK: &str = "l7r-filing.lock";
 // How long either waits for the other's hold of [`LOCK`], in seconds (GUESS, a knob, unmeasured). The longest hold is a hand-in's whole
-// run, which is seconds at `hand-in-base` `staged` and takes in the landing's first pass at `origin`.
+// run, which is seconds.
 const WAIT_S: f64 = 900.0;
 
 // The tree's own git directory, none outside git.

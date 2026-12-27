@@ -111,7 +111,7 @@ fn heartbeat_after(event: &str, name: &str) -> (Vec<serde_json::Value>, Vec<Stri
         now: &now,
         sleep: &sleep,
         alive: &alive,
-        waiting: None,
+        waiting: &Vec::new,
         offer: None,
         drained: None,
         briefs: &Vec::new,

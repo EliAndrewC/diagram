@@ -11,7 +11,8 @@ use serde_json::Value;
 use super::super::super::tests::{has, Fx};
 use super::super::{fix_of, pass_with, run, Fix};
 use super::{
-    at_hand_in, commit, handed_in, handed_out, landed, refused_by_the_first_pass, CLONE, REFS_DONE,
+    at_hand_in, commit, handed_in, handed_out, landed, refused_by_the_first_pass,
+    refused_by_the_tick, REFS_DONE,
 };
 
 const FIX_TEST: &str = "rust/x/src/tests.rs";
@@ -20,12 +21,13 @@ const PENDING: &str = ".git/arbiter-fix-landing.json";
 // `make builder-done T=T1 F=449 ARBITER_FIX=ask:449-fix NOTE= TEST=`, the real first pass over the fixture's landing.
 fn handed_in_with(fx: &Fx, tree: &Path, test: &str) -> Reply {
     let args = ["T1".to_owned(), "449".to_owned()];
+    super::at_head(tree);
     let fix = Fix {
         triggers: "ask:449-fix".to_owned(),
         note: "the thing built".to_owned(),
         test: test.to_owned(),
     };
-    run(&args, tree, ("449 T1: the work", "", ""), &CLONE, &|a| {
+    run(&args, tree, ("449 T1: the work", "", ""), &|a| {
         pass_with(&fx.land, Some(&fix), a)
     })
 }
@@ -42,9 +44,9 @@ fn a_hand_in_given_the_arbiter_s_fix_commits_its_done_row_with_the_work() {
     );
     handed_out(&fx.root, &tree);
     put(&tree, FIX_TEST, "fn t() {}\n");
-    // with no fix named, the first pass's refusal, which names the builder's form
+    // with no fix named, the tick's refusal, which names the builder's form
     let held = handed_in(&fx, &tree);
-    refused_by_the_first_pass(&fx, &held, "the round arbiter's tooling fix is open");
+    refused_by_the_tick(&fx, &held, "the round arbiter's tooling fix is open");
     has(
         &held.stderr,
         "make builder-done T=<the task> F=<feature> MSG=",
@@ -100,7 +102,8 @@ fn a_refused_hand_in_leaves_the_fix_s_done_row_in_its_tree_for_its_rerun() {
         note: "the thing built".to_owned(),
         test: FIX_TEST.to_owned(),
     };
-    let refused = run(&args, &tree, ("449 T1: the work", "", ""), &CLONE, &|a| {
+    super::at_head(&tree);
+    let refused = run(&args, &tree, ("449 T1: the work", "", ""), &|a| {
         let mut reasons = pass_with(&fx.land, Some(&fix), a);
         reasons.push("another reason".to_owned());
         reasons

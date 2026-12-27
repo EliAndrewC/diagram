@@ -26,12 +26,12 @@ fn a_hand_in_undone_leaves_its_branch_at_its_base_and_one_that_ends_keeps_its_co
     std::fs::create_dir_all(root.join(".git/hooks")).unwrap();
     write_executable(&at, veto);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     has(&said.stderr, "the work is back in the tree uncommitted");
     assert_eq!(git(&root, &["rev-parse", BRANCH]), base);
     std::fs::remove_file(&at).unwrap();
     // run again, it ends: the commit on the branch, no done ref
-    landed(&handed(&tree, "clone", &clear));
+    landed(&handed_at_head(&tree, &clear));
     let sha = git(&root, &["rev-parse", BRANCH]);
     assert_eq!(git(&root, &["rev-parse", &format!("{sha}^")]), base);
     assert_eq!(

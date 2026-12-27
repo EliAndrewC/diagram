@@ -137,7 +137,7 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
     let mv = serde_json::json!({"move": super::super::DISPATCHED, "task": "477 T1", "run": "u", "pid": 4_294_967_000_u64, "agent_log": "/a/1.log", "marker": "run-x"});
     crate::log::append(&common, "2026-12-13T05:00:00Z", crate::moves::MOVE, &mv).unwrap();
     // its sweep reads the ended builder within a poll, while the work runs; the work's own end returned once the thread stops
-    let read = super::super::with_beside(&common, crate::supervised::Which::Lane, 0.05, || {
+    let read = super::super::with_beside(&common, crate::supervised::Which::Check, 0.05, || {
         use std::time::Duration;
         let (bound, every) = (Duration::from_secs(60), Duration::from_millis(2));
         l7r_base::poll::until(bound, every, || {
@@ -154,7 +154,7 @@ fn the_sweep_beside_the_step_runs_each_poll_until_it_is_stopped() {
 fn a_step_that_panics_stops_the_sweeps_beside_it() {
     let (_t, common) = repo("t47-beside-panic");
     let ended = std::panic::catch_unwind(|| {
-        super::super::with_beside(&common, crate::supervised::Which::Lane, 0.05, || {
+        super::super::with_beside(&common, crate::supervised::Which::Check, 0.05, || {
             panic!("the step's own")
         })
     });

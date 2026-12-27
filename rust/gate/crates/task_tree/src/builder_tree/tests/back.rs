@@ -27,7 +27,6 @@ fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply)
     put(&p.clone, "specs/task-map.tsv", map);
     let mut e = Env {
         staged: false,
-        origin: false,
         ..staged(&dir)
     };
     e.lights = 2;
@@ -209,7 +208,6 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
     let p = pool(&root).unwrap();
     let e = Env {
         staged: false,
-        origin: false,
         ..staged(&dir)
     };
     let tree = PathBuf::from(take(&root, &e).stdout.trim());
@@ -259,7 +257,6 @@ fn lit(tag: &str) -> (Told, PathBuf, Env, PathBuf, String) {
     );
     let mut e = Env {
         staged: false,
-        origin: false,
         ..staged(&dir)
     };
     e.lights = 2;

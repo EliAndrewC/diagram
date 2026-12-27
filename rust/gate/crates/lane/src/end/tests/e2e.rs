@@ -99,8 +99,8 @@ fn lane_13_ended_lands_nothing_ejects_nothing_and_every_reader_reads_it_ended_it
 const KEPT: &str = "refs/l7r/fixup-ended/lane-13";
 
 // The same batch with its fix-up r34 ARRIVED (one commit on the batch as carried, at the ref) and `staging` one hand-in past the batch's
-// snapshot; `staged` sets `hand-in-base`; `clash` makes that hand-in add the fix-up's own file, so the carry stops.
-fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
+// snapshot; `clash` makes that hand-in add the fix-up's own file, so the carry stops.
+fn arrived(tag: &str, clash: bool) -> (Shape, String, String) {
     let s = lane13_git(tag, false);
     let p = s.dir.path();
     // one path a commit
@@ -117,13 +117,6 @@ fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
     commit("rust/fix.rs", "the fix-up's lines\n");
     let fix = git(p, &["rev-parse", "HEAD"]);
     git(p, &["update-ref", REF, &fix]);
-    if staged {
-        put(
-            &s.coordinator,
-            l7r_lane_facts::switches::FILE,
-            &json!({"hand-in-base": {"state": "staged"}}).to_string(),
-        );
-    }
     (s, tip, fix)
 }
 
@@ -131,7 +124,7 @@ fn arrived(tag: &str, staged: bool, clash: bool) -> (Shape, String, String) {
 // snapshot batch holds it and does not meet the same red again.
 #[test]
 fn an_ended_batch_s_arrived_fix_up_is_carried_onto_staging() {
-    let (s, tip, fix) = arrived("lane-end-fixup", true, false);
+    let (s, tip, fix) = arrived("lane-end-fixup", false);
     let p = s.dir.path();
     let said = s.end(Some("lane-13"), Some(REASON));
     assert_eq!(said.code, 0, "{said:?}");
@@ -159,37 +152,27 @@ fn an_ended_batch_s_arrived_fix_up_is_carried_onto_staging() {
     assert!(!has_ref(&s, REF) && !has_ref(&s, KEPT));
 }
 
-// Off `staged`, and where a run of the batch dropped the fix-up (its `fixed` line's code not 0), nothing is carried or filed: `staging`
-// stands, and the commit is kept under its own ref and named.
+// Where a run of the batch dropped the fix-up (its `fixed` line's code not 0), nothing is carried or filed: `staging` stands, and the
+// commit is kept under its own ref and named.
 #[test]
 fn a_fix_up_that_is_not_to_be_carried_is_kept_and_named() {
-    for (tag, staged, why) in [
-        ("lane-end-fixup-origin", false, "hand-in-base is not staged"),
-        (
-            "lane-end-fixup-dropped",
-            true,
-            "not carried: a run of the batch dropped it",
-        ),
-    ] {
-        let (s, tip, fix) = arrived(tag, staged, false);
-        let p = s.dir.path();
-        if staged {
-            let log = log::path(&s.common);
-            let fixed = json!({"utc": "2026-11-29T09:44:00Z", "event": "fixed", "batch": "lane-13", "commit": fix, "code": 2});
-            let text = std::fs::read_to_string(&log).unwrap() + &fixed.to_string() + "\n";
-            std::fs::write(&log, text).unwrap();
-        }
-        let said = s.end(Some("lane-13"), Some(REASON));
-        assert_eq!(said.code, 0, "{said:?}");
-        assert_eq!(git(p, &["rev-parse", "refs/heads/staging"]), tip);
-        assert_eq!(git(p, &["rev-parse", KEPT]), fix);
-        assert!(!has_ref(&s, REF));
-        assert_eq!(crate::repairs::read(&s.common).len(), 1);
-        let words = owed(&s);
-        assert!(words.contains(why), "{words}");
-        let kept = format!("its fix-up r34 ({}) is kept at {KEPT}", &fix[..10]);
-        assert!(words.contains(&kept), "{words}");
-    }
+    let (s, tip, fix) = arrived("lane-end-fixup-dropped", false);
+    let p = s.dir.path();
+    let log = log::path(&s.common);
+    let fixed = json!({"utc": "2026-11-29T09:44:00Z", "event": "fixed", "batch": "lane-13", "commit": fix, "code": 2});
+    let text = std::fs::read_to_string(&log).unwrap() + &fixed.to_string() + "\n";
+    std::fs::write(&log, text).unwrap();
+    let said = s.end(Some("lane-13"), Some(REASON));
+    assert_eq!(said.code, 0, "{said:?}");
+    assert_eq!(git(p, &["rev-parse", "refs/heads/staging"]), tip);
+    assert_eq!(git(p, &["rev-parse", KEPT]), fix);
+    assert!(!has_ref(&s, REF));
+    assert_eq!(crate::repairs::read(&s.common).len(), 1);
+    let words = owed(&s);
+    let why = "not carried: a run of the batch dropped it";
+    assert!(words.contains(why), "{words}");
+    let kept = format!("its fix-up r34 ({}) is kept at {KEPT}", &fix[..10]);
+    assert!(words.contains(&kept), "{words}");
 }
 
 // A carry that stops ends the batch all the same (the ruling carried out), `staging` unmoved and the commit kept under its own ref. It is
@@ -198,7 +181,7 @@ fn a_fix_up_that_is_not_to_be_carried_is_kept_and_named() {
 // commit's done ref: two entries for one commit would leave the old one to close by hand.
 #[test]
 fn a_fix_up_whose_carry_stops_is_kept_and_filed_for_a_builder_its_own_entry_answered_moot() {
-    let (s, tip, fix) = arrived("lane-end-fixup-filed", true, true);
+    let (s, tip, fix) = arrived("lane-end-fixup-filed", true);
     let p = s.dir.path();
     let done_ref = "refs/l7r/done/464-T09";
     git(p, &["update-ref", done_ref, &fix]);

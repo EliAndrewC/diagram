@@ -3,7 +3,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
-use super::{at_tip, list, with_line, World, PLAN_MD, STAGED, TASKS_MD};
+use super::{at_tip, list, with_line, World, PLAN_MD, TASKS_MD, UNSET};
 
 // Another agent's `COMMITTED=1` filing moves `staging` while the session holds uncommitted lines in a tasks.md and a plan.md the tip has
 // also changed. The filing moves the clone onto the tip only by a plain checkout, which stops on those lines, so they stand exactly as they
@@ -13,7 +13,7 @@ use super::{at_tip, list, with_line, World, PLAN_MD, STAGED, TASKS_MD};
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn the_session_s_uncommitted_lines_stand_as_they_were_under_a_committed_filing() {
-    let w = World::new("file-staged-carried-over", STAGED);
+    let w = World::new("file-staged-carried-over", UNSET);
     put(&w.root, PLAN_MD, "# Plan\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the plan"]);

@@ -164,7 +164,7 @@ fn a_hold_or_a_release_that_cannot_be_written_is_an_error_naming_the_file() {
     // a hold whose release line cannot be written: the log a directory
     placed(common);
     std::fs::create_dir_all(log::path(common)).unwrap();
-    let said = release(common, false, &|| unreachable!());
+    let said = release(common, &|| unreachable!());
     assert_eq!(said.code, 1);
     assert!(said.stderr.starts_with("lane: "));
 }
@@ -397,8 +397,6 @@ fn make_lane_shows_a_standing_hold_on_its_first_line_with_its_age_and_reason() {
         "WHO" => Some("the coordinator".to_owned()),
         _ => None,
     };
-    // the stand-in answers nothing else: the verbs read the hand-in base from the clone's record, not from it
-    assert!(env("HAND_IN_BASE").is_none());
     assert_eq!(ask("hold", &none).code, 2);
     assert_eq!(ask("hold", &env).code, 0);
     let h = standing(&common).unwrap();

@@ -582,7 +582,7 @@ fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does()
 }
 
 #[test]
-fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succeeded() {
+fn a_hand_in_starts_the_runner_only_when_it_succeeded_and_put_work_in_the_lane() {
     let dir = repo("lane-hand-in");
     let common = common_of(dir.path());
     let exe = fake_exe(dir.path());
@@ -592,16 +592,11 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
         stderr: String::new(),
         code: 0,
     };
-    // Any other `land` verb, such as a landing or a carry, starts nothing, whatever the base.
+    // Any other `land` verb, such as a landing or a carry, starts nothing.
     let landing = ["T01".to_owned()];
     assert_eq!(on_hand_in(&landing, ok(), true, dir.path(), &exe), ok());
-    // At the `clone` base the coordinator lands by hand, so no runner is started.
-    let phase =
-        |knob| l7r_lane::lane_wake::serves_hand_ins(&l7r_text::builder_pool::hand_in_base(knob));
-    assert_eq!(
-        on_hand_in(&hand_in, ok(), phase(Some("clone")), dir.path(), &exe),
-        ok()
-    );
+    // A tree only brought onto `staging` put nothing in the lane.
+    assert_eq!(on_hand_in(&hand_in, ok(), false, dir.path(), &exe), ok());
     assert!(!held(&common));
     let refused = || l7r_gate_core::Reply { code: 2, ..ok() };
     assert_eq!(
@@ -609,15 +604,14 @@ fn a_hand_in_starts_the_runner_only_from_phase_two_s_base_and_only_when_it_succe
         refused()
     );
     assert!(!held(&common));
-    // With the knob unset the lane serves hand-ins, so the hand-in starts the runner.
-    let started = on_hand_in(&hand_in, ok(), phase(None), dir.path(), &exe);
+    let started = on_hand_in(&hand_in, ok(), true, dir.path(), &exe);
     assert_eq!(started.code, 0);
     let pid = holder(&common).unwrap();
     assert!(started
         .stdout
         .ends_with(&format!("lane: the runner started (pid {pid})\n")));
     // `staged` starts the runner as `origin` does.
-    let again = on_hand_in(&hand_in, ok(), phase(Some("staged")), dir.path(), &exe);
+    let again = on_hand_in(&hand_in, ok(), true, dir.path(), &exe);
     assert!(again
         .stdout
         .ends_with(&format!("lane: the runner already runs (pid {pid})\n")));
@@ -668,10 +662,10 @@ fn the_work_command_sees_a_real_hand_in_and_resumes_an_open_batch_of_the_log() {
     assert!(log::batches(&lines).pop().unwrap().open());
 }
 
-// At the `staged` base the supervisor is given the coordinator's launcher, whatever the lane's tree holds, and the caller's binary
+// The supervisor is given the coordinator's launcher, whatever the lane's tree holds, and the caller's binary
 // where that tree has none: never the lane's, which stands still while validation is off.
 #[test]
-fn at_the_staged_base_the_supervisor_s_launcher_is_the_coordinator_s_never_the_lane_tree_s() {
+fn the_supervisor_s_launcher_is_the_coordinator_s_never_the_lane_tree_s() {
     let dir = repo("lane-exe-staged");
     let common = common_of(dir.path());
     let land = dir.path().join("repo-land");
@@ -685,12 +679,6 @@ fn at_the_staged_base_the_supervisor_s_launcher_is_the_coordinator_s_never_the_l
     let put = |tree: &Path| l7r_gate_core::ci::fixtures::put(tree, "scripts/gates/l7r-gate.sh", "");
     put(&land);
     let home = common.parent().unwrap();
-    let by = l7r_lane::tiers::By {
-        why: "t",
-        who: "t",
-        utc: "2026-12-24T00:00:00Z",
-    };
-    l7r_lane::tiers::set(home, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let mine = Path::new("/pool/tree/l7r-gate");
     assert_eq!(super::runner_exe(&common, mine), mine);
     put(home);
@@ -701,23 +689,13 @@ fn at_the_staged_base_the_supervisor_s_launcher_is_the_coordinator_s_never_the_l
 }
 
 #[test]
-fn the_runner_runs_the_lane_tree_s_own_wrapper_and_inherits_none_of_the_hand_in_s_call() {
+fn the_runner_runs_the_coordinator_s_wrapper_and_inherits_none_of_the_hand_in_s_call() {
     let dir = repo("lane-exe");
     let common = common_of(dir.path());
     let mine = Path::new("/pool/tree/l7r-gate");
-    // No lane's tree in the pool: the caller's binary.
+    // A coordinator's tree without the script: the caller's binary.
     assert_eq!(super::runner_exe(&common, mine), mine);
-    let land = dir.path().join("repo-land");
-    let held_by_lane = l7r_text::builder_pool::Tree {
-        tree: land.clone(),
-        feature: String::new(),
-        tasks: vec![l7r_text::builder_pool::LANE.to_owned()],
-        since: String::new(),
-    };
-    l7r_text::builder_pool::write(&common, &[held_by_lane]).unwrap();
-    // A lane's tree without the script: still the caller's.
-    assert_eq!(super::runner_exe(&common, mine), mine);
-    let script = land.join("scripts/gates/l7r-gate.sh");
+    let script = common.parent().unwrap().join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(script.parent().unwrap()).unwrap();
     l7r_gate_core::write_executable(&script, "#!/bin/sh\n");
     assert_eq!(super::runner_exe(&common, mine), script);
@@ -895,23 +873,8 @@ fn make_lane_s_line_names_the_running_runner_s_build_beside_origin_main_s_where_
         built_line(&common, &lane, "origin/main", Some("bbbbbbbbbbbb2222")),
         format!("lane: the runner (pid {me}) is the build of aaaaaaaaaa; origin/main is at bbbbbbbbbb - where the tool it serves moved with it, the runner starts again on that build before its next batch\n")
     );
-    // The ref the tools follow is `develop` under the staged tiers and `origin/main` otherwise.
-    assert_eq!(
-        crate::built::tools_ref(&common),
-        ("origin/main", "origin/main")
-    );
-    let clone = common.parent().unwrap();
-    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
-    std::fs::write(
-        clone.join("docs/settings/switches.json"),
-        r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#,
-    )
-    .unwrap();
-    assert_eq!(
-        crate::built::tools_ref(&common),
-        ("develop", "refs/heads/develop")
-    );
-    // The line then names `develop`.
+    // The line names the ref it is given, `develop` as the tools follow it.
+    assert_eq!(crate::built::TOOLS_REF.0, "develop");
     assert!(
         built_line(&common, &lane, "develop", Some("bbbbbbbbbbbb2222"))
             .contains("; develop is at bbbbbbbbbb - ")

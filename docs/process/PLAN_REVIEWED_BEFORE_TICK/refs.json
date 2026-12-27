@@ -46,24 +46,16 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
-      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK`"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
       "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.build_half_later`"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/procedure.rs",
@@ -457,12 +449,11 @@
     "docs/process/process-decisions/part-11.md",
     "docs/process/process-decisions/part-3.md",
     "docs/process/reviewer-notes/part-17.md",
-    "rust/gate/crates/land_hand_in/src/hand_in.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/decisions/tests.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
@@ -973,107 +964,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/e2e.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/kept_report.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/lookups.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built/moot.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/also.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/branch/e2e.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/copied.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/direct.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/fix.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup/e2e.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/fixup_merge.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/gated.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/integrate/e2e.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/late.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/layout.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/makefile.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/moved.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/page.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/phases.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1081,51 +972,11 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/regenerated.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/relocated.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/scratch.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/since_base.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/spanning.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged/once.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/stray.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/ticks.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/tools.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/waiting.rs"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/waived.rs"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1250,18 +1101,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2101"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "497 T09"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "497 T13"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
-      "name": "501 T81"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
@@ -2954,10 +2793,6 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.start_not_held"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/decisions.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
@@ -2966,16 +2801,16 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/review_again/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/closing.rs",

@@ -6,7 +6,7 @@ use l7r_os::tempdir::TempDir;
 
 const S: &str = "1111111111111111111111111111111111111111";
 const M: &str = "2222222222222222222222222222222222222222";
-const SAID: &str = "builder-tree: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again\n";
+const SAID: &str = "builder-tree: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again\n";
 
 fn put(at: &std::path::Path, text: &str) {
     std::fs::create_dir_all(at.parent().unwrap()).unwrap();
@@ -32,8 +32,8 @@ fn a_refusal_stands_over_its_tips_and_holds_nothing_once_staging_moves_or_it_is_
             said: SAID.to_owned(),
         }
     );
-    assert_eq!(r.line(), "pool-idle: a tree is free, but every handout is refused until staging or origin/main moves - builder-tree said: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again - the Stop is not held meanwhile (477 T133)");
-    assert_eq!(r.take(), "make builder-tree refuses every take until staging or origin/main moves: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again (477 T133)");
+    assert_eq!(r.line(), "pool-idle: a tree is free, but every handout is refused until staging or origin/main moves - builder-tree said: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again - the Stop is not held meanwhile (477 T133)");
+    assert_eq!(r.take(), "make builder-tree refuses every take until staging or origin/main moves: refused - no tree handed out: the clone's HEAD holds 1 commit(s) refs/heads/staging lacks, and the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in /c, then make builder-tree again (477 T133)");
     // filed: staging moved, the record holds nothing
     put(
         &common.join(STAGING),
@@ -58,7 +58,7 @@ fn a_damaged_record_holds_nothing_and_a_missing_ref_is_an_empty_tip() {
         put(&path(common), bad);
         assert_eq!(standing(common), None);
     }
-    // no staging branch (hand-in-base origin): its tip is empty, and a record without said reads an empty said
+    // no staging branch: its tip is empty, and a record without said reads an empty said
     put(
         &path(common),
         &format!("{{\"staging\": \"\", \"main\": \"{M}\"}}"),

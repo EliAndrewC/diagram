@@ -613,7 +613,6 @@ fn a_restart_that_cannot_be_spawned_is_tried_again_and_counted_toward_the_cap() 
 #[test]
 fn a_dead_dispatcher_is_restarted_with_nothing_on_staging() {
     use l7r_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
-    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let dir = repo("supervise-dispatcher");
     let common = dir.path().join(".git");
     let by = By {
@@ -621,9 +620,8 @@ fn a_dead_dispatcher_is_restarted_with_nothing_on_staging() {
         who: "test",
         utc: "2026-12-23T12:00:00Z",
     };
-    set(dir.path(), RUN_DISPATCH, "runner", by).unwrap();
     assert_eq!(check_work(&common), None);
-    set(dir.path(), HAND_IN_BASE, "staged", by).unwrap();
+    set(dir.path(), RUN_DISPATCH, "runner", by).unwrap();
     let killed = [line("start", &json!({"pid": 7}))];
     let said =
         "it was killed (no stop line), with work waiting (the pool's builders are its to start)";

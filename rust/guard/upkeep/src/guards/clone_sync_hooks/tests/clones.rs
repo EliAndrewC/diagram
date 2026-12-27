@@ -174,3 +174,23 @@ cd {c} && scripts/sync-with-main.sh sync-in"
     );
     assert!(refused(&got, &why), "{got:?}");
 }
+
+// A main checkout left detached at `develop` holds commits GitHub main lacks: read as main, it would refuse every edit in a clone as
+// over a stray commit. Main is GitHub's there, so a clone that holds it is let through, and one that does not is behind it.
+// Asserts SYNC_IN_LOCK_BOUNDED.checkout_follows_develop.
+#[test]
+fn a_main_checkout_detached_at_develop_is_no_stray_commit() {
+    let w = World::clones("clone-detached-main");
+    git(&w.main, &["checkout", "-q", "--detach"]);
+    w.advance("d.txt", true);
+    // as git leaves a detached checkout, which the guard reads as a file
+    let head = git(&w.main, &["rev-parse", "HEAD"]).out;
+    std::fs::write(w.main.join(".git/HEAD"), format!("{}\n", head.trim())).unwrap();
+    let a = w.clone.join("a.txt");
+    let got = w.edit("s", "", &a);
+    assert!(got.is_empty(), "{got:?}");
+    git(&w.main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    w.fetch();
+    let got = w.edit("s", "", &a);
+    assert!(refused(&got, "but behind main, a stale base"), "{got:?}");
+}

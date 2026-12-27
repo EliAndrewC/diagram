@@ -65,7 +65,7 @@ pub(super) fn list(p: &Pool, env: &Env) -> Reply {
             super::pushed::landed_line(p, t)
         );
     }
-    out.push_str(&crate::dones::listed(p, env));
+    out.push_str(&crate::dones::listed(p));
     reply(out, String::new(), 0)
 }
 

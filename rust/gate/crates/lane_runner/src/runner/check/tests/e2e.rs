@@ -16,14 +16,12 @@ fn real_world(tag: &str) -> World {
 #[test]
 fn the_check_runner_does_not_idle_out_while_it_dispatches() {
     use l7r_lane::{tiers::set, tiers::By, tiers::RUN_DISPATCH};
-    use l7r_lane_facts::knobs::HAND_IN_BASE;
     let w = real_world("check-runner-dispatches");
     let by = By {
         why: "511 T23",
         who: "test",
         utc: "2026-12-23T12:00:00Z",
     };
-    set(&w.root, HAND_IN_BASE, "staged", by).unwrap();
     set(&w.root, RUN_DISPATCH, "runner", by).unwrap();
     let env = |k: &str| match k {
         "LANE_IDLE_S" => Some("10".to_owned()),

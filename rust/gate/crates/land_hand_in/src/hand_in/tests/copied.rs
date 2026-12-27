@@ -7,7 +7,7 @@ use l7r_gate_core::ci::fixtures::put;
 
 use super::super::super::tests::has;
 use super::super::none as clear;
-use super::{commit, done, handed, landed, pool};
+use super::{commit, done, handed_at_head, landed, pool};
 
 const EARLIER: &str = "specs/closed/features/300-x/measurements/2026-11-28/a/t162-census.py";
 const FLAG: &str = "hand-in: NOTICE (a flag, not a refusal - the work is handed in): ";
@@ -48,7 +48,7 @@ fn a_copied_measurement_script_is_flagged_and_still_handed_in() {
         "docs/process/NO_POLLING/measurements/2026-11-29/b/results.md",
         "| a | 1 s |\n",
     );
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     has(&said.stdout, FLAG);
     has(
@@ -95,7 +95,7 @@ fn a_hand_in_with_no_new_script_says_nothing_of_one() {
         "print(4)\n",
     );
     put(&tree, EARLIER, "print(3)\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     assert!(!said.stdout.contains(FLAG), "{}", said.stdout);
 }

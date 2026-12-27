@@ -5,13 +5,11 @@ use std::cell::RefCell;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_text::builder_pool::Base;
 
 use super::{land_or_hand_in, HeldLanding, LaneSteps};
 
-// A lane that records what it was asked, its hold running the landing it is given, serving hand-ins where `serves`.
+// A lane that records what it was asked, its hold running the landing it is given.
 struct Asked {
-    serves: bool,
     said: RefCell<Vec<String>>,
     // The exit the landing ends with, without its being run; `None` runs it.
     ends: Option<i32>,
@@ -28,10 +26,6 @@ impl LaneSteps for Asked {
                 code,
             },
         )
-    }
-    fn serves_hand_ins(&self, _: &Result<Base, String>) -> bool {
-        self.said.borrow_mut().push("serves".to_owned());
-        self.serves
     }
     fn on_hand_in(&self, _: &[String], mut done: Reply, serves: bool, _: &Path) -> Reply {
         self.said.borrow_mut().push(format!("lane {serves}"));
@@ -56,48 +50,28 @@ impl LaneSteps for Asked {
 fn the_landing_runs_in_the_lane_s_hold_then_both_runner_starts() {
     let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door");
     let args = ["--carry".to_owned()];
-    let staged = matches!(
-        l7r_gate_land_hand_in::followed_base(&args, &root),
-        Ok(Base::Staged)
+    let lane = Asked {
+        said: RefCell::new(Vec::new()),
+        ends: None,
+    };
+    let r = land_or_hand_in(&args, &root, &lane);
+    let plain = crate::cli(&args, &root);
+    assert_eq!(
+        (r.code, r.stderr.as_str()),
+        (plain.code, plain.stderr.as_str())
     );
-    for serves in [false, true] {
-        let lane = Asked {
-            serves,
-            said: RefCell::new(Vec::new()),
-            ends: None,
-        };
-        let r = land_or_hand_in(&args, &root, &lane);
-        let plain = crate::cli(&args, &root);
-        assert_eq!(
-            (r.code, r.stderr.as_str()),
-            (plain.code, plain.stderr.as_str())
-        );
-        assert!(
-            r.stderr.contains("usage: l7r-gate land --carry"),
-            "{}",
-            r.stderr
-        );
-        assert_eq!(r.stdout, format!("{}lane\ncheck\n", plain.stdout));
-        assert_eq!(
-            *lane.said.borrow(),
-            [
-                "held".to_owned(),
-                "serves".to_owned(),
-                format!("lane {serves}"),
-                format!("check {staged}")
-            ]
-        );
-    }
+    assert!(r.stderr.contains("usage: l7r-gate land --carry"));
+    assert_eq!(r.stdout, format!("{}lane\ncheck\n", plain.stdout));
+    assert_eq!(*lane.said.borrow(), ["held", "lane true", "check true"]);
 }
 
-// A hand-in reads whether it was only asked onto `staging` before the lane is asked whether it serves hand-ins. A bare `--hand-in`
+// A hand-in reads whether it was only asked onto `staging` before the lane's steps. A bare `--hand-in`
 // is refused by its usage, and the lane's steps run on that refusal.
 #[test]
 fn a_hand_in_asks_its_onto_staging_variable_before_the_lane_s_steps() {
     let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door-hand-in");
     let args = ["--hand-in".to_owned()];
     let lane = Asked {
-        serves: false,
         said: RefCell::new(Vec::new()),
         ends: None,
     };
@@ -105,7 +79,7 @@ fn a_hand_in_asks_its_onto_staging_variable_before_the_lane_s_steps() {
     let all = format!("{}{}", r.stdout, r.stderr);
     assert!(all.contains("usage: make builder-done"), "{all}");
     assert_eq!(lane.said.borrow()[0], "held");
-    assert!(lane.said.borrow().iter().any(|s| s == "lane false"));
+    assert!(lane.said.borrow().iter().any(|s| s == "lane true"));
 }
 
 // A hand-in that put work in the lane writes its `lane-start` Phase line: one that ended clean, and a fix-up that ended with its merge
@@ -117,7 +91,6 @@ fn the_runner_s_start_is_timed_wherever_the_hand_in_started_it() {
         let (_dir, root) = l7r_gate_land_base::testkit::held::repo("land-lane-door-start");
         let args = ["--hand-in", "T01", "9001"].map(str::to_owned);
         let lane = Asked {
-            serves: true,
             said: RefCell::new(Vec::new()),
             ends: Some(code),
         };

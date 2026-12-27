@@ -30,14 +30,12 @@ use l7r_base::state::field;
 use l7r_check_rounds::checks::git_stdout;
 use l7r_hooks::protocol::Event;
 use l7r_lane_facts::builder_brief::live::prompt;
-use l7r_lane_facts::knobs;
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool;
 use l7r_paths::behind;
 use l7r_paths::coordinator;
 use l7r_records::features::spec_dir;
-use l7r_text::builder_pool::Base;
 use l7r_text::layout::{Layout, Shape};
 
 // The make targets that file the tree onto `staging`.
@@ -207,7 +205,7 @@ pub(crate) fn rule(
     clone: &Path,
 ) -> Option<String> {
     let layout = Layout::of(clone)?;
-    if layout.shape() != Shape::Layout || knobs::hand_in_base(layout.common()) != Ok(Base::Staged) {
+    if layout.shape() != Shape::Layout {
         return None;
     }
     let tree = layout.coordinator();

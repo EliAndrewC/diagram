@@ -4,7 +4,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
-use super::{file, World, STAGED};
+use super::{file, World, UNSET};
 
 const FIX: &str = "scripts/fix.sh";
 
@@ -12,7 +12,7 @@ const FIX: &str = "scripts/fix.sh";
 // Asserts HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit.
 #[test]
 fn a_hand_fix_is_filed_only_with_its_answers_and_they_follow_it() {
-    let w = World::new("file-staged-hand-fix", STAGED);
+    let w = World::new("file-staged-hand-fix", UNSET);
     let tip = w.rev(STAGING);
     put(&w.root, FIX, "true\n");
     let said = file(&w.root, "a fix by hand", &[FIX.to_owned()], None);
@@ -41,7 +41,7 @@ fn a_hand_fix_is_filed_only_with_its_answers_and_they_follow_it() {
 // Asserts HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit.
 #[test]
 fn the_coordinator_s_own_files_and_a_dispatch_s_pages_are_asked_nothing() {
-    let w = World::new("file-staged-hand-fix-not", STAGED);
+    let w = World::new("file-staged-hand-fix-not", UNSET);
     put(&w.root, "docs/settings/status-line.jinja", "a line\n");
     let said = file(&w.root, "the status line", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);

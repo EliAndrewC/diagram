@@ -865,10 +865,10 @@ pub fn tier_review_owed(
     tier_review_owed_for(root, tier, environment("L7R_LANE_BATCH").as_deref())
 }
 
-// [`tier_review_owed`] for the lane's `batch`: where `review-tier` is `develop-to-main`, `hand-in-base` is `staged` and the lane's log
+// [`tier_review_owed`] for the lane's `batch`: where `review-tier` is `develop-to-main` and the lane's log
 // reads `batch` a snapshot batch (`"mode": "snapshot"`, the develop-to-main tier's), one row while its review is owed (`tier-review-owed`)
 // or has findings open (`tier-review-red`, its units named), since `main` moves only on a green batch, the review included. Nothing
-// otherwise: no batch named (a push by hand, a tooling landing), an `origin` batch, another tier. The lane's runner asks the same state
+// otherwise: no batch named (a push by hand, a tooling landing), a batch of no snapshot, another tier. The lane's runner asks the same state
 // before it gates (`lane_snapshot::run::snapshot::review`), so this refuses only a push that went round it. At `staged-to-develop` the
 // review is that of the correctness tier's snapshot that moved `develop` to the batch's tip ([`staged_review_owed`]).
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.builder_tier`
@@ -886,12 +886,6 @@ pub fn tier_review_owed_for(
     let (Some(batch), Some(common)) = (batch, l7r_lane_facts::knobs::common_of(root)) else {
         return Vec::new();
     };
-    if !matches!(
-        l7r_lane_facts::knobs::hand_in_base(&common),
-        Ok(l7r_text::builder_pool::Base::Staged)
-    ) {
-        return Vec::new();
-    }
     let lane = l7r_lane::lane_log::lines_of(&l7r_lane::lane_log::write::path(&common));
     let batches = l7r_lane::lane_log::batches(&lane);
     let Some(first) = batches

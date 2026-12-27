@@ -5,7 +5,7 @@ use l7r_gate_reviews::reviews::clone_kept::{every, keep};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
-use super::{at_tip, World, STAGED};
+use super::{at_tip, World, UNSET};
 
 const ROWS: &str = "specs/open/features/451-x/arbiter.jsonl";
 
@@ -28,7 +28,7 @@ fn blocked(w: &World) {
 // Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept.
 #[test]
 fn a_tool_s_commit_is_filed_alone_where_the_clone_s_other_commit_stops_the_filing() {
-    let w = World::new("kept-alone", STAGED);
+    let w = World::new("kept-alone", UNSET);
     blocked(&w);
     by_tool(&w, ROWS, "{}\n");
     let said = file_committed(&w.root, None);
@@ -49,7 +49,7 @@ fn a_tool_s_commit_is_filed_alone_where_the_clone_s_other_commit_stops_the_filin
 // Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept.
 #[test]
 fn a_tool_s_commit_the_clone_was_checked_out_off_is_filed_by_the_next_filing() {
-    let w = World::new("kept-orphan", STAGED);
+    let w = World::new("kept-orphan", UNSET);
     by_tool(&w, ROWS, "{}\n");
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
     let said = file_committed(&w.root, None);
@@ -70,7 +70,7 @@ fn a_tool_s_commit_the_clone_was_checked_out_off_is_filed_by_the_next_filing() {
 // A plain filing takes the commit along and lets its ref go.
 #[test]
 fn a_tool_s_commit_the_filing_takes_along_is_let_go() {
-    let w = World::new("kept-along", STAGED);
+    let w = World::new("kept-along", UNSET);
     let sha = by_tool(&w, ROWS, "{}\n");
     let said = file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -84,7 +84,7 @@ fn a_tool_s_commit_the_filing_takes_along_is_let_go() {
 // Asserts COMMITS_TAKE_TURNS_IN_A_TREE.tool_commit_kept.
 #[test]
 fn a_tool_s_commit_that_stops_alone_stays_kept_and_is_named() {
-    let w = World::new("kept-stops", STAGED);
+    let w = World::new("kept-stops", UNSET);
     let sha = by_tool(&w, "rust/lib.rs", "fn mine() {}\n");
     w.hand_in(&[("rust/lib.rs", "fn theirs() {}\n")]);
     let said = file_committed(&w.root, None);
@@ -103,7 +103,7 @@ fn a_tool_s_commit_that_stops_alone_stays_kept_and_is_named() {
 // of the whole tree stops stays too.
 #[test]
 fn a_tool_s_commit_held_back_alone_stays_kept() {
-    let w = World::new("kept-held", STAGED);
+    let w = World::new("kept-held", UNSET);
     let spec = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n";
     let sha = by_tool(&w, "specs/open/features/452-y/spec.md", spec);
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);

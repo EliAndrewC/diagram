@@ -1,11 +1,10 @@
 // The coordinator's filing onto `staging`: `make file-staged MSG="<subject>" [FILES="<new paths>"]` (`l7r-gate land --file-staged`),
-// run in the clone while `hand-in-base` is `staged`. The coordinating session never pushes to main then. Its commits - `make task-add`,
+// run in the clone. The coordinating session never pushes to main. Its commits - `make task-add`,
 // `make task-withdraw`, ledger rows, request.md, arbiter rulings - go onto `staging`, the correctness tier promotes them to `develop`
 // with the hand-ins, and the lane lands `develop`'s snapshot on main.
 //
 // The steps:
-// 1. The filing is refused, nothing done: where `hand-in-base` is not `staged` (a filing then goes to main by
-//    `scripts/sync-with-main.sh done`); outside the clone's own tree (a pool tree hands in by `make builder-done`, but a paperwork
+// 1. The filing is refused, nothing done: outside the clone's own tree (a pool tree hands in by `make builder-done`, but a paperwork
 //    dispatch's tree, `make paperwork-tree`, files as the clone does); on unfinished work; where `staging` does not exist; or while a
 //    check pass of the session's own, older than a day, has no ledger row ([`own_passes`]). The
 //    tick's staged archive writes (`specs/open/features/*/archive/**`, `plan-done.md`, `tasks-done.md`) and a staged roll-over that leaves the file
@@ -63,7 +62,6 @@ use l7r_gate_core::Reply;
 use l7r_gate_plan::plan::hand_fix;
 use l7r_paths::coordinator;
 use l7r_records::features::archive;
-use l7r_text::builder_pool::Base;
 
 use super::branches::{self, short, Swap, STAGING};
 use super::common_dir;
@@ -73,7 +71,7 @@ use new_files::{new_kept, report_path};
 
 mod gathered;
 mod moving;
-use gathered::{already, committed, filed_aside};
+use gathered::{committed, filed_aside};
 pub use moving::onto;
 use moving::{brought, moved, on_first_parent_line, under, UNDER};
 
@@ -204,11 +202,6 @@ enum Door {
 // door takes no other tree.
 fn ground(tree: &Path, door: Door) -> Result<Option<String>, String> {
     let common = common_dir(tree)?;
-    match l7r_lane_facts::knobs::hand_in_base(&common) {
-        Ok(Base::Staged) => {}
-        Ok(_) => return Ok(Some("hand-in-base is not staged, so a filing goes to main as before: scripts/sync-with-main.sh done (make tiers says the setting)".to_owned())),
-        Err(why) => return Ok(Some(format!("the knob hand-in-base cannot be read ({why}) - make tiers"))),
-    }
     let is_pages = pages::is_pages_tree(tree, &common)?;
     // PROCESS: PAGES_TREE_FILED_AT_QUEUE_END.own_door
     if door == Door::Pages && !is_pages {

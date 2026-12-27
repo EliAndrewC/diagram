@@ -7,13 +7,13 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use super::super::super::branches::STAGING;
 use super::super::archive_stop::feature;
 use super::super::file;
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 const PART: &str = "specs/open/features/451-x/archive/notes.md";
 
 #[test]
 fn a_merge_stopped_on_an_archive_path_names_the_archive_route_not_a_hand_merge() {
-    let w = World::new("file-staged-archive-stop", STAGED);
+    let w = World::new("file-staged-archive-stop", UNSET);
     put(&w.root, PART, "a\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the archive"]);

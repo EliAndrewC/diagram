@@ -7,7 +7,6 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_queue::builder_queue::policy::on_main::{self, At};
-use l7r_text::builder_pool::Base;
 use serde_json::Value;
 
 use super::super::super::tests::has;
@@ -26,9 +25,9 @@ fn done_line(root: &Path) -> Value {
 }
 
 // 9001 T01's hand-in at `base`, MSG `msg`.
-fn handed(tree: &Path, msg: &str, base: Base) -> l7r_gate_core::Reply {
+fn handed(tree: &Path, msg: &str) -> l7r_gate_core::Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
-    run(&args, tree, (msg, "", ""), &Ok(base), &clear)
+    run(&args, tree, (msg, "", ""), &clear)
 }
 
 #[test]
@@ -41,7 +40,7 @@ fn a_task_built_in_full_under_the_hand_in_is_kept_and_passed_over() {
     let msg =
         l7r_gate_task_brief::builder_done::also("9001 T01: the work\n\nDecisions: none", "T03")
             .unwrap();
-    let said = handed(&t01, &msg, Base::Staged);
+    let said = handed(&t01, &msg);
     landed(&said);
     has(
         &said.stdout,
@@ -74,11 +73,12 @@ fn a_task_built_in_full_under_the_hand_in_is_kept_and_passed_over() {
 }
 
 #[test]
-fn off_staging_the_also_task_s_done_ref_passes_it_over_until_its_carry() {
+fn the_also_task_s_done_ref_passes_it_over_until_its_carry() {
     let (_dir, root, t01) = pool("also-clone");
     put(&t01, "rust/a.rs", "fn a() {}\n");
     let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "T03 T04").unwrap();
-    landed(&handed(&t01, &msg, Base::Clone));
+    super::at_head(&t01);
+    landed(&handed(&t01, &msg));
     let sha = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     assert_eq!(git(&root, &["rev-parse", ALSO_DONE]), sha);
     assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T04"]), sha);
@@ -141,7 +141,7 @@ fn another_feature_s_task_with_an_unfilled_stub_is_refused_before_anything_is_do
     const REFUSED: &str = "ALSO= names a task of another feature";
     let hand = |t01: &Path, also: &str| {
         let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", also).unwrap();
-        handed(t01, &msg, Base::Staged)
+        handed(t01, &msg)
     };
     let (_dir, t01) = elsewhere("also-elsewhere", false, true, "builder");
     let said = hand(&t01, "902:T87");
@@ -180,7 +180,7 @@ fn a_build_half_naming_another_feature_s_task_is_not_refused_for_it() {
     let brief = serde_json::json!({"utc": "2026-12-25T00:00:01Z", "event": "brief", "tree": t01, "detail": "9001 T01", "kind": "build-half"});
     std::fs::write(&log, format!("{was}{brief}\n")).unwrap();
     let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "902:T87").unwrap();
-    let said = handed(&t01, &msg, Base::Staged);
+    let said = handed(&t01, &msg);
     assert!(
         !said.stderr.contains("ALSO= names a task"),
         "{}",

@@ -7,6 +7,7 @@ pub(super) use crate::testkit::git;
 
 // An empty commit with `message`; its sha.
 pub(super) fn commit(clone: &Path, message: &str) -> String {
+    git(clone, &["add", "-A", "specs"]);
     git(clone, &["commit", "-q", "--allow-empty", "-m", message]);
     git(clone, &["rev-parse", "HEAD"])
 }

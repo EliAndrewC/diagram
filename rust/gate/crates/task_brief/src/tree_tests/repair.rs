@@ -110,7 +110,6 @@ fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     l7r_gate_task_tree::world::develops(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let e = Env {
-        origin: false,
         staged: false,
         land: Vec::new(),
         ..staged(&dir)

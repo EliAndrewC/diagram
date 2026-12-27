@@ -808,6 +808,7 @@ e044923c6681496d	PASS	69	check-bundle-hooks	refuse	a9055958e67b1dfb5		BLOCKED: a
 e0b5fa619159d411	PASS	972	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 e0d7b1fff5fe779c	PASS	318	builder-brief-hooks	refuse	message-check a1ec2a2aee139b292		BLOCKED (builder-brief): KIND=mechanism-build is no builder's kind. Run: make builder-brief T=TN F=N
 e0ee2d7eff723738	PASS	189	workflow-hooks	refuse	message-check acc689af76ea64109		BLOCKED: check-wave unit N - a guard of its type refused it:
+e13a0a61bc3d1be9	PASS	364	no-branch-hooks	refuse	a6c24bcb9ef094191		BLOCKED (no-branch): only the lane moves main. File onto staging instead, in
 e1e56c45531b56e6	PASS	397	spec-commit-hooks	refuse	afbeec54b4f66fac8		BLOCKED: this git commit would include another agent's uncommitted edits. <path> (spec-cycle,
 e22747ef0c1218e8	PASS	353	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: rustfmt run outside make: it rewrites a file's `mod` children too.
 e245d6f57b85b20d	PASS	248	make-only-hooks	refuse	af6e4fbe17abad75a		BLOCKED: a shell write of the Makefile or a <path> file, which

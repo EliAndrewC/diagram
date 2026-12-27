@@ -50,25 +50,6 @@ fn the_coordinators_tree_is_found_and_its_lane_read_from_the_common_directory() 
 }
 
 #[test]
-fn the_coordinators_dirty_tree_is_told_its_test_run_is_behind_main() {
-    let w = World::new("layout-midtask");
-    std::fs::write(w.clone.join("wip.txt"), "mid-task").unwrap();
-    // main moves on: the dirty coordinator tree's test run is told it is behind
-    std::fs::write(w.main.join("b.txt"), "x").unwrap();
-    git(&w.main, &["add", "b.txt"]);
-    git(&w.main, &["commit", "-q", "-m", "two"]);
-    git(&w.main, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
-    let got = w.run(
-        "PreToolUse",
-        json!({"session_id": "s", "tool_name": "Bash", "tool_input": {"command": "make quick"}}),
-    );
-    assert!(
-        matches!(&got[..], [Answer::Notice(n)] if n.contains("main has 1 commit(s)")),
-        "{got:?}"
-    );
-}
-
-#[test]
 fn a_pool_tree_is_no_sessions_tree() {
     let w = World::new("layout-pool");
     let b1 = w.main.join(".worktrees/b1");
@@ -101,18 +82,19 @@ fn refused(got: &[Answer], words: &str) -> bool {
     matches!(got, [Answer::Refuse(w)] if w.contains(words))
 }
 
-// An edit in the registry's coordinator tree is routed as a session clone's is: claimed, and a clean tree behind main fast-forwarded
+// An edit in the registry's coordinator tree is routed as a session clone's is: claimed, and a clean tree behind `develop` fast-forwarded
 // first, though its path is under no `.clones/`.
 // Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
 #[test]
 fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded() {
     let w = World::new("layout-edit");
     let tree = w.clone.clone();
-    super::sync_merges(&["--ff-only", "refs/remotes/origin/main"]);
+    super::sync_merges(&["--ff-only", "refs/heads/develop"]);
     advance(&w);
+    w.develops();
     let got = w.edit("s", "", &tree.join("a.txt"));
     assert!(
-        matches!(&got[..], [Answer::Notice(n)] if n.contains(&format!("clone-sync: {} was a clean clone BEHIND main", tree.display()))),
+        matches!(&got[..], [Answer::Notice(n)] if n.contains(&format!("clone-sync: {} was a clean clone BEHIND develop", tree.display()))),
         "{got:?}"
     );
     let main = git(&w.main, &["rev-parse", "HEAD"]).out;
@@ -124,19 +106,6 @@ fn an_edit_in_the_coordinators_tree_is_claimed_and_its_stale_base_fast_forwarded
     assert!(w
         .edit("s", "", &w.main.join(".worktrees/b1/a.txt"))
         .is_empty());
-}
-
-// A clean coordinator tree behind main that its sync cannot fast-forward is refused, as a stale clone is.
-// Asserts SYNC_IN_LOCK_BOUNDED.stale_base_synced_first.
-#[test]
-fn a_stale_coordinators_tree_its_sync_cannot_move_is_refused() {
-    let w = World::new("layout-stale");
-    let tree = w.clone.clone();
-    advance(&w);
-    assert!(refused(
-        &w.edit("s", "", &tree.join("a.txt")),
-        &format!("BLOCKED: {} is clean (a new work unit)", tree.display())
-    ));
 }
 
 // The registry names the coordinator's tree, never the session's name - so a session named for another clone, or for a repository, is
@@ -214,44 +183,14 @@ fn a_coordinators_tree_behind_develop_its_sync_cannot_move_is_refused() {
     assert!(refused(&got, "but behind develop, a stale base"), "{got:?}");
 }
 
-// A main checkout left detached at `develop` by the staged tiers holds commits GitHub main lacks: read as main, it would refuse every edit
-// as over a stray commit. Main is GitHub's there, so a tree that holds both is let through.
-// Asserts SYNC_IN_LOCK_BOUNDED.checkout_follows_develop.
-#[test]
-fn a_main_checkout_detached_at_develop_is_no_stray_commit() {
-    let w = World::new("layout-detached-main");
-    let tree = w.clone.clone();
-    let develop = developed(&w, &tree);
-    git(&w.main, &["checkout", "-q", "--detach", &develop]);
-    git(&tree, &["checkout", "-q", "--detach", &develop]);
-    let got = w.edit("s", "", &tree.join("a.txt"));
-    assert!(got.is_empty(), "{got:?}");
-    advance(&w);
-    let got = w.edit("s", "", &tree.join("a.txt"));
-    assert!(refused(&got, "but behind main, a stale base"), "{got:?}");
-}
-
-// The coordinator's tree's switch record set to `hand-in-base` `staged`, committed there so the tree stays clean.
-fn staged(tree: &Path) {
-    std::fs::create_dir_all(tree.join("docs/settings")).unwrap();
-    std::fs::write(
-        tree.join("docs/settings/switches.json"),
-        json!({"hand-in-base": {"state": "staged"}}).to_string(),
-    )
-    .unwrap();
-    git(tree, &["add", "docs/settings/switches.json"]);
-    git(tree, &["commit", "-q", "-m", "staged"]);
-}
-
-// Under the staged tiers the coordinator's tree takes `develop` (its filings go onto `staging`), never GitHub main, whose commits
+// The coordinator's tree takes `develop` (its filings go onto `staging`), never GitHub main, whose commits
 // promotion's integrate brings - so a clean tree holding `develop` but not main's newest commit is no stale base: its edit is let
 // through, nothing merged; and a dirty tree's test run is told nothing of main. `develop` still binds it.
 // Asserts SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop.
 #[test]
-fn a_staged_coordinators_tree_is_never_judged_against_main() {
+fn a_coordinators_tree_is_never_judged_against_main() {
     let w = World::new("layout-staged");
     let tree = w.clone.clone();
-    staged(&tree);
     let head = git(&tree, &["rev-parse", "HEAD"]).out;
     git(&tree, &["update-ref", "refs/heads/develop", "HEAD"]);
     advance(&w);

@@ -29,65 +29,29 @@
 
 use std::path::Path;
 
-use crate::built::{tool_moved_ahead, tool_moved_said, Moved};
+use crate::built::{tool_moved_ahead, Moved};
 
 // Whether the tool of `tree`, the launcher's, is no longer this runner's build: `Some` where it moved. `own` is this build's id,
 // and `seen` the commit last asked at, set here once the ask is settled.
 pub(super) fn outrun(
     common: &Path,
-    tree: Option<&Path>,
+    tree: &Path,
     own: Option<&str>,
     seen: &mut Option<String>,
 ) -> Option<Moved> {
-    let tree = tree?;
-    // Under the staged tiers the runner is develop's build of the tools, which moves with `develop` and never with the lane's tree.
-    // So it is asked once for each tip of `develop`, and what the tree has checked out does not matter.
-    let develop =
-        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged);
-    let head = crate::git::git(
-        tree,
-        &[
-            "rev-parse",
-            if develop {
-                "refs/heads/develop"
-            } else {
-                "HEAD"
-            },
-        ],
-    )?
-    .trim()
-    .to_owned();
-    let held = || !develop && crate::hold::standing(common).is_some();
-    if seen.as_deref() == Some(head.as_str()) || held() {
+    // The runner is develop's build of the tools, which moves with `develop` and never with the lane's tree. So it is asked once for each
+    // tip of `develop`, and what the tree has checked out does not matter.
+    let head = crate::git::git(tree, &["rev-parse", "refs/heads/develop"])?
+        .trim()
+        .to_owned();
+    if seen.as_deref() == Some(head.as_str()) {
         return None;
     }
-    if develop {
-        let (moved, owed) =
-            tool_moved_ahead(common, tree, own, crate::tier::TIER).unwrap_or_default();
-        if !owed {
-            *seen = Some(head);
-        }
-        return moved;
+    let (moved, owed) = tool_moved_ahead(common, tree, own, crate::tier::TIER).unwrap_or_default();
+    if !owed {
+        *seen = Some(head);
     }
-    let who = format!(
-        "the correctness tier's runner (pid {}), comparing its build with the lane's tree's tool",
-        std::process::id()
-    );
-    let _held = crate::tree_lock::take(common, &who).ok().flatten()?;
-    // A HEAD that origin/main does not hold is unlanded code: put off, and not marked as seen.
-    crate::git::git(
-        tree,
-        &[
-            "merge-base",
-            "--is-ancestor",
-            &head,
-            "refs/remotes/origin/main",
-        ],
-    )?;
-    *seen = Some(head);
-    tool_moved_said(common, tree, own, Some(crate::tier::TIER))
-        .ok()
-        .flatten()
+    moved
 }
 
 // Replaces this process with the tier's runner as `launcher` runs it, handing down the lock's descriptor `fd`. It returns only

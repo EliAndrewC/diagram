@@ -2,8 +2,7 @@
 // `docs/settings/switches.json`, `{"state", "why", "who", "utc"}` as the research switch's is, set by
 // `make tiers SET=<knob>=<value> REASON="<why>"` and read here from the coordinator's tree's file ([`clone_of`]). It is never
 // read from a tree's own checkout, since a builder's tree stands at an older commit, and never from the environment, since a
-// variable on one `make` line reaches one process: the hand-in would move to another base while the Stop rule, `make lane-wait`
-// and the handout kept the old one. It is below the lane's crate because guards that name nothing else of the lane read it; it spawns no
+// variable on one `make` line reaches one process, and every other reader would keep the recorded value. It is below the lane's crate because guards that name nothing else of the lane read it; it spawns no
 // git, since the Stop hook would pay for that every turn.
 //
 // A missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
@@ -23,13 +22,9 @@ use std::sync::Arc;
 use serde_json::{Map, Value};
 
 use crate::switches::FILE;
-use l7r_text::builder_pool::Base;
 
 pub mod list;
 pub use list::{Knob, Knobs, Takes};
-
-// Where a hand-in applies the work: `l7r_text::builder_pool::Base`.
-pub const HAND_IN_BASE: &str = "hand-in-base";
 
 // Where a task's review is asked: [`ReviewTier`].
 //
@@ -189,16 +184,6 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     }
 }
 
-// The hand-in's base, for every tree of the clone whose git common directory is `common`: the one reading that the hand-in, its
-// runner start, the handout, `make lane-wait` and the Stop rule share.
-//
-// # Errors
-// [`value`]'s.
-pub fn hand_in_base(common: &Path) -> Result<Base, String> {
-    let state = value(&clone_of(common), HAND_IN_BASE)?;
-    l7r_text::builder_pool::hand_in_base(Some(&state))
-}
-
 // Where a task's review is asked ([`REVIEW_TIER`]).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum ReviewTier {
@@ -229,7 +214,7 @@ impl ReviewTier {
     }
 }
 
-// The review tier, read as [`hand_in_base`] is.
+// The review tier, for every tree of the clone.
 //
 // # Errors
 // [`value`]'s.
@@ -279,7 +264,7 @@ impl Reuse {
     }
 }
 
-// The builder reuse, read as [`hand_in_base`] is.
+// The builder reuse, for every tree of the clone.
 //
 // # Errors
 // [`value`]'s.

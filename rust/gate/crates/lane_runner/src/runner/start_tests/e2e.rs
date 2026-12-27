@@ -165,7 +165,8 @@ impl Stopped {
 
     fn start(&self) -> l7r_gate_core::Reply {
         let exe = runner_exe(&self.common, Path::new("/nowhere/l7r-gate"));
-        assert_eq!(exe, self.land.join("scripts/gates/l7r-gate.sh"));
+        let tree = crate::built::launcher_tree(&self.common);
+        assert_eq!(exe, tree.join("scripts/gates/l7r-gate.sh"));
         start(&self.common, &exe, "setsid", WAIT_S)
     }
 }
@@ -273,7 +274,13 @@ fn stamped_world(tag: &str) -> Stopped {
     l7r_gate_core::write_executable(&script, STAMPED);
     git(&w.checkout, &["commit", "-qam", "the stamped launcher"]);
     git(&w.checkout, &["push", "-q", "origin", "main"]);
-    git(&w.land, &["checkout", "-q", "--detach", "origin/main"]);
+    git(
+        &w.checkout,
+        &["update-ref", "refs/heads/develop", "origin/main"],
+    );
+    for tree in [&w.land, &crate::built::launcher_tree(&w.common)] {
+        git(tree, &["checkout", "-q", "--detach", "origin/main"]);
+    }
     w
 }
 

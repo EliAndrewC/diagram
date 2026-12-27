@@ -7,9 +7,7 @@ use l7r_gate_core::ci::fixtures::{git, put, task_file, tasks_done};
 use super::super::super::branches::STAGING;
 use super::super::kept_ref::REF;
 use super::super::{file, file_from};
-use super::{
-    hand_in_at, holds_task, list, with_task, World, FAITHFUL_SPEC, HOME, STAGED, TASKS_MD,
-};
+use super::{hand_in_at, holds_task, list, with_task, World, FAITHFUL_SPEC, HOME, TASKS_MD, UNSET};
 
 const DRAFT: &str = "# Feature\n\n**Status**: Draft\n**Affects**: tooling\n";
 
@@ -21,7 +19,7 @@ fn on_staging(w: &World, rel: &str) -> bool {
 // A spec-amend's commit of two new features' drafts (467's unreviewed spec, 468's request.md alone) and a request.md beside a FAITHFUL
 // spec, then the session's own tasks.md filing.
 fn drafted(tag: &str) -> World {
-    let w = World::new(tag, STAGED);
+    let w = World::new(tag, UNSET);
     put(&w.root, "specs/open/features/467-a/spec.md", DRAFT);
     put(
         &w.root,
@@ -122,7 +120,7 @@ fn an_unreviewed_spec_and_a_directory_with_no_spec_are_held_back_and_the_rest_fi
 #[test]
 fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_naming_no_tag() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    let w = World::new("file-staged-held-exempt", STAGED);
+    let w = World::new("file-staged-held-exempt", UNSET);
     put(
         &w.root,
         ".tooling/affects.json",
@@ -181,7 +179,7 @@ fn a_filing_from_a_held_tree_holds_the_same_back() {
 #[test]
 fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    let w = World::new("file-staged-held-closing", STAGED);
+    let w = World::new("file-staged-held-closing", UNSET);
     put(&w.root, "specs/open/features/449-r/spec.md", FAITHFUL_SPEC);
     tasks_done(&w.root, "specs/open/features/449-r", &["T1 one", "T2 two"]);
     git(&w.root, &["add", "-A"]);
@@ -214,7 +212,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
 fn a_file_filed_beside_a_held_directory_files_again_once_the_clone_changes_it_further() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     const SPEC: &str = "specs/open/features/479-p/spec.md";
-    let w = World::new("file-staged-held-again", STAGED);
+    let w = World::new("file-staged-held-again", UNSET);
     put(&w.root, SPEC, FAITHFUL_SPEC);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
@@ -330,7 +328,7 @@ fn a_filing_aside_that_holds_back_keeps_the_clone_s_merge_as_its_ref() {
 fn a_held_filing_from_a_held_tree_keeps_the_clone_beside_staging_by_ref_and_its_next_round_files() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     const SPEC: &str = "specs/open/features/479-p/spec.md";
-    let w = World::new("file-staged-held-from-again", STAGED);
+    let w = World::new("file-staged-held-from-again", UNSET);
     put(&w.root, SPEC, FAITHFUL_SPEC);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
@@ -406,7 +404,7 @@ fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_i
 ) {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
     const SPEC: &str = "specs/open/features/479-p/spec.md";
-    let w = World::new("file-staged-held-from-kept", STAGED);
+    let w = World::new("file-staged-held-from-kept", UNSET);
     put(&w.root, SPEC, FAITHFUL_SPEC);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "479: FAITHFUL"]);
@@ -567,7 +565,7 @@ fn a_held_filing_counts_only_the_commits_whose_change_staging_lacks() {
 #[test]
 fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    let w = World::new("file-rows-held", STAGED);
+    let w = World::new("file-rows-held", UNSET);
     let tip = w.rev(STAGING);
     put(
         &w.root,
@@ -612,7 +610,7 @@ fn a_landing_s_filing_that_holds_a_directory_back_is_a_stop_naming_it() {
 #[test]
 fn a_landing_s_filing_a_stop_refuses_says_the_stop() {
     // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
-    let w = World::new("file-rows-stop", STAGED);
+    let w = World::new("file-rows-stop", UNSET);
     let tip = w.rev(STAGING);
     put(&w.root, TASKS_MD, &list("- [x] T9 again\n"));
     git(&w.root, &["add", "-A"]);
@@ -629,7 +627,7 @@ fn a_landing_s_filing_a_stop_refuses_says_the_stop() {
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
 #[test]
 fn a_rule_no_card_names_stops_the_filing() {
-    let w = World::new("file-staged-rule-unnamed", STAGED);
+    let w = World::new("file-staged-rule-unnamed", UNSET);
     let ident = "docs/process/HELD_RULE";
     let card = "the summary\n\n- `first`: one\n";
     put(&w.root, &format!("{ident}/CLAUDE.md"), card);

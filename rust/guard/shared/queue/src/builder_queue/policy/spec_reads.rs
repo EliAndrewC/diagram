@@ -13,7 +13,7 @@ use l7r_text::builder_pool::Tree;
 // The open boxes of `dir`'s tasks.md, in order: id and the rest of the line; and its plan's checklist headings, which
 // `perf::performance` reads.
 //
-// At `hand-in-base` `staged`, `staging`'s copies (`facts::spec_text`): a task filed onto `staging` is ranked at once, as the
+// `staging`'s copies (`facts::spec_text`): a task filed onto `staging` is ranked at once, as the
 // brief reads it.
 pub(super) fn boxes(dir: &Path, reads: &super::super::Reads) -> (Vec<(String, String)>, String) {
     boxes_by(&|n| reads.spec(dir, n))

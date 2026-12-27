@@ -11,7 +11,7 @@ use super::super::super::branches::STAGING;
 use super::super::super::carry::pick::filing_held;
 use super::super::file;
 use super::super::replay::nothing_own;
-use super::{at_tip, holds_task, own, with_task, World, STAGED, TASKS_MD};
+use super::{at_tip, holds_task, own, with_task, World, TASKS_MD, UNSET};
 
 // The merge commits `staging` holds past `since`.
 fn merges_since(w: &World, since: &str) -> String {
@@ -25,7 +25,7 @@ fn merges_since(w: &World, since: &str) -> String {
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() {
-    let w = World::new("file-staged-replay", STAGED);
+    let w = World::new("file-staged-replay", UNSET);
     let start = w.rev(STAGING);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, "docs/records/a.md", "a\n");
@@ -83,7 +83,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
 // Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
 #[test]
 fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
-    let w = World::new("file-staged-replay-empty", STAGED);
+    let w = World::new("file-staged-replay-empty", UNSET);
     let handed = w.hand_in(&[
         ("docs/records/x.md", "x\n"),
         ("rust/handed.rs", "fn h() {}\n"),
@@ -110,7 +110,7 @@ fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_tip_a_hand_in_moved_is_replayed_onto_and_the_clone_moves_there() {
-    let w = World::new("file-staged-merge", STAGED);
+    let w = World::new("file-staged-merge", UNSET);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     with_task(&w.root, "T10");
     let said = file(&w.root, "451: T10 filed", &own("T10"), None);
@@ -164,7 +164,7 @@ const PLAN_MD: &str = "specs/open/features/451-x/plan.md";
 // The clone off `staging` at the tasks of `base`, one commit of its own filing T16 (its box and its stub) on it; then `staging`
 // moved by a hand-in to `tip`'s tasks and `plan`'s stubs.
 fn filed_beside(tag: &str, base: &[&str], tip: &[&str], plan: &[&str]) -> (World, String) {
-    let w = World::new(tag, STAGED);
+    let w = World::new(tag, UNSET);
     w.hand_in(&[(TASKS_MD, &boxes(base)), (PLAN_MD, &stubs(&["T12"]))]);
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
     let mut mine = base.to_vec();

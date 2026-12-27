@@ -12,11 +12,11 @@ use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool;
 use serde_json::Value;
 
-use super::super::tests::{fx, has, key, push_call, tool, Fx};
-use super::{base_of, io, must, none as clear, pass, run, Asked, FirstPass};
+use super::super::tests::{has, key, push_call, tool, Fx};
+use super::{io, must, none as clear, pass, run, Asked, FirstPass};
 use l7r_gate_land_base::testkit::TASKS;
 
-use gated::{at_hand_in, handed_in, refused_by_the_first_pass, REFS_DONE};
+use gated::{at_hand_in, handed_in, refused_by_the_first_pass, refused_by_the_tick, REFS_DONE};
 
 mod already_built;
 mod also;
@@ -118,19 +118,34 @@ pub(super) fn handed_out(root: &Path, tree: &Path) {
     git(tree, &["checkout", "-q", "--detach", &head]);
 }
 
-// The clone's HEAD as the base: these worlds' hand-ins stand on it.
-const CLONE: Result<l7r_text::builder_pool::Base, String> = Ok(l7r_text::builder_pool::Base::Clone);
-
-// `make builder-done T=T01 F=9001` as a hand-in, run in the tree, the base by `knob`.
-pub(super) fn handed(tree: &Path, knob: &str, first: FirstPass) -> Reply {
-    handed_saying(tree, knob, first, "9001 T01: the work")
+// `make builder-done T=T01 F=9001` as a hand-in, run in the tree.
+pub(super) fn handed(tree: &Path, first: FirstPass) -> Reply {
+    handed_saying(tree, first, "9001 T01: the work")
 }
 
 // [`handed`] with `msg` as its MSG.
-pub(super) fn handed_saying(tree: &Path, knob: &str, first: FirstPass, msg: &str) -> Reply {
+fn handed_saying(tree: &Path, first: FirstPass, msg: &str) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_text::builder_pool::hand_in_base(Some(knob));
-    run(&args, tree, (msg, "", ""), &base, first)
+    run(&args, tree, (msg, "", ""), first)
+}
+
+// `staging` made at the clone's HEAD, where these worlds' other work is committed.
+pub(super) fn at_head(tree: &Path) {
+    let common = l7r_text::layout::common_dir(tree).unwrap();
+    let head = git(&common, &["rev-parse", "HEAD"]);
+    git(&common, &["update-ref", "refs/heads/staging", &head]);
+}
+
+// [`handed`] onto [`at_head`]'s `staging`.
+pub(super) fn handed_at_head(tree: &Path, first: FirstPass) -> Reply {
+    at_head(tree);
+    handed(tree, first)
+}
+
+// [`handed_at_head`] with `msg` as its MSG.
+pub(super) fn handed_at_head_saying(tree: &Path, first: FirstPass, msg: &str) -> Reply {
+    at_head(tree);
+    handed_saying(tree, first, msg)
 }
 
 // Whether the clone holds `name`.
@@ -177,7 +192,7 @@ fn a_hand_in_applies_the_work_onto_the_clone_s_head_and_lands_one_commit_there()
     commit(&root, "later", &[("rust/later.rs", "fn later() {}\n")]);
     let head = git(&root, &["rev-parse", "HEAD"]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     landed(&said);
     has(&said.stdout, "hand-in: the work applied onto ");
     has(&said.stdout, " committed as ");
@@ -214,7 +229,7 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     let head = git(&root, &["rev-parse", "HEAD"]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
     put(&tree, TASKS_MD, &with_line("T01"));
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
     has(&said.stderr, "rust/lib.rs (both sides changed the passage");
     has(
@@ -229,7 +244,7 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     assert!(holds(&root, SCRATCH));
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
     // run again unresolved: only the path no rule resolves is named
-    let again = handed(&tree, "clone", &clear);
+    let again = handed_at_head(&tree, &clear);
     nothing_done(
         &root,
         &again,
@@ -242,7 +257,7 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     git(&tree, &["add", "--", "rust/lib.rs"]);
     // a file written while resolving and never added is committed too: everything is staged first
     put(&tree, "rust/extra.rs", "fn extra() {}\n");
-    let resumed = handed(&tree, "clone", &clear);
+    let resumed = handed_at_head(&tree, &clear);
     landed(&resumed);
     let (parent, names) = done(&root);
     assert_eq!(
@@ -267,7 +282,7 @@ fn a_first_pass_refusal_commits_nothing_and_the_resume_reads_the_rules_resolved_
     put(&tree, "docs/a.jsonl", "1\n3\n");
     let owed =
         |_: &Asked| vec!["the plan review is owed: make plan-review T=T01 F=9001".to_owned()];
-    let said = handed(&tree, "clone", &owed);
+    let said = handed_at_head(&tree, &owed);
     nothing_done(
         &root,
         &said,
@@ -281,7 +296,7 @@ fn a_first_pass_refusal_commits_nothing_and_the_resume_reads_the_rules_resolved_
     let resolved = std::fs::read_to_string(files(&tree).join("9001-T01.resolved")).unwrap();
     assert!(resolved.starts_with("docs/a.jsonl ("), "{resolved}");
     assert!(holds(&root, SCRATCH));
-    let resumed = handed(&tree, "clone", &clear);
+    let resumed = handed_at_head(&tree, &clear);
     landed(&resumed);
     assert_eq!(
         git(&root, &["show", &format!("{DONE}:docs/a.jsonl")]),
@@ -295,11 +310,11 @@ fn a_resolution_that_drops_the_work_is_not_verified() {
     let (_dir, root, tree) = pool("hand-in-dropped");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "STOPPED");
     // "resolved" by taking the base's side: the work is gone from the tree
     put(&tree, "rust/lib.rs", "fn clone() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(
         &root,
         &said,
@@ -326,11 +341,11 @@ fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_e
     );
     put(&tree, "docs/a.jsonl", "1\n3\n");
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "STOPPED");
     // resolved by taking the base's side: the resume resolves docs/a.jsonl by its rule, then its end fails on lib.rs
     put(&tree, "rust/lib.rs", "fn clone() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    let dropped = handed(&tree, "clone", &clear);
+    let dropped = handed_at_head(&tree, &clear);
     nothing_done(&root, &dropped, 1, "NOT VERIFIED");
     let resolved =
         std::fs::read_to_string(files(&tree).join("9001-T01.resolved")).unwrap_or_default();
@@ -338,7 +353,7 @@ fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_e
     // mended: the third run lands, docs/a.jsonl held by its rule though the base's text
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    let mended = handed(&tree, "clone", &clear);
+    let mended = handed_at_head(&tree, &clear);
     landed(&mended);
     assert_eq!(done(&root).1, "rust/lib.rs");
 }
@@ -348,7 +363,7 @@ fn a_scratch_commit_git_refuses_leaves_the_work_uncommitted() {
     let (_dir, root, tree) = pool("hand-in-scratch-refused");
     stepping(refusing("--no-deref", "refused by git"));
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(&root, &said, 1, "hand-in: git commit failed in ");
     has(&said.stderr, "refused by git");
     assert!(!holds(&root, SCRATCH));
@@ -389,7 +404,7 @@ fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
         stepping(refusing("commit", "refused by the hook"));
         Vec::new()
     };
-    let said = handed(&tree, "clone", &arm);
+    let said = handed_at_head(&tree, &arm);
     nothing_done(&root, &said, 1, "hand-in: git commit failed in ");
     has(
         &said.stderr,
@@ -397,7 +412,7 @@ fn a_hand_in_commit_git_refuses_is_said_and_the_next_run_resumes() {
     );
     assert!(holds(&root, SCRATCH));
     stepping(|_| None);
-    let resumed = handed(&tree, "clone", &clear);
+    let resumed = handed_at_head(&tree, &clear);
     landed(&resumed);
     assert_eq!(done(&root).1, "rust/held.rs");
 }
@@ -419,7 +434,7 @@ fn an_apply_refused_puts_the_work_back_uncommitted() {
         l7r_held_git::run(&at.to_string_lossy(), &["add", "stray.txt"]);
         Some((said.code, said.err))
     });
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(&root, &said, 2, "hand-in: refused - nothing applied: ");
     has(&said.stderr, "the work is back in the tree uncommitted");
     assert!(!holds(&root, SCRATCH));
@@ -432,7 +447,7 @@ fn a_base_already_holding_the_work_hands_nothing_in() {
     let (_dir, root, tree) = pool("hand-in-empty");
     commit(&root, "the same", &[("rust/held.rs", "fn held() {}\n")]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(&root, &said, 2, "hand-in: nothing to hand in - the base ");
     has(&said.stderr, "make builder-tree-release T=T01 F=9001");
     assert!(!holds(&root, SCRATCH));
@@ -444,7 +459,7 @@ fn a_scratch_ref_this_tree_did_not_leave_is_refused() {
     let head = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", SCRATCH, &head]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(
         &root,
         &said,
@@ -454,93 +469,10 @@ fn a_scratch_ref_this_tree_did_not_leave_is_refused() {
     has(&said.stderr, "git update-ref -d refs/l7r/hand-in/9001-T01");
 }
 
-#[test]
-fn the_base_is_origin_main_after_a_fetch_where_the_knob_says_origin() {
-    lands_on_origin_main("hand-in-origin", "origin");
-}
-
-#[test]
-fn an_unset_knob_is_phase_two_s_base_origin_main() {
-    // with the knob `hand-in-base` unset a hand-in builds on origin/main, not on the clone's staged commit
-    lands_on_origin_main("hand-in-unset", "");
-}
-
-// A bare `origin` beside the clone, holding its HEAD as `main`.
-fn with_origin(dir: &Path, root: &Path) {
-    let origin = dir.join("origin.git");
-    git(
-        root,
-        &["clone", "-q", "--bare", ".", &origin.to_string_lossy()],
-    );
-    git(
-        root,
-        &["remote", "add", "origin", &origin.to_string_lossy()],
-    );
-}
-
-// A commit of `files` in the clone, landed on `origin/main`: its sha.
+// A commit of `files` in the clone: its sha.
 fn pushed(root: &Path, subject: &str, files: &[(&str, &str)]) -> String {
     commit(root, subject, files);
-    git(root, &["push", "-q", "origin", "HEAD:main"]);
     git(root, &["rev-parse", "HEAD"])
-}
-
-// A hand-in with the base `knob` over a clone one commit ahead of its `origin/main`: it lands on `origin/main`.
-fn lands_on_origin_main(tag: &str, knob: &str) {
-    let (dir, root, tree) = pool(tag);
-    with_origin(&dir, &root);
-    let main = pushed(&root, "pushed", &[("rust/pushed.rs", "fn pushed() {}\n")]);
-    commit(
-        &root,
-        "staged in the clone",
-        &[("rust/staged.rs", "fn staged() {}\n")],
-    );
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, knob, &clear);
-    landed(&said);
-    assert_eq!(done(&root), (main, "rust/held.rs".to_owned()));
-}
-
-#[test]
-fn a_fetch_that_fails_refuses_with_nothing_done() {
-    let (_dir, root, tree) = pool("hand-in-no-origin");
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "origin", &clear);
-    nothing_done(
-        &root,
-        &said,
-        2,
-        "hand-in: refused - nothing done: git fetch origin failed in ",
-    );
-    assert!(!holds(&root, SCRATCH));
-    assert_eq!(git(&tree, &["status", "--porcelain"]), "?? rust/held.rs");
-}
-
-#[test]
-fn a_git_step_that_fails_is_said_with_nothing_done() {
-    // `handed()`'s Err path: an origin that fetches but holds no main, so `git rev-parse origin/main` fails before the scratch commit
-    let (dir, root, tree) = pool("hand-in-no-main");
-    let origin = dir.join("origin.git");
-    git(
-        &root,
-        &["clone", "-q", "--bare", ".", &origin.to_string_lossy()],
-    );
-    git(&origin, &["update-ref", "refs/heads/trunk", "main"]);
-    git(&origin, &["update-ref", "-d", "refs/heads/main"]);
-    git(
-        &root,
-        &["remote", "add", "origin", &origin.to_string_lossy()],
-    );
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "origin", &clear);
-    nothing_done(
-        &root,
-        &said,
-        2,
-        "hand-in: git rev-parse origin/main failed in ",
-    );
-    assert!(!holds(&root, SCRATCH));
-    assert_eq!(git(&tree, &["status", "--porcelain"]), "?? rust/held.rs");
 }
 
 #[test]
@@ -551,7 +483,7 @@ fn a_git_step_that_fails_after_the_scratch_commit_puts_the_work_back_uncommitted
     stepping(refusing(&format!("update-ref {SCRATCH}"), "vetoed"));
     let old = git(&tree, &["rev-parse", "HEAD"]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(
         &root,
         &said,
@@ -563,28 +495,21 @@ fn a_git_step_that_fails_after_the_scratch_commit_puts_the_work_back_uncommitted
     assert_eq!(git(&tree, &["status", "--porcelain"]), "?? rust/held.rs");
     assert!(!files(&tree).exists());
     stepping(|_| None);
-    landed(&handed(&tree, "clone", &clear));
+    landed(&handed_at_head(&tree, &clear));
     assert_eq!(done(&root).1, "rust/held.rs");
 }
 
 #[test]
-fn the_knob_the_arguments_and_today_s_refusals_are_asked_first() {
+fn the_base_the_arguments_and_today_s_refusals_are_asked_first() {
     let (_dir, root, tree) = pool("hand-in-asked");
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    let knob = handed(&tree, "elsewhere", &clear);
-    nothing_done(
-        &root,
-        &knob,
-        2,
-        "the hand-in base (hand-in-base) is origin (origin/main after a fetch, phase 2, the default), clone",
-    );
-    // staged with no staging branch: refused where the base is found, naming the command that makes it
-    let staged = handed(&tree, "staged", &clear);
+    // no staging branch: refused where the base is found, naming the command that makes it
+    let staged = handed(&tree, &clear);
     nothing_done(
         &root,
         &staged,
         2,
-        "hand-in: refused - nothing done: hand-in-base is staged and refs/heads/staging does not exist - make tiers-init in the clone makes it",
+        "hand-in: refused - nothing done: refs/heads/staging does not exist - make tiers-init in the clone makes it",
     );
     // `cli`, which `land --hand-in` calls, checks its arguments as make builder-done checks them
     let usage = super::cli(&[], &tree, &crate::NoHold);
@@ -596,7 +521,7 @@ fn the_knob_the_arguments_and_today_s_refusals_are_asked_first() {
     );
     // the tree's own refusals (`Found::unready`): a guard file with no GUARD=
     put(&tree, "Makefile", "all:\n");
-    let guard = handed(&tree, "clone", &clear);
+    let guard = handed_at_head(&tree, &clear);
     nothing_done(
         &root,
         &guard,
@@ -622,10 +547,10 @@ fn a_resolution_added_with_its_markers_standing_is_refused() {
     let (_dir, root, tree) = pool("hand-in-markers");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "STOPPED");
     // added as git left it, the markers in
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     let why = "hand-in: refused - nothing committed: a conflict's markers stand in rust/lib.rs of ";
     nothing_done(&root, &said, 2, why);
     assert!(holds(&root, SCRATCH));
@@ -637,7 +562,7 @@ fn a_log_written_at_its_old_path_is_refused_with_its_new_one() {
     let (_dir, root, tree) = pool("hand-in-old-log");
     put(&tree, "docs/records/other.md", "a record\n");
     put(&tree, "docs/records/review-ledger/2026-11.md", "a row\n");
-    let said = handed(&tree, "clone", &clear);
+    let said = handed_at_head(&tree, &clear);
     nothing_done(&root, &said, 2, "holds a log at its old path");
     let moved = "docs/records/review-ledger/2026-11.md=.tooling/logs/review-ledger/2026-11.md";
     has(
@@ -652,7 +577,6 @@ fn a_log_written_at_its_old_path_is_refused_with_its_new_one() {
         &args,
         &tree,
         ("9001 T01: the work", "", moved),
-        &CLONE,
         &clear,
     ));
     assert_eq!(
@@ -670,7 +594,7 @@ fn the_records_a_clear_first_pass_writes_are_committed_with_the_work() {
         put(at.tree, ".tooling/logs/review-ledger/2026-11.md", "a row\n");
         Vec::new()
     };
-    landed(&handed(&tree, "clone", &records));
+    landed(&handed_at_head(&tree, &records));
     assert_eq!(
         done(&root).1,
         ".tooling/logs/review-ledger/2026-11.md\nrust/held.rs"

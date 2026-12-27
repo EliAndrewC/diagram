@@ -41,8 +41,6 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         }
         return Ok(false);
     };
-    // the switch record first: one that cannot be read ends the step before any line is written
-    let staged = snapshot::staged(l.common)?;
     let filed = file_ruled(l)?;
     let lane = log::read(l.common);
     let batches = log::batches(&lane);
@@ -69,9 +67,9 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         // not where a tree stands on the ref or holds its tasks at that moment; the next step asks again
         let _ = l7r_lane::task_refs::delete(l.common, name, sha);
     }
-    // under the staged setting, hand-ins made at `origin` that still wait are landed first, as batches of their own; once none is
+    // hand-ins made at `origin` that still wait are landed first, as batches of their own; once none is
     // left, the batch is `develop`'s snapshot ([`snapshot`])
-    let at_origin = snapshot::at_origin(staged, &hand_ins, &snapshot::bases(l.common));
+    let at_origin = snapshot::at_origin(&hand_ins, &snapshot::bases(l.common));
     // a change put off by a hold ([`held`]) is taken again only once origin/main moves or its recheck is due
     let off = held::put_off(l, &lane);
     let at_origin: Vec<HandIn> = at_origin
@@ -93,13 +91,8 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
     }
     let picked: Vec<HandIn> = chain.batch.into_iter().cloned().collect();
     let desc = Desc {
-        staged,
         filed,
         picked: !picked.is_empty(),
-        wait: chain
-            .wait
-            .map(|w| (w.change.commit.clone(), w.on.commit.clone())),
-        held: hand_ins.iter().any(|h| off.contains(&h.commit)),
     };
     let id = batch::next_id(&lane);
     // no log is held through the batch, which runs for minutes to hours: rows held here while a sweep's reading takes in an appended

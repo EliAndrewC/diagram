@@ -1,5 +1,5 @@
 // WORK WHOSE LINE `develop` LACKS IS PASSED OVER. A handout's tree starts at `develop`'s tip, but the
-// ranking reads a task's line where it is filed (`staging`, at `hand-in-base` `staged`). A task filed or written onto `staging`
+// ranking reads a task's line where it is filed (`staging`). A task filed or written onto `staging`
 // alone would be briefed into a tree that does not hold its line, so it is passed over ([`held_back`]) with its wait named
 // ([`wait`]) until the correctness tier promotes `staging` onto `develop` - unless its tree starts at `staging`'s tip
 // ([`super::super::staging_start`]), which holds its line. A lane repair is never held: its entry is the lane's own, and its brief

@@ -2,7 +2,7 @@
 
 use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
 
-use super::{file, with_a_foreign_draft, World, SPEC_MD, STAGED, STAGING};
+use super::{with_a_foreign_draft, World, SPEC_MD, STAGING, UNSET};
 
 // A new part of the reviewer notes goes in with the index line that links it, and so does a trial's paragraph in a file of its own;
 // another untracked page beside them, and a new feature's untracked request.md, are left. On 2026-12-24 a filing took the notes' index
@@ -52,7 +52,7 @@ fn a_filing_takes_a_new_kept_file_under_docs_with_the_page_that_links_it() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_setting_named_by_its_old_path_is_filed_once_its_folder_has_moved() {
-    let w = World::new("file-staged-settings-moved", STAGED);
+    let w = World::new("file-staged-settings-moved", UNSET);
     settings_moved(&w.root);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the folder moved"]);

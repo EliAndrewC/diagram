@@ -136,12 +136,7 @@ fn tag(
             } else {
                 "the scheduling policy's bugfix class ranks it before ordinary work"
             };
-            let staged = l7r_lane_facts::knobs::value(&root, l7r_lane_facts::knobs::HAND_IN_BASE).is_ok_and(|v| v == "staged");
-            let then = if staged {
-                "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\""
-            } else {
-                "commit it with your next filing"
-            };
+            let then = "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\"";
             Ok(Ok(format!("task-tag: {feature} {task} tagged {mark} in {shown}: {class}; nothing staged or committed - {then}\n{marked}")))
         }
     }

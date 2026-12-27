@@ -167,7 +167,7 @@ fn pool_run_open(clone: &Path, name: &str) -> bool {
 }
 
 // `make pool-run`'s reading of a listed name's box - open, ticked or absent, a repair's id open - and a feature whose directory the
-// clone's tree lacks found on `staging`, where the ranking reads its tasks at `hand-in-base` `staged`.
+// clone's tree lacks found on `staging`, where the ranking reads its tasks.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]
@@ -196,10 +196,6 @@ fn a_listed_name_s_box_is_read_open_ticked_or_absent_a_feature_staging_alone_hol
     git(&["commit", "-qm", "9002 filed onto staging"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
     std::fs::remove_dir_all(clone.join("specs/open/features/9002-new")).unwrap();
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}",
-    );
     assert_eq!(mark(&clone, "9002 T01"), Mark::Open);
     assert_eq!(mark(&clone, "9002 T02"), Mark::Ticked);
     assert!(run_mod::open(&clone, "9002 T01"));
@@ -242,7 +238,7 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     let lane = common.join("l7r-lane");
     std::fs::create_dir_all(&lane).unwrap();
     let held =
-        l7r_os::tool::flock_within(&lane.join(l7r_lane_facts::runner::RUNNER_LOCK), 1.0).unwrap();
+        l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::CHECK_LOCK), 1.0).unwrap();
     let held = held.unwrap();
     assert_eq!(asked(), (all.clone(), Vec::new()));
     // runner, the runner living: the two listed tasks and the run's repair passed over
@@ -276,7 +272,9 @@ fn the_run_list_s_picks_the_runner_takes_are_passed_over_while_it_lives() {
     drop(held);
     assert_eq!(asked(), (all.clone(), Vec::new()));
     // a supervisor restarting the runner (its lock held, the runner's free): the runner's picks passed over still
-    let sup = l7r_os::tool::flock_within(&lane.join("supervise-lane.lock"), 1.0).unwrap();
+    let sup =
+        l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::SUPERVISE_CHECK_LOCK), 1.0)
+            .unwrap();
     let sup = sup.unwrap();
     let (kept, passed) = asked();
     assert_eq!(
@@ -332,7 +330,7 @@ fn the_session_s_walk_passes_the_runner_s_picks_over_and_the_runner_s_walk_names
     let held = l7r_os::tool::flock_within(
         &common
             .join("l7r-lane")
-            .join(l7r_lane_facts::runner::RUNNER_LOCK),
+            .join(l7r_lane::lane_wake::CHECK_LOCK),
         1.0,
     )
     .unwrap()
@@ -375,7 +373,6 @@ fn a_refusal_with_no_run_list_gives_nothing_back_to_the_session() {
     };
     let set = |k: &str, to: &str| l7r_lane::tiers::set(&clone, k, to, by).unwrap();
     set(l7r_lane::tiers::RUN_DISPATCH, "runner");
-    set(l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
     // no runner of promotion's lives: the session's
     assert_eq!(asked(), (all.clone(), Vec::new()));
     let held = l7r_os::tool::flock_within(&lane.join(l7r_lane::lane_wake::CHECK_LOCK), 1.0);
@@ -476,7 +473,7 @@ fn a_repair_the_session_passes_to_the_runner_is_named_by_the_runner_s_walk_at_a_
     let held = l7r_os::tool::flock_within(
         &common
             .join("l7r-lane")
-            .join(l7r_lane_facts::runner::RUNNER_LOCK),
+            .join(l7r_lane::lane_wake::CHECK_LOCK),
         1.0,
     )
     .unwrap()
@@ -550,7 +547,7 @@ fn an_owed_repair_is_named_by_the_session_s_walk_at_a_full_count() {
 }
 
 // A listed task built and ticked inside another task's hand-in (`make builder-done ALSO=`) is never offered, whatever the tree's
-// own tasks.md still says: at `hand-in-base` `staged` its box is read as `staging` holds it - archived there - and its done ref
+// own tasks.md still says: its box is read as `staging` holds it - archived there - and its done ref
 // passes it over while it stands and after the carry deletes it; a listed task whose done ref stands, its box still open on
 // `staging`, is passed over too.
 // Asserts POOL_TREES_KEPT_BUSY.run_list.
@@ -576,10 +573,6 @@ fn a_listed_task_ticked_on_staging_or_kept_by_its_done_ref_is_never_offered() {
     // the tree's own copy, taken before that hand-in, still reads both open
     put(&t81, &open);
     std::fs::remove_file(clone.join("specs/open/features/461-landing-lane/tasks-done.md")).unwrap();
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}",
-    );
     run(&clone, "461 T81 461 T82 462 T533");
     let r = ranked(&clone, "");
     assert_eq!(names(&r.work), ["462 T533"]);
@@ -613,10 +606,6 @@ fn a_run_list_s_ticked_names_start_no_git_of_their_own() {
     git(&["add", "specs"]);
     git(&["commit", "-qm", "461's ticked boxes"]);
     git(&["update-ref", "refs/heads/staging", "HEAD"]);
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}",
-    );
     let starts = |list: &str| {
         run(&clone, list);
         let before = l7r_os::testkit::git::asked();

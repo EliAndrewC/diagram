@@ -22,14 +22,12 @@ use crate::reply;
 
 pub use in_flight::in_flight;
 
-// Feature `key`'s directory as the queue's commands find it: the clone's, open or closed; else, at `hand-in-base` `staged`, the one
+// Feature `key`'s directory as the queue's commands find it: the clone's, open or closed; else, the one
 // `staging` holds, named under the clone though the clone lacks it. Read from
 // the clone alone, a feature filed onto `staging` would be refused as having no directory until main held it.
 fn dir_of(p: &Pool, key: &str) -> Result<PathBuf, String> {
     let here = l7r_gate_task_base::feature_at(&p.clone, key);
-    if here.is_ok()
-        || l7r_lane_facts::knobs::hand_in_base(&p.common) != Ok(builder_pool::Base::Staged)
-    {
+    if here.is_ok() || !l7r_os::work_base::tiered(&p.common) {
         return here.map_err(|why| format!("{why} ({})", p.clone.display()));
     }
     let at = l7r_records::features::lookup::At::Rev(&p.clone, crate::builder_brief::STAGING);
@@ -297,15 +295,15 @@ pub(crate) fn dispatch(p: &Pool, feature: &str) -> String {
     picked + &s.rest
 }
 
-// The boxes a wait is checked against (`waits.rs`) for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own and,
-// at `hand-in-base` `staged`, `staging`'s after it, where the ranking reads them and the coordinator files. The coordinator's tree
+// The boxes a wait is checked against (`waits.rs`) for feature directory `dir`: its open tasks' text and its archived tasks', each the clone's own and
+// `staging`'s after it, where the ranking reads them and the coordinator files. The coordinator's tree
 // syncs from main alone, so from the clone's files a task filed by a hand-in could not be waited on until its batch reached main, though
 // `make builder-next` offers it.
 fn boxes(p: &Pool, dir: &Path) -> (String, String) {
     // the whole open tasks, here and on `staging`
     let mut open = l7r_records::features::tasks::open_text(dir).unwrap_or_default();
     let mut done = l7r_records::features::tasks::done_text(dir).unwrap_or_default();
-    if l7r_lane_facts::knobs::hand_in_base(&p.common) == Ok(builder_pool::Base::Staged) {
+    if l7r_os::work_base::tiered(&p.common) {
         let name = dir.file_name().unwrap_or_default().to_string_lossy();
         let spec =
             l7r_gate_task_base::feature_path_at(&p.clone, crate::builder_brief::STAGING, &name)

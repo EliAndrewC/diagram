@@ -15,7 +15,6 @@ use std::path::Path;
 use l7r_gate_comments::comment_form::only::work_base;
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
-use l7r_text::builder_pool::Base;
 
 use super::super::branches::{self, Swap, STAGING};
 use super::super::unfinished::{git, git_dir};
@@ -25,18 +24,9 @@ use super::{io, kept_work, must, said, scratch_ref, FILES};
 // The variable that asks it.
 pub(super) const VAR: &str = "WAITS";
 
-// `make builder-done T= F= WAITS="<tasks>"`: `args` the hand-in's (`<tasks> <feature>`), `base` the knob's reading, `model` the session's,
+// `make builder-done T= F= WAITS="<tasks>"`: `args` the hand-in's (`<tasks> <feature>`), `model` the session's,
 // which its commits name.
-pub(super) fn run(
-    args: &[String],
-    cwd: &Path,
-    (waits, model): (&str, &str),
-    base: &Result<Base, String>,
-) -> Reply {
-    let knob = match base {
-        Ok(b) => *b,
-        Err(why) => return said(format!("hand-in: refused - nothing done: {why}\n"), 2),
-    };
+pub(super) fn run(args: &[String], cwd: &Path, (waits, model): (&str, &str)) -> Reply {
     let word = |i: usize| args.get(i).map_or("", String::as_str);
     let subject = format!(
         "waits: {} {} on {}, its tree freed",
@@ -53,7 +43,7 @@ pub(super) fn run(
         Ok(f) => f,
         Err(refusal) => return refusal,
     };
-    match refusal(&f, knob) {
+    match refusal(&f) {
         Ok(None) => {
             waited(&f, waits).unwrap_or_else(|why| said(format!("builder-done: {why}\n"), 1))
         }
@@ -70,12 +60,9 @@ fn refused(why: &str) -> Reply {
 }
 
 // Why `f`'s tree cannot end so (step 1), if it cannot.
-fn refusal(f: &Found, knob: Base) -> Result<Option<String>, String> {
+fn refusal(f: &Found) -> Result<Option<String>, String> {
     if let Some(repair) = f.repair() {
         return Ok(Some(format!("this tree is lane repair {repair}'s, which no task's file is for - say in your report what it waits on")));
-    }
-    if knob != Base::Staged {
-        return Ok(Some(format!("WAITS writes the wait onto {STAGING}, and hand-in-base is {} - say in your report what the task waits on, for the session to write in its file's waits-on", staged::word(knob))));
     }
     let tree = f.tree();
     let dir = git_dir(tree)?;

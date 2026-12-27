@@ -72,13 +72,12 @@ fn an_open_performance_task_is_named_first_with_the_command_that_briefs_it() {
     assert_eq!(idle(&clone, 3), Verdict::Quiet);
 }
 
-// At `hand-in-base` `staged` the queue reads a feature's tasks.md and plan.md as `staging` holds them, as the brief does, or the two
-// would disagree on a filing not yet promoted: a task filed onto `staging` alone is offered, one only in the clone is not. At every
-// other setting it reads the clone's own files.
+// The queue reads a feature's tasks.md and plan.md as `staging` holds them, as the brief does, or the two
+// would disagree on a filing not yet promoted: a task filed onto `staging` alone is offered, one only in the clone is not. With no
+// `staging` it reads the clone's own files.
 // Asserts POOL_TREES_KEPT_BUSY.queue_file.
 #[test]
-fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_own_files_otherwise()
-{
+fn the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_own_files_without_it() {
     let tmp = TempDir::new("queue-staging");
     let clone = tmp.join("clone");
     std::fs::create_dir_all(&clone).unwrap();
@@ -95,9 +94,8 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     );
     git(&clone, &["add", "-A"]);
     git(&clone, &["commit", "-q", "-m", "filed"]);
-    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     l7r_os::testkit::tasks::put(&dir, "- [x] T1 promoted\n- [ ] T2 [bugfix] filed onto staging, not promoted\n- [ ] T3 [bugfix] only in the clone\n");
-    // no record: the clone's own file
+    // no `staging`: the clone's own file
     let none = std::collections::BTreeMap::new();
     assert!(policy::asked(&clone, "451", &["T3".to_owned()], &none).bugfix);
     // a ranking's held text is read before the file
@@ -108,11 +106,8 @@ fn at_staged_the_queue_reads_staging_s_tasks_as_the_brief_does_and_the_clone_s_o
     assert!(facts_in(&dir, &Reads::of(&clone, &common))
         .ticked
         .contains("T1"));
-    // staged: staging's, as the brief reads it
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
+    // staging's, as the brief reads it
+    git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     assert_eq!(
         facts::spec_text(&dir, "tasks.md"),
         "- [ ] T2 [bugfix] [touches: none] filed onto staging, not promoted\n"

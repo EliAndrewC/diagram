@@ -138,10 +138,8 @@ fn owed(bytes: &[u8]) -> Vec<(String, bool)> {
 // - One that `origin/main` contains by plain ancestry waits on nothing, though its done ref may still stand. One landed as a
 //   different commit (a cherry-pick by hand) still reads as waiting: finding it takes a git walk, too dear for a hook run at every
 //   Stop.
-// - Where the hand-in base is `clone`, the coordinator lands each hand-in by hand and none starts the runner, so a hand-in counts
-//   only while a runner lives or is being restarted: a wait over it could never wake. On a base that serves hand-ins
-//   ([`serves_hand_ins`]) it counts whether the runner lives or not: every hand-in starts the runner there, so one no runner serves
-//   is a start that failed, and the wait this rule keeps armed says that death once (`wake::unserved`).
+// - It counts whether the runner lives or not: every hand-in starts the runner, so one no runner serves is a start that failed,
+//   and the wait this rule keeps armed says that death once (`wake::unserved`).
 
 // A runner its supervisor restarts: each runner runs under a supervisor holding `supervise-<lane|check>.lock` in the lane's
 // directory (the `lane_base` crate's `supervised::lock_path`) for its whole life; after its child dies it waits `LANE_DEAD_GRACE_S`
@@ -167,13 +165,6 @@ pub fn check_restarting(common: &Path) -> bool {
     !lock_held(common, CHECK_LOCK) && lock_held(common, SUPERVISE_CHECK_LOCK)
 }
 
-// Whether the lane's runner lives or its supervisor is restarting it: the reading of a reader that asks whether a runner will
-// serve the lane's work.
-#[must_use]
-pub fn runner_or_restart(common: &Path) -> bool {
-    runner_lives(common) || lock_held(common, SUPERVISE_LOCK)
-}
-
 // The coordinator watchdog's lock, in the lane's directory (the `lane_watch` crate's `watchdog`): held by `flock` while a `make
 // watchdog` of the clone runs, so a second is refused and the pool-idle Stop reads it as a wake source.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
@@ -183,22 +174,11 @@ pub const WATCHDOG_LOCK: &str = "watchdog.lock";
 // The correctness tier's runner's lock, in the lane's directory (the `lane_base` crate's `check_lock::LOCK`).
 pub const CHECK_LOCK: &str = "check.lock";
 
-// Whether the lane serves hand-ins, asked in one place: whether `base`, the hand-in base as `l7r_lane_facts::knobs::hand_in_base` read it,
-// has every hand-in start the runner. `origin` and `staged` do; `clone` (the coordinator lands by hand) and a value the reader
-// refuses, whose hand-in starts nothing, do not. The Stop rule ([`holds`]), `make lane-wait` (the `lane_watch` crate's `wake.rs`)
-// and the hand-in's runner start (the `land` crate's `lane_door::land_or_hand_in`) all ask it, here because the guard reaches no
-// gate crate. The value is the clone's switch record's, never the environment's: the Stop hook and `make lane-wait` never see a
-// `HAND_IN_BASE=` given on `make builder-done`'s command line.
-#[must_use]
-pub fn serves_hand_ins(base: &Result<l7r_text::builder_pool::Base, String>) -> bool {
-    use l7r_text::builder_pool::Base;
-    matches!(base, Ok(Base::Origin | Base::Staged))
-}
-
 // What the lane under the git common directory `common` holds for its coordinator, said in a few words: its first open batch, else
-// its first waiting hand-in ([`holds_at`]); none where it holds neither. The base is the clone's record's
-// (`l7r_lane_facts::knobs::hand_in_base`), asked by [`serves_hand_ins`].
+// its first waiting hand-in; none where it holds neither. A hand-in whose runner never started may have left no log, so the hand-ins
+// are read all the same.
 #[must_use]
+// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
 pub fn holds(common: &Path) -> Option<String> {
     holds_in(&Reading::new(common.to_path_buf()))
 }
@@ -206,31 +186,12 @@ pub fn holds(common: &Path) -> Option<String> {
 // [`holds`] asked of the reading `r`, the Stop's one reading of the lane.
 #[must_use]
 pub fn holds_in(r: &Reading) -> Option<String> {
-    holds_at_in(
-        r,
-        serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(r.common())),
-    )
-}
-
-// [`holds`] on the base given, `origin` true where it serves hand-ins ([`serves_hand_ins`]). Where it does not, a lane with no log
-// holds nothing; where it does, a hand-in whose runner never started may have left no log, so the hand-ins are read all the same.
-#[must_use]
-// PROCESS: `COORDINATOR_KEPT_AWAKE.lane_wait_running`
-pub fn holds_at(common: &Path, origin: bool) -> Option<String> {
-    holds_at_in(&Reading::new(common.to_path_buf()), origin)
-}
-
-// [`holds_at`] asked of the reading `r`.
-fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
     let common = r.common();
     // under validation off a batch is parked, and a hand-in's work is done once it is on develop
     // PROCESS: VALIDATION_STOPS_APART.no_stall_said
     let off = crate::validation::off(common);
     if let Some(b) = r.batches().iter().find(|b| b.open()).filter(|_| !off) {
         return Some(format!("batch {} is open", b.id));
-    }
-    if !origin && (!r.lane_has_lines() || !runner_or_restart(common)) {
-        return None;
     }
     // A hand-in `origin/main` already holds by ancestry waits on nothing. It is asked of all the waiting ones at once, in the
     // reading, since one git run a hand-in would make a Stop take seconds. With validation off main does not move, so a hand-in
@@ -252,10 +213,10 @@ fn holds_at_in(r: &Reading, origin: bool) -> Option<String> {
 }
 
 // The hand-ins of `all` waiting on the lane ([`crate::lane_log::waiting_over`]), `origin/main` not asked, over the reading `r`'s
-// own batches and lines and the done refs read here: one assembly for [`holds_at`], the heartbeat's stall and the hold's rule
+// own batches and lines and the done refs read here: one assembly for [`holds_in`], the heartbeat's stall and the hold's rule
 // (`crate::lane_hold::standing_in`), through [`Reading::waiting`].
 fn waiting_over(r: &Reading, all: &[crate::lane_log::HandIn]) -> Vec<crate::lane_log::HandIn> {
-    // no hand-in ever: no git spawned, since every Stop on a base that serves hand-ins asks this
+    // no hand-in ever: no git spawned, since every Stop asks this
     if all.is_empty() {
         return Vec::new();
     }
@@ -272,7 +233,7 @@ pub mod reading;
 pub use reading::Reading;
 
 pub mod dispatcher;
-pub use dispatcher::{dispatcher_lives, in_promotion, promotion_dispatches};
+pub use dispatcher::{dispatcher_lives, promotion_dispatches};
 
 pub mod ancestry;
 

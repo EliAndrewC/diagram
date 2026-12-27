@@ -12,9 +12,7 @@
 //
 // - A batch left open by a dead runner ([`dead`]). A killed runner writes nothing, and one that stopped on an error writes a `stop`
 //   line that owes nothing. The fault must last [`DEAD_GRACE_S`] first, so that a runner still starting is not called dead.
-// - Hand-ins that no runner serves ([`unserved`]), asked only where a hand-in starts the runner
-//   (`l7r_lane::lane_wake::serves_hand_ins`): there, one still waiting past the grace means the runner died or never started. Where
-//   the coordinator lands hand-ins by hand, waiting ones are normal and wake no one.
+// - Hand-ins that no runner serves ([`unserved`]): one still waiting past the grace means the runner died or never started.
 // - A batch gone silent under a live runner ([`stalled`]), as when a test hangs. The check is here and not in the stall watchdog
 //   because that one reads a session's processes, not the lane's log.
 // - A batch that has waited too long for its fix-up ([`awaiting`]), and a supervisor that gave up on its runner ([`gave_up`]).
@@ -109,8 +107,8 @@ pub struct Wait<'a> {
     pub sleep: &'a dyn Fn(f64),
     // Whether a runner holds the lane's lock, or a supervisor is about to start one again.
     pub alive: &'a dyn Fn() -> bool,
-    // The hand-ins waiting ([`waiting_on`]); none where a hand-in does not start the runner, since waiting is then no fault.
-    pub waiting: Option<&'a dyn Fn() -> Vec<HandIn>>,
+    // The hand-ins waiting ([`waiting_on`]).
+    pub waiting: &'a dyn Fn() -> Vec<HandIn>,
     // What `make builder-next` would offer with no builder in flight, and how long a new offer must stand before it wakes the
     // session ([`offer`]); none in a test that does not ask it.
     pub offer: Option<offer::Offer<'a>>,
@@ -568,14 +566,6 @@ pub(crate) fn stopped(common: &Path) -> bool {
 // and a line it could not write is exit 1.
 #[must_use]
 pub fn wait_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>) -> Reply {
-    // the hand-in base is a recorded switch of the clone, so one given in the environment is refused rather than ignored
-    if let Some(why) = l7r_lane::tiers::env_refusal(env("HAND_IN_BASE").as_deref()) {
-        return Reply {
-            stdout: String::new(),
-            stderr: format!("lane: {why}\n"),
-            code: 2,
-        };
-    }
     let reads = Reads {
         pick: &offer::pick(common),
         unheld: &promotion::unheld_of(common),
@@ -653,7 +643,6 @@ pub fn live<R>(
     // a supervisor holds its own lock while it waits to restart a dead runner, so no death is said beside its restart
     let alive = || locks::held(common) || supervised::held(common, supervised::Which::Lane);
     let idle_lane = || drained::idle(common, reads.pick);
-    let origin = l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(common));
     let working = || quiet::alive(common, reads.builds);
     let searches = || quiet::searches(common);
     let unvalidated = || quiet::unvalidated(common);
@@ -670,7 +659,7 @@ pub fn live<R>(
         now: &real::now,
         sleep: &real::sleep,
         alive: &alive,
-        waiting: origin.then_some(reads.waiting),
+        waiting: reads.waiting,
         offer: Some(offer::Offer {
             pick: reads.pick,
             grace_s: offer_grace_s,

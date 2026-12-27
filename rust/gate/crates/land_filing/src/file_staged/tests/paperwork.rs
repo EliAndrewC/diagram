@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file_committed;
-use super::{file, holds_task, own, with_task, World, STAGED};
+use super::{file, holds_task, own, with_task, World, UNSET};
 
 // A worktree of the fixture's main checkout under `.worktrees/`, detached at `staging`'s tip, as `make paperwork-tree` makes it - the
 // paperwork mark written in its own git directory where `mark` is true.
@@ -36,7 +36,7 @@ pub(super) fn tree(w: &World, name: &str, mark: bool) -> PathBuf {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_paperwork_tree_files_its_commits_onto_staging() {
-    let w = World::new("file-staged-paperwork", STAGED);
+    let w = World::new("file-staged-paperwork", UNSET);
     let paper = tree(&w, "paperwork-spec-cycle-481", true);
     // a spec-cycle's commit in its own tree, filed by COMMITTED=1
     with_task(&paper, "T10");
@@ -55,7 +55,7 @@ fn a_paperwork_tree_files_its_commits_onto_staging() {
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn a_tree_under_worktrees_with_no_paperwork_mark_is_still_refused() {
-    let w = World::new("file-staged-paperwork-unmarked", STAGED);
+    let w = World::new("file-staged-paperwork-unmarked", UNSET);
     let other = tree(&w, "paperwork-by-hand", false);
     with_task(&other, "T10");
     let said = file(&other, "file it", &own("T10"), None);

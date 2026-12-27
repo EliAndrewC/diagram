@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::file;
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 const NOTES: &str = "docs/process/reviewer-notes.md";
 const LEDGER: &str = "docs/process/coverage.jsonl";
@@ -17,7 +17,7 @@ fn row(id: &str, source: &str) -> String {
 
 // A clone with a `staging` of its own.
 fn world(tag: &str) -> World {
-    let w = World::new(tag, STAGED);
+    let w = World::new(tag, UNSET);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     w
 }
@@ -250,7 +250,7 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
 #[test]
 fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
     const PART: &str = "docs/process/reviewer-notes/part-1.md";
-    let w = World::new("file-staged-notes-part", STAGED);
+    let w = World::new("file-staged-notes-part", UNSET);
     let note = |n: &str| {
         format!(
             "<!-- item: RN-{n} -->\n<!-- SOURCE: GM NOTES -->\n> words {n}\n<!-- END SOURCE -->\n"

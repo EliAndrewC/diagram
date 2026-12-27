@@ -103,13 +103,6 @@ fn made() -> TempDir {
     }
     let common = root.join(".git");
     let _ = l7r_gate_core::ci::layout_world::coordinator_tree(&root);
-    let by = l7r_lane::tiers::By {
-        why: "the flow test hands in onto staging",
-        who: "t",
-        utc: "2026-12-13T00:00:00Z",
-    };
-    let clone = l7r_lane_facts::knobs::clone_of(&common);
-    l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged", by).unwrap();
     let tree: PathBuf = dir.join("t01");
     git(
         &root,

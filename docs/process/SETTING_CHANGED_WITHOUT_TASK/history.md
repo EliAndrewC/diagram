@@ -179,3 +179,12 @@
   "2026-12-22: as much at a time as possible, and only the part that is the problem throttled (RN-237)".
 - **Rejected**: the sampler's steps taken out with it: what would be limited in their place is not measured.
 - **Reopens**: a shortage that no one action explains.
+
+## The one variable that was refused (2026-12-27, S1776)
+
+- **Weighed**: a further attempt after 461 T130, not enough because it was built for a setting that was still to change: the refusal of
+  `HAND_IN_BASE=` kept, or gone with its setting.
+- **Taken**: `read_from_the_record` with no variable refused: `hand-in-base` has one value left and no reader in the Rust code, so the
+  variable can move nothing.
+- **Rejected**: the refusal kept: it would send its reader to `make tiers SET=hand-in-base=`, which takes one value alone.
+- **Reopens**: a session that sets a variable for a setting and takes it for done.

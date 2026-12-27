@@ -111,7 +111,7 @@ pub(super) fn unlined(
         Some(held_in(clone, &d, &home, task))
     });
     if let Some(at) = here.filter(|_| staged) {
-        return format!("builder-brief: refused - {task} is in the clone's {at} but not on {STAGING}: at hand-in-base staged a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
+        return format!("builder-brief: refused - {task} is in the clone's {at} but not on {STAGING}: a task is briefed once it is filed - make file-staged MSG=\"<subject>\", then brief it again\n");
     }
     if let Some((tree, home, committed)) = own_line(cwd, clone, key, task).filter(|_| staged) {
         let first = if committed {

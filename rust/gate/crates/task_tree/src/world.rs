@@ -30,7 +30,6 @@ pub fn env(dir: &Path) -> Env {
         lane_tree: String::new(),
         apply: Vec::new(),
         // these worlds have no origin; a test that needs one as the base sets it
-        origin: false,
         staged: false,
         land: Vec::new(),
         beside: Vec::new(),
@@ -201,7 +200,6 @@ pub fn apply(dir: &Path) -> Vec<String> {
 #[must_use]
 pub fn staged(dir: &Path) -> Env {
     Env {
-        origin: true,
         staged: true,
         land: doors(dir),
         apply: apply(dir),

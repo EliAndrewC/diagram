@@ -12,17 +12,10 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::tempdir::Held;
 
-// The develop branch layout (`testkit::new_layout`, the registry naming the coordinator's tree) with `hand-in-base` at `base` in
-// the coordinator's switch record. Answers the checkout and the coordinator's tree.
-fn coordinator(tag: &str, base: &str) -> (Held<PathBuf>, String) {
+// The develop branch layout (`testkit::new_layout`, the registry naming the coordinator's tree): the checkout and that tree.
+fn coordinator(tag: &str) -> (Held<PathBuf>, String) {
     let checkout = l7r_os::testkit::new_layout(tag, true);
     let root = checkout.join(".worktrees/coordinator");
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
-    std::fs::write(
-        root.join("docs/settings/switches.json"),
-        format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"),
-    )
-    .unwrap();
     (checkout, root.to_string_lossy().into_owned())
 }
 
@@ -40,8 +33,8 @@ fn refused(got: &[Answer], words: &str) -> bool {
 }
 
 #[test]
-fn at_staged_every_route_to_main_is_refused_naming_make_file_staged() {
-    let (_d, root) = coordinator("main-push-staged", "staged");
+fn every_route_to_main_is_refused_naming_make_file_staged() {
+    let (_d, root) = coordinator("main-push-staged");
     for (cmd, cwd) in [
         ("git push origin HEAD:main", root.as_str()),
         ("git push origin main", root.as_str()),
@@ -71,8 +64,10 @@ fn at_staged_every_route_to_main_is_refused_naming_make_file_staged() {
 }
 
 #[test]
-fn at_origin_on_the_escape_and_off_main_everything_passes() {
-    let (_d, root) = coordinator("main-push-origin", "origin");
+fn off_the_layout_on_the_escape_and_off_main_everything_passes() {
+    let plain = l7r_os::tempdir::TempDir::new("main-push-plain");
+    std::fs::create_dir_all(plain.join(".git")).unwrap();
+    let root = plain.to_string_lossy().into_owned();
     for cmd in [
         "git push origin HEAD:main",
         "scripts/sync-with-main.sh done",
@@ -80,7 +75,7 @@ fn at_origin_on_the_escape_and_off_main_everything_passes() {
     ] {
         assert!(run(cmd, &root).is_empty(), "{cmd}");
     }
-    let (_d, root) = coordinator("main-push-pass", "staged");
+    let (_d, root) = coordinator("main-push-pass");
     for (cmd, cwd) in [
         // not main, or no push
         ("git push origin staging:refs/heads/backup/x", root.as_str()),
@@ -108,11 +103,11 @@ fn at_origin_on_the_escape_and_off_main_everything_passes() {
     assert!(Path::new(&root).is_dir());
 }
 
-// `/diagram/.git` the common directory, every tree a git worktree under `.worktrees/` (its `.git` a file), the switch record the
-// coordinator's - a push to main from any tree, or from the main checkout, reads the coordinator's `hand-in-base`.
+// `/diagram/.git` the common directory, every tree a git worktree under `.worktrees/` (its `.git` a file), a push to
+// main from any of them, or from the main checkout, judged by the one registry.
 #[test]
-fn every_tree_reads_the_coordinators_record() {
-    let (d, c) = coordinator("main-push-layout", "staged");
+fn a_push_from_any_tree_of_the_layout_is_refused() {
+    let (d, c) = coordinator("main-push-layout");
     let (b, m) = (
         d.join(".worktrees/b1").to_string_lossy().into_owned(),
         d.to_string_lossy().into_owned(),

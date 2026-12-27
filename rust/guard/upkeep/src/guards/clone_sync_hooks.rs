@@ -188,9 +188,9 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
 // One line of context for a dirty clone's test run behind main, or None.
 fn behind_main(cx: &Ctx, clone: &Path) -> Option<String> {
     let cmd = cx.tool_input("command");
-    // under the staged tiers the coordinator's tree takes no main at its sync, so it is told nothing of main
+    // in the layout the coordinator's tree takes no main at its sync, so it is told nothing of main
     if cx.event.tool() != "Bash"
-        || staged(cx)
+        || layout(cx).is_some()
         || cmd.is_empty()
         || !targets(cmd)
             .iter()
@@ -349,14 +349,11 @@ Work in {work}. `make layout-restore STEP=cutover` unparks it.",
 // PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
 const SYNC_BOUND_S: u64 = 25;
 
-// A clean clone behind its base: refused where the mirror carries a stray commit, told where a make runs, fast-forwarded where it
-// can be, and refused where it cannot. The base is [`stale`]'s: main's HEAD, and for the registry's coordinator tree `develop`'s tip as
-// well, once it holds main - under the staged tiers `develop`'s tip alone ([`staged`]).
+// A clean clone behind its base ([`stale`]'s): refused where the mirror carries a stray commit, told where a make runs,
+// fast-forwarded where it can be, and refused where it cannot.
 //
-// `develop` there because in the develop branch layout the coordinator's tree tracks it: the tools are built from it and builders
-// start on it, so a tree holding main but not `develop`'s tip edits a stale `tasks.md`, while main alone is almost never ahead of the
-// tree. Its sync-in takes `develop`, so the rule asks nothing the sync could not mend. A clone's sync-in takes main alone, and so a
-// clone is judged by main alone.
+// The base is `develop` for the coordinator's tree because the tools are built from it and builders start on it, so a tree without its
+// tip edits a stale `tasks.md`. A clone's sync-in takes main alone, and so a clone is judged by main alone.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
 fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<Answer> {
     let Some((b, tip)) = base else {
@@ -421,21 +418,21 @@ stale, re-read the file and retry."
     ))]
 }
 
-// The base `clone` is behind and its tip ([`behind`]'s), or None where it holds them all, or where the first tip it is
-// judged by does not exist (main's HEAD; under the staged tiers, `develop`'s).
+// The base `clone` is behind and its tip ([`behind`]'s), or None where it holds it, or where that tip does not exist: `develop`'s for
+// the registry's coordinator tree, main's for a session clone.
 //
-// One `rev-list` of the tips not in HEAD comes first, because a tree almost always holds them all; only a tree missing one is asked
-// which, a git call or more a tip. `--ignore-missing` is for the registry's tree alone, which shares main's objects, so that a
-// `develop` not made yet is passed over; a clone's own store may lack main's commit, and that must read as behind.
+// The coordinator's sync-in takes `develop` and never GitHub main (`scripts/sync-with-main.sh`, `staged_coordinator`): there the tree
+// files onto `staging`, and promotion's integrate step is what brings main in. Main merged straight into the tree
+// would hit conflicts that the integrate step's repair already resolves, for a second person to resolve by hand. A tree refused for a
+// main its sync never takes would be refused at every edit, so the guard and the sync must answer this question alike.
+// PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
 fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String)> {
     // `--verify -q`: on a branch with no commit a bare `rev-parse HEAD` prints `HEAD` itself, and the check below would never fire
-    let develop = "refs/heads/develop";
-    // under the staged tiers the coordinator's sync-in takes `develop` alone, so the tree is judged against `develop` alone: one
-    // refused for lacking main's own commits could not be mended by its sync
-    if registry && staged(cx) {
+    let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();
+    if registry {
+        let develop = "refs/heads/develop";
         let tip = git(&cx.main, &["rev-parse", "--verify", "-q", develop]).out;
-        let holds = git(clone, &["merge-base", "--is-ancestor", &tip, "HEAD"]).ok();
-        return (!tip.is_empty() && !holds).then_some(("develop", tip));
+        return (!tip.is_empty() && !holds(&tip)).then_some(("develop", tip));
     }
     // a detached main checkout still stands at `develop`, where the staged tiers put it: main is then what GitHub's was last read as,
     // and the tree's sync-in puts the checkout back on its branch
@@ -445,41 +442,8 @@ fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String
     let detached = !at.is_empty() && !at.starts_with("ref:");
     let main = ["HEAD", "origin/main"][usize::from(detached)];
     let head = git(&cx.main, &["rev-parse", "--verify", "-q", main]).out;
-    if head.is_empty() {
-        return None;
-    }
-    let mut walk = vec!["rev-list", "-n1"];
-    if registry {
-        walk.extend(["--ignore-missing", develop]);
-    }
-    walk.extend([head.as_str(), "--not", "HEAD"]);
-    let missing = git(clone, &walk);
-    if missing.ok() && missing.out.is_empty() {
-        return None;
-    }
-    let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();
-    if !holds(&head) {
-        return Some(("main", head));
-    }
-    registry
-        .then(|| git(&cx.main, &["rev-parse", "--verify", "-q", develop]).out)
-        .filter(|d| !d.is_empty() && !holds(d))
-        .map(|d| ("develop", d))
-}
-
-// Whether the layout's coordinator tree is at the staged tiers (`hand-in-base` `staged`), where its sync-in takes `develop` and never
-// GitHub main (`scripts/sync-with-main.sh`, `staged_coordinator`).
-//
-// There the tree files onto `staging`, and promotion's integrate step is what brings main in. Main merged straight into the tree
-// would give it commits `staging` does not hold, and `make file-staged` and the lane's handouts then stop. A tree judged against a
-// main its sync never takes would be refused at every edit, so the guard and the sync must answer this question alike.
-// PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
-fn staged(cx: &Ctx) -> bool {
-    Layout::of(&cx.main).is_some_and(|l| {
-        l.shape() == Shape::Layout
-            && l7r_lane_facts::knobs::hand_in_base(l.common())
-                == Ok(l7r_text::builder_pool::Base::Staged)
-    })
+    // a clone's own store may lack main's commit, which reads as behind
+    (!head.is_empty() && !holds(&head)).then_some(("main", head))
 }
 
 // The session's tree. In the develop branch layout it is the registry's coordinator tree, and only for the coordinator's session

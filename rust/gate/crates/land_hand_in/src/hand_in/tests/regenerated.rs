@@ -5,7 +5,7 @@
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::{none as clear, Asked};
-use super::{commit, handed, handed_out, landed, nothing_done, pool};
+use super::{commit, handed_at_head, handed_out, landed, nothing_done, pool};
 
 const REFS: &str = "docs/process/FLOW_RULE/refs.json";
 
@@ -32,12 +32,12 @@ fn a_refs_json_the_hand_in_regenerated_to_the_base_s_text_is_held_on_its_resume(
     put(&tree, "docs/named.md", "under FLOW_RULE, again\n");
     put(&tree, REFS, &base.replace("named.md", "stale.md"));
     let owed = |_: &Asked| vec!["owed".to_owned()];
-    let said = handed(&tree, "clone", &owed);
+    let said = handed_at_head(&tree, &owed);
     nothing_done(&root, &said, 2, "hand-in: refused by the first pass");
     // the hand-in wrote it back to the base's text before its first pass
     assert_eq!(std::fs::read_to_string(tree.join(REFS)).unwrap(), base);
     // the resume ends verified and commits the work, its refs.json the base's
-    let again = handed(&tree, "clone", &clear);
+    let again = handed_at_head(&tree, &clear);
     landed(&again);
     let names = git(
         &root,

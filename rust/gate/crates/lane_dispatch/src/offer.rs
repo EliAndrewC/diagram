@@ -263,8 +263,7 @@ fn walked(
     let mut owed = None;
     let back = runner.unwrap_or(&|_| false);
     // A pick the brief refuses as built already is passed over, as `make builder-next` passes it (`offered.rs`).
-    let staged =
-        l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged);
+    let staged = l7r_os::work_base::tiered(common);
     let mut specs = std::collections::BTreeMap::new();
     let run = runner.and_then(|_| l7r_lane::pool_hold::run::dispatching(common));
     let left = |p: &handout::Pick| {

@@ -708,14 +708,8 @@ fn ranked_already(task: &str) -> String {
 }
 
 // What is said of `task`, tagged in the file `shown`.
-fn ranked(clone: &Path, task: &str, shown: &str) -> String {
-    let staged = l7r_lane_facts::knobs::value(clone, l7r_lane_facts::knobs::HAND_IN_BASE)
-        .is_ok_and(|v| v == "staged");
-    let then = if staged {
-        "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\""
-    } else {
-        "commit it with your next filing"
-    };
+fn ranked(task: &str, shown: &str) -> String {
+    let then = "file it onto staging so the queue reads it: make file-staged MSG=\"<subject>\"";
     format!("{task} tagged [bugfix] in {shown}: the scheduling policy's bugfix class ranks it before ordinary work; {then}")
 }
 
@@ -734,7 +728,7 @@ fn rank_file(clone: &Path, path: &Path, task: &str) -> Result<String, String> {
         return Ok(ranked_already(task));
     }
     task_view::set_field(path, "bugfix", "yes").map_err(unread)?;
-    Ok(ranked(clone, task, &shown.to_string()))
+    Ok(ranked(task, &shown.to_string()))
 }
 
 // The replay: the main session's final messages of `day` in the transcript `path` (each assistant record that ends a turn), with

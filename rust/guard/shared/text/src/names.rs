@@ -17,7 +17,7 @@ pub const LANE_DIR: &str = "l7r-lane";
 pub const LANE_LOG: &str = "lane.jsonl";
 // The tag of a measurement's task, which `builder_brief::measurement` reads as it does `[measure]`.
 pub const MEASUREMENT_TAG: &str = "[measurement]";
-// The branch that a hand-in lands on where the knob `hand-in-base` is `staged`. The correctness tier promotes it to `develop`.
+// The branch that a hand-in lands on. The correctness tier promotes it to `develop`.
 pub const STAGING: &str = "refs/heads/staging";
 
 // Whether `exe`, a command line's first word or a process's `comm`, names a program of the gate: `l7r-gate`, or an area's own

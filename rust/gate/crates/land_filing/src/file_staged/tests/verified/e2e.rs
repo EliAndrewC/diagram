@@ -6,14 +6,14 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::super::branches::STAGING;
 use super::super::super::file_committed;
-use super::super::{World, STAGED};
+use super::super::{World, UNSET};
 use super::LEDGER;
 
 // A clone whose own commits `staging` lacks (a new feature's draft, held back where filed, and a filing), `staging` moved past
 // its base by a hand-in so the filing replays, and a post-commit hook running `hook` once the replay commits the clone's filing -
 // the second writer, in the scratch tree the replay runs in.
 fn raced(tag: &str, hook: &str) -> (World, String, String) {
-    let w = World::on_git(tag, STAGED);
+    let w = World::on_git(tag, UNSET);
     put(&w.root, LEDGER, "# Ledger\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the ledger"]);

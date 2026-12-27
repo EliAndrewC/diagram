@@ -80,7 +80,7 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         Some("task-time") => task_time::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
         // two windows of `task-time` side by side
         Some("compare") => task_time::compare::cli(rest, &home().join(".claude/projects"), tool_yield::now()),
-        // the counts of the lane's tiers under both settings of the `hand-in-base` knob
+        // the counts of the lane's tiers before and since hand-ins went onto `staging` (feature 461)
         Some("tier-counts") => tier_counts::cli(rest, root, &home().join(".claude/projects"), tool_yield::now()),
         // the coordinating session's state, written down so that it outlives a compaction's summary
         Some("handover") => handover::cli(rest, now_secs()),

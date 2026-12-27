@@ -233,17 +233,17 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
 #[test]
 fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let dir = held_repo("tiers-kept");
-    let knob = "{\"state\":\"clone\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
+    let knob = "{\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
     put(
         &dir,
         "docs/settings/switches.json",
-        &format!("{{\"hand-in-base\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
+        &format!("{{\"review-tier\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
     );
     sets(&dir, "research", "deferred");
     let text = std::fs::read_to_string(dir.join("docs/settings/switches.json")).unwrap();
     let now: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(
-        now["hand-in-base"],
+        now["review-tier"],
         serde_json::from_str::<serde_json::Value>(knob).unwrap()
     );
     assert_eq!(now["research"]["state"], "deferred");
@@ -263,12 +263,12 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     }
     let shown = ask(&dir, &["show"]).stdout;
     assert!(shown.contains("\ntiers (the coordinator's tree's docs/settings/switches.json;"));
-    assert!(shown.contains("  hand-in-base       clone                  since t by E: w\n"));
+    assert!(shown.contains("  review-tier        builder                since t by E: w\n"));
     // outside a repository the directory's own file is read; a malformed file is replaced whole
     let bare = scratch("tiers-kept-bare");
     assert!(ask(&bare, &["show"])
         .stdout
-        .contains("  hand-in-base       origin                 (default)\n"));
+        .contains("  review-tier        develop-to-main        (default)\n"));
     put(&dir, "docs/settings/switches.json", "{");
     sets(&dir, "claims", "report");
     assert!(
@@ -324,6 +324,29 @@ fn a_worktree_reads_the_idle_timer_s_mark_from_the_common_directory() {
     }
 }
 
+// The shell launchers read the row `hand-in-base` of the record until S2147, though no Rust code does. Over this repository's own list
+// of settings a throw keeps it: a list without it would have the next throw delete the row, and the launchers leave develop's tools.
+#[test]
+fn a_throw_keeps_the_row_the_shell_launchers_still_read() {
+    let dir = held_repo("launchers-row");
+    let list = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/../../../../.settings/knobs.json"
+    );
+    put(
+        &dir,
+        "docs/settings/knobs.json",
+        &std::fs::read_to_string(list).unwrap(),
+    );
+    let row =
+        "{\"hand-in-base\": {\"state\":\"staged\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
+    put(&dir, "docs/settings/switches.json", row);
+    sets(&dir, "research", "deferred");
+    let text = std::fs::read_to_string(dir.join("docs/settings/switches.json")).unwrap();
+    let now: serde_json::Value = serde_json::from_str(&text).unwrap();
+    assert_eq!(now["hand-in-base"]["state"], "staged");
+}
+
 // `make switches` shows the tiers' knobs from the switch record's home that the layout resolver names: the coordinator's tree,
 // whichever tree asks.
 #[test]
@@ -331,11 +354,11 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let dir = scratch("tiers-layout");
     let (_checkout, coordinator, b1) = develop_layout(&dir);
     let knob =
-        "{\"hand-in-base\": {\"state\":\"staged\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
+        "{\"review-tier\": {\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
     put(&coordinator, "docs/settings/switches.json", knob);
     for tree in [&coordinator, &b1] {
         let shown = ask(tree, &["show"]).stdout;
-        assert!(shown.contains("  hand-in-base       staged "), "{tree:?}");
+        assert!(shown.contains("  review-tier        builder "), "{tree:?}");
     }
 }
 

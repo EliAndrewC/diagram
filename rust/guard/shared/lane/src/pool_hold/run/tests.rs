@@ -360,7 +360,7 @@ fn a_session_s_tooling_or_bug_filing_joins_the_run_s_end() {
 fn with_no_run_list_a_stand_in_takes_every_pick_where_a_runner_dispatches() {
     use crate::lane_wake::promotion_dispatches;
     use crate::{tiers::set as tier, tiers::By, tiers::RUN_DISPATCH};
-    use l7r_lane_facts::{knobs::clone_of, knobs::HAND_IN_BASE};
+    use l7r_lane_facts::knobs::clone_of;
     let (_d, common) = common("stand-in");
     let by = By {
         why: "511 T23",
@@ -373,13 +373,10 @@ fn with_no_run_list_a_stand_in_takes_every_pick_where_a_runner_dispatches() {
     let r = dispatching(&common).unwrap();
     assert!(r.stands_in() && r.takes("477 T1") && r.place("477 T1").is_none());
     assert_eq!(read(&common), None);
-    // the base says which runner, not whether
-    assert!(!promotion_dispatches(&common));
-    tier(&clone, HAND_IN_BASE, "staged", by).unwrap();
     assert!(promotion_dispatches(&common) && dispatching(&common).is_some());
     tier(&clone, RUN_DISPATCH, "session", by).unwrap();
     assert!(!promotion_dispatches(&common) && dispatching(&common).is_none());
-    // a list that stands is the run, at any base and knob
+    // a list that stands is the run, at any knob
     let listed = [("477 T2".to_owned(), None)];
     set(&common, &listed, ("the GM's go", "u"), (false, 2, 10)).unwrap();
     let r = dispatching(&common).unwrap();

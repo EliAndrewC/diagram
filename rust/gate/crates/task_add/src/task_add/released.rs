@@ -4,24 +4,20 @@
 //
 // So `make task-add` in a pool tree that no task holds commits the task's file there, and no other path, and files
 // that commit onto `staging` as `make file-staged` does, through the land crate's `land --file-onto-staging`. That is run as a
-// program, since the land crate builds on this one. At a `hand-in-base` other than `staged` no branch would carry the commit, so the
-// filing is refused before anything is written. A held tree's filing is left to its hand-in.
+// program, since the land crate builds on this one. A held tree's filing is left to its hand-in.
 
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::program::{answering_in, LAND};
-use l7r_text::builder_pool::{self, Base};
-use l7r_text::layout::Layout;
+use l7r_text::builder_pool;
 
 use crate::tick::Env;
-use crate::{git, reply, Reply};
+use crate::{git, Reply};
 
-// A pool tree whose filing no hand-in will carry: its repository's git common directory, and the holder where it is held with no
-// builder briefed in it.
+// A pool tree whose filing no hand-in will carry, and the holder where it is held with no builder briefed in it.
 pub(super) struct Released {
-    common: PathBuf,
     unbriefed: Option<String>,
 }
 
@@ -36,46 +32,12 @@ pub(super) fn of(root: &Path) -> Option<Released> {
         .into_iter()
         .find(|t| canon(&t.tree) == here)?;
     if t.free() {
-        return Some(Released {
-            common,
-            unbriefed: None,
-        });
+        return Some(Released { unbriefed: None });
     }
     let p = crate::builder_tree::pool(root).ok()?;
     let holder = t.holder();
     l7r_gate_task_tree::dones::unbriefed(&p, &t.tree, &holder).then_some(Released {
-        common,
         unbriefed: Some(holder),
-    })
-}
-
-// How the tree `root` is named in what the filing says: released by its hand-in, or held unbriefed by its holder.
-fn named(r: &Released, root: &Path) -> String {
-    match &r.unbriefed {
-        None => format!(
-            "{} is a pool tree no task holds (its hand-in done)",
-            root.display()
-        ),
-        Some(h) => format!(
-            "{} is held by {h} with no builder briefed in it, so no hand-in carries it (500 T16)",
-            root.display()
-        ),
-    }
-}
-
-// The refusal, before anything is written, where no branch would carry the filing.
-pub(super) fn refusal(r: &Released, root: &Path, number: &str) -> Option<Reply> {
-    let base = l7r_lane_facts::knobs::hand_in_base(&r.common);
-    (base != Ok(Base::Staged)).then(|| {
-        reply(
-            String::new(),
-            format!(
-                "task-add: refused - nothing written: {}, and hand-in-base is not staged, so nothing would carry a filing made here (464 T147). File it before make builder-done, or from the coordinator's tree: make task-add F={number} TITLE=\"...\" in {}\n",
-                named(r, root),
-                Layout::from_common(&r.common).coordinator().display()
-            ),
-            2,
-        )
     })
 }
 

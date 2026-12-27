@@ -9,10 +9,8 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::Value;
 
 use super::super::lane_started;
-use super::{
-    at_hand_in, commit, handed, handed_in, landed, nothing_done, pool, pushed, with_origin, Asked,
-};
-use super::{clear, tool};
+use super::clear;
+use super::{at_hand_in, commit, handed_at_head, landed, nothing_done, pool, pushed, Asked};
 
 // Every Phase line in the clone's event logs, in the order written.
 fn lines(root: &Path) -> Vec<Value> {
@@ -77,23 +75,23 @@ pub(super) fn named(list: &[(&str, i64)]) -> Vec<(String, i64)> {
 
 #[test]
 fn a_hand_in_writes_a_phase_line_for_each_step_and_none_a_reader_counts_as_a_landing() {
-    let (dir, root, tree) = pool("hand-in-phases");
-    with_origin(&dir, &root);
+    let (_dir, root, tree) = pool("hand-in-phases");
     pushed(&root, "main's", &[("rust/main.rs", "fn main_s() {}\n")]);
     put(&tree, "rust/held.rs", "fn held() {}\n");
-    landed(&handed(&tree, "origin", &clear));
+    landed(&handed_at_head(&tree, &clear));
     assert_eq!(
         steps(&root),
         named(&[
             ("found", 0),
             ("ready", 0),
-            ("fetch", 0),
+            ("base", 0),
             ("apply", 0),
             ("settle", 0),
             ("write", 0),
             ("first-pass", 0),
             ("tick", 0),
             ("commit", 0),
+            ("swap", 0),
             ("keep", 0),
             ("end", 0)
         ])
@@ -129,13 +127,14 @@ fn a_refused_first_pass_and_a_conflict_are_said_by_their_steps_codes() {
     let (_dir, root, tree) = pool("hand-in-phases-red");
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let owed = |_: &Asked| vec!["the plan review is owed".to_owned()];
-    nothing_done(&root, &handed(&tree, "clone", &owed), 2, "first pass");
-    // the clone's base: no fetch; the pass refused, so no commit and no keep
+    nothing_done(&root, &handed_at_head(&tree, &owed), 2, "first pass");
+    // the pass refused, so no commit and no keep
     assert_eq!(
         steps(&root),
         named(&[
             ("found", 0),
             ("ready", 0),
+            ("base", 0),
             ("apply", 0),
             ("settle", 0),
             ("write", 0),
@@ -146,12 +145,13 @@ fn a_refused_first_pass_and_a_conflict_are_said_by_their_steps_codes() {
     let (_dir, root, tree) = pool("hand-in-phases-conflict");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "STOPPED");
     assert_eq!(
         steps(&root),
         named(&[
             ("found", 0),
             ("ready", 0),
+            ("base", 0),
             ("apply", 1),
             ("settle", 2),
             ("end", 2)
@@ -165,12 +165,12 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
     let (_dir, root, tree) = pool("hand-in-phases-resume");
     commit(&root, "the clone's", &[("rust/lib.rs", "fn clone() {}\n")]);
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
-    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "STOPPED");
     let first = steps(&root).len();
-    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "STOPPED");
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
-    landed(&handed(&tree, "clone", &clear));
+    landed(&handed_at_head(&tree, &clear));
     assert_eq!(
         steps(&root)[first..],
         named(&[
@@ -182,11 +182,13 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
             ("found", 0),
             ("ready", 0),
             ("resume", 0),
+            ("base", 0),
             ("settle", 0),
             ("write", 0),
             ("first-pass", 0),
             ("tick", 0),
             ("commit", 0),
+            ("swap", 0),
             ("keep", 0),
             ("end", 0)
         ])
@@ -196,7 +198,7 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
     git(&tree, &["update-ref", "refs/l7r/hand-in/9001-T01", "HEAD"]);
     nothing_done(
         &root,
-        &handed(&tree, "clone", &clear),
+        &handed_at_head(&tree, &clear),
         2,
         "this tree did not leave it",
     );
@@ -206,52 +208,11 @@ fn a_resume_and_the_refusals_before_any_apply_are_said_by_their_own_lines() {
     );
     // the refusals asked before any base: the `ready` line's code is 2
     let (_dir, root, tree) = pool("hand-in-phases-unready");
-    nothing_done(&root, &handed(&tree, "clone", &clear), 2, "nothing");
+    nothing_done(&root, &handed_at_head(&tree, &clear), 2, "nothing");
     assert_eq!(
         steps(&root),
         named(&[("found", 0), ("ready", 2), ("end", 2)])
     );
-}
-
-#[test]
-fn each_check_of_a_hand_in_s_first_pass_writes_its_line_by_name_and_a_refusing_gate_its_code() {
-    let (fx, tree) = at_hand_in("hand-in-phases-pass");
-    let base = l7r_gate_core::ci::fixtures::git(&fx.root, &["rev-parse", "HEAD"]);
-    let line = format!("{} {base}", tool("gates/plan-gate.sh"));
-    fx.answer(&line, "rc", "1");
-    fx.answer(&line, "out", "T1's plan review is owed\n");
-    let said = handed_in(&fx, &tree);
-    assert_eq!(said.code, 2, "{}", said.stderr);
-    let got: Vec<(String, i64)> = steps(&fx.root)
-        .into_iter()
-        .filter(|(s, _)| s.starts_with("pass:") || s == "first-pass")
-        .collect();
-    assert_eq!(
-        got,
-        named(&[
-            ("pass:history", 0),
-            ("pass:task-rows", 0),
-            ("pass:records:rows", 0),
-            ("pass:records:carries", 0),
-            ("pass:records:known", 0),
-            ("pass:records", 0),
-            ("pass:ledger", 0),
-            ("pass:others", 0),
-            ("pass:claims-gate.sh", 0),
-            ("pass:review-gate.sh", 0),
-            ("pass:plan-gate.sh", 1),
-            ("pass:entry-gate.sh", 0),
-            ("pass:push-checks", 0),
-            ("first-pass", 1)
-        ])
-    );
-    // filed with the hand-in's task under its feature's spec directory, as the hand-in's own steps are
-    let all = lines(&fx.root);
-    let pass = all.iter().find(|l| l["step"] == "pass:history").unwrap();
-    let got = (pass["task"].as_str(), pass["feature"].as_str());
-    assert_eq!(got, (Some("T1"), Some("449-x")));
-    let found = all.iter().find(|l| l["step"] == "found").unwrap();
-    assert_eq!(found["feature"].as_str(), Some("449-x"));
 }
 
 // A landing's own first pass files its checks under `land`, never as a hand-in's: a reader of the hand-ins counts none of them.
@@ -263,7 +224,7 @@ fn a_landing_s_own_first_pass_writes_no_hand_in_line() {
         &d,
         &["T1".to_owned()],
         "449 T1: the work",
-        &super::super::Pass::Landing,
+        &l7r_gate_land_run::Pass::Landing,
         None,
     );
     let all = lines(&fx.root);

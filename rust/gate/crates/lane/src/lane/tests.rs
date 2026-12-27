@@ -2,7 +2,6 @@
 // last landed batch and an open repair; outside a repository; and a verb the lane lacks.
 
 use crate::asks::tests::{checkout, commit, openable, point, repo, tip, Told};
-use l7r_gate_core::ci::fixtures::put;
 use serde_json::json;
 
 pub(crate) use super::stop::tests::fake;
@@ -643,8 +642,6 @@ fn the_restart_override_and_the_restart_reviews_are_asked_of_the_clone() {
 #[test]
 fn the_status_under_the_staged_tiers_reads_develop_s_tip_for_the_tools() {
     let dir = repo("lane-status-staged");
-    let switches = r#"{"hand-in-base": {"state": "staged", "why": "t", "who": "t", "utc": "t"}}"#;
-    put(&dir, "docs/settings/switches.json", switches);
     for b in ["staging", "develop"] {
         point(&dir, &format!("refs/heads/{b}"), "HEAD");
     }

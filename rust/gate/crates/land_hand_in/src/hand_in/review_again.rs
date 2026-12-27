@@ -10,7 +10,7 @@
 //
 // This is asked only at the builder's review tier (`review-tier` = `builder`): past it no builder writes a plan section, the
 // repair's review is the tier's batched one over its own `Decisions:` list, and an unchanged stub would refuse every repair. It is
-// asked at `hand-in-base` `staged` too, beside the asks of the record and the Decisions list, since it is about the commit itself.
+// asked beside the asks of the record and the Decisions list, since it is about the commit itself.
 //
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
 

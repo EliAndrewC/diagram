@@ -27,14 +27,14 @@ mod touched;
 use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::super::branches::{self, short, STAGING};
 use super::super::carry::foresee;
 use super::super::unfinished::{git_apart, lines};
 use super::{
-    base, based, common_of, confirmed, git, kept_work, must, onto_staging, said, scratch_ref,
-    since_base, staging,
+    common_of, confirmed, git, kept_work, must, onto_staging, said, scratch_ref, since_base,
+    staging,
 };
 
 // The exit where the work conflicts, apart from a usage error's and a failure's: only this one stops the checks.
@@ -81,7 +81,7 @@ struct Met {
 
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
     let steps = Steps(std::env::var_os(Steps::VAR).map(PathBuf::from));
-    cli_at(args, cwd, &base, &steps)
+    cli_at(args, cwd, &steps)
 }
 
 impl Met {
@@ -91,19 +91,14 @@ impl Met {
     }
 }
 
-// [`cli`], the knob `hand-in-base` read by `knob`, its steps written by `steps`.
-pub(super) fn cli_at(
-    args: &[String],
-    cwd: &Path,
-    knob: &dyn Fn(&Path) -> Result<Base, String>,
-    steps: &Steps,
-) -> Reply {
+// [`cli`], its steps written by `steps`.
+pub(super) fn cli_at(args: &[String], cwd: &Path, steps: &Steps) -> Reply {
     let refuse = match args {
         [form] if form == "refuse" => true,
         [form] if form == "compile" => false,
         _ => return said(USAGE.to_owned(), 2),
     };
-    match met(cwd, knob, steps) {
+    match met(cwd, steps) {
         Ok(None) => said(String::new(), 0),
         // PROCESS: CONFLICT_ASKED_BEFORE_COMPILE.documents_told
         Ok(Some(met)) if met.paths().all(confirmed::document) => said(documents(&met), 0),
@@ -115,11 +110,7 @@ pub(super) fn cli_at(
     }
 }
 
-fn met(
-    cwd: &Path,
-    knob: &dyn Fn(&Path) -> Result<Base, String>,
-    steps: &Steps,
-) -> Result<Option<Met>, String> {
+fn met(cwd: &Path, steps: &Steps) -> Result<Option<Met>, String> {
     steps.begin("the tree's hold and base");
     let top = l7r_gate_task_base::place::repo_root(cwd);
     let held = |t: &builder_pool::Tree| !t.free() && t.tree == top;
@@ -128,9 +119,6 @@ fn met(
     let Some(hold) = builder_pool::read(&common).into_iter().find(held) else {
         return Ok(None);
     };
-    if based::from_start(builder_pool::started(&common, &top), knob(&top)?) != Base::Staged {
-        return Ok(None);
-    }
     let tip = branches::tip(&top, STAGING)?.ok_or(format!("{STAGING} does not exist"))?;
     let head = must(&top, &["rev-parse", "HEAD"])?;
     // asked last, and once, where it can be: it reads the pool's log and every task's ref

@@ -9,7 +9,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
 use super::super::{file, file_committed, onto};
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 // The lock the tier-cycle's commits in the tree wait on, in the tree's own git directory.
 fn lock_of(tree: &Path) -> PathBuf {
@@ -27,7 +27,7 @@ fn free(tree: &Path, wait: f64) -> bool {
 // Asserts COMMITS_TAKE_TURNS_IN_A_TREE.one_committer_at_a_time.
 #[test]
 fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
-    let w = World::new("file-staged-locked", STAGED);
+    let w = World::new("file-staged-locked", UNSET);
     crate::held::locks_real();
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     super::with_task(&w.root, "T10");
@@ -49,7 +49,7 @@ fn a_filing_holds_the_clone_s_commit_lock_while_it_runs() {
 
 #[test]
 fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
-    let w = World::new("file-staged-back", STAGED);
+    let w = World::new("file-staged-back", UNSET);
     let tip = w.rev(STAGING);
     put(
         &w.root,
@@ -94,7 +94,7 @@ fn the_clone_goes_back_to_its_commit_over_untracked_copies_of_its_own_files() {
 #[test]
 fn a_copy_of_its_own_file_that_cannot_be_removed_is_said() {
     use std::os::unix::fs::PermissionsExt;
-    let w = World::new("file-staged-back-stuck", STAGED);
+    let w = World::new("file-staged-back-stuck", UNSET);
     let tip = w.rev(STAGING);
     put(
         &w.root,

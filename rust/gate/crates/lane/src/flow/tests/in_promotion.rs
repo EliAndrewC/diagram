@@ -8,7 +8,6 @@ use std::time::Duration;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::record::repo::utc_now;
 use l7r_lane::{tiers::set, tiers::By, tiers::BUILDER_COUNT, tiers::RUN_DISPATCH};
-use l7r_lane_facts::knobs::HAND_IN_BASE;
 use l7r_text::builder_pool::{self, Tree};
 use serde_json::{json, Value};
 
@@ -378,15 +377,6 @@ fn at_staged_validation_s_runner_starts_none_and_still_restarts_its_fix_up() {
     p.trees(&[("", ""), ("", "")]);
     assert!(p.beside(Which::Lane, 60, woke));
     assert!(!p.beside(Which::Lane, 1, || !p.moved(DISPATCHED).is_empty()));
-}
-
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
-#[test]
-fn at_another_base_validation_s_runner_dispatches() {
-    let p = Promoting::new("flow-promo-origin");
-    p.knob(HAND_IN_BASE, "clone");
-    assert!(!p.beside(Which::Check, 1, || !p.moved(DISPATCHED).is_empty()));
-    assert!(p.beside(Which::Lane, 60, || !p.moved(DISPATCHED).is_empty()));
 }
 
 // Catches a builder past the recorded count: a stopped builder's tree is held idle, outside the handout's count, so a new task would take

@@ -2,7 +2,7 @@
 // batch's end deletes. Carried nowhere, it would be lost, and the next snapshot batch would meet the same reds without it.
 //
 // The fix-up ([`of_ended`]) is read before the ref goes: the commit that arrived, its repair, and whether a run of the batch
-// dropped it. Where `hand-in-base` is `staged`, its delta alone is merged onto `staging`'s tip: the commit against its parent, the
+// dropped it. Its delta alone is merged onto `staging`'s tip: the commit against its parent, the
 // batch as carried, never the batch's own changes, which `staging` already holds as hand-ins. The merge is made in git's object
 // store ([`onto`]), so no work tree moves, neither the clone's checkout nor the lane's. It is committed as one commit whose parent
 // is the tip, and `staging` is moved there by the swap (`branches::advance`, the one function that moves it); a lost swap is made
@@ -33,7 +33,6 @@ use std::collections::BTreeSet;
 use std::path::Path;
 
 use l7r_gate_land_base::branches::STAGING;
-use l7r_text::builder_pool::Base;
 
 use crate::run::fixup::{of_ended, Ended};
 
@@ -298,7 +297,7 @@ fn tree_of(common: &Path) -> std::path::PathBuf {
 
 // The fix-up `fix` of batch `id`, ended `how`, carried onto `staging` or kept: the words the `owed` line adds.
 fn carry(common: &Path, at: &At, fix: &Ended, id: &str, how: &str) -> String {
-    match to_staging(common, at.clone, fix, &fix.commit, false, id, how) {
+    match to_staging(at.clone, fix, &fix.commit, false, id, how) {
         Ok(to) => format!(
             "; its fix-up {} ({}) carried onto staging as {}",
             fix.repair,
@@ -310,9 +309,8 @@ fn carry(common: &Path, at: &At, fix: &Ended, id: &str, how: &str) -> String {
 }
 
 // The `delta` of the fix-up `fix` (its commit, or part of it) carried onto `staging` by [`put`] where it can be: the new tip, or why
-// not and whether a carry was tried (false: a run dropped it, or no `staging` setting - nothing for a builder to carry onto).
+// not and whether a carry was tried (false: a run dropped it, or there is no `staging` - nothing for a builder to carry, or nothing to carry it onto).
 fn to_staging(
-    common: &Path,
     clone: &Path,
     fix: &Ended,
     delta: &str,
@@ -323,8 +321,8 @@ fn to_staging(
     if fix.dropped {
         return Err(("a run of the batch dropped it".to_owned(), false));
     }
-    if l7r_lane_facts::knobs::hand_in_base(common) != Ok(Base::Staged) {
-        return Err(("hand-in-base is not staged".to_owned(), false));
+    if !l7r_os::work_base::tiered(clone) {
+        return Err(("there is no staging".to_owned(), false));
     }
     put(clone, fix, delta, hunks, id, how, &|| ()).map_err(|why| (why, true))
 }
@@ -460,7 +458,7 @@ fn outside_carry_on(
             "; its fix-up {named} mends only the ejected change's files - {holds}, no carry owed"
         );
     };
-    match to_staging(common, at.clone, fix, &delta, true, id, how) {
+    match to_staging(at.clone, fix, &delta, true, id, how) {
         Ok(to) => {
             (at.keep)(&kept, &fix.commit);
             format!(

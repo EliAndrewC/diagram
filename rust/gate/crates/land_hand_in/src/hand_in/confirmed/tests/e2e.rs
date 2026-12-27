@@ -12,7 +12,7 @@ fn a_hand_in_is_refused_until_a_green_stands_for_what_it_holds() {
     put(&t01, "rust/one/src/lib.rs", "fn one() {}\n");
     put(&t01, "rust/two/src/lib.rs", "fn two() {}\n");
     let refused = |why: &str| {
-        let said = handed(&t01, "staged", &clear);
+        let said = handed(&t01, &clear);
         nothing_done(&root, &said, 2, why);
         // refused before anything was applied
         assert!(!said.stderr.contains("the work applied onto"));
@@ -38,7 +38,7 @@ fn a_hand_in_is_refused_until_a_green_stands_for_what_it_holds() {
     green(&t01, &[]);
     // a builder's scratch is no part of what is handed in
     put(&t01, "note.out", "scratch\n");
-    landed(&handed(&t01, "staged", &clear));
+    landed(&handed(&t01, &clear));
 }
 
 // A conflict resolved by hand in code is code nobody tested: asked again until its green, and then not of the whole tree.
@@ -53,16 +53,16 @@ fn a_resume_is_asked_for_the_code_edited_since_its_stop() {
     put(&t02, file, "fn theirs() {}\n");
     green(&t02, &["one"]);
     landed(&second(&t02));
-    nothing_done(&root, &handed(&t01, "staged", &clear), 2, "STOPPED");
+    nothing_done(&root, &handed(&t01, &clear), 2, "STOPPED");
     put(&t01, file, "fn ours() {}\nfn theirs() {}\n");
     git(&t01, &["add", "--", file]);
     for _ in 0..2 {
-        let said = handed(&t01, "staged", &clear);
+        let said = handed(&t01, &clear);
         nothing_done(&root, &said, 2, "CRATE=\"rust/one\"");
     }
     green(&t01, &["one"]);
     put(&t01, "docs/since.md", "a\n");
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     landed(&said);
     has(&said.stdout, "refs/heads/staging moved to it");
 }
@@ -89,7 +89,7 @@ fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
         if !resumed {
             assert_eq!(bring().code, 0);
         }
-        let refused = |why: &str| nothing_done(&root, &handed(&t01, "staged", &clear), 2, why);
+        let refused = |why: &str| nothing_done(&root, &handed(&t01, &clear), 2, why);
         refused("CRATE=\"rust/one rust/two\"");
         green(&t01, &["one"]);
         refused("CRATE=\"rust/two\"");
@@ -97,7 +97,7 @@ fn work_brought_onto_staging_is_handed_in_on_its_green_alone() {
         put(&t01, "docs/since.md", "a\n");
         refused("since the last one these moved: docs/since.md)");
         green(&t01, &[]);
-        landed(&handed(&t01, "staged", &clear));
+        landed(&handed(&t01, &clear));
     }
 }
 
@@ -152,10 +152,10 @@ fn a_plan_section_written_while_the_tests_ran_costs_no_second_build() {
     let (_, held) = run(&t01, &["tree"]);
     put(&t01, "specs/open/features/9002-y/notes.md", "a note\n");
     assert!(!run(&t01, &["record", &held, "one"]).0);
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     nothing_done(&root, &said, 2, "run `make builder-checks` with no CRATE=");
     green(&t01, &[]);
-    landed(&handed(&t01, "staged", &clear));
+    landed(&handed(&t01, &clear));
 }
 
 // An edit of the same size made in the clock tick the tree's index was written in is in both readings of the tree: the hand-in's and
@@ -214,7 +214,7 @@ fn a_hand_in_writes_a_list_only_where_staging_moved_it_since_the_green() {
     };
     landed(&second(&t02));
     assert!(!holds_list());
-    landed(&handed(&t01, "staged", &clear));
+    landed(&handed(&t01, &clear));
     assert!(holds_list());
     let text = git(&root, &["show", &format!("refs/heads/staging:{list}")]);
     assert!(text.contains("docs/one.md"), "{text}");

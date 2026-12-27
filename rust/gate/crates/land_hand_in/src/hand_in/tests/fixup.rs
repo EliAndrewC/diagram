@@ -65,10 +65,11 @@ fn refused(root: &Path, tree: &Path, base: &str, said: &Reply, code: i32, why: &
 #[test]
 fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
     let (_dir, root, tree, base) = awaiting("fixup-hand-in");
+    super::at_head(&tree);
     put(&tree, REACH, "fn reach() {}\n");
     // the first pass is asked once, of the fix-up's delta against the batch's base, as a fix-up
     let asked = std::cell::RefCell::new(Vec::new());
-    let said = handed(&tree, "origin", &|a: &Asked| {
+    let said = handed(&tree, &|a: &Asked| {
         let staged = git(a.tree, &["diff", "--cached", "--name-only", a.base]);
         let (base, kind, note) = (a.base.to_owned(), a.kind.to_owned(), a.note.to_owned());
         asked.borrow_mut().push((base, kind, note, staged));
@@ -90,8 +91,10 @@ fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
         "9001 T01: the work"
     );
     assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
-    let first = format!("hand-in: the batch's fix-up (repair r1, batch 9001-1) committed as ONE commit on the batch as carried, {}\nbuilder-done: {} committed as {} (\"9001 T01: the work\"), the batch's ONE fix-up: {AT} moved onto it", &base[..10], tree.display(), &tip[..10]);
-    assert!(said.stdout.starts_with(&first), "{}", said.stdout);
+    let one = format!("hand-in: the batch's fix-up (repair r1, batch 9001-1) committed as ONE commit on the batch as carried, {}\n", &base[..10]);
+    assert!(said.stdout.starts_with(&one), "{}", said.stdout);
+    let then = format!("\nbuilder-done: {} committed as {} (\"9001 T01: the work\"), the batch's ONE fix-up: {AT} moved onto it", tree.display(), &tip[..10]);
+    has(&said.stdout, &then);
     // no hand-in of the queue: no done ref, no scratch ref, no `handed_in` line - and the entry is answered, the tree free
     assert!(!holds(&root, DONE) && !holds(&root, SCRATCH));
     let log = std::fs::read_to_string(root.join(".git/builder-pool.log")).unwrap();
@@ -113,7 +116,7 @@ fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
             ("first-pass", 0),
             ("commit", 0),
             ("swap", 0),
-            ("keep", 0),
+            ("carry", 0),
             ("end", 0)
         ])
     );
@@ -124,7 +127,7 @@ fn a_fix_up_s_hand_in_is_one_commit_on_the_batch_moved_onto_its_ref() {
 fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     let (_dir, root, tree, base) = awaiting("fixup-first-pass");
     put(&tree, REACH, "fn reach() {}\n");
-    let said = handed(&tree, "origin", &|_: &Asked| {
+    let said = handed(&tree, &|_: &Asked| {
         vec!["push-checks: file-scale: a file past the bar".to_owned()]
     });
     let why = format!("hand-in: refused by the first pass - nothing committed, {AT} still at the batch's base {}, the work left in {} uncommitted; answer each, then run it again (", &base[..10], tree.display());
@@ -138,7 +141,7 @@ fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     assert_eq!(git(&tree, &["diff", "--cached", "--name-only"]), "");
     assert_eq!(repairs::open(&root.join(".git")).len(), 1);
     // a pass that clears moves it
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
     assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
@@ -163,7 +166,6 @@ fn a_fix_up_s_hand_in_leaves_the_landing_s_checks_to_its_batch() {
         note: "449 T1: the fix-up",
         message,
         kind: "fixup",
-        staged: false,
     };
     let ask = |message| super::super::pass_with(&fx.land, None, &asked(message));
     // the pass itself refuses over the same tree, so the silence below is not an empty world's
@@ -188,7 +190,7 @@ fn a_fix_up_s_hand_in_leaves_the_landing_s_checks_to_its_batch() {
 }
 
 // The real first pass as the lane asks it of its own fix-up (`pass`, `Land::fixup_refusals`) asks the delta-wide part alone. A task token no tasks file
-// of the feature holds (a mixed batch's) refuses nothing, where a hand-in of that token could not be asked at all; a gate's refusal
+// of the feature holds (a mixed batch's) refuses nothing; a gate's refusal
 // over the delta against the batch's base is said; and a round arbiter's fix is none of a fix-up's hand-in.
 #[test]
 fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
@@ -203,10 +205,8 @@ fn the_real_first_pass_asks_a_fix_up_the_delta_wide_part_and_no_task_s_rows() {
         note: "449 T1: the fix-up",
         message: "449 T1: the fix-up",
         kind,
-        staged: false,
     };
     assert_eq!(pass(&fx.land, &asked("fixup")), Vec::<String>::new());
-    assert!(!pass(&fx.land, &asked("")).is_empty());
     // the gates and the push's table were asked, each over the delta against the base
     let log = fx.log();
     has(&log, &format!("{} {base}", tool("gates/plan-gate.sh")));
@@ -244,7 +244,6 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
         note: "449 T1: the fix-up",
         message: "449 T1: the fix-up",
         kind: "fixup",
-        staged: false,
     };
     // a red gate and the push's table, each said
     let entry = tool("gates/entry-gate.sh");
@@ -295,7 +294,6 @@ fn a_fix_up_s_first_pass_tells_the_gates_the_message_its_commit_will_carry() {
         note: "449 T1: the fix-up",
         message,
         kind: "fixup",
-        staged: false,
     };
     let told = fx.dir.join("told");
     let line = format!("{} {base}", tool("gates/review-gate.sh"));
@@ -323,7 +321,7 @@ fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_
     git(&root, &["update-ref", "-d", AT]);
     put(&tree, REACH, "fn reach() {}\n");
     let asked = std::cell::Cell::new(0);
-    let said = handed(&tree, "origin", &|_: &Asked| {
+    let said = handed(&tree, &|_: &Asked| {
         asked.set(asked.get() + 1);
         Vec::new()
     });
@@ -337,7 +335,7 @@ fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_
         REACH
     );
     let first = format!("hand-in: batch 9001-1 was ended by the lane as superseded (its changes all on origin/main by another route), so fix-up r1's work goes onto no batch: committed as {} on the batch as carried, {}, and kept for a carry\n", &sha[..10], &base[..10]);
-    assert!(said.stdout.starts_with(&first), "{}", said.stdout);
+    has(&said.stdout, &first);
     has(&said.stdout, &format!("kept at {CARRIED} for a carry"));
     has(&said.stdout, &format!("make carry COMMIT={sha}"));
     // no batch ref made again, no `handed_in` line, the tree free and clean
@@ -379,7 +377,7 @@ fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carr
     lane_line(&root, "{\"event\": \"folded\", \"repair\": \"r1\", \"batch\": \"9001-1\", \"into\": \"r2\", \"into_batch\": \"9001-2\"}");
     git(&root, &["update-ref", "-d", AT]);
     put(&tree, REACH, "fn reach() {}\n");
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     let kept = "refs/l7r/fixup-ended/9001-1";
     let sha = git(&root, &["rev-parse", kept]);
@@ -424,7 +422,7 @@ fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_e
     // fix-up already spent
     let (_dir, root, tree, base, lock) = owed_early("fixup-early-runs", &["rust/y lint"]);
     put(&tree, REACH, "fn reach() {}\n");
-    let running = handed(&tree, "origin", &clear);
+    let running = handed(&tree, &clear);
     refused(&root, &tree, &base, &running, 2, "its gate still runs");
     has(&running.stderr, "rust/x lint, rust/y lint");
     // the gate ends: its `ended` line, but a cover red was appended at its last reading - shown, and nothing handed in
@@ -438,11 +436,11 @@ fn a_fix_up_owed_while_its_gate_runs_is_handed_in_only_once_that_gate_ends_and_e
             r#"{{"event": "fixup", "batch": "9001-1", "n": 1, "repair": "r1", "base": "{base}", "ref": "{AT}", "carried": ["aaa"], "attempt": "/a.log", "ended": true}}"#
         ),
     );
-    let late = handed(&tree, "origin", &clear);
+    let late = handed(&tree, &clear);
     refused(&root, &tree, &base, &late, 2, "rust/x/src/a.rs cover-run");
     assert!(!late.stderr.contains("rust/y lint"), "{}", late.stderr);
     // every red shown: handed in
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
     l7r_os::tool::flock_released(&lock);
@@ -454,7 +452,7 @@ fn a_fix_up_owed_early_is_handed_in_where_no_runner_lives_to_append_to_it() {
     let (_dir, root, tree, base, lock) = owed_early("fixup-early-dead", &[]);
     l7r_os::tool::flock_released(&lock);
     put(&tree, REACH, "fn reach() {}\n");
-    let said = handed(&tree, "origin", &clear);
+    let said = handed(&tree, &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }
@@ -466,7 +464,6 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
     let (_dir, root, tree, base) = awaiting("fixup-closes");
     put(&tree, REACH, "fn reach() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let at = l7r_text::builder_pool::hand_in_base(Some("origin"));
     for (msg, claim) in [
         (
             "lane-125 fix-up r1: lint; closes 472 T36's warning",
@@ -477,14 +474,14 @@ fn a_fix_up_whose_message_claims_a_task_closed_is_refused() {
         ("lane fix-up r1\n\nCloses: T7", "Closes T7"),
         ("lane fix-up r1: closes, T7", "closes T7"),
     ] {
-        let said = super::run(&args, &tree, (msg, "", ""), &at, &clear);
+        let said = super::run(&args, &tree, (msg, "", ""), &clear);
         let why = format!("a fix-up ticks no task, and its message says `{claim}`");
         refused(&root, &tree, &base, &said, 2, &why);
         has(&said.stderr, "name it in the report's FOR THE SESSION");
     }
     // a word that only starts like it, or `closes` naming no task, is no claim
     let msg = "lane fix-up r1: the closest T36 case; closes the gap in T2x";
-    let said = super::run(&args, &tree, (msg, "", ""), &at, &clear);
+    let said = super::run(&args, &tree, (msg, "", ""), &clear);
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(git(&root, &["rev-parse", &format!("{AT}^")]), base);
 }

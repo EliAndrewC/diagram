@@ -69,7 +69,7 @@ fn waiting<T>(
         now: &now,
         sleep,
         alive: &alive,
-        waiting: None,
+        waiting: &Vec::new,
         offer: None,
         drained: None,
         briefs,

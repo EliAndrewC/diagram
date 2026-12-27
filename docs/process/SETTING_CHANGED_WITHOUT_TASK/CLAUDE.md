@@ -30,8 +30,8 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   called WORSE or of a squeeze nobody asked for. A spoiled trial is not judged. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
 - `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree, as
-  it runs: never from its own tree's copy, nor from an environment variable. `HAND_IN_BASE=` on a command is refused, naming the set to
-  run instead. Any other setting's variable is ignored where the record is read, and nothing says so. Two exceptions: a build reads
+  it runs: never from its own tree's copy, nor from an environment variable. A setting's variable on a command
+  is ignored where the record is read, and nothing says so. Two exceptions: a build reads
   `compiler-places`, `build-wide`, `critical-places` and `short-places` from the files the set writes beside the compiler tokens, and
   its own `L7R_BUILD_*` variable stands over each; `L7R_MEM_MARGIN_GIB` on `make sampler-report` stands over `mem-margin-gib`. No tool
   refuses a reader that takes its value elsewhere: that is left to review.
@@ -45,7 +45,6 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   `sheet`. To choose: one that has been moved to see how it goes is `general` until its sheet is written.
 
 **Refused** by `make tiers SET=`, nothing written: no reason, a tree other than the coordinator's, a name not on the list, a switch with a
-command of its own (named), a value the setting does not take or already has, and a pair of values another decision bars (`WORK_COMPARED_WITH_DEVELOP.starts_at_develop`). No escape: give what the
-refusal names. That a task was filed for a mere change of number is refused by no tool.
+command of its own (named), and a value the setting does not take or already has. No escape: give what the refusal names. That a task was filed for a mere change of number is refused by no tool.
 
 Which value a setting should hold, and on whose word it moves, is the decision it belongs to: `MEASURED_MAX_BUILDERS` for the builders.

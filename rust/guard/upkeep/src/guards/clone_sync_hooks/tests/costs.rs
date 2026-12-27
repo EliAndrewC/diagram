@@ -13,9 +13,9 @@ fn edit_costs(w: &World) -> (Vec<String>, u32, Vec<Answer>) {
     (gits, CLAIMS_READ.with(std::cell::Cell::get), got)
 }
 
-// The coordinator's Edit in a tree holding main and `develop` asks git twice - main's HEAD, and one walk for both tips - and opens only
-// a live session's claim: no `git status`, which is slow on a large tree, no dead session's claim, and no question about each tip. A
-// dirty tree behind main is still let through, and a stale clean one still synced.
+// The coordinator's Edit in a tree holding `develop` asks git twice - its tip, and whether the tree holds it - and opens only
+// a live session's claim: no `git status`, which is slow on a large tree, and no dead session's claim. A
+// dirty tree behind it is still let through, and a stale clean one still synced.
 #[test]
 fn a_current_trees_edit_asks_git_twice_and_opens_no_dead_claim() {
     let w = World::new("costs");
@@ -25,7 +25,7 @@ fn a_current_trees_edit_asks_git_twice_and_opens_no_dead_claim() {
     }
     let (gits, opened, got) = edit_costs(&w);
     assert!(got.is_empty(), "{got:?}");
-    assert_eq!(gits, ["rev-parse", "rev-list"]);
+    assert_eq!(gits, ["rev-parse", "merge-base"]);
     assert_eq!(opened, 0);
     std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
     let (gits, _, got) = edit_costs(&w);
@@ -43,6 +43,6 @@ fn a_current_trees_edit_asks_git_twice_and_opens_no_dead_claim() {
     std::fs::write(w.gitdir.join("sync-ff"), "").unwrap();
     assert!(told(
         &w.edit("s", "", &w.clone.join("a.txt")),
-        "so main was merged in"
+        "so develop was merged in"
     ));
 }

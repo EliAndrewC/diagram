@@ -10,7 +10,7 @@
 // empty and is written whole again. Taking or releasing a pool tree, or holding a task (`make pool-hold`), changes no feature's files:
 // those are inputs of the ranking, which the kept ranking's own key covers (`policy::kept`).
 //
-// Where `hand-in-base` is not `staged`, or `staging` cannot be read, every spec is read from where `facts::spec_texts` reads it, and
+// Where `staging` cannot be read, every spec is read from where `facts::spec_texts` reads it, and
 // nothing is kept.
 
 use std::cell::Cell;
@@ -70,8 +70,7 @@ pub fn spec_facts(dirs: &[PathBuf]) -> Vec<Facts> {
         return Vec::new();
     };
     let clone = &l7r_records::features::spec_dir::tree_of(first).0;
-    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
-    let Some((commit, gens)) = staged.then(|| generations(clone)).flatten() else {
+    let Some((commit, gens)) = generations(clone) else {
         count(dirs.len());
         return super::facts::spec_texts(dirs, "spec.md")
             .iter()

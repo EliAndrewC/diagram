@@ -264,31 +264,28 @@ fn files_of(row: &Value) -> Raise<Vec<String>> {
     })
 }
 
-// While the tiers are live a hand tick is never made on main: at `hand-in-base` `staged`, a tree with the branch `main` checked out is
+// Where the tiers stand (`staging` exists) a hand tick is never made on main: a tree with the branch `main` checked out is
 // refused a `make tick`, because main's tasks.md and `staging`'s would diverge. A tick reaches main by a landing (`make land` ticks with
 // `landing`, and is never asked this) or reaches `staging` by `make file-staged`, which leaves the clone detached at `staging`'s tip.
 //
 // What is read is the branch checked out, not where a detached HEAD stands: a clone with its own commits beside a `staging` that a hand-in
 // moved is neither behind nor ahead of it, and is the coordinator's normal state.
 pub(crate) fn on_main(root: &Path) -> Option<String> {
-    // a git that could not name the clone's common directory cannot say the tiers' setting: refused, saying so
+    // a git that could not name the clone's common directory cannot say whether the tiers stand: refused, saying so
     let common = match crate::common_text(root) {
         Ok(c) => c,
         Err(why) => {
             return Some(format!(
-                "tick: refused - the hand-in base cannot be read, so whether a tick here is allowed is unknown; run this again: {why}"
+                "tick: refused - the clone cannot be read, so whether a tick here is allowed is unknown; run this again: {why}"
             ))
         }
     };
-    if common.is_empty()
-        || l7r_lane_facts::knobs::hand_in_base(Path::new(&common))
-            != Ok(l7r_text::builder_pool::Base::Staged)
-    {
+    if common.is_empty() || !l7r_os::work_base::tiered(Path::new(&common)) {
         return None;
     }
     let (_, branch) = git(root, &["symbolic-ref", "-q", "--short", "HEAD"]);
     (strip(&String::from_utf8_lossy(&branch)) == "main").then(|| format!(
-        "tick: refused - hand-in-base is staged and {} has main checked out: under the tiers a tick reaches main only by a landing, and \
+        "tick: refused - {} has main checked out: under the tiers a tick reaches main only by a landing, and \
          staging by make file-staged - stand the clone at staging's tip (git -C {} checkout --detach refs/heads/staging), tick there, \
          then make file-staged MSG=\"<subject>\"",
         root.display(),

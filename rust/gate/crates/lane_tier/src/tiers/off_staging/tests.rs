@@ -25,14 +25,14 @@ fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it(
         git(&tree, &["commit", "-qm", "the record"]);
         git(&tree, &["rev-parse", "HEAD"]).trim().to_owned()
     };
-    let nine = [("hand-in-base", "staged"), ("research-trees", "9")];
+    let nine = [("research-trees", "9")];
     let base = commit(&record(&nine));
     // no staging to compare with, then one that agrees
     assert_eq!(said(&common), "");
     git(&tree, &["update-ref", STAGING, &base]);
     assert_eq!(said(&common), "");
     // written here and not committed, then committed
-    let one = record(&[("hand-in-base", "staged"), ("research-trees", "1")]);
+    let one = record(&[("research-trees", "1")]);
     put(&tree, RECORD, &one);
     let here = "tiers: research-trees is 1 here and 9 on staging - the next checkout of staging here drops it; to file it, in ";
     let got = said(&common);
@@ -52,7 +52,7 @@ fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it(
     let take = ": git checkout --detach refs/heads/staging\n";
     assert!(got.ends_with(take), "{got}");
     // changed on both sides, it is the one here that is at risk
-    let five = record(&[("hand-in-base", "staged"), ("research-trees", "5")]);
+    let five = record(&[("research-trees", "5")]);
     put(&tree, RECORD, &five);
     let got = said(&common);
     let both =
@@ -64,9 +64,6 @@ fn a_setting_that_differs_from_staging_s_is_named_with_the_command_that_ends_it(
     let got = said(&common);
     let default = "builders is 5 here and its default on staging";
     assert!(got.contains(default), "{got}");
-    // off staged nothing is compared
-    put(&tree, RECORD, &record(&[("hand-in-base", "origin")]));
-    assert_eq!(said(&common), "");
 }
 
 // With the settings' folder moved here and not yet on `staging`, each side is read by the name it holds, and a record changed since
@@ -81,7 +78,7 @@ fn a_setting_that_differs_is_named_once_its_folder_has_moved() {
         git(&tree, &["add", "-A"]);
         git(&tree, &["commit", "-qm", "c"]);
     };
-    let of = |n: &str| record(&[("hand-in-base", "staged"), ("research-trees", n)]);
+    let of = |n: &str| record(&[("research-trees", n)]);
     put(&tree, RECORD, &of("9"));
     save();
     git(&tree, &["update-ref", STAGING, "HEAD"]);

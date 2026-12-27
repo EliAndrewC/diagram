@@ -43,16 +43,20 @@ fn stands(p: &Path) {
 const SYNC: &str = "scripts/sync-with-main.sh";
 const GATE: &str = "scripts/gates/l7r-gate.sh";
 
-// The tree's sync: its arguments kept in `sync-args` in the tree's own git directory, a fast-forward to `origin/main` where `sync-ff` is
-// there, and its exit from `sync-rc`.
+// The tree's sync: its arguments kept in `sync-args` in the tree's own git directory, a fast-forward to its base - `develop`, a session
+// clone's `origin/main` - where `sync-ff` is there, and its exit from `sync-rc`.
 fn synced(tree: &Path, words: &[&str]) -> Said {
     let own = PathBuf::from(git(tree, &["rev-parse", "--absolute-git-dir"]).out);
     std::fs::write(own.join("sync-args"), format!("{}\n", words.join(" "))).unwrap();
     if own.join("sync-ff").is_file() {
-        git(
-            tree,
-            &["merge", "-q", "--ff-only", "refs/remotes/origin/main"],
-        );
+        let develop = "refs/heads/develop";
+        let made = git(tree, &["rev-parse", "--verify", "-q", develop]).ok();
+        let base = if made {
+            develop
+        } else {
+            "refs/remotes/origin/main"
+        };
+        git(tree, &["merge", "-q", "--ff-only", base]);
     }
     let rc = std::fs::read_to_string(own.join("sync-rc")).unwrap_or_default();
     says(rc.parse().unwrap_or(0), "")
@@ -185,7 +189,7 @@ impl World {
         testkit::launcher(&script, move |_| says(i32::from(!mark.is_file()), ""));
     }
 
-    // Main moves on a commit the tree does not have; `origin` follows unless the commit is a stray.
+    // Main moves on a commit the tree does not have; `origin` follows, and in the layout `develop`, unless the commit is a stray.
     fn advance(&self, file: &str, stray: bool) {
         std::fs::create_dir_all(self.main.join(file).parent().unwrap()).unwrap();
         std::fs::write(self.main.join(file), "x").unwrap();
@@ -196,8 +200,16 @@ impl World {
                 &self.main,
                 &["update-ref", "refs/remotes/origin/main", "HEAD"],
             );
+            self.develops();
         }
         self.fetch();
+    }
+
+    // `develop` at main's tip, in the layout: the base the coordinator's tree is judged by.
+    fn develops(&self) {
+        if !self.old {
+            git(&self.main, &["update-ref", "refs/heads/develop", "HEAD"]);
+        }
     }
 
     // The session clone fetches main's objects; a worktree shares them.
@@ -537,7 +549,7 @@ fn a_clean_trees_edit_lists_the_sessions_directory_once() {
 
 #[test]
 fn a_clean_tree_on_main_is_claimed_and_one_behind_a_stray_is_refused() {
-    let w = World::new("stray");
+    let w = World::clones("stray");
     assert!(w.edit("s", "", &w.clone.join("a.txt")).is_empty());
     w.advance("b.txt", true);
     let got = w.edit("s", "", &w.clone.join("a.txt"));
@@ -580,7 +592,7 @@ fn a_tree_behind_that_cannot_fast_forward_is_refused() {
     std::fs::write(w.gitdir.join("sync-rc"), "1").unwrap();
     assert!(refused(
         &w.edit("s", "", &w.clone.join("a.txt")),
-        "is clean (a new work unit) but behind main"
+        "is clean (a new work unit) but behind develop"
     ));
 }
 
@@ -593,7 +605,7 @@ fn a_tree_behind_is_fast_forwarded() {
     std::fs::write(w.gitdir.join("sync-ff"), "").unwrap();
     assert!(told(
         &w.edit("s", "", &w.clone.join("a.txt")),
-        "so main was merged in"
+        "so develop was merged in"
     ));
     // `--hook`: a hook's run, so its steps are logged as the hook's and its gate queries build nothing
     let args = std::fs::read_to_string(w.gitdir.join("sync-args")).unwrap();
@@ -646,9 +658,10 @@ fn a_dirty_trees_test_run_behind_main_is_told_why() {
     assert!(make("s", "make quick", "Read").is_empty());
 }
 
-// A dirty coordinator's tree of its own, main moved on by `files`.
+// A dirty session clone, main moved on by `files`: the coordinator's tree is told nothing of main (`layout.rs`).
 fn dirty_behind(tag: &str, files: &[&str]) -> World {
-    let w = World::new(tag);
+    let w = World::clones(tag);
+    w.claim("s", &w.clone);
     std::fs::write(w.clone.join("wip.txt"), "x").unwrap();
     w.advance_all(files);
     w

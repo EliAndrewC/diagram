@@ -43,7 +43,7 @@ fn run(
         now: &now,
         sleep: &sleep,
         alive: &alive,
-        waiting: None,
+        waiting: &Vec::new,
         offer: Some(Offer {
             pick,
             grace_s: GRACE_S,

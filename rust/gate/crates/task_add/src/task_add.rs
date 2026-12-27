@@ -272,15 +272,9 @@ fn quick_reason(env: Env) -> Result<String, Reply> {
 }
 
 // The state of the tree the filing is made in: [`released::Released`] where no hand-in will carry the filing, so that it is committed
-// and filed onto `staging` at its end. Refused where the filing would reach no other tree, before an id is read.
+// and filed onto `staging` at its end. Refused where [`held::refusal`] says so, before an id is read.
 fn tree_of(root: &Path, feature: &str, title: &str) -> Result<Option<released::Released>, Reply> {
     let released = released::of(root);
-    if let Some(refused) = released
-        .as_ref()
-        .and_then(|r| released::refusal(r, root, feature))
-    {
-        return Err(refused);
-    }
     released
         .is_none()
         .then(|| held::refusal(root, feature, title))

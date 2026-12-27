@@ -16,8 +16,7 @@ use crate::{ask, log};
 pub const BUILD_LOG: &str = "tool-build.log";
 
 // Set on the runner's spawn, on its `exec` and on its build's query ([`build`]), so that the launcher of the lane's tree runs
-// develop's tools where the clone's `hand-in-base` is `staged`, and the tree's own build where it is not
-// (`scripts/hooks/lib/tool-source.sh`). A query waits for that build and names it, except promotion's ([`AHEAD`]). The runner takes the variable out of its own
+// develop's tools (`scripts/hooks/lib/tool-source.sh`). A query waits for that build and names it, except promotion's ([`AHEAD`]). The runner takes the variable out of its own
 // environment at once (`work_cli`, `check::work_cli`), because the batch's `make`s judge the batch by its tree's own build.
 pub const TOOLS: &str = "L7R_GATE_TOOLS";
 
@@ -331,36 +330,22 @@ fn line(common: &Path, tier: Option<&str>, event: &str, extra: &serde_json::Valu
     let _ = log::append(common, &l7r_gate_core::record::repo::utc_now(), event, &v);
 }
 
-// The tree whose launcher starts a runner and is asked for the runner's tool: the coordinator's where the tools come from
-// `develop`, since that tree takes every move of `develop`, else the lane's.
+// The tree whose launcher starts a runner and is asked for the runner's tool: the coordinator's, since the tools come from
+// `develop` and that tree takes every move of it.
 //
-// Never the lane's at the `staged` base. Validation alone moves that tree, and validation can be off: one that stood three days
+// Never the lane's. Validation alone moves that tree, and validation can be off: one that stood three days
 // back went on starting a tool builder that `develop` had taken out, 160 binaries in 11 hours. The coordinator's uncommitted work
 // reaches no runner there, because the launcher then runs `develop`'s build ([`TOOLS`]).
 #[must_use]
-pub fn launcher_tree(common: &Path) -> Option<PathBuf> {
-    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged) {
-        return Some(l7r_text::layout::Layout::from_common(common).coordinator());
-    }
-    l7r_text::builder_pool::read_all(common)
-        .into_iter()
-        .find(l7r_text::builder_pool::Tree::lane)
-        .map(|t| t.tree)
+pub fn launcher_tree(common: &Path) -> PathBuf {
+    l7r_text::layout::Layout::from_common(common).coordinator()
 }
 
-// The ref that the runners' tools follow, as a name and a rev: `develop` where the clone's `hand-in-base` is `staged`, else
-// `origin/main`.
-#[must_use]
-pub fn tools_ref(common: &Path) -> (&'static str, &'static str) {
-    if l7r_lane_facts::knobs::hand_in_base(common) == Ok(l7r_text::builder_pool::Base::Staged) {
-        ("develop", "refs/heads/develop")
-    } else {
-        ("origin/main", "origin/main")
-    }
-}
+// The ref that the runners' tools follow, as a name and a rev.
+pub const TOOLS_REF: (&str, &str) = ("develop", "refs/heads/develop");
 
 // What `make lane` says of the running runner's build: the commit its tool was built from (the `built` of the last `start` or
-// `rebuilt` line of the pid that holds the lock) beside `tip`, the commit of the ref `name` that the tools follow ([`tools_ref`]),
+// `rebuilt` line of the pid that holds the lock) beside `tip`, the commit of the ref `name` that the tools follow ([`TOOLS_REF`]),
 // where the two differ. Where that ref's move changed the tool the runner serves, the runner starts again on it before its next
 // batch ([`tool_moved`]). Empty with no runner, no `tip`, a `start` line that has no `built`, or the two the same.
 #[must_use]

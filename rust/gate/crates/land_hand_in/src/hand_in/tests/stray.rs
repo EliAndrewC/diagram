@@ -1,7 +1,7 @@
 // A `make task-add` still running in the builder's tree while `make builder-done` runs holds the tree's lock
 // (`l7r_gate_task_add::task_add::in_flight`), so the hand-in waits for its end and carries what it kept, never a file half checked.
 
-use super::{done, handed, landed, pool};
+use super::{done, handed_at_head, landed, pool};
 use l7r_gate_core::ci::fixtures::{git, put};
 
 // Would catch a hand-in that commits the tree while a filing is still writing in it.
@@ -20,7 +20,7 @@ fn a_hand_in_waits_for_a_filing_that_runs_and_carries_what_it_kept() {
         put(&at, own, "---\nid: F451.T50\ntitle: a find\n---\n");
         drop(filing);
     });
-    let said = handed(&tree, "clone", &super::clear);
+    let said = handed_at_head(&tree, &super::clear);
     ends.join().unwrap();
     landed(&said);
     assert_eq!(done(&root).1, format!("rust/held.rs\n{own}"));
@@ -33,7 +33,7 @@ fn a_filing_lock_that_cannot_be_taken_refuses_the_hand_in() {
     put(&tree, "rust/held.rs", "fn held() {}\n");
     let gitdir = std::path::PathBuf::from(git(&tree, &["rev-parse", "--absolute-git-dir"]));
     std::fs::create_dir_all(gitdir.join("l7r-filing.lock")).unwrap();
-    let said = handed(&tree, "clone", &super::clear);
+    let said = handed_at_head(&tree, &super::clear);
     assert_eq!(said.code, 2, "{}", said.stdout);
     assert!(
         said.stderr.contains("hand-in: refused - nothing done"),

@@ -94,9 +94,9 @@ pub fn outrun(l: &Lane, id: &str, current: bool) -> Result<bool, String> {
     if current {
         return Ok(false);
     }
-    let brought = reset(l, id)?;
-    // at the `staged` base the launcher asked is not this tree's, which stands at `origin/main`
-    let tree = crate::built::launcher_tree(l.common).unwrap_or(brought);
+    reset(l, id)?;
+    // the launcher asked is not this tree's, which stands at `origin/main`
+    let tree = crate::built::launcher_tree(l.common);
     let ask = |own: Option<&str>| crate::built::tool_moved_said(l.common, &tree, own, None);
     moved(l, &ask)
 }
@@ -126,7 +126,7 @@ fn moved(l: &Lane, ask: &Ask) -> Result<bool, String> {
 pub fn current(l: &Lane) -> bool {
     let own = (l.env)(l7r_gate_core::build::ENV);
     let tip = || {
-        let (_, rev) = crate::built::tools_ref(l.common);
+        let (_, rev) = crate::built::TOOLS_REF;
         super::git(&l.coordinator_tree(), &["rev-parse", "-q", "--verify", rev]).1
     };
     is_tip(own.as_deref(), &tip)

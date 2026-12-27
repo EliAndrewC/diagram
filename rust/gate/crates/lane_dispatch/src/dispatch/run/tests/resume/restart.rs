@@ -509,7 +509,9 @@ fn an_override_under_a_live_runner_asks_no_start() {
     let h = spent("t98-live");
     let _ = verdict(&h, "VERDICT: STOP\nWHY: the same test is red.\n");
     h.t.real_locks();
-    let lock = l7r_os::tool::flock_within(&crate::locks::lock_path(&h.common), 5.0).unwrap();
+    let lane = l7r_text::names::lane_dir(&h.common);
+    let lock = lane.join(l7r_lane::lane_wake::CHECK_LOCK);
+    let lock = l7r_os::tool::flock_within(&lock, 5.0).unwrap();
     assert!(lock.is_some());
     let r = restart_override(&h, "T16", "the failure was the machine's");
     assert_eq!(r.code, 0, "{}", r.stderr);

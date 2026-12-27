@@ -218,7 +218,7 @@ fn a_step_off_the_tree_s_lock_says_its_holder_once_a_holding_and_declines_where_
 }
 
 #[test]
-fn a_lock_or_a_switch_record_that_cannot_be_read_stops_the_step_before_it_writes_a_line() {
+fn a_lock_that_cannot_be_read_stops_the_step_before_it_writes_a_line() {
     let b = bare("lane-form-lock");
     std::fs::create_dir_all(tree_lock::path(&b.common)).unwrap();
     let said = run_step(&b.lane()).unwrap_err();
@@ -227,15 +227,6 @@ fn a_lock_or_a_switch_record_that_cannot_be_read_stops_the_step_before_it_writes
     let open = log::batches(&b.lines()).pop().unwrap();
     let said = super::super::resume(&b.lane(), &open, &open.changes).unwrap_err();
     assert!(said.contains(tree_lock::LOCK), "{said}");
-
-    // Asserts MISSING_SETTINGS_RECORD_SAID.never_read_as_unset.
-    let b = bare("lane-form-switch");
-    std::fs::create_dir_all(b.clone.join("rust")).unwrap();
-    std::fs::write(b.clone.join("rust/Cargo.toml"), "").unwrap();
-    let said = run_step(&b.lane()).unwrap_err();
-    let missing = "docs/settings/switches.json is missing";
-    assert!(said.contains(missing), "{said}");
-    assert!(b.lines().is_empty());
 }
 
 // Asserts VALIDATION_STOPS_APART.landing_tier_stopped.
@@ -260,7 +251,7 @@ fn validation_off_forms_no_batch_and_writes_no_line() {
 
 // The hand-in is on the lane by its ref alone, built on an ejected change whose repair is still open.
 #[test]
-fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_forms_no_batch() {
+fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_goes_on_to_develop() {
     let b = bare("lane-form-waits-step");
     let (out, on_it) = (hand_in("461", &["T01"], "a"), hand_in("461", &["T02"], "b"));
     b.handed_in(&out, &[]);
@@ -278,15 +269,16 @@ fn a_step_whose_one_hand_in_waits_on_an_ejection_says_so_and_forms_no_batch() {
         super::super::declines::after(&l, asked.declined.as_deref()).unwrap();
         ran
     };
+    // no batch of it: the step goes on to develop's snapshot, and says that this lane with no repository has no develop
     assert_eq!(step(), Ok(false));
     assert_eq!(b.events()[3..], ["waits", "declines"]);
+    let why = "develop has no tip to snapshot (464 T01)";
+    assert_eq!(b.lines()[4]["why"], json!(why));
     let lines = b.lines();
     assert_eq!(
         (&lines[3]["change"], &lines[3]["on"]),
         (&json!(on_it.commit), &json!(out.commit))
     );
-    let why = lines[4]["why"].as_str().unwrap();
-    assert!(why.contains("the change it is built on"), "{why}");
     // the tree held by another: the same ref says a hand-in waits
     let held = tree_lock::take(&b.common, "a hand landing").unwrap();
     assert!(held.is_some());

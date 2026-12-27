@@ -8,7 +8,7 @@
 // `<feature> T<n>` named before those words in it; one saying `no longer held for` or `not held for` holds nothing. A feature is a
 // number of [`FEATURE_DIGITS`] digits, so a count beside a task ("3 changes held") is never read as one.
 //
-// Read where the queue reads a feature's tasks (`builder_queue::facts::spec_text`): at `hand-in-base` `staged`, as `staging` holds
+// Read where the queue reads a feature's tasks (`builder_queue::facts::spec_text`): as `staging` holds
 // the notes (one `git grep`), else the clone's own files.
 
 use std::path::Path;
@@ -28,10 +28,8 @@ const HELD: &str = "held for";
 // The tasks the reviewer notes under `clone` hold, each with its reason naming its note; none where no note reads.
 #[must_use]
 pub fn read(clone: &Path) -> Vec<Held> {
-    let staged = l7r_lane_facts::knobs::value(clone, l7r_lane_facts::knobs::HAND_IN_BASE)
-        .is_ok_and(|v| v == "staged");
     let mut out = Vec::new();
-    if staged {
+    if l7r_os::work_base::tiered(clone) {
         let staging = l7r_text::names::STAGING;
         let o = l7r_os::spawn::output(
             std::process::Command::new("git")

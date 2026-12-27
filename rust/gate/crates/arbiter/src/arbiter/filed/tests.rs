@@ -27,7 +27,7 @@ fn write(d: &Path, rel: &str, text: &str) {
 // A ruling's row of a feature of the new layout, asked with the feature directory alone, is committed in the feature's own tree.
 #[test]
 fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
-    let d = world("moved", "staged");
+    let d = world("moved");
     let row = "specs/open/features/492-y/arbiter.jsonl";
     write(&d, row, "{}\n");
     // no launcher stands under the tree, so the filing after the commit is what is said to fail
@@ -39,8 +39,8 @@ fn a_ruling_s_row_in_the_new_layout_is_committed_where_it_stands() {
     );
 }
 
-// A checkout whose coordinator's tree stands at `staging`, `hand-in-base` at `base`: that tree.
-fn world(tag: &str, base: &str) -> l7r_os::tempdir::Held<PathBuf> {
+// A checkout whose coordinator's tree stands at `staging`: that tree.
+fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     let d = l7r_os::tempdir::TempDir::new(&format!("gate-arbiter-filed-{tag}"));
     let main = d.canonicalize().unwrap().join("diagram");
     std::fs::create_dir_all(&main).unwrap();
@@ -49,8 +49,6 @@ fn world(tag: &str, base: &str) -> l7r_os::tempdir::Held<PathBuf> {
     git(&main, &["config", "user.name", "t"]);
     git(&main, &["config", "user.email", "t@t"]);
     write(&main, ROW, "{}\n");
-    let set = format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}");
-    write(&main, "docs/settings/switches.json", &set);
     git(&main, &["add", "-A"]);
     git(&main, &["commit", "-q", "-m", "base"]);
     git(&main, &["branch", "staging"]);
@@ -83,11 +81,11 @@ fn gate(at: &Path, said: &str, code: i32) -> PathBuf {
     script
 }
 
-// A ruling's row written in the coordinator's tree at `staged` is committed and filed by `make file-staged COMMITTED=1`'s
-// door; a door that refuses is said with the command; a row already committed, or another base, files nothing.
+// A ruling's row written in the coordinator's tree is committed and filed by `make file-staged COMMITTED=1`'s
+// door; a door that refuses is said with the command; a row already committed, or one of another tree, files nothing.
 #[test]
 fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
-    let d = world("staged", "staged");
+    let d = world("staged");
     let feature = d.join("specs/open/features/491-x");
     let scratch = d
         .parent()
@@ -126,19 +124,8 @@ fn a_ruling_s_row_in_the_coordinator_s_tree_is_filed_at_once() {
     write(&d, ROW, "{}\n");
     let (got, code) = row_filed(&feature, "ask:x");
     assert!(code == 1 && got.contains("could not run"), "{got}");
-    // another base, or another tree, files nothing
-    let o = world("origin", "origin");
-    write(&o, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
-    assert_eq!(
-        filed_by(
-            &o.join("specs/open/features/491-x"),
-            &o,
-            "ask:x",
-            &gate(&scratch, "x", 0)
-        ),
-        (String::new(), 0)
-    );
-    let main = o.parent().unwrap().parent().unwrap().to_path_buf();
+    // another tree files nothing
+    let main = d.parent().unwrap().parent().unwrap().to_path_buf();
     write(&main, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     assert_eq!(
         filed_by(
@@ -162,7 +149,7 @@ fn out(dir: &Path, args: &[&str]) -> String {
 #[test]
 fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
     const HEAD_MD: &str = "docs/process/reviewer-notes.md";
-    let d = world("alone", "staged");
+    let d = world("alone");
     write(&d, HEAD_MD, "# notes\n");
     write(&d, "docs/a.md", "a\n");
     git(&d, &["add", "-A"]);
@@ -193,7 +180,7 @@ fn a_ruling_s_commit_leaves_the_session_s_half_made_edits() {
 #[test]
 fn a_ruling_s_row_is_filed_from_the_new_layout() {
     const MOVED: &str = "specs/open/features/491-x/arbiter.jsonl";
-    let d = world("moved", "staged");
+    let d = world("moved");
     write(&d, MOVED, "{\"trigger\": \"ask:x\"}\n");
     let (got, code) = row_filed(&d.join("specs/open/features/491-x"), "ask:x");
     assert!(code == 1 && got.contains("could not run"), "{got}");
@@ -206,7 +193,7 @@ fn a_ruling_s_row_is_filed_from_the_new_layout() {
 // A row git refuses to commit (here an index another git holds) is said with the command that commits and files it, and no filing is asked.
 #[test]
 fn a_row_not_committed_is_said_and_not_filed() {
-    let d = world("uncommitted", "staged");
+    let d = world("uncommitted");
     // another git holds the index, so nothing is added
     std::fs::write(d.join("../../.git/worktrees/coordinator/index.lock"), "").unwrap();
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
@@ -230,7 +217,7 @@ fn a_row_not_committed_is_said_and_not_filed() {
 #[test]
 fn a_ruling_whose_filing_is_refused_is_kept_past_the_next_checkout() {
     use l7r_gate_reviews::reviews::clone_kept::every;
-    let d = world("refused", "staged");
+    let d = world("refused");
     let at = d.join("../..");
     write(&d, ROW, "{}\n{\"trigger\": \"ask:x\"}\n");
     let feature = d.join("specs/open/features/491-x");
@@ -249,7 +236,7 @@ fn a_ruling_whose_filing_is_refused_is_kept_past_the_next_checkout() {
 // "NOT committed ()". The row stands on HEAD, so it is no refusal and no second commit is made.
 #[test]
 fn a_row_the_lock_s_holder_committed_is_no_refusal() {
-    let d = world("swept", "staged");
+    let d = world("swept");
     let head = out(&d, &["rev-parse", "HEAD"]);
     super::committed_alone(&d, &[ROW.to_owned()], "x").unwrap();
     assert_eq!(out(&d, &["rev-parse", "HEAD"]), head);
@@ -261,7 +248,7 @@ fn a_row_the_lock_s_holder_committed_is_no_refusal() {
 fn a_ruling_in_a_task_s_file_is_filed_unless_the_file_is_being_edited() {
     const TASK: &str = "specs/open/standalone-tasks/S5.md";
     const SUBJECT: &str = "specs/open/standalone-tasks/rulings/red-gate.jsonl";
-    let d = world("task", "staged");
+    let d = world("task");
     let home = d.join("specs/open/standalone-tasks");
     let own = "---\nid: S5\ntitle: a\ntype: Lane\n---\n\nWhy.\n";
     let ruled = "\n## Rulings\n\n```jsonl\n{\"trigger\": \"ask:S5\"}\n```\n";

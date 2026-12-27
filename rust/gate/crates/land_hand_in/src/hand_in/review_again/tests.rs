@@ -21,7 +21,6 @@ fn asked<'a>(tree: &'a Path, tasks: &'a [String]) -> Asked<'a> {
         note: "9001 T03 repair r5",
         message: "9001 T03 repair r5",
         kind: "fix",
-        staged: false,
     }
 }
 

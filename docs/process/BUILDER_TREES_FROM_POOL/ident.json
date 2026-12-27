@@ -178,10 +178,6 @@
       "why": "the registry's record of holds, read for one task's tree, not which trees removed_by_pool protects"
     },
     {
-      "tests": "rust/guard/shared/text/src/builder_pool.rs::the_hand_in_s_base_is_origin_unless_the_knob_says_clone",
-      "why": "the registry's record of holds, roles and bases, not which trees removed_by_pool protects"
-    },
-    {
       "tests": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs",
       "why": "the brief's line saying nothing compiles in a light tree (497 T07); its tree line instructs both rules, whose outcome the guard's tests assert"
     },

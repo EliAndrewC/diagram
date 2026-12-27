@@ -4,10 +4,10 @@
 
 use std::path::Path;
 
-use super::super::{base_of, run};
+use super::super::run;
 use super::{commit, handed_out, has, nothing_done, pool, put};
 use l7r_gate_core::ci::fixtures::git;
-use l7r_text::builder_pool::{self, Base, Tree};
+use l7r_text::builder_pool::{self, Tree};
 
 // The registry of `root`'s repository, holding `tree` for 9001 T01 and `coordinator` as the coordinator's tree: that entry is what
 // makes it the develop branch layout.
@@ -51,7 +51,6 @@ fn in_the_layout_at_staged_the_script_form_is_the_coordinator_s_launcher() {
         &args,
         &tree,
         ("9001 T01: the work", "the reason", ""),
-        &Ok(Base::Staged),
         &super::clear,
     );
     nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
@@ -59,32 +58,5 @@ fn in_the_layout_at_staged_the_script_form_is_the_coordinator_s_launcher() {
     has(
         &said.stderr,
         &format!("cd {t} && MSG='9001 T01: the work' GUARD='the reason' L7R_GATE_STALE_OK=1 {c}/scripts/gates/l7r-gate.sh land --hand-in T01 9001 (make cannot parse"),
-    );
-}
-
-#[test]
-fn in_the_layout_the_base_is_the_coordinator_s_record_and_no_repository_is_refused() {
-    let (dir, root, tree) = pool("hand-in-layout-base");
-    let coordinator = dir.join("coordinator");
-    registered(&root, &tree, &coordinator);
-    // the common directory's parent - the main checkout in the new layout - says nothing; the coordinator's record is the knob
-    put(
-        &root,
-        "docs/settings/switches.json",
-        "{\"hand-in-base\": {\"state\": \"clone\"}}",
-    );
-    assert_eq!(base_of(&tree, None), Ok(Base::Origin));
-    put(
-        &coordinator,
-        "docs/settings/switches.json",
-        "{\"hand-in-base\": {\"state\": \"staged\"}}",
-    );
-    for cwd in [&tree, &root, &tree.join("rust")] {
-        assert_eq!(base_of(cwd, None), Ok(Base::Staged), "{}", cwd.display());
-    }
-    let err = base_of(&dir.join("nowhere"), None).unwrap_err();
-    has(
-        &err,
-        "is in no git repository: the hand-in's base cannot be read",
     );
 }

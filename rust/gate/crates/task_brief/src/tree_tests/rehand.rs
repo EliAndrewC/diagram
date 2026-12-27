@@ -91,8 +91,7 @@ fn a_repair_s_brief_hands_a_clean_tree_a_plain_brief_took_out_again_at_staging_w
         .lines()
         .any(|l| l.contains("\"event\":\"builds-on\"") && l.contains(c1.as_str()));
     assert!(holds, "{log}");
-    // its start recorded as the repair's, so that its hand-in goes where the `hand-in-base` knob says and not by the rule for a tree
-    // started at `develop`
+    // its start recorded as the repair's, not as one started at `develop`
     let started = l7r_text::builder_pool::started(&common_of(&root), &held).unwrap();
     assert_eq!(started.start, "origin");
     // asked again, the repair's own hold: handed back as it stands

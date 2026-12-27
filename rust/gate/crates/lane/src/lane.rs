@@ -128,9 +128,7 @@ pub(crate) fn cli_in(
             )
         }),
         ["release"] => in_clone(&|c| {
-            let origin =
-                l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(c));
-            hold::release(c, origin, &|| {
+            hold::release(c, &|| {
                 runner::start(c, &runner::runner_exe(c, exe), "setsid", start_s)
             })
         }),
@@ -299,9 +297,6 @@ fn held_by(
     };
     let start = || in_lane(common.as_deref(), cwd, exe);
     let hand = hold::Hand {
-        serve: common.as_deref().is_some_and(|c| {
-            l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(c))
-        }),
         common: common.clone(),
         cwd: cwd.to_path_buf(),
         start: &start,
@@ -455,19 +450,18 @@ impl Reading {
         let all = log::hand_ins(&pool);
         let lane = log::read(common);
         let batches = log::batches(&lane);
-        Self::over(common, asks, (lane, pool), (all, batches))
+        Self::over(asks, (lane, pool), (all, batches))
     }
 
     // [`Reading::read`] over the lane's log and the pool's as the caller read them, the pool's hand-ins `all` and the lane's `batches`.
     fn over(
-        common: &Path,
         asks: &dyn Asks,
         (lane, pool): (Arc<Rows>, Arc<Rows>),
         (all, batches): (Vec<log::HandIn>, Vec<log::Batch>),
     ) -> Self {
         // Git was most of this command's time, so every ref `make lane` reads comes from one `for-each-ref`: the hand-in refs (the done
         // refs and the task branches), the tools' branch and the correctness tier's two.
-        let (name, rev) = crate::built::tools_ref(common);
+        let (name, rev) = crate::built::TOOLS_REF;
         let tools = if rev.starts_with("refs/") {
             rev.to_owned()
         } else {
@@ -531,10 +525,7 @@ impl Reading {
             .filter(|(_, s)| *s == HandInState::Waiting)
             .map(|(h, _)| h.commit.clone())
             .collect();
-        let staged = matches!(
-            l7r_lane_facts::knobs::hand_in_base(common),
-            Ok(l7r_text::builder_pool::Base::Staged)
-        );
+        let staged = l7r_os::work_base::tiered(common);
         let held = staged.then(|| asks.held("refs/heads/develop", &commits).0);
         let promoted = held
             .as_ref()
@@ -584,7 +575,7 @@ pub(crate) fn stage_queues(asks: &dyn Asks, logs: &l7r_lane::lane_wake::Reading)
     let (lane, pool) = logs.logs();
     let batches = l7r_lane::lane_log::batch_states(&lane);
     let all = logs.hand_ins().to_vec();
-    let r = Reading::over(common, asks, (lane, pool), (all, batches));
+    let r = Reading::over(asks, (lane, pool), (all, batches));
     let q = r.queued(common, asks);
     Stages {
         validation: q.promoted.unwrap_or(q.waiting),

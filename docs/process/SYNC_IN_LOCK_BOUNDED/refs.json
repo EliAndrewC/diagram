@@ -221,6 +221,7 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks/tests.rs",
+    "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/clones.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/layout.rs",
     "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/prompt.rs",
     "scripts/sync-with-main.sh",
@@ -531,7 +532,7 @@
       "rule": "SYNC_IN_LOCK_BOUNDED.stale_base_synced_first"
     },
     {
-      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/layout.rs",
+      "file": "rust/guard/upkeep/src/guards/clone_sync_hooks/tests/clones.rs",
       "rule": "SYNC_IN_LOCK_BOUNDED.checkout_follows_develop"
     },
     {

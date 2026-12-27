@@ -4,7 +4,7 @@
 // checkout of `staging` there, and the setting with it: on 2026-12-24 `research-trees=1`, set to stop a loop, read 9 again three
 // minutes later (527 T31).
 //
-// In the coordinator's tree or a paperwork tree at `hand-in-base` `staged`, the record is committed alone and filed as a task's filing
+// In the coordinator's tree or a paperwork tree, the record is committed alone and filed as a task's filing
 // is ([`super::at_once`]): under the tree's commit lock, kept by a ref until `staging` holds it. Any other tree has no line to file to:
 // there the record is committed on its HEAD and no more. A set that itself leaves `staged` cannot be filed either, since the filing's door
 // refuses at the base it leaves for; the reply says that, and what would drop the commit.
@@ -131,12 +131,7 @@ fn files_filed(root: &Path, message: &str, staged: bool, gate: &Path, files: &[&
                         gate,
                     )
                 }
-                None => {
-                    if left_staged(root) {
-                        said.stdout.push_str("setting: not filed onto staging, which hand-in-base has just left - scripts/sync-with-main.sh done takes this commit to main; a checkout of staging here before that drops it\n");
-                    }
-                    said
-                }
+                None => said,
             }
         }
     }
@@ -145,16 +140,6 @@ fn files_filed(root: &Path, message: &str, staged: bool, gate: &Path, files: &[&
 // The text of the settings file `file` in the commit `rev`, by the name of its folder there.
 fn committed(root: &Path, rev: &str, file: &str) -> Option<String> {
     settings_dir::either(file, |p| git(root, &["show", &format!("{rev}:{p}")]))
-}
-
-// Whether the commit just made on `root`'s HEAD took `hand-in-base` from `staged`.
-fn left_staged(root: &Path) -> bool {
-    let staged = |rev: &str| {
-        let text = committed(root, rev, RECORD).unwrap_or_default();
-        let all: serde_json::Value = serde_json::from_str(&text).unwrap_or_default();
-        all["hand-in-base"]["state"] == "staged"
-    };
-    staged("HEAD~1") && !staged("HEAD")
 }
 
 // The change of `files` against HEAD committed alone on it: the commit's short id.

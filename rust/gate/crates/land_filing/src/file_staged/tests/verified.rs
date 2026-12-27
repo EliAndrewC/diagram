@@ -6,8 +6,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::super::branches::STAGING;
-use super::super::file_committed;
-use super::{World, STAGED};
+use super::{World, UNSET};
 
 const LEDGER: &str = ".tooling/logs/review-ledger/2026-11.md";
 
@@ -60,7 +59,7 @@ fn a_commit_made_in_the_clone_under_a_filing_run_aside_is_kept() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn a_lost_swap_with_a_commit_made_under_it_files_and_keeps_the_commit() {
-    let w = World::new("file-staged-lost-raced", STAGED);
+    let w = World::new("file-staged-lost-raced", UNSET);
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     super::with_task(&w.root, "T10");
     let (root, tool) = (w.root.clone(), w.tool.clone());
@@ -105,7 +104,7 @@ fn standing(root: &Path) -> PathBuf {
 // Asserts FILING_REPLAYED_NEVER_MERGED.end_verified.
 #[test]
 fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
-    let w = World::new("file-staged-lost-aside", STAGED);
+    let w = World::new("file-staged-lost-aside", UNSET);
     super::with_task(&w.root, "T10");
     let (tool, aside) = (w.tool.clone(), standing(&w.root));
     let both = move || {
@@ -133,7 +132,7 @@ fn a_lost_swap_with_a_commit_made_in_the_scratch_tree_stops_the_filing() {
 // machine's build cache, which no later command uses.
 #[test]
 fn a_filing_s_scratch_tree_stands_and_its_build_directory_goes() {
-    let w = World::new("file-staged-target", STAGED);
+    let w = World::new("file-staged-target", UNSET);
     super::with_task(&w.root, "T10");
     let aside = standing(&w.root);
     let bin = l7r_os::tool::gate_binary_in(&aside.join("scripts/gates/l7r-gate.sh"), None).unwrap();

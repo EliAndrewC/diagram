@@ -59,7 +59,6 @@ fn a_caller_s_words_are_taken_off_by_rule_and_what_a_runner_needs_is_kept() {
         "GIT_CONFIG_COUNT",
         "LANE_IDLE_S",
         "L7R_BUILD_SLOT_DIR",
-        "HAND_IN_BASE",
         "DELIBERATE_STOP_REMIND_S",
         "GUARD_LOG_DIR",
         "HTTPS_PROXY",

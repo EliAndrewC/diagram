@@ -79,7 +79,7 @@ fn run(
         now: &now,
         sleep: &sleep,
         alive: &runner,
-        waiting: None,
+        waiting: &Vec::new,
         offer: None,
         drained,
         briefs: &Vec::new,

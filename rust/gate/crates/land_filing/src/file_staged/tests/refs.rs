@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{git, put, task_file};
 use super::super::super::branches::STAGING;
 use super::super::super::tests::has;
 use super::super::{file, file_from};
-use super::{with_task, World, HOME, STAGED};
+use super::{with_task, World, HOME, UNSET};
 
 // A path under `specs/` an ident's own files name, and its why.md naming it: the one way a filing of `specs/` alone moves an ident's
 // references (its `names`), a spec file naming the ident adding none.
@@ -16,7 +16,7 @@ const WHY: &str = "His words: specs/open/features/451-x/said.md.\n";
 #[test]
 fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
     // a filing that moved an ident's references alone would leave staging's refs.json stale
-    let w = World::new("file-staged-refs", STAGED);
+    let w = World::new("file-staged-refs", UNSET);
     put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/HELD_RULE/why.md", WHY);
     git(&w.root, &["add", "-A"]);
@@ -59,7 +59,7 @@ fn a_filing_that_moves_an_ident_s_refs_commits_them_regenerated_with_it() {
 #[test]
 fn the_handout_s_filing_of_the_clone_s_head_commits_the_refs_it_moved_and_leaves_the_clone() {
     // the clone's HEAD filed from a held tree with no regeneration would leave staging's refs.json stale
-    let w = World::new("file-staged-refs-from", STAGED);
+    let w = World::new("file-staged-refs-from", UNSET);
     put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/HELD_RULE/why.md", WHY);
     git(&w.root, &["add", "-A"]);
@@ -108,7 +108,7 @@ fn the_handout_s_filing_of_the_clone_s_head_commits_the_refs_it_moved_and_leaves
 fn a_draft_in_the_clone_never_enters_the_refs_json_a_filing_commits() {
     // refs written from the clone's working tree would take another agent's untracked draft in the ident's own directory, or an untracked
     // file its own files name, into the committed `names`, and staging's check would refuse them as stale
-    let w = World::new("file-staged-refs-draft", STAGED);
+    let w = World::new("file-staged-refs-draft", UNSET);
     put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/HELD_RULE/why.md", WHY);
     put(
@@ -208,7 +208,7 @@ fn a_draft_in_the_clone_never_enters_the_refs_json_a_filing_commits() {
 // Asserts DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone.
 #[test]
 fn a_landing_s_filing_of_a_ledger_row_carries_the_list_of_the_ident_it_names() {
-    let w = World::new("file-rows-refs", STAGED);
+    let w = World::new("file-rows-refs", UNSET);
     put(&w.root, "docs/process/HELD_RULE/CLAUDE.md", "the summary\n");
     put(&w.root, "docs/process/HELD_RULE/why.md", "Why.\n");
     git(&w.root, &["add", "-A"]);

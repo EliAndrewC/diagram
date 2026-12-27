@@ -77,7 +77,6 @@ mod tests {
                 note: "the work",
                 message,
                 kind,
-                staged: true,
             })
         };
         let why = ask(&["T01"], "the work", "fix").concat();

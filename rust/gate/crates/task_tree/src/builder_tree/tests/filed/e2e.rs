@@ -24,7 +24,6 @@ fn filing_door(dir: &std::path::Path) -> Vec<String> {
 fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
     let (dir, root) = layout_world("pool-filed");
     let mut e = at_develop(&dir);
-    e.origin = true;
     e.staged = true;
     git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
     let common = common_of(&root);
@@ -58,7 +57,6 @@ fn at_staged_a_handout_waits_on_staging_not_on_origin_main() {
 fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
     let (dir, root) = layout_world("pool-sync-merge");
     let e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         land: filing_door(&dir),
         ..at_develop(&dir)
@@ -101,7 +99,6 @@ fn at_staged_the_sync_s_merge_of_main_is_filed_by_the_handout_not_refused() {
 fn the_filing_s_command_files_once_and_one_at_a_time() {
     let (dir, root) = layout_world("pool-file-head");
     let e = crate::builder_tree::Env {
-        origin: true,
         staged: true,
         land: filing_door(&dir),
         ..at_develop(&dir)

@@ -1,4 +1,4 @@
-// The snapshot batch, which carries `develop` to main. Under the staged setting (`hand-in-base` `staged`), once no hand-in made at
+// The snapshot batch, which carries `develop` to main. Once no hand-in made at
 // `origin` still waits, the lane's batch step freezes `develop`'s tip D as a batch and lands it.
 //
 // 1. Form. The `batch` line carries `"mode": "snapshot"`, `snapshot` D and `changes`: the hand-ins of the pool's log whose commits
@@ -61,7 +61,6 @@ use std::path::{Path, PathBuf};
 
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_land_carry::take_main::take_main;
-use l7r_text::builder_pool::Base;
 use serde_json::{json, Value};
 
 use super::{bring, ended_batch, fixup, git, land, named, outrun, spec_of, Asked, Lane};
@@ -99,13 +98,6 @@ pub const ALONE: &str = "alone";
 // The `why` of a hold's `integrate` entry.
 pub const WHY_HOLD: &str = "hold";
 
-// Whether the switch record, read in the coordinator's tree (`Layout::switch_home`), sets the staged hand-in base: the lane then
-// carries `develop` to main. A record that cannot be read stops the step. It is never read as `origin`, which would land staged
-// hand-ins one at a time.
-pub(super) fn staged(common: &Path) -> Result<bool, String> {
-    l7r_lane_facts::knobs::hand_in_base(common).map(|b| b == Base::Staged)
-}
-
 // Each hand-in's base, by commit, as its `done` line names it; empty where the line names none.
 pub(super) fn bases(common: &Path) -> BTreeMap<String, String> {
     crate::log::pool(common)
@@ -118,17 +110,9 @@ pub(super) fn bases(common: &Path) -> BTreeMap<String, String> {
         .collect()
 }
 
-// Those of `hand_ins` that the lane lands as `origin` batches, by each one's base in `bases` ([`bases`]). Under the staged setting
-// these are the ones made at `origin` or `clone`, or with no base written; the rest wait for develop's snapshot. Under the `origin`
-// setting it is every one, since a hand-in made onto `staging` before the switch back has no snapshot to wait for.
-pub(super) fn at_origin(
-    staged: bool,
-    hand_ins: &[HandIn],
-    bases: &BTreeMap<String, String>,
-) -> Vec<HandIn> {
-    if !staged {
-        return hand_ins.to_vec();
-    }
+// Those of `hand_ins` that the lane lands as `origin` batches, by each one's base in `bases` ([`bases`]): the ones whose line names
+// no `staged` base. The rest wait for develop's snapshot.
+pub(super) fn at_origin(hand_ins: &[HandIn], bases: &BTreeMap<String, String>) -> Vec<HandIn> {
     hand_ins
         .iter()
         .filter(|h| {

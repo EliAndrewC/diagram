@@ -6,7 +6,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_gate_land_base::testkit::with_line;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::super::unfinished::unstartable;
@@ -22,12 +22,7 @@ const PAGE: &str = "docs/generated/make-targets.html";
 const REFS: &str = "docs/process/FLOW_RULE/refs.json";
 
 fn ask(tree: &Path, form: &str) -> Reply {
-    cli_at(
-        &[form.to_owned()],
-        tree,
-        &|_| Ok(Base::Staged),
-        &Steps::default(),
-    )
+    cli_at(&[form.to_owned()], tree, &Steps::default())
 }
 
 // `staging` moved to a commit of `files` in the checkout.
@@ -199,7 +194,7 @@ fn a_conflict_in_documents_alone_is_one_line_and_the_checks_go_on() {
 
 // `make builder-done T=T01 F=9001` in the tree.
 fn hand_in(tree: &Path) -> Reply {
-    super::super::tests::handed(tree, "staged", &super::super::none)
+    super::super::tests::handed(tree, &super::super::none)
 }
 
 // Two edits of one box are a choice no rule makes, so the rules are asked and not passed over.
@@ -260,7 +255,7 @@ fn each_step_is_written_as_it_begins() {
     std::fs::write(&at, "").unwrap();
     let steps = Steps(Some(at.clone()));
     let words = ["compile".to_owned()];
-    let said = cli_at(&words, &tree, &|_| Ok(Base::Staged), &steps);
+    let said = cli_at(&words, &tree, &steps);
     assert_eq!(said.code, CONFLICT);
     let text = std::fs::read_to_string(&at).unwrap();
     let rows: Vec<(f64, &str)> = text
@@ -298,7 +293,7 @@ fn a_file_of_the_union_merge_that_both_edited_is_never_read() {
     std::fs::write(&at, "").unwrap();
     let steps = Steps(Some(at.clone()));
     let words = ["refuse".to_owned()];
-    silent(&cli_at(&words, &tree, &|_| Ok(Base::Staged), &steps));
+    silent(&cli_at(&words, &tree, &steps));
     let text = std::fs::read_to_string(&at).unwrap();
     let last = "what the work and staging each changed\n";
     assert!(text.ends_with(last), "{text}");
@@ -437,15 +432,8 @@ fn a_tree_no_builder_hands_in_from_is_not_asked() {
     put(&tree, CODE, "fn mine() {}\n");
     // the coordinator's own checkout, held by no task
     silent(&ask(&root, "refuse"));
-    // a hand-in that goes elsewhere
     let words = ["refuse".to_owned()];
-    silent(&cli_at(
-        &words,
-        &tree,
-        &|_| Ok(Base::Origin),
-        &Steps::default(),
-    ));
-    silent(&cli(&words, &tree));
+    silent(&cli(&words, &root));
     // released, or reserved for the lane
     for tasks in [vec![], vec![builder_pool::LANE.to_owned()]] {
         let mut trees = builder_pool::read_all(&root.join(".git"));

@@ -77,12 +77,6 @@ mod e2e {
             "451 T3 is held for it, the clone's alone\n",
         )
         .unwrap();
-        std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
-        std::fs::write(
-            clone.join("docs/settings/switches.json"),
-            "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-        )
-        .unwrap();
         let h = read(&clone);
         assert_eq!(names(&h), ["451 T1", "451 T2"]);
         assert!(h[0].reason.contains(&format!("{DIR}/part-1.md")));

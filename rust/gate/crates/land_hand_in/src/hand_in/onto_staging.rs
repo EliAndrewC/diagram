@@ -22,7 +22,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tree::builder_tree::{lock, task_branch};
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::super::branches::short;
 use super::super::unfinished::lines;
@@ -49,7 +49,7 @@ pub fn run(args: &[String], cwd: &Path, named: Named) -> Reply {
         bring: true,
         ..named
     };
-    run_named(args, cwd, words, named, &Ok(Base::Staged), &none)
+    run_named(args, cwd, words, named, &none)
 }
 
 // The command run again.

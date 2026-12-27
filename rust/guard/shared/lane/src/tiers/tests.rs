@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::{builders_at, whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use super::{
-    describe, describe_knobs, env_refusal, host_io_report_only, runner_dispatches, seconds, set,
+    describe, describe_knobs, host_io_report_only, runner_dispatches, seconds, set,
     slot_wait_report_only, targets, By, BUILDER_COUNT, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S,
     HOST_IO_REPORT_ONLY, LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY,
 };
@@ -20,13 +20,12 @@ use super::{tree_spare_at, TREE_SPARE};
 use super::{run_dispatches, RUN_DISPATCH};
 use super::{RESTART_MAX, RESTART_S, RESTART_WINDOW_S};
 use l7r_lane_facts::knobs::{
-    builder_reuse, clone_of, embed_places_at, hand_in_base, review_tier, review_tier_at, value,
-    Knob, Knobs, Reuse, ReviewTier, BUILDER_REUSE, HAND_IN_BASE, REVIEW_TIER,
+    builder_reuse, clone_of, embed_places_at, review_tier, review_tier_at, value, Knob, Knobs,
+    Reuse, ReviewTier, BUILDER_REUSE, REVIEW_TIER,
 };
 use l7r_lane_facts::switches::FILE;
 use l7r_os::tempdir::TempDir;
 use l7r_os::testkit::knobs::{listed, recorded, repo, write};
-use l7r_text::builder_pool::Base;
 
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {
@@ -51,7 +50,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     assert_eq!(
         read,
         [
-            "origin",
             "rust-changed lint-changed hooks-changed",
             "0",
             "0",
@@ -124,7 +122,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     );
     // no record is a fresh builder a task
     assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
-    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
     assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(0));
     assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(0));
     assert_eq!(
@@ -136,7 +134,7 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
         t.path(),
         &json!({"research": {"state": "open"}}).to_string(),
     );
-    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+    assert_eq!(review_tier(&common), Ok(ReviewTier::DevelopToMain));
     // the record's home is the coordinator's tree the registry names, never the main checkout
     assert_eq!(clone_of(&common), t.path());
     assert_ne!(clone_of(&common), *t.checkout);
@@ -145,12 +143,12 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
 #[test]
 fn each_knob_reads_each_value_it_takes() {
     for (word, base) in [
-        ("clone", Base::Clone),
-        ("origin", Base::Origin),
-        ("staged", Base::Staged),
+        ("staged-to-develop", ReviewTier::StagedToDevelop),
+        ("develop-to-main", ReviewTier::DevelopToMain),
+        ("builder", ReviewTier::Builder),
     ] {
-        let (_t, common) = recorded("tiers-base", &json!({"hand-in-base": {"state": word}}));
-        assert_eq!(hand_in_base(&common), Ok(base));
+        let (_t, common) = recorded("tiers-base", &json!({"review-tier": {"state": word}}));
+        assert_eq!(review_tier(&common), Ok(base));
     }
     let record = json!({
         "check-tier-checks": {"state": "rust-test"},
@@ -181,10 +179,10 @@ fn a_record_that_does_not_parse_is_never_set_and_is_shown_unreadable() {
     let t = repo("tiers-malformed");
     for body in ["{", "[]"] {
         write(t.path(), body);
-        assert!(set(t.path(), HAND_IN_BASE, "clone", BY)
+        assert!(set(t.path(), REVIEW_TIER, "staged-to-develop", BY)
             .unwrap_err()
             .contains("MALFORMED"));
-        assert!(describe(t.path()).contains("hand-in-base       UNREADABLE - "));
+        assert!(describe(t.path()).contains("review-tier        UNREADABLE - "));
     }
 }
 
@@ -193,38 +191,41 @@ fn a_record_that_does_not_parse_is_never_set_and_is_shown_unreadable() {
 fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
     let research = json!({"state": "open", "why": "w", "who": "E", "utc": "t"});
     let (t, common) = recorded("tiers-set", &json!({"research": research, "later": [1]}));
-    let done = set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
+    let done = set(t.path(), REVIEW_TIER, "builder", BY).unwrap();
     assert_eq!(
         (done.knob.as_str(), done.from.as_str(), done.to.as_str()),
-        (HAND_IN_BASE, "origin", "staged")
+        (REVIEW_TIER, "develop-to-main", "builder")
     );
-    assert_eq!(hand_in_base(&common), Ok(Base::Staged));
+    assert_eq!(review_tier(&common), Ok(ReviewTier::Builder));
     let body = std::fs::read_to_string(t.path().join(FILE)).unwrap();
-    assert!(body.ends_with("}\n") && body.contains("\n  \"hand-in-base\": {"));
+    assert!(body.ends_with("}\n") && body.contains("\n  \"review-tier\": {"));
     let now: Value = serde_json::from_str(&body).unwrap();
     assert_eq!(now["research"], research);
     assert_eq!(now["later"], json!([1]));
-    let want = json!({"state": "staged", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
-    assert_eq!(now["hand-in-base"], want);
+    let want = json!({"state": "builder", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
+    assert_eq!(now["review-tier"], want);
     // set again: the value it had is the record's
-    let back = set(t.path(), HAND_IN_BASE, "clone", BY).unwrap();
-    assert_eq!((back.from.as_str(), back.to.as_str()), ("staged", "clone"));
+    let back = set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap();
+    assert_eq!(
+        (back.from.as_str(), back.to.as_str()),
+        ("builder", "develop-to-main")
+    );
     // the refusals: the value it has, no reason, no such knob, a value it does not take - nothing written by any
     let before = std::fs::read_to_string(t.path().join(FILE)).unwrap();
     assert_eq!(
-        set(t.path(), HAND_IN_BASE, "clone", BY).unwrap_err(),
-        "hand-in-base is clone already: nothing written"
+        set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap_err(),
+        "review-tier is develop-to-main already: nothing written"
     );
     let silent = By { why: " ", ..BY };
-    assert!(set(t.path(), HAND_IN_BASE, "staged", silent)
+    assert!(set(t.path(), REVIEW_TIER, "staged-to-develop", silent)
         .unwrap_err()
         .starts_with("a reason is required (REASON=...)"));
-    assert!(set(t.path(), "base", "clone", BY)
+    assert!(set(t.path(), "base", "staged-to-develop", BY)
         .unwrap_err()
-        .starts_with("no knob \"base\": the knobs are hand-in-base, "));
+        .starts_with("no knob \"base\": the knobs are check-tier-checks, "));
     assert_eq!(
-        set(t.path(), HAND_IN_BASE, "develop", BY).unwrap_err(),
-        "hand-in-base takes clone, origin, staged, not \"develop\""
+        set(t.path(), REVIEW_TIER, "develop", BY).unwrap_err(),
+        "review-tier takes builder, staged-to-develop, develop-to-main, not \"develop\""
     );
     assert_eq!(
         std::fs::read_to_string(t.path().join(FILE)).unwrap(),
@@ -241,19 +242,19 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
 
 #[test]
 fn the_record_is_shown_a_knob_a_pair_of_lines() {
-    let entry = json!({"state": "staged", "why": "the GM", "who": "E", "utc": "t"});
-    let (t, _common) = recorded("tiers-show", &json!({"hand-in-base": entry}));
+    let entry = json!({"state": "builder", "why": "the GM", "who": "E", "utc": "t"});
+    let (t, _common) = recorded("tiers-show", &json!({"review-tier": entry}));
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // a heading, then two lines a knob
     let knobs = Knobs::of(t.path()).unwrap().names().count();
     assert_eq!(lines.len(), 1 + 2 * knobs);
     assert_eq!(
-        lines[9],
-        "  review-tier        develop-to-main        (default)"
+        lines[7],
+        "  review-tier        builder                since t by E: the GM"
     );
     assert_eq!(
-        lines[17],
+        lines[15],
         "  builder-reuse      fresh                  (default)"
     );
     assert_eq!(
@@ -262,35 +263,8 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     assert_eq!(
         lines[1],
-        "  hand-in-base       staged                 since t by E: the GM"
-    );
-    assert_eq!(lines[2], "                     takes clone, origin, staged");
-    assert_eq!(
-        lines[3],
         "  check-tier-checks  rust-changed lint-changed hooks-changed (default)"
     );
-}
-
-// Asserts SETTING_CHANGED_WITHOUT_TASK.read_from_the_record.
-#[test]
-fn the_old_variable_is_refused_naming_the_fix() {
-    assert_eq!(env_refusal(None), None);
-    assert_eq!(env_refusal(Some("")), None);
-    let said = env_refusal(Some("clone")).unwrap();
-    assert!(
-        said.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
-    );
-    assert!(said.contains("make tiers SET=hand-in-base=clone REASON=\"<why>\" in the clone"));
-}
-
-// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
-#[test]
-fn a_hand_in_base_of_origin_is_refused_since_a_tree_starts_at_develop() {
-    let (t, common) = recorded("tiers-clash", &json!({"hand-in-base": {"state": "staged"}}));
-    let err = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err();
-    let why = "hand-in-base origin makes no sense: a builder's tree starts at develop's tip";
-    assert!(err.starts_with(why), "{err}");
-    assert_eq!(hand_in_base(&common), Ok(Base::Staged));
 }
 
 // The knob takes `staged-to-develop`, and a record holding it reads as that tier and not as `builder`.
@@ -579,9 +553,9 @@ fn a_knob_added_or_reworded_in_the_tree_s_list_alone_is_read_set_and_shown() {
     );
     assert!(lines[5].ends_with("; sets new words"));
     // a knob the list lacks is the built-in one
-    assert_eq!(value(t.path(), HAND_IN_BASE), Ok("origin".to_owned()));
+    assert_eq!(value(t.path(), REVIEW_TIER), Ok("builder".to_owned()));
     let knobs = Knobs::of(t.path()).unwrap();
-    assert!(knobs.has("later-knob") && knobs.has(HAND_IN_BASE) && !knobs.has("scope"));
+    assert!(knobs.has("later-knob") && knobs.has(REVIEW_TIER) && !knobs.has("scope"));
 }
 
 #[test]

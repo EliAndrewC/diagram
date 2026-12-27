@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_os::tempdir::TempDir;
 use l7r_queue::builder_queue::repairs;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::staged::BETWEEN;
@@ -45,7 +45,7 @@ fn on_staging(root: &Path, parent: &str, files: &[(&str, &str)]) -> String {
 fn handed(tree: &Path) -> Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     let msg = ("9001 T01: the fix-up", "", "");
-    run(&args, tree, msg, &Ok(Base::Staged), &clear)
+    run(&args, tree, msg, &clear)
 }
 
 fn tip(root: &Path, name: &str) -> String {

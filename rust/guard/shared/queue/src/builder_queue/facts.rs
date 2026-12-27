@@ -135,7 +135,7 @@ impl Reads {
             return;
         };
         let clone = &l7r_records::features::spec_dir::tree_of(first).0;
-        if !super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
+        if !l7r_os::work_base::tiered(clone) {
             return;
         }
         let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
@@ -345,18 +345,18 @@ pub(super) fn ticked_in(text: &str) -> BTreeSet<String> {
         .collect()
 }
 
-// Where the queue reads a feature's `tasks.md` and `plan.md` at `hand-in-base` `staged`: where the brief reads a task's line.
+// Where the queue reads a feature's `tasks.md` and `plan.md`: where the brief reads a task's line.
 pub const STAGING: &str = l7r_text::names::STAGING;
 
-// THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - at `hand-in-base` `staged` as [`STAGING`] holds it,
-// where the coordinator files (`make file-staged`) and the brief reads; else the clone's own file. The knob is read from the clone's
-// switch record (no git call); "" where the file or the rev holds nothing. WHY [`STAGING`] and not `develop`: a task filed onto
+// THE QUEUE'S READING OF A SPEC FILE: `name` of the feature directory `dir` - as [`STAGING`] holds it,
+// where the coordinator files (`make file-staged`) and the brief reads; the clone's own file in a repository with no `staging`.
+// "" where the file or the rev holds nothing. WHY [`STAGING`] and not `develop`: a task filed onto
 // `staging` and not yet promoted can be briefed, so read from `develop` the policy would not offer it; `staging` holds every line
 // `develop` does.
 #[must_use]
 pub fn spec_text(dir: &Path, name: &str) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
-    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
+    let staged = l7r_os::work_base::tiered(clone);
     // a task that is a file of its own is read with the feature's lists and plan (498 T07)
     let files = if task_view::adds_to(name) {
         task_files(dir)
@@ -380,7 +380,7 @@ pub fn spec_text(dir: &Path, name: &str) -> String {
 #[must_use]
 pub fn task_files(dir: &Path) -> Vec<l7r_records::features::task_file::Listed> {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
-    if !super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged") {
+    if !l7r_os::work_base::tiered(clone) {
         return task_view::of_dir(dir);
     }
     task_view::of_named(clone, STAGING, &l7r_records::features::spec_dir::name(dir))
@@ -393,7 +393,7 @@ pub fn task_files(dir: &Path) -> Vec<l7r_records::features::task_file::Listed> {
 #[must_use]
 pub fn done_text(dir: &Path) -> String {
     let clone = &l7r_records::features::spec_dir::tree_of(dir).0;
-    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
+    let staged = l7r_os::work_base::tiered(clone);
     if !staged {
         return l7r_records::features::tasks::done_text(dir).unwrap_or_default();
     }
@@ -413,7 +413,7 @@ pub fn spec_texts(dirs: &[std::path::PathBuf], name: &str) -> Vec<String> {
         return Vec::new();
     };
     let clone = &l7r_records::features::spec_dir::tree_of(first).0;
-    let staged = super::memo::knob_is(clone, l7r_lane_facts::knobs::HAND_IN_BASE, "staged");
+    let staged = l7r_os::work_base::tiered(clone);
     if !staged {
         return dirs
             .iter()

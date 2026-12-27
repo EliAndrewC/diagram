@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
 use l7r_os::tempdir::TempDir;
-use l7r_text::builder_pool::{self, Base};
+use l7r_text::builder_pool;
 
 use super::super::super::tests::has;
 use super::super::{none as clear, run};
@@ -34,7 +34,7 @@ fn world(tag: &str, tasks: &[&str]) -> (TempDir, PathBuf, PathBuf, PathBuf) {
 fn hand(tree: &Path, tasks: &str) -> Reply {
     let args = [tasks.to_owned(), "9001".to_owned()];
     let msg = ("9001 T01, 9002 T02: the repair", "", "");
-    run(&args, tree, msg, &Ok(Base::Staged), &clear)
+    run(&args, tree, msg, &clear)
 }
 
 // The scratch refs that stand, by name.

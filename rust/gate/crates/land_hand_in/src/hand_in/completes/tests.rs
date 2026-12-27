@@ -104,7 +104,6 @@ fn the_open_tasks_are_read_from_the_tree_s_tasks_md() {
         note: "",
         message,
         kind: M,
-        staged: false,
     };
     assert_eq!(
         super::refusal(&asked("s\n\nCompletes: T92\nLeaves open: T148 -> T206")),
@@ -196,7 +195,6 @@ fn a_rest_filed_in_another_feature_is_read_open_in_its_tasks_md() {
         note: "",
         message,
         kind: M,
-        staged: false,
     };
     for m in &fine {
         assert_eq!(super::refusal(&asked(m)), None, "{m}");
@@ -225,7 +223,6 @@ fn a_task_its_procedure_closes_out_owes_no_account_of_what_it_filed() {
             note: "",
             message,
             kind: "fix",
-            staged: false,
         })
     };
     let said = "s\n\nDecisions:\n- a code fault, filed as T47";

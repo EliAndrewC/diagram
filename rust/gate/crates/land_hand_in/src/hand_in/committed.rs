@@ -7,7 +7,6 @@ use std::time::SystemTime;
 use l7r_gate_core::Reply;
 use l7r_gate_land_filing::fast_track::{self, Track};
 use l7r_hooks::guards::conflict_marker_hooks::has_conflict;
-use l7r_text::builder_pool::Base;
 use l7r_text::logs_dir;
 
 use super::super::unfinished::lines;
@@ -64,8 +63,7 @@ pub(super) fn committed(
         Ok(made) => made,
         Err(refused) => return Ok(refused),
     };
-    let onto = staged::onto(hand.knob);
-    while onto {
+    loop {
         let began = SystemTime::now();
         let swap = staged::moved(hand, &made.sha);
         stepped(hand.f, "swap", began, i32::from(swap != Ok(None)));
@@ -80,14 +78,12 @@ pub(super) fn committed(
         }
     }
     let base = hand.base.clone();
-    let mut reply = kept(hand, &made, &w, onto)?;
-    if onto {
-        // a feature it closed: `staging` holds the commit, so what stops this is said and undoes nothing
-        let track = fast_track::handed_in(&hand.tree, &base, &made.sha);
-        let said = track.unwrap_or_else(Track::Waits).said();
-        let said = said.replace("file-staged: ", "hand-in: ");
-        reply.stdout.insert_str(0, &said);
-    }
+    let mut reply = kept(hand, &made, &w)?;
+    // a feature it closed: `staging` holds the commit, so what stops this is said and undoes nothing
+    let track = fast_track::handed_in(&hand.tree, &base, &made.sha);
+    let said = track.unwrap_or_else(Track::Waits).said();
+    let said = said.replace("file-staged: ", "hand-in: ");
+    reply.stdout.insert_str(0, &said);
     Ok(reply)
 }
 
@@ -198,7 +194,6 @@ fn first_asked(hand: &Hand, first: FirstPass, message: &str) -> Option<Reply> {
         note: message.lines().next().unwrap_or_default(),
         message,
         kind: &kind,
-        staged: hand.knob == Base::Staged,
     });
     stepped(hand.f, "first-pass", began, i32::from(!reasons.is_empty()));
     (!reasons.is_empty()).then(|| said(format!("hand-in: refused by the first pass - nothing committed, the work applied onto {tree}'s base {base} uncommitted; answer each, then run it again ({again}):\n  {}\n", reasons.join("\n  ")), 2))
@@ -242,9 +237,8 @@ fn made(hand: &mut Hand, message: &str) -> Result<Result<Made, Reply>, String> {
     }))
 }
 
-// The commit `made` kept on its task branch and the tree released, the notices read before the release, the direct landing asked
-// where `onto` took it to `staging`; the hand-in's end said with every line `w` wrote.
-fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, String> {
+// The commit `made` kept on its task branch and the tree released, the notices read before the release, the direct landing asked; the hand-in's end said with every line `w` wrote.
+fn kept(hand: &mut Hand, made: &Made, w: &Written) -> Result<Reply, String> {
     let ((tree, base), sha) = (where_of(hand), made.sha.as_str());
     let began = SystemTime::now();
     // a copied measurement script is flagged, never refused; read before the keep releases the tree
@@ -267,7 +261,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
     // a feature its ticks left with no task and could not close, read before the release too
     let left = unclosed::found(&hand.tree, &made.done);
     let common = l7r_text::layout::common_dir(&hand.tree);
-    let mut kept = hand.f.kept(sha, Some(staged::word(hand.knob)));
+    let mut kept = hand.f.kept(sha, Some(staged::WORD));
     let noted = || claims_owed::notice(&commit, common.as_deref(), &owed);
     let owing = (kept.code == 0).then(noted).unwrap_or_default();
     let unclosed = (kept.code == 0)
@@ -279,8 +273,8 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         .map_or_else(String::new, |c| own_tick::off_the_list(&c, &made.done));
     hand.spent()?;
     stepped(hand.f, "keep", began, kept.code);
-    let direct = landed_direct(hand, sha, &made.tick_only, onto && kept.code == 0)?;
-    let moved = staged::said_moved(onto, hand.tries);
+    let direct = landed_direct(hand, sha, &made.tick_only, kept.code == 0)?;
+    let moved = staged::said_moved(hand.tries);
     let Written {
         unmarked,
         rolled,

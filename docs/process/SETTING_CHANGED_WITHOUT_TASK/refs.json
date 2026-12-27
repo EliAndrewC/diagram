@@ -87,10 +87,6 @@
     },
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
-      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
@@ -211,6 +207,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S1776"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -560,19 +560,11 @@
     },
     {
       "file": "rust/guard/shared/lane/src/tiers.rs",
-      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/tiers.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.placed_when_added"
-    },
-    {
-      "file": "rust/guard/shared/lane/src/tiers/tests.rs",
-      "rule": "SETTING_CHANGED_WITHOUT_TASK.read_from_the_record"
     },
     {
       "file": "rust/guard/shared/lane/src/tiers/tests.rs",

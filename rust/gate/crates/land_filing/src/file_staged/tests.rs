@@ -1,4 +1,4 @@
-// The coordinator's filing onto `staging` on a scratch clone: refused where `hand-in-base` is not `staged` and on each other ground, a
+// The coordinator's filing onto `staging` on a scratch clone: refused on each ground, a
 // fast-forward, a replay onto a tip a hand-in moved, a conflict the carry's rules resolve and one they cannot, a lost swap done again and
 // one lost past the bound.
 
@@ -10,14 +10,14 @@ use l7r_os::tempdir::TempDir;
 
 use super::super::branches::STAGING;
 use super::super::take_main::TAKE_TRIES;
-use super::{cli, file, file_from};
+use super::{file, file_from};
 use crate::held::repo;
 use l7r_gate_land_base::testkit::TASKS;
 use l7r_gate_task_base::testkit::quiet_census;
 
 mod own_paths;
 pub(super) use own_paths::SPEC_MD;
-use own_paths::{the_draft_stands, with_a_foreign_draft, DRAFT, PLAN_MD};
+use own_paths::{the_draft_stands, with_a_foreign_draft, PLAN_MD};
 
 pub(super) const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 // The directory of the feature these worlds file on.
@@ -25,9 +25,10 @@ pub(super) const HOME: &str = "specs/open/features/451-x";
 // A spec the review gate passes: its Review history records FAITHFUL.
 const FAITHFUL_SPEC: &str =
     "# Feature\n\n**Status**: Draft\n**Approved**: the GM, 2026-12-01, \"please build this one\"\n**Affects**: tooling\n\n## Review history\n\n- Round 1: spec-fidelity FAITHFUL.\n";
-pub(super) const STAGED: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
+// A record of switches with every one at its default.
+pub(super) const UNSET: &str = "{}\n";
 
-// A clone at `hand-in-base` `staged` (or `knob`), `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
+// A clone whose record of switches is `knob`, `staging` at its HEAD, a tool tree detached beside it for a hand-in's stand-in.
 pub(super) struct World {
     dir: TempDir,
     pub(super) root: PathBuf,
@@ -134,27 +135,9 @@ fn with_task(root: &Path, id: &str) {
 }
 
 #[test]
-fn off_staged_on_each_ground_nothing_is_done() {
-    let w = World::new(
-        "file-staged-origin",
-        "{\"hand-in-base\": {\"state\": \"origin\"}}\n",
-    );
-    with_task(&w.root, "T10");
-    let said = file(&w.root, "file it", &own("T10"), None);
-    assert_eq!(said.code, 2, "{}", said.stderr);
-    assert!(said.stderr.contains("hand-in-base is not staged, so a filing goes to main as before: scripts/sync-with-main.sh done"), "{}", said.stderr);
-    // the command form reads MSG and FILES from the environment: the same refusal
-    assert_eq!(cli("--file-staged", &w.root).code, 2);
-    // a record that does not parse
-    put(&w.root, "docs/settings/switches.json", "not json");
-    let said = file(&w.root, "file it", &own("T10"), None);
-    assert!(
-        said.stderr.contains("the knob hand-in-base cannot be read"),
-        "{}",
-        said.stderr
-    );
+fn on_each_ground_nothing_is_done() {
     // a linked tree, not the clone
-    let w = World::new("file-staged-linked", STAGED);
+    let w = World::new("file-staged-linked", UNSET);
     let said = file(&w.tool, "file it", &[], None);
     assert!(
         said.stderr.contains(
@@ -202,7 +185,7 @@ fn off_staged_on_each_ground_nothing_is_done() {
         "{}",
         said.stderr
     );
-    let w = World::new("file-staged-linked-unfinished", STAGED);
+    let w = World::new("file-staged-linked-unfinished", UNSET);
     // unfinished work: a staged change
     with_task(&w.root, "T10");
     git(&w.root, &["add", "-A"]);
@@ -237,7 +220,7 @@ fn off_staged_on_each_ground_nothing_is_done() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_to_file() {
-    let w = World::new("file-staged-ff", STAGED);
+    let w = World::new("file-staged-ff", UNSET);
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0);
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
@@ -302,7 +285,7 @@ fn filed_under(w: &World) -> bool {
 #[test]
 fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_with_staging_unmoved()
 {
-    let w = World::new("file-staged-rules", STAGED);
+    let w = World::new("file-staged-rules", UNSET);
     w.hand_in(&[(TASKS_MD, &with_line("T11"))]);
     put(&w.root, TASKS_MD, &with_line("T10"));
     let said = file(&w.root, "451: T10 filed", &[], None);
@@ -347,7 +330,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
 #[test]
 fn a_tick_meeting_an_edit_of_its_open_task_leaves_it_finished_once() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
-    let w = World::new("file-staged-tick", STAGED);
+    let w = World::new("file-staged-tick", UNSET);
     with_task(&w.root, "T10");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "T10 filed"]);
@@ -368,7 +351,7 @@ fn a_tick_meeting_an_edit_of_its_open_task_leaves_it_finished_once() {
 
 #[test]
 fn a_lost_swap_is_done_again_on_the_tip_that_stands_and_one_lost_past_the_bound_stops() {
-    let w = World::new("file-staged-lost", STAGED);
+    let w = World::new("file-staged-lost", UNSET);
     with_task(&w.root, "T10");
     let n = Cell::new(0);
     let tool = w.tool.clone();
@@ -408,7 +391,7 @@ fn a_lost_swap_is_done_again_on_the_tip_that_stands_and_one_lost_past_the_bound_
 
 #[test]
 fn the_land_command_line_files_and_a_git_step_that_fails_is_said() {
-    let w = World::new("file-staged-cli", STAGED);
+    let w = World::new("file-staged-cli", UNSET);
     // the binary's arm: MSG unset in a test's environment, so nothing to commit, and nothing to file
     let said = super::cli("--file-staged", &w.root);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -432,7 +415,7 @@ fn the_tick_s_staged_archive_writes_are_committed_with_msg_and_any_other_staged_
 {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.filing_spares_tick.
     // a tick stages its archive writes; a filing takes them as it takes tracked changes
-    let w = World::new("file-staged-tick", STAGED);
+    let w = World::new("file-staged-tick", UNSET);
     put(&w.root, TASKS_MD, &with_line("T10"));
     put(
         &w.root,
@@ -564,7 +547,7 @@ fn the_tick_s_own_paths_are_a_feature_directory_s_archive_and_done_records_alone
 // a builder's taken. Catches one that works in the clone, or that stands no scratch tree and says nothing.
 #[test]
 fn the_clone_s_head_is_filed_from_a_scratch_tree_beside() {
-    let w = World::on_git("file-staged-beside", STAGED);
+    let w = World::on_git("file-staged-beside", UNSET);
     w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     put(&w.root, "docs/own.md", "own\n");
     git(&w.root, &["add", "-A"]);
@@ -587,13 +570,13 @@ fn the_clone_s_head_is_filed_from_a_scratch_tree_beside() {
 }
 
 // The session's own commit, made on the sync's merge of `origin/main`, filed onto `staging` from a held tool tree, the clone's HEAD and its
-// uncommitted work untouched; the merge and main's commits are left to the taking of main. Refused in a tree not clean, on a sha naming
-// nothing and where `hand-in-base` is not `staged`; once filed, nothing to file.
+// uncommitted work untouched; the merge and main's commits are left to the taking of main. Refused in a tree not clean and on a sha naming
+// nothing; once filed, nothing to file.
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 // Asserts FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout.
 #[test]
 fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
-    let w = World::new("file-staged-from", STAGED);
+    let w = World::new("file-staged-from", UNSET);
     // main gains a commit staging lacks (the lane's tick), then a hand-in moves staging, then the sync merges main into the clone
     let ticked = hand_in_at(&w.tool, &[("rust/ticked.rs", "fn t() {}\n")]);
     git(
@@ -639,19 +622,6 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
     // once filed, nothing to file
     let said = file_from(&w.tool, &synced);
     assert!(said.stdout.contains("nothing to file"), "{}", said.stdout);
-    // off staged
-    put(
-        &w.root,
-        "docs/settings/switches.json",
-        "{\"hand-in-base\": {\"state\": \"origin\"}}\n",
-    );
-    let said = file_from(&w.tool, &synced);
-    assert_eq!(said.code, 2, "{}", said.stderr);
-    assert!(
-        said.stderr.contains("hand-in-base is not staged"),
-        "{}",
-        said.stderr
-    );
 }
 
 // A filing that puts a task id on a second task line - here beside a hand-in that filed another task under the same id - stops with
@@ -660,7 +630,7 @@ fn the_sync_s_merge_is_filed_from_a_held_tree_and_the_clone_is_untouched() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.held_commit_skipped.
 #[test]
 fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
-    let w = World::new("file-staged-taken", STAGED);
+    let w = World::new("file-staged-taken", UNSET);
     let early = list("").replace("# Tasks\n\n", "# Tasks\n\n- [x] T10 another task\n\n");
     let held = w.hand_in(&[(TASKS_MD, &early)]);
     put(&w.root, TASKS_MD, &with_line("T10"));
@@ -672,7 +642,7 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
     assert!(stopped && named, "{err}");
     assert_eq!(w.rev(STAGING), held);
     // the clone's own commit made it alone (a fast-forward): stopped the same way
-    let w = World::new("file-staged-taken-ff", STAGED);
+    let w = World::new("file-staged-taken-ff", UNSET);
     put(&w.root, TASKS_MD, &list("- [x] T9 again\n"));
     let tip = w.rev(STAGING);
     let said = file(&w.root, "451: T9 again", &[], None);
@@ -692,7 +662,7 @@ fn a_filing_that_puts_a_task_id_on_a_second_line_stops_with_staging_unmoved() {
 // Asserts FILING_REPLAYED_NEVER_MERGED.own_commits_replayed.
 #[test]
 fn a_filing_from_a_held_tree_that_no_rule_finishes_stops_with_staging_unmoved() {
-    let w = World::new("file-staged-from-stop", STAGED);
+    let w = World::new("file-staged-from-stop", UNSET);
     let handed = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
     put(&w.root, "rust/lib.rs", "fn c() {}\n");
     git(&w.root, &["commit", "-qam", "the clone's code"]);
@@ -757,7 +727,7 @@ mod verified;
 // Asserts COORDINATOR_ONLY_ORCHESTRATES.filings_own_files.
 #[test]
 fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
-    let w = World::new("file-staged-committed", STAGED);
+    let w = World::new("file-staged-committed", UNSET);
     let tool_s =
         "the tier review of lane-125: the fix-up's carried findings filed as 451 T10 (468 T117)";
     with_task(&w.root, "T10");
@@ -788,8 +758,6 @@ fn committed_files_the_clone_s_head_alone_and_leaves_every_uncommitted_edit() {
         "{}",
         both.stderr
     );
-    let off = World::new("file-staged-committed-off", "{}\n");
-    assert_eq!(super::file_committed(&off.root, None).code, 2);
-    let nowhere = off.dir.join("nowhere");
+    let nowhere = w.dir.join("nowhere");
     assert_eq!(super::file_committed(&nowhere, None).code, 1);
 }

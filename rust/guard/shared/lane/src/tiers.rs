@@ -5,7 +5,7 @@
 // A new knob is a row of `docs/settings/knobs.json`, and its name stands where it is read, as the text handed to
 // [`l7r_lane_facts::knobs::value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
 //
-// One value is refused though its knob takes it: `hand-in-base` `origin` ([`set`]). Knobs have audit entries under
+// Knobs have audit entries under
 // `docs/process/audits/`.
 
 use std::path::Path;
@@ -14,9 +14,7 @@ use std::sync::Arc;
 use serde_json::{json, Map, Value};
 
 use l7r_lane_facts::knobs::list;
-use l7r_lane_facts::knobs::{
-    clone_of, common_of, count, knob, record, value, Knob, Knobs, HAND_IN_BASE,
-};
+use l7r_lane_facts::knobs::{clone_of, common_of, count, knob, record, value, Knob, Knobs};
 use l7r_lane_facts::switches::FILE;
 
 // The correctness tier's checks.
@@ -275,15 +273,6 @@ pub fn targets(common: &Path, name: &str) -> Result<Vec<String>, String> {
     Ok(state.split(' ').map(str::to_owned).collect())
 }
 
-// The refusal of a `HAND_IN_BASE` given in the environment, naming the command that sets the knob; `var` is the variable's value.
-// A value on one command line reaches one process, and every other reader would keep the recorded base.
-// PROCESS: SETTING_CHANGED_WITHOUT_TASK.read_from_the_record
-#[must_use]
-pub fn env_refusal(var: Option<&str>) -> Option<String> {
-    let given = var.filter(|v| !v.is_empty())?;
-    Some(format!("HAND_IN_BASE={given} is no longer read from the environment (461 T130): the hand-in base is one recorded setting every tree of the clone reads - make tiers SET={HAND_IN_BASE}={given} REASON=\"<why>\" in the clone, then this again without HAND_IN_BASE="))
-}
-
 // What a set changed: the knob, the value it had and the value it has.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Change {
@@ -298,14 +287,6 @@ pub struct By<'a> {
     pub why: &'a str,
     pub who: &'a str,
     pub utc: &'a str,
-}
-
-// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
-// The one value refused though its knob takes it: `hand-in-base` `origin`. A builder's tree starts at `develop`, whose work
-// `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on `origin/main`, every other tree's work would skip
-// the tiers. Returns why `name` = `to` is refused, none where it is not.
-fn clash(name: &str, to: &str) -> Option<String> {
-    (name == HAND_IN_BASE && to == "origin").then(|| format!("{HAND_IN_BASE} origin makes no sense: a builder's tree starts at develop's tip and rests on work develop holds and origin/main may lack, so its hand-in must go onto staging, while origin lands every hand-in on origin/main past the tiers"))
 }
 
 // `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is.
@@ -325,9 +306,6 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
         ));
     }
     knob.takes(to)?;
-    if let Some(why) = clash(name, to) {
-        return Err(why);
-    }
     let mut all = Arc::unwrap_or_clone(record(clone)?);
     let from = match all.get(name).and_then(|e| e["state"].as_str()) {
         Some(state) => state.to_owned(),

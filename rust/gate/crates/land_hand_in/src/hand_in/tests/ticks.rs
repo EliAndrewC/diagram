@@ -24,7 +24,7 @@ fn two_hand_ins_racing_for_staging_each_tick_their_own_task() {
             landed(&super::staged::second(&t02_));
         }
     });
-    let said = handed(&t01, "staged", &clear);
+    let said = handed(&t01, &clear);
     landed(&said);
     assert!(said.stdout.contains("after a lost swap"), "{}", said.stdout);
     let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
@@ -46,12 +46,12 @@ fn a_task_built_inside_the_hand_in_is_ticked_with_it() {
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_text::builder_pool::hand_in_base(Some("clone"));
     let msg = "9001 T01: the work\n\nBuilt here: T02 - built in full by this hand-in (make builder-done ALSO=)";
     let common = root.join(".git");
     let list = ["9001 T01", "9001 T02", "9001 T03"].map(str::to_owned);
     l7r_lane::pool_hold::run::write_priority(&common, &list, "u").unwrap();
-    landed(&super::run(&args, &tree, (msg, "", ""), &base, &clear));
+    super::at_head(&tree);
+    landed(&super::run(&args, &tree, (msg, "", ""), &clear));
     // and both leave the priority, whose first places are for open tasks
     assert_eq!(l7r_lane::pool_hold::first::names(&common), ["9001 T03"]);
     let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
@@ -75,7 +75,7 @@ fn a_hand_in_closing_its_feature_commits_its_work_tick_and_report_together() {
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
-    landed(&handed(&tree, "staged", &clear));
+    landed(&handed(&tree, &clear));
     let tip = git(&root, &["rev-parse", "refs/heads/staging"]);
     assert_eq!(tip, git(&root, &["rev-parse", DONE]));
     let names = git(&root, &["show", "--name-only", "--format=", &tip]);
@@ -105,7 +105,7 @@ fn a_hand_in_closing_its_feature_in_the_open_folder_moves_it_to_the_closed_ones(
         (dir, root, tree)
     };
     let (_dir, root, tree) = world("hand-in-shelved", &[]);
-    let said = handed(&tree, "staged", &clear);
+    let said = handed(&tree, &clear);
     landed(&said);
     let all = git(&root, &["ls-tree", "-r", "--name-only", DONE, "specs/"]);
     assert!(
@@ -115,7 +115,7 @@ fn a_hand_in_closing_its_feature_in_the_open_folder_moves_it_to_the_closed_ones(
     assert!(!all.contains(open), "{all}");
     // a file stands where the folder of the closed ones would be made
     let (_dir, root, tree) = world("hand-in-unmoved", &[("specs/closed", "x\n")]);
-    let said = handed(&tree, "staged", &clear);
+    let said = handed(&tree, &clear);
     assert_ne!(said.code, 0);
     assert!(
         said.stderr.contains("specs/closed/features: "),
@@ -136,9 +136,9 @@ fn a_hand_in_whose_tick_refuses_commits_nothing() {
     handed_out(&root, &tree);
     put(&tree, "rust/a.rs", "fn a() {}\n");
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_text::builder_pool::hand_in_base(Some("clone"));
     let msg = "9001 T01: the work\n\nBuilt here: T05 - built in full by this hand-in (make builder-done ALSO=)";
-    let said = super::run(&args, &tree, (msg, "", ""), &base, &clear);
+    super::at_head(&tree);
+    let said = super::run(&args, &tree, (msg, "", ""), &clear);
     super::nothing_done(
         &root,
         &said,
@@ -179,8 +179,7 @@ fn built_here(tag: &str, clear_section: bool, kind: &str, msg: &str) -> (bool, S
     put(&tree, "rust/a.rs", "fn a() {}\n");
     section(&tree, clear_section);
     let args = ["T01".to_owned(), "9001".to_owned()];
-    let base = l7r_text::builder_pool::hand_in_base(Some("staged"));
-    landed(&super::run(&args, &tree, (msg, "", ""), &base, &clear));
+    landed(&super::run(&args, &tree, (msg, "", ""), &clear));
     let all = l7r_records::features::tasks::all_text_at(&root, DONE, "9001");
     let ticked = l7r_records::features::tasks::archived(&all, "T02");
     (ticked, git(&root, &["log", "-1", "--format=%B", DONE]))

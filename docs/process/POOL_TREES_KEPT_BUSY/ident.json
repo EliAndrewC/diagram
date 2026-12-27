@@ -286,10 +286,6 @@
       "why": "the lint's checks 1, 3 and 4 over a split spec, no rule of this card"
     },
     {
-      "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/filed.rs::a_develop_start_off_staged_files_nothing_onto_staging",
-      "why": "a handout off hand-in-base staged, where nothing is filed for the coordinator; no rule of this card"
-    },
-    {
       "tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/sized.rs::the_brief_s_sizing_of_its_own_words_is_one_rule",
       "why": "which words of a brief the sizing refuses, BUILDER_BRIEF_FROM_TOOLING.sized_first's; what the ranking then does is oversized_set_aside's, its neighbors'"
     },
