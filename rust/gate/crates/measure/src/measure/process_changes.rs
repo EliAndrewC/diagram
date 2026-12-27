@@ -194,6 +194,8 @@ fn repeats(root: &Path) -> Repeats {
 type Took = (f64, Option<f64>);
 
 // Each task's [`Took`]: its last line without `after`, and the `after` lines that follow it. A bundle's line is each of its tasks'.
+// `after` holds the time of the line before (`usage_log/after.rs`), so it is asked for as there or not.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted
 fn took(common: &Path) -> BTreeMap<String, Took> {
     let text = std::fs::read_to_string(common.join(usage_log::FILE)).unwrap_or_default();
     let mut out: BTreeMap<String, Took> = BTreeMap::new();
@@ -218,7 +220,7 @@ fn took(common: &Path) -> BTreeMap<String, Took> {
             } else {
                 format!("{feature} {task}")
             };
-            match out.get_mut(&name).filter(|_| row["after"] == true) {
+            match out.get_mut(&name).filter(|_| !row["after"].is_null()) {
                 Some(was) => *was = (was.0 + all, was.1.map(|b| b + block.unwrap_or(0.0))),
                 None => _ = out.insert(name, (all, block)),
             }

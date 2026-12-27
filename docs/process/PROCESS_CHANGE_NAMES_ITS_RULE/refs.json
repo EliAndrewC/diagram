@@ -47,6 +47,10 @@
     },
     {
       "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/process_changes.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept"
     },
     {
@@ -514,6 +518,10 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T15"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T17"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",

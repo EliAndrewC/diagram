@@ -180,3 +180,11 @@
   - `2026-12-27T02-03-05Z`: the first twenty process changes: what the six questions cost, the repeats and their reasons, which answers changed the
     work, and each block of the reviewer's read.
 - **Reopens**: a block that the reading at a hundred finds wrong, or a repeat that it finds let through.
+
+## What the questions cost counts the work after a hand-in (2026-12-27, 529 T17)
+
+- **Weighed**: a further attempt after 529 T15, not enough because a plain bug: the count took a usage line's `after` for `true`, where its writer
+  puts a time, so a line written after the hand-in took the place of the task's own and the six printed as 0.0. Its test wrote `true` too.
+- **Taken**: `after` asked for as there or not, as the log's other two readers do, and the test's lines in the writer's form. `changes_counted`
+  stands as it was.
+- **Reopens**: a share that `make process-changes` prints and the usage log's lines, added by hand, do not give.

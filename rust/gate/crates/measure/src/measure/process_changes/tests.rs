@@ -28,11 +28,11 @@ fn verdict(task: &str, by: &str, sha: &str, blocked: &[&str]) -> Value {
     json!({"task": task, "by": by, "answers_sha256": sha, "blocked": blocked})
 }
 
-// A line of the usage log: all its tokens, and those of the six where they were kept.
-fn line(task: &str, after: bool, all: u64, six: Option<u64>) -> String {
+// A line of the usage log: all its tokens, and those of the six where they were kept. `after` is the time its writer puts there.
+fn line(task: &str, after: Option<&str>, all: u64, six: Option<u64>) -> String {
     let mut row = json!({"feature": "main", "tasks": [task], "tokens": {"total": all}});
-    if after {
-        row["after"] = json!(true);
+    if let Some(at) = after {
+        row["after"] = json!(at);
     }
     if let Some(six) = six {
         row["rule_block"] = json!({"turns": 1, "tokens": six});
@@ -66,12 +66,13 @@ fn world() -> TempDir {
     put(root, "docs/process/A/history.md", "# A\n\n## One (2026-12-01, S1)\n\n- **Taken**: `one`.\n\n## Again (2026-12-02, S2)\n\n- **Weighed**: a further attempt after S1, 529 T03, not enough because the rule was\n  too loose: x.\n");
     put(root, "docs/process/B/history/01.md", "# B\n\n## Two (2026-12-03, 483 T46, T47)\n\n- **Weighed**: a further attempt after S9, not enough because other: y.\n- S3 was a further attempt after S9.\n");
     let log = [
-        line("S1", false, 5, Some(5)),
-        line("S1", false, 900, Some(30)),
-        line("S1", true, 100, None),
-        line("S2", false, 1000, Some(10)),
-        line("S3", false, 1000, None),
-        line("T4", false, 7, None),
+        line("S1", None, 5, Some(5)),
+        line("S1", None, 900, Some(30)),
+        line("S1", Some("2026-12-26T21:17:48Z"), 60, Some(0)),
+        line("S1", Some("2026-12-26T22:17:48Z"), 40, None),
+        line("S2", None, 1000, Some(10)),
+        line("S3", None, 1000, None),
+        line("T4", None, 7, None),
         json!({"hour": "x"}).to_string(),
     ];
     put(root, "git/l7r-events/usage/usage.jsonl", &log.join("\n"));
@@ -114,7 +115,8 @@ fn world() -> TempDir {
 }
 
 // Would catch a finished change left out, or one that never answered the six, or an open one, counted; one whose field is
-// in an older form left out; a repeat or its reason missed; the questions' share taken over tasks whose cost was never kept; a block told as the wrong
+// in an older form left out; a repeat or its reason missed; the questions' share taken over tasks whose cost was never kept, or work
+// after the hand-in put in the place of the task's own; a block told as the wrong
 // end; and a review counted twice, for its findings or its tasks, or another's.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted.
 #[test]
