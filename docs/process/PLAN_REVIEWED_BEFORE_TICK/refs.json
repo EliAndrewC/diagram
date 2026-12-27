@@ -163,6 +163,10 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
     {
@@ -419,6 +423,7 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
@@ -620,6 +625,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2117"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "451 T84"
     },
     {
@@ -649,6 +658,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "484 T13"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "489 T90"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",

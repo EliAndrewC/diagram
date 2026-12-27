@@ -4,6 +4,8 @@
 // A ROW: `task`, `reviewed` (the day), `by`, `rule` (the task's field), `answers_sha256` (the field and the answers judged), and `blocked`,
 // which of the criterion's four ids the verdict blocked on, none where the rule was clear. A block followed by a clear row on other answers
 // was borne out; one followed by a clear row on the same answers was withdrawn, or overruled where the round arbiter wrote that row.
+// A row that blocked on `Attempts` says of each whether it asked more of the work (`left_out`), and a clear row by `make decide` ends a block
+// settled by naming them, with no review (`alone/named.rs`).
 //
 // A section's verdict may be recorded twice, by its task and by its blocks: the same row twice, which the reader takes for one.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept
@@ -17,7 +19,7 @@ use super::super::lint::task_line::line_of;
 use super::super::once;
 use super::super::rule;
 use super::super::sections::task_sections;
-use super::alone::answers_sha;
+use super::alone::{answers_sha, named::LEFT_OUT};
 use super::FOUND;
 
 // The ids of the criterion (`PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`), one a way in which the rule can be wrong.
@@ -65,9 +67,24 @@ pub(in crate::plan) fn keep(
 ) {
     let blocked = blocked(&review["decisions"]);
     let found = review[FOUND].as_array().into_iter().flatten();
+    let decisions = review["decisions"].as_array().into_iter().flatten();
+    let left: Vec<&Value> = decisions
+        .filter(|d| d["ruling"] == "NOT LEGITIMATE")
+        .filter_map(|d| d[LEFT_OUT].as_array())
+        .flatten()
+        .collect();
     for task in found.filter_map(|r| r["task"].as_str()) {
-        push(out, row(spec_dir, task, by, day, &blocked));
+        let mut row = row(spec_dir, task, by, day, &blocked);
+        if !left.is_empty() {
+            row[LEFT_OUT] = json!(left);
+        }
+        push(out, row);
     }
+}
+
+// A clear row of `task`, whose block its own answers settled.
+pub(super) fn cleared(out: &mut Value, spec_dir: &Path, task: &str, (by, day): (&str, &str)) {
+    push(out, row(spec_dir, task, by, day, &[]));
 }
 
 // The round arbiter's acceptance of `tasks`: a clear row for each whose rule had been judged.

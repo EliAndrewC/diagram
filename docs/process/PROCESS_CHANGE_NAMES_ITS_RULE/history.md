@@ -1,26 +1,3 @@
-## The reviewer finds the rule before it reads the answer (2026-12-26, 529 T03)
-
-- **Weighed**: the reviewer given the rule and its history to read last (529 T12), or the rule hidden until it has searched.
-- **Taken**: `reviewer_finds_the_rule_first`, `verdict_shows_the_search`: a file "to be read last" that names the rule on its first line, beside
-  a task line that names it too, leaves nothing to find. A verdict without the search is refused, so that one left out shows.
-- **Weighed**: a rule cited in the section's own prose, taken out too, or left. **Taken**: left: only the field and a rule after `serves`,
-  `changes` or `adds` are hidden, since a section with its sources cut cannot be judged.
-- **Taken**: `histories_open_to_the_reviewer`, the one exception, and `own_entry_left_out`: a builder writes its entry with its code, so most
-  reviews meet it. The copy is made only where such an entry stands.
-- **Weighed**: `earlier_attempts_printed` for a rule only served. **Taken**: printed too, which reverses 529 T12: the reviewer compares the rule
-  it found with the one named, whichever way it is named.
-- **Weighed**: which work that skips the plan review is judged: all, those that name a rule, or those whose files can change our process.
-- **Rejected**: those that name a rule and those that change a card or a checklist, built first: a hook changed in ten lines and called "no
-  rule" would have landed unjudged, which 529 FR-009 and FR-010 do not allow.
-- **Rejected**: a list of the pages that count, built next: it left out the reviewers' criteria and the pages under `docs/process/reviews/`
-  (the plan review of 529 T03, 2026-12-26).
-- **Taken**: `judged_without_a_plan_review` for all that name a rule, land code or change any page but a record, so that a kind of page not
-  foreseen is judged. Of 99 tooling tasks closed in a day, 5 were small changes and 15 had a filing checklist, so it is 5 to 20 agent runs a
-  day (observed 2026-12-26, method: a script over the closed task files of the last 24 hours).
-- **Taken**: `hand_fix_answers_kept` and `hand_fix_answered_whole`: the answers were read by nobody after the filing. The fix is judged after it
-  lands, by 529 T07's run.
-- **Reopens**: 529 T04 showing a reviewer that calls a known repeat a first attempt, or one that takes its rule from the section's prose.
-
 ## A fix made by hand is judged at its first look (2026-12-26, 529 T07)
 
 - **Weighed**: when a hand fix's rule is judged, and by how many runs; and how a fix that went round `make hand-fix` is found.
@@ -188,3 +165,20 @@
 - **Taken**: `after` asked for as there or not, as the log's other two readers do, and the test's lines in the writer's form. `changes_counted`
   stands as it was.
 - **Reopens**: a share that `make process-changes` prints and the usage log's lines, added by hand, do not give.
+
+## An attempt left out that asks nothing more is named, not judged again (2026-12-27, S2117)
+
+- **Weighed**: a further attempt after S2037 and S2095, not enough because other: S2037 made the second round shorter and kept it, and S2095 tells
+  the builder of the entries to read first, while most attempts that blocked stood elsewhere. **The cause**: a second reviewer was sent to
+  see that a name had been added, which a tool can see.
+- **Weighed**: 529 T08 left the choice to the GM. Of the 13 blocks it read 11 were for an attempt left out, and none asked for a change to the
+  code. The GM, 2026-12-27, to our question: "yes that's fine".
+- **Taken**: the reviewer says of each attempt whether it asks more of the work, and `make decide` clears the rule once answer 2 names those that
+  do not: `judged_without_a_plan_review`, `rule_verdicts_kept`. Given up: nobody judges the words added.
+- **Rejected**: the rule cleared whatever else changed in the answers: a new rule or figure would pass unread. Answers 2 and 3 alone may change.
+- **Rejected**: an attempt named after `another trouble:` taken for named: that disputes the verdict, so a reviewer judges it.
+- **Rejected**: a rule judged alone settled so, and a plan review not, built first: the GM's word has no such limit, and by the kept rows S2081,
+  S1455 and 529 T15 were each blocked by a plan review for this alone. **Taken**: both, the rest of the section unchanged.
+- **Weighed**: 489 T90, which rejected clearing more by tool since most edits after a CLEAR changed what a section says. Here such an edit is
+  still judged: the reviewer has said beforehand what is to be added, and the tool passes that alone.
+- **Reopens**: an attempt marked as asking nothing more that a later task or look shows should have changed the work.

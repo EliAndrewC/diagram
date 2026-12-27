@@ -28,6 +28,8 @@ use super::super::status::text_of;
 use super::super::{bundle, checklist, procedure, today};
 use super::{findings, marked, rounds, split, FOUND};
 
+pub(in crate::plan) mod named;
+
 // What is judged of a task, by its `line` and its `section`: the rule it names and its answers, in one digest. What another task's work leaves
 // behind the answers is none of them: the blank line a newer task's section brings, and the line of an archived one (`strip_archive`). They end
 // in one blank line always, not in none, so that a verdict given with a section behind it, as most are, still stands.
@@ -145,8 +147,9 @@ fn told(last: &Value) -> String {
         .collect();
     let of = |key: &str| text_of(last, key).unwrap_or("(not kept)");
     format!(
-        "The verdict: {}.\n\n{decisions}\nThe `rule` field it judged: {}\n\nThe section it judged:\n\n{}\n",
+        "The verdict: {}.\n\n{}{decisions}\nThe `rule` field it judged: {}\n\nThe section it judged:\n\n{}\n",
         of("verdict"),
+        named::told(last),
         of("rule"),
         of("section")
     )
@@ -205,6 +208,9 @@ pub(in crate::plan) fn record(
     declared: &str,
 ) -> Result<Value, Stop> {
     let (decisions, verdict) = ruled(review, declared)?;
+    if let Some(why) = named::fault(review) {
+        return Err(Stop::Refused(why));
+    }
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default().to_owned();
     let plan = super::super::once::text(&spec_dir.join("plan.md"));

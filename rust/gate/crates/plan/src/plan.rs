@@ -258,6 +258,11 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
                 if let Some(why) = questions::change_refusal(&top, dir, &lead, None) {
                     return fail(format!("decide: refused - {why}\n"), 2);
                 }
+                match rule_first::alone::named::settle(dir, &lead, &own) {
+                    Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
+                    Ok(Some(done)) => return said(done),
+                    Ok(None) => {}
+                }
                 let asked = rule_first::alone::prompt(dir, out_root, &lead, &own);
                 return asked.map_or_else(|why| fail(why + "\n", 1), |text| said(text + "\n"));
             }
@@ -359,10 +364,21 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     let unasked = checklist::said(&section, &shown);
     let changed = checklist::changed(&top);
     let rule_owed = |t: &&String| rule_unjudged(&dir, t, Some(&section), &changed).is_some();
+    let mut settled = String::new();
+    for task in members.iter().filter(rule_owed) {
+        match rule_first::alone::named::settle(&dir, task, &section) {
+            Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
+            Ok(done) => settled += &done.unwrap_or_default(),
+        }
+    }
     let prompt = if let Some(task) = members.iter().find(rule_owed) {
         rule_first::alone::prompt(&dir, out_root, task, &section)
     } else if let Some(words) = &unasked {
         Ok(words.clone())
+    } else if let Some(done) =
+        rule_first::alone::named::settle_plan(&dir, &lead, &section).transpose()
+    {
+        return done.map_or_else(|why| fail(format!("decide: refused - {why}\n"), 2), said);
     } else if members.len() > 1 {
         bundle::task_prompt(&dir, out_root, &lead).map(|p| format!("{p} BUNDLE (451 T141): this one section is the plan of {shown}; judge every task in it - each of its items for each task where they differ, a finding naming the task it is about - and record its one verdict once, under {lead}: the record writes it under every task the section names."))
     } else {
@@ -376,7 +392,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
                 .iter()
                 .map(|t| questions::change_note(&top, &dir, t))
                 .collect();
-            reply(text + "\n", tried + &owed + kept, 0)
+            reply(text + "\n", settled + &tried + &owed + kept, 0)
         }
         Err(why) => fail(why + "\n", 1),
     }
@@ -386,6 +402,18 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
 // kept only across a typo or a change that decides nothing ([`sections::typo_only`], `status::task_current`), so a builder who is not told
 // this edits the section after its CLEAR, or while its review runs, and owes another round or has its record refused.
 const KEPT: &str = "decide: the verdict will stand for THIS text of the section. It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub, or an unfilled line of one, removed; any other edit of the section VOIDS it and owes another round. An edit while the review runs gets its record refused. So write it all first - each figure and its label, item 9's result, each `Filed as T<n>` - dispatch once, and leave the section alone.\n";
+
+// What is said of the tasks of the plan `text` whose blocks among the owed `keys` their answers have settled, "" for none.
+fn settled_in(dir: &Path, text: &str, keys: &[String]) -> Result<String, String> {
+    let mut out = String::new();
+    for (task, section) in task_sections(text) {
+        if blocks(&section).iter().any(|(k, ..)| keys.contains(k)) {
+            let done = rule_first::alone::named::settle_plan(dir, &task, &section)?;
+            out += &done.unwrap_or_default();
+        }
+    }
+    Ok(out)
+}
 
 fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let plan = dir.join("plan.md");
@@ -403,6 +431,11 @@ fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply 
         return said(format!(
             "plan-delta: no block of {name}'s plan is owed a review\n"
         ));
+    }
+    match settled_in(dir, &text, &keys) {
+        Err(why) => return fail(format!("plan-delta: refused - {why}\n"), 1),
+        Ok(done) if !done.is_empty() => return said(done),
+        Ok(_) => {}
     }
     let bodies: Vec<(String, usize)> = blocks(&text)
         .into_iter()

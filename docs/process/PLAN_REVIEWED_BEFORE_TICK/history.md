@@ -222,3 +222,11 @@
 - **Rejected**: the naming kept for a feature's tick alone: a second way for the same question, to say what `make plan-delta` says.
 - **Taken**: the scope asked first, in `tick_scope`; a push and `make plan-delta` judge only what they answer for in the same way.
 - **Reopens**: a block owed a review that reached `main`, which the note at a tick would have shown in time.
+
+## A block for left-out attempts alone: reviewed again, or cleared by the tool (2026-12-27, S2117)
+
+- **Weighed**: a further attempt after 489 T90, S18 and S1227, not enough because other: each let the tool pass one edit made after a CLEAR, and
+  none spoke of a BLOCKED section whose reviewer had said what to add.
+- **Taken**: cleared by the tool, one more writer in `reviewer_records`, where the reviewer said that the attempts ask nothing more of the work and
+  all else in the section stands. Why, and what is given up: the history of `PROCESS_CHANGE_NAMES_ITS_RULE`, the same task.
+- **Reopens**: a section cleared so whose text changed in more than those answers.

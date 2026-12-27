@@ -181,6 +181,34 @@ pub(super) fn record_task(
             "declined: only the `{REVIEWER}` subagent records a decision preflight (AS={REVIEWER})"
         )));
     }
+    left_out_said(review)?;
+    task_judged(spec_dir, task, review, declared, when)
+}
+
+// A verdict that blocks for an attempt left out says whether it asks more of the work.
+fn left_out_said(review: &Value) -> Result<(), Stop> {
+    rule_first::alone::named::fault(review).map_or(Ok(()), refused)
+}
+
+// `review`, a BLOCKED plan review of `task` that its answers settled, recorded CLEAR by `by`, no reviewer: a section's, or its blocks'.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records
+pub(super) fn settled(spec_dir: &Path, task: &str, review: &Value, by: &str) -> Result<(), Stop> {
+    if review["blocks"].is_object() {
+        judged_blocks(spec_dir, review, by, None)?;
+    } else {
+        task_judged(spec_dir, task, review, by, None)?;
+    }
+    Ok(())
+}
+
+// [`record_task`], whoever judged it.
+fn task_judged(
+    spec_dir: &Path,
+    task: &str,
+    review: &Value,
+    declared: &str,
+    when: Option<&str>,
+) -> Result<Value, Stop> {
     let plan = super::once::text(&spec_dir.join("plan.md"));
     let sections = task_sections(&plan);
     let Some(section) = sections.get(task).cloned() else {
@@ -471,8 +499,14 @@ pub(super) fn record_blocks(
     when: Option<&str>,
 ) -> Result<Value, Stop> {
     // a caller that is not the reviewer is declined before it is asked for anything
+    if declared != REVIEWER {
+        return Err(Stop::Declined(format!(
+            "declined: only the `{REVIEWER}` subagent records a plan review (AS={REVIEWER})"
+        )));
+    }
+    left_out_said(review)?;
     let named = review.get("blocks").and_then(Value::as_object);
-    let keys = named.filter(|_| declared == REVIEWER).into_iter().flatten();
+    let keys = named.into_iter().flatten();
     let found = found(spec_dir, review, keys.map(|(k, _)| k.as_str()))?;
     let mut review = review.clone();
     // only what was asked for and is whole is kept
@@ -480,18 +514,13 @@ pub(super) fn record_blocks(
     judged_blocks(spec_dir, &review, declared, when)
 }
 
-// [`record_blocks`], the reviewer's own search shown already.
+// [`record_blocks`], whoever judged them, the reviewer's own search shown already.
 fn judged_blocks(
     spec_dir: &Path,
     review: &Value,
     declared: &str,
     when: Option<&str>,
 ) -> Result<Value, Stop> {
-    if declared != REVIEWER {
-        return Err(Stop::Declined(format!(
-            "declined: only the `{REVIEWER}` subagent records a plan review (AS={REVIEWER})"
-        )));
-    }
     let Some(named) = review
         .get("blocks")
         .and_then(Value::as_object)

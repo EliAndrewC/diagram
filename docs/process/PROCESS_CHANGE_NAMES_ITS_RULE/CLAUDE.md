@@ -29,7 +29,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   that reads their page or the earlier attempts whole, one that writes by the part of its text that is theirs. A reviewer's are not in it.
 - `rule_verdicts_kept`: each verdict on a task's process rule is a row of its own in the plan review's record, `rule_rounds`: the rule named, a digest
   of the answers judged, and which of the criterion's four it blocked on. A block then cleared on other answers was borne out; one
-  cleared on the same answers was withdrawn, or overruled by the round arbiter.
+  cleared on the same answers was withdrawn, or overruled by the round arbiter. A row blocked for an attempt left out holds, where its verdict
+  says so, whether each asked more of the work; a clear row by `make decide` is a block settled by naming them.
 - `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why, what the
   questions took and which changed the work; then what became of the reviewer's blocks, and their cost. A repeat that its task did not call
   one is counted beside them. It calls no reviewer too harsh or too lenient:
@@ -48,6 +49,10 @@ A process change is any change to how our process behaves or what it asks: a rul
   checklist, a page of how the work is done. "No rule" said of such work is judged too.
   The first verdict names all that blocks. A later one is given it, with what it judged, and judges the answers to it alone, with no new
   search, unless a rule is named that it never met.
+  A verdict that blocks for an earlier attempt left out says of each whether it asks more of the work, or it is refused. Where that is all
+  it blocks for and none does, there is no later round: `make decide` clears the rule once answer 2 names each as an earlier attempt, and
+  refuses while one is not named. Any other change to the rule or the answers, but to answer 3, is judged as before. A plan review that blocks
+  for nothing else is settled so too, there or at `make plan-delta`, where the rest of the section stands as it was judged.
 - `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`.
 - `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in
   `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, and the verdict is kept

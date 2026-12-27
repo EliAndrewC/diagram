@@ -33,7 +33,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   `staging` at that hand-in, its message leaving the task open;
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone, with no escape, or, past the
   round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
-  (`RULED=<trigger>` waives scope);
+  (`RULED=<trigger>` waives scope); or by `make decide` and `make plan-delta`, once the answers name the left-out attempts that were all the
+  reviewer blocked for (`PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review`);
 - `recorded_again_one_round`: a verdict its running review records again on the same text takes the place of the one before, one round
   of the cap, and a task's BLOCKED verdict recorded again word for word is that same round on any day; another review of that text, or
   a verdict on an edited one, is a round of its own;
