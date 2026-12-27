@@ -263,6 +263,10 @@
     {
       "file": "docs/process/GLYPH_CHECK_HOURLY/ident.json",
       "name": "S1336"
+    },
+    {
+      "file": "docs/process/GLYPH_CHECK_HOURLY/measurements/looks.jsonl",
+      "name": "S1336"
     }
   ],
   "rules": [

@@ -504,6 +504,18 @@
       "name": "502 T44"
     },
     {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "S1310"
+    },
+    {
+      "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/looks.jsonl",
+      "name": "S1311"
+    },
+    {
       "file": "docs/process/CHECKS_DECIDE_THEN_FREEZE/measurements/results/2026-12-25T23-05-00Z/old-new.txt",
       "name": "S1476"
     },

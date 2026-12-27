@@ -374,6 +374,10 @@
       "name": "529 T13"
     },
     {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/looks.jsonl",
+      "name": "S2048"
+    },
+    {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/results/2026-12-25T05-29-19Z/commands.txt",
       "name": "rust/gate/crates/checks/src/checks/main_refs.rs"
     },

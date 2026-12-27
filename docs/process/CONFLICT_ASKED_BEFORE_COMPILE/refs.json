@@ -216,6 +216,10 @@
     {
       "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/2026-12-26/standalone-s2034-staging-text/results.md",
       "name": "529 T15"
+    },
+    {
+      "file": "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/measurements/looks.jsonl",
+      "name": "S2034"
     }
   ],
   "rules": [

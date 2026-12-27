@@ -214,6 +214,10 @@
       "name": "S1265"
     },
     {
+      "file": "docs/process/FILE_LINE_CAP/measurements/looks.jsonl",
+      "name": "S1265"
+    },
+    {
       "file": "docs/process/FILE_LINE_CAP/measurements/results/2026-12-24T06-16-21Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
     },

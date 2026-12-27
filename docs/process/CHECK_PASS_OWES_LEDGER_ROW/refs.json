@@ -520,6 +520,18 @@
       "name": ".tooling/logs/review-ledger"
     },
     {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
+      "name": ".tooling/logs/review-ledger"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
+      "name": "S1340"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/looks.jsonl",
+      "name": "502 T61"
+    },
+    {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/measurements/results/2026-12-22T23-18-52Z/firings.txt",
       "name": "449 T244"
     },
