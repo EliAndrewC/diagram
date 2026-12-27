@@ -676,6 +676,9 @@ pub fn dispatch(state: &mut Value, ask: &Dispatch) -> String {
     row.insert("subjects".to_owned(), json!(subjects));
     row.insert("manifest".to_owned(), json!(ask.manifest));
     row.insert("t".to_owned(), json!(ask.now));
+    if let Some(root) = ask.root {
+        row.insert("tree".to_owned(), json!(root.to_string_lossy()));
+    }
     row.insert("state".to_owned(), json!("pending"));
     row.insert("counted".to_owned(), json!(counted));
     row.insert("marks".to_owned(), marks);
@@ -982,7 +985,7 @@ mod freeze;
 pub(crate) use freeze::counted;
 pub use freeze::{
     applied_pages, apply_refusal, changed_lines, changed_lines_for, close_dispatches,
-    dispatch_times, dispatches_since, edit_refusal, oscillation, window, Closed,
+    dispatch_times, dispatches_since, edit_refusal, oscillation, taken_at, window, Closed,
 };
 
 #[cfg(test)]

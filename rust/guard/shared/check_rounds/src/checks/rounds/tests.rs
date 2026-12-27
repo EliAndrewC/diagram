@@ -836,8 +836,11 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
     std::fs::write(root.join("b.json"), "1\n").unwrap();
     git(&root, &["add", "-A"]);
     assert_eq!(changed_lines(&root, &window(&root).0), 2);
-    let state = json!({"dispatches": {"a": {"t": 10.0}, "b": {"t": 1.0}, "c": {"t": 10.0, "prewrite": true}}});
-    assert_eq!(dispatches_since(&dispatch_times(&state), 5.0), 1);
+    let here = root.to_string_lossy();
+    // another tree's dispatch, and one that names no tree, are not this tree's
+    let state = json!({"dispatches": {"a": {"t": 10.0, "tree": here}, "b": {"t": 1.0, "tree": here},
+        "c": {"t": 10.0, "tree": here, "prewrite": true}, "d": {"t": 10.0, "tree": "/other"}, "e": {"t": 10.0}}});
+    assert_eq!(dispatches_since(&dispatch_times(&state, &root), 5.0), 1);
     root = clone_at("no-commit");
     assert_eq!(changed_lines(&root, &window(&root).0), 0);
 }

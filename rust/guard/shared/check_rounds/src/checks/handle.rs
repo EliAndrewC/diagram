@@ -27,9 +27,10 @@ use l7r_os::log;
 mod part;
 use part::Row;
 
-// Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` counts toward the cascade alone.
+// Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` and the review checks count toward the
+// cascade alone.
 fn is_check_kind(check: &str) -> bool {
-    PAGE_CHECKS.contains(&check) || check == "impl-drift"
+    PAGE_CHECKS.contains(&check) || arbiter::REVIEW_CHECKS.contains(&check) || check == "impl-drift"
 }
 
 const MANIFEST_REASON_TOKENS: [&str; 2] = ["FREEZE_OK", "ARBITER_OK"];
@@ -486,7 +487,7 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
         // The lock is every tree's, so no work-tree diff runs under it: the diff can take many seconds, and every other tree's check
         // dispatches, launches and returns would queue behind it. The cascade's question refuses nothing of this call (its trip holds the
         // next dispatch), so it is asked once the lock is let go.
-        cascade_check(&|since| times(&state, path, since, t), r, t);
+        cascade_check(&|since| times(&state, path, r, since, t), r, t);
     }
     out
 }
@@ -568,23 +569,28 @@ fn versions(state: &Value, path: &Path, root: &Path, body: &str, t: f64) -> Vec<
     out
 }
 
-// When each check dispatch of a window opened at `since` was made. The ended checks' records leave the state for their log after
+// When each check dispatch of the tree `root`, in a window opened at `since`, was made. The ended checks' records leave the state for their log after
 // [`store::KEPT_S`], their times staying in it for [`store::UNHEARD_S`], so only a window opened before that is counted from the log.
-fn times(state: &Value, path: &Path, since: f64, t: f64) -> Vec<f64> {
+fn times(state: &Value, path: &Path, root: &Path, since: f64, t: f64) -> Vec<f64> {
     if since < t - store::UNHEARD_S {
-        rounds::dispatch_times(&store::load_all(path))
+        rounds::dispatch_times(&store::load_all(path), root)
     } else {
-        let mut all = rounds::dispatch_times(state);
-        all.extend(store::ended_times(state));
+        let mut all = rounds::dispatch_times(state, root);
+        all.extend(store::ended_times(state, &root.to_string_lossy()));
         all
     }
 }
 
+// The cascade asked of one tree: its own check dispatches since it left `develop`, or since its builder took it where that is later, over
+// its own changed lines.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
 fn cascade_check(times: &dyn Fn(f64) -> Vec<f64>, root: &Path, t: f64) {
-    let (base, since) = rounds::window(root);
-    let n = rounds::dispatches_since(&times(since), since);
-    let (trigger, last) = arbiter::cascade_state(root, since);
+    let (base, left) = rounds::window(root);
+    let since = left.max(rounds::taken_at(root));
+    let made = times(since);
+    let n = rounds::dispatches_since(&made, since);
+    let (trigger, ruled) = arbiter::cascade_state(root);
+    let last = n - rounds::dispatches_since(&made, since.max(ruled));
     // the minimum first: under it the trip cannot fire, so the work-tree diff is not run
     if !arbiter::cascade_can_trip(n, last) {
         return;
@@ -804,6 +810,8 @@ pub fn close(
     )
 }
 
+#[cfg(test)]
+mod cascade_tests;
 #[cfg(test)]
 mod hold_writes;
 #[cfg(test)]

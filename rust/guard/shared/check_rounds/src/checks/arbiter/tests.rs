@@ -361,13 +361,14 @@ fn names_and_the_cascade_state_are_read_off_triggers() {
             json!({"trigger": "cascade@2", "ruling": "accept", "utc": "2020-01-02T00:00:00Z"}),
         ],
     );
+    // the latest ruling's time, not the last line's
     assert_eq!(
-        cascade_state(&d, 1_735_689_600.0),
-        ("cascade@3".to_owned(), 12)
+        cascade_state(&d),
+        ("cascade@3".to_owned(), epoch("2026-01-02T00:00:00Z"))
     );
     assert_eq!(
-        cascade_state(&d, 1_900_000_000.0),
-        ("cascade@3".to_owned(), 0)
+        cascade_state(&clone_at("cascade-none")),
+        ("cascade@1".to_owned(), 0.0)
     );
 }
 

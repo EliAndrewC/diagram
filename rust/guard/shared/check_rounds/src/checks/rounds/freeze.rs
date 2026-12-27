@@ -5,7 +5,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::super::{load, save};
+use super::super::{arbiter, common_dir, load, save};
 use super::reply;
 use super::text;
 use super::{
@@ -190,14 +190,32 @@ pub fn window(root: &Path) -> (String, f64) {
     (base, since)
 }
 
-// When each check dispatch was made, for [`dispatches_since`]; a pre-write source-reader read is not counted.
+// When each check dispatch asked from the tree `root` was made, for [`dispatches_since`]: the state is every tree's, and the cascade
+// weighs these over that one tree's changed lines. A pre-write source-reader read is not counted, nor a row that names no tree.
 #[must_use]
-pub fn dispatch_times(state: &Value) -> Vec<f64> {
+pub fn dispatch_times(state: &Value, root: &Path) -> Vec<f64> {
+    let tree = root.to_string_lossy();
     dispatches(state)
         .into_iter()
+        .filter(|d| text(d, "tree") == tree)
         .filter(|d| d.get("prewrite").is_none_or(|p| falsy(Some(p))))
         .map(t_of)
         .collect()
+}
+
+// When a builder last took the pool tree `root`, 0 where the pool's record names no holder: a tree is taken again and again, and the
+// checks of the task before are none of this one's.
+#[must_use]
+pub fn taken_at(root: &Path) -> f64 {
+    let pool = load(&common_dir(root).join("builder-pool.json"));
+    let tree = root.to_string_lossy();
+    pool.get("trees")
+        .and_then(Value::as_array)
+        .into_iter()
+        .flatten()
+        .filter(|held| text(held, "tree") == tree)
+        .map(|held| arbiter::epoch_iso(text(held, "since")))
+        .fold(0.0, f64::max)
 }
 
 // The check dispatches made at or after `since`.

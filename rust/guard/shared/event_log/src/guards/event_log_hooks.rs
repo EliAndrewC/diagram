@@ -38,7 +38,7 @@ use fancy_regex::Regex;
 use serde_json::{Map, Value};
 
 use l7r_base::make;
-use l7r_check_rounds::checks;
+use l7r_check_rounds::checks::{self, arbiter::REVIEW_CHECKS};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log::civil;
 use l7r_os::session::Session;
@@ -73,13 +73,6 @@ const RECORD_CHECKS: &[&str] = &[
     "modal-form",
     "modal-research",
     "modal-depiction",
-];
-const REVIEW_CHECKS: [&str; 5] = [
-    "glyph-check",
-    "settlement-review",
-    "fix-check",
-    "building-review",
-    "size-audit",
 ];
 const EDIT_TOOLS: [&str; 4] = ["Edit", "Write", "NotebookEdit", "MultiEdit"];
 

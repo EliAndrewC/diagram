@@ -56,10 +56,11 @@ on the bath bullet's return (`F375/spec.md`, its table of loops measured and SC-
   (`make arbiter-bundle`), fixing the red meanwhile; the next `make done` runs once it is recorded, not before.
 - **`cascade_tripped`: checks that re-owe checks.** On the match-the-research feature's waves, ordinary work ran 0.13 to 0.59 check
   dispatches a changed line and wave 108, the loop, 1.35 (measured 2026-10-10); `CASCADE_RATIO` 1 with `CASCADE_MIN` 10 dispatches
-  fires on wave 108 and on none of the ordinary windows. Where the code falls short: it counts and holds the record, modal and
-  impl-drift dispatches alone, the only ones whose dispatch asks it, so it reads lower than those figures and under-fires
-  (`history/01.md` names the task that holds it). Its record of dispatches is one for all the trees, since the asking tree left
-  `develop`, and its changed lines are one tree's, so other trees' checks can trip it over a small change; no source weighs that. It
+  fires on wave 108 and on none of the ordinary windows. The five map and building reviews count
+  and are held with the record, modal and impl-drift checks, since those figures were measured with them. The record of dispatches is
+  one for all the trees, so each names its tree, and the tree that asks is weighed on its own dispatches over its own changed lines:
+  other trees' checks say nothing of its loop. It counts since that tree left `develop`, or since its builder took it where that is
+  later, because a pool tree is used again and the last task's checks are none of this one's. It
   holds one feature's, whoever asks, because the trigger is filed under the feature active when it trips. After any ruling it fires
   again only once `CASCADE_MIN` more dispatches still pass the ratio.
 - **`batch_bar_tripped`: a batch that keeps failing is a loop too.** One batch ran 14 times in two hours. What counts is a red

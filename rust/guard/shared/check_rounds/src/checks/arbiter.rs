@@ -21,6 +21,16 @@ const CLOSING: [&str; 2] = ["accept", "process-fault"];
 const CASCADE_RATIO: u64 = 1;
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
 const CASCADE_MIN: u64 = 10;
+// The map and building review checks. No page is theirs to freeze: they count toward the cascade, whose threshold was measured with them
+// among the checks, and its trip holds them.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
+pub const REVIEW_CHECKS: [&str; 5] = [
+    "glyph-check",
+    "settlement-review",
+    "fix-check",
+    "building-review",
+    "size-audit",
+];
 
 fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
@@ -593,9 +603,10 @@ fn zone_seconds(zone: &str) -> f64 {
     sign * (h * 3600.0 + m * 60.0)
 }
 
-// The next cascade trigger id, and the dispatches at the last cascade ruling inside the window opened at `since`.
+// The next cascade trigger id, and when the last cascade ruling was made, 0 where none was. The time and not the ruling's own count: it
+// may have been tripped in another tree of the feature, whose dispatches are none of the asking tree's.
 #[must_use]
-pub fn cascade_state(root: &Path, since: f64) -> (String, u64) {
+pub fn cascade_state(root: &Path) -> (String, f64) {
     let ruled: Vec<Value> = rulings(root, "")
         .iter()
         .filter(|(t, _)| t.starts_with("cascade@"))
@@ -603,10 +614,8 @@ pub fn cascade_state(root: &Path, since: f64) -> (String, u64) {
         .collect();
     let last = ruled
         .iter()
-        .filter(|r| epoch(text(r, "utc")) >= since)
-        .map(|r| r.get("dispatches").and_then(Value::as_u64).unwrap_or(0))
-        .max()
-        .unwrap_or(0);
+        .map(|r| epoch(text(r, "utc")))
+        .fold(0.0, f64::max);
     (format!("cascade@{}", ruled.len() + 1), last)
 }
 

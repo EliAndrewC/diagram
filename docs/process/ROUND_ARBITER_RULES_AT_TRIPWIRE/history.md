@@ -42,24 +42,6 @@
 - **Taken**: `quote_fix_held`, one trigger for every footnote of the page flagged `HOLD_AT` rounds running.
 - **Reopens**: a page ruled twice in one round.
 
-## A ruling: a row of the GM's review, or the arbiter's own record (2026-10-26, 432 T02)
-
-- **Weighed**: each ruling queued as a row of the GM's review, as 375 FR-012 had it and the `decision.md` this directory replaced
-  still said, against the ruling kept in `arbiter.jsonl` and a question alone put to him.
-- **Rejected**: the row: 443 of the queue's 465 open rows were not his to decide (observed 2026-10-26, 432's audit), and the GM
-  had come to ignore the queue; he asked that what ends up in it be known to be important (432's `request.md`).
-- **Taken**: `ruling_binds` recorded in `arbiter.jsonl` alone, a question for him written in `for_gm` (432 FR-001, T02); the queue
-  itself is `GM_REVIEW_AFTER_LANDING`'s.
-- **Reopens**: a ruling that decided what was his, found with no `for_gm`.
-
-## A second red gate: a typed `make done`, or the gate itself (2026-10-21, 405 T44)
-
-- **Weighed**: the hook asking a typed `make done` alone, against the gate's own recipe and `make land` asking, after 405
-  T11's 05:09 `make land` ran its gate and landed past `red-gate@2026-10-21T05:02:38Z`, still owed (405 T44's line).
-- **Taken**: `red_gate_held` asked in `done`'s first step and among `make land`'s cheap refusals on an engine landing,
-  `ARBITER_OK` its escape, as 405's amendment 4 records.
-- **Reopens**: a gate run past an owed red-gate trigger.
-
 ## A put-back: held for everyone, or for its author (2026-11-22, the 449 arbiter fix)
 
 - **Weighed**: a reversal holding every check dispatch in the tree, against only those of the session or builder whose Edit
@@ -257,3 +239,13 @@
   the line taken off.
 - **Taken**: `ruling_binds`: the line is off, its words unchanged on the card.
 - **Reopens**: a refusal under this decision that names an escape which passes nothing there.
+
+## The cascade's count: every tree's checks, or the asking tree's (2026-12-26, S1471)
+
+- **Weighed**: a further attempt after the fixes of the 2026-10-11 and 2026-10-19 cascade rulings, not enough because they set the window
+  and left out pre-write reads, not whose dispatches count: every tree's over one tree's changed lines, against that tree's own or its
+  feature's; and the map reviews left out, as `history/01.md` tells, against counted.
+- **Rejected**: the feature's dispatches: the changed lines are one tree's, so a feature in two trees would be weighed on half its work.
+- **Taken**: `cascade_tripped` counts the asking tree's dispatches, the reviews among them, from when its builder took it, and starts
+  again at the last ruling's time, not at its count, which may be another tree's.
+- **Reopens**: a loop of checks spread over a feature's trees with no trigger, or a trigger over checks another tree made.

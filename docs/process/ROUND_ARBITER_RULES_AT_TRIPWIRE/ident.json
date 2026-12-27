@@ -116,6 +116,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1471", "rule": "cascade_tripped", "figures": {"works": {"by_hand": "the session: cascade rulings since the landing (rows with trigger cascade@ in the task files and arbiter.jsonl) whose count holds a check of another tree or of the task its tree held before, by the tree of each row in checks-ended.jsonl; above 0 is a miss"}, "unbroken": {"by_hand": "the session: loops of checks in one tree, more than one dispatch a changed line and at least 10, that tripped no cascade; above 0 is a miss"}, "used": {"by_hand": "the session: rows of checks-ended.jsonl that name a tree and whose check is glyph-check, settlement-review, fix-check, building-review or size-audit, 0 on 2026-12-26; below 1 is a miss"}}},
     {
       "kind": "event",
       "case": "a tripwire (reversal, red-gate or cascade) in the span of the last 50 landed tasks past 5 of the 50, each trigger taken as a task (10%, an upper bound, a GUESS), or any ARBITER_OK escape in that span"

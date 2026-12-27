@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Map, Value};
 
 use super::rounds::t_of;
-use super::{load, locked, map_mut, save, text};
+use super::{array_mut, load, locked, map_mut, save, text};
 use l7r_text::pyjson::falsy;
 
 pub(crate) mod page_lists;
@@ -34,11 +34,13 @@ pub const VERSIONS: &str = "check-versions";
 // PROCESS: NONE - an upkeep bound no rule states; longer only keeps the state larger.
 pub const KEPT_S: f64 = 3600.0;
 // The same for a check answered though its agent was never heard from, whose late return still books its reply and its round; and how far
-// back [`ENDED_AT`] holds times. Well past the `WAVE_WAIT_S` of `rounds.rs` that a wave row waits.
+// back [`ENDED_IN`] holds times. Well past the `WAVE_WAIT_S` of `rounds.rs` that a wave row waits.
 // PROCESS: GUESS
 pub const UNHEARD_S: f64 = 2.0 * 86400.0;
-// The state's list of when each ended check that the cascade counts was dispatched, in whole seconds (its window opens on one), for the
-// last [`UNHEARD_S`]: a window is nearly always older than [`KEPT_S`], and the log is long.
+// When each ended check that the cascade counts was dispatched, a list for each tree that asked, in whole seconds (its window opens on
+// one), for the last [`UNHEARD_S`]: a window is nearly always older than [`KEPT_S`], and the log is long.
+const ENDED_IN: &str = "ended_in";
+// An earlier build's one list for every tree, which leaves the state at its next save.
 const ENDED_AT: &str = "ended_at";
 
 // The holds' file beside the state at `path`, every reader's and writer's one way to it. Where it is not there yet, the holds that an
@@ -173,7 +175,12 @@ fn retire(path: &Path, state: &mut Value, now: f64) {
         .collect();
     if !lines.is_empty() && append(&path.with_file_name(ENDED), &lines).is_ok() {
         let counted = |d: &&Value| ended(d, now) && falsy(d.get("prewrite"));
-        let times: Vec<f64> = rows.values().filter(counted).map(t_of).collect();
+        let times: Vec<(String, f64)> = rows
+            .values()
+            .filter(counted)
+            .filter(|d| !text(d, "tree").is_empty())
+            .map(|d| (text(d, "tree").to_owned(), t_of(d)))
+            .collect();
         rows.retain(|_, d| !ended(d, now));
         note_times(state, &times, now);
     }
@@ -184,31 +191,37 @@ fn retire(path: &Path, state: &mut Value, now: f64) {
     let carried = holds.is_file();
     if let Some(m) = state.as_object_mut() {
         m.retain(|k, _| {
-            !(carried && HOLD_KEYS.contains(&k.as_str())) && !(moved && k == "versions")
+            k != ENDED_AT
+                && !(carried && HOLD_KEYS.contains(&k.as_str()))
+                && !(moved && k == "versions")
         });
     }
 }
 
-// `times` added to [`ENDED_AT`] as whole seconds, and those past [`UNHEARD_S`] dropped.
-fn note_times(state: &mut Value, times: &[f64], now: f64) {
-    let mut kept = ended_times(state);
-    kept.extend(times.iter().map(|t| t.floor()));
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "a time in whole seconds, far below 2^53"
-    )]
-    let young: Vec<i64> = kept
-        .into_iter()
-        .filter(|t| now - t <= UNHEARD_S)
-        .map(|t| t as i64)
-        .collect();
-    state[ENDED_AT] = json!(young);
+// `times`, each with its tree, added to [`ENDED_IN`] as whole seconds; those past [`UNHEARD_S`] dropped, and a tree left with none.
+fn note_times(state: &mut Value, times: &[(String, f64)], now: f64) {
+    let lists = map_mut(state, ENDED_IN);
+    for (tree, t) in times {
+        #[expect(
+            clippy::cast_possible_truncation,
+            reason = "a time in whole seconds, far below 2^53"
+        )]
+        array_mut(lists, tree).push(json!(t.floor() as i64));
+    }
+    lists.retain(|_, list| {
+        let kept = list.as_array_mut();
+        kept.is_some_and(|l| {
+            l.retain(|t| t.as_f64().is_some_and(|t| now - t <= UNHEARD_S));
+            !l.is_empty()
+        })
+    });
 }
 
-// When each check whose record left `state` in the last [`UNHEARD_S`] was dispatched, those the cascade counts.
-pub(crate) fn ended_times(state: &Value) -> Vec<f64> {
-    let times = state.get(ENDED_AT).and_then(Value::as_array);
+// When each check asked from `tree` whose record left `state` in the last [`UNHEARD_S`] was dispatched, those the cascade counts.
+pub(crate) fn ended_times(state: &Value, tree: &str) -> Vec<f64> {
+    let times = state.get(ENDED_IN).and_then(|m| m.get(tree));
     times
+        .and_then(Value::as_array)
         .into_iter()
         .flatten()
         .filter_map(Value::as_f64)

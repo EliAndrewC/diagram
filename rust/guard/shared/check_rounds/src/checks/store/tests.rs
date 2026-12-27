@@ -79,7 +79,16 @@ fn an_unheard_check_is_kept_longer_and_an_ended_ones_time_stays() {
     booked["rounded"] = json!(true);
     let mut before = row("answered", &page, "r", hour);
     before["prewrite"] = json!(true);
-    let mut state = json!({"ended_at": [days, NOW - UNHEARD_S], "dispatches": {
+    booked["tree"] = json!("/a");
+    before["tree"] = json!("/a");
+    let mut other = booked.clone();
+    other["tree"] = json!("/b");
+    let mut unnamed = booked.clone();
+    unnamed["tree"] = json!("");
+    let ended_in = json!({"/a": [days, NOW - UNHEARD_S], "/gone": [days]});
+    let mut state = json!({"ended_at": [NOW], "ended_in": ended_in, "dispatches": {
+        "other": other,
+        "unnamed": unnamed,
         "unheard": row("answered", &page, "", hour),
         "unheard-old": row("answered", &page, "", days),
         "booked": booked,
@@ -88,7 +97,11 @@ fn an_unheard_check_is_kept_longer_and_an_ended_ones_time_stays() {
     save_state(&path, &mut state, NOW).unwrap();
     let left = load(&path);
     assert_eq!(keys(&left), ["unheard"]);
-    assert_eq!(ended_times(&left), [NOW - UNHEARD_S, hour.floor()]);
+    // each tree's times are its own, a tree with none left goes, and so does the one list an earlier build kept for every tree
+    assert_eq!(ended_times(&left, "/a"), [NOW - UNHEARD_S, hour.floor()]);
+    assert_eq!(ended_times(&left, "/b"), [hour.floor()]);
+    assert_eq!(left["ended_in"].as_object().unwrap().len(), 2);
+    assert!(left.get("ended_at").is_none());
 }
 
 // Would catch what a dispatch answered for staying in the state or lost to a round's bundle, for an open check and an ended one, and a
