@@ -115,6 +115,7 @@
     "docs/process/audits/builder-checks-comment-skip.md",
     "docs/process/audits/builder-dependents-tests.md",
     "docs/process/audits/check-tier-checks.md",
+    "docs/process/audits/declined-document-readers-at-builder-checks.md",
     "docs/process/audits/declined-repository-questions-at-hand-in.md",
     "docs/process/audits/hand-in-tries.md",
     "docs/process/audits/land-tier-checks.md",
@@ -156,6 +157,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "docs/process/audits/declined-document-readers-at-builder-checks.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/process/audits/declined-repository-questions-at-hand-in.md"
     },
     {
@@ -164,7 +169,15 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1577"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1747"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S1777"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -485,6 +498,38 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md",
       "name": "529 T06"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/replay.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
+      "name": "docs/settings/knobs.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
+      "name": "rust/gate/crates/review_ledger"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
+      "name": "S1539"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
+      "name": "S1577"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
+      "name": "491 T30"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
+      "name": "503 T103"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md",
+      "name": "529 T09"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/callers.py",

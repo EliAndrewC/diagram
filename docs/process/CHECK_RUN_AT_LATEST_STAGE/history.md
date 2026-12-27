@@ -152,3 +152,15 @@
   still met at the next promotion (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/results.md`).
 - **Reopens**: a second repair in a week whose next promotion is red by the same cause in a crate neither changed; the repair's run then
   goes to the GM with the count.
+
+## The tests that read a document, run by the builder who changed it (2026-12-26, S1577)
+
+- **Weighed**: a further attempt after S1747 and 496 T35, not enough because each asked about certain files only: `make builder-checks`
+  testing every crate that declares it reads a document or a setting the work changed.
+- **Rejected**: 0.55 crates more a commit, about two minutes for the one tried, and none of the three faults that came back would have been
+  caught: their changes were documents and comments, which compile nothing (`comments_compile_nothing`).
+- **Rejected**: `make builder-checks` writing the modal checks' agent files, built and taken out: the GM's word is still wanted, as S1747's
+  entry says. S1777 has the promotion runner write them.
+- **Taken**: no change; promotion runs those tests.
+- **Reopens**: the threshold of `docs/process/audits/declined-document-readers-at-builder-checks.md`.
+- **Measurements**: `docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/standalone-s1577-document-readers/results.md`.
