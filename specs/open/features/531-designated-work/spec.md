@@ -4,7 +4,7 @@
 
 **Status**: Draft
 
-**Affects**: tooling.
+**Affects**: tooling
 
 **Approved**: the GM, 2026-12-27, "So yes, please build that and only that."
 
@@ -55,7 +55,8 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
   on it, so that ending the mode leaves nothing to clear.
 - **FR-006**: The ranking that stands without the mode orders the members; the order they are named in does not.
 - **FR-016**: Work designated by `LAST="525"` goes at the end, "only if we end up with the usage" (about 10:10 AM): what is a member on its
-  account alone is handed out only once no other member is open, held ones apart. A task that is a member on another account too, a repair
+  account alone is handed out only once no other member is open, apart from those that are held and those that wait, directly or through
+  others, on a held one. A task that is a member on another account too, a repair
   and a new showstopper are not last. Among the others `make prioritize` puts a task first, as FR-006 has it.
 - **FR-007**: The mode ends by itself when the account's weekly usage resets, the first reset after it was set, or at `CLEAR=1`. The
   ordinary ranking then stands again. Where no usage reading is at hand as it is set, the first one that comes gives the reset.
@@ -86,7 +87,7 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
   a held task brought in by its feature listed with its reason and not picked; a set worked out said once with nothing else picked; and the
   watchdog silent over the empty trees.
 - **SC-005** (FR-016): A test designates one feature, and another by `LAST=`: the second's tasks, ranked higher, are not picked while a
-  member of the first is open, held ones apart, and are picked after; a task both need is picked with the first.
+  member of the first is open, apart from a held one and another that waits on it, and are picked after; a task both need is picked with the first.
 - **SC-004** (FR-012): `make status-line` prints `<n> designated queued`, n the members waiting, and names none of them.
 
 ## Choices
@@ -109,3 +110,5 @@ The session's, not the GM's words:
 - 2026-12-27, round 1: CHANGES REQUIRED, 2 items (hold lifted when GM names; stopped builder outside not restarted), applied.
 - 2026-12-27, round 2: FAITHFUL.
 - 2026-12-27, round 3: FAITHFUL.
+- 2026-12-27, the words of 10:05 and 10:10 AM: CHANGES REQUIRED, 1 item (a member that waits on a held one holds back no last work),
+  applied as worded.

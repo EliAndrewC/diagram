@@ -85,15 +85,16 @@ off, no runner starts a builder for it.
 
 ### D6 The GM's words lift a hold, a name alone does not (T01; FR-010)
 
-`make designate` cannot tell whose choice a name is, so `WORK=` and `ADD=` take `GM="<his words>"`: with it, the hold of each task named by
+`make designate` cannot tell whose choice a name is, so `WORK=`, `ADD=` and `LAST=` take `GM="<his words>"`: with it, the hold of each task named by
 itself is lifted and that is said; without it, the hold stays and the answer says how to lift it. It uses `pool-run`'s own lift. A feature's
 name lifts nothing, and neither the research switch nor a category on hold is touched.
 
 ### D7 The last ones wait for the rest (T01; FR-016)
 
 The record keeps the names given by `LAST=` apart. D2's function walks from the others first, with the repairs and showstoppers, then from
-these; what the second walk alone finds is marked last. `confine` drops a last one while any other member is open and not held, whether that
-one can start, is at work or waits, since the usage is to go to those first. A held one holds nothing back: it may stay held for days.
+these; what the second walk alone finds is marked last. `confine` drops a last one while any other member is open, whether it can start, is
+at work or waits on one that will be done, since the usage is to go to those first. A held one, and one that waits on it directly or through
+others, hold nothing back, since a hold may stand for days; `policy/queued.rs` knows such a chain already.
 
 ### D8 A tree left by work outside the set holds back no member (T01; FR-001)
 
