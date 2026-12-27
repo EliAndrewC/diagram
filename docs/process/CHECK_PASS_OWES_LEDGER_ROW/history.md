@@ -230,3 +230,16 @@
 - **Rejected**: `BEFORE=<tomorrow>` in the close-out's command alone: it mends one of the three cycles that write so, by a date that
   means nothing there.
 - **Reopens**: a filtered write found to have put its words on another cycle's pass.
+
+## 2026-12-26: a check that counts its findings is read by its counts (S1447)
+
+- **Weighed**: a further attempt after 477 T93, 477 T98, 489 T88 and 527 T08, not enough because 489 T88 mended the class of a verdict
+  rightly read alone, and the others each taught the reader one more wording and left
+  its search for a verdict word first. A check quotes the words it judges, so 3 of the 5 rows of 524 T59 said FAITHFUL and `nothing`
+  over 1 to 4 findings.
+- **Taken**: `row_from_reply`, the counts a check's reply opens with are read before any word, for the 13 checks that open so; a label or
+  prose the reader does not know, or an EDIT the reply writes out, reads as findings.
+- **Rejected**: the two checks of the close-out alone: `translation-check` counts its passes under the label FAITHFUL, and 42 of its
+  replies with a finding were read as FAITHFUL.
+- **Measurements**: on 2026-12-26, 443 of the ledger's 3,099 rows with a counted finding gave a clean verdict.
+- **Reopens**: a check's reply with a finding logged clean.

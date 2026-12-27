@@ -82,6 +82,10 @@
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
     },
     {
+      "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/rows/tests.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
       "file": "rust/gate/crates/review_ledger/src/reviews/ledger_passes/settle.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_answers_pass"
     },
@@ -236,6 +240,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S1447"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "S1732"
     },
     {
@@ -308,7 +316,15 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "477 T93"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "477 T95"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "477 T98"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -325,6 +341,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "486 T09"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "489 T88"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -361,6 +381,14 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "522 T11"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "524 T59"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "527 T08"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -461,6 +489,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "name": "S1340"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "S1447"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",

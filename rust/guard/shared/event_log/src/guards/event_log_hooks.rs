@@ -154,6 +154,10 @@ fn numbers(text: &str) -> Vec<String> {
 // The verdict of a returned agent's reply, else `clean`, `findings` or `empty bundle` from what it says and counts, else "".
 #[must_use]
 pub fn verdict_of(text: &str) -> String {
+    // a check that counts its findings is read by its counts, before any verdict word its reply quotes
+    if let Some(any) = summary::has_findings(text) {
+        return if any { "findings" } else { "clean" }.to_owned();
+    }
     // a failing `VERDICT:` line wins over every passing word before it: a message-check's reply can hold `FIDELITY: PASS` above its
     // `VERDICT: FAIL`, and a reply on several units can pass the first and fail a later one
     if let Some(v) = VERDICT_LINE
@@ -813,6 +817,7 @@ mod launch;
 pub mod read;
 mod reversal;
 mod soft_cap;
+mod summary;
 
 pub use buckets::{bucket_of, BUCKETS};
 pub use fields::{blocks_line, own_task, review_bundle, session_names};

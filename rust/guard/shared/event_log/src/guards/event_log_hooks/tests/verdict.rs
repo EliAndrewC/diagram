@@ -92,3 +92,57 @@ fn a_reply_with_any_failing_unit_reads_fail() {
         assert_eq!(verdict_of(text), want, "{text}");
     }
 }
+
+// A check's reply quotes the words it judges, so a verdict word in it says nothing of what it found: its counts do. Read by the first
+// verdict word, a process-format reply with four findings that quotes FAITHFUL is logged FAITHFUL, and its ledger row says `nothing`.
+// Asserts HOOK_EVENTS_LOGGED.line_fields.
+#[test]
+fn a_counted_reply_is_read_by_its_counts() {
+    for (text, want) in [
+        (
+            "BUNDLE: /tmp/b\nprocess-format: SPEC_REVIEWED - 4 finding(s)\nWORDS: \"a FAITHFUL spec\"\nVERDICT: FAIL",
+            "findings",
+        ),
+        (
+            "BUNDLE: /tmp/b\n\nprocess-format: SPEC_REVIEWED - 0 finding(s)\nold rule: \"BLOCKED until CLEAR\" - KEPT",
+            "clean",
+        ),
+        (
+            "process-drift: 6 claims - IN-STEP 5, DRIFTED 1\nVERDICT k IN-STEP - the CLEAR is asked",
+            "findings",
+        ),
+        ("**process-drift: 3 claims - IN-STEP 3**\nVERDICT k IN-STEP - CLEAR", "clean"),
+        (
+            "impl-drift: 4 claims - IN-STEP 4, DRIFTED 0, CANNOT-TELL 0; UNCLAIMED 1",
+            "findings",
+        ),
+        // the label FAITHFUL is itself a verdict word
+        ("translation-check: pairs 4: FAITHFUL 3, LOOSE 0, WRONG 1, CANNOT-TELL 0", "findings"),
+        ("translation-check: 0147-rice - pairs 2: 2 FAITHFUL, 0 LOOSE, 0 WRONG", "clean"),
+        ("intro-check: 0470 0471 - questions 2: NEEDS-INTRO 0, INTRO-OK 2, INTRO-FIX 0", "clean"),
+        (
+            "record-format: 33 of 33 words ruled on - 0 VOCABULARY, 0 SESSION NOTE, 0 HISTORY",
+            "clean",
+        ),
+        // a label the reader does not know is a finding
+        ("source-applicability: 1 key - 0 APPLICABLE, 1 APPLICABLE-WITH-LIMITS", "findings"),
+        // a finding told in words after counts of 0, or written out as an EDIT, and a bundle that was missing
+        ("source-reader: 3 claims - 3 READ, 0 CONTRADICTED. One wording to fix", "findings"),
+        ("source-reader: 2 claims - 2 READ, 0 CONTRADICTED\n\nEDIT research/a.html\nOLD: x", "findings"),
+        ("source-reader: 0 claims read - 0 READ. The bundle is missing", "findings"),
+        // words that say there is none
+        ("source-reader: 2 owed notes - 2 READ, 0 NOT-FOUND; nothing to act on", "clean"),
+        ("quote-check: 1 note - properly used; 0 findings", "clean"),
+        // several units: any one's finding
+        (
+            "modal-form: A - 0 findings\nPASS\nmodal-form: B - 2 findings (2 FIX, 0 NOTE)",
+            "findings",
+        ),
+        // an opening with no count is no summary, and another check's counts further down are only quoted
+        ("intro-check: 0512\nnothing to act on", "clean"),
+        ("CHANGES REQUIRED\na\nb\nprocess-drift: 1 claims - IN-STEP 1", "CHANGES REQUIRED"),
+        ("process-drift: 1 claims - IN-STEP 1\nimpl-drift: 2 claims - DRIFTED 2", "clean"),
+    ] {
+        assert_eq!(verdict_of(text), want, "{text}");
+    }
+}

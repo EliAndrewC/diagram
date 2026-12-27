@@ -237,6 +237,36 @@ fn a_plan_record_after_many_recordeds_is_seen_in_linear_time() {
     assert_eq!(search(super::PLAN_RECORDED.as_str()).ok(), Some(true));
 }
 
+// A check's row says `nothing` where the check found nothing and never where it counted findings, whatever verdict word it quotes.
+// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply
+// Asserts CHECK_PASS_OWES_LEDGER_ROW.row_from_reply.
+#[test]
+fn a_counted_reply_s_row_is_its_counts() {
+    let (_d, env) = world("rows-counted", &[]);
+    let root = Path::new(&env.home).join(".claude/projects");
+    for (agent, reply, want) in [
+        (
+            "format",
+            "BUNDLE: b\nprocess-format: X - 4 finding(s)\nWORDS: \"a FAITHFUL spec\"",
+            "| findings | BUNDLE: b | judgment |",
+        ),
+        (
+            "drift",
+            "process-drift: 2 claims - IN-STEP 2\nVERDICT k IN-STEP - BLOCKED is said",
+            "| clean | process-drift: 2 claims - IN-STEP 2 | nothing |",
+        ),
+    ] {
+        put(
+            &root,
+            &format!("p/s/subagents/agent-{agent}.jsonl"),
+            &transcript(&json!("go"), reply),
+        );
+        let p = one(&pass("c", agent, "", &json!({})));
+        let row = filled_row(&p, "here", &mut Transcripts::new(&root), &root).unwrap();
+        assert!(row.contains(want), "{row}");
+    }
+}
+
 // A check-wave unit whose run returned text, not structured output: the journal's result is its reply, the subject its place, and
 // its session the directory above `subagents/workflows/<run>/`. A journal with no result for the agent leaves the reply empty.
 #[test]

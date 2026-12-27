@@ -114,6 +114,10 @@
       "citation": "// PROCESS: HOOK_EVENTS_LOGGED.other_lines_kept"
     },
     {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/summary.rs",
+      "citation": "// PROCESS: HOOK_EVENTS_LOGGED.line_fields"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/program.rs",
       "citation": "// PROCESS: HOOK_EVENTS_LOGGED.computed_write_counted"
     },
@@ -160,6 +164,7 @@
     "rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/read/tests.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/soft_cap.rs",
+    "rust/guard/shared/event_log/src/guards/event_log_hooks/summary.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/background.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/tests/booked.rs",
@@ -497,6 +502,10 @@
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/soft_cap.rs",
       "rule": "HOOK_EVENTS_LOGGED.other_lines_kept"
+    },
+    {
+      "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/summary.rs",
+      "rule": "HOOK_EVENTS_LOGGED.line_fields"
     },
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks/tests.rs",
