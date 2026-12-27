@@ -78,10 +78,10 @@
     "utc": "2026-12-09T14:00:00Z"
   },
   "run-dispatch": {
-    "state": "runner",
-    "why": "477 T416, T419 and T420 on develop - the GM, RN-191: builders started from the run list are the runner's, not the session's",
+    "state": "session",
+    "why": "the GM, 2026-12-27: promotion alone, no new tasks, no repair without a yes (Q5: 'yes that sounds good, thanks')",
     "who": "Eli Courtwright",
-    "utc": "2026-12-13T03:48:44Z"
+    "utc": "2026-12-27T06:56:30Z"
   },
   "map-work": {
     "state": "off",

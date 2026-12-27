@@ -144,7 +144,7 @@
     "default": "session",
     "sets": "who briefs and starts the run list's next task (make pool-run) as a pool tree frees: the coordinating session (session), or the lane's runner, which runs make builder-next's pick's make builder-brief with its tree, memory and count checks and starts a headless builder in that tree, waking the session only where the builder's report owes it something (a FOR THE SESSION item, no hand-in, no report), its brief is refused, and once when the whole run list is ticked on develop and once on origin/main (runner)",
     "why": "The default is the one that starts no headless agent.",
-    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
+    "place": "general"
   },
   "restart-s": {
     "takes": "seconds",
