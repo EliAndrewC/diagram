@@ -204,6 +204,30 @@ fn only_designated_work_is_started_while_a_designation_stands() {
     assert!(p.moved(DISPATCHED).contains(&"900 T01".to_owned()));
 }
 
+// Catches a designated task too large for a brief passed over by the runner's sweep with nobody told, or said again at the next.
+// Asserts POOL_TREES_KEPT_BUSY.oversized_set_aside.
+#[test]
+fn a_designated_task_too_large_for_a_brief_is_said_once_by_the_sweeps() {
+    use l7r_lane::pool_hold::designated::{change, Designated};
+    let p = Promoting::new("flow-promo-designated-sized");
+    let at = &p.w.coordinator;
+    let large = "T03 [measure] which, what, how, whether, which, what, how";
+    l7r_gate_core::ci::fixtures::tasks(at, SPEC, &[large]);
+    git(at, &["add", "-A"]);
+    git(at, &["commit", "-qm", "900: a task too large"]);
+    let to = git(at, &["rev-parse", "HEAD"]);
+    git(&p.w.root, &["update-ref", STAGING, &to]);
+    let d = Designated {
+        names: vec!["900 T03".to_owned()],
+        ..Designated::default()
+    };
+    change(&p.w.common, |was| *was = Some(d)).unwrap();
+    p.handouts();
+    p.handouts();
+    assert_eq!(p.moved("run-sized"), ["900 T03"]);
+    assert!(p.moved(DISPATCHED).is_empty());
+}
+
 // Catches a slow brief holding the start behind it: T01's block waits for T02's brief to begin, which it does once T01 holds its tree.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]

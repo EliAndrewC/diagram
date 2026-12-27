@@ -103,6 +103,7 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   A lane repair is never held off; no source gives its reason.
 - **`oversized_set_aside`: left the pick, it is refused at every brief, and each task below it as a departure from it.** A `fix` whose
   line names a new mechanism is flagged instead (`next_named`), that test misreading lines.
+  A designated one wakes the session because no other line would: designated work is never said to run dry.
 - **`parked_batch_still_dispatches`: the builders are started in the runner's own process**, so one ended by a batch's error started none.
   The setting alone decides it, on validation's runner too where promotion's starts them. A move of either ref is likely to bring the fix:
   a choice, not a measurement. At `session` the error ends the runner.

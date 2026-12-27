@@ -34,6 +34,16 @@ pub(super) fn run_list(common: &Path, names: &[&str], utc: &str) {
     l7r_lane::pool_hold::run::set(common, &names, ("the GM's run", utc), (false, 2, 10)).unwrap();
 }
 
+// The work designated by `names`, set at `utc`.
+pub(super) fn designate(common: &Path, names: &[&str], utc: &str) {
+    let d = l7r_lane::pool_hold::designated::Designated {
+        names: names.iter().map(|n| (*n).to_owned()).collect(),
+        utc: utc.to_owned(),
+        ..Default::default()
+    };
+    l7r_lane::pool_hold::designated::change(common, |was| *was = Some(d)).unwrap();
+}
+
 // The moves of `common`'s lane log named `m`.
 pub(super) fn moves_named(common: &Path, m: &str) -> Vec<Value> {
     log::read(common)

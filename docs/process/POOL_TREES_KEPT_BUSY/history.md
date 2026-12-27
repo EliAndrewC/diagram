@@ -213,3 +213,12 @@
 - **Rejected**: said: it would wake the session, at the cost of the usage he is saving, over trees he meant to be empty.
 - **Taken**: `dry_list_said` as it now reads. That the designated work is done is still said once (`designated_only`).
 - **Reopens**: a member that could start beside a free tree past the watchdog's bound with nobody told.
+
+## A designated task the runner passes over, said (2026-12-27, 531 T03, `oversized_set_aside`)
+
+- **Weighed**: a further attempt after 499 T17, 497 T04 (a listed task refused as built already is said) and 501 T62 (a prioritized one
+  left out, said beside the pick), not enough because too loose: each says the tasks of one list, by its names, and a designation has no
+  such list, so its tasks were passed over in silence. The line in the log alone, as a listed one's, against a wake.
+- **Rejected**: the log alone: a list left with such tasks only is said to run dry, designated work never is (531 T02), so nobody would be told.
+- **Taken**: `oversized_set_aside` as it now reads. It now holds a task refused as built already too.
+- **Reopens**: a designated task passed over at every sweep with no line that says why.

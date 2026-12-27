@@ -877,8 +877,8 @@ pub fn handouts_until(
     if stopping() {
         return made;
     }
-    // a listed task the brief refuses as built, passed over by the walk, is said once
-    made.extend(built::said(common, now));
+    // a listed or designated task the brief refuses as built, passed over by the walk, is said once
+    made.extend(built::said(common, now, !made.is_empty()));
     // what is left to start is read once the free trees are filled
     made.extend(dry::said(
         common,
@@ -886,7 +886,7 @@ pub fn handouts_until(
         l7r_lane::tiers::lights(common),
         keyed,
     ));
-    // a listed task the ranking sets aside for its size, which no brief of the runner's reaches
+    // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
     made.extend(sized::said(common, now, !made.is_empty()));
     // and the places still empty, with why the sweep began no more
     made.extend(empty::said(common, now, &filled.why, keyed));
@@ -953,7 +953,7 @@ pub mod beside;
 #[cfg(test)]
 use beside::beside;
 pub use beside::{with_beside, with_beside_as, Env};
-// a listed task passed over as built already, said once
+// a listed or designated task passed over as built already, said once
 pub mod built;
 // the list running dry, said once
 pub mod dry;
@@ -984,7 +984,9 @@ pub mod pace;
 pub mod trials;
 // the restarts past the runner's own, each a fresh reviewer's to decide
 pub mod restart;
-// a listed task its brief's size sets aside, said once
+// what a task passed over is said under, once
+mod said_once;
+// a listed or designated task its brief's size sets aside, said once
 pub mod sized;
 // the steps of a builder's report that the runner takes itself
 pub mod steps;

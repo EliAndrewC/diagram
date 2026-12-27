@@ -37,7 +37,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   (a GUESS) where it names none, or until its own line or file changes or `make pool-hold CLEAR=1` lifts it; never a lane repair. So is
   built work whose report says `NOT met` and names one; it keeps its tree, and is briefed there first once the hold ends.
 - `oversized_set_aside`: a task whose own brief the sizing rule refuses is no pick, so the next one is briefed; a listed one is said once
-  a list, with what mends it.
+  a list, with what mends it, and a designated one once a designation, waking the session. One refused as built
+  already is no pick either, and is said the same way, a listed one waking too.
 - `parked_batch_still_dispatches`: at `run-dispatch` = `runner` a batch whose step fails is parked and the runner lives on, until `make
   lane-start` or a move of the coordinator's `HEAD` or `staging` takes it up.
 - `repair_one_dispatcher`: one lane repair is briefed by one path, the one that filed it or the runner's sweep, each holding the
