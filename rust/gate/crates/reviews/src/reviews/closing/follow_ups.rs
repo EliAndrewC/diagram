@@ -10,6 +10,9 @@
 // TWO KINDS (the GM, the same day): only a follow-up that must look up or read a source is of the type Research, and waits while research
 // is off. One that compares our page with our code is documentation, and runs meanwhile ([`Kind`]).
 //
+// WHOSE IT IS: a claim to write is a builder's; a claim written and only owed its check is the session's, since a builder is refused the
+// claims round, so the two are filed apart and the second is held from the builders ([`checks_filed`]).
+//
 // The writer stands here, below every route that closes a feature, and `task_add` takes a standalone task's id from here too
 // ([`next_standalone`], [`reserve`]), so one id is never given twice.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held
@@ -21,6 +24,7 @@ use std::process::Command;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_lane::pool_hold::{self, on};
 use l7r_records::features::lookup::{self, At};
 use l7r_records::features::tasks::{reserved, reserved_path};
 use l7r_records::features::{moved, task_file};
@@ -41,6 +45,9 @@ const LOCK_WAIT_S: f64 = 120.0;
 
 // The words between a feature and what its implementation check is missing, as `claims::impl_check::missing_each` writes them.
 const IMPL_OWED: &str = " owes its implementation check (feature 378): ";
+
+// What `missing_each` says of a question whose claims are written and only owe their check: the session's claims round pays it.
+pub const CLAIMS_OWED: &str = "claim(s) citing it are owed their impl-drift check";
 
 // What opens the way out of such a reason that [`or_held`] adds.
 const OR_HELD: &str = "; or leave it to a standalone task: ";
@@ -245,18 +252,54 @@ fn written(id: &str, kind: Kind, title: &str, call: &str, items: &[Item]) -> Str
     task_file::written(&fields, &format!("{call}\n\n{held}"))
 }
 
-// The implementation checks `items` of the feature directory named `feature`, filed as one documentation task of the tree at `root`: the
-// line that says so.
+// The implementation checks `items` of the feature directory named `feature`, filed as documentation tasks of the tree at `root`: one for
+// a builder, of what a page or a claim must still be written for, and one for the session, of the claims that are written and owed
+// their check alone. The line that says so.
 //
 // # Errors
-// As [`file`].
+// As [`file`], and where the session's task cannot be held from the builders.
+// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held
 pub fn checks_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, String> {
+    let (claims, written): (Vec<Item>, Vec<Item>) = items
+        .iter()
+        .cloned()
+        .partition(|i| i.said.contains(CLAIMS_OWED));
+    let mut said = Vec::new();
+    if !written.is_empty() {
+        said.push(builders_filed(root, feature, &written)?);
+    }
+    if !claims.is_empty() {
+        said.push(sessions_filed(root, feature, &claims)?);
+    }
+    Ok(said.join("; "))
+}
+
+fn builders_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, String> {
     let number = feature.split('-').next().unwrap_or_default();
     let n = items.len();
     let title = format!("the implementation check that F{number} closed without: {n} question(s) it changed, each read beside the code that decides it");
-    let call = format!("Feature {feature} closed with its findings on these questions not yet compared with our code. It is documentation, not research: it reads our own pages beside our own code and looks up no source. For each, `make impl-check F={number}` says what is owed: the code that decides it cites the page and that claim is checked, or, where none does, a line in the feature's `implementation-check.md` says so with what was searched. The call made meanwhile is that the code stands as it is. A page whose finding the code departs from shows it wrong: that is a task on the map, and never reopens the feature.");
+    let call = format!("Feature {feature} closed with its findings on these questions not yet compared with our code. It is documentation, not research: it reads our own pages beside our own code and looks up no source. For each, `make impl-check F={number}` says what is owed: the code that decides it cites the page, or, where none does, a line in the feature's `implementation-check.md` says so with what was searched. A claim this task writes owes its impl-drift check, which the session runs and no builder: this task is done without it. The call made meanwhile is that the code stands as it is. A page whose finding the code departs from shows it wrong: that is a task on the map, and never reopens the feature.");
     let id = file(root, Kind::Documentation, &title, &call, items)?;
     Ok(format!("{id} filed: it holds the implementation check of {n} question(s) that {feature} closes without"))
+}
+
+// The task of the claims round, held on `session` in the pool's hold file: a builder is refused the round's agents
+// (`context_cap_hooks/split.rs`), so one handed this task could do none of it.
+fn sessions_filed(root: &Path, feature: &str, items: &[Item]) -> Result<String, String> {
+    let number = feature.split('-').next().unwrap_or_default();
+    let n = items.len();
+    let title = format!("the claims round that F{number} closed without: the claims citing {n} question(s) it changed are owed their impl-drift check, the session's own work and no builder's");
+    let call = format!("Feature {feature} closed with the claims that cite these questions not yet checked against our code. Nothing is left to write: what is owed is the claims round (`make claims-owed`, `make claims-bundle`, impl-drift, `make claims-checked`), which the session dispatches and a builder is refused. It is done when `make impl-check F={number}` names none of these questions as owed. A DRIFTED verdict's fix is a task of its own, and never reopens the feature.");
+    let id = file(root, Kind::Documentation, &title, &call, items)?;
+    if let Some(common) = l7r_text::layout::common_dir(root) {
+        let name = format!("{} {id}", l7r_text::names::STANDALONE);
+        let why = "a claims round, which no builder may run";
+        let utc = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+        let on = [on::SESSION.to_owned()];
+        pool_hold::set_as(&common, std::slice::from_ref(&name), (why, &utc), (None, &on))
+            .map_err(|e| format!("{id} is filed and not held from the builders ({e}): make pool-hold TASKS=\"{name}\" ON=session REASON=\"{why}\""))?;
+    }
+    Ok(format!("{id} filed for the session, held from the builders: it holds the claims round on {n} question(s) that {feature} closes without"))
 }
 
 #[cfg(test)]

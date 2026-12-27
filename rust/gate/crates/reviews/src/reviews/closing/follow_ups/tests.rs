@@ -1,7 +1,9 @@
 // Which open standalone task holds a check, and the task the closing writes.
 
 use super::super::super::tests::{dir, put, sh};
-use super::{checks_filed, file, held, next_standalone, of_reason, or_held, Item, Kind};
+use super::{
+    checks_filed, file, held, next_standalone, of_reason, or_held, Item, Kind, CLAIMS_OWED,
+};
 
 const OWED: &str =
     "385-x owes its implementation check (feature 378): 0018: cite it in a claim: so";
@@ -119,4 +121,36 @@ fn a_task_that_cannot_be_written_is_an_error() {
     put(&r, "specs/open/standalone-tasks", "a file\n");
     let items = [of_reason(OWED).unwrap()];
     assert!(checks_filed(&r, "385-x", &items).is_err());
+}
+
+// A claims round is filed for the session and held from every builder, apart from what a builder can write; each is filed alone where
+// there is only the one. Would catch S1626's case: a builder handed a task of which it may do nothing.
+// Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
+#[test]
+fn a_claims_round_is_the_session_s_task_and_is_held_from_the_builders() {
+    use l7r_lane::pool_hold::{holding, path, read};
+    let r = dir("follow-ups-session");
+    sh(&r, "git init -q");
+    let common = l7r_text::layout::common_dir(&r).unwrap();
+    let round = Item {
+        key: "F385 question 0061".to_owned(),
+        said: format!("2 {CLAIMS_OWED} - `make claims-owed` names them"),
+    };
+    let both = [round.clone(), of_reason(OWED).unwrap()];
+    let said = checks_filed(&r, "385-x", &both).unwrap();
+    assert_eq!(said, "S1 filed: it holds the implementation check of 1 question(s) that 385-x closes without; S2 filed for the session, held from the builders: it holds the claims round on 1 question(s) that 385-x closes without");
+    let found = held(&r).unwrap();
+    assert_eq!(found["F385 question 0018"], "S1");
+    assert_eq!(found["F385 question 0061"], "S2");
+    let holds = read(&common);
+    assert!(holding(&holds, "standalone S1").is_none());
+    assert_eq!(holding(&holds, "standalone S2").unwrap().on, ["session"]);
+    let alone = checks_filed(&r, "386-y", std::slice::from_ref(&round)).unwrap();
+    assert!(alone.starts_with("S3 filed for the session"), "{alone}");
+    // a hold that cannot be written says the command that holds the task
+    std::fs::remove_file(path(&common)).unwrap();
+    std::fs::create_dir(path(&common)).unwrap();
+    let why = checks_filed(&r, "387-z", &[round]).unwrap_err();
+    let way = "make pool-hold TASKS=\"standalone S4\" ON=session";
+    assert!(why.contains(way), "{why}");
 }

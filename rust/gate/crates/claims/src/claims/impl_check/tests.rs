@@ -210,6 +210,7 @@ fn a_verdict_is_printed_as_the_python_formatted_it() {
 }
 
 // `FILE=1` files what no standalone task holds, once; what is held is still counted as missing, and the task named.
+// The claims citing the question are written and owe their check alone, so the task is the session's, as `report` words what is owed.
 // Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
 #[test]
 fn what_is_missing_is_filed_once_and_counted_still() {
@@ -217,7 +218,7 @@ fn what_is_missing_is_filed_once_and_counted_still() {
     let d = feature(&root, "500", "500: the gap");
     let got = ask(&root, &["500", "--file"]);
     assert_eq!(got.code, 0, "{}", got.stderr);
-    assert_eq!(got.stdout, "impl-check: S1 filed: it holds the implementation check of 1 question(s) that 500-x closes without\n");
+    assert_eq!(got.stdout, "impl-check: S1 filed for the session, held from the builders: it holds the claims round on 1 question(s) that 500-x closes without\n");
     let held = ask(&root, &["500"]);
     assert_eq!(held.code, 1);
     assert!(

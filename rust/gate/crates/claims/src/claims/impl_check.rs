@@ -14,7 +14,7 @@
 //   `- NNNN: no code implements it - <why>; searched: <the units and the grep that found none>`.
 //
 // A question still missing its answer keeps no feature open once an open standalone task holds it (`reviews::closing::follow_ups`): it is
-// counted here all the same, its task named, and `FILE=1` files that task.
+// counted here all the same, its task named, and `FILE=1` files that task, the session's apart from a builder's.
 //
 // It stands in this crate because it reads the claims, the index and what is owed. The closing check (`reviews::closing`) is in a crate
 // below this one and cannot call it, so its callers hand it [`missing_each`] as a function.
@@ -298,7 +298,10 @@ pub fn report(
                 lines.push(format!("      {v:<14} {k}{mark}"));
             }
             if owed_n > 0 {
-                missing.push(format!("{q}: {owed_n} claim(s) citing it are owed their impl-drift check - `make claims-owed` names them"));
+                missing.push(format!(
+                    "{q}: {owed_n} {} - `make claims-owed` names them",
+                    follow_ups::CLAIMS_OWED
+                ));
             }
         } else if let Some(why) = nones.get(q) {
             if matched(&SEARCHED, why) {

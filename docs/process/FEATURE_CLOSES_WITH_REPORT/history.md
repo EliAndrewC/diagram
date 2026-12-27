@@ -142,3 +142,13 @@
   pass of `make land` and of a hand-in, so that it is met before the gate.
 - **Rejected**: a warning alone: the push would go on under an escape its writer believes was taken.
 - **Reopens**: a push refused for a short `CLOSE_OK` where no feature was closing.
+
+## A claims round a feature leaves is the session's task (2026-12-26, S1685)
+
+- **Weighed**: a further attempt after S1579, not enough because it filed every check as a builder's work. S1626, filed for 449 on 2026-12-25, held five questions whose claims were written and owed only their impl-drift check. It
+  went on the builders' list, and a builder may not run that round (`context_cap_hooks/split.rs`), so its builder could do none of it.
+- **Taken**: `follow_up_held` files two tasks where both kinds are owed: what must be written, for a builder, and the claims round, held on
+  `session` in the pool's hold file as it is filed.
+- **Rejected**: letting that builder run the round: the round's agents and replies are what ran builders out of context (451 T237).
+- **Rejected**: filing nothing for it, since the push asks an owed claim anyway: the close would then rest on a check no task holds.
+- **Reopens**: a builder handed a task whose every line owes only its impl-drift check; or a claims-round task open more than 14 days (a GUESS).

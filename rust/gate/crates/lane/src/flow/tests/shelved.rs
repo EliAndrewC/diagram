@@ -193,6 +193,37 @@ fn a_hand_in_closes_its_feature_and_leaves_its_research_to_standalone_tasks() {
     assert!(of("S2").contains("moved-from: F900.T03"), "{}", of("S2"));
 }
 
+// A hand-in that closes a research feature whose claim is written and never checked: the claims round is left to a task that no builder is
+// offered, since a builder is refused the round. S1626 was handed to one, who could do none of it (S1685).
+// Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.
+#[test]
+fn a_hand_in_leaves_an_owed_claims_round_to_the_session() {
+    let w = world("flow-claims-follow-up");
+    let spec = format!("{OPEN}/spec.md");
+    let text = std::fs::read_to_string(w.tree.join(&spec)).unwrap();
+    let tagged = text.replace("**Affects**: tooling", "**Affects**: research record");
+    put(&w.tree, &spec, &tagged);
+    let page = "research/questions/0003-tree.html";
+    put(&w.tree, page, "<h1>Tree</h1>\n<p>A reach is 12 ft.</p>\n");
+    let code =
+        format!("// Research: reach - {page}: 12 ft\npub fn reach() -> f64 {{\n    12.0\n}}\n");
+    put(&w.tree, "rust/phases/src/lib.rs", &code);
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "900: the reach"]);
+    let tip = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    let said = w.hand_in();
+    handed(&said);
+    let filed = "S1 filed for the session, held from the builders: it holds the claims round on 1 question(s) that 900-flow closes without";
+    assert!(said.stdout.contains(filed), "{}", said.stdout);
+    let task = format!("{STAGING}:specs/open/standalone-tasks/S1.md");
+    let task = git(&w.root, &["show", &task]);
+    assert!(task.contains("- Holds: `F900 question 0003` - "), "{task}");
+    let holds = l7r_lane::pool_hold::read(&w.common);
+    let hold = l7r_lane::pool_hold::holding(&holds, "standalone S1").unwrap();
+    assert_eq!(hold.on, ["session"]);
+}
+
 // The feature's `tasks.md` in the builder's tree with `more` after its boxes, and `files` beside it, on `staging`.
 fn world_with(tag: &str, more: &str, files: &[(&str, &str)]) -> World {
     let w = world(tag);

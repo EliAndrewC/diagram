@@ -102,6 +102,10 @@
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
+      "file": "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -267,6 +271,18 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "S1611"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1626"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1685"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "451 T237"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -451,6 +467,14 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
       "name": "S1343"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "S1626"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "S1685"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements.jsonl",
@@ -653,6 +677,10 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",

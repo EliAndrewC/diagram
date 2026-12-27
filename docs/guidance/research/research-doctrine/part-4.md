@@ -53,7 +53,8 @@ auto-loads when a session edits the record; the archive and the download list ar
   `impl-drift`, or, where no code decides it, recorded as implemented nowhere with what was searched (`implementation-check.md`). A DRIFTED claim is a result shown by `make
   claims-report`, its note naming `fix: claim` or `fix: code`; a drift with no visible effect and no finding contradicted is
   fixed by restating the claim (the tolerance rule, `docs/process/feature-work/part-2.md`); the code is fixed only if the feature's spec asks. `make impl-check F=<n>` says what is owed, and the
-  feature closes once it reports nothing or an open standalone task holds what it reports, which the closing tick files (`make impl-check F=<n> FILE=1` by hand).
+  feature closes once it reports nothing or an open standalone task holds what it reports, which the closing tick files (`make impl-check F=<n> FILE=1` by hand): a
+  claim still to write for a builder, a claim that owes only its `impl-drift` check for the session, held from the builders.
 - Every rendering decision is recorded in one of five classes - historically accurate, deliberate
   deviation, map drawing convention, guess (searched, silent), unresearched (not yet searched) - in `research/` (the finding, with its sources), the operative doc (the
   rule), the point of change (the pointer) and the feature's spec under "Decisions Recorded". An

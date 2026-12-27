@@ -25,7 +25,8 @@ No route closes a feature without its report and the measurements other specs ca
   (16,384 bytes, a GUESS) moves to parts. Nothing is refused, so there is no escape.
 - `follow_up_held`: an implementation check owed (`RESEARCH_CLAIMS_CHECKED.closes_checked`) is no reason once an open standalone task
   holds it, by a line ``- Holds: `F<feature> question <NNNN>` - <what is owed>``. A hand-in, `make tick` and `make gm-reviewed`, where nothing
-  else refuses the close, file that task themselves, one documentation task a feature. The push, promotion and `make file-staged` only
+  else refuses the close, file that task themselves: one documentation task a feature for a builder, and where claims are written and owe
+  only their check, one for the session, held from the builders (`ON=session`), who are refused the claims round. The push, promotion and `make file-staged` only
   read, and refuse a check no task holds: run `make impl-check F=<n> FILE=1`, which files it.
 - `lookup_let_go`: a hand-in or a `make tick` that leaves nothing open in its feature but tasks that only look something up makes each
   of those a standalone task, and the feature closes. Such a task has `Research` as its one type, a kind of `docs/` or none, and `physical` or
