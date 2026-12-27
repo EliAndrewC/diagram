@@ -89,9 +89,27 @@ off, no runner starts a builder for it.
 itself is lifted and that is said; without it, the hold stays and the answer says how to lift it. It uses `pool-run`'s own lift. A feature's
 name lifts nothing, and neither the research switch nor a category on hold is touched.
 
+### D7 The last ones wait for the rest (T01; FR-016)
+
+The record keeps the names given by `LAST=` apart. D2's function walks from the others first, with the repairs and showstoppers, then from
+these; what the second walk alone finds is marked last. `confine` drops a last one while any other member is open and not held, whether that
+one can start, is at work or waits, since the usage is to go to those first. A held one holds nothing back: it may stay held for days.
+
+### D8 A tree left by work outside the set holds back no member (T01; FR-001)
+
+`unclash` (`policy/held.rs`) passes over a task that overlaps a held tree's crates, a builder in it or not. A builder outside the set that
+stopped short keeps its tree and is not started again, so a member that touches the same crate would wait until the reset with nobody told.
+Under a designation a held tree with no builder in it whose tasks are all outside the set is left out of that check. Its work stays in its
+tree, and meets the member's as any two hand-ins do, when it is started again. Where a builder is at work in it, the member waits as today.
+
+### D9 Each brief says whether it was for a member (T01; SC-001)
+
+The record goes at the reset, and the set with it, so a later look could not tell who was in. While the mode stands each `brief` line of
+`/diagram/.git/builder-pool.log` carries `designated`: why the task is in, or `outside`.
+
 ## Tasks
 
 | task | requirements | what will be seen when it is done | after |
 |---|---|---|---|
-| T01 the mode | FR-001 to FR-011, FR-014, FR-015 | `make designate WORK="530 503 S2117"` stands, `make builder-next` offers members alone, bare it lists them with why | - |
-| T02 the status line and the watchdog | FR-012, FR-013 | the line reads `only: 530, 503, S2117` with the members' count; empty trees wake nobody | T01 |
+| T01 the mode | FR-001 to FR-011, FR-014 to FR-016 | `make designate WORK="530 503 S2117"` stands, `make builder-next` offers members alone, bare it lists them with why | - |
+| T02 the status line and the watchdog | FR-012, FR-013 | the line reads `21 designated queued`, the members' count, and names none; empty trees wake nobody | T01 |

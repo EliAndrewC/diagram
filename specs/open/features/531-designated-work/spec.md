@@ -35,7 +35,7 @@ Today's nearest thing is the run list (`make pool-run`, `rust/guard/shared/lane/
 order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEPT_BUSY.run_list` and `BUILDER_SCHEDULING_POLICY`.
 
 - **FR-001**: One command, `make designate WORK="530 503 S2117"`, sets the designated work, tasks and whole features together; `ADD=` and
-  `DROP=` change it, `CLEAR=1` ends it. While it stands the scheduler hands out members of the set and nothing else. A
+  `DROP=` change it, `LAST=` adds work at its end (FR-016), `CLEAR=1` ends it. While it stands the scheduler hands out members of the set and nothing else. A
   builder already at work outside the set finishes. If it stops short, its task is not started again while the mode stands, unlike under the
   soft cap's pause, because the scheduler "works only those".
 - **FR-002**: A designated feature brings in each of its open tasks, one filed later too.
@@ -54,6 +54,9 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
   Any other filing is filed as ever and passed over, whatever its kind, class or place in `make prioritize`'s list, and no hold is written
   on it, so that ending the mode leaves nothing to clear.
 - **FR-006**: The ranking that stands without the mode orders the members; the order they are named in does not.
+- **FR-016**: Work designated by `LAST="525"` goes at the end, "only if we end up with the usage" (about 10:10 AM): what is a member on its
+  account alone is handed out only once no other member is open, held ones apart. A task that is a member on another account too, a repair
+  and a new showstopper are not last. Among the others `make prioritize` puts a task first, as FR-006 has it.
 - **FR-007**: The mode ends by itself when the account's weekly usage resets, the first reset after it was set, or at `CLEAR=1`. The
   ordinary ranking then stands again. Where no usage reading is at hand as it is set, the first one that comes gives the reset.
 - **FR-008**: When every member is done, nothing else is handed out while the mode stands, and the session is told so once.
@@ -64,8 +67,9 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
   one the session adds without his word. Research while its switch is off, and a category on hold, stay held in every case.
 - **FR-011**: `make designate` alone lists what was designated, every open member with why it is in, and every held member with its hold's
   reason. It also lists the open `[blocking]` tasks outside the set, those that stood before it, so that one can be added.
-- **FR-012**: The status line shows the mode, as `only: 530, 503, S2117`, through a field of `docs/settings/status-line.jinja`, and its
-  count of queued tasks counts members alone. With no designation the line is as today.
+- **FR-012**: While the mode stands the status line's count of queued tasks counts members alone and says so, "e.g. `21 designated queued`",
+  through a field of `docs/settings/status-line.jinja`; "don't list them individually" (about 10:05 AM). With no designation the line is as
+  today.
 - **FR-013**: The watchdog "will just work as intended when running in this mode": it does not wake the session over trees left empty
   because no member can start, nor over work outside the set, beyond FR-008's one message. Its other findings stand.
 
@@ -81,7 +85,9 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
 - **SC-003** (FR-008, FR-010, FR-011, FR-013): Tests show a held task named by itself with its hold lifted, that said, and the task picked;
   a held task brought in by its feature listed with its reason and not picked; a set worked out said once with nothing else picked; and the
   watchdog silent over the empty trees.
-- **SC-004** (FR-012): `make status-line` prints `only:` with what was designated, and a queued count equal to the members waiting.
+- **SC-005** (FR-016): A test designates one feature, and another by `LAST=`: the second's tasks, ranked higher, are not picked while a
+  member of the first is open, held ones apart, and are picked after; a task both need is picked with the first.
+- **SC-004** (FR-012): `make status-line` prints `<n> designated queued`, n the members waiting, and names none of them.
 
 ## Choices
 

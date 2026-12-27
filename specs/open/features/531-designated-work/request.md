@@ -35,3 +35,13 @@ Sound good?"
 ## 2026-12-27, about 9:45 AM Eastern: showstoppers and what the goal needs
 
 "Thanks, and presumably you understand that any new critical showstopper bugs or anything else you later realize is necessary to reach this goal should also be automatically designated to be worked too, right?"
+
+## 2026-12-27, about 10:05 AM Eastern: the status line's words
+
+"I'd also like it if the status line part that says `X queued` only said the number of designated tasks when run in this restricted "designated-only" mode"
+
+"don't list them individually, just say e.g. `21 designated queued`"
+
+## 2026-12-27, about 10:10 AM Eastern: some of it last
+
+"can we prioritize within the designated queue? I'd like to add the remainder of feature 525 to the designated queue as well, but only if we end up with the usage, so putting those tasks at the end"
