@@ -23,9 +23,7 @@ the design the GM approved on 2026-10-28 (`F443/request.md`).
   Evidence: measured 2026-11-05 (`make work-budget`, `dev/work-budget/20261105T183734Z-63e30741f4af.json`): 12,659 / 18,893 / 26,163 at 20 / 40 / 80, 84.7x the budget, exponent 0.52 - all of it the registry's records of the one lane drawn (`Standing.resync` 8,658, `Standing.ribbon` 7,523 at 40), the door's; the reference roll is nucleated, so the row road the stage still decides is not in it (the gate's pinned row variants roll it)
 
 - [ ] 5. **Rebuild.** Behind the manifest seam (`STAGES` in `driver.py`): the same input, the same output, no repair passes (S4);
-  the old implementation deleted in the same landing, with no fallback path. The old Python owes no coverage on the way out (feature
-  448, the GM 2026-11-02: "We can relax that for the engine code at this pooint since that's going away"): `dev/coverage-exempt.json` names it, so no test is added only to cover a line of it; the landing's
-  `make coverage-exempt PRUNE=1` drops its entries once the stage is accepted, and the stage's thin door keeps the floor.
+  the old implementation deleted in the same landing, with no fallback path.
 - [ ] 6. **Acceptance.** Basic operations at most the budget at 40 and 80 households - or at most twice it on the MODE AUDIT's
   LEEWAY, and work the derivation missed re-derived and raised (`make budget-set RAISE=1`), never squeezed (feature 444 FR-022) - and
   the exponent at most the budget's, with no leeway; every seed of

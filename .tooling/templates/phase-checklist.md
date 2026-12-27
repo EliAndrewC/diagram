@@ -18,9 +18,7 @@ the design the GM approved on 2026-10-28 (`F443/request.md`).
   by function, which name the hot loops.
 - [ ] 5. **Rebuild.** Behind the manifest seam (`STAGES` in `driver.py`): the same input, the same output form, no repair passes (S4) - its contents free to differ where the
   rules and the research claims hold (`docs/process/feature-work/part-2.md`, the GM 2026-11-18);
-  the old implementation deleted in the same landing, with no fallback path. The old Python owes no coverage on the way out (feature
-  448, the GM 2026-11-02: "We can relax that for the engine code at this pooint since that's going away"): `docs/settings/coverage-exempt.json` names it, so no test is added only to cover a line of it; the landing's
-  `make coverage-exempt PRUNE=1` drops its entries once the stage is accepted, and the stage's thin door keeps the floor.
+  the old implementation deleted in the same landing, with no fallback path.
 - [ ] 6. **Acceptance.** Basic operations at most the budget at 40 and 80 households - or at most twice it on the MODE AUDIT's
   LEEWAY, and work the derivation missed re-derived and raised (`make budget-set RAISE=1`), never squeezed (feature 444 FR-022) - and
   the exponent at most the budget's, with no leeway; every seed of

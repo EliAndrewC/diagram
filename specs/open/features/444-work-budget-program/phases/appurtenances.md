@@ -23,9 +23,7 @@ the design the GM approved on 2026-10-28 (`F443/request.md`).
   Evidence: measured 2026-11-06 (`make work-budget`, `dev/work-budget/20261106T064532Z-38c97ec4feb1.json`): 59,398 / 107,200 / 231,676 / 396,565 at 10 / 20 / 40 / 80, 324.9x the budget, exponent 0.94 - 38,000 to 213,000 of it at 40 the windbreak belt's polygon built for the well seating's ranking (`RingIndex.inside_many`), the rest the lattice sweep's distance tables and the registry's records
 
 - [ ] 5. **Rebuild.** Behind the manifest seam (`STAGES` in `driver.py`): the same input, the same output, no repair passes (S4);
-  the old implementation deleted in the same landing, with no fallback path. The old Python owes no coverage on the way out (feature
-  448, the GM 2026-11-02: "We can relax that for the engine code at this pooint since that's going away"): `dev/coverage-exempt.json` names it, so no test is added only to cover a line of it; the landing's
-  `make coverage-exempt PRUNE=1` drops its entries once the stage is accepted, and the stage's thin door keeps the floor.
+  the old implementation deleted in the same landing, with no fallback path.
 - [ ] 6. **Acceptance.** Basic operations at most the budget at 40 and 80 households - or at most twice it on the MODE AUDIT's
   LEEWAY, and work the derivation missed re-derived and raised (`make budget-set RAISE=1`), never squeezed (feature 444 FR-022) - and
   the exponent at most the budget's, with no leeway; every seed of

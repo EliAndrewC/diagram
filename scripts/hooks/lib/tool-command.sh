@@ -52,7 +52,7 @@ tools_crate_of() {
     land|backup-push) c=land ;;
     page-session|brief-load|coord|research-claims) c=pages ;;
     claim|patch) c=author ;;
-    stamp|delta|lock|own-make|state|coverage-exempt) c=tree ;;
+    stamp|delta|lock|own-make|state) c=tree ;;
     log|escape|json-field|content-ids) c=core ;;
     *) TOOLS_CRATE=rust/gate/src; return 0 ;;
   esac

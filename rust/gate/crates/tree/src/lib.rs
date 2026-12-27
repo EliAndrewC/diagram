@@ -1,9 +1,8 @@
-// The gate's view of the tree: the green-gate stamps, the delta and the engine paths, the verification state, the coverage
-// exemptions, the lock that keeps a tree to one `make done` at a time, the time ratchets, and which checks a change starts.
+// The gate's view of the tree: the green-gate stamps, the delta and the engine paths, the verification state,
+// the lock that keeps a tree to one `make done` at a time, the time ratchets, and which checks a change starts.
 
 pub mod checks;
 pub mod delta;
-pub mod exempt;
 pub mod lock;
 pub mod stamp;
 pub mod state;

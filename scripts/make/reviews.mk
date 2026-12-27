@@ -11,10 +11,6 @@ coverage-bundle: ## [project] the process reviewer's adversarial coverage check,
 coverage-checked: ## [project] record a coverage-check reply (479 T04, plan D7): each ruling one line of docs/process/coverage-rulings.jsonl - id CR-<n> (one past the file's highest, never reused), item, idents, ruling, why, concerns, date, ledger_commit - against the bundle its BUNDLE line names; a reply missing an item or naming one not asked, a ruling outside CAPTURED, PARTIAL and MISSED, a PARTIAL saying neither SPLIT: DISTINCT nor SPLIT: ONE, or a concern not quoted from the item's words refused whole, nothing written   FILE=<the agent's reply, saved whole>
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" reviews coverage-checked "$(FILE)"
 
-# PROCESS: COVERAGE_FLOOR_FULL.exempt_record
-coverage-exempt: ## [tests] the engine files the Rust port replaces, exempt from the coverage floor (docs/settings/coverage-exempt.json; feature 448, the GM 2026-11-02); PRUNE=1 drops the stale entries   [PRUNE=1]
-	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" coverage-exempt list $(if $(PRUNE),--prune,)
-
 modal-bundle: ## [project] the files a modal check reads (modal-form, modal-research or modal-depiction), copied out of the repository with the prepass and, for modal-research, the Entry pages, the candidates and the question record for grep; for modal-depiction, the drawing pages, the claims citing them and a crop of the glyph - feature 319; refused while a check before it in the order (form, research, depiction) is owed - feature 375 amendment 3   KIND=<class or key> FOR=modal-form|modal-research|modal-depiction [OUT=<dir>] [CHECK_ORDER_OK="<why>"]
 	@if [ -z "$$KIND" ]; then printf 'make modal-bundle: KIND=<class name or key> is required - e.g. make modal-bundle KIND=Farmhouse FOR=modal-form\n' >&2; exit 2; fi
 	$(if $(CHECK_ORDER_OK),$(LOGESCAPE) CHECK_ORDER_OK "$$CHECK_ORDER_OK",@:)

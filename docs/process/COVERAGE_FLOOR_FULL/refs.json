@@ -15,6 +15,10 @@
     },
     {
       "file": "docs/process/efficiency-tooling/part-3.md",
+      "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.every_crate_owes -->"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
       "citation": "<!-- PROCESS: COVERAGE_FLOOR_FULL.nothing_marked_out -->"
     },
     {
@@ -36,10 +40,6 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.documents_tell_floor"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/cheap.rs",
-      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.exempt_record"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
@@ -90,14 +90,6 @@
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
-      "file": "rust/gate/crates/tree/src/exempt.rs",
-      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.exempt_record"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/exempt.rs",
-      "citation": "// PROCESS: COVERAGE_FLOOR_FULL.exempt_record"
-    },
-    {
       "file": "rust/gate/crates/tree/src/stamp.rs",
       "citation": "// PROCESS: COVERAGE_FLOOR_FULL.older_standard_refused"
     },
@@ -132,10 +124,6 @@
     {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: COVERAGE_FLOOR_FULL.whole_gate_full"
-    },
-    {
-      "file": "scripts/make/reviews.mk",
-      "citation": "# PROCESS: COVERAGE_FLOOR_FULL.exempt_record"
     }
   ],
   "named_by": [
@@ -191,8 +179,6 @@
     "rust/gate/crates/checks/src/checks/coverage_marks.rs",
     "rust/gate/crates/checks/src/checks/coverage_marks/tests.rs",
     "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
-    "rust/gate/crates/land_run/src/cheap.rs",
-    "rust/gate/crates/land_run/src/cheap/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs",
     "rust/gate/crates/rustc/src/rustc.rs",
@@ -215,8 +201,6 @@
     "rust/gate/crates/rustc_base/src/tests.rs",
     "rust/gate/crates/rustc_base/src/tests/reads.rs",
     "rust/gate/crates/task_brief/src/builder_brief/checks_line.rs",
-    "rust/gate/crates/tree/src/exempt.rs",
-    "rust/gate/crates/tree/src/exempt/tests.rs",
     "rust/gate/crates/tree/src/stamp.rs",
     "rust/gate/crates/tree/src/stamp/tests.rs",
     "rust/guard/Cargo.toml",
@@ -228,15 +212,10 @@
     "scripts/gates/static-run.sh",
     "scripts/make/builder-checks.mk",
     "scripts/make/gate.mk",
-    "scripts/make/reviews.mk",
     "tests/hooks/test-builder-brief-hooks.sh",
     "tests/hooks/test-static-run.sh"
   ],
   "names": [
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/CLAUDE.md",
-      "name": "docs/settings/coverage-exempt.json"
-    },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "rust/phases"
@@ -247,7 +226,15 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "S1059"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
       "name": "S1187"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
+      "name": "449 T72"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/history.md",
@@ -380,14 +367,6 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/land_run/src/cheap/tests"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/land_run/src/cheap/tests.rs"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -719,10 +698,6 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
-      "name": "rust/gate/crates/tree/src/exempt/tests.rs"
-    },
-    {
-      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/tree/src/stamp/tests.rs"
     },
     {
@@ -740,6 +715,10 @@
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "tests/hooks/test-builder-brief-hooks.sh"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "S1059"
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
@@ -869,6 +848,10 @@
     },
     {
       "file": "docs/process/efficiency-tooling/part-3.md",
+      "rule": "COVERAGE_FLOOR_FULL.every_crate_owes"
+    },
+    {
+      "file": "docs/process/efficiency-tooling/part-3.md",
       "rule": "COVERAGE_FLOOR_FULL.nothing_marked_out"
     },
     {
@@ -910,14 +893,6 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs",
       "rule": "COVERAGE_FLOOR_FULL.documents_tell_floor"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/cheap.rs",
-      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/cheap/tests.rs",
-      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/direct.rs",
@@ -1032,14 +1007,6 @@
       "rule": "COVERAGE_FLOOR_FULL.landing_tier_only"
     },
     {
-      "file": "rust/gate/crates/tree/src/exempt.rs",
-      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
-    },
-    {
-      "file": "rust/gate/crates/tree/src/exempt/tests.rs",
-      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
-    },
-    {
       "file": "rust/gate/crates/tree/src/stamp.rs",
       "rule": "COVERAGE_FLOOR_FULL.older_standard_refused"
     },
@@ -1086,10 +1053,6 @@
     {
       "file": "scripts/make/gate.mk",
       "rule": "COVERAGE_FLOOR_FULL.whole_gate_full"
-    },
-    {
-      "file": "scripts/make/reviews.mk",
-      "rule": "COVERAGE_FLOOR_FULL.exempt_record"
     },
     {
       "file": "tests/hooks/test-builder-brief-hooks.sh",
