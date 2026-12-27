@@ -476,6 +476,31 @@ fn the_counts_add_up_and_each_missing_half_is_named() {
         .contains("RN-001 (full) rests on what is gone: SOME_RULE.the_rule"));
 }
 
+// It would catch a pointer lost to the list once its entry is rolled over: a mark whose decision points back from a part of its
+// history lacks no half, a part's pointer that no mark matches is named by the part's own path, and only the `.md` parts count.
+// Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.
+#[test]
+fn a_pointer_in_a_part_of_a_history_counts_as_its_decisions() {
+    let d = world("marks-parts");
+    for note in ["RN-001", "RN-002"] {
+        let full = format!("--note|{note}|--state|full|--evidence|SOME_RULE.the_rule|--by|t");
+        assert_eq!(mark(&d, &full).code, 0);
+    }
+    let own = "docs/process/SOME_RULE/history";
+    let points = |n: usize| format!("Answers\n  RN-00{n} with `the_rule`.\n");
+    put(&d, &format!("{own}/01.md"), &points(1));
+    put(&d, &format!("{own}/02.md"), &points(3));
+    put(&d, &format!("{own}/02.md.orig"), &points(2));
+    let got = marks(&d, "").stdout;
+    assert!(got.contains("one half missing: 2\n"), "{got}");
+    assert!(got.contains(&format!("RN-002 (full) is not named in {own}.md\n")));
+    assert!(got.contains(&format!("{own}/02.md says it answers RN-003, whose mark")));
+    // the newest entries, in history.md itself, are read beside the parts
+    put(&d, &format!("{own}.md"), &points(2));
+    let got = marks(&d, "").stdout;
+    assert!(got.contains("one half missing: 1\n"), "{got}");
+}
+
 // Asserts REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store.
 #[test]
 fn a_ruling_counts_for_the_mark_it_judged_and_a_note_shows_its_history() {

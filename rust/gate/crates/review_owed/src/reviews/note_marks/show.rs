@@ -3,7 +3,8 @@
 // its pointer that lacks the other. `--note RN-233` prints one note's marks and rulings, oldest first.
 //
 // A pointer is the words `Answers RN-233 with <rule>` in a decision's `history.md`, the rule in backticks, or `Answers RN-233` in a
-// question list. An `RN-` number in any other words only mentions the note, and is not read.
+// question list. An `RN-` number in any other words only mentions the note, and is not read. A history's oldest entries are rolled over
+// into `history/<nn>.md` as it grows, so those parts are read as the `history.md` they came from.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -34,28 +35,53 @@ fn answered(page: &str, ruled: bool) -> BTreeSet<String> {
     page.split("Answers RN-").skip(1).filter_map(one).collect()
 }
 
-// Every page that can answer a note and does, with the notes it answers.
-fn pointers(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
-    let names = |dir: &str| -> Vec<String> {
-        let all = std::fs::read_dir(root.join(dir)).into_iter().flatten();
-        all.flatten()
-            .map(|e| e.file_name().to_string_lossy().into_owned())
-            .collect()
-    };
-    let histories = names(PROCESS)
-        .into_iter()
-        .map(|d| (format!("{PROCESS}/{d}/history.md"), true));
-    let lists = names(LISTS)
-        .into_iter()
-        .map(|f| (format!("{LISTS}/{f}"), false));
-    histories
-        .chain(lists)
-        .filter_map(|(p, ruled)| {
-            let page = std::fs::read_to_string(root.join(&p)).ok()?;
-            Some((p, answered(&page, ruled)))
-        })
-        .filter(|(_, a)| !a.is_empty())
+// The names in a directory, in order; none where there is no such directory.
+fn names(root: &Path, dir: &str) -> Vec<String> {
+    let all = std::fs::read_dir(root.join(dir)).into_iter().flatten();
+    let mut names: Vec<String> = all
+        .flatten()
+        .map(|e| e.file_name().to_string_lossy().into_owned())
+        .collect();
+    names.sort();
+    names
+}
+
+// The files of a decision's history: the parts its oldest entries were rolled over into, then `history.md`.
+fn history_files(root: &Path, decision: &str) -> Vec<String> {
+    let dir = format!("{PROCESS}/{decision}/history");
+    let parts = names(root, &dir).into_iter().filter(|n| n.ends_with(".md"));
+    parts
+        .map(|n| format!("{dir}/{n}"))
+        .chain([format!("{dir}.md")])
         .collect()
+}
+
+// Every page that can answer a note and does, with each note it answers and the file whose words say so: the page itself, or a part
+// of the history it stands for.
+fn pointers(root: &Path) -> BTreeMap<String, BTreeMap<String, String>> {
+    let histories = names(root, PROCESS).into_iter().map(|d| {
+        (
+            format!("{PROCESS}/{d}/history.md"),
+            history_files(root, &d),
+            true,
+        )
+    });
+    let lists = names(root, LISTS).into_iter().map(|f| {
+        let list = format!("{LISTS}/{f}");
+        (list.clone(), vec![list], false)
+    });
+    let mut out: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for (page, files, ruled) in histories.chain(lists) {
+        for file in files {
+            let words = std::fs::read_to_string(root.join(&file)).unwrap_or_default();
+            for note in answered(&words, ruled) {
+                out.entry(page.clone())
+                    .or_default()
+                    .insert(note, file.clone());
+            }
+        }
+    }
+    out
 }
 
 // PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
@@ -84,7 +110,7 @@ fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String
         }
         let silent: Vec<&str> = pages
             .iter()
-            .filter(|p| !pointers.get(*p).is_some_and(|a| a.contains(note)))
+            .filter(|p| !pointers.get(*p).is_some_and(|a| a.contains_key(note)))
             .map(String::as_str)
             .collect();
         if !silent.is_empty() {
@@ -97,13 +123,13 @@ fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String
         pages_of.insert(note, pages);
     }
     for (page, answers) in &pointers {
-        for note in answers {
+        for (note, file) in answers {
             if !pages_of
                 .get(note.as_str())
                 .is_some_and(|p| p.contains(page))
             {
                 let state = store.last(note).map_or("no mark", |m| text(m, "state"));
-                out.push(format!("{page} says it answers {note}, whose mark ({state}) does not name it as addressed there"));
+                out.push(format!("{file} says it answers {note}, whose mark ({state}) does not name it as addressed there"));
             }
         }
     }

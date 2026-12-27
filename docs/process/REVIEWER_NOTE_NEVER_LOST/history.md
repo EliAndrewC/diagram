@@ -128,3 +128,13 @@
   by question 11 of `measurements.md`, not by question 8 as the sort had it.
 - **Rejected**: every note on a **From** line made a pointer: many of them gave a question its case and are not answered by it.
 - **Reopens**: a pointer on one of these lists found at a question that does not answer its note.
+
+## A pointer moved into a part of the history is read (2026-12-27, 530 T24)
+
+- **Weighed**: a first attempt at a bug 530 T09 brought with it: `make note-marks` read each decision's `history.md` alone, so a pointer
+  whose entry was rolled over into `history/<nn>.md` was listed as a missing half.
+- **Taken**: the parts are read as the `history.md` they came from, serving `pointer_names_the_note`. A pointer no mark matches is named by
+  the file it stands in. On the notes of that day the lines on RN-047 and RN-106 lost the decision that does answer them, and no other line
+  moved.
+- **Rejected**: keeping an entry that holds a pointer in `history.md` when its older neighbors are rolled over: the parts are the history too.
+- **Reopens**: a pointer that stands in a decision's history listed as missing.
