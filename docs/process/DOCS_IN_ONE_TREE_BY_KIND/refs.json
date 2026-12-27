@@ -301,6 +301,14 @@
       "name": "S1901"
     },
     {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
+      "name": "S2195"
+    },
+    {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/units.py",
       "name": "docs/process"
     },
