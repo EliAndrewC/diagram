@@ -54,7 +54,7 @@ rows=sorted(rows.values(),key=lambda r:r['t1'])
 state=D(dict); hist=D(list); seen=D(dict); past=D(dict); units=D(dict)
 tot=C(); cause=C(); cnt=C(); det=D(C); out=[]
 for r in rows:
-    tool=r['step']=='tool-build'; b=re.search(r'/(b\d+)$',r['clone']); c=r['clone']+(' tools' if tool else '')
+    tool=r['step']=='tool-build'; b=re.search(r'/(b\d+)$',r['clone']); c=r['clone']  # one history a tree: its tools and its checks compile into one directory (S2068)
     who='tool' if tool else 'builder' if b else 'other:'+r['clone'].split('/')[-1]
     U=[u for u in r['units'] if u.get('secs') is not None]; use=SINCE<=r['t0']<UNTIL
     for u in U:

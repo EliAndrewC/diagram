@@ -11,10 +11,10 @@ from 2026-12-26T01:40Z (S1750). Two holidays, on a loaded machine; minutes hold 
 |---|---|---|
 | a second copy of a shared crate: its features, or those of a crate below it, were others | 100 | ended by S1867: 86 min to 13Z, 5 min from 14Z on in builders' trees |
 | a source's time was newer, its text the same | 65 | **mended here**, for the most part |
-| a tool built in a builder's tree, cargo naming a crate that no line shows built since | 39 | S2068 |
+| a tool built in a builder's tree, cargo naming a crate that no line shows built since | 39 | no repeats for 36 of them: the script's fault, mended by S2068 (`../standalone-s2068-tool-repeats/results.md`) |
 | promotion back at a text it had built before, another built between | 36 | S2067 |
 | the same in builders' trees; edits made and taken back | 7 | the work's own |
-| all others, 10 of them in builders' trees as the tools' cause | 39 | left |
+| all others, 10 of them in builders' trees as the tools' cause | 39 | left; 4 of the 10 no repeats (S2068) |
 
 ## The mended fault
 
@@ -30,6 +30,8 @@ from 2026-12-26T01:40Z (S1750). Two holidays, on a loaded machine; minutes hold 
 - **Why no test saw it**: the suite wrote the list by the same `stat`. It now writes it as the gate does.
 
 ## How it was got
+
+These figures and `output.txt` are of `again.py` as it was before S2068, which kept a tree's tool builds and its checks apart.
 
 `python3 again.py /diagram/.git <checkout> 2026-12-25T23:01:00Z 2026-12-26T23:01:00Z <out.json>`, whose print is `output.txt`. A build's minutes are shared over its
 crates by each one's own seconds, an apportionment; crates the shared cache served are left out. A crate counts where its text and those of
