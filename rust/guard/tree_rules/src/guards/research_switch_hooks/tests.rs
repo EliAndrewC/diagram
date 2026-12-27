@@ -237,7 +237,7 @@ fn a_record_missing_from_a_tree_of_this_project_refuses_research_naming_it() {
     std::fs::write(dir.path().join("rust/Cargo.toml"), "").unwrap();
     let a = run(&dir, "Agent", &agent("the ford's width"));
     assert!(refused(&a, "the research switch's record is MISSING"));
-    assert!(refused(&a, "switches.json is missing: deleted (git -C"));
+    assert!(refused(&a, "switches.toml is missing: deleted (git -C"));
     assert!(refused(
         &a,
         "RESEARCH_OK=\"<why: 2+ words, 8+ characters>\" in the prompt"

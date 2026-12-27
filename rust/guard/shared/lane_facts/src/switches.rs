@@ -1,4 +1,4 @@
-// The research switch's one reader: the `research` entry of `docs/settings/switches.json`, `open` (research runs when a decision
+// The research switch's one reader: the `research` entry of `.settings/switches.toml`, `open` (research runs when a decision
 // needs it) or `deferred` (no search pass and no page session starts unasked, and a physical task's boxes may be answered
 // `deferred: UNRESEARCHED`). The guard, the tick and the switches tool (`l7r-gate switches`) all read it here, since the guard
 // builds on no gate crate.
@@ -12,10 +12,12 @@
 
 use std::path::Path;
 
-use serde_json::Value;
+use l7r_text::settings_file::{entries, SWITCHES};
+use serde_json::{Map, Value};
 
-// The file, relative to the repository's top.
-pub const FILE: &str = "docs/settings/switches.json";
+// The record by the name it had before it was TOML, which a tree on an older base still holds and the tests of every reader write. A
+// reader asks [`SWITCHES`] which of the two a tree holds.
+pub const FILE: &str = SWITCHES.before;
 // The research axis' states, the default first.
 pub const RESEARCH_STATES: [&str; 2] = ["open", "deferred"];
 // The answer a deferred research box carries on its own line.
@@ -55,10 +57,10 @@ fn text(raw: &Value, key: &str) -> String {
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.open_is_silent
 // The research axis of `data`, the file's parsed text (`None` where it did not parse).
 #[must_use]
-pub fn research_of(data: Option<&Value>) -> Research {
-    let Some(data) = data.filter(|d| d.is_object()) else {
+pub fn research_of(data: Option<&Map<String, Value>>) -> Research {
+    let Some(data) = data else {
         return Research::open(
-            "switches.json is MALFORMED - research reads open, its rules in force".to_owned(),
+            "the switch record is MALFORMED - research reads open, its rules in force".to_owned(),
         );
     };
     let Some(raw) = data.get("research") else {
@@ -85,16 +87,17 @@ pub fn research_of(data: Option<&Value>) -> Research {
 // The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
 #[must_use]
 pub fn research(root: &Path) -> Research {
-    if let Some(gone) = l7r_base::settings::missing(root, FILE) {
+    let file = SWITCHES.at(root);
+    if let Some(gone) = l7r_base::settings::missing(root, file) {
         return Research {
             missing: true,
             ..Research::open(gone)
         };
     }
-    let Ok(body) = std::fs::read_to_string(root.join(FILE)) else {
+    let Ok(body) = std::fs::read_to_string(root.join(file)) else {
         return Research::open(String::new());
     };
-    research_of(serde_json::from_str::<Value>(&body).ok().as_ref())
+    research_of(entries(file, &body).ok().as_ref())
 }
 
 #[cfg(test)]

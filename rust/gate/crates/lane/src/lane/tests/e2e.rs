@@ -173,7 +173,7 @@ fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
 
 // `make builders-set N= REASON=` end to end in a scratch repository. The Makefile's own recipe runs in the coordinator's tree,
 // with this test binary in the gate binary's place ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]). It sets the knob
-// `builders`, commits that tree's `docs/settings/switches.json` and writes the lane's `knob` line, and every tree of the
+// `builders`, commits that tree's `.settings/switches.toml` and writes the lane's `knob` line, and every tree of the
 // repository reads the count. Real, since the recipe is `make`'s own and what it leaves is a commit. With N missing it is refused naming the command, and nothing is written.
 #[test]
 fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line() {
@@ -233,10 +233,10 @@ fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_
     assert!(said.contains(want), "{said}");
     assert_eq!(
         git(&coordinator, &["log", "-1", "--format=%s", "--name-only"]),
-        "chore: tiers builders=5 - five at once\n\ndocs/settings/switches.json"
+        "chore: tiers builders=5 - five at once\n\n.settings/switches.toml"
     );
     assert_eq!(git(&coordinator, &["status", "--porcelain"]), "");
-    assert!(!root.join("docs/settings/switches.json").exists());
+    assert!(!root.join(".settings/switches.toml").exists());
     let line = log::read(&common).to_vec().pop().unwrap();
     assert_eq!(
         (

@@ -97,7 +97,7 @@ fn a_file_that_does_not_read_gives_way_to_the_last_that_did_saying_so() {
     let (now, note) = line(&home, &common, &f);
     assert_eq!(now, built_in);
     let note = note.unwrap();
-    assert!(note.starts_with("docs/settings/status-line.jinja does not read (syntax error: "));
+    assert!(note.starts_with(".settings/status-line.jinja does not read (syntax error: "));
     assert!(note.ends_with("(in status-line.jinja:1)): the built-in one is used"));
     // a good one is kept, and stands in for a broken one with the fields of now
     put(&home, "{{ max }} slots\n");

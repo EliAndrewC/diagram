@@ -5,7 +5,7 @@
 // exit 0:
 //
 // - `common` - the git common directory; `main-checkout` - the main checkout (`/diagram`); `coordinator` - the coordinator's tree;
-//   `switch-home` - where `docs/settings/switches.json` lives; `carry-tree` - the tree a carry runs in;
+//   `switch-home` - where `.settings/switches.toml` lives; `carry-tree` - the tree a carry runs in;
 // - `role-tree <role>` - where the tree of a role is made (`land`, `check`, `b<N>`, `pages`), whether or not it exists;
 // - `shape` - the word `clone` or `layout` in place of a path.
 //

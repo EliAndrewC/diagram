@@ -1,4 +1,4 @@
-// The line's words and order are a template, `docs/settings/status-line.jinja` ([`FILE`]), so that they can be changed with no
+// The line's words and order are a template, `.settings/status-line.jinja` ([`FILE`]), so that they can be changed with no
 // change of the code. Every tree reads the one file in the switch home (`l7r_lane_facts::knobs::clone_of`). The code only fills the
 // named fields, each with a plain value: a number, a flag, a time, a list, or a state's own name, which the template turns into
 // the word a reader sees.
@@ -27,7 +27,7 @@ pub(super) use minijinja::Value;
 
 // PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template
 // The file under the switch home that holds the template.
-pub(super) const FILE: &str = "docs/settings/status-line.jinja";
+pub(super) const FILE: &str = ".settings/status-line.jinja";
 
 // The last template that read and filled, in the lane's directory of the git common directory.
 pub(super) const KEPT: &str = "status-line-kept.jinja";

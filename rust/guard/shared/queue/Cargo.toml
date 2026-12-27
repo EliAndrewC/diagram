@@ -11,10 +11,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree (feature 449 T93): the policy file its test compiles in (docs/settings/builder-policy.txt, 461 T81);
+# What the tests read of the tree (feature 449 T93): the policy file its test compiles in (.settings/builder-policy.toml, 461 T81);
 # 451 T193's hook timeout test moved with the set-down guard to `l7r_set_down` (499 T90).
 [package.metadata.l7r]
-reads = ["docs/settings/builder-policy.txt"]
+reads = [".settings/builder-policy.toml"]
 
 [lib]
 name = "l7r_queue"

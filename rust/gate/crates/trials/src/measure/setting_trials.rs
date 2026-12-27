@@ -294,7 +294,11 @@ pub fn cli(args: &[String], place: &Place, now: f64) -> Reply {
     match step {
         "list" => one(Ok(list(place, p.text("--set", ""), now))),
         "answer" => one(answered(place, &p, now)),
-        "began" => several(opened::began(place, p.text("--first", ""))),
+        "began" => several(opened::began(
+            place,
+            p.text("--first", ""),
+            (p.text("--why", ""), &super::how_sure::stamp(now)),
+        )),
         "figures" => one(figures_before(place, &p)),
         "look" => several(look::look(place, now)),
         _ => reply(String::new(), format!("{USAGE}\n"), 2),

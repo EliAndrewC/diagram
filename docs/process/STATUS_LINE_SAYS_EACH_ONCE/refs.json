@@ -135,7 +135,7 @@
   "names": [
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
-      "name": "docs/settings/status-line.jinja"
+      "name": ".settings/status-line.jinja"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
@@ -223,7 +223,7 @@
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
-      "name": "docs/settings/status-line.jinja"
+      "name": ".settings/status-line.jinja"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",

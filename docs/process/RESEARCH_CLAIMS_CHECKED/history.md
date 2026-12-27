@@ -232,3 +232,9 @@
   batch's fix-up, with their base (`Land::fixup_refusals`), so the division (`claims/hand_in.rs`) is reached still.
 - **Rejected**: striking it: those lint fixes would be refused for a claim another task of the batch left owed.
 - **Reopens**: the lane's lint fixes asked no claims gate.
+
+## 2026-12-27: `claims` leaves the settings file, where it stood at its default (503 T70)
+
+- **Weighed**: an entry kept there that says what the code does without it, or its reason kept in a record.
+- **Taken**: the record: who set `report`, when and why are in `F503/rulings-2026-12-27.md`. No rule's behavior changed.
+- **Reopens**: the setting moved off its default, which puts an entry with its own reason in the file.

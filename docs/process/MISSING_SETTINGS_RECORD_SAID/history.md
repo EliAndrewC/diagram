@@ -42,3 +42,10 @@
   hook and most calls run those.
 - **Rejected**: `L7R_GATE_OWN_BUILD=1` or `L7R_GUARD_OWN_BUILD=1` as the command: no hook's call takes the tree's own build.
 - **Reopens**: a reader whose program is not among develop's shared tools.
+
+## 2026-12-27: an empty record is every default, a missing one still a fault (503 T70)
+
+- **Weighed**: with every setting at its default the file would hold nothing: deleted then, or kept empty with its comment.
+- **Taken**: kept, so that `never_read_as_unset` can tell the two apart. A tree that holds only a record's old file is read from that.
+- **Rejected**: deleted: a missing file would then be a choice in one tree and a fault in another.
+- **Reopens**: a record deleted as empty.

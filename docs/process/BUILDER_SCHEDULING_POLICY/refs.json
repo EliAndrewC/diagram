@@ -364,7 +364,7 @@
   "names": [
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
-      "name": "docs/settings/builder-policy.txt"
+      "name": ".settings/builder-policy.toml"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/CLAUDE.md",
@@ -509,6 +509,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "502 T44"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "503 T70"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",

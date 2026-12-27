@@ -7,7 +7,7 @@
       "value": "builder",
       "date": "2026-12-09",
       "measurement": 5,
-      "at": "docs/settings/switches.json:review-tier"
+      "at": ".settings/switches.toml:review-tier"
     },
     {
       "name": "HOURS",

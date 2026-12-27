@@ -101,7 +101,7 @@ misfiring guard, something for the GM - `.claude/agents/round-arbiter.md`, "An h
 that moment has been dispatched (`make verify` writes one prompt per unit). No escape. A review is never asked at a gate's
 start or held at a turn's end: since feature 383 it comes due at the checkpoint or at the landing (`review-gate.sh`), the
 one place the delta against main is the thing about to land. **Suspended, not removed** (feature 405 T43, the GM 2026-10-21:
-*"let's suspend but not remove the hourly step-back"*): while `docs/settings/step-back.json` reads `off` the hour comes due for nothing
+*"let's suspend but not remove the hourly step-back"*): while `.settings/step-back.toml` reads `off` the hour comes due for nothing
 and its units come due at the landing; `make step-back-on REASON=` resumes it. The tripwire rulings are unaffected.
 
 <!-- PROCESS: CHECK_PASS_OWES_LEDGER_ROW.push_refuses -->

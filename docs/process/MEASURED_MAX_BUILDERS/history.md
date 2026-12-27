@@ -1,13 +1,3 @@
-## 2026-12-05: the host's io is reported and steps nothing (470 T119)
-
-- **Weighed**: the count, held at 2 by the host's io, against the GM's ask of that day that the line be shown a real and important
-  number (`specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)").
-- **Taken**: the knob `host-io-report-only` set on, and in `stepped_by_sampler` a reading that tells nothing of the builders' speed only
-  reported, its owed steps given back. Answers RN-017 with `stepped_by_sampler`. Answers RN-062 with `stepped_by_sampler`.
-  Answers RN-088 with `stepped_by_sampler`. Answers RN-153 with `stepped_by_sampler`.
-- **Rejected**: a higher line: no level of the reading went with a slower builder, so any line would be a GUESS standing in for one.
-- **Reopens**: as the entry above on the two readings says.
-
 ## 2026-12-16: memory steps the count only under a lowered limit (477 T631; 489 T76, 2026-12-18)
 
 - **Weighed**: a step down while the memory in use leaves no room for a compile, against none, and what a lowered memory limit asks.
@@ -229,3 +219,14 @@
 - **Taken**: the general one. `raised_quickly` is taken out and `count_recorded` points to it, so the count is raised as before.
 - **Rejected**: this one kept beside it: whoever changed one would have to know of the other.
 - **Reopens**: the builder count needing a step that no other limit does.
+
+## 2026-12-27: the host's io and the build-slot waits leave the rule, not only by a setting (503 T70)
+
+- **Weighed**: a further attempt after 470 T65, 470 T106, 470 T119 and 499 T83, not enough because each moved the lines, kept them once out of
+  use, or made them settings: the switches `host-io-report-only` and `slot-wait-report-only`, `on` since they were made, kept beside the lines they put out
+  of use, or the code left with the one way they chose.
+- **Taken**: the one way, in `stepped_by_sampler`: both readings are figures on a step's record and decide nothing. The two switches and the four
+  `host-io-` lines are gone; why each was set is in `F503/rulings-2026-12-27.md`. A step an older record owes either is given back once all is calm.
+- **Rejected**: the lines kept for a later trial. The host's io was measured, and no builder was slower over its line (470 T118). The build-slot waits
+  were not: their trial (470 T106) has no recorded result, and they go because `count_recorded` has since ruled that no wait sends a count back.
+- **Reopens**: a measurement in which either reading goes with fewer tasks landed an hour.

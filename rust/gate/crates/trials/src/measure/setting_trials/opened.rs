@@ -1,5 +1,5 @@
 // `measure trials began`: the step each command that sets a setting runs once the value is written and before its commit. What was set is
-// what the record holds and HEAD's does not, so no command has to say it, and one that sets two opens two trials.
+// what differs between the record and HEAD's, so no command has to say it, and one that sets two opens two trials.
 //
 // It holds nothing up: the value stands whatever it finds, the recipe asks for no exit of it, and the sheets' commands over the hours
 // before run as a process of their own.
@@ -7,12 +7,12 @@
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::repo::git_show;
+use l7r_gate_core::record::repo::{git_out, git_show};
 use l7r_lane_facts::knobs;
 use l7r_lane_facts::knobs::list::{Place as Judged, LIST};
 use l7r_lane_facts::watch_filing::Filing;
 use l7r_text::layout::Layout;
-use l7r_text::settings_dir;
+use l7r_text::settings_file::{entries, File, STEP_BACK as STEP_BACK_FILE, SWITCHES};
 use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};
@@ -20,10 +20,9 @@ use super::sheet::{Sheet, GENERAL};
 use super::Place;
 use crate::measure::how_sure::stamp;
 
-const RECORD: &str = "docs/settings/switches.json";
 // The hourly step-back, whose record is a file of its own and whose place is a line of the settings' index.
 const STEP_BACK: &str = "step-back";
-const STEP_BACK_FILE: &str = "docs/settings/step-back.json";
+const STEP_BACK_DEFAULT: &str = "on";
 const INDEX: &str = "docs/settings/CLAUDE.md";
 const KINDS: [&str; 3] = ["compiled", "documentation", "research"];
 
@@ -34,42 +33,62 @@ struct Moved {
     entry: Value,
 }
 
-fn object(text: &str) -> Map<String, Value> {
-    serde_json::from_str(text).unwrap_or_default()
-}
-
 // The entries of `file` as it stands and as HEAD has it.
-fn both(tree: &Path, file: &str) -> [Map<String, Value>; 2] {
-    let head = settings_dir::either(file, |p| git_show(tree, "HEAD", p));
-    let now = std::fs::read_to_string(tree.join(file));
+fn both(tree: &Path, file: File) -> [Map<String, Value>; 2] {
+    let at = file.at(tree);
+    let now = std::fs::read_to_string(tree.join(at)).ok();
     [
-        object(&now.unwrap_or_default()),
-        object(&head.unwrap_or_default()),
+        now.and_then(|t| entries(at, &t).ok()).unwrap_or_default(),
+        file.committed(|p| git_show(tree, "HEAD", p))
+            .unwrap_or_default(),
     ]
 }
 
-// What was set in `tree` since its last commit.
-fn moved(tree: &Path) -> Vec<Moved> {
-    let mut found = Vec::new();
-    let mut held = |setting: &str, entry: &Value, old: Option<&Value>| {
-        let default = || knobs::knob(tree, setting).map_or_else(|_| "?".to_owned(), |k| k.default);
-        let from = old
-            .and_then(|e| e["state"].as_str())
-            .map_or_else(default, str::to_owned);
-        if entry["state"].as_str().is_some_and(|to| to != from) {
-            found.push(Moved {
-                setting: setting.to_owned(),
-                from,
-                entry: entry.clone(),
-            });
-        }
-    };
-    let [now, head] = both(tree, RECORD);
-    for (setting, entry) in &now {
-        held(setting, entry, head.get(setting));
+// The value a setting has with no entry; none where nothing names the setting any more.
+fn default_of(tree: &Path, setting: &str) -> Option<String> {
+    if setting == STEP_BACK {
+        return Some(STEP_BACK_DEFAULT.to_owned());
     }
+    knobs::knob(tree, setting).ok().map(|k| k.default)
+}
+
+// `setting` where `now`, its entry as it stands, holds another value than `head`, its entry in the last commit. A setting put back at its
+// default has no entry left to say when, by whom and why, so those are this set's: `utc`, git's user and `why`.
+fn set_since(
+    tree: &Path,
+    setting: &str,
+    [now, head]: [Option<&Value>; 2],
+    (why, utc): (&str, &str),
+) -> Option<Moved> {
+    let state = |e: Option<&Value>| Some(e?.get("state")?.as_str()?.to_owned());
+    let default = default_of(tree, setting);
+    let to = state(now).or_else(|| default.clone())?;
+    let from = state(head).or(default).unwrap_or_else(|| "?".to_owned());
+    let entry = match now.filter(|_| state(now).is_some()) {
+        Some(entry) => entry.clone(),
+        None => json!({
+            "state": to, "why": why, "utc": utc,
+            "who": git_out(tree, &["config", "user.name"]).trim(),
+        }),
+    };
+    (to != from).then(|| Moved {
+        setting: setting.to_owned(),
+        from,
+        entry,
+    })
+}
+
+// What was set in `tree` since its last commit, `by` the reason and time of the set.
+fn moved(tree: &Path, by: (&str, &str)) -> Vec<Moved> {
+    let [now, head] = both(tree, SWITCHES);
+    let gone = head.keys().filter(|k| !now.contains_key(*k));
+    let mut found: Vec<Moved> = now
+        .keys()
+        .chain(gone)
+        .filter_map(|s| set_since(tree, s, [now.get(s), head.get(s)], by))
+        .collect();
     let [now, head] = both(tree, STEP_BACK_FILE).map(Value::Object);
-    held(STEP_BACK, &now, Some(&head));
+    found.extend(set_since(tree, STEP_BACK, [Some(&now), Some(&head)], by));
     found
 }
 
@@ -86,7 +105,7 @@ pub fn kinds(first: &str) -> (Vec<String>, Vec<String>) {
 fn placed(text: &str, setting: &str) -> Option<String> {
     let (row, open, close, general) = if setting == STEP_BACK {
         (
-            "- `step-back.json`".to_owned(),
+            "- `step-back.toml`".to_owned(),
             "Its place - ",
             "\n",
             "general.",
@@ -249,7 +268,7 @@ fn open(place: &Place, moved: &Moved, first: &[String]) -> Result<String, String
 
 // What was set in the tree, each its trial, and what is said of them; an error where one could not be opened, the others opened.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
-pub fn began(place: &Place, first: &str) -> (String, String) {
+pub fn began(place: &Place, first: &str, by: (&str, &str)) -> (String, String) {
     let (mut out, mut failed) = (String::new(), String::new());
     if place.tree != Layout::from_common(&place.common).switch_home() {
         return (out, failed);
@@ -262,7 +281,7 @@ pub fn began(place: &Place, first: &str) -> (String, String) {
             unread.join(", ")
         );
     }
-    let moved = moved(&place.tree);
+    let moved = moved(&place.tree, by);
     if !moved.is_empty() {
         out.push('\n');
     }

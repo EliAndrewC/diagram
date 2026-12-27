@@ -160,7 +160,7 @@
   "names": [
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/CLAUDE.md",
-      "name": "docs/settings/switches.json"
+      "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",

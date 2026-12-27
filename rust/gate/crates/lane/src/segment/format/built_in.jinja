@@ -1,4 +1,4 @@
-# The built-in format of the status line, used where docs/settings/status-line.jinja is missing, or does not read and none that did
+# The built-in format of the status line, used where .settings/status-line.jinja is missing, or does not read and none that did
 # is kept; rust/gate/crates/lane/src/segment/format.rs holds its rules. Change the wording there, not here.
 {% macro since(at) %}{% if at %} since {{ at }}{% endif %}{% endmacro %}
 {% macro run(n) %}{% if n > 1 %} run #{{ n }}{% endif %}{% endmacro %}

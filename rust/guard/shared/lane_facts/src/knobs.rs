@@ -1,11 +1,11 @@
 // The knobs of the three branches (`staging`, `develop`, `main`), one record read in one place. Each knob is an axis of
-// `docs/settings/switches.json`, `{"state", "why", "who", "utc"}` as the research switch's is, set by
+// `.settings/switches.toml`, a table of `state`, `why`, `who` and `utc` as the research switch's is, set by
 // `make tiers SET=<knob>=<value> REASON="<why>"` and read here from the coordinator's tree's file ([`clone_of`]). It is never
 // read from a tree's own checkout, since a builder's tree stands at an older commit, and never from the environment, since a
 // variable on one `make` line reaches one process, and every other reader would keep the recorded value. It is below the lane's crate because guards that name nothing else of the lane read it; it spawns no
 // git, since the Stop hook would pay for that every turn.
 //
-// A missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
+// The record holds only what differs from a default, so a missing file or entry reads the knob's default. A file missing from a tree of this project is no unset record, since that
 // tree tracks it: a layout may have moved it past the build reading it (`l7r_base::settings`), so it is refused. A file or an
 // entry that does not parse, and a value the knob does not take, are refused with the knob's values, and each caller says what it
 // does with a refusal: the hand-in stops, while the handout and the Stop rule keep their stricter reading.
@@ -21,7 +21,7 @@ use std::sync::Arc;
 
 use serde_json::{Map, Value};
 
-use crate::switches::FILE;
+use l7r_text::settings_file::{entries, SWITCHES};
 
 pub mod list;
 pub use list::{Knob, Knobs, Takes};
@@ -124,7 +124,7 @@ pub fn knob(clone: &Path, name: &str) -> Result<Knob, String> {
     Knobs::of(clone)?.knob(name)
 }
 
-// The tree whose `docs/settings/switches.json` is the record that every tree of the repository whose git common directory is
+// The tree whose `.settings/switches.toml` is the record that every tree of the repository whose git common directory is
 // `common` reads: the layout resolver's switch home. It is the coordinator's tree as the registry names it, and the common
 // directory's parent only where it names none.
 #[must_use]
@@ -141,17 +141,19 @@ thread_local! {
 // tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
-    if let Some(why) = l7r_base::settings::missing(clone, FILE) {
+    if let Some(why) = l7r_base::settings::missing(clone, SWITCHES.at(clone)) {
         return Err(why);
     }
-    let path = clone.join(FILE);
+    let file = SWITCHES.at(clone);
+    let path = clone.join(file);
     let Ok(body) = std::fs::read_to_string(&path) else {
         return Ok(Arc::default());
     };
-    let entries = RECORD.with(|last| l7r_text::kept_text::kept(last, body, list::rows));
-    entries.ok_or_else(|| {
+    let found =
+        RECORD.with(|last| l7r_text::kept_text::kept(last, body, |text| entries(file, text).ok()));
+    found.ok_or_else(|| {
         format!(
-            "{} is MALFORMED (no JSON object): mend it, or set a switch again (make switches)",
+            "{} is MALFORMED (no table of settings): mend it, or set a switch again (make switches)",
             path.display()
         )
     })
@@ -169,7 +171,7 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     let Some(entry) = all.get(name) else {
         return Ok(knob.default);
     };
-    let file = clone.join(FILE);
+    let file = clone.join(SWITCHES.at(clone));
     let Some(state) = entry["state"].as_str() else {
         return Err(format!(
             "the {name} entry of {} is MALFORMED (no state): {name} takes {} - {}",

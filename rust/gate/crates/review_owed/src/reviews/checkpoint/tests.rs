@@ -523,7 +523,7 @@ fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
     worked(&r, 7200);
     put(&r, "rust/Cargo.toml", "");
     let got = due(&r, "Bash", "", now());
-    let head = format!("{} is missing", r.join(SWITCH).display());
+    let head = format!("{} is missing", r.join(STEP_BACK.toml).display());
     assert!(got.starts_with(&head), "{got}");
     assert!(got.contains("the feature's hour is up"), "{got}");
 }

@@ -9,8 +9,8 @@ missing file.
     the tests hold none and go on reading a missing record as unset, with no fixture changed.
   - The list of the knobs, `knobs.json`, is outside the rule: it holds what may be set, not what was. A coordinator's tree older than
     the build may have no list, and the rows compiled into the tool then serve.
-  - Where the code falls short: the claims carry reads a missing `switches.json` as `report`, the scheduling policy reads its missing
-    record as the default order, and the hold of `make tick` reads a missing `step-back.json` as on. None of them says so.
+  - Where the code falls short: the claims carry reads a missing `switches.toml` as `report`, the scheduling policy reads its missing
+    record as the default order, and the hold of `make tick` reads a missing `step-back.toml` as on. None of them says so.
 - `rule_kept_meanwhile`: a file that is gone may have held either state. The step-back is a hold the GM asked for, and `open` is the state
   in which the research rules bind, so nothing is set aside on a guess. At `clean` the claims gate refuses every open finding; at `report`
   it refuses only owed claims and faults of form, so `clean` holds the more in force. The port's committed state is the one in force when the file

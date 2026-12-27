@@ -6,11 +6,13 @@ use std::path::PathBuf;
 use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
 use l7r_gate_task_tree::told::repo;
 
-use super::{LIST, RECORD};
+use super::LIST;
 use crate::dispatch::stand::{self, Stand};
 
 const MSG: &str = "chore: tiers research-trees=1 - a loop";
 const SAID: &str = "tiers research-trees=1 - a loop";
+
+const RECORD: &str = l7r_text::settings_file::SWITCHES.before;
 
 // A repository whose committed record holds 9, then written 1, beside another writer's uncommitted change; a stand-in gate binary
 // exiting `code`.
@@ -92,7 +94,7 @@ fn a_setting_that_cannot_be_committed_is_said_with_the_command_that_does_it() {
     refused(MSG, true, "holds nothing HEAD lacks");
     refused(MSG, false, "git commit failed");
     std::fs::remove_file(dir.join(RECORD)).unwrap();
-    refused(MSG, true, "docs/settings/switches.json: ");
+    refused(MSG, true, ".settings/switches.toml: ");
     assert_eq!(git(&dir, &["rev-parse", "HEAD"]), at);
     assert!(!dir.join("gate.log").exists());
 }

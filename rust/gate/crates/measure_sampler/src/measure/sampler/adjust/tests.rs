@@ -2,10 +2,7 @@
 
 use serde_json::{json, Value};
 
-use super::{
-    decide, seen, Adjuster, Owed, Reason, Seen, Step, HOST_DOWN_S, HOST_UP_S, QUIET_S, SLOT_DOWN_S,
-    SLOT_LINE, SLOT_RATE_S, SLOT_UP_S, STEP_GAP_S,
-};
+use super::{decide, seen, Adjuster, Seen, MEM_UP_S, QUIET_S, SLOT_RATE_S, STEP_GAP_S};
 use l7r_lane::builder_auto;
 
 // A history of samples every ten seconds over `secs`, ending at `end`, each from `f`.
@@ -16,10 +13,8 @@ fn hist(end: u64, secs: u64, f: impl Fn(u64) -> Seen) -> Vec<Seen> {
 fn calm(at: u64) -> Seen {
     Seen {
         at,
-        host300: Some(1.0),
         busy: Vec::new(),
         held: 3,
-        slot: Some(0.5),
         pids: None,
         mem: None,
     }
@@ -55,40 +50,8 @@ fn another_busy_container_steps_down_at_once_but_never_under_two_nor_within_the_
 
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
-fn the_host_s_io_steps_down_only_once_it_has_stayed_over_for_its_window() {
-    let hot = |at| Seen {
-        host300: Some(6.0),
-        ..calm(at)
-    };
-    let h = hist(10_000, HOST_DOWN_S, hot);
-    assert_eq!(
-        decide(&h, 4, 4, None, 10),
-        Some(Step {
-            to: 3,
-            why: "host io full avg300 over 5% for 10 min (6.0% now)".to_owned(),
-            owed: Owed::of(Reason::Host, 1)
-        })
-    );
-    // a history short of the window (a sampler just started), or one calm sample inside it: no step
-    assert_eq!(decide(&h[h.len() / 2..], 4, 4, None, 10), None);
-    let mut dip = h.clone();
-    dip[5].host300 = Some(4.0);
-    assert_eq!(decide(&dip, 4, 4, None, 10), None);
-    // both at once: both said
-    let both = hist(10_000, HOST_DOWN_S, |at| Seen {
-        host300: Some(6.0),
-        ..busy(at)
-    });
-    assert!(decide(&both, 4, 4, None, 10)
-        .unwrap()
-        .why
-        .contains("; host io full"));
-}
-
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
 fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_ceiling() {
-    let h = hist(10_000, HOST_UP_S, calm);
+    let h = hist(10_000, MEM_UP_S, calm);
     let up = decide(&h, 3, 4, None, 10).unwrap();
     assert_eq!(up.to, 4);
     assert!(
@@ -97,7 +60,7 @@ fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_
         up.why
     );
     assert_eq!(decide(&h, 4, 4, None, 10), None);
-    // calm for the quiet window but not the host's: no step
+    // calm for the quiet window but not the memory limit's and the process slots': no step
     assert_eq!(
         decide(
             &h[h.len() - usize::try_from(QUIET_S / 10 + 1).unwrap()..],
@@ -108,12 +71,6 @@ fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_
         ),
         None
     );
-    // the host between 3% and 5%: neither down nor up
-    let mid = hist(10_000, HOST_UP_S, |at| Seen {
-        host300: Some(4.0),
-        ..calm(at)
-    });
-    assert_eq!(decide(&mid, 3, 4, None, 10), None);
     // a busy container inside the quiet window, gone now: no step up yet
     let mut was = h.clone();
     let n = was.len();
@@ -122,7 +79,7 @@ fn the_count_steps_back_up_once_quiet_and_calm_for_their_windows_never_past_the_
 }
 
 #[test]
-fn a_row_is_read_for_its_host_and_its_busy_others() {
+fn a_row_is_read_for_its_busy_others() {
     let row = json!({"host": {"io_full": [1.0, 2.0, 7.5]}, "others": [
         {"id": "a", "io_full": [0.0, 1.0, 0.0], "cpu_cores": 0.5},
         // b's io wait alone is reported, not busy
@@ -132,10 +89,8 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
         seen(&row, 5, 2.0),
         Seen {
             at: 5,
-            host300: Some(7.5),
             busy: vec![("c".to_owned(), 0.0, 2.5)],
             held: 0,
-            slot: None,
             pids: None,
             mem: None,
         }
@@ -144,10 +99,8 @@ fn a_row_is_read_for_its_host_and_its_busy_others() {
         seen(&json!({"others_unknown": "x"}), 5, 2.0),
         Seen {
             at: 5,
-            host300: None,
             busy: Vec::new(),
             held: 0,
-            slot: None,
             pids: None,
             mem: None,
         }
@@ -200,7 +153,7 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
         None
     );
     // the history is kept to the longest window
-    assert!(a.hist.first().unwrap().at >= 1_795_694_400 + 3 * STEP_GAP_S - HOST_UP_S - 10);
+    assert!(a.hist.first().unwrap().at >= 1_795_694_400 + 3 * STEP_GAP_S - MEM_UP_S - 10);
     // the lane's log unwritable: the step still lands, and its line says so
     let blocked = dir.join("blocked");
     std::fs::create_dir_all(&blocked).unwrap();
@@ -210,77 +163,6 @@ fn a_step_is_written_where_the_queue_reads_it_and_on_the_lane_s_log() {
         .unwrap();
     assert!(said.contains(" (the lane's log: "), "{said}");
     assert_eq!(builder_auto::record(&blocked).unwrap()["count"], 3);
-}
-
-fn slotted(at: u64, rate: Option<f64>) -> Seen {
-    Seen {
-        slot: rate,
-        ..calm(at)
-    }
-}
-
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
-fn build_slot_waits_over_the_line_for_their_window_step_down_one() {
-    let over = SLOT_LINE + 6.0;
-    let h = hist(10_000, SLOT_DOWN_S, |at| slotted(at, Some(over)));
-    assert_eq!(
-        decide(&h, 4, 4, None, 10),
-        Some(Step {
-            to: 3,
-            why: format!(
-                "build-slot waits over {SLOT_LINE} min a tree-hour for 10 min ({over:.1} now)"
-            ),
-            owed: Owed::of(Reason::Slot, 1)
-        })
-    );
-    // never under two, nor within the gap
-    assert_eq!(decide(&h, 2, 4, None, 10), None);
-    assert_eq!(decide(&h, 4, 4, Some(10_000 - 10), 10), None);
-    // a history short of the window, or one sample under the line inside it: no step
-    assert_eq!(decide(&h[h.len() / 2..], 4, 4, None, 10), None);
-    let mut dip = h.clone();
-    dip[4].slot = Some(SLOT_LINE - 0.5);
-    assert_eq!(decide(&dip, 4, 4, None, 10), None);
-    // no tree held (no reading) is not over
-    let none = hist(10_000, SLOT_DOWN_S, |at| slotted(at, None));
-    assert_eq!(decide(&none, 4, 4, None, 10), None);
-    // with the host's io too: both said
-    let both = hist(10_000, HOST_DOWN_S.max(SLOT_DOWN_S), |at| Seen {
-        host300: Some(6.0),
-        ..slotted(at, Some(over))
-    });
-    let why = decide(&both, 4, 4, None, 10).unwrap().why;
-    assert!(why.starts_with("host io full") && why.contains("; build-slot waits over"),);
-}
-
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
-fn the_count_steps_back_up_only_once_the_slot_waits_have_stayed_under_the_line() {
-    let h = hist(10_000, 2 * SLOT_UP_S, calm);
-    let up = decide(&h, 3, 4, None, 10).unwrap();
-    assert!(
-        up.why.contains(&format!(
-            "build-slot waits under {SLOT_LINE} min a tree-hour for 10 min (0.5 now) and "
-        )),
-        "{}",
-        up.why
-    );
-    // one sample over the line inside the up window: no step up, and none down (not held over)
-    let mut was = h.clone();
-    let n = was.len();
-    was[n - usize::try_from(SLOT_UP_S / 10).unwrap() + 2].slot = Some(SLOT_LINE + 1.0);
-    assert_eq!(decide(&was, 3, 4, None, 10), None);
-    // over the line earlier than the up window: up
-    was[n - usize::try_from(SLOT_UP_S / 10).unwrap() - 5].slot = Some(SLOT_LINE + 1.0);
-    was[n - usize::try_from(SLOT_UP_S / 10).unwrap() + 2].slot = Some(0.0);
-    assert_eq!(decide(&was, 3, 4, None, 10).unwrap().to, 4);
-    // no tree held (no reading) does not hold the count low
-    let empty = hist(10_000, HOST_UP_S, |at| slotted(at, None));
-    assert!(decide(&empty, 3, 4, None, 10)
-        .unwrap()
-        .why
-        .contains("(none now) and "));
 }
 
 // The clone `common` with a pool of `trees` (each held by `461 T1`) and an event log `log` holding `lines`.
@@ -393,8 +275,6 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
         Some(100.0),
     );
     assert_eq!(r["per_tree_hour"].as_f64().map(f64::round), Some(9.0),);
-    assert_eq!(r["line"], SLOT_LINE);
-    assert_eq!(a.hist.last().unwrap().slot, r["per_tree_hour"].as_f64());
     // the half line ended: read once it is whole; ten seconds on, the window from 12:00:10 holds 120 + 50 + 50 s of the three
     append(
         &other,
@@ -410,56 +290,6 @@ fn a_sample_reads_the_pool_trees_slot_waits_a_tree_hour_from_the_event_logs_as_t
     a.after(&common, &mut row, late, 4, 10);
     assert_eq!(row["slot_wait"]["per_tree_hour"], Value::Null);
     assert_eq!(row["slot_wait"]["wait_min"], 0.0);
-    assert_eq!(a.hist.last().unwrap().slot, None);
-}
-
-// Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
-#[test]
-fn a_step_on_slot_waits_records_their_figures() {
-    let dir = l7r_os::tempdir::TempDir::new("adjust-slot-step");
-    let common = dir.join("git");
-    pool_with(&common, &["c-t1"]);
-    let t = 1_795_694_400;
-    let mut a = Adjuster::new();
-    // the sampler's first sample: the logs' ends taken
-    assert_eq!(
-        a.after(
-            &common,
-            &mut json!({"held": []}),
-            t - SLOT_DOWN_S - 10,
-            4,
-            10
-        ),
-        None
-    );
-    for i in 0..SLOT_DOWN_S / 10 {
-        a.hist.push(Seen {
-            at: t - SLOT_DOWN_S + i * 10,
-            slot: Some(SLOT_LINE * 3.0),
-            ..calm(0)
-        });
-    }
-    // the sample now reads the wait written since: one of three trees waited four minutes of the last ten
-    append(
-        &common.join("l7r-events/461-landing-lane.jsonl"),
-        &wait_line(
-            "c-t1",
-            "2026-11-26T11:55:00Z",
-            "2026-11-26T11:59:00Z",
-            false,
-        ),
-    );
-    let mut row = json!({"held": ["461 T1", "461 T2", "461 T3"]});
-    let said = a.after(&common, &mut row, t, 4, 10).unwrap();
-    assert!(said.contains("builders 4 -> 3 (ceiling 4): build-slot waits over"),);
-    let rec = builder_auto::record(&common).unwrap();
-    let fig = &rec["figures"]["slot_wait"];
-    assert_eq!(
-        (fig["line"].as_f64(), fig["wait_min"].as_f64()),
-        (Some(SLOT_LINE), Some(4.0)),
-    );
-    // 600 s of three trees: half a tree-hour, so 8 min a tree-hour
-    assert_eq!(fig["per_tree_hour"].as_f64().map(f64::round), Some(8.0),);
 }
 
 #[test]
@@ -518,11 +348,10 @@ fn no_memory_reading_steps_the_count_down() {
 }
 
 mod climb;
-mod host_report_only;
 mod idle_io;
 mod limit;
 mod lines;
 mod mirror;
 mod pids;
 mod reasons;
-mod report_only;
+mod reported;

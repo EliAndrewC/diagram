@@ -10,18 +10,12 @@ use std::path::Path;
 
 use l7r_text::layout::Layout;
 use l7r_text::settings_dir;
+use l7r_text::settings_file::{entries, SWITCHES};
 use serde_json::{Map, Value};
 
 use crate::git::git;
 
-const RECORD: &str = "docs/settings/switches.json";
 const STAGING: &str = "refs/heads/staging";
-
-// The record's entries in `text`; none where it is no JSON object.
-fn entries(text: &str) -> Option<Map<String, Value>> {
-    let all: Value = serde_json::from_str(text).ok()?;
-    all.as_object().cloned()
-}
 
 // The value of `name` in a record, `its default` where it holds no entry.
 fn state(all: &Map<String, Value>, name: &str) -> String {
@@ -35,12 +29,10 @@ pub(super) fn said(common: &Path) -> String {
 }
 
 fn differing(tree: &Path) -> Option<String> {
-    let record = settings_dir::tracked(tree, RECORD);
-    let at = |rev: &str| {
-        let shown = |p: &str| git(tree, &["show", &format!("{rev}:{p}")]);
-        entries(&settings_dir::either(RECORD, shown)?)
-    };
-    let here = entries(&std::fs::read_to_string(tree.join(RECORD)).ok()?)?;
+    let file = SWITCHES.at(tree);
+    let record = settings_dir::tracked(tree, file);
+    let at = |rev: &str| SWITCHES.committed(|p| git(tree, &["show", &format!("{rev}:{p}")]));
+    let here = entries(file, &std::fs::read_to_string(tree.join(file)).ok()?).ok()?;
     let there = at(STAGING)?;
     let base = git(tree, &["merge-base", "HEAD", STAGING])
         .and_then(|b| at(b.trim()))

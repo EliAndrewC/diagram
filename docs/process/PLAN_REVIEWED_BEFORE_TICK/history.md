@@ -214,3 +214,9 @@
 - **Rejected**: a second, adversarial reviewer: the GM asked not to make the reviews costlier on one case.
 - **Rejected**: the words left to the spec's review: the case was a plan's, and `SPEC_REVIEWED_BEFORE_BUILD` leaves plans to this decision.
 - **Reopens**: a plan ruled CLEAR whose work the GM finds to be another thing than he asked for.
+
+## 2026-12-27: `small-change-lines` leaves the settings file, where it stood at its default (503 T70)
+
+- **Weighed**: an entry kept there that says what the code does without it, or its reason kept in a record.
+- **Taken**: the record: who set `100`, when and why are in `F503/rulings-2026-12-27.md`. No rule's behavior changed.
+- **Reopens**: the setting moved off its default, which puts an entry with its own reason in the file.

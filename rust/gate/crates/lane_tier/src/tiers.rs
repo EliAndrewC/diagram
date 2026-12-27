@@ -1,5 +1,5 @@
 // `l7r-gate lane tiers` (`make tiers`): the knobs of the three branches shown, and one of them set - the one place a knob changes.
-// The record and its reader are `l7r_lane::tiers` (`docs/settings/switches.json` of the coordinator's tree, read by every tree and
+// The record and its reader are `l7r_lane::tiers` (`.settings/switches.toml` of the coordinator's tree, read by every tree and
 // by the guard's Stop rule); this is the command over it, in the lane's crate because a set also writes a `knob` line on the lane's
 // log, so that every count can be cut at the change.
 //
@@ -163,13 +163,13 @@ pub(crate) fn in_clone(common: &Path, cwd: &Path) -> Result<std::path::PathBuf, 
     // a git that failed is said as that, never as a tree named ""
     let Some(top) = git(cwd, &["rev-parse", "--show-toplevel"]) else {
         return Err(format!(
-            "a knob is set in the coordinator's tree, whose docs/settings/switches.json every tree reads and where make tiers commits it, and git could not name the tree {} is in (git rev-parse --show-toplevel failed) - run it in {}",
+            "a knob is set in the coordinator's tree, whose .settings/switches.toml every tree reads and where make tiers commits it, and git could not name the tree {} is in (git rev-parse --show-toplevel failed) - run it in {}",
             cwd.display(),
             clone.display()
         ));
     };
     if Path::new(top.trim()) != clone {
-        return Err(format!("a knob is set in the coordinator's tree, whose docs/settings/switches.json every tree reads and where make tiers commits it, and this tree is {} - run it in {}", top.trim(), clone.display()));
+        return Err(format!("a knob is set in the coordinator's tree, whose .settings/switches.toml every tree reads and where make tiers commits it, and this tree is {} - run it in {}", top.trim(), clone.display()));
     }
     Ok(clone)
 }

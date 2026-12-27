@@ -5,7 +5,7 @@
 // `2 / 3 builders · 3 promoting since 11:55 (checking), 2 queued · 6 validating since 11:50 (gate + review)`
 //
 // This file only fills named fields with plain values: counts, flags, minutes, a state's name. The words around them and their
-// order are a template's, `docs/settings/status-line.jinja` ([`format`]). The forms quoted here are those of the built-in
+// order are a template's, `.settings/status-line.jinja` ([`format`]). The forms quoted here are those of the built-in
 // template.
 //
 // - The builders ([`head`]): `<Y> / <X> builders`. X is how many the system allows (`l7r_queue::builder_queue::builders`: the

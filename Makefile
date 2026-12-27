@@ -59,7 +59,7 @@ LOGS = .tooling/logs
 
 COHORT_FRESH = 4
 
-# ---- iteration switches (docs/settings/switches.json) ----
+# ---- iteration switches (.settings/switches.toml) ----
 SWITCH = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" switches
 
 done land: export DISK_OK := $(DISK_OK)

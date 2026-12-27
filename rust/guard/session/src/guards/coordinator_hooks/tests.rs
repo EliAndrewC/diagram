@@ -674,7 +674,7 @@ fn an_edit_outside_the_files_the_coordinator_keeps_goes_to_a_builder() {
     // the coverage ledger is named among the kept files a refused session may write
     assert!(refused(&got, "docs/process/coverage.jsonl"));
     // and the status line's format, the session's own to edit
-    assert!(refused(&got, "docs/settings/status-line.jinja"));
+    assert!(refused(&got, ".settings/status-line.jinja"));
     assert!(refused(
         &got,
         "make builder-brief T=<task> F=<feature> KIND=fix"

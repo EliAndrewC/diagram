@@ -4,7 +4,7 @@
 
 ## What they are
 
-Committed, repository-wide switches in one tracked file, `docs/settings/switches.json`, each thrown in the coordinator's tree (refused in another):
+Committed, repository-wide switches in one tracked file, `.settings/switches.toml`, each thrown in the coordinator's tree (refused in another):
 
 | axis | states | what it governs | throw / release |
 |---|---|---|---|
@@ -16,7 +16,7 @@ Committed, repository-wide switches in one tracked file, `docs/settings/switches
 A malformed research entry reads `open`, with MALFORMED in its why: `open` is where the research rules bind, so a broken file never
 silently defers research.
 <!-- PROCESS: RESEARCH_WAITS_ON_SWITCH.missing_record_refused -->
-Where a tree of this project holds no `switches.json` at all, the guard refuses a search pass or page session until the file is
+Where a tree of this project holds no `switches.toml` at all, the guard refuses a search pass or page session until the file is
 restored, since the lost file may have said `deferred` (477 T179).
 
 `make switches` prints them, with the reason, who threw each and when. The history is the file's git log - each target commits its

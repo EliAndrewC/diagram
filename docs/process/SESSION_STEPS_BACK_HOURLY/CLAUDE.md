@@ -14,7 +14,7 @@ an unresearched number, whether a step or a guard is worth a fix, and what the G
 - `tick_held`: once it is due, `make tick` holds until the step-back is ruled and each review unit owed when it opened is dispatched, answered or no
   longer owed. Instead: dispatch the round arbiter, then each unit by the prompt `make verify` writes, and tick.
 - `ruling_restarts_hour`: the recorded ruling closes the checkpoint, and the next hour counts from when it was opened.
-- `switch_suspends`: while `docs/settings/step-back.json` reads `off`, as it has since 2026-10-21, no rule above holds anything, and
+- `switch_suspends`: while `.settings/step-back.toml` reads `off`, as it has since 2026-10-21, no rule above holds anything, and
   review units come due as their own decisions say. `make step-back-on REASON="<why>"` resumes it, `make step-back-off REASON=`
   suspends it, a reason as `GUARD_ESCAPE_STATES_REASON.reason_floor` asks kept with who and when.
 

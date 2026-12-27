@@ -63,3 +63,9 @@
 - **Taken**: the text stands, decided before the conversion ("records each unit it sets aside - and a hamlet whose draw failed, with its elements at the base"), and the code is to follow, filed as 524 T97.
 - **Rejected**: the text brought to the code: it would accept what the faults do: a builder at rust-only reads that a hamlet's glyph-check or failed redraw holds the push, and works on it before landing when the gate would let it go.
 - **Reopens**: a rust-only push is refused because a live hamlet's redraw failed, or because its glyph-check had no verdict (524 T97).
+
+## 2026-12-27: `port` leaves the settings file, where it stood at its default (503 T70)
+
+- **Weighed**: an entry kept there that says what the code does without it, or its reason kept in a record.
+- **Taken**: the record: who set `rust-only`, when and why are in `F503/rulings-2026-12-27.md`. No rule's behavior changed.
+- **Reopens**: the setting moved off its default, which puts an entry with its own reason in the file.

@@ -180,6 +180,10 @@
   "names": [
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "name": "docs/process/question-lists/measurements.md"
     },
     {
@@ -203,10 +207,6 @@
       "name": "docs/settings/sheets/trials.jsonl"
     },
     {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/switches.json"
-    },
-    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md"
     },
@@ -217,6 +217,14 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "docs/settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S1772"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S1774"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -237,6 +245,18 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S1979"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2147"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2158"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2175"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -261,6 +281,18 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "499 T83"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "503 T70"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "503 T103"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "503 T104"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -320,6 +352,10 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "docs/process/question-lists/task-handling.md"
     },
     {
@@ -361,6 +397,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/guard/shared/lane_facts/src/knobs/tests.rs"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S1686"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/2026-12-26/529-t10-first-sheets/results.md",

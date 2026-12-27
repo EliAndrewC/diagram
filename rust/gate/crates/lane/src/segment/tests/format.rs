@@ -26,7 +26,7 @@ fn the_line_takes_its_words_and_order_from_the_settings_file() {
     put(root, FILE, "{{ builders }} of {{ max\n");
     let said = whole(root);
     let note = said.strip_prefix(&format!(
-        "{line} · docs/settings/status-line.jinja does not read (syntax error: "
+        "{line} · .settings/status-line.jinja does not read (syntax error: "
     ));
     assert!(note.is_some_and(|n| n.ends_with(": the last one that did is used\n")));
 }

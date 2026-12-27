@@ -186,7 +186,7 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
     });
     let mut more = String::new();
     if !rest.is_empty() {
-        let _ = writeln!(more, "{pad}ranked next (docs/settings/builder-policy.txt) - each briefed the same way, or quieted where it waits: the task it waits on in its file's waits-on, the GM, a lane batch or the session by make pool-hold ON=:");
+        let _ = writeln!(more, "{pad}ranked next (.settings/builder-policy.toml) - each briefed the same way, or quieted where it waits: the task it waits on in its file's waits-on, the GM, a lane batch or the session by make pool-hold ON=:");
     }
     for u in &rest {
         let _ = writeln!(

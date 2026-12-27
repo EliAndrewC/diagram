@@ -81,7 +81,7 @@ check-closed:   ## [project] close the checks in flight on a page or pop-up whos
 
 # PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
 task-start: export SCHED_OK := $(SCHED_OK)
-task-start:     ## [project] name the task you are starting, so its checks wait for its decisions' verdict; a phase task's old code is held from reading until it is ticked (features 375, 444); refused while the scheduling policy's class pick (docs/settings/builder-policy.txt: open performance or [bugfix] work of any feature, 461 T104) ranks above the task, naming it, escape SCHED_OK="<F> T<n> past <the pick>: <why it cannot run now>" (or its older name PERF_LATER_OK), recorded by the tool; T=a,b,c starts a bundle under its first task (451 T141)   F=375 T=T13 (or T=T13,T14,T15)
+task-start:     ## [project] name the task you are starting, so its checks wait for its decisions' verdict; a phase task's old code is held from reading until it is ticked (features 375, 444); refused while the scheduling policy's class pick (.settings/builder-policy.toml: open performance or [bugfix] work of any feature, 461 T104) ranks above the task, naming it, escape SCHED_OK="<F> T<n> past <the pick>: <why it cannot run now>" (or its older name PERF_LATER_OK), recorded by the tool; T=a,b,c starts a bundle under its first task (451 T141)   F=375 T=T13 (or T=T13,T14,T15)
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make task-start: F=<feature> and T=<task id> are required\n' >&2; exit 2; fi
 	$(if $(HOLD_OK),$(LOGESCAPE) HOLD_OK "$$HOLD_OK",@:)
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" task-start "$(F)" "$(T)"

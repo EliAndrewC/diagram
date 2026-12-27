@@ -1,5 +1,5 @@
 // PROCESS: `RESEARCH_WAITS_ON_SWITCH`
-// `research-switch-hooks`: WHILE THE RESEARCH SWITCH IS `deferred` (`docs/settings/switches.json`, read by `l7r_lane_facts::switches`), NO SEARCH
+// `research-switch-hooks`: WHILE THE RESEARCH SWITCH IS `deferred` (`.settings/switches.toml`, read by `l7r_lane_facts::switches`), NO SEARCH
 // PASS AND NO PAGE SESSION STARTS UNASKED, since the project's own procedures would otherwise start research the GM has put off. A
 // `research-pass` dispatch (a `check-wave` unit too, which `workflow_hooks` puts through the Agent hooks) and a `make page-session`
 // invocation that does not say `WORK=documentation` are refused, naming the switch; `RESEARCH_OK="<reason>"` in the prompt or the command lets one through, recorded. While
@@ -36,7 +36,7 @@ const PAGES: &str = "page-session";
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // PROCESS: RESEARCH_WAITS_ON_SWITCH.coordinator_record
     // the session's clone, else the switch record's home: in the develop branch layout the coordinator's tree, which the resolver
-    // names, never the main checkout's own `docs/settings/switches.json`; in the clones' layout the main checkout
+    // names, never the main checkout's own `.settings/switches.toml`; in the clones' layout the main checkout
     let root = session.clone_dir().map_or_else(
         || {
             let main = session.main();

@@ -1,5 +1,5 @@
 // A SETTING'S COMMIT, PUT ONTO `staging` BY THE COMMAND THAT MADE IT (`l7r-gate lane setting-filed`, its commit's subject in `MSG`): the last
-// step of each `make` target that writes `docs/settings/switches.json` - `make tiers SET=`, the switch of both bases, and the claims,
+// step of each `make` target that writes `.settings/switches.toml` - `make tiers SET=`, the switch of both bases, and the claims,
 // port and research switches. Left on the coordinator's tree's detached HEAD, on no branch, the commit would be dropped by the next
 // checkout of `staging` there, and the setting with it: on 2026-12-24 `research-trees=1`, set to stop a loop, read 9 again three
 // minutes later (527 T31).
@@ -22,10 +22,10 @@ use l7r_gate_lane_base::git::git;
 use l7r_gate_reviews::reviews::clone_kept;
 use l7r_gate_task_add::task_add::wrote::Moved;
 use l7r_text::settings_dir;
+use l7r_text::settings_file::SWITCHES;
 
 use super::{at_once, own};
 
-const RECORD: &str = "docs/settings/switches.json";
 const LIST: &str = "docs/settings/knobs.json";
 
 // The step run from `cwd`, the commit's subject `message`, over the files `named`, or the record.
@@ -76,7 +76,8 @@ fn only_placed(root: &Path) -> bool {
 pub fn filed(root: &Path, message: &str, staged: bool, gate: &Path) -> Reply {
     let list = std::fs::read_to_string(root.join(LIST)).ok();
     let placed = committed(root, "HEAD", LIST) != list && only_placed(root);
-    let files: &[&str] = if placed { &[RECORD, LIST] } else { &[RECORD] };
+    let record = SWITCHES.at(root);
+    let files: &[&str] = if placed { &[record, LIST] } else { &[record] };
     files_filed(root, message, staged, gate, files)
 }
 

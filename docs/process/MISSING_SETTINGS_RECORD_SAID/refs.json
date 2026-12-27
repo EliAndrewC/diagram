@@ -52,10 +52,6 @@
   "names": [
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/CLAUDE.md",
-      "name": "docs/settings"
-    },
-    {
-      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/CLAUDE.md",
       "name": "rust/Cargo.toml"
     },
     {
@@ -81,6 +77,10 @@
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
       "name": "484 T13"
+    },
+    {
+      "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",
+      "name": "503 T70"
     },
     {
       "file": "docs/process/MISSING_SETTINGS_RECORD_SAID/history.md",

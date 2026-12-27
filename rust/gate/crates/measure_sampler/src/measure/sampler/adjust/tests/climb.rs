@@ -4,8 +4,8 @@
 use serde_json::json;
 
 use super::super::{
-    decide, decide_owed, decide_rule, Adjuster, Deciding, Last, Owed, Reason, Seen, HOST_UP_S,
-    MEM_UP_S, STEP_GAP_S,
+    decide, decide_owed, decide_rule, Adjuster, Deciding, Last, Owed, Reason, Seen, MEM_UP_S,
+    STEP_GAP_S,
 };
 use super::{busy, calm, hist};
 use l7r_lane::builder_auto;
@@ -15,7 +15,7 @@ const NOW: u64 = 10_000;
 
 // A calm history with the memory limit lowered to 8 GiB until `lifted`, whole since.
 fn capped_until(lifted: u64) -> Vec<Seen> {
-    hist(NOW, HOST_UP_S, |at| Seen {
+    hist(NOW, MEM_UP_S, |at| Seen {
         mem: Some((4 * GIB, if at < lifted { 8 } else { 10 } * GIB)),
         ..calm(at)
     })
@@ -47,14 +47,14 @@ fn a_lifted_cap_takes_the_count_to_the_ceiling_in_one_step_once_its_window_has_p
 #[test]
 fn a_step_whose_reason_still_stands_is_kept_and_the_rest_given_back() {
     // a busy container five minutes ago: its own two steps stand, the process slots' three are given back
-    let h = hist(NOW, HOST_UP_S, |at| {
+    let h = hist(NOW, MEM_UP_S, |at| {
         if at == NOW - 300 {
             busy(at)
         } else {
             calm(at)
         }
     });
-    let up = decide_owed(&h, 3, 8, None, 10, Owed([0, 3, 0, 2, 0])).unwrap();
+    let up = decide_owed(&h, 3, 8, None, 10, Owed([0, 3, 2])).unwrap();
     assert_eq!((up.to, up.owed), (6, Owed::of(Reason::Busy, 2)));
     assert!(
         up.why.starts_with("a process-slot step given back: ")
@@ -85,16 +85,16 @@ fn a_ceiling_raised_over_a_lowered_limit_is_reached_but_for_the_one_step_that_st
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_knob_bounds_one_step_up() {
-    let h = hist(NOW, HOST_UP_S, calm);
-    let owed = Owed([0, 2, 0, 0, 2]);
+    let h = hist(NOW, MEM_UP_S, calm);
+    let owed = Owed([0, 2, 2]);
     let step = |climb, count, owed| {
         let s = decide_rule(&h, count, 8, None, 10, owed, climbing(climb)).unwrap();
         (s.to, s.owed)
     };
-    assert_eq!(step(1, 4, owed), (5, Owed([0, 1, 0, 0, 2])));
+    assert_eq!(step(1, 4, owed), (5, Owed([0, 1, 2])));
     // three across two reasons, then no more than the room
-    assert_eq!(step(3, 4, owed), (7, Owed::of(Reason::Slot, 1)));
-    assert_eq!(step(3, 7, Owed::of(Reason::Slot, 1)), (8, Owed::default()));
+    assert_eq!(step(3, 4, owed), (7, Owed::of(Reason::Busy, 1)));
+    assert_eq!(step(3, 7, Owed::of(Reason::Busy, 1)), (8, Owed::default()));
     assert_eq!(step(0, 4, owed), (8, Owed::default()));
 }
 
@@ -103,7 +103,7 @@ fn the_knob_bounds_one_step_up() {
 fn a_step_down_waits_for_no_gap_after_a_step_up_and_for_one_after_a_step_down() {
     let h = hist(
         NOW,
-        HOST_UP_S,
+        MEM_UP_S,
         |at| if at == NOW { busy(at) } else { calm(at) },
     );
     let after = |up| {
@@ -112,7 +112,7 @@ fn a_step_down_waits_for_no_gap_after_a_step_up_and_for_one_after_a_step_down() 
     };
     assert_eq!((after(true), after(false)), (Some(7), None));
     // a step up waits for the gap after either
-    let quiet = hist(NOW, HOST_UP_S, calm);
+    let quiet = hist(NOW, MEM_UP_S, calm);
     for up in [true, false] {
         let last = Some(Last { at: NOW - 10, up });
         let step = decide_rule(&quiet, 3, 8, last, 10, Owed::default(), Deciding::ALL);
@@ -139,7 +139,7 @@ fn the_sampler_climbs_by_the_recorded_knob_and_steps_down_at_the_next_sample() {
     .unwrap();
     let row = |cores: f64| json!({"host": {"io_full": [0.0, 0.0, 0.5]}, "others": [{"id": "d0f463e1a723", "io_full": [0.0, 0.0, 0.0], "cpu_cores": cores}]});
     let mut a = Adjuster::new();
-    a.hist = hist(at0 - 10, HOST_UP_S, calm);
+    a.hist = hist(at0 - 10, MEM_UP_S, calm);
     let count = || builder_auto::record(&common).unwrap()["count"].as_u64();
     a.after(&common, &mut row(0.1), at0, 8, 10).unwrap();
     assert_eq!(count(), Some(7));

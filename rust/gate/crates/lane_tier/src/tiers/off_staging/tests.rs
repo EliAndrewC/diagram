@@ -3,14 +3,13 @@
 use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
 use l7r_gate_task_tree::told::repo;
 
-use super::{said, RECORD, STAGING};
+use super::{said, STAGING, SWITCHES};
+
+const RECORD: &str = SWITCHES.toml;
 
 fn record(pairs: &[(&str, &str)]) -> String {
-    let all: serde_json::Map<String, serde_json::Value> = pairs
-        .iter()
-        .map(|(k, v)| ((*k).to_owned(), serde_json::json!({ "state": v })))
-        .collect();
-    serde_json::Value::Object(all).to_string()
+    let table = |(k, v): &(&str, &str)| format!("[{k}]\nstate = \"{v}\"\n");
+    pairs.iter().map(table).collect()
 }
 
 // Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
@@ -78,14 +77,14 @@ fn a_setting_that_differs_is_named_once_its_folder_has_moved() {
         git(&tree, &["add", "-A"]);
         git(&tree, &["commit", "-qm", "c"]);
     };
-    let of = |n: &str| record(&[("research-trees", n)]);
-    put(&tree, RECORD, &of("9"));
+    let of = |n: &str| format!("{{\"research-trees\": {{\"state\": \"{n}\"}}}}");
+    put(&tree, SWITCHES.before, &of("9"));
     save();
     git(&tree, &["update-ref", STAGING, "HEAD"]);
     settings_moved(&tree);
     save();
     assert_eq!(said(&common), "");
-    put(&tree, RECORD, &of("1"));
+    put(&tree, SWITCHES.before, &of("1"));
     let got = said(&common);
     let here = "tiers: research-trees is 1 here and 9 on staging";
     assert!(got.starts_with(here), "{got}");

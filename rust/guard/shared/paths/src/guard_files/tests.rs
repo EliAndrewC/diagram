@@ -16,6 +16,7 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/docs/settings/switches.json",
         "/docs/settings/work-budget.json",
         "/.settings/switches.json",
+        "/.settings/switches.toml",
         "/.settings/work-budget.json",
         "/rust/guard/src/guards/a.rs",
         "/rust/guard/shared/src/lib.rs",

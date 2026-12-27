@@ -14,6 +14,7 @@ use super::{
 use crate::switches::FILE;
 use l7r_os::tempdir::TempDir;
 use l7r_os::testkit::knobs::{listed, recorded, repo, write};
+use l7r_text::settings_file::SWITCHES;
 
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {
@@ -152,7 +153,7 @@ fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_defau
     std::fs::create_dir_all(r.path().join("rust")).unwrap();
     std::fs::write(r.path().join("rust/Cargo.toml"), "").unwrap();
     let err = review_tier(&r.common).unwrap_err();
-    let head = format!("{} is missing", r.path().join(FILE).display());
+    let head = format!("{} is missing", r.path().join(SWITCHES.toml).display());
     assert!(err.starts_with(&head), "{err}");
 }
 
@@ -283,7 +284,7 @@ fn a_record_or_an_entry_that_does_not_parse_is_refused_never_read_as_a_default()
     for body in ["{", "[]"] {
         write(t.path(), body);
         let err = value(t.path(), REVIEW_TIER).unwrap_err();
-        assert!(err.contains("is MALFORMED (no JSON object)"), "{err}");
+        assert!(err.contains("is MALFORMED (no table of settings)"), "{err}");
     }
     for entry in [json!("builder"), json!({"state": 3})] {
         write(t.path(), &json!({"review-tier": entry}).to_string());
@@ -415,7 +416,7 @@ fn misplaced(tree: &Path) -> Vec<String> {
         }
     }
     let index = std::fs::read_to_string(tree.join("docs/settings/CLAUDE.md")).unwrap_or_default();
-    for record in ["step-back.json", "builder-policy.txt"] {
+    for record in ["step-back.toml", "builder-policy.toml"] {
         let entry = index
             .split("\n- ")
             .find(|e| e.starts_with(&format!("`{record}`")));
@@ -457,10 +458,10 @@ fn a_setting_with_no_place_or_a_wrong_one_is_named_and_a_placed_one_passes() {
     let settings = t.path().join("docs/settings");
     assert_eq!(
         judge(&[]),
-        ["step-back.json", "builder-policy.txt"]
+        ["step-back.toml", "builder-policy.toml"]
             .map(|r| format!("{r}: docs/settings/CLAUDE.md gives it no place"))
     );
-    let index = "# x\n\n- `builder-policy.txt` - a\n  Its place - never moved: b\n- `step-back.json` - c\n  Its place - never moved: d\n";
+    let index = "# x\n\n- `builder-policy.toml` - a\n  Its place - never moved: b\n- `step-back.toml` - c\n  Its place - never moved: d\n";
     std::fs::write(settings.join("CLAUDE.md"), index).unwrap();
     let never = json!("never moved: nobody asked");
     assert!(judge(&[("a", json!("general")), ("b", never.clone())]).is_empty());

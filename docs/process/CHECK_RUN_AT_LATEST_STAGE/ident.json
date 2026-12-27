@@ -21,7 +21,7 @@
     },
     {
       "kind": "tool",
-      "what": "the recipe of make builder-checks, which names no lint, no dependent and no compile for a change of comments; docs/settings/switches.json's check-tier-checks, which names promotion's checks"
+      "what": "the recipe of make builder-checks, which names no lint, no dependent and no compile for a change of comments; .settings/switches.toml's check-tier-checks, which names promotion's checks"
     }
   ],
   "self_assessment": [

@@ -9,11 +9,11 @@ The number of builders at once is a recorded setting, moved on what the machine 
   past it.
 - `stepped_by_sampler`: the sampler steps the count kept filled down by one, at most every five minutes (the
   setting `step-gap-s`), while another
-  container is busy or the host's io, the build-slot waits or the process slots are past their lines. A lowered memory limit takes
+  container is busy or the process slots are past their line. The host's io and the
+  build-slot waits step nothing: they are figures on a step's record. A lowered memory limit takes
   one step at once, and a further one while the memory in use is past the lowered limit's margin. It steps back up the whole way, or
   by the knob `step-up-builders` where that is not 0, less the steps whose cause still stands. Never under 2 (a GUESS) nor past the
-  recorded count. The lines: `why.md`. The knobs `host-io-report-only` and `slot-wait-report-only` make a reading only
-  reported, its owed steps given back; `other-cpu-cores`, `other-quiet-s` and the `host-io-` ones are the lines and waits of those two.
+  recorded count. The lines: `why.md`. The settings `other-cpu-cores` and `other-quiet-s` are the busy container's line and wait.
 - `refused_at_count`: `make builder-tree` refuses a new tree, a free warm one too, while the builders' trees held are at or past the
   count kept filled. A tree the tasks already hold is handed back. An owed lane repair, a task that
   builds its feature's open tooling fix, a close-out's fix round and the lane's runner's own brief pass it.

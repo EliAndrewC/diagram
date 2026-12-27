@@ -9,13 +9,12 @@
 // `docs/process/audits/`.
 
 use std::path::Path;
-use std::sync::Arc;
 
 use serde_json::{json, Map, Value};
 
 use l7r_lane_facts::knobs::list;
 use l7r_lane_facts::knobs::{clone_of, common_of, count, knob, record, value, Knob, Knobs};
-use l7r_lane_facts::switches::FILE;
+use l7r_text::settings_file::{self, SWITCHES};
 
 // The correctness tier's checks.
 pub const CHECK_TIER_CHECKS: &str = "check-tier-checks";
@@ -36,12 +35,6 @@ pub const BUILDERS_LIGHT: &str = "builders-light";
 
 // Who dispatches a batch's owed tier review or fix-up check, and its fix-up and repair builders: [`runner_dispatches`].
 pub const LANE_DISPATCH: &str = "lane-dispatch";
-
-// Whether the build-slot waits only report, stepping no builder down and holding none up: [`slot_wait_report_only`].
-pub const SLOT_WAIT_REPORT_ONLY: &str = "slot-wait-report-only";
-
-// Whether the host's io full only reports, stepping no builder down and holding none up: [`host_io_report_only`].
-pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 
 // GUARD_EDIT_OK: feature 501 T67 - adding an operation, the size of the sampler's step up on the record
 // The most builders one step up of the sampler adds, 0 for all the way: [`step_up_builders`].
@@ -193,20 +186,6 @@ pub fn session_restarts(common: &Path) -> bool {
     value(&clone_of(common), SESSION_RESTART).is_ok_and(|v| v == "on")
 }
 
-// Whether the build-slot waits are only reported ([`SLOT_WAIT_REPORT_ONLY`] `on`) in the clone whose git common directory is
-// `common`; a record that does not read is `off`, the default.
-#[must_use]
-pub fn slot_wait_report_only(common: &Path) -> bool {
-    value(&clone_of(common), SLOT_WAIT_REPORT_ONLY).is_ok_and(|v| v == "on")
-}
-
-// Whether the host's io is only reported ([`HOST_IO_REPORT_ONLY`] `on`) in the clone whose git common directory is `common`; a
-// record that does not read is `off`, the default.
-#[must_use]
-pub fn host_io_report_only(common: &Path) -> bool {
-    value(&clone_of(common), HOST_IO_REPORT_ONLY).is_ok_and(|v| v == "on")
-}
-
 // The most builders one step up adds ([`STEP_UP_BUILDERS`]) in the clone whose git common directory is `common`; a record that does
 // not read is 0, the default: all the way.
 #[must_use]
@@ -289,7 +268,8 @@ pub struct By<'a> {
     pub utc: &'a str,
 }
 
-// `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is.
+// `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is. Set to its
+// default, its entry is taken out, since the record holds only what differs: the reason is then the commit's and the log's.
 //
 // # Errors
 // No reason; a name that is no knob; a value it does not take; the value it already has; a file that does not parse or cannot
@@ -306,23 +286,30 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
         ));
     }
     knob.takes(to)?;
-    let mut all = Arc::unwrap_or_clone(record(clone)?);
+    let all = record(clone)?;
     let from = match all.get(name).and_then(|e| e["state"].as_str()) {
         Some(state) => state.to_owned(),
-        None => knob.default,
+        None => knob.default.clone(),
     };
     if from == to {
         return Err(format!("{name} is {to} already: nothing written"));
     }
-    all.insert(
-        name.to_owned(),
-        json!({"state": to, "why": by.why.trim(), "who": by.who, "utc": by.utc}),
+    let new = Map::from_iter(
+        [
+            ("state", to),
+            ("why", by.why.trim()),
+            ("who", by.who),
+            ("utc", by.utc),
+        ]
+        .map(|(k, v)| (k.to_owned(), json!(v))),
     );
-    let path = clone.join(FILE);
-    let body = format!("{:#}\n", Value::Object(all));
-    match std::fs::create_dir_all(clone.join("docs/settings"))
-        .and_then(|()| std::fs::write(&path, body))
-    {
+    let file = SWITCHES.at(clone);
+    let path = clone.join(file);
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let new = Some(&new).filter(|_| to != knob.default);
+    let body = settings_file::with(file, &text, name, new)?;
+    let folder = path.parent().map_or(Ok(()), std::fs::create_dir_all);
+    match folder.and_then(|()| std::fs::write(&path, body)) {
         Ok(()) => Ok(Change {
             knob: knob.name,
             from,
@@ -380,7 +367,7 @@ pub fn describe_knobs(clone: &Path) -> String {
 fn described_where(clone: &Path, shown: impl Fn(&Knob) -> bool) -> String {
     let all = record(clone).unwrap_or_default();
     let mut out = vec![
-        "tiers (the coordinator's tree's docs/settings/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+        "tiers (the coordinator's tree's .settings/switches.toml; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
             .to_owned(),
     ];
     match Knobs::of(clone) {

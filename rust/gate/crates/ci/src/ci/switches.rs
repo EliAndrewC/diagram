@@ -1,7 +1,7 @@
-// The iteration switches: `docs/settings/switches.json` holds `claims`, `port` and `research`. `research` is read by
+// The iteration switches `claims`, `port` and `research`: `.settings/switches.toml` holds each that differs from its default. `research` is read by
 // `l7r_lane_facts::switches`, which takes a missing or malformed entry as `open`. For the other two:
 //
-// - No file is the defaults, except in a tree of this project, where the file should be: there it closes as a malformed one does,
+// - No file, and a file without the entry, is the defaults, except in a tree of this project, where the file should be: there it closes as a malformed one does,
 //   and says MISSING.
 // - A malformed file closes them: `claims` at `clean`, `port` at the last committed state.
 //
@@ -13,12 +13,12 @@ use std::process::Command;
 
 use l7r_lane::pool_hold::category;
 use l7r_text::layout::{self, Layout, Shape};
+use l7r_text::settings_file::{self, entries, SWITCHES};
 
-use serde_json::{json, Value};
+use serde_json::{json, Map, Value};
 
 use crate::codeid::stated;
 
-const FILE: &str = "docs/settings/switches.json";
 const CLAIMS_STATES: [&str; 2] = ["report", "clean"];
 const DEFAULT_CLAIMS: &str = "report";
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
@@ -43,8 +43,16 @@ impl Axis {
         }
     }
 
-    fn json(&self) -> Value {
-        json!({"state": self.state, "why": self.why, "who": self.who, "utc": self.utc})
+    fn entry(&self) -> Map<String, Value> {
+        let all = [
+            ("state", &self.state),
+            ("why", &self.why),
+            ("who", &self.who),
+            ("utc", &self.utc),
+        ];
+        all.map(|(k, v)| (k.to_owned(), json!(v)))
+            .into_iter()
+            .collect()
     }
 }
 
@@ -72,9 +80,11 @@ impl Switches {
 
 // The state of the last committed file, the state in force when the working copy's port entry is malformed.
 fn committed_port(root: &Path) -> String {
-    let text = l7r_gate_core::record::repo::git_show(root, "HEAD", FILE).unwrap_or_default();
-    let data: Value = serde_json::from_str(&text).unwrap_or_default();
-    let state = data["port"]["state"].as_str().unwrap_or_default();
+    let data = SWITCHES
+        .committed(|p| l7r_gate_core::record::repo::git_show(root, "HEAD", p))
+        .unwrap_or_default();
+    let port = data.get("port").cloned().unwrap_or_default();
+    let state = port["state"].as_str().unwrap_or_default();
     if PORT_STATES.contains(&state) {
         state
     } else {
@@ -85,7 +95,7 @@ fn committed_port(root: &Path) -> String {
 
 // The axes closed: claims `clean`, the port at the last committed state; `label` is MALFORMED or MISSING, `error` its detail.
 fn closed(label: &str, error: &str, root: &Path) -> Switches {
-    let why = format!("switches.json is {label} ({error}) - failing closed");
+    let why = format!("the switch record is {label} ({error}) - failing closed");
     Switches {
         error: format!("{label} - {error}"),
         claims: Axis {
@@ -107,7 +117,12 @@ fn text(raw: &Value, key: &str) -> String {
 }
 
 // An axis, or why its entry is malformed; a missing entry is its default.
-fn axis(data: &Value, name: &str, allowed: &[&str; 2], default: &str) -> Result<Axis, String> {
+fn axis(
+    data: &Map<String, Value>,
+    name: &str,
+    allowed: &[&str; 2],
+    default: &str,
+) -> Result<Axis, String> {
     let Some(raw) = data.get(name) else {
         return Ok(Axis::bare(default));
     };
@@ -144,24 +159,21 @@ fn research_axis(root: &Path) -> Axis {
 pub fn read(root: &Path) -> Switches {
     // a file missing from a tree of this project does not mean "never set", so it closes as a malformed one does, and says so
     // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
-    if let Some(gone) = l7r_base::settings::missing(root, FILE) {
+    let file = SWITCHES.at(root);
+    if let Some(gone) = l7r_base::settings::missing(root, file) {
         return Switches {
             research: research_axis(root),
             ..closed("MISSING", &gone, root)
         };
     }
-    let path = root.join(FILE);
+    let path = root.join(file);
     if !path.is_file() {
         return Switches::defaults();
     }
-    let data: Value =
-        match serde_json::from_str(&std::fs::read_to_string(&path).unwrap_or_default()) {
-            Ok(data) => data,
-            Err(why) => return closed("MALFORMED", &why.to_string(), root),
-        };
-    if !data.is_object() {
-        return closed("MALFORMED", "top level is not an object", root);
-    }
+    let data = match entries(file, &std::fs::read_to_string(&path).unwrap_or_default()) {
+        Ok(data) => data,
+        Err(why) => return closed("MALFORMED", &why, root),
+    };
     // a bad port entry stands at the state in force
     // PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
     let claims = axis(&data, "claims", &CLAIMS_STATES, DEFAULT_CLAIMS).unwrap_or_else(|why| Axis {
@@ -207,7 +219,8 @@ fn thrown_here(root: &Path) -> Result<(), String> {
         .map(|l| l.switch_home());
     match home {
         Some(home) if home != root => Err(format!(
-            "nothing written: a switch is thrown in the coordinator's tree, whose {FILE} every session reads, and this tree is {} - run it in {}",
+            "nothing written: a switch is thrown in the coordinator's tree, whose {} every session reads, and this tree is {} - run it in {}",
+            SWITCHES.toml,
             root.display(),
             home.display()
         )),
@@ -216,8 +229,8 @@ fn thrown_here(root: &Path) -> Result<(), String> {
 }
 
 // PROCESS: RESEARCH_WAITS_ON_SWITCH.thrown_with_reason
-// Set one axis and keep the others. A malformed file is replaced here, because a throw is how it is repaired, and the change is a
-// diff that someone reads.
+// Set one axis and keep the others and the tiers' knobs, which are entries of the same file; thrown to its default, its entry is taken
+// out. A malformed file is replaced here, because a throw is how it is repaired, and the change is a diff that someone reads.
 pub fn write(
     root: &Path,
     name: &str,
@@ -238,48 +251,26 @@ pub fn write(
         return Err(format!("unknown switch {name}={state}"));
     }
     thrown_here(root)?;
-    let current = read(root);
-    let mut out = if current.error.is_empty() {
-        current
-    } else {
-        Switches::defaults()
-    };
     let new = Axis {
         state: state.to_owned(),
         why: why.trim().to_owned(),
         who: who_am_i(root),
         utc: utc.to_owned(),
     };
-    match name {
-        "claims" => out.claims = new,
-        "port" => out.port = new,
-        _ => out.research = new,
-    }
-    let path = root.join(FILE);
-    stated(std::fs::create_dir_all(root.join("docs/settings")), FILE)?;
-    // the tiers' knobs (`l7r_lane::tiers`) are axes of this file with a reader and a setter of their own, so a throw here has to write
-    // each back as it stands, or it would reset every knob to its default
-    let mut all = knobs(root);
-    all.insert("claims".to_owned(), out.claims.json());
-    all.insert("port".to_owned(), out.port.json());
-    all.insert("research".to_owned(), out.research.json());
-    let body = stated(
-        serde_json::to_string_pretty(&Value::Object(all)).map_err(std::io::Error::other),
-        FILE,
-    )?;
-    stated(std::fs::write(path, format!("{body}\n")), FILE)?;
-    Ok(out)
-}
-
-// The tiers' knobs that `root`'s record holds, each entry as it stands; none where the record does not parse. The knobs are those the
-// same tree lists, and every entry is kept where that list does not read, since one dropped would reset its knob.
-fn knobs(root: &Path) -> serde_json::Map<String, Value> {
-    let text = std::fs::read_to_string(root.join(FILE)).unwrap_or_default();
-    let data: Value = serde_json::from_str(&text).unwrap_or_default();
-    let list = l7r_lane_facts::knobs::Knobs::of(root);
-    let named = |k: &String| list.as_ref().map_or(true, |l| l.has(k));
-    let held = data.as_object().cloned().unwrap_or_default();
-    held.into_iter().filter(|(k, _)| named(k)).collect()
+    let default = match name {
+        "claims" => DEFAULT_CLAIMS,
+        "port" => DEFAULT_PORT,
+        _ => DEFAULT_RESEARCH,
+    };
+    let entry = Some(new.entry()).filter(|_| state != default);
+    let file = SWITCHES.at(root);
+    let path = root.join(file);
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let set = |text: &str| settings_file::with(file, text, name, entry.as_ref());
+    let body = set(&text).or_else(|_| set(if file == SWITCHES.toml { "" } else { "{}" }))?;
+    let folder = path.parent().map_or(Ok(()), std::fs::create_dir_all);
+    stated(folder.and_then(|()| std::fs::write(&path, body)), file)?;
+    Ok(read(root))
 }
 
 // The tiers' knobs as `make tiers` shows them, the switches shown above them left out, read from the switch record's home that the layout resolver names (the coordinator's
@@ -310,7 +301,7 @@ fn described(name: &str, a: &Axis, default: &str) -> String {
 
 #[must_use]
 pub fn describe(sw: &Switches) -> String {
-    let mut head = "switches (docs/settings/switches.json):".to_owned();
+    let mut head = "switches (.settings/switches.toml):".to_owned();
     if !sw.error.is_empty() {
         let _ = write!(
             head,

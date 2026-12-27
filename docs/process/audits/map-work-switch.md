@@ -10,7 +10,7 @@ threshold: one such run or failure reopens it
 cost: a process change that breaks the map engine through a shared crate (core, pool, registry, research, l7r_shared) is found only when the switch goes back on
 last-audited: 2026-12-16
 cadence-days: 30
-covers: docs/settings/switches.json
+covers: .settings/switches.toml
 ---
 
 The GM, 2026-12-16 (`F489/request.md`), asked for "the map code switched off while the process

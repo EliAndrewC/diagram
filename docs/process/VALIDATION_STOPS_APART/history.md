@@ -32,3 +32,9 @@
 - **Rejected**: a remark: the code decides by it, and a test holds it.
 - **Taken**: `on_by_default`; no behavior changed.
 - **Reopens**: a batch formed while the switch was meant to be off, its record unread.
+
+## 2026-12-27: `validation` leaves the settings file, where it stood at its default (503 T70)
+
+- **Weighed**: an entry kept there that says what the code does without it, or its reason kept in a record.
+- **Taken**: the record: who set `on`, when and why are in `F503/rulings-2026-12-27.md`. No rule's behavior changed.
+- **Reopens**: the setting moved off its default, which puts an entry with its own reason in the file.

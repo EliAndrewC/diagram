@@ -1557,6 +1557,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
+      "name": ".settings/status-line.jinja"
+    },
+    {
+      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "docs/generated"
     },
     {
@@ -1574,10 +1578,6 @@
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
       "name": "docs/process/audits/citation-trials.md"
-    },
-    {
-      "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",
-      "name": "docs/settings/status-line.jinja"
     },
     {
       "file": "docs/process/COORDINATOR_ONLY_ORCHESTRATES/why.md",

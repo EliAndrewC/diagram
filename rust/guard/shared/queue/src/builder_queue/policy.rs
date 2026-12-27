@@ -5,9 +5,17 @@
 // could take now - the lane's open repairs, and the open tasks that a class, their feature's form or its FAITHFUL review puts forward and that
 // overlap nothing in flight - and every handout path asks it.
 //
-// THE RECORD, one line each, a `#` line a comment; every line carries the GM's words after `note=`, dated, since only his words set
-// it. The class lines are rules and stand in [`FILE`]; a feature's line changes with the work and stands in [`forms::FILE`] of the git
-// common directory, written by `make feature-rank`, so ranking a feature commits nothing:
+// THE RECORD: every line of it carries the GM's words, dated, since only his words set it. The classes are rules and stand in [`FILE`],
+// a TOML file, where they differ from the default; each is a table of its name and his words, in the order they rank:
+//
+// ```text
+// [[class]]
+// name = "measurement"
+// note = "<his words>"
+// ```
+//
+// A feature's line changes with the work and stands in [`forms::FILE`] of the git common directory, written by `make feature-rank`, so
+// ranking a feature commits nothing. As lines, which is how a tree from before the TOML file holds its classes too:
 //
 // ```text
 // class measurement note=<his words> a measurement, right after a feature `first` - the first class line or none
@@ -63,6 +71,7 @@ use std::path::{Path, PathBuf};
 
 use super::Unlisted;
 use l7r_text::builder_pool::Tree;
+use l7r_text::settings_file::{entries, POLICY};
 
 // work already handed in, passed over and named owed its tick or its promotion
 pub mod on_main;
@@ -110,7 +119,7 @@ pub use l7r_lane::class_tags::{
 };
 
 // The record, relative to the clone's top.
-pub const FILE: &str = "docs/settings/builder-policy.txt";
+pub const FILE: &str = POLICY.toml;
 // A class of task ranked before every feature's other work.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
@@ -219,23 +228,43 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
     Ok(())
 }
 
-// The record's text as a policy.
+// The TOML record's text as a policy: its `class` tables in their order, each judged as the line it stands for.
 //
 // # Errors
-// Every malformed line, one each: `docs/settings/builder-policy.txt line <n>: <why>: <the line>`.
+// Why the text does not parse; else every malformed entry, one each: `<file> entry <n>: <why>: <the entry>`.
 pub fn parse(text: &str) -> Result<Policy, String> {
+    let all = entries(FILE, text).map_err(|why| format!("{FILE} does not parse: {why}"))?;
+    let mut lines = Vec::new();
+    for (key, held) in &all {
+        let Some(classes) = held.as_array().filter(|_| key == "class") else {
+            lines.push(format!("{key} note={held}"));
+            continue;
+        };
+        lines.extend(classes.iter().map(|c| {
+            let said = |k: &str| c[k].as_str().unwrap_or_default();
+            format!("class {} note={}", said("name"), said("note"))
+        }));
+    }
+    judged(lines.iter().map(String::as_str), &format!("{FILE} entry"))
+}
+
+// The record's lines as a policy, `place` naming where a line stands in an error.
+//
+// # Errors
+// Every malformed line, one each: `<place> <n>: <why>: <the line>`.
+fn judged<'a>(lines: impl Iterator<Item = &'a str>, place: &str) -> Result<Policy, String> {
     let mut p = Policy {
         classes: Vec::new(),
         features: BTreeMap::new(),
     };
     let (mut errors, mut classed) = (Vec::new(), false);
-    for (i, raw) in text.lines().enumerate() {
+    for (i, raw) in lines.enumerate() {
         let l = raw.trim();
         if l.is_empty() || l.starts_with('#') {
             continue;
         }
         if let Err(why) = line(&mut p, l, &mut classed) {
-            errors.push(format!("{FILE} line {}: {why}: {l}", i + 1));
+            errors.push(format!("{place} {}: {why}: {l}", i + 1));
         }
     }
     if !classed {
@@ -272,13 +301,19 @@ pub fn read(clone: &Path) -> Read {
 
 // [`FILE`]'s class lines alone, the default where it is absent or malformed.
 fn read_classes(clone: &Path) -> Read {
-    let Ok(text) = std::fs::read_to_string(clone.join(FILE)) else {
+    let file = POLICY.at(clone);
+    let Ok(text) = std::fs::read_to_string(clone.join(file)) else {
         return Read {
             absent: true,
             ..Read::default()
         };
     };
-    match parse(&text) {
+    let policy = if file == FILE {
+        parse(&text)
+    } else {
+        judged(text.lines(), &format!("{file} line"))
+    };
+    match policy {
         Ok(policy) => Read {
             policy,
             ..Read::default()

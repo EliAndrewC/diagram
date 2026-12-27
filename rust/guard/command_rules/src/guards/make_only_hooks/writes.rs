@@ -134,7 +134,7 @@ pub(super) fn without_stored_text(cmd: &str) -> String {
 }
 
 // The verdict of a command whose working directory is not known: its relative paths are read from `/`, so a path's own parts
-// (`docs/settings/switches.json`, `cd docs/settings && ... switches.json`) still name the file. Only the tests and the refusal corpus
+// (`.settings/switches.toml`, `cd .settings && ... switches.toml`) still name the file. Only the tests and the refusal corpus
 // enter here; a live call knows its directory and goes through `classify_at`.
 #[cfg(test)]
 pub(crate) fn classify(cmd: &str) -> String {

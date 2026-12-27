@@ -30,10 +30,6 @@
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {
-      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
-      "citation": "// PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler"
-    },
-    {
       "file": "rust/gate/crates/task_tree/src/builder_tree/count.rs",
       "citation": "// PROCESS: MEASURED_MAX_BUILDERS.idle_hold_uncounted"
     },
@@ -213,14 +209,13 @@
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/lines.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/climb.rs",
-    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/host_report_only.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/idle_io.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/limit.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/lines.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/mirror.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/pids.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/reasons.rs",
-    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/report_only.rs",
+    "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/reported.rs",
     "rust/gate/crates/task_tree/src/builder_tree/count.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/count.rs",
     "rust/gate/crates/task_tree/src/builder_tree/tests/light.rs",
@@ -273,7 +268,19 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "470 T65"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "470 T66"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "470 T106"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "470 T118"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
@@ -373,6 +380,10 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "503 T70"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "511 T23"
     },
     {
@@ -438,6 +449,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
       "name": "470 T106"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
+      "name": "470 T119"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/ident.json",
@@ -1322,10 +1337,6 @@
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {
-      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/host_report_only.rs",
-      "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
-    },
-    {
       "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/idle_io.rs",
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
@@ -1350,7 +1361,7 @@
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {
-      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/report_only.rs",
+      "file": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests/reported.rs",
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {

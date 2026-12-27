@@ -43,7 +43,7 @@ pub fn named(file: &str) -> bool {
         || hit(&HOOK_SCRIPT, file)
         || file.ends_with("/.claude/settings.json")
         || file.ends_with("/tests/rolls.py")
-        || ["switches.json", "work-budget.json"]
+        || ["switches.toml", "switches.json", "work-budget.json"]
             .iter()
             .any(|name| l7r_text::settings_dir::is_file(file, name));
     (guarded && !hit(&HELD_SUITE, file)) || source(file)

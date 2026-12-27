@@ -1,27 +1,27 @@
-// A memory step is given back. All may never be calm at once (build-slot waits seldom stay under their line for long, and a sampler
+// A memory step is given back. All may never be calm at once (another container busy now and then, and a sampler
 // that re-runs itself every few minutes loses a history it holds in memory), so a step given back only then can hold the count at
 // the floor for hours while memory has room. A memory step a record still owes is given back once the limit has been whole for its
 // window, whatever the other readings say.
 
 use serde_json::json;
 
-use super::super::{
-    decide, decide_owed, Adjuster, Lines, Owed, Reason, Seen, HOST_UP_S, MEM_UP_S, SLOT_LINE,
-};
+use super::super::{decide, decide_owed, Adjuster, Lines, Owed, Reason, Seen, MEM_UP_S, QUIET_S};
 use l7r_lane::builder_auto;
 
 // The span these records' rows cover.
 const WINDOW_S: u64 = 600;
 
-// A sample with build-slot waits over their line but for one sample in ten: never held over for the down's window, never under for
-// the up's.
+// A sample every reading calls calm but for another container busy once, inside the quiet wait before 10,000: gone now, so no step
+// down, and too lately for the all-calm up.
 fn roomy(at: u64) -> Seen {
     Seen {
         at,
-        host300: Some(1.0),
-        busy: Vec::new(),
+        busy: if at == 10_000 - QUIET_S / 2 {
+            vec![("442119b53894".to_owned(), 11.0, 2.4)]
+        } else {
+            Vec::new()
+        },
         held: 2,
-        slot: Some(if at % 100 == 0 { 0.0 } else { SLOT_LINE + 9.0 }),
         pids: None,
         mem: None,
     }
@@ -53,18 +53,9 @@ fn a_memory_step_is_given_back_on_its_own_window_whatever_the_all_calm_up_says()
     // a down reading now (another container busy): none
     let mut busy = h.clone();
     let n = busy.len();
-    busy[n - 1].busy = vec![("442119b53894".to_owned(), 11.0, 0.1)];
+    busy[n - 1].busy = vec![("442119b53894".to_owned(), 11.0, 2.4)];
     assert_eq!(
         decide_owed(&busy, 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
-        None
-    );
-    // the slot waits held over their line for their window: that rule's own down reading, so no up
-    let hot = hist(10_000, HOST_UP_S, |at| Seen {
-        slot: Some(SLOT_LINE + 9.0),
-        ..roomy(at)
-    });
-    assert_eq!(
-        decide_owed(&hot, 2, 4, None, 10, Owed::of(Reason::Mem, 1)),
         None
     );
 }
@@ -73,7 +64,7 @@ fn a_memory_step_is_given_back_on_its_own_window_whatever_the_all_calm_up_says()
 #[test]
 fn another_reading_s_step_is_owed_to_it_beside_a_memory_step_still_owed() {
     let busy = hist(10_000, 30, |at| Seen {
-        busy: vec![("442119b53894".to_owned(), 11.0, 0.1)],
+        busy: vec![("442119b53894".to_owned(), 11.0, 2.4)],
         ..roomy(at)
     });
     // another reading's step is owed to that reading
@@ -99,9 +90,9 @@ fn the_record_carries_what_memory_is_owed_and_an_older_record_reads_it_from_its_
     let mut a = Adjuster::new();
     let mut said = None;
     let end = at0 + 3600;
-    // the host's io between its lines, so that the all-calm up does not hold
+    // another container busy at one sample inside the quiet wait, so that the all-calm up does not hold
     for at in (end - WINDOW_S..=end).step_by(10) {
-        let mut row = json!({"host": {"io_full": [0.0, 0.0, 4.0]}, "others": [], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}});
+        let mut row = json!({"others": [{"id": "442119b53894", "cpu_cores": if at == end - 100 { 2.4 } else { 0.1 }}], "shared": {"max": 10_737_418_240_u64, "used": 2_791_728_742_u64}});
         said = a.after(&common, &mut row, at, 4, 10).or(said);
     }
     let said = said.unwrap();
@@ -147,7 +138,7 @@ fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
     let end: u64 = 1_796_200_000;
     let mut text = String::from("{\"utc\": \"a partial line\"\n");
     // a row older than the longest window is left; a row without a time is skipped
-    for at in (end - HOST_UP_S - 600..end).step_by(10) {
+    for at in (end - MEM_UP_S - 600..end).step_by(10) {
         let utc = super::super::super::utc(at);
         text +=
             &json!({"utc": utc, "host": {"io_full": [0.0, 0.0, 0.5]}, "others": [], "held": ["a"]})
@@ -157,7 +148,7 @@ fn a_sampler_re_run_takes_its_history_back_from_its_own_samples_file() {
     text += "{\"host\": {}}\nnot json\n";
     std::fs::write(&file, text).unwrap();
     let a = Adjuster::seeded(&file, end, 10, &Lines::UNSET);
-    assert_eq!(a.hist.first().map(|s| s.at), Some(end - HOST_UP_S - 10));
+    assert_eq!(a.hist.first().map(|s| s.at), Some(end - MEM_UP_S - 10));
     assert_eq!(a.hist.last().map(|s| s.at), Some(end - 10));
     assert_eq!(a.hist[0].held, 1);
     // a fresh adjuster has none, so without the seed the all-calm up would wait its 10 minutes after every re-run

@@ -200,7 +200,7 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",
-      "name": "docs/settings/switches.json"
+      "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/why.md",

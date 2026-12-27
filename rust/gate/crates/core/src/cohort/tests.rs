@@ -47,7 +47,7 @@ fn the_port_switch_reads_its_entry_and_a_malformed_one_closes_to_the_committed_s
     let root = d.to_path_buf();
     let put = |text: &str| {
         std::fs::create_dir_all(root.join("docs/settings")).unwrap();
-        std::fs::write(root.join(SWITCHES), text).unwrap();
+        std::fs::write(root.join(SWITCHES.before), text).unwrap();
     };
     // no file, no repository: the default
     assert_eq!(port_mode(&root), "rust-only");
@@ -95,7 +95,7 @@ fn a_switch_record_missing_from_a_tree_of_this_project_closes_to_the_committed_s
     crate::ci::fixtures::held(&root, &[]);
     for (rel, text) in [
         ("rust/Cargo.toml", ""),
-        (SWITCHES, "{\"port\": {\"state\": \"integrated\"}}"),
+        (SWITCHES.toml, "[port]\nstate = \"integrated\"\n"),
     ] {
         std::fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
         std::fs::write(root.join(rel), text).unwrap();
@@ -116,6 +116,6 @@ fn a_switch_record_missing_from_a_tree_of_this_project_closes_to_the_committed_s
         )
         .0
     );
-    std::fs::remove_file(root.join(SWITCHES)).unwrap();
+    std::fs::remove_file(root.join(SWITCHES.toml)).unwrap();
     assert_eq!(port_mode(&root), "integrated");
 }

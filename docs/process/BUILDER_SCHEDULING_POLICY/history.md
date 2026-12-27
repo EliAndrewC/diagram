@@ -208,3 +208,10 @@
 - **Taken**: `rank_order` orders them, `make prioritize`'s names first; what `LAST=` named waits until no other member is left to do but a held
   one and what waits on it. Which tasks are in is `POOL_TREES_KEPT_BUSY.designated_only`'s, since this decision is of the order alone (528 T51).
 - **Reopens**: a last one handed out while another member could still be done, or kept waiting by a held one.
+
+## 2026-12-27: the policy's file is TOML and holds no class (503 T70)
+
+- **Weighed**: his three classes written in the file as they stood, or left out, since the default ranks them so.
+- **Taken**: left out: `policy_record` holds what differs from the default, a table a class. His words for each class, and for ranking
+  `perf` by its benefit, are in `F503/rulings-2026-12-27.md`; the order is unchanged.
+- **Reopens**: his word for another order, which names every class in the file.

@@ -206,3 +206,15 @@
 - **Taken**: question 7 points to `action_throttled_not_workers`, and has memory read against the container's limit and not the host's. No rule changes.
 - **Rejected**: the rule told again in full there: one text, and a pointer to it.
 - **Reopens**: a planned limit on workers whose answer to question 7 names no step that uses up what runs out.
+
+## 2026-12-27: the record is TOML and holds only what differs from a default (503 T70)
+
+- **Weighed**: a further attempt after 503 T103, 503 T104, S1772, S1774, S1776, S2147 and S2158, not enough because each took out finished
+  switches and none changed how a set is written: a set to the default written as an entry like any other, or taken out of the file.
+- **Taken**: taken out, in `set_without_a_task`: the file then shows what was changed and why, and the commit of the set keeps its reason. The
+  comments and the other entries stand as they were. The GM asked for it (`F503/spec.md`, FR-023).
+- **Taken**: a tree that holds only the old file is read, and written, in the old form, so no value set there is taken for a default.
+- **Taken**: the three old files stay as copies until develop's tools are built from this (S2175): a build that knows only their names, the hand-in's and
+  the runner's among them, would otherwise take some settings for unset. On 2026-12-27 it refused this task's own hand-in so.
+- **Rejected**: the entry kept for its reason: a page of defaults hides the few that were chosen.
+- **Reopens**: a default changed in the code under a setting that had been put back to the old one on purpose.

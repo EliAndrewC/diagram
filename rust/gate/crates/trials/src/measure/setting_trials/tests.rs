@@ -60,7 +60,7 @@ impl World {
             "docs/settings/step-back.json",
             "{\"state\": \"off\", \"utc\": \"2026-10-21T10:27:04Z\"}\n",
         );
-        put(&tree, "docs/settings/CLAUDE.md", "- `step-back.json` - the hour, `off` to suspend it.\n  Its place - never moved: a switch.\n- more\n");
+        put(&tree, "docs/settings/CLAUDE.md", "- `step-back.toml` - the hour, `off` to suspend it.\n  Its place - never moved: a switch.\n- more\n");
         put(
             &tree,
             "docs/settings/sheets/builders.md",

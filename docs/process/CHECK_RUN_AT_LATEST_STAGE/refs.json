@@ -241,7 +241,7 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
-      "name": "docs/settings/switches.json"
+      "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",

@@ -7,12 +7,6 @@
 //
 // - Another container is busy: its CPU is over [`OTHER_CPU_CORES`]. Its io wait is only reported, in the step's words, because an
 //   idle container's io wait is the host's, and that is mostly this container's own work.
-// - The host's io full avg300 has stayed over [`HOST_DOWN_PCT`] for [`HOST_DOWN_S`]. With the tiers' knob `host-io-report-only` on,
-//   this reading is only reported: measured, it predicted no slower builder, and a step down did not lower it.
-// - The pool trees' build-slot waits a tree-hour have stayed over [`SLOT_LINE`] for [`SLOT_DOWN_S`]: a builder more than the build
-//   slots can serve adds waiting and no throughput. The reading is the waits of the last [`SLOT_RATE_S`] (`slots.rs`) over the
-//   trees held in its samples, put on the sample's row as `slot_wait`. With the tiers' knob `slot-wait-report-only` on it is only
-//   reported, for a count that is judged on task throughput alone.
 // - The container's process slots (the sample's `pids`) are past `l7r_base::pids::DOWN_FRAC` of `pids.max`: at the limit nothing
 //   can fork, and the checks fail or hang. Taken at once. Unread or unlimited is never short.
 // - The memory limit is lowered (`limit.rs`), under the `mem_limit::FULL` that every count was measured at. The first step waits
@@ -21,16 +15,15 @@
 // At the whole limit no step is taken on memory. A held builder adds about 0.1 GiB on the mean, and the compiles that fill the
 // memory are bounded by the build slots, never by the count.
 //
-// Up, once all is calm: no other container busy for [`QUIET_S`], the host's io full avg300 under [`HOST_UP_PCT`] for
-// [`HOST_UP_S`], the slot waits not over [`SLOT_LINE`] for [`SLOT_UP_S`] (no tree held is no reading, never over), the process
-// slots under their line for [`PIDS_UP_S`] and the memory limit whole for [`MEM_UP_S`].
+// Up, once all is calm: no other container busy for [`QUIET_S`], the process slots under their line for [`PIDS_UP_S`] and the memory
+// limit whole for [`MEM_UP_S`].
 //
 // Up, too, where a step down is owed back. All is calm at once so seldom that a step might otherwise never be given back, so
 // each step down owes one to its reason (the record's `owed`), and it is cleared once that reason's own part of the calm above
 // has held and no step-down reading holds now. A step with several reasons is owed to the first in [`Reason::ALL`]'s order, the
 // readings whose excess kills a process first, so that a step memory took is never given back on another reading's calm. While
 // the memory limit is lowered its first step stands, and the further ones clear once use has stayed within the margin for
-// [`MEM_UP_S`]. A step owed to a reading that is only reported is cleared at once.
+// [`MEM_UP_S`].
 //
 // A step up goes the whole way: to the ceiling less the steps whose reason has not cleared. One builder a gap left places empty
 // for most of an hour after a cause had gone. The tiers' knob `step-up-builders`, where it is not 0, is the most one step up adds.
@@ -39,8 +32,11 @@
 // `builder_auto::FLOOR`. No step comes within [`STEP_GAP_S`] of the last, so that a pressure average shows one step before the
 // next, but for two: that first memory step, and a step down after a step up, since the climb may have been too large.
 //
-// Where the others cannot be read (`others_unknown`) no other container is seen; the host's own pressure, which includes theirs,
-// still counts. A reading held for a window needs samples back to the window's start. A sampler re-runs itself on every rebuild,
+// The host's io and the pool trees' build-slot waits (the row's `slot_wait`, by `slots.rs`) step nothing and hold nothing up; they are
+// figures on a step's record. Measured, the host's io predicted no slower builder and a step down did not lower it
+// (`docs/process/MEASURED_MAX_BUILDERS/history.md`), and the count is judged on task throughput alone.
+//
+// Where the others cannot be read (`others_unknown`) no other container is seen. A reading held for a window needs samples back to the window's start. A sampler re-runs itself on every rebuild,
 // which can come every few minutes, so a history held in its memory alone would never fill the longest window; it takes its history
 // back from its own samples file ([`Adjuster::seeded`]).
 //
@@ -55,21 +51,11 @@ use l7r_gate_memory::mem_limit;
 use l7r_gate_memory::memuse::gib;
 use l7r_lane::builder_auto;
 
-pub use lines::{
-    Lines, HOST_DOWN_PCT, HOST_DOWN_S, HOST_UP_PCT, HOST_UP_S, OTHER_CPU_CORES, QUIET_S, STEP_GAP_S,
-};
+pub use lines::{Lines, OTHER_CPU_CORES, QUIET_S, STEP_GAP_S};
 
-// The pool trees' build-slot wait minutes a tree-hour over which the count steps down, and under which it may step up. GUESS: a
-// builder waiting 10% of its time. Half of that was too low: with only the floor's two trees held the reading's median was 3.9, and
-// over a third of a builder's waiting was on slots held by the correctness tier, the lane and the clone, which no step of the count
-// frees.
-pub const SLOT_LINE: f64 = 6.0;
-// The seconds of waits and samples one reading spans. GUESS: as long as the hold, so one wait of a few minutes cannot hold it.
+// The seconds of waits and samples that one reading of the build-slot waits spans, so that a wait of a few minutes shows as what it is.
+// PROCESS: GUESS - a window of the reported figure alone; nothing is decided by it.
 pub const SLOT_RATE_S: u64 = 600;
-// The seconds the reading must stay over [`SLOT_LINE`]. GUESS.
-pub const SLOT_DOWN_S: u64 = 600;
-// The seconds the reading must stay under [`SLOT_LINE`] before a step up. GUESS: as the down's.
-pub const SLOT_UP_S: u64 = 600;
 
 // The seconds the process slots must stay at or under `l7r_base::pids::DOWN_FRAC` of `pids.max` before a step up. GUESS: a check
 // run's fan-out lasts minutes, so a lull between two is not read as room.
@@ -82,17 +68,14 @@ pub const MEM_UP_S: u64 = 600;
 // minutes at ten seconds are well inside it; a window set longer than it reaches fills again from the samples that follow.
 const SEED_BYTES: u64 = 1 << 20;
 
-// One sample as the adjuster reads it: when, the host's io full avg300, and the busy others (none where unknown).
+// One sample as the adjuster reads it: when, and the busy others (none where unknown).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Seen {
     pub at: u64,
-    pub host300: Option<f64>,
     // Each busy other container (its CPU over [`OTHER_CPU_CORES`]): its id, io full avg60 (reported only) and cores.
     pub busy: Vec<(String, f64, f64)>,
     // The pool trees held.
     pub held: usize,
-    // The build-slot wait minutes a tree-hour of the last [`SLOT_RATE_S`]; none where no tree was held.
-    pub slot: Option<f64>,
     // The container's process slots: `(pids.current, pids.max)`; none where unread or unlimited.
     pub pids: Option<(u64, u64)>,
     // The memory in use and the limit it is held to: `(used, limit)`; none where either is unread.
@@ -130,7 +113,6 @@ impl Seen {
 // A sample's row read as [`Seen`] at `at`, another container busy past `other_cores`.
 #[must_use]
 pub fn seen(row: &Value, at: u64, other_cores: f64) -> Seen {
-    let host300 = row["host"]["io_full"][2].as_f64();
     let busy = row["others"]
         .as_array()
         .into_iter()
@@ -142,7 +124,6 @@ pub fn seen(row: &Value, at: u64, other_cores: f64) -> Seen {
         })
         .collect();
     let held = row["held"].as_array().map_or(0, Vec::len);
-    let slot = row["slot_wait"]["per_tree_hour"].as_f64();
     let pids = row["pids"]["current"]
         .as_u64()
         .zip(row["pids"]["max"].as_u64());
@@ -151,10 +132,8 @@ pub fn seen(row: &Value, at: u64, other_cores: f64) -> Seen {
         .zip(row.as_object().and_then(mem_limit::of_row));
     Seen {
         at,
-        host300,
         busy,
         held,
-        slot,
         pids,
         mem,
     }
@@ -165,10 +144,6 @@ pub fn seen(row: &Value, at: u64, other_cores: f64) -> Seen {
 pub enum Reason {
     // Another container busy.
     Busy,
-    // The host's io full avg300.
-    Host,
-    // The pool trees' build-slot waits.
-    Slot,
     // A lowered memory limit. At the whole one no reading steps on memory, and a step owed to it is given back at once.
     Mem,
     // The container's process slots.
@@ -177,15 +152,13 @@ pub enum Reason {
 
 impl Reason {
     // Every reason, in the order a step is owed to and given back by (the opening comment).
-    pub const ALL: [Self; 5] = [Self::Mem, Self::Pids, Self::Host, Self::Busy, Self::Slot];
+    pub const ALL: [Self; 3] = [Self::Mem, Self::Pids, Self::Busy];
 
     // Its key in the record's `owed`.
     #[must_use]
     pub const fn key(self) -> &'static str {
         match self {
             Self::Busy => "busy",
-            Self::Host => "host",
-            Self::Slot => "slot",
             Self::Mem => "mem",
             Self::Pids => "pids",
         }
@@ -195,8 +168,6 @@ impl Reason {
     const fn name(self) -> &'static str {
         match self {
             Self::Busy => "busy-container",
-            Self::Host => "host-io",
-            Self::Slot => "build-slot",
             Self::Mem => "memory",
             Self::Pids => "process-slot",
         }
@@ -207,8 +178,6 @@ impl Reason {
     const fn words(self) -> &'static [&'static str] {
         match self {
             Self::Busy => &["another container ("],
-            Self::Host => &["host io full avg300 over"],
-            Self::Slot => &["build-slot waits over"],
             Self::Mem => &[
                 "shared memory cap",
                 "handout's memory reading",
@@ -222,16 +191,14 @@ impl Reason {
         match self {
             Self::Mem => 0,
             Self::Pids => 1,
-            Self::Host => 2,
-            Self::Busy => 3,
-            Self::Slot => 4,
+            Self::Busy => 2,
         }
     }
 }
 
 // The steps down owed back, by [`Reason`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
-pub struct Owed(pub [usize; 5]);
+pub struct Owed(pub [usize; 3]);
 
 impl Owed {
     // `n` owed to `reason` alone.
@@ -324,7 +291,7 @@ pub fn decide(
     decide_owed(hist, count, ceiling, last_step, every, Owed::default())
 }
 
-// The rule with every reading deciding: `hist` the samples in time order, the last one now; `count` the count now, `ceiling` the
+// The rule with every knob at its default: `hist` the samples in time order, the last one now; `count` the count now, `ceiling` the
 // tiers' setting, `last_step` when the last step, a step down, was (none: never), `every` the interval, `owed` the steps down not yet given back,
 // by reason.
 #[must_use]
@@ -340,14 +307,9 @@ pub fn decide_owed(
     decide_rule(hist, count, ceiling, last, every, owed, Deciding::ALL)
 }
 
-// What the tiers' knobs set of the rule ([`decide_rule`]). A reading that does not decide is only reported, stepping nothing down
-// and holding nothing up, so a step owed to it is given back at once.
+// What the tiers' knobs set of the rule ([`decide_rule`]).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Deciding {
-    // The build-slot waits: false where the tiers' knob `slot-wait-report-only` is on.
-    pub slot: bool,
-    // The host's io full avg300: false where the tiers' knob `host-io-report-only` is on.
-    pub host: bool,
     // The most builders one step up adds, 0 for all the way: the tiers' knob `step-up-builders`.
     pub climb: usize,
     // The lines and waits that are settings.
@@ -355,11 +317,9 @@ pub struct Deciding {
 }
 
 impl Deciding {
-    // Every reading deciding and a step up the whole way, as with every knob at its default.
+    // A step up the whole way, as with every knob at its default.
     // PROCESS: NONE
     pub const ALL: Self = Self {
-        slot: true,
-        host: true,
         climb: 0,
         lines: Lines::UNSET,
     };
@@ -368,8 +328,6 @@ impl Deciding {
     #[must_use]
     pub fn of(common: &Path) -> Self {
         Self {
-            slot: !l7r_lane::tiers::slot_wait_report_only(common),
-            host: !l7r_lane::tiers::host_io_report_only(common),
             climb: l7r_lane::tiers::step_up_builders(common),
             lines: Lines::of(common),
         }
@@ -411,7 +369,7 @@ pub fn decide_rule(
     let gap = last.filter(|l| now.at < l.at + deciding.lines.gap_s);
     // the lowered limit's first step waits for no gap
     let mem_first = now.lowered() && owed.get(Reason::Mem) == 0 && count > floor;
-    let over = over(hist, now, every, deciding, mem_first);
+    let over = over(now, mem_first);
     if let Some(first) = Reason::ALL.into_iter().find(|r| over[r.at()]) {
         let waits = !mem_first && gap.is_some_and(|l| !l.up);
         return (count > floor && !waits).then(|| Step {
@@ -427,22 +385,14 @@ pub fn decide_rule(
 }
 
 // Which reasons step the count down now, in [`Reason::ALL`]'s order.
-fn over(hist: &[Seen], now: &Seen, every: u64, deciding: Deciding, mem_first: bool) -> [bool; 5] {
-    let host = deciding.host
-        && held(hist, now.at, deciding.lines.down_s, every, |s| {
-            s.host300.is_some_and(|h| h > deciding.lines.down_pct)
-        });
-    let slot = deciding.slot
-        && held(hist, now.at, SLOT_DOWN_S, every, |s| {
-            s.slot.is_some_and(|r| r > SLOT_LINE)
-        });
+fn over(now: &Seen, mem_first: bool) -> [bool; 3] {
     let mem = mem_first || now.mem_over();
-    [mem, now.pids_short(), host, !now.busy.is_empty(), slot]
+    [mem, now.pids_short(), !now.busy.is_empty()]
 }
 
 // The words of a step down on the reasons `over` holds.
-fn down_said(now: &Seen, over: [bool; 5], lines: &Lines) -> String {
-    let [mem, pids, host, _, slot] = over;
+fn down_said(now: &Seen, over: [bool; 3], lines: &Lines) -> String {
+    let [mem, pids, _] = over;
     let mut said = Vec::new();
     if let (true, Some((used, limit))) = (mem, now.mem) {
         said.push(format!(
@@ -454,19 +404,6 @@ fn down_said(now: &Seen, over: [bool; 5], lines: &Lines) -> String {
     }
     for (id, io, cores) in &now.busy {
         said.push(format!("another container ({id}) busy: {cores:.2} cores (over {}), io full avg60 {io:.1}% (reported only)", lines.other_cores));
-    }
-    if host {
-        let (min, pct) = (lines.down_s / 60, now.host300.unwrap_or(0.0));
-        said.push(format!(
-            "host io full avg300 over {}% for {min} min ({pct:.1}% now)",
-            lines.down_pct
-        ));
-    }
-    if slot {
-        let (min, rate) = (SLOT_DOWN_S / 60, now.slot.unwrap_or(0.0));
-        said.push(format!(
-            "build-slot waits over {SLOT_LINE} min a tree-hour for {min} min ({rate:.1} now)"
-        ));
     }
     if let (true, Some(s)) = (pids, now.slots()) {
         said.push(format!(
@@ -481,7 +418,7 @@ fn down_said(now: &Seen, over: [bool; 5], lines: &Lines) -> String {
 }
 
 // Which reasons' own up reading holds, the mirror of its down, in [`Reason::ALL`]'s order.
-fn calm(hist: &[Seen], now: &Seen, every: u64, deciding: Deciding) -> [bool; 5] {
+fn calm(hist: &[Seen], now: &Seen, every: u64, deciding: Deciding) -> [bool; 3] {
     let mem = held(hist, now.at, MEM_UP_S, every, |s| {
         if now.lowered() {
             !s.mem_over()
@@ -490,18 +427,10 @@ fn calm(hist: &[Seen], now: &Seen, every: u64, deciding: Deciding) -> [bool; 5] 
         }
     });
     let pids = held(hist, now.at, PIDS_UP_S, every, |s| !s.pids_short());
-    let host = !deciding.host
-        || held(hist, now.at, deciding.lines.up_s, every, |s| {
-            s.host300.is_some_and(|h| h < deciding.lines.up_pct)
-        });
     let busy = held(hist, now.at, deciding.lines.quiet_s, every, |s| {
         s.busy.is_empty()
     });
-    let slot = !deciding.slot
-        || held(hist, now.at, SLOT_UP_S, every, |s| {
-            !s.slot.is_some_and(|r| r > SLOT_LINE)
-        });
-    [mem, pids, host, busy, slot]
+    [mem, pids, busy]
 }
 
 // The step up of `(count, ceiling)`, no step-down reading holding: to the ceiling less the steps that stand, at most
@@ -545,9 +474,9 @@ fn up(
 // of the reasons given back.
 fn up_said(now: &Seen, deciding: Deciding, all: bool, owed: &Owed, left: &Owed) -> String {
     let said = calm_said(now, deciding);
-    let [mem, pids, host, busy, slot] = &said;
+    let [mem, pids, busy] = &said;
     if all && !now.lowered() {
-        return format!("{busy}, {host}, {slot} and {pids}");
+        return format!("{busy} and {pids}");
     }
     let mut back: Vec<String> = Reason::ALL
         .into_iter()
@@ -561,8 +490,8 @@ fn up_said(now: &Seen, deciding: Deciding, all: bool, owed: &Owed, left: &Owed) 
     format!("{}, no step-down reading held ({n} owed)", back.join("; "))
 }
 
-// The words of each reason's own up reading, in [`Reason::ALL`]'s order; a reading that is only reported says so.
-fn calm_said(now: &Seen, deciding: Deciding) -> [String; 5] {
+// The words of each reason's own up reading, in [`Reason::ALL`]'s order.
+fn calm_said(now: &Seen, deciding: Deciding) -> [String; 3] {
     let min = MEM_UP_S / 60;
     let mem = if now.lowered() {
         format!("memory in use within the lowered limit's margin for {min} min")
@@ -578,27 +507,11 @@ fn calm_said(now: &Seen, deciding: Deciding) -> [String; 5] {
         pids::DOWN_FRAC,
         PIDS_UP_S / 60
     );
-    let host_now = now.host300.unwrap_or(0.0);
-    let host = if deciding.host {
-        let (min, pct) = (deciding.lines.up_s / 60, deciding.lines.up_pct);
-        format!("host io full avg300 under {pct}% for {min} min ({host_now:.1}% now)")
-    } else {
-        format!("host io full avg300 only reported, host-io-report-only on ({host_now:.1}% now)")
-    };
     let busy = format!(
         "no other container busy for {} min",
         deciding.lines.quiet_s / 60
     );
-    let slot_now = now
-        .slot
-        .map_or_else(|| "none".to_owned(), |r| format!("{r:.1}"));
-    let slot = if deciding.slot {
-        let min = SLOT_UP_S / 60;
-        format!("build-slot waits under {SLOT_LINE} min a tree-hour for {min} min ({slot_now} now)")
-    } else {
-        format!("build-slot waits only reported, slot-wait-report-only on ({slot_now} now)")
-    };
-    [mem, pids, host, busy, slot]
+    [mem, pids, busy]
 }
 
 // The adjuster's state across samples: the history and the build-slot waits read so far.
@@ -684,7 +597,7 @@ impl Adjuster {
         if let Some(fields) = row.as_object_mut() {
             fields.insert(
                 "slot_wait".to_owned(),
-                json!({"per_tree_hour": per, "wait_min": wait_min, "tree_h": tree_h, "window_s": SLOT_RATE_S, "line": SLOT_LINE}),
+                json!({"per_tree_hour": per, "wait_min": wait_min, "tree_h": tree_h, "window_s": SLOT_RATE_S}),
             );
         }
     }

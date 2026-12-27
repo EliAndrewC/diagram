@@ -1,7 +1,7 @@
 // The feature's hourly checkpoint: the step-back and every owed review, together. After an hour of the feature's time since its start or
 // its last checkpoint, a step-back review of the hour (the round arbiter on an `hour:<feature>@<n>` trigger) and every review unit then
 // owed come due at once. `make tick` is held until the step-back is ruled on and each unit is dispatched, answered or no longer owed.
-// `docs/settings/step-back.json` set `off` suspends it. Its state is in the glyph clock's file, under the feature: `checkpoint_at`,
+// `.settings/step-back.toml` set `off` suspends it. Its state is in the glyph clock's file, under the feature: `checkpoint_at`,
 // `checkpoints`, `checkpoint_open_at`, `checkpoint_trigger`, `checkpoint_units`, `units_since`.
 //
 // `l7r-gate reviews checkpoint open|hold|status|due|switch [on|off] [--why W] [--root DIR] [--tool T] [--agent A]`.
@@ -10,6 +10,7 @@ use l7r_text::env::Rooted;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 
+use l7r_text::settings_file::{alone, entries, STEP_BACK};
 use serde_json::{json, Map, Value};
 
 use super::glyph::{active_feature, entry, feature_start, is_event, CLOCK, GLYPH_HOUR_S, PAIRING};
@@ -21,9 +22,6 @@ use crate::record::args::{parse_with, Spec};
 use crate::record::bundle::py_repr;
 use crate::Reply;
 
-// The switch: absent, or any state but "off", means the step-back runs.
-// PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
-const SWITCH: &str = "docs/settings/step-back.json";
 // A gap in the feature's own event log longer than this, with no Stop before it, is time the feature was not worked.
 // PROCESS: SESSION_STEPS_BACK_HOURLY.hour_of_work
 const IDLE_S: f64 = 20.0 * 60.0;
@@ -54,11 +52,14 @@ fn save(path: Option<&Path>, clock: Map<String, Value>) {
     }
 }
 
-// The switch's record while the step-back is suspended (`{state, why, who, utc}`), or an empty one.
+// The switch's record while the step-back is suspended (`state`, `why`, `who`, `utc`), or an empty one: with no file, an empty one, or any
+// state but "off", the step-back runs.
 // PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 #[must_use]
 pub fn suspended(root: &Path) -> Map<String, Value> {
-    let sw = read_object(Some(&root.join(SWITCH)));
+    let file = STEP_BACK.at(root);
+    let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+    let sw = entries(file, &text).unwrap_or_default();
     if sw.get("state") == Some(&json!("off")) {
         sw
     } else {
@@ -66,7 +67,7 @@ pub fn suspended(root: &Path) -> Map<String, Value> {
     }
 }
 
-// Set the switch: `off` suspends the step-back, `on` resumes it; a reason that clears the floor (`escape::enough`), who and when kept.
+// Set the switch: `off` suspends the step-back; `on`, the default, resumes it and empties the file; a reason that clears the floor (`escape::enough`), who and when kept.
 fn throw(
     root: &Path,
     (state, why): (&str, &str),
@@ -91,8 +92,14 @@ fn throw(
         "utc".to_owned(),
         json!(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")),
     );
-    let _ = std::fs::create_dir_all(root.join("docs/settings"));
-    let _ = write_json(&root.join(SWITCH), &Value::Object(sw.clone()));
+    let file = STEP_BACK.at(root);
+    let path = root.join(file);
+    let text = std::fs::read_to_string(&path).unwrap_or_default();
+    let _ = path.parent().map(std::fs::create_dir_all);
+    let _ = std::fs::write(
+        &path,
+        alone(file, &text, Some(&sw).filter(|_| state == "off")),
+    );
     Ok(sw)
 }
 
@@ -483,7 +490,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     let mark = gitdir(root).map(|g| g.join(ADMITTED));
     // the switch first: off, the answer is "not due" whatever the clock says, and finding the state would read the feature's start (its
     // event log, its commits) at every Agent call for nothing
-    let moved = l7r_base::settings::missing(root, SWITCH);
+    let moved = l7r_base::settings::missing(root, STEP_BACK.at(root));
     let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
         state_by(root, Some(at), by)
     } else {

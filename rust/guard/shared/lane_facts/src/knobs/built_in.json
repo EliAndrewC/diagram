@@ -8,8 +8,6 @@
   "builders-light": {"takes": "whole", "default": "2"},
   "builder-reuse": {"takes": ["fresh", "warm"], "default": "fresh"},
   "lane-dispatch": {"takes": ["session", "runner"], "default": "session"},
-  "slot-wait-report-only": {"takes": ["off", "on"], "default": "off"},
-  "host-io-report-only": {"takes": ["off", "on"], "default": "off"},
   "step-up-builders": {"takes": "whole", "default": "0"},
   "run-follow-depth": {"takes": "whole", "default": "2"},
   "run-follow-cap": {"takes": "whole", "default": "10"},

@@ -1,6 +1,6 @@
 While the GM has put research off, no internet search for new sources starts unasked, and other work lands without one
 
-The switch is the `research` entry of `docs/settings/switches.json`, `open` or `deferred`; `make switches` shows it.
+The switch is the `research` entry of `.settings/switches.toml`, `open` or `deferred`; `make switches` shows it.
 
 - `starts_refused`: while it is `deferred`, an Agent dispatch of `research-pass` (a `check-wave` unit too) and a Bash call that runs
   `make page-session` without `WORK=documentation` are refused, the refusal naming the switch, its reason and `make research-open`.
@@ -26,7 +26,7 @@ The switch is the `research` entry of `docs/settings/switches.json`, `open` or `
 - `waiter_asked`: whatever the switch says, a `research-pass` dispatch that may start is refused where its prompt has no `Blocks:` line in a
   form of `GATE_TIME_ATTRIBUTED.research_waiter_named`. No escape: `Blocks: none` is always open to it.
 - `missing_record_refused`: where the tree whose record is read (`coordinator_record`) is a tree of this project and holds no
-  `switches.json` at all, the same two starts are refused; the file missing from any other tree refuses nothing. Instead, restore
+  `switches.toml` at all, the same two starts are refused; the file missing from any other tree refuses nothing. Instead, restore
   the file in the tree the refusal names.
 - `coordinator_record`: in the develop branch layout, where the tree registry names the coordinator's tree, every session reads
   that tree's record, whichever tree it works in. In the older layout, where the registry names none, a session with a tree of its

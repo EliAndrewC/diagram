@@ -16,7 +16,7 @@ session) and `lane_tier` (promotion: `staging` to `develop`), `lane_batch` and `
 |  | `end.rs`, `end/fixup_tree.rs`: `make lane-end`, and the fix-up's tree it frees |  |
 |  | `detection.rs`, `validation.rs`: `make lane`'s lines of the open detection tasks and of validation switched off |  |
 |  | `pool_run.rs`: the runner `make pool-run` or `make designate` starts; the run list itself is `lane_dispatch/src/dispatch/run.rs` |  |
-|  | `segment.rs`: the status line's fields, plain values, each with its rule; every word is in the Jinja template `docs/settings/status-line.jinja`, read by `segment/format.rs` (`format/built_in.jinja` where no file ever read) |  |
+|  | `segment.rs`: the status line's fields, plain values, each with its rule; every word is in the Jinja template `.settings/status-line.jinja`, read by `segment/format.rs` (`format/built_in.jinja` where no file ever read) |  |
 |  | `segment/draft.rs`: `make status-line`, the line a draft of the template would give, each error named |  |
 |  | `segment/active.rs`: the builders counted; `entered.rs` the `since` times; `stuck.rs` and `waits.rs` why promotion is held; `rebuild.rs` and `tree_hold.rs` a rebuild; `in_flight.rs` what a stop would lose |  |
 |  | `segment/recent.rs`: how much of the lane's log the line reads, from its end |  |

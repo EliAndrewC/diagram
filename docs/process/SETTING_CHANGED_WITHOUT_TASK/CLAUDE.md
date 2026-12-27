@@ -2,7 +2,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 
 - `set_without_a_task`: how many of a thing run at once (builders, compiler places, research trees), and any other number or switch of
   the tooling that is moved to see how it goes, is a setting. To change one: `make tiers SET=<knob>=<value> REASON="<why>"` in the
-  coordinator's tree, which records the value, the reason, who and when, and commits it; at `hand-in-base` `staged` it also files
+  coordinator's tree, which records the value, the reason, who and when, or takes the entry out where the value is the default, and commits it; at `hand-in-base` `staged` it also files
   that commit onto `staging`, as the claims, port and research switches do. `make tiers` names a setting that
   differs from `staging`'s, with the command that ends the difference. No task is filed for the change; one is filed
   to make a setting of a number still fixed in the code. `make tiers` lists the settings.
@@ -29,7 +29,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   other change of those hours, goes to `docs/settings/sheets/trials.jsonl`. The session is told once, and only of a figure that judges
   called WORSE or of a squeeze nobody asked for. A spoiled trial is not judged. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
-- `read_from_the_record`: every reader takes the value from the one record, `docs/settings/switches.json` of the coordinator's tree, as
+- `read_from_the_record`: every reader takes the value from the one record, `.settings/switches.toml` of the coordinator's tree, as
   it runs: never from its own tree's copy, nor from an environment variable. A setting's variable on a command
   is ignored where the record is read, and nothing says so. Two exceptions: a build reads
   `compiler-places`, `build-wide`, `critical-places` and `short-places` from the files the set writes beside the compiler tokens, and
@@ -40,7 +40,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   No tool refuses a count written as a constant, or a built-in row nothing there names: both are left to review.
 - `placed_when_added`: every setting has a place, which says how a new value of it is judged: a sheet of its own under
   `docs/settings/sheets/`, the general sheet there, or `never moved: <why>`. It is the `place` of its row of `knobs.json`, for the claims,
-  port and research switches too, and a line in `docs/settings/CLAUDE.md` for `step-back.json` and `builder-policy.txt`. `make tiers` prints
+  port and research switches too, and a line in `docs/settings/CLAUDE.md` for `step-back.toml` and `builder-policy.toml`. `make tiers` prints
   it. A test of the list (`make builder-checks`) refuses a setting with no place, a `sheet` with no page and a page whose setting does not say
   `sheet`. To choose: one that has been moved to see how it goes is `general` until its sheet is written.
 

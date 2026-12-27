@@ -7,9 +7,8 @@ use serde_json::{json, Value};
 
 use super::{builders_at, whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use super::{
-    describe, describe_knobs, host_io_report_only, runner_dispatches, seconds, set,
-    slot_wait_report_only, targets, By, BUILDER_COUNT, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S,
-    HOST_IO_REPORT_ONLY, LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY,
+    describe, describe_knobs, runner_dispatches, seconds, set, targets, By, BUILDER_COUNT,
+    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, LAND_TIER_WAIT_S, LANE_DISPATCH,
 };
 // the light builders' count
 use super::{lights, lights_at, BUILDERS_LIGHT};
@@ -26,6 +25,7 @@ use l7r_lane_facts::knobs::{
 use l7r_lane_facts::switches::FILE;
 use l7r_os::tempdir::TempDir;
 use l7r_os::testkit::knobs::{listed, recorded, repo, write};
+use l7r_text::settings_file::SWITCHES;
 
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {
@@ -60,8 +60,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "2",
             "fresh",
             "session",
-            "off",
-            "off",
             // step-up-builders
             "0",
             "2",
@@ -237,7 +235,26 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
     assert_eq!(seconds(&fresh.common, LAND_TIER_WAIT_S), Ok(60));
     std::fs::write(fresh.path().join("file"), "").unwrap();
     let err = set(&fresh.path().join("file"), LAND_TIER_WAIT_S, "60", BY).unwrap_err();
-    assert!(err.contains("docs/settings/switches.json: "), "{err}");
+    assert!(err.contains(".settings/switches.toml: "), "{err}");
+}
+
+// Would catch a set that drops the file's comments or another entry, and one back at the default that leaves its entry standing.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn a_toml_record_keeps_its_comments_and_loses_a_knob_set_back_to_its_default() {
+    let t = repo("tiers-set-toml");
+    let path = t.path().join(SWITCHES.toml);
+    let head = "# what stands here, and why\n\n[research]\nstate = \"open\"\n";
+    std::fs::create_dir_all(path.parent().unwrap()).unwrap();
+    std::fs::write(&path, head).unwrap();
+    set(t.path(), REVIEW_TIER, "builder", BY).unwrap();
+    let table = "\n[review-tier]\nstate = \"builder\"\nwhy = \"the GM said so\"\nwho = \"E\"\nutc = \"2026-11-28T20:00:00Z\"\n";
+    let now = || std::fs::read_to_string(&path).unwrap();
+    assert_eq!(now(), format!("{head}{table}"));
+    assert_eq!(review_tier(&t.common), Ok(ReviewTier::Builder));
+    set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap();
+    assert!(now().starts_with(head) && !now().contains("review-tier"));
+    assert!(!t.path().join(SWITCHES.before).exists());
 }
 
 #[test]
@@ -259,7 +276,7 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     );
     assert_eq!(
         lines[0],
-        "tiers (the coordinator's tree's docs/settings/switches.json; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
+        "tiers (the coordinator's tree's .settings/switches.toml; make tiers SET=<knob>=<value> REASON=\"<why>\"):"
     );
     assert_eq!(
         lines[1],
@@ -417,36 +434,6 @@ fn the_runner_takes_the_run_list_only_where_the_record_says_runner() {
         &json!({"run-dispatch": {"state": "both"}}),
     );
     assert!(!run_dispatches(&bad));
-}
-
-// The build-slot waits are only reported where the knob reads `on`; no record, `off` or a record that does not read lets them
-// step the builder count.
-#[test]
-fn slot_wait_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
-    for (state, on) in [("on", true), ("off", false), ("yes", false)] {
-        let (_t, common) = recorded(
-            "tiers-slot",
-            &json!({SLOT_WAIT_REPORT_ONLY: {"state": state}}),
-        );
-        assert_eq!(slot_wait_report_only(&common), on);
-    }
-    let none = repo("tiers-slot-none");
-    assert!(!slot_wait_report_only(&none.common));
-}
-
-// The host's io is only reported where the knob reads `on`; no record, `off` or a record that does not read lets it step the
-// builder count.
-#[test]
-fn host_io_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
-    for (state, on) in [("on", true), ("off", false), ("yes", false)] {
-        let (_t, common) = recorded(
-            "tiers-host-io",
-            &json!({HOST_IO_REPORT_ONLY: {"state": state}}),
-        );
-        assert_eq!(host_io_report_only(&common), on);
-    }
-    let none = repo("tiers-host-io-none");
-    assert!(!host_io_report_only(&none.common));
 }
 
 // The coordinating session is restarted onto an update only where the record says `on`; unset, off or unread, never.

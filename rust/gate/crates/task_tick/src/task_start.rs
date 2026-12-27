@@ -126,7 +126,7 @@ fn perf_first(
         "not-policy-first",
     );
     Some(format!(
-        "task-start: refused - {name} {list} ranks below the scheduling policy's pick, {} {picked} ({picked} {short}): {} (FR-011, docs/settings/builder-policy.txt). Start it first: make task-start F={} T={picked} - or, where the pick cannot be worked yet for a reason the tool cannot see, {} make task-start F={number} T={list}. To put {started} first of all: make prioritize T={list} F={number}\n",
+        "task-start: refused - {name} {list} ranks below the scheduling policy's pick, {} {picked} ({picked} {short}): {} (FR-011, .settings/builder-policy.toml). Start it first: make task-start F={} T={picked} - or, where the pick cannot be worked yet for a reason the tool cannot see, {} make task-start F={number} T={list}. To put {started} first of all: make prioritize T={list} F={number}\n",
         pick.key,
         pick.why,
         pick.key,

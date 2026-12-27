@@ -11,6 +11,7 @@ use serde_json::{json, Map, Value};
 
 use l7r_records::features::{lookup, rulings, task_file, task_view, tasks};
 use l7r_text::names::{key_for, STANDALONE};
+use l7r_text::settings_file::{entries, SWITCHES};
 
 use super::index::{field, is, live_rows, owed, Cur, Index, INDEX};
 use super::report::{base_tree, classify, load_deferred, open_findings, Base};
@@ -193,21 +194,19 @@ fn new_task(
 // The claims switch: `report` (absent, or no `claims` entry) or `clean`; a malformed file or entry closes to `clean`.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
 pub fn claims_mode(root: &Path) -> String {
-    let path = root.join("docs/settings/switches.json");
+    let file = SWITCHES.at(root);
+    let path = root.join(file);
     if !path.is_file() {
         return "report".to_owned();
     }
-    let Ok(Ok(data)) = read_text(&path).map(|t| serde_json::from_str::<Value>(&t)) else {
+    let Ok(Ok(data)) = read_text(&path).map(|t| entries(file, &t)) else {
         return "clean".to_owned();
     };
-    let state = match &data {
-        Value::Object(m) => match m.get("claims") {
-            None => Some(json!("report")),
-            Some(c) if !super::index::truthy(Some(c)) => Some(json!("report")),
-            Some(Value::Object(c)) => c.get("state").cloned(),
-            Some(_) => return "clean".to_owned(),
-        },
-        _ => None,
+    let state = match data.get("claims") {
+        None => Some(json!("report")),
+        Some(c) if !super::index::truthy(Some(c)) => Some(json!("report")),
+        Some(Value::Object(c)) => c.get("state").cloned(),
+        Some(_) => return "clean".to_owned(),
     };
     match state.as_ref().and_then(Value::as_str) {
         Some(s @ ("report" | "clean")) => s.to_owned(),

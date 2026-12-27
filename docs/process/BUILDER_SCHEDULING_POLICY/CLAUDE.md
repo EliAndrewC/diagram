@@ -1,6 +1,6 @@
 The next builder task is the scheduling policy's pick, and a brief or a start that departs from it states why
 
-- `policy_record`: the classes are `docs/settings/builder-policy.txt`'s, the features' forms `make feature-rank`'s, outside git, a line
+- `policy_record`: the classes are `.settings/builder-policy.toml`'s, the features' forms `make feature-rank`'s, outside git, a line
   the GM's dated words; absent, measurement, perf then bugfix then
   every feature `share`; malformed, read so and said.
 - `one_ranking`: every offer, brief, start and pick wake asks one ranking.

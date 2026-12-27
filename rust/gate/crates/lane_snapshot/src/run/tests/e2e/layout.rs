@@ -26,7 +26,7 @@ use l7r_gate_lane_tier::snapshot::{self as check, Seen, Tier};
 // The world of that shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
 // ([`world`]); the lane's tree at `.worktrees/land`, where the world made it; `staging` and `develop` made by `make
 // tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked), the
-// switch to `staged` run from the coordinator's tree, whose `docs/settings/switches.json` is the record. Returns the coordinator's
+// switch to `staged` run from the coordinator's tree, whose `.settings/switches.toml` is the record. Returns the coordinator's
 // tree.
 fn new_shape(w: &World) -> PathBuf {
     put(&w.clone, "scripts/gates/l7r-gate.sh", "");
@@ -178,7 +178,7 @@ fn a_task_branch_is_handed_out_handed_in_checked_and_landed_and_a_red_one_kept_o
     assert_eq!(layout.shape(), Shape::Layout);
     assert_eq!(layout.main_checkout(), w.checkout);
     assert_eq!(layout.switch_home(), coordinator);
-    assert!(coordinator.join("docs/settings/switches.json").is_file());
+    assert!(coordinator.join(".settings/switches.toml").is_file());
     let checkout_at = git(&w.checkout, &["rev-parse", "HEAD"]);
     let l = lane_of(&w);
     let (b1, one) = handed_in_on_its_branch(&w, &l);

@@ -55,7 +55,7 @@ fn the_record_is_read_line_by_line_and_each_malformed_line_is_named() {
     let why = parse(&bad).unwrap_err();
     let lines: Vec<&str> = why.lines().collect();
     assert_eq!(lines.len(), 5, "{why}");
-    assert!(lines[0].starts_with("docs/settings/builder-policy.txt line 1: it carries no note="));
+    assert!(lines[0].starts_with("record line 1: it carries no note="));
     assert!(lines[1].contains("line 2: `speed` is no class"));
     assert!(lines[2].contains("line 4: class perf is given twice"));
     // a feature's form is not git's to hold: the line is refused with the command that keeps it
@@ -75,13 +75,13 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
         vec![Class::Measurement, Class::Perf, Class::Bugfix]
     );
     assert!(r.policy.features.is_empty());
-    put(&dir.join(FILE), "461 all\n");
+    put(&dir.join(POLICY.before), "461 all\n");
     let r = read(&dir);
     assert!(!r.absent);
     assert_eq!(r.policy, Policy::default());
     assert!(r.why.contains("line 1: it carries no note="));
     assert!(r.why.ends_with("every feature share)"));
-    put(&dir.join(FILE), "# no class line\n");
+    put(&dir.join(POLICY.before), "# no class line\n");
     put(
         &dir.join(".git").join(forms::FILE),
         &format!("461 all{WORDS}\n"),
@@ -108,6 +108,44 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     );
 }
 
+// The class lines `text`, as a tree from before the TOML record holds them.
+fn parse(text: &str) -> Result<Policy, String> {
+    judged(text.lines(), "record line")
+}
+
+// Catches the TOML record's classes read out of their order, a class with no words of the GM's or an unknown entry taken in silence,
+// and a file that does not parse, or a tree's old file, read as one that sets nothing.
+#[test]
+fn the_toml_record_ranks_its_classes_in_order_and_refuses_what_it_does_not_know() {
+    let class = |name: &str| format!("[[class]]\nname = \"{name}\"\nnote = \"his words\"\n");
+    let both = class("bugfix") + &class("perf");
+    let of = |text: &str| super::parse(text).map(|p| p.classes);
+    assert_eq!(of(&both), Ok(vec![Class::Bugfix, Class::Perf]));
+    assert_eq!(of(&class("none")), Ok(Vec::new()));
+    assert_eq!(of("# words\n"), Ok(Policy::default().classes));
+    for (text, why) in [
+        (
+            "[[class]]\nname = \"perf\"\n",
+            "entry 1: it carries no note=",
+        ),
+        ("other = 1\n", "entry 1: no line of the policy"),
+        ("class = \"perf\"\n", "entry 1: no line of the policy"),
+        (
+            "[503]\nform = \"all\"\n",
+            "a feature's form is not kept in git",
+        ),
+        ("[[class", "does not parse"),
+    ] {
+        let said = of(text).unwrap_err();
+        assert!(said.contains(why) && said.contains(FILE), "{text}: {said}");
+    }
+    let dir = TempDir::new("policy-toml");
+    put(&dir.join(POLICY.before), &format!("class perf{WORDS}\n"));
+    assert_eq!(read(&dir).policy.classes, [Class::Perf]);
+    put(&dir.join(FILE), &both);
+    assert_eq!(read(&dir).policy.classes, [Class::Bugfix, Class::Perf]);
+}
+
 // `text`'s class lines, and its features' lines.
 fn split(text: &str) -> (String, String) {
     let feature = |l: &&str| l.starts_with(|c: char| c.is_ascii_digit());
@@ -130,16 +168,16 @@ fn policy(text: &str) -> Policy {
 // `text`'s class lines written to the record of `clone` and its features' lines beside the pool.
 fn record(clone: &Path, text: &str) {
     let (classes, forms) = split(text);
-    put(&clone.join(FILE), &classes);
+    put(&clone.join(POLICY.before), &classes);
     put(&clone.join(".git").join(forms::FILE), &forms);
 }
 
 // The repository's own record parses.
 #[test]
 fn the_repository_s_record_parses() {
-    // parses, whatever lines the GM's words add (the crate's `reads` names `docs/settings/builder-policy.txt`, so an edit re-runs this)
-    assert!(parse(include_str!(
-        "../../../../../../../docs/settings/builder-policy.txt"
+    // parses, whatever lines the GM's words add (the crate's `reads` names `.settings/builder-policy.toml`, so an edit re-runs this)
+    assert!(super::parse(include_str!(
+        "../../../../../../../.settings/builder-policy.toml"
     ))
     .is_ok());
 }
@@ -385,7 +423,7 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     // the record absent: the default, the caller's own queue next after the classes - 461's unlisted T81 is no longer put
     // forward, but its unlisted bugfix still is, with its class, though 461 is a share feature (the class ranks across every
     // feature, as it does for performance work)
-    std::fs::remove_file(clone.join(FILE)).unwrap();
+    std::fs::remove_file(clone.join(POLICY.before)).unwrap();
     std::fs::remove_file(clone.join(".git").join(forms::FILE)).unwrap();
     let r = ranked(&clone, "462");
     assert!(r.read.absent);

@@ -4,7 +4,8 @@
 use std::path::Path;
 use std::process::Command;
 
-use serde_json::Value;
+use l7r_text::settings_file::entries;
+use serde_json::{Map, Value};
 
 // `git <args>`: whether it succeeded, and its stdout.
 #[must_use]
@@ -60,18 +61,13 @@ pub fn percent(part: usize, whole: usize) -> f64 {
 
 // The switches' file, whose `port` entry is the port switch: at `rust-only` the hamlet reviews are set aside, at `integrated`
 // they are owed.
-pub const SWITCHES: &str = "docs/settings/switches.json";
+pub use l7r_text::settings_file::SWITCHES;
 const PORT_STATES: [&str; 2] = ["rust-only", "integrated"];
 
-fn port_state(text: &str) -> Option<String> {
-    let data: Value = serde_json::from_str(text).ok()?;
-    if !data.is_object() {
-        return None;
-    }
-    let got = if truthy(&data["port"]) {
-        data["port"].get("state")?.as_str()?
-    } else {
-        "rust-only"
+fn port_state(data: &Map<String, Value>) -> Option<String> {
+    let got = match data.get("port").filter(|p| truthy(p)) {
+        Some(port) => port.get("state")?.as_str()?,
+        None => "rust-only",
     };
     PORT_STATES.contains(&got).then(|| got.to_owned())
 }
@@ -82,17 +78,19 @@ fn port_state(text: &str) -> Option<String> {
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
-    let now = if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {
+    let file = SWITCHES.at(root);
+    let now = if let Some(gone) = l7r_base::settings::missing(root, file) {
         eprintln!("port switch: {gone} - the last committed state in force");
-        String::new()
+        None
     } else {
-        let Ok(now) = std::fs::read_to_string(root.join(SWITCHES)) else {
+        let Ok(now) = std::fs::read_to_string(root.join(file)) else {
             return "rust-only".to_owned();
         };
-        now
+        entries(file, &now).ok()
     };
-    port_state(&now)
-        .or_else(|| port_state(&crate::record::repo::git_show(root, "HEAD", SWITCHES)?))
+    let committed = || SWITCHES.committed(|p| crate::record::repo::git_show(root, "HEAD", p));
+    now.and_then(|n| port_state(&n))
+        .or_else(|| port_state(&committed()?))
         .unwrap_or_else(|| "rust-only".to_owned())
 }
 

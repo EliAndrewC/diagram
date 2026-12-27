@@ -161,7 +161,7 @@ impl Layout {
         self.coordinator.clone().unwrap_or_else(|| self.owner())
     }
 
-    // Where the switch record (`docs/settings/switches.json`) lives: the coordinator's tree.
+    // Where the switch record (`.settings/switches.toml`) lives: the coordinator's tree.
     #[must_use]
     pub fn switch_home(&self) -> PathBuf {
         self.coordinator()

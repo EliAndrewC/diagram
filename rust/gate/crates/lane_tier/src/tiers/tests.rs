@@ -19,7 +19,7 @@ fn made(tag: &str) -> l7r_os::tempdir::TempDir {
 
 // Neither the coordinator's tree nor the main checkout holds a record, and the lane's log has no line.
 fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
-    let record = "docs/settings/switches.json";
+    let record = ".settings/switches.toml";
     let none = !coordinator.join(record).exists() && !checkout.join(record).exists();
     none && log::read(&checkout.join(".git")).to_vec().is_empty()
 }
@@ -45,7 +45,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     );
     assert_eq!((set.code, set.stderr.as_str()), (0, ""));
     assert!(set.stdout.starts_with(
-        "tiers: review-tier develop-to-main -> builder\ntiers (the coordinator's tree's docs/settings/switches.json;"
+        "tiers: review-tier develop-to-main -> builder\ntiers (the coordinator's tree's .settings/switches.toml;"
     ));
     assert!(set.stdout.contains("  review-tier        builder                since 2026-11-28T20:00:00Z by Tester: phase 1 again\n"), "{}", set.stdout);
     assert!(l7r_lane_facts::knobs::review_tier(&common)
@@ -74,8 +74,8 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
     // a knob line is no batch's and no hand-in's: the lane reads as it did
     assert!(log::batches(&log::read(&common).to_vec()).is_empty());
     // the record is the coordinator's tree's, never the main checkout's
-    assert!(coordinator.join("docs/settings/switches.json").is_file());
-    assert!(!dir.path().join("docs/settings/switches.json").exists());
+    assert!(coordinator.join(".settings/switches.toml").is_file());
+    assert!(!dir.path().join(".settings/switches.toml").exists());
     let shown = super::show(&common).stdout;
     let row = "  review-tier        staged-to-develop ";
     assert!(shown.contains(row), "{shown}");

@@ -78,7 +78,7 @@
       "why": "the replay's own arithmetic (its hours, its waits, its door); which trees it leaves out is asserted by the tests that name the rule"
     },
     {
-      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs::a_row_is_read_for_its_host_and_its_busy_others",
+      "tests": "rust/gate/crates/measure_sampler/src/measure/sampler/adjust/tests.rs::a_row_is_read_for_its_busy_others",
       "why": "a sample's row parsed; what the reading steps is asserted by the tests that name the rule"
     },
     {

@@ -52,6 +52,7 @@
   ],
   "named_by": [
     ".settings/switches.json",
+    ".settings/switches.toml",
     ".tooling/logs/review-ledger/2026-12-34.md",
     "docs/generated/make-targets.html",
     "docs/instructions/builder/common-end.md",
@@ -152,11 +153,11 @@
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "docs/instructions/builder/common.md"
+      "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",
-      "name": "docs/settings/switches.json"
+      "name": "docs/instructions/builder/common.md"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/ident.json",

@@ -10,7 +10,7 @@ over 5%; the other containers' avg60 max 3.4%), driven by the lane's gate and th
 avg10 mean; 1.71 to 1.75 with 1 to 3 trees at work). It was over 5% in 4.0% of samples, and over it builder check spans ran 0.98
 of their group's median against 1.00 under; task minutes have Spearman 0.02 with it over 170 tasks (median 9.4 min over 5%
 against 9.3 under 1%). The three step-downs sampled left as many trees at work or more, and the io at 9.7-13.8% with none at work.
-So the tiers' knob `host-io-report-only` (as 470 T106's `slot-wait-report-only`) is set **on** in `docs/settings/switches.json`: the
+So the tiers' knob `host-io-report-only` (as 470 T106's `slot-wait-report-only`) is set **on** (the only way since 503 T70, with no switch): the
 host's io still lands on each sample's row and in the step-up's words, but steps nothing down and holds no up, and an owed host
 step is given back at the next sample past the step gap (`rust/gate/crates/measure_sampler/src/measure/sampler/adjust.rs`, `Deciding`).
 Memory (the shared cap and the handout's line) and the process slots stay hard step-down reasons, and a busy other container

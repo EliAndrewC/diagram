@@ -10,9 +10,7 @@ use l7r_os::testkit::knobs::{recorded, write};
 fn set() -> Value {
     let state = |v: &str| json!({"state": v, "why": "w", "who": "t", "utc": "u"});
     json!({
-        "other-cpu-cores": state("2.5"), "other-quiet-s": state("60"), "step-gap-s": state("120"),
-        "host-io-up-s": state("900"), "host-io-up-pct": state("3.5"),
-        "host-io-down-pct": state("7"), "host-io-down-s": state("30"),
+        "other-cpu-cores": state("2.5"), "other-quiet-s": state("900"), "step-gap-s": state("120"),
     })
 }
 
@@ -31,16 +29,12 @@ fn each_line_is_its_row_s_default_until_it_is_set_and_an_unread_record_is_the_de
     list(t.path());
     assert_eq!(Lines::of(&common), Lines::UNSET);
     let state = |name: &str| l7r_lane_facts::knobs::value(t.path(), name).unwrap();
-    let quiet = ["other-quiet-s", "step-gap-s", "host-io-up-s"].map(state);
-    assert_eq!(quiet, ["300", "300", "600"]);
+    let quiet = ["other-quiet-s", "step-gap-s"].map(state);
+    assert_eq!(quiet, ["300", "300"]);
     write(t.path(), &set().to_string());
     let want = Lines {
         other_cores: 2.5,
-        down_pct: 7.0,
-        down_s: 30,
-        up_pct: 3.5,
-        up_s: 900,
-        quiet_s: 60,
+        quiet_s: 900,
         gap_s: 120,
     };
     assert_eq!(Lines::of(&common), want);
@@ -67,17 +61,10 @@ fn a_line_set_is_read_at_the_next_sample() {
     assert!(said.contains("builders 4 -> 3") && said.contains("2.40 cores (over 2)"));
 }
 
-// The gap, the quiet wait and the host's two lines are the set ones in the rule and in its words.
+// The gap and the quiet wait are the set ones in the rule and in its words.
 // Asserts MEASURED_MAX_BUILDERS.stepped_by_sampler.
 #[test]
 fn the_rule_waits_and_speaks_by_the_lines_it_is_given() {
-    let lines = Lines {
-        quiet_s: 60,
-        gap_s: 120,
-        down_pct: 0.5,
-        down_s: 60,
-        ..Lines::UNSET
-    };
     let by = |lines| Deciding {
         lines,
         ..Deciding::ALL
@@ -85,9 +72,6 @@ fn the_rule_waits_and_speaks_by_the_lines_it_is_given() {
     let ask = |h: &[_], last, deciding| {
         decide_rule(h, 3, 4, last, 10, Owed::default(), deciding).map(|s| s.why)
     };
-    // over a host line of 0.5% for one minute: down
-    let said = ask(&hist(10_000, 600, calm), None, by(lines)).unwrap();
-    assert_eq!(said, "host io full avg300 over 0.5% for 1 min (1.0% now)");
     // busy until 100 s ago: up at a quiet wait of a minute, not at the default's five
     let quiet = Lines {
         quiet_s: 60,

@@ -44,6 +44,7 @@ check blocked "$ROOT/scripts/hooks/make-only-hooks.sh"
 check blocked "$ROOT/scripts/hooks/guard-file-hooks.sh"
 check blocked "$ROOT/.claude/settings.json"
 check blocked "$ROOT/.claude/settings.json" "x" "Write"
+check blocked "$ROOT/.settings/switches.toml"
 check blocked "$ROOT/docs/settings/switches.json"
 check blocked "$ROOT/docs/settings/switches.json" "x" "Write"
 check blocked "$ROOT/docs/settings/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change

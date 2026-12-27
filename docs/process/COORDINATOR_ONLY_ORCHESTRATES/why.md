@@ -22,7 +22,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   the writer of: a conversion's run figures under
   `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<date>/citation-trials/` and in `docs/process/audits/citation-trials.md` or a file of its own under
   `docs/process/audits/citation-trials/` (each an escape before; history.md). One kept file is no record: the status line's
-  format, `docs/settings/status-line.jinja`, whose words the GM changes by asking the session. A part a split file is cut into is
+  format, `.settings/status-line.jinja`, whose words the GM changes by asking the session. A part a split file is cut into is
   kept as the whole file is. The list stops there because it grows only when a file the session's own make targets write in its
   tree, or a record its filing or a procedure names it the writer of, is found refused, or the GM's words give it one; any other
   file is a builder's. A Bash command's writes are judged as an Edit's: a redirect, `sed -i`, `tee`, `cp`, `mv` and the other file

@@ -42,8 +42,9 @@ fn an_axis_is_thrown_alone_the_others_kept_and_a_release_returns_the_default() {
     );
     sets(&dir, "claims", "report");
     assert_eq!(read(&dir).port.state, "integrated");
-    let text = std::fs::read_to_string(dir.join("docs/settings/switches.json")).unwrap();
-    assert!(text.starts_with("{\n  \"claims\": {\n    \"state\": \"report\""));
+    let text = std::fs::read_to_string(dir.join(super::SWITCHES.toml)).unwrap();
+    // `report` is the default, so its entry left the file
+    assert!(text.starts_with("[port]\nstate = \"integrated\"\n") && !text.contains("claims"));
 }
 
 // Asserts RESEARCH_WAITS_ON_SWITCH.thrown_with_reason.
@@ -160,7 +161,7 @@ fn the_command_line_answers_bare_for_the_makefile_and_refuses() {
     assert_eq!(ask(&dir, &["idle"]).stdout, "0\n");
     assert!(ask(&dir, &["show"])
         .stdout
-        .starts_with("switches (docs/settings/switches.json):"));
+        .starts_with("switches (.settings/switches.toml):"));
     assert!(ask(&dir, &["set", "claims", "clean", "--why", "w"])
         .stdout
         .contains("clean"));
@@ -221,8 +222,8 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
     assert!(write(&dir, "research", "later", "w", "u").is_err());
     put(
         &dir,
-        "docs/settings/switches.json",
-        "{\"research\": {\"state\": \"later\"}}",
+        super::SWITCHES.toml,
+        "[research]\nstate = \"later\"\n",
     );
     let bad = read(&dir);
     assert!(bad.research.state == "open" && bad.research.why.contains("MALFORMED"));
@@ -247,22 +248,10 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
         serde_json::from_str::<serde_json::Value>(knob).unwrap()
     );
     assert_eq!(now["research"]["state"], "deferred");
-    // a key no reader names is dropped
-    assert!(now.get("scope").is_none());
-    // a knob the tree's own list alone names is kept; and where that list does not read, every key is
-    for (list, kept) in [("{\"later\": {}}", false), ("{", true)] {
-        let d = held_repo("tiers-kept-listed");
-        let record = "{\"later\": {\"state\": \"1\"}, \"scope\": {\"state\": \"locked\"}}";
-        put(&d, "docs/settings/switches.json", record);
-        put(&d, "docs/settings/knobs.json", list);
-        sets(&d, "research", "deferred");
-        let text = std::fs::read_to_string(d.join("docs/settings/switches.json")).unwrap();
-        let now: serde_json::Value = serde_json::from_str(&text).unwrap();
-        assert_eq!(now["later"]["state"], "1");
-        assert_eq!(now.get("scope").is_some(), kept, "{list}");
-    }
+    // a throw touches its own entry alone, so a key no reader names stays
+    assert_eq!(now["scope"]["state"], "locked");
     let shown = ask(&dir, &["show"]).stdout;
-    assert!(shown.contains("\ntiers (the coordinator's tree's docs/settings/switches.json;"));
+    assert!(shown.contains("\ntiers (the coordinator's tree's .settings/switches.toml;"));
     assert!(shown.contains("  review-tier        builder                since t by E: w\n"));
     // outside a repository the directory's own file is read; a malformed file is replaced whole
     let bare = scratch("tiers-kept-bare");
@@ -270,7 +259,7 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
         .stdout
         .contains("  review-tier        develop-to-main        (default)\n"));
     put(&dir, "docs/settings/switches.json", "{");
-    sets(&dir, "claims", "report");
+    sets(&dir, "claims", "clean");
     assert!(
         std::fs::read_to_string(dir.join("docs/settings/switches.json"))
             .unwrap()
@@ -355,12 +344,12 @@ fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() 
     let sw = read(&dir);
     assert!(sw
         .error
-        .contains("switches.json is missing: deleted (git -C"));
+        .contains("switches.toml is missing: deleted (git -C"));
     assert_eq!(
         (sw.claims.state.as_str(), sw.port.state.as_str()),
         ("clean", "integrated")
     );
-    assert!(sw.port.why.starts_with("switches.json is MISSING"));
+    assert!(sw.port.why.starts_with("the switch record is MISSING"));
     assert!(sw.research.why.contains("is missing") && sw.research.state == "open");
     let shown = describe(&sw);
     assert!(shown.contains("\n  MISSING - ") && !shown.contains("MALFORMED"));
@@ -434,7 +423,7 @@ fn a_throw_outside_the_coordinator_s_tree_is_refused_and_writes_nothing() {
                 coordinator.display()
             );
             assert!(said.stderr.ends_with(&trees), "{}", said.stderr);
-            assert!(!tree.join(super::FILE).exists());
+            assert!(!tree.join(super::SWITCHES.toml).exists());
         }
         assert_eq!(throw(&coordinator).code, 0, "{axis}");
     }

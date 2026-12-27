@@ -69,26 +69,6 @@
     "why": "The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was set.",
     "place": "general"
   },
-  "slot-wait-report-only": {
-    "takes": [
-      "off",
-      "on"
-    ],
-    "default": "off",
-    "sets": "whether the sampler's build-slot wait reading steps the builder count (off), or is only reported - on each sample's row and in make sampler-report - stepping nothing down and holding nothing up, while memory, the process slots, the host's io and a busy container still step it (on)",
-    "why": "`on` is for a trial of the builder count judged by task throughput alone, in which slot waits are reported and decide nothing.",
-    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
-  },
-  "host-io-report-only": {
-    "takes": [
-      "off",
-      "on"
-    ],
-    "default": "off",
-    "sets": "whether the sampler's host io full avg300 reading steps the builder count (off), or is only reported - on each sample's row and in the step-up's words - stepping nothing down and holding nothing up, while memory, the process slots and a busy container still step it (on)",
-    "why": "`on` exists because the host's io line was measured to predict no slower builder, and a step-down not to lower it: the io is this container's own lane gate and tier.",
-    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
-  },
   "step-up-builders": {
     "takes": "whole",
     "default": "0",
@@ -338,34 +318,6 @@
     "sets": "the fewest seconds between two steps of the builder count by the sampler, but for a step down after a step up and the first one a lowered memory limit takes",
     "why": "The GM, 2026-12-21: five minutes in place of ten 'would be a good start'. A pressure average over 300 s needs about that long to show a step.",
     "place": "general"
-  },
-  "host-io-up-s": {
-    "takes": "seconds",
-    "default": "600",
-    "sets": "the seconds the host's io full avg300 must stay under host-io-up-pct before the sampler steps the builder count back up",
-    "why": "The GM, 2026-12-21: half of the twenty minutes it was, with the other waits before a step up.",
-    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
-  },
-  "host-io-up-pct": {
-    "takes": "number",
-    "default": "3",
-    "sets": "the host's io full avg300, in percent, under which the sampler may step the builder count back up",
-    "why": "A GUESS.",
-    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
-  },
-  "host-io-down-pct": {
-    "takes": "number",
-    "default": "5",
-    "sets": "the host's io full avg300, in percent, over which the sampler steps the builder count down once it has stayed so for host-io-down-s (only reported while host-io-report-only is on)",
-    "why": "A GUESS.",
-    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
-  },
-  "host-io-down-s": {
-    "takes": "seconds",
-    "default": "600",
-    "sets": "the seconds the host's io full avg300 must stay over host-io-down-pct before the sampler steps the builder count down",
-    "why": "A GUESS.",
-    "place": "never moved: nothing is stepped by it while host-io-report-only is on"
   },
   "mem-margin-gib": {
     "takes": "number",

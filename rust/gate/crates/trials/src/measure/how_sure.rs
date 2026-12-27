@@ -251,20 +251,18 @@ pub(super) fn settings_moved(root: &Path, (from, to): Period, format: &str) -> S
         format!("--since={}", stamp(from)),
         format!("--until={}", stamp(to)),
     );
-    git_out(
-        root,
-        &[
-            "log",
-            "--branches=staging",
-            "HEAD",
-            &since,
-            &until,
-            &format,
-            "--",
-            "docs/settings/switches.json",
-            ".settings/switches.json",
-        ],
-    )
+    let names = l7r_text::settings_file::SWITCHES.names();
+    let mut words = vec![
+        "log",
+        "--branches=staging",
+        "HEAD",
+        &since,
+        &until,
+        &format,
+        "--",
+    ];
+    words.extend(names.iter().map(String::as_str));
+    git_out(root, &words)
 }
 
 // What the word cannot say: whether the work was alike, and what else changed.

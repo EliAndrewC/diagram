@@ -114,7 +114,7 @@ tools_at() { TOOLS=${L7R_TOOLS_DIR:-$1/.cache/l7r-tools}; }
 # run the launcher again, here again, without end, and would add a process to every gate call, which reads this with none started.
 # So it reads the same files `l7r_text::layout` reads, the same way, and `tests/hooks/test-l7r-gate.4.sh` pins its answers to
 # `l7r-gate layout` in both shapes: the git COMMON directory (a `.git` directory, or a worktree's `.git` file naming
-# `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `docs/settings/switches.json` and own gate calls
+# `<common>/worktrees/<name>`), and the SWITCH HOME - the tree the tools are kept for, whose `.settings/switches.toml` and own gate calls
 # they follow: the registry's coordinator entry (`<common>/builder-pool.json`, a tree held by `coordinator` alone), else the common
 # directory's parent, today's clone.
 

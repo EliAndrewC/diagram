@@ -23,15 +23,11 @@ measured and recorded, and the figure itself is a setting.
   builders give way and come back with no one stepping the count by hand. It goes down one at a time, since a reading shows what
   one builder fewer did only some minutes later. It comes back all the way at once, since nothing asks for fewer builders once the
   cause is gone. A step answers one reading, so that reading's own calm gives it back. A reading steps the count only where it tells
-  of the builders' speed. The floor of 2 is a GUESS. What each reading is compared with, every figure a GUESS:
+  of the builders' speed. The host's io was measured and does not, and `count_recorded` lets no wait send a count back,
+  so neither it nor the build-slot waits step anything. The floor of 2 is a GUESS. What each reading is compared with, every figure a GUESS:
   - Another container is busy while it uses more cores than the setting `other-cpu-cores`, and calm after the setting `other-quiet-s`
     under that: a build uses many cores, a session at rest a fraction of one. The default of 2 is a GUESS; 4 is the measured line
     (history.md's entry on that line), since readings of 2 to 4 cores were short bursts that went with no slower build.
-  - The host's io (the share of time all work waits on it, over 5 minutes) is past its line after 10 minutes over 5%, and calm after 20
-    under 3%.
-  - The build-slot waits are past their line after 10 minutes over 6 minutes of waiting a tree-hour, a tenth of a builder's time,
-    and calm after 10 not over it. At two trees held the median was 3.9, so a line of 3 was too low
-    (history.md's entry on that line).
   - The process slots are past their line in any one sample over 0.7 of the container's limit, 1,433 of 2,048, and calm after 10 minutes
     under it. This GUESS is sized from a measurement: the largest burst seen, 548, still fits above the line.
   - The memory limit is lowered while it is under the 10 GiB every count was measured at. The first step answers the lowering alone and
@@ -81,5 +77,5 @@ its owner's to set and to explain.
 - The processor: promotion's builds go first, `COMPILER_PLACES_SHARED.builders_yield_cpu`.
 - Memory: the container's limit, of which `stepped_by_sampler` and `COMPILER_PLACES_SHARED.limit_lowers_places` read only a lowered one; one
   builder's own share, warned of and never refused, `BUILDER_MEMORY_WARNED.warned_at_next_call`.
-- The process slots, the host's io and other containers: `stepped_by_sampler`.
+- The process slots and other containers: `stepped_by_sampler`.
 - Its own context: `BUILDER_CONTEXT_CAP.cap`.

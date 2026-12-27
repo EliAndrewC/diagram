@@ -3,7 +3,7 @@
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at
 # THE TRIAL A SET OPENS (529 T11), run by every recipe that sets a setting, after the value is written and before its commit: it finds what was
 # set from the record, shows the trials it falls into and starts the figures of the hours before. Its exit is never asked: the value stands.
-TRIAL_BEGAN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials began --first "$$FIRST" || :
+TRIAL_BEGAN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials began --first "$$FIRST" --why "$$REASON" || :
 
 switches:       ## [project] the iteration switches: claims, port and research, with reason, who and when (feature 132; research 451 T244), then the tiers' knobs as make tiers shows them (461 T130)
 	@$(SWITCH) show
@@ -27,12 +27,12 @@ research-open:  ## [project] RESEARCH OPEN - the shipped rules: a search pass ru
 ##  REASON=<text>  why research reopens - recorded with who and when
 	@$(MAKE) --no-print-directory _switch AXIS=research STATE=open MSG="research open"
 # THE KNOBS OF THE THREE BRANCHES ARE AXES OF THE SAME FILE (feature 461 T130, plan D19; FR-012, US7: "each of the knobs is one
-# recorded setting with its reason, changed in one place"): read from the COORDINATOR'S TREE'S docs/settings/switches.json by every tree
+# recorded setting with its reason, changed in one place"): read from the COORDINATOR'S TREE'S .settings/switches.toml by every tree
 # (rust/guard/shared/lane_facts/src/knobs.rs, the one reader), never from the environment - a variable on one make line reached one process.
 # A READ RUNS UNBUILT (495 T35, `UNBUILT` below): a pool tree on staging ahead of develop in a tool source matches no kept build, so its
 # first make tiers built l7r-gate - 87 such builds, 18,653 s, on 2026-12-18 and 19 (the tool-build lines of l7r-events/). A set judges.
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
-tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): check-tier-checks, check-tier-wait-s, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588) and slot-wait-report-only (off, on: the sampler's build-slot waits only reported, stepping no builder down, 470 T106), host-io-report-only (off, on: the sampler's host io full avg300 only reported, stepping no builder down, 470 T119), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes, what it sets and its place - a sheet of its own, the general sheet (docs/settings/sheets/) or never moved and why (529 T09) -, read from the coordinator's tree's docs/settings/switches.json by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed and filed onto staging (527 T31) - an unknown knob or value refused with the list; a set opens a trial of the value, whose figures are taken by themselves (make trials)   [SET=<knob>=<value> REASON="<why>" [FIRST="<compiled|documentation|research>": the kinds of task put first for now, by which the trial is judged; none where left out]]
+tiers:          ## [project] the knobs of the three branches (feature 461 T130, FR-012): check-tier-checks, check-tier-wait-s, land-tier-wait-s, review-tier, builders (the builder count, 461 T161; make builders-set), builder-reuse (fresh, warm: a builder kept warm across tasks, 462 T588), step-up-builders (the most builders one step up of the sampler adds, 0 for all the way, 501 T67), each with its value, reason, who and when, what it takes, what it sets and its place - a sheet of its own, the general sheet (docs/settings/sheets/) or never moved and why (529 T09) -, read from the coordinator's tree's .settings/switches.toml, which holds only those set to other than their default, by every tree of the repository; with SET= one knob is set in the coordinator's tree (refused in a pool tree or the lane's), a knob line written on the lane's log and the file committed and filed onto staging (527 T31) - an unknown knob or value refused with the list; a set opens a trial of the value, whose figures are taken by themselves (make trials)   [SET=<knob>=<value> REASON="<why>" [FIRST="<compiled|documentation|research>": the kinds of task put first for now, by which the trial is judged; none where left out]]
 ##  SET=<knob>=<value>  the knob to set - make tiers lists each with what it takes
 ##  REASON=<text>       why - recorded with who and when
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
@@ -42,7 +42,7 @@ tiers:          ## [project] the knobs of the three branches (feature 461 T130, 
 	  exit $$rc
 # PROCESS: MEASURED_MAX_BUILDERS.count_recorded
 # PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly
-builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's docs/settings/switches.json and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>" [FIRST=, as make tiers takes it]
+builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's .settings/switches.toml and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>" [FIRST=, as make tiers takes it]
 ##  N=<count>      the builders at once, a whole number, at least 1
 ##  REASON=<text>  why - recorded with who and when
 	@[ -n "$(N)" ] || { printf 'make builders-set: N=<count> is required - make builders-set N=<count> REASON="<why>" (make tiers shows the count now)\n' >&2; exit 2; }
@@ -57,7 +57,7 @@ _switch:
 
 # the switch's file as git knows it, in $f: git adds nothing past the link that docs/settings becomes once the folder is .settings/ (503 T101); in $i
 # the settings' index, whose line of the step-back says how a value of it is judged and changes at its first set (529 T11)
-STEP_BACK_FILE = if [ -L docs/settings ]; then f=.settings; else f=docs/settings; fi; i=$$f/CLAUDE.md; f=$$f/step-back.json; [ -f "$$i" ] || i=$$f
+STEP_BACK_FILE = if [ -L docs/settings ]; then f=.settings; else f=docs/settings; fi; i=$$f/CLAUDE.md; f=$$f/step-back.toml; [ -f "$$f" ] || f=$${f%.toml}.json; [ -f "$$i" ] || i=$$f
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-off:  ## [project] suspend the hourly step-back, not remove it: the hour comes due for nothing until step-back-on; the tripwire rulings stay (feature 405 T43)   REASON="..."
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" "$$i" && echo "committed $$f"

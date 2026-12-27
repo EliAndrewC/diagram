@@ -49,4 +49,4 @@ sets the other one is shown the trial: say what that setting does, whether it co
 ## Past trials
 
 `make trials SET=<setting>`. What its moves before 529 T11 showed stands in the reasons of its commits:
-`git log --format='%ad %s' --grep='<setting>' -- docs/settings/switches.json`.
+`git log --format='%ad %s' --grep='<setting>' -- .settings/switches.toml .settings/switches.json docs/settings/switches.json`.
