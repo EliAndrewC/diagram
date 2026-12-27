@@ -576,6 +576,10 @@
       "name": "S1991"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
+      "name": "S2092"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/why.md",
       "name": "scripts/gates/builder-green.sh"
     }
