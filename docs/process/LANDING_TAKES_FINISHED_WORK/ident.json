@@ -4,6 +4,16 @@
   "values": [],
   "triggers": [
     {
+      "kind": "looks",
+      "task": "S2162",
+      "rule": "active_task_holds",
+      "figures": {
+        "works": {"by_hand": "the session: `git grep -nE '^- \\[[xX]\\]' origin/develop -- 'specs/open/features/*/tasks.md' 'specs/open/standalone-tasks/tasks.md'`, the task lines a box could be nested under; 0 on 2026-12-27, above 0 is a miss"},
+        "unbroken": {"by_hand": "the session: landings on main since this one that carried an edit of a task then started and not handed in, by its edit lines in l7r-events; above 0 is a miss", "ongoing": true},
+        "used": {"by_hand": "the session: pushes to main since this one, each of which asks the hold; below 1 is a miss"}
+      }
+    },
+    {
       "kind": "event",
       "case": "the hold refuses the push of more than 2 of the last 100 handed-in tasks' lane batches (a GUESS), as the lane's batch logs show"
     }

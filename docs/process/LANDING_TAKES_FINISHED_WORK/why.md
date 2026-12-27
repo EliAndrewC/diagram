@@ -2,9 +2,9 @@ A task in the middle of its work leaves half-done commits in the tree that works
 is handed in, while every finished task of the same feature lands without waiting for the feature to close.
 
 `active_task_holds` holds a landing through the tasks being worked, not through every open box: only a task being worked leaves half-done
-commits, so a box nobody has started is just a box. A box nested under the started task's line, a research pass's, is part of that task,
-so while one is open the task is not done and holds as its own box does. This tree's own started task holds whatever the delta carries,
-since the delta is that tree's work; another tree's started task holds only where the push carries its edits, because another tree's
+commits, so a box nobody has started is just a box. A task is a file of its own, open or finished whole, so a research
+box left open in a finished task's file holds nothing. This tree's own started task holds whatever the delta carries, since the delta is
+that tree's work; another tree's started task holds only where the push carries its edits, because another tree's
 started task says nothing about a push that carries none of its edits. That reach is what the event log's edit lines show: an edit of
 another tree the log does not record holds nothing. The delta is read against `develop` at a landing too: what stands there came by a
 hand-in or a filing, so half-done work is not on it, and a started task's edits stay in its own tree. A mark whose tree no longer exists

@@ -150,6 +150,8 @@
     "docs/process/FEATURE_TASK_CAP/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/why.md",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+    "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
@@ -1866,6 +1868,10 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/why.md",
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",

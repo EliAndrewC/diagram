@@ -154,3 +154,14 @@
   (`docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/results.md`).
 - **Taken**: `active_task_holds` says which commits it reads: those past `develop`. The behavior is as it was, now chosen and tested.
 - **Reopens**: a landing found carrying a started task's half-done work, which came onto `develop` by a hand-in or a filing.
+
+## 2026-12-27: no box nested under a finished task's line is read (S2162)
+
+- **Weighed**: a further attempt after 405 T32, S1950 and S2100, not enough because other: the form of task that 405 T32 read a nested box
+  for has ended since, and the two that took such readings out missed this one. That reading, of an open box under a started task's
+  ticked line, against the task's own line alone, now that each task is a file of its own (`TASK_IS_ITS_OWN_FILE.line_not_read`) and no
+  open feature has a `tasks.md` (S1536).
+- **Rejected**: keeping the reading: the text the hold reads has a line for each open task's file and none for a finished one's, and
+  no `tasks.md` of `develop`, `staging` or `main` held an open box under a ticked task line on 2026-12-27, so nothing could reach it.
+- **Taken**: `active_task_holds` through a started task's own open line alone.
+- **Reopens**: a task's line that is ticked while its work goes on.

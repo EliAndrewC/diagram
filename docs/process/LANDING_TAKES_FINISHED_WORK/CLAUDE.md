@@ -1,10 +1,10 @@
 A push lands only a feature's finished work, and a filing puts on `staging` only what the landing would take.
 
 - `active_task_holds`: a push touching an open feature (a `specs/open/features/<feature>/` the delta touches, or the one `.tooling/feature.json` names)
-  is refused while a started task of it (`make task-start`), or a box nested under it, is open: this tree's own whatever the delta
-  carries, another tree's only where the commits past `develop` carry its edits. A task nobody started, a mark of a tree gone, the
-  GM-review box and a feature its status line closes hold nothing. The standalone tasks are held as one feature's are. An error refuses
-  the push; the CI merge reads it as holding nothing. Asked at the push, by `make land` and by the CI merge. No escape: hand the task in
+  is refused while a started task of it (`make task-start`) is open: this tree's own whatever the delta carries, another tree's only
+  where the commits past `develop` carry its edits. A task nobody started, a mark of a tree gone, the GM-review box and a feature its
+  status line closes hold nothing. The standalone tasks are held as one feature's are. An error refuses the push; the CI merge reads it
+  as holding nothing. Asked at the push, by `make land` and by the CI merge. No escape: hand the task in
   (`make builder-done F=<n> T=<id> MSG=`), or move the unrelated change to another tree.
 - `spec_claim_passes`: a push whose delta stays inside the held feature's own `specs/` directory passes. With two features held, or any
   other path in the delta, it is refused.

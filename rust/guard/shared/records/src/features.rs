@@ -102,8 +102,6 @@ static AFFECTS_LINE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^\*\*Affects\*\*:?\s*(.+)$|^\*\*Affects:\*\*\s*(.+)$"));
 static TITLE: LazyLock<Regex> =
     LazyLock::new(|| re(r"(?m)^#\s+(?:Feature(?: Specification)?\s*(?:\d+)?\s*[:-]\s*)?(.+)$"));
-static TASK_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^(\s*)- \[([ xX])\] (\S+)"));
-static OPEN_LINE: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*- \[ \] (.*)$"));
 
 // One feature directory's state, tags and stage.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
@@ -850,33 +848,11 @@ pub fn holding_for(d: &Path, ticks: &str, landed: &str) -> Result<Vec<String>, S
     Ok(out)
 }
 
-// The open line of `task` in a tasks.md: its own box's title where open, else the first open box nested under its line, since a
-// task is not done while a box under it is open; none where neither is open.
+// The title of `task`'s open line in `text`, the open tasks as lines; none where it has no open line there.
 fn open_line(text: &str, task: &str) -> Option<String> {
-    let lines = splitlines(text);
-    for (i, line) in lines.iter().enumerate() {
-        let Some(m) = TASK_LINE.captures(line).ok().flatten() else {
-            continue;
-        };
-        if &m[3] != task {
-            continue;
-        }
-        if &m[2] == " " {
-            return Some(strip(line.split_once("] ").map_or("", |(_, t)| t)).to_owned());
-        }
-        let indent = &m[1];
-        for below in &lines[i + 1..] {
-            let under = below.starts_with(&format!("{indent} "))
-                || below.starts_with(&format!("{indent}\t"));
-            if !under || strip(below).is_empty() {
-                break;
-            }
-            if let Some(n) = OPEN_LINE.captures(below).ok().flatten() {
-                return Some(format!("{} (open under {task})", strip(&n[1])));
-            }
-        }
-    }
-    None
+    text.lines()
+        .find(|l| tasks::open_box(l) == Some(task))
+        .map(|l| strip(l.split_once("] ").map_or("", |(_, t)| t)).to_owned())
 }
 
 // The feature directories of `specs`, open and closed, in number order ([`lookup`]); none where `specs` is not a directory.

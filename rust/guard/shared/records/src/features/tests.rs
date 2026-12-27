@@ -503,8 +503,14 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
         &d,
         "- [ ] T7701 the open one\n- [ ] T7707 the other tree's\n",
     );
-    // ticked tasks that are lines, whose boxes under them a tick left open: a task's own file is open or finished whole
-    put(&d, "tasks.md", "- [x] T7702 ticked\n  some text\n  - [ ] a pass under it\n- [x] T7703 ticked\n\n  - [ ] after a blank\n- [x] T7704 last\n  - [x] done under it\n");
+    // finished tasks, one with a research box of its own file left open: a task is open or finished whole
+    l7r_os::testkit::tasks::add(
+        &d,
+        "- [x] T7702 finished\n- [x] T7703 finished\n- [x] T7704 finished\n",
+    );
+    let closed = l7r_os::testkit::tasks::path(&d, "T7702", false);
+    let text = std::fs::read_to_string(&closed).unwrap();
+    std::fs::write(&closed, format!("{text}\n      - [ ] research pass\n")).unwrap();
     git(&at, &["add", "-A"]);
     commit_all(&at, "base");
     git(&at, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
@@ -540,20 +546,14 @@ fn this_trees_started_task_holds_and_another_trees_only_by_the_edits_the_push_ca
     assert_eq!(holding_with(&d, "").unwrap().len(), 1);
     l7r_text::env::unset("L7R_LAND_READY");
     l7r_text::env::unset("SPECIFY_FEATURE");
-    // a ticked task with an open box under it is still in progress; one with none, or no box, holds nothing
-    for (task, want) in [("T7702", 1), ("T7703", 0), ("T7704", 0), ("T7799", 0)] {
+    // a finished task holds nothing, an open box in its file or none, nor does one with no file
+    for task in ["T7702", "T7703", "T7799"] {
         marks::remove(&at.join(".git"), "007-x", &["T7701".to_owned()]);
         mark(&at, &at, "007-x", task, "2026-11-25T11:00:00Z");
         edited(&at, &at, "007-x", task, "a.rs");
-        assert_eq!(holding(&d).unwrap().len(), want, "{task}");
+        assert!(holding(&d).unwrap().is_empty(), "{task}");
         marks::remove(&at.join(".git"), "007-x", &[task.to_owned()]);
     }
-    mark(&at, &at, "007-x", "T7702", "2026-11-25T11:00:00Z");
-    assert_eq!(
-        holding(&d).unwrap(),
-        ["a pass under it (open under T7702)  <- the active task (make task-start), open: hand it in with make builder-done F=7 T=T7702"]
-    );
-    marks::remove(&at.join(".git"), "007", &["T7702".to_owned()]);
     // ANOTHER WORKTREE'S started task: its start moves no mark of this tree, and it holds this push only by its own files, its edit
     // lines naming its own tree's paths
     let other = at.join("other");
