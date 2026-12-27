@@ -146,6 +146,14 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "docs/settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",
+      "name": "docs/process/question-lists/aim.md"
     }
   ],
   "rules": [
