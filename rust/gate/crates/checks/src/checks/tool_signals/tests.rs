@@ -41,6 +41,7 @@ fn ask(root: &Path) -> super::Outcome {
     cli(&[], root)
 }
 
+// Asserts CHECK_PROVEN_TO_FIRE.accepts_something.
 #[test]
 fn a_clean_repository_passes_and_a_silent_tool_is_named_with_its_fix() {
     let r = clean();
@@ -64,6 +65,7 @@ fn a_clean_repository_passes_and_a_silent_tool_is_named_with_its_fix() {
     assert_eq!(ask(&r).code, 0);
 }
 
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn a_call_the_registry_lacks_and_an_entry_nothing_records_are_refused() {
     let r = clean();
@@ -82,6 +84,21 @@ fn a_call_the_registry_lacks_and_an_entry_nothing_records_are_refused() {
         "// usage_log\nconst USAGE_LOG_TOOL: &str = \"compiled\";\n",
     );
     assert!(ask(&r).stderr.contains("records `compiled`"));
+    // the constant alone is a record: a file that never says `usage_log` is read too (S2186)
+    let r = clean();
+    put(
+        &r,
+        "rust/gate/src/x.rs",
+        "const USAGE_LOG_TOOL: &str = \"bare\";\n",
+    );
+    assert!(ask(&r).stderr.contains("records `bare`"));
+    // so is one in any directory of `rust/`, the compiler's output left out
+    let r = clean();
+    let names = "const USAGE_LOG_TOOL: &str = \"anywhere\";\n";
+    put(&r, "rust/target/debug/x.rs", names);
+    assert_eq!(ask(&r).code, 0);
+    put(&r, "rust/new/src/x.rs", names);
+    assert!(ask(&r).stderr.contains("records `anywhere`"));
     let r = clean();
     put(
         &r,
@@ -96,6 +113,24 @@ fn a_call_the_registry_lacks_and_an_entry_nothing_records_are_refused() {
     assert_eq!(cli(&arg, Path::new("/nonexistent")).code, 0);
 }
 
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+#[test]
+fn a_clean_run_says_how_much_it_judged_and_a_run_that_judged_nothing_is_refused() {
+    let r = clean();
+    let said = ask(&r).stdout;
+    assert!(said.contains("3 tool file(s)") && said.contains("the 1 name(s) recorded"));
+    // no gate script, no hook wired, no script an entry target names, and an empty registry: nothing is wrong, and nothing was read
+    let r = scratch("signals-none");
+    put(&r, ".claude/settings.json", "{}\n");
+    put(&r, "Makefile", "done:\n\t@true\n");
+    let got = ask(&r);
+    assert_eq!(got.code, 1);
+    assert!(got
+        .stderr
+        .contains("judged 0 tool file(s) and 0 recorded name(s)"));
+}
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn an_inventory_it_cannot_read_fails_the_check_as_the_python_import_failed_it() {
     // each of these files is one the inventory is read from
@@ -115,6 +150,7 @@ fn an_inventory_it_cannot_read_fails_the_check_as_the_python_import_failed_it() 
     }
 }
 
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
 #[test]
 fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
     // a check records by `l7r-gate log usage`, in whatever language calls it
@@ -148,6 +184,7 @@ fn a_run_recorded_through_the_gates_command_counts_and_names_its_tool() {
     assert_eq!(ask(&r).code, 0);
 }
 
+// Asserts CHECK_PROVEN_TO_FIRE.accepts_something.
 #[test]
 fn another_programs_tool_flag_is_no_usage_log_call() {
     // the Makefile's `callgrind:` help names `valgrind --tool=callgrind`, which records nothing; a bare `--tool` counts only on a line
@@ -162,4 +199,11 @@ fn another_programs_tool_flag_is_no_usage_log_call() {
     );
     let got = ask(&r);
     assert_eq!(got.code, 0, "{}", got.stderr);
+    // nor is a `"--tool"` pair in a file that never names the usage log
+    put(
+        &r,
+        "rust/gate/src/v.rs",
+        "run([\"valgrind\", \"--tool\", \"massif\"]);\n",
+    );
+    assert_eq!(ask(&r).code, 0);
 }

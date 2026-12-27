@@ -1,3 +1,14 @@
+## A check that passed over the files it was meant to read (2026-12-27, S2186)
+
+- **Weighed**: a further attempt after 162, 491 T30, 503 T66 and S1260, not enough because a plain bug: `check tool-signals` read a file
+  only where it held one of two words, and a Rust check may hold the constant `USAGE_LOG_TOOL` and neither. Its test wrote the word beside
+  the constant, so it passed. Two registered checks read as recording nothing, and five that no registry named went unseen. A third word
+  in the list, or no list.
+- **Taken**: `subjects_counted`, its words unchanged. No list says which files are worth reading, by word or by directory; a clean run says
+  how many tool files and names it judged, and one that judged none is refused.
+- **Rejected**: a rule of its own for the seventh way 503 T66's entry waits for: "What it says it reads is what it reads" already says it.
+- **Reopens**: a tool that records its runs by a call the check does not know.
+
 ## A session's feature read by a guard's suite (2026-12-27, S2160)
 
 - **Weighed**: a further attempt after 503 T66, not enough because the rule was too loose: it left each test to clear what silences its

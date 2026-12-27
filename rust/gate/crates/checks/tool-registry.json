@@ -65,6 +65,26 @@
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/run_plausible.rs (`l7r-gate check run-plausible`) - a refusing check; each run recorded passed or refused"
     },
+    "check-builder-steps": {
+      "kind": "check",
+      "what": "rust/gate/crates/checks/src/checks/builder_steps.rs (`l7r-gate check builder-steps`, make builder-steps, asked where staging is promoted to develop) - a refusing check of the steps every builder pays for; each run recorded passed or refused"
+    },
+    "check-comment-form": {
+      "kind": "check",
+      "what": "rust/gate/crates/checks/src/checks/comment_form.rs (`l7r-gate check comment-form`, make builder-checks and make comment-form-fix) - a refusing check: a `///` or `//!` the delta adds; --fix rewrites it to `//`; each run recorded passed or refused"
+    },
+    "check-pipe-race": {
+      "kind": "check",
+      "what": "rust/gate/crates/checks/src/checks/pipe_race.rs (`l7r-gate check pipe-race`, a step of make hooks-test) - a refusing check: a shell file under tests/ or scripts/ that pipes into an early-exit grep; each run recorded passed or refused"
+    },
+    "check-decision-quiz": {
+      "kind": "check",
+      "what": "rust/gate/crates/process_checks/src/checks/decision_quiz.rs (`l7r-gate check decision-quiz`, make decision-quiz) - takes a process decision's quiz as far as it goes before an agent's work is wanted; each run recorded passed or refused"
+    },
+    "check-process-self-assessment": {
+      "kind": "check",
+      "what": "rust/gate/crates/process_checks/src/checks/process_self_assessment.rs (`l7r-gate check process-self-assessment`, make self-assessment-check) - a refusing check of a self-assessment checklist's form and a filled copy's completeness; each run recorded passed or refused"
+    },
     "check-spec-paths": {
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/spec_paths.rs - a refusing check; each run recorded passed or refused"

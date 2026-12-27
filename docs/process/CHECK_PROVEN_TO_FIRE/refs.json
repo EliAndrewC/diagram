@@ -42,6 +42,10 @@
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/tool_signals.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
       "file": "rust/gate/crates/core/src/record/args.rs",
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     }
@@ -69,6 +73,8 @@
     "rust/gate/crates/checks/src/checks/question_size.rs",
     "rust/gate/crates/checks/src/checks/question_size/tests.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+    "rust/gate/crates/checks/src/checks/tool_signals.rs",
+    "rust/gate/crates/checks/src/checks/tool_signals/tests.rs",
     "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
     "rust/gate/crates/core/src/record/args.rs",
     "rust/gate/crates/core/src/record/args/tests.rs",
@@ -115,6 +121,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "S2160"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "S2186"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -166,7 +176,15 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/tool_signals.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/tree_scans/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "rust/gate/crates/checks/tool-registry.json"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
@@ -191,6 +209,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "S2160"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "S2186"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
@@ -264,6 +286,18 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tool_signals.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tool_signals/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.accepts_something"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/tool_signals/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {

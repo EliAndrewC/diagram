@@ -19,15 +19,22 @@ fn compiled(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-static CALLS: LazyLock<[Regex; 5]> = LazyLock::new(|| {
+// A call that names the usage log itself, so it counts in whatever file it stands: no list of words says which files are worth reading,
+// since a file that list passes over reads as one that records nothing.
+static CALLS: LazyLock<[Regex; 3]> = LazyLock::new(|| {
     [
-        compiled(r#"\bexited\(\s*"([\w-]+)""#),
         compiled(r#"usage_log\.record\([^\n]*?,\s*"([\w-]+)""#),
         // a bare `--tool <name>` counts only on a usage-log line: the Makefile's callgrind help names valgrind's own flag, which records
         // nothing
         compiled(r#"(?:log usage|usage_log)[^\n]*?--tool[ =]"?([\w-]+)"#),
-        compiled(r#""--tool",\s*"([\w-]+)""#),
         compiled(r#"USAGE_LOG_TOOL: &str = "([\w-]+)""#),
+    ]
+});
+// A call that another program's could be mistaken for: it counts only in a file that names the usage log.
+static CALLS_BESIDE_THE_LOG: LazyLock<[Regex; 2]> = LazyLock::new(|| {
+    [
+        compiled(r#"\bexited\(\s*"([\w-]+)""#),
+        compiled(r#""--tool",\s*"([\w-]+)""#),
     ]
 });
 
@@ -47,23 +54,26 @@ fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
 }
 
 // The hooks and checks that leave no record, each with its fix. They are listed by the inventory that `make tool-yield` reads too
-// (`l7r_gate_core::measure::tool_inventory`), so a settings file, Makefile or gate script it cannot read fails this check.
-fn unrecorded(root: &Path) -> Result<Vec<String>, String> {
+// (`l7r_gate_core::measure::tool_inventory`), so a settings file, Makefile or gate script it cannot read fails this check. With them, how
+// many files were judged.
+fn unrecorded(root: &Path) -> Result<(Vec<String>, usize), String> {
     let mut paths = check_paths(root)?;
     paths.extend(
         hook_guards(root)?
             .iter()
             .map(|n| root.join(format!("scripts/hooks/{n}-hooks.sh"))),
     );
-    Ok(paths
+    paths.retain(|p| p.is_file());
+    let silent = paths
         .iter()
-        .filter(|p| p.is_file() && !RECORDS.iter().any(|m| read(p).contains(m)))
+        .filter(|p| !RECORDS.iter().any(|m| read(p).contains(m)))
         .map(|p| {
             let rel = p.strip_prefix(root).unwrap_or(p).display();
             let stem = p.file_stem().unwrap_or_default().to_string_lossy();
             format!("{rel}: records none of its runs. Record its exit with `l7r-gate.sh log usage --tool {stem} --kind check --outcome <passed|refused>` (a check), call `guard_log` (a hook), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in rust/gate/crates/checks/tool-registry.json")
         })
-        .collect())
+        .collect();
+    Ok((silent, paths.len()))
 }
 
 // Every tool name a usage-log call names, with the first file that names it.
@@ -74,35 +84,33 @@ fn called(root: &Path) -> BTreeMap<String, String> {
         p.extension().is_some_and(|x| x == "py" || x == "sh")
             && !p.components().any(|c| c.as_os_str() == "__pycache__")
     });
-    for dir in [
-        "rust/guard/run_state",
-        "rust/guard/command_rules",
-        "rust/guard/upkeep",
-        "rust/guard/session",
-        "rust/guard/builders",
-        "rust/guard/questions",
-        "rust/guard/tree_rules",
-        "rust/guard/shared",
-        "rust/gate",
-    ] {
-        let mut rust = Vec::new();
-        walk(&root.join(dir), &mut rust);
-        // a test module records nothing, though its fixtures and the logs it quotes name tools by the same `--tool` words; it is a
-        // `tests.rs` or a file of a `tests/` directory
-        files.extend(rust.into_iter().filter(|p| {
-            let rel = p.strip_prefix(root).unwrap_or(p).to_string_lossy();
-            rel.ends_with(".rs") && !rel.ends_with("tests.rs") && !rel.contains("/tests/")
-        }));
+    // all of `rust/` but the compiler's output: a list of its directories would pass over the next one added
+    let mut rust = Vec::new();
+    for entry in std::fs::read_dir(root.join("rust"))
+        .into_iter()
+        .flatten()
+        .flatten()
+        .filter(|e| e.file_name() != "target")
+    {
+        walk(&entry.path(), &mut rust);
     }
+    // a test module records nothing, though its fixtures and the logs it quotes name tools by the same `--tool` words; it is a `tests.rs`
+    // or a file of a `tests/` directory
+    files.extend(rust.into_iter().filter(|p| {
+        let rel = p.strip_prefix(root).unwrap_or(p).to_string_lossy();
+        rel.ends_with(".rs") && !rel.ends_with("tests.rs") && !rel.contains("/tests/")
+    }));
     files.extend(l7r_text::makefile::files(root).iter().map(|p| root.join(p)));
     files.sort();
     let mut out = BTreeMap::new();
     for path in &files {
         let text = read(path);
-        if !RECORDS[1..3].iter().any(|m| text.contains(m)) {
-            continue;
-        }
-        for name in CALLS.iter().flat_map(|c| {
+        let beside: &[Regex] = if RECORDS[1..3].iter().any(|m| text.contains(m)) {
+            &*CALLS_BESIDE_THE_LOG
+        } else {
+            &[]
+        };
+        for name in CALLS.iter().chain(beside).flat_map(|c| {
             c.captures_iter(&text)
                 .map_while(Result::ok)
                 .map(|m| m[1].to_owned())
@@ -119,7 +127,8 @@ fn called(root: &Path) -> BTreeMap<String, String> {
     out
 }
 
-fn mismatched(root: &Path) -> Result<Vec<String>, String> {
+// The names recorded and the names registered that are not the same, and how many recorded names were read.
+fn mismatched(root: &Path) -> Result<(Vec<String>, usize), String> {
     let registry = registry(root)?;
     let calls = called(root);
     let lacks = calls.iter().filter(|(name, _)| !registry.contains_key(*name)).map(|(name, at)| format!("{at}: records `{name}`, which rust/gate/crates/checks/tool-registry.json lacks - add it with its kind and what it does"));
@@ -129,7 +138,24 @@ fn mismatched(root: &Path) -> Result<Vec<String>, String> {
         .collect();
     names.sort();
     let extra = names.into_iter().map(|n| format!("rust/gate/crates/checks/tool-registry.json: `{n}` is registered but no code records it - remove the entry, or record its runs"));
-    Ok(lacks.chain(extra).collect())
+    Ok((lacks.chain(extra).collect(), calls.len()))
+}
+
+// What is wrong under `root`, or where nothing is, how much was judged. A run that judged no file or read no recorded name is a finding: it
+// has shown nothing.
+// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted
+fn judged(root: &Path) -> Result<Result<String, Vec<String>>, String> {
+    let (mut found, tools) = unrecorded(root)?;
+    let (unlike, names) = mismatched(root)?;
+    found.extend(unlike);
+    if tools == 0 || names == 0 {
+        found.push(format!("judged {tools} tool file(s) and {names} recorded name(s) under {}: a check of nothing shows nothing. Is that the repository's root?", root.display()));
+    }
+    Ok(if found.is_empty() {
+        Ok(format!("check-tool-signals: {tools} tool file(s) each record their runs, and the {names} name(s) recorded are the registry's\n"))
+    } else {
+        Err(found)
+    })
 }
 
 // `l7r-gate check tool-signals [--root <repo>]`.
@@ -138,22 +164,16 @@ pub(super) fn cli(args: &[String], here: &Path) -> Outcome {
         .windows(2)
         .find(|w| w[0] == "--root")
         .map_or(here, |w| Path::new(&w[1]));
-    let findings: Vec<String> = match unrecorded(root).and_then(|mut found| {
-        found.extend(mismatched(root)?);
-        Ok(found)
-    }) {
-        Ok(found) => found,
-        Err(why) => return Outcome::refuse(format!("check-tool-signals: {why}\n")),
-    };
-    if findings.is_empty() {
-        return Outcome::out(String::new());
+    match judged(root) {
+        Err(why) => Outcome::refuse(format!("check-tool-signals: {why}\n")),
+        Ok(Ok(said)) => Outcome::out(said),
+        Ok(Err(found)) => Outcome::refuse(
+            found
+                .iter()
+                .flat_map(|f| ["check-tool-signals: ", f.as_str(), "\n"])
+                .collect(),
+        ),
     }
-    Outcome::refuse(
-        findings
-            .iter()
-            .flat_map(|f| ["check-tool-signals: ", f.as_str(), "\n"])
-            .collect(),
-    )
 }
 
 #[cfg(test)]
