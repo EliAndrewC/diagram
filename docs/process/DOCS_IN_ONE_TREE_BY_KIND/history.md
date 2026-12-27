@@ -107,3 +107,13 @@
 - **Rejected**: `.tooling/logs/` for them: they are no log, and whoever changes the check edits its list with it.
 - **Rejected**: the settings folder: none of them is a setting, so a reader looking for one passes over them all.
 - **Reopens**: a list that two tools of different crates read.
+
+## The settings are no kind of document (2026-12-27, S2195; 503 FR-024 and FR-027, 503 request.md, 10:54)
+
+- **Weighed**: a further attempt after 484 FR-006, 484 T10, 484 T12, 503 T67, 503 T69, 503 T71 and S2187, not enough because the first made the
+  settings a kind of document, the next four never asked about their folder, and the last two left the trials' log in it, which develop's build would have gone on writing at the old place.
+- **Taken**: `one_tree_nested_by_kind` loses the kind `settings/`, and the link `docs/settings` is gone: the folder is `.settings/`. The trials'
+  log is in `.tooling/logs/`, as `record_placed_by_who_cites_it` places a log.
+- **Rejected**: the hand-in's refusal of a log at its old path widened to this one: the runner's look alone writes it, in the coordinator's
+  tree, and git's merge carries a row written there before the move to the new path.
+- **Reopens**: a second writer of the trials' log.

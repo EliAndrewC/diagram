@@ -26,7 +26,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   over the hours before, and shows whoever sets it each trial running on another setting, with the command that says whether the change
   spoils it (`make trials SET= CHANGE= IS=<spoils|goes-on> WHY=`); unanswered, the sheet's own answer stands. `FIRST="<kinds>"` on the
   set says which kinds of task are put first. The lane's runner takes the look once the sheet's hours have passed; its line, with every
-  other change of those hours, goes to `.settings/sheets/trials.jsonl`. The session is told once, and only of a figure that judges
+  other change of those hours, goes to `.tooling/logs/setting-trials.jsonl`. The session is told once, and only of a figure that judges
   called WORSE or of a squeeze nobody asked for. A spoiled trial is not judged. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
 - `read_from_the_record`: every reader takes the value from the one record, `.settings/switches.toml` of the coordinator's tree, as

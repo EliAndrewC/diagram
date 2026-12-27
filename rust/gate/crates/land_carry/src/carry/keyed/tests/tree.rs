@@ -28,7 +28,6 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
         ".settings/",
         "a person's decisions: two that differ must stop",
     ),
-    ("docs/settings", "a link to .settings/"),
     ("research/questions/", "a page a person writes, a file each"),
     (
         "research/sources/",

@@ -1,7 +1,7 @@
 The project's documentation is one tree, docs/, divided by kind, and a record is placed by what cites it
 
 - `one_tree_nested_by_kind`: how the project is worked on, and the records of it, stand in `docs/`, in a folder a kind:
-  `instructions/`, `process/`, `settings/`, `generated/`. How to do the work on one subject - the maps, the engine, the research record -
+  `instructions/`, `process/`, `generated/`. How to do the work on one subject - the maps, the engine, the research record -
   stands with that subject (`map-data/`, `rust/`, `research/`) or in its process decisions, never in a folder of guidance here. A new kind is a folder inside `docs/`, never a second documentation directory
   beside it, unless a compelling reason is put to the GM. All process documents are under `process/` alone.
 - `record_placed_by_who_cites_it`: a record that something reviewed cites (a decision, a rule, a code comment, a feature's spec or plan, an

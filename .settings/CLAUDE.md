@@ -21,7 +21,8 @@ never taking the setting as unset.
   much of it a change needs, the limit and its reason, read as the tree has them, with no Rust to change.
   Its place - never moved: a limit says what the work should take, so it changes with that reason, in a task that argues it, and never
   because today's figures stand above it.
-- `sheets/` - the figures a setting's value is judged by, a page a setting; its `CLAUDE.md` holds their form. `sheets/trials.jsonl` holds what each trial showed, written by the tool alone (`make trials`).
+- `sheets/` - the figures a setting's value is judged by, a page a setting; its `CLAUDE.md` holds their form. What each trial showed is in
+  `.tooling/logs/setting-trials.jsonl`, written by the tool alone (`make trials`).
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->
@@ -33,5 +34,5 @@ never taking the setting as unset.
 Lists that stood here are beside the tools that read them, under `rust/gate/crates/` but for the last: in `checks/`, `builder-steps.json`
 (`make builder-steps`), `ledger-readers.jsonl`, `md-rolling.jsonl`, `md-size-baseline.jsonl` and `tool-registry.json`; in `process_checks/`,
 `process-citation-baseline.jsonl` and `tested-behaviors-baseline.jsonl`; `claims/claims-deferred.json`, `cohort/room-table.json`,
-`tree/ratchets.json`, `trials/work-budget.json` and `rust/phases/known-seeds.txt`. `docs/settings` is a link to this folder, which S2195 takes
-out, moving `sheets/trials.jsonl` too: write `.settings/`.
+`tree/ratchets.json`, `trials/work-budget.json` and `rust/phases/known-seeds.txt`. The folder was `docs/settings/`
+before: write `.settings/`.

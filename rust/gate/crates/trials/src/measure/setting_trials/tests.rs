@@ -431,9 +431,9 @@ fn a_look_cut_short_is_taken_again_and_none_is_taken_twice() {
     let w = World::new("trial-cut");
     w.squeezed();
     w.set("builders", "8", SET, "");
-    // cut short between the line beside the sheets and the log's
+    // cut short between the line kept in the repository and the lane's log
     w.put(
-        ".settings/sheets/trials.jsonl",
+        l7r_text::logs_dir::SETTING_TRIALS,
         &format!(
             "{}\n",
             json!({"trial": "builders@2026-12-20T12:00:00Z", "setting": "builders"})

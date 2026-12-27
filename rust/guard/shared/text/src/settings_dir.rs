@@ -1,9 +1,8 @@
-// The settings folder's two names: `.settings/`, where it stands, and `docs/settings/`, where it stood until it moved whole behind a link
-// left at the old path (F503 FR-027); and the lists that stood in it and went beside the tools that read them ([`HOMES`], F503 FR-024).
+// The settings folder's two names: `.settings/`, where it stands, and `docs/settings/`, where it stood until F503 FR-027
+// (a link stood there until S2195); and the lists that stood in it and went beside the tools that read them ([`HOMES`], F503 FR-024).
 // The code names a settings file by its new path and a list by its home. An older tree, a commit made before the move and a command a
 // session typed name them by the old ones, and git follows no link: so what opens such a file in a tree, asks git for it, or compares a
-// path's text, asks here. The link goes once develop's shared build names no file by the old path, and this file once no tree stands on
-// a base from before the moves (S2187 names the task).
+// path's text, asks here. This file goes once no pool tree stands on a base from before the moves (a7050d3c89, 503 T71).
 
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
@@ -16,44 +15,33 @@ pub const LEDGER_READERS: &str = "rust/gate/crates/checks/ledger-readers.jsonl";
 pub const RATCHETS: &str = "rust/gate/crates/tree/ratchets.json";
 pub const WORK_BUDGET: &str = "rust/gate/crates/trials/work-budget.json";
 
-// Each list that is no setting: its file in the settings folder, the home it goes to, and whether it stands there today. One that does
-// not yet is read at either place by this build, and moves once develop's shared build does the same, which `make` runs in every tree:
-// the trials' log, which that build would go on writing at the old place, its rows then filed by nobody.
+// Each list that is no setting: its file in the settings folder and the home it went to.
 // PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it
-const HOMES: [(&str, &str, bool); 10] = [
-    (
-        "sheets/trials.jsonl",
-        crate::logs_dir::SETTING_TRIALS,
-        false,
-    ),
-    ("claims-deferred.json", CLAIMS_DEFERRED, true),
-    ("ledger-readers.jsonl", LEDGER_READERS, true),
-    ("ratchets.json", RATCHETS, true),
-    ("work-budget.json", WORK_BUDGET, true),
+const HOMES: [(&str, &str); 10] = [
+    ("sheets/trials.jsonl", crate::logs_dir::SETTING_TRIALS),
+    ("claims-deferred.json", CLAIMS_DEFERRED),
+    ("ledger-readers.jsonl", LEDGER_READERS),
+    ("ratchets.json", RATCHETS),
+    ("work-budget.json", WORK_BUDGET),
     (
         "builder-steps.json",
         "rust/gate/crates/checks/builder-steps.json",
-        true,
     ),
     (
         "md-rolling.jsonl",
         "rust/gate/crates/checks/md-rolling.jsonl",
-        true,
     ),
     (
         "md-size-baseline.jsonl",
         "rust/gate/crates/checks/md-size-baseline.jsonl",
-        true,
     ),
     (
         "process-citation-baseline.jsonl",
         "rust/gate/crates/process_checks/process-citation-baseline.jsonl",
-        true,
     ),
     (
         "tested-behaviors-baseline.jsonl",
         "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
-        true,
     ),
 ];
 
@@ -76,13 +64,13 @@ pub fn names(path: &str) -> Vec<String> {
     let file = rest.and_then(|r| r.strip_prefix('/'));
     let list = HOMES
         .iter()
-        .find(|(name, home, _)| path == *home || file == Some(*name));
+        .find(|(name, home)| path == *home || file == Some(*name));
     match (list, rest) {
-        (Some((name, home, there)), _) => {
-            let mut all = vec![format!("{NEW}/{name}"), format!("{OLD}/{name}")];
-            all.insert(if *there { 0 } else { 2 }, (*home).to_owned());
-            all
-        }
+        (Some((name, home)), _) => vec![
+            (*home).to_owned(),
+            format!("{NEW}/{name}"),
+            format!("{OLD}/{name}"),
+        ],
         (None, Some(rest)) => vec![format!("{NEW}{rest}"), format!("{OLD}{rest}")],
         (None, None) => vec![path.to_owned()],
     }
@@ -142,6 +130,7 @@ mod tests {
     use super::*;
 
     // A folder whose name only begins like the settings' is another folder, and a path that is no setting's is left as it is.
+    // Asserts DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind.
     #[test]
     fn a_settings_path_is_known_by_both_names_and_no_other_path_is() {
         for (old, new) in [
@@ -174,25 +163,25 @@ mod tests {
         }
     }
 
-    // A list is one file under its three names, moved or still to move, and is found wherever a tree holds it.
+    // A list is one file under its three names, and is found wherever a tree holds it.
+    // Asserts DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it.
     #[test]
     fn a_list_is_known_by_its_home_and_by_both_old_names() {
-        for (name, home, there) in HOMES {
+        for (name, home) in HOMES {
             let (old, new) = (format!("{OLD}/{name}"), format!("{NEW}/{name}"));
-            let first = if there { home } else { &new };
             let dir = l7r_os::tempdir::TempDir::new("settings-list");
             let root = dir.path();
-            assert_eq!(at(root, &new), root.join(first));
-            assert_eq!(tracked(root, &new), first);
+            assert_eq!(at(root, &new), root.join(home));
+            assert_eq!(tracked(root, &new), home);
             for path in [old.as_str(), &new, home] {
-                assert_eq!(named(path), first);
+                assert_eq!(named(path), home);
                 assert_eq!(others(path).len(), 2, "{path}");
                 assert!(is_file(&format!("/t/{path}"), name), "{path}");
                 let file = root.join(path);
                 std::fs::create_dir_all(file.parent().unwrap()).unwrap();
                 std::fs::write(&file, "x").unwrap();
-                assert_eq!(at(root, first), file);
-                assert_eq!(tracked(root, first), path);
+                assert_eq!(at(root, home), file);
+                assert_eq!(tracked(root, home), path);
                 std::fs::remove_file(&file).unwrap();
             }
             assert!(!is_file(&format!("/t/x{home}"), name) && !holds(home));
@@ -200,6 +189,7 @@ mod tests {
     }
 
     // Before the move the old name is git's, after it the new one; no path but a setting's changes.
+    // Asserts DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind.
     #[test]
     fn a_tree_s_git_name_follows_the_link() {
         let dir = l7r_os::tempdir::TempDir::new("settings-dir");
@@ -215,6 +205,7 @@ mod tests {
     }
 
     // The name given is asked first, the others only where it finds nothing; a path that is no setting's is asked once.
+    // Asserts DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind.
     #[test]
     fn a_commit_is_asked_by_every_name() {
         let asked = |path: &str, has: &str| {

@@ -196,11 +196,11 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": ".settings/sheets/trials.jsonl"
+      "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": ".settings/switches.toml"
+      "name": ".tooling/logs/setting-trials.jsonl"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",

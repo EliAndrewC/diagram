@@ -72,6 +72,23 @@
       }
     },
     {
+      "kind": "looks",
+      "task": "S2195",
+      "rule": "record_placed_by_who_cites_it",
+      "figures": {
+        "works": {
+          "by_hand": "the session: git ls-tree -r --name-only origin/develop .settings | grep -vcE '(CLAUDE|sheets/[a-z-]+)\\.md$|\\.toml$|status-line\\.jinja$|/knobs\\.json$|/pace\\.json$', 1 on 2026-12-27 before it landed, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: git ls-tree -r --name-only origin/develop docs/settings .settings/sheets/trials.jsonl | wc -l, 2 on 2026-12-27 before it landed, above 0 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: git log origin/develop --since='7 days ago' --format=%h -- .tooling/logs/setting-trials.jsonl | wc -l, 3 on 2026-12-27 at the old path, below 1 is a miss"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a kind of document that fits no folder of docs/, or a reason put forward for a documentation directory beside it"
     }

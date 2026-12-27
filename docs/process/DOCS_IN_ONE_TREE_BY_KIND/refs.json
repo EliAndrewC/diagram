@@ -78,6 +78,10 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "map-data/buildings"
     },
     {
@@ -99,6 +103,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "S2187"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "S2195"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -162,6 +170,10 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": ".tooling/logs/setting-trials.jsonl"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": ".tooling/templates"
     },
     {
@@ -183,6 +195,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/settings"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
@@ -329,6 +345,10 @@
     {
       "file": "rust/guard/shared/text/src/measurements.rs",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
+    },
+    {
+      "file": "rust/guard/shared/text/src/settings_dir.rs",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind"
     },
     {
       "file": "rust/guard/shared/text/src/settings_dir.rs",

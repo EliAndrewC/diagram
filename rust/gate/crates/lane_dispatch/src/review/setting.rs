@@ -11,7 +11,7 @@
 //
 // A set that turned a setting's place to `general` (`measure trials began`) left that in the list of settings: the change goes with the record,
 // and any other edit of the list stays out. Files named on the command line are committed in the record's place: the look at a trial names
-// the trials' log by the name it has beside the sheets, committed by the one it has in the tree. Nothing is said where a file holds nothing new.
+// the trials' log, committed by the name it has in the tree. Nothing is said where a file holds nothing new.
 
 use std::fmt::Write as _;
 use std::path::Path;

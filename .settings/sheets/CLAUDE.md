@@ -23,7 +23,7 @@ Under the table, in this order, each a heading of its own:
    MATTERS=<it>` reads the scatter of the week before. After it, the word of `make how-sure MATTERS= BEFORE= AFTER= COUNTS="<old> <new>"`.
 2. **Other settings that do affect a trial of it**: each with the reason, as `` - `<setting>`: <reason> ``. A change of one named here spoils a
    running trial, and of any other does not, where nobody answers.
-3. **Past trials**: `make trials SET=<setting>` lists them, from `trials.jsonl` here. Those from before the tool (529 T11) stand on the sheet,
+3. **Past trials**: `make trials SET=<setting>` lists them, from `.tooling/logs/setting-trials.jsonl`. Those from before the tool (529 T11) stand on the sheet,
    a line each. A trial whose figures were not taken says so; they are never filled in afterwards.
 
 ## What a set does by itself

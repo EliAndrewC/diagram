@@ -94,9 +94,9 @@ trials:         ## [project] the trials of settings (529 T11): each set of a val
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials $(if $(CHANGE)$(FIRST),answer,list) --set "$(SET)" --change "$(CHANGE)" --is "$(IS)" --why "$$WHY" --first "$(FIRST)"
 trial-figures:  ## [project] {internal} a set of a setting: its sheet's commands over the hours before, kept for the look   SET=<setting> AT=<utc of the set>
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials figures --set "$(SET)" --at "$(AT)"
-trial-look:     ## [project] {internal} the lane's runner: each trial whose hours have passed, judged, its line committed beside the sheets
+trial-look:     ## [project] {internal} the lane's runner: each trial whose hours have passed, judged, its line committed to .tooling/logs/setting-trials.jsonl
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$gate" measure trials look; rc=$$?; \
-	  MSG="chore: what a setting's trial showed" "$$gate" lane setting-filed .settings/sheets/trials.jsonl || exit 1; exit $$rc
+	  MSG="chore: what a setting's trial showed" "$$gate" lane setting-filed .tooling/logs/setting-trials.jsonl || exit 1; exit $$rc
 
 census:       ## [project] a live census of every compiler process for SECONDS (461 T162's sampler, made a tool by 461 T210): a look every EVERY seconds from /proc - each rustc and clippy-driver's tree, profile, crate, build slot and origin (guard or tool rebuild, a checks run, the lane), every l7r-gate lane process and any l7r-* over 200 MB - written to OUT (default the git common dir's l7r-census/), its tables printed at the window's end; run it with run_in_background, which wakes you at its end; REPORT=<file> prints an earlier census's tables   SECONDS=<n> [EVERY=2] [OUT=<file>] | REPORT=<file>
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure census --common "$$(git rev-parse --path-format=absolute --git-common-dir)" $(if $(REPORT),--report "$(REPORT)",--seconds "$(SECONDS)") $(if $(EVERY),--every "$(EVERY)",) $(if $(OUT),--out "$(OUT)",)

@@ -152,15 +152,14 @@ fn a_place_that_a_set_made_general_goes_with_it_and_no_other_edit_of_the_list_do
 #[test]
 fn a_file_named_is_committed_in_the_records_place_and_nothing_new_is_no_failure() {
     let (dir, _) = world("setting-named", 0);
-    let kept = ".settings/sheets/trials.jsonl";
+    let kept = l7r_text::logs_dir::SETTING_TRIALS;
     assert_eq!(super::cli(&dir, Some(MSG), &[kept]).stdout, "");
     put(&dir, kept, "{}\n");
     assert_eq!(super::cli(&dir, Some(MSG), &[kept]).code, 0);
     assert_eq!(head(&dir), (MSG.to_owned(), kept.to_owned()));
-    // the log moved among the tools' logs, and asked for by its old name still
-    let moved = l7r_text::logs_dir::SETTING_TRIALS;
-    std::fs::remove_file(dir.join(kept)).unwrap();
-    put(&dir, moved, "{}\n{}\n");
-    assert_eq!(super::cli(&dir, Some(MSG), &[kept]).code, 0);
-    assert_eq!(head(&dir), (MSG.to_owned(), moved.to_owned()));
+    // a tree whose recipe still has the old name commits the log at its place
+    put(&dir, kept, "{}\n{}\n");
+    let old = ".settings/sheets/trials.jsonl";
+    assert_eq!(super::cli(&dir, Some(MSG), &[old]).code, 0);
+    assert_eq!(head(&dir), (MSG.to_owned(), kept.to_owned()));
 }

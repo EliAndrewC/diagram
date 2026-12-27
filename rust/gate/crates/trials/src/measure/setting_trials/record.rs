@@ -18,7 +18,7 @@ use super::sheet::Sheet;
 // PROCESS: GUESS
 pub const WARM_H: f64 = 0.5;
 
-// The looks' lines, kept in the repository at `tree`: the tools' log, or the file beside the sheets until it is moved there.
+// The looks' lines, kept in the repository at `tree`: the tools' log.
 pub fn kept(tree: &Path) -> PathBuf {
     settings_dir::at(tree, logs_dir::SETTING_TRIALS)
 }
