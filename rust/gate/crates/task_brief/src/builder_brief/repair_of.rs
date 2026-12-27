@@ -1,7 +1,6 @@
 // The lane's repair entry a brief serves and its one builder.
 
 use std::path::Path;
-use std::time::{Duration, SystemTime};
 
 use l7r_queue::builder_queue::repairs::{self, Repair};
 use l7r_queue::handout::idle;
@@ -46,9 +45,6 @@ pub(super) const RUNNER: &str = "runner";
 // the brief of the builder the runner launched into that very tree ([`run_held::works_here`]): its task was ejected while it worked,
 // and it is the repair's one builder already. Refused, its finished work would wait for a second one. So does the runner's brief of a tree
 // that its run list's builder was briefed into on the task and has left, ended ([`idle::left::left_by_run_list`]): that hold is no hand brief's.
-// A tree the runner's brief holds with no builder left in it ([`idle::stopped::left`]) refuses no one: that builder died or never started,
-// and the run list's sweep, whose brief is an ordinary one, is what starts the next. The runner's ownership is still asked after it.
-// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
 pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String, String> {
     let held = held_by(r, common);
     if env.lane_agent {
@@ -61,8 +57,7 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
         }
         return Err(format!("builder-brief: refused - REPAIR={} is held by a hand brief in {} ({}): its builder is the session's, so the runner starts none (r213, 2026-12-04)\n", r.id, t.tree.display(), t.holder()));
     }
-    let gone = |t: &Tree| idle::stopped::left(common, &env.proc, now(env), &t.tree);
-    if let Some((t, _)) = held.filter(|(t, runner)| *runner && !gone(t)) {
+    if let Some((t, true)) = held {
         if l7r_base::escape::enough(&env.repair_hand) {
             return Ok(format!(
                 "builder-brief: REPAIR={} is held by the lane's runner's brief; briefed by hand on REPAIR_HAND_OK: {}\n",
@@ -82,13 +77,6 @@ pub(super) fn one_builder(r: &Repair, common: &Path, env: &Env) -> Result<String
         ));
     }
     Err(format!("builder-brief: refused - REPAIR={} is the lane's runner's: {why}. A hand brief would start a second builder for it (r213, 2026-12-04). Only where the runner cannot start it: REPAIR_HAND_OK=\"<why, two words or more>\"\n", r.id))
-}
-
-// The brief's own time, `env.now`, which its log lines carry too; the clock's where it does not parse.
-fn now(env: &Env) -> SystemTime {
-    l7r_os::iso::parse(&env.now).map_or_else(SystemTime::now, |s| {
-        SystemTime::UNIX_EPOCH + Duration::from_secs_f64(s.max(0.0))
-    })
 }
 
 // The pool tree held for repair `r` under `common` and whether the last brief of `r` in the pool's log

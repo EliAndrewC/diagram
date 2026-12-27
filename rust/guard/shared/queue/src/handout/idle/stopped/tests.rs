@@ -232,42 +232,6 @@ fn a_run_list_builder_is_the_runner_s_and_its_repair_builder_is_not() {
     );
 }
 
-// Catches a repair offered for good under the tasks its tree was first held for, once a later ejection joined it: `make builder-brief`
-// refuses it as not the entry's (r740, 2026-12-27, 29 refusals).
-// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
-#[test]
-fn a_repair_joined_since_its_brief_is_named_by_its_entry() {
-    let mut w = World::new("joined");
-    w.hold("b2", "T19", "2026-12-22T01:00:00Z");
-    w.line(
-        json!({"event": "brief", "kind": "fix", "repair": "r740", "runner": true}),
-        "b2",
-        "2026-12-22T01:00:01Z",
-    );
-    let file = l7r_text::names::lane_dir(w.common()).join(repairs::FILE);
-    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    let eject = json!({"utc": "2026-12-22T00:59:00Z", "event": "eject", "batch": "check-9", "change": "8".repeat(40), "repair": "r740", "why": "red"});
-    std::fs::write(
-        file.with_file_name(l7r_text::names::LANE_LOG),
-        format!("{eject}\n"),
-    )
-    .unwrap();
-    let entry = |tasks: &[&str]| {
-        let e = json!({"utc": "2026-12-22T00:59:00Z", "repair": "r740", "feature": "491-x", "tasks": tasks, "kind": "fix", "ejected": ["8".repeat(40)], "batch": "check-9", "why": "red", "units": ["hooks-changed"], "attempt": "/l/a.log"});
-        std::fs::write(&file, format!("{e}\n")).unwrap();
-    };
-    entry(&["T19"]);
-    let found = w.at(NOW);
-    assert_eq!(found[0].joined, None);
-    assert_eq!(found[0].name(), "491 T19 (repair r740)");
-    entry(&["T19", "T20"]);
-    let found = w.at(NOW);
-    assert_eq!(found[0].name(), "491 T19,T20 (repair r740)");
-    let filed = repairs::open(w.common());
-    assert_eq!(found[0].command(), filed[0].command());
-    assert!(found[0].command().contains("T=T19,T20 F=491 KIND=fix"));
-}
-
 // Catches a tree held empty for good: its runner killed after the brief took it and before its builder's start was logged, which leaves
 // `resume` no dispatch to know the builder by.
 // Asserts POOL_TREES_KEPT_BUSY.next_named.

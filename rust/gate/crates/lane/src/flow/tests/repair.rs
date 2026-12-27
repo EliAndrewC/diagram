@@ -77,7 +77,7 @@ pub(super) fn held_as(w: &World, (feature, task): (&str, &str), repair: Option<&
 }
 
 // `make builder-done T=<task> F=<feature>` from the pool tree, T01's work written again.
-pub(super) fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
+fn hand_in_as(w: &World, task: &str, feature: &str) -> Reply {
     l7r_gate_core::ci::fixtures::put(&w.tree, super::WORK, "the flow's work\n");
     let args = [task.to_owned(), feature.to_owned()];
     let var = |name: &str| match name {

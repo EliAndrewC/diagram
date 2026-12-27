@@ -1,3 +1,24 @@
+## A bare folder of crates: a file to edit, or evidence (2026-12-26, S1442)
+
+- **Weighed**: `rust/gate` or `rust/guard` in a task's line or `touches` held behind every tree under it, against read as naming nothing.
+- **Rejected**: held: on 2026-12-24 498 T22, 499 T65 and 491 T54 stood 78 minutes behind 526 T59's tree for `git grep over rust/gate`,
+  and nobody read the printed way out.
+- **Taken**: `overlap_by_crate`. Both folders are crates too, so a file of such a crate's own stands for its `src` alone.
+- **Reopens**: a hand-in conflict between a task that named only such a folder and a tree under it.
+
+## The research places filled by the runner (2026-12-24, the GM's ask of 3:46 PM ET, in no task; the commit that adds this entry)
+
+- **Weighed**: a research task briefed as a builder's, in a light tree, against `make page-session` started by the runner; and the session
+  choosing its own work from a general brief, against the runner naming it.
+- **Rejected**: the builder's way: a queue has no hand-in, its tree being filed as it ends. The choice left to the session: two started
+  together chose the same task, and the claim is only as good as the session's reading of it.
+- **Weighed**: the documents' builders left to a loop of the session's, since the runner's launch did not cap their scripts' memory, against
+  the cap put into the launch.
+- **Rejected**: the loop: it lived in the session's own folder, and its list was made by hand until it ran out with seven that could start.
+- **Taken**: `runner_dispatches`, one start a sweep; a refused start is made again ten minutes on (GUESS).
+- **Reopens**: a place empty past ten minutes with the runner alive, on more than 5 of the last 50 landed tasks (each figure a GUESS), or
+  a task worked by two sessions at once.
+
 ## Eleven behaviors no rule named: this decision's, or others' (2026-12-25, 528 T51)
 
 - **Weighed**: `BUILDER_BRIEF_FROM_TOOLING`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `BUILDER_TREES_FROM_POOL`,
@@ -201,14 +222,3 @@
 - **Rejected**: the log alone: a list left with such tasks only is said to run dry, designated work never is (531 T02), so nobody would be told.
 - **Taken**: `oversized_set_aside` as it now reads. It now holds a task refused as built already too.
 - **Reopens**: a designated task passed over at every sweep with no line that says why.
-
-## A repair whose builder died at once: offered and refused, or one reading of both (2026-12-27, S2134, `runner_dispatches`)
-
-- **Weighed**: a further attempt after 477 T104, T522, 501 T68, T71, S16 and S1895, not enough because 477 T104
-  and 501 T71 only tell the session, 477 T522 and S1895 cover run-list builders alone, and the other two left a plain bug: the offer was
-  tested on a stand-in, and the real brief refused each tree the runner's own brief held, taking its builder as started. The refusal lifted
-  by the offer passing `REPAIR_HAND_OK`, against the brief asking whether a builder is there.
-- **Rejected**: the escape passed: it would open the refusal of a repair the runner still owns too, and leave a hand's brief refused.
-- **Taken**: one reading, `idle::stopped::left`, says a held tree has no builder both where it is offered and where it is refused. A repair a
-  later ejection joined is offered by its open entry, since its tree's tasks are no longer the entry's.
-- **Reopens**: a stopped repair's brief refused for its own runner's hold or for its tasks, or two builders at work in one repair's tree.

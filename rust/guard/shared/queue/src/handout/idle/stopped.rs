@@ -25,7 +25,6 @@ use serde_json::Value;
 
 use super::{at_work, held_idle_in, own_work};
 use crate::builder_queue::policy::early;
-use crate::builder_queue::repairs::{self, Repair};
 
 // How many times a stopped task is briefed again in its held tree before its restart is judged, the lane's `dispatch::run::RESUMES`: a
 // guess, resting on two tasks that each needed one fresh builder.
@@ -49,8 +48,6 @@ pub struct Stopped {
     pub ended: Option<String>,
     // Whether its builder stopped to wait, and what it waited for has come.
     pub waited: bool,
-    // For a repair that a later ejection joined since that brief: its open entry, whose tasks are no longer those the tree is held for.
-    pub joined: Option<Repair>,
 }
 
 impl Stopped {
@@ -63,9 +60,6 @@ impl Stopped {
     // Its name as the runner briefs it: `491 T36`, a repair's `491 T19 (repair r692)`.
     #[must_use]
     pub fn name(&self) -> String {
-        if let Some(r) = &self.joined {
-            return r.name();
-        }
         let holder = self.tree.holder();
         match self.brief["repair"].as_str() {
             Some(r) => format!("{holder} (repair {r})"),
@@ -81,12 +75,8 @@ impl Stopped {
     }
 
     // The command that briefs it again, as it was briefed: its `args`, kept on the brief's line, or its kind alone where the line has none.
-    // A joined repair's is its entry's own, since `make builder-brief` refuses a repair under any tasks but its entry's.
     #[must_use]
     pub fn command(&self) -> String {
-        if let Some(r) = &self.joined {
-            return r.command();
-        }
         let word = |k: &str| self.brief[k].as_str().unwrap_or_default();
         let (tasks, feature) = (self.tree.tasks.join(","), &self.tree.feature);
         let mut out = format!(
@@ -143,31 +133,7 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
         (marked(&s.brief) || s.waited || !launched(common, s) || put_off(common, s))
             && !refused(common, s)
     });
-    join(common, &mut out);
     out
-}
-
-// Gives each repair of `out` that a later ejection joined its open entry ([`Stopped::joined`]). The entries are read only where a
-// repair is among them.
-// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
-fn join(common: &Path, out: &mut [Stopped]) {
-    if !out.iter().any(|s| s.brief["repair"].is_string()) {
-        return;
-    }
-    let open = repairs::open(common);
-    for s in out {
-        let entry = open.iter().find(|r| s.brief["repair"] == r.id.as_str());
-        s.joined = entry.filter(|r| r.tasks != s.tree.tasks).cloned();
-    }
-}
-
-// Whether the held tree `tree` has no builder in it and none being started, at `now` with `proc` (`/proc`): the one reading that both
-// offers its task again ([`stopped`]) and lets the brief of it pass (`one_builder` of the task_brief crate's `repair_of.rs`), so that
-// nothing offered here is refused there for a builder that is gone.
-// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
-#[must_use]
-pub fn left(common: &Path, proc: &Path, now: SystemTime, tree: &Path) -> bool {
-    empty(common, proc, now).iter().any(|s| s.tree.tree == tree)
 }
 
 // The held trees with no builder in them, oldest hold first, whoever is to brief them again: [`stopped`]'s, with those left to the
@@ -295,7 +261,6 @@ fn of(
         briefs: briefs.len(),
         ended,
         waited: false,
-        joined: None,
     };
     (over || cut(&s)).then_some(s)
 }
