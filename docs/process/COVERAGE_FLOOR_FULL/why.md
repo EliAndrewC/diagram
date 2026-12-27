@@ -46,15 +46,6 @@ decided to let off.
 - It does not read `#[cfg(not(test))]`, which leaves code out of the same build under another name: the author holds that one. The check
   stops there because the uses of that form, 43 on 2026-12-23, have not been ruled on.
 
-## `exempt_record`
-
-- It let off only the Python engine files the Rust port was replacing, since tests for code about to be deleted buy nothing; tools
-  and the checks of hand-drawn maps kept the floor.
-- An entry is stale once its file is gone or every stage it names is accepted in Rust. A stale entry stops a landing in its first
-  pass, with no escape: `make coverage-exempt PRUNE=1` drops it. The gate itself asks no more, since the floor that read the record is
-  gone. An entry naming no stage is refused as unreadable: name its stages.
-- The record holds no entry and the Rust coverage step never reads it, so it lets off no Rust file.
-
 ## `older_standard_refused`
 
 - The stamp's key is salted with a name for the gate's standard, `GATE_RECIPE`, changed when what the gate demands changes, never

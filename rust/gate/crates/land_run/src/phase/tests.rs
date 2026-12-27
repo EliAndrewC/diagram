@@ -150,7 +150,6 @@ fn each_check_of_a_landing_s_first_pass_writes_its_line() {
             "records:carries",
             "records:known",
             "records",
-            "coverage-exempt",
             "writer",
             "ledger",
             "hold",

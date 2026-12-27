@@ -29,7 +29,6 @@ const BARE: [(&str, &[&str]); 5] = [
             "layout",
             "find",
             "measure",
-            "coverage-exempt",
         ],
     ),
     (

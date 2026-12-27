@@ -15,7 +15,7 @@
 //    of its code, so a fix-up refused by path could never be handed in. What such an edit owes - a claim, a declared review occasion
 //    (an `Occasion:` line in `MSG`) - is asked by the batch's landing, the promotion.
 // 4. The landing's first pass is not asked here: a hand-in tests nothing. The batch's next attempt opens with that pass, before its
-//    gate, over the batch with this commit on top: the same history, coverage-exempt, gate and push-table checks, and more. A row
+//    gate, over the batch with this commit on top: the same history, gate and push-table checks, and more. A row
 //    there that names a file of this commit is read by the lane as the fix-up's own and drops it, ejecting no change for its fault
 //    (`fixup::own`). The one thing asked is which rule of a process decision a changed refusal or setting changes
 //    (`process_exits.rs`), since the commit's message, which only this command has, may be its answer. A refusal says each reason and

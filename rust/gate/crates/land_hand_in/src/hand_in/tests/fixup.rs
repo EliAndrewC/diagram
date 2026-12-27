@@ -144,7 +144,7 @@ fn a_fix_up_the_first_pass_refuses_is_not_moved_onto_the_ref() {
     assert_eq!(git(&root, &["show", "--name-only", "--format=", AT]), REACH);
 }
 
-// A fix-up's hand-in asks nothing the batch's landing asks: with a gate, the push's table and the stale exempt entry all red over
+// A fix-up's hand-in asks nothing the batch's landing asks: with a gate red over
 // its delta, it is refused for none of them, runs no command and builds no gate. An engine edit is one of these: never refused by
 // its path, what it owes the landing's to say. What it is still refused for is an arbiter's fix it carries, and a changed refusal
 // with no answer for its process decision, which its message may hold.
@@ -153,16 +153,7 @@ fn a_fix_up_s_hand_in_leaves_the_landing_s_checks_to_its_batch() {
     let (fx, tree) = at_hand_in("fixup-asks-nothing");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
     put(&tree, "rust/phases/src/seat.rs", "fn moved() {}\n");
-    for (line, key, value) in [
-        (format!("{} {base}", tool("gates/plan-gate.sh")), "rc", "1"),
-        (
-            format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh")),
-            "out",
-            "a.py\n",
-        ),
-    ] {
-        fx.answer(&line, key, value);
-    }
+    fx.answer(&format!("{} {base}", tool("gates/plan-gate.sh")), "rc", "1");
     let tasks = ["T1".to_owned(), "462:T99".to_owned()];
     let asked = |message: &'static str| Asked {
         tree: &tree,
@@ -255,9 +246,10 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
         kind: "fixup",
         staged: false,
     };
-    // a stale exempt entry and the push's table, each said
-    let stale = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
-    fx.answer(&stale, "out", "a.py\n");
+    // a red gate and the push's table, each said
+    let entry = tool("gates/entry-gate.sh");
+    fx.answer(&entry, "rc", "1");
+    fx.answer(&entry, "out", "an entry drifted\n");
     let push = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
         tool("gates/l7r-gate.sh"),
@@ -267,13 +259,12 @@ fn a_fix_up_s_first_pass_says_each_delta_wide_refusal_and_a_pass_that_cannot_be_
     fx.answer(&push, "err", "file-scale: a file past the bar\n");
     let said = pass(&fx.land, &asked);
     let both = [
-        "docs/settings/coverage-exempt.json names 1 stale entry (a.py) - make coverage-exempt PRUNE=1"
-            .to_owned(),
+        "entry-gate.sh: an entry drifted".to_owned(),
         "push-checks: file-scale: a file past the bar".to_owned(),
     ];
     assert_eq!(said, both);
-    // a pass that cannot be asked (the stale check's words no UTF-8): said as a reason, never a clear
-    fx.answer(&stale, "sh", "printf '\\377'; exit 0");
+    // a pass that cannot be asked (the push's table's words no UTF-8): said as a reason, never a clear
+    fx.answer(&push, "sh", "printf '\\377'; exit 0");
     let said = pass(&fx.land, &asked);
     assert_eq!(said.len(), 1);
     has(

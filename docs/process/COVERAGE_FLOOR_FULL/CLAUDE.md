@@ -7,7 +7,6 @@ Main takes a batch only when each Rust crate's own tests run 100% of its lines
   `MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out` holds; no list, no opt-in.
 - `nothing_marked_out`: no code is marked out of the count: dead code is deleted, a hard-to-reach closure lifted out. `check
   coverage-marks` refuses a `cfg` naming `coverage` that leaves out code that is no test.
-- `exempt_record`: `docs/settings/coverage-exempt.json` lets off no Rust; an entry that is stale, or names no stage, is refused.
 - `older_standard_refused`: a green stamp taken under an older gate standard passes no push.
 - `clean_result_stands`: a crate clean already is not run again while what its run reads is the same; `FRESH=1
   REASON="..."` runs it. What a batch's fix-up keeps is `CHECKS_RERUN_ONLY_WHAT_CHANGED`'s.
