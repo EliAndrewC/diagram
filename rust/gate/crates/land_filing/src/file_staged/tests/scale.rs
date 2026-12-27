@@ -25,7 +25,7 @@ fn a_filing_that_leaves_a_source_file_past_the_line_bar_is_refused_and_one_at_th
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     let tip = w.rev(STAGING);
     put(&w.root, TOOL, &lines("// tool", 1_032));
-    let said = file(&w.root, "a hand fix", &[TOOL.to_owned()], None);
+    let said = w.filed_answered("a hand fix", &[TOOL]);
     assert_eq!(said.code, 1, "{}", said.stdout);
     for part in [
         "file-staged: STOPPED - refs/heads/staging unmoved",
@@ -37,7 +37,7 @@ fn a_filing_that_leaves_a_source_file_past_the_line_bar_is_refused_and_one_at_th
     assert!(!said.stderr.contains("older.rs"), "{}", said.stderr);
     assert_eq!(w.rev(STAGING), tip);
     put(&w.root, TOOL, &lines("// tool", 1_000));
-    let said = file(&w.root, "split", &[TOOL.to_owned()], None);
+    let said = w.filed_answered("split", &[TOOL]);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_ne!(w.rev(STAGING), tip);
 }
@@ -61,7 +61,7 @@ fn a_file_past_the_bar_only_once_merged_with_staging_s_is_refused() {
     // the clone adds 60 at the foot
     let mine = format!("{}{}", lines("// tool", 900), "// mine\n".repeat(60));
     put(&w.root, TOOL, &mine);
-    let said = file(&w.root, "mine", &[TOOL.to_owned()], None);
+    let said = w.filed_answered("mine", &[TOOL]);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(
         said.stderr.contains("rust/tool.rs is 1020 lines"),

@@ -47,3 +47,15 @@
 - **Taken**: `judged_by_what_it_should_take` points to `TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out`.
 - **Rejected**: the rule written out in both: the list for speed work, written a day after this checklist, had already left it out.
 - **Reopens**: a hand fix that the wider rule does not fit.
+
+## The refusal, in one session's scripts or at the filing (2026-12-26, S1479)
+
+- **Weighed**: a further attempt after RN-260, 529 T03, 529 T07, not enough because nothing enforced the rule: the scripts were three copies of
+  one test in one session's folder, `make hand-fix` was asked by nobody, and the day's list tells of a fix once it has landed.
+- **Taken**: `answered_before_edit` is held by `make file-staged`, on the answers that `make hand-fix` keeps. All ten questions are asked
+  there, where the scripts counted nine lines.
+- **Rejected**: a target of its own for hand fixes: `make file-staged` run by hand would still have filed one unasked.
+- **Rejected**: an escape: a commit that is no fix is answered in ten lines, and a tool's is told by its subject.
+- **Rejected**: a paperwork tree left out whole: the record of a close-out or a spec-cycle covers its pages, and no code (the plan review of
+  S1479).
+- **Reopens**: a tool's commit stopped for answers, or a hand fix found on `develop` with none.

@@ -44,7 +44,8 @@ fn a_filing_rolls_a_crate_index_it_commits_past_the_bar_over_by_topic() {
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     put(&w.root, INDEX, &index_of(24));
     let said = file(&w.root, "451: the rows", &[INDEX.to_owned()], None);
-    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    w.answered();
+    assert_eq!(super::super::file_committed(&w.root, None).code, 0);
     assert!(
         said.stdout.contains(&format!("file-staged: {INDEX}, a crate's row index past the 20000-byte md-size bar, rolled over by topic (477 T423) and was filed with its parts: rust/gate/crates/demo/guide/01-")),
         "{}",
@@ -74,6 +75,7 @@ fn a_crate_index_a_commit_carried_past_the_bar_rolls_over_in_a_commit_of_its_own
         put(&w.root, INDEX, &index_of(24));
         git(&w.root, &["add", "--", INDEX]);
         git(&w.root, &["commit", "-qm", "451: the grown index"]);
+        w.answered();
         let said = if committed {
             super::super::file_committed(&w.root, None)
         } else {
@@ -97,6 +99,7 @@ fn a_crate_index_a_commit_carried_past_the_bar_rolls_over_in_a_commit_of_its_own
     put(&w.root, INDEX, &index_of(24));
     git(&w.root, &["add", "--", INDEX]);
     git(&w.root, &["commit", "-qm", "451: the grown index"]);
+    w.answered();
     let edit = index_of(25);
     put(&w.root, INDEX, &edit);
     let tip = w.rev(STAGING);

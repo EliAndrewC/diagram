@@ -13,6 +13,8 @@ fn a_round(w: &World, rel: &str, title: &str) -> String {
     put(c, rel, "the coordinator's\n");
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", &format!("900: {rel}")]);
+    // the first commit takes the world's switches file too, a setting and no record
+    w.answered();
     w.file_tasks(&|tree| super::retitled(tree, title));
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
@@ -27,8 +29,8 @@ fn the_coordinator_s_filings_are_replayed_onto_staging_once_and_its_tree_moved_t
     let w = World::new("flow-filing-replayed");
     let start = w.tip(STAGING);
     let rounds = [
-        ("docs/one.md", "a task, once"),
-        ("docs/two.md", "a task, twice"),
+        ("docs/records/one.md", "a task, once"),
+        ("docs/records/two.md", "a task, twice"),
     ];
     for (rel, task) in rounds {
         let said = a_round(&w, rel, task);
@@ -81,7 +83,7 @@ fn a_filing_staging_holds_is_skipped(w: &World) {
 fn a_filing_whose_tree_merged_staging_itself_files_though_staging_moved_since() {
     let w = World::new("flow-filing-own-merge");
     let c = &w.coordinator;
-    let rel = "docs/one.md";
+    let rel = "docs/records/one.md";
     let committed = |tree: &std::path::Path, text: &str, subject: &str| {
         put(tree, rel, text);
         git(tree, &["add", "-A"]);

@@ -92,20 +92,20 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
         said.stderr
     );
     // with its return, and a source the filing holds (a directory too): filed
-    put(&w.root, "docs/kept/x.md", "x\n");
+    put(&w.root, "docs/records/kept/x.md", "x\n");
     let back = "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-07\", \"reason\": \"its ident retired\"}]}\n";
     put(
         &w.root,
         LEDGER,
         &format!(
             "{back}{}",
-            row("RN-002", "docs/kept", "\"status\": \"UNCOVERED\"")
+            row("RN-002", "docs/records/kept", "\"status\": \"UNCOVERED\"")
         ),
     );
     let said = file(
         &w.root,
         "479: coverage returned",
-        &["docs/kept/x.md".to_owned()],
+        &["docs/records/kept/x.md".to_owned()],
         None,
     );
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -222,7 +222,7 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
 #[test]
 fn the_commit_with_the_notes_held_back_is_judged_again() {
     let w = world("file-staged-coverage-held-again");
-    let old = "docs/old.md";
+    let old = "docs/records/old.md";
     let words = "# Old\n\n## Words\n\n<!-- SOURCE: GM NOTES -->\n> Also, the old words.\n<!-- END SOURCE -->\n";
     put(&w.root, old, words);
     let pointed = format!("# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\nThe GM's words: `{old}`, \"Words\", from \"Also, the old words\".\n");

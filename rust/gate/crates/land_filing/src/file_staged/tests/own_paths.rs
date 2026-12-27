@@ -74,12 +74,7 @@ fn a_filing_commits_the_coordinator_s_own_paths_and_leaves_another_agent_s_draft
     // a replay no rule finishes stops: staging unmoved, the draft untouched (the replay's reset is the scratch tree's)
     let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
     put(&w.root, "rust/lib.rs", "fn c() {}\n");
-    let said = file(
-        &w.root,
-        "the clone's code",
-        &["rust/lib.rs".to_owned()],
-        None,
-    );
+    let said = w.filed_answered("the clone's code", &["rust/lib.rs"]);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(said.stderr.contains("rust/lib.rs"), "{}", said.stderr);
     assert_eq!(w.rev(STAGING), held);

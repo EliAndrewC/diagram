@@ -1,13 +1,12 @@
-// THE FIXES MADE BY HAND THAT WENT ROUND `make hand-fix`, looked for once a UTC day among the commits `develop` gained since the day before: those
+// THE FIXES MADE BY HAND THAT WENT ROUND `make hand-fix`, and round the filing that stops on one (`land_filing`'s `hand_answers.rs`), looked for once a UTC day among the commits `develop` gained since the day before: those
 // that change what our process runs on and that no hand-in, no tool of the lane and no kept answers account for. Beside them, answers kept
 // for a commit that never came to `develop`, which would wait for a first look for ever. All go into one task as a note.
 //
-// A tool's commit is told by its subject, so one in a form not known here is listed for nothing: the list is for a look and holds nothing up.
+// Which commits those are is told in one place for the list and the filing, `rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs`.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_with_no_answers_listed
 
-use l7r_gate_plan::plan::hand_fix;
+use l7r_gate_plan::plan::hand_fix::{self, unanswered::unanswered};
 use l7r_lane_facts::watch_filing::Filing;
-use l7r_text::regex;
 use serde_json::{json, Value};
 
 use super::super::take::World;
@@ -20,43 +19,14 @@ const SEEN: &str = "looks-strays.json";
 // The most commits a note names.
 // PROCESS: GUESS
 const NAMED: usize = 12;
-// What a tool of the lane, or a step that has its own record, writes as a commit's subject.
-const BY_TOOL: &str = r"^(eject|file-staged|chore|arbiter): |^fix-up r\d|^withdrawn as |^ticked as |^r\d+: |\brepair r\d|\bformat fix round\b|^process-looks: ";
 
 // The commits of `old..new` that change our process and that nothing accounts for, each its short id and subject.
 fn unaccounted(w: &World, old: &str, new: &str) -> Vec<String> {
-    let kept: Vec<Value> = hand_fix::all(w.common);
-    let by_tool = regex::build(BY_TOOL).ok();
-    let by_tool = |s: &str| {
-        by_tool
-            .as_ref()
-            .is_some_and(|r| r.is_match(s).unwrap_or(false))
-    };
-    let form = "--format=%x1e%H%x1f%s%x1f%(trailers:key=Ledger-rows)%x1f";
-    let log = w.git(&[
-        "log",
-        "--no-merges",
-        "--name-only",
-        form,
-        &format!("{old}..{new}"),
-    ]);
-    let mut out = Vec::new();
-    for commit in log.split('\u{1e}') {
-        let parts: Vec<&str> = commit.split('\u{1f}').collect();
-        let [id, subject, trailer, files] = parts[..] else {
-            continue;
-        };
-        let answered = kept.iter().any(|r| words(r, "commit") == id);
-        if answered || !trailer.trim().is_empty() || by_tool(subject) {
-            continue;
-        }
-        // git writes an empty line before a commit's files, and an empty path would pass for a page
-        let mut paths = files.lines().filter(|p| !p.is_empty());
-        if paths.any(hand_fix::shapes_process) {
-            out.push(format!("{} {subject}", &id[..10]));
-        }
-    }
-    out
+    let gained = format!("{old}..{new}");
+    unanswered(w.tree, w.common, &[&gained], &hand_fix::shapes_process)
+        .iter()
+        .map(|(id, subject)| format!("{id:.10} {subject}"))
+        .collect()
 }
 
 // The task, or the note in it, of the list `all`, made on `today`.
@@ -79,7 +49,7 @@ fn filing(today: &str, all: &[String], what: &str) -> Filing {
         mark: "hand fixes with no answers to judge".to_owned(),
         title: format!("fixes made by hand that nobody can judge - {note}"),
         note,
-        asks: "Give each fix its answers by `make hand-fix COMMIT=<commit> ANSWERS=<file>`, and its rule is judged by itself. One that a tool or a finished task made is none: add the form of its subject to `BY_TOOL` of the process checks' `looks/asking/strays.rs`. Say why the command was gone round, and mend that.".to_owned(),
+        asks: "Give each fix its answers by `make hand-fix COMMIT=<commit> ANSWERS=<file>`, and its rule is judged by itself. One that a tool or a finished task made is none: add the form of its subject to `BY_TOOL` of `rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs`. Say why the command was gone round, and mend that.".to_owned(),
         rule: "serves PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept".to_owned(),
         ..Filing::default()
     }

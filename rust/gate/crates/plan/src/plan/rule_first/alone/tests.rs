@@ -86,6 +86,8 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
         ("docs/process/coverage.jsonl", false),
         ("docs/records/perf-log.md", false),
         ("research/farms/a.md", false),
+        ("research/source-attempts.jsonl", false),
+        ("research/STYLE.md", true),
         ("docs/process/audits/CLAUDE.md", false),
         ("docs/process/A/measurements/CLAUDE.md", false),
         ("docs/process/A/history.md", false),

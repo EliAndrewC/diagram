@@ -12,7 +12,7 @@ use super::{file, holds_task, own, with_task, World, STAGED};
 
 // A worktree of the fixture's main checkout under `.worktrees/`, detached at `staging`'s tip, as `make paperwork-tree` makes it - the
 // paperwork mark written in its own git directory where `mark` is true.
-fn tree(w: &World, name: &str, mark: bool) -> PathBuf {
+pub(super) fn tree(w: &World, name: &str, mark: bool) -> PathBuf {
     put(&w.root, ".git/info/exclude", ".worktrees/\n");
     let at = w.root.join(".worktrees").join(name);
     git(

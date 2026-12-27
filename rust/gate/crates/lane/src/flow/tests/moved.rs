@@ -282,6 +282,7 @@ fn one_task_moved_out_and_back_is_filed_whole() {
     let filed = |said: Reply| {
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
         git(c, &["commit", "-qm", "moved"]);
+        w.answered();
         assert_eq!(git(c, &["status", "--porcelain", "specs"]), "");
         let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);

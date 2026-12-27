@@ -28,6 +28,18 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "citation": "<!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.small_or_not_by_hand -->"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/hand_answers.rs",
+      "citation": "// PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/hand_answers.rs",
+      "citation": "// PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
+      "citation": "// PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
     }
   ],
   "named_by": [
@@ -43,7 +55,12 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/approach-checklist.md",
-    "docs/process/hand-edit-checklist.md"
+    "docs/process/hand-edit-checklist.md",
+    "rust/gate/crates/land_filing/src/file_staged/hand_answers.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/hand_answers.rs",
+    "rust/gate/crates/lane/src/flow/tests/hand_fix_filed.rs",
+    "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
+    "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs"
   ],
   "names": [
     {
@@ -56,6 +73,10 @@
     },
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "name": "S1479"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
       "name": "S1546"
     },
     {
@@ -63,8 +84,28 @@
       "name": "528 T25"
     },
     {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "name": "529 T03"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/history.md",
+      "name": "529 T07"
+    },
+    {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/ident.json",
       "name": "docs/process/hand-edit-checklist.md"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/ident.json",
+      "name": "rust/gate/crates/land_filing/src/file_staged/hand_answers.rs"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/ident.json",
+      "name": "S1479"
     }
   ],
   "rules": [
@@ -103,6 +144,26 @@
     {
       "file": "docs/process/hand-edit-checklist.md",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.small_or_not_by_hand"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/hand_answers.rs",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/hand_answers.rs",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/hand_fix_filed.rs",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs",
+      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
     }
   ]
 }

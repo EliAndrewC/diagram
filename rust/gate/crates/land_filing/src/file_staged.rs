@@ -39,6 +39,8 @@
 //    filing moves it or says why not ([`replay::nothing_own`]). The pages tree alone, where no session runs, is moved with its edits
 //    laid onto the tip's text ([`pages`], [`carried`]).
 //
+// A fix made by hand among the clone's own commits stops the filing until its answers to the hand-edit checklist are kept ([`hand_answers`]).
+//
 // Before the swap, the commit `staging` would move to is asked for a task id on a second task line that `staging`'s tip did not have
 // (`taken_ids`), for a source file it leaves past the 1,000-line bar ([`scale`]) and for the audit register's delta check against that
 // tip ([`register`]). Each stops the filing, `staging` unmoved and the clone untouched. So do the md-size bar, asked first ([`md_size`]),
@@ -58,6 +60,7 @@ use std::path::Path;
 
 use l7r_gate_core::spec_dir;
 use l7r_gate_core::Reply;
+use l7r_gate_plan::plan::hand_fix;
 use l7r_paths::coordinator;
 use l7r_records::features::archive;
 use l7r_text::builder_pool::Base;
@@ -661,7 +664,15 @@ fn filing(
     }
     // counted by content, not ancestry: a held filing leaves the clone's own commits beside staging's copy of them
     let unfiled = l7r_gate_task_base::lacked::lacked(tree, &from)?;
+    if door == Door::Clone {
+        if let Some(refusal) = hand_answers::refusal(tree, &from)? {
+            return Ok(refusal);
+        }
+    }
     let (done, mut note) = filed_aside(tree, &from, between, door)?;
+    if let Ok(d) = &done {
+        hand_fix::unanswered::follow(tree, &common_dir(tree)?, &d.from, &d.to);
+    }
     if door == Door::Clone {
         clone_moved(tree, &head, &done, &mut note)?;
     }
@@ -736,6 +747,7 @@ mod carried;
 mod coverage;
 mod done_rows;
 mod from_held;
+mod hand_answers;
 mod held;
 pub(super) use held::Held;
 pub use held::{turned, Turned};

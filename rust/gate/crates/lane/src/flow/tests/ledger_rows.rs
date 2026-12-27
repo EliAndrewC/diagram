@@ -21,6 +21,7 @@ fn a_ledger_part_a_tree_s_merges_took_past_twice_the_bar_is_filed_and_promoted_w
     put(c, &format!("{DIR}/{}", name("2020-01", 1)), &text);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "staging merged in twice"]);
+    w.answered();
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     assert!(w.promote());

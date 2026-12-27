@@ -1,10 +1,14 @@
 A fix made by hand answers a checklist of its own before its first edit, and is not filed without the answers
 
 A hand fix is one made with no builder and no plan section. Its questions are the ten of `docs/process/hand-edit-checklist.md`; the tenth
-is `PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too`, which no filing is refused for yet.
+is `PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too`.
 
-- `answered_before_edit`: each question is answered in a line before the first edit. The coordinating session's own filing scripts
-  refuse a fix whose answers to the first nine are not beside it. Instead: read the fix against each question and write the lines. No escape.
+- `answered_before_edit`: each question is answered in a line before the first edit. `make file-staged` stops, `staging` unmoved, on a
+  commit of the coordinator's tree that changes what our process runs on (code, and any page that is no record) and has no answers kept.
+  Instead: read the fix against each question, write the lines, then `make hand-fix COMMIT=<commit> ANSWERS=<file>` and `make file-staged
+  COMMITTED=1`. The answers go with the commit where the filing gives it a new id. No escape.
+  Not asked: a hand-in, a commit of a tool, the coordinator's own files, an entry in the old decisions' pages, and the pages a dispatch
+  writes in its paperwork tree. Code there is asked for.
 - `judged_by_what_it_should_take`: every hand fix, for speed or not, is held to `TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out`. The
   bare work timed alone serves as well as the arithmetic. One not finished by that rule says so, and what is left. One that changes no
   time says so.

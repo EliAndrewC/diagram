@@ -40,6 +40,7 @@ fn a_filing_that_rolls_the_plan_over_then_a_file_staged_files_clean() {
     put(c, &format!("{SPEC}/plan.md"), &plan);
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "900: its plan"]);
+    w.answered();
     // the filing: the roll-over (staged by it), then its file, the stub in it
     let parts = plan_parts::write_room(&d, 3_000).unwrap();
     assert!(!parts.is_empty());
@@ -243,6 +244,7 @@ fn a_measurement_no_entry_names_never_reaches_staging() {
         put(c, path, text);
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "the trials"]);
+        w.answered();
         l7r_gate_land_filing::file_staged::file_committed(c, None)
     };
     let tip = w.tip(STAGING);
@@ -374,6 +376,7 @@ fn a_tick_with_no_plan_review_reaches_neither_branch_and_a_withdrawal_reaches_bo
     let file = || {
         git(c, &["add", "-A"]);
         git(c, &["commit", "-qm", "T02 closed"]);
+        w.answered();
         let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
         assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
         said.stdout
@@ -421,14 +424,14 @@ fn a_faulty_audit_entry_a_hand_in_left_stops_no_other_trees_filing_and_is_told()
         let home = home.to_string_lossy();
         l7r_gate_land_filing::file_staged::file_from_home(c, &home, "a filing", &files, None)
     };
-    let said = file("docs/other.md", "another tree's\n");
+    let said = file("docs/records/other.md", "another tree's\n");
     assert_eq!(said.code, 0, "{}", said.stderr);
     for field in ["threshold", "last-audited", "cadence-days"] {
         let line = format!("told, not refused - {entry}: `{field}:` is missing or empty");
         assert!(said.stdout.contains(&line), "{field}: {}", said.stdout);
     }
     let tip = w.tip(STAGING);
-    let at = format!("{STAGING}:docs/other.md");
+    let at = format!("{STAGING}:docs/records/other.md");
     assert_eq!(git(&w.root, &["show", &at]), "another tree's");
     let said = file(entry, &faulty.replace("cost: c", "cost: d"));
     assert_eq!(said.code, 1, "{}", said.stdout);

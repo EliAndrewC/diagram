@@ -28,6 +28,7 @@ fn raced(tag: &str, hook: &str) -> (World, String, String) {
     put(&w.root, "rust/filed.rs", "fn f() {}\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "477: T103 filed"]);
+    w.answered();
     let head = w.rev("HEAD");
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
     let hooks = w.dir.join("hooks");

@@ -47,7 +47,7 @@ fn a_filing_replaying_onto_a_moved_tip_leaves_the_coordinator_s_tree_where_a_com
     let made = Cell::new(false);
     let agent = || {
         if !made.replace(true) {
-            their_commit(&w, "docs/their-draft.md");
+            their_commit(&w, "docs/records/their-draft.md");
         }
     };
     let said = file(&w.root, "451: T10 filed", &own("T10"), Some(&agent));
@@ -206,7 +206,7 @@ fn a_clone_holding_staging_off_its_first_parent_line_is_filed_by_a_merge_keeping
     // a clone whose first-parent line holds the tip is still a fast-forward
     let filed = w.rev(STAGING);
     git(&w.root, &["checkout", "-q", "--detach", STAGING]);
-    put(&w.root, "docs/later.md", "later\n");
+    put(&w.root, "docs/records/later.md", "later\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "later"]);
     let said = file(&w.root, "", &[], None);

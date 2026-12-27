@@ -14,14 +14,14 @@ use super::super::{World, STAGED};
 fn a_pick_that_refuses_to_start_stops_the_filing_with_staging_unmoved() {
     let w = World::on_git("file-staged-replay-refused", STAGED);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, "docs/x.md", "x\n");
+    put(&w.root, "docs/records/x.md", "x\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's x"]);
     let hooks = w.dir.join("hooks");
     put(
         &hooks,
         "post-checkout",
-        "#!/bin/sh\ngit ls-files --error-unmatch docs/x.md >/dev/null 2>&1 || echo x > docs/x.md\n",
+        "#!/bin/sh\ngit ls-files --error-unmatch docs/records/x.md >/dev/null 2>&1 || mkdir -p docs/records && echo x > docs/records/x.md\n",
     );
     {
         use std::os::unix::fs::PermissionsExt as _;
@@ -38,7 +38,7 @@ fn a_pick_that_refuses_to_start_stops_the_filing_with_staging_unmoved() {
     assert!(
         said.stderr
             .contains("the replay onto refs/heads/staging stops on")
-            && said.stderr.contains("docs/x.md"),
+            && said.stderr.contains("docs/records/x.md"),
         "{}",
         said.stderr
     );

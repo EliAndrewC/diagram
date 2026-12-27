@@ -76,7 +76,7 @@ fn a_filing_of_a_mechanism_no_entry_covers_is_refused() {
     let tip = w.rev(STAGING);
     let agent = ".claude/agents/new-check.md";
     put(&w.root, agent, "---\nname: new-check\n---\n");
-    let said = file(&w.root, "an agent", &[agent.to_owned()], None);
+    let said = w.filed_answered("an agent", &[agent]);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(said.stderr.contains("covers: "), "{}", said.stderr);
     assert!(said.stderr.contains("new-check"), "{}", said.stderr);
@@ -98,8 +98,8 @@ fn an_older_entrys_fault_is_told_to_a_filing_and_refuses_the_one_that_edits_it()
     let said = file(&w.root, "451: T10 filed", &own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains(&fault), "{}", said.stdout);
-    put(&w.root, "docs/x.md", "x\n");
-    let said = file(&w.root, "a doc", &["docs/x.md".to_owned()], None);
+    put(&w.root, "docs/records/x.md", "x\n");
+    let said = file(&w.root, "a doc", &["docs/records/x.md".to_owned()], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let told = format!("audit-register: told, not refused - {fault}");
     assert!(said.stdout.contains(&told), "{}", said.stdout);

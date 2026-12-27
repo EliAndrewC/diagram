@@ -14,6 +14,7 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::plan::{git_line, pretty};
 use serde_json::{json, Value};
 
+pub use super::checklist::lands_code;
 use super::record::{Stop, REVIEWER};
 use super::rule::{self, Said, Way};
 use super::rule_first::alone::ruled;
@@ -21,6 +22,8 @@ pub use super::rule_first::alone::shapes_process;
 use super::rule_first::bundle::{write, Subject};
 use super::rule_first::cut::Own;
 use super::rule_first::{findings, hidden, FOUND};
+
+pub mod unanswered;
 
 // Where they are kept, under the git common directory.
 const DIR: &str = "l7r-hand-fixes";
@@ -138,7 +141,8 @@ fn keep(root: &Path, commit: &str, text: &str) -> Result<String, Stop> {
         refused(format!("{why}. Each answer opens its line with its number, `1.` to `9.` and `10.1` to `10.6` (docs/process/hand-edit-checklist.md); `10.1` is {}", rule::FORM))
     })?;
     let subject = git_line(root, &["show", "-s", "--format=%s", &id]);
-    let row = json!({"commit": id, "subject": subject, "kept": super::now_utc(), "rule": rule, "answers": text});
+    let authored = git_line(root, &["show", "-s", "--format=%at", &id]);
+    let row = json!({"commit": id, "subject": subject, "authored": authored, "kept": super::now_utc(), "rule": rule, "answers": text});
     put(&kept_at(root, &id), &row)?;
     Ok(format!(
         "hand-fix: the answers of {} are kept, its rule `{rule}`\n",

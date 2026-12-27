@@ -42,6 +42,7 @@ mod fixup_merge;
 mod fixup_owner;
 mod halves;
 mod hand_fix;
+mod hand_fix_filed;
 mod hand_in;
 mod hand_in_build;
 mod hand_in_green;
@@ -181,6 +182,19 @@ impl World {
 
     pub fn tip(&self, name: &str) -> String {
         git(&self.root, &["rev-parse", name])
+    }
+
+    // The coordinator's own commits that `staging` lacks, fixes made by hand, given their answers as `make hand-fix` keeps them.
+    pub fn answered(&self) {
+        let own = format!("{STAGING}..HEAD");
+        for id in git(&self.coordinator, &["rev-list", "--no-merges", &own]).lines() {
+            let row = serde_json::json!({ "commit": id });
+            put(
+                &self.common,
+                &format!("l7r-hand-fixes/{id}.json"),
+                &row.to_string(),
+            );
+        }
     }
 
     // Review-tier `builder`: a task's tick asks its plan review.

@@ -76,6 +76,24 @@ impl World {
     pub(super) fn rev(&self, name: &str) -> String {
         git(&self.root, &["rev-parse", name])
     }
+
+    // `file` of a fix made by hand: stopped, answered, and its commit filed.
+    fn filed_answered(&self, msg: &str, files: &[&str]) -> l7r_gate_core::Reply {
+        let files: Vec<String> = files.iter().map(|f| (*f).to_owned()).collect();
+        let said = file(&self.root, msg, &files, None);
+        assert!(said.stderr.contains("make hand-fix"), "{}", said.stderr);
+        self.answered();
+        super::file_committed(&self.root, None)
+    }
+
+    // The clone's HEAD, a fix made by hand, given its answers as `make hand-fix` keeps them.
+    fn answered(&self) {
+        let of = |form: &str| git(&self.root, &["log", "-1", form]);
+        let (id, authored, subject) = (of("--format=%H"), of("--format=%at"), of("--format=%s"));
+        let row = serde_json::json!({"commit": id, "authored": authored, "subject": subject});
+        let at = format!(".git/l7r-hand-fixes/{id}.json");
+        put(&self.root, &at, &row.to_string());
+    }
 }
 
 fn hand_in_at(tool: &Path, files: &[(&str, &str)]) -> String {
@@ -259,6 +277,7 @@ fn a_filing_on_staging_s_own_tip_is_a_fast_forward_and_nothing_left_is_nothing_t
     put(&w.root, "rust/other.rs", "fn o() {}\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "made by hand"]);
+    w.answered();
     let said = file(&w.root, "", &[], None);
     assert!(
         said.stdout.contains("1 commit(s) of the clone filed onto"),
@@ -300,12 +319,7 @@ fn a_conflict_the_carry_s_rules_resolve_is_resolved_and_one_they_cannot_stops_wi
     let held = w.hand_in(&[("rust/lib.rs", "fn b() {}\n")]);
     put(&w.root, "rust/lib.rs", "fn c() {}\n");
     // not the coordinator's file, so named
-    let said = file(
-        &w.root,
-        "the clone's code",
-        &["rust/lib.rs".to_owned()],
-        None,
-    );
+    let said = w.filed_answered("the clone's code", &["rust/lib.rs"]);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(
         said.stderr.contains(
@@ -713,6 +727,7 @@ mod committed;
 mod coverage;
 mod develop;
 mod guides;
+mod hand_answers;
 mod held;
 mod held_again;
 mod kept_commits;

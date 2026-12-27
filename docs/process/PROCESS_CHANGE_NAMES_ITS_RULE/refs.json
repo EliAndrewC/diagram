@@ -70,6 +70,10 @@
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
+      "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
@@ -260,6 +264,8 @@
     "rust/gate/crates/plan/src/plan/bundle/rule_history/tests.rs",
     "rust/gate/crates/plan/src/plan/hand_fix.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
+    "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
+    "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/change/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/change.rs",
@@ -1517,6 +1523,14 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/hand_fix/tests.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
+      "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_answers_kept"
     },
     {

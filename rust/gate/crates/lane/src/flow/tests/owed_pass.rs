@@ -22,6 +22,7 @@ fn a_session_s_old_pass_stops_its_filing_until_the_row_is_written() {
     box_added("T09");
     git(c, &["add", "-A"]);
     git(c, &["commit", "-qm", "T09 filed"]);
+    w.answered();
     let said = l7r_gate_land_filing::file_staged::file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     // the session's own stops

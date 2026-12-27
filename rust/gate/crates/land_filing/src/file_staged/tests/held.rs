@@ -145,6 +145,7 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
     put(&w.root, "l7r/x.py", "x = 1\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "470, 471"]);
+    w.answered();
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(on_staging(&w, "specs/open/features/470-c/spec.md"));

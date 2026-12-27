@@ -28,7 +28,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
     let w = World::new("file-staged-replay", STAGED);
     let start = w.rev(STAGING);
     let handed = w.hand_in(&[("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, "docs/a.md", "a\n");
+    put(&w.root, "docs/records/a.md", "a\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's first"]);
     with_task(&w.root, "T10");
@@ -62,7 +62,7 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
     );
     // a second round after another hand-in: one merge base, and still no merge on staging
     let second = w.hand_in(&[("rust/second.rs", "fn s() {}\n")]);
-    put(&w.root, "docs/b.md", "b\n");
+    put(&w.root, "docs/records/b.md", "b\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's second"]);
     let said = file(&w.root, "", &[], None);
@@ -84,11 +84,14 @@ fn a_diverged_clone_is_replayed_onto_staging_commit_by_commit_and_moved_there() 
 #[test]
 fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
     let w = World::new("file-staged-replay-empty", STAGED);
-    let handed = w.hand_in(&[("docs/x.md", "x\n"), ("rust/handed.rs", "fn h() {}\n")]);
-    put(&w.root, "docs/x.md", "x\n");
+    let handed = w.hand_in(&[
+        ("docs/records/x.md", "x\n"),
+        ("rust/handed.rs", "fn h() {}\n"),
+    ]);
+    put(&w.root, "docs/records/x.md", "x\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's x"]);
-    put(&w.root, "docs/y.md", "y\n");
+    put(&w.root, "docs/records/y.md", "y\n");
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the clone's y"]);
     let said = file(&w.root, "", &[], None);
@@ -99,7 +102,7 @@ fn a_commit_whose_change_the_tip_holds_is_skipped_by_the_replay() {
         said.stdout
     );
     assert_eq!(w.rev(&format!("{STAGING}^")), handed);
-    assert_eq!(at_tip(&w, "docs/y.md"), "y");
+    assert_eq!(at_tip(&w, "docs/records/y.md"), "y");
 }
 
 // One commit of the clone's laid on the tip a hand-in moved, the clone moved there and the reply saying so.

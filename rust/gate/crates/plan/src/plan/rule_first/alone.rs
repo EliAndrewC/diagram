@@ -39,12 +39,12 @@ pub(super) fn answers_sha(line: &str, section: &str) -> String {
     digest(format!("{field}\n{}{end}", answers.trim_end()).as_bytes())
 }
 
-// What can change nothing of our process: the specs, the run records (`dev/` too), test fixtures, the maps and their pop-ups, the research pages, the logs, and under
+// What can change nothing of our process: the specs, the run records (`dev/` too), test fixtures, the maps and their pop-ups, the research pages and the log of sources tried, the logs, and under
 // `docs/process/` what is kept of the past: audits, notes, ledgers, and a decision's reasons, history, measurements, assessments and list of citations. Whatever else a decision's
 // directory holds is judged: its card, its reviewer's criterion, its own checklist, and the `ident.json` that hands the criterion on.
 static RECORD: LazyLock<Regex> = LazyLock::new(|| {
     re(
-        r"^(?:specs/|dev/|tests/(?:.+/)?fixtures/|pool/.+/|research/[^/]+/|map-data/interactive/assets/|\.tooling/logs/|docs/(?:records|generated)/|docs/process/(?:audits/|reviewer-notes[./]|coverage|claims-|conversion-figures\.md$|[A-Z][A-Z0-9_]*/(?:(?:why|history)\.md$|measurements\.jsonl$|refs\.json$|(?:history|measurements|assessments)/)))",
+        r"^(?:specs/|dev/|tests/(?:.+/)?fixtures/|pool/.+/|research/(?:[^/]+/|source-attempts\.jsonl$)|map-data/interactive/assets/|\.tooling/logs/|docs/(?:records|generated)/|docs/process/(?:audits/|reviewer-notes[./]|coverage|claims-|conversion-figures\.md$|[A-Z][A-Z0-9_]*/(?:(?:why|history)\.md$|measurements\.jsonl$|refs\.json$|(?:history|measurements|assessments)/)))",
     )
 });
 

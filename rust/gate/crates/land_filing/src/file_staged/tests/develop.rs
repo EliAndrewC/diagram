@@ -80,12 +80,8 @@ fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_not
     let (w, d) = ahead("file-staged-develop-code");
     new_task(&w, "T10");
     put(&w.root, "rust/lib.rs", "fn a() { 1; }\n");
-    let said = file(
-        &w.root,
-        "451: T10 filed with code",
-        &["rust/lib.rs", "specs/open/features/451-x/tasks/F451.T10.md"].map(str::to_owned),
-        None,
-    );
+    let files = ["rust/lib.rs", "specs/open/features/451-x/tasks/F451.T10.md"];
+    let said = w.filed_answered("451: T10 filed with code", &files);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert_eq!(w.rev(DEVELOP), d);
     let out = said.stdout;
@@ -98,7 +94,10 @@ fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_not
         "docs/settings/switches.json",
         "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
-    git(&w.root, &["commit", "-qam", "start-base origin"]);
+    git(
+        &w.root,
+        &["commit", "-qam", "chore: tiers start-base=origin"],
+    );
     with_task(&w.root, "T10");
     let said = file(&w.root, "451: T10 filed", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);

@@ -29,6 +29,7 @@ fn a_ruling_s_row_reaches_staging_past_a_stopped_filing_and_a_checkout() {
     keep(c, "HEAD").unwrap();
     git(c, &["checkout", "-q", "--detach", STAGING]);
     committed("docs/two.md", "two\n", "900: two");
+    w.answered();
     let said = file_committed(c, None);
     assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
     let at = |rel: &str| git(&w.root, &["show", &format!("{STAGING}:{rel}")]);

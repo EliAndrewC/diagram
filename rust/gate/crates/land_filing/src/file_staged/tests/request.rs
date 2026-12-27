@@ -196,27 +196,31 @@ fn a_filing_whose_commits_grow_a_non_rolling_md_past_the_bar_is_refused_by_md_si
     put(&w.root, "docs/draft.md", &"a draft line\n".repeat(2_000));
     put(
         &w.root,
-        "docs/rows.md",
+        "docs/records/rows.md",
         &"a row of the index\n".repeat(1_200),
     );
-    git(&w.root, &["add", "--", "docs/rows.md"]);
+    git(&w.root, &["add", "--", "docs/records/rows.md"]);
     git(&w.root, &["commit", "-qm", "the rows"]);
     let head = w.rev("HEAD");
     let said = super::super::file_committed(&w.root, None);
     assert_eq!(said.code, 1, "{}{}", said.stdout, said.stderr);
     let why = format!("file-staged: refused - nothing filed, {STAGING} unmoved: md-size refused a .md the clone's commits touch");
     assert!(said.stderr.starts_with(&why), "{}", said.stderr);
-    assert!(said.stderr.contains("docs/rows.md"), "{}", said.stderr);
+    assert!(
+        said.stderr.contains("docs/records/rows.md"),
+        "{}",
+        said.stderr
+    );
     assert!(!said.stderr.contains("docs/draft.md"), "{}", said.stderr);
     assert_eq!((w.rev(STAGING), w.rev("HEAD")), (tip, head));
     // within the bar again: filed
-    put(&w.root, "docs/rows.md", "a row of the index\n");
+    put(&w.root, "docs/records/rows.md", "a row of the index\n");
     git(&w.root, &["commit", "-qam", "the rows split"]);
     let said = super::super::file_committed(&w.root, None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let filed = git(
         &w.root,
-        &["cat-file", "-s", &format!("{STAGING}:docs/rows.md")],
+        &["cat-file", "-s", &format!("{STAGING}:docs/records/rows.md")],
     );
     assert_eq!(filed, "19");
 }

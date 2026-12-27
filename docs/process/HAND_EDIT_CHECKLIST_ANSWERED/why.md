@@ -3,9 +3,12 @@ it is made in haste, on what is holding up everyone else.
 
 - **`answered_before_edit`: an answer written after the edit defends it.** The list is short and stands apart from the one planned work
   answers, which is for more considered work.
-  - The refusal counts nine lines, numbered 1 to 9, of 15 characters or more, and reads none of them: whether an answer is true is not
-    checked, nor whether it came before the edit. Why 15 is not recorded.
-  - Those scripts are one session's own, outside the repository. A hand fix filed any other way meets no refusal: a gap.
+  - Each answer needs two words and eight characters, as every reason does. Whether one is true is not checked, nor whether it came
+    before the edit.
+  - The stop stands at the filing because every hand fix passes there. The answers are found by the commit, or by its author's time and
+    first line, which a pick keeps.
+  - A close-out or a spec-cycle writes documents in a paperwork tree and leaves a record of its own, so its pages are not asked for. That
+    record covers no code. A page fixed by hand there goes unasked, and the day's list of fixes with no answers shows it.
 - **`judged_by_what_it_should_take`: the reason is the rule's it points to.** It is asked of every hand fix, since one that is not for speed
   can still leave slow work standing.
 - **`kept_exception_told_to_gm`: a rule he laid down and the session agreed to was found, weeks later, unapplied in many places**, spoken of
