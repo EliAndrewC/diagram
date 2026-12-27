@@ -118,3 +118,10 @@
   just after research is put off.
 - **Measurements**: none.
 - **Reopens**: a session started by a command that held `STOP=`.
+
+## 2026-12-27: the hand-in looks where the building documents stand (503 T74)
+
+- **Weighed**: a further attempt after S1579, not enough because of a plain bug: the hand-in looked for the building documents' decisions in
+  `docs/guidance/`, which 503 T65 had emptied, and a changed part of a split document was not taken for its head, whose name its claims have.
+- **Taken**: `follow_up_filed` holds for them again, with a flow test; no rule's words change. The backlog held 13 entries that day, each with a task.
+- **Reopens**: a claim in a document that the hand-in does not look in.

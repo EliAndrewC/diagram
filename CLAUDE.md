@@ -147,8 +147,8 @@ names, since no test sees a folder that such a list misses.
 - `.tooling/` - our own templates (`templates/`: the spec, the plan, a phase's checklist, a budget's derivation) and
   `affects.json`, the tags a spec's `**Affects**:` line may name: when you start one of them. `logs/`: the logs the tools write
   and read, the review ledger among them.
-- `docs/` - `guidance/` (how to work on maps and research), `instructions/` (what builders are told), `process/` (how the
-  work is run, and why), `records/` (measurements), `settings/` (tools' inputs), `generated/`.
+- `docs/` - `instructions/` (what builders are told), `process/` (how the work is run, and why), `settings/` (tools' inputs),
+  `generated/`.
 - `map-data/` - the engine's data: the building types, the map page's script, styles and pop-up texts.
 - `pool/` - the live maps, each its spec and notes: when you draw, render or review a map.
 - `pool/legacy/` - the frozen hand-authored maps: only to compare with an old one.

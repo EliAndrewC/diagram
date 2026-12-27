@@ -192,6 +192,28 @@ fn a_hand_in_closes_its_feature_and_leaves_its_research_to_standalone_tasks() {
     assert!(of("S2").contains("moved-from: F900.T03"), "{}", of("S2"));
 }
 
+// A decision that a building document's part draws UNRESEARCHED is held by a task too. The documents moved out of `docs/guidance/` and the
+// hand-in went on looking there, and a part's claims are the whole document's, named by its head (503 T74).
+// Asserts RESEARCH_WAITS_ON_SWITCH.follow_up_filed.
+#[test]
+fn a_hand_in_files_the_research_a_building_document_s_part_leaves() {
+    let w = world("flow-building-doc");
+    let head = "# Drawing\n\n## Parts\n\n- [part-1](drawing/part-1.md)\n";
+    put(&w.tree, "map-data/buildings/drawing.md", head);
+    let part = "# Drawing, part 1\n\nPart 1 of drawing.md.\n\n## Wells\n\n<!-- Research: the curb - UNRESEARCHED: 3 ft across -->\nA curb.\n";
+    put(&w.tree, "map-data/buildings/drawing/part-1.md", part);
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "the documents"]);
+    let tip = git(&w.tree, &["rev-parse", "HEAD"]);
+    git(&w.root, &["update-ref", STAGING, &tip]);
+    let more = part.replace("3 ft", "4 ft");
+    put(&w.tree, "map-data/buildings/drawing/part-1.md", &more);
+    let said = w.hand_in();
+    handed(&said);
+    let filed = "S1 filed: it holds 1 UNRESEARCHED decision(s) of map-data/buildings/drawing.md";
+    assert!(said.stdout.contains(filed), "{}", said.stdout);
+}
+
 // A hand-in that closes a research feature whose claim is written and never checked: the claims round is left to a task that no builder is
 // offered, since a builder is refused the round. S1626 was handed to one, who could do none of it (S1685).
 // Asserts FEATURE_CLOSES_WITH_REPORT.follow_up_held.

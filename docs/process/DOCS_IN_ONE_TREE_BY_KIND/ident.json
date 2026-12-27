@@ -38,6 +38,23 @@
       }
     },
     {
+      "kind": "looks",
+      "task": "F503.T74",
+      "rule": "one_tree_nested_by_kind",
+      "figures": {
+        "works": {
+          "by_hand": "the session: git ls-tree -r --name-only origin/main docs/guidance | wc -l, 1 on 2026-12-27 before it landed, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: git grep -l -E 'docs/guidance|`guidance/`' origin/main -- CLAUDE.md docs/CLAUDE.md docs/instructions docs/process/question-lists .claude .tooling/templates map-data pool 'research/*.md' scripts rust ':!*tests*' ':!rust/gate/crates/trials' | wc -l, 5 on 2026-12-27 before it landed, above 0 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: commits on origin/main since the landing that change a .md of map-data/ or research/, or pool/CONVERSION.md, below 1 in two weeks is a miss"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a kind of document that fits no folder of docs/, or a reason put forward for a documentation directory beside it"
     }

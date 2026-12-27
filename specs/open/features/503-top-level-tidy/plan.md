@@ -168,16 +168,4 @@ requirements stand in its parts.
 
 ## Task sections
 
-<!-- plan-archive: T101 to T108 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
-### T108 Approach (repair r734, checklist part A)
-
-1. **Before choosing an approach.** Read `roots` (`rust/gate/crates/lane_base/src/ruling.rs`) and the shared repository's file in `rust/gate/crates/core/src/ci/fixtures.rs`, changed by b7cb15bfc2: the rename is meant, so the test's folder changes and the code does not.
-3. **Before writing a check or a test.** The test still catches what it did: `roots` answering the folder a verb stands in, not its tree's top.
-9. **Done, measured.** The failing test passes and `make builder-checks` over the crate is green.
-12. **Before any fix.** It breaks a check: the correctness tier's test of `lane_base`, seen in `check-4182.log`.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+<!-- plan-archive: T101 to T108 moved to plan-done.md, 2026-12-27 (feature 375 FR-044) -->

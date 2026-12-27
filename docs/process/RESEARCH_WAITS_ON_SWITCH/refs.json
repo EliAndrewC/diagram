@@ -107,6 +107,8 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RESEARCH_WAITS_ON_SWITCH.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+    "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
@@ -234,6 +236,14 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
+      "name": "503 T74"
+    },
+    {
+      "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/history.md",
       "name": "524 T48"
     },
     {
@@ -353,6 +363,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "RESEARCH_WAITS_ON_SWITCH.asked_at_filing"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
     },
     {
       "file": "docs/process/RECORD_CHECKS_OWED_BY_WORDS/CLAUDE.md",

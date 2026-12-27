@@ -20,6 +20,7 @@ use super::units::{rel, rglob, walked};
 use crate::record::args::{given_root, parse, Spec};
 use crate::reviews::closing::follow_ups::{self, Item, Kind};
 use crate::Reply;
+use l7r_gate_core::split_doc::head_of;
 
 // The work budget, whose stages a `STAGE=` names.
 const BUDGET: &str = "docs/settings/work-budget.json";
@@ -168,11 +169,18 @@ pub fn filed(root: &Path, only: Option<&[String]>, from: &str) -> Result<Vec<Str
     let cur = index::current(root, &root.join(index::QUESTIONS))?;
     let entries = entries(root, &cur);
     let holders = holders(root, &entries)?;
+    // a split document's claims stand under its head, so a changed part asks for its head's
+    let heads: Vec<String> = only
+        .unwrap_or_default()
+        .iter()
+        .filter_map(|p| head_of(p))
+        .collect();
+    let named = |p: &String| only.is_none_or(|o| o.contains(p)) || heads.contains(p);
     let mut left: BTreeMap<String, Vec<Item>> = BTreeMap::new();
     for e in entries {
         // a page item is the change's where its page is, too
         let page = e.item.key.split('#').next().unwrap_or_default().to_owned();
-        let asked = only.is_none_or(|o| o.contains(&e.path) || o.contains(&page));
+        let asked = named(&e.path) || named(&page);
         if asked && !holders.contains_key(&e.item.key) {
             left.entry(e.path).or_default().push(e.item);
         }

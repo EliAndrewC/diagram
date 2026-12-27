@@ -88,3 +88,12 @@
 - **Taken**: `one_tree_nested_by_kind` loses the kind `guidance/`. The rules are process decisions (S1900); the rest is in `research/`. The folder holds an index
   of where things went until 503 T74 takes it away.
 - **Reopens**: guidance that serves several subjects and is no process decision.
+
+## The folder of guidance is gone (2026-12-27, 503 T74; F503 FR-020, 503 request.md, 10:47)
+
+- **Weighed**: a further attempt after 503 T65, 503 T66, 503 T80 and S1901, not enough because each moved its own files and left the index for this
+  task; and 503 T65 left the hand-in looking in the old folder for the building documents' unsearched decisions, a plain bug.
+- **Taken**: the index deleted, once each line of the sortings was found in its place (F503, `sorting/guidance-compared.md`); no rule's words change.
+  The hand-in looks in `map-data/buildings/`, as `RESEARCH_WAITS_ON_SWITCH.follow_up_filed` asks, and a flow test holds it there.
+- **Rejected**: the index kept for whoever has the old path: `docs/CLAUDE.md` names the new places, and a missing file misleads nobody.
+- **Reopens**: guidance that serves several subjects and is no process decision.

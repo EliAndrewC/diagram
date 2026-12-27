@@ -5,9 +5,9 @@
 <!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind, DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it -->
 Each folder below has its own index: read it before you write there, and add a line to it with a new file. A folder with the name of
 an `.md` beside it (`process/reviewer-notes/` beside `process/reviewer-notes.md`) holds that file's parts, listed in the file. A document points to what
-another holds and does not copy it.
+another holds and does not copy it. How to do the work on one subject stands with that subject: `map-data/CLAUDE.md`,
+`pool/CONVERSION.md`, `research/CLAUDE.md`, and the process decisions.
 
-- `guidance/` - where the guidance that stood here went; the research record's is in `research/CLAUDE.md`.
 - `process/` - how the work is run: the process decisions, one folder each, and the documents on worktrees, reviews, measuring and
   the container. Open it when you change how work is organized, a guard blocked you, or a check names an ident.
 - `instructions/` - what a builder, a page session and the main session are told at their start; read by the tools that start them.

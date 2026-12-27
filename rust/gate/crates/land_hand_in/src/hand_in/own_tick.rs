@@ -122,7 +122,9 @@ pub(super) fn in_commit(
 fn unresearched(hand: &Hand, staged: &[String]) -> String {
     let labeled = |p: &&String| {
         let text = std::fs::read(hand.tree.join(p)).unwrap_or_default();
-        (p.starts_with("rust/") || p.starts_with("docs/guidance/") || p.starts_with("research/"))
+        (p.starts_with("rust/")
+            || p.starts_with("map-data/buildings/")
+            || p.starts_with("research/"))
             && String::from_utf8_lossy(&text).contains("UNRESEARCHED")
     };
     if !staged.iter().any(|p| labeled(&p)) {

@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind, DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it -->"
     },
     {
-      "file": "docs/guidance/CLAUDE.md",
-      "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind -->"
-    },
-    {
       "file": "docs/process/measurement/part-3.md",
       "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->"
     },
@@ -34,7 +30,6 @@
     ".tooling/logs/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/CLAUDE.md",
-    "docs/guidance/CLAUDE.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
     "docs/process/DOCUMENT_LINKS_RESOLVE/refs.json",
@@ -48,6 +43,7 @@
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
     "docs/process/RECORD_PLACED_BY_TAGS/history.md",
     "docs/process/RECORD_PLACED_BY_TAGS/refs.json",
+    "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/measurement/part-3.md",
     "docs/process/process-idents/part-1.md",
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
@@ -70,6 +66,14 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "docs/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "map-data/buildings"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -101,6 +105,14 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "503 T65"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "503 T66"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "503 T67"
     },
     {
@@ -114,6 +126,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "503 T74"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "503 T80"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -141,10 +157,6 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
-      "name": "docs/guidance"
-    },
-    {
-      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "docs/instructions"
     },
     {
@@ -154,6 +166,14 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "docs/process/process-idents/part-1.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/process/question-lists"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "pool/CONVERSION.md"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
@@ -170,6 +190,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "research/source-tags.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "rust/gate/crates/trials"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
@@ -220,10 +244,6 @@
     {
       "file": "docs/CLAUDE.md",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
-    },
-    {
-      "file": "docs/guidance/CLAUDE.md",
-      "rule": "DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/why.md",
