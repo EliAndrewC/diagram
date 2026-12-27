@@ -16,7 +16,9 @@ main. What slows the gate from day to day is watched by `finished_tasks_looked_a
   many normal runs would have failed, and a check that fires on correct work is soon ignored. The window is 25 because the first
   baseline was the median of 25 runs, so bar and baseline describe the same runs. 45 s at a baseline of 35 s is the GM's
   number, and he spoke of a run, so the median ends there. The baseline is 400 s, which gives a ceiling of
-  520 s. It was measured on the Python gate, and whether it goes on judging is a question put to the GM.
+  520 s. It was measured on the Python gate and goes on judging the Rust one, for no full run of that exists to measure. The GM was offered
+  `make done` left unjudged and declined, since a target nobody judged is how the slowdown went unnoticed. A new number comes from green
+  full runs, and one materially off 400 s goes to him.
 - `full_runs_only`: an incremental run does only what the change calls for, so its time measures the change and not the target.
   Every run without `FULL=1` reuses the results of crates that did not change, so it is no full one. It covers `make done` alone.
 - `few_runs_on_the_run`: under 5 runs the run stands in for the median, so that a target with no history is still judged; no source

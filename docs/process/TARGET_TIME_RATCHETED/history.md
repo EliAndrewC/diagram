@@ -159,3 +159,15 @@
 - **Measurements**:
   - `measurements/results/2026-12-27T01-30-00Z/`: the 1,239 runs of `make done` since 2026-11-10T05:26Z: 665 green, all reusing results, 481 failed,
     93 already verified, none with `FULL=1`.
+
+## 2026-12-27: the 400 s of `make done` stays armed, and Q4 is cut (S2105)
+
+- **Weighed**: a further attempt after 171, 174, S1435, S2078, not enough because the first three turned the unarmed row down without
+  saying that the GM had, which stood in 171's `spec.md` alone, and S2078 put the choice to him again. The row armed, or not
+  armed until the Rust gate has full runs.
+- **Taken**: the row as it stands, `baseline_pinned` unmoved at 400 s and armed. He was offered `make done` left unarmed on 2026-08-30 and
+  declined (171's `spec.md`, D1), so escalation-check cut Q4 on 2026-12-27. Nothing waited on his answer: no green `FULL=1` run is on record.
+- **Rejected**: the row not armed, which S2078 recommended: it is what he declined. That the fifth full run may be refused with nothing
+  slower is met by measuring first, as below.
+- **Reopens**: green `FULL=1` runs on record. Their median is pinned with its reason before the fifth is judged, or from those five if the
+  fifth is refused with nothing slower. A number materially off 400 s goes to the GM as a `know` question.
