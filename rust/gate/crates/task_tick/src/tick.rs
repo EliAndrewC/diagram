@@ -1,5 +1,5 @@
-// `l7r-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: one task ticked in a feature's tasks.md,
-// with its verify note. It is a tool of its own, and one that refuses rather than guesses, because a tick written by a script made up on
+// `l7r-gate tick <feature> <task> <note> [--boxes] [--note-from-env] [--landing]` - `make tick`: one task ticked in a feature's tasks.md
+// or its own file (a standalone task's, F=standalone, always is one), with its verify note. It is a tool of its own, and one that refuses rather than guesses, because a tick written by a script made up on
 // the spot can match nothing and say nothing, or cut the file short.
 //
 // - `note` becomes `verify: DONE. <note>`.
@@ -660,7 +660,8 @@ pub fn cli_letting(
         return no_dir(feature, &root);
     };
     let path = dir.join("tasks.md");
-    if !path.is_file() {
+    // the standalone tasks' home has no list: each of its tasks is a file
+    if !is_home_dir(&dir) && !path.is_file() {
         return reply(
             String::new(),
             format!("tick: {} does not exist\n", path.display()),

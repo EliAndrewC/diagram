@@ -207,3 +207,43 @@ fn a_tick_that_writes_nothing_commits_and_files_nothing() {
     assert_eq!(said.code, 2, "{}\n{}", said.stdout, said.stderr);
     assert_eq!((w.rev("HEAD"), w.rev(STAGING)), (head, was));
 }
+
+// A standalone task has no feature directory of lists: its tick's commit moves its own file and nothing else, though the session holds
+// another standalone task's file edited and a new one, and a second tick files the next.
+// Catches `make tick F=standalone` refused for want of a tasks.md, and its commit taking what else the tree holds.
+// Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
+#[test]
+fn a_standalone_task_s_tick_is_filed_with_its_own_file_alone() {
+    let w = world("tick-standalone", STAGED);
+    let file = |id: &str| format!("---\nid: {id}\ntitle: {id} said\ntype: Lane\n---\n\nWhy.\n");
+    let open = |id: &str| format!("specs/open/standalone-tasks/{id}.md");
+    let closed = |id: &str| format!("specs/closed/standalone-tasks/{id}.md");
+    for id in ["S7", "S8", "S9"] {
+        put(&w.root, &open(id), &file(id));
+    }
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "standalone tasks filed"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, &open("S9"), &(file("S9") + "edited\n"));
+    put(&w.root, "rust/new.rs", "fn n() {}\n");
+    let env = |k: &str| (k == "TICK_NOTE").then(|| "seen to work".to_owned());
+    for id in ["S7", "S8"] {
+        let was = w.rev(STAGING);
+        let said = tick_with(
+            &words(&["standalone", id, "--note-from-env"]),
+            &w.root,
+            &env,
+        );
+        assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+        let own = w.rev(STAGING);
+        assert_eq!(w.rev("HEAD"), own);
+        assert_eq!(w.rev(&format!("{own}^")), was);
+        let args = ["show", "--no-renames", "--name-only", "--format=%s", &own];
+        let subject = format!("standalone {id} ticked (make tick): seen to work");
+        let want = format!("{subject}\n\n{}\n{}", closed(id), open(id));
+        assert_eq!(git(&w.root, &args), want);
+        let kept = git(&w.root, &["show", &format!("{own}:{}", closed(id))]);
+        assert!(kept.contains("verify: DONE. seen to work"), "{kept}");
+    }
+    assert!(w.root.join("rust/new.rs").is_file());
+}

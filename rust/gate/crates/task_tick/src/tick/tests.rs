@@ -42,6 +42,12 @@ fn the_command_line_s_arguments_and_resolution() {
     assert!(cli_with(&words(&["9002", "T01", "n"]), &root, &none)
         .stderr
         .ends_with("tasks.md does not exist\n"));
+    // the standalone tasks' home has no tasks.md by design, so its tick is not refused for that
+    let alone = "specs/open/standalone-tasks/S7.md";
+    put(&root, alone, "---\nid: S7\ntitle: seven\ntype: Lane\n---\n");
+    let said = cli_with(&words(&["standalone", "S7", "seen to work"]), &root, &none);
+    let asked = "S7 has no `### S7 Approach` block in standalone-tasks/S7.md - ";
+    assert!(said.stderr.contains(asked), "{}", said.stderr);
     // the note from the environment, `make tick`'s form
     let env = env_of(&[
         ("TICK_NOTE", "from the environment"),
@@ -376,12 +382,12 @@ fn a_feature_with_no_plan_ticks_with_no_archive() {
     // ...and an id in neither file is no task
     assert!(tick(&ask(&root, &d, "T77", "n"), false, false)
         .stderr
-        .contains("no open task T77 in tasks.md"));
+        .contains("no open task T77 ("));
     // an old capital `- [X]`, which the tick never read as its own, is no open task archived or not
     std::fs::write(d.join("tasks-done.md"), "- [X] T66 old\n").unwrap();
     assert!(tick(&ask(&root, &d, "T66", "n"), false, false)
         .stderr
-        .contains("no open task T66 in tasks.md"));
+        .contains("no open task T66 ("));
 }
 
 #[test]

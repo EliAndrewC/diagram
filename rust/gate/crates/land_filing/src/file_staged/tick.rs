@@ -184,9 +184,12 @@ fn filed(root: &Path, dir: &Path, moved: &[String], msg: &str) -> Result<Reply, 
                     .any(|l| l == *p || l.starts_with(&format!("{p}/")))
         })
         .collect();
-    let mut add = vec!["add", "-A", "--"];
-    add.extend(&paths);
-    must(dir, &add)?;
+    // a standalone task's tick writes its own file alone, which its close has staged at both ends; `add -A` given no path takes the whole tree
+    if !paths.is_empty() {
+        let mut add = vec!["add", "-A", "--"];
+        add.extend(&paths);
+        must(dir, &add)?;
+    }
     // a file the move took away is out of the index already
     let stand = moved.iter().filter(|p| root.join(p).exists());
     let mut add = vec!["add", "--"];

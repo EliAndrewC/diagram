@@ -10,6 +10,22 @@
     {
       "kind": "event",
       "case": "of the last 50 task hand-ins on develop, any that completes its task and does not tick it in its own commit, or any tick commit of the promotion's or main's own in their span (0 of 50 measured 2026-12-15); or make tick commits past 5 in that span (10%, a GUESS)"
+    },
+    {
+      "kind": "looks",
+      "task": "S1502",
+      "rule": "tick_filed_to_staging",
+      "figures": {
+        "works": {
+          "by_hand": "the session: make tick calls for a standalone task in the transcripts refused with 'tasks.md does not exist'; 5 known before the change (S1053, S1626 twice, S1284, S1285), above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: of the commits on staging whose subject is 'standalone S<n> ticked (make tick)', those holding a path outside specs/open/standalone-tasks and specs/closed/standalone-tasks; none before the change, above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: git log staging --oneline --grep='^standalone S.* ticked (make tick)', counted; 0 on 2026-12-26 before the change, below 1 is a miss"
+        }
+      }
     }
   ],
   "enforcement": [

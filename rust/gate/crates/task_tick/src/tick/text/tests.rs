@@ -43,11 +43,11 @@ fn each_refusal_is_said() {
     );
     assert_eq!(
         refused("T99", "n", false),
-        Refused::Value("no open task T99 in tasks.md".to_owned())
+        Refused::Value("no open task T99".to_owned())
     );
     assert_eq!(
         refused("T0", "n", false),
-        Refused::Value("no open task T0 in tasks.md".to_owned())
+        Refused::Value("no open task T0".to_owned())
     );
     assert_eq!(
         refused("T02", "n", true),

@@ -188,3 +188,12 @@
 - **Rejected**: the checklist alone: a small change and wording alone get no verdict either, so their hosts would be refused the same way.
 - **Taken**: every such section, in `tick_in_hand_in` (S152). 494 T13, done in T12's hand-in of 2026-12-25, had been ticked by hand.
 - **Reopens**: a task ticked inside such a section whose work turns out not to be there.
+
+## A standalone task ticked by the session: refused for want of a list, or filed as any other tick (2026-12-26, S1502, closing S1759)
+
+- **Weighed**: the session closing such a task by `make task-withdraw`, as it did for S1626, S1284 and S1285 once `make tick` had
+  refused them, against the tick taking a task with no `tasks.md` behind it.
+- **Rejected**: the withdrawal: it records a finished task as withdrawn and asks none of a tick's checks.
+- **Taken**: `make tick` closes the task's own file and files that move alone onto `staging`, as
+  `tick_filed_to_staging` says of every tick; the rule's words are unchanged.
+- **Reopens**: a tick commit of a standalone task that holds a path beyond the task's own files.

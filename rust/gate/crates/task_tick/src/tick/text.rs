@@ -99,7 +99,7 @@ pub fn tick(text: &str, task: &str, note: &str, boxes: bool) -> Result<(String, 
         if lines.iter().any(|l| matches(&done, l)) {
             return Err(Refused::Value(format!("{task} is already ticked")));
         }
-        return Err(Refused::Value(format!("no open task {task} in tasks.md")));
+        return Err(Refused::Value(format!("no open task {task}")));
     };
     let end = (start + 1..lines.len())
         // ...or a heading of any level: a `###` heading and the prose under it are no part of the task above them

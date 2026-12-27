@@ -265,6 +265,26 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1284"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1285"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1502"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1626"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1759"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "461 T83"
     },
     {
@@ -813,11 +833,39 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1053"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "S1220"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1284"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1285"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1502"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1626"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",

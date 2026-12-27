@@ -98,7 +98,7 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
     assert_eq!(rc, Ok(0), "{err}");
     let (rc, err) = landed("land-snapshot-box-no-batch", Some(FILED), false, true);
     assert_eq!(rc, Ok(2));
-    has(&err, "T7: no open task T7 in tasks.md");
+    has(&err, "T7: no open task T7");
     // a box the snapshot holds ticked is dropped from the tick, never refused, T1 landing
     let mut fx = fx("land-snapshot-box-ticked");
     let snap = snapshot_of(&fx, FILED, true, "");
