@@ -417,6 +417,19 @@ mod tests {
         assert_eq!(bare.collect::<Vec<_>>(), Vec::<&str>::new());
     }
 
+    // The wakeup guard every project shares (`~/.claude/hooks/wakeup-guard.py`) steps aside where this marker stands. Without it that
+    // guard reads the whole transcript again at each turn end; left behind after ours is gone, it would leave no guard at all.
+    // Asserts STOP_HOOKS_TIME_BUDGET.stop_under_a_second.
+    #[test]
+    fn the_wakeup_guard_and_its_marker_stand_together() {
+        let marker = concat!(
+            env!("CARGO_MANIFEST_DIR"),
+            "/../../.claude/own-wakeup-guard"
+        );
+        let ours = guards().iter().any(|g| g.name == "wakeup-hooks");
+        assert_eq!(std::path::Path::new(marker).is_file(), ours);
+    }
+
     // Every guard has its row in the suite that drives each with a real payload and reads the entry it logs, so that a guard which acts
     // and logs nothing is seen: a guard with none is red here, before the landing runs the suite.
     #[test]

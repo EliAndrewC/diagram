@@ -174,3 +174,16 @@
 - **Measurements**: on six commits that hold feature 477, on a loaded machine, by a temporary test: 415 or 416 `git show` and 2.7 to 9.5 s a
   commit before, 0.6 to 2.4 s for the whole of `at_rev` after. The text was the same but for a last newline the old helper cut.
 - **Reopens**: `feature-approval-hooks` past a second in more than 5 rows a day of `stop-timing.tsv` (a GUESS).
+
+## The project says for itself that it has its own wakeup guard (2026-12-26, S1608)
+
+- **Weighed**: a further attempt after 477 T288 and 477 T627, not enough because both cut what our own guard reads of a transcript, and the
+  shared `~/.claude/hooks/wakeup-guard.py` reads it whole beside ours. 477 T627 also had that hook stand aside here, by the path of our
+  guard's file, and the file moved three days later. Either each new path told to the shared hook, or a sign that does not move.
+- **Rejected**: the path alone: it broke twice, the second time unseen for six days.
+- **Taken**: under `stop_under_a_second`, with no rule changed: the empty file `.claude/own-wakeup-guard`, which the shared hook reads, and a
+  test that it stands exactly while `wakeup-hooks` is one of our guards.
+- **Measurements**: past a second in 562 of the shared hook's 1,547 runs of 2026-12-25 and 10 of 962 on 2026-12-26, after it learned the
+  marker and the new path. By hand on a 379 MB transcript: 2.30 and 1.64 s without the marker, 0.05 s with it alone.
+  - `measurements/results/2026-12-27T01-45-00Z/` - the runs by day, and the runs by hand.
+- **Reopens**: the shared hook past a second in more than 5% of a day's runs here (a GUESS).

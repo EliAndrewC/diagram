@@ -114,6 +114,22 @@
           "by_hand": "the session: rows of feature-approval-hooks in stop-timing.tsv at any length; 88 from 2026-12-25T06:40Z to 2026-12-26T22:05Z, below 1 a day is a miss"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "S1608",
+      "rule": "stop_under_a_second",
+      "figures": {
+        "works": {
+          "by_hand": "the session: share of a day's runs of the shared wakeup-guard.py stop at or past one second, by durationMs in the hookInfos of the diagram sessions' transcripts; 10 of 962 on 2026-12-26, 562 of 1,547 on 2026-12-25, above 5% is a miss (a GUESS)"
+        },
+        "unbroken": {
+          "by_hand": "the session: turns ended here with a wakeup pending that a ScheduleWakeup call outside a loop had set, by the session's transcript; none known on 2026-12-26, above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: runs of the shared wakeup-guard.py stop in the same hookInfos, each of which looks for the marker first; 962 on 2026-12-26, below 1 a day is a miss: the hook is gone and the marker with it"
+        }
+      }
     }
   ],
   "enforcement": [
@@ -141,6 +157,10 @@
     }
   ],
   "untested_by_design": [
+    {
+      "tests": "rust/guard/src/lib.rs",
+      "why": "the guard binary's command line, its links and the idle check, which every guard shares; the one test of the shared wakeup guard's marker names its rule"
+    },
     {
       "tests": "tests/hooks/test-escalation-hooks.sh",
       "why": "other cards' rules; the case of a prompt that waits for no reading asserts prompt_reads_after, which owed/reads/tests.rs names"
