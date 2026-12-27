@@ -122,11 +122,14 @@ This is about task lists, briefs, reports and the files a builder is told to rea
 
 ## 7. Does it hold back work that could go on?
 
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers -->
 A rule may keep tasks apart, or a limit may say how many run at once.
 
 - **SETTLED BY**: what `make builder-next` passes over now, and why, with five of those read: would each really have clashed? For a
   limit, the thing that runs out, a reading showing that it does, and whether the number was measured or is a guess. A reading of memory
-  counts what is in use, without the page cache, which the kernel gives back when it is needed.
+  counts what is in use against the container's limit, not the host's, and without the page cache, which the kernel gives back when it is
+  needed. Where one step uses up what runs out, that step is limited before a count of workers is lowered
+  (`SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers`).
 - **DEEPER WHEN**: one of the five would not have clashed, trees stand free while tasks wait, or the number is a guess or older than the
   last change to what it limits. Then count over a day what the rule held back (`make pool-count` for the trees) against the clashes
   it prevented. A limit on builders is judged by tasks landed an hour, not by memory.

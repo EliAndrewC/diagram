@@ -189,3 +189,13 @@
 - **Rejected**: marking such a note again by itself: whether the finished work answers the note wants reading, and all 13 were answered only in
   part.
 - **Reopens**: a note found waiting on finished work that the list does not name, or that it named at two looks running.
+
+## The last ten notes judged, twice (2026-12-27, 530 T26)
+
+- **Weighed**: a further attempt after 530 T20, 530 T21, not enough because other: each marked notes again after the wave, and a builder launches
+  no agent to judge them. The ten marked again since the wave went to the agent by `coverage_judged_when_asked`, and by chance twice, as the bundles were written twice.
+- **Taken**: the two runs agree on 8 of the 10 notes, and on RN-123 and RN-255 the stricter ruling stands. The four with something left are
+  marked `partly`; most of RN-125 is mended by a clause in question 7 of `task-handling.md`.
+- **Rejected**: a rule that has whoever lowers a count say what the failure avoided would have cost, and when the count goes up again (RN-254,
+  RN-255): the GM asked for neither, and both stay in the marks.
+- **Reopens**: a run of the agent on the same marks that differs from the one before on more than 2 notes in 10 (a GUESS).

@@ -90,9 +90,39 @@ of about 30 (GUESS). A builder marks its notes with D1's command as it hands in.
 
 5. *Run as the rollout will be?* Yes, by design: they are its own batches, in the same trees. The first three differ in kind: a decision, a
    question list, pointers alone.
+   Observed 2026-12-27, method: the batches' reports (`l7r-reports/530-T<n>.md` of the shared git directory): the same trees and the same kind of
+   builder, yes. One at a time, no: T19 was handed out beside T16. T17 then waited on T16, and T18 on T17.
 6. *Each fault fixed at its cause?* One line a fault, and the next batch waits until the fix is where it will be used.
+   Observed 2026-12-27, method: the faults each report counts. Not every one, and some batches began before a fix had landed:
+   - `make note-mark` refused every mark (T13): fixed, T23.
+   - A pointer in `history/<nn>.md` was read as missing (T15, T19): fixed, T24.
+   - A file the sort missed, the reviewer's twin (T17): fixed, T25.
+   - Two notes sorted as plain text that bear on a rule (T17): treated as a rule in that batch; the sort was not gone over again.
+   - No `rule:` or the wrong checklist in the brief (T13, T14), no Approach block (T15, T16, T19): put in the task files or the notes, each met
+     again before that was done.
+   - Wrong places from the sort (T13, T14, T15, T16, T18, T19): each builder left them out or moved them. The sort itself was never mended.
 7. *Cheaper and milder?* A table here, a line a trial: minutes, tokens, notes, faults.
+   Observed 2026-12-27, method: minutes, review tokens, notes and faults from each batch's report; the task's tokens from
+   `make task-time-turns-and-tokens SINCE=2026-12-27T15:00:00Z`. Whether these hold the review's was not checked, so the two are not added.
+
+   | batch | minutes, brief to hand-in | review tokens | the task's tokens, millions | notes | faults that count |
+   |---|---|---|---|---|---|
+   | T13 | 13 | 228,712 | 11.09 | 8 | 3 |
+   | T14 | 10.7 | 226,988 | 7.16 | 5 | 2 |
+   | T15 | 8 | 75,675 | 5.98 | 74, pointers alone | 3 |
+   | T19 | 5.6 | 85,604 | 3.73 | 59, pointers alone | 3, each met before in T15 |
+   | T16 | 14.5 | 263,931 | 7.84 | 6 | 2, one met before in T15 |
+   | T17 | 12.5 | 330,387 | 8.88 | 7 | 2 |
+   | T18 | about 4 | 69,141 | 3.94 | 97 pointers, its notes not counted | 1, met before in T15 and T19 |
+
+   Cheaper only among the batches of pointers alone (T15, T19, T18). Those that change words (T13, T14, T16, T17) did not get cheaper. Milder a
+   little: 3 faults in the first, 1 in the last.
 8. *Rule met, and his go?* When question 2's rule is met he is told, and the rest wait for his go, unless he gave it with his yes.
+   Observed 2026-12-27, method: the table above: the rule was NOT met, so the terms of his yes were not kept. No batch was free of faults that
+   count, T19 ran beside T16, and all seven ran with no go of his asked for between them. No reason for it is on record. No batch is left to hold.
+   He is to be told this, with the faults under question 6, and that nobody looked for more notes sorted wrongly as plain text. The coordinator's
+   desk wrote on 2026-12-27 that its report tells him. No record that he has been told, and no answer of his, was seen by T26: his answer is
+   awaited, and the coordinating session writes it here with its date.
 
 **Rollout**:
 
@@ -102,7 +132,10 @@ of about 30 (GUESS). A builder marks its notes with D1's command as it hands in.
     T21, observed 2026-12-27, method: `make note-marks`, and `git grep` of the tools that open `coverage.jsonl`: yes. Of 264 notes none is without a
     mark and none is `not-begun`, and no half is missing (6 were). No row of `coverage.jsonl` holds a `status`, and no tool reads one. 13 of the
     53 `waits` stood on finished work and are `partly` now. Of the 63 marked addressed, 53 have a `CAPTURED` ruling on their mark as it
-    stands. The other 10 were mended or marked again after the wave: T26 has the agent judge them, and SC-004 stays open until it does.
+    stands. The other 10 were mended or marked again after the wave.
+    T26, observed 2026-12-27, method: the agent's rulings in the store of marks: the 10 were judged twice, by two agents each time. Both runs rule 6
+    `CAPTURED` and 2 `PARTIAL` (RN-125, RN-254), and differ on 2 (RN-123, RN-255), where the stricter ruling is taken. Those 4 are marked
+    `partly` with what is left, so each of the 59 notes still marked addressed has its `CAPTURED` ruling (SC-004).
 
 ## The sort's batches
 

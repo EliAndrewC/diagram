@@ -23,3 +23,8 @@ asked, read by no gate. Since 530 T09 it reads the marks of `make note-mark`, an
 Weighed and not taken: `quote-check` or `impl-drift` in its place (their verdicts and reading differ - FR-020's test for a new agent,
 D7); the `check-wave` Workflow (its WAVE JOBS list is the GM's and its additions his, `agent_waves.rs`; the bundle's dispatch lines
 are plain Agent calls sent in one message instead).
+
+**How far two runs agree**, observed 2026-12-27, method: ten notes, each on the same mark, judged at 18:27 and at 18:30 UTC by two agents a
+run (`make note-marks NOTE=<id>`; 530 T26). They agree on 8. RN-123 went from `CAPTURED` to `PARTIAL`, RN-255 the other way, and in both the run that
+ruled `PARTIAL` named one concern that the other took as met. Ten notes are few, and 530 T21 landed
+between the two bundles: it reworded a sentence on a card RN-255 rests on, not the one in dispute.

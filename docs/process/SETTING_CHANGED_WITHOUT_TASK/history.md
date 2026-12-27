@@ -198,3 +198,11 @@
 - **Taken**: `limit_raised_quickly` alone. Its words stand as they were, and `why.md` takes in the copy's reason.
 - **Rejected**: the copy kept as the general rule's example: two texts of one rule drift apart.
 - **Reopens**: a builder count raised one at a time by someone who read the builders' card alone.
+
+## The list for task handling asks for the step before the workers (2026-12-27, 530 T26)
+
+- **Weighed**: a further attempt after 530 T13, 530 T20, not enough because a question was missing: the rule stood on the card and the general sheet,
+  read by whoever sets a value, and question 7 of `task-handling.md`, asked of a limit in planned work, did not say it.
+- **Taken**: question 7 points to `action_throttled_not_workers`, and has memory read against the container's limit and not the host's. No rule changes.
+- **Rejected**: the rule told again in full there: one text, and a pointer to it.
+- **Reopens**: a planned limit on workers whose answer to question 7 names no step that uses up what runs out.

@@ -30,6 +30,10 @@
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_read_at_each_value -->"
     },
     {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers -->"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
@@ -145,6 +149,7 @@
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/question-lists/measurements.md",
+    "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/lane/src/flow/tests/knob.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
@@ -303,7 +308,19 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "530 T20"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "530 T21"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "530 T26"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "docs/process/question-lists/task-handling.md"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -482,6 +499,10 @@
     {
       "file": "docs/process/question-lists/measurements.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_read_at_each_value"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/knob.rs",
