@@ -4,7 +4,7 @@
 
 ## Summary
 
-The designation is a second form of the run list, not a mechanism beside it: the same file, the same confining step, the same ranking. What
+The designation is a second form of the run list, not a mechanism beside it: the same reader, the same confining step, the same ranking. What
 is stored is only what was named and whose follow-up each new filing is; who is in the set is worked out at each ranking, so nothing is held
 and nothing has to be cleared. T01 is the mode, usable alone; T02 is the status line and the watchdog.
 
@@ -16,15 +16,21 @@ and nothing has to be cleared. T01 is the mode, usable alone; T02 is the status 
 
 ## Decisions
 
-### D1 The designation stands in the run list's record (T01, T02; FR-001)
+### D1 The designation is a run list with a record of its own (T01, T02; FR-001, FR-007)
 
 `Run` (`rust/guard/shared/lane/src/pool_hold/run.rs`) gains a `designated` part: the tasks and features named, when, the week's reset, and the
-parents of D3. A run list that has it carries no `tasks` of its own, and `of` reads it as standing all the same. Each reader of the run list
-then meets it, and says "designated" where it says "run list" now.
+marks of D3. `run::read` fills it, so each reader of the run list meets it, with `tasks` empty, and says "designated" where it says "run list"
+now.
+
+The part is kept in a file of its own in the git common directory, `pool-designated.json`, beside `pool-hold.json` and not in it. A tree built
+before T01 writes `pool-hold.json` whole and drops what it does not know, so one hold from such a tree would end the mode. A category's hold
+has a file of its own for the same reason (S1565, `pool_hold/category.rs`). The file is written under a lock, and `write_run` never writes a
+designation into the old one. What such a tree files is not marked as a follow-up, since its build does not know the mode: `ADD=` takes it in,
+until the last of those trees has handed in.
 
 `make pool-run` stays as it is, for a list worked in a given order. The two never stand together: each refuses while the other stands,
-naming the command that ends it. Turned down: replacing `pool-run`, which was not asked for; a file of its own, which every reader would
-have to learn.
+naming the command that ends it. Where an older tree sets a list all the same, the designation rules and `make designate` names the list.
+Turned down: replacing `pool-run`, which was not asked for.
 
 ### D2 The set is worked out at each ranking, never stored (T01, T02; FR-002 to FR-006, FR-014, FR-015)
 
@@ -38,6 +44,10 @@ a prioritized task outside the set is dropped like any other. The ranking, the l
 comes from the policy's own reader of waits; `prioritize.rs`'s follows more forms of a wait but stands in a crate above, so a form only it
 knows is moved down, not copied.
 
+The research places are filled by a second ranking, `look` (`rust/gate/crates/lane_dispatch/src/research.rs`), which reads no run list. It asks
+the same function: under a designation it keeps the tasks that are members, and the pages trees whose task is one; a tree whose task cannot be
+told is left out. The runner's hand-out and the watchdog's `research_idle` both read `look`, so both follow.
+
 Turned down: adding each member to a stored list as it is found, which goes stale when a wait changes or `DROP=` takes its cause away.
 
 ### D3 A filing's parent is written down as it is filed (T01; FR-003, FR-004, FR-014, FR-015)
@@ -50,6 +60,9 @@ not, and holds nothing. They come from the filing tree, as today (`task_add/src/
 A showstopper is marked in the record the same way, which puts it in: a filing the policy ranks `[blocking]`, by its tag or by its words
 (`policy/stopped.rs`), and a task `make task-tag` gives the tag. A mark made at that moment is what tells a new one from one that stood
 before; the listing finds the older ones by the ranking's own reading of the class.
+
+A `[detection]` filing, which joins a run list at once today (`pool_hold/detection.rs`), joins nothing under a designation: it is in where one
+of the marks above puts it in, and passed over otherwise.
 
 Any other filing with no parent is said, as it is filed, to be outside the set, with `OF=` and `ADD=` named. A task moved to another number
 keeps its place, as `turned` does for the priority.
@@ -67,7 +80,8 @@ logs the end.
 
 `make pool-run` lifts a pause and `make pool-resume` ends a run list. Neither holds here: `make designate` leaves a pause standing, and
 `make pool-resume` lifts the pause and keeps the designation, since the GM designates first and has the scheduler turned on after. With no
-pause and `run-dispatch` at `runner`, setting it starts a runner where none lives, as `pool-run` does.
+pause and `run-dispatch` at `runner`, setting it starts a runner where none lives, as `pool-run` does; at `session`, where the scheduler is
+off, no runner starts a builder for it.
 
 ### D6 The GM's words lift a hold, a name alone does not (T01; FR-010)
 
