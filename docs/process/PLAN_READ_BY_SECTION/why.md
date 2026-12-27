@@ -8,7 +8,7 @@ it. The parts keep every word and bound what one read costs.
   why, but the longest line in a record was 11,222 bytes on 2026-12-08 (e1ba45ad51). The rule covers finished records; the
   roll-over of a feature's open files (`plan.md`, `tasks.md`, `request.md`) sits in the same code and is that decision's.
   A part written before the bound was lowered to 20,000 bytes is not cut again, so parts of up to 65,966 bytes stand: files in
-  `specs/` already over the bar when its check began keep their size in `docs/settings/md-size-baseline.jsonl`, left for a later
+  `specs/` already over the bar when its check began keep their size in `rust/gate/crates/checks/md-size-baseline.jsonl`, left for a later
   feature to split (`history.md`, the 2026-12-08 entry). One fault of the code: a merge that puts a section another branch
   archived into an existing part does not cut that part again, so it can pass the bound. Another: the code keeps the record's
   order and holds together only a task's adjacent sections, so a task whose sections stand apart can be in several parts, all

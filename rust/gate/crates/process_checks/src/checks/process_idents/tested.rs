@@ -6,7 +6,7 @@
 // other test, naming each. A program checks this, and not the `process-format` agent, because the tests' text would be most of the
 // bundle the agent reads, for this one rule.
 //
-// The baseline (`docs/settings/tested-behaviors-baseline.jsonl`) has a row `{"ident", "file", "unstated": <n>}` for each file whose
+// The baseline (`rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl`) has a row `{"ident", "file", "unstated": <n>}` for each file whose
 // tests stood unstated when the rule first reached them. It only shrinks: a file past its row is refused, and a row above what is
 // found is refused until it is lowered or taken out.
 //
@@ -35,7 +35,7 @@ mod suite;
 
 // PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
 // The baseline: the tests that stood unstated when the rule first reached them.
-pub(super) const BASELINE: &str = "docs/settings/tested-behaviors-baseline.jsonl";
+pub(super) const BASELINE: &str = "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl";
 // The ident.json key listing tests untested by design.
 pub(super) const DESIGN: &str = "untested_by_design";
 

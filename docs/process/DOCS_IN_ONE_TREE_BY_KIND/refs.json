@@ -22,6 +22,10 @@
       "citation": "// PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
     },
     {
+      "file": "rust/guard/shared/text/src/settings_dir.rs",
+      "citation": "// PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
+    },
+    {
       "file": "scripts/gates/callgrind.sh",
       "citation": "# PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
     }
@@ -48,6 +52,7 @@
     "docs/process/process-idents/part-1.md",
     "rust/gate/crates/land_hand_in/src/hand_in/committed.rs",
     "rust/guard/shared/text/src/measurements.rs",
+    "rust/guard/shared/text/src/settings_dir.rs",
     "scripts/gates/callgrind.sh"
   ],
   "names": [
@@ -93,6 +98,10 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "484 T10"
     },
     {
@@ -122,6 +131,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "503 T69"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "503 T71"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
@@ -206,6 +219,14 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "S1901"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "S2195"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
@@ -308,6 +329,10 @@
     {
       "file": "rust/guard/shared/text/src/measurements.rs",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision"
+    },
+    {
+      "file": "rust/guard/shared/text/src/settings_dir.rs",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
     },
     {
       "file": "scripts/gates/callgrind.sh",

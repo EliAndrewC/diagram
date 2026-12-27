@@ -180,13 +180,13 @@ fn the_setting_moves_the_limit_and_0_lifts_it() {
     let (_dir, clone) = world("by-hand-set");
     let list =
         json!({"coordinator-by-hand": {"takes": "whole", "default": "8", "sets": "x", "why": "x"}});
-    put(&clone.join("docs/settings/knobs.json"), &list.to_string());
+    put(&clone.join(".settings/knobs.json"), &list.to_string());
     let path = clone.join("s.jsonl");
     let text: Vec<String> = begun(greps(0, 9)).iter().map(Value::to_string).collect();
     put(&path, &(text.join("\n") + "\n"));
     for (state, limit) in [("3", Some(3)), ("0", None), ("20", None)] {
         let set = json!({"coordinator-by-hand": {"state": state}}).to_string();
-        put(&clone.join("docs/settings/switches.json"), &set);
+        put(&clone.join(".settings/switches.json"), &set);
         let said = asked(&clone, &path, "Bash", &json!({"command": "cat log"}));
         assert_eq!(said, limit.map(refusal), "{state}");
     }

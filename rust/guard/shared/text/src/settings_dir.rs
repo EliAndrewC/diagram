@@ -1,8 +1,9 @@
-// The settings folder's two names: `docs/settings/`, where it has stood, and `.settings/`, where it moved whole behind a link left at the
-// old path (F503 FR-027), and the lists that stood in it and go beside the tools that read them ([`HOMES`], F503 FR-024). A settings
-// file opened by its old path is found through that link; a list is opened by [`at`]. Git follows no link: `git show <commit>:<path>`
-// and `git add` know a file by the folder that commit or index holds, and a changed path is listed by the new name alone. So what asks
-// git for such a file, or compares a path's text, asks here. Once no reader is left on the old path, the link and this file go.
+// The settings folder's two names: `.settings/`, where it stands, and `docs/settings/`, where it stood until it moved whole behind a link
+// left at the old path (F503 FR-027); and the lists that stood in it and went beside the tools that read them ([`HOMES`], F503 FR-024).
+// The code names a settings file by its new path and a list by its home. An older tree, a commit made before the move and a command a
+// session typed name them by the old ones, and git follows no link: so what opens such a file in a tree, asks git for it, or compares a
+// path's text, asks here. The link goes once develop's shared build names no file by the old path, and this file once no tree stands on
+// a base from before the moves (S2187 names the task).
 
 use std::borrow::Cow;
 use std::path::{Path, PathBuf};
@@ -15,11 +16,16 @@ pub const LEDGER_READERS: &str = "rust/gate/crates/checks/ledger-readers.jsonl";
 pub const RATCHETS: &str = "rust/gate/crates/tree/ratchets.json";
 pub const WORK_BUDGET: &str = "rust/gate/crates/trials/work-budget.json";
 
-// Each list that is no setting: its file in the settings folder, where it stands beside its tool, and whether it stands there today.
-// One that does not yet is read at either place by this build. It moves once develop's shared build does the same: that build reads
-// four of these in every filing onto `staging` and `builder-steps.json` at every promotion (`make builder-steps`), and finding none it
-// would refuse work that is right.
-const HOMES: [(&str, &str, bool); 9] = [
+// Each list that is no setting: its file in the settings folder, the home it goes to, and whether it stands there today. One that does
+// not yet is read at either place by this build, and moves once develop's shared build does the same, which `make` runs in every tree:
+// the trials' log, which that build would go on writing at the old place, its rows then filed by nobody.
+// PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it
+const HOMES: [(&str, &str, bool); 10] = [
+    (
+        "sheets/trials.jsonl",
+        crate::logs_dir::SETTING_TRIALS,
+        false,
+    ),
     ("claims-deferred.json", CLAIMS_DEFERRED, true),
     ("ledger-readers.jsonl", LEDGER_READERS, true),
     ("ratchets.json", RATCHETS, true),
@@ -27,27 +33,27 @@ const HOMES: [(&str, &str, bool); 9] = [
     (
         "builder-steps.json",
         "rust/gate/crates/checks/builder-steps.json",
-        false,
+        true,
     ),
     (
         "md-rolling.jsonl",
         "rust/gate/crates/checks/md-rolling.jsonl",
-        false,
+        true,
     ),
     (
         "md-size-baseline.jsonl",
         "rust/gate/crates/checks/md-size-baseline.jsonl",
-        false,
+        true,
     ),
     (
         "process-citation-baseline.jsonl",
         "rust/gate/crates/process_checks/process-citation-baseline.jsonl",
-        false,
+        true,
     ),
     (
         "tested-behaviors-baseline.jsonl",
         "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
-        false,
+        true,
     ),
 ];
 
@@ -73,11 +79,11 @@ pub fn names(path: &str) -> Vec<String> {
         .find(|(name, home, _)| path == *home || file == Some(*name));
     match (list, rest) {
         (Some((name, home, there)), _) => {
-            let mut all = vec![format!("{OLD}/{name}"), format!("{NEW}/{name}")];
+            let mut all = vec![format!("{NEW}/{name}"), format!("{OLD}/{name}")];
             all.insert(if *there { 0 } else { 2 }, (*home).to_owned());
             all
         }
-        (None, Some(rest)) => vec![format!("{OLD}{rest}"), format!("{NEW}{rest}")],
+        (None, Some(rest)) => vec![format!("{NEW}{rest}"), format!("{OLD}{rest}")],
         (None, None) => vec![path.to_owned()],
     }
 }
@@ -145,7 +151,7 @@ mod tests {
             ("docs/settings/sheets/b.md", ".settings/sheets/b.md"),
         ] {
             assert!(holds(old) && holds(new), "{old}");
-            assert_eq!([named(old), named(new)], [old, old]);
+            assert_eq!([named(old), named(new)], [new, new]);
             assert_eq!([others(old), others(new)], [[new], [old]]);
         }
         for path in [
@@ -173,7 +179,7 @@ mod tests {
     fn a_list_is_known_by_its_home_and_by_both_old_names() {
         for (name, home, there) in HOMES {
             let (old, new) = (format!("{OLD}/{name}"), format!("{NEW}/{name}"));
-            let first = if there { home } else { &old };
+            let first = if there { home } else { &new };
             let dir = l7r_os::tempdir::TempDir::new("settings-list");
             let root = dir.path();
             assert_eq!(at(root, &new), root.join(first));
@@ -199,6 +205,7 @@ mod tests {
         let dir = l7r_os::tempdir::TempDir::new("settings-dir");
         let root = dir.path();
         std::fs::create_dir_all(root.join(OLD)).unwrap();
+        std::fs::write(root.join("docs/settings/a"), "x").unwrap();
         assert_eq!(tracked(root, "docs/settings/a"), "docs/settings/a");
         std::fs::rename(root.join(OLD), root.join(NEW)).unwrap();
         std::os::unix::fs::symlink("../.settings", root.join(OLD)).unwrap();
@@ -225,7 +232,7 @@ mod tests {
         assert_eq!(asked(new, old), (true, calls(&[new, old])));
         assert_eq!(asked(old, ""), (false, calls(&[old, new])));
         assert_eq!(asked("docs/a", ""), (false, calls(&["docs/a"])));
-        let was = ["docs/settings/ratchets.json", ".settings/ratchets.json"];
+        let was = [".settings/ratchets.json", "docs/settings/ratchets.json"];
         let all = calls(&[RATCHETS, was[0], was[1]]);
         assert_eq!(asked(RATCHETS, was[1]), (true, all));
     }

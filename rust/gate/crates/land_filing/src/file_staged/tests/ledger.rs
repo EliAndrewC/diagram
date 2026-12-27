@@ -52,7 +52,7 @@ fn world(tag: &str) -> (World, String) {
     );
     put(
         &w.root,
-        "docs/settings/md-rolling.jsonl",
+        "rust/gate/crates/checks/md-rolling.jsonl",
         "{\"file\": \".tooling/logs/review-ledger/*.md\", \"rolls\": true, \"task\": \"484 T04\"}\n",
     );
     put(&w.root, &at(1), &first);

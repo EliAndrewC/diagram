@@ -153,7 +153,7 @@ its own lines, or in the comments and attributes just above it (a module's heade
 comment on its line or a comment line just above, at any one place its key is read. One marker carries every setting on its line.
 
 <!-- PROCESS: SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks -->
-THE BASELINE, `docs/settings/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
+THE BASELINE, `rust/gate/crates/process_checks/process-citation-baseline.jsonl`: every setting that stood uncited when T06 landed, keyed by file, name and
 initializer (a Rust item's whole initializer, read from its `=` to the item's ending `;` outside any bracket, with comments dropped
 and white space collapsed; 479 T25), not by line. A listed setting passes. The list only shrinks:
 

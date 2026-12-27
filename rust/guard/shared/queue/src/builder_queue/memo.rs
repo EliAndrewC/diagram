@@ -164,7 +164,7 @@ mod tests {
         let dir = l7r_os::tempdir::TempDir::new("memo-knob");
         let clone = dir.path().join("clone");
         let common = clone.join(".git");
-        std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
+        std::fs::create_dir_all(clone.join(".settings")).unwrap();
         std::fs::create_dir_all(&common).unwrap();
         let set = |word: &str| {
             let text = format!("{{\"review-tier\": {{\"state\": \"{word}\"}}}}");

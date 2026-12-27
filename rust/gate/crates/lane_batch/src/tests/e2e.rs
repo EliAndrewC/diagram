@@ -148,8 +148,8 @@ fn a_pathless_row_develop_answers_re_forms_the_batch_on_its_tip_which_lands_it()
 }
 
 // A whole set's red at md-size, as `make done`'s preflight printed it.
-const DEAD_ROWS: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/open/features/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
-md-size: docs/settings/md-size-baseline.jsonl names specs/open/features/476-a/tasks-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
+const DEAD_ROWS: &str = "md-size: rust/gate/crates/checks/md-size-baseline.jsonl names specs/open/features/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
+md-size: rust/gate/crates/checks/md-size-baseline.jsonl names specs/open/features/476-a/tasks-done.md, no file - a moved file's row takes its new path, a removed file's row goes.
 make[3]: *** [Makefile:1671: _quick] Error 1
 preflight: `make quick` failed - the gate stops here (feature 375 FR-004)
 GATE FAILED: preflight (fix it and re-run; nothing expensive has run)
@@ -164,7 +164,11 @@ GATE FAILED: preflight (fix it and re-run; nothing expensive has run)
 fn a_whole_set_red_on_the_snapshot_s_own_rows_ends_the_batch_once_develop_is_past_it() {
     let w = world("lane-seam-foreign");
     w.staged();
-    let one = w.on_develop("T01", "docs/settings/md-size-baseline.jsonl", "b.md\n");
+    let one = w.on_develop(
+        "T01",
+        "rust/gate/crates/checks/md-size-baseline.jsonl",
+        "b.md\n",
+    );
     w.filing(PART, DEAD_ROWS);
     let two = w.on_develop("T02", "b.txt", "b\n");
     let l = lane_of(&w);

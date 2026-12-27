@@ -19,9 +19,9 @@ pub(super) fn report_path(rel: &str) -> bool {
     }
 }
 
-// Whether the untracked `rel` is a file the coordinator keeps under `docs/`: a new part of the reviewer notes or a trial's paragraph,
+// Whether the untracked `rel` is a file the coordinator keeps under `docs/` or `.settings/`: a new part of the reviewer notes or a trial's paragraph,
 // which a tracked page links. Left behind, it leaves that page's link dead on `staging` (r711). A new file under `specs/` is not taken:
 // it may be the draft of a feature an agent is still writing.
 pub(super) fn new_kept(rel: &str) -> bool {
-    l7r_text::settings_dir::named(rel).starts_with("docs/") && coordinator::kept_path(rel)
+    (rel.starts_with("docs/") || l7r_text::settings_dir::holds(rel)) && coordinator::kept_path(rel)
 }

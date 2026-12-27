@@ -17,7 +17,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 cd "$TMP" || exit 1
 
 LIB="$ROOT/scripts/hooks/lib/tool-source.sh"
-C="$TMP/clone"; mkdir -p "$C/rust/gate" "$C/docs/settings"
+C="$TMP/clone"; mkdir -p "$C/rust/gate" "$C/.settings"
 for i in 1 2 3 4 5; do echo v1 > "$C/rust/gate/c$i"; done
 echo note > "$C/NOTE"
 git init -q -b develop "$C" && git -C "$C" add -A && git -C "$C" commit -qm base

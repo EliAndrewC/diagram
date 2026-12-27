@@ -1,6 +1,6 @@
 // The settings that differ between the coordinator's tree's record and `staging`'s: made here, made there, and the cases said by nothing.
 
-use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
+use l7r_gate_core::ci::fixtures::{git, put, settings_before, settings_moved};
 use l7r_gate_task_tree::told::repo;
 
 use super::{said, STAGING, SWITCHES};
@@ -79,6 +79,7 @@ fn a_setting_that_differs_is_named_once_its_folder_has_moved() {
     };
     let of = |n: &str| format!("{{\"research-trees\": {{\"state\": \"{n}\"}}}}");
     put(&tree, SWITCHES.before, &of("9"));
+    settings_before(&tree);
     save();
     git(&tree, &["update-ref", STAGING, "HEAD"]);
     settings_moved(&tree);

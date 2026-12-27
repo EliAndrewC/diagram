@@ -1,4 +1,4 @@
-// A setting's sheet (`docs/settings/sheets/<setting>.md`, or `general.md`) as the trial tool reads it: the figures that judge a value with
+// A setting's sheet (`.settings/sheets/<setting>.md`, or `general.md`) as the trial tool reads it: the figures that judge a value with
 // the smallest difference that matters, the commands, the hours until the look, and the settings that affect a trial.
 
 use std::path::Path;

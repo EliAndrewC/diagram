@@ -8,7 +8,7 @@
 // ([`MERGED`]). A feature's open `plan.md` is not judged ([`open_file`]).
 //
 // A file moved by `git mv` keeps its row, the row's path changed in the same change. The baseline only shrinks against the change's base,
-// as `docs/settings/process-citation-baseline.jsonl` does. `--report` lists every tracked .md over the bar, judging nothing.
+// as `rust/gate/crates/process_checks/process-citation-baseline.jsonl` does. `--report` lists every tracked .md over the bar, judging nothing.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -30,7 +30,7 @@ use l7r_records::features::spec_dir::placed;
 use l7r_records::features::stood::Stood;
 // One row `{"file","rolls","task"}` per file or series a tool appends to, `file` a path or a glob (`*` crosses `/`).
 // PROCESS: MARKDOWN_SIZE_CAPPED.appender_rolls
-pub(super) const ROLLING: &str = "docs/settings/md-rolling.jsonl";
+pub(super) const ROLLING: &str = "rust/gate/crates/checks/md-rolling.jsonl";
 // What a file of a rolling series whose tool rolls over may reach once, where its base copy was within the bar. Two sides that each append
 // within the bar to one part are merged by row (the carry's `ledger::merged`, the `--merge-union` driver of `scripts/sync-with-main.sh`,
 // `scripts/take-tip.sh`) into a part that may be over it, and the next append rolls over. With each side's copy within the bar, their

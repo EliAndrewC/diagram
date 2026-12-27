@@ -245,7 +245,7 @@ fn at_clean_an_introduced_finding_is_refused() {
     let (root, _) = introduced("claims-carry-intro-clean");
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     let got = claims(&root, &["gate"]);
@@ -260,7 +260,7 @@ fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
     let (root, cur) = introduced("claims-carry-intro-known");
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     let at = Reading {

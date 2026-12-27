@@ -64,7 +64,7 @@ fn an_empty_reason_and_an_unknown_state_or_axis_are_refused() {
 fn a_malformed_file_closes_and_a_throw_repairs_it() {
     let dir = held_repo("bad");
     for body in ["not json", "[]"] {
-        put(&dir, "docs/settings/switches.json", body);
+        put(&dir, ".settings/switches.json", body);
         let sw = read(&dir);
         assert!(!sw.error.is_empty() && sw.claims.state == "clean" && sw.port.state == "rust-only",);
         assert!(describe(&sw).contains("MALFORMED"));
@@ -80,21 +80,21 @@ fn an_unknown_key_is_ignored_and_a_bad_claims_or_port_entry_closes_alone() {
     let dir = held_repo("unknown");
     put(
         &dir,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"scope\": {\"state\": \"locked\"}}",
     );
     assert!(read(&dir).error.is_empty());
-    put(&dir, "docs/settings/switches.json", "{\"claims\": 3}");
+    put(&dir, ".settings/switches.json", "{\"claims\": 3}");
     let sw = read(&dir);
     assert!(sw.claims.state == "clean" && sw.claims.why.contains("the claims entry is MALFORMED"));
     commit(
         &dir,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"port\": {\"state\": \"integrated\"}}",
     );
     put(
         &dir,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"port\": {\"state\": \"nonsense\"}}",
     );
     let closed = read(&dir);
@@ -237,11 +237,11 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let knob = "{\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
     put(
         &dir,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         &format!("{{\"review-tier\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
     );
     sets(&dir, "research", "deferred");
-    let text = std::fs::read_to_string(dir.join("docs/settings/switches.json")).unwrap();
+    let text = std::fs::read_to_string(dir.join(".settings/switches.json")).unwrap();
     let now: serde_json::Value = serde_json::from_str(&text).unwrap();
     assert_eq!(
         now["review-tier"],
@@ -258,13 +258,11 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     assert!(ask(&bare, &["show"])
         .stdout
         .contains("  review-tier        develop-to-main        (default)\n"));
-    put(&dir, "docs/settings/switches.json", "{");
+    put(&dir, ".settings/switches.json", "{");
     sets(&dir, "claims", "clean");
-    assert!(
-        std::fs::read_to_string(dir.join("docs/settings/switches.json"))
-            .unwrap()
-            .starts_with("{\n  \"claims\"")
-    );
+    assert!(std::fs::read_to_string(dir.join(".settings/switches.json"))
+        .unwrap()
+        .starts_with("{\n  \"claims\""));
 }
 
 // A worktree at `tree` of the repository whose common directory is `common`, from the files alone, as git writes it.
@@ -321,7 +319,7 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let (_checkout, coordinator, b1) = develop_layout(&dir);
     let knob =
         "{\"review-tier\": {\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
-    put(&coordinator, "docs/settings/switches.json", knob);
+    put(&coordinator, ".settings/switches.json", knob);
     for tree in [&coordinator, &b1] {
         let shown = ask(tree, &["show"]).stdout;
         assert!(shown.contains("  review-tier        builder "), "{tree:?}");
@@ -337,10 +335,10 @@ fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() 
     commit(&dir, "rust/Cargo.toml", "");
     commit(
         &dir,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"port\": {\"state\": \"integrated\"}}",
     );
-    std::fs::remove_file(dir.join("docs/settings/switches.json")).unwrap();
+    std::fs::remove_file(dir.join(".settings/switches.json")).unwrap();
     let sw = read(&dir);
     assert!(sw
         .error
@@ -365,7 +363,7 @@ fn the_map_skip_answers_by_the_map_work_knob() {
     assert_eq!((runs.code, runs.stdout.as_str()), (1, ""));
     put(
         &dir,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         r#"{"map-work": {"state": "off", "why": "w"}}"#,
     );
     let skips = ask(&dir, &["map-skip", "render-sync's maps"]);

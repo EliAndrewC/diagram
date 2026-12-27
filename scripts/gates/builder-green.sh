@@ -42,7 +42,7 @@ case ${1:-} in
     shift 2
     now=$(tree)
     moved=$(git -C "$top" diff --name-only --no-renames "$began" "$now" -- . ':(exclude)rust/Cargo.lock')
-    if [ -n "$moved" ] && ! grep -qvE '^(specs|docs)/' <<< "$moved" && ! grep -qE '^docs/settings(/|$)' <<< "$moved"; then
+    if [ -n "$moved" ] && ! grep -qvE '^(specs|docs)/' <<< "$moved"; then
       [ "${1:-}" != --tests ] || shift
       [ $# -eq 0 ] || keep "$began --tests $*"
       printf 'builder-green: green, and only documents moved while the checks ran:\n%s\n' "$moved" >&2

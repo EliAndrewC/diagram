@@ -20,17 +20,17 @@ pub struct File {
 // The switches and the tiers' knobs.
 pub const SWITCHES: File = File {
     toml: ".settings/switches.toml",
-    before: "docs/settings/switches.json",
+    before: ".settings/switches.json",
 };
 // The hourly step-back's switch.
 pub const STEP_BACK: File = File {
     toml: ".settings/step-back.toml",
-    before: "docs/settings/step-back.json",
+    before: ".settings/step-back.json",
 };
 // The builders' scheduling policy.
 pub const POLICY: File = File {
     toml: ".settings/builder-policy.toml",
-    before: "docs/settings/builder-policy.txt",
+    before: ".settings/builder-policy.txt",
 };
 
 impl File {

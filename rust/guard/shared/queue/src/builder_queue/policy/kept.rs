@@ -4,7 +4,7 @@
 //
 // THE PRINT ([`Print`]) is the inventory of what the ranking reads, taken from a trace of a real Stop's file reads and from the
 // reading modules' file names: every entry of the clone's `specs/` to the depth of a feature's `plan/` parts; every directory of
-// its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `docs/settings/`, the reviewer notes and the `Makefile`;
+// its `rust/` and each `Cargo.toml` (the crate walk, `held::Crates`); `.settings/`, the reviewer notes and the `Makefile`;
 // the pool's, the lane's, the holds', the passes' and the starts' files in the git common directory; every ref with its value and
 // the tree it is checked out in (each `git` read of the ranking is at a ref or a commit); whether the lane's two runners and
 // their supervisors hold their locks; the passes lapsed now ([`crate::sched_pass::lapsed`]); the binary itself; and
@@ -78,7 +78,7 @@ pub const COMMON: &[&str] = &[
 ];
 
 // The clone's directories read whole, one level down.
-pub const FLAT: [&str; 2] = ["docs/settings", "docs/process/reviewer-notes"];
+pub const FLAT: [&str; 2] = [".settings", "docs/process/reviewer-notes"];
 
 thread_local! {
     // The event logs the ranking under way read, each with the hash of its landing lines ([`land_lines`]).

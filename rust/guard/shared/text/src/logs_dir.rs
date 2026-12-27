@@ -16,6 +16,9 @@ pub const GUARD_MESSAGES: &str = ".tooling/logs/guard-messages.tsv";
 pub const RULED_OUT: &str = ".tooling/logs/measurement-ruled-out.jsonl";
 pub const BUDGET_CHANGES: &str = ".tooling/logs/work-budget-changes.jsonl";
 pub const BUDGET_RUNS: &str = ".tooling/logs/work-budget";
+// What each trial of a setting showed. It never stood in the old folder, but beside the settings' sheets, where it is until its move
+// (`settings_dir`).
+pub const SETTING_TRIALS: &str = ".tooling/logs/setting-trials.jsonl";
 
 const OLD_DIR: &str = "docs/records";
 const LOGS: [&str; 10] = [

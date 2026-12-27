@@ -5,4 +5,4 @@
 // The field.
 pub const FIELD: &str = "figure";
 // The figures there are, a row each with its `name`.
-pub const LIMITS: &str = "docs/settings/pace.json";
+pub const LIMITS: &str = ".settings/pace.json";

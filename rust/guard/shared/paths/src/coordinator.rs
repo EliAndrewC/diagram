@@ -71,7 +71,7 @@ pub fn kept(parts: &[&str]) -> bool {
             ["specs", _, "tasks.md" | "request.md"]
                 | ["docs", "process", "audits", "citation-trials.md"]
                 // the status line's format, which the session changes on the GM's word with no task
-                | ["docs", "settings", "status-line.jinja"]
+                | [".settings", "status-line.jinja"]
                 | [
                     "docs",
                     "process",

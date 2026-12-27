@@ -516,9 +516,9 @@ fn a_file_is_code_unless_it_is_placed_beside_it() {
         "among",
         r#"
         aside rust/c
-        files=$(printf '%s\n' specs/x/plan.md docs/process/x.md rust/a/CLAUDE.md rust/a/guide/1.md rust/c/src/lib.rs docs/settings/x.json rust/cc/lib.rs rust/a/x.md rust/a/CLAUDE-md rust/a/guide/1-md new Makefile)
+        files=$(printf '%s\n' specs/x/plan.md docs/process/x.md rust/a/CLAUDE.md rust/a/guide/1.md rust/c/src/lib.rs .settings/x.json rust/cc/lib.rs rust/a/x.md rust/a/CLAUDE-md rust/a/guide/1-md new Makefile)
         echo beside:; among "${BESIDE[@]}" <<< "$files"
-        echo settings:; among docs/settings <<< "$files"
+        echo settings:; among .settings <<< "$files"
         echo code:; among "${CODE[@]}" <<< "$files"
         "#,
         &[
@@ -529,8 +529,9 @@ fn a_file_is_code_unless_it_is_placed_beside_it() {
             "rust/a/guide/1.md",
             "rust/c/src/lib.rs",
             "settings:",
-            "docs/settings/x.json",
+            ".settings/x.json",
             "code:",
+            ".settings/x.json",
             "rust/cc/lib.rs",
             "rust/a/x.md",
             "rust/a/CLAUDE-md",

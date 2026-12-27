@@ -17,7 +17,7 @@ const DOCUMENT: (&str, &str) = (
 );
 const MIXED: (&str, &str) = (
     "TASK_FILES",
-    "docs/a.md rust/gate/a.rs docs/settings/knobs.json",
+    "docs/a.md rust/gate/a.rs .settings/knobs.json",
 );
 // The settings alone, by the name their folder moves to.
 const SETTING: (&str, &str) = ("TASK_FILES", ".settings/knobs.json");
@@ -104,7 +104,7 @@ fn a_filing_with_an_answer_missing_is_refused_and_nothing_written() {
 // Asserts TASK_IS_ITS_OWN_FILE.compiler_asked.
 #[test]
 fn a_task_with_code_keeps_its_kind_and_a_disagreement_is_said() {
-    let coded = "a change of rust/gate/a.rs, docs/settings/knobs.json in its comments alone";
+    let coded = "a change of rust/gate/a.rs, .settings/knobs.json in its comments alone";
     let docs = "[kind: docs/map] a page";
     for (title, env, note) in [
         (FIX, &[CODE, SHORT][..], ""),

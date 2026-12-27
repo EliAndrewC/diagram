@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
+use l7r_gate_core::ci::fixtures::{git, put, settings_before, settings_moved};
 use l7r_gate_task_tree::told::repo;
 
 use super::LIST;
@@ -105,6 +105,9 @@ fn a_setting_that_cannot_be_committed_is_said_with_the_command_that_does_it() {
 fn a_setting_is_committed_and_read_back_once_its_folder_has_moved() {
     let (dir, gate) = world("setting-moved", 0);
     git(&dir, &["checkout", "-q", "--", RECORD]);
+    settings_before(&dir);
+    git(&dir, &["add", "-A"]);
+    git(&dir, &["commit", "-qm", "the folder as it stood"]);
     settings_moved(&dir);
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "the folder moved"]);
@@ -155,9 +158,15 @@ fn a_place_that_a_set_made_general_goes_with_it_and_no_other_edit_of_the_list_do
 #[test]
 fn a_file_named_is_committed_in_the_records_place_and_nothing_new_is_no_failure() {
     let (dir, _) = world("setting-named", 0);
-    let kept = "docs/settings/sheets/trials.jsonl";
+    let kept = ".settings/sheets/trials.jsonl";
     assert_eq!(super::cli(&dir, Some(MSG), &[kept]).stdout, "");
     put(&dir, kept, "{}\n");
     assert_eq!(super::cli(&dir, Some(MSG), &[kept]).code, 0);
     assert_eq!(head(&dir), (MSG.to_owned(), kept.to_owned()));
+    // the log moved among the tools' logs, and asked for by its old name still
+    let moved = l7r_text::logs_dir::SETTING_TRIALS;
+    std::fs::remove_file(dir.join(kept)).unwrap();
+    put(&dir, moved, "{}\n{}\n");
+    assert_eq!(super::cli(&dir, Some(MSG), &[kept]).code, 0);
+    assert_eq!(head(&dir), (MSG.to_owned(), moved.to_owned()));
 }

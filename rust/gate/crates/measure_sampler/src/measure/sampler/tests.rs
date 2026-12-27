@@ -488,10 +488,10 @@ fn the_margin_set_is_the_command_s_own_then_the_record_s_and_none_at_0() {
     let state = serde_json::json!({"mem-margin-gib": {"state": "6.5"}});
     let (t, common) = l7r_os::testkit::knobs::recorded("sampler-margin", &state);
     let row = r#"{"mem-margin-gib": {"takes": "number", "default": "0"}}"#;
-    std::fs::write(t.path().join("docs/settings/knobs.json"), row).unwrap();
+    std::fs::write(t.path().join(".settings/knobs.json"), row).unwrap();
     assert_eq!(super::margin_gib("", &common), Some(6.5));
     assert_eq!(super::margin_gib("5.5", &common), Some(5.5));
-    std::fs::write(t.path().join("docs/settings/switches.json"), "{}").unwrap();
+    std::fs::write(t.path().join(".settings/switches.json"), "{}").unwrap();
     assert_eq!(super::margin_gib("", &common), None);
 }
 

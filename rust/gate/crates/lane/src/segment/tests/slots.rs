@@ -51,10 +51,10 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
     let scheduler = std::cell::Cell::new("runner");
     let record = |n: &str| {
         let text = json!({"builders": {"state": n}, "run-dispatch": {"state": scheduler.get()}});
-        put(root, "docs/settings/switches.json", &text.to_string());
+        put(root, ".settings/switches.json", &text.to_string());
         put(
             root,
-            "coordinator/docs/settings/switches.json",
+            "coordinator/.settings/switches.json",
             &text.to_string(),
         );
     };

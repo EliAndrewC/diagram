@@ -276,7 +276,7 @@ fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
     std::fs::remove_dir_all(&scratch).unwrap();
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"run-follow-cap\": {\"state\": \"many\"}}\n",
     );
     let got = prioritize(&root, "T02", "9001");

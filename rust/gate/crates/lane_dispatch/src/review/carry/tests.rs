@@ -47,7 +47,7 @@ fn a_carried_finding_that_names_documents_alone_is_filed_as_docs() {
     assert_eq!(kinded(docs), format!("[kind: docs/tooling] {docs}"));
     for code in [
         "docs/process/X/why.md:12 disagrees with rust/gate/a.rs:9",
-        "docs/settings/knobs.json lacks a row",
+        ".settings/knobs.json lacks a row",
         "a slip that names no file [domain: tooling]",
     ] {
         assert_eq!(kinded(code), format!("[kind: local/tooling] {code}"));

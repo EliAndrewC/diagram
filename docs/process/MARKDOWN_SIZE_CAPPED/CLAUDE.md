@@ -3,9 +3,9 @@ No tracked Markdown file grows past 20,000 bytes, and one that a tool appends to
 - `bar_refused`: a tracked `.md` over 20,000 bytes fails `l7r-gate check md-size`: a change's own files in `make builder-checks`, `make
   quick` and a filing onto `staging`, every file in `make static`. 20,000 passes, and every byte counts, a citation comment's too.
   Instead: split it by topic or date.
-- `baseline_shrinks`: a file with a row in `docs/settings/md-size-baseline.jsonl` is held to that row's bytes instead. It may shrink and
+- `baseline_shrinks`: a file with a row in `rust/gate/crates/checks/md-size-baseline.jsonl` is held to that row's bytes instead. It may shrink and
   grow back to them, never past them. A row is never added or raised; a moved file's row takes its new path, a removed file's row goes.
-- `appender_rolls`: a file that a tool appends to is declared in `docs/settings/md-rolling.jsonl`, and its tool starts the next part
+- `appender_rolls`: a file that a tool appends to is declared in `rust/gate/crates/checks/md-rolling.jsonl`, and its tool starts the next part
   at the bar. Refused where `rolls` is true: start the next part and write the rest there, as the tool does. Where it is false the tool
   does not roll over yet: append no more until the task the refusal names has made it, or build that roll-over now.
 - `units_moved_whole`: past the bar, a feature's `plan.md`, `request.md` and the money tooltips' `backfill.md` roll over by

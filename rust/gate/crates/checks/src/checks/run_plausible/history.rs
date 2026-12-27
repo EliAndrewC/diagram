@@ -116,7 +116,7 @@ mod tests {
         let dir = crate::checks::scratch("plausible-history");
         let table =
             format!("{{\"quick\": {{\"baseline\": 11}}, \"done\": {{\"baseline\": {baseline}}}}}");
-        crate::checks::tests::put(&dir, "docs/settings/ratchets.json", &table);
+        crate::checks::tests::put(&dir, ".settings/ratchets.json", &table);
         dir
     }
 

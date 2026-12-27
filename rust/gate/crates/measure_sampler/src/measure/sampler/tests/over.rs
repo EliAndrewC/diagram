@@ -76,7 +76,7 @@ fn the_cap_is_the_setting_and_a_warning_goes_with_its_holder() {
     let mut over = Over::default();
     let set = |v: &str| {
         put(
-            &l7r_lane_facts::knobs::clone_of(&env.common).join("docs/settings/switches.json"),
+            &l7r_lane_facts::knobs::clone_of(&env.common).join(".settings/switches.json"),
             &json!({"builder-mem-gib": {"state": v}}).to_string(),
         );
     };

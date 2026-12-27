@@ -393,7 +393,7 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
-      "name": "docs/settings/knobs.json"
+      "name": ".settings/knobs.json"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",

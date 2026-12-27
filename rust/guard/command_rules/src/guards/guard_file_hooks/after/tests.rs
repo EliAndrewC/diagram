@@ -17,7 +17,7 @@ const SOURCE: &str = "rust/guard/shared/held_git/src/state.rs";
 // A world whose guard source, Makefile, switches and an ordinary file are committed.
 fn committed(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let d = world(tag);
-    for f in [SOURCE, "docs/settings/switches.json", "scripts/plain.sh"] {
+    for f in [SOURCE, ".settings/switches.json", "scripts/plain.sh"] {
         std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
         std::fs::write(d.join(f), "old\n").unwrap();
     }
@@ -143,7 +143,7 @@ fn a_file_the_script_did_not_change_is_not_told() {
     write(&d, SOURCE, "old\n", 10);
     assert!(call(&d, run, &[]).is_empty());
     // the switches a make target of the same command wrote, but not a source beside it
-    let switches = "docs/settings/switches.json";
+    let switches = ".settings/switches.json";
     let made = format!("{run} && make tiers");
     assert!(call(&d, &made, &[switches]).is_empty());
     assert!(refused(&call(&d, run, &[switches]), &p(&d, switches)));

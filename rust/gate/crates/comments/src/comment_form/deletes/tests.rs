@@ -115,8 +115,8 @@ fn any_other_file_may_lose_lines_and_words() {
     assert!(cut("Makefile", make, ".PHONY: a c\na:\n\techo a\n"));
     assert!(!cut("Makefile", make, ".PHONY: a d\na:\n\techo a\n"));
     let json = "{\n  \"a\": 10,\n  \"b\": 2\n}\n";
-    assert!(cut("docs/settings/x.json", json, "{\n  \"a\": 10\n}\n"));
-    assert!(!cut("docs/settings/x.json", json, "{\n  \"a\": 1\n}\n"));
+    assert!(cut(".settings/x.json", json, "{\n  \"a\": 10\n}\n"));
+    assert!(!cut(".settings/x.json", json, "{\n  \"a\": 1\n}\n"));
     assert!(cut("x.css", "a: -1;\nb\n", "a: -1;\n"));
     assert!(!cut("x.css", "a: -1;\nb\n", "a: 1;\n"));
 }

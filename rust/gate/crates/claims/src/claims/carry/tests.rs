@@ -64,7 +64,7 @@ fn the_switch_and_the_record() {
         ("{\"claims\": {\"state\": \"odd\"}}", "clean"),
         ("{\"claims\": {\"state\": \"report\"}}", "report"),
     ] {
-        put(&root, "docs/settings/switches.json", text);
+        put(&root, ".settings/switches.json", text);
         assert_eq!(claims_mode(&root), mode, "{text}");
     }
     feature(&root);
@@ -119,7 +119,7 @@ fn filing_clean(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = filing(tag);
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     root
@@ -134,7 +134,7 @@ fn a_carry_is_filed_only_where_the_switch_and_the_delta_allow() {
         .contains("the claims switch is at report"));
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     assert!(!touches_engine(&root));
@@ -221,7 +221,7 @@ fn a_comment_or_an_added_module_is_engine_code_and_a_python_file_is_not() {
     commit_as_origin(&root, "features");
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     assert!(!touches_engine(&root));
@@ -314,7 +314,7 @@ fn at_clean(tag: &str) -> l7r_os::tempdir::TempDir {
     let root = drifted(tag);
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     root
@@ -341,7 +341,7 @@ fn a_refused_carry_reads_no_claim() {
     std::fs::write(root.join("rust/phases/src/lib.rs"), [0xff, 0xfe]).unwrap();
     let ask = |state: &str, feature: &str| {
         let set = format!("{{\"claims\": {{\"state\": \"{state}\"}}}}");
-        put(&root, "docs/settings/switches.json", &set);
+        put(&root, ".settings/switches.json", &set);
         claims(&root, &["carry", "--feature", feature])
     };
     let refused = |state: &str, said: &str| {
@@ -384,7 +384,7 @@ fn a_drift_that_names_a_standalone_task_is_known_and_recorded() {
     let root = drifted_naming("claims-carry-gate-standalone", "standalone S2");
     put(
         &root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"claims\": {\"state\": \"clean\"}}",
     );
     let own = "---\nid: S2\ntitle: fix `reach`\ntype: Lane\n---\n\nWhy.\n";

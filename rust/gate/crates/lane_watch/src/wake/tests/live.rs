@@ -366,7 +366,7 @@ fn validation_off_reads_a_parked_batch_as_no_stall() {
     let c = &t.path().join(".git");
     std::fs::create_dir_all(c).unwrap();
     let switch = |to: &str| {
-        std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
+        std::fs::create_dir_all(t.path().join(".settings")).unwrap();
         let record = json!({"validation": {"state": to, "why": "the GM: main can wait", "who": "t", "utc": "2026-11-28T03:00:00Z"}});
         std::fs::write(
             t.path().join(l7r_lane_facts::switches::FILE),

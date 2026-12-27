@@ -2,7 +2,7 @@
 // shows. The reading itself, of any knob, is [`l7r_lane_facts::knobs`]: the coordinator's tree's record, never a tree's own checkout
 // and never the environment.
 //
-// A new knob is a row of `docs/settings/knobs.json`, and its name stands where it is read, as the text handed to
+// A new knob is a row of `.settings/knobs.json`, and its name stands where it is read, as the text handed to
 // [`l7r_lane_facts::knobs::value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
 //
 // Knobs have audit entries under

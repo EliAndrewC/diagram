@@ -24,7 +24,7 @@ fn tree(tag: &str) -> l7r_os::tempdir::TempDir {
         "rust/gate/src/t.rs",
         "\"x - CANON: the GM's ruling\"\n",
     );
-    put(&root, "docs/settings/x", "");
+    put(&root, ".settings/x", "");
     put(
         &root,
         "research/questions/notes.md",

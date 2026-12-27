@@ -1,6 +1,6 @@
 // A kept file newly opened under `docs/` goes in with the filing.
 
-use l7r_gate_core::ci::fixtures::{git, put, settings_moved};
+use l7r_gate_core::ci::fixtures::{git, put, settings_before, settings_moved};
 
 use super::{with_a_foreign_draft, World, SPEC_MD, STAGING, UNSET};
 
@@ -53,6 +53,7 @@ fn a_filing_takes_a_new_kept_file_under_docs_with_the_page_that_links_it() {
 #[test]
 fn a_setting_named_by_its_old_path_is_filed_once_its_folder_has_moved() {
     let w = World::new("file-staged-settings-moved", UNSET);
+    settings_before(&w.root);
     settings_moved(&w.root);
     git(&w.root, &["add", "-A"]);
     git(&w.root, &["commit", "-qm", "the folder moved"]);
@@ -64,4 +65,15 @@ fn a_setting_named_by_its_old_path_is_filed_once_its_folder_has_moved() {
         git(&w.root, &["show", "--format=", "--name-only", STAGING]),
         ".settings/knob.json"
     );
+}
+
+// Catches the status line's new file left behind for standing outside `docs/`, and any other setting taken in.
+// Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+#[test]
+fn a_new_status_line_is_kept_by_either_name_and_no_other_setting() {
+    use super::super::new_files::new_kept;
+    for dir in ["docs/settings", ".settings"] {
+        assert!(new_kept(&format!("{dir}/status-line.jinja")));
+        assert!(!new_kept(&format!("{dir}/knobs.json")));
+    }
 }

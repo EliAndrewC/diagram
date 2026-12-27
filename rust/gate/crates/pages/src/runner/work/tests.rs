@@ -922,7 +922,7 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         let queue = queue_of(&c, &[a, b]);
         let record = l7r_text::layout::Layout::from_common(&w.common)
             .switch_home()
-            .join("docs/settings/switches.json");
+            .join(".settings/switches.json");
         let utc = if later {
             "2999-01-01T00:00:00Z"
         } else {

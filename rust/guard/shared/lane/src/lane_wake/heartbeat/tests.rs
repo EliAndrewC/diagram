@@ -443,7 +443,7 @@ fn validation_off_parks_an_open_batch_and_names_the_switch_beside_the_promotion_
     let batch = json!({"event": "batch", "batch": "lane-569", "changes": ["abcdef1"]});
     lane(&common, &[batch]);
     assert!(stall(&common, at + 7200.0, 3600.0).is_some());
-    std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
+    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": utc(at)}});
     std::fs::write(
         t.path().join(l7r_lane_facts::switches::FILE),

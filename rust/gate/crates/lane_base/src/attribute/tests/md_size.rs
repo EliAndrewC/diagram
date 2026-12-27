@@ -6,12 +6,12 @@ use super::{at, attribute, change, refusal, units, Refusal, Verdict, SPAN};
 use crate::attribute::reds;
 
 const PLAN: &str = "specs/open/features/477-lane-builder-followups/plan.md";
-const PLAN_LINE: &str = "md-size: specs/open/features/477-lane-builder-followups/plan.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet (docs/settings/md-rolling.jsonl) - append no more here until the roll-over task for lane-345 f416 (not yet filed) makes it roll over, or build that roll-over now.";
-const SPEC_LINE: &str = "md-size: specs/open/features/483-process-ident-format/spec.md is 20,026 bytes, over the 20,000-byte bar - split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in docs/settings/md-rolling.jsonl with its roll-over task.";
+const PLAN_LINE: &str = "md-size: specs/open/features/477-lane-builder-followups/plan.md is 33,443 bytes, past its recorded 25,108: its tool does not roll over yet (rust/gate/crates/checks/md-rolling.jsonl) - append no more here until the roll-over task for lane-345 f416 (not yet filed) makes it roll over, or build that roll-over now.";
+const SPEC_LINE: &str = "md-size: specs/open/features/483-process-ident-format/spec.md is 20,026 bytes, over the 20,000-byte bar - split it into files each within the bar, by topic or by date; a file a tool appends to rolls over instead: declare it in rust/gate/crates/checks/md-rolling.jsonl with its roll-over task.";
 
 // The tail of a real attempt's output, two of its md-size lines kept.
 fn lane_370() -> String {
-    format!("land: the green-gate stamp does not cover this content - make done\n{PLAN_LINE}\n{SPEC_LINE}\nmd-size: /lane/docs/x.md was moved from docs/y.md, whose row still names docs/y.md - change the row's path.\nmd-size: docs/settings/md-rolling.jsonl line 3 is not a row of its form - mend or remove it\nmake[3]: *** [Makefile:1503: _quick] Error 1\npreflight: `make quick` failed - the gate stops here (feature 375 FR-004)\n\n\u{1b}[1mGATE FAILED: preflight\u{1b}[0m (fix it and re-run; nothing expensive has run)\nland: make done is red - nothing landed; fix it and run make land again\n")
+    format!("land: the green-gate stamp does not cover this content - make done\n{PLAN_LINE}\n{SPEC_LINE}\nmd-size: /lane/docs/x.md was moved from docs/y.md, whose row still names docs/y.md - change the row's path.\nmd-size: rust/gate/crates/checks/md-rolling.jsonl line 3 is not a row of its form - mend or remove it\nmake[3]: *** [Makefile:1503: _quick] Error 1\npreflight: `make quick` failed - the gate stops here (feature 375 FR-004)\n\n\u{1b}[1mGATE FAILED: preflight\u{1b}[0m (fix it and re-run; nothing expensive has run)\nland: make done is red - nothing landed; fix it and run make land again\n")
 }
 
 #[test]

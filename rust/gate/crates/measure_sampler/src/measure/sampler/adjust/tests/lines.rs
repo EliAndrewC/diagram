@@ -17,8 +17,8 @@ fn set() -> Value {
 // The knobs' list as the repository tracks it, which a test's repository has none of.
 fn list(clone: &std::path::Path) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    let to = clone.join("docs/settings/knobs.json");
-    std::fs::copy(root.join("docs/settings/knobs.json"), to).unwrap();
+    let to = clone.join(".settings/knobs.json");
+    std::fs::copy(root.join(".settings/knobs.json"), to).unwrap();
 }
 
 // Would catch a default moved in the list or in the code alone, and a line still read from its constant.

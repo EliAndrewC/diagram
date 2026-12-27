@@ -75,9 +75,8 @@ WATCH=${L7R_LAST_RUN_WATCH_S:-30}  # PROCESS: GUESS - the seconds between a run'
 LOOK=${L7R_LAST_RUN_LOOK_S:-2}  # PROCESS: GUESS - the seconds before the second look at code that reads as moved
 
 # PROCESS: CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run
-# The files beside the code, as git's own path words, and the code, all else but docs/settings, which [state] asks by itself; each
-# crate of [apart] joins them.
-BESIDE=(specs docs ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md' ':(exclude)docs/settings')
+# The files beside the code, as git's own path words, and the code, all else, the settings among it; each crate of [apart] joins them.
+BESIDE=(specs docs ':(glob)rust/**/CLAUDE.md' ':(glob)rust/**/guide/*.md')
 CODE=(. ':(exclude)specs' ':(exclude)docs' ':(exclude,glob)rust/**/CLAUDE.md' ':(exclude,glob)rust/**/guide/*.md')
 TEXTS=("${BESIDE[@]}") ALL=("${CODE[@]}")
 aside() {
@@ -140,10 +139,10 @@ hashed() (
     done || exit 1
   } | sha256sum | cut -c1-32
 )
-# The code, as one hash, its settings with it; and the files beside it.
+# The code, as one hash; and the files beside it.
 state() {
-  local all settings new
-  new=$(untracked) && all=$(hashed "$new" "${CODE[@]}") && settings=$(hashed "$new" docs/settings) && printf '%s\n' "$all$settings" | sha256sum | cut -c1-32
+  local new
+  new=$(untracked) && hashed "$new" "${CODE[@]}"
 }
 # The commit the checks read the tree's change from, HEAD's merge base with develop and with the revision $1 where one is named, a line
 # each; nothing for a revision the repository has not, red where git cannot say.

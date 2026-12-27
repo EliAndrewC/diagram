@@ -9,7 +9,7 @@ A hand-in built on an ejected change, if the revert leaves it standing, waits fo
   batch that lands hand-ins straight on `main` is cut the same way.
 - `documents_wait_for_nothing`: a hand-in whose own commit changes documents alone is not held for the change it was built on; behind
   another's wait it waits, by `nothing_passes_it`. Documents are `specs/`, `docs/`
-  but `docs/settings/`, `research/` and any `CLAUDE.md`, save one a crate's manifest declares its tests read. Where git cannot list
+  but `.settings/`, `research/` and any `CLAUDE.md`, save one a crate's manifest declares its tests read. Where git cannot list
   the files, the hand-in waits.
 - `lifted_by_repair`: the wait ends once `staging` holds a later hand-in that repairs the change or does its task anew; one ejected in
   its turn counts only through its own repair, or where it was never reverted and `develop` holds it.

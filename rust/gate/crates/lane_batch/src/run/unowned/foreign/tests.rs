@@ -6,8 +6,8 @@ use crate::run::fixup::tests::strings;
 use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
-const ROWS: &str = "docs/settings/md-size-baseline.jsonl";
-const DEAD: &str = "md-size: docs/settings/md-size-baseline.jsonl names specs/open/features/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.";
+const ROWS: &str = "rust/gate/crates/checks/md-size-baseline.jsonl";
+const DEAD: &str = "md-size: rust/gate/crates/checks/md-size-baseline.jsonl names specs/open/features/476-a/plan-done.md, no file - a moved file's row takes its new path, a removed file's row goes.";
 const OTHER: &str = "check-x: docs/a.md: refused here";
 
 // `said` read beside one change writing `files`, whose commit adds `adds` to each file asked.

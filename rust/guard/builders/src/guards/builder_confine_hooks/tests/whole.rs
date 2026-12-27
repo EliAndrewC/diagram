@@ -174,7 +174,7 @@ fn the_escapes_and_a_bar_of_0_pass_the_read() {
     // the shell has no brief grant: the token goes in the command
     assert!(refusal(&w.bash(&cat)).is_some());
     put(
-        &w.clone.join("docs/settings/switches.json"),
+        &w.clone.join(".settings/switches.json"),
         &json!({"builder-read-bar": {"state": "0"}}).to_string(),
     );
     assert!(w.bash(&cat).is_empty());

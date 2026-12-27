@@ -5,7 +5,7 @@
 // It builds nothing and starts no builder (the GM, 2026-12-26, of a standard change timed over and over: "That sounds really heavy ... we
 // might overfit to that same 4-line change"). It reads what is written down already: the log of finished tasks ([`finished`]), their commits
 // and the crates' manifests ([`crates`]), the build lines ([`lines`]) and the session's turns ([`turns`]). Each task's figures ([`figures`])
-// are held to the limits of `docs/settings/pace.json` ([`limits`]), and so are the turns, promotion's two ([`promotion`])
+// are held to the limits of `.settings/pace.json` ([`limits`]), and so are the turns, promotion's two ([`promotion`])
 // and the crates whose tests grew slow ([`slower`]), which are of no task but of the whole look ([`whole`]).
 //
 // A look is a row of `l7r-lane/pace.jsonl`. Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);

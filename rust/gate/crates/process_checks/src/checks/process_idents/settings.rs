@@ -15,7 +15,7 @@
 // own lines, or in the comments and attributes directly above it; for a knob or a default, in a `#` comment on its line or a comment
 // line directly above, beside any one place the default is read.
 //
-// The baseline (`docs/settings/process-citation-baseline.jsonl`) lists the settings that stood uncited when the rule was first checked.
+// The baseline (`rust/gate/crates/process_checks/process-citation-baseline.jsonl`) lists the settings that stood uncited when the rule was first checked.
 // A listed one passes, and one not listed is refused. A line is keyed by file, name and initializer and not by line number: a Rust
 // item's whole initializer, from its `=` to the item's ending `;` at depth 0, with its comments dropped and its white space collapsed; a
 // knob's value; a default's default.

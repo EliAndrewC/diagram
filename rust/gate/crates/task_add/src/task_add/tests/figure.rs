@@ -7,9 +7,10 @@ use super::super::speed_up::CLOSE_OUT;
 use super::own_file::{changed, file, put_lists, refused, world, KIND};
 use crate::tests::env_of;
 
-const LIMITS: &str = "docs/settings/pace.json";
+const LIMITS: &str = ".settings/pace.json";
 const ROWS: &str = "[{\"name\": \"turns\"}, {\"name\": \"wait-s\"}]";
-const FORM: &str = "FIGURE= is one of turns, wait-s, or none:\"<why no figure counts it>\" (docs/settings/pace.json)";
+const FORM: &str =
+    "FIGURE= is one of turns, wait-s, or none:\"<why no figure counts it>\" (.settings/pace.json)";
 
 // Would catch a speed-up filed that names no figure or one the settings lack, and one whose figure is not written into its file.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
@@ -40,7 +41,7 @@ fn a_speed_up_names_its_figure_and_it_stands_in_its_header() {
         &[],
         "t",
         &of(""),
-        "FIGURE='<a name in docs/settings/pace.json",
+        "FIGURE='<a name in .settings/pace.json",
     );
     let odd = format!("`speed` is no figure of the look: {FORM}");
     refused(&root, &[], "t", &of("speed"), &odd);

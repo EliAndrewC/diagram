@@ -34,7 +34,7 @@ const PLACES: &[&str] = &[
     "scripts",
     ".claude/settings.json",
     "tests/rolls.py",
-    "docs/settings",
+    ".settings",
 ];
 // PROCESS: NONE - how much a message shows, no process decision lies behind it.
 // How many files a message names: a GUESS, enough for any edit seen.
@@ -214,7 +214,7 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         .iter()
         .flat_map(|w| left(w, since))
         .filter(|f| !(reasoned && !project_makefile(&real_path(f))))
-        .filter(|f| !(made && f.contains("/docs/settings/")))
+        .filter(|f| !(made && f.contains("/.settings/")))
         .filter(|f| permit_reason(f, at).is_empty())
         .collect();
     if files.is_empty() {

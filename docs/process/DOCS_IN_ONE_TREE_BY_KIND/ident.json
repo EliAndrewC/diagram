@@ -55,6 +55,23 @@
       }
     },
     {
+      "kind": "looks",
+      "task": "S2187",
+      "rule": "record_placed_by_who_cites_it",
+      "figures": {
+        "works": {
+          "by_hand": "the session: git ls-tree -r --name-only origin/develop .settings | grep -vcE '(CLAUDE|sheets/[a-z-]+)\\.md$|\\.toml$|status-line\\.jinja$|/knobs\\.json$|/pace\\.json$', 6 on 2026-12-27 before it landed and 1 after, the trials' log that S2195 moves, above 1 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: rows of l7r-lane/repairs.jsonl since the landing whose attempt log shows a check that could not read its list, 1 on 2026-12-27 before it landed (r746), above 0 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: git log develop --no-merges --since='7 days ago' --format=%h -- the five lists at their homes | wc -l, 98 on 2026-12-27 at their old paths, below 1 is a miss"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a kind of document that fits no folder of docs/, or a reason put forward for a documentation directory beside it"
     }

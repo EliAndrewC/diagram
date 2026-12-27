@@ -35,7 +35,7 @@
     },
     "check-md-size": {
       "kind": "check",
-      "what": "rust/gate/crates/checks/src/checks/md_size.rs (484 T02) - a refusing check of the 20,000-byte bar on each .md a change touches, against docs/settings/md-size-baseline.jsonl, with --report listing every tracked .md over the bar; run by hand until 484 T08 arms it; each run recorded passed or refused"
+      "what": "rust/gate/crates/checks/src/checks/md_size.rs (484 T02) - a refusing check of the 20,000-byte bar on each .md a change touches, against rust/gate/crates/checks/md-size-baseline.jsonl, with --report listing every tracked .md over the bar; run by hand until 484 T08 arms it; each run recorded passed or refused"
     },
     "check-measurement-doc": {
       "kind": "check",

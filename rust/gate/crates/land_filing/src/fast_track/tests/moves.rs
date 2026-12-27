@@ -455,17 +455,24 @@ fn a_hand_in_with_no_code_that_closes_a_feature_puts_it_on_develop_with_the_task
 // Asserts FILING_STRAIGHT_TO_DEVELOP.move_laid_whole.
 #[test]
 fn a_move_waits_where_the_size_baseline_names_a_file_of_it() {
-    for (tag, moved) in [
-        ("fast-track-sized", false),
-        ("fast-track-sized-moved", true),
+    for (tag, at) in [
+        (
+            "fast-track-sized",
+            "rust/gate/crates/checks/md-size-baseline.jsonl",
+        ),
+        (
+            "fast-track-sized-before",
+            ".settings/md-size-baseline.jsonl",
+        ),
+        (
+            "fast-track-sized-first",
+            "docs/settings/md-size-baseline.jsonl",
+        ),
     ] {
         let (_d, root) = laid(tag);
         let homes = [open("460-a"), closed("460-a")];
-        if moved {
-            l7r_gate_core::ci::fixtures::settings_moved(&root);
-        }
         let row = format!("{{\"file\":\"{}/notes.md\",\"bytes\":90000}}\n", homes[0]);
-        put(&root, "docs/settings/md-size-baseline.jsonl", &row);
+        put(&root, at, &row);
         git(&root, &["add", "-A"]);
         git(&root, &["commit", "-qm", "a row"]);
         let start = git(&root, &["rev-parse", "HEAD"]);

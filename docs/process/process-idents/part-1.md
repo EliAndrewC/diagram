@@ -67,7 +67,7 @@ A checklist carries `<!-- PROCESS: <IDENT> -->` for the process it encapsulates 
 by a checklist cites that ident and any others relevant (the GM 2026-12-06, `F479/request.md`, "The GM's request"). A checklist, for the check: a
 file named `*checklist*.md` under `docs/` or `.tooling/`, or a `self-assessment.md` anywhere. One with no tag is refused; its tag
 is judged as any citation is, under `.tooling/` and `docs/process/` too. The checklists standing untagged when 479 T07 landed are
-rows of `docs/settings/process-citation-baseline.jsonl`, `{"kind": "checklist", "file": "<path>"}`, which only shrinks: a row whose
+rows of `rust/gate/crates/process_checks/process-citation-baseline.jsonl`, `{"kind": "checklist", "file": "<path>"}`, which only shrinks: a row whose
 checklist is now tagged or gone is refused until taken out, and so is a row the merge base's copy lacks.
 
 ## The directory and its files (plan D10)
@@ -153,7 +153,7 @@ ident's `measurements.jsonl`: its `date`, its `command` as run, the guards and t
 - `untested_by_design`, optional (485 T131): `[{"tests": "<file>" | "<file>::<test>" | "<directory>/", "why": "..."}]`, the tests of the code
   citing the ident that name no card rule on purpose. `check process-idents` holds each such test to name a rule as
   `<IDENT>.<rule>` in its comments (`tested_behaviors_stated`), be listed here, or be counted by
-  `docs/settings/tested-behaviors-baseline.jsonl`; it refuses an entry with no why or naming no test it finds.
+  `rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl`; it refuses an entry with no why or naming no test it finds.
   An entry covers every test under the file or directory it names. `make process-untested-fold IDENT=<IDENT>` folds two
   or more entries of one why into one naming their file, where it is the reason of every test there that cites no rule, or their
   `tests/` directory, where no test cites one (495 T29). Where two branches

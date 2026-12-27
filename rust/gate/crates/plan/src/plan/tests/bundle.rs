@@ -15,7 +15,7 @@ fn bundle_feature(plan: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) 
     let root = repo();
     let dir = feature_at(&root, Some(plan), None, "375-x");
     task_files(&dir, BOXES);
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     (root, dir)
 }
 

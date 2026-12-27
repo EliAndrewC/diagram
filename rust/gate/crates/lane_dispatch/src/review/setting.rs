@@ -11,7 +11,7 @@
 //
 // A set that turned a setting's place to `general` (`measure trials began`) left that in the list of settings: the change goes with the record,
 // and any other edit of the list stays out. Files named on the command line are committed in the record's place: the look at a trial names
-// `docs/settings/sheets/trials.jsonl`, and says nothing where the file holds nothing new.
+// the trials' log by the name it has beside the sheets, committed by the one it has in the tree. Nothing is said where a file holds nothing new.
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -26,7 +26,7 @@ use l7r_text::settings_file::SWITCHES;
 
 use super::{at_once, own};
 
-const LIST: &str = "docs/settings/knobs.json";
+const LIST: &str = ".settings/knobs.json";
 
 // The step run from `cwd`, the commit's subject `message`, over the files `named`, or the record.
 #[must_use]
@@ -38,9 +38,13 @@ pub fn cli(cwd: &Path, message: Option<&str>, named: &[&str]) -> Reply {
     if named.is_empty() {
         return filed(&root, message, staged, &gate);
     }
+    let named: Vec<String> = named
+        .iter()
+        .map(|p| settings_dir::tracked(&root, p))
+        .collect();
     let new: Vec<&str> = named
         .iter()
-        .copied()
+        .map(String::as_str)
         .filter(|p| committed(&root, "HEAD", p) != std::fs::read_to_string(root.join(p)).ok())
         .collect();
     if new.is_empty() {

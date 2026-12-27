@@ -62,7 +62,7 @@ pub(super) fn uncommented(text: &str) -> Vec<&str> {
 // saved measurement ran? No crate
 // compiles one in, and a test that reads one runs at the promotion, as for a `.md`. It is told by where it stands and what kind of
 // file it is, never by its name: a list of names calls each new record code until a light tree is turned back for writing it.
-// `docs/settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
+// `.settings/` is left out, since the tools are configured by it; a Rust source or a manifest is read as it is anywhere.
 pub(super) fn document(path: &str) -> bool {
     if data(path) {
         return l7r_text::logs_dir::holds(path)
@@ -145,7 +145,7 @@ fn measured(path: &str) -> bool {
 }
 
 // The citation baseline (`check process-idents`' own, which `make builder-checks` runs whatever this says).
-const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
+const BASELINE: &str = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
 
 // Does `new` hold only lines of `old`, in its order - rows taken out and nothing else? A file gone or emptied is no prune.
 fn pruned(old: &str, new: &str) -> bool {

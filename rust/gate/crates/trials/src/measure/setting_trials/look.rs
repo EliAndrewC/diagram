@@ -1,5 +1,5 @@
 // `measure trials look`: each trial whose span has passed, judged by its sheet's figures over the hours before and after the set. Its line
-// goes beside the sheets ([`KEPT`]) and to the trials' log; the runner tells the session what the log's line has under `tell`.
+// goes to the repository ([`record::kept`]) and to the trials' log; the runner tells the session what the log's line has under `tell`.
 
 use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use l7r_text::names::lane_dir;
 use serde_json::{json, Map, Value};
 
-use super::record::{self, append, at, look_at, said, text, KEPT};
+use super::record::{self, append, at, look_at, said, text};
 use super::sheet::Sheet;
 use super::Place;
 use crate::measure::how_sure::known::{Figure, Period};
@@ -255,9 +255,9 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
     }))
 }
 
-// The line of a trial put beside the sheets, once.
-fn beside_the_sheets(place: &Place, line: &Value) -> Result<(), String> {
-    let file = place.tree.join(KEPT);
+// The line of a trial put in the repository's log, once.
+fn in_the_repository(place: &Place, line: &Value) -> Result<(), String> {
+    let file = record::kept(&place.tree);
     if record::lines(&file)
         .iter()
         .any(|l| l["trial"] == line["trial"])
@@ -283,7 +283,7 @@ pub fn look(place: &Place, now: f64) -> (String, String) {
             Ok(json!({"trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now), "first": set["first"], "word": "NOT JUDGED", "why": why}))
         });
         let done = line.and_then(|line| {
-            beside_the_sheets(place, &line)?;
+            in_the_repository(place, &line)?;
             let mut last = line.clone();
             last["event"] = json!("look");
             last["utc"] = json!(stamp(now));

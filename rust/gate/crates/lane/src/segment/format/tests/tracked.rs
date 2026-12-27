@@ -1,4 +1,4 @@
-// The tracked file, `docs/settings/status-line.jinja`, that the GM reads the status line by: these tests alone read it.
+// The tracked file, `.settings/status-line.jinja`, that the GM reads the status line by: these tests alone read it.
 
 use super::super::{faults, STATES};
 use super::{said, Fields, Value, FILE};

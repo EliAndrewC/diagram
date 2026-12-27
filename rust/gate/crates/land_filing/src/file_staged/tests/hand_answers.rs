@@ -42,7 +42,7 @@ fn a_hand_fix_is_filed_only_with_its_answers_and_they_follow_it() {
 #[test]
 fn the_coordinator_s_own_files_and_a_dispatch_s_pages_are_asked_nothing() {
     let w = World::new("file-staged-hand-fix-not", UNSET);
-    put(&w.root, "docs/settings/status-line.jinja", "a line\n");
+    put(&w.root, ".settings/status-line.jinja", "a line\n");
     let said = file(&w.root, "the status line", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     let entry = "docs/process/process-decisions.md";

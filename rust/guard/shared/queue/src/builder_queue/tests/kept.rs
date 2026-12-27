@@ -288,7 +288,7 @@ fn print_world() -> (TempDir, PathBuf, PathBuf) {
         "[package]\nname = \"g\"\n",
     );
     put(&clone.join("rust/guard/src/lib.rs"), "\n");
-    put(&clone.join("docs/settings/switches.json"), "{}\n");
+    put(&clone.join(".settings/switches.json"), "{}\n");
     put(&clone.join("docs/process/reviewer-notes/a.md"), "note\n");
     // a folder in a flat directory is printed, not walked
     put(
@@ -366,7 +366,7 @@ fn a_change_to_any_input_moves_the_print() {
         );
     });
     moved("a setting", &|| {
-        put(&clone.join("docs/settings/switches.json"), "{\"a\": 1}\n");
+        put(&clone.join(".settings/switches.json"), "{\"a\": 1}\n");
     });
     moved("a reviewer note", &|| {
         put(&clone.join("docs/process/reviewer-notes/b.md"), "n\n");

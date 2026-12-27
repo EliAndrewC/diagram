@@ -8,7 +8,7 @@ use l7r_os::tempdir::TempDir;
 fn a_record_missing_from_a_tree_of_this_project_is_said_with_its_path_and_the_build() {
     let t = TempDir::new("settings-missing");
     let root = t.path();
-    let rel = "docs/settings/step-back.json";
+    let rel = ".settings/step-back.json";
     // a scratch world: no manifest, so a missing record reads as unset
     assert_eq!(missing(root, rel), None);
     std::fs::create_dir_all(root.join("rust")).unwrap();
@@ -26,7 +26,7 @@ fn a_record_missing_from_a_tree_of_this_project_is_said_with_its_path_and_the_bu
         )
     );
     // the record there: nothing to say
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     std::fs::write(root.join(rel), "{}").unwrap();
     assert_eq!(missing(root, rel), None);
 }

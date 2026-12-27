@@ -19,7 +19,7 @@ trap 'rm -rf "$D"' EXIT
 A="$D/a"; B="$D/b"
 GATES="review-gate entry-gate claims-gate cohort-gate plan-gate static-run review-tree l7r-gate"
 OTHERS="sync-with-main land-tooling state-sync"
-mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/docs/settings" "$A/.tooling/logs"
+mkdir -p "$A/scripts/hooks" "$A/scripts/gates" "$A/tests/hooks" "$A/.settings" "$A/.tooling/logs"
 git -C "$A" init -q -b main
 stub() { printf '#!/bin/sh\nexit 0\n' > "$1"; chmod +x "$1"; }
 for g in $GATES; do stub "$A/scripts/gates/$g.sh"; done

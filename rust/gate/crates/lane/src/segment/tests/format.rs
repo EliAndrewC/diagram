@@ -1,4 +1,4 @@
-// The line as the switch home's `docs/settings/status-line.jinja` gives it: its words and order change with that file alone;
+// The line as the switch home's `.settings/status-line.jinja` gives it: its words and order change with that file alone;
 // where the file does not read, the last good one is used and that is said after the line; and the values that the lane fills it
 // with.
 

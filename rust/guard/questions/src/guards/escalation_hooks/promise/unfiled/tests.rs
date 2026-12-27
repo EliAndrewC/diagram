@@ -11,7 +11,7 @@ use l7r_os::session::Session;
 use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
 const FEATURE: &str = "specs/open/features/494-x";
-const SWITCHES: &str = "docs/settings/switches.json";
+const SWITCHES: &str = ".settings/switches.json";
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 
 fn git(dir: &Path, args: &[&str]) {
@@ -295,7 +295,7 @@ fn a_running_agent_passes_its_own_work_alone() {
     // the same for an edit, and the cycle's ledger rows pass
     l7r_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T02 two, corrected\n");
     write(&d, ".tooling/logs/review-ledger/2026-12.md", "| a row |\n");
-    git(&d, &["add", "docs"]);
+    git(&d, &["add", ".tooling"]);
     assert_eq!(stop(&d, "Done.", &mine), "");
     assert!(stop(&d, "Done.", &other).contains(FEATURE));
     // and for a new task's file

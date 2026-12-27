@@ -24,7 +24,7 @@ fn limited(tag: &str, most: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
 
 fn limit(root: &Path, most: &str) {
     let row = json!({"small-change-lines": {"state": most}});
-    put(root, "docs/settings/switches.json", &row.to_string());
+    put(root, ".settings/switches.json", &row.to_string());
 }
 
 fn handed_in(root: &Path) -> String {

@@ -9,7 +9,7 @@ use l7r_os::iso::epoch;
 use serde_json::{json, Value};
 
 use super::look::{verdict, Verdict};
-use super::record::{lines, log, KEPT};
+use super::record::{lines, log};
 use super::sheet::Sheet;
 use super::{cli, Place};
 use crate::checks::{scratch, TempDir};
@@ -18,8 +18,8 @@ use crate::measure::how_sure::sums::Word;
 use crate::measure::how_sure::{Compared, Squeeze};
 use crate::{write_executable, Reply};
 
-const RECORD: &str = "docs/settings/switches.json";
-const LIST: &str = "docs/settings/knobs.json";
+const RECORD: &str = ".settings/switches.json";
+const LIST: &str = ".settings/knobs.json";
 const SET: &str = "2026-12-20T12:00:00Z";
 // The look of a trial set at [`SET`], by the sheet's four hours.
 const DUE: &str = "2026-12-20T16:00:00Z";
@@ -57,21 +57,21 @@ impl World {
         put(&tree, RECORD, "{}\n");
         put(
             &tree,
-            "docs/settings/step-back.json",
+            ".settings/step-back.json",
             "{\"state\": \"off\", \"utc\": \"2026-10-21T10:27:04Z\"}\n",
         );
-        put(&tree, "docs/settings/CLAUDE.md", "- `step-back.toml` - the hour, `off` to suspend it.\n  Its place - never moved: a switch.\n- more\n");
+        put(&tree, ".settings/CLAUDE.md", "- `step-back.toml` - the hour, `off` to suspend it.\n  Its place - never moved: a switch.\n- more\n");
         put(
             &tree,
-            "docs/settings/sheets/builders.md",
+            ".settings/sheets/builders.md",
             &sheet(
                 "- `places`: they compile\n  side by side.\n\nLooked at and left off: `plain`.\n",
             ),
         );
-        put(&tree, "docs/settings/sheets/places.md", &sheet("None.\n"));
+        put(&tree, ".settings/sheets/places.md", &sheet("None.\n"));
         put(
             &tree,
-            "docs/settings/sheets/general.md",
+            ".settings/sheets/general.md",
             &sheet("None is known.\n"),
         );
         git(&tree, &["add", "-A"]);
@@ -119,7 +119,7 @@ impl World {
     }
 
     fn kept(&self) -> Vec<Value> {
-        lines(&self.place.tree.join(KEPT))
+        lines(&super::record::kept(&self.place.tree))
     }
 
     fn ran(&self) -> String {
@@ -213,12 +213,12 @@ fn a_set_elsewhere_opens_nothing_and_one_that_cannot_be_opened_says_so() {
         said.stdout.contains("FIRST= names no kind by maps")
             && said.stdout.contains("Put first: compiled")
     );
-    w.put("docs/settings/sheets/places.md", "# nothing\n");
+    w.put(".settings/sheets/places.md", "# nothing\n");
     let said = w.set("places", "6", SET, "");
     assert_eq!(said.code, 1);
     assert!(
         said.stderr.contains(
-            "places is set, and its trial was not opened: docs/settings/sheets/places.md: no line"
+            "places is set, and its trial was not opened: .settings/sheets/places.md: no line"
         ),
         "{}",
         said.stderr
@@ -268,7 +268,7 @@ fn a_setting_with_no_sheet_is_told_so_and_owes_one_at_its_second_set() {
     assert!(waiting(&w.place.common).is_empty());
     // the step-back's record is a file of its own, and its place a line of the index
     w.put(
-        "docs/settings/step-back.json",
+        ".settings/step-back.json",
         &json!({"state": "on", "utc": SET}).to_string(),
     );
     assert!(w
@@ -276,7 +276,7 @@ fn a_setting_with_no_sheet_is_told_so_and_owes_one_at_its_second_set() {
         .stdout
         .contains("TRIAL: step-back off to on"));
     assert!(w
-        .read("docs/settings/CLAUDE.md")
+        .read(".settings/CLAUDE.md")
         .contains("  Its place - general.\n- more\n"));
 }
 
@@ -433,7 +433,7 @@ fn a_look_cut_short_is_taken_again_and_none_is_taken_twice() {
     w.set("builders", "8", SET, "");
     // cut short between the line beside the sheets and the log's
     w.put(
-        KEPT,
+        ".settings/sheets/trials.jsonl",
         &format!(
             "{}\n",
             json!({"trial": "builders@2026-12-20T12:00:00Z", "setting": "builders"})
@@ -454,7 +454,7 @@ fn one_trial_that_cannot_be_read_keeps_no_other_from_its_look() {
     w.squeezed();
     w.set("places", "8", SET, "");
     w.set("builders", "8", SET, "");
-    w.put("docs/settings/sheets/places.md", "# nothing\n");
+    w.put(".settings/sheets/places.md", "# nothing\n");
     let said = w.ask(DUE, &["look"]);
     assert_eq!(said.code, 1);
     assert!(said
@@ -466,9 +466,10 @@ fn one_trial_that_cannot_be_read_keeps_no_other_from_its_look() {
     ));
     w.ask("2026-12-21T17:00:00Z", &["look"]);
     assert_eq!(w.kept()[1]["word"], "NOT JUDGED");
-    assert!(w.ask(DUE, &["list"]).stdout.contains(
-        "places 4 to 8 | none |  | nothing | NOT JUDGED: docs/settings/sheets/places.md"
-    ));
+    assert!(w
+        .ask(DUE, &["list"])
+        .stdout
+        .contains("places 4 to 8 | none |  | nothing | NOT JUDGED: .settings/sheets/places.md"));
 }
 
 fn figures(
@@ -556,7 +557,7 @@ fn the_kind_put_first_chooses_the_figure_that_judges() {
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]
 fn every_sheet_kept_can_be_read_by_the_tool() {
-    let sheets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../docs/settings/sheets");
+    let sheets = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../../.settings/sheets");
     let mut read = 0;
     for file in std::fs::read_dir(sheets)
         .unwrap()

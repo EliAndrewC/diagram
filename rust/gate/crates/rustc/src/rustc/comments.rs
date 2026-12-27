@@ -10,7 +10,7 @@
 //   - a data file (.json, .jsonl, .txt, .tsv, .csv, .log), a page (.html), a saved output (.out, .err) or a patch (.patch, .diff) under
 //     `docs/` or `specs/`, any line: a record, a generated page or a saved measurement that no
 //     crate compiles in. Told by its place and never by its name, or a tree of documents would read as code for each record its own
-//     checks write that no list yet names. A setting under `docs/settings/` is code, since the tools are configured by it;
+//     checks write that no list yet names. A setting under `.settings/` is code, since the tools are configured by it;
 //   - a script a saved measurement ran, wherever that measurement stands (`l7r_text::measurements`), any line;
 //   - the citation baseline, where the change only takes rows out, as `check process-idents --prune` does.
 //
@@ -46,7 +46,7 @@ pub(super) fn verdict(root: &Path, base: &str) -> (String, String) {
     let code = more_than(root, &from, files.iter().map(String::as_str));
     let n = files.len();
     if code.is_empty() {
-        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, data files and pages under docs/ (not docs/settings/) or specs/, a saved measurement's scripts or the citation baseline's pruned rows - no build, test or lint runs here; the develop-to-main promotion runs them (485 T58)"));
+        return ("comments".to_owned(), format!("rust-checks: comments: the {n} changed file(s) change only comments, .md lines, data files and pages under docs/ (not .settings/) or specs/, a saved measurement's scripts or the citation baseline's pruned rows - no build, test or lint runs here; the develop-to-main promotion runs them (485 T58)"));
     }
     if let Some(why) = deleted(root, &from, &code) {
         return ("comments".to_owned(), why);

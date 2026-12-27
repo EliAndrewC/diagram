@@ -50,6 +50,7 @@ const TOPS: &[&str] = &[
     "research/",
     ".claude/",
     ".tooling/",
+    ".settings/",
 ];
 
 // Does `word` name a dated measurement, written once and cited from then on? A line that names one names no file to edit. 25 tasks of

@@ -114,7 +114,7 @@ echo "7. the seams refuse outside a fixture"
 
 echo "7b. feature 375 FR-007: owed only for findings left open (GUARD_EDIT_OK: new cases for the disposal rule)"
 # Asserts GM_ESCALATIONS_FILTERED.disposed_review_passes.
-mkdir -p "$FIX/docs/settings" "$FIX/.tooling/logs/review-ledger"
+mkdir -p "$FIX/.settings" "$FIX/.tooling/logs/review-ledger"
 LEDGER_HEAD='## Review checks, measured (feature 294 on)
 
 | date | check | subject | verdict | finding | class | author missed? | acted on | wall | tokens |
@@ -505,7 +505,7 @@ later
 make task-add TITLE="$(cat /j/t.txt)"
 two words' ] && ok "make owe hands on WHAT= as written" || no "make owe lost WHAT=" "$out"
 gitc() { git -C "$FIX" -c user.name=t -c user.email=t@t "$@"; }
-mkdir -p "$FIX/docs/settings" "$FIX/specs/open/features/494-x"; echo '{}' > "$FIX/docs/settings/switches.json"
+mkdir -p "$FIX/.settings" "$FIX/specs/open/features/494-x"; echo '{}' > "$FIX/.settings/switches.json"
 echo "- [ ] T01 one" > "$FIX/specs/open/features/494-x/tasks.md" && task_files "$FIX/specs/open/features/494-x"; gitc add docs specs; gitc commit -qm "base"; gitc branch staging
 : > "$TR"; turn_starts "1970-01-12T13:46:41.000Z"
 rc=0; final_stop "Done." || rc=$?

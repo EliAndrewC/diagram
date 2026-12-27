@@ -7,7 +7,7 @@
 // `.tooling/`) has its citations handed back to be judged as every other citation is, so its tag cannot dangle where the walk does
 // not reach.
 //
-// The baseline (`docs/settings/process-citation-baseline.jsonl`, shared with the settings' rows): a checklist's row is `{"kind":
+// The baseline (`rust/gate/crates/process_checks/process-citation-baseline.jsonl`, shared with the settings' rows): a checklist's row is `{"kind":
 // "checklist", "file": <path>}`; a row of any other kind is not this module's. It only shrinks: a row whose checklist is now tagged
 // or gone is refused (take the line out), and so is a row the merge base's copy lacks (at a hand-in, the base it names,
 // `l7r_gate_core::delta_base`); a baseline the base has none of is the first one, free.
@@ -18,7 +18,7 @@ use std::path::Path;
 use super::cite::{self, Citation, CITED};
 
 // The baseline of what stood uncited when its rule was made: checklists here, settings in `settings.rs`.
-pub(super) const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
+pub(super) const BASELINE: &str = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
 const KIND: &str = "checklist";
 // The fix an untagged checklist is told.
 const FIX: &str = "tag it with an HTML comment naming the ident of the process it encapsulates, or GUESS where no ident stands yet (docs/process/process-idents.md, \"Checklists\")";

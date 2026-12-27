@@ -202,7 +202,7 @@ check "T229: python3 writing a guard test file"  ok      "python3 - <<'EOF'
 open('rust/guard/command_rules/src/guards/make_only_hooks/tests.rs','w').write('x')
 EOF"
 check "cp over the roster"                       blocked "cp /tmp/x tests/rolls.py"
-check "a cd, then a heredoc into the switches"   blocked "cd docs/settings && cat > switches.json <<'EOF'
+check "a cd, then a heredoc into the switches"   blocked "cd .settings && cat > switches.json <<'EOF'
 {}
 EOF"
 check "perl -pi over the Makefile"               blocked "perl -pi -e 's/a/b/' Makefile"
@@ -210,13 +210,13 @@ check "sed -E -i over settings.json"             blocked "sed -E -i 's/a/b/' .cl
 # 451 T87: a guard file's name written in scratch is no guard write; where the walk cannot place a write, HEAD's reading stands
 check "a scratch Makefile written"                ok      "printf x > /tmp/q/Makefile"
 check "a \$(mktemp -d) place's Makefile"          ok      'T=$(mktemp -d); printf x > $T/Makefile'
-check "the budget copied into a mktemp preview"   ok      'S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/docs/settings; cp rust/gate/crates/trials/work-budget.json $S/rust/gate/crates/trials/work-budget.json'
+check "the budget copied into a mktemp preview"   ok      'S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/.settings; cp rust/gate/crates/trials/work-budget.json $S/rust/gate/crates/trials/work-budget.json'
 check "...a write beside it the walk cannot place" blocked 'printf x > /tmp/q/Makefile; F=$(ls); sed -i s/a/b/ $F/Makefile'
 check "...a prefix nothing places"                blocked 'echo x > $CLAUDE_PROJECT_DIR/Makefile'
 check "...a write beside it the walk cannot see"  blocked 'cp Makefile /tmp/q/Makefile; ls | xargs sed -i s/a/b/ Makefile'
 check "a quoted scratch write"                    ok      "printf 'all:\\n' > /tmp/q/Makefile"
 check "a quoted sed -i in scratch"                ok      "sed -i 's/a/b/' /tmp/q/Makefile"
-check "a Python write standing in scratch"        ok      "cd /tmp/q && python3 -c \"import json;d=json.load(open('docs/settings/switches.json'));json.dump(d,open('docs/settings/switches.json','w'))\""
+check "a Python write standing in scratch"        ok      "cd /tmp/q && python3 -c \"import json;d=json.load(open('.settings/switches.json'));json.dump(d,open('.settings/switches.json','w'))\""
 check "...quoted, beside a write it cannot see"   blocked "cp Makefile /tmp/q/Makefile; ls | xargs sed -i 's/a/b/' Makefile"
 check "...quoted, beside one it cannot place"     blocked "sed -i 's/a/b/' /tmp/q/Makefile; F=\$(ls); sed -i 's/a/b/' \$F/Makefile"
 check "...a cd a CDPATH carries out of scratch"   blocked "cd /tmp/q && CDPATH=/diagram/.worktrees cd s && printf x > Makefile"
@@ -381,10 +381,10 @@ echo "6. FREE TEXT REACHES A RECIPE'S TOOL UNCHANGED, THE SHELL NEVER READING IT
 # throwaway repository whose gate is a stub that writes the arguments and environment it was handed, one a line.
 # A recipe that stopped before its last call is red: the hand-in's case once passed on the layout call's MSG alone, no hand-in reached.
 MK=${MAKEFILE_UNDER_TEST:-}; [ -n "$MK" ] || { MK="$GUARD_LOG_ROOT/makefile-whole"; makefile_text "$HERE/../.." > "$MK"; }
-FX="$GUARD_LOG_ROOT/make-fixture"; mkdir -p "$FX/scripts/gates" "$FX/docs/settings"; cp "$MK" "$FX/Makefile"; echo '{}' > "$FX/docs/settings/switches.json"
+FX="$GUARD_LOG_ROOT/make-fixture"; mkdir -p "$FX/scripts/gates" "$FX/.settings"; cp "$MK" "$FX/Makefile"; echo '{}' > "$FX/.settings/switches.json"
 cat > "$FX/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
-case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state"|"measure trials") exit 0 ;; "layout switch-home"|"layout coordinator") git rev-parse --show-toplevel; exit 0 ;; "lane setting-filed") printf '%s\n' "${MSG-}" > "$(git rev-parse --show-toplevel)/.setting"; exit 0 ;; "switches set") printf '%s\n' "$@" > docs/settings/switches.json ;; esac
+case "${1:-} ${2:-}" in "log "*|"switches show"|"switches idle"|"switches state"|"measure trials") exit 0 ;; "layout switch-home"|"layout coordinator") git rev-parse --show-toplevel; exit 0 ;; "lane setting-filed") printf '%s\n' "${MSG-}" > "$(git rev-parse --show-toplevel)/.setting"; exit 0 ;; "switches set") printf '%s\n' "$@" > .settings/switches.json ;; esac
 { printf '%s\n' "$@"; printf 'TICK_NOTE=%s\n' "${TICK_NOTE-}"; printf 'MSG=%s\n' "${MSG-}"; } > "$(git rev-parse --show-toplevel)/.argv"
 STUB
 chmod +x "$FX/scripts/gates/l7r-gate.sh"

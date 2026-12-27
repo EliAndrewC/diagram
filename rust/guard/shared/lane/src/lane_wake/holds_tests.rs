@@ -240,7 +240,7 @@ fn validation_off_parks_an_open_batch_and_a_hand_in_waits_only_for_develop() {
     let batch = json!({"event": "batch", "batch": "lane-569", "changes": ["abcdef1"]});
     lane(&common, &[json!({"event": "start"}), batch]);
     assert_eq!(holds(&common).as_deref(), Some("batch lane-569 is open"));
-    std::fs::create_dir_all(coordinator.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(coordinator.join(".settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
     std::fs::write(
         coordinator.join(l7r_lane_facts::switches::FILE),

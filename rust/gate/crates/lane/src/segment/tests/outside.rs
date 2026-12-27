@@ -80,7 +80,7 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
     put(root, ".git/l7r-lane/lane.jsonl", &lane);
     put(
         root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}}).to_string(),
     );
 }
@@ -89,7 +89,7 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
 fn validation_off(root: &Path) {
     put(
         root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}, "validation": {"state": "off"}}).to_string(),
     );
 }

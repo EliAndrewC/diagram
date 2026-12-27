@@ -28,7 +28,7 @@ none. A builder kept to such work adds little load, but only while nothing can c
   - A document is any `.md`; a data file (`.json`, `.jsonl`, `.txt`, `.tsv`, `.csv`, `.log`), a page (`.html`), or a command's
     kept output or a saved patch (`.out`, `.err`, `.patch`, `.diff`) under `docs/` or `specs/`; or a script
     of a saved measurement. No crate compiles one in, and a test that reads one runs at the
-    promotion. `docs/settings/` is left out, since it configures the tools, but for rows taken out of the citation baseline:
+    promotion. `.settings/` is left out, since it configures the tools, but for rows taken out of the citation baseline:
     a conversion's own step, `check process-idents --prune`, takes them out, and they are all it changes there.
   - A research data file is one of the works cited, the kept pages, the questions or the glossary's terms. Code finds these
     entries by reading their folder, so a move there changes nothing that compiles. A table or a frame that code opens by its name is no entry,

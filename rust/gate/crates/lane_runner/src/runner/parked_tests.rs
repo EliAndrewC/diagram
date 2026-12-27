@@ -13,7 +13,7 @@ use super::{log, stop_path, work, Run};
 
 // Sets the clone's `run-dispatch` knob to `to`.
 fn dispatch(clone: &Path, to: &str) {
-    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(clone.join(".settings")).unwrap();
     let record = json!({"run-dispatch": {"state": to, "why": "the GM: dispatch apart", "who": "t", "utc": "2026-12-21T00:00:00Z"}});
     std::fs::write(
         clone.join(l7r_lane_facts::switches::FILE),

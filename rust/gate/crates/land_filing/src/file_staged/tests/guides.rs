@@ -61,7 +61,7 @@ fn a_filing_rolls_a_crate_index_it_commits_past_the_bar_over_by_topic() {
 }
 
 // A crate index a commit on the clone's HEAD carried past the bar is rolled over in a commit of its own before the filing, by both doors;
-// one with an uncommitted edit is left as it stands, and md-size refuses the filing (no `docs/settings/md-rolling.jsonl` here lets it run
+// one with an uncommitted edit is left as it stands, and md-size refuses the filing (no `rust/gate/crates/checks/md-rolling.jsonl` here lets it run
 // over once).
 // Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]

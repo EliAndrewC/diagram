@@ -109,7 +109,7 @@ fn world(tag: &str) -> World {
         "S8: a half",
         &[half, ("specs/open/standalone-tasks/S8.md", &eight)],
     );
-    commit(root, "chore: tiers", &[("docs/settings/a.json", "{}\n")]);
+    commit(root, "chore: tiers", &[(".settings/a.json", "{}\n")]);
     let hand = more.replace("a + b", "a.saturating_add(b)");
     let by_hand = commit(root, "a total no longer overflows", &[(moved, &hand)]);
     promote(root, "2026-12-26T10:00:00Z");

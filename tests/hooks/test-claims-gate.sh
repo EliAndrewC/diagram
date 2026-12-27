@@ -20,7 +20,7 @@ g init -q -b main; g commit -q --allow-empty -m root
 
 S="$T"
 # a Rust engine unit (feature 449 T158: the claims tools read no `.py` unit since the Python's deletion)
-mkdir -p "$S/rust/phases/src" "$S/research/questions" "$S/buildings" "$S/docs/settings"
+mkdir -p "$S/rust/phases/src" "$S/research/questions" "$S/buildings" "$S/.settings"
 cat > "$S/rust/phases/src/lib.rs" <<'RS'
 // Research:
 //     plumbing - NONE
@@ -59,7 +59,7 @@ g add -A; g commit -q -m base
 # Asserts RESEARCH_CLAIMS_CHECKED.carried_filed.
 # a finding on unchanged code against an IN-STEP base (a re-judgment): a CARRY, refused until filed, the tip naming the command
 # (feature 385 FR-013, the GM 2026-10-17: "Yes, please lock in option three.") - with the claims switch at `clean` (feature 445)
-printf '{"claims": {"state": "clean"}}' > "$S/docs/settings/switches.json"
+printf '{"claims": {"state": "clean"}}' > "$S/.settings/switches.json"
 jq '.["rust/phases/src/lib.rs::far_row#dry share"].verdict = "DRIFTED"' "$S/docs/generated/claims-index.json" > "$S/docs/generated/claims-index.json.new" && mv "$S/docs/generated/claims-index.json.new" "$S/docs/generated/claims-index.json"
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "an unfiled carry refuses"
 case "$out" in *"carry: DRIFTED"*) ok y y "says carry" ;; *) ok n y "says carry" ;; esac
@@ -68,7 +68,7 @@ case "$out" in *'`make claims-carry F=<n>` files it as an open'*) ok y y "names 
 # Asserts RESEARCH_CLAIMS_CHECKED.switch_decides.
 # ...and at `report`, the shipped state (feature 445, the GM 2026-10-28: "basically ignore claims so long as they are properly
 # marked and show up in the claims report"), the same carry passes as a warning
-printf '{"claims": {"state": "report"}}' > "$S/docs/settings/switches.json"
+printf '{"claims": {"state": "report"}}' > "$S/.settings/switches.json"
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 0 "at report a carry passes"
 case "$out" in *"carry: DRIFTED"*) ok y y "warns the carry at report" ;; *) ok n y "warns the carry at report" ;; esac
 
@@ -76,7 +76,7 @@ case "$out" in *"carry: DRIFTED"*) ok y y "warns the carry at report" ;; *) ok n
 g add -A; g commit -q -m drift
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 0 "a pre-existing finding passes at report"
 case "$out" in *"pre-existing: DRIFTED"*) ok y y "warns pre-existing" ;; *) ok n y "warns pre-existing" ;; esac
-printf '{"claims": {"state": "clean"}}' > "$S/docs/settings/switches.json"
+printf '{"claims": {"state": "clean"}}' > "$S/.settings/switches.json"
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 1 "a pre-existing finding refuses at clean"
 case "$out" in *"open (DRIFTED)"*) ok y y "names the open finding" ;; *) ok n y "names the open finding" ;; esac
 

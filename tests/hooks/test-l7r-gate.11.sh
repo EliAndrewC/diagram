@@ -12,7 +12,7 @@ is() { # label wanted got
 }
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_HOOK L7R_GUARD_FRESH L7R_GUARD_PRINT_FRESH L7R_GUARD_TARGET L7R_GUARD_CARGO
-M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/rust/gate" "$M/rust/guard" "$M/.cargo" "$M/docs/settings"
+M="$TMP/main"; mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/rust/gate" "$M/rust/guard" "$M/.cargo" "$M/.settings"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"; cp -r "$ROOT/scripts/hooks/lib" "$M/scripts/hooks/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"; echo a > "$M/rust/gate/lib.rs"; echo a > "$M/rust/guard/lib.rs"

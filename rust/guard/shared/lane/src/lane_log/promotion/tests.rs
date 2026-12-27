@@ -274,7 +274,7 @@ fn the_repair_of_main_s_conflict_is_awaited_while_the_lane_declines_for_that_mai
     assert!(is());
     // validation switched off: nothing waits on the taking, whatever the last decline said
     let root = w.common.parent().unwrap();
-    let record = root.join("docs/settings/switches.json");
+    let record = root.join(".settings/switches.json");
     write(&record, &[json!({"validation": {"state": "off"}})]);
     assert!(!is());
 }
@@ -338,11 +338,7 @@ fn a_batch_s_fix_up_is_awaited_until_the_batch_takes_it_or_ends() {
     assert!(!is());
     // validation switched off: the batch takes nothing
     lane(&asked);
-    let record = w
-        .common
-        .parent()
-        .unwrap()
-        .join("docs/settings/switches.json");
+    let record = w.common.parent().unwrap().join(".settings/switches.json");
     write(&record, &[json!({"validation": {"state": "off"}})]);
     assert!(!is());
 }

@@ -73,11 +73,7 @@ impl Site {
     }
 
     pub(super) fn set(&self, record: &str) {
-        put(
-            &self.tree(COORDINATOR),
-            "docs/settings/switches.json",
-            record,
-        );
+        put(&self.tree(COORDINATOR), ".settings/switches.json", record);
     }
 
     // A session standing in the tree of `role`.

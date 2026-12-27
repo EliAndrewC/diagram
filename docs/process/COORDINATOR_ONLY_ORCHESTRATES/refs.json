@@ -1730,6 +1730,10 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/new_kept.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.other_writes"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/own_paths.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },

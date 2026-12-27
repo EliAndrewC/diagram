@@ -220,6 +220,17 @@ pub fn relist(d: &Path, from: &str, to: &str) {
     task_files(d, list.replace(from, to));
 }
 
+// The settings folder put back under its old name, as a tree on a base from before the move has it, nothing committed.
+//
+// # Panics
+//
+// Where the folder cannot be moved.
+pub fn settings_before(dir: &Path) {
+    use l7r_text::settings_dir::{NEW, OLD};
+    std::fs::create_dir_all(dir.join("docs")).unwrap();
+    std::fs::rename(dir.join(NEW), dir.join(OLD)).unwrap();
+}
+
 // The settings folder moved whole to its new name, a link left at the old one (F503 FR-027), nothing committed.
 //
 // # Panics

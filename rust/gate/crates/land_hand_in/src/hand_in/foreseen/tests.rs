@@ -183,7 +183,7 @@ fn a_conflict_in_documents_alone_is_one_line_and_the_checks_go_on() {
     names.iter().for_each(|p| put(&tree, p, "{\"b\": 2}\n"));
     has(&ask(&tree, "refuse").stderr, "4.jsonl and 2 more; ");
     // a file of code beside them refuses as ever, and a setting is code
-    for code in [CODE, "docs/settings/x.json"] {
+    for code in [CODE, ".settings/x.json"] {
         on_staging(&root, "code too", &[(code, "{\"theirs\": 1}\n")]);
         put(&tree, code, "{\"mine\": 1}\n");
         assert_eq!(ask(&tree, "refuse").code, CONFLICT);

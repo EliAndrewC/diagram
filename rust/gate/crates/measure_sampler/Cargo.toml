@@ -6,7 +6,7 @@ edition = "2021"
 publish = false
 
 [package.metadata.l7r]
-reads = ["docs/settings/knobs.json"]
+reads = [".settings/knobs.json"]
 
 [dependencies]
 l7r_gate_core = { path = "../core" }

@@ -25,7 +25,7 @@ that many. So each standard is written once, and something other than its author
   - The tests asked are those of the files citing the decision, found in the tree as it stands: the stored list lacks a citation the
     work has just added.
   - One comment form counts because the hand-in reads that form alone.
-  - The baseline, `docs/settings/tested-behaviors-baseline.jsonl`, holds the tests that stood unstated when the rule first reached them;
+  - The baseline, `rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl`, holds the tests that stood unstated when the rule first reached them;
     it held 955 on 2026-12-25.
 - `touched_lists_alone`: a change can move the lists of the decisions it touches alone, so the others need no writing. A change
   touches a decision where it stands in its directory, in a file that cites or names it or did, or adds or deletes a path its files

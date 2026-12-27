@@ -65,10 +65,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/CLAUDE.md",
-      "name": "docs/settings"
-    },
-    {
       "file": "docs/process/DEPENDENT_WAITS_FOR_REPAIR/history.md",
       "name": "S1245"
     },

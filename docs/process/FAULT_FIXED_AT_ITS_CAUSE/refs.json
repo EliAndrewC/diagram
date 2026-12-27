@@ -61,6 +61,10 @@
   "names": [
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "name": ".settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
       "name": "docs/instructions/builder/fix.md"
     },
     {
@@ -74,10 +78,6 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
       "name": "docs/process/question-lists/checks.md"
-    },
-    {
-      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
-      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
@@ -125,6 +125,10 @@
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
+      "name": ".settings/sheets/general.md"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "docs/instructions/builder/fix.md"
     },
     {
@@ -142,10 +146,6 @@
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
       "name": "docs/process/question-lists/checks.md"
-    },
-    {
-      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/ident.json",
-      "name": "docs/settings/sheets/general.md"
     },
     {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/measurements/looks.jsonl",

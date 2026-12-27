@@ -103,6 +103,7 @@ const PLACES: [(&str, &[&str]); 2] = [
             "specs/",
             ".claude/",
             ".tooling/",
+            ".settings/",
         ],
     ),
 ];

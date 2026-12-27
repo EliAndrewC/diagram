@@ -101,7 +101,7 @@ impl Scope<'_> {
 
 // The citation baseline `check process-idents` reads. Its name is repeated here because the plan crate cannot build on the checks,
 // which build on it.
-const BASELINE: &str = "docs/settings/process-citation-baseline.jsonl";
+const BASELINE: &str = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
 
 // The page generated from the Makefile, repeated here for the same reason: `make_docs`, which writes it, is in a crate this one does
 // not build on.

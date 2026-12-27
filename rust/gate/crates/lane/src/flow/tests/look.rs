@@ -31,16 +31,12 @@ fn a_look_that_is_due_is_filed_onto_staging_once() {
         let said = file(c, &gate, words);
         l7r_os::testkit::says(said.code, &said.stdout)
     });
-    put(&w.coordinator, "docs/settings/knobs.json", ROW);
-    let record = w.coordinator.join("docs/settings/switches.json");
+    put(&w.coordinator, ".settings/knobs.json", ROW);
+    let record = w.coordinator.join(".settings/switches.json");
     let kept = std::fs::read_to_string(&record).unwrap_or_else(|_| "{}".to_owned());
     let mut set: serde_json::Value = serde_json::from_str(&kept).unwrap();
     set["filing-look-every"] = serde_json::json!({"state": "1"});
-    put(
-        &w.coordinator,
-        "docs/settings/switches.json",
-        &set.to_string(),
-    );
+    put(&w.coordinator, ".settings/switches.json", &set.to_string());
     handed(&w.hand_in());
     let base = w.tip(STAGING);
     let look = format!("{{\"command\":\"make filing-labels\",\"base\":\"{base}\"}}\n");

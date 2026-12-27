@@ -801,7 +801,7 @@ fn the_section_words_are_pruned_to_the_named_snapshots_one_line_a_block() {
     let _elsewhere = l7r_os::testkit::git::elsewhere();
     let dir = l7r_os::tempdir::TempDir::new("claims-section-words");
     let root = dir.path();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     let (a, b, c) = ("A row.", "B row.", "B row, regenerated.");
     let (da, db, dc) = (digest(&[a]), digest(&[b]), digest(&[c]));
     let ix = |core: &str| {

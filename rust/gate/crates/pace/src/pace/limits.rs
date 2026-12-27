@@ -1,4 +1,4 @@
-// THE LIMITS, `docs/settings/pace.json`: a row a figure, with what it counts, how much of it a change needs, the limit and why it is that. A
+// THE LIMITS, `.settings/pace.json`: a row a figure, with what it counts, how much of it a change needs, the limit and why it is that. A
 // limit comes from what the work should take and never from what it takes today, so that a slow week cannot carry its own limit upward. One
 // that grows with the change says by how much a file.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
@@ -59,7 +59,7 @@ impl Limit {
 // # Errors
 // The file could not be read, or a row lacks a field.
 pub fn read(tree: &Path) -> Result<Vec<Limit>, String> {
-    let at = tree.join("docs/settings/pace.json");
+    let at = tree.join(".settings/pace.json");
     let said = |e: String| format!("{}: {e}", at.display());
     let text = std::fs::read_to_string(&at).map_err(|e| said(e.to_string()))?;
     let v: Value = serde_json::from_str(&text).map_err(|e| said(e.to_string()))?;

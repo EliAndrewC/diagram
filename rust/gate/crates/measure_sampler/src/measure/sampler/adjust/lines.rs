@@ -1,4 +1,4 @@
-// The lines and waits of the sampler's rule that are settings: each is a row of `docs/settings/knobs.json`, read from the record at every
+// The lines and waits of the sampler's rule that are settings: each is a row of `.settings/knobs.json`, read from the record at every
 // sample, so that a change takes effect at the next one. Each constant is its row's default, kept where the record does not read.
 //
 // PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler

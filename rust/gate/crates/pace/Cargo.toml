@@ -7,7 +7,7 @@ edition = "2021"
 publish = false
 
 [package.metadata.l7r]
-reads = ["docs/settings/"]
+reads = [".settings/"]
 
 [dependencies]
 l7r_gate_core = { path = "../core" }

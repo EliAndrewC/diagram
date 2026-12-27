@@ -6,7 +6,7 @@
 // crates they compiled and tested. Two things are asked of the tree as it stands ([`refused`]):
 //
 // - a green of exactly this tree, since the checks that compile nothing read every file, the plan section too;
-// - for each crate whose code the work changes, a green naming it over the same code. Documents (but for `docs/settings/`), `specs/`
+// - for each crate whose code the work changes, a green naming it over the same code. Documents (but for `.settings/`), `specs/`
 //   and comments may have moved since, so a plan section written after the tests asks for the quick checks again and never for a build.
 //
 // A stop leaves the work applied on `staging`'s tip, where no green can be of the whole tree without compiling what `staging` gained. So

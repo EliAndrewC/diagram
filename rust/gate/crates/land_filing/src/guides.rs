@@ -19,7 +19,7 @@ use std::path::Path;
 
 use l7r_records::features::archive::MD_BOUND;
 
-// The crates whose row indexes this rolls: `docs/settings/md-rolling.jsonl` has the rows that say so.
+// The crates whose row indexes this rolls: `rust/gate/crates/checks/md-rolling.jsonl` has the rows that say so.
 pub const CRATES: &str = "rust/gate/crates/";
 const INDEX: &str = "CLAUDE.md";
 const GUIDE: &str = "guide/";

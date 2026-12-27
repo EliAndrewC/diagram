@@ -17,7 +17,7 @@ pass=0 fail=0
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 export GUARD_LOG_DIR="$W/log"
 C="$W/c"
-mkdir -p "$C/specs/open/features/467-guard-hook-correctness" "$C/specs/open/features/470-other" "$C/rust" "$C/docs/settings" "$C/.tooling/logs/review-ledger"
+mkdir -p "$C/specs/open/features/467-guard-hook-correctness" "$C/specs/open/features/470-other" "$C/rust" "$C/.settings" "$C/.tooling/logs/review-ledger"
 for f in specs/open/features/467-guard-hook-correctness/spec.md specs/open/features/470-other/spec.md rust/a.rs .tooling/logs/review-ledger/2026-10.md; do echo base > "$C/$f"; done
 git -C "$C" init -q && git -C "$C" -c user.name=t -c user.email=t@t add -A && git -C "$C" -c user.name=t -c user.email=t@t commit -qm base
 

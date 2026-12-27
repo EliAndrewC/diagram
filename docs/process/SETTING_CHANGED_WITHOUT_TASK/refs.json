@@ -180,31 +180,31 @@
   "names": [
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": ".settings/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": ".settings/knobs.json"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": ".settings/sheets"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": ".settings/sheets/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
+      "name": ".settings/sheets/trials.jsonl"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "name": ".settings/switches.toml"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
       "name": "docs/process/question-lists/measurements.md"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/knobs.json"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/sheets"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/sheets/CLAUDE.md"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
-      "name": "docs/settings/sheets/trials.jsonl"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",

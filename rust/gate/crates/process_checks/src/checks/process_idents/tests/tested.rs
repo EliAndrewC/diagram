@@ -310,11 +310,11 @@ fn the_baseline_counts_a_file_s_unstated_tests_and_only_shrinks() {
     put(&root, BASELINE, &row(1));
     let got = tested_problems(&root);
     assert_eq!(got.len(), 1, "{got:?}");
-    assert!(got[0].contains("2 tests of the code citing NEW_RULE names no rule of its card: one, two - the baseline (docs/settings/tested-behaviors-baseline.jsonl) admits 1"), "{}", got[0]);
+    assert!(got[0].contains("2 tests of the code citing NEW_RULE names no rule of its card: one, two - the baseline (rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl) admits 1"), "{}", got[0]);
     // a row above what is found is refused: lower it
     put(&root, BASELINE, &row(3));
     let got = tested_problems(&root);
-    assert!(got[0].contains("docs/settings/tested-behaviors-baseline.jsonl: NEW_RULE's row for rust/gate/crates/y/src/q/tests.rs admits 3 unstated tests, 2 are - lower it to 2"), "{got:?}");
+    assert!(got[0].contains("rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl: NEW_RULE's row for rust/gate/crates/y/src/q/tests.rs admits 3 unstated tests, 2 are - lower it to 2"), "{got:?}");
     // a row for a file whose tests are all stated: take it out
     tested_ident(
         &root,

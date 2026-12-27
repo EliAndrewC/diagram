@@ -21,7 +21,7 @@ fn home(tag: &str, at: &str) -> (TempDir, PathBuf) {
     };
     l7r_gate_core::ci::fixtures::tasks(dir.path(), "specs/open/features/464-z", &["T01 one"]);
     let record = json!({"review-tier": {"state": at}});
-    put("docs/settings/switches.json", &record.to_string());
+    put(".settings/switches.json", &record.to_string());
     let common = dir.path().join(".git");
     std::fs::create_dir_all(&common).unwrap();
     (dir, common)

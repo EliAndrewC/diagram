@@ -59,12 +59,14 @@ fn the_verdict_reads_the_tree_s_delta() {
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "comments", "{why}");
     std::fs::remove_file(root.join("docs/process/new-record.json")).unwrap();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
-    std::fs::write(root.join("docs/settings/knobs.json"), "{}\n").unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
+    std::fs::write(root.join(".settings/knobs.json"), "{}\n").unwrap();
     let (line, why) = verdict(root, "base");
     assert_eq!(line, "code");
     assert!(why.contains("1 of 11 changed file(s)"), "{why}");
-    std::fs::remove_dir_all(root.join("docs")).unwrap();
+    for dir in ["docs", ".settings"] {
+        std::fs::remove_dir_all(root.join(dir)).unwrap();
+    }
 
     // code, past three files shortened; a file not text is code
     for (i, name) in ["a.rs", "b.rs", "d.rs"].iter().enumerate() {

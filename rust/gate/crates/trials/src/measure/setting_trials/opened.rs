@@ -23,7 +23,7 @@ use crate::measure::how_sure::stamp;
 // The hourly step-back, whose record is a file of its own and whose place is a line of the settings' index.
 const STEP_BACK: &str = "step-back";
 const STEP_BACK_DEFAULT: &str = "on";
-const INDEX: &str = "docs/settings/CLAUDE.md";
+const INDEX: &str = ".settings/CLAUDE.md";
 const KINDS: [&str; 3] = ["compiled", "documentation", "research"];
 
 // A setting that the record holds at another value than HEAD's.
@@ -156,9 +156,9 @@ fn owes_a_sheet(setting: &str) -> Filing {
     Filing {
         key: format!("sheet-{setting}"),
         mark: format!("the setting {setting} has no sheet"),
-        title: format!("the setting {setting} was set a second time through the general sheet: write docs/settings/sheets/{setting}.md, what a value of it is judged by, and turn its place to sheet"),
+        title: format!("the setting {setting} was set a second time through the general sheet: write .settings/sheets/{setting}.md, what a value of it is judged by, and turn its place to sheet"),
         note: format!("make trials SET={setting} lists its sets"),
-        asks: "It is done when make tiers shows its place as a sheet; docs/settings/sheets/CLAUDE.md says what a sheet holds.".to_owned(),
+        asks: "It is done when make tiers shows its place as a sheet; .settings/sheets/CLAUDE.md says what a sheet holds.".to_owned(),
         ..Filing::default()
     }
 }
@@ -234,7 +234,7 @@ fn open(place: &Place, moved: &Moved, first: &[String]) -> Result<String, String
         );
     }
     if general {
-        let _ = writeln!(out, "This setting has no sheet: {setting} is judged by the general one (docs/settings/sheets/general.md).");
+        let _ = writeln!(out, "This setting has no sheet: {setting} is judged by the general one (.settings/sheets/general.md).");
         let before =
             record::sets(&rows).filter(|s| s["setting"] == setting && s["sheet"] == GENERAL);
         if before.count() == 1 {

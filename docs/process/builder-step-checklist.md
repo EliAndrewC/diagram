@@ -8,7 +8,7 @@ The GM, 2026-12-23 (`F516/request/01-2026-12-23-a-hand-in-confirms-it-does.md`, 
 is seen, a step is added so it cannot recur, and the step's cost, paid by every builder every time, is never weighed against the fault's. Builders are the most time-sensitive part of
 the system. So the answer to a new step starts at NO, and each question below is one the step must win.
 
-The answers go in the step's row of `docs/settings/builder-steps.json`, in the field named.
+The answers go in the step's row of `rust/gate/crates/checks/builder-steps.json`, in the field named.
 
 1. **Which fault does it catch?** The fault itself, not "problems". (`catches`)
 2. **How often has it happened?** Counted, over a period named, with how it was counted. A fault seen once is not a reason; what it cost

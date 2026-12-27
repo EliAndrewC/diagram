@@ -3,8 +3,8 @@
   "summary": "A new task is a file of its own, named by its id alone, with a header that tools read",
   "values": [
     {"name": "HEADER_LINES", "value": 40, "date": "2026-12-22", "measurement": null, "at": "rust/guard/shared/records/src/features/task_file.rs:HEADER_LINES"},
-    {"name": "filing-look-every", "value": 1000, "date": "2026-12-25", "measurement": null, "at": "docs/settings/knobs.json:filing-look-every"},
-    {"name": "filing-look-sample", "value": 100, "date": "2026-12-25", "measurement": null, "at": "docs/settings/knobs.json:filing-look-sample"}
+    {"name": "filing-look-every", "value": 1000, "date": "2026-12-25", "measurement": null, "at": ".settings/knobs.json:filing-look-every"},
+    {"name": "filing-look-sample", "value": 100, "date": "2026-12-25", "measurement": null, "at": ".settings/knobs.json:filing-look-sample"}
   ],
   "triggers": [
     {"kind": "looks", "task": "S2100", "rule": "no_list_in_open", "figures": {"works": {"by_hand": "the session: merges of staging and develop left undone on a tasks.md since S2100 landed ('tasks.md (no rule merges it)' in the lane's log and the filings' output); 0 on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: take-main lines of the lane's log since S2100 landed with a conflict that names a tasks.md; the last on 2026-12-18, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: promoted lines of the week in the lane's log; 578 on 2026-12-26, 0 is a miss"}}},

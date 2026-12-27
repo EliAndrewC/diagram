@@ -82,7 +82,7 @@ pub(super) fn repo() -> l7r_os::tempdir::TempDir {
 pub(super) fn repo_at(tier: &str) -> l7r_os::tempdir::TempDir {
     let root = scratch("plan-repo");
     git(&root, &["init", "-q", "-b", "main"]);
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     let record = serde_json::json!({"review-tier": {"state": tier}});
     std::fs::write(
         root.join(l7r_lane_facts::switches::FILE),
@@ -588,7 +588,7 @@ fn an_escape_is_dropped_where_the_gate_owes_nothing_and_its_record_carries_what_
     // a standing reason is carried on where the gate owes nothing, and its record would then name a cause the gate never had: so a clean
     // gate honors no escape, and an honored one records what was held
     let root = repo();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     std::fs::write(root.join("README"), "x").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "base"]);
@@ -673,7 +673,7 @@ fn the_door_keeps_only_the_push_s_bypass_record_and_the_tick_s_asks_are_public()
     let root = repo();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let top = root.display().to_string();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     assert_eq!(
         run(
             &root,
@@ -835,7 +835,7 @@ fn a_tick_answers_for_its_own_section_the_ticked_ones_and_the_shared_blocks() {
         "## T05 (<why: the finding>)",
     );
     let dir = feature_at(&root, Some(&template), None, "375-x");
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
     task_files(&dir, boxes);
     let src = write_json(&root, "w.json", &current(&[], "CLEAR", &template));

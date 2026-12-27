@@ -24,7 +24,7 @@ mod sheet;
 #[cfg(test)]
 mod tests;
 
-use record::{append, look_at, said, text, KEPT};
+use record::{append, look_at, said, text};
 use sheet::Sheet;
 
 const USAGE: &str = "usage: make trials [SET=<setting>]\n   or: make trials SET=<setting> CHANGE=<setting> IS=<spoils|goes-on> WHY=\"<reason>\"   (what a change of another setting does to a running trial)\n   or: make trials SET=<setting> FIRST=\"<compiled|documentation|research> ...\"   (the kinds put first)";
@@ -196,7 +196,7 @@ fn list(place: &Place, setting: &str, now: f64) -> String {
         out += "- none\n";
     }
     out += "\nLooked at (tasks an hour; a compiled task's minutes):\n\n| set | value | first | figures | meanwhile | word |\n|---|---|---|---|---|---|\n";
-    for l in record::lines(&place.tree.join(KEPT))
+    for l in record::lines(&record::kept(&place.tree))
         .iter()
         .filter(|r| wanted(r))
     {

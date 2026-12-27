@@ -51,14 +51,14 @@ builder-done:   ## [project] a builder's end in one command, the HAND-IN (featur
 # PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion
 # Never add this to builder-checks, builder-done or the brief: it is the check of what those cost. Develop's shared tools run it, and no
 # build of the promotion tree's own stands behind them: making one held a promotion 12 minutes.
-builder-steps:  ## [project] the steps every builder pays for against docs/settings/builder-steps.json, refusing one with no row, one no reader has adopted and one the GM had taken out (docs/process/builder-step-checklist.md); once a day it also tells the coordinating session each step past twice its stated minutes or memory; the correctness tier runs it at each promotion, a builder never
+builder-steps:  ## [project] the steps every builder pays for against rust/gate/crates/checks/builder-steps.json, refusing one with no row, one no reader has adopted and one the GM had taken out (docs/process/builder-step-checklist.md); once a day it also tells the coordinating session each step past twice its stated minutes or memory; the correctness tier runs it at each promotion, a builder never
 	@top="$$(git rev-parse --show-toplevel)"; $(UNBUILT) "$$top/scripts/gates/l7r-gate.sh" check builder-steps "$$top" --daily
 
 builder-steps-cost: ## [project] what each step of a builder took on a day, all builders together, waits included, longest first: its minutes, the minutes its row states, the gigabyte-minutes its trees held and the ones its row states, how many times it ran   DAY=YYYY-MM-DD
 	@if [ -z "$(DAY)" ]; then printf 'make builder-steps-cost: DAY=YYYY-MM-DD is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check builder-steps "$$(git rev-parse --show-toplevel)" --cost "$(DAY)"
 
-builder-step-judged: ## [project] record the builder-step-check agent's verdict on one step's row of docs/settings/builder-steps.json, on the answers it holds now   STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>
+builder-step-judged: ## [project] record the builder-step-check agent's verdict on one step's row of rust/gate/crates/checks/builder-steps.json, on the answers it holds now   STEP="<step>" VERDICT=adopt|refuse BY=<the agent's id>
 	@if [ -z "$(STEP)" ] || [ -z "$(VERDICT)" ] || [ -z "$$BY" ]; then printf 'make builder-step-judged: STEP="<step>" VERDICT=adopt|refuse BY=<the agent id> are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" check builder-steps "$$(git rev-parse --show-toplevel)" --judge "$(STEP)" "$(VERDICT)" "$$BY"
 

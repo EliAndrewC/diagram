@@ -8,7 +8,7 @@ Held by `scripts/gates/last-run.sh`, which `last_run_hooks.rs` puts in place of 
   Instead of one long call: `timeout 170 make ...`, repeated until it ends. The lane's and the tiers' runs, `lint-fix` and any other
   target end with their call.
 - `unread_edit_stops_no_run`: an edit the check does not build from stops no run and starts none over: `specs/`, `docs/` but
-  `docs/settings/`, the crates' notes, a crate it does not build, a merge base that moved. A followed green is then asked once more; a
+  `.settings/`, the crates' notes, a crate it does not build, a merge base that moved. A followed green is then asked once more; a
   followed red is given as it ended.
 - `ended_on_moved_code_alone`: a run is ended only where no call follows it and its code was read and is different, by the next ask or by
   its own look every 30 s (`WATCH`, a GUESS). A git call that fails ends nothing, nor does the check's own rewrite of the code.

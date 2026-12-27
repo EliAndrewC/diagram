@@ -102,14 +102,14 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
     // a setting, the same data anywhere else, and code that stands among the documents
     for path in [
         "rust/gate/crates/claims/claims-deferred.json",
-        "docs/settings/X/ident.json",
+        ".settings/X/ident.json",
         "rust/gate/crates/claims/claims-deferred.json",
         "a/docs/process/X/refs.json",
         "rust/x/measurements/rows.tsv",
         "plan-review.json",
         "rows.tsv",
         "specs/open/features/495-x/archive/a.py",
-        "docs/settings/page.html",
+        ".settings/page.html",
         "map-data/page.html",
         "rust/x/a.patch",
         "specs/open/features/451-x/measurements/2026-12-01/levers/main.rs",
@@ -163,10 +163,14 @@ fn the_code_alone_is_compared_where_a_document_is_no_comment() {
 #[test]
 fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
     // a conversion that cites a setting: `check process-idents --prune` takes its one row out
-    let path = "docs/settings/process-citation-baseline.jsonl";
-    let moved = ".settings/process-citation-baseline.jsonl";
-    assert!(comments_only(moved, "a\nb\nc\n", "a\nc\n"));
-    assert!(!comments_only(moved, "a\n", "a\nb\n"));
+    let path = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
+    for before in [
+        ".settings/process-citation-baseline.jsonl",
+        "docs/settings/process-citation-baseline.jsonl",
+    ] {
+        assert!(comments_only(before, "a\nb\nc\n", "a\nc\n"));
+        assert!(!comments_only(before, "a\n", "a\nb\n"));
+    }
     assert!(comments_only(path, "a\nb\nc\n", "a\nc\n"));
     assert!(comments_only(path, "a\nb\nb\n", "b\n"));
     // a row added, changed, moved or doubled, and the file new, gone or emptied, are code
@@ -182,8 +186,8 @@ fn a_prune_of_the_citation_baseline_is_read_as_its_md_is() {
     }
     // no other setting is read so
     for other in [
-        "docs/settings/md-size-baseline.jsonl",
-        "a/docs/settings/process-citation-baseline.jsonl",
+        "rust/gate/crates/checks/md-size-baseline.jsonl",
+        "a/rust/gate/crates/process_checks/process-citation-baseline.jsonl",
     ] {
         assert!(!comments_only(other, "a\nb\n", "a\n"), "{other}");
     }
@@ -235,7 +239,7 @@ fn research_data_is_an_entry_of_a_folder_of_many() {
         "research/questions/names.json",
         "research/sources/a.py",
         "map-data/interactive/assets/choices.json",
-        "docs/settings/a.json",
+        ".settings/a.json",
         "rust/gate/a.json",
     ] {
         assert!(!filed(path) && !recorded(path), "{path}");

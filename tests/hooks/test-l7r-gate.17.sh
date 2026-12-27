@@ -10,7 +10,7 @@ is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 for v in $(compgen -e | grep '^L7R_'); do unset "$v"; done
 M="$TMP/main" B="$TMP/main/.worktrees/b1" K="$TMP/main/.worktrees/check" TOOLS="$TMP/tools"
-mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/tests/hooks" "$M/docs/settings" "$M/.cargo" "$M"/rust/{gate,guard,building_maps}/src "$TMP/home"
+mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/tests/hooks" "$M/.settings" "$M/.cargo" "$M"/rust/{gate,guard,building_maps}/src "$TMP/home"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"
 echo 'fn a() {}' | tee "$M"/rust/{gate,guard}/src/lib.rs > /dev/null; : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"
 printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\n"$T/scripts/gates/l7r-gate.sh" x; "$T/scripts/gates/l7r-gate.sh" building-maps z; "$T/scripts/hooks/l7r-guard.sh" w < /dev/null\n' > "$M/tests/hooks/test-fake.sh"

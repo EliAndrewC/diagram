@@ -31,7 +31,7 @@ pub(super) fn tiers(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf)
 fn tiers_in(
     (dir, root): (l7r_os::tempdir::TempDir, std::path::PathBuf),
 ) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
-    put(&root, "docs/settings/switches.json", "{}\n");
+    put(&root, ".settings/switches.json", "{}\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the switch"]);
     git(&root, &["checkout", "-q", "--detach"]);
@@ -88,7 +88,7 @@ fn spec_only_is_the_record_of_the_work_and_nothing_beside_it() {
         "scripts/x.sh",
         "Makefile",
         "map-data/x.py",
-        "docs/settings/switches.json",
+        ".settings/switches.json",
     ] {
         assert!(!spec_only(p), "{p}");
     }

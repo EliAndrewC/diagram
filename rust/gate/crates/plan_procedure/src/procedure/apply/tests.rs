@@ -118,7 +118,7 @@ fn procedure_apply_names_the_code_file_a_finding_s_citation_goes_in() {
         "rust/a/src/one/tests.rs",
         "rust/a/src/two/twin.rs",
         "rust/b/src/two/twin.rs",
-        "docs/settings/knobs.json",
+        ".settings/knobs.json",
         "docs/process/OTHER/CLAUDE.md",
         "specs/open/features/1-x/spec.md",
     ];

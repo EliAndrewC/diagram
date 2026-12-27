@@ -10,7 +10,7 @@ is() { if [ "$2" = "$3" ]; then printf 'ok    %s\n' "$1"; else printf 'FAIL  %s\
 export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@t
 for v in $(compgen -e | grep -E '^L7R_|^CARGO_|^RUST|^MAKE|^MFLAGS$'); do unset "$v"; done
 M="$TMP/main" B="$TMP/main/.worktrees/b1" L="$TMP/main/.worktrees/light1" K="$TMP/main/.worktrees/check" TOOLS="$TMP/tools" H="$TMP/home"
-mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/scripts/container" "$M/docs/settings" "$M/.cargo" "$M"/rust/{gate,gate/crates/rustc,guard,embed,browser}/src "$H/.rustup/update-hashes"
+mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/scripts/container" "$M/.settings" "$M/.cargo" "$M"/rust/{gate,gate/crates/rustc,guard,embed,browser}/src "$H/.rustup/update-hashes"
 echo 1.87 > "$H/.rustup/settings.toml"; echo h > "$H/.rustup/update-hashes/x"  # the toolchain the store's key names
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"
 pkg() { printf '[[package]]\nname = "%s"\nversion = "%s"\n' "$1" "$2"; }

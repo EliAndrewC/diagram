@@ -41,7 +41,7 @@ pub const RECORDS: [&str; 2] = [PLAN_DONE, TASKS_DONE];
 // Read and never added to: the record stands outside git ([`super::review_record`]).
 pub const REVIEW: &str = "plan-review.json";
 // A Markdown part's most bytes, its header line counted: the md-size bar (`l7r-gate check md-size`'s `CAP`), which
-// `docs/settings/md-rolling.jsonl` holds every part and flat record to (`rolls` true).
+// `rust/gate/crates/checks/md-rolling.jsonl` holds every part and flat record to (`rolls` true).
 // PROCESS: MARKDOWN_SIZE_CAPPED.bar_refused
 pub const MD_BOUND: usize = 20_000;
 

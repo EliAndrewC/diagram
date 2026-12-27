@@ -24,7 +24,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
 - `target_is_a_row`: a new target is a row of `rust/gate/crates/tree/ratchets.json`. A target with no row, or a row not armed, is not
   judged; `test-full` is not armed.
 - `finished_tasks_looked_at`: every four hours the lane's runner holds what the tasks finished since the last look took against what each
-  one's change needed, by the logs they left, building nothing. A library first compiled over a text new to every tree is due, and told apart. The limits, `docs/settings/pace.json`, come from what the work should take.
+  one's change needed, by the logs they left, building nothing. A library first compiled over a text new to every tree is due, and told apart. The limits, `.settings/pace.json`, come from what the work should take.
   Promotion is held in the same look by the changes it carried, never by the length of a run: its compile minutes a change with Rust in it, and
   how long a change waits from `staging` to `develop`, with the tasks landed an hour beside them. So
   are the crates whose tests take over twice their week's time, the machine's load taken out, by the logs of promotion's own runs. A

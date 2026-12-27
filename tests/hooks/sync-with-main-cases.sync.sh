@@ -171,7 +171,7 @@ echo "15. a clone with work in flight syncs in a move of the project to the root
 # GUARD_EDIT_OK: feature 329 - a NEW case. The old path is built by concatenation so the old-layout check (retired by feature 383; it read
 # this file) did not count it; the global git config is switched off so the case proves the SCRIPT passes
 # merge.directoryRenames, not the container's ~/.gitconfig.
-# the root has no dev/ since 484 T13 (the citation baseline is docs/settings/), so the move's `git mv "$OLDP/dev" dev` makes it afresh (repair r315 took it out first)
+# the root has no dev/ since 484 T13 (the citation baseline is .settings/), so the move's `git mv "$OLDP/dev" dev` makes it afresh (repair r315 took it out first)
 OLDP=".claude/skills/""diagram"
 D=$(topology mv)
 ( cd "$D/seed" && mkdir -p "$OLDP/dev" "$OLDP/l7r" && printf 'a\nb\nc\n' > "$OLDP/dev/x.md" && echo 'X = 1' > "$OLDP/l7r/a.py" \
@@ -218,7 +218,7 @@ echo "Y. render-sync runs the Rust only: every map, then the pool index and the 
 # the REAL Makefile's render-sync, in a throwaway repository whose gate is a stub: it writes each command it was handed, one a line,
 # and fails `pool map --all` when MAP_FAILS is set (as the driver does when one map's engine refuses it, having drawn the others).
 # Red on the recipe before T222: render-maps (since removed) was a prerequisite, so a failed map stopped make before the record site was looked at.
-local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/docs/settings"; makefile_copy "$HERE/../.." "$R"; echo '{}' > "$R/docs/settings/switches.json"
+local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/.settings"; makefile_copy "$HERE/../.." "$R"; echo '{}' > "$R/.settings/switches.json"
 cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 # `switches map-skip` (477 T697): 1, silent, where the map work runs; its line and 0 where MAP_OFF stands for the switch read `off`
@@ -333,7 +333,7 @@ echo "34. both pulls of main merge the review ledger by row: a row both sides ap
 # red first (2026-11-29): git's union of the same three files wrote the shared row twice, on both pulls (65ebf1d46b's shape)
 D=$(topology ledger)
 c="$D/main/.worktrees/c"
-( cd "$D/seed" && mkdir -p docs/settings .tooling/logs/review-ledger && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > .tooling/logs/review-ledger/2026-10.md \
+( cd "$D/seed" && mkdir -p .settings .tooling/logs/review-ledger && printf '# ledger\n\n| date | check |\n|---|---|\n| r0 | base |\n' > .tooling/logs/review-ledger/2026-10.md \
   && echo '.tooling/logs/review-ledger/*.md merge=union' > .gitattributes && git add -A && git commit -qm ledger && git push -q "$D/github.git" HEAD:main )
 OUT=$(syncmain "$D" sync-in); check "sync-in takes the ledger" 0 $?
 # sync-in's pull: the clone and main each append the same pass beside a row of their own

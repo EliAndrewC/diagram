@@ -11,7 +11,7 @@ use super::super::spec_dir;
 use super::io;
 
 // One row `{"file","bytes"}` for each .md file that may stand over the size bar, at the size it had when the check was armed.
-pub const BASELINE: &str = "docs/settings/md-size-baseline.jsonl";
+pub const BASELINE: &str = "rust/gate/crates/checks/md-size-baseline.jsonl";
 
 // Is `line`, a row of the baseline, the row of a file `of` answers for?
 #[must_use]
@@ -88,7 +88,7 @@ mod tests {
         let root = dir.path().join("tree");
         let spec = root.join("specs/open/features/476-x");
         std::fs::create_dir_all(&spec).unwrap();
-        std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+        std::fs::create_dir_all(root.join(BASELINE).parent().unwrap()).unwrap();
         let file = |name: &str| {
             let at = spec.join(name);
             std::fs::write(&at, "x\n").unwrap();
@@ -126,7 +126,8 @@ mod tests {
         assert!(remove(&gone).unwrap_err().contains("plan-done.md"));
     }
 
-    // Behind the link that the settings' folder leaves, git adds nothing by the old path, and the row would come out unstaged.
+    // Behind the link that the settings' folder leaves, git adds nothing by the old path, and the row would come out unstaged. The tree is
+    // one whose baseline stands there still.
     #[test]
     fn a_row_taken_out_is_staged_once_its_folder_has_moved() {
         let dir = TempDir::new("size-row-moved");
@@ -137,7 +138,8 @@ mod tests {
         std::fs::create_dir_all(root.join("docs")).unwrap();
         std::os::unix::fs::symlink("../.settings", root.join("docs/settings")).unwrap();
         std::fs::write(root.join("a.md"), "x\n").unwrap();
-        std::fs::write(root.join(BASELINE), "{\"file\":\"a.md\",\"bytes\":3}\n").unwrap();
+        let here = root.join(".settings/md-size-baseline.jsonl");
+        std::fs::write(here, "{\"file\":\"a.md\",\"bytes\":3}\n").unwrap();
         git(&["add", "-A"]);
         remove(&root.join("a.md")).unwrap();
         let staged = git(&["show", ":.settings/md-size-baseline.jsonl"]);

@@ -1,5 +1,5 @@
 // PROCESS: BUILDER_STEP_WEIGHED.row_judged
-// Every step a builder pays for stands in `docs/settings/builder-steps.json` with what it catches, what it costs and who approved it,
+// Every step a builder pays for stands in `rust/gate/crates/checks/builder-steps.json` with what it catches, what it costs and who approved it,
 // because a step added to every builder is paid for many times a day while the fault that prompted it was seen once.
 //
 // It is asked where `staging` is promoted to `develop` (`make builder-steps`, which the correctness tier runs after its own checks) and
@@ -21,7 +21,7 @@ mod ran;
 pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
 const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD | --judge STEP adopt|refuse BY]\n";
 // The list, under the root.
-const LIST: &str = "docs/settings/builder-steps.json";
+const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
 
 // `l7r-gate check builder-steps ...`.
 pub(super) fn cli(args: &[String]) -> Outcome {

@@ -246,9 +246,9 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
         "{}",
         bad.stderr
     );
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     std::fs::write(
-        root.join("docs/settings/switches.json"),
+        root.join(".settings/switches.json"),
         "{\"run-follow-cap\": {\"state\": \"many\"}}\n",
     )
     .unwrap();

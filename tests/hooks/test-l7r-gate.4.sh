@@ -19,7 +19,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 # coordinator and a builder's <dir>/.worktrees/b1, the registry as the pool writes it (serde_json, pretty) naming both
 checkout() {
   local m=$1
-  mkdir -p "$m/scripts/gates" "$m/scripts/hooks/lib" "$m/rust/gate" "$m/docs/settings"
+  mkdir -p "$m/scripts/gates" "$m/scripts/hooks/lib" "$m/rust/gate" "$m/.settings"
   cp "$ROOT/scripts/gates/l7r-gate.sh" "$m/scripts/gates/"
   cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$m/scripts/hooks/lib/"
   : > "$m/rust/Cargo.toml"; : > "$m/rust/Cargo.lock"; echo v1 > "$m/VERSION"; : > "$m/rust/gate/lib.rs"

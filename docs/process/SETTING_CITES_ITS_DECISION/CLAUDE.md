@@ -10,7 +10,7 @@ Held by `l7r-gate check process-idents`, in `make quick` and at the push.
   - A setting is a `const` or `static` holding a number in `rust/gate/` or `rust/guard/`, tests apart, and in the `Makefile` or under
     `scripts/` a whole line `NAME=<number>` or a default `${NAME:-<number>}`.
 - `old_settings_baseline_shrinks`: a setting that stood unmarked when the rule came passes while
-  `docs/settings/process-citation-baseline.jsonl` lists it. The list only shrinks: a line added is refused, unless the check has newly
+  `rust/gate/crates/process_checks/process-citation-baseline.jsonl` lists it. The list only shrinks: a line added is refused, unless the check has newly
   come to read a setting that stood unmarked at the merge base. A line whose setting now has its marker, has changed or is gone is refused
   too. Instead: mark the setting, then run `scripts/gates/l7r-gate.sh check process-idents --prune`.
   - A listed setting moved to another file, or renamed in its own, its number unchanged, keeps its line.

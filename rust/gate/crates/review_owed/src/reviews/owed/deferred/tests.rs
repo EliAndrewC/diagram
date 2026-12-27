@@ -25,7 +25,7 @@ fn owed_slugs(root: &Path) -> Vec<String> {
 fn port(root: &Path, state: &str) {
     put(
         root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         &format!("{{\"port\": {{\"state\": \"{state}\"}}}}"),
     );
 }

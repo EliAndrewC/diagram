@@ -96,7 +96,7 @@ impl Site {
     fn record(&self, count: &str) {
         put(
             &self.tree(COORDINATOR),
-            "docs/settings/switches.json",
+            ".settings/switches.json",
             &format!(r#"{{"research-trees": {{"state": "{count}"}}}}"#),
         );
     }

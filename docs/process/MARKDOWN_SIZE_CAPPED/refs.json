@@ -167,11 +167,11 @@
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
-      "name": "docs/settings/md-rolling.jsonl"
+      "name": "rust/gate/crates/checks/md-rolling.jsonl"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/CLAUDE.md",
-      "name": "docs/settings/md-size-baseline.jsonl"
+      "name": "rust/gate/crates/checks/md-size-baseline.jsonl"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",

@@ -293,7 +293,7 @@ fn a_decisions_only_hand_in_is_accepted_at_develop_to_main() {
     let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
     put(
         &fx.root,
-        "docs/settings/switches.json",
+        ".settings/switches.json",
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
     // briefed at develop-to-main: the tier its hand-in is judged by

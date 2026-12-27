@@ -239,7 +239,7 @@
   "names": [
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
-      "name": "docs/settings/sheets/builders.md"
+      "name": ".settings/sheets/builders.md"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",

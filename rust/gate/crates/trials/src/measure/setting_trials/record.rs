@@ -1,11 +1,12 @@
 // The trials' log, `l7r-lane/trials.jsonl` in the clone's git directory, a line an event: `set`, a setting was set and its trial opened;
 // `answer`, what a change of another setting does to a trial; `first`, the kinds put first, said after the set; `look`, the trial closed,
-// judged or not. A trial is named by its setting and the time of its set. What the looks showed is kept in the repository too ([`KEPT`]).
+// judged or not. A trial is named by its setting and the time of its set. What the looks showed is kept in the repository too ([`kept`]).
 
 use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_text::names::lane_dir;
+use l7r_text::{logs_dir, settings_dir};
 use serde_json::Value;
 
 use crate::measure::how_sure::known::Period;
@@ -13,11 +14,14 @@ use l7r_os::iso::epoch;
 
 use super::sheet::Sheet;
 
-// The looks' lines, beside the sheets.
-pub const KEPT: &str = "docs/settings/sheets/trials.jsonl";
 // The hours left out after a set, while the change takes hold. GUESS, the sheets' own.
 // PROCESS: GUESS
 pub const WARM_H: f64 = 0.5;
+
+// The looks' lines, kept in the repository at `tree`: the tools' log, or the file beside the sheets until it is moved there.
+pub fn kept(tree: &Path) -> PathBuf {
+    settings_dir::at(tree, logs_dir::SETTING_TRIALS)
+}
 
 pub fn log(common: &Path) -> PathBuf {
     lane_dir(common).join("trials.jsonl")

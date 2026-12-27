@@ -2,7 +2,7 @@
 // touched, or that stands on one it touched, had to be compiled, and so had one never compiled before from its text and the texts below it
 // ([`Before`]); any other had not. The split is that of the compile hunt of 2026-12-26, which laid the night's minutes to two causes:
 // libraries rebuilt because the base had moved, and guard crates compiled with optimization.
-// What each figure is and where its limit comes from is in `docs/settings/pace.json`.
+// What each figure is and where its limit comes from is in `.settings/pace.json`.
 //
 // A crate that the shared compiler cache served was not compiled: it is in no figure, and only its text is read, since what stands on it is
 // due again when that is new.

@@ -12,7 +12,7 @@ use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 #[test]
 fn a_landing_judges_its_plan_once_and_tells_each_task_what_it_was_told_alone() {
     let root = repo();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
     let dir = feature_at(&root, Some(PLAN_TASKS), None, "375-x");
     let boxes = "# Tasks\n\n- [ ] T05 the bath\n- [ ] T06 the wells\n";
     task_files(&dir, boxes);

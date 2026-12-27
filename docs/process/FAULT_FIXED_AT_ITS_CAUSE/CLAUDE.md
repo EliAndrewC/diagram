@@ -16,4 +16,4 @@ It covers every fix of a fault, planned or made by hand.
 
 **Asked, not refused**, so there is no escape: by question 3 of `docs/process/question-lists/aim.md` of every task filed with a question list, by `docs/instructions/builder/fix.md` of a planned fix, by
 `docs/process/hand-edit-checklist.md` of a hand fix, by question 11 of `docs/process/question-lists/checks.md` of a planned change to a
-check's limit, and by `docs/settings/sheets/general.md` of a setting about to be lowered.
+check's limit, and by `.settings/sheets/general.md` of a setting about to be lowered.

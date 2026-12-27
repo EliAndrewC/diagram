@@ -8,11 +8,11 @@ use crate::tempdir::Held;
 
 // Where the readers in `l7r_lane_facts`, which stands above this crate, look for the record (`switches::FILE`) and the list
 // (`knobs::list::LIST`): its own tests read what is written here.
-const FILE: &str = "docs/settings/switches.json";
-const LIST: &str = "docs/settings/knobs.json";
+const FILE: &str = ".settings/switches.json";
+const LIST: &str = ".settings/knobs.json";
 
 // A repository of the develop branch layout: the checkout holding the git common directory, its trees under `.worktrees/`, the
-// registry naming the coordinator's tree ([`super::new_layout`]), whose `docs/settings/switches.json` is the record
+// registry naming the coordinator's tree ([`super::new_layout`]), whose `.settings/switches.json` is the record
 // every reader reads.
 pub struct Repo {
     pub checkout: Held<PathBuf>,
@@ -60,7 +60,7 @@ pub fn recorded(name: &str, record: &Value) -> (Repo, PathBuf) {
 //
 // Where the repository cannot be written: a test's setup.
 pub fn write(clone: &Path, body: &str) {
-    std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(clone.join(".settings")).unwrap();
     std::fs::write(clone.join(FILE), body).unwrap();
 }
 
@@ -70,6 +70,6 @@ pub fn write(clone: &Path, body: &str) {
 //
 // Where the repository cannot be written: a test's setup.
 pub fn listed(t: &Repo, body: &str) {
-    std::fs::create_dir_all(t.path().join("docs/settings")).unwrap();
+    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
     std::fs::write(t.path().join(LIST), body).unwrap();
 }

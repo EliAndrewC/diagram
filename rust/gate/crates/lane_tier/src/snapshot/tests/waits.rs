@@ -663,7 +663,7 @@ fn a_documents_only_dependent_of_an_ejected_change_does_not_wait() {
 fn a_dependent_with_one_file_a_check_reads_beside_its_documents_waits() {
     for (tag, file) in [
         ("script", "scripts/run.sh"),
-        ("setting", "docs/settings/switches.json"),
+        ("setting", ".settings/switches.json"),
         ("setting-moved", ".settings/switches.json"),
         ("declared", "docs/process/approach-checklist.md"),
     ] {

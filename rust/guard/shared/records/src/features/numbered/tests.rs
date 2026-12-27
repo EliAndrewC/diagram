@@ -197,7 +197,7 @@ fn a_record_is_no_kind() {
         ("Makefile", code("#", Reader::Shell("$$"))),
         ("scripts/make/x.mk", code("#", Reader::Shell("$$"))),
         ("scripts/a.py", code("#", Reader::Code)),
-        ("docs/settings/a.json", code("#", Reader::Code)),
+        (".settings/a.json", code("#", Reader::Code)),
         (".settings/a.json", code("#", Reader::Code)),
         ("map-data/buildings/types.json", code("#", Reader::Human)),
         ("map-data/buildings/types.json", code("#", Reader::Human)),

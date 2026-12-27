@@ -97,3 +97,13 @@
   The hand-in looks in `map-data/buildings/`, as `RESEARCH_WAITS_ON_SWITCH.follow_up_filed` asks, and a flow test holds it there.
 - **Rejected**: the index kept for whoever has the old path: `docs/CLAUDE.md` names the new places, and a missing file misleads nobody.
 - **Reopens**: guidance that serves several subjects and is no process decision.
+
+## A check's list beside its check (2026-12-27, S2187; 503 FR-024, 503 request.md, 10:54)
+
+- **Weighed**: a further attempt after 484 T10, 484 T12, 503 T67, 503 T69 and 503 T71, not enough because the first four sorted records and logs alone, and
+  their words, "a list a tool reads", sent a check's input to the logs; T71 moved four lists and put five off, develop's build not yet reading them
+  at their homes (r746).
+- **Taken**: `record_placed_by_who_cites_it` places such a list, or data a tool computes from, beside its tool. Nine now stand so.
+- **Rejected**: `.tooling/logs/` for them: they are no log, and whoever changes the check edits its list with it.
+- **Rejected**: the settings folder: none of them is a setting, so a reader looking for one passes over them all.
+- **Reopens**: a list that two tools of different crates read.

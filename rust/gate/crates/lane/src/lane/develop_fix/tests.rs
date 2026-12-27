@@ -14,7 +14,7 @@ fn the_verb_with_no_words_says_its_usage_and_an_unreadable_knob_is_said() {
     let r = ask(&["develop-fix"], dir.path());
     assert_eq!(r.code, 2, "{}", r.stderr);
     assert!(r.stderr.contains("make develop-fix C="), "{}", r.stderr);
-    put(dir.path(), "docs/settings/switches.json", "not json\n");
+    put(dir.path(), ".settings/switches.json", "not json\n");
     let r = ask(&["develop-fix"], dir.path());
     assert_eq!(r.code, 1, "{}", r.stderr);
     assert!(r.stderr.starts_with("develop-fix: "), "{}", r.stderr);

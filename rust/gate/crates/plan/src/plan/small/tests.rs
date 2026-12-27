@@ -121,7 +121,7 @@ fn limit(root: &Path, most: &str) {
         &std::fs::read_to_string(real).unwrap(),
     );
     let row = format!("{{\"small-change-lines\": {{\"state\": \"{most}\"}}}}");
-    put(root, "docs/settings/switches.json", &row);
+    put(root, ".settings/switches.json", &row);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the setting"]);
 }

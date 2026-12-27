@@ -1,4 +1,4 @@
-// The list of the knobs: each one's name, what it takes, its default and what it sets. It is a settings file, `docs/settings/knobs.json`
+// The list of the knobs: each one's name, what it takes, its default and what it sets. It is a settings file, `.settings/knobs.json`
 // ([`LIST`]), read as the tools run from the tree that holds the knobs' values, so that a knob added or reworded compiles nothing: a
 // change of this crate compiles every crate built on it.
 //
@@ -15,11 +15,11 @@ use serde_json::{Map, Value};
 
 // The list, under the tree that holds the record.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant
-pub const LIST: &str = "docs/settings/knobs.json";
+pub const LIST: &str = ".settings/knobs.json";
 
 // The sheets of figures a setting's value is judged by, a page a setting, and the general one for a setting with none of its own.
 // PROCESS: SETTING_CHANGED_WITHOUT_TASK.placed_when_added
-pub const SHEETS: &str = "docs/settings/sheets";
+pub const SHEETS: &str = ".settings/sheets";
 
 // The rows of the knobs this crate's code names.
 pub(super) const BUILT_IN: &str = include_str!("built_in.json");

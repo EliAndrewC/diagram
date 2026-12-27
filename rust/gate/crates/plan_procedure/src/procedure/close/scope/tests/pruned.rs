@@ -10,12 +10,12 @@ fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
     std::fs::create_dir_all(root.join("docs/process/X_Y")).unwrap();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join("rust/gate/crates/process_checks")).unwrap();
     std::fs::create_dir_all(root.join("rust")).unwrap();
     std::fs::write(root.join("docs/process/X_Y/why.md"), "a\n").unwrap();
     std::fs::write(root.join("rust/w.rs"), "const CEIL: u64 = 5;\n").unwrap();
     std::fs::write(root.join("rust/o.rs"), "const OTHER: u64 = 5;\n").unwrap();
-    let baseline = "docs/settings/process-citation-baseline.jsonl";
+    let baseline = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
     let w = r#"{"file":"rust/w.rs","name":"CEIL","kind":"const","init":"5"}"#;
     let o = r#"{"file":"rust/o.rs","name":"OTHER","kind":"const","init":"5"}"#;
     std::fs::write(root.join(baseline), format!("{w}\n{o}\n")).unwrap();
@@ -48,8 +48,12 @@ fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
             && got[0].contains(row);
         assert!(ok, "{got:?}");
     }
-    // the baseline by its folder's new name is held to the same rule
-    git(&root, &["mv", "docs/settings", ".settings"]);
+    // the baseline by a name it had before is held to the same rule
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
+    git(
+        &root,
+        &["mv", baseline, ".settings/process-citation-baseline.jsonl"],
+    );
     git(&root, &["commit", "-qm", "moved"]);
     let moved = root.join(".settings/process-citation-baseline.jsonl");
     std::fs::write(moved, "{\"file\":\"rust/m.rs\"}\n").unwrap();
@@ -64,7 +68,7 @@ fn the_baseline_s_pruned_rows_of_the_ident_s_citing_files_are_in_scope() {
 // as is a changed initializer.
 #[test]
 fn a_pruned_row_of_a_moved_file_is_read_where_its_setting_stands_now() {
-    let baseline = "docs/settings/process-citation-baseline.jsonl";
+    let baseline = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
     let declared = vec!["rust/new/w.rs".to_owned(), "gone.rs".to_owned()];
     let scope = Scope {
         ident: "X_Y",
@@ -116,9 +120,9 @@ fn a_pruned_row_of_a_moved_file_is_read_where_its_setting_stands_now() {
 fn a_moved_file_s_pruned_row_passes_the_close_out_of_the_commit() {
     let root = repo();
     let dir = feature_at(&root, None, "375-x");
-    let baseline = "docs/settings/process-citation-baseline.jsonl";
+    let baseline = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
     let row = r#"{"file":"rust/old.rs","name":"CEIL","kind":"rust","init":"5"}"#;
-    for d in ["docs/settings", "rust/new"] {
+    for d in ["rust/gate/crates/process_checks", "rust/new"] {
         std::fs::create_dir_all(root.join(d)).unwrap();
     }
     std::fs::write(root.join("rust/new/w.rs"), "const CEIL: u64 = 5;\n").unwrap();
@@ -152,7 +156,7 @@ fn a_binary_baseline_is_no_prune_and_a_blank_line_is_passed_over() {
         feature: "485-f",
         declared: &[],
     };
-    let baseline = "docs/settings/process-citation-baseline.jsonl";
+    let baseline = "rust/gate/crates/process_checks/process-citation-baseline.jsonl";
     let binary = format!(
         "diff --git a/{baseline} b/{baseline}\nBinary files a/{baseline} and b/{baseline} differ\n"
     );

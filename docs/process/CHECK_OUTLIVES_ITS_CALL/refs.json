@@ -118,10 +118,6 @@
   "names": [
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
-      "name": "docs/settings"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/CLAUDE.md",
       "name": "scripts/gates/last-run.sh"
     },
     {

@@ -253,7 +253,7 @@ fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused
     listed(&t, "<<<<<<< ours");
     let err = value(t.path(), REVIEW_TIER).unwrap_err();
     assert!(err.ends_with(
-        "docs/settings/knobs.json is MALFORMED (no JSON object), so no knob reads: mend it"
+        ".settings/knobs.json is MALFORMED (no JSON object), so no knob reads: mend it"
     ));
     for row in [
         json!({"takes": "later-kind", "default": "0"}),
@@ -265,7 +265,7 @@ fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused
         listed(&t, &json!({"later-knob": row}).to_string());
         assert_eq!(
             value(t.path(), "later-knob").unwrap_err(),
-            "the later-knob row of docs/settings/knobs.json is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole or number) and default (a string)"
+            "the later-knob row of .settings/knobs.json is MALFORMED: it needs takes (a list of words, or seconds, targets, count, whole or number) and default (a string)"
         );
         assert_eq!(
             value(t.path(), REVIEW_TIER),
@@ -415,15 +415,13 @@ fn misplaced(tree: &Path) -> Vec<String> {
             Some(_) => {}
         }
     }
-    let index = std::fs::read_to_string(tree.join("docs/settings/CLAUDE.md")).unwrap_or_default();
+    let index = std::fs::read_to_string(tree.join(".settings/CLAUDE.md")).unwrap_or_default();
     for record in ["step-back.toml", "builder-policy.toml"] {
         let entry = index
             .split("\n- ")
             .find(|e| e.starts_with(&format!("`{record}`")));
         if !entry.is_some_and(|e| e.contains("Its place - never moved: ")) {
-            out.push(format!(
-                "{record}: docs/settings/CLAUDE.md gives it no place"
-            ));
+            out.push(format!("{record}: .settings/CLAUDE.md gives it no place"));
         }
     }
     out
@@ -455,11 +453,11 @@ fn a_setting_with_no_place_or_a_wrong_one_is_named_and_a_placed_one_passes() {
         listed(&t, &list.to_string());
         misplaced(t.path())
     };
-    let settings = t.path().join("docs/settings");
+    let settings = t.path().join(".settings");
     assert_eq!(
         judge(&[]),
         ["step-back.toml", "builder-policy.toml"]
-            .map(|r| format!("{r}: docs/settings/CLAUDE.md gives it no place"))
+            .map(|r| format!("{r}: .settings/CLAUDE.md gives it no place"))
     );
     let index = "# x\n\n- `builder-policy.toml` - a\n  Its place - never moved: b\n- `step-back.toml` - c\n  Its place - never moved: d\n";
     std::fs::write(settings.join("CLAUDE.md"), index).unwrap();
@@ -468,12 +466,12 @@ fn a_setting_with_no_place_or_a_wrong_one_is_named_and_a_placed_one_passes() {
     for bad in [Value::Null, json!("never moved: "), json!("Sheet")] {
         assert_eq!(
             judge(&[("a", bad)]),
-            ["a: NO PLACE: give its row of docs/settings/knobs.json a place - sheet, general or never moved: <why>"]
+            ["a: NO PLACE: give its row of .settings/knobs.json a place - sheet, general or never moved: <why>"]
         );
     }
     assert_eq!(
         judge(&[("a", json!("sheet"))]),
-        ["a: docs/settings/sheets/a.md is missing"]
+        ["a: .settings/sheets/a.md is missing"]
     );
     std::fs::create_dir_all(settings.join("sheets")).unwrap();
     std::fs::write(settings.join("sheets/a.md"), "").unwrap();

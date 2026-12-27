@@ -96,7 +96,7 @@ trial-figures:  ## [project] {internal} a set of a setting: its sheet's commands
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure trials figures --set "$(SET)" --at "$(AT)"
 trial-look:     ## [project] {internal} the lane's runner: each trial whose hours have passed, judged, its line committed beside the sheets
 	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$gate" measure trials look; rc=$$?; \
-	  MSG="chore: what a setting's trial showed" "$$gate" lane setting-filed docs/settings/sheets/trials.jsonl || exit 1; exit $$rc
+	  MSG="chore: what a setting's trial showed" "$$gate" lane setting-filed .settings/sheets/trials.jsonl || exit 1; exit $$rc
 
 census:       ## [project] a live census of every compiler process for SECONDS (461 T162's sampler, made a tool by 461 T210): a look every EVERY seconds from /proc - each rustc and clippy-driver's tree, profile, crate, build slot and origin (guard or tool rebuild, a checks run, the lane), every l7r-gate lane process and any l7r-* over 200 MB - written to OUT (default the git common dir's l7r-census/), its tables printed at the window's end; run it with run_in_background, which wakes you at its end; REPORT=<file> prints an earlier census's tables   SECONDS=<n> [EVERY=2] [OUT=<file>] | REPORT=<file>
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure census --common "$$(git rev-parse --path-format=absolute --git-common-dir)" $(if $(REPORT),--report "$(REPORT)",--seconds "$(SECONDS)") $(if $(EVERY),--every "$(EVERY)",) $(if $(OUT),--out "$(OUT)",)
@@ -139,7 +139,7 @@ session-turns:  ## [project] the coordinating session's turns, a row a day: what
 	@DAYS="$(DAYS)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog turns
 
 # PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
-pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour and promotion's minutes and wait a change with them - each figure held to its limit in docs/settings/pace.json; it builds nothing, and what is past a limit goes to one reader; with SINCE= and UNTIL= the page of hours gone by, printed and not kept   [SINCE=<utc> UNTIL=<utc>] (S1927)
+pace:          ## [project] {internal} the lane's runner, every four hours: one look at the tasks finished since the last - what each compiled, waited and turned beyond what its own change needed, the session's turns an hour and promotion's minutes and wait a change with them - each figure held to its limit in .settings/pace.json; it builds nothing, and what is past a limit goes to one reader; with SINCE= and UNTIL= the page of hours gone by, printed and not kept   [SINCE=<utc> UNTIL=<utc>] (S1927)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace look "$(SINCE)" "$(UNTIL)"
 pace-report:   ## [project] the last looks at finished tasks, a line each with what was answered to them, and each figure's limit (S1927)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure pace report

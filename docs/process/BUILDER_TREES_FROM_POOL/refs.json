@@ -135,7 +135,6 @@
     }
   ],
   "named_by": [
-    ".settings/tested-behaviors-baseline.jsonl",
     ".tooling/logs/review-ledger/2026-12-105.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
@@ -210,6 +209,7 @@
     "rust/gate/crates/lane/src/flow/tests/built_times.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
+    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
     "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",

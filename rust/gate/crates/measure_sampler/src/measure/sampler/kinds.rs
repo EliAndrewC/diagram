@@ -1,6 +1,6 @@
 // What each kind of tree uses, a sample's `kinds`: `code` (a Rust builder's), `light` (a documentation builder's) and `research` (a
 // research session's pages tree), each tree by its directory's name with its memory and its processor time so far. So the settings of the
-// places that compile nothing can say what they take from the compiled work (`docs/settings/sheets/`).
+// places that compile nothing can say what they take from the compiled work (`.settings/sheets/`).
 //
 // The memory is [`super::pss`]'s. The processor time is what the tree's live processes have used, in their own work and in the children
 // they have waited for, in hundredths of a second (Linux counts a process's time to user space in those). It grows from sample to sample

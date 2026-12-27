@@ -32,7 +32,7 @@ g() { git -c user.name=t -c user.email=t@example.invalid -c init.defaultBranch=m
 
 M="$T/diagram" C="$T/diagram/.worktrees/coordinator"
 g init -q "$M"
-mkdir -p "$M/scripts/gates" "$M/docs/settings" "$M/.clones/.tools"
+mkdir -p "$M/scripts/gates" "$M/.settings" "$M/.clones/.tools"
 makefile_copy "$SRC" "$M"
 cp "$SRC/scripts/gates/last-run.sh" "$M/scripts/gates/"  # a hand-in puts itself under it (500 T89)
 cat > "$M/scripts/gates/l7r-gate.sh" <<EOF
@@ -48,7 +48,7 @@ EOF
 chmod +x "$M/scripts/gates/l7r-gate.sh"
 printf '.worktrees/\n.clones/\n' > "$M/.git/info/exclude"
 g -C "$M" add -A && g -C "$M" commit -qm base
-g -C "$M" worktree add -q --detach "$C" && mkdir -p "$C/docs/settings"
+g -C "$M" worktree add -q --detach "$C" && mkdir -p "$C/.settings"
 
 run() { local d=$1; shift; OUT=$(cd "$d" && make --no-print-directory "$@" 2>&1); RC=$?; }
 answer() { echo "$1" > "$T/rc"; rm -f "$T/calls"; }

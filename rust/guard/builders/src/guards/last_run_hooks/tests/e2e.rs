@@ -242,7 +242,7 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
           was_code=$c was_side=$s
           echo "$1:${said:- nothing}"
         }
-        mkdir -p rust/a specs docs/settings
+        mkdir -p rust/a specs .settings
         echo a > rust/a/old.rs; g add .; g commit -qm x; echo b > rust/a/old.rs; echo plan > specs/plan.md
         g branch -f develop HEAD~1
         moved start
@@ -254,7 +254,7 @@ fn what_git_says_moves_the_code_or_what_stands_beside_it() {
         ln -sfn specs way; moved 'the link led elsewhere'
         ln -sfn gone way; moved 'the link led nowhere'
         echo n > out.log; moved 'a log added'
-        echo n > docs/settings/x.json; moved 'a setting'
+        echo n > .settings/x.json; moved 'a setting'
         echo figure > specs/plan.md; moved 'a plan'
         g branch -f develop HEAD; moved 'the base'
         g branch theirs HEAD~1; moved 'the base named'

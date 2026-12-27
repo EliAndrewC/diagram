@@ -48,11 +48,11 @@
   "names": [
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
-      "name": "docs/settings/process-citation-baseline.jsonl"
+      "name": "rust/gate"
     },
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
-      "name": "rust/gate"
+      "name": "rust/gate/crates/process_checks/process-citation-baseline.jsonl"
     },
     {
       "file": "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",

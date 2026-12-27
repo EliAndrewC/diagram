@@ -78,7 +78,7 @@ impl World {
             .iter()
             .map(|(n, l)| json!({"name": n, "says": "What it is", "needs": "none", "limit": l, "reason": "a test's"}))
             .collect();
-        w.file("docs/settings/pace.json", &json!(all).to_string());
+        w.file(".settings/pace.json", &json!(all).to_string());
         for (dir, name, on) in [
             ("shared/text", "l7r_text", ""),
             (
@@ -861,11 +861,11 @@ fn the_limits_are_the_settings_and_a_row_cut_short_is_refused() {
         ("{}", "no list"),
         ("[", "EOF"),
     ] {
-        w.file("docs/settings/pace.json", text);
+        w.file(".settings/pace.json", text);
         let (said, code) = w.cli(&["report"]);
         assert!(code == 1 && said.contains(why), "{said}");
     }
-    std::fs::remove_file(w.place.tree.join("docs/settings/pace.json")).unwrap();
+    std::fs::remove_file(w.place.tree.join(".settings/pace.json")).unwrap();
     assert_eq!(w.cli(&["look"]).1, 1);
 }
 

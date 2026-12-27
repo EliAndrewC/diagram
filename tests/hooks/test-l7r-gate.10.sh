@@ -16,7 +16,7 @@ export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@t GIT_COMMITTER_NAME=t GIT_COMMITTER
 unset L7R_GATE_FRESH L7R_GATE_PRINT_FRESH L7R_GATE_TOOLS L7R_GATE_STALE_OK L7R_GATE_NO_BUILD L7R_GATE_HOOK L7R_GATE_STARTED L7R_GATE_KEPT L7R_GATE_KEPT_SAID L7R_GATE_OWN_BUILD
 
 M="$TMP/main"; G="$M/rust/gate"
-mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$G/src" "$G/crates/task/src" "$G/crates/land/src/land" "$G/crates/checks/src/checks" "$G/crates/core" "$M/rust/guard" "$M/docs/settings"
+mkdir -p "$M/scripts/gates" "$M/scripts/hooks/lib" "$G/src" "$G/crates/task/src" "$G/crates/land/src/land" "$G/crates/checks/src/checks" "$G/crates/core" "$M/rust/guard" "$M/.settings"
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"
 cp "$ROOT/scripts/hooks/lib/"{tool-source,tool-refresh,tool-command,lld-path,build-slot,build-slot-pool,tool-store,put-back}.sh "$M/scripts/hooks/lib/"
 : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; echo v1 > "$M/VERSION"; echo a > "$M/rust/guard/lib.rs"; echo a > "$G/crates/core/lib.rs"

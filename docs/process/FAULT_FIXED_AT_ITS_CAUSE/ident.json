@@ -32,7 +32,7 @@
     },
     {
       "kind": "checklist",
-      "what": "docs/settings/sheets/general.md, Raising and lowering"
+      "what": ".settings/sheets/general.md, Raising and lowering"
     }
   ],
   "self_assessment": [

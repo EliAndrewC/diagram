@@ -243,17 +243,16 @@ impl<'a> Scan<'a> {
     }
 }
 
-// `path` by the name it had before its folder moved behind a checked-in link, which still opens it: the settings'.
-// Any other path as it is.
-fn linked(path: &str) -> String {
-    l7r_text::settings_dir::named(path).into_owned()
-}
-
 // Each of `files` and each directory holding one: the paths `names` tells a named word against. Git lists a moved folder's files by the
-// new name alone, and an ident's words may still say the old one, so each such path stands by both.
+// new name alone, and an ident's words may still say an old one, so each such path stands by both. A list
+// that left the folder is opened by its home alone.
 fn paths_of(files: &[String]) -> BTreeSet<String> {
     let mut paths = BTreeSet::new();
-    for file in files.iter().flat_map(|f| [f.clone(), linked(f)]) {
+    let named = |f: &String| match f {
+        f if l7r_text::settings_dir::holds(f) => l7r_text::settings_dir::names(f),
+        f => vec![f.clone()],
+    };
+    for file in files.iter().flat_map(named) {
         let mut at = file.as_str();
         while let Some((dir, _)) = at.rsplit_once('/') {
             paths.insert(dir.to_owned());

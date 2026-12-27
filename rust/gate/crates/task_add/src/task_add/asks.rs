@@ -45,7 +45,7 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     (
         "FIGURE",
         "TASK_FIGURE",
-        "<a name in docs/settings/pace.json, or none:why; out if no speed-up>",
+        "<a name in .settings/pace.json, or none:why; out if no speed-up>",
     ),
     (
         "RULE",

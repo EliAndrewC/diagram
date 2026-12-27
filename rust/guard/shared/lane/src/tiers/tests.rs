@@ -311,7 +311,7 @@ fn the_builder_count_is_a_knob_of_the_record_read_from_any_tree_of_the_clone() {
     assert_eq!(k.takes("5"), Ok(()));
     let (t, _common) = recorded("tiers-builders", &json!({"builders": {"state": "5"}}));
     assert_eq!(builders_at(t.path()), Some(5));
-    assert_eq!(builders_at(&t.path().join("docs/settings")), Some(5));
+    assert_eq!(builders_at(&t.path().join(".settings")), Some(5));
     assert_eq!(builders_at(&t.checkout.join(".worktrees/b1")), Some(5));
     write(
         t.path(),
@@ -553,7 +553,7 @@ fn a_list_or_a_row_that_does_not_read_is_shown_with_its_mend() {
     assert!(describe(t.path()).contains("\n  UNREADABLE - "));
     let row = json!({"takes": 3, "default": "0"});
     listed(&t, &json!({"later-knob": row}).to_string());
-    assert!(describe(t.path()).contains("mend its row of docs/settings/knobs.json"));
+    assert!(describe(t.path()).contains("mend its row of .settings/knobs.json"));
 }
 
 // Catches a setting whose default is not the constant an unread record gives, or a start judged by other figures than the record's.
@@ -587,9 +587,9 @@ fn each_setting_is_shown_with_its_place_and_a_switch_is_left_to_its_own_command(
     listed(&t, &list.to_string());
     let shown = describe(t.path());
     for line in [
-        "sets x\n                     judged by its own sheet, docs/settings/sheets/a.md\n",
-        "sets x\n                     no sheet of its own: judged by docs/settings/sheets/general.md\n",
-        "sets x\n                     NO PLACE: give its row of docs/settings/knobs.json a place",
+        "sets x\n                     judged by its own sheet, .settings/sheets/a.md\n",
+        "sets x\n                     no sheet of its own: judged by .settings/sheets/general.md\n",
+        "sets x\n                     NO PLACE: give its row of .settings/knobs.json a place",
         "sets x\n                     never moved: his word\n",
     ] {
         assert!(shown.contains(line), "{shown}");

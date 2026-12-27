@@ -140,10 +140,6 @@
   ],
   "names": [
     {
-      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
-      "name": "docs/settings"
-    },
-    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/process/audits/builder-checks-comment-skip.md"
     },

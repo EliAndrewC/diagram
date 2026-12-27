@@ -11,8 +11,8 @@ use l7r_os::tempdir::TempDir;
 fn tree(body: Option<&str>) -> TempDir {
     let dir = TempDir::new("research-switch");
     if let Some(body) = body {
-        std::fs::create_dir_all(dir.path().join("docs/settings")).unwrap();
-        std::fs::write(dir.path().join("docs/settings/switches.json"), body).unwrap();
+        std::fs::create_dir_all(dir.path().join(".settings")).unwrap();
+        std::fs::write(dir.path().join(".settings/switches.json"), body).unwrap();
     }
     dir
 }
@@ -184,11 +184,11 @@ fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
     let coord = main.join(l7r_text::layout::WORKTREES).join("coordinator");
     let gd = common.join("worktrees/coordinator");
     std::fs::create_dir_all(&gd).unwrap();
-    std::fs::create_dir_all(coord.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(coord.join(".settings")).unwrap();
     std::fs::write(gd.join("commondir"), "../..\n").unwrap();
     // a worktree's `.git` is a FILE naming its git directory
     std::fs::write(coord.join(".git"), format!("gitdir: {}\n", gd.display())).unwrap();
-    std::fs::write(coord.join("docs/settings/switches.json"), DEFERRED).unwrap();
+    std::fs::write(coord.join(".settings/switches.json"), DEFERRED).unwrap();
     let entry = l7r_text::builder_pool::Tree {
         tree: coord.clone(),
         feature: String::new(),
@@ -213,9 +213,9 @@ fn in_the_develop_branch_layout_the_switch_is_the_coordinators_tree() {
         assert!(refused(&got, "research is DEFERRED"), "{shown}");
     }
     // the main checkout's own record is not read: open there changes nothing
-    std::fs::create_dir_all(main.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(main.join(".settings")).unwrap();
     std::fs::write(
-        main.join("docs/settings/switches.json"),
+        main.join(".settings/switches.json"),
         r#"{"research": {"state": "open"}}"#,
     )
     .unwrap();

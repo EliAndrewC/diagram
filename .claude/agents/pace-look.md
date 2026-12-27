@@ -21,7 +21,7 @@ means, so that what slows the builders is mended with nobody asking. Nobody wait
 Your prompt names the page. Read it whole. For each figure on it, ask in this order:
 
 1. **Is it the right number?** Read two of the tasks it names (`git show --stat <commit>`, the report `/diagram/.git/l7r-reports/<feature>-<task>.md`). Did
-   the work itself need what was counted? What a figure counts is in `docs/settings/pace.json`, how it is counted in
+   the work itself need what was counted? What a figure counts is in `.settings/pace.json`, how it is counted in
    `rust/gate/crates/pace/src/pace/figures.rs`.
 2. **One task or many?** One task far past it, the others within, is that task's own story: a chance, unless the same thing would happen to the next
    task like it.

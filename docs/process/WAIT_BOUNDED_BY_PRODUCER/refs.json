@@ -99,7 +99,6 @@
     }
   ],
   "named_by": [
-    ".settings/tested-behaviors-baseline.jsonl",
     ".tooling/logs/review-ledger/2026-12-30.md",
     "docs/process/AGENT_STALL_REPORTED/history.md",
     "docs/process/AGENT_STALL_REPORTED/refs.json",
@@ -133,6 +132,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/conversion-sites.md",
+    "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
     "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
     "rust/guard/command_rules/src/guards/no_poll_hooks/tests.rs",
     "rust/guard/run_state/src/guards/finished_run_hooks.rs",

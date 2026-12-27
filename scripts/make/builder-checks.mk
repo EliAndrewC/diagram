@@ -40,7 +40,7 @@
 # A COMMENT-ONLY CHANGE COMPILES NOTHING HERE (485 T58; the GM 2026-12-15: "if we're only updating comments then we should probably
 # not even have the builders recompile, since that can happen at the promotion phase"): `l7r-gate rust comments` reads the delta
 # against develop's merge base first (rust/gate/crates/rustc/src/rustc/comments.rs) - `comments` (every .rs file the same without its
-# comments, doc comments too, every shell or Makefile change a # line, any .md line, any data file under docs/ (docs/settings/ aside)
+# comments, doc comments too, every shell or Makefile change a # line, any .md line, any data file under docs/ (.settings/ aside)
 # or specs/ whatever its name, 500 T35, a saved measurement's .py or .sh, or rows only taken out of the process citation baseline,
 # 490 T95) runs the format alone, no build, test or lint, a
 # doc line clippy refuses red at the promotion instead (the plan review of 2026-12-15: the GM's words part no comment from another);
@@ -65,7 +65,7 @@
 # `go` before it takes a lock or a build slot (`--after`, rust/gate/crates/rustc/src/rustc/reaching.rs), so that a red still compiles
 # nothing and no slot is held for the wait. `go again`: a list was written, so it reads the tree afresh.
 # A STEP ADDED HERE IS PAID FOR BY EVERY BUILDER, many times a day: docs/process/builder-step-checklist.md first, and its row in
-# docs/settings/builder-steps.json, or the promotion refuses it.
+# rust/gate/crates/checks/builder-steps.json, or the promotion refuses it.
 # PROCESS: BUILDER_STEP_WEIGHED.row_judged
 # A MANIFEST'S SECOND FEATURE SET IS TOLD BEFORE ANYTHING COMPILES (S1648), and asked only where a Cargo.toml under rust/ changed: the
 # promotion compiles the batch before make static's scan reads it, and every batch after pays for the second build until then.
