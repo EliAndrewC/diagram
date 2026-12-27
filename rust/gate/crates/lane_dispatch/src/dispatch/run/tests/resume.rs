@@ -84,7 +84,15 @@ fn pool(common: &Path, tree: &Path, tasks: &[&str]) {
 
 // A dispatch line of `h`'s name under the run, its builder long gone (a pid no fake `/proc` holds).
 fn dispatch(h: &Held, out: &str, at: &str) {
-    let mv = json!({"move": DISPATCHED, "task": h.name, "run": RUN, "pid": 4242, "agent_log": out, FIELD: h.tree.to_string_lossy(), "marker": "run-477-T16", "report": h.report.to_string_lossy(), "cmd": h.cmd});
+    dispatch_with(h, out, at, &json!({}));
+}
+
+// [`dispatch`] with the fields of `more` on its line too.
+fn dispatch_with(h: &Held, out: &str, at: &str, more: &Value) {
+    let mut mv = json!({"move": DISPATCHED, "task": h.name, "run": RUN, "pid": 4242, "agent_log": out, FIELD: h.tree.to_string_lossy(), "marker": "run-477-T16", "report": h.report.to_string_lossy(), "cmd": h.cmd});
+    for (k, v) in more.as_object().unwrap() {
+        mv[k] = v.clone();
+    }
     log::append(&h.common, at, moves::MOVE, &mv).unwrap();
 }
 

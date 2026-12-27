@@ -32,7 +32,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_task_base::run_held;
-use serde_json::Value;
+use serde_json::{json, Value};
 
 use super::{dispatched, launch, one_path, restart, started, RESUMES};
 use crate::dispatch::builder::FIELD;
@@ -185,6 +185,7 @@ pub(super) fn brief(
     match started(common, env, program, (name, cmd), &line) {
         Ok(mut mv) => {
             mv["resumes"] = d["agent_log"].clone();
+            mv[KEPT] = json!(kept);
             let _ = dispatched(common, now, mv, run);
             Ok(kept.unwrap_or_default())
         }
@@ -274,16 +275,19 @@ pub(super) fn holds(common: &Path, d: &Value) -> bool {
     })
 }
 
-// Where the report `report` is moved as its `n`th end: `477-T16.md` -> `477-T16-ended-1.md`.
-pub(super) fn aside_of(report: &Path, n: usize) -> PathBuf {
-    let stem = report.file_stem().unwrap_or_default().to_string_lossy();
-    report.with_file_name(format!("{stem}-ended-{n}.md"))
-}
+// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
+// The field of a resume's dispatch line: where the report of the builder it resumes was moved, null where that left none. A reader
+// takes the path from here and never works it out: the count in the name differs with what is counted.
+pub(super) const KEPT: &str = "kept";
 
-// The report `report` moved aside ([`aside_of`]), its new path; none where it is not a file or cannot be moved.
+// The report `report` moved aside as its task's `n`th end (`477-T16.md` -> `477-T16-ended-1.md`), its new path; none where it is
+// not a file or cannot be moved. A number an earlier report has is passed over, so none is ever written over.
 fn aside(report: &str, n: usize) -> Option<String> {
     let from = Path::new(report);
-    let to = aside_of(from, n);
+    let stem = from.file_stem().unwrap_or_default().to_string_lossy();
+    let to = (n..)
+        .map(|n| from.with_file_name(format!("{stem}-ended-{n}.md")))
+        .find(|to| !to.exists())?;
     std::fs::rename(from, &to).ok()?;
     Some(to.to_string_lossy().into_owned())
 }

@@ -74,6 +74,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.repair_one_dispatcher`"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`"
     },
@@ -428,6 +432,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/one_path/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/several.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/several/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/sized.rs",
@@ -1150,6 +1155,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/04.md",
+      "name": "S1662"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/04.md",
       "name": "470 T27"
     },
     {
@@ -1451,6 +1460,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S1564"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S1662"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -2320,6 +2333,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/refused/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume.rs",
       "rule": "POOL_TREES_KEPT_BUSY.runner_dispatches"
     },
     {

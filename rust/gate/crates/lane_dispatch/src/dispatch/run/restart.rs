@@ -121,10 +121,11 @@ pub fn attempts<'a>(lines: &'a [Value], d: &'a Value) -> Vec<&'a Value> {
 #[must_use]
 pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resume::Again {
     let tries = attempts(lines, d);
+    let n = resume::attempted(lines, d);
     let mark =
         super::marker(d["task"].as_str().unwrap_or_default()).replacen("run-", "restart-", 1);
     let coordinator = l7r_text::layout::Layout::from_common(at.common).coordinator();
-    let started = bundle(at, lines, &tries, &mark).and_then(|file| {
+    let started = bundle(at, lines, (&tries, n), &mark).and_then(|file| {
         let prompt = format!(
             "Read {} and reply as your instructions say.",
             file.display()
@@ -132,7 +133,7 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
         let cmd = agent_command(at, &coordinator, (program, AGENT), &prompt);
         crate::dispatch::start_said(at.common, &coordinator, &mark, &cmd).map(|sent| (file, sent))
     });
-    let mut mv = json!({"move": ASKED, "task": d["task"], "run": d["run"], "of": d["agent_log"], "n": tries.len(), "tree": d[FIELD]});
+    let mut mv = json!({"move": ASKED, "task": d["task"], "run": d["run"], "of": d["agent_log"], "n": n, "tree": d[FIELD]});
     match started {
         Ok((file, sent)) => {
             mv["bundle"] = json!(file.to_string_lossy());
@@ -140,7 +141,7 @@ pub fn review(at: At<'_>, program: &str, (lines, d): (&[Value], &Value)) -> resu
             mv["marker"] = json!(mark);
             mv["agent_log"] = json!(sent.log.to_string_lossy());
             let _ = log::append(at.common, at.now, moves::MOVE, &mv);
-            resume::Again::Reviewing(tries.len(), text(&mv, "agent_log"))
+            resume::Again::Reviewing(n, text(&mv, "agent_log"))
         }
         Err(why) => {
             let why = format!("the restart reviewer did not start: {why}");
@@ -184,14 +185,19 @@ fn hand(v: &Value) -> String {
 
 // The bundle the reviewer reads, written under the lane's [`DIR`]: the task's line, each attempt of `tries` (its times, why it
 // ended, its report, or its final message where it left none), every handoff since the first, the verdicts and overrides before
-// this one, and the tree's change - its files listed, its diff a file beside.
+// this one, and the tree's change - its files listed, its diff a file beside. `n` counts its hold's earlier builders too
+// ([`resume::attempted`]), of which the lane's log holds nothing to show, so the bundle says how many it leaves out.
 //
 // # Errors
 //
 // The file that cannot be written.
-fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<PathBuf, String> {
+fn bundle(
+    at: At<'_>,
+    lines: &[Value],
+    (tries, n): (&[&Value], usize),
+    mark: &str,
+) -> Result<PathBuf, String> {
     let dir = at.common.join(log::DIR).join(DIR);
-    let n = tries.len();
     let file = dir.join(format!("{mark}-{n}-{}.md", at.now.replace(':', "")));
     let unwritten =
         |e: std::io::Error| format!("its bundle {} could not be written: {e}", file.display());
@@ -203,8 +209,15 @@ fn bundle(at: At<'_>, lines: &[Value], tries: &[&Value], mark: &str) -> Result<P
         tree.display(),
         task_lines(at.common, &tree, &name)
     );
+    let unlisted = n - tries.len();
+    if unlisted > 0 {
+        let _ = write!(
+            out,
+            "\n{unlisted} of its builders came before the runner took it over and are not listed below.\n"
+        );
+    }
     for (i, d) in tries.iter().enumerate() {
-        let said = attempt(at, lines, d, (i + 1, n));
+        let said = attempt(at, lines, d, i + 1 == tries.len());
         let _ = write!(out, "\n## Attempt {}\n\n{said}", i + 1);
     }
     out.push_str("\n## The handoffs since the first attempt\n\n");
@@ -278,10 +291,10 @@ pub(super) fn task_lines(common: &Path, tree: &Path, name: &str) -> String {
     }
 }
 
-// Attempt `i` of `n`, dispatch `d`, as the bundle says it: its times, why the runner ended it where it did, and its report, or
+// The attempt of dispatch `d`, the `last` or an earlier one, as the bundle says it: its times, why the runner ended it where it did, and its report, or
 // its final message where it left none. The last attempt's report is where its builder wrote it; an earlier one's is where the
-// restart after it moved it.
-fn attempt(at: At<'_>, lines: &[Value], d: &Value, (i, n): (usize, usize)) -> String {
+// dispatch that resumed it says it was moved ([`resume::KEPT`]).
+fn attempt(at: At<'_>, lines: &[Value], d: &Value, last: bool) -> String {
     let out = text(d, "agent_log");
     let of = |m: &str| {
         lines
@@ -292,10 +305,12 @@ fn attempt(at: At<'_>, lines: &[Value], d: &Value, (i, n): (usize, usize)) -> St
     let by = of(reap::REAP)
         .map(|r| format!(", ended by the runner: {}", text(r, "why")))
         .unwrap_or_default();
-    let mut path = PathBuf::from(text(d, "report"));
-    if i < n {
-        path = resume::aside_of(&path, i);
-    }
+    let resumed = || lines.iter().find(|l| l["resumes"] == d["agent_log"]);
+    let path = PathBuf::from(if last {
+        text(d, "report")
+    } else {
+        resumed().map_or_else(String::new, |r| text(r, resume::KEPT))
+    });
     // a report written before this builder started is another's of the same name
     let own = reap::written(&path.to_string_lossy())
         .is_some_and(|w| super::not_before(w, super::started_at(d)));
@@ -521,7 +536,7 @@ fn granted(at: At<'_>, program: &str, lines: &[Value], g: &Value) -> Result<usiz
             "its tree {tree} was briefed by hand since its builder ended"
         ));
     }
-    let n = attempts(lines, d).len();
+    let n = resume::attempted(lines, d);
     let on = if over {
         format!(
             "on the session's override of the restart review's {}: {}",

@@ -20,8 +20,15 @@ fn spend(h: &Held) {
     for n in 1..=RESUMES {
         let mv = json!({"move": ENDED, "task": h.name, "agent_log": format!("/a/{n}.log"), "owes": true});
         log::append(&h.common, "2026-12-14T08:02:00Z", moves::MOVE, &mv).unwrap();
-        dispatch(h, &format!("/a/{}.log", n + 1), "2026-12-14T08:03:00Z");
         let aside = h.common.join(format!("l7r-reports/477-T16-ended-{n}.md"));
+        let of = format!("/a/{n}.log");
+        let resumed = json!({"resumes": of, "kept": aside.to_string_lossy()});
+        dispatch_with(
+            h,
+            &format!("/a/{}.log", n + 1),
+            "2026-12-14T08:03:00Z",
+            &resumed,
+        );
         std::fs::write(aside, format!("STATE: attempt {n}, {} tests red\n", 9 - n)).unwrap();
     }
     std::fs::write(h.tree.join("parser.rs"), "fn parse() {}\n").unwrap();
@@ -540,4 +547,75 @@ fn a_held_task_is_neither_reviewed_nor_restarted_on_its_review() {
             .any(|l| l.contains("not briefed again") && l.contains("477 T16 is held")),
         "{w:?}"
     );
+}
+
+// Would catch a restart review that misses, and a CONTINUE that writes over, the report of a task the runner took over from a
+// builder briefed by hand: the move aside counted that builder and the two readers did not (S1662).
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_task_taken_over_from_a_stopped_builder_keeps_every_report_through_its_reviews() {
+    let h = held("s1662", "477 T16; NOT met: the first report");
+    let taken_over = json!({"before": 1});
+    let log = h.common.join("l7r-lane/lane.jsonl");
+    std::fs::write(&log, "").unwrap();
+    dispatch_with(&h, "/a/1.log", "2026-12-14T08:01:00Z", &taken_over);
+    let reply = h.t.path().join("reply");
+    std::fs::write(&reply, "VERDICT: CONTINUE\nWHY: less is left each time.\n").unwrap();
+    let stub = h.t.path().join("stub");
+    let program = stub.to_string_lossy().into_owned();
+    let env = |k: &str| (k == PROGRAM).then(|| program.clone());
+    for minute in 0..9 {
+        if moves_named(&h.common, ASKED).len() == 2 {
+            break;
+        }
+        // each builder leaves a report of its own, which names the sweep that started it
+        let script = format!(
+            "#!/bin/sh\ncase \"$*\" in *'--agent restart-review'*) cat '{}'; exit;; esac\ncat\necho 'STATE: 477 T16; NOT met: started by sweep {minute}' > '{}'\n",
+            reply.display(),
+            h.report.display()
+        );
+        stand::script(&stub, &script);
+        let now = format!("2026-12-14T09:0{minute}:00Z");
+        let _ = sweep(&h.common, &env, &now, &h.t.path().join("proc"));
+        // an output is named by the second it started in, which two builders of one test share: each is given its own name
+        let sent = moves_named(&h.common, DISPATCHED).pop().unwrap();
+        let out = sent["agent_log"].as_str().unwrap();
+        if !out.contains("-sweep") {
+            let own = format!("{out}-sweep{minute}");
+            std::fs::rename(out, &own).unwrap();
+            let lines = std::fs::read_to_string(&log).unwrap();
+            let (from, to) = (format!("\"{out}\""), format!("\"{own}\""));
+            std::fs::write(&log, lines.replace(&from, &to)).unwrap();
+        }
+    }
+    let asked = moves_named(&h.common, ASKED);
+    assert_eq!(asked.len(), 2);
+    let bundle = |a: &Value| std::fs::read_to_string(a["bundle"].as_str().unwrap()).unwrap();
+    let (first, second) = (bundle(&asked[0]), bundle(&asked[1]));
+    assert!(second.contains("the first report"), "{second}");
+    assert!(second.contains("started by sweep 0"), "{second}");
+    assert!(second.contains("started by sweep 2"), "{second}");
+    assert!(first.contains("the first report"), "{first}");
+    // the builder before the runner's first is counted, and said to be left out
+    assert_eq!(asked[0]["n"], RESUMES + 1);
+    assert_eq!(asked[1]["n"], RESUMES + 2);
+    assert!(
+        first.contains("\n1 of its builders came before the runner"),
+        "{first}"
+    );
+}
+
+// Would catch a report moved onto one of an earlier run list, whose count started at 1 as this one's does.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_report_is_never_moved_onto_an_earlier_one() {
+    let h = held("s1662-free", "477 T16; NOT met: this list's");
+    let old = h.common.join("l7r-reports/477-T16-ended-1.md");
+    std::fs::write(&old, "an earlier list's").unwrap();
+    let _ = swept(&h);
+    assert_eq!(std::fs::read_to_string(&old).unwrap(), "an earlier list's");
+    let kept = h.common.join("l7r-reports/477-T16-ended-2.md");
+    assert!(std::fs::read_to_string(&kept).is_ok_and(|t| t.contains("this list's")));
+    let d = moves_named(&h.common, DISPATCHED);
+    assert_eq!(d[1]["kept"], kept.to_string_lossy().as_ref());
 }
