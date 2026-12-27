@@ -460,12 +460,10 @@ fn the_stop_names_an_open_performance_task_before_any_other() {
         text.contains("[perf] [touches: none] the faster gate: make task-start F=385 T=T03)");
     assert!(named, "{text}");
     assert!(!text.contains("(T02 "), "{text}");
-    // the performance checklist that `PERF=1` writes marks T02, the first in the list
-    let d = c.join("specs/open/features/385-x");
-    std::fs::write(d.join("plan.md"), "# Plan\n").unwrap();
-    let own = l7r_os::testkit::tasks::path(&d, "T02", true);
-    let text = std::fs::read_to_string(&own).unwrap();
-    std::fs::write(own, text + "### T02 Performance checklist (prompts)\n").unwrap();
+    // the performance checklist that `PERF=1` writes, in T02's own file, marks T02, the first in the list
+    let t02 = l7r_os::testkit::tasks::path(&c.join("specs/open/features/385-x"), "T02", true);
+    let own = std::fs::read_to_string(&t02).unwrap();
+    std::fs::write(&t02, own + "\n### T02 Performance checklist (prompts)\n").unwrap();
     assert!(said(&c, &tr)
         .unwrap()
         .contains("make task-start F=385 T=T02"));

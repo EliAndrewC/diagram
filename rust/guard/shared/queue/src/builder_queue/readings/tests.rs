@@ -177,8 +177,10 @@ fn every_open_performance_task_of_every_active_feature_is_listed() {
     .unwrap();
     assert_eq!(ids(""), vec!["385-x T02", "385-x T06"]);
     assert_eq!(ids("386-y"), vec!["386-y T04", "385-x T02", "385-x T06"]);
-    // no plan, and a feature with no open box
+    // no plan.md: the heading in T06's own file is read all the same
     std::fs::remove_file(c.join("specs/open/features/385-x/plan.md")).unwrap();
+    assert_eq!(ids(""), vec!["385-x T02", "385-x T06"]);
+    // a feature with no open box
     l7r_os::testkit::tasks::put(&c.join("specs/open/features/385-x"), "- [x] T01 done\n");
     assert!(ids("").is_empty());
     assert!(ids("999-gone").is_empty());

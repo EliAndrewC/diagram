@@ -187,3 +187,14 @@
 - **Rejected**: the section's old versions hidden too: the history of a plan (`plan/history.rs`) still shows what stood there, since it is read
   for what a review saw.
 - **Reopens**: nothing foreseen.
+
+## A task's own section is read where its feature has no plan.md (2026-12-26, S2088)
+
+- **Weighed**: a first attempt at this trouble: S2014 brought it out and did not set out to mend it. The Stop hook's walk of performance work
+  (`readings::open_where`) read no section unless `plan.md` stood, a gate from 451 T313 that hid nothing while sections stood in that file.
+  check-4218 was red by it. The test's fixture alone mended, or the walk too.
+- **Taken**: `line_not_read` as it stands, kept by the walk (`readings/marked.rs`): it asks for no `plan.md`. The test writes the heading into the task's file.
+- **Rejected**: an empty `plan.md` in the fixture: the test would pass while the walk stayed blind. S2073 landed
+  that first, for the red; it is taken out here.
+- **Reopens**: another reader found that passes over a task's section for want of a `plan.md`, beside the two that S2094 holds
+  (`spec_dir::has_plan`, `task_withdraw.rs`).

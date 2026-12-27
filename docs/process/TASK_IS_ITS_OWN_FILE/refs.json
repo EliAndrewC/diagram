@@ -66,6 +66,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.subject_asked"
     },
     {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/lookup.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.standalone_task"
     },
@@ -168,6 +172,8 @@
     "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
     "rust/gate/crates/task_base/src/open_tasks/tests.rs",
     "rust/guard/shared/os/src/testkit/tasks.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",
+    "rust/guard/shared/queue/src/builder_queue/readings/marked/tests.rs",
     "rust/guard/shared/records/src/features/lookup.rs",
     "rust/guard/shared/records/src/features/task_file.rs",
     "rust/guard/shared/records/src/features/task_file/tests.rs",
@@ -262,6 +268,22 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S2014"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2073"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2088"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2094"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "451 T313"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -369,6 +391,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S1486"
     },
     {
@@ -378,6 +404,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2014"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2088"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/results/2026-12-25T18-30-00Z/counts.tsv",
@@ -1867,6 +1897,14 @@
     },
     {
       "file": "rust/gate/crates/task_base/src/open_tasks/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/readings/marked/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {

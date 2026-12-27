@@ -460,15 +460,11 @@ fn open_where(
         }
         let boxes = active(root, &downs, &feature, &since, feature == prefer)?;
         let spec_dir = l7r_records::features::spec_dir::dir(root, &feature);
-        let plan_path = spec_dir.join("plan.md");
-        let plan = if !perf || boxes.is_empty() || !plan_path.is_file() {
+        let headings = if !perf || boxes.is_empty() {
             String::new()
         } else {
-            // read first for its error, then whole, with the checklist headings of the parts a long plan is split into
-            read(&plan_path)?;
-            l7r_records::features::archive::plan_parts::full(&spec_dir)
+            marked::headings(&spec_dir)?
         };
-        let headings = crate::builder_queue::perf::headings(&plan);
         for (id, title) in boxes {
             let class = if perf {
                 performance(&id, &title, &headings)
@@ -517,6 +513,7 @@ pub use l7r_records::features::waits::landing;
 mod gm_ready;
 pub use gm_ready::{ready_for_gm, Ready};
 pub mod holds;
+mod marked;
 mod set_down_since;
 pub use set_down_since::set_down_since_start;
 
