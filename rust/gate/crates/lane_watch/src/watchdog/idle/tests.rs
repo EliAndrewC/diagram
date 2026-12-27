@@ -269,77 +269,6 @@ fn what_is_held_on_purpose_is_named_as_that_once_and_is_no_freeze() {
     assert!(l.contains("repair r8, which is in work"), "{l}");
 }
 
-// A red that an open task is filed for holds the snapshots with no repair: the batch is over at the line that says so, whichever batch showed
-// the red, and the task is named, in work or not. Once its tests pass it is waited on no more.
-// Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
-#[test]
-fn a_hold_under_a_task_ends_the_batch_and_names_the_task() {
-    let c = change(0.0);
-    let held = json!({"id": "c0", "why": "check-red", "task": "S9", "holds": "S9"});
-    let mut lines = vec![
-        line("10:00:00", "snapshot", &json!({"id": "c1"})),
-        line(
-            "10:05:00",
-            "owed",
-            &json!({"id": "c1", "why": "check-red", "task": "S9"}),
-        ),
-    ];
-    assert_eq!(ended(&lines, true), None, "its search may go on");
-    lines.push(line("10:06:00", "owed", &held));
-    assert_eq!(ended(&lines, true), Some(t("10:06:00")));
-    lines.push(line(
-        "10:07:00",
-        "recheck",
-        &json!({"id": "c0", "task": "S9", "code": 2}),
-    ));
-    let now = t("10:20:00");
-    let said = |lines: &[Value], state: &Repair| {
-        let mut s = seen(lines, &c);
-        let of = |id: &str| {
-            assert_eq!(id, "task S9");
-            state.clone()
-        };
-        s.repair = &of;
-        idle(&s, &[], now, &B).unwrap()
-    };
-    let f = said(&lines, &Repair::Worked);
-    assert_eq!(f.evidence["on_purpose"], true);
-    assert!(
-        f.line.contains("it waits on task S9, which is in work"),
-        "{}",
-        f.line
-    );
-    let l = said(&lines, &Repair::Unworked("no tree".to_owned())).line;
-    let freeze = l.contains("STANDS IDLE");
-    let want = "it waits on task S9, which nobody works (no tree)";
-    assert!(freeze && l.contains(want), "{l}");
-    lines.push(line(
-        "10:08:00",
-        "recheck",
-        &json!({"id": "c0", "task": "S9", "code": 0}),
-    ));
-    let l = idle(&seen(&lines, &c), &[], now, &B).unwrap().line;
-    assert!(l.contains("STANDS IDLE") && !l.contains("waits on"), "{l}");
-}
-
-// A red whose change is put out is searched for its other crates: the clock starts at that search's last run, not at the first ejection.
-// Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
-#[test]
-fn a_search_that_goes_on_after_an_ejection_is_no_idle_time() {
-    let run = json!({"id": "c1", "prefix": "a", "code": 2, "red": ["x"]});
-    let lines = [
-        line("10:00:00", "snapshot", &json!({"id": "c1"})),
-        line(
-            "10:05:00",
-            "owed",
-            &json!({"id": "c1", "why": "check-red", "repair": "r1"}),
-        ),
-        line("10:09:00", "run", &run),
-        line("10:09:30", "eject", &json!({"id": "c1"})),
-    ];
-    assert_eq!(ended(&lines, true), Some(t("10:09:00")));
-}
-
 // The time promotion was held on purpose is no idle time: on 2026-12-25 the repair r715 closed a minute before 12:39, and the idle time was
 // counted from the batch's end at 12:24. Would catch the clock started before the hold's end, and a hold that is not recorded.
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.
@@ -438,11 +367,6 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     let pool = json!({"trees": [{"tree": tree, "feature": "main", "tasks": ["r9"], "since": "2026-12-07T14:06:00Z"}]});
     std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
     assert_eq!(repair(&common, "r9"), Repair::Worked);
-    // a task that holds the snapshots, a standalone one and a feature's
-    let pool = json!({"trees": [{"tree": tree, "feature": "527", "tasks": ["T14"], "since": "2026-12-07T14:06:00Z"}]});
-    std::fs::write(common.join(l7r_text::builder_pool::FILE), pool.to_string()).unwrap();
-    assert_eq!(repair(&common, "task 527 T14"), Repair::Worked);
-    assert!(matches!(repair(&common, "task S9"), Repair::Unworked(_)));
 }
 
 // Asserts COORDINATOR_KEPT_AWAKE.promotion_idle.

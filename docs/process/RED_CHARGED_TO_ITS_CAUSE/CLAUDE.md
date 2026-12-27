@@ -9,9 +9,6 @@ set by running prefixes of it.
 - `known_red_not_run_again`: promotion runs no snapshot while a red with an open repair, `develop`'s own or the hand-ins', stands on
   `staging`'s tip. Its tests are run there again when `staging` moves in more than specs, while a builder works on the repair too, and a
   pass lets the snapshots go on. A red that no short run answers holds nothing.
-  - Nor is one run while a crate or suite of a red is unanswered because the search ended on others. It passes on the tip, or is searched
-    for by its own runs. An open `[blocking]` `[bugfix]` task whose title names it is its repair, and holds until it passes or the task is
-    closed.
 - `prefix_before_asked`: promotion and validation run a red the record places on a change just before that change too. Red there, the change
   is spared it, and the search finds which earlier change brought it. Validation asks a refusal's row the same.
 - `asked_afresh`: a run that asks whether a red is there without the changes charged stands on no kept green.

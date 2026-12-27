@@ -184,17 +184,3 @@
   At `check-3797`, 2026-12-24, six runs were red in `rust-changed` by this refusal alone, 63 changes were searched, and one,
   37f1ebb5b2, was put out.
 - **Reopens**: a change put out for a check that a lock refused, or a run of someone else's ended as promotion's own.
-
-## The part of a red that its search did not reach (2026-12-27, S2093)
-
-- **Weighed**: a further attempt after S2032, not enough because the rule was too loose: `known_red_not_run_again` asked only for a red with an
-  open repair, and a crate the search never came to had none. Left unsaid as before, said in a line, held as it stands, or gone on with in
-  the same red; and whether a task filed by hand is a repair.
-- **Rejected**: as before: `check-4217` was red in three crates, its search ended on two, and `check-4218` ran 10.8 minutes to the third.
-- **Rejected**: said in a line alone: the next snapshot would still be red in it.
-- **Rejected**: held with no repair: nobody would be mending it, and nothing would end the hold.
-- **Rejected**: a task that only `touches` the crate: it may change it for another reason, and promotion would wait for a mend nobody is
-  making.
-- **Taken**: `known_red_not_run_again`, widened to each crate and suite of the red.
-- **Reopens**: a snapshot red in a crate that the one before it was red in, with no ejection, repair, task or pass of it between; or promotion
-  held an hour under a task that no builder has.

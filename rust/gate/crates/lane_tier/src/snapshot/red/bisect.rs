@@ -28,7 +28,6 @@ use super::fixed::{self, Fixed};
 use super::known::{Known, Runs};
 use super::named;
 use super::stray::{self, Stray};
-use super::tip::Answered;
 use super::{
     ejectable, git, hand_ins, inside, is_merge, one, owe_develop, spans, stands, stuck, tip, Own,
     Repair, Snap, Span, Tier, REPORTED, REPORTED_STEPS,
@@ -89,21 +88,7 @@ struct Develop {
     base: String,
 }
 
-// How a search ended: whether `staging` moved by an ejection, and what of its red it answered. A part that another rule took over, a red merge
-// of main or a stuck search, is answered whole.
-pub(super) struct Ended {
-    pub moved: bool,
-    pub of: Answered,
-}
-
-impl Ended {
-    // One that ejected nothing.
-    pub(super) fn unmoved(of: Answered) -> Self {
-        Self { moved: false, of }
-    }
-}
-
-// Step 2 over the red `units`; where a fix on `staging` ended the search, its line said.
+// Step 2 over the red `units`: true where `staging` moved by an ejection; false where a fix on `staging` ended the search, its line said.
 pub(super) fn bisect(
     t: &Tier,
     snap: &Snap,
@@ -111,8 +96,7 @@ pub(super) fn bisect(
     hand_ins: &[log::HandIn],
     repairs: &[Repair],
     units: &[String],
-) -> Result<Ended, String> {
-    let all = |()| Ended::unmoved(Answered::All);
+) -> Result<bool, String> {
     let spans = spans(snap.chain, lane);
     let cures = cures::of(t.common, snap, lane, hand_ins)?;
     let known = Runs::of(snap);
@@ -134,27 +118,15 @@ pub(super) fn bisect(
         Ok(Found::Red(found, instead)) => (found, instead),
         // the snapshot's checks run again would be red in `develop`'s part
         Ok(Found::Stray(_)) if snap.part.is_some() => {
-            return super::unsearched(t, snap, snap.red).map(all)
+            return super::unsearched(t, snap, snap.red).map(|()| false)
         }
-        Ok(Found::Stray(s)) => {
-            let moved = stray::again(t, snap, &develop.tip, units, &s)?;
-            return Ok(Ended {
-                moved,
-                of: Answered::All,
-            });
-        }
+        Ok(Found::Stray(s)) => return stray::again(t, snap, &develop.tip, units, &s),
         Ok(Found::Untold(among)) => {
             let d = develop.tip.as_str();
-            return hand_ins::untold(t, snap, hand_ins, (units, among, d)).map(all);
+            return hand_ins::untold(t, snap, hand_ins, (units, among, d)).map(|()| false);
         }
-        Ok(Found::Develops(own)) => {
-            owe_develop(t, snap, &own)?;
-            return Ok(Ended::unmoved(Answered::Units(own.units)));
-        }
-        Err(End::Fixed(f)) => {
-            fixed::said(t, snap, &f)?;
-            return Ok(Ended::unmoved(f.of));
-        }
+        Ok(Found::Develops(own)) => return owe_develop(t, snap, &own).map(|()| false),
+        Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| false),
         Err(End::Failed(e)) => return Err(e),
     };
     // at a red merge of main two repairs may be owed: main's own red, and the snapshot's reds that its prefix lacks, which are
@@ -162,37 +134,15 @@ pub(super) fn bisect(
     let d = develop.tip.as_str();
     let sha = instead.as_ref().unwrap_or(&snap.chain[found]);
     if is_merge(snap.tree, sha) {
-        return hand_ins::merge_red(t, snap, lane, hand_ins, (sha, found + 1, d)).map(all);
+        return hand_ins::merge_red(t, snap, lane, hand_ins, (sha, found + 1, d)).map(|()| false);
     }
     if !ejectable(snap.tree, sha, lane) {
-        return stuck::first(t, snap, hand_ins, sha, d).map(all);
+        return stuck::first(t, snap, hand_ins, sha, d).map(|()| false);
     }
     if let Some(f) = tip::beside(t, snap, sha, snap.red)? {
-        fixed::said(t, snap, &f)?;
-        return Ok(Ended::unmoved(f.of));
+        return fixed::said(t, snap, &f).map(|()| false);
     }
-    let moved = one(t, snap, hand_ins, sha, snap.red, d)?;
-    Ok(Ended {
-        moved,
-        of: shown_at(snap, found + 1, units),
-    })
-}
-
-// The `units` that the red prefix of length `k` shows, by which its change is charged: all of them where its output tells none apart, or where
-// it is the snapshot itself, which no prefix's run asks.
-fn shown_at(snap: &Snap, k: usize, units: &[String]) -> Answered {
-    if k == snap.chain.len() {
-        return Answered::All;
-    }
-    let read = |p: &Path| std::fs::read_to_string(p).unwrap_or_default();
-    let (whole, now) = (read(snap.attempt), read(&attempt_of(snap, k, Run::Search)));
-    let shown = |u: &&String| attribute::shown(&whole, &now, u);
-    let own: Vec<String> = units.iter().filter(shown).cloned().collect();
-    if own.is_empty() {
-        Answered::All
-    } else {
-        Answered::Units(own)
-    }
+    one(t, snap, hand_ins, sha, snap.red, d)
 }
 
 // What the search found (steps 2b and 2a; [`Found`]).
@@ -586,12 +536,7 @@ pub(super) fn before_attempt(snap: &Snap, k: usize) -> PathBuf {
     attempt_of(snap, k, Run::Before)
 }
 
-// The attempt file of the search's run of the prefix of length `k`.
-pub(super) fn searched_attempt(snap: &Snap, k: usize) -> PathBuf {
-    attempt_of(snap, k, Run::Search)
-}
-
-// The attempt file of the `run` of the prefix of length `k`; a later search of the snapshot's red (`Snap::nth`) keeps its own.
+// The attempt file of the `run` of the prefix of length `k`.
 fn attempt_of(snap: &Snap, k: usize, run: Run) -> PathBuf {
     let tail = match run {
         Run::Search => String::new(),
@@ -601,13 +546,8 @@ fn attempt_of(snap: &Snap, k: usize, run: Run) -> PathBuf {
         Run::Ask(n, false) => format!("-ask{n}"),
         Run::Ask(n, true) => format!("-ask{n}-alone"),
     };
-    let nth = if snap.nth == 0 {
-        String::new()
-    } else {
-        format!("-part{}", snap.nth)
-    };
     snap.attempt
-        .with_file_name(format!("{}-p{k}{tail}{nth}.log", snap.id))
+        .with_file_name(format!("{}-p{k}{tail}.log", snap.id))
 }
 
 // What a prefix's checks came to ([`checked`]).

@@ -54,7 +54,6 @@ fn held(output: &str, ran: &[Ran]) -> Option<String> {
         chain: &chain,
         since: None,
         part: None,
-        nth: 0,
     };
     holds(&snap, &units(), ran)
 }
@@ -107,7 +106,6 @@ fn a_run_again_asks_the_checks_its_snapshot_was_ended_before() {
         chain: &[],
         since: None,
         part: None,
-        nth: 0,
     };
     let make = |_: &Path, target: &str, _: &Path| i32::from(target == "rust-changed");
     let tier = crate::snapshot::Tier {

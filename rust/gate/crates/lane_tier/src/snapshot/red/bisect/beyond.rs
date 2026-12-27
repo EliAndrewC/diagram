@@ -19,7 +19,6 @@ use super::{
     Tier, With,
 };
 use crate::log;
-use crate::snapshot::red::tip;
 use crate::snapshot::{chain, direct, RED};
 use crate::tier::line;
 
@@ -52,13 +51,7 @@ pub(in crate::snapshot::red) fn stands(
     let (tree, judged) = match asked(t, snap, &with, 0) {
         Ok(((Ran::Red, tree, ..), judged)) => (tree, judged),
         Ok(_) => return Ok(None),
-        Err(End::Fixed(f)) => {
-            fixed::said(t, snap, &f)?;
-            // the units it does not name go on
-            let left = tip::unanswered(t, snap, units, &f.of);
-            let own = units.iter().filter(|u| !left.contains(u));
-            return Ok(Some(own.cloned().collect()));
-        }
+        Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| Some(units.to_vec())),
         Err(End::Failed(e)) => return Err(e),
     };
     let t1 = now_stamp(SystemTime::now());

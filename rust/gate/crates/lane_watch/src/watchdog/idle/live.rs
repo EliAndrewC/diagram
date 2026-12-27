@@ -7,7 +7,7 @@ use l7r_lane::deliberate;
 use l7r_lane::lane_log::promotion::held_short;
 use l7r_queue::builder_queue::repairs;
 
-use super::{idle, Bounds, Repair, Seen, Staged, TASK};
+use super::{idle, Bounds, Repair, Seen, Staged};
 use crate::supervised::{self, Which};
 use crate::tier::TIER;
 use crate::wake::promotion::{tier_alive_of, unheld_of};
@@ -35,9 +35,6 @@ pub fn staged(common: &Path) -> Option<Staged> {
 // How the repair `id` stands under `common`. One that the lane's runner owns counts as worked, as the unheld repairs' line has it.
 #[must_use]
 pub fn repair(common: &Path, id: &str) -> Repair {
-    if let Some(task) = id.strip_prefix(TASK) {
-        return worked(common, task);
-    }
     if let Some(o) = unheld_of(common)().into_iter().find(|o| o.id == id) {
         return Repair::Unworked(o.why);
     }
@@ -45,18 +42,6 @@ pub fn repair(common: &Path, id: &str) -> Repair {
         Repair::Worked
     } else {
         Repair::Closed
-    }
-}
-
-// Whether a builder's tree holds the open `task` (`S2073`, `527 T14`), which holds the snapshots until it is closed.
-fn worked(common: &Path, task: &str) -> Repair {
-    let (feature, id) = task
-        .split_once(' ')
-        .unwrap_or((l7r_text::names::STANDALONE, task));
-    if l7r_text::builder_pool::holding(common, feature, id).is_some() {
-        Repair::Worked
-    } else {
-        Repair::Unworked("no builder's tree holds it".to_owned())
     }
 }
 

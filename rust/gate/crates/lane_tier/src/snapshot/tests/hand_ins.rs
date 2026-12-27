@@ -192,17 +192,8 @@ fn a_red_whose_hand_ins_repair_was_handed_in_since_the_snapshot_joins_it() {
     assert!(step_while(&w, &suites(SUITE), &meanwhile));
     let ours = entries(&w, HAND_INS);
     assert_eq!(ours.len(), 1, "{ours:?}");
-    let owed = of(&w, "owed");
-    let joined = owed
-        .iter()
-        .filter(|l| l["id"] == "check-2" && l["repair"] == id);
-    assert_eq!(joined.map(|l| &l["info"]).collect::<Vec<_>>(), [true]);
-    // main's own red, which that repair does not mend, stands on its one entry
-    assert_eq!(entries(&w, "main").len(), 1);
-    assert_eq!(
-        owed.last().unwrap()["repair"],
-        entries(&w, "main")[0]["repair"]
-    );
+    let last = of(&w, "owed").pop().unwrap();
+    assert_eq!((&last["repair"], &last["info"]), (&id, &Value::from(true)));
 }
 
 #[test]

@@ -22,7 +22,6 @@ use l7r_lane::lane_log::{ejected, names};
 use l7r_queue::builder_queue::repairs::INTEGRATE;
 use serde_json::{json, Value};
 
-use super::tip::Answered;
 use super::{git, line, Snap, Tier, RED};
 use crate::log;
 
@@ -33,8 +32,6 @@ pub(super) struct Fixed {
     pub commit: String,
     pub how: String,
     pub repair: Option<String>,
-    // what of the red it answers: a hand-in that names units, those alone
-    pub of: Answered,
 }
 
 // Whether `text` holds `word` whole: no letter or digit against either end of it (`check-337` is no word of `check-3370's`).
@@ -45,21 +42,14 @@ fn says(text: &str, word: &str) -> bool {
     })
 }
 
-// What the repair `id` answers of the red `units`: the whole red where it was filed for the snapshot `batch`, where one is given, else those it
-// mends on top (the module's doc); none where it is another red's.
-fn answers(entries: &[Value], id: &str, batch: Option<&str>, units: &[String]) -> Option<Answered> {
-    let mut on_top = Vec::new();
-    for e in entries.iter().filter(|e| e["repair"] == id) {
-        if batch.is_some_and(|b| e["batch"] == b) {
-            return Some(Answered::All);
-        }
-        let has = |u: &&String| {
-            let mut all = e["units"].as_array().into_iter().flatten();
-            e["kind"] == INTEGRATE && all.any(|x| x == u.as_str())
-        };
-        on_top.extend(units.iter().filter(has).cloned());
-    }
-    (!on_top.is_empty()).then_some(Answered::Units(on_top))
+// Whether the repair `id` was filed for the snapshot `batch`, where one is given, or mends one of `units` on top (the module's doc).
+fn answers(entries: &[Value], id: &str, batch: Option<&str>, units: &[String]) -> bool {
+    entries.iter().filter(|e| e["repair"] == id).any(|e| {
+        let shares = e["units"]
+            .as_array()
+            .is_some_and(|us| us.iter().any(|u| units.iter().any(|x| u == x.as_str())));
+        batch.is_some_and(|b| e["batch"] == b) || (e["kind"] == INTEGRATE && shares)
+    })
 }
 
 // The newest hand-in on `staging` since the snapshot was cut that names its red, in `units` (the module's doc); none where git cannot
@@ -88,18 +78,10 @@ pub(super) fn on_staging(common: &Path, snap: &Snap, units: &[String]) -> Option
                     && l["commit"].as_str().is_some_and(|c| names(commit, c))
             })?;
             let repair = done["repair_of"].as_str();
-            let whole_named = whole
-                .is_some_and(|id| says(subject, id))
-                .then_some(Answered::All);
-            let of = whole_named
-                .or_else(|| repair.and_then(|r| answers(&entries, r, whole, units)))
-                .or_else(|| {
-                    let said = units.iter().filter(|u| says(subject, u));
-                    let said: Vec<String> = said.cloned().collect();
-                    (!said.is_empty()).then_some(Answered::Units(said))
-                })?;
-            (!ejected(commit, &lane)).then(|| Fixed {
-                of,
+            let named = whole.is_some_and(|id| says(subject, id))
+                || units.iter().any(|u| says(subject, u))
+                || repair.is_some_and(|r| answers(&entries, r, whole, units));
+            (named && !ejected(commit, &lane)).then(|| Fixed {
                 commit: commit.to_owned(),
                 how: format!(
                     "by {} ({}){}, handed in on staging",

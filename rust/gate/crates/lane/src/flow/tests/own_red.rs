@@ -24,12 +24,6 @@ fn red(w: &World, tree: &Path, target: &str) -> i32 {
         crates.retain(|c| target.contains(&format!("CRATE={c} ")));
         return 2 * i32::from(!crates.is_empty());
     }
-    phases(w, tree, &crates);
-    2 * i32::from(!crates.is_empty())
-}
-
-// The red Phase lines of a run in `tree`, one for each of `crates`.
-fn phases(w: &World, tree: &Path, crates: &[&str]) {
     let at = l7r_event_log::guards::event_log_hooks::now_stamp(std::time::SystemTime::now());
     let lines: String = crates
         .iter()
@@ -39,10 +33,8 @@ fn phases(w: &World, tree: &Path, crates: &[&str]) {
             format!("{line}\n")
         })
         .collect();
-    // after those of the runs before, which the search reads the snapshot's red from
-    let log = "l7r-events/_unassigned.jsonl";
-    let before = std::fs::read_to_string(w.common.join(log)).unwrap_or_default();
-    put(&w.common, log, &(before + &lines));
+    put(&w.common, "l7r-events/_unassigned.jsonl", &lines);
+    2 * i32::from(!crates.is_empty())
 }
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first, RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again.
@@ -72,52 +64,5 @@ fn a_change_s_red_beside_develop_s_own_is_put_out_and_develop_s_is_waited_for() 
     assert_eq!(count("snapshot"), 1);
     onto_staging(&w, &[MENDED], "develop's red mended");
     assert!(w.promote_by(&code));
-    assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
-}
-
-// TWO CHANGES, EACH RED IN A CRATE OF ITS OWN (check-4217, 2026-12-27): both are put out in the one red, and what is left goes through whole.
-// Asserts RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again.
-#[test]
-fn two_changes_red_in_a_crate_each_are_put_out_before_another_snapshot() {
-    let w = World::new("flow-two-reds");
-    let base = onto_staging(
-        &w,
-        &[MENDED, "rust/other/a.txt", "rust/third/a.txt"],
-        "the crates",
-    );
-    git(&w.root, &["update-ref", DEVELOP, &base]);
-    const BROKEN: [(&str, &str); 2] = [
-        ("rust/other", "x/bad_other.txt"),
-        ("rust/third", "x/bad_third.txt"),
-    ];
-    onto_staging(&w, &["x/one.txt"], "a change of neither");
-    let first = onto_staging(&w, &[BROKEN[0].1], "a change that breaks other");
-    let second = onto_staging(&w, &[BROKEN[1].1], "a change that breaks third");
-    onto_staging(&w, &["x/two.txt"], "another of neither");
-    let said = |tree: &Path, target: &str| {
-        let here = BROKEN.iter().filter(|(c, bad)| {
-            let asked = target == "rust-test" || target.contains(&format!("CRATE={c} "));
-            asked && tree.join(bad).exists()
-        });
-        let crates: Vec<&str> = here.map(|(c, _)| *c).collect();
-        if target == "rust-test" {
-            phases(&w, tree, &crates);
-        }
-        // A panic's path stands under `rust/`, as cargo prints it.
-        let cases = crates.iter().map(|c| {
-            let name = c.trim_start_matches("rust/");
-            format!("rust-checks: test FAILED on {c}\nthread '{name}::t' panicked at {name}/a.rs:1:1:\nbad\n\n")
-        });
-        (2 * i32::from(!crates.is_empty()), cases.collect())
-    };
-    assert!(w.promote_saying(&said));
-    let log = crate::log::read(&w.common).to_vec();
-    let of = |event: &str| -> Vec<_> { log.iter().filter(|l| l["event"] == event).collect() };
-    let put_out: Vec<&str> = of("eject")
-        .iter()
-        .filter_map(|l| l["change"].as_str())
-        .collect();
-    assert_eq!(put_out, [first, second]);
-    assert_eq!(of("snapshot").len(), 2);
     assert_eq!(w.tip(DEVELOP), w.tip(STAGING));
 }

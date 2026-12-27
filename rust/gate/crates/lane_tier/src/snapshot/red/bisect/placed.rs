@@ -21,24 +21,23 @@ use super::{
     uncured, units_of, End, Own, Ran, Run, Runs, Snap, Tier, With,
 };
 use crate::log;
-use crate::snapshot::red::tip::Answered;
 use crate::tier::DEVELOP_RED;
 
-// The placed `units` that are `develop`'s own, their one repair owed; none of them where `develop` does not show them. Where a
-// fix on `staging` names the red meanwhile, its line said: what of the red it answers.
+// The placed `units` that are `develop`'s own, their one repair owed; none of them where `develop` does not show them. Nothing at all
+// where a fix on `staging` names the red meanwhile, its line said: the snapshot's red ends there.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.develop_asked_first
 pub(in crate::snapshot::red) fn develops(
     t: &Tier,
     snap: &Snap,
     hand_ins: &[log::HandIn],
     units: &[String],
-) -> Result<Result<Vec<String>, Answered>, String> {
+) -> Result<Option<Vec<String>>, String> {
     if units.is_empty() || asked_already(t, snap) {
-        return Ok(Ok(Vec::new()));
+        return Ok(Some(Vec::new()));
     }
     let (own, run) = match on_develop(t, snap, hand_ins, units) {
         Ok(shown) => shown,
-        Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| Err(f.of)),
+        Err(End::Fixed(f)) => return fixed::said(t, snap, &f).map(|()| None),
         Err(End::Failed(e)) => return Err(e),
     };
     if !own.is_empty() {
@@ -49,7 +48,7 @@ pub(in crate::snapshot::red) fn develops(
         };
         owe_develop(t, snap, &repair)?;
     }
-    Ok(Ok(own))
+    Ok(Some(own))
 }
 
 // The `units` that `develop` shows, and the last run that shows them.
