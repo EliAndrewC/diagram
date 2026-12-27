@@ -64,13 +64,9 @@ pub(super) fn judged(root: &Rooted, trigger: &str) -> Rooted {
     core::plan_tree(root, trigger, &row).map_or_else(|| root.clone(), |t| root.at(t))
 }
 
-// `d`, a feature directory under `root`, moved to the same directory of `home` (a [`home_of`]) where that tree has it.
+// `d`, a feature directory under `root`, moved to the same feature's of `home` (a [`home_of`]), open or closed there, where that tree has it.
 pub(super) fn at_home(root: &Path, home: &Path, d: PathBuf) -> PathBuf {
-    d.strip_prefix(root)
-        .ok()
-        .map(|rel| home.join(rel))
-        .filter(|h| h.is_dir())
-        .unwrap_or(d)
+    core::same_feature(root, home, &d).unwrap_or(d)
 }
 
 // The feature directory `name` under `specs` of `home`, else of `root`, where `name` is one's directory name and it is there.

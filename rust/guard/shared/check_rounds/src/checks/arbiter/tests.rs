@@ -643,6 +643,19 @@ fn a_worktree_reads_the_rulings_its_coordinator_holds() {
     )
     .unwrap();
     assert_eq!(continues(&tree, "round:x|q:1@", 0), 3);
+    // closed in one tree and open in the other, either way round: the home tree's rulings still count
+    let (open, closed) = ("specs/open/features/451-h", "specs/closed/features/451-h");
+    for at in [&clone, &tree] {
+        std::fs::create_dir_all(at.join("specs/closed/features")).unwrap();
+    }
+    std::fs::rename(clone.join(open), clone.join(closed)).unwrap();
+    assert_eq!(continues(&tree, "round:x|q:1@", 0), 3);
+    std::fs::rename(clone.join(closed), clone.join(open)).unwrap();
+    std::fs::rename(tree.join(open), tree.join(closed)).unwrap();
+    assert_eq!(super::rulings_at(&tree, &tree.join(closed)).len(), 3);
+    // a feature the home tree lacks is read in its own tree alone
+    std::fs::remove_dir_all(clone.join(open)).unwrap();
+    assert_eq!(super::rulings_at(&tree, &tree.join(closed)).len(), 2);
 }
 
 // The open tooling fixes: a line not JSON is skipped, a trigger missing or null reads as empty and a number as its text, a later open row

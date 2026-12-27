@@ -332,17 +332,22 @@ pub fn home_root(root: &Path) -> PathBuf {
     }
 }
 
-// `{trigger: its ruling}` of feature directory `d` as [`rulings_of`] reads it, joined with the same directory of the home tree
+// Where the tree `to` has the feature whose directory `d` stands under `root`, found by the directory's name: a feature open in one tree
+// may be closed in the other, so its path in one is not its path in the other. None where `d` is not under `root` or `to` lacks it.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+#[must_use]
+pub fn same_feature(root: &Path, to: &Path, d: &Path) -> Option<PathBuf> {
+    d.strip_prefix(root).ok()?;
+    lookup::dir_named(to, &name_of(d)).filter(|there| there.is_dir())
+}
+
+// `{trigger: its ruling}` of feature directory `d` as [`rulings_of`] reads it, joined with the same feature's ([`same_feature`]) in the home tree
 // ([`home_root`]) where `d` lies under `root` and the home tree is another: rulings are recorded there whatever tree asked, and a tree's
 // own file can hold others. The home tree's row wins a trigger both hold.
 #[must_use]
 pub fn rulings_at(root: &Path, d: &Path) -> Map<String, Value> {
     let mut out = rulings_of(d);
-    let home = d
-        .strip_prefix(root)
-        .ok()
-        .map(|rel| home_root(root).join(rel))
-        .filter(|h| h != d);
+    let home = same_feature(root, &home_root(root), d).filter(|h| h != d);
     if let Some(h) = home {
         out.extend(rulings_of(&h));
     }

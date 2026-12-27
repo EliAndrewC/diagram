@@ -805,6 +805,27 @@ fn a_record_round_is_ruled_in_its_unit_s_home_feature_and_read_there_from_the_tr
     );
 }
 
+// A ruling that falls to the active feature, asked in a tree where that feature is open, is recorded in the coordinator's tree also where the
+// feature is closed there. Written in the asking tree it is lost at that tree's next reset.
+#[test]
+fn a_ruling_in_the_active_feature_goes_to_the_coordinator_s_tree_though_it_is_closed_there() {
+    let (_held, m, coord, check) = coordinator_and_check("s1643-closed");
+    let closed = coord.join("specs/closed/features/474-docs");
+    std::fs::create_dir_all(coord.join("specs/closed/features")).unwrap();
+    std::fs::rename(coord.join("specs/open/features/474-docs"), &closed).unwrap();
+    let trigger = "round:record-format|q:0097";
+    owe(
+        &m,
+        &json!({trigger: {"kind": "round", "unit": "record-format|q:0097", "t": 1}}),
+    );
+    let w = json!({"ruling": "continue", "why": "w"});
+    record_ruling(&own(&check), trigger, &w, "round-arbiter", None, false).unwrap();
+    assert!(l7r_check_rounds::checks::arbiter::rulings_of(&closed).contains_key(trigger));
+    let asked = check.join("specs/open/features/474-docs");
+    assert!(l7r_records::features::rulings::text(&asked).is_empty());
+    assert!(l7r_check_rounds::checks::arbiter::rulings_at(&check, &asked).contains_key(trigger));
+}
+
 // A plan review's ruling (`make arbiter-ask REVIEW=plan`, or a plan round's cap) is recorded in the builder's tree that holds its task
 // or, where none does, in the tree it is ruled from: that tree's plan section was judged, and its commit carries the verdict to the
 // tick. Every other ask goes to the coordinator's.

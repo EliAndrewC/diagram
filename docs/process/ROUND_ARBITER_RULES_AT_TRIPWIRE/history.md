@@ -106,13 +106,6 @@
 - **Reopens**: reviewer calibration unable to read an accept's upheld or overturned in more than 1 of the last 50 landed
   tasks' capped accepts (a GUESS).
 
-## A work-budget stage's rounds (2026-10-28, ask:444-T02-field-round-15)
-
-- **Weighed**: the work-budget check uncapped, against capped at two by its recorded verdicts and refused after an accept,
-  after a stage's rounds 9 to 14 ran past the binding accept on `ask:444-T02-field-round-9` (the ruling's `tooling_fix`).
-- **Taken**: `round_capped` for a stage, `ROUND_CAP` 2.
-- **Reopens**: a stage held at its cap whose next round changed its total by more than its slack.
-
 ## A round count's start: the task's, or its own (2026-12-10 to 2026-12-16, 477 T342, T581, T601)
 
 - **Weighed**: a plan round counted through the task's earlier settled rounds and a spec pass running on past its FAITHFUL,
@@ -249,3 +242,11 @@
 - **Taken**: `cascade_tripped` counts the asking tree's dispatches, the reviews among them, from when its builder took it, and starts
   again at the last ruling's time, not at its count, which may be another tree's.
 - **Reopens**: a loop of checks spread over a feature's trees with no trigger, or a trigger over checks another tree made.
+
+## A ruling's feature in the coordinator's tree: by its path, or by its name (2026-12-26, S1643)
+
+- **Weighed**: a further attempt after 477 T321, 468 T64 and 477 T520, not enough because of a plain bug: 468 T64 joined the asking tree's
+  path to the feature onto the coordinator's tree, and the two differ once one tree has closed it; the others left
+  that standing. A `continue` was refused 3 times on 2026-12-25.
+- **Taken**: the feature found by its directory's name, open or closed, by the reader and the writer of a ruling (`round_capped`).
+- **Reopens**: a round refused after its `continue`, whatever tree asked.
