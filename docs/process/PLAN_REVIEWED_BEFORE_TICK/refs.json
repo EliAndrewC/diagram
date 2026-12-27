@@ -270,6 +270,10 @@
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_scope`"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/template.rs",
+      "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`"
+    },
+    {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
     },
@@ -490,6 +494,7 @@
     "rust/gate/crates/plan/src/plan/task/tests.rs",
     "rust/gate/crates/plan/src/plan/task/tests/push.rs",
     "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
+    "rust/gate/crates/plan/src/plan/template.rs",
     "rust/gate/crates/plan/src/plan/tests.rs",
     "rust/gate/crates/plan/src/plan/tests/bundle.rs",
     "rust/gate/crates/plan/src/plan/tests/checklist.rs",
@@ -563,6 +568,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1517"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1588"
     },
     {
@@ -615,7 +624,15 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "461 T136"
+      "name": "451 T307"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "451 T359"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "451 T462"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -627,15 +644,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "485 T19"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "485 T57"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "490 T45"
+      "name": "484 T13"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -647,15 +656,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "494 T60"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "494 T73"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "496 T33"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -916,6 +917,38 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/06.md",
       "name": "489 T90"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "461 T136"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "485 T19"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "485 T57"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "490 T45"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "494 T60"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "494 T73"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "496 T33"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "497 T71"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -1188,6 +1221,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S1495"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S1517"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -3186,6 +3223,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/task/tests/unreviewed.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.push_scope"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/template.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/tests.rs",

@@ -103,6 +103,26 @@ pub(super) const SAVED_WAS: &str = "saved under docs/records/measurements/ (the 
 const SAVED: &str =
     "saved in docs/process/<IDENT>/measurements/ or its feature's measurements/ (the push refuses";
 
+// Where the template's paths stood before 2026-12-08, when 484 T13 moved those folders: the path the kept wordings name, and the older
+// one, which stubs filed before that day hold. That move rewrote the paths in this file too, the kept wordings with them, and orphaned
+// each such stub (S1517). So an older path is written in two pieces here, which no search for it finds.
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
+const PATHS_WAS: [(&str, &str); 4] = [
+    (
+        "docs/process/performance-checklist.md",
+        concat!("docs/", "performance-checklist.md"),
+    ),
+    (
+        "docs/process/process-decisions.md",
+        concat!("docs/", "process-decisions.md"),
+    ),
+    ("docs/process/audits/", concat!("dev/", "audits/")),
+    (
+        "docs/records/measurements/",
+        concat!("dev/", "measurements/"),
+    ),
+];
+
 // What `make task-add ... PERF=1` appended until the Speed-up list took its place ([`super::questions`]). Nothing writes it now: it is
 // kept so that [`stubs`] knows a stub that holds it.
 pub const PERFORMANCE_WAS: &str = r"
@@ -128,21 +148,22 @@ const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <ad
 // The unfilled section `make task-add` writes for `task`: a tooling task's and any other's ([`section_for`]). After them each older wording the
 // plans still hold, twice, with the performance checklist (`PERF=1`), the longer and so the first, and without: with [`LISTED_WAS`] and
 // [`NAMED_WAS`], then also with [`RULE_WAS`], then also without [`DECIDED`] and [`QUESTION_7`], then also with [`FASTER_WAS`]; last a tooling
-// task's two with the first of these, and the two of today with [`SAVED_WAS`] alone, which every older one holds too. A stub is matched byte for byte, so a template changed without its old wording kept here would orphan
+// task's two with the first of these, and the two of today with [`SAVED_WAS`] alone, which every older one holds too; and after those the eight that are neither a tooling
+// task's nor today's, with [`PATHS_WAS`]. A stub is matched byte for byte, so a template changed without its old wording kept here would orphan
 // every stub filed before the change.
 //
 // THE ONE STUB TEST: `make task-withdraw` removes a section only where it is one of these byte for byte, and the plan gate owes nothing for
 // a withdrawn task's removed block only where it was a block of one ([`stub_block`]) - a section somebody filled in is a decision, whatever
 // form its task's box takes.
 #[must_use]
-pub fn stubs(task: &str) -> [String; 14] {
+pub fn stubs(task: &str) -> [String; 22] {
     // the wordings are made once a process: a gate reading a plan asks for them at every section in it
-    static WORDINGS: LazyLock<[String; 14]> = LazyLock::new(wordings);
+    static WORDINGS: LazyLock<[String; 22]> = LazyLock::new(wordings);
     WORDINGS.each_ref().map(|t| t.replace("{T}", task))
 }
 
 // [`stubs`] of no task yet, `{T}` standing for its id.
-fn wordings() -> [String; 14] {
+fn wordings() -> [String; 22] {
     let saved = |text: &str| text.replace(SAVED, SAVED_WAS);
     let seven = |text: &str| {
         saved(text)
@@ -157,9 +178,7 @@ fn wordings() -> [String; 14] {
     let checklist_before = PERFORMANCE_WAS.replace(QUESTION_7, "");
     let was = before.replace(FASTER, FASTER_WAS);
     let (tooling_saved, plain_saved) = (saved(&tooling), saved(TEMPLATE));
-    [
-        tooling,
-        TEMPLATE.to_owned(),
+    let older = [
         format!("{listed}{PERFORMANCE_WAS}"),
         listed,
         format!("{cited}{PERFORMANCE_WAS}"),
@@ -168,10 +187,36 @@ fn wordings() -> [String; 14] {
         before,
         format!("{was}{checklist_before}"),
         was,
+    ];
+    let unmoved = older.each_ref().map(|text| {
+        let paths = PATHS_WAS.iter();
+        paths.fold(text.clone(), |t, (now, then)| t.replace(now, then))
+    });
+    let [a, b, c, d, e, f, g, h] = older;
+    let [i, j, k, l, m, n, o, p] = unmoved;
+    [
+        tooling,
+        TEMPLATE.to_owned(),
+        a,
+        b,
+        c,
+        d,
+        e,
+        f,
+        g,
+        h,
         format!("{tooling_was}{PERFORMANCE_WAS}"),
         tooling_was,
         tooling_saved,
         plain_saved,
+        i,
+        j,
+        k,
+        l,
+        m,
+        n,
+        o,
+        p,
     ]
 }
 
@@ -299,7 +344,22 @@ pub fn without_stub(plan: &str, task: &str) -> Result<Option<String>, ()> {
 mod tests {
     use super::{bare, stub_block, stubs, without_stub, PERFORMANCE_WAS, TEMPLATE};
 
+    // Would catch a change of the template, or a move that rewrites every path it finds, changing a wording that older stubs hold, which
+    // orphans them (S1517). RED HERE: leave these figures, and keep the words as they were beside the new ones; a wording added at the
+    // end adds its own figure.
+    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+    #[test]
+    fn an_older_wording_is_never_changed() {
+        let held = stubs("T07").map(|s| s.len());
+        let pinned = [
+            3777, 2468, 3758, 2449, 3126, 2103, 3051, 2028, 3276, 1967, 1977, 2478, 3709, 2434,
+            3690, 2415, 3110, 2095, 3035, 2020,
+        ];
+        assert_eq!(held[2..], pinned);
+    }
+
     // Would catch a stub's block told apart by the cut wordings where the wording written for the task holds it, or the other way.
+    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
     #[test]
     fn a_block_is_a_stub_s_exactly_where_a_wording_written_for_its_task_holds_it() {
         let held = |task: &str, block: &str| {
@@ -332,6 +392,7 @@ mod tests {
         assert!(asked > 0);
     }
 
+    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
     #[test]
     fn a_stub_s_blocks_are_the_template_s_with_the_id_filled() {
         let [_, now, perf, plain, cited_perf, cited, before_perf, before, was_perf, was_plain, ..] =
@@ -418,9 +479,28 @@ mod tests {
         assert!(!stub_block("T07", &amid));
     }
 
+    // The two lines as the stubs filed before 2026-12-08 hold them, copied from 476 T74 and F452.T18 with their paths in two pieces. Would
+    // catch such a stub taken for a section somebody wrote (S1517).
+    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
+    #[test]
+    fn a_stub_filed_before_the_documents_moved_is_a_stub() {
+        let decided = concat!("in docs/", "process-decisions.md or dev/", "audits/<slug>.md, naming each results file the task saved under dev/", "measurements/ (the push refuses one no entry names; checklist question 7, 451 T320)>\n");
+        let faster = concat!("measures where time goes: a measurement task counts, the GM 2026-11-20), and for an engine-speed task its answers to docs/", "performance-checklist.md below");
+        let first = concat!(
+            "the builders' loop faster), and for an engine-speed task its answers to docs/",
+            "performance-checklist.md below"
+        );
+        let all = stubs("T07");
+        let filed = all.iter().find(|s| s.ends_with(decided)).unwrap();
+        assert!(filed.contains(faster));
+        assert_eq!(without_stub(filed, "T07"), Ok(Some(String::new())));
+        assert!(all[14..].iter().any(|s| s.contains(first)));
+    }
+
     // A tooling task is asked four questions and a map or untagged one all twelve, nothing else of the section differing, and both are
     // stubs `make task-withdraw` takes back.
     // Asserts TASK_APPROACH_ANSWERED.checklist_by_domain.
+    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
     #[test]
     fn a_tooling_task_s_section_asks_four_questions_and_is_a_stub_too() {
         let numbered = |text: &str| -> Vec<String> {
@@ -455,6 +535,7 @@ mod tests {
     }
 
     // The one stub test, which `make task-withdraw` and the tick of a task built inside another both ask.
+    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
     #[test]
     fn a_plan_without_a_stub_is_the_plan_with_the_template_alone_removed() {
         let [_, plain, perf, ..] = stubs("T07");

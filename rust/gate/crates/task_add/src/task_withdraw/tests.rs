@@ -144,7 +144,7 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let before = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);
     assert_eq!(said.code, 2);
-    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in: it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x/tasks.md\n";
+    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in (specs/open/features/9001-x/tasks/F9001.T01.md): it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x/tasks.md\n";
     assert_eq!(said.stderr, want);
     assert_eq!(
         std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap(),
@@ -592,6 +592,34 @@ fn a_task_s_own_file_is_withdrawn_to_closed() {
     let done = l7r_records::features::tasks::done_text(&d).unwrap();
     let line = done.lines().find(|l| l.contains("T10")).unwrap();
     assert!(l7r_records::features::withdrawn_box(line), "{line}");
+}
+
+// Tasks of 476 filed before the documents moved on 2026-12-08 could not be withdrawn, their own files' unfilled stubs taken for written ones
+// (S1517). Would catch that, a filled section in a task's own file passed, or a refusal that does not name that file.
+#[test]
+fn a_task_s_own_file_is_withdrawn_with_an_old_stub_and_refused_by_its_path_with_a_filled_one() {
+    let dir = repo("withdraw-old-stub");
+    let root = root_of(&dir);
+    let events = dir.join("events");
+    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let old = stubs("T10")
+        .into_iter()
+        .rfind(|s| s.contains(concat!("under dev/", "measurements/")))
+        .unwrap();
+    let file = "specs/open/features/9001-x/tasks/F9001.T10.md";
+    let text = format!("---\nid: F9001.T10\ntitle: a duplicate\ntype: Lane\n---\n\n{old}");
+    put(
+        &root,
+        file,
+        &text.replace("<the place as it should be>", "the wells drawn"),
+    );
+    let worked = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
+    let want = format!("T10's plan section has been filled in ({file}): it is no withdrawal");
+    assert!(worked.stderr.contains(&want), "{}", worked.stderr);
+    put(&root, file, &text);
+    let said = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!root.join(file).exists());
 }
 
 // A standalone task is withdrawn by its id to the finished ones' folder, though it is the only one open: its home never closes.

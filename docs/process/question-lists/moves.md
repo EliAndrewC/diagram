@@ -140,7 +140,7 @@ read before the list was finished, so the trial shows that the list can catch th
 | **The permit that could not be had** (477 T307) | The same move left the old path in two search patterns in a hook. For a day the hook refused an edit and named a permit, and the tool that gives the permit refused it as well. | **2**, only by its deeper look |
 | **The name that moved while another builder used it** (494 T39; 489 T72) | A shared name moved, and everything using it in the tree was changed. A task not yet landed used it too. Each was right alone; together they did not compile, and a repair was needed. The same happened the next day with a test (494 T58). | **3** |
 | **The record deleted as unused** (484 T29) | A page was deleted because a script found nothing that named it. The script left out the folder in which another page linked to it. A check caught it before it landed. | **2** |
-| **The tasks given a file each** (498 T13; S1502, S1517) | On 2026-12-25 each open task became a file of its own. The whole move had been tried on a copy first. Within 35 minutes the command that closes a task and the one that withdraws it both refused, as each still read the old list. | **8** |
+| **The tasks given a file each** (498 T13; S1502) | On 2026-12-25 each open task became a file of its own. The whole move had been tried on a copy first. Within 35 minutes the command that closes a task refused, as it still read the old list. | **8** |
 
 What the trial shows:
 

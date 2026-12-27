@@ -49,6 +49,7 @@ const USAGE: &str = "usage: make task-withdraw F=<feature> T=<task(s)> WHY=\"<tw
 // What the refusals read, once for every task asked.
 struct Read {
     root: PathBuf,
+    dir: PathBuf,
     name: String,
     number: String,
     tasks: String,
@@ -252,7 +253,9 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
         return Some(format!("{task}'s plan section carries a review verdict: a reviewed task is no withdrawal but a landing - make land F={number} T={task}"));
     }
     if filled(read, task) {
-        return Some(format!("{task}'s plan section has been filled in: it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first"));
+        let files = task_view::of_dir(&read.dir);
+        let place = task_view::holding(&files, task).map_or(name.as_str(), |f| f.path.as_str());
+        return Some(format!("{task}'s plan section has been filled in ({place}): it is no withdrawal but a landing - make land F={number} T={task} - or empty the section back to its template first"));
     }
     None
 }
@@ -325,6 +328,7 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
         marks: started(&common),
         pool: builder_pool::read(&common),
         root: root.to_path_buf(),
+        dir: d.to_path_buf(),
         commits: code_commits(&String::from_utf8_lossy(&git(root, &log).1)),
         moves,
         plan,
