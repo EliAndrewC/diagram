@@ -44,3 +44,6 @@ rules held (19 refused briefs `info` and none waking, no blank heading waking), 
 ends woke nobody. What raised the count was the GM at work and the landing and correctness tiers' own lines, two of whose
 kinds, then said again for each snapshot, no longer repeat. New falsifier for T486's rules, in place of the 1.5: waking run-list lines a run-list end
 above T459's 0.67 (14 for 21 ends; here 55 for 89, 0.62), or a wake the session owed missed.
+
+2026-12-27: `run-dispatch` and `lane-dispatch` put to `session` near the weekly usage limit, promotion going on alone and no new task
+handed out. The GM on promotion alone: "yes that sounds good, thanks". Back to `runner` on the GM's word.

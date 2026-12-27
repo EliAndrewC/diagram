@@ -22,3 +22,6 @@ covers: MARGIN
 <!-- PROCESS: BUILDER_ACCOUNT_BY_KNOB.spend_from_transcripts -->
 The margin's $30 default and the ten minutes a launch's transcript is looked for after it are the stopgap's GUESSes, kept. The
 session's sub-agents' transcripts are counted, which the stopgap did not: they are billed to the same key.
+
+2026-12-27: the keys' folder is a private folder of the laptop's, mounted at `~/.config/l7r` from the next remake of the container
+(CLAUDE.md's container-mounts line), since it had stood inside the container alone. The GM on the entry: "yes please do that, thanks".
