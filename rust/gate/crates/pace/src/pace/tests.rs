@@ -9,13 +9,15 @@ use serde_json::{json, Value};
 
 use super::answers::is_id;
 use super::figures::{
-    AFTER_RED, EACH, IDLE, KNOWN, MOVED, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE, WAIT,
+    AFTER_RED, EACH, IDLE, KNOWN, MOVED, NEW_TEXT, OPTIMIZED, PAPER, REDS, TOOLS, TURNS, TWICE,
+    WAIT,
 };
 use super::promotion::{COMPILE, WAIT as TO_DEVELOP};
 use super::{
     cli, finished, git, keep, limits, line, lines, page_of, rows, run, slower, turns, Place,
 };
 
+mod before_tests;
 mod slower_tests;
 use slower_tests::{attempt, tested};
 
@@ -262,7 +264,10 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
     // the section is no code
     assert_eq!(task["files"], 1);
     let f = figures(&look);
-    assert_eq!((&f[MOVED], &f[KNOWN]), (&json!(160.0), &json!(70.0)));
+    // the guard crate's text was new to all, so its 90 s were due
+    assert_eq!(f[NEW_TEXT], 90.0);
+    assert!(line(&look).contains("others-new-text-s 90.0"));
+    assert_eq!((&f[MOVED], &f[KNOWN]), (&json!(70.0), &json!(70.0)));
     assert_eq!((&f[OPTIMIZED], &f[EACH]), (&json!(90.0), &json!(3.0)));
     assert_eq!((&f[TURNS], &f[PAPER]), (&json!(20.0), &json!(4.0)));
     assert_eq!(
@@ -278,7 +283,7 @@ fn the_night_s_two_causes_are_named_and_the_change_s_own_crates_are_not() {
         "- standalone S1 (",
         "): 3; 1 files, 1 crates changed",
         "- l7r_text: 70 s in 1 tasks; cargo's reasons: DeclaredFeaturesChanged 1",
-        "160; 1 files, 1 crates changed",
+        "): 70; 1 files, 1 crates changed",
         "the oldest first: none yet",
     ] {
         assert!(page.contains(has), "{has}\n{page}");
@@ -675,13 +680,13 @@ fn the_answers_are_kept_and_a_figure_without_one_is_filed() {
     // the next page says what was answered, and that its task is closed and the figure no lower
     w.file("specs/closed/standalone-tasks/S1516.md", "done\n");
     w.commit("S1516 closed");
-    let v = json!({"units": [unit("l7r_text", "b", "opt 0", 99.0, "none")], "t0": "2026-12-26T10:00:00.000Z", "t1": "2026-12-26T10:02:00.000Z"});
+    let v = json!({"units": [unit("l7r_text", "a", "opt 0", 99.0, "none")], "t0": "2026-12-26T10:00:00.000Z", "t1": "2026-12-26T10:02:00.000Z"});
     w.line(("S3", "light2"), "build", 1, &v);
     w.finished("standalone", "S3", "2026-12-26T11:00:00Z", 9);
     w.look("2026-12-26T12:00:00Z");
     let page = w.page("2026-12-26T12:00:00Z");
     let was = "NOTE S1516 the base moved (that task is closed since";
-    assert!(page.contains(was) && page.contains("the oldest first: 160.0"));
+    assert!(page.contains(was) && page.contains("the oldest first: 70.0"));
     assert_eq!(w.cli(&["answered", "2026-12-25T00:00:00Z", ""]).1, 1);
     assert!(is_id("S1") && !is_id("S") && !is_id("T1") && !is_id("F1.S2"));
 }

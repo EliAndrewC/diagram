@@ -1,17 +1,17 @@
 [
   {
     "name": "moved-s",
-    "says": "Seconds spent compiling our crates that the task neither changed nor stands above a changed one of: its tree's base had moved, a setting had, or an edit of a crate below was taken back before the hand-in",
+    "says": "Seconds spent compiling our crates that the task neither changed nor stands above a changed one of, though some tree had compiled them before from the same text over the same texts: the shared build did not serve them, or a setting had moved",
     "needs": "none",
     "limit": 60,
-    "reason": "0 is what the change needs; a minute lets one small shared crate pass (a GUESS). In the night of 2026-12-26 a small change paid 3.0 minutes of them at the median (measured 2026-12-26, the compile hunt)"
+    "reason": "0 is what the change needs; a minute lets one small shared crate pass (a GUESS). In the night of 2026-12-26 a small change paid 3.0 minutes of them at the median (measured 2026-12-26, the compile hunt), those that new texts below had made due among them, which a look tells apart as others-new-text-s, held to no limit"
   },
   {
     "name": "compiled-before-s",
-    "says": "Of those, the seconds of crates that some tree had compiled before from the same text, with the same features and profile, so that the shared build could have served them",
+    "says": "Of those, the seconds of crates that had been compiled before with the same features and profile too, so that the shared build could have served them",
     "needs": "none",
     "limit": 60,
-    "reason": "0 is what is needed, since the result stood already; the minute of moved-s (a GUESS). The text of the crates below is not compared, so a few of these were due after all"
+    "reason": "0 is what is needed, since the result stood already; the minute of moved-s (a GUESS)"
   },
   {
     "name": "optimized-s",

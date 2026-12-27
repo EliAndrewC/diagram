@@ -60,7 +60,21 @@ pub struct Unit {
 // A crate as it was compiled: the crate, its kind, its profile, its features and its text.
 pub type Built<'a> = (&'a str, &'a str, &'a str, &'a [String], Option<&'a str>);
 
+// What a crate was made from: the crate, its kind and its text.
+pub type Text<'a> = (&'a str, &'a str, Option<&'a str>);
+
 impl Unit {
+    #[must_use]
+    pub fn text(&self) -> Text<'_> {
+        (&self.name, &self.kind, self.content())
+    }
+
+    // Whether it is the crate's tests, which stand on more than the crate does.
+    #[must_use]
+    pub fn tests(&self) -> bool {
+        self.kind.starts_with("test")
+    }
+
     #[must_use]
     pub fn built(&self) -> Built<'_> {
         let (name, kind) = (&self.name, &self.kind);
@@ -126,6 +140,18 @@ impl Line {
     #[must_use]
     pub fn in_promotion(&self) -> bool {
         self.make.as_deref() == Some("check-tier")
+    }
+
+    // The tree it ran in.
+    #[must_use]
+    pub fn tree(&self) -> &str {
+        &self.clone
+    }
+
+    // Each crate it made whose text it tells, and that text's hash.
+    pub fn texts(&self) -> impl Iterator<Item = (&str, &str)> {
+        let units = self.units.iter();
+        units.filter_map(|u| Some((u.name.as_str(), u.content()?)))
     }
 
     // The crates it compiled, each with its seconds: none that the shared cache served.

@@ -12,6 +12,8 @@ pub struct Crates {
     dirs: Vec<(String, String)>,
     // the crates that each crate names among its dependencies
     on: BTreeMap<String, BTreeSet<String>>,
+    // those that its tests name beside them
+    tests: BTreeMap<String, BTreeSet<String>>,
 }
 
 impl Crates {
@@ -46,9 +48,14 @@ impl Crates {
             if table == "[package]" && key.trim() == "name" {
                 let name = value.trim().trim_matches('"').to_owned();
                 all.dirs.push((dir.to_owned(), name));
-            } else if table == "[dependencies]" {
+            } else if ["[dependencies]", "[dev-dependencies]"].contains(&table.as_str()) {
                 if let Some((_, name)) = all.dirs.last().filter(|(d, _)| d == dir) {
-                    let on = all.on.entry(name.clone()).or_default();
+                    let on = if table == "[dependencies]" {
+                        &mut all.on
+                    } else {
+                        &mut all.tests
+                    };
+                    let on = on.entry(name.clone()).or_default();
                     on.insert(key.trim().to_owned());
                 }
             }
@@ -72,16 +79,22 @@ impl Crates {
         self.dirs.iter().any(|(_, n)| n == name)
     }
 
-    // Whether `name` stands on one of `own`, at any depth.
+    // Whether `name`, or its tests where `tests`, stands on one of `own`, at any depth.
     #[must_use]
-    pub fn stands_on(&self, name: &str, own: &BTreeSet<String>) -> bool {
-        self.below(name).iter().any(|c| own.contains(*c))
+    pub fn stands_on(&self, name: &str, tests: bool, own: &BTreeSet<String>) -> bool {
+        self.below(name, tests).iter().any(|c| own.contains(*c))
     }
 
-    // The crates that `name` stands on, at any depth.
+    // The crates that `name`, or its tests where `tests`, stands on, at any depth.
     #[must_use]
-    pub fn below(&self, name: &str) -> BTreeSet<&str> {
+    pub fn below(&self, name: &str, tests: bool) -> BTreeSet<&str> {
         let (mut seen, mut next) = (BTreeSet::new(), vec![name]);
+        let more = self.tests.get(name).filter(|_| tests);
+        for d in more.into_iter().flatten() {
+            if seen.insert(d.as_str()) {
+                next.push(d);
+            }
+        }
         while let Some(n) = next.pop() {
             for d in self.on.get(n).into_iter().flatten() {
                 if seen.insert(d.as_str()) {

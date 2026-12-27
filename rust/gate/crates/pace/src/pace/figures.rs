@@ -1,6 +1,7 @@
 // ONE TASK'S FIGURES, each what it took beyond what its change needed, so that a large task is not called slow: a crate that the change
-// touched, or that stands on one it touched, had to be compiled, and any other had not. The split is that of the compile hunt of 2026-12-26,
-// which laid the night's minutes to two causes: libraries rebuilt because the base had moved, and guard crates compiled with optimization.
+// touched, or that stands on one it touched, had to be compiled, and so had one never compiled before from its text and the texts below it
+// ([`Before`]); any other had not. The split is that of the compile hunt of 2026-12-26, which laid the night's minutes to two causes:
+// libraries rebuilt because the base had moved, and guard crates compiled with optimization.
 // What each figure is and where its limit comes from is in `docs/settings/pace.json`.
 //
 // A crate that the shared compiler cache served was not compiled: it is in no figure, and only its text is read, since what stands on it is
@@ -8,25 +9,13 @@
 //
 // A task that changed no code and compiled nothing has only its turns.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
 
+use super::before::Before;
 use super::crates::Crates;
 use super::finished::Done;
-use super::lines::{Built, Line, Unit};
+use super::lines::{Line, Unit};
 use super::usual::Usual;
-
-// When each crate, as it was compiled, was first done, in any tree and by anyone.
-#[must_use]
-pub fn first_seen(lines: &[Line]) -> HashMap<Built<'_>, f64> {
-    let mut seen = HashMap::new();
-    for l in lines.iter().filter(|l| l.is("build")) {
-        for (u, _) in l.compiled() {
-            let at = seen.entry(u.built()).or_insert(l.to);
-            *at = l.to.min(*at);
-        }
-    }
-    seen
-}
 
 // The seconds one crate took under one figure: in how many tasks, and cargo's own reasons.
 #[derive(Debug, Default)]
@@ -56,6 +45,8 @@ impl Spent {
 
 pub const MOVED: &str = "moved-s";
 pub const KNOWN: &str = "compiled-before-s";
+// What `moved-s` leaves out as due: no limit holds it, and each look tells it, so that compiling made due by others' work cannot grow unseen.
+pub const NEW_TEXT: &str = "others-new-text-s";
 pub const OPTIMIZED: &str = "optimized-s";
 pub const TWICE: &str = "same-text-again";
 pub const IDLE: &str = "builds-without-an-edit";
@@ -73,12 +64,12 @@ pub struct Work<'a> {
     // the crates it changed
     pub own: &'a BTreeSet<String>,
     pub tree: &'a Crates,
-    pub seen: &'a HashMap<Built<'a>, f64>,
+    pub before: &'a Before<'a>,
     pub usual: &'a Usual<'a>,
 }
 
 // A crate and its text's hash.
-type Text<'a> = (&'a str, Option<&'a str>);
+type Has<'a> = (&'a str, Option<&'a str>);
 
 // One run of `make` or `cargo`, which writes a line a crate: its process, or the line's own place where it has none.
 type Run = (Option<u64>, usize);
@@ -124,7 +115,7 @@ impl Work<'_> {
     fn needless_tool(&self, l: &Line) -> bool {
         // what is in a tool is the crates below it too: one built again because a crate it stands on is the task's was due,
         // but for a shared library, which the launcher has a kept build serve, and marks a build made all the same
-        let due = |c: &str| self.own.contains(c) || self.tree.stands_on(c, self.own);
+        let due = |c: &str| self.own.contains(c) || self.tree.stands_on(c, false, self.own);
         // a program's own name has dashes where its crate has none, or another name than its crate, which its unit tells
         let mut made = l.rebuilt.iter().map(|c| c.replace('-', "_"));
         let its = made.any(|c| due(&c)) || l.units().any(|(u, _)| due(&u.name));
@@ -144,7 +135,7 @@ impl Work<'_> {
         let mut last: BTreeMap<&str, Option<&str>> = BTreeMap::new();
         // the runs that compiled something, the first one first, and whether a crate of the task's had a new text in it
         let mut runs: Vec<(Run, bool)> = Vec::new();
-        for k in [MOVED, KNOWN, OPTIMIZED, TWICE] {
+        for k in [MOVED, NEW_TEXT, KNOWN, OPTIMIZED, TWICE] {
             of.insert(k, 0.0);
         }
         // an edit seen in a line that compiled nothing is the next one's
@@ -172,16 +163,17 @@ impl Work<'_> {
                     past(OPTIMIZED, secs);
                 }
                 let own = self.own.contains(name);
-                if !own && self.tree.ours(name) && !self.tree.stands_on(name, self.own) {
-                    past(MOVED, secs);
-                    if self.seen.get(&u.built()).is_some_and(|t| *t < l.from) {
+                if !own && self.tree.ours(name) && !self.tree.stands_on(name, u.tests(), self.own) {
+                    let earlier: Vec<&Unit> = self.before.earlier(l, u).collect();
+                    past(if earlier.is_empty() { NEW_TEXT } else { MOVED }, secs);
+                    if earlier.iter().any(|e| e.built() == u.built()) {
                         past(KNOWN, secs);
                     }
                 }
                 if own {
-                    let below = self.tree.below(name);
+                    let below = self.tree.below(name, u.tests());
                     let below = last.iter().filter(|(c, _)| below.contains(*c));
-                    let below: Vec<Text<'_>> = below.map(|(c, t)| (*c, *t)).collect();
+                    let below: Vec<Has<'_>> = below.map(|(c, t)| (*c, *t)).collect();
                     let (name, kind, profile, features, text) = u.built();
                     let now = (text, below);
                     if had.insert((name, kind, profile, features), now.clone()) == Some(now) {

@@ -26,6 +26,7 @@ use l7r_text::names::lane_dir;
 use serde_json::{json, Value};
 
 pub mod answers;
+pub mod before;
 pub mod crates;
 pub mod figures;
 pub mod finished;
@@ -136,16 +137,17 @@ fn past_in(row: &Value, limits: &[Limit]) -> BTreeMap<String, usize> {
     past
 }
 
-// The sum of each figure over `tasks`, those that have it.
+// The sum of each figure over `tasks`, those that have it: the figures with a limit, and the one told without.
 fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let mut out = serde_json::Map::new();
-    for l in limits {
+    let limited = limits.iter().map(|l| l.name.as_str());
+    for name in limited.chain([figures::NEW_TEXT]) {
         let of: Vec<f64> = tasks
             .iter()
-            .filter_map(|t| t["figures"][&l.name].as_f64())
+            .filter_map(|t| t["figures"][name].as_f64())
             .collect();
         if !of.is_empty() {
-            out.insert(l.name.clone(), json!(of.iter().sum::<f64>()));
+            out.insert(name.to_owned(), json!(of.iter().sum::<f64>()));
         }
     }
     Value::Object(out)
@@ -165,7 +167,7 @@ fn look(
     let commits = finished::commits(&place.common, on, (&done, &closings))?;
     let tree = crates::Crates::at(&place.common, &rev)?;
     let read = lines::read(&place.common, (since - lines::BACK_S, now));
-    let seen = figures::first_seen(&read);
+    let before = before::Before::of(&read, &tree);
     let usual = usual::Usual::of(&read);
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
@@ -176,7 +178,7 @@ fn look(
             done: d,
             own: &own,
             tree: &tree,
-            seen: &seen,
+            before: &before,
             usual: &usual,
         };
         let of = work.figures(&read, &mut spent);

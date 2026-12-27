@@ -1,48 +1,3 @@
-## 2026-12-26: the finished tasks looked at every four hours (S1927)
-
-- **Weighed**: how a slowdown of the builders is seen within hours, after compiling went in one night from 2.3 to 8.4 minutes a small change and
-  only a report asked for beforehand showed it: one standard change timed over and over, or the work already done held against its need.
-- **Taken**: `finished_tasks_looked_at`, the GM's design of 8:15 AM: a program every four hours, limits thought reasonable, a checklist for what needs
-  judging. `turns_counted_in_two`, his words of 8:32 and 8:36 AM: right wakes and needless ones apart, both together at 2 an hour.
-- **Rejected**: the standard change. It was built in part when the GM turned it down: "really heavy", and "we might overfit to that same 4-line change".
-- **Rejected**: a limit set from recent runs, for the reason of 2026-08-30, and a revert made by the program, which would be the one change on `develop`
-  that no test had seen.
-- **Reopens**: thirty days of looks in which no figure fell after a task that a look had named landed (a GUESS).
-
-## 2026-12-26: a speed-up held to the figure it was to lower (S1939)
-
-- **Weighed**: how a speed-up that sped nothing up is seen, where no look had named its task. S1927's title, part 6, asked for it: the
-  session's list under the GM's words of that day, that things get better on their own.
-- **Taken**: `finished_tasks_looked_at` asks a Speed-up for `FIGURE=` at its filing, and a look judges it once: six looks after it closed against the twelve
-  up to its landing, fallen where under nine tenths (each a GUESS). One whose
-  figure is gone, or that a week of looks went by without, is named as one that no look can judge.
-- **Rejected**: judging it at every look, which would name one task every four hours for good.
-- **Rejected**: the closed task's file opened again. A new task that names it keeps what landed as it landed.
-- **Reopens**: of the first ten tasks named, eight answered as chance (a GUESS).
-
-## 2026-12-26: promotion judged by the changes it carries (S1957)
-
-- **Weighed**: by what the four-hourly look should judge promotion: the length of a run, its minutes in all, or what each change it carried cost and waited.
-- **Taken**: `finished_tasks_looked_at` takes in two figures, compile minutes a change with Rust in it and the mean wait from `staging` to `develop`,
-  with the finished tasks landed an hour beside them. In the 48 hours to 2026-12-26T14:30Z they stood at 3.1 minutes and, by four-hour looks, 7 to 60.
-- **Rejected**: the length of a run and the minutes in all: both rise when builders do more, and the GM wants no one led to "make builders less
-  efficient to "improve" promotion performance".
-- **Reopens**: thirty days of looks in which neither figure fell after a task that a look had named landed (a GUESS).
-
-## 2026-12-26: the look reads the end of each log (S1961)
-
-- **Weighed**: how the look of every four hours costs less. Over the four hours to 15:18Z it took 11.9 processor seconds and 211 MB where it needs
-  about 1 and 30 (measured 2026-12-26, `/usr/bin/time` on the look's program): it read 914 MB of logs for the 119 that could matter, kept fields no
-  figure reads, and had git compare the files of every commit of two days for those of some seventy tasks.
-- **Taken**: each log read from where its lines are as old as the window, only the needed fields kept, and git asked for the tasks' own commits. 4.7
-  seconds and 60 MB, with the same figures (four runs each, by turns); 156 MB of the logs is read.
-- **Rejected**: the look's program built with optimization. It would lower the 2.9 seconds that are the program's own, but every tree that builds the
-  measurements' program would pay the longer compile, for 17 processor seconds a day at most.
-- **Rejected**: S1939's reading of every closed task's header made narrower, 2.1 seconds a look or 13 a day: asked of the lately closed alone, a task
-  that a look had missed would never be judged.
-- **Reopens**: a look that takes 10 processor seconds again (`time make pace SINCE= UNTIL=` over the last four hours), or a look that lacks its build
-  lines while the logs hold them.
-
 ## 2026-12-26: the look counts runs and the builders' own turns (S1992)
 
 - **Weighed**: whether five figures of the first kept look stood past their limits by the work or by the counting. Counted again over the same four
@@ -184,3 +139,16 @@
   slower is met by measuring first, as below.
 - **Reopens**: green `FULL=1` runs on record. Their median is pinned with its reason before the fifth is judged, or from those five if the
   fifth is refused with nothing slower. A number materially off 400 s goes to the GM as a `know` question.
+
+## 2026-12-27: a library is held with the texts below it (S2120)
+
+- **Weighed**: a further attempt after S1992, S2005 and S2038, not enough because of a plain bug: each mended another miscount, and a library
+  still counted as compiled before by its own text alone. Of 82 tasks about 2,600 s of due compiling was marked needless. Counted again
+  over 2026-12-26T23:01Z to 12-27T15:29Z, 112 tasks: `compiled-before-s` 35.8 s a task to 3.9, `moved-s` 47.2 to 3.9, 23 tasks past it to 4.
+- **Taken**: `finished_tasks_looked_at` asks whether a crate was compiled before over the same texts, at any depth, as its tree last had them; its
+  tests are asked for what they alone stand on too. `moved-s` counts those alone, whatever their settings, and `compiled-before-s` those of the same settings.
+- **Taken**: what is left out is told in every look as `others-new-text-s`, 43.2 s a task in those hours. The GM's words on needless
+  recompiling were said of the old `moved-s` (204.1 s, then 65.1), so the fall is a recount and no speed-up: those two looks now give 40.0 and 4.4.
+- **Rejected**: a limit for `others-new-text-s`. Somebody has to compile a new text once, and a limit would file tasks over nothing again.
+- **Rejected**: a lower crate that a tree made none of that day taken as different: it stood there unchanged, and needless compiling would be missed.
+- **Reopens**: a look whose reader finds a library named there that stood on a new text, or `others-new-text-s` at 120 s a task or more (a GUESS).
