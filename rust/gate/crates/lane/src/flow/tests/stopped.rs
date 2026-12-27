@@ -7,7 +7,8 @@ use l7r_lane::tiers::{set, By, BUILDER_COUNT, LANE_DISPATCH, RUN_DISPATCH};
 use l7r_text::builder_pool;
 use serde_json::json;
 
-use super::World;
+use super::repair::{ejected, hand_in_as, held_as};
+use super::{handed, World, FEATURE, STAGING};
 use crate::dispatch::builder::SHELL;
 use crate::dispatch::run::{handouts, in_flight, stopped::BEFORE, DISPATCHED};
 use crate::dispatch::PROGRAM;
@@ -238,4 +239,42 @@ fn a_brief_that_outlived_its_runner_gets_its_builder_in_the_next_runner_s_first_
         !in_flight(&w.common, std::path::Path::new("/proc"))
     });
     assert!(done);
+}
+
+// T01'S REPAIR WHOSE BUILDER, STARTED BY THE RUNNER THAT FILED IT, DIED AT ONCE (r741, 2026-12-27): its tree is offered again, the brief offered
+// is made there with no escape, and that builder's hand-in ticks T01. Nobody frees the tree.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_repair_whose_builder_died_at_once_is_briefed_again_in_its_tree_and_handed_in() {
+    let w = World::new("flow-died");
+    let repair = ejected(&w);
+    held_as(&w, (FEATURE, "T01"), Some(&repair));
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        "2026-12-16T16:28:30Z".clone_into(&mut t.since);
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    // the brief was the runner's own
+    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let (named, own) = (
+        format!("\"repair\":\"{repair}\""),
+        format!("\"repair\":\"{repair}\",\"runner\":true"),
+    );
+    let text = std::fs::read_to_string(&log).unwrap();
+    std::fs::write(&log, text.replace(&named, &own)).unwrap();
+    let mut env = l7r_gate_task_tree::world::staged(w.root.parent().unwrap());
+    "2026-12-16T16:40:00Z".clone_into(&mut env.now);
+    let at = l7r_os::iso::parse(&env.now).unwrap();
+    let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(at);
+    let found = l7r_queue::handout::idle::stopped::stopped(&w.common, &env.proc, at);
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[0].command(),
+        format!("make builder-brief T=T01 F={FEATURE} KIND=fix REPAIR={repair}")
+    );
+    let ask = ["T01", FEATURE, "fix", "", "", "", "", "", &repair].map(str::to_owned);
+    let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
+    assert_eq!(briefed.code, 0, "{}", briefed.stderr);
+    handed(&hand_in_as(&w, "T01", FEATURE));
+    assert!(w.ticked_at(STAGING, "T01"));
 }
