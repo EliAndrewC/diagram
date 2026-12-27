@@ -137,6 +137,12 @@ RC=0; ok "the names the Makefile sets are read" 'grep -qx STATE_WRITE <<<"$OUT" 
 OUT=$(comm -12 <(echo "$OUT") <(makefile_text "$SRC" | grep '##' | grep -oE '\b[A-Z][A-Z_0-9]+=' | tr -d = | sort -u))
 ok "no target's argument is a name make or the Makefile sets" '[ -z "$OUT" ]'
 
+echo "case: a target runs for a caller whose environment holds no SHELL, as the watchdog's holds none (S2174)"
+# Asserts DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at.
+# would catch make's own SHELL undefined with the names nobody gave: every recipe then ended "make: -c: No such file or directory", Error 127
+answer 0; OUT=$(cd "$C" && env -i PATH="$PATH" HOME="$HOME" make --no-print-directory note-mark NOTE=RN-1 STATE=full EVIDENCE=x 2>&1); RC=$?
+ok "a bare environment runs the recipe, the names nobody gave still empty" '[ "$RC" = 0 ] && grep -q "reviews note-mark --note RN-1 --state full --evidence x$" "$T/calls"'
+
 echo "case 8: make builder-checks asks process-idents of the l7r-gate there is and builds none (516 T21: a median 92 s each, 78 in two days)"
 # the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked
 B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"

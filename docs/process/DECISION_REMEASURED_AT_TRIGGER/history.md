@@ -89,3 +89,12 @@
 - **Rejected**: at the filing: every look of that run is refused with it. No look had been kept since the looks began, on 2026-12-26, for these two causes.
 - **Taken**: `trigger_says_when_owed` asks it of the trigger. S1572's had named `first_build_shared`, which S1947 replaced by `unchanged_from_cache`.
 - **Reopens**: a look taken and refused at its filing.
+
+## The looks failed where the caller had no SHELL (2026-12-27, S2174, `process_change_looked_at`)
+
+- **Weighed**: a first attempt at this trouble, which 530 T23 brought: its line in the Makefile drops what make sets for itself, and
+  that held `SHELL` wherever the caller's environment has none. The watchdog's has none, so every run it started failed with Error 127.
+  Keeping `SHELL` for every caller, or giving the watchdog one.
+- **Taken**: kept for every caller, in the Makefile. `tests/hooks/test-makefile-layout.sh` runs a target in a bare environment.
+- **Rejected**: a `SHELL` given to the watchdog: two other processes beside it hold none, and any caller may lack it.
+- **Reopens**: a make target that runs from a session's shell and fails from the watchdog's.

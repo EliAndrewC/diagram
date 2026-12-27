@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed -->"
     },
@@ -80,6 +84,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "Makefile",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
@@ -112,9 +117,14 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
-    "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs"
+    "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S12"
@@ -130,6 +140,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2019"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2174"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -164,6 +178,10 @@
       "name": "529 T07"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "530 T23"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs"
     },
@@ -192,6 +210,10 @@
       "name": "S2019"
     },
     {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2174"
+    },
+    {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2019"
     },
@@ -205,6 +227,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "Makefile",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
@@ -340,6 +366,10 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     }
   ]
 }
