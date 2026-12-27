@@ -243,6 +243,10 @@
       "name": "S1363"
     },
     {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "S1363"
+    },
+    {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/why.md",
       "name": "tests/hooks/test-guard-log.sh"
     }

@@ -168,6 +168,10 @@
     {
       "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/ident.json",
       "name": "S1520"
+    },
+    {
+      "file": "docs/process/LANDING_WRITES_NO_TRACKED_FILE/measurements/looks.jsonl",
+      "name": "S1520"
     }
   ],
   "rules": [
