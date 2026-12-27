@@ -208,6 +208,14 @@
       "name": "477 T697"
     },
     {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/looks.jsonl",
+      "name": "tests/hooks/test-l7r-gate.1.sh"
+    },
+    {
+      "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/measurements/looks.jsonl",
+      "name": "S1691"
+    },
+    {
       "file": "docs/process/MAP_CHECKS_WAIT_ON_SWITCH/why.md",
       "name": "rust/building_maps"
     },

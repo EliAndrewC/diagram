@@ -515,7 +515,15 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2077"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S2078"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
+      "name": "S2105"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-26T23-55-00Z/commands.txt",

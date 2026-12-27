@@ -167,6 +167,10 @@
       "name": "S1305"
     },
     {
+      "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/measurements/looks.jsonl",
+      "name": "S1609"
+    },
+    {
       "file": "docs/process/MEMORY_BOUGHT_WITH_TIME/why.md",
       "name": "rust/building_maps/src/raster.rs"
     },
