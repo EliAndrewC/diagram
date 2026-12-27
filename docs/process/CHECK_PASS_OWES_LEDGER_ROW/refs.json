@@ -136,6 +136,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-61.md",
+    ".tooling/logs/review-ledger/CLAUDE.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CHECK_PASS_OWES_LEDGER_ROW.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -248,6 +249,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S2096"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "294 T31"
     },
     {
@@ -324,6 +329,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "477 T96"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "477 T98"
     },
     {
@@ -385,6 +394,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "524 T59"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "526 T01"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -496,6 +509,10 @@
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
+      "name": "S2096"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/ident.json",
       "name": "502 T61"
     },
     {
@@ -522,6 +539,10 @@
     },
     {
       "file": ".claude/agents/tier-cycle.md",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
+      "file": ".tooling/logs/review-ledger/CLAUDE.md",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
     },
     {

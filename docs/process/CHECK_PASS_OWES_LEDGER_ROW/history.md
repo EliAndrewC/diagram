@@ -243,3 +243,13 @@
   replies with a finding were read as FAITHFUL.
 - **Measurements**: on 2026-12-26, 443 of the ledger's 3,099 rows with a counted finding gave a clean verdict.
 - **Reopens**: a check's reply with a finding logged clean.
+
+## 2026-12-26: the old rows that called findings clean are put right (S2096)
+
+- **Weighed**: a further attempt after 477 T96, 526 T01, not enough because each put right only the rows before it, 89 of `message-check` and
+  3 of one close-out. S1447 mended the reader for new rows and left the old ones to this task.
+- **Taken**: `row_from_reply`, 463 rows filled in from a reply now say `findings`, and `judgment` where they said `nothing`: 441 whose own
+  finding cell counts a finding, 22 whose reply does where the cell was cut short or shows a clean bundle first.
+- **Rejected**: the readers of the ledger taught to doubt such a row: each of them would need it, and the file would still say it.
+- **Measurements**: `translation-check`'s rows with a finding went from 14 to 470 of its 939 in `make review-census`.
+- **Reopens**: a row of before 2026-12-27 found clean over a finding its agent's kept reply counts.
