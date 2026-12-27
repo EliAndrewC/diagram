@@ -63,14 +63,16 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
 
 ## Success Criteria
 
-- **SC-001**: A test designates one feature and one task over a queue that also holds unrelated tasks ranked higher. The picks are, in the
-  ranking's order, only the members: the feature's tasks, one filed after, a task of another feature that a member waits on, a follow-up of
-  a follow-up, and a repair with its follow-up. An unrelated filing is not picked and carries no hold.
-- **SC-002**: A test passes the reset, and another gives `CLEAR=1`: the next pick is the ordinary ranking's, with no hold left behind.
-- **SC-003**: Tests show a held task named by itself with its hold lifted, that said, and the task picked; a held task brought in by its
-  feature listed with its reason and not picked; a set worked out said once with nothing else picked; and the
+- **SC-001** (FR-001, FR-002, FR-003, FR-004, FR-005, FR-006): A test designates one feature and one task over a queue that also holds
+  unrelated tasks ranked higher. The picks are, in the ranking's order, only the members: the feature's tasks, one filed after, a task of
+  another feature that a member waits on, a follow-up of a follow-up, and a repair with its follow-up. An unrelated filing is not picked and
+  carries no hold.
+- **SC-002** (FR-007, FR-009): A test passes the reset, and another gives `CLEAR=1`: the next pick is the ordinary ranking's, with no hold
+  left behind. A third designates work under a pause: the pause still stands, and its end leaves the designation standing.
+- **SC-003** (FR-008, FR-010, FR-011, FR-013): Tests show a held task named by itself with its hold lifted, that said, and the task picked;
+  a held task brought in by its feature listed with its reason and not picked; a set worked out said once with nothing else picked; and the
   watchdog silent over the empty trees.
-- **SC-004**: `make status-line` prints `only:` with what was designated, and a queued count equal to the members waiting.
+- **SC-004** (FR-012): `make status-line` prints `only:` with what was designated, and a queued count equal to the members waiting.
 
 ## Choices
 
