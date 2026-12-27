@@ -168,6 +168,12 @@ keep after
 ok "a name it cannot put back is said with the command that does, exit 0" \
    '[ "$RC" = 0 ] && grep -F "Put it back: sudo update-alternatives --set ed $A/prog/vi" "$T/out" >/dev/null'
 
+# GNU time, which `measure crate-split` runs by its path, was in no list here, so a rebuilt container lacked it and develop's check was
+# red (r742). Catches it leaving the check, the test before the install or the packages, and a check by name, which bash's keyword passes.
+ok "GNU time is verified and looked for by its path" '[ "$(grep -v "^ *#" "$SETUP" | grep -cE "\[ (! )?-x /usr/bin/time \]")" = 2 ]'
+ok "GNU time is among the packages installed" 'grep -E "apt-get install .* time( |\$)" "$SETUP" >/dev/null'
+ok "GNU time is never asked for by its name" '! grep -v "^ *#" "$SETUP" | grep -F "command -v time" >/dev/null'
+
 echo
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" = 0 ]

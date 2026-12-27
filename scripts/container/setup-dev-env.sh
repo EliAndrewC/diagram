@@ -223,6 +223,10 @@ check_all() {
     _t "pdftotext (poppler, the source archive)" "command -v pdftotext"
     # catdoc: the source archive reads a Word .doc's text with it (454 T11)
     _t "catdoc (a .doc's text, the source archive)" "command -v catdoc"
+    _t "jq (the scripts' JSON)"                  "command -v jq"
+    # GNU time: `measure crate-split` runs each rustc under it, and its test failed on a rebuilt container without it (r742, 2026-12-27).
+    # Asked by its path, since bash's own keyword `time` answers `command -v time` with no program there
+    _t "GNU time (measure crate-split)"          "[ -x /usr/bin/time ]"
     _t "DejaVu Serif italic face"                "[ -f $ITALIC_FONT ]"
     # the browser crate's Chromium (feature 449 T146), at the version scripts/container/chromium.pin names
     _t "headless Chromium (the browser crate)"   ". $REPO/scripts/container/chromium.pin && \"\${L7R_CHROMIUM_HOME:-\$HOME/.cache/l7r-chromium}/\$CHROMIUM_VERSION/chrome-headless-shell-linux64/chrome-headless-shell\" --version"
@@ -258,9 +262,9 @@ fi
 private_programs
 echo "==> system packages (apt)"
 if ! command -v resvg >/dev/null 2>&1 || ! command -v pdftotext >/dev/null 2>&1 \
-    || ! command -v catdoc >/dev/null 2>&1 || [ ! -f "$ITALIC_FONT" ]; then
+    || ! command -v catdoc >/dev/null 2>&1 || ! command -v jq >/dev/null 2>&1 || [ ! -x /usr/bin/time ] || [ ! -f "$ITALIC_FONT" ]; then
     $SUDO apt-get update -qq
-    $SUDO apt-get install -y -qq resvg fonts-dejavu-core fonts-dejavu-extra poppler-utils catdoc jq
+    $SUDO apt-get install -y -qq resvg fonts-dejavu-core fonts-dejavu-extra poppler-utils catdoc jq time
 else
     echo "    already present"
 fi
