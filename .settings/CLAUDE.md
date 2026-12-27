@@ -24,24 +24,22 @@ never taking the setting as unset.
 - `builder-policy.toml` - who gets a free builder (the scheduling policy's class lines; a feature's rank is `make feature-rank`'s, outside git); only the GM's words set it.
   Its place - never moved: the GM's words alone set it, and nobody moves it to see how it goes.
 <!-- PROCESS: STATUS_LINE_SAYS_EACH_ONCE.words_in_template -->
-- `status-line.jinja` - the status line's format (499 T44, 502 T02): a Jinja template holding its every word, over the fields `l7r-gate
-  lane segment` fills; the coordinating session edits it directly, no Rust, a draft tried by `make status-line DRAFT=<file>`
-  (`rust/gate/crates/lane/src/segment/format.rs`).
-- `step-back.toml` - the hourly step-back checkpoint, `off` to suspend it.
+- `status-line.jinja` - the status line's format: a Jinja template holding its every word, over the fields `l7r-gate lane segment` fills
+  (`rust/gate/crates/lane/src/segment/format.rs`). The coordinating session edits it directly, no Rust; `make status-line DRAFT=<file>`
+  tries a draft.
+- `step-back.toml` - the hourly step-back checkpoint, `off` to suspend it (`make step-back-off`, `make step-back-on`).
   Its place - never moved: an on/off switch, set on the GM's word and unmoved since 2026-10-21.
 - `process-citation-baseline.jsonl` - checklist rows owing a process citation when the check landed; it only shrinks.
 - `builder-steps.json` - every step a builder pays for, what it catches and costs and who approved it: `make builder-steps`; a new row
   answers `docs/process/builder-step-checklist.md`, its verdict written by `make builder-step-judged`.
-- `md-size-baseline.jsonl` - every `.md` over the 20,000-byte bar when 484 T08 armed `check md-size`, each held to its bytes; it
-  only shrinks.
-- `tested-behaviors-baseline.jsonl` - each file's tests of code citing a new-layout ident that name no card rule when 485 T131
-  made `tested_behaviors_stated` checked, or when 490 T98's reading of a guard suite first reached them, counted by ident and file; it only shrinks (`check process-idents`).
+- `md-size-baseline.jsonl` - every `.md` that stood over the 20,000-byte bar when `check md-size` began, each held to its bytes; it only shrinks.
+- `tested-behaviors-baseline.jsonl` - by ident and file, how many tests of code citing a process decision named no rule of its card when
+  `check process-idents` began to ask; it only shrinks.
 - `md-rolling.jsonl` - the `.md` files a tool appends to, each declared as rolling over at the 20,000-byte bar (`check
   md-size`).
 
-Five lists that are no setting still stand here, `builder-steps.json`, the two `md-` and the two `-baseline` ones: S2187 moves them beside
-their checks,
-and the log `sheets/trials.jsonl`, which `make trials` writes, to the trials crate. The others stand beside
-their tools since 2026-12-27 (503 T71), all under `rust/gate/crates/` but the last:
-`checks/ledger-readers.jsonl`, `checks/tool-registry.json`, `claims/claims-deferred.json`, `cohort/room-table.json`, `tree/ratchets.json`,
-`trials/work-budget.json` and `rust/phases/known-seeds.txt`.
+Five of these are lists and no setting: `builder-steps.json`, the two `md-` and the two others named `-baseline`. S2187 moves them beside
+their checks, and `sheets/trials.jsonl` to the trials crate. Lists that stood here before 2026-12-27 are beside their tools, all under
+`rust/gate/crates/` but the last: `checks/ledger-readers.jsonl`, `checks/tool-registry.json`, `claims/claims-deferred.json`,
+`cohort/room-table.json`, `tree/ratchets.json`, `trials/work-budget.json` and `rust/phases/known-seeds.txt`. `docs/settings` is a link to
+this folder, which S2187 takes out: write `.settings/`.

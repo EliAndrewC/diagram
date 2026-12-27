@@ -227,6 +227,9 @@
       ],
       "T69": [
         "plan-done/042-T61-T108.md"
+      ],
+      "T71": [
+        "plan-done/044-T71-T71.md"
       ]
     },
     "tasks-done.md": {
@@ -446,7 +449,8 @@
       "plan-done/040-T80-T80.md",
       "plan-done/041-T64-T64.md",
       "plan-done/042-T61-T108.md",
-      "plan-done/043-T108-T108.md"
+      "plan-done/043-T108-T108.md",
+      "plan-done/044-T71-T71.md"
     ],
     "tasks-done.md": [
       "tasks-done/004-T27-T27.md",

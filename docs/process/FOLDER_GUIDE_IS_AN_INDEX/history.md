@@ -31,3 +31,12 @@
   - `measurements/results/2026-12-25T06-37-10Z/` - 88 guides of 190,112 bytes, the median 1,306; six over 5,000 bytes, the largest
     `l7r/diagram/CLAUDE.md` at 15,907; each of the 57 gate crates has one.
 - **Reopens**: a rule on guides found in the tree that this card does not hold.
+
+## The guides of the moved folders (2026-12-27, 503 T75; 503 FR-014 and FR-015)
+
+- **Weighed**: a further attempt after 503 T04 to T08, T13, T14, T78 and T84, not enough because they swept the guides before the folders moved, each
+  mover then corrected the lines naming his own path, and 503 T80 brought more accounts of rules into the engine's guide.
+- **Taken**: the ten guides of the moved folders and the root's list of folders read against the tree, eight corrected; no rule's words change. In
+  `map-data/CLAUDE.md` a rule that a decision's card holds is now a line and a pointer, 17,405 bytes to 14,038 (F503, `sweep/moved.md`).
+- **Rejected**: a check of a guide's words: RN-234 weighs whether one should stand.
+- **Reopens**: RN-234 weighed, or that guide past 15,500 bytes again (GUESS).

@@ -68,108 +68,79 @@ by tier is `research/contents.json#tiers`. Both share the labels (`docs/process/
 
 ## The always-on rules
 
-**The goal they serve** (GM 2026-08-25, feature 133): *"iterations are expensive in terms of wall clock time. And if me asking for a
-simple change results in half an hour of work being done when it should have only taken five minutes, then that limits the number of
-changes that I can make in a single day."* And: *"This is a core motivation behind everything that we have done in the tooling, and
-gating that exists for this repository. Every future session should keep this in mind as a project goal. both for the commands that
-we choose to run and for the way in which we look for opportunities to improve our tooling and for how we interact with that
-tooling."* The cheaper command that answers the question wins, and changes are batched so that one verification covers many. A
-simple task that ran long is put to one of three causes - harder than expected, longer tests than needed, or more cycles than
-needed (a small change, a long test, again) - and, where the cause is the tooling, the change to it is proposed.
+**The goal they serve**: a simple change should take minutes, so that the GM can make many in a day (`F133/gm-request.md`, 2026-08-25). The cheaper
+command that answers the question wins, and changes are batched so that one verification covers many. A simple task that ran long is put to
+one of three causes - harder than expected, longer tests than needed, or more cycles than needed - and, where the cause is the tooling, the
+change to it is proposed.
 
 **The loop** ([`docs/process/ONE_MAP_PROVEN_BEFORE_MANY/`](../docs/process/ONE_MAP_PROVEN_BEFORE_MANY/CLAUDE.md))
 
 <!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
-- **Nothing runs outside make**: an engine entry point a target wraps is rewritten to that target; any other, a bare cargo or a
-  foreign makefile is refused
-  (`rust/guard/command_rules/src/guards/make_only_hooks.rs`; the gate's own binaries refuse a run outside make too, `rust/gate/crates/core/src/via_make.rs`). A refusal on correct
-  work is a BUG in the guard to fix (it was always a MENTION mistaken for an INVOCATION).
-- `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - through the generation cache
-  (`rust/gate/crates/pool/src/cache.rs`) and prints `CACHED` / `REGENERATED` (with why) / `FROZEN`
-  ([`rust/gate/crates/pool/cache.md`](../rust/gate/crates/pool/cache.md)). Iterate on that ONE map, `make quick` while iterating, `make rust-test CRATE=<dir>`
-  for one crate's tests; `make done` runs once, backgrounded, never polled.
-- **The cohort, by stage** (feature 386, the GM 2026-10-17): `make cohort` (N seeds from SEED, each refusal or broken rule named) after
-  each fix. No landing owes a cohort while the port switch stands at `rust-only`, as it does (`make switches`), and `make cohort-landing`
-  refuses.
-- Never run a test BESIDE a running gate - two writers on the same pool maps is a source of false RED.
-- Update the predictably-affected unit tests in the SAME edit as the engine change. **Cycle discipline**
-  (GM 2026-08-26, feature 133 T10): re-read the WHOLE diff for convention misses before the first test run, fix everything a
-  failing run lists before re-running, use the scaffold where one exists (`make task-add`, `make builder-brief`) and not a convention
-  written by hand, and never write a number into a record that was not measured on the artifact, with the measuring tool where one exists.
+- **Nothing runs outside make**: an engine entry point a target wraps is rewritten to that target; any other, a bare cargo or a foreign
+  makefile is refused. A refusal of correct work is a bug in the guard, to be fixed
+  (`rust/guard/command_rules/src/guards/make_only_hooks.rs`).
+- `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - and prints `CACHED`, `REGENERATED` (with
+  why) or `FROZEN`. Iterate on that ONE map, with `make quick`, and `make rust-test CRATE=<dir>` for one crate's tests; `make done` runs
+  once, backgrounded, never polled.
+- `make cohort` (N seeds from SEED, each refusal or broken rule named) after each fix. No landing owes a cohort while the port switch stands
+  at `rust-only` (`make switches`), and `make cohort-landing` refuses.
+- Never run a test beside a running gate: two writers on the same pool maps give a false red.
+- Update the unit tests a change will break in the SAME edit. Re-read the whole diff before the first test run, and fix everything a
+  failing run lists before running again. Write no number into a record that was not measured on the artifact.
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.run_with_the_code -->
-- **A check before the fix** (GM 2026-08-10, opening eleven defects on the Shiro Daika capital: *"which all need to be
+- **A check with the fix** (GM 2026-08-10, opening eleven defects on the Shiro Daika capital: *"which all need to be
   fixed after we add new automated checks to catch these issues in the future"*): for each defect the GM names, write
-  the check and the fix and run both together (494 T94), keeping the diagnosis in the failure message. Prove
+  the check and the fix and run both together, keeping the diagnosis in the failure message. Prove
   the check RUNS at every tier it should: an exact `scale == "city"` test once skipped 74 rules at the capital tier.
 <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.computed_not_pinned -->
-- **Derive, don't pin** (`PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS`): a feature defined by other geometry is computed from that geometry at draw time (a bank's
-  bearing from the river at the wharf, a well grid from the streets that cross the quarter), and its check measures the
-  CURRENT geometry, both bounds. A pinned coordinate fails silently once the river moves (GM 2026-08-10: *"the angle of
+- **Derive, don't pin** (`PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS`): a place that follows from other geometry is computed from it at draw time, and
+  its check measures the CURRENT geometry, both bounds. A pinned coordinate fails silently once the river moves (GM 2026-08-10: *"the angle of
   the river changed slightly, but the angle of the granaries did not"*).
-- **Did the wave move a map?** `make map` ends by saying whether the map's drawing (the generation cache's artifacts) differs
-  from HEAD's, and `make maps-moved` says it of every live map (feature 429; 449 T230): HEAD's drawing is the mirror's
-  render-sync one, so a map whose HEAD inputs are not the mirror's (a local commit of `rust/` or of its spec) is NOT COMPARED,
-  never unchanged. Record that, never a scratch copy, which a test or `make map` may already have regenerated (feature 328
-  wave 68 recorded Sawada unchanged after its board moved 76 degrees).
+- **Did a change move a map?** `make map` ends by saying whether the drawing differs from HEAD's, and `make maps-moved` says it of every live
+  map. `NOT COMPARED` is never "unchanged". Record that answer, never a comparison with a scratch copy, which a test may already have redrawn.
 <!-- PROCESS: REVIEWED_TREE_FROZEN.engine_edit_waits -->
 <!-- PROCESS: REVIEWED_TREE_FROZEN.own_tree_alone -->
 <!-- PROCESS: REVIEWED_TREE_FROZEN.roll_freezes_tree -->
-- **No engine edit in the tree a running map review reads** (the `engine_freeze_hooks` guard, feature 429): a review's verdict is
-  keyed to the engine it read. One reading its own review tree (`/diagram/.worktrees/review`, 451 T164) leaves every other tree
-  free (451 T175); one naming no tree freezes every tree the session owns, and a roll freezes the tree it runs in, so draft a fix
+- **No engine edit in the tree that a running map review reads, or that a roll runs in** (`docs/process/REVIEWED_TREE_FROZEN/`): draft the fix
   outside it until they have returned.
 - **Deleting a repair step** is measured on a fresh block rolled BEFORE the change, seed by seed
   (`make cohort N=48 SEED=<that block's first seed>`), bisecting any new failure: a fixed set of seeds once passed a deletion that a
   fresh seed showed to be a regression.
 - **A CPU-time bound in a test** inflates 2-4x under load on this hybrid CPU: scale it by a calibration loop, never a hard-coded figure.
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->
-- **Time is the goal of performance work, calls the measure** (feature 435, the GM 2026-10-27: "timings are not a gate, but improving timings is the goal of any performance improvement ticket"): plan a speed change
-  with `docs/process/question-lists/speed-ups.md` (`make task-add ... PERF=1`) - where the time goes, whether it removes work or only
-  moves it (inlining, merging, writing a builtin out lowers the count, not the time), its growth with size - and read
-  a before-and-after timing as evidence, never as a gate.
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->
-- **Counted work is the measure, timings only recorded** (feature 427 T03, the GM 2026-10-26: "keep recording the timings, but
-  completely stop using timings as a gate on anything ... the call counts themselves are the thing that we are gating on"): the
-  stages' counted operations, `make work-budget` (a hamlet stage) and `make budget-sheets` (a stage of a building or compound sheet),
-  against their budgets (feature 443).
 
 **Placement** ([`docs/process/map-work-checklist.md`](../docs/process/map-work-checklist.md) asks these in the plan)
 
-- `MAP_RULE_KEPT_BY_ITS_PLACER`: the placer asks each rule's one test of a candidate before placing it; nothing is repaired after.
+- `MAP_RULE_KEPT_BY_ITS_PLACER`: the placer asks each rule's one test of a candidate before placing it; nothing is repaired after. So a seat
+  a placer decides is its unit test, and a property of a FINISHED map is a check in `rust/phases/src/driver/check.rs`, which `make cohort`
+  runs on every seed; placement and its test import the same predicate.
 - `ROOM_GIVEN_BEFORE_PACKING`: no candidate passes, so give more room; never a relaxed rule or a refused map.
 - `PLACEMENT_STAGE_ORDER`, `HOMESTEADS_PLACED_BEFORE_LANES`: water and fields, houses, then lanes. Most "wrong geometry" is wrong order.
 - `NEW_KIND_NAMES_ITS_KEEPOUTS`: a new kind of thing says in one place what it may lie over.
 - `CLEARANCE_JUDGED_BY_FOOTPRINT`: a gap is measured between recorded outlines, never centers, and no average stands in for the nearest thing.
-- A roll is seeded by the map's seed and the knob's name (`rust/phases/src/pyrand.rs`). That is practice and not a rule: the GM,
-  2026-09-08: *"I am actually okay with an upstream change in the number of random draws moving a map"*.
-
-**The gate** ([`docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/`](../docs/process/MAP_RULE_KEPT_BY_ITS_PLACER/CLAUDE.md)) - **a rule about a map is a test of the placer that makes it**
-(feature 166): a seat a placer decides is its unit test; a property of a FINISHED map is a check in
-`rust/phases/src/driver/check.rs`, which `make cohort` runs on every seed; placement and its test import the same predicate.
-
-**Diagnostics** - `DIAGNOSTIC_OBSERVES_NEVER_RESTATES`: a probe prints the engine's own answer. Read geometry from the map's
-record, not by running a generator again.
+- A roll is seeded by the map's seed and the knob's name (`rust/phases/src/pyrand.rs`). A map moved by a change in the number of draws
+  upstream is no fault (the GM, 2026-09-08, `F219/request.md`).
+- `DIAGNOSTIC_OBSERVES_NEVER_RESTATES`: a probe prints the engine's own answer. Read geometry from the map's record, not by running a
+  generator again.
 
 **Performance** ([`docs/process/performance-checklist.md`](../docs/process/performance-checklist.md))
 
-- Every slow map drawing profiled here was *a per-candidate scan of geometry that does not change during the scan*: build the
-  blocked ground ONCE and ask it per candidate (`OVERLAP_SCAN_INDEXED_ONCE`; the shapes: `docs/process/performance-checklist.md`).
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.count_refuses -->
+- **Time is the goal, counted work the gate** (`docs/process/TIME_THE_GOAL_COUNT_THE_GATE/`): a speed change is planned with
+  `docs/process/question-lists/speed-ups.md` (`make task-add ... PERF=1`) and judged by the time it saves, timed on both versions. What refuses is
+  a stage's counted operations against its budget: `make work-budget` (a hamlet stage), `make budget-sheets` (a sheet's).
 <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.check_not_coarsened -->
-- **Maps may ALWAYS change for speed** (GM 2026-09-30: *"They do NOT need to remain identical in output"*; 2026-10-18:
-  *"anytime we are trying to make things faster, it's always okay for maps to change, so long as the changes don't violate
-  our research findings"*), held to the rules and the research claims, rather than to byte-identity. A slow CHECK is INDEXED, never coarsened. Trust the A/B against HEAD.
-- **So may any port or change** (GM 2026-11-18, `docs/process/feature-work/part-2.md`: *"remove any references to things needing to be bitwise
-  identical or anything like that as an exactness standard"*): an output may differ so long as everything works - tests pass,
-  callers get their job done, research claims hold - a drawn output must pass its checks, a ported check must still do its job (red fixtures fail, good sheets pass). The same code and
-  seed still give the same map (reproducibility is not this standard).
-- **Some slowness is bought memory** (GM 2026-10-05): read `docs/process/MEMORY_BOUGHT_WITH_TIME/` before
-  undoing one; the RAM each undo costs goes to the GM.
+- Every slow drawing profiled here read unchanging geometry again for each candidate: build the blocked ground ONCE and ask it per candidate
+  (`OVERLAP_SCAN_INDEXED_ONCE`). A slow CHECK is indexed, never coarsened.
+- **Maps may always change for speed, and for any other change**, so long as the rules and the research claims hold: tests pass, a drawn output
+  passes its checks, a ported check still fails its red fixtures (`docs/process/feature-work/part-2.md`). The same code and seed still give
+  the same map.
+- **Some slowness is bought memory**: read `docs/process/MEMORY_BOUGHT_WITH_TIME/` before undoing one; the RAM each undo costs goes to the GM.
 
 **The pool** - `LEGACY_MAPS_FROZEN`: its 19 hand-drawn settlement maps are exhibits, never drawn again; the fix for one is
-conversion. `ONE_MAP_PROVEN_BEFORE_MANY`: a cohort of seeds is a stronger test than one map, and a seed that passed before your
-change and fails after it is a REGRESSION.
+conversion. A cohort of seeds is a stronger test than one map, and a seed that passed before your change and fails after it is a REGRESSION.
 
 **A fix that FAILED is recorded at the point of change** (a comment beside the code it concerns), so
 a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**

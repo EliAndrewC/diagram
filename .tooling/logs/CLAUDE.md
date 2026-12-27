@@ -1,7 +1,7 @@
 # `.tooling/logs/` - the logs the tools write and read
 
 <!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it -->
-Append through the tool that owns a log, never by hand-editing its past rows. Each path is held once, in
+Append through the tool that owns a log, never by hand-editing its past rows. Each path but `history-rewrite-301`'s is held once, in
 `rust/guard/shared/text/src/logs_dir.rs`; a new log is added there, here, and to `.gitattributes` where two trees append to it. A log
 that nothing reviewed cites is not committed: it lives in `<git common dir>/l7r-records/`
 (`rust/guard/shared/records/src/records.rs`).

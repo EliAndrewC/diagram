@@ -11,10 +11,11 @@ another holds and does not copy it. How to do the work on one subject stands wit
 - `process/` - how the work is run: the process decisions, one folder each, and the documents on worktrees, reviews, measuring and
   the container. Open it when you change how work is organized, a guard blocked you, or a check names an ident.
 - `instructions/` - what a builder, a page session and the main session are told at their start; read by the tools that start them.
-- the evidence a decision cites is not a folder here: a saved measurement stands with what it was made for
-  (`process/measurement/part-3.md`, section 7), and the logs the tools write or read, the review ledger among them, in `.tooling/logs/`.
-- `settings/` - the switches, policies, baselines and exemptions the tools read.
 - `generated/` - what a tool writes; never edited by hand.
+
+Not here: the switches, policies and baselines the tools read, in `.settings/` (`docs/settings` is a link to it, soon gone: S2187); the logs
+the tools write or read, the review ledger among them, in `.tooling/logs/`; and the evidence a decision cites, a saved measurement, which
+stands with what it was made for (`process/measurement/part-3.md`, section 7).
 
 <!-- PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.words_kept_at_one_home -->
 A ruling of the GM's that no `request.md` holds goes in the feature then at work, `rulings-<YYYY-MM-DD>.md` by the day he gave it, and
