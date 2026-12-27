@@ -8,9 +8,9 @@ turn back on.
   machine-minutes a day, a GUESS from the cost of each build.
   - The cost he took: a process change that breaks the maps through a shared crate, or leaves a lint in them, is found only when the
     switch goes back on, and mended there in one pass.
-- `map_paths_skipped`: each of the three would else build a map program from the tree's sources.
-  - The code falls short in one place: the launcher's own suite, which the hook suites run, still runs `l7r-building-maps` twice and builds it
-    where it is stale. Filed.
+- `map_paths_skipped`: each of them would else build a map program from the tree's sources.
+  - The launcher's own suite asks the switch too: it had run `l7r-building-maps` twice, and built it where it was stale. Its case of the
+    launcher runs on a stand-in now, switch on or off, so it needs no map program.
   - `make done` still rolls the known hamlet seeds through `rust/phases`. The list of paths to skip does not name that roll, and no
     source says whether it was left on purpose.
   - A map drawn by hand is outside the switch because no gate runs those targets.

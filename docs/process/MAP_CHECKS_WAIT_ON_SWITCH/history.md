@@ -21,3 +21,14 @@
   - `measurements/results/2026-12-25T07-30-00Z/` - since the switch reached the lane, 9 builds of `l7r-mode-a` named in its logs, which
     `map_paths_skipped` says should not run.
 - **Reopens**: a rule of the switch found in the code that this card does not hold.
+
+## The launcher's suite asks the switch (2026-12-26, S1691)
+
+- **Weighed**: a further attempt after 477 T697, 528 T33, not enough because the first had make's steps alone ask the switch and the second
+  recorded the gap and changed no behavior. For the two cases of `tests/hooks/test-l7r-gate.1.sh` that ran the real `l7r-building-maps`:
+  ask the switch before both, run both on a stand-in program, or one of each.
+- **Rejected**: the switch before both: the launcher's own choice of program needs no engine, and would go untested while the switch is off.
+- **Rejected**: a stand-in for both: the second case reads the real building programs' page, which a stand-in cannot.
+- **Taken**: `map_paths_skipped`: the launcher's case on a stand-in, always; the page's case only while the switch
+  is on. Run by hand, outside `make`, the switch answers no one, and the page's case is left out with a line saying so.
+- **Reopens**: a build of a map program named in the lane's attempt logs after this landed, while the switch is off.

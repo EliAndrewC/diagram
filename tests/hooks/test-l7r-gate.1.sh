@@ -273,11 +273,24 @@ grep -q '^call=2 inc=0 ' "$STALE_CALLS"; check "a link error naming no unit: the
 case $OUT in *"names no unit to drop, rebuilding once with CARGO_INCREMENTAL=0"*) : ;; *) echo "FAIL  the non-incremental retry says so: $OUT"; FAILED=1 ;; esac
 unset STALE_CALLS
 
-# ---- the building-map engine through the launcher (feature 449 T168): `l7r-gate.sh building-maps` builds and runs `l7r-building-maps`, its own program, and
-# `make building-programs CHECK=1`'s form of it finds the real page current ------------------------------------------------------------
-OUT=$("$STAMP" building-maps --version); check "building-maps: the launcher runs l7r-building-maps" 0 $?
-OUT=$(cd "$HERE/../.." && "$STAMP" building-maps building-programs --check); check "building-maps building-programs --check: the real page" 0 $?
-case $OUT in *"building-programs: map-data/buildings/programs/magistracies.md is current"*) : ;; *) echo "FAIL  the check's line: $OUT"; FAILED=1 ;; esac
+# ---- the building-map engine through the launcher (feature 449 T168): `l7r-gate.sh building-maps` runs `l7r-building-maps`, its own program.
+# On a stand-in, so nothing is built for it: a case that built the engine built it with the map work off too (S1691) ----------------------
+BT="$TMP/building-maps-target"; mkdir -p "$BT/tool"
+printf '#!/usr/bin/env bash\necho "l7r-building-maps $*"\n' > "$BT/tool/l7r-building-maps"; chmod +x "$BT/tool/l7r-building-maps"; touch -d '2100-01-01' "$BT/tool/l7r-building-maps"
+OUT=$(L7R_GATE_TARGET="$BT" L7R_GATE_CARGO="$TMP/cargo" "$STAMP" building-maps --version 2>&1); check "building-maps: the launcher runs its program" 0 $?
+[ "$OUT" = "l7r-building-maps --version" ]; check "building-maps: ...l7r-building-maps, handed the words after it ($OUT)" 0 $?
+# `make building-programs CHECK=1`'s form of it finds the real page current: the real engine, built where stale, so run only while the
+# map work is on, as `make quick` runs it. The switch answers 1 and nothing where it is on; it answers no one outside make, where the
+# case is left out rather than build an engine nobody asked for
+# PROCESS: MAP_CHECKS_WAIT_ON_SWITCH.map_paths_skipped
+ASKED=$(cd "$HERE/../.." && "$STAMP" switches map-skip "test-l7r-gate.1.sh's building-maps building-programs --check" 2>&1)
+case $?:$ASKED in
+  0:*) echo "$ASKED" ;;
+  1:) OUT=$(cd "$HERE/../.." && "$STAMP" building-maps building-programs --check); check "building-maps building-programs --check: the real page" 0 $?
+    case $OUT in *"building-programs: map-data/buildings/programs/magistracies.md is current"*) : ;; *) echo "FAIL  the check's line: $OUT"; FAILED=1 ;; esac ;;
+  *"was not run through make"*) echo "building-maps building-programs --check: not run, the map-work switch is asked under make alone (make hooks-test)" ;;
+  *) echo "FAIL  the map-work switch did not answer: $ASKED"; FAILED=1 ;;
+esac
 
 # ---- the hamlet driver through the launcher (feature 449 T221): `l7r-gate.sh hamlet` is the tool build of `rust/phases`' `hamlet`, the
 # binary the generation cache identifies the hamlets' engine by; `rust hamlet ...` (the counting runs) stays `l7r-rust`'s ------------------
