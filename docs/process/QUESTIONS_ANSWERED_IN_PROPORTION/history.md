@@ -165,3 +165,13 @@
   `PROCESS_CHANGE_NAMES_ITS_RULE.block_asked` had made the same day (529 T05).
 - **Taken**: named on the card, in `aim.md`, in `answering.md` and in `fix.md`. What the tools ask is unchanged.
 - **Reopens**: `block_asked` coming to ask less, or nothing, of a small change.
+
+## A figure told in a message is measured or called a guess (2026-12-27, 530 T14)
+
+- **Weighed**: a further attempt after 495 T43, not enough because the rule was too loose: a figure in a message to the GM was asked what
+  was counted, and not whether it was measured (RN-060). With it, whether to ask such a figure question 7 of `measurements.md` as well.
+- **Taken**: the words added to question 3, so `small_work_asked_less` stands as it was: one question.
+- **Rejected**: question 7 as well: on 2026-12-22 the GM accepted one question for a message, not ten.
+- **Taken**: question 1 of the same list sorts a measurement into guess and check, or measure twice, cut once (RN-228), a further attempt
+  after 530 T10, not enough because the rule was too loose: it raises a limit quickly and says nothing of other changes.
+- **Reopens**: a guess told to the GM as a figure.

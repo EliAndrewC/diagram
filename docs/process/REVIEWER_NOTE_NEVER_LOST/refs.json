@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
     {
+      "file": "docs/process/question-lists/CLAUDE.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->"
+    },
+    {
       "file": "docs/process/reviewer-notes.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -118,6 +122,7 @@
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/audits/coverage-check.md",
     "docs/process/process-idents/part-1.md",
+    "docs/process/question-lists/CLAUDE.md",
     "docs/process/reviewer-notes.md",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
@@ -209,6 +214,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "530 T14"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "530 T22"
     },
     {
@@ -222,6 +231,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "docs/process/coverage.jsonl"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "docs/process/question-lists"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
@@ -284,6 +297,10 @@
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.one_place_for_notes"
+    },
+    {
+      "file": "docs/process/question-lists/CLAUDE.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     },
     {
       "file": "docs/process/reviewer-notes.md",

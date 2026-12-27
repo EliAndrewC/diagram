@@ -70,3 +70,11 @@
 - **Rejected**: a question of its own: it is question 8's look, prepared in question 5, and tasks already filed hold the numbers.
 - **Rejected**: a refusal in the tooling: whether a part was built is a judgment no tool here makes; the hand-in asks only for the answer.
 - **Reopens**: a speed-up accepted as a wrong estimate and later found with a bug or a part never built.
+
+## The figure itself may be wrong (2026-12-27, 530 T14)
+
+- **Weighed**: a further attempt after S1965, not enough because the rule was too loose: it asks why a speed-up fell short, and takes the
+  figure that says so as right (RN-009). The doubt put first in its order, or beside it.
+- **Taken**: beside it, a sentence after the order in question 8 of `speed-ups.md`: `shortfall_told_apart` stands as it was.
+- **Rejected**: first in the order: the order is the GM's, of 2026-12-26.
+- **Reopens**: a shortfall explained by the order, and its figure later found to have counted the wrong thing.

@@ -30,22 +30,25 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 figure, with nothing compared and no tool made or changed.
 
 **A figure the session tells the GM in a message** belongs to no task, and is asked one question, 3: does the name still say what was
-counted?
+counted, and is the number measured or a guess?
 
 # The questions
 
 ## 1. What will be decided from it?
 
-- **SETTLED BY**: one or two sentences, before the start: the decision, the one figure that will settle it, and which answer leads
-  to which choice. Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not
-  done. Where two things are compared, also the smallest difference that would matter, and how long a run must be to see it against the
-  scatter there is anyway: `make how-sure MATTERS=<it>`.
+- **SETTLED BY**: one or two sentences, before the start: the decision, the one figure that will settle it, and which answer leads to
+  which choice. Also the tasks that wait for the result, and what it waits for itself. If nothing will be decided, it is not done. Then
+  which of two it is, by what a wrong choice would cost, whom it reaches, how soon it would show and how it is undone. **Guess and
+  check**: cheap, soon seen and undone in one step, so the change is made and watched, and not measured first. **Measure twice, cut
+  once**: it costs real time or tokens, harms what others share, or is dear to undo, so it is measured before. Where two things are
+  compared, also the smallest difference that would matter, and how long a run must be to see it against the scatter there is anyway:
+  `make how-sure MATTERS=<it>`.
 - **DEEPER WHEN**: another figure could stop the work, as memory did below. Then give that figure its limit before the start as
   well. Or the run that is needed is longer than can be had: then try the two by turns, or say before the start that it will not settle it.
-- **What happened**: more builders at once were tried, and taken back over memory. Tasks finished, the thing we wanted more
-  of, was not the figure that decided.
-- **It would have caught**: those trials, before they began.
-- **From**: RN-072; the filing checklist's third item.
+- **What happened**: more builders at once were tried, and taken back over memory. Tasks finished, the thing we wanted more of, was not
+  the figure that decided. And the builders were held at 6 for a measurement that nothing called for: going to 8 was one command to undo.
+- **It would have caught**: those trials, before they began; and the wait at 6.
+- **From**: RN-072; the filing checklist's third item. Answers RN-072. Answers RN-228.
 
 ## 2. Can something already tell us, and is it worth what it ties up?
 
@@ -56,19 +59,21 @@ counted?
 - **What happened**: one measurement was still building the whole project, over and over, more than an hour and a half after it began.
   It probably slowed the other builders too. Done the other way, 9,507 tests were timed from what the test tool already prints.
 - **It would have caught**: the repeated builds. The builder was told in the end to finish with one run of each kind.
-- **From**: RN-084, RN-143, RN-203.
+- **From**: RN-084, RN-143, RN-203. Answers RN-056. Answers RN-084. Answers RN-203.
 
 ## 3. What exactly is being counted, and does the name say so?
 
-- **SETTLED BY**: one sentence saying what is counted and what is not, and three of the things counted, read by hand. That
-  sentence is laid beside the name the figure has wherever it is told to anyone. The name must not say more, or less. A message to the
-  GM is one such place: whoever writes it lays the name used there beside what was counted.
+- **SETTLED BY**: one sentence saying what is counted and what is not, and three of the things counted, read by hand. That sentence is
+  laid beside the name the figure has wherever it is told to anyone. The name must not say more, or less. A message to the GM is one such
+  place: whoever writes it lays the name used there beside what was counted, and says of the number where it was read, or that it is a
+  guess.
 - **DEEPER WHEN**: the result is a surprise, it makes someone or something look bad, or one of the three does not fit the
   sentence. Then read about ten.
-- **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM noticed, because
-  it showed fewer compiles than test runs.
-- **It would have caught**: that report, when it was written.
-- **From**: RN-009, RN-142; the GM's "what we are measuring".
+- **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM noticed, because it
+  showed fewer compiles than test runs. And the GM was told that three repairs had cost "perhaps 45 to 90 minutes", a guess beside
+  measured figures (question 7).
+- **It would have caught**: that report, when it was written; and that message, before it was sent.
+- **From**: RN-009, RN-142; the GM's "what we are measuring". Answers RN-009. Answers RN-060. Answers RN-131. Answers RN-142.
 
 ## 4. Which cases were counted, out of how many, and what was left out?
 
@@ -78,7 +83,7 @@ counted?
   hand; or the decision is close and rests on a sample. Then count what was left out, or give the figure as a range.
 - **What happened**: a check was priced by the 3 faults that got past it, and not by the 20 it had caught.
 - **It would have caught**: that price.
-- **From**: RN-019, RN-062, RN-112, RN-171; conversion 20; the filing checklist's second item.
+- **From**: RN-019, RN-062, RN-112, RN-171; conversion 20; the filing checklist's second item. Answers RN-019. Answers RN-062.
 
 ## 5. Is everything in its right place, and do the parts add up?
 
@@ -88,7 +93,7 @@ counted?
   change the answer, or a part is at or over the most it could be. Then read what is behind that difference, and nothing else.
 - **What happened**: 648 lines about one tree's runs were filed under no task, so a report on that work missed them.
 - **It would have caught**: the missing lines, as runs that belonged to nobody.
-- **From**: RN-131, RN-142, RN-144.
+- **From**: RN-131, RN-142, RN-144. Answers RN-009. Answers RN-131.
 
 ## 6. Are the two things compared alike?
 
@@ -100,8 +105,10 @@ counted?
 - **What happened**: minutes that held up the next task were set against minutes that held up nothing. A good change was nearly
   dropped.
 - **It would have caught**: that comparison.
-- **From**: RN-008, RN-013, RN-016, RN-036, RN-037, RN-040, RN-048, RN-075, RN-076, RN-080, RN-106, RN-110, RN-145, RN-147,
-  RN-148, RN-150, RN-152, RN-153, RN-159, RN-165; reversed: check-tier-checks, likeness-test-bands.
+- **From**: RN-008, RN-013, RN-016, RN-036, RN-037, RN-040, RN-048, RN-075, RN-076, RN-080, RN-106, RN-110, RN-145, RN-147, RN-148,
+  RN-150, RN-152, RN-153, RN-159, RN-165; reversed: check-tier-checks, likeness-test-bands. Answers RN-008. Answers RN-013.
+  Answers RN-016. Answers RN-036. Answers RN-037. Answers RN-040. Answers RN-041. Answers RN-075. Answers RN-080. Answers RN-145.
+  Answers RN-165.
 
 ## 7. Is every number measured, or is one a guess?
 
@@ -111,7 +118,7 @@ counted?
 - **What happened**: three repairs were said to have cost 45 to 90 minutes, in the same breath as figures that had been measured. They
   had cost about 25, and the records to show it were on disk.
 - **It would have caught**: the 45 to 90 minutes.
-- **From**: RN-046, RN-059, RN-060; conversion 6, conversion 10, conversion 18, verdict 4.
+- **From**: RN-046, RN-059, RN-060; conversion 6, conversion 10, conversion 18, verdict 4. Answers RN-037. Answers RN-046. Answers RN-060.
 
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_read_at_each_value -->
 
@@ -133,7 +140,7 @@ counted?
   was kept out on an assumption that blocked changes had doubled in size. The GM made it 100 the same day, but whether the line lies at 66,
   75 or 125 no range can show (S1978 reads it).
 - **It would have caught**: all four.
-- **From**: RN-021, RN-022, RN-046; the GM, 2026-12-26 (S1861, S1979); declined: rust-compile-levers, build-levers.
+- **From**: RN-021, RN-022, RN-046; the GM, 2026-12-26 (S1861, S1979); declined: rust-compile-levers, build-levers. Answers RN-046.
 
 ## 9. Can someone else get the same figure, and has anyone checked it?
 
@@ -144,7 +151,7 @@ counted?
 - **What happened**: three figures from one report were relied on and had to be corrected by later builders. And in one month 249
   scripts were saved, and no later measurement ran one as a tool.
 - **It would have caught**: the three figures, when they were first relied on.
-- **From**: RN-055, RN-056, RN-062, RN-063, RN-099, RN-100, RN-185.
+- **From**: RN-055, RN-056, RN-062, RN-063, RN-099, RN-100, RN-185. Answers RN-056.
 
 ## 10. Is everything that was asked answered, and the rest written down?
 
@@ -170,7 +177,7 @@ asked it of the work measured, the second of the tool itself.
   the task that goes on is named; for work only measured, that gap is one of the findings.
 - **What happened**: a report on the tasks' time kept about a million lines in memory to print totals (S1543).
 - **It would have caught**: the first version of that report, before it landed.
-- **From**: RN-258.
+- **From**: RN-258. Answers RN-044. Answers RN-258.
 
 # What becomes of the filing checklist
 
@@ -237,7 +244,8 @@ others of that kind are not repeated.
 
 On 2026-12-22 he accepted what the draft suggested, and left the rest to us:
 
-1. **Question 3 is also asked of a figure the session tells him in a message.** It is one question there, not ten.
+1. **Question 3 is also asked of a figure the session tells him in a message.** It is one question there, not ten. Since
+   2026-12-27 its answer also says whether the number was measured (530 T14, RN-060).
 2. **A new or changed tool is run on a small case whose answer is already known** (question 9). Other measurements are not asked it.
 3. **A quick count answers 1, 3, 4 and 10 alone**, which already hold the filing checklist's four items. The draft had no suggestion
    here, and this is the lighter way. The first twenty tasks that carry a list will show whether it is enough.

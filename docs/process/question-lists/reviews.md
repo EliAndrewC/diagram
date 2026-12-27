@@ -46,7 +46,7 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
 - **What happened**: writing one process decision took 3.7 of 50.5 minutes. The plan reviews and the hand-in took 6.6, though other
   checks were the ones that judged it.
 - **It would have caught**: the plan review of that kind of task, which another review already covered.
-- **From**: RN-001, RN-009, RN-032, RN-086, RN-098, RN-179, RN-181, RN-189, RN-212.
+- **From**: RN-001, RN-009, RN-032, RN-086, RN-098, RN-179, RN-181, RN-189, RN-212. Answers RN-212.
 
 ## 2. Have we tried this before, or has the GM ruled on it?
 
@@ -70,7 +70,8 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
   large changes and 9% of small ones. Where no code landed, it blocked 4 of 73 and changed only text.
 - **It would have caught**: the reviews of work without code, from the first week's count.
 - **From**: RN-009, RN-010, RN-047, RN-048, RN-051, RN-104, RN-105, RN-106, RN-127, RN-129, RN-157, RN-164, RN-167, RN-174, RN-175,
-  RN-210, RN-212, RN-213; declined: first-attempt-lint-cover-reds; reversed: review-tier; conversion 1, conversion 2.
+  RN-210, RN-212, RN-213; declined: first-attempt-lint-cover-reds; reversed: review-tier; conversion 1, conversion 2. Answers RN-127.
+  Answers RN-212.
 
 ## 4. Can the reviewer see what would show the mistake, without its being buried?
 
@@ -81,7 +82,7 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
 - **What happened**: a faulty trial passed review twice. The reviewer could not open its figures and never asked if they could be
   compared. Another review, of changed text, never showed 18 new references.
 - **It would have caught**: the figures that could not be opened, and the 18 references if one was in the set that was read.
-- **From**: RN-037, RN-040, RN-041; declined: escalation-narrow-bundle; conversion 19, sites 1, sites 2.
+- **From**: RN-037, RN-040, RN-041; declined: escalation-narrow-bundle; conversion 19, sites 1, sites 2. Answers RN-037. Answers RN-040.
 
 ## 5. Would it catch the mistakes we know of, and say the same thing twice?
 
@@ -89,12 +90,16 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
   in its instructions that asks for it. This is done on paper.
 - **DEEPER WHEN**: one of the three has no such sentence, or the reviewer moves to a cheaper model or is given less to read. A missing
   sentence is written for the whole kind of mistake, not for the one case. A cheaper model or a shorter reading waits for a trial on
-  recorded cases, three runs each way (`scripts/gates/l7r-gate.sh measure model-trial`, as `docs/process/feature-work/part-2.md` asks): that is a
-  measurement of its own, and is filed as one.
-- **What happened**: the check on what reaches the GM, run again on the same drafts, agreed with its own earlier rulings 53% of the
-  time. Given less to read, it missed three things it had caught before.
-- **It would have caught**: the shorter reading, which was in fact tried first and turned down.
-- **From**: RN-041, RN-128, RN-184, RN-206; declined: escalation-sonnet, escalation-narrow-bundle.
+  recorded cases, three runs each way (`scripts/gates/l7r-gate.sh measure model-trial`, as `docs/process/feature-work/part-2.md` asks):
+  that is a measurement of its own, and is filed as one. So is a third: a review built or changed because a mistake got past the reviews
+  is shown that mistake as it stood, in a clone at the commit before it, and must find it. Where that kind of mistake has come back after
+  an earlier change, it is shown one more that nobody wrote the change from, since a review can be fitted to the cases it was made for.
+- **What happened**: the check on what reaches the GM, run again on the same drafts, agreed with its own earlier rulings 53% of the time.
+  Given less to read, it missed three things it had caught before. And the plan review passed the lint trial twice (462 T579), though it
+  compared minutes that were not alike. No check has been tried on that trial since.
+- **It would have caught**: the shorter reading, which was in fact tried first and turned down. And whether any later change to the plan
+  review would stop the lint trial.
+- **From**: RN-041, RN-128, RN-184, RN-206; declined: escalation-sonnet, escalation-narrow-bundle. Answers RN-041.
 
 ## 6. Does it pass everything, fault everything, or fault what harms nothing?
 
@@ -106,7 +111,7 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
 - **What happened**: of 26 reviews that blocked, 12 were about edge cases and only 3 would have changed anyone else's work. Small wording
   points have led to dozens or hundreds more.
 - **It would have caught**: the edge cases, once five findings had been read with that question in mind.
-- **From**: RN-001, RN-005, RN-028, RN-048, RN-075, RN-076, RN-100, RN-106, RN-110.
+- **From**: RN-001, RN-005, RN-028, RN-048, RN-075, RN-076, RN-100, RN-106, RN-110. Answers RN-048. Answers RN-128.
 
 ## 7. How does it end, and is its verdict found again?
 
@@ -118,7 +123,7 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
 - **What happened**: in one third round, 9 of 13 findings fell on text the earlier fixes had written. In a trial, 27 of 31 late findings
   were on text already read.
 - **It would have caught**: the rounds that ran on until a limit and an arbiter were added by trial and error.
-- **From**: RN-013, RN-100; conversion 8, conversion 16, conversion 17, verdict 1, verdict 2, verdict 8.
+- **From**: RN-013, RN-100; conversion 8, conversion 16, conversion 17, verdict 1, verdict 2, verdict 8. Answers RN-013.
 
 ## 8. What does it cost, and how much is read again each time?
 
@@ -129,7 +134,7 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
   time one run in two parts, the reading and the judging, and say whether the same agent could go on, or be given the change alone.
 - **What happened**: four rounds took about 45 minutes. Each used two new agents, and each agent read everything again.
 - **It would have caught**: the new agents, at the second round.
-- **From**: RN-006, RN-007, RN-071, RN-082, RN-111, RN-187; conversion 3.
+- **From**: RN-006, RN-007, RN-071, RN-082, RN-111, RN-187; conversion 3. Answers RN-082.
 
 ## 9. Does each point rest on evidence that someone else gathered?
 

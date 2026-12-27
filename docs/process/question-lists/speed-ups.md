@@ -48,19 +48,23 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 - **What happened**: the session named the fixed cost of a task as the main problem. It was 11 to 16% of the time.
 - **It would have caught**: that claim, when it was made.
 - **From**: RN-021, RN-023, RN-042, RN-044, RN-046, RN-121, RN-140, RN-212, RN-217; the performance checklist's first question.
+  Answers RN-121. Answers RN-217.
 
 <!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
 
 ## 2. Does anything wait for the minutes it saves?
 
-- **SETTLED BY**: beside each figure, one of three: the work waits on it, it runs beside the work, or that was not measured.
-  `make task-time` tells the first two apart for a task. The kinds are never added together.
-- **DEEPER WHEN**: it runs beside the work, or was not measured. Then name what else it saves (memory, processor time, tokens) and
-  how much. If it saves none of these, the work is not done.
-- **What happened**: plan reviews were said to cost 10 to 14 hours a day, in one figure that did not say what waited. Most of it was
-  two commands and not the reviews. A builder sat waiting for a review about a minute each time.
-- **It would have caught**: that figure, before a change was proposed on it.
-- **From**: RN-036, RN-037, RN-040, RN-090, RN-122, RN-243; the performance checklist's first question.
+- **SETTLED BY**: beside each figure, one of three: the work waits on it, it runs beside the work, or that was not measured. `make
+  task-time` tells the first two apart for a task. The kinds are never added together. Where work waits, also what it needs from this
+  step, and whether the step could start sooner or run beside it.
+- **DEEPER WHEN**: it runs beside the work, or was not measured. Then name what else it saves (memory, processor time, tokens) and how
+  much. If it saves none of these, the work is not done. Or it could start sooner or run beside: weigh that first, by question 7.
+- **What happened**: plan reviews were said to cost 10 to 14 hours a day, in one figure that did not say what waited. Most of it was two
+  commands and not the reviews. A builder sat waiting for a review about a minute each time. And until the GM asked, on 2026-11-25,
+  builders waited out each plan review before they began.
+- **It would have caught**: that figure, before a change was proposed on it; and that wait.
+- **From**: RN-036, RN-037, RN-040, RN-090, RN-122, RN-243; the performance checklist's first question. Answers RN-122. Answers RN-124.
+  Answers RN-243.
 
 ## 3. Has the slow step been taken apart before a cause is named?
 
@@ -71,7 +75,7 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 - **What happened**: tests were blamed for being slow. Alone they took one to three seconds. The rest was mostly a build waiting up
   to 57 seconds for its turn.
 - **It would have caught**: the wrong cause, with one run.
-- **From**: RN-002, RN-015, RN-123, RN-132, RN-169, RN-202, RN-207, RN-208.
+- **From**: RN-002, RN-015, RN-123, RN-132, RN-169, RN-202, RN-207, RN-208. Answers RN-121. Answers RN-132.
 
 ## 4. Has this been done already, tried, or ruled on?
 
@@ -83,7 +87,8 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 - **What happened**: the full check compiled everything three times and ran the tests twice. And a limit on compilers was made by
   hand, when the build tool has a shared one of its own.
 - **It would have caught**: both, if the search was made.
-- **From**: RN-010, RN-012, RN-027, RN-029, RN-063, RN-077, RN-123, RN-206, RN-207.
+- **From**: RN-010, RN-012, RN-027, RN-029, RN-063, RN-077, RN-123, RN-206, RN-207. Answers RN-012. Answers RN-123. Answers RN-206.
+  Answers RN-207.
 
 ## 5. What should it save, how often, and is that worth its cost?
 
@@ -95,9 +100,9 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
   from a quiet day. Then count a busy day as well. A small saving is not turned down for its size alone: weigh it against its cost,
   and if it is not taken, list it with its figure (question 9).
 - **What happened**: one idea would have helped 3 more of 258 cases. Five others saved under a second a run.
-- **It would have caught**: all six. Measuring first did catch them, and none was built.
+- **It would have caught**: all six.
 - **From**: RN-021, RN-046, RN-179, RN-181, RN-216; declined: pool-idle-ranking-parts, test-run-levers, staging-commit-fold; the
-  performance checklist's third question.
+  performance checklist's third question. Answers RN-216.
 
 ## 6. Does it remove work, or only move it?
 
@@ -109,7 +114,7 @@ another step, at another time, or under another name.
 - **DEEPER WHEN**: you cannot name any work that is gone, or something else does more. Then time that other step before and after too,
   and count both in the saving. Work put off until later is counted with the mending it brings.
 - **What happened**: a stage of the map engine made 38 to 44% fewer calls, and took 0 to 6% less time. Much of the work had only been
-  written out in place, which also made the code harder to read.
+  written out in place.
 - **It would have caught**: that change, had anyone tried to name the work that was gone.
 - **From**: RN-009, RN-015, RN-090; the performance checklist's second question.
 
@@ -125,7 +130,7 @@ another step, at another time, or under another name.
   the fault was shown was not: the first idea of the fault was wrong in 8 of 42. A cheaper model took 2.7 times as long and cut a
   question the GM had answered.
 - **It would have caught**: the second and the third, which were measured and not taken up.
-- **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet.
+- **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet. Answers RN-082. Answers RN-124.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart -->
 
@@ -143,16 +148,19 @@ another step, at another time, or under another name.
   built is built, or filed. Then each part's count: one built and not at work is a bug, mended or filed. Only with both whole was the
   estimate wrong: that is fine, and is accepted in writing (question 9). If none of this can be told, say the gain was not shown. A timing
   is evidence and never refuses a landing. A small change is timed after all where no count falls, as when the same work is run side by
-  side, where the count is of calls inside one program, or where someone is to be told the seconds it saved.
-- **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part, and the fixes were to
-  the re-run. And a change of nine lines (S1728) was done in about 25 minutes, its test having counted 12 listings and 12 reads fall to 1
-  and 6. It then took an hour more to build and run the whole program old and new, which changed nothing (S1831). And with the shared
-  compile cache (S1527) each builder was to recompile only what it changed. It served 1.1%, by a bug, then about a third. It was asked
-  only whether that beat the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a task's
-  first build read it.
-- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; and the cache's two missing parts.
+  side, where the count is of calls inside one program, or where someone is to be told the seconds it saved. Where the figure meant to
+  move did not, or another did, the figure itself may be wrong: read three of the things it counts, and look for the gain under another
+  name.
+- **What happened**: after several fixes a batch still took 48 minutes. The repair builder was the slow part, and the fixes were to the
+  re-run. And a change of nine lines (S1728) was done in about 25 minutes, its test having counted 12 listings and 12 reads fall to 1 and
+  6. An hour more went to running the whole program old and new, which changed nothing (S1831). And with the shared compile cache (S1527)
+  each builder was to recompile only what it changed. It served 1.1%, by a bug, then about a third. It was asked only whether that beat
+  the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a task's first build read it. And a
+  report's "compiles" left out those of the lint (451 T522), so a faster compiler could have shown as faster lint.
+- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; the cache's two missing parts; and that
+  report.
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
-  performance checklist's fifth question.
+  performance checklist's fifth question. Answers RN-008. Answers RN-009. Answers RN-206.
 
 <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.declined_recorded, DECISION_RECORDED_WHERE_MADE.same_landing -->
 
@@ -161,12 +169,12 @@ another step, at another time, or under another name.
 - **SETTLED BY**: the entry, by its path: a process decision's `history.md` or a page of `docs/process/audits/`. It holds the
   figures, what was turned down, what would change our mind, and the date someone looks again. And who is told if the thing gets
   slower again, by which count.
-- **DEEPER WHEN**: something measured was not taken. Then it has an entry too, with its figure, however small the saving. There is
-  nothing further to look at.
+- **DEEPER WHEN**: something measured was not taken. Then it has an entry too, with its figure, however small the saving.
 - **What happened**: on 2026-11-26, 254 of the 267 things in force had no record of whether they worked. The GM also says that 3% here
   and 3% there add up, and that a report ranked by size drops them.
 - **It would have caught**: little by itself. It is what lets question 4 find anything.
-- **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136, RN-216; the performance checklist's seventh question.
+- **From**: RN-001, RN-002, RN-013, RN-015, RN-020, RN-029, RN-136, RN-216; the performance checklist's seventh question. Answers RN-136.
+  Answers RN-216.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
 
@@ -181,12 +189,12 @@ another step, at another time, or under another name.
 - **What happened**: a check whose git command takes 0.012 seconds was to come under 2 (RN-258). And a report's memory was to come
   under 300 MB, a guess, where about 40 should do (S128, S1543).
 - **It would have caught**: both aims, before the work.
-- **From**: RN-258; the hand-edit checklist's first question.
+- **From**: RN-258; the hand-edit checklist's first question. Answers RN-258.
 
 # Two more, for map work alone
 
-A task that is both Map and Speed-up answers these as well. They are the performance checklist's fourth and sixth questions. None of
-the 11 speed tasks that answered that checklist from 2026-12-01 to 2026-12-19 was map work, so nobody else is asked them.
+A task that is both Map and Speed-up answers these as well. None of the 11 speed tasks that answered that checklist from 2026-12-01 to 2026-12-19
+was map work, so nobody else is asked them.
 
 ## 10. How does the work grow with the settlement?
 
@@ -202,8 +210,7 @@ the 11 speed tasks that answered that checklist from 2026-12-01 to 2026-12-19 wa
 # What became of the performance checklist
 
 This list took the place of the seven questions of [performance-checklist.md](../performance-checklist.md) on 2026-12-25 (S1528). A task
-filed before that day with the seven answers those, and not this list as well: nobody is asked both. Four open speed-ups that no
-builder had begun still held the seven unanswered, and were given this list in their place (S1581).
+filed before that day with the seven answers those, and not this list as well: nobody is asked both.
 
 | The checklist's question | Here |
 |---|---|
@@ -214,8 +221,6 @@ builder had begun still held the seven unanswered, and were given this list in t
 | 5. What did the before and after show, and under what conditions? | 8 |
 | 6. Did any map move, and does it still keep the research? | 11 |
 | 7. What was decided, and where is it recorded? | 9 |
-
-Question 12 is none of the seven: none of them asked it.
 
 The rest of that page is no list of questions, and stayed: how time and counted work are weighed, the shapes of slow code to look for,
 and the commands.
@@ -237,12 +242,10 @@ What the trial shows:
 
 - **All five were caught, but that says less than it seems.** The line in question 7 about kept results was written with the last case
   in mind. The questions as collected ask only whether the cost in quality is fair, and would probably have missed it.
-- **Building ahead** passes question 5 on the figures its builder had. It is caught only by the line that asks for a busy day.
-- **The slow stop** was noticed without a list. What the list adds is that the shortfall is said before the task is called done.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long nine answers take. That needs real use.
 
 # What was left out, and where it went
 
 The two collections hold 11 questions under Speed-up, and all are in the list, joined where two ask nearly the same thing. So are the
 five under Check and Measurement that name Speed-up as well. Of those asked of every type, the ones that would stop or change a
-speed-up are in questions 1, 4, 5, 7 and 9. The others, such as "is it what was asked for?", are not repeated here.
+speed-up are in questions 1, 4, 5, 7 and 9.

@@ -6,6 +6,10 @@ reads the list of each type and writes its questions into a new task (S1089, S10
 and questions.
 A list written since then (`speed-ups.md`) says so at its head.
 
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
+On a question's **From** line, `RN-233` says where the question came from, and `Answers RN-233.` that it answers that note. Write the second
+only where it does.
+
 `make question-misses` prints what the GM had to correct himself, and the question of these lists that should have caught it: read a
 question's rows before you reword it.
 

@@ -119,3 +119,12 @@
 - **Rejected**: an empty `AS=` on each command, or another name for the one argument: `make plan-verdict` and `make arbiter-ruled` read
   `AS` too.
 - **Reopens**: a recipe handed a value nobody gave.
+
+## The question lists say which notes they answer (2026-12-27, 530 T14)
+
+- **Weighed**: a further attempt after 530 T09, not enough because other: it fixed a pointer's words and wrote none, so the lists for a
+  measurement, a review and a speed-up named the notes they came from and not those they answer.
+- **Taken**: `pointer_names_the_note` served on those three lists. Each question was read against its note first, and RN-044 is pointed at
+  by question 11 of `measurements.md`, not by question 8 as the sort had it.
+- **Rejected**: every note on a **From** line made a pointer: many of them gave a question its case and are not answered by it.
+- **Reopens**: a pointer on one of these lists found at a question that does not answer its note.
