@@ -246,7 +246,7 @@ static STATUS_UNBUILT: LazyLock<Regex> =
 // spec on `staging` stops the lane at the review gate. Every spec owes one until [`spec_verdict`] finds it, except:
 //
 // - No spec.md: the Affects check (`open-features --check`) and `make file-staged` name that themselves.
-// - A spec filed, withdrawn or superseded, with no tasks.md, or one that holds the GM's review box alone: it implements nothing.
+// - A spec filed, withdrawn or superseded, with no task, the GM's review box in an older tasks.md being none: it implements nothing.
 //
 // A spec.md that is there but cannot be read (not UTF-8, no permission) owes it: what cannot be told is refused (519 T81).
 // PROCESS: SPEC_REVIEWED_BEFORE_BUILD.unreviewed_refused

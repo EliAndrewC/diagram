@@ -69,11 +69,15 @@ fn a_refused_filing_is_withdrawn_and_another_writer_s_lines_stay() {
         "{}",
         refused.stderr
     );
-    let mut want_tasks = String::from_utf8(tasks).unwrap();
+    let mut want_tasks = String::from_utf8(tasks.unwrap_or_default()).unwrap();
     want_tasks += "- another writer's line 1\n- another writer's line 2\n";
     let mut want_plan = String::from_utf8(plan.unwrap()).unwrap();
     want_plan += "## another writer's section 1\n## another writer's section 2\n";
-    let want = (want_tasks.into_bytes(), Some(want_plan.into_bytes()), own);
+    let want = (
+        Some(want_tasks.into_bytes()),
+        Some(want_plan.into_bytes()),
+        own,
+    );
     assert_eq!(bytes(&root), want);
 }
 

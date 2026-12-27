@@ -27,7 +27,7 @@ pub mod refusal;
 pub mod text;
 
 use std::fmt::Write as _;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
 use l7r_lane_facts::research_boxes;
@@ -352,8 +352,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     if let Err(why) = written(ask, gm_ticked, &late, host.as_ref(), boxes) {
         return raised("tick", out, &err, &why);
     }
-    let path = tasks_path(dir);
-    let rel = match from_root(&path, root) {
+    let rel = match from_root(dir, root) {
         Ok(rel) => rel,
         Err(why) => return raised("tick", out, &err, &why),
     };
@@ -400,7 +399,6 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         ..
     } = *ask;
     let (mut out, mut err) = (String::new(), String::new());
-    let path = tasks_path(dir);
     // a hand tick on main under the staged tiers, refused before anything is read
     if let Some(why) = (!landing).then(|| refusal::on_main(root)).flatten() {
         return Err(reply(out, format!("{why}\n"), 2));
@@ -433,7 +431,7 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         Err(Refused::Value(why)) => {
             return Err(reply(
                 out,
-                format!("tick: refused - {why} ({})\n", path.display()),
+                format!("tick: refused - {why} ({})\n", dir.display()),
                 2,
             ))
         }
@@ -475,15 +473,6 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         out,
         err,
     })
-}
-
-// Where the open tasks of the feature directory `dir` stand: the standalone tasks' home has no list.
-fn tasks_path(dir: &Path) -> PathBuf {
-    if is_home_dir(dir) {
-        dir.to_path_buf()
-    } else {
-        dir.join("tasks.md")
-    }
 }
 
 // The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's last step, and that of the filing
@@ -726,12 +715,10 @@ pub fn cli_letting(
     let Some(dir) = spec_dir(&root, feature) else {
         return no_dir(feature, &root);
     };
-    let path = dir.join("tasks.md");
-    // the standalone tasks' home has no list: each of its tasks is a file
-    if !is_home_dir(&dir) && !path.is_file() {
+    if !l7r_records::features::spec_dir::has_tasks(&dir) {
         return reply(
             String::new(),
-            format!("tick: {} does not exist\n", path.display()),
+            format!("tick: {} has no task\n", dir.display()),
             2,
         );
     }

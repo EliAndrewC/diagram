@@ -48,10 +48,7 @@ fn only_the_held_box_counts_and_a_missing_verdict_is_named_beside_it() {
     let st = feature_status(&dir, Some("9-x"));
     assert!(st.exists && st.reviewed == Reviewed::SpecOwed && !st.complete());
     assert_eq!(st.open_tasks, ["T01 [touches: none] open and held"]);
-    assert!(
-        st.why().contains("no FAITHFUL verdict")
-            && st.why().contains("1 open task(s) in tasks.md: T01")
-    );
+    assert!(st.why().contains("no FAITHFUL verdict") && st.why().contains("1 open task(s): T01"));
     put(
         &dir,
         "specs/open/features/9-x/spec.md",
@@ -76,9 +73,7 @@ fn a_long_list_is_cut_at_three_and_an_unreadable_mark_holds_nothing() {
             "d".to_owned(),
         ],
     };
-    assert!(many
-        .why()
-        .ends_with("4 open task(s) in tasks.md: a; b; c; +1 more"));
+    assert!(many.why().ends_with("4 open task(s): a; b; c; +1 more"));
     let dir = held_repo("nopy");
     task_files(&dir.join("specs/open/features/9-x"), "- [ ] T01 x\n");
     put(&dir, ".git/active-task", "[\"not an object\"]");

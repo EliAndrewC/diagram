@@ -151,7 +151,7 @@ fn a_feature_s_first_filing_writes_no_review_record() {
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     let held = git(&w.root, &["ls-tree", "-r", "--name-only", STAGING]);
     assert!(
-        held.contains("specs/open/features/452-y/tasks.md"),
+        held.contains("specs/open/features/452-y/tasks/F452.T01.md"),
         "{held}"
     );
     assert!(

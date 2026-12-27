@@ -140,6 +140,18 @@ fn a_checked_in_record_is_no_review_of_a_pushed_feature() {
     assert!(owed.is_empty() && told.is_empty(), "{owed:?} {told:?}");
 }
 
+// Catches a feature with no `tasks.md` pushed unasked, though it has a ticked task and no review: an open feature has no such list.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.push_held.
+#[test]
+fn a_feature_with_no_list_of_tasks_is_asked_its_review() {
+    let (owed, told) = pushed(|d| {
+        relist(d, "- [ ] T05", "- [x] T05");
+        assert!(!d.join("tasks.md").exists());
+    });
+    assert_eq!(owed, MISSING);
+    assert_eq!(told.len(), 1);
+}
+
 // Past review-tier `builder` the gate asks no builder's review, so the hand-in is told of none.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.builder_tier.
 #[test]

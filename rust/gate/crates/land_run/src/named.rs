@@ -93,9 +93,15 @@ fn leads_with(text: &str, task: &str) -> bool {
         .any(|w| w == task)
 }
 
-// `task`'s own lines of a tasks.md's `## Occasions`, each with its wrapped continuation joined on.
-fn own_lines(tasks_md: &str, task: &str) -> Vec<String> {
-    let Some(c) = SECTION.captures(tasks_md).ok().flatten() else {
+// The `## Occasions` section of `text`, a line's end before it; "" where it has none.
+pub(super) fn occasions(text: &str) -> String {
+    let found = SECTION.captures(text).ok().flatten();
+    found.map_or_else(String::new, |c| format!("\n{}", &c[0]))
+}
+
+// `task`'s own lines of a feature's `## Occasions`, each with its wrapped continuation joined on.
+fn own_lines(text: &str, task: &str) -> Vec<String> {
+    let Some(c) = SECTION.captures(text).ok().flatten() else {
         return Vec::new();
     };
     let mut lines: Vec<String> = Vec::new();
@@ -150,7 +156,9 @@ fn own_sections(plan_md: &str, task: &str) -> Vec<String> {
 
 // The files `task`'s own words name that `held` does not hold, in order, each once: its Occasions line's, then its sections' new ones.
 pub(super) fn missing(tasks_md: &str, plan_md: &str, task: &str, held: &Held) -> Vec<String> {
-    let lined = own_lines(tasks_md, task).into_iter().flat_map(|l| {
+    // the section stands in the plan; a feature of before S1536 has it in its tasks.md
+    let lines = [plan_md, tasks_md].map(|text| own_lines(text, task));
+    let lined = lines.into_iter().flatten().flat_map(|l| {
         TOKEN
             .captures_iter(&l)
             .map_while(Result::ok)

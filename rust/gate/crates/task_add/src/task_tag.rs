@@ -77,7 +77,7 @@ fn tag(
         return Ok(Err(reply(
             String::new(),
             format!(
-                "task-tag: no single feature {feature} with a tasks.md under {}\n",
+                "task-tag: no single feature {feature} with a task under {}\n",
                 root.display()
             ),
             2,

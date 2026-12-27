@@ -135,7 +135,7 @@ fn what_is_given_and_wrong_is_told_with_the_rest() {
     let said = by_hand(&root, &args, title, &env);
     for why in [
         "- the title's kind tag: ",
-        "- no single feature 9009 with a tasks.md under ",
+        "- no single feature 9009 with a plan.md under ",
         "- SECTION=gone.md is not a file\n",
         "- TYPE=: `Other` is no type of work: ",
         ", and SORT=, one of Map: ",

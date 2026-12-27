@@ -31,7 +31,7 @@ fn staging_s_rows_are_read_and_none_where_it_is_absent() {
     assert_eq!(
         carried(&d),
         (
-            "# Tasks\n- [ ] T01 [touches: none] one\n".to_owned(),
+            "- [ ] T01 [touches: none] one\n".to_owned(),
             "{\"task\": \"T01\"}\n".to_owned()
         )
     );

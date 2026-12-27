@@ -41,7 +41,7 @@ fn the_command_line_s_arguments_and_resolution() {
     put(&root, "specs/open/features/9002-e/spec.md", "x");
     assert!(cli_with(&words(&["9002", "T01", "n"]), &root, &none)
         .stderr
-        .ends_with("tasks.md does not exist\n"));
+        .ends_with("9002-e has no task\n"));
     // the standalone tasks' home has no tasks.md by design, so its tick is not refused for that
     let alone = "specs/open/standalone-tasks/S7.md";
     put(&root, alone, "---\nid: S7\ntitle: seven\ntype: Lane\n---\n");
@@ -58,7 +58,7 @@ fn the_command_line_s_arguments_and_resolution() {
     assert_eq!(done.code, 0, "{}", done.stderr);
     assert!(
         done.stdout
-            .contains("2 task(s) still open in specs/open/features/9001-x/tasks.md\n"),
+            .contains("2 task(s) still open in specs/open/features/9001-x\n"),
         "{}",
         done.stdout
     );
@@ -372,7 +372,7 @@ fn a_feature_with_no_plan_ticks_with_no_archive() {
     // ...and the step is recorded where no plan.md stands too
     assert!(said
         .stdout
-        .ends_with("2 task(s) still open in specs/open/features/9001-x/tasks.md\n"));
+        .ends_with("2 task(s) still open in specs/open/features/9001-x\n"));
     let usage = std::fs::read_to_string(root.join(".git/tool-usage.jsonl")).unwrap();
     assert!(usage.contains("\"outcome\": \"unchanged\""));
     // a ticked task is already ticked, for the tick and the land's first pass alike

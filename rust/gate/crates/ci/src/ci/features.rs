@@ -40,7 +40,7 @@ impl FeatureStatus {
             return "no feature is named (export SPECIFY_FEATURE=NNN-slug, or .tooling/feature.json) - diagram engine work always has one".to_owned();
         };
         if !self.exists {
-            return format!("feature '{name}' has no directory with a tasks.md - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");
+            return format!("feature '{name}' has no directory with a task - if it is only filed, name the feature this work belongs to: SPECIFY_FEATURE=<NNN-slug> scripts/sync-with-main.sh done");
         }
         let mut problems = Vec::new();
         let reviewed = match &self.reviewed {
@@ -74,7 +74,7 @@ impl FeatureStatus {
                 String::new()
             };
             problems.push(format!(
-                "{} open task(s) in tasks.md: {shown}{more}",
+                "{} open task(s): {shown}{more}",
                 self.open_tasks.len()
             ));
         }
@@ -112,7 +112,7 @@ pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     };
     let dir = l7r_gate_core::spec_dir::dir(root, name);
     let owned = Some(name.to_owned());
-    // tasks.md's lines and the tasks that are files
+    // the tasks, each a file
     let tasks = l7r_records::features::spec_dir::has_tasks(&dir)
         .then(|| l7r_records::features::tasks::open_text(&dir).ok())
         .flatten();

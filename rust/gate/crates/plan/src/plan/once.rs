@@ -50,8 +50,9 @@ pub(super) fn read(path: &Path) -> Option<String> {
         (Some(own), Some(dir)) => made(own, dir, || {
             let head = match l7r_base::held::read(path) {
                 Some(head) => head,
-                // the standalone tasks' home has no plan and no list: every one of its tasks is a file
+                // the standalone tasks' home has no plan and no list, and an open feature has no list: each of its tasks is a file
                 None if is_home_dir(dir) => String::new(),
+                None if own == tasks::OPEN && !files(dir).is_empty() => String::new(),
                 None => return None,
             };
             // a task that is a file of its own is read with them: its text with the plan, its line with the tasks

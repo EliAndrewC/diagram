@@ -60,16 +60,12 @@ leaves the list, by its question closed, and becomes ready afresh. It reads the 
 the shell stands, since the main checkout is days behind and there a question he has answered still reads open. It holds the main
 session alone, as `said_until_answered` does. A list that cannot be read refuses nothing: this is a notice.
 
-`box_follows_rows`: the box is what shows a landed feature still has something for him. One box stands for all the rows, and a feature with
-no row for him has none. A row added after he reviewed the rest opens the box again, since he has not seen that row. `make gm-reviewed`
-ticks a box with or without `[lands-open]`, so no box stays open over reviewed rows. The box holds no landing, since waiting for him is what
-this decision ends. A feature with no `tasks.md` is given one with the box alone. The standalone tasks' home is no feature and never closes,
-so its rows have no box. A box with no row behind it says that something waits for him when nothing does: 26 finished features stood open
-for one on 2026-12-25, so the check refuses a new one.
+`box_follows_rows`: a box said again what the row says, and the two could disagree: 26 finished features stood open on 2026-12-25 for a box
+with no row behind it. It was also all that kept a `tasks.md` in an open feature (`TASK_IS_ITS_OWN_FILE.no_list_in_open`). A closed feature
+may still hold a box, so it is still read there, and `make gm-reviewed` ticks it.
 
-`pending_state`: it tells a feature whose work is done from one in progress. It asks for an unreviewed row, because a box with no row behind
-it has nothing for him. The box is no task of the feature's: it says what waits for the GM, not what work is done, so a feature that has no
-other task stays filed. Whether that feature is closed is `docs/process/FEATURE_CLOSES_WITH_REPORT/`'s.
+`pending_state`: it tells a feature whose work is done from one in progress. The row says what waits for the GM, not what work is done, so a
+feature that has a row and no task stays filed. Whether a feature is closed is `docs/process/FEATURE_CLOSES_WITH_REPORT/`'s.
 
 `decisions_listed_first`: when each was last said shows which are being forgotten. His decisions come from the kept questions alone: one
 source, written by the tools, so none is missed. A row of the research ranking held behind other work is listed apart, since it waits on
@@ -79,7 +75,7 @@ that work and not on him. `F=` lists one feature's rows, and `EXPLAIN=1` gives e
 two or more; no source explains the number. A one-word `WORDS=` is refused before any row is marked, with no escape: give his words in full.
 With `WORDS=` left out, the review is recorded and no words are kept. `ROW=` is for one row settled while the others wait. The command
 `docs/process/feature-work/part-3.md` gives for a row he discussed has no `ROW=`, so it records his words on every unreviewed row of the
-feature; no reason is recorded. Ticking the box can close the feature, so there the closing check of
+feature; no reason is recorded. His review of the last row can close the feature, so there the closing check of
 `docs/process/FEATURE_CLOSES_WITH_REPORT/` is asked first, and a refusal marks no row. `OVERTURN=` is excepted from both: on the last
 waiting row it writes the new row and marks the old one reviewed before the closing check can refuse, and it goes through with any `WORDS=`
 dropped and nothing said. No reason is recorded for either. A row marked with his words first keeps them when it is overturned.

@@ -133,11 +133,11 @@
     },
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs"
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs"
     },
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs"
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs"
     },
     {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",

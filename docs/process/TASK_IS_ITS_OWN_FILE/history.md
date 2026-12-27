@@ -198,3 +198,13 @@
   that first, for the red; it is taken out here.
 - **Reopens**: another reader found that passes over a task's section for want of a `plan.md`, beside the two that S2094 holds
   (`spec_dir::has_plan`, `task_withdraw.rs`).
+
+## No list of tasks in an open feature (2026-12-26, S1536)
+
+- **Weighed**: the lists kept for the GM's review box and the `## Occasions` section, or taken out of every open feature. On 2026-12-25 the GM
+  said: "I just looked at a couple of features, and I see we have both tasks.md and tasksdone.md, which is not how that works". Seven open
+  features still had a `tasks.md` on 2026-12-26 and none a `tasks-done.md` (`ls specs/open/features/*/tasks.md`).
+- **Taken**: `no_list_in_open`. The occasions of 417, 444 and 452 moved into their `plan.md`, where the review check reads them; the seven
+  files went. What asked for a `tasks.md` to know a feature by asks for its tasks: the push's plan review had passed over a feature without one.
+- **Rejected**: the lists of closed features deleted too: they hold the tasks ticked while a task was a line.
+- **Reopens**: a note about a whole feature that has no place in its plan or spec.

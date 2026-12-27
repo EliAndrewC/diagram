@@ -32,7 +32,7 @@ fn a_filing_leaves_the_ticked_boxes_and_finished_sections_for_the_writer_s_archi
     assert!(!said.stdout.contains("archived"), "{}", said.stdout);
     let d = root.join("specs/open/features/9001-x");
     let read = |file: &str| std::fs::read_to_string(d.join(file)).unwrap();
-    assert_eq!(read("tasks.md"), "# Tasks\n");
+    assert!(!d.join("tasks.md").exists());
     assert!(d.join("tasks/closed/F9001.T01.md").is_file());
     assert_eq!(read("plan.md"), plan);
     assert!(!d.join("tasks-done.md").exists() && !d.join("plan-done.md").exists());

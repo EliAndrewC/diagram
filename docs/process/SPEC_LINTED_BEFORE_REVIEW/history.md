@@ -164,3 +164,10 @@
   its requirements straight under its title. Requirements and criteria are matched over all the files as one spec.
 - **Rejected**: every line of a part. A user story or a reason in a part would be refused for a figure that passes in `spec.md`.
 - **Reopens**: a figure in a part that passes though it would be refused in `spec.md`, or the reverse.
+
+## A feature is known by its tasks (2026-12-26, S1536)
+
+- **Weighed**: a first look at it: the checks that ask for a `tasks.md` as they stood, or asking for a task. An open feature has no `tasks.md`
+  since that day (`TASK_IS_ITS_OWN_FILE.no_list_in_open`), so as they stood they would have passed every open feature unread.
+- **Taken**: `figure_pointed`, `requirements_matched` and `task_ids_defined` ask for a task: a file in `tasks/`, or an older feature's list.
+- **Reopens**: a feature with tasks whose spec the lint passed unread.

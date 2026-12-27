@@ -121,7 +121,6 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/why.md",
-    "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
@@ -134,6 +133,8 @@
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
     "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
@@ -145,6 +146,7 @@
     "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",
     "rust/gate/crates/cohort/src/push.rs",
     "rust/gate/crates/core/src/checks/one_shot.rs",
@@ -165,6 +167,10 @@
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
       "name": "docs/process/WORK_COMPARED_WITH_DEVELOP"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S1536"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
@@ -276,7 +282,7 @@
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs"
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs"
     },
     {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
@@ -467,6 +473,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
       "rule": "SPEC_LINTED_BEFORE_REVIEW.task_ids_defined"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
+      "rule": "SPEC_LINTED_BEFORE_REVIEW.landed_spec_delta"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tree.rs",

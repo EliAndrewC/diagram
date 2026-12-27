@@ -38,9 +38,8 @@ fn only_another_task_is_waited_on() {
 fn the_wait_is_written_in_the_file_staging_holds() {
     let (_dir, root) = layout_world("queue-waits-on");
     let p = crate::builder_tree::pool(&root).unwrap();
-    let was = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
-    let more = format!("{was}- [ ] T10 the first\n- [x] T12 landed\n");
-    task_files(&root.join("specs/open/features/9001-x"), &more);
+    let more = "- [ ] T10 the first\n- [x] T12 landed\n";
+    task_files(&root.join("specs/open/features/9001-x"), more);
     let at = "specs/open/features/9001-x/tasks/F9001.T11.md";
     let own = "---\nid: F9001.T11\ntitle: the second\ntype: Lane\n---\n\nWhy.\n";
     put(&root, at, own);

@@ -107,6 +107,10 @@ flag, never a gate (375 amendment 5): a by-construction placer that is slower is
   2026-10-26: "work all 10 of those tasks ... From start to finish") run whole, each landed through `make land` under FR-008;
   the stop line holds after them, at T57's check-in.
 
+## Occasions
+
+- none yet: each engine task names its map delta's occasions in its Approach (`make verify`)
+
 ## Order
 
 T01 measure (D1, D2). T02 the hold guard (D4) - small tooling, lands alone. T03 the inventory (D3) and the principle's draft

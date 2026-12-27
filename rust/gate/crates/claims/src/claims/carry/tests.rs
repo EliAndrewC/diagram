@@ -100,8 +100,8 @@ fn the_switch_and_the_record() {
     assert!(none.starts_with("no open task T09 in "), "{none}");
     assert_eq!(key_of("DRIFTED        a::b#c - note - more"), "a::b#c");
     assert_eq!(key_of("DRIFTED        a::b#c -"), "a::b#c -");
-    assert_eq!(spec_glob(&root, "405", None), vec![d.clone()]);
-    assert!(spec_glob(&root, "407", Some("tasks.md")).is_empty());
+    assert_eq!(spec_glob(&root, "405"), vec![d.clone()]);
+    assert!(spec_glob(&root, "407").is_empty());
     assert!(recorded_known(&root).unwrap().is_empty());
 }
 
@@ -659,11 +659,7 @@ fn a_feature_in_the_new_layout_is_globbed_and_its_known_drifts_read() {
         &root.join("specs/closed/features/406-moved"),
         "- [ ] T01 x\n",
     );
-    assert_eq!(spec_glob(&root, "406", None), vec![d.clone()]);
-    assert_eq!(
-        spec_glob(&root, "406", Some("tasks.md")),
-        vec![d.join("tasks.md")]
-    );
+    assert_eq!(spec_glob(&root, "406"), vec![d.clone()]);
     put(
         &root,
         "specs/closed/features/406-moved/gm-review.jsonl",

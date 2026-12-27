@@ -201,7 +201,7 @@ fn is_of(recorded: &str, text: &str, sha: fn(&str) -> String) -> bool {
         .any(|t| sha(t) == recorded)
 }
 
-// The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and empty tasks, plan
+// The files a further successor `d` starts with: the first successor's request.md with its `request/` parts, and an empty plan
 // for the move to fill.
 fn started(d: &Path, first: &Path) -> Result<(), String> {
     let text = std::fs::read_to_string(first.join(request::REQUEST)).unwrap_or_default();
@@ -212,8 +212,6 @@ fn started(d: &Path, first: &Path) -> Result<(), String> {
             .and_then(|()| std::fs::copy(&part, to.join(part.file_name().unwrap_or_default())));
         copied.map_err(|e| format!("{}: {e}", part.display()))?;
     }
-    let tasks = format!("# Tasks - feature {}, a further successor claimed by make task-move (489 D9)\n\n## Tasks\n", number(d));
-    write_file(&d.join("tasks.md"), tasks.as_bytes())?;
     write_file(
         &d.join("plan.md"),
         format!("# Implementation Plan: feature {}\n\n", number(d)).as_bytes(),

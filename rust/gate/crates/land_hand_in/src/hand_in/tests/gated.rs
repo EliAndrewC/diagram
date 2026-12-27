@@ -123,7 +123,7 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
         staged: false,
     };
     let why = super::super::first_pass(None, ("", ""), &asked).join("\n");
-    has(&why, "no single feature 9001 with a tasks.md in ");
+    has(&why, "no single feature 9001 with a task in ");
     has(&why, "make builder-done T=T01 F=<feature>");
     // through the hand-in, nothing committed
     put(&tree, "rust/held.rs", "fn held() {}\n");

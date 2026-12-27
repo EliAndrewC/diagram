@@ -681,7 +681,6 @@ fn a_red_gate_ruling_for_a_landing_owes_its_open_tasks_alone() {
     assert!(ruled_for(&root, "hour:999-x@3", &landing, &named, None)
         .unwrap()
         .contains("T01 owes"));
-    assert!(dir.join("tasks.md").is_file());
     // no checklist: nothing owed
     std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
     assert_eq!(ruled_for(&root, "red-gate@4", &landing, &named, None), None);

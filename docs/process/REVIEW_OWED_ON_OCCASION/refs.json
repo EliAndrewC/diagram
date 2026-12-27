@@ -139,6 +139,10 @@
     },
     {
       "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
+      "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/owed/declared.rs",
       "citation": "// PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused"
     },
     {
@@ -316,6 +320,7 @@
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -388,6 +393,10 @@
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
       "name": "scripts/gates/review-tree.sh"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "name": "S1536"
     },
     {
       "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",

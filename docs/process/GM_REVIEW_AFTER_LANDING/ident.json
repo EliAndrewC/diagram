@@ -95,18 +95,6 @@
       "why": "the filter on findings, asks and offers, and the owed list, which are other decisions'"
     },
     {
-      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs",
-      "why": "the lint's other checks, which are SPEC_LINTED_BEFORE_REVIEW's; check 13 is asserted in tests/gm_box.rs"
-    },
-    {
-      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs",
-      "why": "the lint's other checks, which are SPEC_LINTED_BEFORE_REVIEW's"
-    },
-    {
-      "tests": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs",
-      "why": "the lint's other checks, which are SPEC_LINTED_BEFORE_REVIEW's"
-    },
-    {
       "tests": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
       "why": "the move of a closed feature's folder; the box nobody waits on is asserted beside it"
     },

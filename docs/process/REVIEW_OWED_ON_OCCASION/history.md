@@ -168,3 +168,10 @@
 - **Taken**: the refusal, in `failed_ask_refused`, for each of the four asks the gate judges by: `--check-declared`, `--undrawn`,
   `--check-drawn` and `--verdicts`.
 - **Reopens**: a push refused by it (`unit-list-unknown` in the guard log) where the tool had nothing wrong.
+
+## The occasions stand in the plan (2026-12-26, S1536)
+
+- **Weighed**: a first move of the section: `tasks.md` kept in an open feature for it alone, or the section put in `plan.md`.
+- **Taken**: `occasion_declared` reads it from `plan.md`, since an open feature has no `tasks.md` (`TASK_IS_ITS_OWN_FILE.no_list_in_open`). A
+  `tasks.md` is still read beside it, so that a section that only moved is no new declaration against a base from before.
+- **Reopens**: a declaration written in a plan that the review check did not see.

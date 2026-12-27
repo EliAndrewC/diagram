@@ -176,7 +176,7 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
     assert!(said.stdout.contains(told), "{}", said.stdout);
     let noted = own("T02").replace("Why.", "      folded in: a quote\n\nWhy.");
     assert_eq!(read("tasks/F9001.T02.md"), noted);
-    assert_eq!(read("tasks.md"), "# Tasks\n");
+    assert!(!root.join("specs/open/features/9001-x/tasks.md").exists());
     // a finished task and an unknown one
     for into in ["T03", "T09"] {
         let said = fold("late", into, &[]);
@@ -187,7 +187,7 @@ fn a_finding_is_folded_into_a_task_s_own_file() {
             said.stderr
         );
     }
-    assert_eq!(read("tasks.md"), "# Tasks\n");
+    assert!(!root.join("specs/open/features/9001-x/tasks.md").exists());
     let said = fold("lost", "T04", &[]);
     assert!(
         said.stderr.contains("its first line is not"),

@@ -190,7 +190,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
     let said = file(&w.root, "file it", &super::own("T10"), None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(holds_task(&w.root, STAGING, "T10"));
-    assert!(!on_staging(&w, "specs/closed/features/449-r/tasks.md"));
+    assert!(!on_staging(&w, "specs/closed/features/449-r/spec.md"));
     assert!(said.stdout.contains("specs/closed/features/449-r (what closing owes (feature 375), as the push would refuse it: 449-r has no report.md - `make feature-report F=449 WRITE=1` writes it (FR-009))"), "{}", said.stdout);
     // the report written: the closing is filed
     put(
@@ -203,7 +203,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
     let said = file(&w.root, "", &[], None);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(!said.stdout.contains("held back"), "{}", said.stdout);
-    assert!(on_staging(&w, "specs/closed/features/449-r/tasks.md"));
+    assert!(on_staging(&w, "specs/closed/features/449-r/spec.md"));
 }
 
 // A file filed beside a held directory files again when the clone changes it further. `staging` takes such a filing in a commit of its own

@@ -40,7 +40,7 @@ fn a_performance_task_is_refused_without_its_benefit_and_filed_with_it() {
         );
         assert!(r.stderr.contains("BENEFIT_OK=\"<reason>\""), "{}", r.stderr);
     }
-    assert_eq!(super::listed(&root), "# Tasks\n");
+    assert_eq!(super::listed(&root), "");
     // a malformed estimate is refused naming what is wrong
     let r = add(
         &["9001"],
@@ -142,7 +142,7 @@ fn a_performance_title_s_own_field_is_read_and_a_malformed_one_refused() {
         assert_eq!(r.code, 2, "{title}: {}", r.stderr);
         assert!(r.stderr.contains(why), "{title}: {}", r.stderr);
     }
-    assert_eq!(super::listed(&root), "# Tasks\n");
+    assert_eq!(super::listed(&root), "");
     let r = add(&["9001"], "[perf] [benefit: unknown, GUESS] a measurement");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert_eq!(

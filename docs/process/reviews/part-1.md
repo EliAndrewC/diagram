@@ -29,7 +29,7 @@ lives.
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.undeclared_refused -->
 <!-- PROCESS: REVIEW_OWED_ON_OCCASION.line_runnable -->
-**The declaration.** Every feature that touches drawing or placement code carries an `## Occasions` section in its `tasks.md`,
+**The declaration.** Every feature that touches drawing or placement code carries an `## Occasions` section in its `plan.md`,
 one `- <occasion>: <argument>` line each, or `- none: <why>` - whether a change is substantial is the feature's call to
 DECLARE; a delta that touches drawing or placement code is refused at push (`review-gate.sh`) until a declaration answers THAT
 delta: a line naming the task the landing holds (the tree's started task, `make task-start`, not ticked on main - `- none: T238 -

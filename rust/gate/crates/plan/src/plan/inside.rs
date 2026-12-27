@@ -270,7 +270,7 @@ pub(super) fn decide_findings(
         });
         let why = match boxed {
             _ if members.contains(&task) => format!("{task} is a task this section itself decides"),
-            None => format!("{task} is no filed task of tasks.md or tasks-done.md"),
+            None => format!("{task} is no filed task of this feature"),
             Some(line) if line.starts_with("- [ ] ") => {
                 if let Some(tree) = held_elsewhere(spec_dir, &task, members) {
                     format!("{task} is held by another builder's tree ({}), which would build it a second time - drop this line and leave {task} to that builder", tree.display())

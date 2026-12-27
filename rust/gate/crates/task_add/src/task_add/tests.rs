@@ -138,7 +138,7 @@ fn a_task_takes_the_next_id_and_its_file_holds_its_title_and_its_section() {
     assert_eq!(said.stdout, "task-add: T08 filed in specs/open/features/9001-x/tasks/F9001.T08.md\ntask-add: make quick's checks over it: clean (3 run)\n");
     // the lists stay as they were, the ticked T01 a file of its own
     let bare = bytes(&root);
-    assert!(String::from_utf8(bare.0)
+    assert!(String::from_utf8(bare.0.unwrap())
         .unwrap()
         .starts_with("- [ ] GM review "));
     assert_eq!(bare.1.unwrap(), b"## T03 a section\n\n## T04 - the close\n");
@@ -258,7 +258,7 @@ fn each_refusal_and_raise() {
         none.code == 2
             && none
                 .stderr
-                .contains("no single feature 99999 with a tasks.md under")
+                .contains("no single feature 99999 with a plan.md under")
     );
     // the builder of a lane repair, briefed F=main, is told the feature to file under
     let main = cli(&words(&["main"]), &root, "t");
@@ -484,8 +484,8 @@ pub(super) fn tree(root: &std::path::Path, role: &str) -> std::path::PathBuf {
     at
 }
 
-// Feature 9001's tasks.md, its plan.md, and its tasks' own files by their names and texts.
-type Held = (Vec<u8>, Option<Vec<u8>>, Vec<(String, String)>);
+// Feature 9001's tasks.md, where it has one, its plan.md, and its tasks' own files by their names and texts.
+type Held = (Option<Vec<u8>>, Option<Vec<u8>>, Vec<(String, String)>);
 
 fn bytes(root: &std::path::Path) -> Held {
     let d = root.join("specs/open/features/9001-x");
@@ -495,7 +495,7 @@ fn bytes(root: &std::path::Path) -> Held {
         std::fs::read_to_string(at).unwrap()
     };
     (
-        std::fs::read(d.join("tasks.md")).unwrap(),
+        std::fs::read(d.join("tasks.md")).ok(),
         std::fs::read(d.join("plan.md")).ok(),
         own.iter().map(|f| (f.id().to_owned(), text(f))).collect(),
     )

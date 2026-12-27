@@ -74,7 +74,7 @@ pub fn described() {
     });
 }
 
-// `lint.sh`: red on each line of the feature's tasks.md and its tasks' own files that cites an `FR-4nn`, the last one of the line named.
+// `lint.sh`: red on each line of the feature's tasks.md, where it has one, and its tasks' own files that cites an `FR-4nn`, the last one of the line named.
 pub fn lint(at: &Path) -> (i32, String) {
     let list = "specs/open/features/9001-x/tasks.md";
     let own = std::fs::read_dir(at.join("specs/open/features/9001-x/tasks"));
@@ -86,7 +86,9 @@ pub fn lint(at: &Path) -> (i32, String) {
         .map(|name| format!("specs/open/features/9001-x/tasks/{name}"))
         .collect();
     own.sort();
-    own.insert(0, list.to_owned());
+    if at.join(list).is_file() {
+        own.insert(0, list.to_owned());
+    }
     let mut said = String::new();
     for rel in own {
         let text = std::fs::read(at.join(&rel)).unwrap();

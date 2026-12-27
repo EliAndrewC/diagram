@@ -101,7 +101,6 @@ fn every_refusal_is_said_together_numbered() {
     // no plan, no tasks: nothing but the fix
     std::fs::remove_dir_all(d.join("tasks")).unwrap();
     std::fs::remove_file(d.join("plan.md")).unwrap();
-    std::fs::remove_file(d.join("tasks.md")).unwrap();
     let (fix, _) = refusal(&ask(&root, &d, "T03", "n"), true, false).unwrap();
     assert!(fix.starts_with("tick: refused - \n  (1) the round arbiter's tooling fix is open"));
     assert!(fix.contains("\n  (2) T03 has no `### T03 Approach` block"));

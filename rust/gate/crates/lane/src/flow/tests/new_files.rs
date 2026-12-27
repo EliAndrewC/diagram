@@ -38,7 +38,7 @@ fn task(id: &str) -> String {
 fn filing(kind: &str, n: usize) -> Files {
     let one = |path: String, text: String| vec![(path, text)];
     match kind {
-        "feature" => ["spec.md", "request.md", "tasks.md", "plan.md"]
+        "feature" => ["spec.md", "request.md", "plan.md"]
             .map(|f| {
                 let text = match f {
                     "spec.md" => super::SPEC_MD.replace("900", &format!("9{n}")).replace(

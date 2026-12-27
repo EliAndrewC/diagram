@@ -100,7 +100,6 @@ pub fn start(
             Ok(String::new())
         }
     };
-    read("tasks.md")?;
     // the whole plan, a rolled-over part's sections too
     read("plan.md")?;
     let plan = l7r_records::features::archive::plan_parts::full(&d);
@@ -117,7 +116,7 @@ pub fn start(
     for t in tasks {
         let open = re(&format!(r"(?m)^- \[ \] {}\b", fancy_regex::escape(t)));
         if !open.is_match(&text).unwrap_or(false) {
-            why.push(format!("{t} is not an open task of {name}/tasks.md"));
+            why.push(format!("{t} is not an open task of {name}"));
             continue;
         }
         let block = format!("{}{}", task_block(&text, t), own_text(&d, t));

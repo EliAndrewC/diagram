@@ -224,7 +224,6 @@ fn the_single_answers_come_first_in_mains_order() {
         .lines()
         .count();
     assert_eq!(lines, 5, "--each-state records no run");
-    std::fs::remove_file(d.join("tasks.md")).unwrap();
     std::os::unix::fs::symlink("/proc/self/mem", d.join("tasks.md")).unwrap();
     let unreadable = run(&dir, &["--each-state", &done, &at]);
     assert_eq!(unreadable.code, 1);

@@ -79,3 +79,11 @@
 - **Rejected**: the text brought to the code: it would accept what the faults do: a session that files a feature he asked for in that session writes the standing words as told and the guard refuses the commit as not-found; a trial brief whose approval words hold a double quote matches no message of his, so its first commit is refused though he approved it; a wrong write passes: a push that adds one unticked work task to a feature closed by its ticks, with an unreviewed gm-review.jsonl row, is not seen as reopened and lands open unapproved; a wrong write passes: `timeout 600 scripts/.../sync-with-main.sh push`, or the call on an indented line of a multi-line command, is not matched, so a closed feature lands open unchecked; a wrong write passes: a spec staged with a good line, then edited to drop or change it, is committed by `git commit -m ... -- specs/<dir>/` without his approval; a wrong write passes: one unticked work task added to a feature closed by its ticks lands open unapproved while a gm-review.jsonl row is unreviewed; a wrong write passes: a spec whose request.md only quotes or appends such an issue further down, with the [gm-assistant] mark, is staged on the standing words with no approval of that feature.
 - **Reopens**: the GM rules that his standing words cover a feature he asked for in the session itself, or that a closed feature may
   take a new task without his approval.
+
+## The box's pass stands for closed features (2026-12-26, S1536)
+
+- **Weighed**: the pass of the GM review box in `hidden_task` (the entry of 2026-10-12, which reopens when `make gm-review` tracks the box no
+  more), kept or taken out. No tool writes a box since that day; the rows alone say that he is waited for.
+- **Taken**: `hidden_task` as it stands. A closed feature may still hold a box in its `tasks.md`, which `make gm-reviewed` ticks, and the
+  box is no work.
+- **Reopens**: no closed feature left with a box.

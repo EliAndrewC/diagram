@@ -365,10 +365,14 @@ fn placed(root: &Path, feature: &str) -> Result<std::path::PathBuf, Reply> {
     if feature == l7r_queue::builder_queue::repairs::staged::MAIN_KEY {
         return Err(reply(String::new(), format!("task-add: F=main is a lane repair's holder, no feature of its own: file a defect of the lane, its repairs or the builders' tooling under F={LANE_FEATURE} (the follow-ups of 468, the landing lane's, closed), and one in a feature's own code under that feature (`git log -1 --format=%s -- <path>` names it)\n"), 2));
     }
-    let d = spec_dir(root, feature).filter(|d| d.join("tasks.md").is_file());
+    // a feature with a plan takes its first task, and one with none is filed alone: nothing is built under it yet
+    let d = spec_dir(root, feature).filter(|d| {
+        use l7r_records::features::spec_dir::{has_plan, has_tasks};
+        has_plan(d) || has_tasks(d)
+    });
     d.ok_or_else(|| {
         let why = format!(
-            "task-add: no single feature {feature} with a tasks.md under {}\n",
+            "task-add: no single feature {feature} with a plan.md under {}\n",
             root.display()
         );
         reply(String::new(), why, 2)

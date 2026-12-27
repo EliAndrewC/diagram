@@ -131,12 +131,14 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
     let asked = "{\"kind\": \"question\", \"status\": \"owed\", \"question\": \"T05?\"}\n";
     put(&root, "specs/open/features/9002-y/gm-review.jsonl", asked);
     l7r_records::gm_questions::sync(&root).unwrap();
-    let line = std::fs::read_to_string(root.join("specs/open/features/9002-y/tasks.md")).unwrap();
+    let line =
+        l7r_records::features::tasks::open_text(&root.join("specs/open/features/9002-y")).unwrap();
     let hold = ["9002 T05".to_owned()];
     let on = ["GM:9002#0".to_owned()];
     let p = crate::builder_tree::pool(&root).unwrap();
     crate::pool_hold::on::set(&p, &hold, &on, ("the GM's to approve", "u")).unwrap();
-    let after = std::fs::read_to_string(root.join("specs/open/features/9002-y/tasks.md")).unwrap();
+    let after =
+        l7r_records::features::tasks::open_text(&root.join("specs/open/features/9002-y")).unwrap();
     assert_eq!(after, line);
     let no = brief("T01", "9001").stderr;
     assert!(no.contains("its pick is 9002 T06"), "{no}");

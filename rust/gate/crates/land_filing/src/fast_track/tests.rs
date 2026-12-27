@@ -126,7 +126,7 @@ fn a_new_task_a_new_standalone_task_and_a_new_feature_are_each_laid_as_they_stan
     let (ten, seven) = (task("F451.T10"), task("S7"));
     let feature = [
         ("specs/open/features/452-y/spec.md", NEW_SPEC),
-        ("specs/open/features/452-y/tasks.md", "# Tasks\n"),
+        ("specs/open/features/452-y/plan.md", "# Plan\n"),
         ("specs/open/features/452-y/draw.sh", "echo\n"),
     ];
     for files in [

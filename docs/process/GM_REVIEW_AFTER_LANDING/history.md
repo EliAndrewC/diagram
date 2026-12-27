@@ -184,3 +184,11 @@
   would hold his review of every other row.
 - **Taken**: `review_recorded`, both kept.
 - **Reopens**: a line that does not parse found to hold a row he should have read, since no listing shows it.
+
+## The row alone says that he is waited for (2026-12-26, S1536)
+
+- **Weighed**: a further attempt after 375 T22, 432 T06, 477 T08, 523 T56 and S1537, not enough because the box 375 T22 put in said a
+  second time what the rows say, and each later one kept it and mended one more way in which the two disagreed. The `GM review` box kept in a file of its own, or none. No open feature had an unreviewed row that day, and three (417, 444, 452) still
+  had a box (`make gm-review`).
+- **Taken**: `box_follows_rows`, `pending_state` and `review_recorded` changed: the state is read from the rows, and nothing writes a box.
+- **Reopens**: a feature with an unreviewed row that reads closed.

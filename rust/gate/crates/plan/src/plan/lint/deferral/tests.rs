@@ -101,11 +101,11 @@ fn a_deferral_missing_its_reason_id_or_order_is_refused_naming_what_it_lacks() {
         ),
         (
             "- The wells break. Not fixed here: outside the files. Filed as T999; lands before T124.",
-            "T999 is filed in no tasks.md or tasks-done.md",
+            "T999 is no filed task",
         ),
         (
             "- The wells break. Not fixed here: outside the files. Filed as T123; lands before T998.",
-            "T998 is filed in no tasks.md or tasks-done.md",
+            "T998 is no filed task",
         ),
         (
             "- The wells break. Not fixed here: outside the files. Filed as T123; lands before T123.",
@@ -294,11 +294,11 @@ fn a_deferral_filed_in_a_successor_feature_is_read_from_its_tasks() {
     for (found, says) in [
         (
             "Filed as 489 T99; lands before T750.",
-            "489 T99 is filed in no tasks.md",
+            "489 T99 is no filed task",
         ),
         (
             "Filed as 500 T16; lands before T750.",
-            "500 T16 is filed in no tasks.md",
+            "500 T16 is no filed task",
         ),
         (
             "Filed as 476 T5; lands before T750.",

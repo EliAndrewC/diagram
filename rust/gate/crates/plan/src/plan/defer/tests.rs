@@ -73,7 +73,7 @@ fn a_decided_section_is_not_refused_later_because_its_task_landed() {
     let got = run(&root, &["delta", "472"]);
     assert_eq!(got.code, 1);
     assert!(
-        got.stderr.contains("T998 is filed in no tasks.md"),
+        got.stderr.contains("T998 is no filed task"),
         "{}",
         got.stderr
     );

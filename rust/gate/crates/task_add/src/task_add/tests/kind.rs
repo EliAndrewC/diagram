@@ -30,11 +30,7 @@ fn kind_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
         "{}",
         r.stderr
     );
-    assert!(
-        tasks().ends_with("# Tasks\n") && !tasks().contains("T02"),
-        "{}",
-        tasks()
-    );
+    assert!(tasks().is_empty(), "{}", tasks());
     // given beside a title carrying its own tag: refused, one asked for
     let r = add(
         &["9001"],

@@ -71,6 +71,8 @@ fn an_occasions_line_names_its_files_by_full_and_short_paths() {
     );
     assert_eq!(missing(tasks, "", "T8", &held), ["rust/eight.rs"]);
     assert!(missing("no section\n", "", "T7", &held).is_empty());
+    // an open feature's section stands in its plan
+    assert_eq!(missing("", tasks, "T8", &held), ["rust/eight.rs"]);
 }
 
 #[test]

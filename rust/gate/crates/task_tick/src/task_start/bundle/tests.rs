@@ -67,9 +67,7 @@ fn every_member_s_refusal_is_named_and_nothing_written() {
         refused.stderr
     );
     assert!(
-        refused
-            .stderr
-            .contains("T09 is not an open task of 9001-x/tasks.md"),
+        refused.stderr.contains("T09 is not an open task of 9001-x"),
         "{}",
         refused.stderr
     );

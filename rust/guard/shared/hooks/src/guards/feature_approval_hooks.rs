@@ -264,7 +264,7 @@ pub struct AtRev {
     pub status_closed: bool,
     // Whether it reads closed only because its close check could not be asked.
     pub unasked: bool,
-    // Whether it reads closed or pending only because its one open box is the GM review, which only the GM ticks.
+    // Whether it reads closed or pending only because the GM's review is all it waits for, which only the GM gives.
     pub gm_box: bool,
 }
 
@@ -398,15 +398,17 @@ pub fn at_rev(top: &str, rev: &str, dir: &str) -> Option<AtRev> {
         .lines()
         .filter(|l| l7r_records::features::waits_for_review(l))
         .count();
-    // the rule of `make open-features`: a feature whose one open box is the GM's waits for his review while a row does, and with
-    // none is closed where its close check passes or could not be asked. One whose one open box is a work task is open
+    // the rule of `make open-features`: a feature with no task open waits for the GM's review while a row does. With none it is
+    // closed, but where an older tasks.md holds his box open only if its close check passes or could not be asked. One whose one
+    // open box is a work task is open
+    let ended = total > 0 && ticked == total;
     let last = total > 0 && only_gm_open(&tasks);
-    let done = status_closed || (total > 0 && ticked == total);
+    let done = status_closed || (ended && open_rows == 0);
     let close = (!done && last && open_rows == 0).then(|| close_owed(top, dir));
     let unasked = close == Some(Close::Unasked);
     let state = if done || close.is_some_and(|c| c != Close::Owes) {
         "closed"
-    } else if last && open_rows > 0 {
+    } else if (ended || last) && open_rows > 0 {
         "done - GM review pending"
     } else {
         "open"

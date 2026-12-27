@@ -46,8 +46,8 @@ pub fn git_at(dir: &Path, when: &str, args: &[&str]) -> String {
 }
 
 // Writes the tasks of `list`, one box line a task, as the files of the feature directory `d`, in place of those it had
-// (`l7r_os::testkit::tasks`). Its `tasks.md` stays as an open feature's stands: a heading, with a line that is no task's under it. A
-// directory whose name has no number holds feature 1's. What the feature's plan said of each task stands after it where that task's section
+// (`l7r_os::testkit::tasks`). An open feature has no `tasks.md`: one is written for a line that is no task's, as a closed feature may
+// hold it, and for a list with no task, by which the directory is known for a feature's. A directory whose name has no number holds feature 1's. What the feature's plan said of each task stands after it where that task's section
 // belongs ([`plan_files`]).
 pub fn task_files(d: &Path, list: impl AsRef<str>) {
     let plan = d.join("plan.md").is_file().then(|| whole_plan(d));
@@ -61,8 +61,12 @@ pub fn task_files(d: &Path, list: impl AsRef<str>) {
         put(d, &rel, &text);
     }
     let own = d.join("tasks.md");
-    if !own.exists() {
+    let text = std::fs::read_to_string(&own).unwrap_or_default();
+    let bare = text.lines().all(|l| l.is_empty() || l.starts_with('#'));
+    if !d.join("tasks").is_dir() && text.is_empty() {
         put(d, "tasks.md", "# Tasks\n");
+    } else if d.join("tasks").is_dir() && bare {
+        let _ = std::fs::remove_file(own);
     }
     if let Some(plan) = plan {
         plan_files(d, &plan);
@@ -139,16 +143,15 @@ pub fn put(dir: &Path, rel: &str, text: &str) {
 }
 
 // The open tasks `tasks` of the feature whose directory is `home`, written under `dir` each as its own file, as a filing makes it: a
-// task is `T01 [blocking] its title`, its tags the header's fields. It writes over no file. The feature's `tasks.md`, by which its
-// directory is known for a feature's (`spec_dir::held`), is written with its heading alone where there is none.
+// task is `T01 [blocking] its title`, its tags the header's fields. It writes over no file. Where there is no task a `tasks.md` is
+// written with its heading alone, by which the directory is known for a feature's.
 //
 // # Panics
 //
 // Where a file cannot be written, or stands already.
 pub fn tasks(dir: &Path, home: &str, tasks: &[&str]) {
-    let list = format!("{home}/tasks.md");
-    if !dir.join(&list).is_file() {
-        put(dir, &list, "# Tasks\n");
+    if tasks.is_empty() {
+        put(dir, &format!("{home}/tasks.md"), "# Tasks\n");
     }
     for task in tasks {
         let (id, title) = task.split_once(' ').unwrap();
@@ -319,17 +322,20 @@ mod tests {
         assert!(dir.join(task_file(HOME, "T02")).is_file());
     }
 
-    // Catches a list left standing beside the files made of it, a feature with no `tasks.md`, and a rewording that leaves the task's old
+    // Catches a list left standing beside the files made of it, a feature with no sign that it is one, and a rewording that leaves the task's old
     // file, open or finished.
     #[test]
     fn a_list_s_tasks_are_files_alone() {
         let dir = scratch("fixture-list");
-        let list = || std::fs::read_to_string(dir.join("77-x/tasks.md")).unwrap();
+        let list = dir.join("77-x/tasks.md");
         let d = dir.join("77-x");
         task_files(&d, "- [ ] T1 a\n- [x] T2 b\n");
         let (open, closed) = (d.join("tasks/F77.T1.md"), d.join("tasks/closed/F77.T1.md"));
         assert!(open.is_file() && d.join("tasks/closed/F77.T2.md").is_file());
-        assert_eq!(list(), "# Tasks\n");
+        assert!(!list.is_file());
+        task_files(&d, "# Tasks\n");
+        assert!(list.is_file() && !d.join("tasks").exists());
+        task_files(&d, "- [ ] T1 a\n- [x] T2 b\n");
         relist(&d, "- [ ] T1 a", "- [x] T1 a");
         assert!(closed.is_file() && !open.exists());
         assert!(d.join("tasks/closed/F77.T2.md").is_file());

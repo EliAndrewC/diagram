@@ -6,9 +6,10 @@ use std::path::Path;
 
 use l7r_records::features::{archive, review_record, spec_dir, task_view, tasks::joined};
 
+use super::super::git_line;
 use super::super::sections::{blocks, heading_text, leading_tasks, strip_archive};
 use super::super::status::{at_texts, only_opened, scope_of};
-use super::{range_base, show, touched_features};
+use super::{range_base, touched_features};
 
 // A feature's tasks and plan as one commit holds them, each read whole: its rolled-over parts, and its archive in either layout.
 pub(super) struct Side {
@@ -22,12 +23,24 @@ pub(super) struct Side {
     files: Vec<l7r_records::features::task_file::Listed>,
 }
 
+// Whether `rev` holds the feature at `feature` with tasks: the files in its `tasks/`, or the `tasks.md` of one that closed before a task was
+// a file.
+pub(super) fn listed(root: &Path, rev: &str, feature: &str) -> bool {
+    [
+        l7r_records::features::tasks::DIR,
+        l7r_records::features::tasks::OPEN,
+    ]
+    .iter()
+    .any(|at| {
+        let named = format!("{rev}:{feature}/{at}");
+        !git_line(root, &["rev-parse", "--verify", "-q", &named]).is_empty()
+    })
+}
+
 // Where `rev` holds the feature whose directory is `feature` now: a feature that closed or reopened since stood in the other folder.
 fn stood_at(root: &Path, rev: &str, feature: &str) -> String {
     match spec_dir::feature_of(feature) {
-        Some((name, _)) if show(root, rev, &format!("{feature}/tasks.md")).is_none() => {
-            spec_dir::rel_at(root, rev, name)
-        }
+        Some((name, _)) if !listed(root, rev, feature) => spec_dir::rel_at(root, rev, name),
         _ => feature.to_owned(),
     }
 }
@@ -187,8 +200,7 @@ pub fn unreviewed(root: &Path, range: &str, reference: &str) -> Vec<(String, Opt
     touched_features(root, range)
         .into_iter()
         .filter(|feature| {
-            let listed = show(root, reference, &format!("{feature}/tasks.md")).is_some();
-            listed && {
+            listed(root, reference, feature) && {
                 let side = Side::at(root, reference, feature);
                 let unbegun = side
                     .review

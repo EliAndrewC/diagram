@@ -147,9 +147,8 @@ fn a_moved_task_s_rulings_reviews_and_open_repairs_go_with_it() {
     assert_eq!(reviews[0]["question"], "hold 9003 T03?");
     // a question to the GM stands on his one list, so no row of it is copied
     assert_eq!(reviews.len(), 1);
-    // the row still waits on the GM, so the successor it went to has his box, and the other none
-    let boxed = "- [ ] GM review (make gm-reviewed F=9003) [lands-open]";
-    assert_eq!(read(&further.join("tasks.md")).matches(boxed).count(), 1);
+    // the row alone says that the feature it went to waits on the GM: no box is written of it
+    assert!(!further.join("tasks.md").exists());
     assert!(!to.join("gm-review.jsonl").exists());
     assert!(!read(&to.join("tasks.md")).contains("make gm-reviewed"));
     assert_eq!(read(&d.join("arbiter.jsonl")).lines().count(), 5);

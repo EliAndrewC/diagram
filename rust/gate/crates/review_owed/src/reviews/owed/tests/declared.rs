@@ -436,6 +436,31 @@ fn a_moved_feature_s_declarations_are_the_base_s() {
     assert!(!refusal.contains("`nowhere`"), "{refusal}");
 }
 
+// Catches a feature's declarations read from its `tasks.md` alone, which an open feature no longer has: a section moved to `plan.md` declares
+// nothing new, and a line added there answers for its task.
+// Asserts REVIEW_OWED_ON_OCCASION.occasion_declared.
+// Asserts REVIEW_OWED_ON_OCCASION.undeclared_refused.
+#[test]
+fn a_declaration_is_read_from_the_plan() {
+    let r = repo("s1536-plan");
+    let old = "## Occasions\n\n- new-form: nowhere - T234: landed\n";
+    feature(&r, "449-r", &format!("- [ ] T236 the reed strip\n\n{old}"));
+    put(&r, "rust/phases/src/seat.rs", SEAT);
+    commit(&r, "base");
+    gits(&r, "git update-ref refs/remotes/origin/main HEAD");
+    let at = r.join("specs/open/features/449-r");
+    std::fs::remove_file(at.join("tasks.md")).unwrap();
+    std::fs::write(at.join("plan.md"), format!("# Plan\n\n{old}\n## Order\n")).unwrap();
+    assert_eq!(check_declared(&r), None);
+    swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
+    started(&r, "449-r", "T236");
+    let refusal = check_declared(&r).unwrap();
+    assert!(refusal.contains("is named by no line"), "{refusal}");
+    let own = format!("# Plan\n\n{old}- none: T236 - the gap\n\n## Order\n");
+    std::fs::write(at.join("plan.md"), own).unwrap();
+    assert_eq!(check_declared(&r), None);
+}
+
 // A declaration naming a map that is no pool map or sheet (`well on nowhere`) would be a unit on no map. A map's NAME is checkable with
 // no redraw (the pool walk alone), so it is refused with its form, naming the pool's closest maps, and owes no unit; a tweak's commit
 // line so formed is a problem line, never refused. An element not drawn on a real map is not refused here: it may be new to the map, its
@@ -745,6 +770,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     gits(&r, "git update-ref refs/remotes/origin/main HEAD");
     swap(&r, "rust/phases/src/seat.rs", "7.0", "8.0");
     task_files(&r.join("specs/open/features/449-r"), "- [ ] T236 the strip\n- [ ] T239 the seat\n\n## Occasions\n\n- none: T236 - the strip's gap\n");
+    gits(&r, "git add specs/open/features/449-r");
     let verify = |bundle: &str| {
         let env = Rooted::with(&*r, &[("L7R_VERIFY_STARTED", bundle)]);
         let args = [
@@ -778,7 +804,7 @@ fn verify_judges_its_own_bundle_not_the_clones_shared_mark() {
     started(&r, "300-o", "T1");
     assert!(verify("").1.contains("the started task, 300 T1"));
     assert_eq!(verify("449 T236"), (0, String::new()));
-    gits(&r, "git rm -q --cached specs/open/features/300-o/tasks.md");
+    gits(&r, "git rm -q -r --cached specs/open/features/300-o");
     cleared(&r, &["specs/open/features/300-o"]);
     // the bundle's first task is the started one, as the mark's is: a line naming only another of its tasks answers nothing
     let (code, said) = verify("449 T239,T236");

@@ -540,7 +540,8 @@ fn a_full_successor_receives_none() {
         l7r_records::features::tasks::open_text(&to).unwrap(),
         "# Tasks\n\n- [ ] GM review\n- [ ] T02 [touches: none] b\n"
     );
-    assert!(root.join("specs/open/features/9100-y-5/tasks.md").is_file());
+    let further = root.join("specs/open/features/9100-y-5");
+    assert!(further.join("tasks").is_dir() && !further.join("tasks.md").exists());
 }
 
 // The references a record or a trigger writes, `477-T5` (an ask's trigger) and `plan:477-x#T5` (a plan unit), are qualified

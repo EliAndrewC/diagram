@@ -52,7 +52,9 @@ fn main_takes_an_empty_t_only_for_a_lane_batch_in_the_lane_s_tree() {
     // ...nor by the hand landing's escape: a tickless landing is the lane's alone
     assert_eq!(main(&escaped), Ok(2));
     super::super::route::tests::adopt(&fx.root, &fx.root);
+    // a list that cannot be read, as an older feature may hold one
     let list = fx.root.join("specs/open/features/449-x/tasks.md");
+    std::fs::write(&list, "# Tasks\n").unwrap();
     let unread = std::os::unix::fs::PermissionsExt::from_mode(0o000);
     std::fs::set_permissions(&list, unread).unwrap();
     assert_eq!(main(&none), Ok(2));

@@ -125,13 +125,13 @@ fn reads_moved(root: &Path) -> Vec<String> {
 pub(in crate::checks) fn scan(root: &Path) -> Vec<String> {
     let mut homes: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .filter(|d| d.join("tasks.md").is_file())
+        .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
         .collect();
     homes.sort();
     let mut bad = reads_moved(root);
     if homes.is_empty() {
         bad.push(
-            "no specs/?*/features/*/tasks.md found - the repository's root resolved wrong"
+            "no feature with a task found under specs/?*/features/ - the repository's root resolved wrong"
                 .to_owned(),
         );
     }

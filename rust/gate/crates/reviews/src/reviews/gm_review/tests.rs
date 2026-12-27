@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 
 use super::super::tests::{dir, put};
 use super::py::Raised;
-use super::{cli, cli_in, ensure_box, feature, name, num, rows, Ctx, USAGE};
+use super::{cli, cli_in, feature, name, num, rows, Ctx, USAGE};
 use crate::reviews::closing::ImplCheck;
 use crate::Reply;
 
@@ -49,15 +49,6 @@ pub(super) fn jl(rows: &[Value]) -> String {
 
 fn read(root: &Path, rel: &str) -> String {
     std::fs::read_to_string(root.join(rel)).unwrap()
-}
-
-// A row of before put in the feature's file, and his box asked for it, as a task's move asks it.
-fn add_row(d: &Path, row: &Value) -> super::R<bool> {
-    let file = d.join("gm-review.jsonl");
-    let was = std::fs::read_to_string(&file).unwrap_or_default();
-    let line = l7r_text::pyjson::dumps(row, None, false);
-    std::fs::write(file, format!("{was}{line}\n")).unwrap();
-    ensure_box(d)
 }
 
 // The rows of a feature as written, parsed.
@@ -153,7 +144,7 @@ fn accept_adds_a_row_and_no_box() {
         "accept: recorded with its task, or by its words in rulings/ (it asks the GM nothing)\n"
     );
     let _ = run(&d, &["accept", "500", "a finding", "three more words"]);
-    assert_eq!(read(&d, "specs/open/features/500-x/tasks.md"), "# Tasks\n");
+    assert!(!d.join("specs/open/features/500-x/tasks.md").exists());
     let rs = written(&d, "specs/open/features/500-x/rulings/a-finding.jsonl");
     assert_eq!(rs.len(), 2);
     assert_eq!(rs[0]["kind"], json!("accepted"));
@@ -161,88 +152,36 @@ fn accept_adds_a_row_and_no_box() {
         rs[0].as_object().unwrap().keys().collect::<Vec<_>>(),
         ["kind", "finding", "why", "utc"]
     );
-    // the GM reviewed every row: no box is added, a ticked one is reopened by a new row
-    put(
-        &d,
-        "specs/open/features/501-y/gm-review.jsonl",
-        &jl(&[json!({"reviewed": "x"})]),
-    );
-    task_files(
-        &d.join("specs/open/features/501-y"),
-        "- [x] GM review (make gm-reviewed F=501) [lands-open]\r\nend\r\n",
-    );
-    assert!(!ensure_box(&d.join("specs/open/features/501-y")).unwrap());
-    assert!(add_row(
-        &d.join("specs/open/features/501-y"),
-        &json!({"kind": "known-drift"})
-    )
-    .unwrap());
-    assert_eq!(
-        read(&d, "specs/open/features/501-y/tasks.md"),
-        "- [ ] GM review (make gm-reviewed F=501) [lands-open]\nend\n"
-    );
-    assert!(!ensure_box(&d.join("specs/open/features/501-y")).unwrap());
-    assert!(!ensure_box(&d.join("specs/open/features/502-none")).unwrap());
     // a file where the rulings' folder goes: the append fails
     put(&d, "specs/open/features/503-z/rulings", "");
     let got = run(&d, &["accept", "503", "f", "two words"]);
     let named =
         got.stderr.starts_with("gm-review: refused - ") && got.stderr.contains("rulings/f.jsonl");
     assert!(named, "{}", got.stderr);
-    std::fs::create_dir_all(d.join("specs/open/features/504-w/tasks.md")).unwrap();
-    assert!(!ensure_box(&d.join("specs/open/features/504-w")).unwrap());
 }
 
-// Catches a new row left behind a ticked box because of how the box was written, or with no box where the feature has no tasks.md.
-// Asserts GM_REVIEW_AFTER_LANDING.box_follows_rows.
+// Catches a finished feature that waits for the GM closed by his review with its closing check unasked, and a `tasks.md` made for it: no box
+// says that he is waited for, the row alone does.
+// Asserts GM_REVIEW_AFTER_LANDING.pending_state.
 #[test]
-fn every_feature_with_a_new_row_has_an_open_box() {
-    let d = dir("gm-box-forms");
-    let row = json!({"kind": "known-drift"});
-    let boxed = "GM review (make gm-reviewed F=505)";
-    let tasks = "specs/open/features/505-x/tasks.md";
-    let at = d.join("specs/open/features/505-x");
-    for (was, now) in [
-        (format!("- [x] {boxed}\n"), format!("- [ ] {boxed}\n")),
-        (
-            format!("- [X] {boxed} [lands-open] - said\nend\n"),
-            format!("- [ ] {boxed} [lands-open] - said\nend\n"),
-        ),
-    ] {
-        put(&d, tasks, &was);
-        assert!(add_row(&at, &row).unwrap());
-        assert_eq!(read(&d, tasks), now);
-        assert!(!add_row(&at, &row).unwrap());
-    }
-    // a task that only names the command is no box
-    put(&d, tasks, &format!("- [ ] T01 the words {boxed}\n"));
-    assert!(add_row(&at, &row).unwrap());
-    assert!(read(&d, tasks).contains(&format!("\n- [ ] {boxed} [lands-open]\n")));
-    // no tasks.md: one is written with the box alone, and the feature is still one with no task
-    put(
-        &d,
-        "specs/open/features/506-y/spec.md",
-        "# y\n\n**Status**: Filed\n",
-    );
-    let new = d.join("specs/open/features/506-y");
-    let state = || l7r_records::features::state(&new).unwrap();
-    assert!(add_row(&new, &row).unwrap());
-    assert_eq!(
-        read(&d, "specs/open/features/506-y/tasks.md"),
-        "# Tasks\n\n## Tasks\n- [ ] GM review (make gm-reviewed F=506) [lands-open]\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n"
-    );
-    assert_eq!(state(), "filed");
-    // reviewed, its box is ticked with no closing check asked (it has no report.md), since the tick closes nothing
+fn a_finished_feature_with_no_box_waits_by_its_row_and_its_review_asks_the_closing_check() {
+    let d = dir("gm-no-box");
+    let at = d.join("specs/open/features/506-y");
+    put(&d, "specs/open/features/506-y/spec.md", "# y\n");
+    task_files(&at, "- [x] T01 a\n");
+    let row = [json!({"kind": "known-drift"})];
+    put(&d, "specs/open/features/506-y/gm-review.jsonl", &jl(&row));
+    let state = || l7r_records::features::state(&at).unwrap();
+    assert_eq!(state(), "done - GM review pending");
     let got = run(&d, &["reviewed", "506"]);
-    assert_eq!(got.stderr, "");
+    let owes = got.stderr.contains("506-y has no report.md");
+    assert!(owes, "{}", got.stderr);
+    assert_eq!(state(), "done - GM review pending");
+    put(&d, "specs/open/features/506-y/report.md", "r");
+    let got = run(&d, &["reviewed", "506"]);
     assert_eq!(got.stdout, "gm-reviewed: 1 row(s) of 506-y reviewed\n");
-    assert!(read(&d, "specs/open/features/506-y/tasks.md").contains("- [x] GM review"));
-    assert_eq!(state(), "filed");
-    // the standalone tasks' home is no feature: its row is listed, with no box
-    let home = d.join("specs/open/standalone-tasks");
-    std::fs::create_dir_all(&home).unwrap();
-    assert!(!add_row(&home, &row).unwrap());
-    assert!(!home.join("tasks.md").exists());
+    assert_eq!(state(), "closed");
+    assert!(!at.join("tasks.md").exists());
 }
 
 // Seven rows, two reviewed.
@@ -334,8 +273,6 @@ fn the_last_waiting_row_reviewed_alone_ticks_every_box_of_his() {
         json!({"finding": "b"}),
     ];
     put(&d, "specs/open/features/524-x/gm-review.jsonl", &jl(&rows));
-    // the bare form is his box: none is added
-    assert!(!ensure_box(&d.join("specs/open/features/524-x")).unwrap());
     let got = run(&d, &["reviewed-row", "524", "1"]);
     assert!(
         got.stderr.contains("524-x has no report.md"),

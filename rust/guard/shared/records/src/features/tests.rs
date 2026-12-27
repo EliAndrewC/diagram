@@ -194,7 +194,11 @@ fn a_feature_whose_one_open_box_is_the_gm_review_with_no_row_to_review_is_closed
             "make gm-reviewed F=431".to_owned()
         )
     );
+    // with no box, the row alone says it: every task ticked and one row unreviewed is no closed feature
+    let _ = std::fs::remove_file(d.join("tasks.md"));
+    assert_eq!(pending(&d).0, "done - GM review pending");
     std::fs::remove_file(d.join("gm-review.jsonl")).unwrap();
+    assert_eq!(pending(&d).1, "every task ticked");
     // a task beside the GM's box is still work
     l7r_os::testkit::tasks::put(
         &d,

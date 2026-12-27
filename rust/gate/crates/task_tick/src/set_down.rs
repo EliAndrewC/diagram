@@ -105,9 +105,7 @@ fn dir_of(root: &Path, name: &str) -> PathBuf {
 // not that stop.
 fn parked_stop(root: &Path, feature: &str) -> bool {
     let d = dir_of(root, feature);
-    let Some(text) = d
-        .join("tasks.md")
-        .is_file()
+    let Some(text) = l7r_records::features::spec_dir::has_tasks(&d)
         .then(|| l7r_records::features::tasks::open_text(&d).ok())
         .flatten()
     else {

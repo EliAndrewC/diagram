@@ -804,7 +804,7 @@ pub fn main_held(
             .filter(|d| l7r_records::features::spec_dir::has_tasks(d))
         else {
             eprintln!(
-                "land: no single feature {feature} with a tasks.md under {}",
+                "land: no single feature {feature} with a task under {}",
                 root.display()
             );
             return refused(2);

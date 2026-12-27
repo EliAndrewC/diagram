@@ -122,8 +122,8 @@ fn a_lane_batch_asks_no_tick_check_and_a_hand_landing_still_does() {
 fn a_snapshot_task_naming_a_file_the_candidate_lacks_is_refused() {
     let mut fx = fx("land-snapshot-box-named");
     git(&fx.root, &["checkout", "-q", "-b", "occasions"]);
-    let list = "# Tasks\n\n## Occasions\n\n- none: T7 - `rust/gate/seven.rs`\n";
-    put(&fx.root, &format!("{HOME}/tasks.md"), list);
+    let list = format!("{PLAN}\n## Occasions\n\n- none: T7 - `rust/gate/seven.rs`\n");
+    put(&fx.root, &format!("{HOME}/plan.md"), &list);
     git(&fx.root, &["commit", "-qam", "its line"]);
     let snap = snapshot(&fx, FILED);
     under_batch(&mut fx, Some(&snap));

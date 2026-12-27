@@ -711,7 +711,7 @@ fn the_gms_words_on_a_task_line_are_in_the_request_or_refused() {
         &told,
         &[
             "1 finding ",
-            "the task's own line of tasks.md quotes the GM with words request.md does not hold",
+            "the task's own title quotes the GM with words request.md does not hold",
             "NOT-REVIEWABLE",
             "(<feature number> T<n>)",
             "a quoted span of 4 words or more",

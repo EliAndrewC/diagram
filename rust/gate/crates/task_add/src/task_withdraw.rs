@@ -216,7 +216,7 @@ fn refusal(read: &Read, task: &str) -> Option<String> {
         if is_ticked(&read.tasks, &read.done, task) {
             return Some(format!("{task} is already ticked"));
         }
-        return Some(format!("{task} is no open task of {name}/tasks.md"));
+        return Some(format!("{task} is no open task of {name}"));
     };
     let boxed = lines[at + 1..]
         .iter()
@@ -354,7 +354,7 @@ fn withdraw(
         return Ok(Err(reply(
             String::new(),
             format!(
-                "task-withdraw: no single feature {feature} with a tasks.md under {}\n",
+                "task-withdraw: no single feature {feature} with a task under {}\n",
                 root.display()
             ),
             2,

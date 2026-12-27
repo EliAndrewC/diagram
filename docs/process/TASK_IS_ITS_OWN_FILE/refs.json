@@ -2,6 +2,14 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -131,11 +139,16 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
+    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
     "docs/process/FEATURE_NAMED_BY_NUMBER/refs.json",
     "docs/process/FEATURE_TASK_CAP/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
+    "docs/process/GM_REVIEW_AFTER_LANDING/why.md",
     "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+    "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/01.md",
@@ -144,12 +157,20 @@
     "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+    "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+    "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
+    "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
+    "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
     "rust/gate/crates/lane/src/flow/tests/look.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
@@ -215,6 +236,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S11"
     },
     {
@@ -232,6 +257,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1505"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1536"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -335,6 +364,22 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/look.rs"
     },
     {
@@ -396,6 +441,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S1486"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S1536"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
@@ -1744,12 +1793,48 @@
       "rule": "TASK_IS_ITS_OWN_FILE.speed_up_asked"
     },
     {
+      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/why.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
+      "file": "docs/process/REVIEW_OWED_ON_OCCASION/history.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
       "file": "docs/process/SPEC_WORKING_FILES_WHOLE/history.md",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
+      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
@@ -1758,6 +1843,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/look.rs",

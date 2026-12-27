@@ -5,10 +5,10 @@
 // A feature's state, what it affects and what holds its landing.
 //
 // THE STATE RULE. A feature is CLOSED when its spec's `**Status**:` value begins with one of [`CLOSING`], when its tasks
-// (`tasks.md` and the ticked ones archived in `tasks-done.md`, [`tasks`]) hold at least one task and no open one, or when the
-// only box still open is the GM's review, no row waits for that review ([`only_gm_open`]) and the feature's close check passes
-// ([`ask_close_check`]). Otherwise it is open: FILED (no tasks yet), PLANNED (tasks, none ticked), IN PROGRESS (some ticked),
-// or done with only the GM's box open and rows for him to review. A task is a box at column 0, the form `make tick` writes and `l7r-gate plan`
+// (each a file of its own, and those a closed feature's `tasks.md` and `tasks-done.md` hold, [`tasks`]) hold at least one task and no
+// open one while no row of its `gm-review.jsonl` waits for the GM, or when the only box still open is the GM's review in an older
+// `tasks.md`, no row waits for that review ([`only_gm_open`]) and the feature's close check passes ([`ask_close_check`]). Otherwise it is open: FILED (no tasks yet), PLANNED (tasks, none ticked), IN PROGRESS (some ticked),
+// or done with rows left for the GM to review. A task is a box at column 0, the form `make tick` writes and `l7r-gate plan`
 // counts; an indented box is part of its task. `Implemented` closes nothing, since features say it while they hold open tasks.
 // A form of checkbox this does not read leaves the feature open: a parsing miss shows as open work, never as finished work.
 //
@@ -538,7 +538,7 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
     let status = status_of(spec);
     let (state, why) = if closes(&status) {
         ("closed", status)
-    } else if total > 0 && ticked == total {
+    } else if total > 0 && ticked == total && gm_rows(d)? == 0 {
         ("closed", "every task ticked".to_owned())
     } else if total > 0 && only_gm_open(&tasks) && gm_rows(d)? == 0 {
         // PROCESS: FEATURE_CLOSES_WITH_REPORT.every_route_asks
@@ -552,9 +552,13 @@ fn state_parts(d: &Path, spec: &str) -> Result<(String, String, usize, usize), S
             ),
             Some(why) => ("in progress", why),
         }
-    } else if total > 0 && only_gm_open(&tasks) && holding(d)?.is_empty() && gm_rows(d)? > 0 {
+    } else if total > 0
+        && (ticked == total || only_gm_open(&tasks))
+        && holding(d)?.is_empty()
+        && gm_rows(d)? > 0
+    {
         // PROCESS: GM_REVIEW_AFTER_LANDING.pending_state
-        // landed, the GM's box the one open and rows left to review; a work task as the one open box is work in progress
+        // landed, no task open and rows left to review: the rows say so, with or without the box an older feature's tasks.md holds
         (
             "done - GM review pending",
             format!("make gm-reviewed F={}", number_of(&py_name(d))),
@@ -672,7 +676,7 @@ pub fn active_task(d: &Path) -> Result<String, String> {
         .unwrap_or_default())
 }
 
-// The rows of the feature's `gm-review.jsonl` the GM has still to review: its GM-review box is shown while there is one. A row
+// The rows of the feature's `gm-review.jsonl` the GM has still to review: by them alone a finished feature waits for him. A row
 // the GM has reviewed carries `reviewed`.
 //
 // # Errors

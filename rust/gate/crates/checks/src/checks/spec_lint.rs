@@ -14,11 +14,11 @@
 // - Check 10: an open task line whose `(waits:` clause no tool reads.
 // - Check 11: a research line carrying text past its value, the mark of a sentence appended to every line (`appended.rs`).
 // - Check 12: a plan stub's heading with nothing under it (`plan_gutted.rs`).
-// - Check 13: an open GM review box in a feature where no row waits on the GM.
+// - Check 13: a `tasks.md` or `tasks-done.md` in an open feature.
 //
 // Checks 1, 3, 4 and 5 read `spec.md` and the parts in its `spec/` folder.
 //
-// Checks 1, 3, 4, 7, 10 and 11 need a `tasks.md`: a freshly claimed spec has none, and it must be pushed in that shape.
+// Checks 1, 3, 4, 7, 10 and 11 need a task: a freshly claimed spec has none, and it must be pushed in that shape.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
@@ -484,12 +484,10 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     }
     let tasks = spec_dir.join("tasks.md");
     let mut bad = check_withdrawn(spec_dir, tree);
-    if tasks.is_file() {
-        let mut files = vec![tasks];
-        let done = spec_dir.join("tasks-done.md");
-        if done.is_file() {
-            files.push(done);
-        }
+    if l7r_records::features::spec_dir::has_tasks(spec_dir) {
+        // the lists a closed feature keeps
+        let lists = [tasks, spec_dir.join("tasks-done.md")];
+        let mut files: Vec<PathBuf> = lists.into_iter().filter(|f| f.is_file()).collect();
         // a split archive's parts, each a file of the feature's tasks as tasks-done.md is
         let at = l7r_base::held::files(spec_dir);
         files.extend(
@@ -537,24 +535,31 @@ fn lint_held(spec_dir: &Path, tree: &Tree<'_>) -> Vec<String> {
     bad.extend(check_archive_parts(spec_dir));
     bad.extend(check_plan_twice(spec_dir));
     bad.extend(check_plan_gutted(spec_dir));
-    bad.extend(check_gm_box(spec_dir));
+    bad.extend(check_task_lists(spec_dir));
     bad.extend(check_open_lines(spec_dir));
     bad
 }
 
-// Check 13: an open GM review box with no row of `gm-review.jsonl` waiting on him. The tools write his box with the row that waits; one
-// written by hand with a feature's first plan stands for nothing.
-// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
-fn check_gm_box(spec_dir: &Path) -> Vec<String> {
-    let tasks = spec_dir.join("tasks.md");
-    let waits = l7r_records::features::gm_rows(spec_dir).is_ok_and(|n| n > 0);
-    if waits || !l7r_records::features::gm_box_open(&read(&tasks)) {
+// Check 13: a `tasks.md` or a `tasks-done.md` in an open feature. Each task is a file of its own, the GM's review is known from the rows that
+// wait on him, and any other note's place is the feature's plan or spec. A closed feature keeps the lists it closed with.
+// PROCESS: TASK_IS_ITS_OWN_FILE.no_list_in_open
+// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
+fn check_task_lists(spec_dir: &Path) -> Vec<String> {
+    let (_, place) = l7r_records::features::lookup::place_of(spec_dir);
+    if !place.starts_with("specs/open/") {
         return Vec::new();
     }
-    vec![format!(
-        "{}: an open GM review box, and no row of gm-review.jsonl waits on him - take the box out: the tools write it with the row (S1537)",
-        tasks.display()
-    )]
+    ["tasks.md", "tasks-done.md"]
+        .into_iter()
+        .map(|name| spec_dir.join(name))
+        .filter(|list| list.is_file())
+        .map(|list| {
+            format!(
+                "{}: an open feature keeps no list of tasks - file each open task by make task-add, move a note that still serves to plan.md, and delete the file (S1536)",
+                list.display()
+            )
+        })
+        .collect()
 }
 
 // A finding without its locations, so a line that only moved is not a new finding.

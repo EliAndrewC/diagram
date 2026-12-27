@@ -17,7 +17,8 @@ fn stopped(
     let (root, d, _) = world(&dir);
     let features = root.join("specs/open/features");
     let to = features.join("9002-y-2");
-    let was = (read(&d.join("tasks.md")), read(&to.join("tasks.md")));
+    let held = || [&d, &to].map(|f| l7r_records::features::tasks::open_text(f).unwrap());
+    let was = held();
     let asked = std::cell::Cell::new(0);
     let claim = |slug: &str| claim(&features, asked.replace(asked.get() + 1), slug);
     let s = Settings {
@@ -32,7 +33,7 @@ fn stopped(
     };
     let why = run(&root, &d, std::slice::from_ref(&to), &s).unwrap_err();
     // whatever stopped it, no task moved
-    assert_eq!((read(&d.join("tasks.md")), read(&to.join("tasks.md"))), was);
+    assert_eq!(held(), was);
     why
 }
 
@@ -87,7 +88,7 @@ fn a_map_refusal_after_a_claim_names_the_claim() {
 fn a_claimed_successor_that_cannot_be_started_or_read_is_named() {
     let blocked = |f: &Path, _: usize, slug: &str| {
         let p = made(f, &format!("9003-{slug}"));
-        made(&p, "tasks.md");
+        made(&p, "plan.md");
         Ok(p)
     };
     let why = stopped("task-move-claim-started", 4, &blocked);

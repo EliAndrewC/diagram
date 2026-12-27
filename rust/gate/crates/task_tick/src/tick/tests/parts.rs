@@ -75,8 +75,8 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
         "{}",
         said.stdout
     );
-    let lists = || std::fs::read_to_string(d.join("tasks.md")).unwrap();
-    assert_eq!(lists(), "# Tasks\n");
+    let list = d.join("tasks.md");
+    assert!(!list.exists());
     assert!(!d.join("tasks/F9001.T07.md").exists());
     let closed = std::fs::read_to_string(d.join("tasks/closed/F9001.T07.md")).unwrap();
     assert_eq!(
@@ -98,7 +98,7 @@ fn a_task_s_own_file_is_ticked_by_its_move() {
         "{}",
         said.stdout
     );
-    assert_eq!(lists(), "# Tasks\n");
+    assert!(!list.exists());
     assert!(d.join("tasks/F9001.T08.md").is_file());
 }
 

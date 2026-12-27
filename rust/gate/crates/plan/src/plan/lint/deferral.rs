@@ -139,7 +139,7 @@ impl Boxes {
     // the map moves nowhere is refused.
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
     fn state(&self, id: &str) -> Result<bool, &'static str> {
-        const NOWHERE: &str = "is filed in no tasks.md or tasks-done.md";
+        const NOWHERE: &str = "is no filed task";
         let Some((number, bare)) = id.split_once(' ') else {
             return if self.filed.contains(id) {
                 Ok(self.open.contains(id))

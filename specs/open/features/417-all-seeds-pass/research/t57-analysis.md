@@ -135,3 +135,7 @@ about two thirds of the calls are the scalar inner loops of section 3 (SC-009's 
 measured by the fanout; the roll then about 15.7M), then a short spike on item 10 - one predicate
 (`seg_dist` over many candidates) vectorized and measured in its hottest caller - to put a measured number on the
 large item before committing to it.
+
+## The words its tick closed it with
+
+verify: DONE. landed: SC-009 NOT MET: seed 39 at 40 households 18,364,392 calls against its 6.3M bound (from 62.6M at 427's start, 29.7M at 417's), measured 2026-10-27 with each fanout job in a fresh process (make perf-fanout LABEL=417-T57; the stage times make perf LABEL=417-speed SCALING=1) - T57's red exit, the miss recorded. Delivered: the analysis, F417/research/t57-analysis.md - per stage, what it places and its calls per thing; two thirds of the calls are scalar inner-loop arithmetic (58% builtins, 10% generator bodies); five multiplier patterns; ten changes ranked by estimated saving per cost, for the GM's choice. The instrument fixed: a reused worker undercounted the 40-household homesteads 8%; the fanout now reports what each stage placed

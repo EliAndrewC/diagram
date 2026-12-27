@@ -552,7 +552,7 @@ fn build_for(
     };
     let lines_named = lines.map_or("", |text| {
         write("task-lines.md", first(&text).0);
-        "`task-lines.md` each reviewed task's line of tasks.md - the session's build of the GM's words, not his words verbatim\n(474 T16); "
+        "`task-lines.md` each reviewed task's title, as a line - the session's build of the GM's words, not his words verbatim\n(474 T16); "
     });
     let others_named: String = others
         .into_iter()

@@ -42,20 +42,12 @@
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.for_gm_asked"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
       "file": "rust/gate/crates/claims/src/claims/carry.rs",
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/urgent.rs",
       "citation": "// PROCESS: `GM_REVIEW_AFTER_LANDING.said_until_answered`"
-    },
-    {
-      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
-      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
@@ -116,10 +108,6 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review/questions.rs",
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.seen_by_his_word"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/task_move/records.rs",
-      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_withdraw.rs",
@@ -245,21 +233,18 @@
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
-    "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/refs.json",
     "docs/process/GLYPH_CHECK_HOURLY/why.md",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/why.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
-    "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
-    "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
-    "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
+    "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/audits/citation-trials/522-T08.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
@@ -269,8 +254,6 @@
     "rust/gate/crates/arbiter/src/arbiter/fixes.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests.rs",
     "rust/gate/crates/arbiter/src/arbiter/tests/verbs.rs",
-    "rust/gate/crates/checks/src/checks/spec_lint.rs",
-    "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs",
     "rust/gate/crates/claims/src/claims/carry.rs",
     "rust/gate/crates/claims/src/claims/carry/more.rs",
     "rust/gate/crates/lane/src/flow/tests/shelved.rs",
@@ -283,7 +266,6 @@
     "rust/gate/crates/reviews/src/reviews/gm_review/questions/tests.rs",
     "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
     "rust/gate/crates/task_add/src/closing_report/tests.rs",
-    "rust/gate/crates/task_add/src/task_add/task_move/records.rs",
     "rust/gate/crates/task_add/src/task_withdraw.rs",
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
@@ -318,6 +300,10 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
       "name": "S1530"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "S1536"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
@@ -410,18 +396,6 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
       "name": "rust/gate/crates/arbiter/src/arbiter/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/drift.rs"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/gate/crates/checks/src/checks/spec_lint/tests/parts.rs"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
@@ -526,22 +500,6 @@
       "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
     },
     {
-      "file": "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/ident.json",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/ident.json",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "docs/process/SPEC_WORKING_FILES_WHOLE/ident.json",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
       "file": "docs/process/claims-index.json",
       "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
     },
@@ -618,14 +576,6 @@
       "rule": "GM_REVIEW_AFTER_LANDING.for_gm_asked"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/gm_box.rs",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
       "file": "rust/gate/crates/claims/src/claims/carry.rs",
       "rule": "GM_REVIEW_AFTER_LANDING.rows_by_tool"
     },
@@ -644,10 +594,6 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/urgent/tests.rs",
       "rule": "GM_REVIEW_AFTER_LANDING.said_until_answered"
-    },
-    {
-      "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
@@ -723,6 +669,10 @@
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
+      "rule": "GM_REVIEW_AFTER_LANDING.pending_state"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
       "rule": "GM_REVIEW_AFTER_LANDING.review_recorded"
     },
     {
@@ -731,10 +681,6 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/closing_report/tests.rs",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "rust/gate/crates/task_add/src/task_add/task_move/records.rs",
       "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
     },
     {

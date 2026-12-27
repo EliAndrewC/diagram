@@ -147,7 +147,7 @@ impl Land {
             // the task's own file, which the reply names, taken out of the landing's tree with the row
             let task = named
                 .and_then(|m| Some(m.get(2)?.as_str().to_owned()))
-                .unwrap_or_else(|| "tasks.md".to_owned());
+                .unwrap_or_else(|| "tasks".to_owned());
             let message = format!(
                 "{name}: claims findings outside the change filed as a task (make land, 405 T36)"
             );

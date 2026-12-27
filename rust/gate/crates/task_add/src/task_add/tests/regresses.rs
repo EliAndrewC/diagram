@@ -30,7 +30,7 @@ fn regresses_is_written_after_the_leading_tags_and_a_bad_form_is_refused() {
         "{}",
         r.stderr
     );
-    assert_eq!(tasks(), "# Tasks\n");
+    assert_eq!(tasks(), "");
     // given beside a title carrying its own tag: refused, one asked for
     let r = add(
         &["9001"],

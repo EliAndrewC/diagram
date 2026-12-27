@@ -5,7 +5,7 @@ A map or sheet review is owed only when what it judges is new or changed, and th
 - `change_detected`: from the delta, a map new to the pool owes `settlement-review`, a sheet `building-review`, an element new to
   a map or redrawn by changed engine code `glyph-check`, and one new to a sheet `size-audit` too. On a map or sheet itself new to
   the pool, an element is new only where no map or sheet standing at the base draws it.
-- `occasion_declared`: what a delta cannot show, the feature declares, a line each under `## Occasions` in its `tasks.md`; a tweak
+- `occasion_declared`: what a delta cannot show, the feature declares, a line each under `## Occasions` in its `plan.md`; a tweak
   with no feature, as `Occasion: <kind>: <argument>` in its commit message.
 - `hand_drawn_exempt`: a hand-drawn map in `pool/legacy/` owes none; a hand-drawn sheet does.
 

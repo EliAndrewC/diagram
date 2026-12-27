@@ -48,7 +48,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
   reviewed by the same agent before a task is ticked (`make tick`, `scripts/gates/plan-gate.sh`) - block by block since 375
   amendment 11: a changed block owes `make plan-delta F=<n>` (a review of that block alone, on a lean bundle), never the whole
   plan again, and `make plan-archive F=<n>` moves finished sections to `plan-done.md`, which no review reads. The tick
-  also moves a task's file to the `closed/` folder beside it (498). `tasks-done.md` keeps the tasks ticked while each was a line, and every
+  also moves a task's file to the `closed/` folder beside it (498). A closed feature's `tasks-done.md` keeps the tasks ticked while each was a line, and every
   tool that counts ticked tasks reads both (`l7r_records::features::tasks`). A later
   round is handed the previous verdict and the diff by `rust/guard/session/src/guards/review_round_hooks.rs`.
 - No known regressions ([part-2.md](part-2.md)). A regression is measured, never remembered: the baseline
@@ -75,7 +75,7 @@ Part 4 of [feature-work.md](../feature-work.md), which lists every part; split b
 <!-- PROCESS: REVIEW_ONE_UNIT_PER_DISPATCH.one_unit_each -->
 - Review checks (`glyph-check`, `settlement-review`, `fix-check`, `building-review`, `size-audit`) run ON
   THEIR OCCASION (feature 294): an element new to a map, a glyph redrawn or re-placed, a map or sheet new to the
-  pool, or an occasion the feature declares in its `tasks.md` `## Occasions` - never because a manifest moved
+  pool, or an occasion the feature declares in its `plan.md` `## Occasions` - never because a manifest moved
   (`l7r-gate reviews owed`; `docs/process/reviews.md` has the table). One unit per agent, on a green gate,
   two rounds at most; every pass is a row of the ledger's measured table with its cost (`make review-cost`). To improve one, add
   the general rule, prove it fires on the unfixed artifact, then fix the artifact. Findings for the

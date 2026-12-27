@@ -9,7 +9,7 @@
 
 use std::path::Path;
 
-use l7r_records::features::tasks::OPEN;
+use l7r_records::features::{archive::plan_parts::PLAN, tasks::OPEN};
 
 use super::carry_done::batch_line;
 use super::unfinished::git;
@@ -23,7 +23,7 @@ fn boxed(text: &str, task: &str) -> bool {
     })
 }
 
-// The open tasks (`rel`, `specs/open/features/<feature>/tasks.md`, and the tasks that are files of their own) of
+// The open tasks (`rel`, `specs/open/features/<feature>/tasks.md`, and the tasks that are files of their own) with the `## Occasions` of its plan, of
 // lane batch `batch`'s snapshot (its open `batch` line's `snapshot`, [`batch_line`]'s terms), where it holds `task`'s box open; none where
 // any of those fails.
 fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
@@ -34,12 +34,10 @@ fn open_in(root: &Path, batch: &str, rel: &str, task: &str) -> Option<String> {
         let (rc, text) = git(root, &["show", &format!("{snap}:{dir}{r}")]).ok()?;
         (rc == 0).then_some(text)
     };
-    // the standalone tasks' home has no list: every one of its tasks is a file
-    if !l7r_records::features::lookup::is_home_dir(Path::new(dir)) {
-        shown(OPEN)?;
-    }
     let text = l7r_records::features::task_view::open_tasks_at(&shown, root, snap, dir);
-    boxed(&text, task).then_some(text)
+    // a feature's `## Occasions` stands in its plan: the line of a task the snapshot alone holds is there with it
+    let occasions = shown(PLAN).map_or_else(String::new, |plan| super::named::occasions(&plan));
+    boxed(&text, task).then(|| format!("{text}{occasions}"))
 }
 
 impl super::Land {

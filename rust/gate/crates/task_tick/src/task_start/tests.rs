@@ -140,7 +140,6 @@ fn a_phase_task_holds_its_old_code_and_another_task_clears_it() {
     assert_eq!(raised.code, 1);
     assert!(raised.stdout.contains("is the active task"));
     // no tasks: no block, no hold
-    std::fs::remove_file(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     std::fs::remove_dir_all(root.join("specs/open/features/9001-x/tasks")).unwrap();
     assert_eq!(cli_with(&words(&["9001", "T01"]), &root, &env).code, 0);
     std::fs::write(root.join("specs/open/features/9001-x/tasks.md"), [0xff]).unwrap();

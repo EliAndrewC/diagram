@@ -60,5 +60,5 @@ fn a_block_of_no_task_gets_no_file_and_a_task_with_no_line_says_so() {
     let (_root, dir) = feature();
     assert_eq!(bundle_file(&dir, "## Notes", "task-lines.md").0, None);
     let (text, _) = bundle_file(&dir, "the section of T99", "task-lines.md");
-    assert!(text.unwrap().contains("T99: no line of tasks.md names it"));
+    assert!(text.unwrap().contains("T99: no task has this id"));
 }

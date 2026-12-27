@@ -303,7 +303,7 @@ fn an_open_repair_entry_is_named_where_the_policy_ranks_it_first() {
     let all = listed.starts_with("queue: 4 free to hand out, in order\n");
     assert!(all && listed.contains(&head("queue")), "{listed}");
     // no task to offer: the repairs alone
-    std::fs::remove_file(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    std::fs::remove_dir_all(root.join("specs/open/features/9001-x/tasks")).unwrap();
     let alone = ask("builder-next", &["9001"], &root);
     assert_eq!((alone.code, alone.stderr.as_str()), (0, ""));
     assert!(alone.stdout.starts_with(&want), "{}", alone.stdout);

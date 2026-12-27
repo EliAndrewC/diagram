@@ -139,17 +139,15 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     let none = cli_with(&words(&["99999", "T01"]), &root, WHY, &env);
     assert!(none
         .stderr
-        .starts_with("task-withdraw: no single feature 99999 with a tasks.md under "));
+        .starts_with("task-withdraw: no single feature 99999 with a task under "));
     // T01's section is filled in (the fixture's), T03 holds an open research box, T09 is ticked, T77 was never filed
-    let before = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    let held = || l7r_records::features::tasks::open_text(&root.join("specs/open/features/9001-x"));
+    let before = held().unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);
     assert_eq!(said.code, 2);
-    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in (specs/open/features/9001-x/tasks/F9001.T01.md): it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x/tasks.md\n";
+    let want = "task-withdraw: refused, nothing written (451 T359):\n  T01's plan section has been filled in (specs/open/features/9001-x/tasks/F9001.T01.md): it is no withdrawal but a landing - make land F=9001 T=T01 - or empty the section back to its template first\n  T03 holds an open box under its line (a `research: physical` task's): a ticked task with one open is never archived - close it by hand\n  T09 is already ticked\n  T77 is no open task of 9001-x\n";
     assert_eq!(said.stderr, want);
-    assert_eq!(
-        std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap(),
-        before
-    );
+    assert_eq!(held().unwrap(), before);
     // an unfilled stub with more under the task's headings is filled in; a stub alone, reviewed, carries a verdict
     plan_files(
         &root.join("specs/open/features/9001-x"),
@@ -202,7 +200,10 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
         &["commit", "-qm", "9001 T02 moved to 9002 T05; T03 filed"],
     );
     let moved = cli_with(&words(&["9001", "T02 T77"]), &root, WHY, &env);
-    assert_eq!(moved.stderr, "task-withdraw: refused, nothing written (451 T359):\n  T77 is no open task of 9001-x/tasks.md\n");
+    assert_eq!(
+        moved.stderr,
+        "task-withdraw: refused, nothing written (451 T359):\n  T77 is no open task of 9001-x\n"
+    );
     // its code carried: a commit since origin/main whose head names the feature's number and the task
     put(&root, "scripts/b.py", "y = 2\n");
     git(&root, &["add", "scripts/b.py"]);
@@ -251,7 +252,7 @@ fn a_task_a_builder_holds_a_pool_tree_for_is_refused() {
         pool(feature, tasks);
         // the command's own entry, the environment read from the process: refused for T77 alone, the pool naming nothing
         let other = cli(&words(&["9001", "T77"]), &root, WHY);
-        assert_eq!(other.stderr, "task-withdraw: refused, nothing written (451 T359):\n  T77 is no open task of 9001-x/tasks.md\n");
+        assert_eq!(other.stderr, "task-withdraw: refused, nothing written (451 T359):\n  T77 is no open task of 9001-x\n");
     }
     pool("", &["T02"]);
     let bare = cli_with(&words(&["9001", "T02"]), &root, WHY, &env);
@@ -285,7 +286,7 @@ fn a_builder_s_own_tree_withdraws_its_own_held_and_started_task() {
     let own = super::in_own_tree(&root, "9001", &words(&["T02"]), WHY).map(|_| ());
     assert!(own.is_ok(), "{own:?}");
     let missing = super::in_own_tree(&root, "9001", &words(&["T77"]), WHY).unwrap_err();
-    let named = missing.contains("  T77 is no open task of 9001-x/tasks.md\n");
+    let named = missing.contains("  T77 is no open task of 9001-x\n");
     assert!(named, "{missing}");
     // a file that cannot be read raises, its traceback the refusal's text
     let plan = std::fs::read(root.join("specs/open/features/9001-x/plan.md")).unwrap();
@@ -522,7 +523,8 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_refus
     let dir = repo("withdraw-parts");
     let root = root_of(&dir);
     let env = env_of(&[("L7R_EVENTS_DIR", &dir.join("events").to_string_lossy())]);
-    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
+    let d = root.join("specs/open/features/9001-x");
+    let tasks = l7r_records::features::tasks::open_text(&d).unwrap();
     task_files(
         &root.join("specs/open/features/9001-x"),
         &format!("{tasks}- [ ] T10 a duplicate\n- [ ] T11 worked\n"),
@@ -565,14 +567,13 @@ fn a_rolled_over_plan_s_stub_is_removed_from_its_part_and_a_filled_section_refus
     );
 }
 
-// A task that is a file of its own is withdrawn in it: the file closed, its line read as a withdrawn one, and tasks.md as it was.
+// A task that is a file of its own is withdrawn in it: the file closed, its line read as a withdrawn one, and no tasks.md made.
 #[test]
 fn a_task_s_own_file_is_withdrawn_to_closed() {
     let dir = repo("withdraw-file");
     let root = root_of(&dir);
     let events = dir.join("events");
     let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
-    let tasks = std::fs::read_to_string(root.join("specs/open/features/9001-x/tasks.md")).unwrap();
     put(
         &root,
         "specs/open/features/9001-x/tasks/F9001.T10.md",
@@ -587,7 +588,7 @@ fn a_task_s_own_file_is_withdrawn_to_closed() {
         said.stdout
     );
     let d = root.join("specs/open/features/9001-x");
-    assert_eq!(std::fs::read_to_string(d.join("tasks.md")).unwrap(), tasks);
+    assert!(!d.join("tasks.md").exists());
     assert!(!d.join("tasks/F9001.T10.md").exists());
     let done = l7r_records::features::tasks::done_text(&d).unwrap();
     let line = done.lines().find(|l| l.contains("T10")).unwrap();

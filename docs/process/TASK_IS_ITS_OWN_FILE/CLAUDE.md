@@ -36,9 +36,11 @@ A new task is a file of its own, named by its id alone, with a header that tools
   refused: give 1 or 0.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The
   filing writes none: one that would be malformed is refused.
-- `line_not_read`: no tool reads an open task's line in a `tasks.md`, nor its section in a `plan.md` or a part of it: an open task is its file. The list keeps the GM's review line and,
-  in a closed feature, the tasks ticked while a task was a line, which are still read. `make spec-lint` names an open task's line in a
+- `line_not_read`: no tool reads an open task's line in a `tasks.md`, nor its section in a `plan.md` or a part of it: an open task is its file. A
+  closed feature's list keeps the tasks ticked while a task was a line, which are still read. `make spec-lint` names an open task's line in a
   feature that a change touches: file the task by `make task-add` and take the line out. It names such a section too: move it into the task's file, under its header. A ticked task's section in
   `plan.md`, as a repair writes one, is read still. Nothing files a line: `FORM=line` is refused.
+- `no_list_in_open`: an open feature has no `tasks.md` and no `tasks-done.md`, and no command makes one. `make spec-lint` names one in a
+  feature that a change touches: file its open tasks, move a note that still serves to `plan.md`, delete it. A closed feature keeps its own.
 
 The refusals have no escape: give the filing its `F=` or `FORM=file`, its whole `TYPE=`, its `SPEEDUP=`, its `TOKENS=`, a Speed-up's `FIGURE=`, its `LANDS_CODE=` or its `DOCS_MINUTES=`, or mend the words it names.

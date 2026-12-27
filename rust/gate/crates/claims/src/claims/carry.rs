@@ -411,10 +411,10 @@ pub fn known_drifts(
         if let std::collections::hash_map::Entry::Vacant(slot) =
             boxes.entry((feat.clone(), task.clone()))
         {
-            let specs = spec_glob(root, &feat, Some("tasks.md"));
+            let specs = spec_glob(root, &feat);
             let found = match specs.first() {
-                Some(p) => {
-                    let text = tasks::open_text(p.parent().unwrap_or(p))?;
+                Some(d) => {
+                    let text = tasks::open_text(d)?;
                     re(&format!(r"(?m)^- \[ \] {task} .*$"))
                         .find(&text)
                         .ok()
@@ -439,19 +439,16 @@ pub fn known_drifts(
     Ok(out)
 }
 
-// The directories of the features numbered `feat`, sorted, directly under `specs/` or under `specs/closed/features/`; with a
-// `leaf`, that file of each that has it. The standalone tasks' home by their word, its file whether or not it is there.
-pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
+// The directories of the features numbered `feat`, sorted, directly under `specs/` or under `specs/closed/features/`. The standalone
+// tasks' home by their word.
+pub fn spec_glob(root: &Path, feat: &str) -> Vec<PathBuf> {
     if feat == STANDALONE {
-        let home = l7r_records::features::spec_dir::dir(root, feat);
-        return vec![leaf.map_or(home.clone(), |l| home.join(l))];
+        return vec![l7r_records::features::spec_dir::dir(root, feat)];
     }
     let prefix = format!("{feat}-");
     let mut out: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
         .filter(|d| l7r_records::features::py_name(d).starts_with(&prefix))
-        .map(|d| leaf.map_or_else(|| d.clone(), |l| d.join(l)))
-        .filter(|p| leaf.is_none() || p.exists())
         .collect();
     out.sort();
     out
@@ -461,7 +458,7 @@ pub fn spec_glob(root: &Path, feat: &str, leaf: Option<&str>) -> Vec<PathBuf> {
 pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     let mut files: Vec<PathBuf> = l7r_records::features::feature_dirs(&root.join("specs"))
         .into_iter()
-        .chain(spec_glob(root, STANDALONE, None))
+        .chain(spec_glob(root, STANDALONE))
         .map(|d| d.join("gm-review.jsonl"))
         .filter(|p| p.exists())
         .collect();
@@ -472,7 +469,7 @@ pub fn recorded_known(root: &Path) -> Result<HashSet<String>, Fail> {
     }
     // a drift is written with its task since S1526, beside the rulings
     let homes = l7r_records::features::feature_dirs(&root.join("specs")).into_iter();
-    for home in homes.chain(spec_glob(root, STANDALONE, None)) {
+    for home in homes.chain(spec_glob(root, STANDALONE)) {
         known_in(&rulings::text(&home), &mut out)?;
     }
     // ...and every row a landing filed onto `staging`, on its way to main
@@ -714,7 +711,7 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
     for m in found {
         let (key, feat, task) = (key_of(&m[1]), m[2].to_owned(), m[3].to_owned());
         let finding: String = l7r_text::py_text::strip(&m[1]).chars().take(400).collect();
-        for spec in spec_glob(root, &feat, None).into_iter().take(1) {
+        for spec in spec_glob(root, &feat).into_iter().take(1) {
             let row = json!({"kind": KNOWN_KIND, "claim": key, "task": task, "finding": finding, "utc": crate::record::repo::utc_now()});
             rulings::append(&spec, &row, &l7r_text::pyjson::dumps(&row, None, false))?;
             let name = spec.file_name().unwrap_or_default().to_string_lossy();

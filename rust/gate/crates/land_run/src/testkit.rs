@@ -248,7 +248,7 @@ pub const PLAN: &str = "# Plan\n\nThe fixture's plan, reviewed CLEAR.\n";
 pub const PLAN_SHA: &str = "8c79c7a920ecbecd5310903d3d791bb5aa08b592d49e976db64a1860cf4334bb";
 // Its open tasks, each a file of its own, and how the readers list them ([`listed`]).
 pub const OPEN: [&str; 2] = ["T1 one", "T2 two"];
-pub const TASKS: &str = "# Tasks\n- [ ] T1 [touches: none] one\n      research: rendering\n- [ ] T2 [touches: none] two\n      research: rendering\n";
+pub const TASKS: &str = "- [ ] T1 [touches: none] one\n      research: rendering\n- [ ] T2 [touches: none] two\n      research: rendering\n";
 
 // The open tasks of the feature whose directory is `home` in the tree `root`, as every reader lists them.
 #[must_use]

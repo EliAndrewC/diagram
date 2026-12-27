@@ -449,7 +449,7 @@ fn held_row(
     // the standalone tasks' home has no list and no plan: each of its tasks is a file, its section in it
     let home = lookup::is_home_dir(Path::new(feature));
     if !home {
-        show(root, reference, &format!("{feature}/tasks.md"))?;
+        pushed::listed(root, reference, feature).then_some(())?;
     }
     let now = pushed::Side::at(root, reference, feature);
     // `now.tasks` holds the archived tasks too: a feature whose ticked tasks all moved to tasks-done.md still owes its review

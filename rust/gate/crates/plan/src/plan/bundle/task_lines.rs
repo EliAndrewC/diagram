@@ -38,12 +38,12 @@ pub(super) fn task_lines(spec_dir: &Path, under: &[(String, String)]) -> Option<
         .iter()
         .map(|t| {
             line_of(&boxes, t).map_or_else(
-                || format!("{t}: no line of tasks.md names it\n"),
+                || format!("{t}: no task has this id\n"),
                 |l| format!("{l}\n"),
             )
         })
         .collect();
-    Some(format!("# Each reviewed task's line of tasks.md: the session's build of the GM's words, never his words verbatim (those are request.md's)\n\n{lines}"))
+    Some(format!("# Each reviewed task's title, as a line: the session's build of the GM's words, never his words verbatim (those are request.md's)\n\n{lines}"))
 }
 
 #[cfg(test)]

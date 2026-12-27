@@ -119,7 +119,7 @@ fn a_hand_in_on_the_tip_the_fast_track_read_stays_in_the_clone_s_commit() {
     for f in [
         "rust/handed.rs",
         "specs/open/features/9-a/draft.md",
-        "specs/open/features/8-b/tasks.md",
+        "specs/open/features/8-b/tasks/F8.T1.md",
     ] {
         assert!(files.lines().any(|l| l == f), "{f} missing: {files}");
     }

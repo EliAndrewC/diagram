@@ -1,4 +1,4 @@
-// The occasions a feature declares: the `## Occasions` section of each active feature's `tasks.md`, one `- <kind>: <argument>` line
+// The occasions a feature declares: the `## Occasions` section of each active feature's `plan.md`, one `- <kind>: <argument>` line
 // each, or a tweak's `Occasion:` commit line. A line on main at the base owes no unit again, since it was judged when it landed, but it
 // can still answer for the started task (`started_answers`).
 
@@ -133,8 +133,7 @@ fn active_features(
         .unwrap_or_default();
     if !pointer.is_empty() {
         let pointer = l7r_records::features::lookup::pointed(root, &pointer);
-        let tasks = root.join(&pointer).join("tasks.md");
-        if tasks.is_file() && found_box(&boxes_strict(&root.join(&pointer))) {
+        if found_box(&boxes_strict(&root.join(&pointer))) {
             found.insert(pointer);
         }
     }
@@ -206,7 +205,26 @@ fn occasion(line: &str) -> Option<(String, String)> {
     Some((c["kind"].to_owned(), c["arg"].to_owned()))
 }
 
-// The `(kind, argument)` lines of a `tasks.md`'s `## Occasions` section, or None when it has no such section.
+// A feature's `## Occasions` section, "" where it has none: its `plan.md`'s, under one heading with that of a `tasks.md`, where it stood until
+// S1536. A base from before then holds it there, so a declaration that only moved is no new one. `read` gives a file of the feature.
+// PROCESS: REVIEW_OWED_ON_OCCASION.occasion_declared
+fn declared_in(mut read: impl FnMut(&str) -> String) -> String {
+    let mut out = String::new();
+    for file in ["plan.md", "tasks.md"] {
+        let text = read(file);
+        let Some(c) = SECTION.captures(&text).ok().flatten() else {
+            continue;
+        };
+        if out.is_empty() {
+            out.push_str("## Occasions\n");
+        }
+        out.push_str(c.name("body").map_or("", |m| m.as_str()).trim_matches('\n'));
+        out.push('\n');
+    }
+    out
+}
+
+// The `(kind, argument)` lines of a text's `## Occasions` section, or None when it has no such section.
 pub fn occasions_section(text: &str) -> Option<Vec<(String, String)>> {
     let c = SECTION.captures(text).ok().flatten()?;
     let body = c.name("body").map_or("", |m| m.as_str());
@@ -518,16 +536,13 @@ fn sources(
 ) -> Vec<(String, Option<Lines>)> {
     let mut sources: Vec<(String, Option<Lines>)> = Vec::new();
     for feature in features.iter().cloned() {
-        let tasks = root.join(&feature).join("tasks.md");
-        let lines = occasions_section(&read_strict(&tasks));
+        let lines = occasions_section(&declared_in(|f| read_strict(&root.join(&feature).join(f))));
         let landed: BTreeSet<(String, String)> = if base.is_empty() {
             BTreeSet::new()
         } else {
-            occasions_section(
-                &shown
-                    .get(&format!("{feature}/tasks.md"))
-                    .unwrap_or_default(),
-            )
+            occasions_section(&declared_in(|f| {
+                shown.get(&format!("{feature}/{f}")).unwrap_or_default()
+            }))
             .unwrap_or_default()
             .into_iter()
             .collect()
@@ -650,7 +665,7 @@ fn started_answers(
                 String::new(),
             );
         }
-        let lines = joined_entries(&read_strict(&root.join(f).join("tasks.md")));
+        let lines = joined_entries(&declared_in(|at| read_strict(&root.join(f).join(at))));
         let named = lines.iter().any(|(kind, arg)| owns_task(kind, arg, &task));
         let why = if named {
             String::new()

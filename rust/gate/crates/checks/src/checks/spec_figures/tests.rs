@@ -221,7 +221,7 @@ fn it_reaches_an_old_feature_a_draft_with_no_tasks_and_passes_the_number_claim()
         236,
     );
     assert_eq!(check_measured_figures(&old).len(), 1);
-    std::fs::remove_file(old.join("tasks.md")).unwrap();
+    std::fs::remove_dir_all(old.join("tasks")).unwrap();
     assert_eq!(check_measured_figures(&old).len(), 1);
     let claimed = scratch("claimed");
     assert_eq!(check_measured_figures(&claimed), Vec::<String>::new());

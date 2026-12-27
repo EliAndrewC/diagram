@@ -8,8 +8,8 @@
 //
 // NO NEW ROW OF `specs/open/features/<f>/gm-review.jsonl` IS WRITTEN: an accepted finding and a known drift stand where a ruling does
 // (`l7r_records::features::rulings`), and each question in the one list outside git (`l7r_records::gm_questions`), an old question row
-// passed over here. The rows that stand are still listed, copied to the successor by a task's move, and marked by his review; `make tick`
-// ticks the box where no row waits.
+// passed over here. The rows that stand are still listed, copied to the successor by a task's move, and marked by his review: a feature
+// with no open task waits for him while one of them does (`l7r_records::features::state`), and no box says so.
 //
 // A refusal is `gm-review: refused - <why>`, a feature with no directory `gm-review: no specs/open/features/<f>* directory`, and any other failure (a
 // row that is no JSON object, a write that failed) a `Traceback` line; each exits 1.
@@ -27,7 +27,7 @@ use std::process::Command;
 
 use fancy_regex::Regex;
 use l7r_gate_core::spec_dir;
-use l7r_records::features::{self, lookup, rulings};
+use l7r_records::features::{self, rulings};
 use l7r_records::gm_questions::is_question_row;
 use l7r_text::names::{key_of, STANDALONE};
 use l7r_text::py_text::split;
@@ -90,14 +90,6 @@ pub fn name(d: &Path) -> String {
     }
 }
 
-// The one GM-review box a feature carries, in the one form `l7r-gate open-features --holding` honors.
-fn gm_box(d: &Path) -> R<String> {
-    Ok(format!(
-        "- [ ] GM review (make gm-reviewed F={}) [lands-open]",
-        num(d)?
-    ))
-}
-
 // The feature's rows, each line that parses; a line that does not is passed over, so that one broken line does not hide the rest.
 fn rows(d: &Path) -> R<Vec<Value>> {
     let f = d.join(ROWS);
@@ -151,47 +143,6 @@ fn any_open(rs: &[Value]) -> R<bool> {
         }
     }
     Ok(false)
-}
-
-// Adds the GM's review box to `tasks.md` when the feature has an open row and no box yet, or opens a ticked one again, whatever stands
-// after its command; true when it did either. A feature with no `tasks.md` is given one that holds the box alone, which the state rule
-// counts as no task (`gm_box_alone`). The standalone tasks' home is no feature and never closes, so it has no box: `make gm-review` lists
-// its rows. `make task-move`, which copies rows whole, asks it of each successor.
-//
-// # Errors
-//
-// The file cannot be written, its bytes or the feature's tasks are not UTF-8, a row is no JSON object, or the feature's name holds no
-// number.
-// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
-pub fn ensure_box(d: &Path) -> R<bool> {
-    if lookup::is_home_dir(d) || !any_open(&rows(d)?)? {
-        return Ok(false);
-    }
-    let tasks = d.join("tasks.md");
-    let text = if tasks.exists() {
-        read_text(&tasks)?
-    } else {
-        "# Tasks\n\n## Tasks\n".to_owned()
-    };
-    // a box in the older bare form is his box too: read as none, it would be given a second beside it
-    if features::gm_box_open(&text) {
-        return Ok(false);
-    }
-    // a new row after the GM reviewed the rest opens his box again: a question carried into a closed feature must not sit behind a
-    // ticked box
-    let ticked = re(r"(?m)^- \[[xX]\] (GM review\b)");
-    if ticked.is_match(&text).unwrap_or(false) {
-        let opened = ticked.replacen(&text, 1, "- [ ] $1").into_owned();
-        wrote(&tasks, std::fs::write(&tasks, opened))?;
-        return Ok(true);
-    }
-    let open = gm_box(d)?;
-    let body = format!(
-        "{}\n{open}\n      research: rendering\n      verify: the GM reviewed every row (make gm-review lists them)\n",
-        text.trim_end_matches('\n')
-    );
-    wrote(&tasks, std::fs::write(&tasks, body))?;
-    Ok(true)
 }
 
 // The time now in UTC, `YYYY-MM-DDTHH:MM:SSZ`.
@@ -306,6 +257,9 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
     let mut rs = rows(d)?;
     let mut msgs = Vec::new();
     let today = today();
+    // his review is all the feature waits for, so it ends here: asked while the rows still wait
+    let pending =
+        features::state_given_vocabulary(d).map_err(Raised::Trace)? == "done - GM review pending";
     if let Some((o, to)) = overturn {
         check_to(d, to)?;
         let count = i128::try_from(rs.len()).unwrap_or(i128::MAX);
@@ -345,18 +299,19 @@ fn reviewed(ctx: &Ctx, d: &Path, overturn: Option<(i128, &Path)>) -> R<Vec<Strin
             return Ok(msgs);
         }
     }
+    // an older feature's tasks.md may hold his box
     let tasks = d.join("tasks.md");
     let text = if tasks.is_file() {
         read_text(&tasks)?
     } else {
         String::new()
     };
-    // the open boxes counted whole, the tasks that are files too; the GM's box itself stays in tasks.md
+    // the open boxes counted whole, the tasks that are files too
     let whole = features::task_view::open_tasks(d);
     // a feature with no task but the GM's box is not closed by its tick, so nothing is asked of it
-    if features::only_gm_open(&whole)
-        && !features::gm_box_alone(&features::tasks::all_text(d).map_err(Raised::Trace)?)
-    {
+    let boxed = features::only_gm_open(&whole)
+        && !features::gm_box_alone(&features::tasks::all_text(d).map_err(Raised::Trace)?);
+    if pending || boxed {
         let close = closes(ctx, d)?;
         if !close.reasons.is_empty() {
             return Err(Raised::Refused(format!(

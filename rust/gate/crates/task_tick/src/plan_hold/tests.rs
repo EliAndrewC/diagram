@@ -57,8 +57,7 @@ fn a_task_s_lines_are_its_line_and_the_indented_lines_under_it() {
     for gone in ["T03", "T99"] {
         assert_eq!(task_lines(&d, gone).unwrap(), "");
     }
-    std::fs::remove_file(d.join("tasks.md")).unwrap();
-    assert_eq!(task_lines(&d, "T01").unwrap(), first);
+    assert!(!d.join("tasks.md").exists());
 }
 
 #[test]
