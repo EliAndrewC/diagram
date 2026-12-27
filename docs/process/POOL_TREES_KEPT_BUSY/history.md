@@ -210,3 +210,14 @@
 - **Rejected**: dropped: a builder just starting has no other mark. A report for the dead: a file to say what the tree shows.
 - **Taken**: `idle::stopped::empty`, what the sweep reads, ends this refusal too. S2134 mends a repair's own refusal the same way.
 - **Reopens**: a task the sweep offers refused for its hand brief, or a second builder in a tree a hand-briefed one still works in.
+
+## A repair whose builder died at once: offered and refused, or one reading of both (2026-12-27, S2134, `runner_dispatches`)
+
+- **Weighed**: a further attempt after 477 T104, T522, 501 T68, T71, S16 and S1895, not enough because 477 T104
+  and 501 T71 only tell the session, 477 T522 and S1895 cover run-list builders alone, and the other two left a plain bug: the offer was
+  tested on a stand-in, and the real brief refused each tree the runner's own brief held, taking its builder as started. The refusal lifted
+  by the offer passing `REPAIR_HAND_OK`, against the brief asking whether a builder is there.
+- **Rejected**: the escape passed: it would open the refusal of a repair the runner still owns too, and leave a hand's brief refused.
+- **Taken**: one reading, `idle::stopped::left`, says a held tree has no builder both where it is offered and where it is refused. A repair a
+  later ejection joined is offered by its open entry, since its tree's tasks are no longer the entry's.
+- **Reopens**: a stopped repair's brief refused for its own runner's hold or for its tasks, or two builders at work in one repair's tree.

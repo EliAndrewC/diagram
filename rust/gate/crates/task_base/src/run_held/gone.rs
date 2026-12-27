@@ -10,9 +10,7 @@ use l7r_queue::handout::idle::stopped;
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 pub(super) fn gone(common: &Path, (proc, now): (&Path, &str), tree: &Path) -> bool {
     let at = UNIX_EPOCH + Duration::from_secs_f64(l7r_os::iso::parse(now).unwrap_or(0.0).max(0.0));
-    stopped::empty(common, proc, at)
-        .iter()
-        .any(|s| s.tree.tree == tree)
+    stopped::left(common, proc, at, tree)
 }
 
 #[cfg(test)]

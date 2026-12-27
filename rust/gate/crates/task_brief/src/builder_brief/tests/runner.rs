@@ -123,6 +123,46 @@ fn a_hand_brief_of_a_repair_whose_tree_holds_the_runner_s_brief_is_refused_befor
     drop(dir);
 }
 
+// Catches a repair whose runner's builder died at once left held for good (r741 in b16, 2026-12-27, refused 28 times in 4 hours): its
+// wake gave the repair back, the run list's sweep offered it, and the brief was refused for a builder that was gone.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
+#[test]
+fn a_repair_whose_runner_s_builder_is_gone_is_briefed_again_in_its_tree() {
+    let (dir, root) = world("brief-runner-gone");
+    owned(&root);
+    let mut e = env(&dir);
+    e.lane_agent = true;
+    let started = run(&words(&ASK), &root, &e, "");
+    assert_eq!(started.code, 0, "{}", started.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    e.lane_agent = false;
+    // the wake: its last `owed` line no longer the runner's
+    let lane = common_of(&root).join("l7r-lane/lane.jsonl");
+    let was = std::fs::read_to_string(&lane).unwrap();
+    let woke = "{\"utc\": \"2026-12-04T13:12:11Z\", \"event\": \"owed\", \"id\": \"check-9\", \"repair\": \"r213\", \"line\": \"lane: r213 ended\"}\n";
+    std::fs::write(&lane, format!("{was}{woke}")).unwrap();
+    // its builder may still be starting
+    "2026-11-26T12:02:00Z".clone_into(&mut e.now);
+    let early = run(&words(&ASK), &root, &e, "");
+    assert_eq!(early.code, 2, "{}", early.stdout);
+    assert!(early
+        .stderr
+        .contains("is held by the lane's runner's brief in"));
+    // or at work, however long ago it was briefed
+    "2026-11-26T12:06:00Z".clone_into(&mut e.now);
+    put(&e.proc, "77/cmdline", "claude\0-p\0");
+    std::os::unix::fs::symlink(&tree, e.proc.join("77/cwd")).unwrap();
+    assert_eq!(run(&words(&ASK), &root, &e, "").code, 2);
+    // gone: briefed with no escape, in the tree it left
+    std::fs::remove_dir_all(e.proc.join("77")).unwrap();
+    let again = run(&words(&ASK), &root, &e, "");
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    let held = pool_of(&root);
+    let held: Vec<_> = held.iter().filter(|t| !t.free()).collect();
+    assert_eq!((held.len(), &held[0].tree), (1, &tree));
+    drop(dir);
+}
+
 // The lane's log under `root`'s clone with the run list's dispatch of `9001 T01` into `tree`, its builder pid 4242 under the test's
 // `/proc` stand-in - never a real process - living (`stat` state S, its marker in `environ`) or not.
 fn dispatched(root: &std::path::Path, proc: &std::path::Path, tree: &std::path::Path, live: bool) {
