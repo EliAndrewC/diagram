@@ -66,8 +66,17 @@ fn group(re: &Regex, text: &str) -> Option<String> {
     Some(found.as_str().to_owned())
 }
 
-// The arguments of each call of one of `helpers` on `line`; none for an assignment spelled as awk's (`ok = 0`).
+// Whether `line` counts a pass.
+fn counted(line: &str) -> bool {
+    line.contains("=$((") && COUNTED.is_match(line).unwrap_or(false)
+}
+
+// The arguments of each call of one of `helpers` on `line`; none for an assignment spelled as awk's (`ok = 0`). A line that holds no
+// helper's name calls none, and is not asked of the pattern.
 fn calls<'a>(line: &'a str, helpers: &BTreeSet<String>) -> Vec<&'a str> {
+    if !helpers.iter().any(|h| line.contains(h.as_str())) {
+        return Vec::new();
+    }
     COMMAND
         .captures_iter(line)
         .map_while(Result::ok)
@@ -121,7 +130,7 @@ fn helpers(lines: &[&str], functions: &[(String, usize, usize)]) -> BTreeSet<Str
         let before = found.len();
         for (name, from, to) in functions {
             let asserts = (*from..=*to).any(|n| {
-                COUNTED.is_match(lines[n]).unwrap_or(false)
+                counted(lines[n])
                     || calls(lines[n], &found)
                         .iter()
                         .any(|rest| bare(rest) || HANDED_ON.is_match(rest).unwrap_or(false))
@@ -145,7 +154,7 @@ fn case(line: &str, helpers: &BTreeSet<String>) -> Option<String> {
     if let Some(rest) = call.filter(|rest| !bare(rest)) {
         return Some(group(&QUOTED, rest).unwrap_or_else(|| rest.to_owned()));
     }
-    (call.is_some() || COUNTED.is_match(line).unwrap_or(false)).then(|| {
+    (call.is_some() || counted(line)).then(|| {
         group(&SAID_OK, line)
             .or_else(|| group(&SAID_FAIL, line))
             .unwrap_or_else(|| line.trim().to_owned())

@@ -291,8 +291,17 @@ pub(super) fn number(text: &str) -> Option<f64> {
 
 // The Rust settings of one source text at `path`.
 fn rust_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
+    if !may_hold(text) {
+        return;
+    }
     let lines: Vec<&str> = text.lines().collect();
     constants(path, &lines, text, 0, "", out);
+}
+
+// Whether `text` can hold a `const` or a `static`: one that writes neither word is not read into items, which takes a pattern a line
+// and a copy of the text, for each function's body again.
+fn may_hold(text: &str) -> bool {
+    text.contains("const") || text.contains("static")
 }
 
 // The settings among the items of `text`, which opens on line `base + 1` of the file, its items' names after `outer`. A function's
@@ -313,7 +322,7 @@ fn constants(
         let (first, last, qual) = (here + base, last + base, format!("{outer}{qual}"));
         if kind == "function" || kind == "method" {
             // a body-less declaration (`fn decl();`) has none to enter
-            if let Some(open) = body.find('{') {
+            if let Some(open) = body.find('{').filter(|open| may_hold(&body[*open..])) {
                 let inner = &body[open + 1..body.len() - 1];
                 let at = first - 1 + body[..open].matches('\n').count();
                 constants(path, lines, inner, at, &format!("{qual}."), out);
@@ -396,6 +405,19 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
     let lines: Vec<&str> = text.lines().collect();
     let mut defaults: BTreeMap<(String, String), usize> = BTreeMap::new();
     for (n, line) in lines.iter().enumerate() {
+        let mut found = Vec::new();
+        if let Ok(Some(m)) = knob.captures(line) {
+            found.push(("knob", m[1].to_owned(), m[2].to_owned()));
+        }
+        // a default opens with `${`, and most lines hold none
+        if line.contains("${") {
+            for m in DEFAULT.captures_iter(line).map_while(Result::ok) {
+                found.push(("default", m[1].to_owned(), m[2].to_owned()));
+            }
+        }
+        if found.is_empty() {
+            continue;
+        }
         let above = n
             .checked_sub(1)
             .map(|p| lines[p])
@@ -408,13 +430,6 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
             .chain([(n + 1, *line)])
             .collect();
         let marked = if cited { None } else { stray("x.sh", &span) };
-        let mut found = Vec::new();
-        if let Ok(Some(m)) = knob.captures(line) {
-            found.push(("knob", m[1].to_owned(), m[2].to_owned()));
-        }
-        for m in DEFAULT.captures_iter(line).map_while(Result::ok) {
-            found.push(("default", m[1].to_owned(), m[2].to_owned()));
-        }
         for (kind, name, value) in found {
             if kind == "default" {
                 if let Some(&at) = defaults.get(&(name.clone(), value.clone())) {

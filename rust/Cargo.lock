@@ -1676,6 +1676,7 @@ dependencies = [
  "l7r_os",
  "l7r_records",
  "l7r_text",
+ "memchr",
  "serde_json",
 ]
 

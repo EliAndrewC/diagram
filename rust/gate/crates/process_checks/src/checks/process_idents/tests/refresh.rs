@@ -375,6 +375,7 @@ fn an_ident_is_found_as_a_whole_word_alone() {
         ("docs/binary.dat", "\0-ONE_RULE\0", true),
         ("docs/before.md", "XONE_RULE _ONE_RULE 1ONE_RULE\n", false),
         ("docs/after.md", "ONE_RULES ONE_RULE_ ONE_RULE1\n", false),
+        ("docs/second.md", "a_b, _ __ TWO_RULE ONE_RULE", true),
     ];
     for (path, text, _) in files {
         put(&root, path, text);

@@ -293,15 +293,25 @@ fn naming<'n>(path: &Path, known: &BTreeSet<&'n str>) -> Naming<'n> {
     out
 }
 
-// Each of `known` that `hay` holds as a whole word: no letter, digit or `_` either side, git's `-w`. The text's words are looked up,
-// each once, since searching it for every ident in turn cost more than reading it. An ident opens with a capital (`ident_form`), so most
-// words are passed over with no look-up.
+// Each of `known` that `hay` holds as a whole word: no letter, digit or `_` either side, git's `-w`. An ident is two words or more
+// joined by `_` (`ident_form`), so only a word around a `_` is looked up.
 fn held<'n>(hay: &[u8], known: &BTreeSet<&'n str>) -> BTreeSet<&'n str> {
-    let shortest = known.iter().map(|n| n.len()).min().unwrap_or(usize::MAX);
-    hay.split(|b| !(b.is_ascii_alphanumeric() || *b == b'_'))
-        .filter(|w| w.len() >= shortest && w[0].is_ascii_uppercase())
-        .filter_map(|w| known.get(std::str::from_utf8(w).ok()?).copied())
+    around(hay, b'_', |b| b.is_ascii_alphanumeric() || b == b'_')
+        .filter_map(|w| known.get(w).copied())
         .collect()
+}
+
+// Each word of `hay` that holds a `mark`, in order: a run of the bytes, ASCII alone, that `part` takes, `mark` one of them. The
+// library's search finds the marks and passes over all other text: cutting the whole tree into words was the dearest step of the check.
+fn around(hay: &[u8], mark: u8, part: fn(u8) -> bool) -> impl Iterator<Item = &str> {
+    let mut at = 0;
+    std::iter::from_fn(move || {
+        let found = at + memchr::memchr(mark, &hay[at..])?;
+        let before = hay[at..found].iter().rev();
+        let start = found - before.take_while(|b| part(**b)).count();
+        at = found + hay[found..].iter().take_while(|b| part(**b)).count();
+        Some(std::str::from_utf8(&hay[start..at]).unwrap_or_default())
+    })
 }
 
 // Each path outside `own` that `text` names: a word holding a `/`, a trailing `/` or `.` dropped.
@@ -310,7 +320,8 @@ fn named_paths<'t>(
     paths: &'t BTreeSet<String>,
     own: &'t str,
 ) -> impl Iterator<Item = &'t str> {
-    text.split(|c: char| !(c.is_ascii_alphanumeric() || "_./-".contains(c)))
+    let part = |b: u8| b.is_ascii_alphanumeric() || b"_./-".contains(&b);
+    around(text.as_bytes(), b'/', part)
         .map(|w| w.trim_end_matches(['.', '/']))
         .filter(move |w| {
             w.contains('/')
@@ -325,7 +336,13 @@ fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
     let mut out: BTreeSet<Named> = named_paths(text, paths, own)
         .map(|w| Named::Path(w.to_owned()))
         .collect();
-    for caps in ID.captures_iter(text).map_while(Result::ok) {
+    // an id stands on one line and holds a `T` or an `S` before a digit, which most lines do not: those are not asked of the pattern
+    let may = |line: &&str| {
+        let pairs = &mut line.as_bytes().windows(2);
+        pairs.any(|w| matches!(w[0], b'S' | b'T') && w[1].is_ascii_digit())
+    };
+    let ids = text.lines().filter(may).flat_map(|l| ID.captures_iter(l));
+    for caps in ids.map_while(Result::ok) {
         let num = |i: usize| caps.get(i).and_then(|m| m.as_str().parse().ok());
         // a standalone task is of no feature, and stands before them all
         if let (Some(task), Some(all)) = (num(2), caps.get(0)) {

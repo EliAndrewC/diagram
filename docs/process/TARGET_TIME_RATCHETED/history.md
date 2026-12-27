@@ -140,6 +140,19 @@
   - `measurements/results/2026-12-26T23-55-00Z/`: `make quick` with no tool built, five runs timed beside the calculation loop at loads of 35 to 48: 3.7 to 17.7 s net
     of load, median 8.5, so the baseline is 9 s. Two more, timed by the recipe: 12 and 36 s.
 
+## 2026-12-26: the idents' check asks its patterns of less text (S2077)
+
+- **Weighed**: a further attempt after 440, S1435, not enough because other: both corrected the time that is judged and left the work as it was. How
+  `make quick` stays further under its ceiling on a loaded host. The check of the process idents was its dearest step, 29 to 33 processor seconds
+  in three runs at a load near 70, since each part cut or matched all the text it read. The next dearest, `gm-attributions`, is S2112.
+- **Taken**: `quick_on_the_run` as it stands. Each part looks for the fixed mark of what it wants, a `_`, a `/` or the word `const`, and asks its pattern
+  there alone. Old and new run in one process over the same files gave the same answers; the five parts changed took 7.5, 3.6, 6.0 and 12.0 processor
+  seconds where they took 14.8, 6.6, 10.0 and 21.8 (measured 2026-12-26, four runs, the thread's own time, load near 48 in the last three).
+  Timed whole, old and new by turns, no difference showed: the old code alone took 8 to 25 processor seconds as the load moved.
+- **Rejected**: the task files read side by side. In four paired runs it was sooner in two and later in two, so it was taken out.
+- **Rejected**: what the check read kept between runs. It would need every file it depends on named, for a check that reads the whole tree.
+- **Reopens**: the least of five runs of the check over the whole tree at 8 processor seconds or more, where the least of seven was 8.2 before.
+
 ## 2026-12-27: the 400 s of `make done` put to the GM, unmoved (S2078)
 
 - **Weighed**: a further attempt after 174, 192, S1435, not enough because each number was of the gate as it then was, and nothing asks for a new

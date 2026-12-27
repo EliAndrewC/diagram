@@ -132,6 +132,15 @@ fn a_const_inside_a_function_body_is_a_setting() {
     refused(&root, "rust/gate/a.rs:3: the setting g.IN (5)");
     refused(&root, "rust/gate/a.rs:9: the setting S.m.TAIL (64)");
     refused(&root, "rust/gate/a.rs:11: the setting S.m.inner.DEEP (2)");
+    // a file whose one word is `static`, and one with neither beside it, whose functions are not entered
+    put(
+        &root,
+        "rust/gate/b.rs",
+        "fn h() {\n    static S: u8 = 4;\n}\n",
+    );
+    put(&root, "rust/gate/c.rs", "fn h() {\n    let x = 4;\n}\n");
+    refused(&root, "rust/gate/b.rs:2: the setting h.S (4)");
+    std::fs::remove_file(root.join("rust/gate/b.rs")).unwrap();
     let g = mark("//", "SOME_RULE");
     put(
         &root,

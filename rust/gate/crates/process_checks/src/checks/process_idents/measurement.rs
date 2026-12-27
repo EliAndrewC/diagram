@@ -90,7 +90,7 @@ fn comment(root: &Path, at: &str) -> Option<String> {
     let lines: Vec<&str> = text.lines().collect();
     let found = lines
         .iter()
-        .position(|l| decl.is_match(l).unwrap_or(false))?;
+        .position(|l| l.contains(item) && decl.is_match(l).unwrap_or(false))?;
     let above = lines[..found]
         .iter()
         .rev()

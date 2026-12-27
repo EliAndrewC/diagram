@@ -73,7 +73,7 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
             .and_then(|(_, r)| r.split('(').next())
             .unwrap_or_default()
             .trim();
-        let indent = &sig[..sig.len() - sig.trim_start().len()];
+        let close = format!("{}}}", &sig[..sig.len() - sig.trim_start().len()]);
         // its body to its closing brace at its own indent, none where it closes on its signature's line, and never past the
         // next test: read on past a one-line test, the body would take the next test's doc as its own
         let end = if sig.trim_end().ends_with('}') {
@@ -82,7 +82,7 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
             lines
                 .iter()
                 .skip(head + 1)
-                .position(|l| *l == format!("{indent}}}") || l.trim() == "#[test]")
+                .position(|l| *l == close || l.trim() == "#[test]")
                 .map_or(lines.len(), |n| head + 1 + n)
         };
         said.extend(

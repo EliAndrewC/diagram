@@ -34,6 +34,9 @@ l7r_records = { path = "../../../guard/shared/records" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 # the record checks' rounds and the arbiter's triggers, out of `l7r_records` (499 T97)
 l7r_check_rounds = { path = "../../../guard/shared/check_rounds" }
+# PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+# the `_` of an ident found in the whole tree's text, the marks looked for before any word is (S2077)
+memchr = { workspace = true }
 serde_json = { workspace = true }
 
 [dev-dependencies]
