@@ -418,10 +418,6 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
-      "name": "docs/settings/switches.json"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1329"
     },
     {
@@ -3875,10 +3871,6 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1040-develop-refreshes/results.md",
       "name": "497 T91"
-    },
-    {
-      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1276-arrival-order-after/passers.py",
-      "name": "docs/settings/switches.json"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1276-arrival-order-after/passers.py",

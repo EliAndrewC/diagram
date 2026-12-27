@@ -51,7 +51,6 @@
     }
   ],
   "named_by": [
-    ".settings/switches.json",
     ".settings/switches.toml",
     ".tooling/logs/review-ledger/2026-12-34.md",
     "docs/generated/make-targets.html",
@@ -90,10 +89,6 @@
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
       "name": "docs/process/audits/review-tier.md"
-    },
-    {
-      "file": "docs/process/BUILDER_PRE_REVIEW/history.md",
-      "name": "docs/settings/switches.json"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/history.md",

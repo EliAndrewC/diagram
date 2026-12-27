@@ -7,8 +7,6 @@ their own make target, named in each entry.
 Three hold what was set, each TOML and only what differs from the default, with who set it, when and why: `switches.toml`, `step-back.toml`,
 `builder-policy.toml`. One with nothing set stays, holding its comment: move or delete it and a tool finds no file, which it says,
 never taking the setting as unset.
-`switches.json`, `step-back.json` and `builder-policy.txt` beside them are copies for tools built before 503 T70: nothing newer reads or writes
-them, and S2175 deletes them.
 
 - `switches.toml` - the iteration switches (`claims`, `port`, `research`: `make switches`) and the tiers' knobs (`make tiers`).
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->

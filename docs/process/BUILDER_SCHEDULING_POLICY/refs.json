@@ -384,10 +384,6 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
-      "name": "docs/settings/builder-policy.txt"
-    },
-    {
-      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "rust/guard/shared/queue/src/sched_escape.rs"
     },
     {
