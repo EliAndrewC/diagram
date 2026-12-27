@@ -293,3 +293,4 @@
 {"target":"gm-seen","reason":"closes the questions the GM said they have seen (S1530), an act and no figure of work"}
 {"target":"hand-fix","reason":"keeps the checked answers of a fix made by hand (529 T03), an act and no figure of work"}
 {"target":"rule-history","reason":"prints what was tried before at a process rule (529 T01), a list, no figure of the project's work"}
+{"target":"procedure-sort","reason":"sorts a format verdict's findings into new ground and old for the close-out (S1455), no figure"}

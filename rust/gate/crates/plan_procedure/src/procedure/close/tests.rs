@@ -12,6 +12,7 @@ use l7r_gate_plan::plan::tick_gate;
 
 mod held;
 mod runs;
+mod sort;
 mod waivers;
 
 // [`super::refusals`], the sessions' transcripts those the test wrote, never the machine's own.

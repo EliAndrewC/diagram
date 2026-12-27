@@ -38,7 +38,7 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 | crate | open it for |
 |---|---|
 | [`plan`](crates/plan/CLAUDE.md) | a plan's sections, what review it owes, a verdict, the plan lint |
-| [`plan_procedure`](crates/plan_procedure/CLAUDE.md) | `make procedure-close`, `procedure-take`, `procedure-apply`; the `l7r-gate plan` command line, above `plan`'s |
+| [`plan_procedure`](crates/plan_procedure/CLAUDE.md) | `make procedure-close`, `procedure-take`, `procedure-sort`, `procedure-apply`; the `l7r-gate plan` command line, above `plan`'s |
 | [`reviews`](crates/reviews/CLAUDE.md) | the tier review, the GM-review queue, why a feature may not close; what the two crates below read |
 | [`review_owed`](crates/review_owed/CLAUDE.md) | which reviews are owed, their verdicts, what a reviewer is given, the hourly checkpoint |
 | [`review_ledger`](crates/review_ledger/CLAUDE.md) | the review ledger, a pass's row, the census and the reviewers' calibration |

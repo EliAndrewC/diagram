@@ -1,4 +1,4 @@
-// The command line, and what the three verbs' test modules share: a scratch repository and a feature in it.
+// The command line, and what the four verbs' test modules share: a scratch repository and a feature in it.
 
 use l7r_gate_core::ci::fixtures::task_files;
 use std::os::unix::process::ExitStatusExt as _;
@@ -78,10 +78,10 @@ pub(super) fn run(root: &Path, words: &[&str]) -> crate::Reply {
     cli(&words, root)
 }
 
-// A verb of the plan gate's own, a word no crate answers and no word at all are the plan gate's to answer; its usage names the three
+// A verb of the plan gate's own, a word no crate answers and no word at all are the plan gate's to answer; its usage names the four
 // verbs this crate takes, so a caller who misspells one is told it.
 #[test]
-fn every_other_verb_is_the_plan_gate_s_and_its_usage_names_these_three() {
+fn every_other_verb_is_the_plan_gate_s_and_its_usage_names_these_four() {
     let root = repo();
     feature_at(&root, Some(PLAN_TASKS), "375-x");
     let section = run(&root, &["section", "375", "T06"]);
@@ -94,7 +94,12 @@ fn every_other_verb_is_the_plan_gate_s_and_its_usage_names_these_three() {
     for words in [&["procedure-clos"][..], &[]] {
         let said = run(&root, words);
         assert_eq!(said.code, 2);
-        for verb in ["procedure-close", "procedure-take", "procedure-apply"] {
+        for verb in [
+            "procedure-close",
+            "procedure-take",
+            "procedure-sort",
+            "procedure-apply",
+        ] {
             assert!(said.stderr.contains(verb), "{verb}: {}", said.stderr);
         }
     }

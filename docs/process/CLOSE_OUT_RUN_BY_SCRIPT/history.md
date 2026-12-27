@@ -166,3 +166,13 @@
 - **Taken**: `order_is_code` as it stands. Every stop on a ruling prints all the args the next run needs, and claims still left are asked
   under a new subject.
 - **Reopens**: a run given the args its stop printed that is refused, or stops, for want of another.
+
+## The last run's findings sorted by a command (2026-12-26, S1455)
+
+- **Weighed**: a further attempt after 490 T68, S1365 and S1420, not enough because each mended one of two readings of a finding: the
+  runner's, of the last earlier run alone, and that of `make procedure-close`, of them all. Mend the runner's instructions, narrow the record's reading, or give both one command.
+- **Rejected**: the instructions alone: an agent comparing text by eye can still differ from the record.
+- **Rejected**: the narrower reading: words an earlier run judged would pass as text a fix wrote once they had been gone for one run.
+- **Taken**: `order_is_code`, its sort step now `make procedure-sort`, on the record's own reading. 1 of 3 findings of 526 T07's
+  close-out had been classed two ways, and its record refused (524 T58).
+- **Reopens**: a finding the sort gives as new ground that `make procedure-close` refuses as old.

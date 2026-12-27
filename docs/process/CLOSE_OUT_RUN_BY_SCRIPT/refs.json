@@ -110,6 +110,10 @@
       "citation": "// PROCESS: `CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop`"
     },
     {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/sort.rs",
+      "citation": "// PROCESS: `CLOSE_OUT_RUN_BY_SCRIPT.order_is_code`"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/of_ident.rs",
       "citation": "// PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
     },
@@ -364,8 +368,10 @@
     "rust/gate/crates/plan_procedure/src/procedure/close/held.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/scope/superseded.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/scope/superseded/tests.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/sort.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/tests.rs",
     "rust/gate/crates/plan_procedure/src/procedure/close/tests/held.rs",
+    "rust/gate/crates/plan_procedure/src/procedure/close/tests/sort.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/of_ident.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/replaced.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/of_ident.rs",
@@ -419,7 +425,15 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "S1365"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "S1370"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "S1420"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
@@ -428,6 +442,10 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "S1425"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "S1455"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
@@ -587,11 +605,19 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "524 T58"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "524 T77"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
       "name": "524 T90"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
+      "name": "526 T07"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/history.md",
@@ -711,6 +737,10 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "S1455"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "519 T54"
     },
     {
@@ -736,6 +766,10 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
       "name": "524 T90"
+    },
+    {
+      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/ident.json",
+      "name": "526 T07"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/COMPILER_RUNS_SUPERVISED.md",
@@ -3368,8 +3402,16 @@
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.own_reds_stop"
     },
     {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/sort.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.order_is_code"
+    },
+    {
       "file": "rust/gate/crates/plan_procedure/src/procedure/close/tests/held.rs",
       "rule": "CLOSE_OUT_RUN_BY_SCRIPT.scope_asked_at_hand_in"
+    },
+    {
+      "file": "rust/gate/crates/plan_procedure/src/procedure/close/tests/sort.rs",
+      "rule": "CLOSE_OUT_RUN_BY_SCRIPT.order_is_code"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/of_ident.rs",

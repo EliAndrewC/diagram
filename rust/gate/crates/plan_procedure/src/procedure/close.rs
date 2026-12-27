@@ -250,6 +250,8 @@ fn last_run(common: &Path, ident: &str, named: Option<&str>, earlier: &[&str]) -
 // bundle written without them. The bundle alone is not enough: a later run's bundle holds a changed file only as a diff, so text
 // that an earlier run did judge would be missed there and pass as new ground.
 struct Seen {
+    // The run's directory name, its UTC time.
+    run: String,
     bundle: String,
     kept: Value,
 }
@@ -270,6 +272,7 @@ fn bundles(common: &Path, ident: &str, runs: &[&str]) -> Vec<Seen> {
             let path = common.join(RUNS).join(r).join(format!("{ident}.md"));
             let kept = std::fs::read_to_string(path.with_extension("files.json"));
             Some(Seen {
+                run: (*r).to_owned(),
                 bundle: std::fs::read_to_string(path).ok()?,
                 kept: serde_json::from_str(&kept.unwrap_or_default()).unwrap_or_default(),
             })
@@ -358,27 +361,30 @@ pub(super) fn findings(text: &str) -> Vec<(Option<&str>, Option<&str>)> {
 // only where each of them is: read as one string, the pair would stand in no bundle and always pass. Words that stand whole in the
 // run they were `judged` on are one passage whatever quotations it holds: split at those, a line a fix wrote would be refused for a
 // phrase it quotes (S1420, 524 T46's closing run).
-fn new_ground(
-    seen: &[Seen],
+fn new_ground(seen: &[Seen], judged: &[Seen], finding: &(Option<&str>, Option<&str>)) -> bool {
+    matches!(finding, (Some(_), Some(_))) && first_seen(seen, judged, finding).is_none()
+}
+
+// The earliest of the runs `seen` whose text of the finding's file holds a passage of its words; None where none does, or where the
+// finding has no file or no words.
+fn first_seen<'a>(
+    seen: &'a [Seen],
     judged: &[Seen],
     (file, words): &(Option<&str>, Option<&str>),
-) -> bool {
-    let (Some(file), Some(words)) = (file, words) else {
-        return false;
-    };
+) -> Option<&'a str> {
+    let (file, words) = ((*file)?, (*words)?);
     let one = |t: &str| t.split_whitespace().collect::<Vec<_>>().join(" ");
-    let holds = |runs: &[Seen], passage: &String| {
-        runs.iter()
-            .any(|run| one(&run.text(file)).contains(passage))
-    };
     let whole = one(words);
-    if holds(judged, &whole) {
-        return !holds(seen, &whole);
-    }
-    !JOINED
-        .split(words)
-        .map_while(Result::ok)
-        .any(|p| holds(seen, &one(p)))
+    let passages: Vec<String> = if judged.iter().any(|r| one(&r.text(file)).contains(&whole)) {
+        vec![whole]
+    } else {
+        JOINED.split(words).map_while(Result::ok).map(one).collect()
+    };
+    let holds = |run: &&Seen| {
+        let text = one(&run.text(file));
+        passages.iter().any(|p| text.contains(p))
+    };
+    seen.iter().find(holds).map(|run| run.run.as_str())
 }
 
 // What joins two passages quoted on one `WORDS:` line: the first's closing quote, a comma or semicolon or `and`, the second's
@@ -759,6 +765,7 @@ pub(super) fn run(root: &Path, words: &[String], utc: &str) -> (i32, String) {
 
 mod held;
 pub(super) mod scope;
+pub(super) mod sort;
 
 #[cfg(test)]
 mod tests;

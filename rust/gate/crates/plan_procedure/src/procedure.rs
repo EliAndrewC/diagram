@@ -1,4 +1,4 @@
-// `l7r-gate plan <verb> ...` as the binary answers it: the procedures' three verbs here, every other verb the plan gate's own command
+// `l7r-gate plan <verb> ...` as the binary answers it: the procedures' four verbs here, every other verb the plan gate's own command
 // line ([`l7r_gate_plan::plan::cli`]). What judges a task whose procedure replaces the plan review - the hold until its close-out
 // row stands - is the plan gate's (`plan/src/plan/procedure.rs`); these verbs check the evidence and write that row. They stand above
 // `plan` because they are edited more often than the rest of it and many crates are built on it, while nothing in it calls them.
@@ -22,6 +22,8 @@ pub fn cli(words: &[String], root: &Path) -> crate::Reply {
         }
         // The close-out's tree takes its task: staging's tip taken in where the tree lacks the task's hand-in.
         Some("procedure-take") => take::run(root, &words[1..]),
+        // A last format run's findings sorted as the close-out's record classes them.
+        Some("procedure-sort") => close::sort::run(root, &words[1..]),
         // The verdict-apply kind's opening check: the format verdict it applies and the ident's files.
         Some("procedure-apply") => apply::run(root, &words[1..]),
         _ => return plan::cli(words, root),

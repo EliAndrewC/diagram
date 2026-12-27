@@ -486,10 +486,11 @@ const arbiter = async (subject, why, phaseName) => {
   return { accept: r.count === 1, trigger: ask.line, file, verdict: r.verdict }
 }
 
-// The findings of run `step`'s verdict `file` sorted by the diff in its bundle `b` (third_run_classed): the new ground written as a
-// verdict of its own, which the closing run follows (495 T22), so one is written with no finding too; the old ones returned.
+// The findings of run `step`'s verdict `file` sorted (third_run_classed) by make procedure-sort, which reads every earlier run as make
+// procedure-close does, so the two never class a finding differently (S1455): the new ground written as a verdict of its own, which the
+// closing run follows (495 T22), so one is written with no finding too; the old ones returned.
 const newOf = step => `${OUT}/${F}-${T}-${step}-new.md`
-const sortOf = (step, file, b) => [`${step} sort`, `Sort the findings of ${file} as your file says, by the diff in its bundle ${fileAt(b.path, `${ID}.md`)}. Write the NEW GROUND findings as a verdict to ${newOf(step)}, also where there are none: its BUNDLE line, its count line \`process-format: ${ID} - <n> finding(s)\`, then those blocks verbatim. Return the new-ground count in count, that file in path, and the OLD findings in text, each as \`<rule> at <file>: "<words>" (first seen in run <n>)\`.`]
+const sortOf = (step, file) => [`${step} sort`, `Run: cd ${TREE} && make procedure-sort IDENT=${ID} VERDICT=${file} NEW=${newOf(step)}\nIts line opening \`procedure-sort: \` in line (what a build printed before it is left out), the new-ground count that line gives in count, ${newOf(step)} in path, and in text every line it printed after that one, verbatim, empty where there is none.`]
 
 // 1. process-format under its stopping rule: runs 1 and 2 each followed by a fix round, the third run's findings classed.
 // Runs 2 and 3 are bundled with PREVIOUS= the last run's verdict (485 T131): the diff since and its BROKEN items alone judged.
@@ -960,8 +961,8 @@ for (; runNo <= 3; runNo++) {
   }
   const written = early ? [] : [[`${step} verdict`, writing(file, v.text), 1]]
   // the third run: new ground fixed with no further run (new_ground_fixed), old text to the arbiter (old_text_to_arbiter), sorted by
-  // its own bundle's diff, the text since run 2 (490 T68)
-  const sorts = runNo === 3 && v.count !== 0 ? [[...sortOf(step, file, b), 1, file]] : []
+  // make procedure-sort
+  const sorts = runNo === 3 && v.count !== 0 ? [[...sortOf(step, file), 1, file]] : []
   let sort = null
   if (written.length + sorts.length) {
     const w = await stepsOf([...written, ...sorts], 'Format')
@@ -1044,7 +1045,7 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
     if (fv.stop) return stopped(4, fv.stop, format)
     const v = fv.reply
     const file = `${OUT}/${F}-${T}-format-close.md`
-    const w = await stepsOf([['format-close verdict', writing(file, v.text), 4, format], ...(v.count !== 0 ? [[...sortOf('format-close', file, b), 4, file]] : [])], 'Format')
+    const w = await stepsOf([['format-close verdict', writing(file, v.text), 4, format], ...(v.count !== 0 ? [[...sortOf('format-close', file), 4, file]] : [])], 'Format')
     if (w.stop) return w.stop
     format = file
     formatRuling = ''

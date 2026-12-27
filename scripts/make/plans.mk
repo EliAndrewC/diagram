@@ -78,6 +78,10 @@ procedure-close: ## [project] record a procedure task's close-out as the plan re
 	@if [ -z "$(F)" ] || [ -z "$(T)" ] || [ -z "$(FORMAT)" ] || [ -z "$(TRIAGE)" ]; then printf 'make procedure-close: F=, T=, FORMAT= and TRIAGE= are required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-close "$(F)" "$(T)" "$(abspath $(FORMAT))" "$(abspath $(TRIAGE))" $(if $(RULED),"$(RULED)")
 
+procedure-sort: ## [project] a last format run's findings sorted as make procedure-close classes them (S1455): those on new ground written to NEW as a verdict of their own, those on text an earlier run saw printed for the round arbiter, each with the first run that saw it - the close-out workflow's sort step   IDENT=<the ident> VERDICT=<verdict file> NEW=<file to write>
+	@if [ -z "$(IDENT)" ] || [ -z "$(VERDICT)" ] || [ -z "$(NEW)" ]; then printf 'make procedure-sort: IDENT=, VERDICT= and NEW= are required\n' >&2; exit 2; fi
+	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan procedure-sort "$(IDENT)" "$(abspath $(VERDICT))" "$(abspath $(NEW))"
+
 procedure-take: ## [project] the close-out's tree takes the task it closes (485 T76): a pool tree it runs in held first, as make procedure-hold does (500 T06); where the tree (the coordinator's) lacks a commit carrying the task that staging holds, staging's tip taken in by scripts/take-tip.sh, its uncommitted edits kept or the take refused, nothing moved; a commit carrying the task that staging lacks named, not taken - the close-out cycle's first step   F=485 T=T57
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make procedure-take: F= and T= are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" builder-tree close-out "$(F)" "$(T)"

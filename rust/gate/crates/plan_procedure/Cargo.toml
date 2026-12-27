@@ -1,4 +1,4 @@
-# A procedure task's close-out verbs: `l7r-gate plan procedure-close|procedure-take|procedure-apply`.
+# A procedure task's close-out verbs: `l7r-gate plan procedure-close|procedure-take|procedure-sort|procedure-apply`.
 [package]
 name = "l7r_gate_plan_procedure"
 version = "0.1.0"

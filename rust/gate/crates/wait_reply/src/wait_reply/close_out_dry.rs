@@ -871,17 +871,15 @@ fn a_fact_reading_that_does_not_account_for_each_finding_sends_them_all_to_the_b
     assert!(result.contains("rerun: 'facts1 verdict'"), "{result}");
 }
 
-// The third run's findings are sorted by its own bundle's diff, the text since run 2. A diff from the tree the close-out began on would
-// take round 1's text, which run 2 judged, as new ground; and a held tree commits nothing to diff from.
+// The third run's findings are sorted by `make procedure-sort`, which reads them as the record does; a runner comparing them with one
+// earlier run by eye took text that came back as new ground, and the record then refused it.
 #[test]
-fn the_third_run_is_sorted_by_the_diff_since_the_second() {
-    let scene = json!({
-        "format": [1, 1, 1],
-        "runner": {"format3 bundle": [{"path": "/c/l7r-process-format/3"}]},
-    });
+fn the_third_run_is_sorted_by_the_command_the_record_shares() {
+    let scene = json!({"format": [1, 1, 1]});
     let (_, calls) = scene_run(&json!({}), "", &scene);
     let sort = prompt_of(&calls, "runner format3 sort");
-    let ok = sort.contains("/c/l7r-process-format/3/X.md") && !sort.contains("BASE");
+    let ok =
+        sort.contains("make procedure-sort IDENT=X VERDICT=") && sort.contains("-format3-new.md");
     assert!(ok, "{sort}");
 }
 
