@@ -220,6 +220,10 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "rust/gate/crates/checks/tool-registry.json"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
       "name": "tests/hooks/hookrun.sh"
     },
     {
@@ -229,6 +233,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
       "name": "S2160"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
+      "name": "S2186"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/results/2026-12-23T18-22-17Z/commands.txt",
