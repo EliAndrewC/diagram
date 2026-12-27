@@ -178,7 +178,7 @@ done:
 quick:
 	@\$(MAKE) --no-print-directory p1; \$(MAKE) --no-print-directory p2
 p1:
-	@sleep 3
+	@sleep $RUN_S
 p2:
 	@sleep $RUN_S
 MK
@@ -222,11 +222,13 @@ echo "6d. ONCE PER ROOT RUN: a phase child appearing does not refuse again (the 
 # Asserts LIVE_RUN_NOT_ABANDONED.once_per_root.
 rm -f "$LVG/live-run.told"
 ( setsid nohup bash -c "cd $LV && exec make quick" </dev/null > "$T/phases.log" 2>&1 & )
-settle '[ -n "$("$HOOK" live "$LV")" ]'
+# GUARD_EDIT_OK: S1456 - THE SUITE ENDS p1, NEVER THE CLOCK. p1 was `sleep 3` and any live make ended the wait, so on a loaded machine
+# p2 could be live before FIRST was read and the set never changed again (30 s, 2 cases red, 2026-12-25). Each phase is waited for by name.
+settle 'o=$("$HOOK" live "$LV") && seen o -qw p1'
 check "the two-phase run shows ONE root (the child speaks through it)" 1 "$("$HOOK" judge "$LV" | wc -l)"
 FIRST=$("$HOOK" live "$LV" | tr '\n' ' ')
 lstop; check "refused once, with p1 live" 2 "$?"
-settle '[ "$("$HOOK" live "$LV" | tr "\n" " ")" != "$FIRST" ] && [ -n "$("$HOOK" live "$LV")" ]'
+endone "$("$HOOK" live "$LV" | grep -w p1 | cut -d' ' -f1)"; settle 'o=$("$HOOK" live "$LV") && seen o -qw p2'
 SECOND=$("$HOOK" live "$LV" | tr '\n' ' ')
 check "the live set has CHANGED (p2 is the child now)" no "$([ "$FIRST" = "$SECOND" ] && echo yes || echo no)"
 check "...and the same root does NOT refuse again" 0 "$(lstop; echo $?)"

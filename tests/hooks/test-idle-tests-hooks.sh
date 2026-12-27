@@ -285,7 +285,9 @@ rm -f "$TMP/ticking"; wait $TK 2>/dev/null; rm -f "$GA/idle-tests.json"
 
 # --- 9. a prompt during a run aborts it (D9): a slow runner, a prompt mid-run, an aborted record, no end line
 # Asserts IDLE_SESSION_RUNS_TESTS.prompt_ends_it.
-SLOW="$TMP/slow.sh"; printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; sleep 3; echo "end $(date +%%s.%%N) $PWD" >> %s\n' "$RUNLOG" "$RUNLOG" > "$SLOW"; chmod +x "$SLOW"
+# GUARD_EDIT_OK: S1456 - THE RUN ENDS ON THE SUITE'S WORD, NEVER THE CLOCK. It was `sleep 3`, so a prompt more than 3 s after the start, on
+# a loaded machine, met a run already over. It now waits for slow-ends, made once the abort is checked (60 s of sleeps, its own bound).
+SLOW="$TMP/slow.sh"; printf '#!/bin/sh\necho "start $(date +%%s.%%N) $PWD" >> %s; for _ in $(seq 600); do [ -e %s ] && break; sleep 0.1; done; echo "end $(date +%%s.%%N) $PWD" >> %s\n' "$RUNLOG" "$TMP/slow-ends" "$RUNLOG" > "$SLOW"; chmod +x "$SLOW"
 export IDLE_WAIT_S=0.2 IDLE_RUN="$SLOW"; : > "$RUNLOG"; rm -f "$LA"/*.json
 touch "$TMP/ticking"; ticker & TK=$!
 # THE RUN'S START IS WAITED FOR AND CHECKED (451 T104): the wait was 8 s and unchecked, so a run that had not started by then - a
@@ -301,7 +303,7 @@ hook prompt "$CA"; sleep 0.5
 wait_for "$LA/*.json" 8
 check "the run was aborted on the prompt" '! grep -q "^end" "$RUNLOG" && [ ! -f "$GA/idle-tests.running" ]'
 check "an aborted record exists and surfaces" 'grep -q "aborted" "$LA"/*.json && seen OUT -q "aborted on your prompt"' || { timer_state "$CA"; echo "  the prompt said: $OUT"; echo "  the records: $(ls "$LA" 2>/dev/null | tr '\n' ' ')"; }
-sleep 3; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
+touch "$TMP/slow-ends"; sleep 1; check "no end line ever" '! grep -q "^end" "$RUNLOG"'
 rm -f "$TMP/ticking"; wait $TK 2>/dev/null; export IDLE_RUN="$RUNNER"
 
 # --- 10. seams are refused outside a fixture: the real tree ignores them and says so
