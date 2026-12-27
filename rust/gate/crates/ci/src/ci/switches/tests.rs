@@ -42,7 +42,7 @@ fn an_axis_is_thrown_alone_the_others_kept_and_a_release_returns_the_default() {
     );
     sets(&dir, "claims", "report");
     assert_eq!(read(&dir).port.state, "integrated");
-    let text = std::fs::read_to_string(dir.join(super::SWITCHES.toml)).unwrap();
+    let text = std::fs::read_to_string(dir.join(super::SWITCHES)).unwrap();
     // `report` is the default, so its entry left the file
     assert!(text.starts_with("[port]\nstate = \"integrated\"\n") && !text.contains("claims"));
 }
@@ -64,7 +64,7 @@ fn an_empty_reason_and_an_unknown_state_or_axis_are_refused() {
 fn a_malformed_file_closes_and_a_throw_repairs_it() {
     let dir = held_repo("bad");
     for body in ["not json", "[]"] {
-        put(&dir, ".settings/switches.json", body);
+        l7r_os::testkit::knobs::write(&dir, body);
         let sw = read(&dir);
         assert!(!sw.error.is_empty() && sw.claims.state == "clean" && sw.port.state == "rust-only",);
         assert!(describe(&sw).contains("MALFORMED"));
@@ -78,25 +78,13 @@ fn a_malformed_file_closes_and_a_throw_repairs_it() {
 fn an_unknown_key_is_ignored_and_a_bad_claims_or_port_entry_closes_alone() {
     // Asserts RESEARCH_CLAIMS_CHECKED.switch_decides.
     let dir = held_repo("unknown");
-    put(
-        &dir,
-        ".settings/switches.json",
-        "{\"scope\": {\"state\": \"locked\"}}",
-    );
+    l7r_os::testkit::knobs::write(&dir, "{\"scope\": {\"state\": \"locked\"}}");
     assert!(read(&dir).error.is_empty());
-    put(&dir, ".settings/switches.json", "{\"claims\": 3}");
+    l7r_os::testkit::knobs::write(&dir, "{\"claims\": 3}");
     let sw = read(&dir);
     assert!(sw.claims.state == "clean" && sw.claims.why.contains("the claims entry is MALFORMED"));
-    commit(
-        &dir,
-        ".settings/switches.json",
-        "{\"port\": {\"state\": \"integrated\"}}",
-    );
-    put(
-        &dir,
-        ".settings/switches.json",
-        "{\"port\": {\"state\": \"nonsense\"}}",
-    );
+    commit(&dir, super::SWITCHES, "[port]\nstate = \"integrated\"\n");
+    l7r_os::testkit::knobs::write(&dir, "{\"port\": {\"state\": \"nonsense\"}}");
     let closed = read(&dir);
     assert_eq!(closed.port.state, "integrated");
     assert!(closed
@@ -220,11 +208,7 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
     assert!(describe(&sw).contains("research deferred"));
     assert_eq!(ask(&dir, &["state", "research"]).stdout, "deferred\n");
     assert!(write(&dir, "research", "later", "w", "u").is_err());
-    put(
-        &dir,
-        super::SWITCHES.toml,
-        "[research]\nstate = \"later\"\n",
-    );
+    put(&dir, super::SWITCHES, "[research]\nstate = \"later\"\n");
     let bad = read(&dir);
     assert!(bad.research.state == "open" && bad.research.why.contains("MALFORMED"));
 }
@@ -235,14 +219,13 @@ fn the_research_axis_is_thrown_shown_and_kept_by_another_throw() {
 fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     let dir = held_repo("tiers-kept");
     let knob = "{\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}";
-    put(
+    l7r_os::testkit::knobs::write(
         &dir,
-        ".settings/switches.json",
         &format!("{{\"review-tier\": {knob}, \"scope\": {{\"state\": \"locked\"}}}}"),
     );
     sets(&dir, "research", "deferred");
-    let text = std::fs::read_to_string(dir.join(".settings/switches.json")).unwrap();
-    let now: serde_json::Value = serde_json::from_str(&text).unwrap();
+    let text = std::fs::read_to_string(dir.join(super::SWITCHES)).unwrap();
+    let now = super::entries(&text).unwrap();
     assert_eq!(
         now["review-tier"],
         serde_json::from_str::<serde_json::Value>(knob).unwrap()
@@ -258,11 +241,11 @@ fn a_throw_keeps_the_tiers_knobs_and_the_show_lists_them() {
     assert!(ask(&bare, &["show"])
         .stdout
         .contains("  review-tier        develop-to-main        (default)\n"));
-    put(&dir, ".settings/switches.json", "{");
+    l7r_os::testkit::knobs::write(&dir, "{");
     sets(&dir, "claims", "clean");
-    assert!(std::fs::read_to_string(dir.join(".settings/switches.json"))
+    assert!(std::fs::read_to_string(dir.join(super::SWITCHES))
         .unwrap()
-        .starts_with("{\n  \"claims\""));
+        .starts_with("[claims]\n"));
 }
 
 // A worktree at `tree` of the repository whose common directory is `common`, from the files alone, as git writes it.
@@ -319,7 +302,7 @@ fn the_show_reads_the_tiers_from_the_resolver_s_switch_home() {
     let (_checkout, coordinator, b1) = develop_layout(&dir);
     let knob =
         "{\"review-tier\": {\"state\":\"builder\",\"why\":\"w\",\"who\":\"E\",\"utc\":\"t\"}}";
-    put(&coordinator, ".settings/switches.json", knob);
+    l7r_os::testkit::knobs::write(&coordinator, knob);
     for tree in [&coordinator, &b1] {
         let shown = ask(tree, &["show"]).stdout;
         assert!(shown.contains("  review-tier        builder "), "{tree:?}");
@@ -333,12 +316,8 @@ fn a_record_missing_from_a_tree_of_this_project_closes_and_says_it_is_missing() 
     // a scratch world: no manifest, so a missing record is the defaults
     assert!(read(&dir).error.is_empty());
     commit(&dir, "rust/Cargo.toml", "");
-    commit(
-        &dir,
-        ".settings/switches.json",
-        "{\"port\": {\"state\": \"integrated\"}}",
-    );
-    std::fs::remove_file(dir.join(".settings/switches.json")).unwrap();
+    commit(&dir, super::SWITCHES, "[port]\nstate = \"integrated\"\n");
+    std::fs::remove_file(dir.join(super::SWITCHES)).unwrap();
     let sw = read(&dir);
     assert!(sw
         .error
@@ -361,11 +340,7 @@ fn the_map_skip_answers_by_the_map_work_knob() {
     std::fs::create_dir_all(dir.join(".git")).unwrap();
     let runs = ask(&dir, &["map-skip", "render-sync's maps"]);
     assert_eq!((runs.code, runs.stdout.as_str()), (1, ""));
-    put(
-        &dir,
-        ".settings/switches.json",
-        r#"{"map-work": {"state": "off", "why": "w"}}"#,
-    );
+    l7r_os::testkit::knobs::write(&dir, r#"{"map-work": {"state": "off", "why": "w"}}"#);
     let skips = ask(&dir, &["map-skip", "render-sync's maps"]);
     assert_eq!(skips.code, 0);
     assert!(
@@ -421,7 +396,7 @@ fn a_throw_outside_the_coordinator_s_tree_is_refused_and_writes_nothing() {
                 coordinator.display()
             );
             assert!(said.stderr.ends_with(&trees), "{}", said.stderr);
-            assert!(!tree.join(super::SWITCHES.toml).exists());
+            assert!(!tree.join(super::SWITCHES).exists());
         }
         assert_eq!(throw(&coordinator).code, 0, "{axis}");
     }

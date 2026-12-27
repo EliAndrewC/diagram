@@ -13,12 +13,13 @@ const KEPT: &str = "docs/process/TASK_IS_ITS_OWN_FILE/measurements.jsonl";
 fn looked(w: &World, base: &str) {
     let line = json!({"command": "make filing-labels", "base": base});
     on_staging(&w.root, KEPT, Some(&format!("{line}\n")));
-    let settings = l7r_lane_facts::knobs::clone_of(&w.common).join(".settings");
+    let home = l7r_lane_facts::knobs::clone_of(&w.common);
+    let settings = home.join(".settings");
     std::fs::create_dir_all(&settings).unwrap();
     let row = json!({"filing-look-every": {"takes": "count", "default": "1000", "sets": "x", "why": "x"}});
     std::fs::write(settings.join("knobs.json"), row.to_string()).unwrap();
     let set = json!({"filing-look-every": {"state": "2"}}).to_string();
-    std::fs::write(settings.join("switches.json"), set).unwrap();
+    l7r_os::testkit::knobs::write(&home, &set);
 }
 
 fn task(w: &World, id: &str) {

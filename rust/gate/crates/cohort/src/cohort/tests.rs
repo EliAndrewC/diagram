@@ -25,10 +25,10 @@ mod e2e;
 // A repository whose `origin/main` holds one engine and whose HEAD changes it, the port switch at `port`; and the short ids of the
 // two commits.
 fn work(tag: &str, port: Option<&str>) -> (TempDir, String, String) {
-    let switches = port.map(|p| json!({"port": {"state": p}}).to_string());
+    let switches = port.map(|p| format!("[port]\nstate = \"{p}\"\n"));
     let mut commits: Vec<&[(&str, &str)]> = vec![&[("pool/m.json", "x = 1\n")]];
     let with_port = [(
-        ".settings/switches.json",
+        ".settings/switches.toml",
         switches.as_deref().unwrap_or_default(),
     )];
     if switches.is_some() {
@@ -264,11 +264,7 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
         &json!({"engine": key, "failing": 2}).to_string(),
     );
     assert!(rust_refusal(&r).unwrap().contains("2 failing seed(s)"));
-    put(
-        &root,
-        ".settings/switches.json",
-        &json!({"port": {"state": "rust-only"}}).to_string(),
-    );
+    l7r_os::testkit::knobs::write(&root, &json!({"port": {"state": "rust-only"}}).to_string());
     let (refusals, notes) = check(&r);
     assert!(refusals.is_empty() && notes.iter().any(|n| n.contains("not a refusal")));
     assert_eq!(cli(&["rust-owed".to_owned()], &root).code, 1);
@@ -284,21 +280,17 @@ fn at_rust_only_a_failing_rust_stage_record_is_a_rate_and_a_passing_one_ends_the
 fn a_malformed_port_entry_closes_to_the_committed_state() {
     let (root, ..) = work("port", Some("integrated"));
     assert_eq!(port_mode(&root), "integrated");
-    put(&root, ".settings/switches.json", "not json");
+    l7r_os::testkit::knobs::write(&root, "not json");
     assert_eq!(port_mode(&root), "integrated");
-    put(&root, ".settings/switches.json", "[]");
+    l7r_os::testkit::knobs::write(&root, "[]");
     assert_eq!(port_mode(&root), "integrated");
-    put(&root, ".settings/switches.json", "{\"claims\": {}}");
+    l7r_os::testkit::knobs::write(&root, "{\"claims\": {}}");
     assert_eq!(port_mode(&root), "rust-only");
-    put(
-        &root,
-        ".settings/switches.json",
-        "{\"port\": {\"state\": \"maybe\"}}",
-    );
+    l7r_os::testkit::knobs::write(&root, "{\"port\": {\"state\": \"maybe\"}}");
     assert_eq!(port_mode(&root), "integrated");
     let bare = bare("portbare");
     assert_eq!(port_mode(&bare), "rust-only");
-    put(&bare, ".settings/switches.json", "not json");
+    l7r_os::testkit::knobs::write(&bare, "not json");
     assert_eq!(port_mode(&bare), "rust-only");
 }
 

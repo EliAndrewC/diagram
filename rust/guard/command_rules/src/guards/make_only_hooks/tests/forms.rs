@@ -4,7 +4,6 @@ use super::v;
 
 // The guard files `guard_file_hooks::held` names, each as (path, a directory a session `cd`s into, the name it then writes).
 const HELD: &[(&str, &str, &str)] = &[
-    (".settings/switches.json", ".settings", "switches.json"),
     (".settings/switches.toml", ".settings", "switches.toml"),
     (
         "rust/gate/crates/trials/work-budget.json",
@@ -15,11 +14,7 @@ const HELD: &[(&str, &str, &str)] = &[
     ("scripts/hooks/a-hooks.sh", "scripts/hooks", "a-hooks.sh"),
     (".claude/settings.json", ".claude", "settings.json"),
     ("tests/rolls.py", "tests", "rolls.py"),
-    (
-        "docs/settings/switches.json",
-        "docs/settings",
-        "switches.json",
-    ),
+    (".settings/switches.toml", "docs/settings", "switches.toml"),
     (
         "docs/settings/work-budget.json",
         "docs/settings",

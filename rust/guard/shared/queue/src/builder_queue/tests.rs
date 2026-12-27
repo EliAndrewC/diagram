@@ -70,12 +70,7 @@ fn the_counts_are_the_record_s_whatever_the_environment_says() {
     assert_eq!(builders(None), BUILDERS);
     let t = TempDir::new("queue-builders-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
-    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
-    std::fs::write(
-        t.path().join(l7r_lane_facts::switches::FILE),
-        r#"{"builders": {"state": "6"}}"#,
-    )
-    .unwrap();
+    l7r_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "6"}}"#);
     assert_eq!(builders(Some(t.path())), 6);
     assert_eq!(
         l7r_text::builder_pool::cap(l7r_lane::tiers::builders_at(t.path()), None),

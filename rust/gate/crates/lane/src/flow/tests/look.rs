@@ -32,11 +32,10 @@ fn a_look_that_is_due_is_filed_onto_staging_once() {
         l7r_os::testkit::says(said.code, &said.stdout)
     });
     put(&w.coordinator, ".settings/knobs.json", ROW);
-    let record = w.coordinator.join(".settings/switches.json");
-    let kept = std::fs::read_to_string(&record).unwrap_or_else(|_| "{}".to_owned());
-    let mut set: serde_json::Value = serde_json::from_str(&kept).unwrap();
-    set["filing-look-every"] = serde_json::json!({"state": "1"});
-    put(&w.coordinator, ".settings/switches.json", &set.to_string());
+    let record = w.coordinator.join(l7r_text::settings_file::SWITCHES);
+    let kept = std::fs::read_to_string(&record).unwrap_or_default();
+    let row = "[filing-look-every]\nstate = \"1\"\n";
+    l7r_os::testkit::knobs::write(&w.coordinator, &(kept + row));
     handed(&w.hand_in());
     let base = w.tip(STAGING);
     let look = format!("{{\"command\":\"make filing-labels\",\"base\":\"{base}\"}}\n");

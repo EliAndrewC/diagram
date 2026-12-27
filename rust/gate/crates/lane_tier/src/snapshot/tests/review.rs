@@ -8,9 +8,7 @@ use super::*;
 // The clone's record at `review-tier` `staged-to-develop`.
 fn staged_to_develop(w: &World) {
     let home = l7r_lane_facts::knobs::clone_of(&w.common);
-    let file = home.join(".settings/switches.json");
-    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-    std::fs::write(file, r#"{"review-tier": {"state": "staged-to-develop"}}"#).unwrap();
+    l7r_os::testkit::knobs::write(&home, r#"{"review-tier": {"state": "staged-to-develop"}}"#);
 }
 
 fn green() -> Make {

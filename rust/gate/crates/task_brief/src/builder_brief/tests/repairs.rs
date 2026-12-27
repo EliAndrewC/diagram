@@ -41,11 +41,7 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     );
     let tasks = "9001:T01,9002:T07";
     // a fix-up's builder is fresh whatever builder-reuse says
-    put(
-        &root,
-        l7r_lane_facts::switches::FILE,
-        &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
-    );
+    l7r_os::testkit::knobs::write(&root, &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string());
     let ask = |repair: &str| {
         let a = [tasks, "9001", "fixup", "", "", "rust/x", "", "", repair];
         run(&words(&a), &root, &e, "")

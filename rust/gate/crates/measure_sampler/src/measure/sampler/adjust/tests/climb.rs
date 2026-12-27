@@ -128,9 +128,8 @@ fn the_sampler_climbs_by_the_recorded_knob_and_steps_down_at_the_next_sample() {
     let common = dir.join("git");
     std::fs::create_dir_all(&common).unwrap();
     let home = l7r_lane_facts::knobs::clone_of(&common);
-    std::fs::create_dir_all(home.join(".settings")).unwrap();
     let knob = json!({"step-up-builders": {"state": "4", "why": "w", "who": "E", "utc": "2026-12-23T13:00:00Z"}});
-    std::fs::write(home.join(l7r_lane_facts::switches::FILE), knob.to_string()).unwrap();
+    l7r_os::testkit::knobs::write(&home, &knob.to_string());
     let at0: u64 = 1_797_600_000;
     std::fs::write(
         builder_auto::path(&common),

@@ -17,7 +17,7 @@ impl World {
     }
 
     fn switches(&self, record: &str) {
-        put(&self.clone, ".settings/switches.json", record);
+        l7r_os::testkit::knobs::write(&self.clone, &record);
         let main = git(&self.clone, &["rev-parse", "origin/main"]);
         git(&self.clone, &["update-ref", "refs/heads/staging", &main]);
         git(&self.clone, &["update-ref", "refs/heads/develop", &main]);

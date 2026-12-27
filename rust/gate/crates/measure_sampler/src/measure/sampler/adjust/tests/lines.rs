@@ -18,6 +18,7 @@ fn set() -> Value {
 fn list(clone: &std::path::Path) {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let to = clone.join(".settings/knobs.json");
+    std::fs::create_dir_all(clone.join(".settings")).unwrap();
     std::fs::copy(root.join(".settings/knobs.json"), to).unwrap();
 }
 

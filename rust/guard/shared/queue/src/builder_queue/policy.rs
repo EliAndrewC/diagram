@@ -119,7 +119,7 @@ pub use l7r_lane::class_tags::{
 };
 
 // The record, relative to the clone's top.
-pub const FILE: &str = POLICY.toml;
+pub const FILE: &str = POLICY;
 // A class of task ranked before every feature's other work.
 #[derive(
     Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, serde::Serialize, serde::Deserialize,
@@ -233,7 +233,7 @@ fn line(p: &mut Policy, raw: &str, classed: &mut bool) -> Result<(), String> {
 // # Errors
 // Why the text does not parse; else every malformed entry, one each: `<file> entry <n>: <why>: <the entry>`.
 pub fn parse(text: &str) -> Result<Policy, String> {
-    let all = entries(FILE, text).map_err(|why| format!("{FILE} does not parse: {why}"))?;
+    let all = entries(text).map_err(|why| format!("{FILE} does not parse: {why}"))?;
     let mut lines = Vec::new();
     for (key, held) in &all {
         let Some(classes) = held.as_array().filter(|_| key == "class") else {
@@ -245,26 +245,14 @@ pub fn parse(text: &str) -> Result<Policy, String> {
             format!("class {} note={}", said("name"), said("note"))
         }));
     }
-    judged(lines.iter().map(String::as_str), &format!("{FILE} entry"))
-}
-
-// The record's lines as a policy, `place` naming where a line stands in an error.
-//
-// # Errors
-// Every malformed line, one each: `<place> <n>: <why>: <the line>`.
-fn judged<'a>(lines: impl Iterator<Item = &'a str>, place: &str) -> Result<Policy, String> {
     let mut p = Policy {
         classes: Vec::new(),
         features: BTreeMap::new(),
     };
     let (mut errors, mut classed) = (Vec::new(), false);
-    for (i, raw) in lines.enumerate() {
-        let l = raw.trim();
-        if l.is_empty() || l.starts_with('#') {
-            continue;
-        }
+    for (i, l) in lines.iter().enumerate() {
         if let Err(why) = line(&mut p, l, &mut classed) {
-            errors.push(format!("{place} {}: {why}: {l}", i + 1));
+            errors.push(format!("{FILE} entry {}: {why}: {l}", i + 1));
         }
     }
     if !classed {
@@ -301,19 +289,13 @@ pub fn read(clone: &Path) -> Read {
 
 // [`FILE`]'s class lines alone, the default where it is absent or malformed.
 fn read_classes(clone: &Path) -> Read {
-    let file = POLICY.at(clone);
-    let Ok(text) = std::fs::read_to_string(clone.join(file)) else {
+    let Ok(text) = std::fs::read_to_string(clone.join(FILE)) else {
         return Read {
             absent: true,
             ..Read::default()
         };
     };
-    let policy = if file == FILE {
-        parse(&text)
-    } else {
-        judged(text.lines(), &format!("{file} line"))
-    };
-    match policy {
+    match parse(&text) {
         Ok(policy) => Read {
             policy,
             ..Read::default()

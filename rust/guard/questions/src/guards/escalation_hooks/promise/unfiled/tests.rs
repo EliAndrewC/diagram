@@ -11,7 +11,7 @@ use l7r_os::session::Session;
 use l7r_text::builder_pool::{self, Tree, COORDINATOR};
 
 const FEATURE: &str = "specs/open/features/494-x";
-const SWITCHES: &str = ".settings/switches.json";
+const SWITCHES: &str = l7r_text::settings_file::SWITCHES;
 const KEPT: &str = "refs/worktree/l7r-file-staged-kept";
 
 fn git(dir: &Path, args: &[&str]) {
@@ -33,7 +33,7 @@ fn world(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
     std::fs::create_dir_all(&main).unwrap();
     git(&main, &["init", "-q", "-b", "main"]);
     l7r_os::testkit::tasks::put(&main.join(FEATURE), "- [ ] T01 one\n");
-    write(&main, SWITCHES, "{}\n");
+    write(&main, SWITCHES, "");
     git(&main, &["add", "-A"]);
     git(&main, &["commit", "-q", "-m", "base"]);
     git(&main, &["branch", "staging"]);
@@ -108,7 +108,7 @@ fn the_coordinator_s_unfiled_commits_hold_the_stop() {
 #[test]
 fn the_coordinator_s_unfiled_edits_hold_the_stop() {
     let d = world("edits");
-    write(&d, SWITCHES, "{\"x\": 1}\n");
+    write(&d, SWITCHES, "x = 1\n");
     assert_eq!(idle(&d), "");
     l7r_os::testkit::tasks::put(&d.join(FEATURE), "- [ ] T01 one, corrected\n");
     let got = idle(&d);

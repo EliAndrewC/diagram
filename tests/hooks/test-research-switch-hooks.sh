@@ -15,7 +15,7 @@ trap 'rm -rf "$GUARD_LOG_ROOT" "$FIX" "$SESS" "$HOOK_ERR"' EXIT
 HOOK="$HERE/research-switch-hooks.sh"
 PASS=0; FAIL=0
 
-switch() { printf '{"research": {"state": "%s", "why": "the GM: defer all of it", "who": "E", "utc": "2026-11-25T00:00:00Z"}}\n' "$1" > "$FIX/.settings/switches.json"; }
+switch() { mkdir -p "$FIX/.settings" && printf '[research]\nstate = "%s"\nwhy = "the GM: defer all of it"\nwho = "E"\nutc = "2026-11-25T00:00:00Z"\n' "$1" > "$FIX/.settings/switches.toml"; }
 agent_ev() { jq -nc --arg t "$1" --arg p "$2" --arg c "$FIX" '{"tool_name":"Agent","cwd":$c,"tool_input":{"subagent_type":$t,"prompt":$p}}'; }
 bash_ev() { jq -nc --arg x "$1" --arg c "$FIX" '{"tool_name":"Bash","cwd":$c,"tool_input":{"command":$x}}'; }
 
@@ -66,19 +66,19 @@ echo "5. OPEN, MISSING FROM A BARE FIXTURE, OR MALFORMED: silent"
 switch open
 check "open: research-pass"             ok "$(agent_ev research-pass $'q\nBlocks: none')"
 check "open: page-session"              ok "$(bash_ev 'make page-session BRIEF=b')"
-rm -f "$FIX/.settings/switches.json"
+rm -f "$FIX/.settings/switches.toml"
 check "missing: research-pass"          ok "$(agent_ev research-pass $'q\nBlocks: none')"
 switch open
 # Asserts RESEARCH_WAITS_ON_SWITCH.waiter_asked.
 check "open: research-pass naming no waiter" blocked "$(agent_ev research-pass q)"
 # Asserts RESEARCH_WAITS_ON_SWITCH.open_is_silent.
-echo 'not json' > "$FIX/.settings/switches.json"
+echo 'not json' > "$FIX/.settings/switches.toml"
 check "malformed: page-session"         ok "$(bash_ev 'make page-session BRIEF=b')"
 
 echo
 echo "6. MISSING FROM A TREE OF THIS PROJECT (477 T179): refused, naming the file; the escape still passes"
 # Asserts RESEARCH_WAITS_ON_SWITCH.missing_record_refused.
-rm -f "$FIX/.settings/switches.json"; mkdir -p "$FIX/rust"; : > "$FIX/rust/Cargo.toml"
+rm -f "$FIX/.settings/switches.toml"; mkdir -p "$FIX/rust"; : > "$FIX/rust/Cargo.toml"
 check "missing in a project tree: research-pass" blocked "$(agent_ev research-pass q)"
 check "missing in a project tree: page-session"  blocked "$(bash_ev 'make page-session BRIEF=b')"
 if grep -q "the research switch's record is MISSING" "$HOOK_ERR" && grep -q 'switches.toml is missing: deleted (git -C' "$HOOK_ERR"; then

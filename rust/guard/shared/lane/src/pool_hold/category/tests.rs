@@ -16,7 +16,7 @@ fn switched(root: &Path, research: &str, map: &str) {
         "research": {"state": research, "why": "the GM's words", "utc": "2026-12-25T19:17:29Z"},
         "map-work": {"state": map, "why": "tooling first", "utc": "2026-12-17T00:00:00Z"},
     });
-    put(root, switches::FILE, &v.to_string());
+    l7r_os::testkit::knobs::write(root, &v.to_string());
 }
 
 fn task(root: &Path, id: &str, fields: &str) {

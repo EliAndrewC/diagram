@@ -16,9 +16,8 @@ fn stop(out: &str) -> &str {
 // it, red on `unit`, and the repair entry it filed under `main`; the brief asked by `REPAIR=r1` alone, at review-tier `builder`.
 fn briefed(tag: &str, subject: &str, path: &str, unit: &str) -> (String, String) {
     let (dir, root) = world(tag);
-    put(
+    l7r_os::testkit::knobs::write(
         &root,
-        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"review-tier": {"state": "builder"}}).to_string(),
     );
     put(&root, path, "fn main() {}\n");

@@ -186,7 +186,7 @@ fn the_setting_moves_the_limit_and_0_lifts_it() {
     put(&path, &(text.join("\n") + "\n"));
     for (state, limit) in [("3", Some(3)), ("0", None), ("20", None)] {
         let set = json!({"coordinator-by-hand": {"state": state}}).to_string();
-        put(&clone.join(".settings/switches.json"), &set);
+        l7r_os::testkit::knobs::write(&clone, &set);
         let said = asked(&clone, &path, "Bash", &json!({"command": "cat log"}));
         assert_eq!(said, limit.map(refusal), "{state}");
     }

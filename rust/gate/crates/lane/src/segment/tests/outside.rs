@@ -78,20 +78,15 @@ fn owed(root: &Path, rows: &[(&str, &str, &str, &str, &str)], moved: &[&str]) {
             + "\n");
     }
     put(root, ".git/l7r-lane/lane.jsonl", &lane);
-    put(
+    l7r_os::testkit::knobs::write(
         root,
-        ".settings/switches.json",
         &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}}).to_string(),
     );
 }
 
 // The switches [`owed`] writes, with validation off.
 fn validation_off(root: &Path) {
-    put(
-        root,
-        ".settings/switches.json",
-        &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}, "validation": {"state": "off"}}).to_string(),
-    );
+    l7r_os::testkit::knobs::write(root, &json!({"lane-dispatch": {"state": "runner"}, "builders": {"state": "6"}, "validation": {"state": "off"}}).to_string());
 }
 
 // The line's head, before the count of the system's builders.

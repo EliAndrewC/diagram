@@ -3,7 +3,7 @@
 
 use std::path::PathBuf;
 
-use l7r_gate_core::ci::fixtures::{git, put, settings_before, settings_moved};
+use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_task_tree::told::repo;
 
 use super::LIST;
@@ -12,17 +12,17 @@ use crate::dispatch::stand::{self, Stand};
 const MSG: &str = "chore: tiers research-trees=1 - a loop";
 const SAID: &str = "tiers research-trees=1 - a loop";
 
-const RECORD: &str = l7r_text::settings_file::SWITCHES.before;
+const RECORD: &str = l7r_text::settings_file::SWITCHES;
 
 // A repository whose committed record holds 9, then written 1, beside another writer's uncommitted change; a stand-in gate binary
 // exiting `code`.
 fn world(tag: &str, code: i32) -> (Stand, PathBuf) {
     let dir = stand::over(repo(tag));
-    put(&dir, RECORD, "{\"research-trees\": 9}\n");
+    put(&dir, RECORD, "research-trees = 9\n");
     put(&dir, "notes.md", "a\n");
     git(&dir, &["add", "-A"]);
     git(&dir, &["commit", "-qm", "the record"]);
-    put(&dir, RECORD, "{\"research-trees\": 1}\n");
+    put(&dir, RECORD, "research-trees = 1\n");
     put(&dir, "notes.md", "a draft\n");
     let gate = dir.join("gate.sh");
     let log = dir.join("gate.log");
@@ -90,7 +90,7 @@ fn a_setting_that_cannot_be_committed_is_said_with_the_command_that_does_it() {
         assert!(said.stderr.contains("make file-staged MSG=\"<why>\""));
     };
     refused("", true, "NOT committed (MSG= names no subject)");
-    put(&dir, RECORD, "{\"research-trees\": 9}\n");
+    put(&dir, RECORD, "research-trees = 9\n");
     refused(MSG, true, "holds nothing HEAD lacks");
     refused(MSG, false, "git commit failed");
     std::fs::remove_file(dir.join(RECORD)).unwrap();
@@ -99,33 +99,30 @@ fn a_setting_that_cannot_be_committed_is_said_with_the_command_that_does_it() {
     assert!(!dir.join("gate.log").exists());
 }
 
-// Once the settings' folder has moved behind a link, git adds nothing by the old path: a set would be written and never committed.
+// The list of settings with one row.
+fn list(place: &str, sets: &str) -> String {
+    format!("{{\"a\": {{\"place\": \"{place}\", \"sets\": \"{sets}\"}}}}\n")
+}
+
+// The list is asked for through the link that `docs/settings` is, and git adds nothing by a path past a link: its place would be
+// written and never committed.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]
-fn a_setting_is_committed_and_read_back_once_its_folder_has_moved() {
-    let (dir, gate) = world("setting-moved", 0);
-    git(&dir, &["checkout", "-q", "--", RECORD]);
-    settings_before(&dir);
-    git(&dir, &["add", "-A"]);
-    git(&dir, &["commit", "-qm", "the folder as it stood"]);
-    settings_moved(&dir);
-    git(&dir, &["add", "-A"]);
-    git(&dir, &["commit", "-qm", "the folder moved"]);
-    let at = ".settings/switches.json";
-    for (n, staged) in [(1, true), (2, false)] {
-        let text = format!("{{\"research-trees\": {n}}}\n");
-        put(&dir, RECORD, &text);
-        let said = super::filed(&dir, MSG, staged, &gate);
-        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
-        assert_eq!(head(&dir), (MSG.to_owned(), at.to_owned()));
-        assert_eq!(super::committed(&dir, "HEAD", RECORD), Some(text));
-    }
-    // the commit from before the move is read by the name it holds
-    let first = super::committed(&dir, "HEAD~3", RECORD);
-    assert_eq!(first.as_deref(), Some("{\"research-trees\": 9}\n"));
+fn a_place_is_committed_by_the_name_that_git_has_for_the_list() {
+    let (dir, gate) = world("setting-linked", 0);
+    std::fs::create_dir_all(dir.join("docs")).unwrap();
+    std::os::unix::fs::symlink("../.settings", dir.join("docs/settings")).unwrap();
+    put(&dir, LIST, &list("never moved: a", "one"));
+    git(&dir, &["add", "docs", ".settings/knobs.json"]);
+    git(&dir, &["commit", "-qm", "the list"]);
+    put(&dir, LIST, &list("general", "one"));
     let said = super::filed(&dir, "", true, &gate);
-    let command = format!("FILES=\"{at}\"");
+    let command = format!("FILES=\"{RECORD} .settings/knobs.json\"");
     assert!(said.stderr.contains(&command), "{}", said.stderr);
+    assert_eq!(super::filed(&dir, MSG, true, &gate).code, 0);
+    assert_eq!(head(&dir).1, format!(".settings/knobs.json\n{RECORD}"));
+    let kept = super::committed(&dir, "HEAD", LIST);
+    assert_eq!(kept, Some(list("general", "one")));
 }
 
 // Catches a place changed by a set and left out of its commit, and somebody's other edit of the list taken into it.
@@ -133,21 +130,18 @@ fn a_setting_is_committed_and_read_back_once_its_folder_has_moved() {
 #[test]
 fn a_place_that_a_set_made_general_goes_with_it_and_no_other_edit_of_the_list_does() {
     let (dir, gate) = world("setting-placed", 0);
-    let list = |place: &str, sets: &str| {
-        format!("{{\"a\": {{\"place\": \"{place}\", \"sets\": \"{sets}\"}}}}\n")
-    };
     put(&dir, LIST, &list("never moved: a", "one"));
     git(&dir, &["add", "--", LIST]);
     git(&dir, &["commit", "-qm", "the list", "--", LIST]);
     put(&dir, LIST, &list("general", "one"));
     assert_eq!(super::filed(&dir, MSG, true, &gate).code, 0);
     assert_eq!(head(&dir).1, format!("{LIST}\n{RECORD}"));
-    put(&dir, RECORD, "{\"research-trees\": 2}\n");
+    put(&dir, RECORD, "research-trees = 2\n");
     put(&dir, LIST, &list("general", "two"));
     assert_eq!(super::filed(&dir, MSG, true, &gate).code, 0);
     assert_eq!(head(&dir).1, RECORD);
     // a list that does not read is no change of a place
-    put(&dir, RECORD, "{\"research-trees\": 3}\n");
+    put(&dir, RECORD, "research-trees = 3\n");
     put(&dir, LIST, "{\n");
     assert_eq!(super::filed(&dir, MSG, false, &gate).code, 0);
     assert_eq!(head(&dir).1, RECORD);

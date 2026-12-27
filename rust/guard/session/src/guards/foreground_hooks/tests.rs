@@ -27,7 +27,7 @@ pub(super) fn world(tag: &str) -> (TempDir, PathBuf) {
 
 fn knob(clone: &Path, seconds: &str) {
     let record = json!({"coordinator-foreground-s": {"state": seconds}});
-    put(&clone.join(".settings/switches.json"), &record.to_string());
+    l7r_os::testkit::knobs::write(clone, &record.to_string());
 }
 
 // The answers to `input` where every other guard passes it: the writes kept for that are made, and left out.

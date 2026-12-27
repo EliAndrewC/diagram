@@ -348,7 +348,7 @@ fn each_refusal_names_what_to_run() {
         ("REF_OK=1 make x", "answer the prompt"),
         ("sed -i s/a/b/ Makefile", "a marker INSIDE the text written"),
         (
-            "cd .settings && cp /tmp/x switches.json",
+            "cd .settings && cp /tmp/x switches.toml",
             "make guard-edit FILE=",
         ),
     ] {

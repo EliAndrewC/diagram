@@ -13,7 +13,7 @@ use std::process::Command;
 
 use l7r_lane::pool_hold::category;
 use l7r_text::layout::{self, Layout, Shape};
-use l7r_text::settings_file::{self, entries, SWITCHES};
+use l7r_text::settings_file::{self, committed, entries, SWITCHES};
 
 use serde_json::{json, Map, Value};
 
@@ -80,9 +80,10 @@ impl Switches {
 
 // The state of the last committed file, the state in force when the working copy's port entry is malformed.
 fn committed_port(root: &Path) -> String {
-    let data = SWITCHES
-        .committed(|p| l7r_gate_core::record::repo::git_show(root, "HEAD", p))
-        .unwrap_or_default();
+    let data = committed(SWITCHES, |p| {
+        l7r_gate_core::record::repo::git_show(root, "HEAD", p)
+    })
+    .unwrap_or_default();
     let port = data.get("port").cloned().unwrap_or_default();
     let state = port["state"].as_str().unwrap_or_default();
     if PORT_STATES.contains(&state) {
@@ -159,7 +160,7 @@ fn research_axis(root: &Path) -> Axis {
 pub fn read(root: &Path) -> Switches {
     // a file missing from a tree of this project does not mean "never set", so it closes as a malformed one does, and says so
     // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
-    let file = SWITCHES.at(root);
+    let file = SWITCHES;
     if let Some(gone) = l7r_base::settings::missing(root, file) {
         return Switches {
             research: research_axis(root),
@@ -170,7 +171,7 @@ pub fn read(root: &Path) -> Switches {
     if !path.is_file() {
         return Switches::defaults();
     }
-    let data = match entries(file, &std::fs::read_to_string(&path).unwrap_or_default()) {
+    let data = match entries(&std::fs::read_to_string(&path).unwrap_or_default()) {
         Ok(data) => data,
         Err(why) => return closed("MALFORMED", &why, root),
     };
@@ -220,7 +221,7 @@ fn thrown_here(root: &Path) -> Result<(), String> {
     match home {
         Some(home) if home != root => Err(format!(
             "nothing written: a switch is thrown in the coordinator's tree, whose {} every session reads, and this tree is {} - run it in {}",
-            SWITCHES.toml,
+            SWITCHES,
             root.display(),
             home.display()
         )),
@@ -263,13 +264,12 @@ pub fn write(
         _ => DEFAULT_RESEARCH,
     };
     let entry = Some(new.entry()).filter(|_| state != default);
-    let file = SWITCHES.at(root);
-    let path = root.join(file);
+    let path = root.join(SWITCHES);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
-    let set = |text: &str| settings_file::with(file, text, name, entry.as_ref());
-    let body = set(&text).or_else(|_| set(if file == SWITCHES.toml { "" } else { "{}" }))?;
+    let set = |text: &str| settings_file::with(text, name, entry.as_ref());
+    let body = set(&text).or_else(|_| set(""))?;
     let folder = path.parent().map_or(Ok(()), std::fs::create_dir_all);
-    stated(folder.and_then(|()| std::fs::write(&path, body)), file)?;
+    stated(folder.and_then(|()| std::fs::write(&path, body)), SWITCHES)?;
     Ok(read(root))
 }
 

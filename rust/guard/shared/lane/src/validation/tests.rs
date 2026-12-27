@@ -7,12 +7,11 @@ use l7r_os::tempdir::TempDir;
 fn clone(state: Option<&str>, utc: &str) -> TempDir {
     let root = TempDir::new("validation");
     std::fs::create_dir_all(root.join(".git")).unwrap();
-    std::fs::create_dir_all(root.join(".settings")).unwrap();
     if let Some(state) = state {
         let body = format!(
             "{{\"validation\": {{\"state\": \"{state}\", \"why\": \"the GM: main can wait\", \"who\": \"E\", \"utc\": \"{utc}\"}}}}"
         );
-        std::fs::write(root.join(l7r_lane_facts::switches::FILE), body).unwrap();
+        l7r_os::testkit::knobs::write(&root, &body);
     }
     root
 }

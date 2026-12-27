@@ -57,9 +57,8 @@ fn save(path: Option<&Path>, clock: Map<String, Value>) {
 // PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 #[must_use]
 pub fn suspended(root: &Path) -> Map<String, Value> {
-    let file = STEP_BACK.at(root);
-    let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
-    let sw = entries(file, &text).unwrap_or_default();
+    let text = std::fs::read_to_string(root.join(STEP_BACK)).unwrap_or_default();
+    let sw = entries(&text).unwrap_or_default();
     if sw.get("state") == Some(&json!("off")) {
         sw
     } else {
@@ -92,14 +91,10 @@ fn throw(
         "utc".to_owned(),
         json!(format!("{y:04}-{mo:02}-{d:02}T{h:02}:{mi:02}:{s:02}Z")),
     );
-    let file = STEP_BACK.at(root);
-    let path = root.join(file);
+    let path = root.join(STEP_BACK);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     let _ = path.parent().map(std::fs::create_dir_all);
-    let _ = std::fs::write(
-        &path,
-        alone(file, &text, Some(&sw).filter(|_| state == "off")),
-    );
+    let _ = std::fs::write(&path, alone(&text, Some(&sw).filter(|_| state == "off")));
     Ok(sw)
 }
 
@@ -490,7 +485,7 @@ fn due(root: &Rooted, tool: &str, atype: &str, at: f64, by: &Readings) -> String
     let mark = gitdir(root).map(|g| g.join(ADMITTED));
     // the switch first: off, the answer is "not due" whatever the clock says, and finding the state would read the feature's start (its
     // event log, its commits) at every Agent call for nothing
-    let moved = l7r_base::settings::missing(root, STEP_BACK.at(root));
+    let moved = l7r_base::settings::missing(root, STEP_BACK);
     let st = if suspended(root).is_empty() && !(moved.is_some() && own_build_suspends(root)) {
         state_by(root, Some(at), by)
     } else {

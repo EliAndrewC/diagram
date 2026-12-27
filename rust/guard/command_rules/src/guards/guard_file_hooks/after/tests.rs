@@ -12,12 +12,15 @@ use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::git;
 
+use l7r_text::settings_dir::WORK_BUDGET;
+use l7r_text::settings_file::SWITCHES;
+
 const SOURCE: &str = "rust/guard/shared/held_git/src/state.rs";
 
 // A world whose guard source, Makefile, switches and an ordinary file are committed.
 fn committed(tag: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     let d = world(tag);
-    for f in [SOURCE, ".settings/switches.json", "scripts/plain.sh"] {
+    for f in [SOURCE, SWITCHES, WORK_BUDGET, "scripts/plain.sh"] {
         std::fs::create_dir_all(d.join(f).parent().unwrap()).unwrap();
         std::fs::write(d.join(f), "old\n").unwrap();
     }
@@ -142,11 +145,12 @@ fn a_file_the_script_did_not_change_is_not_told() {
     assert!(call(&d, run, &["scripts/plain.sh"]).is_empty());
     write(&d, SOURCE, "old\n", 10);
     assert!(call(&d, run, &[]).is_empty());
-    // the switches a make target of the same command wrote, but not a source beside it
-    let switches = ".settings/switches.json";
+    // the switches or the budgets a make target of the same command wrote, but not a source beside them
     let made = format!("{run} && make tiers");
-    assert!(call(&d, &made, &[switches]).is_empty());
-    assert!(refused(&call(&d, run, &[switches]), &p(&d, switches)));
+    for file in [SWITCHES, WORK_BUDGET] {
+        assert!(call(&d, &made, &[file]).is_empty(), "{file}");
+        assert!(refused(&call(&d, run, &[file]), &p(&d, file)), "{file}");
+    }
     assert!(refused(&call(&d, &made, &[SOURCE]), &p(&d, SOURCE)));
     // no script or no id, no mark; no repository, a mark with no tree in it
     assert!(call(&d, "sed -n 1,5p x", &[SOURCE]).is_empty());

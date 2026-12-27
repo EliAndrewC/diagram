@@ -13,13 +13,8 @@ fn tree(tier: Option<&str>) -> TempDir {
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
     super::super::super::tests::layout::coordinator(t.path());
     if let Some(tier) = tier {
-        std::fs::create_dir_all(t.path().join(".settings")).unwrap();
         let record = serde_json::json!({"review-tier": {"state": tier}});
-        std::fs::write(
-            t.path().join(l7r_lane_facts::switches::FILE),
-            record.to_string(),
-        )
-        .unwrap();
+        l7r_os::testkit::knobs::write(t.path(), &record.to_string());
     }
     t
 }

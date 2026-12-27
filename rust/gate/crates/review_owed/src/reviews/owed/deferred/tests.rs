@@ -23,11 +23,7 @@ fn owed_slugs(root: &Path) -> Vec<String> {
 }
 
 fn port(root: &Path, state: &str) {
-    put(
-        root,
-        ".settings/switches.json",
-        &format!("{{\"port\": {{\"state\": \"{state}\"}}}}"),
-    );
+    l7r_os::testkit::knobs::write(root, &format!("{{\"port\": {{\"state\": \"{state}\"}}}}"));
 }
 
 // Main holds `m` drawing a farmhouse at rust-only; the work draws a well too.

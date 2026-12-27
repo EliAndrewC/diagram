@@ -303,11 +303,10 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
         ]
         .map(|(k, v)| (k.to_owned(), json!(v))),
     );
-    let file = SWITCHES.at(clone);
-    let path = clone.join(file);
+    let path = clone.join(SWITCHES);
     let text = std::fs::read_to_string(&path).unwrap_or_default();
     let new = Some(&new).filter(|_| to != knob.default);
-    let body = settings_file::with(file, &text, name, new)?;
+    let body = settings_file::with(&text, name, new)?;
     let folder = path.parent().map_or(Ok(()), std::fs::create_dir_all);
     match folder.and_then(|()| std::fs::write(&path, body)) {
         Ok(()) => Ok(Change {

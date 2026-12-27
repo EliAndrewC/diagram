@@ -4,7 +4,7 @@
 use std::path::Path;
 use std::process::Command;
 
-use l7r_text::settings_file::entries;
+use l7r_text::settings_file::{committed, entries};
 use serde_json::{Map, Value};
 
 // `git <args>`: whether it succeeded, and its stdout.
@@ -78,19 +78,18 @@ fn port_state(data: &Map<String, Value>) -> Option<String> {
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.rule_kept_meanwhile
 #[must_use]
 pub fn port_mode(root: &Path) -> String {
-    let file = SWITCHES.at(root);
-    let now = if let Some(gone) = l7r_base::settings::missing(root, file) {
+    let now = if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {
         eprintln!("port switch: {gone} - the last committed state in force");
         None
     } else {
-        let Ok(now) = std::fs::read_to_string(root.join(file)) else {
+        let Ok(now) = std::fs::read_to_string(root.join(SWITCHES)) else {
             return "rust-only".to_owned();
         };
-        entries(file, &now).ok()
+        entries(&now).ok()
     };
-    let committed = || SWITCHES.committed(|p| crate::record::repo::git_show(root, "HEAD", p));
+    let last = || committed(SWITCHES, |p| crate::record::repo::git_show(root, "HEAD", p));
     now.and_then(|n| port_state(&n))
-        .or_else(|| port_state(&committed()?))
+        .or_else(|| port_state(&last()?))
         .unwrap_or_else(|| "rust-only".to_owned())
 }
 

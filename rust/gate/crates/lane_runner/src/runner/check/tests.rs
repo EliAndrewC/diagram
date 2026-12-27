@@ -530,11 +530,8 @@ fn the_builders_steps_are_asked_after_the_knob_s_checks() {
     let (_, checks) = knobs(&w.common).unwrap();
     assert!(checks.len() > 1, "{checks:?}");
     assert_eq!(checks.last().unwrap(), STEPS);
-    let switches = l7r_text::layout::Layout::from_common(&w.common)
-        .switch_home()
-        .join(".settings/switches.json");
-    std::fs::create_dir_all(switches.parent().unwrap()).unwrap();
+    let home = l7r_text::layout::Layout::from_common(&w.common).switch_home();
     let set = r#"{"check-tier-checks": {"state": "builder-steps rust-test"}}"#;
-    std::fs::write(&switches, set).unwrap();
+    l7r_os::testkit::knobs::write(&home, set);
     assert_eq!(knobs(&w.common).unwrap().1, [STEPS, "rust-test"]);
 }

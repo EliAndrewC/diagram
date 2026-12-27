@@ -44,12 +44,7 @@ fn the_builder_places_are_the_recorded_count_else_the_pool_s() {
     // the clone's recorded count (`make builders-set`)
     let t = l7r_os::tempdir::TempDir::new("cross-cap-recorded");
     std::fs::create_dir_all(t.path().join(".git")).unwrap();
-    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
-    std::fs::write(
-        t.path().join(l7r_lane_facts::switches::FILE),
-        r#"{"builders": {"state": "5"}}"#,
-    )
-    .unwrap();
+    l7r_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "5"}}"#);
     assert_eq!(cap_of(Some(t.path())), 5);
 }
 

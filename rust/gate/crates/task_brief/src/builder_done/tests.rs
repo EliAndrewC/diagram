@@ -113,7 +113,7 @@ fn a_guard_file_is_told_by_its_path() {
         "scripts/gates/a-hooks.sh",
         ".claude/settings.json",
         "tests/rolls.py",
-        ".settings/switches.json",
+        ".settings/switches.toml",
         "rust/gate/crates/trials/work-budget.json",
         "rust/guard/src/guards/a.rs",
         "rust/guard/shared/src/lib.rs",

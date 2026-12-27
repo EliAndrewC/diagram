@@ -1,21 +1,20 @@
 // The guard-file list by name, which the guard and `make builder-done` share.
 
-use super::{named, source};
+use std::path::Path;
+
+use super::{named, source, PLACES};
 
 #[test]
 fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
     // Asserts GUARD_EDIT_STATES_REASON.files_held.
     for held in [
         "/Makefile",
-        "/rust/x/Makefile",
         "/scripts/make/gate.mk",
         "/scripts/gates/a-hooks.sh",
         "/scripts/hooks/a-hooks.sh",
         "/.claude/settings.json",
         "/tests/rolls.py",
-        "/docs/settings/switches.json",
         "/rust/gate/crates/trials/work-budget.json",
-        "/.settings/switches.json",
         "/.settings/switches.toml",
         "/.settings/work-budget.json",
         "/rust/guard/src/guards/a.rs",
@@ -39,6 +38,13 @@ fn a_guard_file_is_named_by_its_path_and_a_suite_or_test_is_free() {
         "/scripts/hooks/l7r-kept.sh",
         "/rust/guard/src/tests/a b.rs",
     ] {
+        assert!(named(held), "{held}");
+        // catches a guard file moved to where the look after a script does not go
+        let within = |place: &&str| Path::new(&held[1..]).starts_with(place);
+        assert!(PLACES.iter().any(|p| within(&p)), "{held}: under no place");
+    }
+    // by the settings' link, and below the root: held by name, where git is not asked
+    for held in ["/docs/settings/switches.toml", "/rust/x/Makefile"] {
         assert!(named(held), "{held}");
     }
     for free in [

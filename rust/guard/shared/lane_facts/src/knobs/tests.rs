@@ -11,7 +11,6 @@ use super::{
     review_tier_at, value, Knob, Knobs, Reuse, ReviewTier, Takes, BUILDER_REUSE, EMBED_PLACES,
     REVIEW_TIER,
 };
-use crate::switches::FILE;
 use l7r_os::tempdir::TempDir;
 use l7r_os::testkit::knobs::{listed, recorded, repo, write};
 use l7r_text::settings_file::SWITCHES;
@@ -153,7 +152,7 @@ fn a_record_missing_from_a_tree_of_this_project_is_refused_not_read_as_its_defau
     std::fs::create_dir_all(r.path().join("rust")).unwrap();
     std::fs::write(r.path().join("rust/Cargo.toml"), "").unwrap();
     let err = review_tier(&r.common).unwrap_err();
-    let head = format!("{} is missing", r.path().join(SWITCHES.toml).display());
+    let head = format!("{} is missing", r.path().join(SWITCHES).display());
     assert!(err.starts_with(&head), "{err}");
 }
 
@@ -385,7 +384,7 @@ fn a_set_count_is_what_the_next_brief_and_the_next_call_read() {
     assert_eq!(read(t.path()), (jobs, cap, 10));
     // a number may have a point, and is never under 0 nor without end
     let row = r#"{"x": {"takes": "number", "default": "2"}}"#;
-    std::fs::write(t.path().join(LIST), row).unwrap();
+    listed(&t, row);
     write(t.path(), &json!({"x": state("2.5")}).to_string());
     assert!((number(&common, "x", 1.0) - 2.5).abs() < 1e-9);
     write(t.path(), &json!({"x": state("-1")}).to_string());

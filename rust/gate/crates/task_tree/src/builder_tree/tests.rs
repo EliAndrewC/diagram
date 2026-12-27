@@ -515,8 +515,7 @@ fn the_handout_reads_the_clone_s_record_and_refuses_one_that_does_not_parse() {
     let (dir, root) = layout_world("pool-knobs");
     let common = common_of(&root).to_string_lossy().into_owned();
     let record = |body: &str| {
-        std::fs::create_dir_all(root.join(".settings")).unwrap();
-        std::fs::write(root.join(".settings/switches.json"), body).unwrap();
+        l7r_os::testkit::knobs::write(&root, &body);
     };
     // no record, and outside a repository: the defaults, and nothing refused
     assert_eq!(super::knobs(&common), "");

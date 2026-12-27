@@ -246,12 +246,7 @@ fn a_bad_word_a_bad_knob_or_no_repository_is_refused() {
         "{}",
         bad.stderr
     );
-    std::fs::create_dir_all(root.join(".settings")).unwrap();
-    std::fs::write(
-        root.join(".settings/switches.json"),
-        "{\"run-follow-cap\": {\"state\": \"many\"}}\n",
-    )
-    .unwrap();
+    l7r_os::testkit::knobs::write(&root, "{\"run-follow-cap\": {\"state\": \"many\"}}\n");
     let bad = run(&root, &words("9001 T02", "on"), "u");
     assert!(
         bad.code == 2 && bad.stderr.contains("run-follow-cap takes a whole number"),

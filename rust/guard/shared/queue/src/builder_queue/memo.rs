@@ -164,11 +164,10 @@ mod tests {
         let dir = l7r_os::tempdir::TempDir::new("memo-knob");
         let clone = dir.path().join("clone");
         let common = clone.join(".git");
-        std::fs::create_dir_all(clone.join(".settings")).unwrap();
         std::fs::create_dir_all(&common).unwrap();
         let set = |word: &str| {
             let text = format!("{{\"review-tier\": {{\"state\": \"{word}\"}}}}");
-            std::fs::write(clone.join(l7r_lane_facts::switches::FILE), text).unwrap();
+            l7r_os::testkit::knobs::write(&clone, &text);
         };
         let name = l7r_lane_facts::knobs::REVIEW_TIER;
         let is = |word: &str| shared_knob_is(&common, name, word);

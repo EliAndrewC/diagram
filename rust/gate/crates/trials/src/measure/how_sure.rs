@@ -244,6 +244,13 @@ pub(super) fn stamp(at: f64) -> String {
     utc(secs)
 }
 
+// Every name the settings' record has had: a search of the history finds a commit by the name it had then.
+const RECORD_NAMES: [&str; 3] = [
+    l7r_text::settings_file::SWITCHES,
+    ".settings/switches.json",
+    "docs/settings/switches.json",
+];
+
 // The commits that touched the settings between two times, of this tree's history and staging's, each as git's `format` shows it.
 pub(super) fn settings_moved(root: &Path, (from, to): Period, format: &str) -> String {
     let format = format!("--format={format}");
@@ -251,7 +258,6 @@ pub(super) fn settings_moved(root: &Path, (from, to): Period, format: &str) -> S
         format!("--since={}", stamp(from)),
         format!("--until={}", stamp(to)),
     );
-    let names = l7r_text::settings_file::SWITCHES.names();
     let mut words = vec![
         "log",
         "--branches=staging",
@@ -261,7 +267,7 @@ pub(super) fn settings_moved(root: &Path, (from, to): Period, format: &str) -> S
         &format,
         "--",
     ];
-    words.extend(names.iter().map(String::as_str));
+    words.extend(RECORD_NAMES);
     git_out(root, &words)
 }
 

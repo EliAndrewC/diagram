@@ -244,9 +244,9 @@ mod tests {
         assert!(kept_path("docs/settings/status-line.jinja"));
         assert!(kept_path(".settings/status-line.jinja"));
         for rel in [
-            ".settings/switches.json",
-            "docs/settings/switches.json",
-            "docs/settings/builder-policy.txt",
+            ".settings/switches.toml",
+            "docs/settings/switches.toml",
+            "docs/settings/builder-policy.toml",
             "docs/settings/other.jinja",
             "docs/status-line.jinja",
         ] {

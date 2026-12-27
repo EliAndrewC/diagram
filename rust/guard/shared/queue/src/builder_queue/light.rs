@@ -44,12 +44,12 @@ pub fn line(line: &str) -> bool {
 // The light builders' count recorded in a test's clone, beside whatever its record holds.
 #[cfg(test)]
 pub(crate) fn record(common: &Path, count: usize) {
-    let at = l7r_lane_facts::knobs::clone_of(common).join(l7r_lane_facts::switches::FILE);
-    let read = std::fs::read_to_string(&at).unwrap_or_else(|_| "{}".to_owned());
-    let mut all: Value = serde_json::from_str(&read).unwrap();
-    all[l7r_lane::tiers::BUILDERS_LIGHT] = serde_json::json!({ "state": count.to_string() });
-    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-    std::fs::write(at, all.to_string()).unwrap();
+    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let read = std::fs::read_to_string(clone.join(l7r_text::settings_file::SWITCHES));
+    let entry = serde_json::json!({ "state": count.to_string() });
+    let name = l7r_lane::tiers::BUILDERS_LIGHT;
+    let all = l7r_text::settings_file::with(&read.unwrap_or_default(), name, entry.as_object());
+    l7r_os::testkit::knobs::write(&clone, &all.unwrap());
 }
 
 // The tasks read, each feature's text once: a walk asks of many picks.

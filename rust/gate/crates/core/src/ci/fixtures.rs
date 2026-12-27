@@ -239,7 +239,11 @@ pub fn settings_before(dir: &Path) {
 pub fn settings_moved(dir: &Path) {
     use l7r_text::settings_dir::{NEW, OLD};
     std::fs::create_dir_all(dir.join(OLD)).unwrap();
-    std::fs::rename(dir.join(OLD), dir.join(NEW)).unwrap();
+    std::fs::create_dir_all(dir.join(NEW)).unwrap();
+    for entry in std::fs::read_dir(dir.join(OLD)).unwrap().flatten() {
+        std::fs::rename(entry.path(), dir.join(NEW).join(entry.file_name())).unwrap();
+    }
+    std::fs::remove_dir(dir.join(OLD)).unwrap();
     std::os::unix::fs::symlink(format!("../{NEW}"), dir.join(OLD)).unwrap();
 }
 

@@ -73,7 +73,7 @@ impl Site {
     }
 
     pub(super) fn set(&self, record: &str) {
-        put(&self.tree(COORDINATOR), ".settings/switches.json", record);
+        l7r_os::testkit::knobs::write(&self.tree(COORDINATOR), &record);
     }
 
     // A session standing in the tree of `role`.

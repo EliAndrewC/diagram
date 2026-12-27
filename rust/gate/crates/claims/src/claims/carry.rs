@@ -194,12 +194,11 @@ fn new_task(
 // The claims switch: `report` (absent, or no `claims` entry) or `clean`; a malformed file or entry closes to `clean`.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides
 pub fn claims_mode(root: &Path) -> String {
-    let file = SWITCHES.at(root);
-    let path = root.join(file);
+    let path = root.join(SWITCHES);
     if !path.is_file() {
         return "report".to_owned();
     }
-    let Ok(Ok(data)) = read_text(&path).map(|t| entries(file, &t)) else {
+    let Ok(Ok(data)) = read_text(&path).map(|t| entries(&t)) else {
         return "clean".to_owned();
     };
     let state = match data.get("claims") {

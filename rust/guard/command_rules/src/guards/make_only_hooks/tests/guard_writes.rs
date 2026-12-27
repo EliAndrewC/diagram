@@ -122,11 +122,11 @@ fn a_guard_file_read_or_mentioned_and_a_non_guard_written_are_left_alone() {
         "grep -n x Makefile > /tmp/out",
         "sed -n 1,5p Makefile",
         "cat .claude/settings.json | head",
-        "diff .settings/switches.json /tmp/x > /tmp/d",
-        "cat > /tmp/notes <<'EOF'\nMakefile .settings/switches.json\nEOF",
+        "diff .settings/switches.toml /tmp/x > /tmp/d",
+        "cat > /tmp/notes <<'EOF'\nMakefile .settings/switches.toml\nEOF",
         "sed -i s/a/b/ tests/hooks/test-a-hooks.sh",
         "python3 - <<'EOF'\nprint(open('Makefile').read())\nEOF",
-        "cd .settings && cat switches.json > /tmp/x",
+        "cd .settings && cat switches.toml > /tmp/x",
         "chmod +x scripts/hooks/a-hooks.sh",
         "echo 'sed -i s/a/b/ Makefile'",
         "make guard-edit FILE=Makefile WHY=\"a reason here\"",
@@ -243,7 +243,7 @@ fn reads_and_writes_elsewhere_through_an_interpreter_are_left_alone() {
         "bash -c 'grep -n x Makefile'",
         "bash <<'EOF'\ncat Makefile > /tmp/x\nEOF",
         "for f in a b; do echo $f > /tmp/$f; done",
-        "for f in Makefile .settings/switches.json; do wc -l $f; done",
+        "for f in Makefile .settings/switches.toml; do wc -l $f; done",
         "perl -ne 'print' Makefile",
         "sh -c 'echo hi'",
         // a hook run by subprocess, and a hook payload that names a file
@@ -273,7 +273,7 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
         "if true; then printf 'x' > /tmp/q/Makefile 2>/dev/null; fi",
         "echo x &>/tmp/q/Makefile",
         "cd /tmp/q && sed -i '491s|a = 0;|b|' rust/guard/src/guards/a_hooks.rs && sed -n 489,493p rust/guard/src/guards/a_hooks.rs",
-        "cd /tmp/q && python3 -c \"import json;d=json.load(open('.settings/switches.json'));json.dump(d,open('.settings/switches.json','w'))\"",
+        "cd /tmp/q && python3 -c \"import json;d=json.load(open('.settings/switches.toml'));json.dump(d,open('.settings/switches.toml','w'))\"",
     ] {
         let got = v(cmd);
         assert_eq!(got, "ok", "{cmd}");
@@ -397,7 +397,7 @@ fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
         "s=s.replace('x', \"Path('Makefile').write_text('y') as text\")",
         "s=s.replace('x', \"m = 'Makefile'; open(m, 'w')\")",
         "s=s.replace('x', '''a probe, open(\"Makefile\",\"w\")''')",
-        "s=s.replace('x', \"\"\"\nm = '.settings/switches.json'\nm.write_text('y')\n\"\"\")",
+        "s=s.replace('x', \"\"\"\nm = '.settings/switches.toml'\nm.write_text('y')\n\"\"\")",
         "s=s.replace('x', \"a \\\" open('Makefile','w')\")",
         "s=s.replace('x', 'y')  # not open('Makefile','w')",
     ] {
@@ -409,7 +409,7 @@ fn a_python_write_quoted_in_a_programs_string_is_no_guard_write() {
         "open( \"Makefile\" , mode='w')",
         "from pathlib import Path\nPath('Makefile').write_text('x')",
         "m = 'Makefile'\nopen(m, 'w')",
-        "m = '.settings/switches.json'\nm.write_text('y')",
+        "m = '.settings/switches.toml'\nm.write_text('y')",
         "s=s.replace('x', \"open('Makefile','w')\")\nopen('Makefile','w').write(s)",
         // a string the line ends before it closes is read to the line's end, as Python reads it, and one the program never closes to its end
         "s='unclosed\nopen('Makefile','w')",

@@ -218,7 +218,7 @@ echo "Y. render-sync runs the Rust only: every map, then the pool index and the 
 # the REAL Makefile's render-sync, in a throwaway repository whose gate is a stub: it writes each command it was handed, one a line,
 # and fails `pool map --all` when MAP_FAILS is set (as the driver does when one map's engine refuses it, having drawn the others).
 # Red on the recipe before T222: render-maps (since removed) was a prerequisite, so a failed map stopped make before the record site was looked at.
-local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/.settings"; makefile_copy "$HERE/../.." "$R"; echo '{}' > "$R/.settings/switches.json"
+local R=$T/render-sync; mkdir -p "$R/scripts/gates" "$R/.settings"; makefile_copy "$HERE/../.." "$R"; mkdir -p "$R/.settings" && : > "$R/.settings/switches.toml"
 cat > "$R/scripts/gates/l7r-gate.sh" <<'STUB'
 #!/usr/bin/env bash
 # `switches map-skip` (477 T697): 1, silent, where the map work runs; its line and 0 where MAP_OFF stands for the switch read `off`

@@ -201,10 +201,8 @@ mod tests {
         assert_eq!(l7r_text::builder_pool::CAP, BUILDERS);
         assert_eq!(recorded(None, 9), 9);
         let t = TempDir::new("builder-auto-recorded");
-        let file = t.path().join(l7r_lane_facts::switches::FILE);
         std::fs::create_dir_all(t.path().join(".git")).unwrap();
-        std::fs::create_dir_all(file.parent().unwrap()).unwrap();
-        std::fs::write(file, r#"{"builders": {"state": "6"}}"#).unwrap();
+        l7r_os::testkit::knobs::write(t.path(), r#"{"builders": {"state": "6"}}"#);
         assert_eq!(recorded(Some(t.path()), 9), 6);
     }
 }

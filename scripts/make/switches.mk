@@ -55,9 +55,9 @@ _switch:
 	@$(TRIAL_BEGAN)
 	@MSG="chore: $$MSG - $$REASON" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane setting-filed
 
-# the switch's file, in $f; in $i
-# the settings' index, whose line of the step-back says how a value of it is judged and changes at its first set (529 T11)
-STEP_BACK_FILE = i=.settings/CLAUDE.md; f=.settings/step-back.toml; [ -f "$$f" ] || f=$${f%.toml}.json; [ -f "$$i" ] || i=$$f
+# the switch's file, in $f; in $i the settings' index,
+# whose line of the step-back says how a value of it is judged and changes at its first set (529 T11)
+STEP_BACK_FILE = f=.settings/step-back.toml; i=.settings/CLAUDE.md; [ -f "$$i" ] || i=$$f
 # PROCESS: SESSION_STEPS_BACK_HOURLY.switch_suspends
 step-back-off:  ## [project] suspend the hourly step-back, not remove it: the hour comes due for nothing until step-back-on; the tripwire rulings stay (feature 405 T43)   REASON="..."
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh reviews checkpoint switch off --why "$$REASON" && { $(TRIAL_BEGAN); } && $(STEP_BACK_FILE) && git add "$$f" "$$i" && git commit -q -m "chore: the hourly step-back suspended - $$REASON" -- "$$f" "$$i" && echo "committed $$f"

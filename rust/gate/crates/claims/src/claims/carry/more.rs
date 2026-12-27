@@ -243,11 +243,7 @@ fn at_a_hand_in_a_finding_below_its_base_is_not_introduced() {
 fn at_clean_an_introduced_finding_is_refused() {
     // Asserts RESEARCH_CLAIMS_CHECKED.introduced_refused.
     let (root, _) = introduced("claims-carry-intro-clean");
-    put(
-        &root,
-        ".settings/switches.json",
-        "{\"claims\": {\"state\": \"clean\"}}",
-    );
+    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     let got = claims(&root, &["gate"]);
     assert!(got
         .stdout
@@ -258,11 +254,7 @@ fn at_clean_an_introduced_finding_is_refused() {
 #[test]
 fn the_known_drifts_are_recorded_from_the_index_as_it_stands() {
     let (root, cur) = introduced("claims-carry-intro-known");
-    put(
-        &root,
-        ".settings/switches.json",
-        "{\"claims\": {\"state\": \"clean\"}}",
-    );
+    l7r_os::testkit::knobs::write(&root, "{\"claims\": {\"state\": \"clean\"}}");
     let at = Reading {
         cur,
         index: Map::new(),

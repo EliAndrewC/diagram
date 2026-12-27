@@ -34,8 +34,8 @@ fn world(tag: &str) -> (TempDir, String) {
         &root,
         &[
             (
-                ".settings/switches.json",
-                "{\"review-tier\": {\"state\": \"builder\"}}\n",
+                ".settings/switches.toml",
+                "[review-tier]\nstate = \"builder\"\n",
             ),
             ("research/contents.json", "{\"sections\": []}\n"),
             (&format!("{PAGES}/0001-here.html"), "x\n"),

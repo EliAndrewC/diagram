@@ -45,8 +45,8 @@ check blocked "$ROOT/scripts/hooks/guard-file-hooks.sh"
 check blocked "$ROOT/.claude/settings.json"
 check blocked "$ROOT/.claude/settings.json" "x" "Write"
 check blocked "$ROOT/.settings/switches.toml"
-check blocked "$ROOT/.settings/switches.json"
-check blocked "$ROOT/.settings/switches.json" "x" "Write"
+check blocked "$ROOT/.settings/switches.toml"
+check blocked "$ROOT/.settings/switches.toml" "x" "Write"
 check blocked "$ROOT/rust/gate/crates/trials/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change
 check blocked "$ROOT/rust/gate/crates/trials/work-budget.json" "x" "Write"
 # feature 449 T229 - the guards' own sources (the port moved what a guard refuses into rust/guard/src/ and the dispatcher script)

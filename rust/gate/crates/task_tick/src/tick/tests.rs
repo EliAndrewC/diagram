@@ -611,7 +611,7 @@ fn under_the_staged_tiers_a_hand_tick_on_main_is_refused_but_a_landing_s_ticks()
     let root = root_of(&dir);
     let d = root.join("specs/open/features/9001-x");
     let switches = serde_json::json!({"review-tier": {"state": "builder"}});
-    put(&root, l7r_lane_facts::switches::FILE, &switches.to_string());
+    l7r_os::testkit::knobs::write(&root, &switches.to_string());
     git(&root, &["branch", "staging"]);
     let refused = tick(&ask(&root, &d, "T03", "n"), true, false);
     assert_eq!(refused.code, 2, "{}", refused.stderr);

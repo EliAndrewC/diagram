@@ -285,7 +285,7 @@ fn a_checklist_s_task_is_refused_for_code_and_not_for_a_document() {
     for code in [
         "rust/a.rs",
         "Makefile",
-        ".settings/switches.json",
+        ".settings/switches.toml",
         ".claude/agents/b.md",
         "docs/instructions/builder/common.md",
         "rust/gate/crates/plan/CLAUDE.md",

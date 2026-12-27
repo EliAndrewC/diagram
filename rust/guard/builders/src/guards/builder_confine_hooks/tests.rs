@@ -515,8 +515,8 @@ fn a_plan_read_plan_section_cannot_serve_passes() {
 #[test]
 fn at_review_tier_builder_a_read_with_a_limit_passes_before_its_section_s_edit() {
     let w = world("plan-tier", &["T06"], "");
-    put(
-        &w.clone.join(".settings/switches.json"),
+    l7r_os::testkit::knobs::write(
+        &w.clone,
         &json!({"review-tier": {"state": "builder"}}).to_string(),
     );
     let plan = w.tree.join("specs/open/features/470-x/plan.md");

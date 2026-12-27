@@ -19,11 +19,7 @@ fn a_process_change_no_review_reads_is_held_until_its_rule_is_judged() {
         "{\"feature\": \"9001-x\", \"task\": \"T01\", \"utc\": \"2029-12-31T00:00:00Z\"}\n";
     std::fs::write(root.join(".git/task-starts.jsonl"), started).unwrap();
     let d = root.join("specs/open/features/9001-x");
-    put(
-        &root,
-        l7r_lane_facts::switches::FILE,
-        "{\"review-tier\": {\"state\": \"builder\"}}",
-    );
+    l7r_os::testkit::knobs::write(&root, "{\"review-tier\": {\"state\": \"builder\"}}");
     task_files(
         &d,
         "# Tasks\n\n- [ ] T01 [kind: local/tooling] [rule: changes A.one] x\n",

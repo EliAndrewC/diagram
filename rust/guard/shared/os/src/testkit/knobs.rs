@@ -2,17 +2,17 @@
 
 use std::path::{Path, PathBuf};
 
-use serde_json::Value;
+use l7r_text::settings_file::SWITCHES;
+use serde_json::{Map, Value};
 
 use crate::tempdir::Held;
 
-// Where the readers in `l7r_lane_facts`, which stands above this crate, look for the record (`switches::FILE`) and the list
-// (`knobs::list::LIST`): its own tests read what is written here.
-const FILE: &str = ".settings/switches.json";
+// Where the readers in `l7r_lane_facts`, which stands above this crate, look for the list (`knobs::list::LIST`): its own tests read
+// what is written here.
 const LIST: &str = ".settings/knobs.json";
 
 // A repository of the develop branch layout: the checkout holding the git common directory, its trees under `.worktrees/`, the
-// registry naming the coordinator's tree ([`super::new_layout`]), whose `.settings/switches.json` is the record
+// registry naming the coordinator's tree ([`super::new_layout`]), whose `.settings/switches.toml` is the record
 // every reader reads.
 pub struct Repo {
     pub checkout: Held<PathBuf>,
@@ -54,14 +54,29 @@ pub fn recorded(name: &str, record: &Value) -> (Repo, PathBuf) {
     (t, common)
 }
 
-// The record of the tree `clone` written as `body`.
+// A settings file's text, TOML, of the entries a test gives as JSON; a `body` that is no JSON object stands as it is, a broken file.
+#[must_use]
+pub fn toml(body: &str) -> String {
+    let Ok(all) = serde_json::from_str::<Map<String, Value>>(body) else {
+        return body.to_owned();
+    };
+    let lines = |of: &Map<String, Value>| -> String {
+        let plain = of.iter().filter(|(_, v)| !v.is_object());
+        plain.map(|(k, v)| format!("{k} = {v}\n")).collect()
+    };
+    let tables = all.iter().filter_map(|(k, v)| Some((k, v.as_object()?)));
+    let tables = tables.map(|(k, of)| format!("[{k}]\n{}", lines(of)));
+    lines(&all) + &tables.collect::<String>()
+}
+
+// The record of the tree `clone` written as `body`, its entries as JSON ([`toml`]).
 //
 // # Panics
 //
 // Where the repository cannot be written: a test's setup.
 pub fn write(clone: &Path, body: &str) {
     std::fs::create_dir_all(clone.join(".settings")).unwrap();
-    std::fs::write(clone.join(FILE), body).unwrap();
+    std::fs::write(clone.join(SWITCHES), toml(body)).unwrap();
 }
 
 // The list of the repository `t` written as `body`.

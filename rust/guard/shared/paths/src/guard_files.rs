@@ -43,11 +43,24 @@ pub fn named(file: &str) -> bool {
         || hit(&HOOK_SCRIPT, file)
         || file.ends_with("/.claude/settings.json")
         || file.ends_with("/tests/rolls.py")
-        || ["switches.toml", "switches.json", "work-budget.json"]
+        || ["switches.toml", "work-budget.json"]
             .iter()
             .any(|name| l7r_text::settings_dir::is_file(file, name));
     (guarded && !hit(&HELD_SUITE, file)) || source(file)
 }
+
+// Where the guard files stand in a tree, for a look by git, which `named` then picks from. Each is a path git knows, none behind a link,
+// since git reports nothing for a file behind one. A `Makefile` below the root is under none: no tree has one, and a look for it anywhere
+// takes git three times as long.
+pub const PLACES: &[&str] = &[
+    "Makefile",
+    "rust/guard",
+    "scripts",
+    ".claude/settings.json",
+    "tests/rolls.py",
+    l7r_text::settings_dir::NEW,
+    l7r_text::settings_dir::WORK_BUDGET,
+];
 
 // Every directory a guard's module may stand in: the family crates, the shared crates that hold guards the gate reads, and two
 // where guards stood before, the binary's own directory and `queue`, so that an older commit still names its guard. The suite

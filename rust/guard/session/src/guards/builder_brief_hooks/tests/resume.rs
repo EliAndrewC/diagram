@@ -119,13 +119,12 @@ fn the_guard_reads_the_knob_from_the_session_s_tree() {
         matches!(&run(&brief)[..], [Answer::Refuse(t)] if t.contains("builder-reuse is\nfresh"))
     );
     assert!(run("Did the hand-in print its next dispatch?").is_empty());
-    std::fs::create_dir_all(coordinator.join(".settings")).unwrap();
     let knob = |state: &str| {
         json!({"builder-reuse": {"state": state, "why": "a test", "who": "t", "utc": ""}})
             .to_string()
     };
-    std::fs::write(coordinator.join(".settings/switches.json"), knob("warm")).unwrap();
+    l7r_os::testkit::knobs::write(&coordinator, &knob("warm"));
     assert!(run(&brief).is_empty());
-    std::fs::write(coordinator.join(".settings/switches.json"), knob("fresh")).unwrap();
+    l7r_os::testkit::knobs::write(&coordinator, &knob("fresh"));
     assert_eq!(run(&brief).len(), 1);
 }

@@ -42,12 +42,11 @@ fn git_says_whether_it_ran() {
 
 #[test]
 fn the_port_switch_reads_its_entry_and_a_malformed_one_closes_to_the_committed_state() {
-    use super::{port_mode, SWITCHES};
+    use super::port_mode;
     let d = crate::checks::scratch("port");
     let root = d.to_path_buf();
     let put = |text: &str| {
-        std::fs::create_dir_all(root.join(".settings")).unwrap();
-        std::fs::write(root.join(SWITCHES.before), text).unwrap();
+        l7r_os::testkit::knobs::write(&root, text);
     };
     // no file, no repository: the default
     assert_eq!(port_mode(&root), "rust-only");
@@ -95,7 +94,7 @@ fn a_switch_record_missing_from_a_tree_of_this_project_closes_to_the_committed_s
     crate::ci::fixtures::held(&root, &[]);
     for (rel, text) in [
         ("rust/Cargo.toml", ""),
-        (SWITCHES.toml, "[port]\nstate = \"integrated\"\n"),
+        (SWITCHES, "[port]\nstate = \"integrated\"\n"),
     ] {
         std::fs::create_dir_all(root.join(rel).parent().unwrap()).unwrap();
         std::fs::write(root.join(rel), text).unwrap();
@@ -116,6 +115,6 @@ fn a_switch_record_missing_from_a_tree_of_this_project_closes_to_the_committed_s
         )
         .0
     );
-    std::fs::remove_file(root.join(SWITCHES.toml)).unwrap();
+    std::fs::remove_file(root.join(SWITCHES)).unwrap();
     assert_eq!(port_mode(&root), "integrated");
 }

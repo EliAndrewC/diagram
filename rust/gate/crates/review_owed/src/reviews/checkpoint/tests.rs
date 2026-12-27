@@ -175,8 +175,8 @@ fn the_state_counts_the_hour_less_the_waits_and_the_idle_gaps() {
     );
     put(
         &r,
-        ".settings/step-back.json",
-        r#"{"state": "off", "why": "w w", "who": "x", "utc": "u"}"#,
+        STEP_BACK,
+        "state = \"off\"\nwhy = \"w w\"\nwho = \"x\"\nutc = \"u\"\n",
     );
     let st = state(&r, None);
     assert_eq!(
@@ -253,9 +253,9 @@ fn the_hold_names_what_the_checkpoint_owes() {
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
     assert!(hold(&r, None).starts_with("the feature has run an hour since its last checkpoint"));
-    put(&r, ".settings/step-back.json", r#"{"state": "off"}"#);
+    put(&r, STEP_BACK, "state = \"off\"\n");
     assert_eq!(hold(&r, None), "");
-    std::fs::remove_file(r.join(".settings/step-back.json")).unwrap();
+    std::fs::remove_file(r.join(STEP_BACK)).unwrap();
     put(
         &r,
         ".git/glyph-clock.json",
@@ -370,7 +370,7 @@ fn an_off_switch_answers_not_due_without_reading_the_start() {
     let r = bare("due-off");
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
-    put(&r, ".settings/step-back.json", r#"{"state": "off"}"#);
+    put(&r, STEP_BACK, "state = \"off\"\n");
     let (t, asked) = (now(), std::cell::Cell::new(0));
     let by = counting(&r, &asked);
     let due = |tool: &str, atype: &str| super::due(&own(&r), tool, atype, t, &by);
@@ -379,7 +379,7 @@ fn an_off_switch_answers_not_due_without_reading_the_start() {
     assert!(r.join(".git").join(ADMITTED).is_file());
     assert_eq!(asked.get(), 0);
     // switched on, the same tree is due, and the start was read
-    std::fs::remove_file(r.join(".settings/step-back.json")).unwrap();
+    std::fs::remove_file(r.join(STEP_BACK)).unwrap();
     assert!(due("Bash", "").starts_with("the feature's hour is up"));
     assert_eq!(asked.get(), 1);
 }
@@ -392,14 +392,14 @@ fn an_off_switch_holds_nothing_without_reading_the_start() {
     let r = bare("hold-off");
     feature(&r, "900-x", "- [ ] T1\n");
     worked(&r, 7200);
-    put(&r, ".settings/step-back.json", r#"{"state": "off"}"#);
+    put(&r, STEP_BACK, "state = \"off\"\n");
     let asked = std::cell::Cell::new(0);
     let by = counting(&r, &asked);
     let hold = || super::hold_by(&own(&r), None, &by);
     assert_eq!(hold(), "");
     assert_eq!(asked.get(), 0);
     // switched on, the same tree holds, and the start was read
-    std::fs::remove_file(r.join(".settings/step-back.json")).unwrap();
+    std::fs::remove_file(r.join(STEP_BACK)).unwrap();
     assert!(hold().starts_with("the feature has run an hour since its last checkpoint"));
     assert_eq!(asked.get(), 1);
 }
@@ -425,11 +425,11 @@ fn the_hour_opens_once_and_its_ruling_closes_it() {
     assert_eq!(misaligned(&r, "900-x"), "");
     put(
         &r,
-        ".settings/step-back.json",
-        r#"{"state": "off", "why": "w w", "utc": "u"}"#,
+        STEP_BACK,
+        "state = \"off\"\nwhy = \"w w\"\nutc = \"u\"\n",
     );
     assert_eq!(opened("").unwrap_err(), "the hourly step-back is suspended (None, u: w w) - make step-back-on REASON=\"<why>\" resumes it (feature 405 T43)");
-    std::fs::remove_file(r.join(".settings/step-back.json")).unwrap();
+    std::fs::remove_file(r.join(STEP_BACK)).unwrap();
     worked(&r, 7200);
     assert_eq!(opened("").unwrap(), "hour:900-x@1");
     let mine = clock_of(&r)["900-x"].clone();
@@ -523,7 +523,7 @@ fn a_switch_missing_from_a_tree_of_this_project_leads_the_refusal() {
     worked(&r, 7200);
     put(&r, "rust/Cargo.toml", "");
     let got = due(&r, "Bash", "", now());
-    let head = format!("{} is missing", r.join(STEP_BACK.toml).display());
+    let head = format!("{} is missing", r.join(STEP_BACK).display());
     assert!(got.starts_with(&head), "{got}");
     assert!(got.contains("the feature's hour is up"), "{got}");
 }

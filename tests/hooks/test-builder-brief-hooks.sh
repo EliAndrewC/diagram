@@ -136,10 +136,10 @@ expect_send 2 "$SENT" 'make builder-brief T=T334 F=451 KIND=fix printed it'
 expect_send 0 "What did the gate print?"
 expect_send 0 "$SENT"$'\n'"BUILDER_BRIEF_OK: the brief quoted back"
 mkdir -p "$K/.settings"
-printf '{"builder-reuse": {"state": "warm", "why": "a suite case", "who": "t", "utc": ""}}\n' > "$K/.settings/switches.json"
+mkdir -p "$K/.settings" && printf '[builder-reuse]\nstate = "warm"\nwhy = "a suite case"\nwho = "t"\nutc = ""\n' > "$K/.settings/switches.toml"
 expect_send 0 "$SENT"
 expect_send 2 "$M KIND=fix JOBS=1 TREE=/elsewhere/tree" 'not a pool tree'
-rm -f "$K/.settings/switches.json"
+rm -f "$K/.settings/switches.toml"
 
 # --- blocked (477 T611): a marker borne out by the pool, its tree one the lane's runner launched a builder into that still lives
 # (485 T126, 2026-12-16); the builder this suite's own child, killed after. GUARD_EDIT_OK: 477 T611 - the runner-works-tree case

@@ -12,13 +12,8 @@ fn make_lane_opens_with_the_switch_and_the_batch_it_parks() {
     let dir = repo("lane-status-validation");
     let common = dir.path().join(".git");
     assert!(!ask(&["status"], dir.path()).stdout.contains("validation"));
-    std::fs::create_dir_all(dir.path().join(".settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
-    std::fs::write(
-        dir.path().join(l7r_lane_facts::switches::FILE),
-        record.to_string(),
-    )
-    .unwrap();
+    l7r_os::testkit::knobs::write(dir.path(), &record.to_string());
     let at = l7r_os::iso::parse("2026-12-17T19:00:00Z").unwrap();
     assert_eq!(
         super::status_line(&common, at + 600.0),

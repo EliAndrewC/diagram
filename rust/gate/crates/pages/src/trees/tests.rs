@@ -94,9 +94,8 @@ impl Site {
     }
 
     fn record(&self, count: &str) {
-        put(
+        l7r_os::testkit::knobs::write(
             &self.tree(COORDINATOR),
-            ".settings/switches.json",
             &format!(r#"{{"research-trees": {{"state": "{count}"}}}}"#),
         );
     }

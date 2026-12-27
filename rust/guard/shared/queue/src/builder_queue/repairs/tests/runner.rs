@@ -10,8 +10,8 @@ const OWED_MOVED: &str = r#"{"utc": "2026-11-28T03:00:10Z", "event": "owed", "ba
 const OWED_WOKE: &str = r#"{"utc": "2026-11-28T03:00:20Z", "event": "owed", "batch": "461-7", "repair": "r1", "line": "lane: r1's builder ended with nothing handed in"}"#;
 
 fn runner(common: &std::path::Path, state: &str) {
-    put(
-        &super::coordinator(common).join(l7r_lane_facts::switches::FILE),
+    l7r_os::testkit::knobs::write(
+        &super::coordinator(common),
         &format!(r#"{{"lane-dispatch": {{"state": "{state}"}}}}"#),
     );
 }

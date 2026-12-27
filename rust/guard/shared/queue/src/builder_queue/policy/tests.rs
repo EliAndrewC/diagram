@@ -51,18 +51,19 @@ fn the_record_is_read_line_by_line_and_each_malformed_line_is_named() {
         (p.form("461"), p.form("462"), p.form("451"), p.form("9")),
         (Form::All, Form::Floor(2), Form::Share, Form::Share)
     );
-    let bad = format!("461 all\nclass speed{WORDS}\nclass perf{WORDS}\nclass perf{WORDS}\n461 all{WORDS}\nfeature 461 all{WORDS}\n");
-    let why = parse(&bad).unwrap_err();
+    let bad = format!("class bugfix\nclass speed{WORDS}\nclass perf{WORDS}\nclass perf{WORDS}\n");
+    let why = super::parse(&(toml(&bad) + "[461]\nform = \"all\"\n[feature]\nform = \"all\"\n"));
+    let why = why.unwrap_err();
     let lines: Vec<&str> = why.lines().collect();
     assert_eq!(lines.len(), 5, "{why}");
-    assert!(lines[0].starts_with("record line 1: it carries no note="));
-    assert!(lines[1].contains("line 2: `speed` is no class"));
-    assert!(lines[2].contains("line 4: class perf is given twice"));
+    assert!(lines[0].starts_with(".settings/builder-policy.toml entry 1: it carries no note="));
+    assert!(lines[1].contains("entry 2: `speed` is no class"));
+    assert!(lines[2].contains("entry 4: class perf is given twice"));
     // a feature's form is not git's to hold: the line is refused with the command that keeps it
     assert!(
-        lines[3].contains("line 5: a feature's form is not kept in git: make feature-rank F=461")
+        lines[3].contains("entry 5: a feature's form is not kept in git: make feature-rank F=461")
     );
-    assert!(lines[4].contains("line 6: no line of the policy"));
+    assert!(lines[4].contains("entry 6: no line of the policy"));
 }
 
 #[test]
@@ -75,13 +76,13 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
         vec![Class::Measurement, Class::Perf, Class::Bugfix]
     );
     assert!(r.policy.features.is_empty());
-    put(&dir.join(POLICY.before), "461 all\n");
+    put(&dir.join(FILE), "class = 1\n");
     let r = read(&dir);
     assert!(!r.absent);
     assert_eq!(r.policy, Policy::default());
-    assert!(r.why.contains("line 1: it carries no note="));
+    assert!(r.why.contains("entry 1: no line of the policy"));
     assert!(r.why.ends_with("every feature share)"));
-    put(&dir.join(POLICY.before), "# no class line\n");
+    put(&dir.join(FILE), "# no class line\n");
     put(
         &dir.join(".git").join(forms::FILE),
         &format!("461 all{WORDS}\n"),
@@ -108,13 +109,29 @@ fn an_absent_record_is_the_default_and_a_malformed_one_reads_as_it_and_says_why(
     );
 }
 
-// The class lines `text`, as a tree from before the TOML record holds them.
+// The class lines `text` as the record holds them, a table each.
+fn toml(text: &str) -> String {
+    let table = |l: &str| {
+        let (name, note) = l.split_once(" note=").unwrap_or((l, ""));
+        let note = serde_json::json!(note);
+        format!(
+            "[[class]]
+name = \"{name}\"
+note = {note}
+"
+        )
+    };
+    let classes = text.lines().filter_map(|l| l.strip_prefix("class "));
+    classes.map(table).collect()
+}
+
+// The policy of the class lines `text`.
 fn parse(text: &str) -> Result<Policy, String> {
-    judged(text.lines(), "record line")
+    super::parse(&toml(text))
 }
 
 // Catches the TOML record's classes read out of their order, a class with no words of the GM's or an unknown entry taken in silence,
-// and a file that does not parse, or a tree's old file, read as one that sets nothing.
+// and a file that does not parse read as one that sets nothing.
 #[test]
 fn the_toml_record_ranks_its_classes_in_order_and_refuses_what_it_does_not_know() {
     let class = |name: &str| format!("[[class]]\nname = \"{name}\"\nnote = \"his words\"\n");
@@ -140,8 +157,6 @@ fn the_toml_record_ranks_its_classes_in_order_and_refuses_what_it_does_not_know(
         assert!(said.contains(why) && said.contains(FILE), "{text}: {said}");
     }
     let dir = TempDir::new("policy-toml");
-    put(&dir.join(POLICY.before), &format!("class perf{WORDS}\n"));
-    assert_eq!(read(&dir).policy.classes, [Class::Perf]);
     put(&dir.join(FILE), &both);
     assert_eq!(read(&dir).policy.classes, [Class::Bugfix, Class::Perf]);
 }
@@ -168,7 +183,7 @@ fn policy(text: &str) -> Policy {
 // `text`'s class lines written to the record of `clone` and its features' lines beside the pool.
 fn record(clone: &Path, text: &str) {
     let (classes, forms) = split(text);
-    put(&clone.join(POLICY.before), &classes);
+    put(&clone.join(FILE), &toml(&classes));
     put(&clone.join(".git").join(forms::FILE), &forms);
 }
 
@@ -196,7 +211,7 @@ fn class_none_ranks_no_class_and_stands_alone() {
         "class perf{W}\nclass none{W}\n",
     ] {
         let why = parse(&bad.replace("{W}", WORDS)).unwrap_err();
-        assert!(why.contains("line 2: class none stands alone"), "{why}");
+        assert!(why.contains("entry 2: class none stands alone"), "{why}");
     }
 }
 
@@ -423,7 +438,7 @@ fn the_one_reader_ranks_the_clone_s_work_by_its_record() {
     // the record absent: the default, the caller's own queue next after the classes - 461's unlisted T81 is no longer put
     // forward, but its unlisted bugfix still is, with its class, though 461 is a share feature (the class ranks across every
     // feature, as it does for performance work)
-    std::fs::remove_file(clone.join(POLICY.before)).unwrap();
+    std::fs::remove_file(clone.join(FILE)).unwrap();
     std::fs::remove_file(clone.join(".git").join(forms::FILE)).unwrap();
     let r = ranked(&clone, "462");
     assert!(r.read.absent);
@@ -825,7 +840,7 @@ fn a_blocking_task_ranks_above_every_class_and_every_form() {
     assert_eq!(rank(&p, both, &[], "")[0].class, Some(Class::Blocking));
     // the record cannot name the class: its rank is no record's to move
     let why = parse(&format!("class blocking{WORDS}\n")).unwrap_err();
-    let named = why.contains("line 1: class blocking is no record line");
+    let named = why.contains("entry 1: class blocking is no record line");
     assert!(named, "{why}");
 }
 

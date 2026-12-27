@@ -141,7 +141,7 @@ fn a_standalone_task_is_asked_its_section_s_review_and_never_a_spec() {
     // Asserts PAID_CI_RUN_CONDITIONS.feature_complete.
     let dir = held_repo("standalone-review");
     let tier = r#"{"review-tier": {"state": "builder"}}"#;
-    put(&dir, l7r_lane_facts::switches::FILE, tier);
+    l7r_os::testkit::knobs::write(&dir, &tier);
     let task =
         "---\nid: S2\ntitle: two\ntype: Lane\n---\n\n### S2 (why)\n\n- **Approach**: a door.\n";
     put(&dir, "specs/open/standalone-tasks/S2.md", task);

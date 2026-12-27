@@ -3,7 +3,7 @@
 
 use std::path::Path;
 
-use serde_json::{json, Value};
+use serde_json::json;
 
 use super::{builders_at, whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use super::{
@@ -22,10 +22,9 @@ use l7r_lane_facts::knobs::{
     builder_reuse, clone_of, embed_places_at, review_tier, review_tier_at, value, Knob, Knobs,
     Reuse, ReviewTier, BUILDER_REUSE, REVIEW_TIER,
 };
-use l7r_lane_facts::switches::FILE;
 use l7r_os::tempdir::TempDir;
 use l7r_os::testkit::knobs::{listed, recorded, repo, write};
-use l7r_text::settings_file::SWITCHES;
+use l7r_text::settings_file::{entries, SWITCHES};
 
 // The knob `name` of a tree with no list of its own: the built-in row.
 fn built_in(name: &str) -> Knob {
@@ -195,9 +194,9 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
         (REVIEW_TIER, "develop-to-main", "builder")
     );
     assert_eq!(review_tier(&common), Ok(ReviewTier::Builder));
-    let body = std::fs::read_to_string(t.path().join(FILE)).unwrap();
-    assert!(body.ends_with("}\n") && body.contains("\n  \"review-tier\": {"));
-    let now: Value = serde_json::from_str(&body).unwrap();
+    let body = std::fs::read_to_string(t.path().join(SWITCHES)).unwrap();
+    assert!(body.contains("\n\n[review-tier]\n"), "{body}");
+    let now = entries(&body).unwrap();
     assert_eq!(now["research"], research);
     assert_eq!(now["later"], json!([1]));
     let want = json!({"state": "builder", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
@@ -209,7 +208,7 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
         ("builder", "develop-to-main")
     );
     // the refusals: the value it has, no reason, no such knob, a value it does not take - nothing written by any
-    let before = std::fs::read_to_string(t.path().join(FILE)).unwrap();
+    let before = std::fs::read_to_string(t.path().join(SWITCHES)).unwrap();
     assert_eq!(
         set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap_err(),
         "review-tier is develop-to-main already: nothing written"
@@ -226,7 +225,7 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
         "review-tier takes builder, staged-to-develop, develop-to-main, not \"develop\""
     );
     assert_eq!(
-        std::fs::read_to_string(t.path().join(FILE)).unwrap(),
+        std::fs::read_to_string(t.path().join(SWITCHES)).unwrap(),
         before
     );
     // a clone with no record gets one; a record that cannot be written says where
@@ -243,7 +242,7 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
 #[test]
 fn a_toml_record_keeps_its_comments_and_loses_a_knob_set_back_to_its_default() {
     let t = repo("tiers-set-toml");
-    let path = t.path().join(SWITCHES.toml);
+    let path = t.path().join(SWITCHES);
     let head = "# what stands here, and why\n\n[research]\nstate = \"open\"\n";
     std::fs::create_dir_all(path.parent().unwrap()).unwrap();
     std::fs::write(&path, head).unwrap();
@@ -253,8 +252,7 @@ fn a_toml_record_keeps_its_comments_and_loses_a_knob_set_back_to_its_default() {
     assert_eq!(now(), format!("{head}{table}"));
     assert_eq!(review_tier(&t.common), Ok(ReviewTier::Builder));
     set(t.path(), REVIEW_TIER, "develop-to-main", BY).unwrap();
-    assert!(now().starts_with(head) && !now().contains("review-tier"));
-    assert!(!t.path().join(SWITCHES.before).exists());
+    assert_eq!(now(), head);
 }
 
 #[test]

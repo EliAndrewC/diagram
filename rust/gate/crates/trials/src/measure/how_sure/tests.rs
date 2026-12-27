@@ -342,7 +342,7 @@ fn a_steady_pool_gives_the_other_three_words_and_the_settings_that_moved() {
 fn a_settings_commit_inside_the_span_is_listed() {
     let root = scratch("how-sure-settings");
     git(&root, &["init", "-q"]);
-    put(&root, ".settings/switches.json", "{}\n");
+    l7r_os::testkit::knobs::write(&root, "{}\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-q", "-m", "chore: tiers builders=12"]);
     let when: f64 = git(&root, &["log", "-1", "--format=%ct"])

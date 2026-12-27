@@ -291,9 +291,8 @@ fn a_decisions_only_hand_in_is_refused_at_builder() {
 #[test]
 fn a_decisions_only_hand_in_is_accepted_at_develop_to_main() {
     let (fx, tree) = briefed_as("hand-in-tier-main", "fix");
-    put(
+    l7r_os::testkit::knobs::write(
         &fx.root,
-        ".settings/switches.json",
         "{\"review-tier\": {\"state\": \"develop-to-main\"}}\n",
     );
     // briefed at develop-to-main: the tier its hand-in is judged by

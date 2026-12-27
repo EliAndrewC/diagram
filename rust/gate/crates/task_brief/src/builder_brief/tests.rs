@@ -804,11 +804,7 @@ mod traced;
 #[test]
 fn a_brief_records_its_builder_reuse_and_at_warm_tells_the_session() {
     let (dir, root) = world("brief-reuse");
-    put(
-        &root,
-        l7r_lane_facts::switches::FILE,
-        &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string(),
-    );
+    l7r_os::testkit::knobs::write(&root, &serde_json::json!({"builder-reuse": {"state": "warm"}, "review-tier": {"state": "builder"}}).to_string());
     let e = env(&dir);
     let r = checked(&dir, &root, &e, &["T01", "9001", "fix"]);
     assert!(r.stderr.contains("builder-brief: builder-reuse is warm (make tiers): this block may go whole by SendMessage to a builder that has reported and holds no tree"), "{}", r.stderr);

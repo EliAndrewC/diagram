@@ -12,7 +12,7 @@ use l7r_lane_facts::knobs;
 use l7r_lane_facts::knobs::list::{Place as Judged, LIST};
 use l7r_lane_facts::watch_filing::Filing;
 use l7r_text::layout::Layout;
-use l7r_text::settings_file::{entries, File, STEP_BACK as STEP_BACK_FILE, SWITCHES};
+use l7r_text::settings_file::{committed, entries, STEP_BACK as STEP_BACK_FILE, SWITCHES};
 use serde_json::{json, Map, Value};
 
 use super::record::{self, append, at, look_at, said, text};
@@ -34,13 +34,11 @@ struct Moved {
 }
 
 // The entries of `file` as it stands and as HEAD has it.
-fn both(tree: &Path, file: File) -> [Map<String, Value>; 2] {
-    let at = file.at(tree);
-    let now = std::fs::read_to_string(tree.join(at)).ok();
+fn both(tree: &Path, file: &str) -> [Map<String, Value>; 2] {
+    let now = std::fs::read_to_string(tree.join(file)).ok();
     [
-        now.and_then(|t| entries(at, &t).ok()).unwrap_or_default(),
-        file.committed(|p| git_show(tree, "HEAD", p))
-            .unwrap_or_default(),
+        now.and_then(|t| entries(&t).ok()).unwrap_or_default(),
+        committed(file, |p| git_show(tree, "HEAD", p)).unwrap_or_default(),
     ]
 }
 

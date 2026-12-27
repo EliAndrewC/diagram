@@ -102,7 +102,7 @@ OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: the
 # the builder's review tier, the process this case was written for (461 T173; pinned as 462 T595 pinned test-plan-gate.sh):
 # past it the plan gate owes nothing of a tick
 ( cd "$D/main/.worktrees/c" && printf -- '- [x] T01 done\n' > specs/open/features/140-x/tasks.md && task_files_only specs/open/features/140-x && printf '# report\n' > specs/open/features/140-x/report.md \
-  && mkdir -p .settings && printf '{"review-tier": {"state": "builder"}}\n' > .settings/switches.json && git add -A && git commit -qm done )
+  && mkdir -p .settings && printf '[review-tier]\nstate = "builder"\n' > .settings/switches.toml && git add -A && git commit -qm done )
 # GUARD_EDIT_OK: feature 243 - a ticked feature now also owes its plan review at the push, so this finished
 # feature proves the plan gate is WIRED into the push (refused without the record) before it lands with one.
 OUT=$(CI_ROUTE=DIRECT CI_MERGE="false" syncmain "$D" push); check "IT FIRES: ticked tasks with no plan review -> refused (feature 243)" 1 $?
@@ -389,7 +389,7 @@ echo "W2. THE LANDING COHORT (feature 386): an engine tree with no cohort record
 D=$(topology lc)
 # a real-shaped tree (a Makefile: the seams are off), whose route is GATED and whose gated-check would pass
 ( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
-  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p .settings && printf '{"port": {"state": "integrated"}}\n' > .settings/switches.json \
+  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p .settings && printf '[port]\nstate = "integrated"\n' > .settings/switches.toml \
   && git add -A && git commit -qm engine ); stamp_hooks "$D"
 # (the port switch at integrated: feature 444 FR-023's rust-only, the shipped state while any stage is Python, lands an engine
 # delta on the Rust stage gate alone - its case is W3 below)
@@ -403,7 +403,7 @@ case_27b() {  # 6 s
 echo "W3. THE PORT SWITCH (feature 444 FR-023): at rust-only an engine tree with no landing cohort lands on the Rust stage gate alone"
 D=$(topology lr)
 ( cd "$D/main/.worktrees/c" && printf 'ci-status:\n\t@echo GATED\nwork-budget-review:\n\t@true\ngated-check:\n\t@true\ncohort-landing:\n\t@true\n' > Makefile \
-  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p .settings && printf '{"port": {"state": "rust-only"}}\n' > .settings/switches.json \
+  && echo 'def a(): return 7' > pool/x/a.py && mkdir -p .settings && printf '[port]\nstate = "rust-only"\n' > .settings/switches.toml \
   && git add -A && git commit -qm engine ); stamp_hooks "$D"
 OUT=$(syncmain "$D" push); check "STAYS QUIET: rust-only, no landing cohort -> the gated push lands" 0 $?
 }

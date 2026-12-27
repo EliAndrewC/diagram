@@ -34,7 +34,7 @@ g init -q -b main; g commit -q --allow-empty -m root
 
 mkdir -p "$T/map-data" "$T/pool" "$T/scripts/gates"
 # THE LANDING COHORT REFUSES AT `integrated` ONLY (feature 444 FR-023): the fixture throws the port switch there, where these cases live
-mkdir -p "$T/.settings"; printf '{"port": {"state": "integrated"}}\n' > "$T/.settings/switches.json"
+mkdir -p "$T/.settings" && printf '[port]\nstate = "integrated"\n' > "$T/.settings/switches.toml"
 # the target stands in a piece of the Makefile, as the project's does (S1813): a gate that read the root file alone went silent
 mkdir -p "$T/scripts/make"; printf 'include $(MAKE_PARTS)maps.mk\n' > "$T/Makefile"; printf 'cohort-landing:\n\t@true\n' > "$T/scripts/make/maps.mk"
 printf '{"x": 1}\n' > "$T/pool/rows.json"; printf 'p\n' > "$T/pool/p.txt"
@@ -82,7 +82,7 @@ printf '{"x": 3}\n' > "$T/pool/rows.json"; g commit -qam "a code token"
 
 # THE SWITCH AT rust-only (feature 449 T223): the same tree, its landing record stale, lands with no check run - a note, not the
 # check's 17.7 s for notes alone (its own note, "a Rust-stage landing", would show had it run)
-printf '{"port": {"state": "rust-only"}}\n' > "$T/.settings/switches.json"
+mkdir -p "$T/.settings" && printf '[port]\nstate = "rust-only"\n' > "$T/.settings/switches.toml"
 out="$( cd "$T" && "$GATE" 2>&1 )"; ok "$?" 0 "rust-only: the gated push owes no landing cohort"
 case "$out" in *"rust-only - no landing cohort owed"*) ok y y "rust-only: says why it passes" ;; *) ok n y "rust-only: says why it passes" ;; esac
 case "$out" in *"Rust-stage landing"*|*"REFUSED"*) ok n y "rust-only: the check is not run" ;; *) ok y y "rust-only: the check is not run" ;; esac

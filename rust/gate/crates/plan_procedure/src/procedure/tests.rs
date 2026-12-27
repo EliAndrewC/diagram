@@ -63,13 +63,8 @@ pub(super) fn repo() -> l7r_os::tempdir::TempDir {
     l7r_os::log::quiet();
     let root = l7r_os::tempdir::TempDir::new("plan-procedure-repo");
     git(&root, &["init", "-q", "-b", "main"]);
-    std::fs::create_dir_all(root.join(".settings")).unwrap();
     let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    std::fs::write(
-        root.join(l7r_lane_facts::switches::FILE),
-        record.to_string(),
-    )
-    .unwrap();
+    l7r_os::testkit::knobs::write(&root, &record.to_string());
     root
 }
 

@@ -59,12 +59,7 @@ fn register(c: &Config, trees: &[Tree]) {
 
 // The coordinator's tree's switch record, where the clone's knobs are read.
 fn record(c: &Config, text: &str) {
-    let at = c
-        .mirror
-        .join(".worktrees/coordinator")
-        .join(l7r_lane_facts::switches::FILE);
-    std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-    std::fs::write(at, text).unwrap();
+    l7r_os::testkit::knobs::write(&c.mirror.join(".worktrees/coordinator"), text);
 }
 
 fn world() -> (TempDir, Config) {

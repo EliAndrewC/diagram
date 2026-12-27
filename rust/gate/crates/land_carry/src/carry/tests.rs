@@ -31,9 +31,8 @@ fn coordinator(root: &Path) -> PathBuf {
 // Sets the review tier to `builder` in the switch record of [`layout`]'s coordinator tree. `make task-add` writes its plan stub only at
 // that tier, so a test of how a stub is carried files its task there.
 fn at_builder(root: &Path) {
-    put(
+    l7r_os::testkit::knobs::write(
         &coordinator(root),
-        l7r_lane_facts::switches::FILE,
         &json!({"review-tier": {"state": "builder"}}).to_string(),
     );
 }

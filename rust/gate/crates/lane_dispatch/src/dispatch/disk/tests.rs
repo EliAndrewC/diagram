@@ -49,14 +49,19 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
         _ => None,
     };
     let exe = t.join("l7r-gate");
+    // a sweep started is waited for, so that none writes into the directory once it is dropped
+    let swept = || {
+        let began = SystemTime::now();
+        while !t.join("said").exists() {
+            assert!(began.elapsed().unwrap() < Duration::from_secs(60));
+            std::thread::sleep(Duration::from_millis(20));
+        }
+        let said = std::fs::read_to_string(t.join("said")).unwrap();
+        assert_eq!(said, "--scratch-sweep hourly act\n");
+        std::fs::remove_file(t.join("said")).unwrap();
+    };
     assert!(look(&common, Some(&exe), &env));
-    let began = SystemTime::now();
-    while !t.join("said").exists() {
-        assert!(began.elapsed().unwrap() < Duration::from_secs(60));
-        std::thread::sleep(Duration::from_millis(20));
-    }
-    let said = std::fs::read_to_string(t.join("said")).unwrap();
-    assert_eq!(said, "--scratch-sweep hourly act\n");
+    swept();
     assert!(!look(&common, Some(&exe), &env));
     // an hour on
     let stamp = std::fs::File::open(common.join("l7r-lane").join(STARTED)).unwrap();
@@ -64,6 +69,7 @@ fn a_look_starts_the_shared_guard_s_sweep_stamps_it_and_starts_no_other_within_t
         .set_modified(SystemTime::now() - Duration::from_secs(3601))
         .unwrap();
     assert!(look(&common, Some(&exe), &env));
+    swept();
     // no test harness is a runner
     assert!(!sweep(&common, &env));
 }

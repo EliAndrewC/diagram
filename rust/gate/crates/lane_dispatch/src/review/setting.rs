@@ -80,8 +80,11 @@ fn only_placed(root: &Path) -> bool {
 pub fn filed(root: &Path, message: &str, staged: bool, gate: &Path) -> Reply {
     let list = std::fs::read_to_string(root.join(LIST)).ok();
     let placed = committed(root, "HEAD", LIST) != list && only_placed(root);
-    let record = SWITCHES.at(root);
-    let files: &[&str] = if placed { &[record, LIST] } else { &[record] };
+    let files: &[&str] = if placed {
+        &[SWITCHES, LIST]
+    } else {
+        &[SWITCHES]
+    };
     files_filed(root, message, staged, gate, files)
 }
 

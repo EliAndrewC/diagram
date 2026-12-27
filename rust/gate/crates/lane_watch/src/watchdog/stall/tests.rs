@@ -344,13 +344,8 @@ fn validation_off_reads_a_parked_batch_as_none_open_and_names_the_switch() {
     crate::log::append(&common, "2026-12-17T10:00:00Z", "batch", &batch).unwrap();
     let (_, moved) = l7r_lane::lane_wake::heartbeat::develop_moved(&common).unwrap();
     assert!(read(&common, moved + 7200.0, 1800.0).batch_open);
-    std::fs::create_dir_all(t.path().join(".settings")).unwrap();
     let record = json!({"validation": {"state": "off", "why": "the GM: main can wait", "who": "E", "utc": "2026-12-17T19:00:00Z"}});
-    std::fs::write(
-        t.path().join(l7r_lane_facts::switches::FILE),
-        record.to_string(),
-    )
-    .unwrap();
+    l7r_os::testkit::knobs::write(t.path(), &record.to_string());
     let lane = read(&common, moved + 7200.0, 1800.0);
     assert!(!lane.batch_open);
     let (stall, _) = lane.unmoved.unwrap();

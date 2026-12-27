@@ -22,11 +22,7 @@ fn owned(root: &std::path::Path) {
         "l7r-lane/lane.jsonl",
         &format!("{{\"utc\": \"2026-12-04T13:06:29Z\", \"event\": \"eject\", \"batch\": \"check-9\", \"change\": \"{change}\", \"repair\": \"r213\", \"why\": \"red\"}}\n{{\"utc\": \"2026-12-04T13:12:05Z\", \"event\": \"owed\", \"id\": \"check-9\", \"repair\": \"r213\", \"line\": \"lane: r213\", \"moved\": true}}\n"),
     );
-    put(
-        root,
-        l7r_lane_facts::switches::FILE,
-        "{\"lane-dispatch\": {\"state\": \"runner\"}}",
-    );
+    l7r_os::testkit::knobs::write(root, "{\"lane-dispatch\": {\"state\": \"runner\"}}");
 }
 
 const ASK: [&str; 9] = ["r213", "main", "fix", "", "", "", "", "", "r213"];

@@ -4,7 +4,7 @@
 // and no log names.
 //
 // The body is the one `l7r_tree_walk::tree`'s target carries; `py_c` has already judged it a writer. A literal joined to the next by `/`
-// or `,` (`Path('dev') / 'switches.json'`, `os.path.join(...)`) is read as one path. A literal whose every use is a read - `open(L)`,
+// or `,` (`Path('.settings') / 'switches.toml'`, `os.path.join(...)`) is read as one path. A literal whose every use is a read - `open(L)`,
 // `open(L, 'r')`, `Path(L).read_text()` - names nothing written (`reads`), so a program that reads one file and writes another
 // names the other alone. Where it cannot tell, it counts the name, as `py_c` does: a literal bound to a name counts unless every
 // use of the name is one that `uses.rs` follows (`name_read`, `loop_read`, `display_run`), and a glob counts except under `placed`

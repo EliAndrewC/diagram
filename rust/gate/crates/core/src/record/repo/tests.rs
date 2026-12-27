@@ -128,17 +128,14 @@ fn a_map_data_file_is_read_on_both_sides_of_its_move() {
 #[test]
 fn a_setting_is_read_from_a_commit_on_either_side_of_its_folder_s_move() {
     let root = record("repo-settings-moved");
-    let file = "docs/settings/switches.json";
+    let file = "docs/settings/knobs.json";
     fixtures::commit(&root, file, "1\n");
     fixtures::settings_moved(&root);
     fixtures::commit(&root, file, "2\n");
     let at = |rev: &str, path: &str| git_show(&root, rev, path);
     assert_eq!(at("HEAD~1", file).as_deref(), Some("1\n"));
     assert_eq!(at("HEAD", file).as_deref(), Some("2\n"));
-    assert_eq!(
-        at("HEAD~1", ".settings/switches.json").as_deref(),
-        Some("1\n")
-    );
+    assert_eq!(at("HEAD~1", ".settings/knobs.json").as_deref(), Some("1\n"));
     assert_eq!(at("HEAD", "docs/settings/none.json"), None);
     let both = ["HEAD~1", "HEAD"].map(|rev| format!("{rev}:{file}"));
     assert_eq!(cat_blobs(&root, &both), ["1\n", "2\n"]);

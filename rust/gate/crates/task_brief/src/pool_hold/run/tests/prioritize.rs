@@ -274,11 +274,7 @@ fn no_repository_a_bad_knob_or_an_unwritable_priority_is_refused() {
         got.stderr
     );
     std::fs::remove_dir_all(&scratch).unwrap();
-    put(
-        &root,
-        ".settings/switches.json",
-        "{\"run-follow-cap\": {\"state\": \"many\"}}\n",
-    );
+    l7r_os::testkit::knobs::write(&root, "{\"run-follow-cap\": {\"state\": \"many\"}}\n");
     let got = prioritize(&root, "T02", "9001");
     assert!(
         got.code == 2 && got.stderr.contains("run-follow-cap takes a whole number"),

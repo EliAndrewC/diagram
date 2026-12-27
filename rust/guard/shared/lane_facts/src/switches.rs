@@ -15,9 +15,6 @@ use std::path::Path;
 use l7r_text::settings_file::{entries, SWITCHES};
 use serde_json::{Map, Value};
 
-// The record by the name it had before it was TOML, which a tree on an older base still holds and the tests of every reader write. A
-// reader asks [`SWITCHES`] which of the two a tree holds.
-pub const FILE: &str = SWITCHES.before;
 // The research axis' states, the default first.
 pub const RESEARCH_STATES: [&str; 2] = ["open", "deferred"];
 // The answer a deferred research box carries on its own line.
@@ -87,17 +84,16 @@ pub fn research_of(data: Option<&Map<String, Value>>) -> Research {
 // The research axis of the repository at `root`; no file is the default, `open`, said where `root` is a tree of this project.
 #[must_use]
 pub fn research(root: &Path) -> Research {
-    let file = SWITCHES.at(root);
-    if let Some(gone) = l7r_base::settings::missing(root, file) {
+    if let Some(gone) = l7r_base::settings::missing(root, SWITCHES) {
         return Research {
             missing: true,
             ..Research::open(gone)
         };
     }
-    let Ok(body) = std::fs::read_to_string(root.join(file)) else {
+    let Ok(body) = std::fs::read_to_string(root.join(SWITCHES)) else {
         return Research::open(String::new());
     };
-    research_of(entries(file, &body).ok().as_ref())
+    research_of(entries(&body).ok().as_ref())
 }
 
 #[cfg(test)]

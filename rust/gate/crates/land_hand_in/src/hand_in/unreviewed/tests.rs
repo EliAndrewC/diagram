@@ -14,7 +14,7 @@ const HOME: &str = "specs/open/features/476-x";
 fn world() -> (l7r_os::tempdir::TempDir, String) {
     let root = held_repo("hand-in-unreviewed");
     let record = serde_json::json!({"review-tier": {"state": "builder"}});
-    put(&root, l7r_lane_facts::switches::FILE, &record.to_string());
+    l7r_os::testkit::knobs::write(&root, &record.to_string());
     put(
         &root,
         "specs/open/features/476-x/plan.md",

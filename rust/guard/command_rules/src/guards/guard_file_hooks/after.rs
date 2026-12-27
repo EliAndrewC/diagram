@@ -11,7 +11,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 use fancy_regex::Regex;
 use serde_json::{json, Value};
 
-use super::{held, hit, permit_reason, project_makefile, re, real_path, TOKEN};
+use super::{budget, held, hit, permit_reason, project_makefile, re, real_path, TOKEN};
 use l7r_base::escape::{enough, reasons_used};
 use l7r_base::make::{invoked, POS};
 use l7r_base::state::field;
@@ -19,6 +19,7 @@ use l7r_hooks::protocol::{Answer, Event, OnPass};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::ask;
+use l7r_paths::guard_files::PLACES;
 use l7r_tree_walk::tree::realpath;
 
 // A command that starts a script: an interpreter, `source`, or a script file by its own path.
@@ -27,15 +28,6 @@ static STARTS: LazyLock<Regex> = LazyLock::new(|| {
         r#"{POS}(?:["']?(?:[^\s;&|()'"]*/)?(?:python[\d.]*|perl|ruby|node|bash|sh|dash|zsh)["']?\s|(?:source|\.)\s|["']?[^\s;&|()'"]+\.(?:sh|py|pl|rb|js)\b|["']?(?:\./|/tmp/))"#
     ))
 });
-// Where guard files stand in a tree, for git's look: a superset of `named`, which picks among what it finds.
-const PLACES: &[&str] = &[
-    "Makefile",
-    "rust/guard",
-    "scripts",
-    ".claude/settings.json",
-    "tests/rolls.py",
-    ".settings",
-];
 // PROCESS: NONE - how much a message shows, no process decision lies behind it.
 // How many files a message names: a GUESS, enough for any edit seen.
 const SHOWN: usize = 5;
@@ -214,7 +206,7 @@ pub(super) fn judge(event: &Event, session: &Session, at: f64) -> Vec<Answer> {
         .iter()
         .flat_map(|w| left(w, since))
         .filter(|f| !(reasoned && !project_makefile(&real_path(f))))
-        .filter(|f| !(made && f.contains("/.settings/")))
+        .filter(|f| !(made && (budget(f) || l7r_text::settings_dir::is_file(f, "switches.toml"))))
         .filter(|f| permit_reason(f, at).is_empty())
         .collect();
     if files.is_empty() {

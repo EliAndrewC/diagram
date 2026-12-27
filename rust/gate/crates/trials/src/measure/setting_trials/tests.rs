@@ -18,7 +18,7 @@ use crate::measure::how_sure::sums::Word;
 use crate::measure::how_sure::{Compared, Squeeze};
 use crate::{write_executable, Reply};
 
-const RECORD: &str = ".settings/switches.json";
+const RECORD: &str = l7r_text::settings_file::SWITCHES;
 const LIST: &str = ".settings/knobs.json";
 const SET: &str = "2026-12-20T12:00:00Z";
 // The look of a trial set at [`SET`], by the sheet's four hours.
@@ -54,11 +54,11 @@ impl World {
         let row = |place: &str| json!({"takes": "count", "default": "4", "sets": "a count", "place": place});
         let list = json!({"builders": row("sheet"), "places": row("sheet"), "plain": row("general"), "still": row("never moved: nobody asked")});
         put(&tree, LIST, &format!("{list:#}\n"));
-        put(&tree, RECORD, "{}\n");
+        put(&tree, RECORD, "");
         put(
             &tree,
-            ".settings/step-back.json",
-            "{\"state\": \"off\", \"utc\": \"2026-10-21T10:27:04Z\"}\n",
+            ".settings/step-back.toml",
+            "state = \"off\"\nutc = \"2026-10-21T10:27:04Z\"\n",
         );
         put(&tree, ".settings/CLAUDE.md", "- `step-back.toml` - the hour, `off` to suspend it.\n  Its place - never moved: a switch.\n- more\n");
         put(
@@ -105,9 +105,9 @@ impl World {
 
     // `setting` set to `to` at `utc`, its trial opened with `first`, and committed.
     fn set(&self, setting: &str, to: &str, utc: &str, first: &str) -> Reply {
-        let mut all: Value = serde_json::from_str(&self.read(RECORD)).unwrap();
-        all[setting] = json!({"state": to, "why": "to see", "who": "Tester", "utc": utc});
-        self.put(RECORD, &all.to_string());
+        let entry = json!({"state": to, "why": "to see", "who": "Tester", "utc": utc});
+        let all = l7r_text::settings_file::with(&self.read(RECORD), setting, entry.as_object());
+        self.put(RECORD, &all.unwrap());
         let said = self.ask(utc, &["began", "--first", first]);
         git(&self.place.tree, &["add", "-A"]);
         git(&self.place.tree, &["commit", "-q", "-m", "set"]);
@@ -173,7 +173,7 @@ fn a_set_opens_its_trial_and_starts_the_figures_of_the_hours_before() {
     // the step run again before a commit that failed opens nothing
     w.put(
         RECORD,
-        &json!({"builders": {"state": "9", "utc": SET}}).to_string(),
+        &format!("[builders]\nstate = \"9\"\nutc = \"{SET}\"\n"),
     );
     assert_eq!(w.ask(SET, &["began"]).stdout, "\n");
     // the figures' own step keeps the page of the hours before, and leaves a command of both sides to the look
@@ -230,7 +230,7 @@ fn a_set_elsewhere_opens_nothing_and_one_that_cannot_be_opened_says_so() {
     };
     w.put(
         RECORD,
-        &json!({"plain": {"state": "9", "utc": SET}}).to_string(),
+        &format!("[plain]\nstate = \"9\"\nutc = \"{SET}\"\n"),
     );
     assert!(cli(&["began".to_owned()], &place, epoch(SET))
         .stdout
@@ -268,8 +268,8 @@ fn a_setting_with_no_sheet_is_told_so_and_owes_one_at_its_second_set() {
     assert!(waiting(&w.place.common).is_empty());
     // the step-back's record is a file of its own, and its place a line of the index
     w.put(
-        ".settings/step-back.json",
-        &json!({"state": "on", "utc": SET}).to_string(),
+        ".settings/step-back.toml",
+        &format!("state = \"on\"\nutc = \"{SET}\"\n"),
     );
     assert!(w
         .ask(SET, &["began"])

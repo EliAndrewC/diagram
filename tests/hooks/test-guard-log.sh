@@ -141,7 +141,7 @@ mkdir -p "$R/research/archive/${uid:0:2}" "$T/store/$p"; echo text > "$T/store/$
 jq -nc --arg u "$URL" --arg p "$p" '{url: $u, path: $p, captured: "2026-10-02T12:00:00+00:00"}' > "$R/research/archive/${uid:0:2}/$uid.json"
 fires archive-first-hooks blocked archived-page pretool "$(call WebFetch "$(jq -nc --arg u "$URL" '{url: $u, prompt: "read"}')")" L7R_ARCHIVE_FIRST_STATE="$T/fetched" L7R_ARCHIVE_STORE="$T/store"
 fires blocked-fetch-hooks blocked blocked-domain pretool "$(call WebFetch '{"url": "https://grokipedia.com/page/x", "prompt": "read"}')" L7R_ATTEMPTS_ROOT="$T/attempts" L7R_SOURCES_HOME="$T/home"
-mkdir -p "$R/.settings"; echo '{"research": {"state": "deferred", "why": "a fixture", "who": "E", "utc": "2026-11-25T00:00:00Z"}}' > "$R/.settings/switches.json"
+mkdir -p "$R/.settings" && printf '[research]\nstate = "deferred"\nwhy = "a fixture"\nwho = "E"\nutc = "2026-11-25T00:00:00Z"\n' > "$R/.settings/switches.toml"
 fires research-switch-hooks blocked research-deferred pretool "$(agent_in research-pass 'search for byres')" CLONE_MAIN="$R"
 Q="$R/research/questions"; mkdir -p "$Q" "$R/research/site/q"; printf 'the deck lands past the bank\n' | tee "$Q/0010-x.html" > "$R/research/site/q/x.html"
 fires record-edit-hooks rewrote edit-moved-to-fragment pretool "$(call Edit "$(jq -nc --arg f "$R/research/site/q/x.html" '{file_path: $f, old_string: "the deck lands past the bank", new_string: "N"}')")"
@@ -172,7 +172,7 @@ printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "sinc
 for d in "$C" "$B"; do
   mkdir -p "$d/specs/open/features/$F" "$d/.claude/agents" "$d/.settings"
   printf -- '- [ ] T84 the stop\n' > "$d/specs/open/features/$F/tasks.md" && task_files "$d/specs/open/features/$F"; printf '# F\n\n**Status**: Draft\n' > "$d/specs/open/features/$F/spec.md"
-  printf '{"review-tier": {"state": "builder"}}\n' > "$d/.settings/switches.json"
+  mkdir -p "$d/.settings" && printf '[review-tier]\nstate = "builder"\n' > "$d/.settings/switches.toml"
 done
 S="$T/proj/sess"; mkdir -p "$S/subagents"; TR=$(jq -nc --arg p "$S.jsonl" '{transcript_path: $p}'); : > "$S.jsonl"
 A1=$(jq -c '. + {agent_id: "a1", agent_type: "builder"}' <<< "$TR")

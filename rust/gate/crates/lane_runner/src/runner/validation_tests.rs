@@ -11,13 +11,8 @@ use serde_json::json;
 use super::{log, work, Run};
 
 fn switch(clone: &Path, to: &str) {
-    std::fs::create_dir_all(clone.join(".settings")).unwrap();
     let record = json!({"validation": {"state": to, "why": "the GM: main can wait", "who": "t", "utc": "2026-12-17T19:00:00Z"}});
-    std::fs::write(
-        clone.join(l7r_lane_facts::switches::FILE),
-        record.to_string(),
-    )
-    .unwrap();
+    l7r_os::testkit::knobs::write(clone, &record.to_string());
 }
 
 // Asserts VALIDATION_STOPS_APART.batch_parked.

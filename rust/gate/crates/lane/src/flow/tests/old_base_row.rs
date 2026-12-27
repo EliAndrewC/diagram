@@ -12,7 +12,7 @@ use super::{handed, World, DEVELOP, STAGING};
 fn a_hand_in_goes_onto_staging_whatever_the_old_setting_s_row_names() {
     let w = World::new("flow-old-base-row");
     let record = r#"{"hand-in-base": {"state": "origin", "why": "w", "who": "t", "utc": "2026-11-28T00:00:00Z"}}"#;
-    put(&w.coordinator, l7r_lane_facts::switches::FILE, record);
+    l7r_os::testkit::knobs::write(&w.coordinator, &record);
     let before = (w.tip(STAGING), w.tip("refs/remotes/origin/main"));
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);

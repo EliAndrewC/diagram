@@ -129,9 +129,8 @@ pub fn written(root: &Path) {
 
 // The switches file of `root` with the review tier `tier`, uncommitted where the fixture is already committed.
 pub fn at_tier(root: &Path, tier: &str) {
-    put(
+    l7r_os::testkit::knobs::write(
         root,
-        l7r_lane_facts::switches::FILE,
         &serde_json::json!({"review-tier": {"state": tier}}).to_string(),
     );
 }

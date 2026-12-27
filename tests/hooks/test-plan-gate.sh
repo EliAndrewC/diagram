@@ -19,7 +19,7 @@ run_with() { ( cd "$FIX/repo" && PLAN_REVIEW_OK="$1" "$GATE" "$BASE..HEAD" >/dev
 
 mkdir -p "$FIX/repo/.settings" && g init -q
 # the builder's review tier, the process these cases were written for (461 T173): past it the plan gate owes nothing of a tick
-printf '{"review-tier": {"state": "builder"}}\n' > "$FIX/repo/.settings/switches.json"
+mkdir -p "$FIX/repo/.settings" && printf '[review-tier]\nstate = "builder"\n' > "$FIX/repo/.settings/switches.toml"
 echo base > "$FIX/repo/README"; g add -A; g commit -q -m base; BASE=$(g rev-parse HEAD)
 D="$FIX/repo/specs/open/features/243-x"; mkdir -p "$D"
 commit() { g add -A; g commit -q -m "$1"; }

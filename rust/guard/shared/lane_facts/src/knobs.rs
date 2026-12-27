@@ -141,16 +141,15 @@ thread_local! {
 // tracks the record ([`l7r_base::settings::missing`]): a record that was moved would otherwise be read as one never set.
 // PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset
 pub fn record(clone: &Path) -> Result<Arc<Map<String, Value>>, String> {
-    if let Some(why) = l7r_base::settings::missing(clone, SWITCHES.at(clone)) {
+    if let Some(why) = l7r_base::settings::missing(clone, SWITCHES) {
         return Err(why);
     }
-    let file = SWITCHES.at(clone);
-    let path = clone.join(file);
+    let path = clone.join(SWITCHES);
     let Ok(body) = std::fs::read_to_string(&path) else {
         return Ok(Arc::default());
     };
     let found =
-        RECORD.with(|last| l7r_text::kept_text::kept(last, body, |text| entries(file, text).ok()));
+        RECORD.with(|last| l7r_text::kept_text::kept(last, body, |text| entries(text).ok()));
     found.ok_or_else(|| {
         format!(
             "{} is MALFORMED (no table of settings): mend it, or set a switch again (make switches)",
@@ -171,7 +170,7 @@ pub fn value(clone: &Path, name: &str) -> Result<String, String> {
     let Some(entry) = all.get(name) else {
         return Ok(knob.default);
     };
-    let file = clone.join(SWITCHES.at(clone));
+    let file = clone.join(SWITCHES);
     let Some(state) = entry["state"].as_str() else {
         return Err(format!(
             "the {name} entry of {} is MALFORMED (no state): {name} takes {} - {}",

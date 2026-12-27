@@ -920,9 +920,7 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         }
         put(&w.stub.join("continue"), "<!-- page-load: kind=check -->");
         let queue = queue_of(&c, &[a, b]);
-        let record = l7r_text::layout::Layout::from_common(&w.common)
-            .switch_home()
-            .join(".settings/switches.json");
+        let home = l7r_text::layout::Layout::from_common(&w.common).switch_home();
         let utc = if later {
             "2999-01-01T00:00:00Z"
         } else {
@@ -931,7 +929,7 @@ fn a_queue_ends_its_page_and_starts_no_other_once_research_is_put_off() {
         let thrown =
             serde_json::json!({"research": {"state": "deferred", "why": "tokens", "utc": utc}});
         // thrown while the first session runs, or before the queue's start
-        let throw = || put(&record, &thrown.to_string());
+        let throw = || l7r_os::testkit::knobs::write(&home, &thrown.to_string());
         if !later {
             throw();
         }

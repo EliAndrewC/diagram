@@ -51,12 +51,8 @@ fn the_line_opens_with_the_builders_active_of_the_recorded_slots_lowered_to_the_
     let scheduler = std::cell::Cell::new("runner");
     let record = |n: &str| {
         let text = json!({"builders": {"state": n}, "run-dispatch": {"state": scheduler.get()}});
-        put(root, ".settings/switches.json", &text.to_string());
-        put(
-            root,
-            "coordinator/.settings/switches.json",
-            &text.to_string(),
-        );
+        l7r_os::testkit::knobs::write(root, &text.to_string());
+        l7r_os::testkit::knobs::write(&root.join("coordinator"), &text.to_string());
     };
     record("3");
     assert_eq!(whole(root), format!("{}{rest}", head(0, 3)));

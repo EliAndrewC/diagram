@@ -3,7 +3,7 @@
 use l7r_text::settings_file::SWITCHES;
 use serde_json::{json, Map, Value};
 
-use super::{research, research_of, FILE};
+use super::{research, research_of};
 
 fn all(record: &Value) -> Option<&Map<String, Value>> {
     record.as_object()
@@ -44,18 +44,10 @@ fn missing_and_malformed_read_open() {
 fn read_from_a_tree() {
     let dir = l7r_os::tempdir::TempDir::new("switches");
     assert_eq!(research(dir.path()).state, "open");
-    std::fs::create_dir_all(dir.path().join(".settings")).unwrap();
-    std::fs::write(dir.path().join(FILE), "not json").unwrap();
+    l7r_os::testkit::knobs::write(dir.path(), "not a table");
     assert!(research(dir.path()).why.contains("MALFORMED"));
-    std::fs::write(
-        dir.path().join(FILE),
-        r#"{"research": {"state": "deferred"}}"#,
-    )
-    .unwrap();
-    assert!(research(dir.path()).deferred());
-    // the TOML record is read over an older one beside it; with no entry in it, research is open
-    let toml = dir.path().join(SWITCHES.toml);
-    std::fs::create_dir_all(toml.parent().unwrap()).unwrap();
+    // with no entry in it, research is open
+    let toml = dir.path().join(SWITCHES);
     std::fs::write(&toml, "# words\n").unwrap();
     assert_eq!(research(dir.path()), super::Research::open(String::new()));
     std::fs::write(&toml, "[research]\nstate = \"deferred\"\nwhy = \"w\"\n").unwrap();
@@ -75,6 +67,6 @@ fn a_record_missing_from_a_tree_of_this_project_reads_open_and_says_it_is_missin
     assert!(!r.deferred() && r.missing);
     assert_eq!(
         r.why,
-        l7r_base::settings::missing(dir.path(), SWITCHES.toml).unwrap()
+        l7r_base::settings::missing(dir.path(), SWITCHES).unwrap()
     );
 }

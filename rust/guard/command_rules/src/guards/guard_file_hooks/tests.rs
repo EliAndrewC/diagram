@@ -65,7 +65,7 @@ fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
     ));
     assert!(refused(&edit(&p(&d, "tests/rolls.py"), "x"), "GUARD"));
     assert!(refused(
-        &edit(&p(&d, "docs/settings/switches.json"), "x"),
+        &edit(&p(&d, ".settings/switches.toml"), "x"),
         "GUARD"
     ));
     // The work budgets take no permit (`make guard-edit` refuses the file): the refusal names their writer.
@@ -75,7 +75,7 @@ fn a_guard_is_refused_with_no_marker_and_passes_with_a_reason() {
         assert!(refused(&budget, "make budget-change PHASE="));
         assert!(!matches!(&budget[..], [Answer::Refuse(t)] if t.contains("make guard-edit FILE=")));
     }
-    let moved = edit(&p(&d, ".settings/switches.json"), "x");
+    let moved = edit(&p(&d, ".settings/switches.toml"), "x");
     assert!(refused(&moved, "make guard-edit FILE="));
     assert!(edit(&hook, "GUARD_EDIT_OK: it fired on correct work").is_empty());
     assert!(refused(&edit(&hook, "GUARD_EDIT_OK"), "with no reason"));
@@ -847,8 +847,8 @@ fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
     // Asserts GUARD_EDIT_STATES_REASON.told_on_read.
     // Asserts GUARD_EDIT_STATES_REASON.budget_by_its_targets.
     for held in [
-        "/r/docs/settings/switches.json",
-        "/r/.settings/switches.json",
+        "/r/docs/settings/switches.toml",
+        "/r/.settings/switches.toml",
         "/r/scripts/hooks/a-hooks.sh",
         "/r/.claude/settings.json",
         "/r/tests/rolls.py",

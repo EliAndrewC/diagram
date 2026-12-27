@@ -489,7 +489,7 @@ fn an_ident_value_is_matched_with_the_setting_it_names() {
         ("rust/gate/a.rs:T", "1000.5"),
         ("rust/gate/a.rs:S.X", "31"),
         ("Makefile:BUILDERS", "5"),
-        (".settings/switches.json:CAP", "9"),
+        (".settings/switches.toml:CAP", "9"),
         ("rust/gate/a.rs:a_function", "9"),
         ("no colon here", "9"),
         ("rust/gate/a.rs:GONE", "1"),

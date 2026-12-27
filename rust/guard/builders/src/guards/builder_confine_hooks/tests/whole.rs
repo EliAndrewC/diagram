@@ -173,8 +173,8 @@ fn the_escapes_and_a_bar_of_0_pass_the_read() {
     assert!(refusal(&bare).is_some_and(|t| t.contains("WHOLE_READ_OK")));
     // the shell has no brief grant: the token goes in the command
     assert!(refusal(&w.bash(&cat)).is_some());
-    put(
-        &w.clone.join(".settings/switches.json"),
+    l7r_os::testkit::knobs::write(
+        &w.clone,
         &json!({"builder-read-bar": {"state": "0"}}).to_string(),
     );
     assert!(w.bash(&cat).is_empty());
