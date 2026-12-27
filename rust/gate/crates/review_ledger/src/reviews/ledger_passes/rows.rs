@@ -9,7 +9,7 @@ use fancy_regex::Regex;
 use l7r_check_rounds::checks::reply::reply_of;
 use l7r_event_log::guards::event_log_hooks::verdict_of;
 use l7r_gate_core::change_kind;
-use l7r_records::features::{review_record, tasks::id_key};
+use l7r_records::features::{no_verdict::NO_VERDICT, review_record, tasks::id_key};
 use l7r_text::py_text::py_lines;
 use l7r_text::py_text::{strip, SPACE_CLASS};
 use serde_json::Value;
@@ -169,7 +169,7 @@ fn plan_place(p: &Pass, transcript: Option<&Path>, repo: &Path) -> Result<Option
 }
 
 // The row written for a pass from the record alone, with nothing asked of the session but where it recorded what it did: the
-// verdict and first line come from the agent's own reply, the class is `nothing` where the reply is clean, and the acted-on cell
+// verdict and first line come from the agent's own reply, the class is `nothing` where the reply is clean or gives no verdict, and the acted-on cell
 // names that place.
 //
 // # Errors
@@ -221,14 +221,15 @@ pub(super) fn filled_row(
         .or(label)
         .or_else(|| group(&BUNDLE, subject))
         .unwrap_or_else(|| head(if subject.is_empty() { "?" } else { subject }, 80).to_owned());
-    let clean = l7r_records::ledger::clean(&verdict);
+    // a pass that gave no verdict found nothing either
+    let nothing = l7r_records::ledger::clean(&verdict) || verdict == NO_VERDICT;
     let cells = [
         field(p, "date").unwrap_or("?").to_owned(),
         required(p, "check")?.to_owned(),
         place_cell,
         verdict,
         head(&first, 110).to_owned(),
-        if clean { "nothing" } else { "judgment" }.to_owned(),
+        if nothing { "nothing" } else { "judgment" }.to_owned(),
         "-".to_owned(),
         format!("{FILLED} {place} records"),
         required(p, "wall")?.to_owned(),

@@ -59,6 +59,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
       "citation": "// PROCESS: `LATER_ROUND_READS_DIFF`, `STALE_TERMS_SEARCHED`"
     },
     {

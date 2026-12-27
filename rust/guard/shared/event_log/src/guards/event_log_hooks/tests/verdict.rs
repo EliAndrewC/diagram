@@ -19,6 +19,11 @@ fn a_reply_is_read_for_its_verdict() {
         ("units\nquote-check: x - READ 0 findings; ok", "clean"),
         ("units\nquote-check: x - READ 2 findings; ok", "findings"),
         ("the bundle was empty", "empty bundle"),
+        (
+            "**NOT REVIEWED: wrong agent.** This is no verdict on T59, neither `FAITHFUL` nor `CHANGES REQUIRED`.",
+            "no verdict",
+        ),
+        ("No verdict: 2 findings of round 1 stand", "no verdict"),
         ("words", ""),
     ] {
         assert_eq!(verdict_of(text), want, "{text}");

@@ -64,6 +64,10 @@ logged other-mode && ok "...recorded permitted/other-mode" || no "other-mode not
 [ "$(state 301-fixture)" = "round=0 snapshot=no" ] && ok "...and took no snapshot" || no "MODE 4 took a snapshot" "($(state 301-fixture))"
 out=$(agent spec-fidelity "MODE 1: EXCEPTION CHECK on specs/open/features/301-fixture - am I carving out a case?")
 [ "$(rc)" -eq 0 ] && [ -z "$out" ] && [ "$(state 301-fixture)" = "round=0 snapshot=no" ] && ok "a MODE 1 exception check passes untouched, no snapshot" || no "MODE 1 was touched or snapshotted"
+out=$(agent spec-fidelity-verify "MODE 4: PLAN REVIEW of specs/open/features/301-fixture - read the whole plan.md")
+[ "$(rc)" -eq 0 ] && [[ $out == *"gives no verdict on a plan review"* ]] && [ "$(printf '%s' "$out" | jq -r '.hookSpecificOutput.updatedInput.subagent_type // ""')" = spec-fidelity ] && ok "a plan review sent to the twin goes to spec-fidelity, and says so" || no "a plan review started the twin" "(${out:0:200})"
+out=$(agent spec-fidelity-verify "MODE 1: EXCEPTION CHECK on specs/open/features/301-fixture - am I carving out a case?")
+[ "$(rc)" -eq 0 ] && [[ $out == *"gives no verdict on an exception check"* ]] && [ "$(state 301-fixture)" = "round=0 snapshot=no" ] && ok "...as does an exception check, no snapshot taken" || no "an exception check started the twin" "(${out:0:200})"
 out=$(agent spec-fidelity "MODE 2 review of specs/open/features/999-nowhere")
 [ "$(rc)" -eq 0 ] && [ -z "$out" ] && ok "a feature the clone does not hold passes untouched" || no "a missing feature was touched"
 logged no-feature && ok "...recorded permitted/no-feature" || no "no-feature not recorded"
@@ -308,15 +312,19 @@ GATE="$HERE/../../scripts/gates/l7r-gate.sh"
 SC="$T/section-clone"; mkdir -p "$SC/specs/open/features/386-y" "$SC/specs/open/features/387-z" "$SC/.tooling"; git -C "$SC" init -q 2>/dev/null
 printf '# plan\n\n## T14 the toe\n\n- the wet toe on the fan (GUESS)\n\n## T15 the wells\n\n- a well\n' > "$SC/specs/open/features/386-y/plan.md"
 printf -- '- [ ] T14 the toe\n- [ ] T15 the wells\n' > "$SC/specs/open/features/386-y/tasks.md" && task_files "$SC/specs/open/features/386-y"
+printf '\n### T14 the toe\n\n- the wet toe on the fan (GUESS)\n' >> "$SC/specs/open/features/386-y/tasks/F386.T14.md" # a task's section stands in its own file
 printf -- '- [ ] T01 elsewhere\n' > "$SC/specs/open/features/387-z/tasks.md" && task_files "$SC/specs/open/features/387-z"
 printf '{"feature_directory": "specs/open/features/386-y"}' > "$SC/.tooling/feature.json"
 printf '{"feature": "386-y", "task": "T14"}' > "$SC/.git/active-task"
 SECTION="MODE 4: PLAN REVIEW of one task's section - feature 386-y, task T14 (a decision preflight, feature 375 FR-003a), on its bundle: read $T/plan-386-y-T14/MANIFEST.md and the files beside it, and nothing in the repository."
+# The tool records a verdict only under a make of its own tree. A builder's run of this suite is cut loose from the make that started
+# it, so the call has one of its own, in that tree, its goal given on the command line.
+RECORD="record-in-fixture: ; @cd '$SC' && '$GATE' plan record-task 386-y T14 '$T/verdict.json' --as spec-fidelity"
 sagent() { jq -nc '{"session_id":"t-rr-section","cwd":$ARGS.positional[1],"tool_name":"Agent","tool_input":{"subagent_type":"spec-fidelity","prompt":$ARGS.positional[0]}}' --args -- "$1" "$SC" | ( cd "$SC" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"; }
 blocked_verdict() { # what the reviewer records: the section's digest, a NOT LEGITIMATE narrowing ($1 its id)
   sha=$( cd "$SC" && "$GATE" plan section-sha 386-y T14 | tr -d '[:space:]' )
   jq -nc --arg sha "$sha" --arg id "$1" '{"section_sha256": $sha, "decisions": [{"id": $id, "summary": "the toe left unmeasured", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "w"}]}' > "$T/verdict.json"
-  ( cd "$SC" && "$GATE" plan record-task 386-y T14 "$T/verdict.json" --as spec-fidelity >/dev/null 2>"$T/rec-err" ) || no "the plan tool refused the verdict" "$(head -c 200 "$T/rec-err")"
+  make -s -C "$HERE/../.." --eval="$RECORD" record-in-fixture >/dev/null 2>"$T/rec-err" || no "the plan tool refused the verdict" "$(head -c 200 "$T/rec-err")"
 }
 sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "round 1 is dispatched" || no "round 1 was held" "(rc=$(rc))"
 blocked_verdict D1

@@ -6,7 +6,8 @@ The guard `review-round-hooks` acts on every dispatch of `spec-fidelity` or its 
   and the diff of the feature directory since the last dispatch go before the session's prompt, which follows unchanged.
 - `changes_read_alone`: the reviewer rules on each earlier item, reads the changed passages in full, greps the feature directory for the
   ids and terms they name and reads the hits alone. Given no diff, it asks for one.
-- `mode_told_apart`: a plan review and an exception check pass with no rewrite and no snapshot. `MODE 2` or `MODE 3` anywhere means a
+- `mode_told_apart`: a plan review and an exception check pass with no snapshot and their prompt as written, to `spec-fidelity`: one
+  sent to the twin is sent there instead, with a message. `MODE 2` or `MODE 3` anywhere means a
   spec review; else the prompt's own line opening `MODE` decides, then `MODE 4`, `PLAN REVIEW`, `MODE 1` or `EXCEPTION CHECK`.
 - `routed_to_verify`: a rewritten round goes to `spec-fidelity-verify`, whichever of the two was dispatched.
 - `verdict_recovered`: the previous verdict is verbatim from a reviewer's own transcript, else the last Review history entry, marked as

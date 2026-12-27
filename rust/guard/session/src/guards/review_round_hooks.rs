@@ -3,7 +3,7 @@
 // `review-round-hooks`: A SPEC-FIDELITY ROUND AFTER THE FIRST READS THE DIFF, AND THE TOOLING SEES TO IT. On a later round of a
 // spec review the prompt is rewritten: the round, the previous verdict verbatim, the diff of the feature directory since the last
 // dispatch, then the session's own prompt. The dispatch is routed to `spec-fidelity-verify`. A MODE 4 plan review is held only to
-// its round cap, and a MODE 1 exception check passes.
+// its round cap, and a MODE 1 exception check passes; either sent to the twin goes to `spec-fidelity`.
 //
 // The old value of something changed is looked for before a round is spent on it; past the round caps the round arbiter rules.
 // `REVIEW_ROUND_OK`, `STALE_TERMS_OK` and `ARBITER_OK`, each with a reason, are the escapes. A prompt that names
@@ -166,8 +166,12 @@ fn text_of(content: Option<&Value>) -> String {
 }
 
 // The verdict in a reviewer's final message: that of an explicit "Verdict: <word>" line, else the last of the three words to
-// appear. A NOT FAITHFUL is no FAITHFUL: read as one, it would start a new pass and its round count over.
+// appear. A NOT FAITHFUL is no FAITHFUL: read as one, it would start a new pass and its round count over. A reply that opens by
+// saying it gives no verdict has none, whatever words it names.
 pub(crate) fn verdict_of(text: &str) -> String {
+    if l7r_records::features::no_verdict::gives_no_verdict(text) {
+        return String::new();
+    }
     let text = &l7r_records::features::refusal::without_refusals(text);
     if let Some(word) = group_of(&STATED, text) {
         return word;
@@ -818,7 +822,38 @@ fn escaped(input: &Value, prompt: &str, feature: &str, root: Option<&Path>, ctx:
     }
 }
 
+// A plan review or an exception check that was sent to the twin, with its agent put right: the twin reads later rounds of a spec
+// alone, and answers any other dispatch that it gives no verdict. One sent to `spec-fidelity` is returned as it is.
+// PROCESS: LATER_ROUND_READS_DIFF.mode_told_apart
+fn to_reader(ti: &Value, mode: &str, found: Outcome) -> Outcome {
+    if field(ti, "subagent_type") != TWIN {
+        return found;
+    }
+    let mut updated = ti.clone();
+    updated["subagent_type"] = json!(AGENT);
+    let kind = if mode == "plan" {
+        "a plan review"
+    } else {
+        "an exception check"
+    };
+    let context =
+        format!("review-round: `{TWIN}` gives no verdict on {kind}, so this dispatch was sent to `{AGENT}`, its prompt unchanged.");
+    let (event, rule) = if found.event == "escaped" {
+        (found.event, found.rule)
+    } else {
+        ("rewrote", "wrong-agent".to_owned())
+    };
+    Outcome {
+        event,
+        rule,
+        detail: format!("{mode} review sent to {AGENT}: {}", found.detail),
+        answer: vec![Answer::Rewrite(updated), Answer::Notice(context)],
+    }
+}
+
 // The whole decision, or None for a call this guard has nothing to say of.
+// PROCESS: LATER_ROUND_READS_DIFF.mode_told_apart
+// PROCESS: STALE_TERMS_SEARCHED.searched_before_sent
 pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Option<Outcome> {
     let null = Value::Null;
     let ti = input.get("tool_input").unwrap_or(&null);
@@ -832,15 +867,22 @@ pub(crate) fn verdict(input: &Value, tool: &str, clone: &str, ctx: &Ctx) -> Opti
         if let Some(found) =
             root.and_then(|r| plan_gate_outcome(prompt, r, dispatching_tree(input).as_deref(), ctx))
         {
-            return Some(found);
+            // a refusal sends nothing, so it has no agent to put right
+            let refused = found.event == "blocked";
+            return Some(if refused {
+                found
+            } else {
+                to_reader(ti, mode, found)
+            });
         }
     }
     if mode != "spec" {
-        return Some(outcome(
+        let found = outcome(
             "permitted",
             "other-mode",
             format!("{mode} review passes untouched"),
-        ));
+        );
+        return Some(to_reader(ti, mode, found));
     }
     let feature = feature_of(prompt);
     if prompt.contains(TOKEN) {

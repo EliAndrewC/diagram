@@ -49,6 +49,7 @@ pub mod line_tags;
 pub mod lookup;
 pub mod marks;
 pub mod moved;
+pub mod no_verdict;
 pub mod numbered;
 pub mod open_work;
 pub mod recent;

@@ -255,6 +255,11 @@ fn a_counted_reply_s_row_is_its_counts() {
             "process-drift: 2 claims - IN-STEP 2\nVERDICT k IN-STEP - BLOCKED is said",
             "| clean | process-drift: 2 claims - IN-STEP 2 | nothing |",
         ),
+        (
+            "wrong",
+            "**No verdict: not mine to review.** Do not count this as `FAITHFUL`.",
+            "| no verdict | No verdict: not mine to review.** Do not count this as `FAITHFUL`. | nothing |",
+        ),
     ] {
         put(
             &root,

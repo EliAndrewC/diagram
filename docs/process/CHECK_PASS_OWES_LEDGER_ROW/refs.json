@@ -98,6 +98,10 @@
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk"
     },
     {
+      "file": "rust/guard/shared/records/src/features/no_verdict.rs",
+      "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
+    },
+    {
       "file": "rust/guard/shared/records/src/ledger.rs",
       "citation": "// PROCESS: CHECK_PASS_OWES_LEDGER_ROW.return_logged"
     },
@@ -194,6 +198,7 @@
     "rust/guard/shared/check_rounds/src/checks/passes/tests.rs",
     "rust/guard/shared/check_rounds/src/checks/scan.rs",
     "rust/guard/shared/check_rounds/src/checks/scan/tests.rs",
+    "rust/guard/shared/records/src/features/no_verdict.rs",
     "rust/guard/shared/records/src/ledger.rs",
     "rust/guard/shared/records/src/ledger/tests.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
@@ -256,6 +261,10 @@
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
       "name": "S2096"
+    },
+    {
+      "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
+      "name": "S2157"
     },
     {
       "file": "docs/process/CHECK_PASS_OWES_LEDGER_ROW/history.md",
@@ -794,6 +803,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/scan/tests.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.state_read_chunk"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/no_verdict.rs",
+      "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
     },
     {
       "file": "rust/guard/shared/records/src/ledger.rs",

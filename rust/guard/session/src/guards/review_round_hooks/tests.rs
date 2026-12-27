@@ -173,6 +173,36 @@ fn the_last_word_or_a_stated_line_is_the_verdict() {
     assert_eq!(verdict_of("- round 2: NOT FAITHFUL"), "");
 }
 
+// The twin answers a plan review or an exception check that it gives no verdict, so each is sent on to the reader, its prompt and
+// the rest of its input as they were; one sent to the reader is not rewritten.
+#[test]
+fn a_plan_review_or_exception_check_sent_to_the_twin_goes_to_the_reader() {
+    // Asserts LATER_ROUND_READS_DIFF.mode_told_apart.
+    let d = world("wrong-agent");
+    let c = plain(&d);
+    for (prompt, kind) in [
+        (
+            "MODE 4: PLAN REVIEW of specs/open/features/301-x",
+            "a plan review",
+        ),
+        (
+            "MODE 1: EXCEPTION CHECK specs/open/features/301-x",
+            "an exception check",
+        ),
+    ] {
+        let o = dispatch("spec-fidelity-verify", prompt, "", &d, &c).unwrap();
+        assert_eq!((o.event, o.rule.as_str()), ("rewrote", "wrong-agent"));
+        assert_eq!(
+            rewritten(&o),
+            json!({"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"})
+        );
+        let told = |a: &Answer| matches!(a, Answer::Notice(t) if t.contains(kind));
+        assert!(o.answer.iter().any(told));
+        assert!(!round_file(&d, "301-x").exists());
+        assert!(rewrite_of(&spec(prompt, &d, &c)).is_none());
+    }
+}
+
 #[test]
 fn what_passes_untouched() {
     // Asserts LATER_ROUND_READS_DIFF.mode_told_apart.

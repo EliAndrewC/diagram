@@ -151,9 +151,14 @@ fn numbers(text: &str) -> Vec<String> {
         .collect()
 }
 
-// The verdict of a returned agent's reply, else `clean`, `findings` or `empty bundle` from what it says and counts, else "".
+// The verdict of a returned agent's reply, `no verdict` where it opens by saying so, else `clean`, `findings` or `empty bundle` from
+// what it says and counts, else "".
 #[must_use]
 pub fn verdict_of(text: &str) -> String {
+    // a reply that says it gives no verdict quotes the words it does not give, so it is asked first
+    if l7r_records::features::no_verdict::gives_no_verdict(text) {
+        return l7r_records::features::no_verdict::NO_VERDICT.to_owned();
+    }
     // a check that counts its findings is read by its counts, before any verdict word its reply quotes
     if let Some(any) = summary::has_findings(text) {
         return if any { "findings" } else { "clean" }.to_owned();

@@ -110,3 +110,14 @@
 - **Taken**: `full_read_escapes` - a full reading takes the next number, is searched, and is held at the cap. `STALE_TERMS_OK` and
   `ARBITER_OK` open those two, beside `REVIEW_ROUND_OK` in the same prompt.
 - **Reopens**: a first reading of a new document, such as a feature's first plan, held at the cap for the rounds its spec took.
+
+## A plan review sent to the twin goes to the reader (2026-12-27, S2157)
+
+- **Weighed**: a further attempt after 295 and 477 T431, not enough because they settled which dispatch is a spec round and never looked at
+  the agent its sender named. A plan review sent to `spec-fidelity-verify` was let start: from 2026-12-23 to 2026-12-26 23 were, and each came
+  back with no verdict, the review still owed.
+- **Rejected**: a refusal, since the right agent is known and nothing is left for the sender to decide; and first readings of a spec sent on
+  too, since none was sent to the twin in the 24,200 agent transcripts kept, and a round with no snapshot is the twin's by `snapshot_base`.
+- **Taken**: `mode_told_apart` - a plan review or an exception check sent to the twin is sent to `spec-fidelity`, its prompt unchanged. A
+  reply that opens by giving no verdict is not taken for the previous round's.
+- **Reopens**: a dispatch sent on to `spec-fidelity` that was the twin's to judge.

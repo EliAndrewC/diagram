@@ -130,3 +130,11 @@
 - **Rejected**: such a commit let through: whether its rows are whole cannot be told.
 - **Measurements**: none in the guard log could be told from a short row; a test on the old code showed the wrong words.
 - **Reopens**: a refusal of a ledger that could not be read which does not name the file.
+
+## 2026-12-27: a reply that gives no verdict is a row with none (S2157)
+
+- **Weighed**: a further attempt after 477 T93, T96 and T98, 526 T01, 527 T08, S1447 and S2096, not enough because they mended the replies that open with counts, a NOT
+  in markup and the rows of those. The reader still took a verdict word from a reply that says it gives none and names the words it does not give. 33 rows said FAITHFUL, CLEAR, BLOCKED, findings or `see reply` over such a reply.
+- **Taken**: `row_from_reply`: such a reply's row says `no verdict`, class `nothing`, as do the 33 older rows, put right once.
+- **Rejected**: the words sought anywhere in the reply, since one that rules on 16 of 17 blocks says so of the last.
+- **Reopens**: a row with a verdict over a reply that gives none, in an opening the reader does not know.

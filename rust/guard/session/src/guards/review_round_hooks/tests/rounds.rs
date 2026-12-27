@@ -192,6 +192,16 @@ fn the_third_plan_round_goes_to_the_arbiter() {
         (esc.event, esc.rule.as_str()),
         ("escaped", "plan-round-cap")
     );
+    // sent to the twin, a held round is refused all the same and a ruled one goes to the reader, logged as the escape it is
+    let twin = |prompt: &str| dispatch("spec-fidelity-verify", prompt, "", &d, &c).unwrap();
+    let held = twin(plan);
+    assert!(refused(&held, "BLOCKED: round 3 of T14's plan review"));
+    let sent = twin("MODE 4: PLAN REVIEW ARBITER_OK=\"the arbiter ruled it\"");
+    assert_eq!(
+        (sent.event, sent.rule.as_str()),
+        ("escaped", "plan-round-cap")
+    );
+    assert_eq!(rewritten(&sent)["subagent_type"], "spec-fidelity");
     ruled(&d, &["round:spec-fidelity|plan:301-x#T14@4:continue"]);
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
     // A gate that fails, a null directory, an empty task or output that is not JSON holds nothing.
