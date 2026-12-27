@@ -1,18 +1,14 @@
 // PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike
-// Two commits merged by the spec files' own rules, where git's text merge would stop or go wrong. A tick archives its tasks' boxes and
-// plan sections; a task the other side filed after the last of them is then a text conflict in that feature's tasks.md and plan.md,
-// though the two changes have nothing to do with each other. The rules, the carry's own:
+// Two commits merged by the spec files' own rules, where git's text merge would stop or go wrong. A tick archives its feature's plan
+// sections; one the other side wrote after the last of them is then a text conflict in that feature's plan.md, though the two changes
+// have nothing to do with each other. A task is a file of its own, so no rule here is a `tasks.md`'s: only closed features have one, and
+// one that both sides changed is git's own merge or a stop. The rules, the carry's own:
 //
-// - A `specs/open/features/*/tasks.md` is merged by the union of its blocks, each a list line with the lines under it (`carry`'s `tasks_union`), the
-//   first side's before the other's: the box one side archived is gone, the other's new box kept.
 // - A `specs/open/features/*/plan.md` is merged by section (`carry/sections.rs`). The commit taken in stands as that rule's clone, the side whose
 //   archive markers count, as `pull_archive.rs`'s `by_section` stands main: a section it archived is dropped, the other side's new
 //   ones are kept. A section one side archived and the other edited is archived, and the edit is written into its part once the
 //   archive's parts are settled (`carry/sections/archived.rs`).
-// - A `specs/open/features/*/tasks.md` that git merged without a conflict, its text neither side's, can hold a task block twice that both sides hold
-//   once. No conflict means that the union never ran on it, so such a block is laid once afterward (`carry/once.rs`).
 // - A feature's archive index, note and parts go by the archive's own rule (`archive_index.rs`).
-// - A box that the merge lays in tasks.md beside the same task in the merged archive is left out, last (`archived_box.rs`).
 // - A feature's `tasks-done.md` and `plan-done.md` go by the done files' own rule (`merge/flat.rs` of `l7r_records`), the one the hand-in
 //   asks: the commit taken in stands as its incoming side, whose sections come first, and the other side's are added after them.
 // - An ident's `refs.json` is no one's words: the first side's copy is taken, and [`super::refs`] writes the list from the merged tree.
@@ -28,7 +24,7 @@ use std::path::Path;
 
 use l7r_records::features::archive::merge::flat;
 
-use super::super::carry::{keyed, once, plan_file, sections, tasks_md, tasks_union};
+use super::super::carry::{keyed, plan_file, sections};
 use super::super::tree_edit::Edits;
 use super::super::unfinished::{git, lines, merge_tree};
 
@@ -69,43 +65,16 @@ fn ruled(
             .map(|(text, _)| (text, Vec::new()))
             .ok_or_else(|| "one side changed a section the other holds too".to_owned());
     }
-    let tasks = tasks_md(path);
     // plan.md or a rolled-over part of it
-    if !tasks && !plan_file(path) {
+    if !plan_file(path) {
         return Err("no rule merges it".to_owned());
     }
     let (Some(was), Some(ours), Some(theirs)) = (was, ours, theirs) else {
         return Err("a side lacks it".to_owned());
     };
-    if tasks {
-        let text = union(tree, path, sides_at, [&was, &ours, &theirs])?;
-        Ok((text, Vec::new()))
-    } else {
-        // the commit taken in stands as the rule's clone
-        let texts = [was.as_str(), theirs.as_str(), ours.as_str()];
-        sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)
-    }
-}
-
-// A tasks.md's union (`carry`'s `tasks_union`), asked of each real merge base where the two commits have more than one. git's own base is then a merge of those bases that holds their conflict as lines, markers included, which the union
-// would read as added lines. A real base on which the union refuses is passed over, since another can show the same block as one side's
-// change alone. Where all the unions that resolve agree, that one is taken; else git's base is asked. A plan's sections are read against
-// the real bases too, by another rule (`carry/sections/known.rs`).
-fn union(
-    tree: &Path,
-    path: &str,
-    sides_at: (&str, &str),
-    [was, ours, theirs]: [&str; 3],
-) -> Result<String, String> {
-    let bases = known::real_bases(tree, path, [sides_at.0, sides_at.1])?;
-    // a base that refuses gives no answer: it lacks what another shows one side alone changed
-    let mut answers = bases
-        .iter()
-        .filter_map(|b| tasks_union(tree, b, ours, theirs).ok());
-    match answers.next() {
-        Some(first) if answers.all(|a| a == first) => Ok(first),
-        _ => tasks_union(tree, was, ours, theirs),
-    }
+    // the commit taken in stands as the rule's clone
+    let texts = [was.as_str(), theirs.as_str(), ours.as_str()];
+    sections::archived::of_commits(tree, path, sides_at.1, sides_at.0, texts)
 }
 
 // The tree of `ours` (the side laid on, as [`ruled`] says) and `theirs` merged, a conflicted path
@@ -121,8 +90,7 @@ pub(super) fn merged(
     let merge = merge_tree(tree, &[], None, [ours, theirs])?;
     let written = merge.tree;
     if merge.rc == 0 {
-        return Ok(laid_once(tree, [ours, theirs], &written)
-            .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)));
+        return Ok(Ok(written));
     }
     // a path's stages stand together
     let mut paths: Vec<Conflicted> = Vec::new();
@@ -144,23 +112,7 @@ pub(super) fn merged(
         let at = paths.len() - 1;
         paths[at].blobs[stage - 1] = f.get(1).map(|b| (*b).to_owned());
     }
-    Ok(settled(tree, &written, &paths, (ours, theirs))
-        .and_then(|of| laid_once(tree, [ours, theirs], &of))
-        .and_then(|of| archived_box::once_filed(tree, [ours, theirs], &of)))
-}
-
-// The `specs/open/features/*/tasks.md` paths whose text in the tree `of` is neither of `sides`' - the ones git merged.
-fn both_changed(tree: &Path, sides: [&str; 2], of: &str) -> Result<Vec<String>, String> {
-    let mut each = Vec::new();
-    for side in sides {
-        let (_, out) = git(tree, &["diff", "--no-renames", "--name-only", side, of])?;
-        each.push(lines(&out));
-    }
-    let [a, b] = [&each[0], &each[1]];
-    Ok(a.iter()
-        .filter(|p| tasks_md(p) && b.contains(p))
-        .cloned()
-        .collect())
+    Ok(settled(tree, &written, &paths, (ours, theirs)))
 }
 
 // `path`'s mode and text in `at`, or why not (a side lacking a path git merged is a modify/delete conflict, met before this).
@@ -172,28 +124,6 @@ pub fn file(tree: &Path, at: &str, path: &str) -> Result<(String, String), Strin
     let f: Vec<&str> = info.split(' ').collect();
     let text = git(tree, &["cat-file", "blob", f[2]])?.1;
     Ok((f[0].to_owned(), text))
-}
-
-// The tree `of` with each task block laid once that git's merge of `sides` laid twice in a `specs/open/features/*/tasks.md` and neither side holds
-// twice (the file's opening comment) - or the path and why its two copies were left.
-fn laid_once(tree: &Path, sides: [&str; 2], of: &str) -> Result<String, String> {
-    let mut fixed = Vec::new();
-    for path in both_changed(tree, sides, of)? {
-        let (mode, merged) = file(tree, of, &path)?;
-        // a part one side lacks, changed by a box's edit laid in it: git laid nothing in it twice
-        let (Ok((_, a)), Ok((_, b))) = (file(tree, sides[0], &path), file(tree, sides[1], &path))
-        else {
-            continue;
-        };
-        let text = once::laid(&merged, [&a, &b]).map_err(|why| format!("{path} ({why})"))?;
-        if text != merged {
-            fixed.push((mode, path, text));
-        }
-    }
-    if fixed.is_empty() {
-        return Ok(of.to_owned());
-    }
-    written(tree, of, &fixed, &[])
 }
 
 // The tree `of` with each `(mode, path, text)` of `files` put in and each of `gone` taken out.
@@ -307,5 +237,4 @@ fn settled(
 }
 
 mod archive_index;
-mod archived_box;
 mod known;

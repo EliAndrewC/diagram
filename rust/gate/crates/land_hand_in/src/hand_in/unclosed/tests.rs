@@ -16,16 +16,11 @@ fn pair(f: &str, t: &str) -> (String, String) {
 #[test]
 fn a_feature_left_with_no_task_and_not_closed_is_found() {
     let dir = held_repo("unclosed-found");
-    let gm = "- [ ] GM review (make gm-reviewed F=1)\n";
-    put(&dir, "specs/open/features/9001-x/tasks.md", gm);
-    put(&dir, "specs/open/features/9002-y/tasks.md", gm);
-    put(&dir, "specs/open/features/9003-z/tasks.md", gm);
     put(
         &dir,
         "specs/open/features/9003-z/gm-review.jsonl",
         "{\"finding\": \"f\"}\n",
     );
-    put(&dir, "specs/open/features/9004-w/tasks.md", gm);
     put(&dir, "specs/open/features/9004-w/report.md", "# r\n");
     for name in ["9001-x", "9003-z", "9004-w"] {
         l7r_gate_core::ci::fixtures::tasks_done(

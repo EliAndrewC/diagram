@@ -319,7 +319,6 @@ struct Judged {
     late: late::Split,
     host: Option<l7r_gate_plan::plan::Host>,
     leaving: leaving::Leaving,
-    gm_said: Option<(bool, String)>,
     // the tasks still open after it, and what was said on the way
     remaining: usize,
     out: String,
@@ -340,7 +339,6 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         late,
         host,
         leaving,
-        gm_said,
         remaining,
         mut out,
         mut err,
@@ -348,8 +346,7 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         Ok(judged) => judged,
         Err(refused) => return refused,
     };
-    let gm_ticked = gm_said.as_ref().is_some_and(|(ticked, _)| *ticked);
-    if let Err(why) = written(ask, gm_ticked, &late, host.as_ref(), boxes) {
+    if let Err(why) = written(ask, &late, host.as_ref(), boxes) {
         return raised("tick", out, &err, &why);
     }
     let rel = match from_root(dir, root) {
@@ -363,9 +360,6 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
         rel.display()
     );
     for said in &late.said {
-        let _ = writeln!(out, "{said}");
-    }
-    if let Some((_, said)) = &gm_said {
         let _ = writeln!(out, "{said}");
     }
     if let Some(h) = &host {
@@ -444,18 +438,13 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         Ok(judged) => judged,
         Err(why) => return Err(raised("tick", out, &err, &why)),
     };
-    // the GM's box, where it is the one left open, is ticked with the task if his review is owed nothing and the close check passes
-    let (new, gm_said) = match gm_box(ask, new) {
-        Ok(done) => done,
-        Err(why) => return Err(raised("tick", out, &err, &why)),
-    };
     let remaining = l7r_records::features::splitlines(&new)
         .iter()
         .filter(|l| l.starts_with("- [ ] "))
         .count();
     // the standalone tasks' home is no feature, and never closes
     let closes = remaining == 0 && !is_home_dir(dir);
-    if closes && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
+    if closes {
         // the last tick closes the feature, so what its close owes is asked first
         match closing(ask, &mut out, &mut err) {
             Ok(true) => {}
@@ -468,7 +457,6 @@ fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
         late,
         host,
         leaving,
-        gm_said,
         remaining,
         out,
         err,
@@ -521,18 +509,13 @@ pub fn archived(dir: &Path, tool: &str, plan: bool, out: &mut String, err: &mut 
     !moved.is_empty()
 }
 
-// What a tick writes, every refusal asked: the GM's box where it is ticked too (`gm_ticked`), the late notes kept open, the task's own
-// file closed.
+// What a tick writes, every refusal asked: the late notes kept open, the task's own file closed.
 fn written(
     ask: &Ask,
-    gm_ticked: bool,
     late: &late::Split,
     host: Option<&l7r_gate_plan::plan::Host>,
     boxes: bool,
 ) -> Raise<()> {
-    if gm_ticked {
-        crate::open_tasks::tick_review(ask.dir)?;
-    }
     late.write(ask.dir)?;
     file_closed(ask.dir, ask.task, ask.note, host, boxes)
 }
@@ -547,35 +530,6 @@ fn from_root<'p>(path: &'p Path, root: &Path) -> Raise<&'p Path> {
         )
     };
     path.strip_prefix(root).map_err(outside)
-}
-
-// The GM's box ticked with the last task. Where the tick leaves the GM-review box the one open box, no row of gm-review.jsonl waits on the
-// GM and the close check passes, the box is ticked in `new` as `make gm-reviewed` ticks it, so that tasks.md agrees with the state rule,
-// which reads such a feature as closed. A row still unreviewed leaves the box to the GM, and nothing is said. An owed close check leaves it
-// open and says so. The task's tick stands either way.
-//
-// Returns the text and `(ticked, the line)`, none where the box is not the one left open or a row waits.
-// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows
-fn gm_box(ask: &Ask, new: String) -> Raise<(String, Option<(bool, String)>)> {
-    if !l7r_records::features::only_gm_open(&new) || l7r_records::features::gm_rows(ask.dir)? > 0 {
-        return Ok((new, None));
-    }
-    let close = closes_of(ask)?;
-    if !close.reasons.is_empty() {
-        let said = format!(
-            "tick: the GM review box stays open - its close check owes: {}",
-            close.reasons.join("; ")
-        );
-        return Ok((new, Some((false, said))));
-    }
-    let ticked = l7r_records::features::gm_boxes_ticked(&new);
-    let mut said =
-        "tick: the GM review box ticked too - no row of his to review, the close check passed"
-            .to_owned();
-    if let Some(held) = close.hold(ask.dir)? {
-        let _ = write!(said, "\ntick: {held}");
-    }
-    Ok((ticked, Some((true, said))))
 }
 
 // `new`, the tasks' text with `task` ticked on `line`, with ` built inside T<host>` appended to that line where a section names the

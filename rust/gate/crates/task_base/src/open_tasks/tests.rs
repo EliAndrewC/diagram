@@ -1,4 +1,4 @@
-// The open tasks read as one text, and the GM review line ticked.
+// The open tasks read as one text.
 
 use super::*;
 use l7r_gate_core::ci::fixtures::put;
@@ -18,24 +18,4 @@ fn the_open_tasks_are_the_files_and_the_review_line() {
     put(&d, "tasks.md", list);
     let read = format!("# Tasks\n\n\n- [ ] GM review (x)\n{own}");
     assert_eq!(whole(&d).unwrap(), read);
-}
-
-// Catches a tick of the review line that takes any other line with it, or writes where there is none: the list keeps that line.
-// Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
-#[test]
-fn the_review_line_is_ticked_and_all_else_kept() {
-    let t = l7r_os::tempdir::TempDir::new("open-tasks-review");
-    let d = t.join("9001-x");
-    tick_review(&d).unwrap();
-    assert!(!d.join("tasks.md").exists());
-    put(
-        &d,
-        "tasks.md",
-        "notes\n- [ ] T01 one\n- [ ] GM review (x)\n",
-    );
-    tick_review(&d).unwrap();
-    assert_eq!(
-        std::fs::read_to_string(d.join("tasks.md")).unwrap(),
-        "notes\n- [ ] T01 one\n- [x] GM review (x)\n"
-    );
 }

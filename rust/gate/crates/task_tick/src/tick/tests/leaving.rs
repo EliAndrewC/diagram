@@ -84,21 +84,15 @@ fn a_tick_refused_by_the_closing_check_writes_nothing_and_moves_nothing() {
     assert_eq!(git(&root, &["status", "--porcelain"]), "");
 }
 
-// With its report the feature closes: the lookup's line is out of the count, the GM's box is ticked with the last task, and the move
-// follows the tick. A lookup that does not go, since the feature has more to do, is counted as before.
+// With its report the feature closes: the lookup's line is out of the count, and the move follows the tick. A lookup that does not go, since the feature has more to do, is counted as before.
 // Asserts FEATURE_CLOSES_WITH_REPORT.lookup_let_go.
 // Asserts TASK_TICK_BRANCH.tick_filed_to_staging.
 #[test]
 fn a_tick_that_leaves_only_lookups_closes_the_feature_and_moves_them() {
-    let gm = "- [ ] GM review (make gm-reviewed F=9001) [lands-open]\n";
-    let (_dir, root, d) = world("leaving-goes", gm, true);
+    let (_dir, root, d) = world("leaving-goes", "", true);
     let said = ticked(&root, &d, &going("T02", false));
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
-    for words in [
-        "0 task(s) still open",
-        "GM review box ticked too",
-        "T02: T08 went",
-    ] {
+    for words in ["0 task(s) still open", "T02: T08 went"] {
         assert!(said.stdout.contains(words), "{}", said.stdout);
     }
     assert!(!d.join(LOOKUP).exists());

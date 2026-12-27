@@ -103,7 +103,7 @@ fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String
         let kept = if held {
             Ok(must(tree, &["rev-parse", &format!("{tip}^{{tree}}")])?)
         } else {
-            // a tasks.md or plan.md that both sides changed is merged by the carry's rules
+            // a plan.md that both sides changed is merged by the carry's rules
             refs::merged(tree, &tip, c)?
         };
         let of = match kept {

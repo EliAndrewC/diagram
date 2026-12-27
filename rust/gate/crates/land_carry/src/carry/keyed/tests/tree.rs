@@ -54,6 +54,7 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
 const BY_HAND: &[&str] = &[
     ".cargo/config.toml",
     ".claude/issue-watch.json",
+    ".claude/own-wakeup-guard",
     ".claude/settings.json",
     ".claude/workflows/check-wave.js",
     ".claude/workflows/close-out.js",

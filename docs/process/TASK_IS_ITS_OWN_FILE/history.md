@@ -208,3 +208,14 @@
   files went. What asked for a `tasks.md` to know a feature by asks for its tasks: the push's plan review had passed over a feature without one.
 - **Rejected**: the lists of closed features deleted too: they hold the tasks ticked while a task was a line.
 - **Reopens**: a note about a whole feature that has no place in its plan or spec.
+
+## The tools of an open feature's list go where nothing can bring one (2026-12-26, S2100)
+
+- **Weighed**: a further attempt after 477 T221 to T235, 477 T08 and S1537, not enough because their rules served a list that S1536 took
+  away. All of the tools it left out at once, or each where no commit of before
+  S1536 can still reach it.
+- **Taken**: `no_list_in_open` as it stands. The merge of `staging` and `develop`, the tick and the close know no list any more. A finished
+  feature left open is known by having no open task, where `closing_report::unclosed` looked for the GM's box and so named none.
+- **Rejected**: the carry's rules out now: main still lacks S1536, and a taking of main stopped on a `tasks.md` as late as 2026-12-18
+  (figures: `UNFINISHED_CARRY_LANDS_NOTHING`'s entry of this task). S2110 holds them, S2111 the eject's untick of a line.
+- **Reopens**: `origin/main` holds S1536.

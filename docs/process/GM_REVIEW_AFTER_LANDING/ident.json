@@ -75,14 +75,6 @@
       "why": "the command's usage, a feature's name and path, the errors a broken queue raises, and FEATURE_CLOSES_WITH_REPORT's closing check"
     },
     {
-      "tests": "rust/gate/crates/task_tick/src/tick/tests.rs",
-      "why": "the tick's refusals, its archive and its command line"
-    },
-    {
-      "tests": "rust/gate/crates/task_tick/src/tick/tests/",
-      "why": "the tick at a filing, of a late note, of a split file, of a fix and of a procedure task"
-    },
-    {
       "tests": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
       "why": "the filter on findings, asks and offers, which is GM_ESCALATIONS_FILTERED's"
     },

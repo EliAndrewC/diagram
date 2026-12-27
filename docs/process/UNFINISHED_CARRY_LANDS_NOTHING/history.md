@@ -241,3 +241,15 @@
   the week's 1,890 hand-ins changed another standalone task's file; of the ten closed
   files among them, nine were meant.
 - **Reopens**: a carry puts a change into another task's file, or a file named by the notice turns out to be no edit of its builder's.
+
+## The merge of staging and develop has no rule for a tasks.md (2026-12-26, S2100)
+
+- **Weighed**: a further attempt after 477 T221 to T235, not enough because the lists their rules merge are gone from open features. Every
+  rule that merges a `tasks.md` taken out, now that no open feature has one (`TASK_IS_ITS_OWN_FILE.no_list_in_open`), or
+  only those that no commit of before S1536 can still reach. That day `origin/main` (9a7fb23c19) lacked 9,618 commits of `develop`,
+  1,710 of `staging`'s commits past it touched a `tasks.md` or `tasks-done.md`, and no unmerged branch or builder's tree did but three old backups.
+- **Taken**: `branch_merges_ruled_alike` says nothing of a task block: both branches of that merge hold S1536. The union, the block laid
+  once and the box left out beside its archive are gone from it.
+- **Rejected**: the carry's own rules, the pick of a commit onto main and the pulls' `tasks` driver taken out too. A batch to main that
+  holds a change out copies each commit singly (74 `held-out` lines, the last on 2026-12-21), and `staging` then takes the copies.
+- **Reopens**: `origin/main` holds S1536 (04d9fc7b1f): the rest goes, but what a closed feature's list needs. Or such a merge stops on a closed feature's `tasks.md`.

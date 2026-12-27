@@ -114,10 +114,6 @@
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows"
     },
     {
-      "file": "rust/gate/crates/task_tick/src/tick.rs",
-      "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
       "file": "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs",
       "citation": "// PROCESS: GM_REVIEW_AFTER_LANDING.ready_task_named"
     },
@@ -267,8 +263,6 @@
     "rust/gate/crates/reviews/src/reviews/gm_review/tests.rs",
     "rust/gate/crates/task_add/src/closing_report/tests.rs",
     "rust/gate/crates/task_add/src/task_withdraw.rs",
-    "rust/gate/crates/task_tick/src/tick.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
     "rust/guard/questions/src/guards/escalation_hooks/gm_ready.rs",
     "rust/guard/questions/src/guards/escalation_hooks/questions.rs",
     "rust/guard/questions/src/guards/escalation_hooks/questions/tests.rs",
@@ -440,14 +434,6 @@
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
       "name": "rust/gate/crates/task_add/src/task_withdraw/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/tests"
-    },
-    {
-      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
-      "name": "rust/gate/crates/task_tick/src/tick/tests.rs"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
@@ -685,14 +671,6 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_withdraw.rs",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick.rs",
-      "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
       "rule": "GM_REVIEW_AFTER_LANDING.box_follows_rows"
     },
     {

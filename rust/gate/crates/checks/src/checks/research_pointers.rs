@@ -107,7 +107,6 @@ const FIXTURES: &[&str] = &[
     "rust/guard/tree_rules/src/guards/record_edit_gate/tests.rs",
     // the lane's and the tick's tests commit a question of their own in a scratch repository
     "rust/gate/crates/lane/src/flow/tests/shelved.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
     // test modules whose names do not say so
     "rust/gate/crates/claims/src/claims/ports/flow.rs",
     "rust/guard/shared/check_rounds/src/checks/handle/hold_writes.rs",

@@ -9,7 +9,7 @@
 // - by `make tick`, before the tick (`land_filing`'s `file_staged/tick.rs`);
 // - by `make task-move`, where the task it takes away was the last ([`finish`]), which closes the feature too.
 //
-// The GM's review box is no task here: whatever box of his stands, the last task done writes the report.
+// An older `tasks.md`'s box for the GM's review is no task here: whatever box of his stands, the last task done writes the report.
 //
 // A report that cannot be written is said, and refuses the hand-in, or for a moot repair the tick alone.
 
@@ -17,13 +17,10 @@ use std::path::Path;
 
 use l7r_records::features::archive::stage_paths;
 use l7r_records::features::lookup::{is_home_dir, place_of};
-use l7r_records::features::{
-    gm_box_open, gm_boxes_ticked, gm_rows, only_gm_open, shelf, state, task_view,
-};
+use l7r_records::features::{gm_box_open, gm_rows, shelf, state, task_view};
 
 use crate::task_withdraw::last_boxes;
 use crate::tick;
-use crate::{read_strict, write_file};
 
 // What writes a feature's report into a tree: `(tree, feature)`, its refusal said ([`write`] in production, its `home` given; a test's stand-in).
 pub type Writer<'a> = &'a dyn Fn(&Path, &str) -> Result<(), String>;
@@ -65,6 +62,13 @@ pub fn written(
     Ok(owed)
 }
 
+// Whether the feature at `dir` has a task open. An older `tasks.md`'s box for the GM's review is none.
+fn task_open(dir: &Path) -> bool {
+    task_view::open_tasks(dir)
+        .lines()
+        .any(|l| l.starts_with("- [ ] ") && !gm_box_open(l))
+}
+
 // Why the feature at `dir` of the repository `root` stands open with no task open and no row waiting on the GM: what its close check says, none
 // where the feature is closed, has a task, or waits for him. It is what the session is told, since no task of the feature is left to say it.
 //
@@ -72,24 +76,20 @@ pub fn written(
 // The feature's tasks or its close check cannot be read.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.unclosed_said
 pub fn unclosed(root: &Path, dir: &Path) -> Result<Vec<String>, String> {
-    if is_home_dir(dir) || !only_gm_open(&task_view::open_tasks(dir)) || gm_rows(dir)? > 0 {
+    if is_home_dir(dir) || task_open(dir) || gm_rows(dir)? > 0 {
         return Ok(Vec::new());
     }
     Ok(tick::closes_in(root, dir)?.reasons)
 }
 
 // The feature at `dir` of the repository `root` closed where a move took its last open task away: its report written by `write`, the closing
-// check asked, what a task can hold filed, the GM's box ticked, its folder moved, all staged. What it says, "" where a task is still open. A close that is refused leaves the feature open, which is said with what it owes.
+// check asked, what a task can hold filed, its folder moved, all staged. What it says, "" where a task is still open. A close that is refused leaves the feature open, which is said with what it owes.
 //
 // # Errors
 // A file of the feature cannot be read or written, or its folder cannot be moved.
 // PROCESS: FEATURE_CLOSES_WITH_REPORT.last_task_moved_away
 pub fn finish(root: &Path, dir: &Path, write: Writer) -> Result<String, String> {
-    let open = task_view::open_tasks(dir);
-    let task_open = open
-        .lines()
-        .any(|l| l.starts_with("- [ ] ") && !gm_box_open(l));
-    if is_home_dir(dir) || task_open {
+    if is_home_dir(dir) || task_open(dir) {
         return Ok(String::new());
     }
     let name = l7r_gate_core::spec_dir::name(dir);
@@ -120,12 +120,6 @@ pub fn finish(root: &Path, dir: &Path, write: Writer) -> Result<String, String> 
         return Ok(stays(&close.reasons.join("; ")));
     }
     let held = close.hold(dir)?;
-    let tasks = dir.join("tasks.md");
-    if gm_box_open(&open) {
-        let text = read_strict(&tasks)?;
-        write_file(&tasks, gm_boxes_ticked(&text).as_bytes())?;
-        stage_paths(dir, &["tasks.md"])?;
-    }
     let mut said: Vec<String> = held.into_iter().collect();
     said.extend(shelf::settle(
         root,

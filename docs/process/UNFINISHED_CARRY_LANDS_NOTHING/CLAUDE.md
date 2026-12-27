@@ -35,6 +35,6 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   each; report one you did not edit.
 - `archived_section_wins`: where one side of a merge archived a plan section and the other edited it, the section leaves the open plan
   and the edit goes into its archive part; the merge does not stop for it.
-- `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/open/features/*/tasks.md` by task block and `specs/open/features/*/plan.md` by
-  section, `tasks-done.md` and `plan-done.md` as a hand-in does, and lays a task block both sides hold once, also where git reports no conflict. Where the two copies of a block differ, or
-  no rule covers a conflicted path, the merge is not made.
+- `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/open/features/*/plan.md` by section, and
+  `tasks-done.md` and `plan-done.md` as a hand-in does. Where no rule covers a conflicted path, a closed feature's `tasks.md` among
+  them, the merge is not made.

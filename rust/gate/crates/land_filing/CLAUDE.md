@@ -30,5 +30,4 @@ In `src/fast_track/`:
 
 - `specs_alone.rs`: whether a filing holds files under `specs/` alone, which, their merge onto `develop`, and why it waits.
 - `refs.rs`: the idents' `refs.json` written from `develop`'s own tree with the filing laid, and from a merged one.
-- `spec_files.rs` and `spec_files/`: the merge of tasks.md, plan.md and the archive's index on a tree, by `land_carry`'s rules.
-  `spec_files/archived_box.rs` leaves out a box the merged archive holds.
+- `spec_files.rs` and `spec_files/`: the merge of plan.md and the archive's index on a tree, by `land_carry`'s rules.

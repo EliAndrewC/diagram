@@ -152,3 +152,10 @@
 - **Rejected**: letting that builder run the round: the round's agents and replies are what ran builders out of context (451 T237).
 - **Rejected**: filing nothing for it, since the push asks an owed claim anyway: the close would then rest on a check no task holds.
 - **Reopens**: a builder handed a task whose every line owes only its impl-drift check; or a claims-round task open more than 14 days (a GUESS).
+
+## A close ticks no box, and a finished feature is known by its tasks (2026-12-26, S2100)
+
+- **Weighed**: a further attempt after S1537 and 477 T08, not enough because both went by the GM's box in a `tasks.md`, which no open feature
+  has since S1536: the tick of the box had nothing to tick, and `unclosed_said` looked for the box and so named no feature.
+- **Taken**: `last_task_moved_away` without the tick; `unclosed_said` as it stands, kept by asking for no open task.
+- **Reopens**: a finished feature left open that no hand-in named.

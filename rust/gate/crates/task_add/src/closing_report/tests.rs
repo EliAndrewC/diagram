@@ -111,20 +111,18 @@ fn report(at: &Path) -> impl Fn(&Path, &str) -> Result<(), String> + '_ {
     }
 }
 
-// A feature whose last open task was moved away closes by itself: its report written, his box ticked, its folder moved, all staged for the
+// A feature whose last open task was moved away closes by itself: its report written, its folder moved, all staged for the
 // one filing.
 // Asserts FEATURE_CLOSES_WITH_REPORT.last_task_moved_away.
 #[test]
 fn a_feature_whose_last_task_moved_away_closes() {
-    let (dir, at) = shelved("closing-finish", &format!("- [x] T1 a\n{GM}"));
+    let (dir, at) = shelved("closing-finish", "- [x] T1 a\n");
     let said = finish(&dir, &at, &report(&at)).unwrap();
     let want = "9001-x is closed, so moved to specs/closed/features/";
     assert!(said.contains(want), "{said}");
     let want = "9001-x closed: its last open task moved away";
     assert!(said.contains(want), "{said}");
     let closed = dir.join("specs/closed/features/9001-x");
-    let tasks = std::fs::read_to_string(closed.join("tasks.md")).unwrap();
-    assert!(!tasks.contains("- [ ]"), "{tasks}");
     assert!(closed.join("report.md").is_file() && !at.exists());
     assert_eq!(git(&dir, &["diff", "--name-only"]), "");
     assert_eq!(
@@ -152,7 +150,7 @@ fn a_feature_that_cannot_close_stays_open_and_says_why() {
     let said = finish(&dir, &at, &no).unwrap();
     let want = "no task left and none done, so it stays open";
     assert!(said.contains(want), "{said}");
-    tasks(&format!("- [x] T1 a\n{GM}"));
+    tasks("- [x] T1 a\n");
     let said = finish(&dir, &at, &no).unwrap();
     let want = "STAYS OPEN, owing: its report, which could not be written: no ledger - pay it";
     assert!(said.contains(want), "{said}");
@@ -169,8 +167,5 @@ fn a_feature_that_cannot_close_stays_open_and_says_why() {
     let want = "it closes when the GM has reviewed its rows";
     assert!(said.contains(want), "{said}");
     assert_eq!(unclosed(&dir, &at), Ok(Vec::new()));
-    assert!(at.join("tasks.md").is_file());
-    assert!(std::fs::read_to_string(at.join("tasks.md"))
-        .unwrap()
-        .contains(GM));
+    assert!(at.is_dir());
 }

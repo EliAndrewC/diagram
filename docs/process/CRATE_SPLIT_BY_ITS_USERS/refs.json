@@ -3726,10 +3726,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/task_tick/src/tick/tests/late.rs"
     },
     {

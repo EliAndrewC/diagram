@@ -23,14 +23,6 @@ fn task(id: &str) -> String {
     format!("---\nid: {id}\ntitle: filed\ntype: Lane\nkind: local/tooling\n---\n\nWhy.\n")
 }
 
-// One merge's task ids: the base's, ours, theirs and the ids the merge must hold.
-type Shape = (
-    &'static [&'static str],
-    &'static [&'static str],
-    &'static [&'static str],
-    &'static [&'static str],
-);
-
 // A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
 pub(super) fn tiers(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     tiers_in(held::repo(tag))
@@ -604,16 +596,14 @@ fn a_tick_made_on_develop_goes_onto_it_under_staging_and_each_refusal_is_said() 
     assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
 }
 
-// The tick made on `develop`'s tip archived its tasks' boxes and plan sections, while `staging` filed a task after the last of them: a
-// text conflict in tasks.md and plan.md each, at which a plain git merge would leave the promoted tasks unticked. The carry's own rules
-// merge the two files under `staging`: tasks.md by the union, plan.md by section, the tick standing as the clone whose archive markers
-// it writes.
+// The tick made on `develop`'s tip archived a plan section, while `staging` wrote one after the last of them: a text conflict in
+// plan.md, at which a plain git merge would leave the promoted task unticked. The carry's own rule merges the file under `staging` by
+// section, the tick standing as the clone whose archive markers it writes.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
 fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
     let (_d, root) = tiers("fast-track-tick-beside");
     let plan_md = "specs/open/features/451-x/plan.md";
-    let box_of = |id: &str| format!("- [ ] {id} filed\n      research: rendering\n");
     let section = |id: &str| format!("### {id} (why)\n\n- **Approach**: {id}'s words.\n\n");
     let marker =
         "<!-- plan-archive: T8 to T8 moved to plan-done.md, 2026-12-08 (feature 375 FR-044) -->\n";
@@ -621,69 +611,44 @@ fn a_tick_staging_filed_beside_goes_under_staging_by_the_spec_files_rules() {
     let d = on(
         &root,
         &start,
-        &[
-            (
-                TASKS_MD,
-                &format!("# Tasks\n\n{}{}", box_of("T7"), box_of("T8")),
-            ),
-            (
-                plan_md,
-                &format!("# Plan\n\n{}{}", section("T7"), section("T8")),
-            ),
-        ],
+        &[(
+            plan_md,
+            &format!("# Plan\n\n{}{}", section("T7"), section("T8")),
+        )],
     );
     git(&root, &["update-ref", DEVELOP, &d]);
-    // staging: T9 filed after T8, its box and its stub
+    // staging: T9's section after T8's
     let s = on(
         &root,
         &d,
-        &[
-            (
-                TASKS_MD,
-                &format!(
-                    "# Tasks\n\n{}{}{}",
-                    box_of("T7"),
-                    box_of("T8"),
-                    box_of("T9")
-                ),
+        &[(
+            plan_md,
+            &format!(
+                "# Plan\n\n{}{}{}",
+                section("T7"),
+                section("T8"),
+                section("T9")
             ),
-            (
-                plan_md,
-                &format!(
-                    "# Plan\n\n{}{}{}",
-                    section("T7"),
-                    section("T8"),
-                    section("T9")
-                ),
-            ),
-        ],
+        )],
     );
     git(&root, &["update-ref", STAGING, &s]);
-    // the tick on develop's tip: T8's box and section archived
+    // the tick on develop's tip: T8's section archived
     let tick = on(
         &root,
         &d,
-        &[
-            (TASKS_MD, &format!("# Tasks\n\n{}", box_of("T7"))),
-            (plan_md, &format!("# Plan\n\n{}{marker}", section("T7"))),
-        ],
+        &[(plan_md, &format!("# Plan\n\n{}{marker}", section("T7")))],
     );
     carried(&root, &d, &tick).unwrap();
     assert_eq!(git(&root, &["rev-parse", DEVELOP]), tick);
     let staging = git(&root, &["rev-parse", STAGING]);
     assert!(holds(&root, &tick, &staging) && holds(&root, &s, &staging));
-    let tasks = git(&root, &["show", &format!("{STAGING}:{TASKS_MD}")]);
-    assert_eq!(
-        tasks,
-        format!("# Tasks\n\n{}{}", box_of("T7"), box_of("T9")).trim_end()
-    );
     let plan = git(&root, &["show", &format!("{STAGING}:{plan_md}")]);
     let archived = !plan.contains("### T8") && plan.contains(marker.trim_end());
     let kept = plan.contains("### T9 (why)") && plan.contains("### T7 (why)");
     assert!(archived && kept, "{plan}");
 }
 
-// What the spec files' rules leave is said with its path - a tasks.md one side deleted, two edits of one box (the union's own stop) -
+// What the spec files' rules leave is said with its path - a tasks.md both sides changed, which no rule is for, a plan one side deleted -
 // and a merge git cannot run names the git call that failed.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
@@ -711,16 +676,22 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     let why = super::spec_files::merged(&root, &ours, &theirs)
         .unwrap()
         .unwrap_err();
-    assert!(why.starts_with("specs/open/features/451-x/tasks.md ("),);
-    // the tasks.md deleted on one side
+    assert_eq!(
+        why,
+        "specs/open/features/451-x/tasks.md (no rule merges it)"
+    );
+    // the plan deleted on one side
+    let plan = "specs/open/features/451-x/plan.md";
+    let base = on(&root, &d, &[(plan, "# Plan\n")]);
+    let theirs = on(&root, &base, &[(plan, "# Plan, theirs\n")]);
     git(&root, &["checkout", "-q", "--detach", &base]);
-    git(&root, &["rm", "-q", TASKS_MD]);
+    git(&root, &["rm", "-q", plan]);
     git(&root, &["commit", "-qm", "gone"]);
     let gone = git(&root, &["rev-parse", "HEAD"]);
     let why = super::spec_files::merged(&root, &gone, &theirs)
         .unwrap()
         .unwrap_err();
-    assert_eq!(why, "specs/open/features/451-x/tasks.md (a side lacks it)");
+    assert_eq!(why, "specs/open/features/451-x/plan.md (a side lacks it)");
     // no such commit: the scratch index cannot read what git wrote
     let why = super::spec_files::merged(&root, "no-such", &theirs)
         .unwrap()
@@ -728,182 +699,44 @@ fn a_spec_file_conflict_no_rule_settles_is_said_with_its_path() {
     assert!(why.starts_with("git read-tree "), "{why}");
 }
 
-// Two-line task blocks under a fixed head, the closing line after them, as a feature's tasks.md has them.
-fn blocks(ids: &[&str]) -> String {
-    let each = ids.iter().fold(String::new(), |mut out, id| {
-        let _ = write!(out, "- [ ] {id} filed\n      research: rendering\n");
-        out
-    });
-    format!("# Tasks\n\n## Dependencies\n\n{each}")
-}
-
 // The correctness tier's merge of a snapshot with a filing laid onto develop goes under `staging` once. `staging` holds both the
-// snapshot and develop's tip, so the tip's own tree stands, and a later hand-in's replacement of a block beside the filing's is kept.
+// snapshot and develop's tip, so the tip's own tree stands, and a later hand-in's change beside the filing's is kept.
 // Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
 // Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
 #[test]
-fn the_tier_s_merge_with_a_filing_goes_under_staging_without_laying_its_block_twice() {
+fn the_tier_s_merge_with_a_filing_goes_under_staging_and_a_later_hand_in_s_change_stands() {
     let (_d, root) = tiers("fast-track-promote-once");
+    let note = "specs/open/features/451-x/note.md";
+    let text = |top: &str, end: &str| format!("{top}\n\nb\n\nc\n\nd\n\n{end}\n");
     let start = git(&root, &["rev-parse", DEVELOP]);
-    let dev = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8"]))]);
+    let dev = on(&root, &start, &[(note, &text("a", "z"))]);
     git(&root, &["update-ref", DEVELOP, &dev]);
-    // the snapshot frozen at a hand-in that replaced T8 by T9, then T10 on staging and on develop, staging holding both
+    // the snapshot frozen at a hand-in's change of the top, then a filing's of the end on staging and on develop
     let snap = on(
         &root,
         &dev,
-        &[
-            ("rust/x.rs", "fn x() {}\n"),
-            (TASKS_MD, &blocks(&["T7", "T9"])),
-        ],
+        &[("rust/x.rs", "fn x() {}\n"), (note, &text("a2", "z"))],
     );
-    let to = on(&root, &snap, &[(TASKS_MD, &blocks(&["T7", "T9", "T10"]))]);
-    let f = on(&root, &dev, &[(TASKS_MD, &blocks(&["T7", "T8", "T10"]))]);
+    let to = on(&root, &snap, &[(note, &text("a2", "z2"))]);
+    let f = on(&root, &dev, &[(note, &text("a", "z2"))]);
     git(&root, &["update-ref", DEVELOP, &f]);
     git(&root, &["update-ref", STAGING, &to]);
     under_staging(&root, &f, &[&to]).unwrap().unwrap();
-    // a later hand-in on staging replaced T9 by T11 beside the filed block
+    // a later hand-in on staging changed the top again
     let tip = git(&root, &["rev-parse", STAGING]);
-    let later = blocks(&["T7", "T11", "T10"]);
-    let s2 = on(
-        &root,
-        &tip,
-        &[("rust/y.rs", "fn y() {}\n"), (TASKS_MD, &later)],
-    );
+    let later = text("a3", "z2");
+    let s2 = on(&root, &tip, &[("rust/y.rs", "fn y() {}\n"), (note, &later)]);
     git(&root, &["update-ref", STAGING, &s2]);
     let moved = promote(&root, &snap, &dev, &f).unwrap().unwrap();
-    let develop = git(&root, &["show", &format!("{moved}:{TASKS_MD}")]);
-    assert_eq!(develop, blocks(&["T7", "T9", "T10"]).trim_end());
-    let staging = git(&root, &["show", &format!("{STAGING}:{TASKS_MD}")]);
+    let develop = git(&root, &["show", &format!("{moved}:{note}")]);
+    assert_eq!(develop, text("a2", "z2").trim_end());
+    let staging = git(&root, &["show", &format!("{STAGING}:{note}")]);
     assert_eq!(staging, later.trim_end());
     assert!(holds(&root, &moved, STAGING), "staging holds develop");
 }
 
-// A block both sides hold and the base lacks, one side having archived the box before it, is put under `staging` as commits. git's
-// merge-tree can lay the block twice with no conflict in the tasks.md, and then `tasks_union` never runs. Would catch the doubled
-// block going under `staging` as it stood.
-// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
-#[test]
-fn a_block_both_sides_hold_goes_under_staging_once_when_git_merges_it_cleanly() {
-    let (_d, root) = tiers("fast-track-clean-once");
-    let start = git(&root, &["rev-parse", DEVELOP]);
-    let shapes: [Shape; 6] = [
-        (
-            &["T7", "T8"],
-            &["T7", "T8", "T10"],
-            &["T7", "T10"],
-            &["T7", "T10"],
-        ),
-        (
-            &["T7", "T8"],
-            &["T7", "T10"],
-            &["T7", "T8", "T10"],
-            &["T7", "T10"],
-        ),
-        (
-            &["T7", "T8"],
-            &["T7", "T8", "T10", "T11"],
-            &["T7", "T10"],
-            &["T7", "T10", "T11"],
-        ),
-        (
-            &["T7", "T8"],
-            &["T7", "T8", "T10"],
-            &["T10", "T7"],
-            &["T10", "T7"],
-        ),
-        (
-            &["T6", "T7", "T8"],
-            &["T6", "T7", "T8", "T9", "T10"],
-            &["T6", "T8", "T10"],
-            &["T6", "T8", "T9", "T10"],
-        ),
-        (
-            &["T6", "T7", "T8"],
-            &["T6", "T7", "T8", "T10"],
-            &["T8", "T10"],
-            &["T8", "T10"],
-        ),
-    ];
-    let (mut clean, mut got_all, mut want_all) = (0, Vec::new(), Vec::new());
-    for (base, ours, theirs, want) in shapes {
-        let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
-        let o = on(&root, &b, &[(TASKS_MD, &blocks(ours))]);
-        let t = on(&root, &b, &[(TASKS_MD, &blocks(theirs))]);
-        let rc = super::super::unfinished::git(&root, &["merge-tree", "--write-tree", &o, &t]);
-        clean += usize::from(rc.unwrap().0 == 0);
-        let of = super::spec_files::merged(&root, &o, &t).unwrap().unwrap();
-        let got = git(&root, &["show", &format!("{of}:{TASKS_MD}")]);
-        got_all.push(format!("{ours:?} with {theirs:?}: {got}"));
-        let want = blocks(want);
-        want_all.push(format!("{ours:?} with {theirs:?}: {}", want.trim_end()));
-    }
-    assert!(clean > 0, "no shape merged cleanly");
-    assert_eq!(got_all, want_all);
-    // the two copies different (one side restated its copy): a choice between the sides, said with the path
-    let b = on(&root, &start, &[(TASKS_MD, &blocks(&["T7", "T8"]))]);
-    let o = on(&root, &b, &[(TASKS_MD, &blocks(&["T7", "T8", "T10"]))]);
-    let restated = blocks(&["T7", "T10"]).replace("T10 filed", "T10 filed, restated");
-    let t = on(&root, &b, &[(TASKS_MD, &restated)]);
-    let why = super::spec_files::merged(&root, &o, &t)
-        .unwrap()
-        .unwrap_err();
-    let stop = "specs/open/features/451-x/tasks.md (the merge laid task";
-    assert!(why.starts_with(stop), "{why}");
-}
-
-// Two shapes of a block both sides hold, on which git conflicts, through the correctness tier's move of `develop` over a filing it took
-// meanwhile: merged by `tasks_union`, not returned as the caller's error.
-// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
-// Asserts UNFINISHED_CARRY_LANDS_NOTHING.branch_merges_ruled_alike.
-#[test]
-fn the_tier_s_move_over_a_filing_that_conflicts_in_a_tasks_md_merges_it_by_the_union() {
-    let (_d, root) = tiers("fast-track-promote-ruled");
-    let start = git(&root, &["rev-parse", DEVELOP]);
-    let shapes: [Shape; 2] = [
-        (
-            &["T7", "T8"],
-            &["T7", "T8", "T10"],
-            &["T10", "T7"],
-            &["T10", "T7"],
-        ),
-        (
-            &["T6", "T7", "T8"],
-            &["T6", "T7", "T8", "T9", "T10"],
-            &["T6", "T8", "T10"],
-            &["T6", "T8", "T9", "T10"],
-        ),
-    ];
-    let (mut got_all, mut want_all) = (Vec::new(), Vec::new());
-    for (base, ours, theirs, want) in shapes {
-        let b = on(&root, &start, &[(TASKS_MD, &blocks(base))]);
-        let green = on(
-            &root,
-            &b,
-            &[("rust/g.rs", "fn g() {}\n"), (TASKS_MD, &blocks(ours))],
-        );
-        let now = on(&root, &b, &[(TASKS_MD, &blocks(theirs))]);
-        git(&root, &["update-ref", DEVELOP, &now]);
-        git(&root, &["update-ref", STAGING, &green]);
-        let merge = ["merge-tree", "--write-tree", &green, &now];
-        let rc = super::super::unfinished::git(&root, &merge).unwrap().0;
-        assert_eq!(rc, 1, "git conflicts");
-        // not the caller's error: only a filing moved develop
-        let promoted = promote(&root, &green, &b, &now).unwrap();
-        assert!(promoted.is_ok(), "{promoted:?}");
-        let to = promoted.unwrap_or_default();
-        assert_eq!(git(&root, &["rev-parse", DEVELOP]), to);
-        assert!(holds(&root, &to, STAGING));
-        let got = git(&root, &["show", &format!("{to}:{TASKS_MD}")]);
-        got_all.push(format!("{ours:?} with {theirs:?}: {got}"));
-        let want = blocks(want);
-        want_all.push(format!("{ours:?} with {theirs:?}: {}", want.trim_end()));
-    }
-    assert_eq!(got_all, want_all);
-}
-
 // The archive index and note under `staging`.
 mod archive;
-mod archived_box;
 mod archived_section;
 // A criss-cross's plan read against its real bases.
 mod crossed;

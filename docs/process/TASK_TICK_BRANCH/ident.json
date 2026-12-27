@@ -159,7 +159,6 @@
     {"tests": "rust/gate/crates/task_brief/src/builder_queue/tests/walk.rs", "why": "the queue's ranking and reading of tasks; done_on_develop and waits_read_develop are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/briefed_tier.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/fix_ticked.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},
-    {"tests": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/late.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/parts.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},
     {"tests": "rust/gate/crates/task_tick/src/tick/tests/procedure.rs", "why": "make tick's own refusals, close and archive; its filing and the done reading are cited where a test asserts them"},

@@ -226,7 +226,6 @@
     "rust/gate/crates/task_tick/src/tick.rs",
     "rust/gate/crates/task_tick/src/tick/leaving.rs",
     "rust/gate/crates/task_tick/src/tick/tests.rs",
-    "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
     "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",
     "rust/guard/shared/records/src/features.rs",
     "rust/guard/shared/records/src/features/archive/report.rs",
@@ -262,6 +261,10 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "S1537"
     },
     {
@@ -279,6 +282,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "S1685"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S2100"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -307,6 +314,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "477 T07"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "477 T08"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -809,14 +820,6 @@
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
-    },
-    {
-      "file": "rust/gate/crates/task_tick/src/tick/tests/gm_box.rs",
-      "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/tests/leaving.rs",

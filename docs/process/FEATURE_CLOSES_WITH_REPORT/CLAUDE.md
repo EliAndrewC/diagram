@@ -10,7 +10,7 @@ No route closes a feature without its report and the measurements other specs ca
   one commit holds the ticks and the report, whatever box for the GM's review stands. A report that cannot be written refuses the
   hand-in or the tick, with no escape: run the command of `report_stands`, mend what it says, and run it again.
 - `last_task_moved_away`: a `make task-move` that takes a feature's last open task away closes the feature: it writes the report, asks
-  the check, ticks the GM's box and moves the folder, all staged for `make file-staged`. With none of its tasks done it stays open, said.
+  the check and moves the folder, all staged for `make file-staged`. With none of its tasks done it stays open, said.
 - `unclosed_said`: a feature with no open task, no row waiting on the GM and something still owed stays open, and is said to the session
   with what it owes: by the lane's `owed` line after a hand-in, in the command's own output after a `make tick` or `make task-move`,
   and as a fault at the end of `make open-features`. Pay it, then `make open-features SETTLE=1` and `make file-staged`. A feature that

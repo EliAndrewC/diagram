@@ -74,6 +74,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.subject_asked"
     },
     {
+      "file": "rust/gate/crates/task_base/src/open_tasks.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -167,6 +171,8 @@
     "docs/process/SPEC_WORKING_FILES_WHOLE/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "rust/gate/crates/checks/src/checks/spec_lint.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
@@ -191,6 +197,7 @@
     "rust/gate/crates/task_add/src/task_add/tests/own_file.rs",
     "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
     "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
+    "rust/gate/crates/task_base/src/open_tasks.rs",
     "rust/gate/crates/task_base/src/open_tasks/tests.rs",
     "rust/guard/shared/os/src/testkit/tasks.rs",
     "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",
@@ -264,6 +271,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1537"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1539"
     },
     {
@@ -312,7 +323,27 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2100"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2110"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2111"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "451 T313"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "477 T08"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "477 T221"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -457,6 +488,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2088"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2100"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -1845,6 +1880,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_lint.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -1999,6 +2038,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/speed_up.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
+    },
+    {
+      "file": "rust/gate/crates/task_base/src/open_tasks.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
       "file": "rust/gate/crates/task_base/src/open_tasks/tests.rs",
