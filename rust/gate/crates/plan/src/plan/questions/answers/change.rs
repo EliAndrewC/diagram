@@ -1,6 +1,7 @@
 // What `make decide` refuses of a tooling task's process rule and of its six questions on a process change: no rule named and no reason for
 // none, or a rule named with a question open. The field of the task's file decides: `none: <why>` is the first question's answer and owes
-// nothing more, and the reviewer judges it. A small change is asked too, since no plan review reads it.
+// nothing more, and the reviewer judges it. A small change is asked too, since no plan review reads it. What the reviewer would find left
+// out of the answers: `change/left_out.rs`.
 //
 // There is no escape, as for the other lists: `not settled: <what is missing>` is an answer.
 
@@ -14,6 +15,8 @@ use super::super::super::once;
 use super::super::super::rule::{self, Said, FIELD, FORM};
 use super::super::{noted_wanted, ANSWER, CHANGE, CHANGED, CHANGED_PROMPT};
 use super::{fault, read, said_in, Asked, Block};
+
+mod left_out;
 
 // The six, and those of them whose answer names something that can be looked up: the rest are answered in words (`a minor miss`).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
@@ -85,7 +88,7 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
     match rule::of_line(line).map(rule::read) {
         None | Some(Ok(Said::Unsettled)) => return Some(format!("{task} names no process rule. Write `{FIELD}: ...` in the header of its task file: {FORM}. The files it changes cite their rules on `PROCESS:` lines")),
         Some(Err(why)) => return Some(format!("{task}'s field `{FIELD}`: {why}")),
-        Some(Ok(Said::None(_))) => return None,
+        Some(Ok(Said::None(why))) => return left_out::unweighed(root, task, line, &why),
         Some(Ok(Said::Rules(_))) => {}
     }
     let at = host.unwrap_or(task);
@@ -113,13 +116,38 @@ pub fn change_refusal(root: &Path, dir: &Path, task: &str, host: Option<&str>) -
         .filter_map(|n| wrong(&section, &block.asked, n))
         .chain(unsaid(root, &section, block))
         .collect();
-    (!whys.is_empty()).then(|| {
-        format!(
-            "{task}'s questions on a process change are not all answered - {}. {}",
-            whys.join("; "),
-            super::an_answer()
-        )
-    })
+    if whys.is_empty() {
+        return left(root, dir, task, host)?.refusal(task);
+    }
+    Some(format!(
+        "{task}'s questions on a process change are not all answered - {}. {}",
+        whys.join("; "),
+        super::an_answer()
+    ))
+}
+
+// What the answers of `task` leave out of its rules' earlier attempts; None for one that names no rule or has no answers.
+fn left(root: &Path, dir: &Path, task: &str, host: Option<&str>) -> Option<left_out::Left> {
+    let boxes = once::text(&dir.join("tasks.md"));
+    let line = line_of(&boxes, task).filter(|l| tooling_line(l))?;
+    let Said::Rules(named) = rule::of_line(line).map(rule::read)?.ok()? else {
+        return None;
+    };
+    let section = task_sections(&once::text(&dir.join("plan.md"))).remove(host.unwrap_or(task))?;
+    let blocks = read(&section);
+    let whose = host.map(|_| task);
+    let mut of = blocks.iter().filter(|b| b.of == CHANGE.of);
+    let block = of.find(|b| b.whose == whose)?;
+    let said = block.asked.iter().map(|q| said_in(&section, q, ANSWER));
+    let said = said.collect::<Vec<_>>().join("\n");
+    Some(left_out::attempts(root, dir, (task, line), &named, &said))
+}
+
+// What `make decide` says beside its dispatch of the earlier attempts that the answers of `task` do not name, "" for none.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked
+#[must_use]
+pub fn change_note(root: &Path, dir: &Path, task: &str) -> String {
+    left(root, dir, task, None).map_or_else(String::new, |l| l.note(task))
 }
 
 #[cfg(test)]

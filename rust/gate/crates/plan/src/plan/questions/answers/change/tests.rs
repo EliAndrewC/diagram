@@ -23,7 +23,7 @@ fn asked(dir: &Path, line: &str, plan: &str, host: Option<&str>) -> Option<Strin
 }
 
 // The block filed for T07, its answers `said` in turn.
-fn block(said: [&str; 6]) -> String {
+pub(super) fn block(said: [&str; 6]) -> String {
     let filed = CHANGE.attached(&root(), ("", &[]), true).unwrap();
     let mut said = said.iter();
     let lines = filed.lines().map(|l| {
@@ -36,7 +36,7 @@ fn block(said: [&str; 6]) -> String {
     lines.collect::<Vec<_>>().join("\n").replace("{T}", "T07")
 }
 
-const WHOLE: [&str; 6] = [
+pub(super) const WHOLE: [&str; 6] = [
     "serves `A.one`",
     "none, by `make rule-history`",
     "a first attempt",

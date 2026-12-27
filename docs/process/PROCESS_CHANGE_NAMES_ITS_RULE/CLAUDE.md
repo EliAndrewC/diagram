@@ -20,7 +20,9 @@ A process change is any change to how our process behaves or what it asks: a rul
   rule; whether this is a further attempt; why each earlier one was not enough and what mends that; three figures; whether the first
   could look good while the trouble goes on; which would mean damage that goes on. "No rule" and why ends them, and so does
   `none: <why>` in the field. `make decide` refuses a process change with one open, a small change too, and prints them for a task filed before
-  they were asked. What is answered, the plan's reviewer judges.
+  they were asked. Nor does it pass answers that leave out an entry which `make rule-history` prints to read first: each is named by its task, or
+  its date, as an earlier attempt or as another trouble. The decision's other entries it shows beside its dispatch. What is answered, the plan's
+  reviewer judges.
 - `first_tasks_say_what_changed`: under the six, the first twenty tasks say which answers changed what was done, by number, or `none`.
   `make decide` asks for the line until twenty have it.
 - `block_cost_logged`: a finished task's line in the usage log says how many of its builders' turns and tokens the six questions took: a call
@@ -60,7 +62,8 @@ A process change is any change to how our process behaves or what it asks: a rul
 **Refused**, by `make task-add`, `make decide`, `make plan-verdict`, `make hand-fix` and `make builder-done`:
 
 - `unnamed_refused`: a tooling task that names no rule and gives no reason for none, at its filing, and at `make decide` for one filed before
-  that or by a program. Instead: one of the three ways, or `none: <why>`. No escape: that reason is one.
+  that or by a program. At `make decide` also a `none` whose files cite rules and whose reason names none on a card: a bug that broke what a rule
+  says serves it. Instead: one of the three ways, or `none: <why>`, saying of the nearest rule why it does not bear. No escape: that reason is one.
 - `finished_change_recorded`: the hand-in of a task that names a rule, where no file it changes cites the rule on a `PROCESS:` line, that
   decision's history has no entry naming the task, or the `ident.json` of the first rule has no `looks` trigger of it. Instead: write what
   the refusal lists. A rule taken off its card owes the entry alone, a change of the decision's own pages no citation, and a build half

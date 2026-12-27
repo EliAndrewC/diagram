@@ -13,6 +13,8 @@
 // more: two reach entries that have nothing to do with the rule.
 //
 // A rule that no card names is looked for all the same, since a new one is asked about before it is written.
+//
+// WHAT AN ANSWER LEFT OUT (`left_out.rs`): asked by `make decide`, it prints of the same entries those that the answers do not name.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.earlier_attempts_printed
 
 use std::collections::BTreeSet;
@@ -25,6 +27,8 @@ use l7r_gate_plan::plan::rule::{card, card_path, cited, split};
 
 use super::{capture, history, named, DIR};
 use crate::checks::{git_text, Outcome};
+
+mod left_out;
 
 const USAGE: &str =
     "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a bundle's copy of the cards and histories>]\n";
@@ -154,6 +158,9 @@ fn shared(root: &Path, naming: &[&Entry]) -> BTreeSet<String> {
     out
 }
 
+// Why an entry of the rule's own decision is near.
+const SAME: &str = "the same decision";
+
 // One entry as it is printed, with why it is there.
 fn printed(e: &Entry, why: &str) -> String {
     let mut md = format!("- {}: {} [{why}] {}\n", e.ident, e.heading, e.at);
@@ -163,9 +170,15 @@ fn printed(e: &Entry, why: &str) -> String {
     md
 }
 
+// `--rule-history --left-out TASK ANSWERS <IDENT>.<rule> ROOT [FILE ...]`: `left_out.rs`.
+//
 // `--rule-history [--histories DIR] <IDENT>.<rule> ROOT [FILE ...]`. The cards and histories are read under DIR where one is given, a copy
 // that a review's bundle holds; the reviewer notes and the files' citations are the root's all the same.
 pub(super) fn cli(args: &[String]) -> Outcome {
+    let (answered, args) = match args {
+        [flag, task, said, rest @ ..] if flag == left_out::FLAG => (Some((task, said)), rest),
+        _ => (None, args),
+    };
     let (from, args) = match args {
         [flag, dir, rest @ ..] if flag == "--histories" => (Some(Path::new(dir)), rest),
         _ => (None, args),
@@ -177,38 +190,61 @@ pub(super) fn cli(args: &[String]) -> Outcome {
         return Outcome::usage(USAGE);
     };
     let root = Path::new(root);
-    Outcome::out(report(root, from.unwrap_or(root), (ident, rule), files))
+    let from = from.unwrap_or(root);
+    Outcome::out(match answered {
+        Some((task, said)) => left_out::report(root, (ident, rule), files, (task, said)),
+        None => report(root, from, (ident, rule), files),
+    })
 }
 
-fn report(root: &Path, from: &Path, (ident, rule): (&str, &str), files: &[String]) -> String {
-    let entries = all(from);
+// The entries to read first and those near, each with why it is there.
+type Parts<'e> = (Vec<(&'e Entry, String)>, Vec<(&'e Entry, String)>);
+
+// `entries` parted for the rule: those to read first and those near.
+fn parted<'e>(
+    root: &Path,
+    entries: &'e [Entry],
+    (ident, rule): (&str, &str),
+    files: &[String],
+) -> Parts<'e> {
     let naming: Vec<&Entry> = entries.iter().filter(|e| e.names(ident, rule)).collect();
     let shared = shared(root, &naming);
     let beside = beside(root, files);
     let (mut first, mut near) = (Vec::new(), Vec::new());
-    for e in &entries {
+    for e in entries {
         let of: Vec<String> = e.sources().intersection(&shared).cloned().collect();
         if e.names(ident, rule) {
-            first.push(printed(e, "names the rule"));
+            first.push((e, "names the rule".to_owned()));
         } else if !of.is_empty() {
-            first.push(printed(e, &format!("shares {}", of.join(", "))));
+            first.push((e, format!("shares {}", of.join(", "))));
         } else if e.ident == ident {
-            near.push(printed(e, "the same decision"));
+            near.push((e, SAME.to_owned()));
         } else if let Some((i, r)) = beside.iter().find(|(i, r)| e.names(i, r)) {
-            near.push(printed(e, &format!("names {i}.{r}, cited in the files")));
+            near.push((e, format!("names {i}.{r}, cited in the files")));
         }
     }
+    (first, near)
+}
+
+fn report(root: &Path, from: &Path, (ident, rule): (&str, &str), files: &[String]) -> String {
+    let entries = all(from);
+    let (first, near) = parted(root, &entries, (ident, rule), files);
     let mut md = format!("rule-history: {ident}.{rule}\n{}", place(from, ident, rule));
-    if naming.is_empty() {
+    if !entries.iter().any(|e| e.names(ident, rule)) {
         md.push_str("No history entry names it.\n");
     }
     for (title, of) in [
         ("TO READ FIRST, the entries that name the rule or share a reviewer note or a task with one that does", first),
         ("NEAR, the decision's other entries and those naming a rule the files cite", near),
     ] {
-        let _ = write!(md, "\n{title}: {}\n{}", of.len(), of.concat());
+        let _ = write!(md, "\n{title}: {}\n{}", of.len(), shown(&of));
     }
     md
+}
+
+// `of` as it is printed.
+fn shown(of: &[(&Entry, String)]) -> String {
+    of.iter().map(|(e, why)| printed(e, why)).collect()
 }
 
 // What is said of a rule that stands on no card, "" for one that does.

@@ -56,7 +56,8 @@ thing, one answer serves both: write it once and name it in the other (`as quest
 ## 1. Which rule does this serve, change or add?
 
 - **SETTLED BY**: the `rule` field of the task's file, written `serves`, `changes` or `adds` with `<IDENT>.<rule>`, and the rule's line on
-  its card, read now. Work that is no process change answers "no rule: " with a clause saying why, and leaves the other five.
+  its card, read now. A bug that broke what a rule says serves that rule, though no rule changes. Work that is no process change answers
+  "no rule: " with a clause saying why, and leaves the other five.
 - **DEEPER WHEN**: no rule on a card fits, or two do. Then work `docs/process/placement-checklist.md`, and name an existing decision for a new rule
   before a new decision. Where the work serves several, name each, the one its figures judge first.
 

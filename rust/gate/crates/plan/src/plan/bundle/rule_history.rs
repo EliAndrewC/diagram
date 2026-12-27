@@ -9,21 +9,43 @@
 use std::path::Path;
 use std::process::Command;
 
-// What the gate of `tree` prints of the earlier attempts at the rule `cited`, beside `files`, from the histories under `place`.
-pub(in crate::plan) fn printed(tree: &Path, place: &Path, cited: &str, files: &[String]) -> String {
+// The gate of `tree` asked for a rule's history.
+fn asked(tree: &Path) -> Command {
     let mut gate = Command::new(tree.join("scripts/gates/l7r-gate.sh"));
     // as the make target runs it: a binary that stands is not built anew to be read from
     gate.env("L7R_GATE_TOOLS", "1")
         .env("L7R_GATE_STALE_OK", "1")
         .args(["check", "process-idents", "--rule-history"]);
+    gate
+}
+
+// What `gate` prints; None where it fails.
+fn told(gate: &mut Command) -> Option<String> {
+    let done = l7r_os::spawn::output(gate).ok()?;
+    let text = String::from_utf8_lossy(&done.stdout).into_owned();
+    done.status.success().then_some(text)
+}
+
+// What the gate of `tree` prints of the earlier attempts at the rule `cited`, beside `files`, from the histories under `place`.
+pub(in crate::plan) fn printed(tree: &Path, place: &Path, cited: &str, files: &[String]) -> String {
+    let mut gate = asked(tree);
     if place != tree {
         gate.arg("--histories").arg(place);
     }
     gate.arg(cited).arg(tree).args(files);
-    match l7r_os::spawn::output(&mut gate) {
-        Ok(done) if done.status.success() => String::from_utf8_lossy(&done.stdout).into_owned(),
-        _ => format!("NOT READ: `make rule-history RULE={cited}` failed. Its earlier attempts are not known here.\n"),
-    }
+    told(&mut gate).unwrap_or_else(|| format!("NOT READ: `make rule-history RULE={cited}` failed. Its earlier attempts are not known here.\n"))
+}
+
+// Those of them that the answers `said` of `task` do not name (`process_checks`, `rule_history/left_out.rs`); None where they cannot be read.
+pub(in crate::plan) fn left_out(
+    tree: &Path,
+    cited: &str,
+    (task, said): (&str, &str),
+    files: &[String],
+) -> Option<String> {
+    let mut gate = asked(tree);
+    gate.args(["--left-out", task, said, cited]);
+    told(gate.arg(tree).args(files))
 }
 
 #[cfg(test)]

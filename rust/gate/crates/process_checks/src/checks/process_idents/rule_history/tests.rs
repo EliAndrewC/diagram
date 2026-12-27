@@ -7,13 +7,13 @@ use l7r_os::tempdir::TempDir;
 use crate::checks::tests::put;
 use crate::checks::Outcome;
 
-fn asked(args: &[&str]) -> Outcome {
+pub(super) fn asked(args: &[&str]) -> Outcome {
     let mut all = vec!["--rule-history".to_owned()];
     all.extend(args.iter().map(|a| (*a).to_owned()));
     super::super::cli(&all)
 }
 
-fn world(tag: &str) -> TempDir {
+pub(super) fn world(tag: &str) -> TempDir {
     let dir = TempDir::new(tag);
     let root: &Path = &dir;
     put(

@@ -29,7 +29,7 @@ pub(in crate::plan) struct Subject<'s> {
 }
 
 // The files the lines of `tasks` name, each once; `none`, for a task whose files are not known, is no file.
-fn files(tasks: &[(String, String)]) -> Vec<String> {
+pub(in crate::plan) fn files(tasks: &[(String, String)]) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for (_, line) in tasks {
         let named = touches_of(line).unwrap_or_default();

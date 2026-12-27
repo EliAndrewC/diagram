@@ -390,7 +390,11 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         Ok(text) => {
             let kept = if unasked.is_some() { "" } else { KEPT };
             let owed = rule::hand_in_owes(&once::text(&dir.join("tasks.md")), &members);
-            reply(text + "\n", owed + kept, 0)
+            let tried: String = members
+                .iter()
+                .map(|t| questions::change_note(&top, &dir, t))
+                .collect();
+            reply(text + "\n", tried + &owed + kept, 0)
         }
         Err(why) => fail(why + "\n", 1),
     }
