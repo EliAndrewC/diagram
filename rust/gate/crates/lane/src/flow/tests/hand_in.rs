@@ -540,6 +540,7 @@ fn another_feature_s_task_built_here_is_withdrawn_in_the_hand_in_s_commit() {
 // A measurement's hand-in takes in a second one that its record answers (494 T12 with T13): the host's section holds a filing checklist,
 // so no plan review will ever rule on it, and the second task was handed out to nobody, so it has no start. Both ways of naming it tick it
 // in the one commit: a `Built here:` line in the host's section, its own section still its stub, and `ALSO=` with a checklist of its own.
+// The feature with no plan review recorded at all is handed in the same way: its first task owes none (527 T16's was refused).
 #[test]
 fn a_measurement_takes_in_another_by_its_section_s_line_or_by_also() {
     let checklist = |t: &str| {
@@ -549,9 +550,15 @@ fn a_measurement_takes_in_another_by_its_section_s_line_or_by_also() {
     let stub = l7r_gate_plan::plan::template::stubs("T02")[1].clone();
     let line = "Built here: T02 - the same record answers it";
     let own = format!("### T02 (the count after)\n\n{}", checklist("T02"));
-    for (tag, plan, also) in [
-        ("flow-count-line", format!("{host}{line}\n\n{stub}"), ""),
-        ("flow-count-also", format!("{host}{own}"), "T02"),
+    for (tag, plan, also, recorded) in [
+        (
+            "flow-count-line",
+            format!("{host}{line}\n\n{stub}"),
+            "",
+            true,
+        ),
+        ("flow-count-also", format!("{host}{own}"), "T02", true),
+        ("flow-count-first", format!("{host}{own}"), "T02", false),
     ] {
         let w = World::new(tag);
         w.review_by_builder();
@@ -563,7 +570,9 @@ fn a_measurement_takes_in_another_by_its_section_s_line_or_by_also() {
         plan_files(&w.tree.join(SPEC), &plan);
         // the feature's review was held, of a section since archived: it says nothing of these two
         let held = serde_json::json!({"feature": "900-flow", "tasks": {}, "blocks": {"T09": {"verdict": "CLEAR", "sha256": "0"}}});
-        l7r_records::features::testkit::review(&w.tree.join(SPEC), held.to_string());
+        if recorded {
+            l7r_records::features::testkit::review(&w.tree.join(SPEC), held.to_string());
+        }
         let args = ["T01".to_owned(), super::FEATURE.to_owned()];
         let var = |name: &str| match name {
             "MSG" => super::MSG.to_owned(),

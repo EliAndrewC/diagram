@@ -211,3 +211,14 @@
 - **Taken**: the whole line, in `blocks_judged`. An id added inside a line that ends in other words is reviewed too, since what those
   words speak of has changed.
 - **Reopens**: reviews asked of such a line that gained ids alone.
+
+## The first task of a never-reviewed feature, its section owing no review: held for the record, or passed (2026-12-26, S1450)
+
+- **Weighed**: a further attempt after 497 T71, 501 T32, not enough because the rule was too loose: each let one more kind of push pass a
+  feature with no recorded review, and any other tick or push was still held for the record before a section was read. That hold for all,
+  against a hold only where a task the tick or the push decides owes a review.
+- **Rejected**: the hold for all: `make plan-delta` builds no bundle for such a section, so 527 T16's hand-in (2026-12-24) had only
+  `PLAN_REVIEW_OK` to go on.
+- **Rejected**: a missing record read as empty for all: a task with no section, or a section taken out, would then owe nothing.
+- **Taken**: the narrower hold, in `tick_held` and `push_held`. A record that is not JSON still holds all: it may have held a BLOCKED.
+- **Reopens**: a decision landed in a feature with no review under a section said to owe none.

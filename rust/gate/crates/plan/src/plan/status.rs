@@ -18,10 +18,12 @@ mod kept;
 mod places;
 mod scope;
 mod stubs;
+mod unbegun;
 pub(super) use kept::{at_texts, reviewed};
 use places::Places;
 use scope::cited_scope;
 pub(super) use scope::{push_scope, scope_of, Scope};
+use unbegun::Unbegun;
 
 // Whether `review` holds nothing past its feature's name, as a filing opened the checked-in record: judged as a missing one is.
 pub(super) fn only_opened(review: &Value) -> bool {
@@ -727,6 +729,8 @@ pub(super) enum Base {
         archived: BTreeSet<String>,
         // made on the first scoped ask, kept for the rest
         layout: Box<std::cell::OnceCell<Layout>>,
+        // set where no review is recorded yet
+        unbegun: Option<Unbegun>,
     },
 }
 
@@ -742,28 +746,15 @@ fn base(
     let Some(plan) = plan else {
         return Base::Missing(("plan-missing", format!("no plan.md - the plan stage is owed before its review can be (spec D5); then {HOW}"), Vec::new()));
     };
-    let Some(review_text) = review_text else {
-        return Base::Missing((
-            "plan-review-missing",
-            format!("no plan review recorded - {HOW}"),
-            Vec::new(),
-        ));
-    };
-    let Ok(mut review) = serde_json::from_str::<Value>(review_text) else {
+    let text = String::from_utf8_lossy(plan).into_owned();
+    let Ok(mut review) = serde_json::from_str::<Value>(review_text.unwrap_or("{}")) else {
         return Base::Missing((
             "plan-review-missing",
             format!("the plan review's record is not JSON - {HOW}"),
             Vec::new(),
         ));
     };
-    if only_opened(&review) {
-        return Base::Missing((
-            "plan-review-missing",
-            format!("the plan review's record holds no review yet - {HOW}"),
-            Vec::new(),
-        ));
-    }
-    let text = String::from_utf8_lossy(plan).into_owned();
+    let unbegun = Unbegun::of(review_text.map(|_| &review), &text, done);
     if !review.get("blocks").is_some_and(Value::is_object)
         && text_of(&review, "plan_text").is_none()
         && text_of(&review, "plan_sha256") == Some(digest(plan).as_str())
@@ -789,6 +780,7 @@ fn base(
         blocked,
         archived: archived_tasks(done),
         layout: Box::default(),
+        unbegun,
     }
 }
 
@@ -805,9 +797,24 @@ fn archived_tasks(done: &str) -> BTreeSet<String> {
     tasks
 }
 
-// A judgment's answer from its [`Base`], the blocks read only as far as `scope` reaches.
+// A judgment's answer from its [`Base`], the blocks read only as far as `scope` reaches. A plan with no review recorded is held, but where
+// every task the scope decides owes none and nothing else in the scope is owed: `make plan-delta` builds no bundle there, so a hold would
+// have only its escape to end it.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.tick_held`
+// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
 fn finish(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Option<Held> {
+    let held = judged_on(base, history, scope);
+    match base {
+        Base::Judged {
+            unbegun: Some(first),
+            ..
+        } if held.is_some() || !scope.is_some_and(|s| first.asks_none(s)) => Some(first.held()),
+        _ => held,
+    }
+}
+
+// [`finish`]'s answer from the blocks and the record alone.
+fn judged_on(base: &Base, history: Option<&History>, scope: Option<&Scope>) -> Option<Held> {
     let (review, text) = match base {
         Base::Missing(held) => return Some(held.clone()),
         Base::Judged { review, text, .. } => (review, text.as_str()),
@@ -885,6 +892,7 @@ fn owed_in(
         blocked,
         archived,
         layout,
+        ..
     } = base
     {
         keys = (

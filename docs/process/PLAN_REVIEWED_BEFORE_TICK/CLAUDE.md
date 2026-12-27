@@ -11,7 +11,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 
 - `tick_held`: `make tick`, a hand landing's first pass or a hand-in, while a block the task answers for is owed - no `plan.md`, no
   review recorded, a block changed since its CLEAR verdict by more than a typo, or one ruled BLOCKED; a procedure task is held on
-  its close-out row instead;
+  its close-out row instead. The want of a recorded review holds no task whose section owes none, at `push_held` either;
 - `push_held`: the push to `main` and each first pass, for a feature its delta touches that has a ticked task, read at HEAD,
   while a block the push answers for is owed, or a procedure task it ticks has no close-out row.
 
