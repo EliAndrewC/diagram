@@ -61,6 +61,13 @@ run "git -C $FIX add .tooling/ && git -C $FIX commit -m rows"
 run "git add other.md && git commit -m other"
 [ "$RC" -eq 0 ] && ok "...but not an add of another file" || no "an add of another file blocked" "(rc=$RC)"
 
+# a month file that is not UTF-8 is refused as unread, naming the file, never as a short row with no row named (S1676)
+printf '| caf\351 |\n' > "$FIX/.tooling/logs/review-ledger/2026-10.md"; git -C "$FIX" add .tooling/logs/review-ledger/2026-10.md
+run "git commit -m rows"
+if [ "$RC" -eq 2 ] && seen OUT -q "could not be read" && seen OUT -q "review-ledger/2026-10.md: " && grep -rq "ledger-unreadable" "$LOGROOT"
+then ok "a ledger file that cannot be read blocks the commit, named, under a log rule of its own"; else no "an unread ledger not refused as unread" "(rc=$RC) $OUT"; fi
+git -C "$FIX" reset -q
+
 echo "2. it stays quiet on correct work"
 # Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
 printf '%s%s\n' "$HEAD_TXT" "$GOOD" > "$FIX/.tooling/logs/review-ledger/2026-10.md"; git -C "$FIX" add .tooling/logs/review-ledger/2026-10.md

@@ -70,6 +70,17 @@ pub fn files(dir: &Path) -> Vec<PathBuf> {
     out.into_iter().map(|(_, p)| p).collect()
 }
 
+fn file_name(file: &Path) -> String {
+    let name = file.file_name().unwrap_or_default();
+    name.to_string_lossy().into_owned()
+}
+
+// A month file's text; its error opens with the file's name, since a reader of the folder is told of no other.
+fn month_text(file: &Path) -> std::io::Result<String> {
+    std::fs::read_to_string(file)
+        .map_err(|e| std::io::Error::new(e.kind(), format!("{}: {e}", file_name(file))))
+}
+
 // The ledger's text: a folder's month files joined in order, each ending in a newline; a file (a test's, or a copy a commit held) as
 // it is.
 //
@@ -82,7 +93,7 @@ pub fn read(path: &Path) -> std::io::Result<String> {
     }
     let mut text = String::new();
     for f in files(path) {
-        text.push_str(&std::fs::read_to_string(f)?);
+        text.push_str(&month_text(&f)?);
         if !text.ends_with('\n') {
             text.push('\n');
         }
@@ -99,12 +110,8 @@ pub fn read(path: &Path) -> std::io::Result<String> {
 pub fn problems(dir: &Path) -> std::io::Result<Vec<String>> {
     let mut out = Vec::new();
     for f in files(dir) {
-        let name = f
-            .file_name()
-            .unwrap_or_default()
-            .to_string_lossy()
-            .into_owned();
-        let text = std::fs::read_to_string(&f)?;
+        let text = month_text(&f)?;
+        let name = file_name(&f);
         out.extend(
             super::problems(&text)
                 .into_iter()

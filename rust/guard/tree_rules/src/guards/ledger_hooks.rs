@@ -148,7 +148,7 @@ fn appended(cmd: &str, c: &Ctx) -> Option<String> {
 }
 
 // Each measured row short of a cell, named by its month file and line - a line number of the joined folder would point at no file -
-// then the row this command appends. A file that cannot be read is an error, naming no row.
+// then the row this command appends. A month file that cannot be read is an error naming it.
 fn short_rows(folder: &Path, row: Option<&str>) -> std::io::Result<Vec<String>> {
     // each named by its path from the clone's root, so its reader opens the row without searching
     let mut out: Vec<String> = l7r_records::ledger::folder::problems(folder)?
@@ -276,6 +276,26 @@ fn escaped(cmd: &str, shown: &str, event: &Event, session: &Session) -> Option<V
     None
 }
 
+// The refusal of a ledger whose rows `bad` are short.
+fn short_text(bad: &[String]) -> String {
+    let bad: Vec<String> = bad.iter().map(|l| format!("  {l}")).collect();
+    let bad = bad.join("\n");
+    format!(
+        "\nBLOCKED: the review ledger's measured table has a row short of a cell.\n{bad}\n\n\
+Each row needs CHECK, CLASS (geometric | judgment | paperwork | nothing), whether the author missed it, and WALL\n\
+and TOKENS from:\n\n    make review-cost AGENT=<the agent id>\n\n\
+A row that genuinely cannot carry a cell: LEDGER_LINT_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
+    )
+}
+
+// The refusal of a ledger with a month file that could not be read, which `e` names.
+fn unread_text(e: &std::io::Error) -> String {
+    format!(
+        "\nBLOCKED: a file of the review ledger could not be read, so its rows were not checked.\n  {LEDGER}/{e}\n\n\
+Mend the file and commit again. To commit it unread: LEDGER_LINT_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
+    )
+}
+
 pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     let cmd = event
         .input
@@ -315,29 +335,15 @@ pub(crate) fn judge(event: &Event, session: &Session, c: &Ctx) -> Vec<Answer> {
     }
     // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_complete
     if stages_ledger(cmd, &root, row.is_some(), c) {
-        // an unreadable ledger is refused, naming no row: whether its rows are whole cannot be told
-        let found = short_rows(&judged, row.as_deref());
-        if !found.as_ref().is_ok_and(Vec::is_empty) {
-            log::fire(
-                "ledger",
-                "blocked",
-                &shown,
-                "ledger-row-short",
-                &event.input,
-                session,
-            );
-            let bad = found
-                .unwrap_or_default()
-                .iter()
-                .map(|l| format!("  {l}"))
-                .collect::<Vec<_>>()
-                .join("\n");
-            out = vec![Answer::Refuse(format!(
-                "\nBLOCKED: the review ledger's measured table has a row short of a cell.\n{bad}\n\n\
-Each row needs CHECK, CLASS (geometric | judgment | paperwork | nothing), whether the author missed it, and WALL\n\
-and TOKENS from:\n\n    make review-cost AGENT=<the agent id>\n\n\
-A row that genuinely cannot carry a cell: LEDGER_LINT_OK=\"<reason: 2+ words, 8+ characters>\" in the command.\n"
-            ))];
+        let refusal = match short_rows(&judged, row.as_deref()) {
+            Ok(bad) if bad.is_empty() => None,
+            Ok(bad) => Some(("ledger-row-short", short_text(&bad))),
+            // whether its rows are whole cannot be told, so it is refused as unread, never as a short row
+            Err(e) => Some(("ledger-unreadable", unread_text(&e))),
+        };
+        if let Some((rule, text)) = refusal {
+            log::fire("ledger", "blocked", &shown, rule, &event.input, session);
+            out = vec![Answer::Refuse(text)];
         }
     }
     out

@@ -109,8 +109,12 @@ fn a_short_row_is_named_by_its_month_file_and_line() {
     let one = found.len() == 1 && found[0].starts_with("2026-12.md line 10: 3 cells");
     assert!(one, "{found:?}");
     std::fs::write(dir.join("2026-12-2.md"), [0xff_u8]).unwrap();
-    assert!(super::problems(&dir).is_err());
-    assert!(read(&dir).is_err());
+    // the error names the month file, which the caller, holding the folder alone, cannot
+    let told = [super::problems(&dir).map(drop), read(&dir).map(drop)];
+    for e in told.map(Result::unwrap_err) {
+        assert_eq!(e.kind(), std::io::ErrorKind::InvalidData);
+        assert!(e.to_string().starts_with("2026-12-2.md: "), "{e}");
+    }
 }
 
 // A part that two trees' rows brought past the bar gives its newest rows, in their order, to the next part - to the month's last where

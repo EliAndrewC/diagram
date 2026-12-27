@@ -150,6 +150,7 @@
     "docs/process/ARCHIVE_READ_BEFORE_WEB/refs.json",
     "docs/process/ARCHIVE_READ_BEFORE_WEB/why.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",
+    "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/GUARD_MESSAGE_TERSE.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_ESCAPE_STATES_REASON.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/UNCOMMITTED_WORK_NOT_DISCARDED.md",
@@ -394,6 +395,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "tests/hooks/test-ledger-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
     },
     {
@@ -411,6 +416,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "S1547"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S1676"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",

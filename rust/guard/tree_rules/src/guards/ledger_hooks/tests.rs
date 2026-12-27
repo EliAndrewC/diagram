@@ -295,7 +295,7 @@ fn the_repositorys_own_tools_come_first_and_nothing_else_is_read() {
     .unwrap();
     git(&at, &["add", ".tooling"]);
     let got = run("git commit -m rows", &at, &tree);
-    assert!(refused(&got, "row short of a cell"));
+    assert!(refused(&got, "could not be read"));
     assert!(run("git status", &at, &tree).is_empty());
     assert!(run("echo 'then git commit -m x'", &at, &tree).is_empty());
     assert!(run("git commit -m x", "/", &tree).is_empty());
@@ -360,4 +360,18 @@ fn the_folders_month_files_are_the_ledger_and_its_neighbors_are_not() {
         &run(&append, &at, &tree),
         "the row appended: the cost cells"
     ));
+}
+
+// Catches an unreadable ledger refused as a short row over an empty list, its reader sent to look for a row no one named (S1676).
+#[test]
+fn a_ledger_that_cannot_be_read_is_refused_as_that() {
+    // Asserts CHECK_PASS_OWES_LEDGER_ROW.row_complete.
+    let (_dir, at, tree) = world("unread");
+    let file = ".tooling/logs/review-ledger/2026-10.md";
+    std::fs::write(format!("{at}/{file}"), b"| caf\xe9 |\n").unwrap();
+    git(&at, &["add", file]);
+    let got = run("git commit -m rows", &at, &tree);
+    assert!(refused(&got, "could not be read"));
+    assert!(refused(&got, &format!("  {file}: ")) && refused(&got, "UTF-8"));
+    assert!(refused(&got, "LEDGER_LINT_OK=") && !refused(&got, "short of a cell"));
 }
