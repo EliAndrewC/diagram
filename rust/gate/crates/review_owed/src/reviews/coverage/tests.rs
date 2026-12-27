@@ -57,6 +57,11 @@ fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     );
     put(
         &d,
+        "docs/process/COUNT_IS_MEASURED/refs.json",
+        "{\"citations\": [\"a citing file\"]}\n",
+    );
+    put(
+        &d,
         "docs/process/COUNT_IS_MEASURED/measurements/2026-11-25/unit/results.md",
         "A measured unit's long figures.\n",
     );
@@ -258,6 +263,9 @@ fn two_notes_are_bundled_with_what_their_marks_rest_on() {
     assert!(md.contains("### rust/tool.rs\n\n````text\n// The tool, whole."));
     assert_eq!(md.matches("The builder count is measured.").count(), 1);
     assert!(md.contains("### docs/process/COUNT_IS_MEASURED/data/run.json"));
+    // the ident's generated list of citations is named, not bundled
+    assert!(!md.contains("a citing file"));
+    assert!(md.contains("## COUNT_IS_MEASURED\n\nCITATIONS NOT BUNDLED: docs/process/COUNT_IS_MEASURED/refs.json, the generated list of the files that cite the decision; named, not given.\nMEASUREMENTS NOT BUNDLED: "));
     // the ident's measurement units are named, not bundled whole
     assert!(!md.contains("A measured unit's long figures."));
     assert!(!md.contains("### docs/process/COUNT_IS_MEASURED/measurements/"));

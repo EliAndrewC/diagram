@@ -62,6 +62,10 @@
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     },
     {
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
+    },
+    {
       "file": "rust/gate/crates/review_owed/src/reviews/note_marks.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
@@ -192,6 +196,14 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "530 T09"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "530 T22"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "docs/process"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",

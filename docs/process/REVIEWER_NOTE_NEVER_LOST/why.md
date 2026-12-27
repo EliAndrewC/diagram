@@ -33,3 +33,5 @@ So each item is counted until something answers it, and the count can be audited
   - A ruling names the mark it judged. Once the note has a newer mark, the ruling no longer counts, since it speaks of other evidence.
 - `measurement_units_named`: a unit's raw files can run to hundreds of kilobytes, and the decision and its `measurements.jsonl` already say
   what each unit shows, which is what an item is ruled against. The units are named so that the agent knows they exist.
+  - `refs.json` lists the files that cite the decision, not what it decided. Two of them were 33,542 of the 218,587 bytes of a bundle
+    of four notes.

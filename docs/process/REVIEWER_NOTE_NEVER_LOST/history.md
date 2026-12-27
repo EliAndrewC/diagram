@@ -100,3 +100,11 @@
 - **Rejected**: splitting an item that is answered in part. Its mark now says what is left, so the note stays one row.
 - **Rejected**: counting every `RN-` number as a pointer: most only mention a note.
 - **Reopens**: a mark lost, or a note found marked `full` that nothing answers.
+
+## The generated list of citations is named in a bundle (2026-12-27, 530 T22)
+
+- **Weighed**: a further attempt after 484 T18, not enough because the rule was too loose: it left out the measurement units alone. A
+  decision's `refs.json` given whole, or named alone as those units are.
+- **Taken**: named alone, in `measurement_units_named`. It lists the files that cite the decision, and says nothing of what was decided.
+- **Rejected**: whole: two of them were 33,542 of the 218,587 bytes of a bundle of four notes (530 T09's report, 2026-12-27).
+- **Reopens**: a ruling found wrong because the agent did not see which files cite a decision.

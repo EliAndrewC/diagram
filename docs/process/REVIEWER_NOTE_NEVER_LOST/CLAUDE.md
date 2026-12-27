@@ -25,8 +25,8 @@ An item is a quoted passage of the GM's in the notes, or a section of them that 
   someone asks, by `make coverage-bundle`, 8 items a bundle (`BUNDLE_ITEMS`, a GUESS); no landing waits for it. It is given the items
   marked `full` or `unmeasured`, or those named by `IDS=`. It rules `CAPTURED`, `PARTIAL` with what is left, or `MISSED`, and `make
   coverage-checked` adds the ruling to the store, which changes no mark by itself.
-- `measurement_units_named`: a bundle gives each cited decision's files whole, but only names the units under its `measurements/`. The
-  agent rules on the decision and its `measurements.jsonl`, and opens no unit.
+- `measurement_units_named`: a bundle gives each cited decision's files whole, but only names its generated `refs.json` and the
+  units under its `measurements/`. The agent rules on the decision and its `measurements.jsonl`, and opens neither.
 
 `l7r-gate check process-coverage` refuses a breach of either of the first two rules, in `make quick` and at the push. No refusal here has
 an escape: each names the line and its fix.

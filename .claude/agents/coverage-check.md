@@ -39,8 +39,8 @@ session's text kept with it (before the block where it is its section's first, a
 
 Then, once each, the evidence:
 
-- a decision (`docs/process/<IDENT>/`): each file of its directory whole, but those of its `measurements/` units, which a `MEASUREMENTS
-  NOT BUNDLED` line names and does not give. `BY` may name one rule of it (`<IDENT>.<rule>`);
+- a decision (`docs/process/<IDENT>/`): each file of its directory whole, but two kinds that a line names and does not give:
+  its generated list of the files that cite it (`CITATIONS NOT BUNDLED`) and its `measurements/` units (`MEASUREMENTS NOT BUNDLED`). `BY` may name one rule of it (`<IDENT>.<rule>`);
 - a question list or any other file, a tool's among them: whole. `BY` may name one question of the list (`checks.md#5`);
 - a commit: its message and the files it changed;
 - `NOT FOUND` or `NO FILES` where nothing stands there.

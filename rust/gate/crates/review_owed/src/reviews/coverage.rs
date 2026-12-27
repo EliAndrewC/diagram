@@ -1,7 +1,7 @@
 // The adversarial coverage check: an agent, `coverage-check`, reads each note for the process reviewer that a mark says is addressed
 // (`note_marks.rs`) and says whether what the mark rests on really speaks to it. It is given the note's original words ([`words`]) beside
-// its evidence: a decision's directory whole (`docs/process/<IDENT>/`), the `measurements/` units there named and not given
-// ([`MEASUREMENTS`]); a question list or any other file whole; a commit's message and the files it changed. It rules `CAPTURED`,
+// its evidence: a decision's directory whole (`docs/process/<IDENT>/`), its generated list of citations ([`REFS`]) and its
+// `measurements/` units ([`MEASUREMENTS`]) named and not given; a question list or any other file whole; a commit's message and the files it changed. It rules `CAPTURED`,
 // `PARTIAL`, saying what is left, or `MISSED`.
 //
 // - `l7r-gate reviews coverage-bundle [--ids RN-001,RN-002]` (`make coverage-bundle [IDS=]`) writes the notes in bundles of
@@ -152,6 +152,10 @@ pub fn words_of(root: &Path, notes: &str, row: &Row) -> Words {
 // run to hundreds of kilobytes, and the decision and its `measurements.jsonl` already say what each unit shows, which is what an item
 // is ruled against.
 pub const MEASUREMENTS: &str = "measurements";
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named
+// An ident directory's generated list of the files that cite the decision (`make process-refs`). A bundle names it and does not hold it:
+// it says where the decision is cited, never what was decided.
+pub const REFS: &str = "refs.json";
 
 // Every file under `dir`, sorted; none where it cannot be read.
 fn paths(dir: &Path, out: &mut Vec<PathBuf>) {
@@ -171,11 +175,14 @@ fn paths(dir: &Path, out: &mut Vec<PathBuf>) {
     }
 }
 
-// An ident directory's files, sorted, as `(path from the root, text)`, but those of its `measurements/` units, and the line
-// naming those units when it holds any.
-fn ident_files(root: &Path, dir: &Path) -> (Vec<(String, String)>, Option<String>) {
+// An ident directory's files, sorted, as `(path from the root, text)`, but its [`REFS`] and those of its `measurements/` units, and
+// the lines naming what is left out.
+fn ident_files(root: &Path, dir: &Path) -> (Vec<(String, String)>, String) {
     let mut all = Vec::new();
     paths(dir, &mut all);
+    let refs = dir.join(REFS);
+    let cited = all.contains(&refs);
+    all.retain(|p| p != &refs);
     let measured = dir.join(MEASUREMENTS);
     let (held, kept): (Vec<PathBuf>, Vec<PathBuf>) =
         all.into_iter().partition(|p| p.starts_with(&measured));
@@ -202,15 +209,21 @@ fn ident_files(root: &Path, dir: &Path) -> (Vec<(String, String)>, Option<String
         })
         .collect();
     let rel = measured.strip_prefix(root).unwrap_or(&measured).display();
-    let line = (!held.is_empty()).then(|| {
-        format!(
-            "MEASUREMENTS NOT BUNDLED: {rel}/ holds {} file(s) in {} unit(s) ({}); named, not given: the decision and its measurements.jsonl stand for them.\n",
+    let mut left_out = String::new();
+    if cited {
+        let refs = refs.strip_prefix(root).unwrap_or(&refs).display();
+        let _ = writeln!(left_out, "CITATIONS NOT BUNDLED: {refs}, the generated list of the files that cite the decision; named, not given.");
+    }
+    if !held.is_empty() {
+        let _ = writeln!(
+            left_out,
+            "MEASUREMENTS NOT BUNDLED: {rel}/ holds {} file(s) in {} unit(s) ({}); named, not given: the decision and its measurements.jsonl stand for them.",
             held.len(),
             units.len(),
             units.into_iter().collect::<Vec<_>>().join(", ")
-        )
-    });
-    (found, line)
+        );
+    }
+    (found, left_out)
 }
 
 // A fence longer than any run of backticks in `text`, so the text is shown whole.
@@ -245,11 +258,11 @@ fn given(root: &Path, named: &str) -> String {
             )
         }
         Ok(Evidence::Decision(ident)) => {
-            let (found, measured) = ident_files(root, &root.join(IDENTS).join(ident));
+            let (found, left_out) = ident_files(root, &root.join(IDENTS).join(ident));
             let files = found
                 .iter()
                 .map(|(rel, t)| format!("### {rel}\n\n{}\n", fenced(t)));
-            measured.into_iter().chain(files).collect()
+            std::iter::once(left_out).chain(files).collect()
         }
     }
 }
