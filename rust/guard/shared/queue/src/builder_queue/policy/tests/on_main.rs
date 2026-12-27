@@ -168,7 +168,7 @@ fn an_ejected_hand_in_reverted_onto_origin_main_is_not_owed_its_tick() {
 }
 
 // Under the staged tiers a task whose last hand-in is on `staging` or `develop` but not origin/main is passed over. A box ticks
-// when its work reaches develop, so one on `develop`, its box open, is owed its TICK - its promotion's tick was refused - whether
+// inside its hand-in and no promotion ticks one, so one on `develop`, its box left open, is owed its TICK, whether
 // or not `staging` (which holds `develop`) holds it too; one on `staging` alone is listed apart, owed its promotion.
 // Asserts TASK_TICK_BRANCH.done_on_develop.
 #[test]

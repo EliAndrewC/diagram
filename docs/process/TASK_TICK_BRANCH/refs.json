@@ -98,6 +98,10 @@
       "citation": "// PROCESS: TASK_TICK_BRANCH.done_on_develop"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
+      "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
+    },
+    {
       "file": "rust/gate/crates/task_tick/src/tick.rs",
       "citation": "// PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
@@ -278,6 +282,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
       "name": "S1626"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/history.md",
+      "name": "S1672"
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/history.md",
@@ -873,6 +881,10 @@
     },
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
+      "name": "S1672"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "name": "461 T200"
     },
     {
@@ -1312,6 +1324,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
       "rule": "TASK_TICK_BRANCH.done_on_develop"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_queue.rs",
+      "rule": "TASK_TICK_BRANCH.promotion_ticks_nothing"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_queue/tests/owed_tick.rs",

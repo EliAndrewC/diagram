@@ -73,7 +73,7 @@ fn the_push_asks_the_sections_it_lands_and_what_they_cite_never_the_rest_of_the_
         found.len() == 1 && found[0].contains("preamble") && !found[0].contains("Summary"),
         "{found:?}"
     );
-    // ...and so does one its tick archived to plan-done.md, as a promotion's tick does
+    // ...and so does one its tick archived to plan-done.md
     let cited = "## T05 the bath\n\n- the bath 10 x 8 ft (GUESS), by D1's door\n\n";
     let (root, dir, base) = base_of("- the bath 10 x 8 ft (GUESS), by D1's door");
     std::fs::write(dir.join("plan-done.md"), format!("# done\n\n{cited}")).unwrap();

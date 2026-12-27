@@ -11,7 +11,7 @@
 // left) is no tick. Its time is the committer time of the commit where the open box left, which can be earlier than its arrival on the
 // branch: git keeps no record of when a fast-forward brought it there.
 //
-// A TICK ON DEVELOP IS THE LANDING: a box ticks when its work reaches `develop`, and the lane batch that later lands it on main ticks
+// A TICK ON DEVELOP IS THE LANDING: a box ticked in its hand-in reaches `develop` with its work, and the lane batch that later lands it on main ticks
 // nothing, though its `make land` end line still names it. So `develop`'s first parent is read beside HEAD's (the root's checkout, on
 // main), each task at its EARLIEST tick of either, from the read-back's start, so a task ticked before the window is known as such. A
 // task is landed at its earliest tick where one was read - inside the window, never at a later `make land` end line, and not landed in
@@ -68,7 +68,7 @@ fn boxes_of(lines: &str) -> (Vec<Key>, BTreeSet<Key>) {
     (left, ticked)
 }
 
-// The branches whose first parent is read for ticks: `develop`, where a box ticks when its work reaches it, and the root's HEAD (main).
+// The branches whose first parent is read for ticks: `develop`, which a box ticked in its hand-in reaches with its work, and the root's HEAD (main).
 const REVS: [&str; 2] = ["develop", "HEAD"];
 
 // (when, key) of each task ticked on `develop` or `root`'s HEAD inside `window` (the module's doc), each once at its earliest tick

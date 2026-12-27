@@ -26,6 +26,22 @@
           "by_hand": "the session: git log staging --oneline --grep='^standalone S.* ticked (make tick)', counted; 0 on 2026-12-26 before the change, below 1 is a miss"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "S1672",
+      "rule": "promotion_ticks_nothing",
+      "figures": {
+        "works": {
+          "by_hand": "the session: git grep over rust, scripts and .claude for a tick beside promotion or reaches develop, each hit read, those that say a promotion ticks a box or that it ticks on reaching develop; 1 printed line before the change, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: make builder-next prints in the transcripts that name a task under handed in, owed its promotion and offer the same task as the pick; none known before the change, above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: make builder-next prints in the transcripts holding the words its box left open, owed; 0 before the change, below 1 is a miss"
+        }
+      }
     }
   ],
   "enforcement": [

@@ -197,3 +197,13 @@
 - **Taken**: `make tick` closes the task's own file and files that move alone onto `staging`, as
   `tick_filed_to_staging` says of every tick; the rule's words are unchanged.
 - **Reopens**: a tick commit of a standalone task that holds a path beyond the task's own files.
+
+## What `make builder-next` says of a box left open under a hand-in on `staging` alone (2026-12-26, S1672)
+
+- **Weighed**: a further attempt after 477 T203, not enough because a plain bug: 486 T05 moved the tick into the hand-in and left
+  this line, "its box ticked when it reaches develop", as it was. The line as it stood, against one that says what is still owed.
+- **Rejected**: the line dropped, the task passed over in silence: a reader would not learn why it is not offered.
+- **Taken**: the box is said to be left open and owed `make tick` once `develop` holds it, since the queue reads boxes from
+  `staging`'s copy, where a task its hand-in ticked is not listed at all. It serves `promotion_ticks_nothing`,
+  whose words are unchanged; the comments that said a promotion ticks were mended with it.
+- **Reopens**: a tool's line or a comment found saying that a promotion ticks a box.

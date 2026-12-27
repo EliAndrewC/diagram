@@ -147,7 +147,7 @@ pub(in super::super) fn push_scope(
     let landed: Vec<String> = ticked(tasks).difference(&before).cloned().collect();
     let landed: Vec<&str> = landed.iter().map(String::as_str).collect();
     let sections = task_sections(plan);
-    // a landed section its tick archived (the promotion's tick) is read from plan-done.md for what it cites
+    // a landed section its tick archived is read from plan-done.md for what it cites
     let mut read = task_sections(done);
     read.extend(sections.clone());
     let mut scope = cited_scope(tasks, &landed, plan, &read, number);

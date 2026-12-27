@@ -252,11 +252,13 @@ fn said(p: &Pool, r: &policy::Ranking, pad: &str, builders: usize) -> Said {
             o.why()
         );
     }
-    // and the work handed in onto staging alone with its box still open: it is owed its promotion, and its tick once develop holds it
+    // and the work handed in onto staging alone with its box still open: its hand-in did not tick it and no promotion will, so it is
+    // owed its promotion, then `make tick` once develop holds it
+    // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
     if !promotion.is_empty() {
         let _ = writeln!(
             rest,
-            "{pad}handed in, owed its promotion, passed over - its hand-in on staging alone, its box ticked when it reaches develop:"
+            "{pad}handed in, owed its promotion, passed over - its hand-in on staging alone, its box left open, owed `make tick` once develop holds it:"
         );
     }
     for o in &promotion {

@@ -71,7 +71,7 @@ fn a_task_whose_hand_in_is_on_staging_is_owed_its_promotion_and_on_develop_its_t
         );
     std::fs::write(&log, lines).unwrap();
     let said = ask("builder-next", &["9001"], &root).stdout;
-    let want = format!("  handed in, owed its promotion, passed over - its hand-in on staging alone, its box ticked when it reaches develop:\n    9001 T05: its done line's {} is on staging, not yet on develop\n", &sha[..10]);
+    let want = format!("  handed in, owed its promotion, passed over - its hand-in on staging alone, its box left open, owed `make tick` once develop holds it:\n    9001 T05: its done line's {} is on staging, not yet on develop\n", &sha[..10]);
     assert!(said.contains(&want), "{said}");
     assert!(!said.contains("make tick F=9001 T=T05"), "{said}");
     // develop takes it, its box still open: it is owed its tick

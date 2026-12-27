@@ -399,7 +399,7 @@ impl Land {
         // PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing
         let var = self.root.var("L7R_LANE_BATCH");
         let batch = strip(&var);
-        // a box ticked at its batch's promotion is read in the batch's snapshot too, since the candidate may be built on another
+        // a box is read in its batch's snapshot too, since the candidate may be built on another
         // base
         let snap = ticked::snapshot_of(&self.root, batch);
         let at = snap.as_deref().map(|s| (&*self.root, s));

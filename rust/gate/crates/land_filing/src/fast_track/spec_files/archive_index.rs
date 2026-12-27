@@ -1,4 +1,4 @@
-// A feature's archive index and note merged by the archive's own rule. Two ticks on two branches - a promotion's on `develop`'s tip and
+// A feature's archive index and note merged by the archive's own rule. Two ticks on two branches - one on `develop`'s tip and
 // one `staging` took meanwhile - each add a part numbered after the parts they see. The part files are apart
 // (`tasks-done/153-T246-T246.md`, `tasks-done/153-T339-T346.md`), but `archive/index.json` and `archive/INDEX.md` conflict, and
 // without a rule for them the promotion would stop.

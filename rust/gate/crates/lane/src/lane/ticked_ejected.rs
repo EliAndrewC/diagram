@@ -1,5 +1,5 @@
-// A ticked task whose work is ejected. A task's box is ticked as its change is promoted to `develop`, and an ejection leaves the
-// task records as they are, so a change ejected after that leaves its task ticked over reverted work, which nothing else would
+// A ticked task whose work is ejected. A task's box is ticked inside the hand-in that carries its work, and an eject's revert
+// unticks it; one an eject left ticked stands over reverted work, which nothing else would
 // show. `make lane` therefore names each task that `origin/main` holds ticked and whose newest hand-in the lane's log reads as
 // ejected (`Mentions::ejected`). It is a listing and refuses nothing.
 //
