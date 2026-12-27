@@ -60,10 +60,13 @@ fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
         "err",
         "sync-with-main: a Rust file is past the bar\n",
     );
+    let stale = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
+    fx.answer(&stale, "out", "a.py\n");
     *fx.answers.ledger.borrow_mut() = "| ? | a pass |\n".to_owned();
     let stops = pass(&fx, &["T3"]);
     let all = stops.join("\n");
     has(&all, "T3: T3 is already ticked");
+    has(&all, "1 stale entry (a.py) - make coverage-exempt PRUNE=1");
     has(
         &all,
         "review passes with no ledger row - make ledger-owed WRITE=",
@@ -83,7 +86,7 @@ fn every_left_column_refusal_fires_at_hand_in_with_its_fixing_command() {
         &all,
         "push-checks: sync-with-main: a Rust file is past the bar",
     );
-    assert_eq!(stops.len(), 7, "{stops:?}");
+    assert_eq!(stops.len(), 8, "{stops:?}");
     // the push's table without the gate's stamp rows, and no coverage run asked
     let log = fx.log();
     has(&log, &push_call(&fx));

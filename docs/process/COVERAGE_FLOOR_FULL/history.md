@@ -202,12 +202,3 @@
 - **Rejected**: the rule removed - a document can still tell of the retired floor as current, and the eight are still read before acting.
   The claim looked for in Rust files - `rust cover` asks a crate's lines whatever its comments say, and none makes the claim.
 - **Reopens**: a crate is let off the floor on the strength of a comment.
-
-## 2026-12-27: the exempt record retired (S1059)
-
-- **Weighed**: a further attempt after 448, 449 T72, 449 FR-001b, 500 T61 and S1187, not enough because the first two made a list to
-  shrink by hand and gave it no end, the third left the landing's refusal, the fourth changed documents alone and the last one test file. The choices: the record of exempt Python files kept, holding no entry, with its
-  reader and the landing's refusal of a stale one; all of it deleted.
-- **Taken**: deleted, and `exempt_record` with it: no Python engine is left to exempt, and the Rust coverage step never read the record.
-- **Rejected**: keeping it - a landing asked a question that could have one answer, and the documents told of an exemption that let nothing off.
-- **Reopens**: the GM exempts a kind of code by name, and no switch holds it as one holds the map crates.

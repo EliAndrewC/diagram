@@ -235,6 +235,7 @@ fn each_check_of_a_hand_in_s_first_pass_writes_its_line_by_name_and_a_refusing_g
             ("pass:records:carries", 0),
             ("pass:records:known", 0),
             ("pass:records", 0),
+            ("pass:coverage-exempt", 0),
             ("pass:ledger", 0),
             ("pass:others", 0),
             ("pass:claims-gate.sh", 0),

@@ -348,6 +348,35 @@ fn a_batch_s_carries_are_settled_by_the_first_ask_that_passes() {
     );
 }
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
+#[test]
+fn a_stale_exempt_entry_is_named_and_the_record_s_failure_said() {
+    let fx = fx("cheap-exempt");
+    let line = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
+    assert_eq!(fx.land.stale_exempt_refusal(), Ok(String::new()));
+    fx.answer(&line, "out", "a.py\twhy\n");
+    assert!(fx
+        .land
+        .stale_exempt_refusal()
+        .unwrap()
+        .contains("1 stale entry (a.py)"));
+    fx.answer(&line, "out", "a.py\twhy\nb.py\n");
+    assert!(fx
+        .land
+        .stale_exempt_refusal()
+        .unwrap()
+        .contains("2 stale entries (a.py, b.py)"));
+    fx.answer(&line, "rc", "1");
+    fx.answer(&line, "err", " broken record \n");
+    assert_eq!(
+        fx.land.stale_exempt_refusal(),
+        Ok("broken record".to_owned())
+    );
+    let mut gone = fx;
+    gone.land.scripts = gone.dir.join("none");
+    assert!(gone.land.stale_exempt_refusal().is_err());
+}
+
 const PHASE_TASKS: &str = "- [ ] T1 the seat\n      phase: seat\n- [ ] T2 other\n";
 const TEMPLATE: &str = "- [ ] 1. **one** a\n- [ ] 2. **two** b\n";
 
@@ -454,8 +483,9 @@ fn the_text_helpers_read_as_the_python_did() {
     assert_eq!(boxes_in(TEMPLATE).len(), 2);
 }
 
+// Asserts COVERAGE_FLOOR_FULL.exempt_record.
 #[test]
-fn a_phase_task_s_refusals_join_the_first_pass() {
+fn a_phase_task_s_refusals_and_a_stale_exempt_entry_join_the_first_pass() {
     let fx = fx("cheap-phase-pass");
     let d = fx.root.join("specs/open/features/444-x");
     task_files(&d, PHASE_TASKS);
@@ -466,13 +496,19 @@ fn a_phase_task_s_refusals_join_the_first_pass() {
     put(&fx.root, ".tooling/templates/phase-checklist.md", TEMPLATE);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "444"]);
+    fx.answer(
+        &format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh")),
+        "out",
+        "a.py\n",
+    );
     let stops = fx
         .land
         .cheap_refusals(&d, &tasks(&["T1"]), NOTE, &crate::Pass::Landing, None)
         .unwrap();
-    assert_eq!(stops.len(), 1);
+    assert_eq!(stops.len(), 2);
     assert!(stops[0]
         .starts_with("T1: phase seat: no checklist at specs/open/features/444-x/phases/seat.md"));
+    assert!(stops[1].contains("1 stale entry (a.py)"));
 }
 
 // The push's own checks before the gate: a row of the push's table and the record gate would each refuse a landing only after its
@@ -769,7 +805,7 @@ fn a_fixup_s_first_pass_names_the_hand_in_and_puts_its_base_back() {
     assert!(fx.land.hand_in.borrow().is_none());
 }
 
-// Catches a fix-up's first pass that drops one of its delta-wide refusals: a red gate and the push's table are each
+// Catches a fix-up's first pass that drops one of its delta-wide refusals: a stale exempt entry and the push's table are each
 // said, and a tree on a history main no longer shares is said alone.
 // Asserts UNRELATED_HISTORY_REFUSED.first_pass_says_it_alone.
 #[test]
@@ -777,9 +813,8 @@ fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
     let fx = fx("cheap-fixup-wide");
     let d = fx.root.join("specs/open/features/449-x");
     let base = git(&fx.root, &["rev-parse", "HEAD"]);
-    let entry = tool("gates/entry-gate.sh");
-    fx.answer(&entry, "rc", "1");
-    fx.answer(&entry, "out", "an entry drifted\n");
+    let stale = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
+    fx.answer(&stale, "out", "a.py\n");
     let push = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
         tool("gates/l7r-gate.sh"),
@@ -789,7 +824,8 @@ fn a_fixup_s_first_pass_says_each_delta_wide_refusal() {
     fx.answer(&push, "err", "file-scale: a file past the bar\n");
     let said = fx.land.fixup_refusals(&d, &base).unwrap();
     let both = [
-        "entry-gate.sh: an entry drifted".to_owned(),
+        "docs/settings/coverage-exempt.json names 1 stale entry (a.py) - make coverage-exempt PRUNE=1"
+            .to_owned(),
         "push-checks: file-scale: a file past the bar".to_owned(),
     ];
     assert_eq!(said, both);
@@ -814,6 +850,8 @@ fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
             fx.answer(&line, "out", &format!("{gate} refuses\n"));
         }
     }
+    let stale = format!("{} coverage-exempt stale", tool("gates/l7r-gate.sh"));
+    fx.answer(&stale, "out", "a.py\n");
     let push = format!(
         "{} push-checks {} --every --skip gate-stamp selftest --skip gate-stamp --skip ledger-owed",
         tool("gates/l7r-gate.sh"),
@@ -822,7 +860,7 @@ fn the_landing_s_first_pass_says_every_refusal_a_fix_up_s_delta_can_meet() {
     fx.answer(&push, "rc", "1");
     fx.answer(&push, "err", "file-scale: a file past the bar\n");
     let fix_up_s = fx.land.fixup_refusals(&d, &base).unwrap();
-    assert_eq!(fix_up_s.len(), super::GATES.len() + 1, "{fix_up_s:#?}");
+    assert_eq!(fix_up_s.len(), super::GATES.len() + 2, "{fix_up_s:#?}");
     let landing = super::Pass::Landing;
     let asked = fx
         .land

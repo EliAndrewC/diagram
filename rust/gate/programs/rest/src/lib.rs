@@ -18,7 +18,7 @@ pub use l7r_gate_record::record;
 pub use l7r_gate_registry as registry;
 pub use l7r_gate_reviews::reviews;
 pub use l7r_gate_rustc::rustc;
-pub use l7r_gate_tree::{delta, lock, stamp, state, top};
+pub use l7r_gate_tree::{delta, exempt, lock, stamp, state, top};
 
 pub mod find;
 pub mod layout;
@@ -45,6 +45,7 @@ pub const VERBS: &[&str] = &[
     "lock",
     "own-make",
     "state",
+    "coverage-exempt",
     "content-ids",
     "log",
     "escape",
@@ -116,6 +117,7 @@ fn arm_tree(verb: &str) -> Option<Arm> {
         "lock" => |a| lock::cli(a, Path::new("/proc")),
         "own-make" => |a| lock::own_make_cli(a, Path::new("/proc")),
         "state" => |a| state::cli(a, &top()),
+        "coverage-exempt" => |a| exempt::cli(a, &top()),
         "content-ids" => |a| content_ids(a, Path::new(".")),
         "log" => |a| logs::log_cli(a, Path::new(".")),
         // whether an escape's reason clears the reason floor, for an escape taken outside a hook

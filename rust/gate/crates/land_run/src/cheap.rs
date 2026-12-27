@@ -48,7 +48,7 @@ const DELTA_BASE: &str = l7r_gate_core::delta_base::VAR;
 
 // The first pass's two modes: the landing's, and the hand-in's in a builder's tree. At hand-in the delta is the working tree
 // against `base`, and the records are written into the tree uncommitted. It asks what the builder can answer: each task's tick
-// check, the phase checklist, open claims, the named files, the ledger rows owed, the four gates
+// check, the phase checklist, open claims, the named files, the stale coverage-exempt entry, the ledger rows owed, the four gates
 // and the push's table. It does not ask what is the lane's: another writer's changes, the active task's hold, the red-gate
 // tripwire. Neither mode asks the gate's stamp rows or runs coverage.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -190,6 +190,33 @@ impl Land {
         Ok(paths.filter(|p| rulings::is_place(p)).collect())
     }
 
+    // PROCESS: COVERAGE_FLOOR_FULL.exempt_record
+    // A stale entry of the coverage-exempt record, asked in seconds here rather than met at the end of the gate's coverage run.
+    fn stale_exempt_refusal(&self) -> Result<String, String> {
+        let gate = self.gate();
+        let mut cmd = self.command(&[&gate, "coverage-exempt", "stale"]);
+        let out = l7r_os::spawn::answered(&cmd, "")
+            .map_or_else(|| cmd.stdin(std::process::Stdio::inherit()).output(), Ok)
+            .map_err(|e| super::spawn_error(&gate, &e))?;
+        if !out.status.success() {
+            return Ok(strip(&super::decode(&out.stderr)?).to_owned());
+        }
+        let stdout = super::decode(&out.stdout)?;
+        let stale: Vec<&str> = splitlines(&stdout)
+            .into_iter()
+            .map(|l| l.split('\t').next().unwrap_or_default())
+            .collect();
+        if stale.is_empty() {
+            return Ok(String::new());
+        }
+        let noun = if stale.len() == 1 { "y" } else { "ies" };
+        Ok(format!(
+            "docs/settings/coverage-exempt.json names {} stale entr{noun} ({}) - make coverage-exempt PRUNE=1",
+            stale.len(),
+            stale.join(", ")
+        ))
+    }
+
     // Pass 1: every refusal the landing would meet that costs seconds to ask, all of them. The claims gate's goes to `deferred`
     // when that is given and waiting may cure it: the claims round runs beside the gate, and the landing waits for it before the
     // push. In its hand-in mode ([`Pass::HandIn`]) the pass asks what the builder can answer and not what is the lane's.
@@ -223,7 +250,7 @@ impl Land {
 
     // The first pass over the fix-up the lane makes itself, its lint head start, whose delta is the tree against `base`, the batch as
     // carried. A builder's fix-up is asked none of it at its hand-in, the batch's landing asking it. It asks only what reads the whole
-    // delta: the history, the four gates and the push's table, each told the base as a hand-in's is.
+    // delta: the history, the stale coverage-exempt entry, the four gates and the push's table, each told the base as a hand-in's is.
     //
     // It asks no task's rows, ledger rows or hold. A fix-up ticks nothing and writes no plan section. Its tasks are the batch's,
     // which in a batch of several features no one spec directory holds, and their rows are asked by the batch's landing. It
@@ -247,6 +274,10 @@ impl Land {
             return Ok(vec![unrelated]);
         }
         let mut stops: Vec<String> = Vec::new();
+        let stale = self.stale_exempt_refusal()?;
+        if !stale.is_empty() {
+            stops.push(stale);
+        }
         self.gate_refusals(Some(base), "", None, &mut stops)?;
         stops.extend(self.short_close_ok());
         let pushed = self.push_refusal(d, "")?;
@@ -294,6 +325,10 @@ impl Land {
             stops.extend(self.pass_step("task-rows", rows)?);
         }
         self.pass_step("records", || self.records_on_the_way(groups))?;
+        let stale = self.pass_step("coverage-exempt", || self.stale_exempt_refusal())?;
+        if !stale.is_empty() {
+            stops.push(stale);
+        }
         // another writer's changes, named with an open builder handoff that names the clone; asked again before the push - but
         // not at hand-in, where the tree is the builder's own
         if base.is_none() {

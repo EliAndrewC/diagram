@@ -7,8 +7,7 @@
       "kind": "event",
       "case": "changes reaching main by the direct route above 20 of the last 200 (10%, a GUESS; 6 of 204 measured 2026-12-22); or code that is no test found marked out of the coverage build"
     },
-    {"kind": "looks", "task": "S1187", "rule": "documents_tell_floor", "figures": {"works": {"by_hand": "the session: sentences in the eight operative documents and their parts that put the coverage floor anywhere but make static's rust cover step, read by grep for coverage; 0 on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: true sentences the docs-mechanism check refused, from the runs of make static; 0 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: scans in docs_mechanism.rs that read a file the tree does not hold; 2 before S1187, 0 after, above 0 is a miss"}}},
-    {"kind": "looks", "task": "S1059", "rule": "every_crate_owes", "figures": {"works": {"by_hand": "the session: files that tell of the Python engine files' coverage exemption as current, by git grep -l 'coverage-exempt\\|exempt_record' outside history, audits, saved measurements, logs' ledgers and generated files, and under specs only in a box or task not yet done that asks for it; 27 before S1059, 0 on 2026-12-27, above 0 is a miss"}, "unbroken": {"by_hand": "the session: runs that failed for calling the deleted coverage-exempt command or target, from the events and landing logs; not yet landed on 2026-12-27, above 0 is a miss"}, "used": {"by_hand": "the session: landings since S1059 whose first pass wrote a pass:coverage-exempt line in l7r-events; one a pass before, 0 after, above 0 is a miss"}}}
+    {"kind": "looks", "task": "S1187", "rule": "documents_tell_floor", "figures": {"works": {"by_hand": "the session: sentences in the eight operative documents and their parts that put the coverage floor anywhere but make static's rust cover step, read by grep for coverage; 0 on 2026-12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: true sentences the docs-mechanism check refused, from the runs of make static; 0 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: scans in docs_mechanism.rs that read a file the tree does not hold; 2 before S1187, 0 after, above 0 is a miss"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "make static's rust cover step (scripts/gates/static-run.sh, rust/gate/crates/rustc/src/rustc/cover.rs), run by make done and the landing gate"},
@@ -107,8 +106,11 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/cover/e2e.rs", "why": "the coverage build's grouping, instrumenting, slot and link heal: how it is built, not what it must show"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/kept.rs", "why": "the kept keys of lint, format and the plain test run; those that assert the coverage key say so"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests.rs", "why": "the Rust checks' command line, cargo calls, keys and small helpers; those that assert the count say so"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests.rs", "why": "the landing's other first-pass refusals"},
+    {"tests": "rust/gate/crates/land_run/src/cheap/tests/", "why": "the landing's other first-pass refusals"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs", "why": "which commit the direct route pushes and what it records, not what it runs"},
     {"tests": "rust/gate/crates/tree/src/stamp/tests.rs", "why": "the stamps' areas, hashes and places, PUSH_NEEDS_GREEN_GATE's; the one on the gate's standard says so"},
+    {"tests": "rust/gate/crates/tree/src/exempt/tests.rs", "why": "the command's unknown verb"},
     {"tests": "rust/guard/src/lib.rs", "why": "the guard list and its command line; the file cites the rule for a test left out of the coverage build"},
     {"tests": "tests/hooks/test-builder-brief-hooks.sh", "why": "the brief guard's other refusals, not its coverage one"}
   ]

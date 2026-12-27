@@ -176,6 +176,7 @@ fn the_stamp_and_the_delta_are_subcommands() {
     // outside a repository nothing can be fresh
     assert_eq!(ask(&["stamp", "--fresh"]).code, 1);
     assert_eq!(ask(&["state", "nonsense"]).code, 2);
+    assert_eq!(ask(&["coverage-exempt", "nonsense"]).code, 2);
     assert_eq!(ask(&["ci", "nonsense"]).code, 2);
     assert_eq!(ask(&["switches", "nonsense"]).code, 2);
     assert!([0, 1].contains(&ask(&["github-token"]).code));

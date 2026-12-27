@@ -35,6 +35,7 @@ pub const BUCKETS: [(&str, &[&str]); 7] = [
             "rust-tooling",
             "page-check",
             "parts-sweep",
+            "coverage-exempt",
             "map",
             "hamlet",
             "compound",

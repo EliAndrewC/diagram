@@ -132,7 +132,7 @@ impl Land {
 // - `end`: the hand-in whole, its exit code.
 //
 // Where `first-pass` is the landing's first pass whole, there is one line a check inside its span, `pass:<name>`
-// ([`Land::pass_step`]): `history`, `task-rows`, `records`, `ledger`, `others`, each gate by its script's
+// ([`Land::pass_step`]): `history`, `task-rows`, `records`, `coverage-exempt`, `ledger`, `others`, each gate by its script's
 // name, and `push-checks`. The parts of `records` have a line each inside its span: `records:rows`, `records:carries` and
 // `records:known`. A landing's own first pass writes the same lines under `land` (above).
 //
