@@ -54,6 +54,10 @@ agent t2 | "$H/check-bundle-hooks.sh" pretool >/dev/null 2>"$T/err"; rc=$?
 [ "$rc" = 2 ] && grep -q "already in q:0105's round" "$T/err" && ok "IT FIRES: the same check re-dispatched while it runs is refused" || no "re-dispatch allowed" "rc=$rc"
 bash_call "make apply-edits FROM=$REPLY"; rc=$?
 [ "$rc" = 2 ] && ok "IT FIRES: make apply-edits while the check runs is refused" || no "apply-edits allowed while running" "rc=$rc"
+bash_call "R=$REPLY; make apply-edits FROM=\$R"; rc=$?
+[ "$rc" = 2 ] && grep -q "frozen while its checks run" "$T/err" && ok "IT FIRES: the same reply named through a variable is refused" || no "a reply named through a variable went in" "rc=$rc"
+bash_call "make apply-edits FROM=\$(ls)"; rc=$?
+[ "$rc" = 2 ] && grep -q "cannot be read before this command runs" "$T/err" && ok "IT FIRES: a reply that cannot be read is refused while a round is open" || no "an unread reply went in" "rc=$rc"
 python3 -c 'import json,sys; print(json.dumps({"cwd":sys.argv[1],"agent_id":"ag1","agent_type":"quote-check","last_assistant_message":open(sys.argv[2]).read()}))' "$C" "$REPLY" | "$H/checks-hooks.sh" returned
 edit "about 10 by 8 ft" "about 10 by 8 feet"; rc=$?
 [ "$rc" = 0 ] && ok "STAYS QUIET: the returned check's own edit goes in" || no "the proposed edit was refused" "rc=$rc $(cat "$T/err")"

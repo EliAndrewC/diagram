@@ -79,15 +79,46 @@ pub fn edit_refusal(state: &Value, path: &str, old: &str, new: &str, now: f64) -
     }
 }
 
+// Each reply a `make apply-edits` of `command` puts in: its text, or as an `Err` the name of one that cannot be read now. A name is read
+// through the variables and loops of the command itself. Only a call `l7r_base::make` reads counts, never a mention in a heredoc, a
+// task title or a substitution.
+fn replies(command: &str) -> Vec<Result<String, String>> {
+    if !command.contains("apply-edits") {
+        return Vec::new();
+    }
+    let home = l7r_text::env::var("HOME");
+    let named = |text: &str| l7r_base::make::values(text, "apply-edits", "FROM");
+    l7r_tree_walk::tree::settled_words(command, &home, &named)
+        .into_iter()
+        .map(|from| {
+            from.and_then(|f| {
+                if Path::new(&f).is_file() {
+                    Ok(reply::reply_file(&f))
+                } else {
+                    Err(f)
+                }
+            })
+        })
+        .collect()
+}
+
+// Whether `command` applies a reply that cannot be read now, so that no page of it is known.
+#[must_use]
+pub fn applies_unread(command: &str) -> bool {
+    replies(command).iter().any(Result::is_err)
+}
+
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.page_frozen
 // PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone
 // Why a `make apply-edits FROM=<reply>` of `command` is refused now, or "": every such call's reply is judged, the first refused said.
 #[must_use]
 pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
-    // Only a call `l7r_base::make` reads is judged, never a mention in a heredoc, a task title or a substitution.
-    l7r_base::make::values(command, "apply-edits", "FROM")
+    replies(command)
         .iter()
-        .map(|from| reply_refusal(state, from, now))
+        .map(|reply| match reply {
+            Ok(text) => reply_refusal(state, text, now),
+            Err(name) => unread_refusal(state, name, now),
+        })
         .find(|refusal| !refusal.is_empty())
         .unwrap_or_default()
 }
@@ -95,17 +126,31 @@ pub fn apply_refusal(state: &Value, command: &str, now: f64) -> String {
 // The pages the replies that `command` applies would edit.
 #[must_use]
 pub fn applied_pages(command: &str) -> Vec<String> {
-    l7r_base::make::values(command, "apply-edits", "FROM")
-        .iter()
-        .flat_map(|from| reply::blocks(&reply::reply_file(from)))
+    replies(command)
+        .into_iter()
+        .flatten()
+        .flat_map(|text| reply::blocks(&text))
         .map(|(path, _, _)| subject_of_path(&path))
         .filter(|s| !s.is_empty())
         .collect()
 }
 
-// Why the blocks of the one reply `from` may not go in now, or "".
-fn reply_refusal(state: &Value, from: &str, now: f64) -> String {
-    for (path, old, new) in reply::blocks(&reply::reply_file(from)) {
+// PROCESS: CHECKS_DECIDE_THEN_FREEZE.round_edits_alone
+// Why a reply that cannot be read may not go in now, or "": it may edit any page, so any page's open round refuses it.
+fn unread_refusal(state: &Value, name: &str, now: f64) -> String {
+    let open = dispatches(state)
+        .into_iter()
+        .flat_map(super::subjects_of)
+        .any(|s| !open_round(state, &s, now).is_empty());
+    if !open {
+        return String::new();
+    }
+    format!("the reply `{name}` cannot be read before this command runs, and a page's checks are open - write the reply first, then run `make apply-edits FROM=<its full path>` as a command of its own")
+}
+
+// Why the blocks of one reply's `text` may not go in now, or "".
+fn reply_refusal(state: &Value, text: &str, now: f64) -> String {
+    for (path, old, new) in reply::blocks(text) {
         let s = subject_of_path(&path);
         if s.is_empty() || open_round(state, &s, now).is_empty() {
             continue;

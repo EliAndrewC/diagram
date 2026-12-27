@@ -690,7 +690,8 @@ fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
         _ => Vec::new(),
     };
     let mut state = super::empty();
-    if pages.iter().any(|s| !s.is_empty()) {
+    let unread = tool == "Bash" && rounds::applies_unread(text(ti, "command"));
+    if unread || pages.iter().any(|s| !s.is_empty()) {
         // the state first: a return files its edits before the state says it returned
         state = load(path);
         take_lists(path, &mut state, &pages);

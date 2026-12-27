@@ -1,7 +1,7 @@
 // `commands` gives every simple command a command runs, as the walk splits it. The context cap's wrap-up band asks about each
 // one.
 
-use crate::tree::{command_head, commands, fed, fed_by, steps, Step};
+use crate::tree::{command_head, commands, fed, fed_by, settled_words, steps, Step};
 use l7r_text::spelled::program_of;
 
 fn programs(cmd: &str) -> Vec<String> {
@@ -273,5 +273,38 @@ fn a_shell_is_given_what_the_command_prints_to_it() {
         ("printf | sh", ""),
     ] {
         assert_eq!(given(cmd), fed, "{cmd}");
+    }
+}
+
+// Would catch a word left as written though the command sets its name, a loop read at one value alone, and a word the text does not
+// settle given as if it did.
+#[test]
+fn a_picked_word_is_settled_by_the_commands_own_text() {
+    let last = |text: &str| -> Vec<String> {
+        text.lines()
+            .filter_map(|l| l.split("use ").nth(1)?.split([' ', ';']).next())
+            .map(str::to_owned)
+            .collect()
+    };
+    let ok = |w: &str| Ok(w.to_owned());
+    for (cmd, read) in [
+        ("use /a", vec![ok("/a")]),
+        ("D=/a; R=$D/r\nuse $R # use $D", vec![ok("/a/r")]),
+        (
+            "for f in x y; do use /a/$f; done",
+            vec![ok("/a/x"), ok("/a/y")],
+        ),
+        ("for f in x y; do echo $f; use /a; done", vec![ok("/a")]),
+        ("use ~/r", vec![ok("/h/r")]),
+        ("cat <<E\nuse /b\nE\nuse /a", vec![ok("/a")]),
+    ] {
+        assert_eq!(settled_words(cmd, "/h", &last), read, "{cmd}");
+    }
+    for cmd in ["read f; use /a/$f", "for f in /a/*; do use $f; done"] {
+        let read = settled_words(cmd, "/h", &last);
+        assert!(
+            matches!(&read[..], [Err(w)] if w.starts_with("/a/")),
+            "{cmd}: {read:?}"
+        );
     }
 }

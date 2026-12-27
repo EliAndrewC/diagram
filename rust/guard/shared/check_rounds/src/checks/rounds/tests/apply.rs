@@ -89,3 +89,79 @@ fn each_apply_edits_of_a_command_is_judged() {
     let twice = format!("make apply-edits FROM={good} DRY=1 && make apply-edits FROM={good}");
     assert_eq!(apply_refusal(&state, &twice, 1000.0), "");
 }
+
+// A reply named through the command's own variables or a loop is judged as one named by its path, each round of the loop apart. Would
+// catch `R=<reply>; make apply-edits FROM=$R` read as a file called `$R`, found nowhere and let through.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen and CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
+#[test]
+fn a_reply_named_through_the_commands_variables_is_judged() {
+    let d = dir("apply-named");
+    for (name, page) in [("good.md", "0105"), ("frozen.md", "0106")] {
+        let text = format!("EDIT research/questions/{page}-x.html\n<<<\nold\n===\nnew\n>>>\n");
+        std::fs::write(d.join(name), text).unwrap();
+    }
+    let state = json!({
+        "dispatches": {
+            "a": {"check": "quote-check", "subjects": ["q:0105"], "state": "returned", "t": 1000.0},
+            "b": {"check": "quote-check", "subjects": ["q:0106"], "state": "running", "t": 1000.0},
+        },
+        "edits": {"q:0105": [["research/questions/0105-x.html", "old", "new"]]},
+    });
+    let at = d.display();
+    let forms = |name: &str| {
+        [
+            format!("R={at}/{name}; make apply-edits FROM=$R"),
+            format!(
+                "export D={at} && cd /tmp && make apply-edits FROM=\"$D/{name}\" # the round's"
+            ),
+            format!("D={at}\nR=${{D}}/{name}\n(time make apply-edits FROM=$R) | tail -3"),
+            format!(
+                "for r in good {}; do make apply-edits FROM={at}/$r.md; done",
+                name.trim_end_matches(".md")
+            ),
+            format!(
+                "R={at}/good.md; make apply-edits FROM=$R; R={at}/{name}; make apply-edits FROM=$R"
+            ),
+        ]
+    };
+    for command in forms("frozen.md") {
+        let told = apply_refusal(&state, &command, 1000.0);
+        assert!(
+            told.contains("frozen while its checks run"),
+            "{command}: {told}"
+        );
+    }
+    for command in forms("good.md") {
+        assert_eq!(apply_refusal(&state, &command, 1000.0), "", "{command}");
+    }
+}
+
+// A reply the guard cannot read is refused while a page's round is open, since it may edit that page, and passes once none is. Would
+// catch one named by a substitution, a glob or a name set elsewhere, or not written yet, let through unread.
+// Asserts CHECKS_DECIDE_THEN_FREEZE.page_frozen and CHECKS_DECIDE_THEN_FREEZE.round_edits_alone.
+#[test]
+fn a_reply_that_cannot_be_read_is_refused_while_a_round_is_open() {
+    let d = dir("apply-unread");
+    let at = d.display();
+    let state = |to: &str| json!({"dispatches": {"a": {"check": "quote-check", "subjects": ["q:0105"], "state": to, "t": 1000.0}}});
+    for command in [
+        format!("make apply-edits FROM=$(ls {at}/*.md | head -1)"),
+        format!("for r in {at}/*.md; do make apply-edits FROM=$r; done"),
+        format!("ls {at} | while read r; do make apply-edits FROM={at}/$r; done"),
+        format!("cat > {at}/r.md <<'EOF'\nEDIT x\nEOF\nmake apply-edits FROM={at}/r.md"),
+    ] {
+        for open in ["running", "returned"] {
+            let told = apply_refusal(&state(open), &command, 1000.0);
+            assert!(
+                told.contains("cannot be read before this command runs"),
+                "{command}: {told}"
+            );
+        }
+        assert_eq!(
+            apply_refusal(&state("answered"), &command, 1000.0),
+            "",
+            "{command}"
+        );
+        assert_eq!(apply_refusal(&json!({}), &command, 1000.0), "", "{command}");
+    }
+}

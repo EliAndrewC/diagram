@@ -170,6 +170,9 @@ fn a_round_is_judged_by_its_pages_file() {
     };
     assert_eq!(apply(&reply), "");
     assert!(apply(&block("one", "three")).contains("not one its round"));
+    // a reply no page can be read from is judged by the state too, though it names no page
+    let unread = json!({"cwd": *w.root, "tool_name": "Bash", "tool_input": {"command": "make apply-edits FROM=$(ls)"}});
+    assert!(handle("edit", &unread, Some(1002.0)).contains("cannot be read"));
     // a file a machine's stop left empty holds no edit: the page is refused, never let through
     let file = lists_path(&w.state(), "q:0105");
     let kept = load(&file);

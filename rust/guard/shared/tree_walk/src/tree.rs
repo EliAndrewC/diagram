@@ -25,6 +25,7 @@ mod py_c;
 mod python;
 mod quoted;
 mod redirect;
+mod settled;
 mod split;
 mod step;
 mod steps;
@@ -47,6 +48,7 @@ use python::{
 };
 use quoted::{assigned_word, blanked, quotes_to_paths, strip_quote_chars, unheld};
 use redirect::{no_file_out, redirects};
+pub use settled::settled_words;
 use split::{segments, Piece};
 use step::{cd_step, run_program};
 pub use steps::{printed, steps, uncommented, Step};
