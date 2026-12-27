@@ -13,8 +13,12 @@
 // builder at work in its tree is moving it now, so its clock starts when that builder stops. It has LANDED once its box is ticked and
 // its commit, where the pool's log holds one, is on `develop`.
 //
+// UNDER `make designate` what is left outside the set stands still on purpose: a priority outside it, or a last one that waits for the
+// rest, is not judged and takes no place, and a tree held for such work alone is no empty one. A lane repair is always in.
+//
 // A WAIT EXPLAINED ([`wait`]) wakes no one: its clock starts again, so it is asked again after another whole bound.
 
+use std::cell::LazyCell;
 use std::collections::HashSet;
 use std::path::Path;
 
@@ -24,6 +28,7 @@ use l7r_lane_facts::agent;
 use l7r_queue::builder_queue::policy::{
     self,
     awaits::{awaits, Awaits},
+    designated::{self, Set},
     run::{left_out, mark, Mark},
 };
 use l7r_text::builder_pool::Tree as Held;
@@ -60,13 +65,18 @@ pub fn asked(common: &Path, proc: &Path, shown: &Shown, briefs: &[String], log: 
     if let Some(step) = validating.filter(|_| !validates(common, proc, &held, briefs)) {
         idle.push((VALIDATION, step.clone()));
     }
+    // worked out only where a tree or a priority asks for it
+    let all = LazyCell::new(|| designated::standing(&clone));
+    let stands = empty(common, &held, shown, log, &|| all.as_ref());
+    let priorities = priorities(common, &clone, &held, shown, count, &|| all.as_ref());
+    drop(all);
     Asked {
         count,
         lights: l7r_lane::tiers::lights(common),
-        empty: empty(&held, shown, log),
+        empty: stands,
         off,
         idle,
-        priorities: priorities(common, &clone, &held, shown, count),
+        priorities,
         research: crate::research::look(common, proc),
         clone,
     }
@@ -78,11 +88,21 @@ fn name(t: &Held) -> String {
     name.to_string_lossy().into_owned()
 }
 
-// The holds of the trees `shown` calls empty, but each the watchdog's log `log` has said as an orphan.
-fn empty(held: &[Held], shown: &Shown, log: &[Value]) -> Vec<Tree> {
+// The holds of the trees `shown` calls empty, but each the watchdog's log `log` has said as an orphan and each left by work outside
+// the designated set `all`.
+fn empty<'a>(
+    common: &Path,
+    held: &[Held],
+    shown: &Shown,
+    log: &[Value],
+    all: &dyn Fn() -> Option<&'a Set>,
+) -> Vec<Tree> {
     let said = orphan::said(log, f64::MIN);
+    let mut held: Vec<Held> = held.to_vec();
+    held.retain(|t| shown.empty.contains(&name(t)));
+    let briefs = || crate::log::pool_holding(common, &["\"brief\""]);
+    orphan::told(&mut held, all, &briefs);
     held.iter()
-        .filter(|t| shown.empty.contains(&name(t)))
         .map(|t| Tree {
             path: t.tree.display().to_string(),
             holder: t.holder(),
@@ -162,12 +182,13 @@ fn worked(held: &[Held], shown: &Shown, task: &str) -> bool {
 }
 
 // The priorities judged (the module's doc), the marked ones first.
-fn priorities(
+fn priorities<'a>(
     common: &Path,
     clone: &Path,
     held: &[Held],
     shown: &Shown,
     count: usize,
+    all: &dyn Fn() -> Option<&'a Set>,
 ) -> Vec<Waiting> {
     let moves = MOVES.map(|m| format!("\"{m}\""));
     let pool = crate::log::pool_holding(common, &moves.each_ref().map(String::as_str));
@@ -185,6 +206,13 @@ fn priorities(
         !marks.iter().any(|m| m.name == *n) && pool_hold::holding(&stopped, n).is_none()
     });
     names.extend(unmarked.map(|n| (n, None)));
+    if names.is_empty() {
+        return Vec::new();
+    }
+    if let Some(all) = all() {
+        // a name of one word is a lane repair's
+        names.retain(|(n, _)| !n.contains(' ') || all.told(n));
+    }
     // each name's last commit handed in, and those `develop` holds
     let done = |n: &str| {
         pool.iter()

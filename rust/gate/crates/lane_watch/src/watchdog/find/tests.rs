@@ -354,6 +354,19 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     assert!(live.orphans(late, 600.0, &proc).is_empty());
     hold(Some(1));
     assert_eq!(live.orphans(late, 600.0, &proc).len(), 1);
+    // nor one held for work outside the designated set, and a member's is, as with none designated
+    let designated = |name: Option<&str>| {
+        use l7r_lane::pool_hold::designated::{change, Designated};
+        let d = name.map(|n| Designated {
+            names: vec![n.to_owned()],
+            ..Designated::default()
+        });
+        change(&common, |was| *was = d).unwrap();
+        live.orphans(late, 600.0, &proc).len()
+    };
+    assert_eq!(designated(Some("478")), 0);
+    assert_eq!(designated(Some("477")), 1);
+    assert_eq!(designated(None), 1);
     // said once: a wake line naming the hold
     let wake = json!({"event": "wake", "found": [{"kind": "orphan", "evidence": {"trees": [
         {"tree": tree.display().to_string(), "since": "2026-12-13T13:57:00Z"}

@@ -10,7 +10,8 @@ use super::Ranking;
 use l7r_lane::lane_wake::Reading;
 use l7r_lane::pool_hold;
 
-// The kept count under the git common directory: `<seconds since the epoch> <count> <the run list's time, or ->`.
+// The kept count under the git common directory: `<seconds since the epoch> <count> <the time of the run list or of the
+// designated work, or ->`.
 pub const FILE: &str = "l7r-cache/queued-count";
 
 // How old a kept count the status line still shows, in seconds. A GUESS, a knob: the count feeds one number of the line, and
@@ -18,9 +19,11 @@ pub const FILE: &str = "l7r-cache/queued-count";
 // PROCESS: GUESS
 pub const COUNT_KEPT_S: f64 = 300.0;
 
-// The run list's time under `common`, which a kept count is of: another list, or none, is counted afresh.
+// The run list's time under `common`, or when the designated work was last changed, which a kept count is of: another, or none, is
+// counted afresh.
 fn list(common: &Path) -> String {
-    pool_hold::run::read(common).map_or_else(|| "-".to_owned(), |r| r.utc)
+    let time = |r: pool_hold::run::Run| r.designated.map_or(r.utc, |d| d.changed);
+    pool_hold::run::read(common).map_or_else(|| "-".to_owned(), time)
 }
 
 // The count kept under `common`, where it is of the run list standing and no older than [`COUNT_KEPT_S`] at `now`.
@@ -42,9 +45,10 @@ pub(super) fn write(common: &Path, count: usize, now: f64) {
         .and_then(|()| l7r_os::file_swap::put(&file, row.as_bytes()));
 }
 
-// The ranking `r` just made: its count kept under `common` where no run list stands, since one counts by its own rule.
+// The ranking `r` just made: its count kept under `common` where no run list or designated work stands, since either
+// counts by its own rule.
 pub fn ranked(common: &Path, r: &Ranking) {
-    if pool_hold::run::worked(common).is_none() {
+    if pool_hold::run::read(common).is_none() {
         write(common, super::queued::of(r).len(), l7r_os::iso::now());
     }
 }

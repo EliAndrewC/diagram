@@ -154,3 +154,22 @@ fn the_sweep_says_a_list_running_dry() {
     assert_eq!(handouts(&common, &env, NOW).len(), 3);
     assert_eq!(moves_named(&common, DRY).len(), 1);
 }
+
+// SC-003. Would catch: the session woken because the designated work leaves trees empty.
+// Asserts POOL_TREES_KEPT_BUSY.dry_list_said.
+#[test]
+fn designated_work_that_leaves_trees_empty_is_not_said_to_run_dry() {
+    use pool_hold::designated::{change, Designated};
+    let (_t, common) = world("t73-designated", 0);
+    run_list(&common, &["451 T1"], "u");
+    let d = Designated {
+        names: vec!["451 T1".to_owned()],
+        utc: NOW.to_owned(),
+        ..Designated::default()
+    };
+    change(&common, |was| *was = Some(d)).unwrap();
+    assert!(said(&common, NOW, 0, false).is_empty());
+    // once it has ended, the list says so as before
+    change(&common, |was| *was = None).unwrap();
+    assert!(line_of(&said(&common, NOW, 0, false)).contains("set u is running dry"));
+}

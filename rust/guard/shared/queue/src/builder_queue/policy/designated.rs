@@ -89,6 +89,22 @@ impl Set {
             || parents.iter().any(|p| self.inside.contains(p))
     }
 
+    // Whether the task `name` standing still is worth saying: it is in, open or done, and no last one that waits for the rest.
+    #[must_use]
+    pub fn told(&self, name: &str) -> bool {
+        self.takes(name, &[]) && self.passed(&[name.to_owned()]) != Some(LAST)
+    }
+
+    // Whether no task that holds the tree `t` was ever in, open or done, so that nobody need be told the tree stands empty.
+    #[must_use]
+    pub fn untold(&self, t: &Tree) -> bool {
+        !t.reserved()
+            && !t
+                .tasks
+                .iter()
+                .any(|x| self.takes(&whole(&t.feature, x), &[]))
+    }
+
     // Whether every task that holds the tree `t` is outside.
     #[must_use]
     pub fn outside(&self, t: &Tree) -> bool {

@@ -20,6 +20,7 @@
 #   builders, doc, fix          the builders active the count bounds; the light builders; those outside the count (499 T81: the
 #   lr, fu, cr                  sum of these three - the lane-repair, fix-up and correctness-repair builders, each still a field)
 #   max, queued                 the builders the system allows; the tasks queued for one: the run list's, or with none the ranking's ready tasks (499 T85)
+#   designated                  whether make designate stands; queued then counts the designated tasks that wait for a builder (531 T02)
 #   on_hold                     the categories of tasks on hold, a list, each with how many open tasks wait for it: `97 research`, `44 map` (S1565)
 #   handing_in, filing          the held trees with no builder in them whose hand-in or task filing still runs, a list each
 #   waiting                     the held trees with neither a builder nor such a run in them whose every task make pool-hold holds, a list
@@ -107,7 +108,7 @@
   {% if empty %}{% if handing_in or filing or waiting %};{% endif %} empty: {{ empty | join(", ") }}{% endif %}
   {% if asking %}{% if handing_in or filing or waiting or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
 {% endif %}
-{% if queued %}, {{ queued }} queued{% endif %}
+{% if designated %}, {{ queued }} designated queued{% elif queued %}, {{ queued }} queued{% endif %}
 {% if show_on_hold and on_hold %}, on hold: {{ on_hold | join(", ") }}{% endif %}
 ·
 # promotion

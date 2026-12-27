@@ -127,3 +127,15 @@ fn the_tracked_format_reads_as_it_did_with_nothing_open() {
         format!("{head}{held}validation off, 4 queued")
     );
 }
+
+// The GM's words of 2026-12-27: "don't list them individually, just say e.g. `21 designated queued`".
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.words_in_template.
+#[test]
+fn the_tracked_format_says_the_designated_tasks_queued() {
+    let mut f = Fields::default();
+    f.count("queued", 21);
+    let head = |f: &Fields| said(&tracked(), f).split(" · ").next().unwrap().to_owned();
+    assert_eq!(head(&f), "0 / 0 builders, 21 queued");
+    f.set("designated", true);
+    assert_eq!(head(&f), "0 / 0 builders, 21 designated queued");
+}

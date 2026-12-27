@@ -218,6 +218,10 @@
       "name": "528 T43"
     },
     {
+      "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/history.md",
+      "name": "531 T02"
+    },
+    {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/ident.json",
       "name": "docs/settings/status-line.jinja"
     },
@@ -418,6 +422,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests/slots.rs",
       "rule": "STATUS_LINE_SAYS_EACH_ONCE.empty_while_scheduled"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/slots.rs",
+      "rule": "STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/tests/stuck.rs",

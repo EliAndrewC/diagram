@@ -432,3 +432,66 @@ fn a_priority_landed_with_its_box_open_is_owed_its_tick() {
     let why = wait(&w.common, &Shown::default(), "9001 T01");
     assert_eq!(why, Some(Wait::Tick(on)));
 }
+
+// SC-003. Would catch: the session woken over a priority, marked or listed, or an empty tree of work outside the designated set, such a
+// name taking a member's place, or a member's own or a lane repair's kept quiet.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn under_designated_work_only_its_own_priorities_and_empty_trees_are_compared() {
+    let w = World::new("line-live-designated");
+    let root = w.dir.path();
+    let count = json!({"builders": {"state": "1", "why": "w", "who": "E", "utc": SINCE}});
+    put(root, l7r_lane_facts::switches::FILE, &count.to_string());
+    let spec = "specs/open/features/9001-x";
+    l7r_gate_core::ci::fixtures::tasks(root, spec, &["T01 a", "T02 b", "T03 c", "T04 d"]);
+    git(root, &["add", "-A"]);
+    git(root, &["commit", "-qm", "the tasks"]);
+    let tip = git(root, &["rev-parse", "HEAD"]);
+    git(root, &["update-ref", "refs/heads/staging", &tip]);
+    w.held(&[
+        ("b1", "9001", "T03"),
+        ("b2", "9001", "T04"),
+        ("b3", "9001", "T03"),
+    ]);
+    // b3 is held for a lane repair, whatever task it is of
+    let b3 = root.join("b3").display().to_string();
+    w.pool(&[
+        json!({"utc": SINCE, "event": "brief", "detail": "9001 T03", "tree": b3, "repair": "r9"}),
+    ]);
+    let names = ["9001 T01", "r9", "9001 T02"].map(str::to_owned);
+    pool_hold::run::write_priority(&w.common, &names, SINCE).unwrap();
+    pool_hold::named::set(&w.common, "9001 T03", "do this", SINCE).unwrap();
+    pool_hold::named::set(&w.common, "9001 T04", "and this", SINCE).unwrap();
+    let shown = Shown {
+        empty: ["b1", "b2", "b3"].map(str::to_owned).to_vec(),
+        ..Shown::default()
+    };
+    let read = || {
+        let a = w.ask(&shown, &[], &[]);
+        let last = |p: &String| p.rsplit('/').next().unwrap().to_owned();
+        let trees: Vec<String> = a.empty.iter().map(|t| last(&t.path)).collect();
+        let names: Vec<String> = a.priorities.into_iter().map(|p| p.name).collect();
+        (trees, names)
+    };
+    let (trees, all) = read();
+    assert_eq!(trees, ["b1", "b2", "b3"]);
+    assert_eq!(all, ["9001 T03", "9001 T04", "9001 T01"]);
+    let designate = |names: &[&str]| {
+        let d = pool_hold::designated::Designated {
+            names: names.iter().map(|n| (*n).to_owned()).collect(),
+            utc: SINCE.to_owned(),
+            changed: SINCE.to_owned(),
+            ..Default::default()
+        };
+        pool_hold::designated::change(&w.common, |was| *was = Some(d)).unwrap();
+    };
+    designate(&["9001 T02", "9001 T04"]);
+    let (trees, all) = read();
+    assert_eq!(trees, ["b2", "b3"]);
+    // r9 takes the one place, no longer behind T01, which is outside
+    assert_eq!(all, ["9001 T04", "r9"]);
+    // with no name and no empty tree the set is never asked
+    designate(&["9001 T01"]);
+    let none = w.ask(&Shown::default(), &[], &[]);
+    assert!(none.empty.is_empty());
+}

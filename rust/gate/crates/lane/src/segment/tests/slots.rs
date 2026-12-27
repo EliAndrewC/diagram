@@ -228,3 +228,41 @@ fn the_head_reads_the_builders_active_over_the_slots_in_the_gm_s_form() {
     let want = "0 / 8 builders (waiting for an answer: light3)";
     assert_eq!(slots(&alone, 8, 0), want);
 }
+
+// SC-004. Would catch: the line's count under `make designate` taking in other work, not saying so, or naming the tasks.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
+#[test]
+fn under_designated_work_the_line_counts_its_waiting_tasks_and_says_so() {
+    use l7r_lane::pool_hold::designated::{change, Designated};
+    let dir = repo("lane-segment-designated");
+    let root = dir.path();
+    let spec = "specs/open/features/451-x";
+    l7r_gate_core::ci::fixtures::tasks(root, spec, &["T1 a", "T2 b", "T3 c"]);
+    let head = || {
+        whole(root)
+            .split(super::super::SEP)
+            .next()
+            .unwrap()
+            .to_owned()
+    };
+    let before = head();
+    assert!(!before.contains("designated"), "{before}");
+    let designate = |names: &[&str]| {
+        let d = Designated {
+            names: names.iter().map(|n| (*n).to_owned()).collect(),
+            changed: names.join(" "),
+            ..Designated::default()
+        };
+        change(&root.join(".git"), |was| *was = Some(d)).unwrap();
+        head()
+    };
+    assert_eq!(
+        designate(&["451 T1", "451 T2"]),
+        "0 / 4 builders, 2 designated queued"
+    );
+    // none waits: the line still says that the mode stands
+    assert_eq!(
+        designate(&["451 T9"]),
+        "0 / 4 builders, 0 designated queued"
+    );
+}

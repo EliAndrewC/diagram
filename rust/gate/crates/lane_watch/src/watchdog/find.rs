@@ -333,7 +333,7 @@ impl Live<'_> {
 
     // The builder trees held `ceiling` seconds or more at `now` whose builder is gone ([`super::orphan`]), less those said by a
     // wake line within the hour and those that the end of their run-list builder already told ([`super::heal::Heal::Said`]) and
-    // those `make pool-hold` keeps waiting ([`super::orphan::on_hold`]). Nor is one whose builder's end a live runner has still to read
+    // those `make pool-hold` keeps waiting ([`super::orphan::on_hold`]) or `make designate` leaves ([`super::orphan::told`]). Nor is one whose builder's end a live runner has still to read
     // ([`super::orphan::unread`]); with no runner alive it is said at once. None with no transcript, since a
     // builder the session briefed could not then be told from one that is gone.
     #[must_use]
@@ -345,7 +345,7 @@ impl Live<'_> {
     ) -> Vec<l7r_text::builder_pool::Tree> {
         let hour = now - super::stall::AGAIN_S;
         let said = super::orphan::said(&super::state::since(self.common, hour), hour);
-        let gone = self.gone(now, ceiling, proc, &said);
+        let mut gone = self.gone(now, ceiling, proc, &said);
         // most checks find none gone, and then neither log is parsed
         if gone.is_empty() {
             return gone;
@@ -354,6 +354,9 @@ impl Live<'_> {
         let on_hold = l7r_lane::pool_hold::read_at_work(self.common);
         let written = |p: &str| crate::dispatch::reap::written(p);
         let runner = crate::wake::quiet::alive(self.common, &|| false);
+        let clone = crate::git::pool_tree(self.common);
+        let all = l7r_queue::builder_queue::policy::designated::standing(&clone);
+        super::orphan::told(&mut gone, &|| all.as_ref(), &|| pool.clone());
         gone.into_iter()
             .filter(|t| !super::orphan::on_hold(&on_hold, &pool, t))
             .filter(|t| !(runner && super::orphan::unread(&lines, t, (now, ceiling), &written)))

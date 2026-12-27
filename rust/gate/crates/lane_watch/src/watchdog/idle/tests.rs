@@ -409,6 +409,13 @@ fn the_live_readers_take_the_arrival_from_staging_s_reflog() {
     assert_eq!(got, want);
     let f = found(&common, 2000.0 + IDLE_S, &B).unwrap();
     assert!(f.line.contains("no runner is alive, the last line none"));
+    // a dead runner and the promotion it leaves standing are said under designated work as without it
+    let d = l7r_lane::pool_hold::designated::Designated {
+        names: vec!["530".to_owned()],
+        ..Default::default()
+    };
+    l7r_lane::pool_hold::designated::change(&common, |was| *was = Some(d)).unwrap();
+    assert_eq!(found(&common, 2000.0 + IDLE_S, &B), Some(f));
     // held short of `one` for a repair
     let waits = json!({"tier": "check", "change": one, "on": base, "repair": "r9", "cut": base});
     crate::log::append(&common, "1970-01-01T00:20:00Z", "waits", &waits).unwrap();

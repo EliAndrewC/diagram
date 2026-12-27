@@ -66,6 +66,7 @@ impl Kind {
 //   `handing_in` and `filing` the held trees with no builder in them whose own hand-in or filing still runs, `waiting` those with
 //   neither whose every task `make pool-hold` holds, `asking` those whose builder's question to the session has stood 15 minutes and `asked`
 //   those whose question is younger, `empty` the rest, `queued` the tasks that wait for a builder,
+//   `designated` whether `make designate` stands, when `queued` counts its work alone,
 //   `on_hold` each category of tasks on hold with how many wait for it (`97 research`);
 // - `promoting_state` an open snapshot's state (`checking`, `finding bad commit`, `rechecking`, `stuck`, `stopped`), empty with
 //   none open; `promoting` its hand-ins, 0 beside a state where it carries filings alone; `promoting_run` its run, 1 the first;
@@ -103,6 +104,7 @@ pub(super) const NAMES: &[(&str, Kind)] = &[
     ("asking", Kind::List),
     ("asked", Kind::List),
     ("queued", Kind::Number),
+    ("designated", Kind::Flag),
     ("on_hold", Kind::List),
     ("promoting", Kind::Number),
     ("promoting_since", Kind::Text),

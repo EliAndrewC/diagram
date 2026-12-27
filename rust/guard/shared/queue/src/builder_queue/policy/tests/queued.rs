@@ -291,3 +291,44 @@ fn with_no_run_list_the_ranking_s_ready_tasks_are_queued() {
     );
     assert_eq!(now(&clone), ["461 T82", "462 T03", "462 T04", "462 T05"]);
 }
+
+// Would catch: the status line counting work outside the set, a held member or one behind it, only what a builder could take this
+// minute, or a count kept from before the designated work changed.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+// Asserts STATUS_LINE_SAYS_EACH_ONCE.queued_leaves_out_held.
+#[test]
+fn the_queued_count_under_designated_work_is_its_members_that_wait_for_a_builder() {
+    use super::designated::{designate, tasks, UTC};
+    use crate::builder_queue::policy::{count, kept};
+    use l7r_lane::pool_hold::{self, designated::change};
+    let (_dir, clone) = world("designated-queued", "");
+    let git = clone.join(".git");
+    tasks(&clone, "470-dep", "- [ ] T1 first\n- [ ] T2 after T1\n- [ ] T3 held\n- [ ] T4 after T3\n- [ ] T5 [perf] unrelated\n- [x] T6 done\n");
+    tasks(
+        &clone,
+        "480-other",
+        "- [ ] T1 a last one\n- [ ] T2 unrelated\n",
+    );
+    let read = || l7r_lane::lane_wake::Reading::new(git.clone());
+    let all = count::queued(&clone, &read());
+    let why = ("the GM's go", UTC);
+    pool_hold::set_until(&git, &["470 T3".to_owned()], why, None).unwrap();
+    designate(&clone, &["470 T2", "470 T4", "470 T6"], &["480 T1"]);
+    assert_eq!(queued(&clone, &read()), ["470 T1", "470 T2", "480 T1"]);
+    assert!(all > 3, "{all}");
+    assert_eq!(count::queued(&clone, &read()), 3);
+    // a ranking offers two of them now and writes no count of its own
+    let file = git.join(count::FILE);
+    std::fs::remove_file(&file).unwrap();
+    let _ = kept::ranked(&clone, &read());
+    assert!(!file.exists());
+    assert_eq!(count::queued(&clone, &read()), 3);
+    // changed: counted again at once
+    change(&git, |d| {
+        let d = d.as_mut().unwrap();
+        d.last.clear();
+        d.changed = "2026-12-27T16:00:00Z".to_owned();
+    })
+    .unwrap();
+    assert_eq!(count::queued(&clone, &read()), 2);
+}

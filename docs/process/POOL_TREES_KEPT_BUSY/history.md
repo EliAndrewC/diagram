@@ -205,3 +205,11 @@
   tree could be had. One held for a lane repair, or with a builder at work, counts as ever.
 - **Taken**: 501 T68 (`next_named`, a stopped task briefed first) set aside for that work alone, and only while the mode stands, by FR-001.
 - **Reopens**: a brief whose `designated` in `builder-pool.log` is `outside`, or a member that waits on a tree nobody works in.
+
+## Trees left empty on purpose are no run list running dry (2026-12-27, 531 T02, `dry_list_said`)
+
+- **Weighed**: a further attempt after 489 T73, not enough because too loose: it takes every empty tree under a list as trouble, where the
+  GM now means them empty. The dry line said under `make designate` too, against silence there.
+- **Rejected**: said: it would wake the session, at the cost of the usage he is saving, over trees he meant to be empty.
+- **Taken**: `dry_list_said` as it now reads. That the designated work is done is still said once (`designated_only`).
+- **Reopens**: a member that could start beside a free tree past the watchdog's bound with nobody told.

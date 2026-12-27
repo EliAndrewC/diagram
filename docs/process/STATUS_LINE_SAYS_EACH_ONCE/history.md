@@ -187,3 +187,11 @@
 - **Taken**: `empty_while_scheduled`, in the line alone. The GM: "When the scheduler is turned off, can you make it so that the status line
   doesn't show the `(empty: b1, b2, ...)` part?"
 - **Reopens**: a tree forgotten because the line did not name it.
+
+## The designated work counted alone (2026-12-27, 531 T02)
+
+- **Weighed**: the ranking's picks of the moment, against every member that waits for a builder, by the run list's rule; and at 0 nothing
+  said, as today, against `0 designated queued`.
+- **Rejected**: the picks: he asked for "the number of designated tasks". Nothing at 0: the line would not show that the mode stands.
+- **Taken**: `queued_leaves_out_held` as it now reads. The GM: "don't list them individually, just say e.g. `21 designated queued`".
+- **Reopens**: a count under a designation that differs from `make designate`'s open members less those held or in a tree.

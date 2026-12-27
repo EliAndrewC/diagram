@@ -220,6 +220,16 @@ fn the_live_reading_asks_the_runner_s_process_the_pool_and_the_lane_s_log() {
         "{}",
         f.line
     );
+    // a member offered beside a free tree is said under designated work as without it
+    let designated = |d| {
+        l7r_lane::pool_hold::designated::change(&common, |was| *was = d).unwrap();
+    };
+    designated(Some(l7r_lane::pool_hold::designated::Designated {
+        names: vec!["495 T42".to_owned()],
+        ..Default::default()
+    }));
+    assert_eq!(after(600.0), Some(f));
+    designated(None);
     // a light task: the clock is the light trees' last change, not the one longest free
     l7r_gate_core::ci::fixtures::tasks(
         &repo,

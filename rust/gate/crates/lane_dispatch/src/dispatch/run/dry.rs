@@ -4,6 +4,8 @@
 // nobody told that the list has nothing left for them. The line also says how many open tasks could take a free tree but for the
 // GM's hold (`make pool-hold`). Only he lifts a hold, so the line wakes the session at once, while he may still be there to ask.
 //
+// Under `make designate` it says nothing, since the trees the designated work leaves empty are meant to be.
+//
 // It is read after the sweep's briefs (`super::handouts`), so a tree still free then is one the list had nothing for. A startable
 // task is one the ranking offers with a builder's brief. One that waits, overlaps a held tree or is held does not count; a lane
 // repair does, since it fills a tree. So does a task held back after a refused brief, or a refusal that clears by itself would

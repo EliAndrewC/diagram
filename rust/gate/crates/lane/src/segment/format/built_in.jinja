@@ -14,7 +14,7 @@
   {% if empty %}{% if handing_in or filing or waiting %};{% endif %} empty: {{ empty | join(", ") }}{% endif %}
   {% if asking %}{% if handing_in or filing or waiting or empty %};{% endif %} waiting for an answer: {{ asking | join(", ") }}{% endif %})
 {% endif %}
-{% if queued %}, {{ queued }} queued{% endif %}
+{% if designated %}, {{ queued }} designated queued{% elif queued %}, {{ queued }} queued{% endif %}
 {% if on_hold %}, on hold: {{ on_hold | join(", ") }}{% endif %}
 ·
 {% if promoting_state %}

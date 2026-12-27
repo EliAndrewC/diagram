@@ -6,11 +6,12 @@
 // It is a finding because nothing else would tell of it: a tree still held reads as work under way, so whatever waits behind that
 // task or repair, promotion included, would stand with no one working it. It is said once for a hold and then hourly, from the
 // tree and `since` in the watchdog's own wake lines ([`said`]). A hold that `make pool-hold` keeps waiting ([`on_hold`]) is none: its
-// builder ended on purpose. Nor is one whose builder has just ended, while a live runner has still to read its end ([`unread`]).
+// builder ended on purpose. Nor is one left by work outside the designated set ([`told`]), nor one whose builder has just ended, while a live runner has still to read its end ([`unread`]).
 
 use std::path::Path;
 
 use l7r_lane::pool_hold::{holding, Held};
+use l7r_queue::builder_queue::policy::designated::Set;
 use l7r_text::builder_pool::Tree;
 
 use super::heal::{at, is, sent};
@@ -65,6 +66,23 @@ pub fn on_hold(held: &[Held], pool: &[serde_json::Value], t: &Tree) -> bool {
     t.tasks
         .iter()
         .all(|x| holding(held, x).is_some() || holding(held, &format!("{key} {x}")).is_some())
+}
+
+// `trees` less those held for work outside the designated set `all` alone, which nobody works while `make designate` stands. A lane
+// repair's, by the pool's log's lines `pool`, is always in. Both are read only where a tree asks.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+pub fn told<'a>(
+    trees: &mut Vec<Tree>,
+    all: &dyn Fn() -> Option<&'a Set>,
+    pool: &dyn Fn() -> Vec<serde_json::Value>,
+) {
+    if trees.is_empty() {
+        return;
+    }
+    if let Some(all) = all() {
+        let pool = pool();
+        trees.retain(|t| !all.untold(t) || super::heal::repair_of(&pool, t).is_some());
+    }
 }
 
 // Whether the last run-list builder sent into `t` is one whose end the lane's log `lines` does not hold yet, though it was at work within

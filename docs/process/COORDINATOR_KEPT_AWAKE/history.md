@@ -197,3 +197,13 @@
 - **Rejected**: kept: the target now returns at once, so one still for 20 minutes is hung.
 - **Taken**: `still_command_said` as it stands, `owe` out of its waiters.
 - **Reopens**: a `make owe` said as still while it was at work.
+
+## Work left outside the designated set is no finding (2026-12-27, 531 T02)
+
+- **Weighed**: a further attempt after 511 T21 (`history/07.md`), 477 T487, 497 T16 and "Notices that led to no act" (`history/08.md`), not
+  enough because too loose: none knows of work left standing on purpose. The watchdog stopped while `make designate` stands, against each finding asking the set.
+- **Rejected**: stopped: the GM asked for it to be on ("will just work as intended when running in this mode").
+- **Weighed**: 511 T21's refusal to silence a fault under a pause or a hold. It stands: a designation names which work goes on, so what
+  stands still outside it agrees with the setting, and every other fault of the line is said.
+- **Taken**: `watchdog_idle_wake` as it now reads. A lane repair's tree and a member's, its box open or closed, are said as before.
+- **Reopens**: a wake under a designation over a tree or a task outside it, or a member left standing with nobody told.

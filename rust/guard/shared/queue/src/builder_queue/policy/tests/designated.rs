@@ -6,9 +6,9 @@ use crate::builder_queue::policy::designated::{self, standing, LAST, OFF, OUTSID
 use l7r_lane::pool_hold;
 use l7r_lane::pool_hold::designated::{change, filed, Designated, OF_REPAIR, SHOWSTOPPER};
 
-const UTC: &str = "2026-12-27T15:00:00Z";
+pub(super) const UTC: &str = "2026-12-27T15:00:00Z";
 
-fn designate(clone: &Path, names: &[&str], last: &[&str]) {
+pub(super) fn designate(clone: &Path, names: &[&str], last: &[&str]) {
     let of = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect();
     let d = Designated {
         names: of(names),
@@ -20,7 +20,7 @@ fn designate(clone: &Path, names: &[&str], last: &[&str]) {
     change(&clone.join(".git"), |was| *was = Some(d)).unwrap();
 }
 
-fn tasks(clone: &Path, feature: &str, lines: &str) {
+pub(super) fn tasks(clone: &Path, feature: &str, lines: &str) {
     let dir = clone.join("specs/open/features").join(feature);
     l7r_os::testkit::tasks::put(&dir, lines);
     put(&dir.join("spec.md"), OPEN_SPEC);
@@ -234,4 +234,38 @@ fn the_names_are_read_as_tasks_and_features() {
     assert!(
         set.outside(&tree("b0", "461", &["T76"])) && !set.outside(&tree("b0", "498", &["461:T81"]))
     );
+}
+
+// Would catch: a priority or an empty tree of work outside the set told of, or one of a member, open or done, kept quiet.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn what_stands_still_is_told_of_the_members_alone() {
+    let (_dir, clone) = world("designated-told", "");
+    tasks(
+        &clone,
+        "470-dep",
+        "- [ ] T1 a member\n- [x] T2 done\n- [ ] T3 outside\n",
+    );
+    tasks(&clone, "480-other", "- [ ] T1 a last one\n");
+    designate(&clone, &["470 T1", "470 T2"], &["480"]);
+    let set = standing(&clone).unwrap();
+    let told = |n: &str| set.told(n);
+    assert!(told("470 T1") && told("470 T2"));
+    assert!(!told("470 T3") && !told("480 T1"));
+    let tree = |feature: &str, tasks: &[&str]| l7r_text::builder_pool::Tree {
+        tree: "/w/b1".into(),
+        feature: feature.to_owned(),
+        tasks: tasks.iter().map(|t| (*t).to_owned()).collect(),
+        since: UTC.to_owned(),
+    };
+    assert!(set.untold(&tree("470", &["T3"])));
+    for in_it in [&["T3", "T1"][..], &["T2"], &["480:T1"]] {
+        assert!(!set.untold(&tree("470", in_it)), "{in_it:?}");
+    }
+    // a tool's tree is no task's
+    let lane = l7r_text::builder_pool::Tree {
+        tree: "/w/land".into(),
+        ..tree("", &["lane"])
+    };
+    assert_eq!(set.untold(&lane), !lane.reserved());
 }

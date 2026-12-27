@@ -15,7 +15,7 @@
 //   come the held trees with no builder in them, by what still runs there (`l7r_queue::handout::idle::own_work`), `(handing in: b1;
 //   filing: b2; waiting: b9; empty: b3; waiting for an answer: light3)`, `waiting` those whose every task `make pool-hold` holds and the
 //   last those whose builder's question to the session stands unanswered, and the tasks that wait for a
-//   builder, `, 17 queued`.
+//   builder, `, 17 queued`, or `, 17 designated queued` while `make designate` stands.
 // - Promotion, from `staging` to `develop` ([`promotion`]): the correctness runner's last snapshot, `<n> promoting since H:MM
 //   (<state>), <m> queued`. A stuck one names each cause and where its repair stands, `stuck - <cause>: <repair state>`
 //   ([`stuck`]). Once `develop` has moved, or before any snapshot, it reads `promotion queue empty`, or `promotion: <m> queued`.
@@ -331,6 +331,8 @@ fn head(
     );
     let queued = asks.queued(logs.common(), logs);
     slots(f, &active, builder_queue::builders(Some(cwd)), queued);
+    let designated = l7r_lane::pool_hold::designated::read(logs.common());
+    f.set("designated", designated.is_some());
     f.set("on_hold", on_hold(logs.common()));
 }
 
