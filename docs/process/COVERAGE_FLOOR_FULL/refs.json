@@ -515,6 +515,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/given_back.rs"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/ident.json",
       "name": "rust/gate/crates/rustc/src/rustc/tests/hold_mark.rs"
     },
     {

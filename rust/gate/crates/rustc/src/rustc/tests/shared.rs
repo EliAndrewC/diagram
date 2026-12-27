@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use super::phases::phases;
 use super::{answer, fakes, own, scratch, World};
 use crate::rustc::fill::{self, BOOK};
+use crate::rustc::given_back;
 use crate::rustc::kept::alone;
 use crate::rustc::run::cargo_call;
 use crate::rustc::shared::{own_crates, tool, version, Shared, FILE, ONE_PATH, STEP, WRAPPER};
@@ -365,6 +366,8 @@ fn a_crate_s_mark_says_the_cache_served_it_until_its_compiler_compiles() {
     ] {
         assert_eq!(asked("env", "", more), (true, stands), "{more:?}");
     }
+    // that the cache was asked is still said once its compiler has compiled
+    assert!(made.join(given_back::ASKED).exists());
     // the task's own crate, and a build with no cache, are compiled past it: no mark is left
     std::fs::remove_file(&mark).unwrap();
     assert_eq!(asked("true", "a", &compile), (true, false));
@@ -461,7 +464,7 @@ fn promotion(place: &Place, code: i32) -> Held<World> {
         }
         let named = c.words.iter().skip_while(|w| *w != "-p").nth(1);
         let krate = named.unwrap();
-        let at = c.beside.join(format!("lib{krate}.rlib"));
+        let at = c.beside.join(format!("lib{krate}-12.rlib"));
         if !at.exists() {
             std::fs::write(&at, "").unwrap();
         }
@@ -541,7 +544,7 @@ fn a_library_the_cache_may_have_dropped_is_asked_for_again() {
             .iter()
             .zip(ages)
             .map(|(name, age)| {
-                let file = world.target.join(format!("lib{name}.rlib"));
+                let file = world.target.join(format!("lib{name}-12.rlib"));
                 entry(&file, hours(age), hours(age));
                 let nanos = (1_000_000 + u128::from(age) * 3600) * 1_000_000_000;
                 (file.display().to_string(), format!("{nanos:020}"))
@@ -549,12 +552,12 @@ fn a_library_the_cache_may_have_dropped_is_asked_for_again() {
             .collect();
         std::fs::write(world.target.join(BOOK), json!(book).to_string()).unwrap();
         // one made again since the book was written has asked already
-        entry(&world.target.join("libd.rlib"), hours(90), hours(90));
+        entry(&world.target.join("libd-12.rlib"), hours(90), hours(90));
     };
     let filled = |world: &World| {
         let said = fill::filled(world);
         let line = place.lines(fill::STEP).pop().unwrap();
-        let kept = std::fs::metadata(world.target.join("libb.rlib")).unwrap();
+        let kept = std::fs::metadata(world.target.join("libb-12.rlib")).unwrap();
         (said, line["asked"].clone(), kept.modified().unwrap())
     };
     // the oldest entry was read at hour 10: the library of hour 9 may be gone, and the one of hour 11 is not
@@ -586,7 +589,7 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     let place = Place::new(0, SERVED);
     let world = promotion(&place, 0);
     // a library compiled before the cache was there
-    let old = world.target.join("libd.rlib");
+    let old = world.target.join("libd-12.rlib");
     std::fs::write(&old, "").unwrap();
     let file = std::fs::File::options().write(true).open(&old).unwrap();
     file.set_modified(std::time::UNIX_EPOCH).unwrap();
@@ -598,6 +601,25 @@ fn promotion_s_green_run_compiles_every_library_into_the_cache_and_counts_those_
     assert_eq!(builds.len(), 4, "a family each: {calls}");
     let all = |w: &str| builds.iter().all(|b| b.contains(w));
     assert!(all(" --lib --examples --keep-going ") && !calls.contains("--bin"));
+    // a note of each of the three, by which a task's tree gives up its own copy of `b`, and promotion's gives up none
+    let notes = place.home.join(".cache/l7r-sccache/stands");
+    assert_eq!(std::fs::read_dir(&notes).unwrap().count(), 3);
+    let print = world.target.join("debug/.fingerprint/b-12");
+    let copy = world.target.join("debug/deps/libb-12.rlib");
+    for (made, name) in [
+        (&print, "invoked.timestamp"),
+        (&world.target.join("debug/deps"), "libb-12.rlib"),
+    ] {
+        std::fs::create_dir_all(made).unwrap();
+        std::fs::write(made.join(name), "").unwrap();
+    }
+    std::fs::write(world.target.join(ONE_PATH), "").unwrap();
+    place.shared().began(&world);
+    assert!(copy.exists());
+    place.held(&["S1"], "t1");
+    place.shared().began(&world);
+    assert!(!copy.exists());
+    place.held(&["check"], "t1");
     // the next run compiles none again, and the kept book still has the three
     entry(&place.shelf().join("oldest"), at(1), at(1));
     let later = world.map(|w| World {

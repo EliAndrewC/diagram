@@ -59,7 +59,7 @@ use serde_json::{json, Value};
 
 use super::kept::{alone, built_from, rel_dir};
 use super::run::{run, Ran};
-use super::{changed, cover, crates, start, Reply, World};
+use super::{changed, cover, crates, given_back, start, Reply, World};
 
 pub(super) const STEP: &str = "shared-build";
 // The back-out's file, beside the build slots.
@@ -185,10 +185,9 @@ pub(super) fn own_crates(root: &Path) -> String {
         let holds = (0..all.len()).filter(|i| f.starts_with(&dirs[*i]));
         holds.max_by_key(|i| dirs[*i].len())
     };
-    let tests = |f: &&String| f.contains("/tests/") || f.ends_with("/tests.rs");
     let mut own: BTreeSet<&PathBuf> = files
         .iter()
-        .filter(|f| !tests(f))
+        .filter(|f| !given_back::of_tests(f))
         .filter_map(nearest)
         .map(|i| &all[i])
         .collect();
@@ -236,9 +235,18 @@ impl Shared {
         }
     }
 
-    // The run's start, before it reads or builds anything: a target directory with libraries compiled past the wrapper is given up. Not
-    // later: a key read before it would tell a crate of nothing to compile, and all of it would compile there one at a time.
+    // The run's start, before it reads or builds anything: a target directory with libraries compiled past the wrapper is given up, and in
+    // a task's tree each library the cache has and the tree a copy of its own (`given_back.rs`). Not later: a key read before it would tell
+    // a crate of nothing to compile, and all of it would compile there one at a time.
     pub(super) fn began(&self, world: &World) {
+        self.began_with_wrapper(world);
+        if let Some(cache) = self.cache.as_ref().filter(|c| !c.promotion) {
+            given_back::given_back(world, &cache.notes(), &|| cache.own(&world.root).to_owned());
+        }
+    }
+
+    // The part of [`Self::began`] a target directory older than the wrapper needs, once.
+    fn began_with_wrapper(&self, world: &World) {
         let done = world.target.join(ONE_PATH);
         if self.cache.is_none() || done.exists() || one_path(&world.root, &world.target).is_none() {
             return;
@@ -280,11 +288,7 @@ impl Shared {
             env.extend(cache.settings(server));
             env.extend(for_tree(&world.root, &world.target));
             env.insert(CACHE.to_owned(), cache.exe.display().to_string());
-            let own = cache.own.get_or_init(|| match cache.promotion {
-                true => String::new(),
-                false => own_crates(&world.root),
-            });
-            env.insert(OWN.to_owned(), own.clone());
+            env.insert(OWN.to_owned(), cache.own(&world.root).to_owned());
         }
     }
 
@@ -300,6 +304,18 @@ impl Shared {
     pub(super) fn edge(&self) -> Option<SystemTime> {
         let cache = self.cache.as_ref().filter(|c| c.promotion)?;
         Some(edge(&cache.dir, FULL))
+    }
+
+    // The libraries whose files `standing` names noted as standing in the cache, by promotion's run, where `edge` is [`Self::edge`]'s.
+    pub(super) fn noted<'a>(
+        &self,
+        world: &World,
+        standing: impl Iterator<Item = &'a String>,
+        edge: SystemTime,
+    ) {
+        if let Some(cache) = &self.cache {
+            given_back::noted(&cache.notes(), &world.root, standing, edge);
+        }
     }
 
     // The run's end: its server stopped and its counts written, and what promotion read marked as read. Nothing where no build asked.
@@ -366,6 +382,7 @@ fn one_path(root: &Path, target: &Path) -> Option<PathBuf> {
     let (at, compiler) = (target.join(WRAPPER), target.join(COMPILER));
     script(&compiler, COMPILES)?;
     let (tree, built, compiler) = (root.display(), target.display(), compiler.display());
+    const ASKED: &str = given_back::ASKED;
     let text = format!(
         r#"#!/bin/sh
 case " ${OWN} " in *" $CARGO_PKG_NAME "*) {CACHE}= ;; esac
@@ -380,7 +397,7 @@ if [ -n "${CACHE}" ]; then
     was=$a
   done
   made=$out/.fingerprint/$CARGO_PKG_NAME$unit
-  if [ -n "$unit" ] && [ -d "$made" ] && echo > "$made/{SERVED}"; then
+  if [ -n "$unit" ] && [ -d "$made" ] && echo > "$made/{ASKED}" && echo > "$made/{SERVED}"; then
     export L7R_SERVED="$made/{SERVED}" L7R_RUSTC="$1"
     shift
     set -- '{compiler}' "$@"
@@ -453,6 +470,19 @@ fn counts(json: &str) -> (u64, u64) {
 }
 
 impl Cache {
+    // The notes of what stands in it (`given_back.rs`), beside it.
+    fn notes(&self) -> PathBuf {
+        self.dir.with_file_name("stands")
+    }
+
+    // The names of the crates of the tree at `root` that are its task's own ([`own_crates`]), read once a run; promotion has none.
+    fn own(&self, root: &Path) -> &str {
+        self.own.get_or_init(|| match self.promotion {
+            true => String::new(),
+            false => own_crates(root),
+        })
+    }
+
     // What the server and each compile are told of the cache. A server gone mid-build leaves its compiles plain ones.
     fn settings(&self, server: &Server) -> BTreeMap<String, String> {
         let socket = server.dir.join("socket");

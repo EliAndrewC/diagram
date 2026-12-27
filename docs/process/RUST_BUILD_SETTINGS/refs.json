@@ -22,6 +22,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/given_back.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
@@ -95,9 +99,11 @@
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/fill.rs",
+    "rust/gate/crates/rustc/src/rustc/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
     "rust/gate/crates/rustc/src/rustc/lint/rewrite.rs",
     "rust/gate/crates/rustc/src/rustc/shared.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
     "rust/gate/crates/rustc/src/rustc/tests/shared.rs",
     "rust/gate/crates/rustc/src/rustc/tests/twice.rs",
     "scripts/gates/l7r-gate.sh",
@@ -139,6 +145,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1259"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S1516"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -199,6 +209,14 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S2067"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S2118"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "451 T316"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history/01.md",
@@ -347,6 +365,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S2045"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S2118"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
@@ -1349,6 +1371,94 @@
       "name": "S2067"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/missed.sh",
+      "name": "rust/guard/shared/check_rounds/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/missed.sh",
+      "name": "rust/guard/shared/os/src/log.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/missed.sh",
+      "name": "rust/guard/shared/records/src/lib.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/missed.sh",
+      "name": "rust/guard/shared/tree_walk/src/tree.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/missed.sh",
+      "name": "S2118"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/replay.js",
+      "name": "S2118"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S1455"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S1610"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S1698"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S1765"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S1777"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S2057"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S2077"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S2083"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S2101"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "S2118"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/results.md",
+      "name": "529 T17"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/served-again.sh",
+      "name": "rust/guard/shared/check_rounds/Cargo.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/served-again.sh",
+      "name": "rust/guard/shared/os/src/log.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/served-again.sh",
+      "name": "rust/guard/shared/tree_walk/src/tree.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2118-own-copies/served-again.sh",
+      "name": "S2118"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
       "name": "477 T680"
     },
@@ -1443,11 +1553,19 @@
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/given_back.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/twice.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/shared.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
       "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {

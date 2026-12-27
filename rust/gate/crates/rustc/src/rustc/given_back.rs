@@ -1,0 +1,170 @@
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
+// A TREE GOES BACK TO THE CACHE'S COPY of a library its task no longer changes (S2118). A task's own crates are compiled past the cache
+// (`shared.rs`), over the state the compiler keeps, which writes one text in more than one file (S2067). Once the change has landed, that text
+// stands in the cache too, in other bytes. Cargo finds the tree's own copy fresh and keeps it, and since a crate's key holds the bytes of
+// its libraries, every crate built on it was missed from then on, for each later task in the tree: `l7r_os`, compiled by S2083 in b9, cost
+// S1698, S2101 and S1765 every library above it, while seven other trees were served the same text (2026-12-27).
+//
+// So promotion, after its fill, leaves a note of each library that stands in the cache ([`noted`]): its name, cargo's hash of the unit and
+// the digest of its text and of all it is built on. As a task's run begins, each library in its tree that was compiled past the cache, is
+// none of the task's own now and has a note of its text is taken away ([`given_back`]). Cargo then asks for it, is served, and makes again
+// what is built on it, which the cache now has under the same keys.
+//
+// NO MORE IS COMPILED FOR IT: a library no note tells of is left, since the cache may not have it. Each is given back once: the wrapper
+// marks what it asked the cache for ([`ASKED`]), and what was asked for is never taken away, whatever the answer.
+//
+// THE NOTES go by the cache's own rule: one last written before the oldest entry of the cache is taken away, since what it tells of may be.
+//
+// NOT SEEN: a text a crate compiles in from outside itself, and the workspace's manifests. A note then tells of another text, and the
+// library is asked for in vain, once. It is never a wrong library, for cargo and the cache each judge it for themselves.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::path::{Path, PathBuf};
+use std::time::SystemTime;
+
+use l7r_base::sha256;
+use l7r_gate_rustc_base::why::SERVED;
+use serde_json::json;
+
+use super::kept::{alone, built_from};
+use super::{cover, crates, phase, World};
+
+// The step whose line says how many libraries a run gave back.
+pub(super) const STEP: &str = "shared-back";
+// The mark in a unit's fingerprint directory that says the cache was asked for it; the wrapper leaves it.
+pub(super) const ASKED: &str = "l7r-asked";
+
+// Whether a file of a crate is one of its tests', which no library holds.
+pub(super) fn of_tests(path: &str) -> bool {
+    path.contains("/tests/") || path.ends_with("/tests.rs")
+}
+
+// Each library of the workspace by its name, with the digest of its files, its tests' apart, and of those of all it is built on.
+fn texts(root: &Path) -> BTreeMap<String, String> {
+    let all = crates(root, &[]);
+    let mut own = BTreeMap::new();
+    for m in &all {
+        let mut text = String::new();
+        read(m.parent().unwrap_or(root), "", &mut text);
+        own.insert(m, (text, built_from(root, m, &all, false)));
+    }
+    let whole = |m: &PathBuf| {
+        let mut on = BTreeSet::from([m]);
+        let mut todo = vec![m];
+        while let Some((_, below)) = todo.pop().and_then(|m| own.get(m)) {
+            todo.extend(below.iter().filter(|b| on.insert(b)));
+        }
+        let text: String = on.iter().map(|m| own[*m].0.as_str()).collect();
+        sha256::hex(text.as_bytes())[..16].to_owned()
+    };
+    let named = |m: &PathBuf| Some((cover::package_name(m)?.replace('-', "_"), whole(m)));
+    all.iter().filter_map(named).collect()
+}
+
+// The files of the crate at `dir`, `at` within it, each with its digest; a crate that stands inside it is left out.
+fn read(dir: &Path, at: &str, out: &mut String) {
+    let mut found: Vec<PathBuf> = std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .filter_map(|e| Some(e.ok()?.path()))
+        .collect();
+    found.sort();
+    for path in found {
+        let name = path.file_name().unwrap_or_default().to_string_lossy();
+        let at = format!("{at}/{name}");
+        if path.is_dir() {
+            if !path.join("Cargo.toml").exists() && name != "target" && name != "tests" {
+                read(&path, &at, out);
+            }
+        } else if !of_tests(&at) {
+            let id = sha256::hex(&std::fs::read(&path).unwrap_or_default());
+            out.push_str(&format!("{id} {at}\n"));
+        }
+    }
+}
+
+// The library's file `at` as its name and cargo's hash of the unit.
+fn unit(at: &Path) -> Option<(&str, &str)> {
+    at.file_stem()?
+        .to_str()?
+        .strip_prefix("lib")?
+        .rsplit_once('-')
+}
+
+// The name of the note of the library's file `at`, by the `texts` of its tree.
+fn note(at: &Path, texts: &BTreeMap<String, String>) -> Option<String> {
+    let (name, hash) = unit(at)?;
+    Some(format!("{name}-{hash}-{}", texts.get(name)?))
+}
+
+// A note in `notes` of each library of promotion's tree at `root` whose file `standing` names, and none left older than `edge`.
+pub(super) fn noted<'a>(
+    notes: &Path,
+    root: &Path,
+    standing: impl Iterator<Item = &'a String>,
+    edge: SystemTime,
+) {
+    let _ = std::fs::create_dir_all(notes);
+    let texts = texts(root);
+    for name in standing.filter_map(|at| note(Path::new(at), &texts)) {
+        let _ = std::fs::write(notes.join(name), "\n");
+    }
+    for old in std::fs::read_dir(notes).into_iter().flatten().flatten() {
+        let written = old.metadata().and_then(|m| m.modified());
+        if written.is_ok_and(|written| written < edge) {
+            let _ = std::fs::remove_file(old.path());
+        }
+    }
+}
+
+// The workspace's libraries of `target`'s test builds that were compiled past the cache: neither mark was left since cargo began the unit.
+fn past_the_cache(target: &Path) -> Vec<PathBuf> {
+    let debug = target.join("debug");
+    let time = |at: PathBuf| std::fs::metadata(at).and_then(|m| m.modified()).ok();
+    let libraries = std::fs::read_dir(debug.join("deps"));
+    let found = libraries.into_iter().flatten().flatten().map(|e| e.path());
+    found
+        .filter(|at| at.extension().is_some_and(|e| e == "rlib"))
+        .filter(|at| {
+            let Some((name, hash)) = unit(at) else {
+                return false;
+            };
+            let print = debug.join(".fingerprint").join(format!("{name}-{hash}"));
+            let Some(begun) = time(print.join("invoked.timestamp")) else {
+                return false;
+            };
+            let marks = [ASKED, SERVED].map(|mark| time(print.join(mark)));
+            !marks.into_iter().flatten().any(|mark| mark >= begun)
+        })
+        .collect()
+}
+
+// The libraries of a task's tree compiled past the cache that are none of the task's `own` crates and that `notes` tell of, taken away, so
+// that cargo asks the cache for them: with them the short lane's keys, which say that they stand.
+pub(super) fn given_back(world: &World, notes: &Path, own: &dyn Fn() -> String) {
+    let began = SystemTime::now();
+    let mut found = past_the_cache(&world.target);
+    // the usual run ends here, or at the next: nothing is read of the crates
+    if found.is_empty() || !notes.is_dir() {
+        return;
+    }
+    let own = own();
+    let own: BTreeSet<String> = own.split(' ').map(|n| n.replace('-', "_")).collect();
+    found.retain(|at| unit(at).is_some_and(|(name, _)| !own.contains(name)));
+    if found.is_empty() {
+        return;
+    }
+    let texts = texts(&world.root);
+    found.retain(|at| note(at, &texts).is_some_and(|n| notes.join(n).exists()));
+    if found.is_empty() {
+        return;
+    }
+    let _ = std::fs::remove_dir_all(world.target.join(alone::DIR));
+    for at in &found {
+        for made in [at.clone(), at.with_extension("rmeta")] {
+            let _ = std::fs::remove_file(made);
+        }
+    }
+    let fields = [("libraries".to_owned(), json!(found.len()))];
+    phase::wrote_with(world, STEP, (began, 0), fields.into_iter().collect());
+}

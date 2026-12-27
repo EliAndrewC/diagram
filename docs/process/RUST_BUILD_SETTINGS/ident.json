@@ -5,6 +5,22 @@
   "triggers": [
     {
       "kind": "looks",
+      "task": "S2118",
+      "rule": "unchanged_from_cache",
+      "figures": {
+        "works": {
+          "by_hand": "the session: replay.js of measurements/2026-12-27/standalone-s2118-own-copies over a day's build lines, the seconds on a noted copy of an earlier task, 682 s in 16.5 hours on 2026-12-27, to be under 60"
+        },
+        "unbroken": {
+          "by_hand": "the session: moved-s a task of the four-hourly look, 45.5 s on 2026-12-27T08:37Z, to be no higher"
+        },
+        "used": {
+          "by_hand": "the session: the event logs' Phase lines with step shared-back, one or more a day"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "S2045",
       "rule": "unchanged_from_cache",
       "figures": {

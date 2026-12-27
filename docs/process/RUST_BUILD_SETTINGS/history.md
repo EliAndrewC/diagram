@@ -172,3 +172,16 @@
 - **Taken**: `unchanged_from_cache` stands as it is.
 - **Measurements**: `measurements/2026-12-26/standalone-s2067-kept-state/results.md`.
 - **Reopens**: promotion missing at a text it had stored itself for more than 10 minutes in a day (a GUESS), or a compiler that writes the same bytes over its kept state.
+
+## A tree gives up its own copy of a library the cache has (2026-12-27, S2118)
+
+- **Weighed**: a further attempt after 451 T316, S1516, S1527, S1572, S1947, S2033, S2045 and S2067, not enough because none looked at a tree that an earlier task had used: S2033 saw 16
+  libraries missed under another key and did not find what differed, and S2067 found that kept state writes one text in more than one file but looked at promotion's misses
+  alone, 1.1 minutes in four hours. In the builders' trees that cause cost 682 s in 16.5 hours, since a task's own copy stayed there for every task after it.
+- **Rejected**: a task's own crates compiled without kept state, so that their bytes are the cache's: 77 s of processor time a rebuild against 9 s (S2067).
+- **Rejected**: every library the task does not change given up as a task begins, noted or not: one the cache has not is then compiled again, with all built on it.
+- **Rejected**: promotion's files copied into the tree: `BUILDER_TREES_FROM_POOL` turned that down (S1516), and the cache serves the same bytes.
+- **Taken**: `unchanged_from_cache`: promotion's fill notes the text of each library that stands in the cache, and as a task's run begins a library compiled past the cache that
+  the task does not change is taken away where such a note stands. Each is given up once.
+- **Measurements**: `measurements/2026-12-27/standalone-s2118-own-copies/results.md`.
+- **Reopens**: 60 s or more a day on a noted copy, by its `replay.js`, or `moved-s` higher than before it.

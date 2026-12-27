@@ -42,6 +42,9 @@ seems to.
     another library than every other tree's, and so is each crate built on it.
   - What cargo says of its own call is no part of the key. With it, a library filled by its name was another entry than the one a build that
     only depends on it looks for: 38 of 76 were served, and 76 of 76 without it (`measurements/2026-12-26/standalone-s1947-filled-cache/results.md`).
+  - The compiler writes one text in other bytes over its kept state, so a copy a task compiled for itself made every crate built on it miss, for each later
+    task in that tree (`measurements/2026-12-27/standalone-s2118-own-copies/results.md`). It is given up only where promotion noted its text: elsewhere the
+    cache may not have it, and the builder would compile it again.
   - A library that does not compile in the fill fails nothing: the batch's tests have passed, and the tree that needs it says so.
   - Each compile stays cargo's own descendant, on the build's own places, and ends with the build.
   - Back-out: `echo off > ~/.cache/l7r-build-slots/shared-build`.
