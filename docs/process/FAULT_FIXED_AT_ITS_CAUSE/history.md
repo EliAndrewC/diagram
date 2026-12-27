@@ -85,3 +85,11 @@
   `docs/process/question-lists/aim.md` asks it of every planned task.
 - **Rejected**: question 9 of the list for a check alone: it is asked of tests, and the watchdog is none.
 - **Reopens**: a fix of a fault that load brought out, called done on a reading at rest, that did not hold.
+
+## What becomes of load with no bug behind it is told elsewhere (2026-12-27, 530 T21)
+
+- **Weighed**: a further attempt after 530 T10, not enough because a question was missing: it wrote, on two cards the same day, that load which only slows the
+  work is lowered at once.
+- **Taken**: `load_kept_until_mended` says whose rule such load is, and no longer what it asks. No behavior changes.
+- **Rejected**: the words kept here and taken out of `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`: whoever lowers a limit reads that card.
+- **Reopens**: load that only slowed the work kept on by someone who read this card alone.

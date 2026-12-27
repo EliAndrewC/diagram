@@ -144,7 +144,7 @@
   asked two words alone.
 - **Taken**: `reason_floor` read by the shared floor in all of them. By `escape_recorded`, the guard log's rows for `GATE_RED_OK`,
   `GLYPH_DUE_OK` and `REVIEW_PREREQ_OK` hold the reason, which stood in the bypass record alone; one function now writes both
-  records for every token of a review's dispatch. No place was silent, so the case that reopens S92's entry has not come.
+  records for every token of a review's dispatch. Answers RN-117 with `escape_recorded`, for the push's `EXPEDITE_OK`. No place was silent, so the case that reopens S92's entry has not come.
 - **Taken**: the scan `escape-records` names a file that counts out a floor of its own, so that the next copy fails `make static`.
 - **Rejected**: the shared floor brought to the copies: it would refuse `read-only`, which most guards take.
 - **Reopens**: a reason of one hyphenated word that says nothing, found in the guard log, once.

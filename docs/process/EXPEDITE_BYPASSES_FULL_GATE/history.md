@@ -69,3 +69,12 @@
   is not a leave, so whether the session may push unasked has been put to them; their answer settles this.
 - **Rejected**: his word asked each time: the wait he objected to would be longer by it.
 - **Reopens**: a fix sent round a gate that could have passed it, or one that broke `main`.
+
+## That a fix by hand is no expedite is told in its checklist (2026-12-27, 530 T21)
+
+- **Weighed**: a further attempt after 530 T13, not enough because a question was missing: it wrote the same sentence on this card and at the head of
+  `docs/process/hand-edit-checklist.md`.
+- **Taken**: the checklist's, which whoever fixes by hand reads first. `named_expedite` still sends every change the GM has not named by the
+  usual route, a fix by hand among them, so nothing changes in what is done.
+- **Rejected**: the sentence kept on this card alone: a hand fix is made without opening it.
+- **Reopens**: a fix made by hand pushed to `main` as an expedite.

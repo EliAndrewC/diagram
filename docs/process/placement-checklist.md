@@ -21,5 +21,7 @@ under a process decision, or propose a new ident for one.
      together. The others may point to it.
    - None fits: it gets an ident of its own (`docs/process/CONCERN_NEEDS_OWN_IDENT/`).
    - One fits but has grown too far to take it: `docs/process/IDENT_SPLIT_WHEN_OVERGROWN/`.
+   Then look for a standing rule or text that already says it, or a narrower part of it. The same change takes that one out, or makes it a
+   pointer, or its history entry says why both stay.
 5. **Record it** in the `history.md` of the ident that takes it: each ident weighed (Weighed), the one taken and which question it
    answered yes (Taken), and for each other why both answers were no (Rejected). Then cite the rule where the concern is carried.

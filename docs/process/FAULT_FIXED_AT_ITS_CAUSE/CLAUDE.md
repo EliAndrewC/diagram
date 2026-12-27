@@ -11,7 +11,8 @@ It covers every fix of a fault, planned or made by hand.
   silenced. The fix stops and looks for why the thing is slow or failing. What cannot be answered in its time stops with an error.
 - `load_kept_until_mended`: load that exposes a bug is kept on until the bug is found and mended. No count is lowered, and no work paused, so
   that the bug does not trigger. An exception is rare, such as other urgent work that the trouble would hold up, and is named in the reason
-  given when the load is lowered. The fix is called done on a reading taken under that load, never at rest. Load that only slows the work, with no bug behind it, is outside this rule: it is lowered at once.
+  given when the load is lowered. The fix is called done on a reading taken under that load, never at rest. Load that only slows the work, with no bug behind it, is
+  `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`'s.
 
 **Asked, not refused**, so there is no escape: by question 3 of `docs/process/question-lists/aim.md` of every task filed with a question list, by `docs/instructions/builder/fix.md` of a planned fix, by
 `docs/process/hand-edit-checklist.md` of a hand fix, by question 11 of `docs/process/question-lists/checks.md` of a planned change to a

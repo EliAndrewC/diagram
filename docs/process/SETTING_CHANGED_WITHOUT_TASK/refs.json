@@ -111,6 +111,10 @@
     },
     {
       "file": "scripts/make/switches.mk",
+      "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
+    },
+    {
+      "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
@@ -127,6 +131,7 @@
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/COORDINATOR_ONLY_ORCHESTRATES/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
+    "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
@@ -297,6 +302,10 @@
       "name": "530 T13"
     },
     {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "530 T21"
+    },
+    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs"
     },
@@ -447,12 +456,28 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.unsure_keeps_higher"
     },
     {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/CLAUDE.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
+    },
+    {
+      "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
+    },
+    {
       "file": "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/CLAUDE.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {
       "file": "docs/process/question-lists/measurements.md",
@@ -597,6 +622,10 @@
     {
       "file": "scripts/make/measure.mk",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "scripts/make/switches.mk",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly"
     },
     {
       "file": "scripts/make/switches.mk",

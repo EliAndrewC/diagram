@@ -35,6 +35,7 @@
     "docs/process/LANE_HOLD_RELEASED/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/POOL_TREE_PREWARMED/refs.json",
     "docs/process/PROCESS_CITATION_FORM/history.md",
     "docs/process/PROCESS_CITATION_FORM/refs.json",
@@ -63,6 +64,10 @@
     },
     {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/CLAUDE.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
       "name": "docs/process/placement-checklist.md"
     },
     {
@@ -103,7 +108,19 @@
     },
     {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "528 T92"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
       "name": "528 T93"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "530 T10"
+    },
+    {
+      "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+      "name": "530 T21"
     },
     {
       "file": "docs/process/CONCERN_FITS_EXISTING_IDENT/ident.json",

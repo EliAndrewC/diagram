@@ -11,6 +11,8 @@ session can turn it when asked.
   - Where the code falls short: some counts it covers are still constants, among them the wide build slots, the most jobs of a brief, a
     builder's context cap and the load sampler's thresholds. Moving one of those takes code until it has its row.
 - `limit_raised_quickly`: an idle machine costs finished work as an overloaded one does, and a step too far is taken back by one command.
+  A count that has run before is known to fit, so climbing back to it one at a time only leaves places empty for hours. No tool checks
+  the size of a step or reports a limit never reached.
 - `action_throttled_not_workers`: a worker spends most of its time on other things, so one worker fewer loses all of that to save the one
   action. With compiles alone limited, the builders went from 2 to 8. Where it falls short: `MEASURED_MAX_BUILDERS.stepped_by_sampler` still
   takes builders away over a reading of the whole machine.

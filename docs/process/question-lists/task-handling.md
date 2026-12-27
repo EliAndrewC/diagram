@@ -67,18 +67,16 @@ puts right something that did not do what it was meant to, and changes no rule. 
 Count the minutes and tokens of filing, briefing, reviewing and closing. Every task pays them, however small it is.
 
 - **SETTLED BY**: the minutes the step takes on one ordinary task, beside that whole task's minutes (`make task-time`), and the kinds of
-  task that will pay it. Of each figure, whether the work waits on it, it runs beside the work, or that was not measured; the kinds are
-  never added together. For each kind of task, one sentence on what the step would find there. A new one that reads logs or transcripts
+  task that will pay it. Of each figure, whether the work waits on it, told apart as question 2 of `speed-ups.md` has it. For each kind of task, one sentence on what the step would find there. A new one that reads logs or transcripts
   also says what it should take, worked out from what it must read, keep and print, and how many times above that its first version
   stands (question 11 of `measurements.md`).
 - **DEEPER WHEN**: a kind of task would pay for a step that finds nothing in it, or the step takes more than a tenth of a small task
   (GUESS). Then say what that kind could do in its place, or which step could go. Look at five recent tasks of that kind, no more.
 - **What happened**: writing one process decision took 3.7 of 50.5 minutes. The plan reviews and the hand-in took 6.6, though other
-  checks were the ones that judged it. Elsewhere cleanups of about three minutes cost 80,000 to 120,000 tokens each. And plan reviews were
-  said to cost 10 to 14 hours a day, in one figure that did not say what waited.
-- **It would have caught**: the steps that did nothing for that kind of task, when they were first asked of every kind; and that figure.
+  checks were the ones that judged it. Elsewhere cleanups of about three minutes cost 80,000 to 120,000 tokens each.
+- **It would have caught**: the steps that did nothing for that kind of task, when they were first asked of every kind.
 - **From**: RN-006, RN-007, RN-042, RN-046, RN-093, RN-094, RN-189, RN-212. Answers RN-042. Answers RN-044. Answers RN-137.
-  Answers RN-189. Answers RN-243.
+  Answers RN-189.
 
 ## 4. Must the main session do this, or could a program?
 

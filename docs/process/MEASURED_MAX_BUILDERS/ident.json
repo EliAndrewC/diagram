@@ -32,6 +32,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "F530.T21", "rule": "count_recorded", "figures": {"works": {"by_hand": "the session: commits 'chore: tiers builders=' since the task landed that raise the count by one towards a count it had held before; above 0 is a miss"}, "unbroken": {"by_hand": "the session: lines under 'marks and pointers with one half missing' of make note-marks; 6 before the task, 0 on 2026-12-27 after it, above 0 is a miss"}, "used": {"by_hand": "the session: commits 'chore: tiers builders=' since the task landed that raise the count; below 1 at the third look is a miss"}}},
     {"kind": "looks", "task": "S1378", "rule": "repair_tree_uncounted", "figures": {"works": {"by_hand": "the measurer: mean trees held in the row of the most hours of make pool-count, at most one past its count; 7.99 at 9 after it, 11.97 before"}, "unbroken": {"by_hand": "the measurer: takes of make pool-count less those left out and those of each class, 0; above 0 is a miss"}, "used": {"by_hand": "the measurer: runs of make pool-count in a self-assessment of the decision, one or more"}}},
     {"kind": "looks", "task": "builders 12", "rule": "count_recorded", "landed": "0c12f5ecb9", "figures": {"works": {"by_hand": "the session: tasks landed an hour, by make how-sure over blocks at 8 and at 12"}, "unbroken": {"by_hand": "the session: compile minutes for each change promotion carries, and the wait from staging to develop"}, "used": {"by_hand": "nobody need count it: the pool keeps to the count"}}},
     {

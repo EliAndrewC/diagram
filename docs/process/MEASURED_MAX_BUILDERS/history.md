@@ -134,8 +134,7 @@
   had carried; and a limit never to be reached, against one reached now and then. After a morning short of memory the session held 4
   builders, against 9 the day before, with 4 GB to spare.
 - **Taken**: `raised_quickly`, on the GM's words of that day (`specs/524-lane-builder-followups-15/request.md`, "2026-12-24: limits are
-  raised quickly and backed off, a limit never hit being a fault too (RN-254)"). Answers RN-088 with `raised_quickly`.
-  Answers RN-254 with `raised_quickly`.
+  raised quickly and backed off, a limit never hit being a fault too (RN-254)"). The rule stands since 530 T21 in `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`.
 - **Rejected**: the slow climb: most of a day would pass under a count already known to fit.
 - **Reopens**: a count gone back to in one change lands fewer of the last 50 landed tasks an hour than the lower one did (a GUESS).
 
@@ -222,3 +221,11 @@
   `count_recorded`. The GM's words are in `F499/request.md`, "2026-12-21: re-measure the limits after a change in build efficiency (RN-224)".
 - **Rejected**: a figure that would make it due by itself: none is measured, so an event waits for whoever lands the change.
 - **Reopens**: a count found left as it was after such a landing.
+
+## 2026-12-27: how fast the count is raised is said once, for every limit (530 T21)
+
+- **Weighed**: a further attempt after 530 T10, not enough because a question was missing: it wrote `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly` for
+  every limit on how much runs at once, a day after `raised_quickly` here, and left this one standing. Both hold the GM's words of 2026-12-24, and nothing the first said is missing from the second.
+- **Taken**: the general one. `raised_quickly` is taken out and `count_recorded` points to it, so the count is raised as before.
+- **Rejected**: this one kept beside it: whoever changed one would have to know of the other.
+- **Reopens**: the builder count needing a step that no other limit does.

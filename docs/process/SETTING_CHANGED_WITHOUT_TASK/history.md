@@ -88,7 +88,7 @@
 
 ## Every limit raised quickly, not the builders' count alone (2026-12-25, 530 T10)
 
-- **Weighed**: `MEASURED_MAX_BUILDERS.raised_quickly`, which covers one count, left alone, or the same said of every limit on how much runs at
+- **Weighed**: the rule `raised_quickly` of `MEASURED_MAX_BUILDERS`, which covers one count, left alone, or the same said of every limit on how much runs at
   once.
 - **Rejected**: raising by one at a time, or slowly with a measurement at each step, as the GM had said on 2026-12-16 (RN-197) and 2026-12-23
   (RN-241): his words of 2026-12-24 are later. What is given up is a clear reading of each count on the way.
@@ -126,7 +126,8 @@
   8 tasks or more make it 60.
 - **Rejected**: a trial of the documentation places to learn what limits them: the kept samples show it is the processor.
 - **Taken**: `judged_by_kind`, `make tasks-landed`, and the sheets of `builders`, `compiler-places`, `builders-light` and
-  `research-trees`. A light tree's task is documentation; another's is told by its commit's files.
+  `research-trees`. A light tree's task is documentation; another's is told by its commit's files. Answers RN-241 with `judged_by_kind`.
+  Answers RN-252 with `judged_by_kind`. Answers RN-264 with `judged_by_kind`.
 - **Measurements**: `measurements/2026-12-26/529-t10-first-sheets/results.md`.
 - **Reopens**: a squeeze found by hand that the word passed over, or a trial of the documentation places in which memory stall rises and
   processor stall does not.
@@ -157,7 +158,8 @@
 - **Rejected**: a series of two values by turns judged by the tool. It judges one set; a series is given to `make how-sure` by its periods.
 - **Rejected**: `make measure-compare` run at the set: it reads both sides at once, so it runs once, at the look.
 - **Taken**: `trial_looked_at`, and `judged_by_kind` applied by the look where it was kept by hand. The 4 hours of a look are a GUESS that
-  a day of moves leaves room for: most looks will say CANNOT TELL.
+  a day of moves leaves room for: most looks will say CANNOT TELL. Answers RN-197 with `trial_looked_at`. Answers RN-205 with
+  `trial_looked_at`.
 - **Reopens**: looks that go untaken because the runner stood still for a day; a series by turns reckoned by hand a second time; or, on
   2027-01-26, fewer than 9 in 10 trials with both sets of figures.
 
@@ -188,3 +190,11 @@
   variable can move nothing.
 - **Rejected**: the refusal kept: it would send its reader to `make tiers SET=hand-in-base=`, which takes one value alone.
 - **Reopens**: a session that sets a variable for a setting and takes it for done.
+
+## The builders' own rule on raising a count is folded in (2026-12-27, 530 T21)
+
+- **Weighed**: a further attempt after 530 T10, not enough because a question was missing: it wrote the rule for every limit and left the builders' copy,
+  `raised_quickly` of `MEASURED_MAX_BUILDERS`, standing beside it.
+- **Taken**: `limit_raised_quickly` alone. Its words stand as they were, and `why.md` takes in the copy's reason.
+- **Rejected**: the copy kept as the general rule's example: two texts of one rule drift apart.
+- **Reopens**: a builder count raised one at a time by someone who read the builders' card alone.

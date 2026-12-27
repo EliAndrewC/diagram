@@ -80,6 +80,7 @@ of about 30 (GUESS). A builder marks its notes with D1's command as it hands in.
 **Reference change**, answered when T10 and T11 are done:
 
 3. *His yes?* T10's page, `example.md`. His words and their date are written here.
+   He said yes on 2026-12-25, 4:01 PM ET: `request.md`, "yes to the ten examples".
 4. *The tools over every piece?* T11 runs them in a throwaway copy before the first trial: each file in `touches` exists, and
    `check process-idents` passes with a pointer written in each `history.md` that will get one.
    T11, observed 2026-12-25, method: T11's own check: every file named exists, and the check finds nothing new with 538 pointers written in 98 files. One fault: `BUILDER_SCHEDULING_POLICY/history.md`
@@ -98,6 +99,10 @@ of about 30 (GUESS). A builder marks its notes with D1's command as it hands in.
 9. *What stops it?* A fault that counts stops every batch not yet begun. At most the batches then running are redone.
 10. *Is the old form gone?* `make note-marks`: no note without a mark, none that can be done now without a task, no mismatch. No tool reads a
     `status` in `coverage.jsonl`.
+    T21, observed 2026-12-27, method: `make note-marks`, and `git grep` of the tools that open `coverage.jsonl`: yes. Of 264 notes none is without a
+    mark and none is `not-begun`, and no half is missing (6 were). No row of `coverage.jsonl` holds a `status`, and no tool reads one. 13 of the
+    53 `waits` stood on finished work and are `partly` now. Of the 63 marked addressed, 53 have a `CAPTURED` ruling on their mark as it
+    stands. The other 10 were mended or marked again after the wave: T26 has the agent judge them, and SC-004 stays open until it does.
 
 ## The sort's batches
 

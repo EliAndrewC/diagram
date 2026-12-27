@@ -13,10 +13,6 @@ measured and recorded, and the figure itself is a setting.
   place. The one ground for lowering the count then is other urgent work the kills would hold up, named in the change's `REASON`.
   The sampler's steps are no such judgment: they lower the count kept filled for a while and leave the recorded one alone.
   The GM is not asked for a count the measurements support, since he approved those beforehand.
-- **`raised_quickly`: an idle machine costs finished work as an overloaded one does.** A count that has run before is known to fit, so
-  climbing back to it a builder at a time only leaves places empty for hours, and a count set too high is quickly set back. So a
-  limit reached now and then is a sign that it is set right. It binds whoever sets the count: no tool checks the size of a change or
-  reports a count never reached. A count the machine has not carried is a trial, which `count_recorded` judges.
 - **`filled_to_count`: the count is a target and a limit in one.** Below it a free tree is a builder's place lost, so
   `POOL_TREES_KEPT_BUSY` offers a task for it; at it, nothing more is offered, since the count is what the machine was judged to
   carry. A stepped count only ever lowers it: the recorded count is the ceiling someone chose. It is read only while the sampler that

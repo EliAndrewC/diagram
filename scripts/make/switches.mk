@@ -41,7 +41,7 @@ tiers:          ## [project] the knobs of the three branches (feature 461 T130, 
 	  MSG="chore: tiers $$SET - $$REASON" "$$gate" lane setting-filed || exit 1; \
 	  exit $$rc
 # PROCESS: MEASURED_MAX_BUILDERS.count_recorded
-# PROCESS: MEASURED_MAX_BUILDERS.raised_quickly
+# PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly
 builders-set:   ## [project] THE BUILDER COUNT, one recorded setting (feature 461 T161): the builders at once - the count make builder-next and the pool-idle Stop guard keep filled and, plus the tiers' knob tree-spare (default 3, 499 T89), the pool's cap and the trees the cache sweep keeps warm - set as the tiers' knob builders (default 4) in the coordinator's tree's docs/settings/switches.json and committed there, as make tiers SET= sets any knob; every tree of the repository and every hook read it at once, no restart; no environment variable is over it (511 T23); the repository's sampler steps the count kept filled below it while another container is busy (461 T231, make sampler shows it)   N=<count> REASON="<why>" [FIRST=, as make tiers takes it]
 ##  N=<count>      the builders at once, a whole number, at least 1
 ##  REASON=<text>  why - recorded with who and when

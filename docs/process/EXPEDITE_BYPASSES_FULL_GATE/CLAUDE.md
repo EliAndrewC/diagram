@@ -1,8 +1,7 @@
 An urgent fix goes ahead of the queue on its own tests, onto `main` or, where promotion is red by chance, `develop`
 
 - `named_expedite`: only a change the GM has called an expedite goes this way; a session never calls one itself. An urgent change he has
-  not named goes to `main` by the usual route, through `staging` and its promotion. A small fix made by hand takes that usual route too and
-  is no expedite: `HAND_EDIT_CHECKLIST_ANSWERED.small_or_not_by_hand`.
+  not named goes to `main` by the usual route, through `staging` and its promotion.
 - `broken_gate_gone_round`: the one exception for `main`. A fix that could reach `main` only through the gate or the promotion it mends goes round it as
   soon as the cause is known. File it `[blocking]` (`make task-add BLOCKING=1`): its hand-in is run first in its
   snapshot, and once green `main` takes it at once. Where the fault stops that run too, ask the GM at once, naming the gate and the

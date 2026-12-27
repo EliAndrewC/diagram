@@ -48,3 +48,14 @@
 - **Rejected**: one ident: `CONCERN_NEEDS_OWN_IDENT.changed_rule_same_ident` is no answer of that search, and the count of idents made
   measures that decision and not this one.
 - **Reopens**: a change to one of the two that had to be made in the other as well, once.
+
+## The writer of a wider rule deals with the narrower one (2026-12-27, 530 T21)
+
+- **Weighed**: a further attempt after 528 T92 and 528 T93, not enough because a question was missing: each settled the pairs of rules said
+  twice that a survey had found, and nothing asked the next writer. The day the second was done, 530 T10 weighed
+  `MEASURED_MAX_BUILDERS`'s rule on raising a count, wrote the wider one and left both standing.
+- **Taken**: a step in `docs/process/placement-checklist.md`, which `placed_by_checklist` has every writer of a rule work: the text already standing
+  goes, or points, or the entry says why both stay.
+- **Rejected**: the same words in question 3 of the list for a rule's text: it sends its reader to this checklist.
+- **Rejected**: another look by hand from time to time: two such looks, two days apart, each found pairs.
+- **Reopens**: two rules that say one thing, the later one written after this date.

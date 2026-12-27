@@ -33,6 +33,7 @@
 - **Taken**: `slow_hook_said`, the cause named by its event and slowest step, once its slow runs took 30 s together: 33 causes in the same
   27 hours, 25 of them in the first 6, as every standing cause was new then, and 8 in the 21 after.
   One prompt of 10 s is said at its first run (`PROMPT_S`), the wait the GM reported; it added no cause to the 33.
+  Answers RN-196 with `slow_hook_said`.
 - **Reopens**: the GM saying himself that a hook is slow where no wake had said it.
 
 ## The tool events' slow guards asked why (2026-12-25, S1476)

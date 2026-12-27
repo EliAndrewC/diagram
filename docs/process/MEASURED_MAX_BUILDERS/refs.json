@@ -132,10 +132,6 @@
     {
       "file": "scripts/make/switches.mk",
       "citation": "# PROCESS: MEASURED_MAX_BUILDERS.count_recorded"
-    },
-    {
-      "file": "scripts/make/switches.mk",
-      "citation": "# PROCESS: MEASURED_MAX_BUILDERS.raised_quickly"
     }
   ],
   "named_by": [
@@ -164,6 +160,8 @@
     "docs/process/COMPILER_PLACES_SHARED/measurements/2026-11-30/build-slots/results.md",
     "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/494-t12-critical-jobs-after/results.md",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/history.md",
+    "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/why.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
@@ -403,7 +401,15 @@
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "530 T10"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "530 T13"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "530 T21"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
@@ -1260,10 +1266,6 @@
       "rule": "MEASURED_MAX_BUILDERS.light_counted_apart"
     },
     {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
-      "rule": "MEASURED_MAX_BUILDERS.raised_quickly"
-    },
-    {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
       "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
@@ -1494,10 +1496,6 @@
     {
       "file": "scripts/make/switches.mk",
       "rule": "MEASURED_MAX_BUILDERS.count_recorded"
-    },
-    {
-      "file": "scripts/make/switches.mk",
-      "rule": "MEASURED_MAX_BUILDERS.raised_quickly"
     }
   ]
 }

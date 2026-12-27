@@ -4,9 +4,7 @@ The number of builders at once is a recorded setting, moved on what the machine 
   record; no environment variable stands over it. To change it: `make builders-set N=<count> REASON="<why>"`.
   A count the measurements support is set without asking the GM. A new count is judged on the tasks landed an hour, read by kind of task
   (`SETTING_CHANGED_WITHOUT_TASK.judged_by_kind`; its sheet, `docs/settings/sheets/builders.md`): a total that holds while compiled tasks
-  fall is told as a squeeze. No wait sends a count back, nor a kill by the memory guard: what grew is found and mended, the count kept up.
-- `raised_quickly`: a count the machine has carried before is gone back to in one change, then watched. A count never reached while
-  tasks wait is a fault.
+  fall is told as a squeeze. How fast it is raised: `SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`. No wait sends a count back, nor a kill by the memory guard: what grew is found and mended, the count kept up.
 - `filled_to_count`: free builder trees are filled up to the count kept filled, the recorded one less the sampler's steps, and none
   past it.
 - `stepped_by_sampler`: the sampler steps the count kept filled down by one, at most every five minutes (the

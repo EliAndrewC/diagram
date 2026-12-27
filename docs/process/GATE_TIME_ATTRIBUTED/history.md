@@ -190,3 +190,12 @@
 - **Taken**: the words in that question; `blocking_told_apart` stands as it was.
 - **Rejected**: a question of its own: it is the same look at the same figure.
 - **Reopens**: a step of task handling cut or kept on minutes that nobody had said the work waits on.
+
+## The list for task handling points to the question for a speed-up (2026-12-27, 530 T21)
+
+- **Weighed**: a further attempt after 530 T16, not enough because a question was missing: it wrote out in question 3 of the list for task handling the words
+  and the case that question 2 of the list for a speed-up already held.
+- **Taken**: question 3 still asks whether the work waits, and points to the other for how the kinds are told apart. `blocking_told_apart`
+  stands as it was. The pointer to RN-243 stands at the speed-up list alone.
+- **Rejected**: the words taken out whole: a task on task handling alone is never asked the other list.
+- **Reopens**: an answer to question 3 that gives minutes and does not say whether the work waits on them.

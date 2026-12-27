@@ -271,6 +271,10 @@
       "name": "530 T16"
     },
     {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "530 T21"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
       "name": ".claude/workflows/close-out.js"
     },

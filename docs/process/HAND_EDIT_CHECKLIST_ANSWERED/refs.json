@@ -46,7 +46,6 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
-    "docs/process/EXPEDITE_BYPASSES_FULL_GATE/CLAUDE.md",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/history.md",
     "docs/process/FAULT_FIXED_AT_ITS_CAUSE/refs.json",
@@ -127,10 +126,6 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.kept_exception_told_to_gm"
-    },
-    {
-      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/CLAUDE.md",
-      "rule": "HAND_EDIT_CHECKLIST_ANSWERED.small_or_not_by_hand"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",

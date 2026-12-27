@@ -169,3 +169,12 @@
   Five new pointers serve `pointer_names_the_note`.
 - **Rejected**: a task for each note left: what is real work is proposed by subject, and what is small or overtaken stays in its mark.
 - **Reopens**: a note mended here that a later wave rules `PARTIAL` on the words this one took as mended.
+
+## The last look: marks that waited on finished work (2026-12-27, 530 T21)
+
+- **Weighed**: a further attempt after 530 T14, 530 T16, 530 T17, 530 T20, not enough because other: they worked the notes of their own batches
+  and those marked as addressed, and nobody went back to the notes marked `waits` once what they waited on had landed. Thirteen did.
+- **Taken**: those thirteen marked `partly` with what is left, and pointers written by `pointer_names_the_note` where they had none. Where
+  two of the changes of 530 said the same thing, one is taken out and its pointer moved.
+- **Rejected**: a check that names a `waits` whose task is closed, built here: this work holds no code. It is S2171.
+- **Reopens**: a note marked as waiting on work that has landed.
