@@ -44,7 +44,8 @@
           "by_hand": "the session: libraries on develop missed in a day of builders' test builds, by e.py of measurements/2026-12-26/standalone-s2033-cache-misses, none of 161 on 2026-12-26"
         },
         "unbroken": {
-          "by_hand": "the session: the free space of the disk that holds ~/.cache/l7r-sccache, 20 GB or more"
+          "by_hand": "the session: the free space of the disk that holds ~/.cache/l7r-sccache, 20 GB or more",
+          "ongoing": true
         },
         "used": {
           "by_hand": "the session: entries of the cache older by their making than by their file's time, above none"

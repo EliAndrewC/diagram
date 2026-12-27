@@ -16,7 +16,9 @@ use super::super::super::rule::{self, Said, FIELD, FORM};
 use super::super::{noted_wanted, ANSWER, CHANGE, CHANGED, CHANGED_PROMPT};
 use super::{fault, read, said_in, Asked, Block};
 
+mod damage;
 mod left_out;
+pub use damage::damage_named;
 
 // The six, and those of them whose answer names something that can be looked up: the rest are answered in words (`a minor miss`).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked

@@ -182,3 +182,18 @@
 - **Weighed**: 489 T90, which rejected clearing more by tool since most edits after a CLEAR changed what a section says. Here such an edit is
   still judged: the reviewer has said beforehand what is to be added, and the tool passes that alone.
 - **Reopens**: an attempt marked as asking nothing more that a later task or look shows should have changed the work.
+
+## A figure called ongoing damage is marked in its trigger (2026-12-27, 529 T18)
+
+- **Weighed**: a further attempt after 529 T05, not enough because nothing enforced the rule: the sixth question's page said that the mark settles how
+  soon a miss is worked on, and the hand-in asked for a trigger alone. 529 T08 marked five by hand and left the hand-in as it was. **The cause**: the
+  answer and the trigger are written apart, and nothing compared them.
+- **Taken**: `finished_change_recorded` asks for the mark where the answer names a figure. The answer is read as builders write it: one that opens
+  with `None`, or whose first figure is a minor miss, names none unless another is called ongoing damage; any other names one.
+- **Rejected**: a fixed form for the answer, asked at `make decide`: the answers written so far would all fail it, and a changed answer voids its
+  review.
+- **Rejected**: the mark asked of the very figure named: "the third" is the third as the fourth answer lists them, and S1218 lists them in another
+  order than its trigger. The refusal quotes the sentence, and its writer finds the figure.
+- **Taken**: the 33 older triggers whose task named such a figure and that had no mark are marked here, 34 figures (observed 2026-12-27, method: a
+  script over every task file that holds the six, each answer read beside its trigger). So are 10 figures of the 8 more that had landed by the hand-in.
+- **Reopens**: a mark on another figure than the answer names, or an answer reworded to `None` only to pass.

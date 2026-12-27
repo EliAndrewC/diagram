@@ -18,7 +18,7 @@
     }
   ],
   "triggers": [
-    {"kind": "looks", "task": "S1220", "rule": "builders_only", "figures": {"works": {"by_hand": "the session: refusals in make guard-log GUARD=builder-brief EVENT=blocked FULL=1 whose prompt opens 'Run the claims round'; 0 of 44 from 2026-12-01 to 12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: builders whose own brief, by the first row of their transcript, opens 'Run the claims round', so that no guard knows them; 0 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: agent transcripts whose first row opens 'Run the claims round'; 0 of 23,308 on 2026-12-26, below 1 at the third look is a miss: the exception serves no dispatch"}}},
+    {"kind": "looks", "task": "S1220", "rule": "builders_only", "figures": {"works": {"by_hand": "the session: refusals in make guard-log GUARD=builder-brief EVENT=blocked FULL=1 whose prompt opens 'Run the claims round'; 0 of 44 from 2026-12-01 to 12-26, above 0 is a miss"}, "unbroken": {"by_hand": "the session: builders whose own brief, by the first row of their transcript, opens 'Run the claims round', so that no guard knows them; 0 on 2026-12-26, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: agent transcripts whose first row opens 'Run the claims round'; 0 of 23,308 on 2026-12-26, below 1 at the third look is a miss: the exception serves no dispatch"}}},
     {
       "kind": "event",
       "case": "its escapes and its refusals of a right brief, by make guard-log, above 10 of the last 500 landed tasks (2%, a GUESS; each taken as a task of its own, so a bound from above; 26 escapes measured 2026-12-25)"

@@ -1,6 +1,6 @@
 use std::path::Path;
 
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{plan_files, task_files};
 use l7r_os::tempdir::TempDir;
 
 use super::super::finished::{owed, said};
@@ -145,4 +145,40 @@ fn a_rule_changed_on_its_card_alone_or_taken_away_owes_less() {
     assert_eq!(asked(&none, "fix"), "");
     assert!(owed(&none, "901", &["S9".to_owned()], "fix").is_empty());
     assert_eq!(said("standalone", "S9"), "S9");
+}
+
+// The six questions as T01's section holds them, all but the sixth left out, its answer `said`; `whose` ends the heading.
+fn sixth(task: &str, whose: &str, said: &str) -> String {
+    format!("### {task} Questions: Process change, any work (docs/process/tooling-checklist.md){whose}\n\n6. **Which of the figures, if missed, would mean damage that goes on?**\n   - **Answer**: {said}\n\n")
+}
+
+// Would catch a figure whose miss its own task calls ongoing damage left unmarked in its trigger, so that the miss waits its turn (8 of the
+// first twenty changes named one and 5 had no mark, 529 T08), or a change with no such figure held for a mark.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded.
+#[test]
+fn a_figure_called_ongoing_damage_is_marked_in_its_trigger() {
+    let root = world("finished-ongoing", "changes NEW_RULE.bites");
+    entry(&root);
+    trigger(&root);
+    let ask = |plan: &str| {
+        plan_files(&root.join(HOME), format!("# Plan\n\n{plan}"));
+        asked(&root, "fix")
+    };
+    let named = "The second: a refused hand-in stops work.";
+    let why = ask(&sixth("T01", "", named));
+    let wants = "lacks: `\"ongoing\": true` in its trigger in docs/process/NEW_RULE/ident.json, on the figure whose miss question 6 answers is damage that goes on (\"The second: a refused hand-in stops work.\"); if none is, open that answer with `None`";
+    assert!(why.contains(wants), "{why}");
+    assert_eq!(ask(&sixth("T01", "", "None: each is a minor miss.")), "");
+    // built inside T02's section, whose own answers are not T01's
+    let own = sixth("T02", "", named);
+    assert_eq!(ask(&own), "");
+    let within = ask(&format!("{own}{}", sixth("T02", ", for T01", named)));
+    assert!(within.contains(wants), "{within}");
+    let marks = |mark: &str| {
+        let text = format!("{{\"triggers\": [{{\"kind\": \"looks\", \"task\": \"F901.T01\", \"figures\": {{\"works\": {{}}, \"unbroken\": {{\"ongoing\": {mark}}}}}}}]}}");
+        put(&root, &format!("{DIR}/NEW_RULE/ident.json"), &text);
+        ask(&sixth("T01", "", named))
+    };
+    assert!(marks("false").contains(wants));
+    assert_eq!(marks("true"), "");
 }

@@ -124,7 +124,8 @@
           "by_hand": "the session: share of a day's runs of the shared wakeup-guard.py stop at or past one second, by durationMs in the hookInfos of the diagram sessions' transcripts; 10 of 962 on 2026-12-26, 562 of 1,547 on 2026-12-25, above 5% is a miss (a GUESS)"
         },
         "unbroken": {
-          "by_hand": "the session: turns ended here with a wakeup pending that a ScheduleWakeup call outside a loop had set, by the session's transcript; none known on 2026-12-26, above 0 is a miss"
+          "by_hand": "the session: turns ended here with a wakeup pending that a ScheduleWakeup call outside a loop had set, by the session's transcript; none known on 2026-12-26, above 0 is a miss",
+          "ongoing": true
         },
         "used": {
           "by_hand": "the session: runs of the shared wakeup-guard.py stop in the same hookInfos, each of which looks for the marker first; 962 on 2026-12-26, below 1 a day is a miss: the hook is gone and the marker with it"

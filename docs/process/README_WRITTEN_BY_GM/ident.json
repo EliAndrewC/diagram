@@ -11,7 +11,8 @@
       "rule": "readme_refused",
       "figures": {
         "works": {
-          "by_hand": "the session: READMEs of the tree that a commit since the last look removed, moved or added with no README_OK row in the guard log (git log --diff-filter=ADR over README names, beside make guard-log GUARD=readme); 0 on 2026-12-26, when no README is tracked, above 0 is a miss"
+          "by_hand": "the session: READMEs of the tree that a commit since the last look removed, moved or added with no README_OK row in the guard log (git log --diff-filter=ADR over README names, beside make guard-log GUARD=readme); 0 on 2026-12-26, when no README is tracked, above 0 is a miss",
+          "ongoing": true
         },
         "unbroken": {
           "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked of a command that takes or puts no README of the tree; above 0 since S1466 landed is a miss"
