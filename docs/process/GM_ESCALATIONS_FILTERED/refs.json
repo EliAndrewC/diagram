@@ -750,6 +750,10 @@
       "name": "scripts/land-tooling.sh"
     },
     {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/looks.jsonl",
+      "name": "S2057"
+    },
+    {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements/results/2026-12-24T10-09-00Z/commands.txt",
       "name": "522 T98"
     },

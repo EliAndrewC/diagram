@@ -1218,6 +1218,10 @@
       "name": "501 T10"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/looks.jsonl",
+      "name": "S1378"
+    },
+    {
       "file": "docs/process/MEASURED_MAX_BUILDERS/measurements/results/2026-12-24T12-41-55Z/sampler-report.txt",
       "name": "461 T163"
     },

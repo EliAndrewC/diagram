@@ -1771,7 +1771,19 @@
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
+      "name": "tests/hooks/test-l7r-gate.21.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
       "name": "S1203"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
+      "name": "S1749"
+    },
+    {
+      "file": "docs/process/BUILDER_TREES_FROM_POOL/measurements/looks.jsonl",
+      "name": "S2068"
     },
     {
       "file": "docs/process/BUILDER_TREES_FROM_POOL/why.md",

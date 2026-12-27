@@ -125,6 +125,10 @@
     {
       "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/ident.json",
       "name": "S1438"
+    },
+    {
+      "file": "docs/process/WAKEUP_ONLY_FOR_LIVE_LOOP/measurements/looks.jsonl",
+      "name": "S1438"
     }
   ],
   "rules": [

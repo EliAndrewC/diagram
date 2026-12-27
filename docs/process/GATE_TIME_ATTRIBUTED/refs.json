@@ -339,7 +339,19 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": ".claude/workflows/close-out.js"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "docs/process/audits/citation-trials"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
       "name": "S1259"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/measurements/looks.jsonl",
+      "name": "S1452"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/why.md",

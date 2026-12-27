@@ -292,6 +292,10 @@
       "name": "rust/gate/crates/pages/src/runner/retry.rs"
     },
     {
+      "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/measurements/looks.jsonl",
+      "name": "S1414"
+    },
+    {
       "file": "docs/process/SHELL_COMMAND_CHECKED_FIRST/why.md",
       "name": "docs/process/GUARD_ESCAPE_STATES_REASON"
     }

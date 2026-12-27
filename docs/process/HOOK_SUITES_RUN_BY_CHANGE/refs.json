@@ -275,7 +275,15 @@
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "rust/guard/src/suite_tools/deps/tests.rs"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
       "name": "S1269"
+    },
+    {
+      "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/measurements/looks.jsonl",
+      "name": "S1368"
     },
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",

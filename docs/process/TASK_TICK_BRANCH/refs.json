@@ -964,6 +964,34 @@
       "name": "527 T09"
     },
     {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "S1053"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "S1284"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "S1285"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "S1502"
+    },
+    {
+      "file": "docs/process/TASK_TICK_BRANCH/measurements/looks.jsonl",
+      "name": "S1626"
+    },
+    {
       "file": "docs/process/TASK_TICK_BRANCH/measurements/quiz/2026-12-15T22-34-43Z/answers-no-history.md",
       "name": "477 T198"
     },

@@ -222,6 +222,10 @@
     },
     {
       "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/looks.jsonl",
+      "name": "S1333"
+    },
+    {
+      "file": "docs/process/GATE_RUNS_WHOLE_SUITE/measurements/looks.jsonl",
       "name": "S1334"
     },
     {

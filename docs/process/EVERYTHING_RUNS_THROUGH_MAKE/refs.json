@@ -289,6 +289,22 @@
       "name": "S1341"
     },
     {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
+      "name": "rust/gate/crates/core/src/via_make.rs"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
+      "name": "S1324"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
+      "name": "S1341"
+    },
+    {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
       "name": "docs/process/GUARD_EDIT_STATES_REASON"
     },

@@ -277,6 +277,10 @@
       "name": "S1401"
     },
     {
+      "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/measurements/looks.jsonl",
+      "name": "S1401"
+    },
+    {
       "file": "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/measurements/results/2026-12-24T16-28-38Z/commands.txt",
       "name": "research/questions"
     },
