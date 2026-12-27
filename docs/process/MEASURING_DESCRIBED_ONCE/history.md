@@ -9,7 +9,7 @@
 - **Rejected**: the ruled-out targets marked in the Makefile, or listed in a section of the document (479 D29): the Makefile is a guarded file,
   and the check would have to tell that section's `make <target>` from the rest of the document's.
 - **Taken**: `one_document`, `report_named`, `module_named`, `others_ruled_out`, `lists_kept_true` and `asked_late`; 47 targets and 38 modules
-  were named and 241 targets ruled out when it landed (724468ebce; 479 D29 had counted 240 before).
+  were named and 241 targets ruled out when it landed (724468ebce; 479 D29 had counted 240 before). Answers RN-185 with `one_document`.
 - **Reopens**: a run past 2 s on the real tree, or one wrong refusal, both GUESSES of `docs/process/audits/measurement-doc.md`.
 
 ## Which trees the check judges (2026-12-07, 479 T33)
@@ -28,7 +28,7 @@
 - **Weighed**: how the process reviewer, not yet built, is to know how a figure was measured (479 D30); and which side is mended where a
   reading finds the document and the code apart (479 D31).
 - **Rejected**: the document's text put into each bundle: it would enlarge each with parts the agent does not need.
-- **Taken**: `bundles_name_it` and `code_is_right`.
+- **Taken**: `bundles_name_it` and `code_is_right`. Answers RN-185 with `bundles_name_it`.
 - **Reopens**: the process reviewer built, which is to be told of the document as those agents are.
 
 ## The crates split off the measure crate (2026-12-17, 477 T703; 494 T35, 501 T56)

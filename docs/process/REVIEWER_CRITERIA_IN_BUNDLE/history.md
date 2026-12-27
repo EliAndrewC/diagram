@@ -5,7 +5,8 @@
 - **Rejected**: a reviewer for each decision: a criterion alone does not meet the condition `no_agent_for_one_criterion` sets for a new
   agent.
 - **Taken**: `criterion_kept_with_decision`, `no_agent_for_one_criterion` and `shared_agent_fed_criteria`. The session's answer, which the
-  GM approved with the rest of amendments 1 and 2.
+  GM approved with the rest of amendments 1 and 2. Answers RN-098 with `criterion_kept_with_decision`.
+  Answers RN-098 with `no_agent_for_one_criterion`.
 - **Reopens**: a criterion that no existing agent can judge with its own verdicts, reading and tools.
 
 ## The tier review carries them first (2026-12-07, 479 T11)

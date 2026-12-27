@@ -14,6 +14,7 @@
   no caption moves and no finding is contradicted.
 - **Taken**: `wrong_outcome`, `claim_restated` and `effect_named`. The GM approved it and asked for guidance that makes the point
   before he has to; his words are in the same request, "2026-11-19, the tolerance rule, and not fixing what is not wrong".
+  Answers RN-141 with `wrong_outcome`.
 - **Reopens**: the GM pointing out again that things not actually wrong are being fixed.
 
 ## A passage of the workflow document, or a decision (2026-12-22, 503 T42)

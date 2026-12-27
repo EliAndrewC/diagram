@@ -7,7 +7,8 @@
   2026-12-09), asked for it as a setting measured before, after a couple of days or some tasks and much later.
 - **Taken**: `set_to_builder`, `five_figures` and `check_ins`, for the reasons why.md gives: the knob set to `builder` in
   `docs/settings/switches.json` (commit e127ed3747), its baseline 477 T289's five figures before the switch, its check-ins 477
-  T304 (part 3) and T305 (part 4), each queued waiting on the session.
+  T304 (part 3) and T305 (part 4), each queued waiting on the session. Answers RN-047 with `five_figures`.
+  Answers RN-106 with `five_figures`. Answers RN-160 with `set_to_builder`. Answers RN-160 with `five_figures`.
 - **Rejected**: `develop-to-main` kept: few defects reached develop and preventing them earlier would cost far more (the GM,
   `specs/461-landing-lane/request.md`, 2026-11-28 late evening, the ruling 461 T171 records), a builder's review a plan-review
   round every task, 123 s a pass's median over 2,017 plan-review rows read 2026-11-27 (`docs/process/audits/review-tier.md`).

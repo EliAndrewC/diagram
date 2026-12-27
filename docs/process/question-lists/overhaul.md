@@ -48,7 +48,7 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 - **What happened**: the session counted faults in the decision itself as failures of the trial. The GM corrected it after trial
   12, and trials 8 to 12 had to be judged again. The stopping point moved from five trials to ten, fifteen, twenty and then no
   limit at all.
-- **From**: RN-227; the GM's "what counts as a procedure fix".
+- **From**: RN-227; the GM's "what counts as a procedure fix". Answers RN-227.
 
 # Reference change: one, done and checked
 
@@ -69,7 +69,7 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
 - **What happened**: this was done only after trial 11. In about 35 minutes it found three new faults that would have stopped 13
   decisions, and showed that two already known would reach up to 69 and 9. It did not run the closing steps, and faults in those
   went on being found one trial at a time.
-- **From**: 495 T87.
+- **From**: 495 T87. Answers RN-227.
 
 # Trials: one at a time, each one improving the procedure
 
@@ -90,7 +90,7 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
   with every earlier case of it side by side.
 - **What happened**: one check refused correct work and was fixed eight times, for one case each time. Trial 14 stopped where
   trial 13 had, because the fix had not reached the tool the trial ran.
-- **From**: RN-229; 500 T31, T35.
+- **From**: RN-229; 500 T31, T35. Answers RN-229.
 
 ## 7. Are the trials getting cheaper and their faults milder?
 
@@ -101,7 +101,7 @@ round of ten conversions, it has had 14 more trials, and each of the 14 needed a
   is one reading of the table and the faults' causes, not a new review of each trial.
 - **What happened**: after 14 trials the GM asked whether that many was normal, and there was no such table to answer him with. It
   had to be made that day. It showed 52 fixes, most of them to tools that all our work uses.
-- **From**: RN-227, RN-230.
+- **From**: RN-227, RN-230. Answers RN-227.
 
 ## 8. Has the stopping rule been met, and has the GM said go?
 
@@ -123,7 +123,7 @@ No rollout has been run under these questions yet, so these two are mostly judgm
 - **DEEPER WHEN**: a batch meets a fault the trials did not. Then stop, fix it as in question 6, and check the pieces already done
   for that one fault.
 - **What happened**: nothing yet.
-- **From**: RN-227, RN-228: measure twice where a wrong guess is repeated a hundred times.
+- **From**: RN-227, RN-228: measure twice where a wrong guess is repeated a hundred times. Answers RN-228.
 
 ## 10. Is the old form gone everywhere?
 
@@ -132,7 +132,7 @@ No rollout has been run under these questions yet, so these two are mostly judgm
   tools that served the old form are deleted.
 - **What happened**: the port to Rust set out to list the Python files left at the end of each of its phases, and again at the
   close.
-- **From**: 449's specification.
+- **From**: 449's specification. Answers RN-259.
 
 # What a phase adds to each of its tasks
 

@@ -87,6 +87,7 @@
 - **Taken**: `NOTE:` items, a priority's wait on an open task and a quiet job's good end kept for the next wake (`woken_only_to_act`,
   `quiet_job`); `make owe` returns at once; the idle clock starts again where a hold or a repair ends. On 2026-12-25 the line said 14 idle
   minutes at 12:39Z, just after r715 closed, and a batch began 35 seconds later; 498 T36 was said at 12:44Z while 498 T13 stood open.
+  Answers RN-191 with `quiet_job`. Answers RN-253 with `woken_only_to_act`. Answers RN-253 with `quiet_job`.
 - **Rejected**: saying a finding only after a second look a minute on: an alarm that is right would come later too.
 - **Reopens**: an ask lost under `NOTE:`, or a priority behind an open task that itself waited on the session unsaid.
 

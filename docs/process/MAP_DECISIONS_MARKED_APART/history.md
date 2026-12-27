@@ -5,7 +5,7 @@
 - **Rejected**: a third kind, the session's proposal: the GM ruled that process decisions cover both sorts.
 - **Rejected**: a prefix on the name: it would have to be put on decisions already cited everywhere (503's plan).
 - **Taken**: `about_maps_marked`, `unmarked_is_tooling` and `marked_stay_behind`. The category and its purpose are the GM's; the field is
-  the plan's choice.
+  the plan's choice. Answers RN-221 with `about_maps_marked`. Answers RN-221 with `marked_stay_behind`.
 - **Reopens**: the move of the tooling begun, when the mark is first used. Set here, no source giving a trigger.
 
 ## An ident of its own (2026-12-25, 528 T86)

@@ -2,7 +2,7 @@
 
 - **Weighed**: a rule that reads the titles, a tag set at filing, or the tag with a cross-check.
 - **Taken**: `regression_tagged`, `undertagging_shown` and `nothing_dropped`. The GM had asked for the ratio and warned that a metric
-  can mislead and be gamed: `specs/503-top-level-tidy/rulings-2026-12-02.md`, RN-067.
+  can mislead and be gamed: `specs/503-top-level-tidy/rulings-2026-12-02.md`, RN-067. Answers RN-067 with `regression_tagged`.
 - **Rejected**: the titles alone: 471 T15 found no rule that separates a regression from an old defect.
 - **Rejected**: the tag alone: leaving it off lowers the rate.
 - **Reopens**: the untagged tasks naming a commit running above the tagged ones for a week, or the unclassified past a fifth of those
@@ -12,7 +12,7 @@
 
 - **Weighed**: tasks opened against tasks closed as one ratio, against the kinds counted apart.
 - **Taken**: `kinds_apart`, the kinds left for the process review to set. The GM's words are in
-  `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, RN-075.
+  `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`, RN-075. Answers RN-067 with `kinds_apart`. Answers RN-075 with `kinds_apart`.
 - **Reopens**: a mark at filing for an old defect found nearby or a planned task.
 
 ## Three entries of a log, or a decision (2026-12-22, 503 T42)

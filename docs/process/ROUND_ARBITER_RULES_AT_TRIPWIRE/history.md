@@ -199,6 +199,7 @@
 - **Weighed**: author and assessor answering until they agree, against an arbiter between them, which the GM proposed (479's
   `request.md`, Amendment 2).
 - **Taken**: `assessment_dispute_capped`, the round arbiter already there and not a new agent, after two rounds, a guess (479 D21).
+  Answers RN-100 with `assessment_dispute_capped`.
 - **Reopens**: disputes reaching the arbiter in more than 5 of the last 50 landed tasks (a GUESS set here), each dispute taken as a
   task, an upper bound.
 

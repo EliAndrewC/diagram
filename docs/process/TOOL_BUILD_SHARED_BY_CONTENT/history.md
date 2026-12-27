@@ -3,7 +3,7 @@
 - **Weighed**: a hook's gate query compiling a missing tool in its call, as it had, against skipping its check. In a fresh container one such
   hook compiled from 18:27:57Z until it was cancelled at 18:33:50Z.
 - **Rejected**: four guards refusing where the gate could not answer, as they had: the GM's words, in 489's `request.md`, are to skip.
-- **Taken**: `hook_never_compiles`, with one detached build.
+- **Taken**: `hook_never_compiles`, with one detached build. Answers RN-025 with `hook_never_compiles`.
 - **Reopens**: a check skipped this way outside the start of a container.
 
 ## One build for every tree (2026-12-20, 497 T90)

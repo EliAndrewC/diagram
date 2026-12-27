@@ -13,7 +13,7 @@
 - **Rejected**: its coming back by itself: that morning the pool was held on 477's follow-ups, the stop rules given as one reason, four days
   after their checks had ended (`specs/470-builder-throughput/gm-review.jsonl`, the question of 2026-12-09).
 - **Taken**: `window_only_when_gm_sets_it`. The GM ruled it: 477 `request.md`, 2026-12-09, headed "~10:3Z", which gives the minute no
-  closer.
+  closer. Answers RN-177 with `window_only_when_gm_sets_it`.
 - **Reopens**: the GM's word that such a rule is to hold for every unattended run.
 
 ## An ident of its own (2026-12-25, 528 T91)

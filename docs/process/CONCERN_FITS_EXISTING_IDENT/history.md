@@ -30,6 +30,7 @@
 - **Taken**: `placed_by_checklist`, for the reasons `why.md` gives, in place of `session_judges` and `first_case_writes_procedure`, which
   held only until a procedure stood. The trigger, the first case, is replaced by this entry's Reopens. The checklist serves both decisions.
   The session's choice throughout: the GM's words of 2026-12-07 (479 FR-014, FR-015) ask for a process in time and say nothing of its form.
+  Answers RN-096 with `placed_by_checklist`.
 - **Rejected**: waiting for the reviewer: concerns are placed meanwhile, 492 T26 standing open on this question.
 - **Rejected**: a checklist each: both would list the same idents and ask the same questions of them.
 - **Rejected**: the shared file or tool as the test: it would have put 490 T25's hold-back under

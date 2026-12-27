@@ -93,6 +93,7 @@
   `shared_text_in_agent_file`, as 503 T43 placed it, against a rule of its own (finding 11.28 of
   `specs/528-undocumented-process-decisions/findings/DISK_SWEPT_BY_AGE.jsonl`, which 528 T65 carried out).
 - **Taken**: `unchanging_first`: it reaches the lane's headless launches, whose flags (470 T109) no agent file holds.
+  Answers RN-111 with `unchanging_first`.
 - **Rejected**: `shared_text_in_agent_file` for both: it says where an agent type's own text stands, and nothing of the user's
   CLAUDE.md, the skills list or the connectors.
 - **Rejected**: launching from one fixed directory, ordering the brief's lines, and Claude Code's flag that moves its own changing

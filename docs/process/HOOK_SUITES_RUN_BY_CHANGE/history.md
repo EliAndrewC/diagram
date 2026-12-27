@@ -51,6 +51,7 @@
 - **Weighed**: nearly every suite depends on the guard's or the gate's binary, so a promotion ran 34 to 136 suites in a ten-minute span.
   The GM ruled that a changed hook calls for that hook's tests and not for all of them (461 T182).
 - **Taken**: `own_hook_at_tier`, every suite left to the promotion to `main`. Over the tier's snapshots 7 to 20 it picks 0 to 3 suites.
+  Answers RN-194 with `own_hook_at_tier`.
 - **Rejected**: counting the Rust behind a launcher as the launcher's own source, since the crates' tests judge it at that tier (commit
   e64a9f7c7e, its Decisions list).
 - **Reopens**: a full run red in a suite that the tier left out.

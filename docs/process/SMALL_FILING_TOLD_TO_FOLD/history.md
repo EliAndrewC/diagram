@@ -3,7 +3,8 @@
 - **Weighed**: each small fix a task of its own; folding left to the filer, who is told; or folding required or made the default (RN-094).
 - **Rejected**: each its own, with nothing said: in one feature's run of 33 filings the smallest took about 3 minutes to build and still
   cost a builder 80,000 to 120,000 tokens.
-- **Taken**: `told_never_refused`, for the reason `why.md` gives there.
+- **Taken**: `told_never_refused`, for the reason `why.md` gives there. Answers RN-094 with `told_never_refused`.
+  Answers RN-182 with `told_never_refused`.
 - **Reopens**: the process review's answer on when folding is required or the default (RN-094).
 
 ## The note written by the tool (2026-12-06, 477 T26)
@@ -11,7 +12,7 @@
 - **Weighed**: the filer withdrawing the task and writing the note by hand, or a filing that writes it.
 - **Rejected**: by hand: the note would miss what a filing has: the lock, the in-flight mark, the commit onto `staging` and the carry's rule
   for a line under another box (477 T26's line), and `make quick`'s checks (the opening comment of `fold/into.rs`).
-- **Taken**: `note_adds_no_task`.
+- **Taken**: `note_adds_no_task`. Answers RN-094 with `note_adds_no_task`. Answers RN-182 with `note_adds_no_task`.
 - **Reopens**: a task given more notes than its builder can build in one brief.
 
 ## A note its builder never saw (2026-12-06, 477 T37)

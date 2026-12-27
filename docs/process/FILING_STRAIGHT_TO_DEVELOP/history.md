@@ -113,6 +113,8 @@
 - **Rejected**: the carry's rules for two copies of a list that conflict, as before F498.T16: a filing that conflicts waits.
 - **Rejected**: a tick laid at once: 489 T95's ground holds still. It compiles nothing at the promotion either.
 - **Taken**: `specs_alone_laid_at_once`, in place of `new_files_laid_at_once`; `waits_where_it_would_break` with the grounds an edit has.
+  Answers RN-053 with `specs_alone_laid_at_once`. Answers RN-220 with `specs_alone_laid_at_once`.
+  Answers RN-220 with `waits_where_it_would_break`.
 - **Reopens**: a batch refused for a spec file that a filing edited on `develop`.
 
 ## A close goes at once (2026-12-25, S1644)

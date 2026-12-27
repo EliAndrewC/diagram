@@ -16,7 +16,7 @@
   committed, and it took five rounds, 42.5 minutes from first draft to last reply (477 T389's plan section).
 - **Rejected**: frozen at the draft, since the drafter would have read the live file before the freeze and the reviewer the frozen one
   (the same section, D-T389-1).
-- **Taken**: `request_frozen`, frozen at the cycle's start.
+- **Taken**: `request_frozen`, frozen at the cycle's start. Answers RN-187 with `request_frozen`.
 - **Reopens**: a cycle whose frozen request had to be thrown away for the GM's later words.
 
 ## One drafter across the rounds (2026-12-12, 477 T390)
@@ -30,6 +30,7 @@
 - **Taken**: `one_drafter_kept` and `earlier_reply_skipped`. A fresh drafter's later round had a median of 4.1 minutes over 45 rounds,
   2026-11-28 to 2026-12-12 (`docs/process/LATER_ROUND_READS_DIFF/measurements/2026-12-12/477-t390-spec-amend-rounds/`), a count that
   replaces the 5 to 6 minutes of 477 T390's line. The 45 minutes is the cycle's own no-reply ceiling, a GUESS.
+  Answers RN-187 with `one_drafter_kept`.
 - **Reopens**: over 1 in 4 of the last 40 later rounds of a resumed drafter longer than 124 s, the fresh drafter's median in the run of
   2026-12-25 below (a GUESS).
 

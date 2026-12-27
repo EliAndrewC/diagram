@@ -8,7 +8,7 @@
   be retired (486 request.md, the session's answer of 2026-12-13).
 - **Taken**: `every_rule_site_cites`, as a step of the conversion of each decision, and a duplicate noted and cited to both decisions, the
   first half of `owner_cited_first`. A place that takes no comment is listed as uncited, with why (485 T23's plan section, which records no
-  other option). Answers RN-014 with `every_rule_site_cites`.
+  other option). Answers RN-014 with `every_rule_site_cites`. Answers RN-095 with `every_rule_site_cites`.
 - **Reopens**: a place found uncited after its decision's conversion closed.
 
 ## A rule that only points is cited too (2026-12-15, 485 T33, 485 T38)
@@ -34,6 +34,7 @@
 - **Rejected**: a summary no longer asked for but still allowed: a builder copying an old line would bring it back.
 - **Rejected**: every word after the names stripped: many `GUESS` and `NONE` citations carry their reason there.
 - **Taken**: `citation_bare`. A line naming several decisions passes again, the ban on it having served the summary alone.
+  Answers RN-095 with `citation_bare`.
 - **Reopens**: the GM's word.
 
 ## An ident of its own (2026-12-25, 528 T85)

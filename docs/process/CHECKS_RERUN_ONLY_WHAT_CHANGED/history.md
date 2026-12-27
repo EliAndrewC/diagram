@@ -9,14 +9,15 @@
 
 - **Weighed**: every check again after any fix, against keeping what a lint fix can hardly break.
 - **Taken**: `lint_fix_keeps_tests`, `own_attempt_only` and `no_green_kept`. The GM ruled it:
-  `specs/503-top-level-tidy/rulings-2026-12-01.md`, RN-065.
+  `specs/503-top-level-tidy/rulings-2026-12-01.md`, RN-065. Answers RN-065 with `lint_fix_keeps_tests`.
 - **Rejected**: the fixed code marked green, which would leave the next gate nothing to catch.
 - **Reopens**: a test red on main hidden by a kept result, in more than 1 of the last 50 landed tasks (a GUESS).
 
 ## A fix to a test or its coverage (2026-12-01, 468 T23)
 
 - **Weighed**: every crate again, against the crates the fix touches.
-- **Taken**: `test_fix_keeps_untouched` and `other_red_keeps_nothing`.
+- **Taken**: `test_fix_keeps_untouched` and `other_red_keeps_nothing`. Answers RN-065 with `test_fix_keeps_untouched`.
+  Answers RN-080 with `test_fix_keeps_untouched`.
 - **Reopens**: a crate built on a touched one found red at the next gate, in more than 1 of the last 50 landed tasks (a GUESS).
 
 ## A fix to a review's finding (2026-12-06, 468 T253)
@@ -32,7 +33,8 @@
 ## The second run whole, or partial (2026-12-05, 468 T203)
 
 - **Weighed**: the whole gate after a fix-up, as 461 had it, against what the fix-up reaches.
-- **Taken**: `partial_rerun`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`.
+- **Taken**: `partial_rerun`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`. Answers RN-065 with `partial_rerun`.
+  Answers RN-080 with `partial_rerun`. Answers RN-105 with `partial_rerun`. Answers RN-113 with `partial_rerun`.
 - **Reopens**: the re-runs no shorter than whole ones. 468 T205 found the first batches too few to say. Over the next four, reach kept 36
   to 66 of 74 guard suites, none red later, and no crate's check that its kept green did not spare already (468 T223,
   `docs/process/CHECKS_RERUN_ONLY_WHAT_CHANGED/measurements/2026-12-06/468-t223-partial-rerun/results.md`).

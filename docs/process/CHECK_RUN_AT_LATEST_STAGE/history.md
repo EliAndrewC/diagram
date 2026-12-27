@@ -5,6 +5,9 @@
 - **Rejected**: every hook suite: a suite seldom breaks where its hook did not change.
 - **Rejected**: the dependent crates' tests: seven test reds that night, none of them a dependent broken by a change under it.
 - **Taken**: `correctness_at_promotion` and `dependents_at_validation`, the GM's rulings under 2026-11-28 (evening) and 2026-11-29.
+  Answers RN-051 with `dependents_at_validation`. Answers RN-104 with `dependents_at_validation`.
+  Answers RN-161 with `correctness_at_promotion`. Answers RN-164 with `correctness_at_promotion`.
+  Answers RN-175 with `dependents_at_validation`.
 - **Reopens**: a frequent red at validation in a dependent crate, or in a suite whose hook did not change, that others had built on
   (`docs/process/audits/check-tier-checks.md` holds its threshold).
 
@@ -13,7 +16,8 @@
 - **Weighed**: lint in each builder, or at validation alone; at promotion, a lint red that puts the change out, or one reported.
 - **Rejected**: lint in the builders, put back for some hours on 2026-11-30 on a sum of machine minutes: 152.9 minutes of ejections and
   repairs without it against 128.5 saved. The minutes a task waits are the measure, and lint's are none once it leaves the builder.
-- **Taken**: `lint_at_validation`, promotion still linting and only reporting.
+- **Taken**: `lint_at_validation`, promotion still linting and only reporting. Answers RN-036 with `lint_at_validation`.
+  Answers RN-063 with `lint_at_validation`. Answers RN-167 with `lint_at_validation`.
 - **Reopens**: more than 10% of the last 50 landed tasks waiting on lint as it is now placed (the share and the window a GUESS:
   `docs/process/audits/check-tier-checks.md` names the measure and no number).
 
@@ -39,7 +43,9 @@
 
 - **Weighed**: a check added at filing or promotion because validation was the first to find its fault, or left at validation.
 - **Rejected**: adding it for that reason: it slows every builder to make validation faster.
-- **Taken**: `earlier_only_if_develop_breaks`, the GM's ruling.
+- **Taken**: `earlier_only_if_develop_breaks`, the GM's ruling. Answers RN-051 with `earlier_only_if_develop_breaks`.
+  Answers RN-175 with `earlier_only_if_develop_breaks`. Answers RN-210 with `earlier_only_if_develop_breaks`.
+  Answers RN-213 with `earlier_only_if_develop_breaks`. Answers RN-232 with `earlier_only_if_develop_breaks`.
 - **Reopens**: the GM's word.
 
 ## Promotion tests no crate for its comments (2026-12-23, 516 T51)

@@ -5,6 +5,7 @@
   compiled as code four times.
 - **Taken**: `cause_and_sites_named`, `class_mended` and `one_case_says_why`, in the fix builder's rules and the plan template's Rules Check
   (commit 1c4fc83d40). The GM's words are in `specs/500-task-procedures-by-kind-4/request/02-2026-12-21-fix-causes-not-symptoms-the.md`.
+  Answers RN-229 with `cause_and_sites_named`. Answers RN-229 with `class_mended`. Answers RN-229 with `one_case_says_why`.
 - **Reopens**: a fault met again after a fix that named its cause.
 
 ## Asked in one place, or in the plan template too (2026-12-22, 502 T22)
@@ -32,6 +33,7 @@
 - **Rejected**: going on unanswered, which the GM refused too.
 - **Taken**: `limit_not_raised`, as a question of the hand-edit checklist (commit a22e84cfb5). His words are in
   `specs/524-lane-builder-followups-15/request.md`, "2026-12-24: a limit is not raised to fit a command that is far too slow (RN-257)".
+  Answers RN-235 with `limit_not_raised`. Answers RN-257 with `limit_not_raised`.
 - **Reopens**: a limit raised in planned work that hid a fault.
 
 ## An ident of its own (2026-12-25, 528 T25)

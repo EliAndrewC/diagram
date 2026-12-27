@@ -4,7 +4,8 @@
   check, a written justification. The GM raised it, unsure himself, in 495's request, under 2026-12-21 (RN-231).
 - **Taken**: `cheap_look_first`, `deeper_for_a_listed_reason`, `agent_only_where_asked`, `answer_can_be_looked_up` and
   `unsettled_is_said`: two lines on every question and four rules for whoever answers, signed off in the same request under 2026-12-22,
-  round 4.
+  round 4. Answers RN-231 with `cheap_look_first`. Answers RN-231 with `deeper_for_a_listed_reason`.
+  Answers RN-231 with `answer_can_be_looked_up`.
 - **Taken**: `small_work_asked_less`, on which the draft had made no suggestion: the session took the lighter way, and the GM, asked,
   left the points he had not answered to it (the same section).
 - **Reopens**: the trial of the first twenty tasks that carry a list (502 T07) finding a question settled one way in all of them that
@@ -20,7 +21,8 @@
 - **Taken**: `shape_asked_once_a_phase`, for the overhaul and the changeover, and `overhaul_proven_before_rollout`, whose phases are the
   GM's own account in 500's request, under 2026-12-21 (RN-227). Its stopping rule set beforehand comes of the trials' own record
   (`docs/process/question-lists/overhaul.md`, question 2). The 14 trials are RN-227's (`docs/process/reviewer-notes/part-18.md`); the
-  script is 495 T87's, its three faults and 35 minutes in question 4 of the same list.
+  script is 495 T87's, its three faults and 35 minutes in question 4 of the same list. Answers RN-227 with `overhaul_proven_before_rollout`.
+  Answers RN-227 with `shape_asked_once_a_phase`.
 - **Reopens**: a second overhaul, the first these questions would be tried on that they were not written from.
 
 ## An ident of its own (2026-12-25, 528 T82)
@@ -55,7 +57,7 @@
 - **Rejected**: the sort guessed from the line's words: nothing measured says which words show it, and a wrong guess drops questions unseen.
 - **Rejected**: every question attached to every task, for its builder to choose from: the table and the lighter ways exist to ask less.
 - **Rejected**: a link to the list alone: S1090's check needs a place for each answer, and the table would be left to whoever answers.
-- **Taken**: `attached_at_filing`, for the Hook and Measurement lists; S1090 attaches the others.
+- **Taken**: `attached_at_filing`, for the Hook and Measurement lists; S1090 attaches the others. Answers RN-086 with `attached_at_filing`.
 - **Taken**: a list nobody has answered is part of the task's unfilled stub, so attaching one makes no plan review owed by itself.
 - **Reopens**: the trial (S1092) reporting; or a list whose lighter way fits neither of the two forms the tool knows.
 
@@ -77,7 +79,8 @@
 - **Rejected**: a list taken out for any reason given: with no plan review nobody would weigh it, so it names what shows it.
 - **Rejected**: an escape: "not settled" with what is missing is always taken.
 - **Taken**: `answers_checked`, `reviewer_judges`, `later_answers_void_nothing` and `first_tasks_noted`; and `attached_at_filing` for all
-  eleven lists, those the GM has not read too, as he wants them in use at once.
+  eleven lists, those the GM has not read too, as he wants them in use at once. Answers RN-041 with `reviewer_judges`.
+  Answers RN-086 with `answers_checked`. Answers RN-231 with `first_tasks_noted`.
 - **Taken**: the notes run until twenty tasks with the Hook or the Measurement list are filed, not twenty with any list: the trial counts
   those two.
 - **Reopens**: the trial (S1092) reporting; or an answer refused that did name something.

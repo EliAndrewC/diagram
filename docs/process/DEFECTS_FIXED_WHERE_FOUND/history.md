@@ -5,6 +5,7 @@
 - **Taken**: `cost_is_no_reason_to_leave`. The GM ruled it: `specs/516-lane-builder-followups-11/request.md`, "2026-12-23: small fixes must
   be quick enough to make, and small representative tasks test that (RN-245)". The twelve left the open tasks and were kept whole.
   It stands here because it is weighed together with `filed_same_turn`: both say what a defect not fixed at once is owed.
+  Answers RN-245 with `cost_is_no_reason_to_leave`.
 - **Rejected**: `DEFECT_IS_WRONG_OUTCOME`: it says what a defect is, and these were agreed to be defects. `EDGE_FINDING_CARRIED_AS_TASK`: it
   says what a batch's review holds up, not whether a filed task may be dropped.
 - **Reopens**: kept defects still unfixed once a small fix is cheap to make.

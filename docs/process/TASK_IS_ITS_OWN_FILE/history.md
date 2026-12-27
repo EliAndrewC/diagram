@@ -17,6 +17,7 @@
 - **Weighed**: files for standalone tasks alone, a feature's tasks staying lines of shared files, or a file for both.
 - **Rejected**: lines for a feature's tasks: two filings side by side would go on meeting in one file.
 - **Taken**: `one_file_a_task`, a feature's files in its own `tasks/` directory, the GM's words in 498's request.
+  Answers RN-220 with `one_file_a_task`.
 - **Reopens**: a listing or a lookup made slow by the number of files.
 
 ## The header's bound and form (2026-12-22, 498 T06)

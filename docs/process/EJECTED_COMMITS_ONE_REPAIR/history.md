@@ -5,7 +5,8 @@
   repair has begun.
 - **Taken**: `later_joins`, `task_by_task`, `open_whether_running` and `others_apart`. The GM ruled it:
   `specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`. None of the three holds: each task keeps its own commit, and a late one
-  joins.
+  joins. Answers RN-078 with `later_joins`. Answers RN-078 with `open_whether_running`. Answers RN-079 with `later_joins`.
+  Answers RN-079 with `task_by_task`. Answers RN-114 with `later_joins`. Answers RN-114 with `task_by_task`.
 - **Rejected**: joining only a repair whose builder is running, which leaves out one that has not been started. 468 T200's own line asked for this
   narrower condition; its builder took the wider one, as the commit that built it says (a0f337f65c).
 - **Reopens**: a joined repair thrown out again because its two fixes were tied together, or one that outgrew its builder, in more than

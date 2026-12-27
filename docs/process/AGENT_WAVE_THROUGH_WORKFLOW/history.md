@@ -5,7 +5,7 @@
 - **Rejected**: the first alone: it costs one more turn of the main session, about 92k token-equivalents for a context of 917k, to
   save about 3.4k a later launch (383 research R20).
 - **Taken**: `wave_through_check_wave`, held by `fourth_launch_refused` with `wave_ok_with_reason` as its way out. The window of 10
-  seconds is a design number (plan D46).
+  seconds is a design number (plan D46). Answers RN-004 with `wave_through_check_wave`.
 - **Reopens**: a hand wave refused in more than 20 of the last 200 landed tasks (10%, a GUESS; a bound, each wave taken as a task
   of its own), as `measurements/results/<run>/commands.sh` counts it; or waves launched by hand found to wake the session no more
   than a workflow does.
