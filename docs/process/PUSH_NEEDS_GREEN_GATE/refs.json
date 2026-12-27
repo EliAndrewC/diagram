@@ -124,6 +124,7 @@
     "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/history.md",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/audits/citation-trials/523-T83.md",
     "docs/process/audits/gate-floor-history.md",
@@ -370,6 +371,10 @@
     {
       "file": "docs/process/HOOK_SUITES_RUN_BY_CHANGE/history.md",
       "rule": "PUSH_NEEDS_GREEN_GATE.hooks_test_skipped"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "rule": "PUSH_NEEDS_GREEN_GATE.too_fast_refused"
     },
     {
       "file": "docs/process/claims-blocks.json",

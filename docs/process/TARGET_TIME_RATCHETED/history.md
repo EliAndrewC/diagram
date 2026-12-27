@@ -139,3 +139,23 @@
 - **Measurements**:
   - `measurements/results/2026-12-26T23-55-00Z/`: `make quick` with no tool built, five runs timed beside the calculation loop at loads of 35 to 48: 3.7 to 17.7 s net
     of load, median 8.5, so the baseline is 9 s. Two more, timed by the recipe: 12 and 36 s.
+
+## 2026-12-27: the 400 s of `make done` put to the GM, unmoved (S2078)
+
+- **Weighed**: a further attempt after 174, 192, S1435, not enough because each number was of the gate as it then was, and nothing asks for a new
+  one when the gate is replaced. A new number measured, the row no longer armed, or the 400 s left as it stands.
+- **Weighed**: whether `make done` still gates anything. It does, what goes to main, but it has not run since 2026-12-22, the day the GM switched
+  validation off (the lane's `hold.json`). Validation runs it without `FULL=1`, so the ratchet would judge none of its runs either.
+- **Taken**: a duty added to `baseline_pinned`: whoever replaces what a judged target runs measures its baseline again. The line stands at both
+  recipes in `scripts/make/gate.mk`. It is the session's addition, not the GM's words.
+- **Taken**: the 400 s as it stands, since the number is the GM's. The question is on his list (Q4, `make gm-review`), with the row not armed
+  recommended and the 400 s kept in it, because `PUSH_NEEDS_GREEN_GATE.too_fast_refused` takes its floor for a full run from it.
+- **Rejected**: a number taken from the runs on record. The last 25 full ones are the Python gate's, and the Rust gate's 296 green runs of December
+  reused results: 10 to 2,540 s, median 220, which times the change (`full_runs_only`).
+- **Rejected**: five full runs made now. They would build the whole gate five times beside the builders, for a check that nothing calls.
+- **Rejected**: a check that refuses a changed recipe with an unmoved baseline. Most edits of a recipe leave its time as it was, so it would stop
+  correct work.
+- **Reopens**: the GM's answer, five green `FULL=1` runs on record, or a judged target rewritten with its baseline neither measured nor filed.
+- **Measurements**:
+  - `measurements/results/2026-12-27T01-30-00Z/`: the 1,239 runs of `make done` since 2026-11-10T05:26Z: 665 green, all reusing results, 481 failed,
+    93 already verified, none with `FULL=1`.

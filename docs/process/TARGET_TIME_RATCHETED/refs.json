@@ -143,6 +143,14 @@
     },
     {
       "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.baseline_pinned"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.baseline_pinned"
+    },
+    {
+      "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: TARGET_TIME_RATCHETED.done_on_the_median"
     },
     {
@@ -227,6 +235,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
       "name": "docs/settings/ratchets.json"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "scripts/make/gate.mk"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -441,6 +453,10 @@
       "name": "S2038"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S2078"
+    },
+    {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S968"
     },
@@ -463,6 +479,38 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-26T23-55-00Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "rust/gate/crates/checks/src/checks/documents/docs_mechanism.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "rust/gate/crates/rustc/src/rustc.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "rust/guard/run_state/src/guards/measure_hooks.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "rust/guard/shared/base/src/typed_cost.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "rust/guard/shared/os/src/testkit.rs"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "scripts/make/gate.mk"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "scripts/make/hooks.mk"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-27T01-30-00Z/found.txt",
+      "name": "scripts/make/upkeep.mk"
     }
   ],
   "rules": [
@@ -697,6 +745,10 @@
     {
       "file": "rust/guard/shared/lane_facts/src/figure.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "TARGET_TIME_RATCHETED.baseline_pinned"
     },
     {
       "file": "scripts/make/gate.mk",

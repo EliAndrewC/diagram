@@ -2,7 +2,8 @@
 one with another. Each step up was small, so no single run looked wrong.
 
 **No `make done` has been judged since 2026-11-10.** Only a run with `FULL=1` can be, and none is on record since the gate was rewritten
-in Rust. What slows the gate from day to day is watched by `finished_tasks_looked_at`, in promotion's figures.
+in Rust: nothing starts one. No `make done` of any kind has run since 2026-12-22, when the GM switched off validation, which runs it before
+main. What slows the gate from day to day is watched by `finished_tasks_looked_at`, in promotion's figures.
 
 - `slower_fails`: covers the targets with an armed row, at the end of a green run. A failed run's time says where it stopped, not
   what the target costs, and a run answered from an earlier green did no work, so neither is counted. The case for a longer time that
@@ -15,7 +16,7 @@ in Rust. What slows the gate from day to day is watched by `finished_tasks_looke
   many normal runs would have failed, and a check that fires on correct work is soon ignored. The window is 25 because the first
   baseline was the median of 25 runs, so bar and baseline describe the same runs. 45 s at a baseline of 35 s is the GM's
   number, and he spoke of a run, so the median ends there. The baseline is 400 s, which gives a ceiling of
-  520 s. It was measured on the Python gate, and a task holds measuring it again.
+  520 s. It was measured on the Python gate, and whether it goes on judging is a question put to the GM.
 - `full_runs_only`: an incremental run does only what the change calls for, so its time measures the change and not the target.
   Every run without `FULL=1` reuses the results of crates that did not change, so it is no full one. It covers `make done` alone.
 - `few_runs_on_the_run`: under 5 runs the run stands in for the median, so that a target with no history is still judged; no source
@@ -29,7 +30,8 @@ in Rust. What slows the gate from day to day is watched by `finished_tasks_looke
 - `baseline_pinned`: a committed number stays put until someone says why it should move, so a slowdown shows against it. A lowered
   one owes its reason too, or a bar gets pinned to one lucky run. The test reads the reasons in the table as they stand (`reason`)
   and compares no number with an earlier one. The decision asks for an ordinary
-  reviewed edit and nothing more. No source explains the 5 words.
+  reviewed edit and nothing more. No source explains the 5 words. A number outlives
+  the thing it measured: the Python gate's stood for weeks over the Rust one, and nobody was asked. So the recipe itself asks.
 - `quick_net_of_load`: other sessions' work on the host pushed `make quick` past 15 s with nothing slower in it. A fixed
   calculation is timed on as many threads as the target's workers (6 unless set) and compared with its pinned time. 6 was measured
   on 2026-10-04 as the smallest worker count within 10% of the fastest median. The pinned time was decided as 0.12 s, measured at

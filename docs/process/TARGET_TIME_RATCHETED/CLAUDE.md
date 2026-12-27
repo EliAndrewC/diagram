@@ -13,7 +13,9 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   never above his number for that target.
 - `baseline_pinned`: a baseline is a committed number in `docs/settings/ratchets.json`. It moves, up or down, only by an edit that
   writes the reason beside it. A test fails on a baseline whose written reason is under 5 words. Nothing refuses a number moved
-  while its old reason stays: the edit's review holds that.
+  while its old reason stays: the edit's review holds that. A change that replaces what a judged target runs measures its baseline
+  again, or files the task that does. No tool refuses that either: the line at the target's recipe asks it, and the drift check reads
+  it when the recipe moves.
 - `quick_net_of_load`: a `make quick` run at or over 15 s is divided by the host's measured slowdown, never below 1, before it is
   judged. Both times are printed. A run still over 15 s is not judged where the slowdown is over 2.24, past which
   the correction is not trusted.

@@ -15,6 +15,8 @@ rust-tooling:   ## [tests] every check, hook, gate and make target that reads Py
 # PROCESS: EXPENSIVE_RUN_NOT_REPEATED.red_rerun_free
 # PROCESS: PUSH_NEEDS_GREEN_GATE.stamped_on_green
 # PROCESS: PUSH_NEEDS_GREEN_GATE.hooks_test_skipped
+# What this runs replaced: its baseline is measured again, or the task that does so is filed.
+# PROCESS: TARGET_TIME_RATCHETED.baseline_pinned
 # PROCESS: TARGET_TIME_RATCHETED.done_on_the_median
 # PROCESS: TARGET_TIME_RATCHETED.full_runs_only
 # PROCESS: GATE_ASKS_FREE_DISK.asked_first
@@ -137,6 +139,8 @@ preflight:      ## [tests] the gate's first phase, in seconds: a probe test left
 # The ratchet judges a run that built no tool and is not the gate's preflight; the green is recorded once it passes (S1435). It has a line
 # of its own, since `make -n quick`, which `make task-add` reads, runs any line that names $(MAKE). make reads a recipe whole before its
 # first line runs, so QUICK_T0 is the start.
+# What this runs replaced: its baseline is measured again, or the task that does so is filed.
+# PROCESS: TARGET_TIME_RATCHETED.baseline_pinned
 # PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
 quick:           ## [tests] tier 2: the fast tree checks (no Python test remains since feature 449 T211; pytest is gone since T213, ruff since T158)
 	$(eval QUICK_T0 := $(shell date +%s))@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)
