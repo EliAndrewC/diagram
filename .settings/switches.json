@@ -78,10 +78,10 @@
     "utc": "2026-12-09T14:00:00Z"
   },
   "run-dispatch": {
-    "state": "session",
-    "why": "the GM, 2026-12-27: promotion alone, no new tasks, no repair without a yes (Q5: 'yes that sounds good, thanks')",
+    "state": "runner",
+    "why": "the GM, 2026-12-27: 'Then once it's built, turn it on'",
     "who": "Eli Courtwright",
-    "utc": "2026-12-27T06:56:30Z"
+    "utc": "2026-12-27T15:32:30Z"
   },
   "map-work": {
     "state": "off",
