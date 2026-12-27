@@ -14,7 +14,7 @@
 // the loop, is timed on several threads at once and compared with the time it took when the row was pinned ([`slowdown`]).
 
 use std::path::Path;
-use std::time::Instant;
+use std::time::{Duration, Instant, UNIX_EPOCH};
 
 use serde_json::Value;
 
@@ -22,6 +22,10 @@ use super::reply;
 
 const USAGE_LOG_TOOL: &str = "ratchet"; // the name its runs are recorded under in the usage log (`usage_log`)
 const TABLE: &str = "docs/settings/ratchets.json";
+// PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load
+// A slowdown under the least, 2.43, of seven runs of one unchanged `make quick` that came to 3.7 to 36 s net, two of them over the ceiling
+// (S1435). Two runs of feature 440 were still put right at 2.74 and 3.00, so the number is a cautious one.
+const TRUSTED_SLOWDOWN: f64 = 2.24;
 #[cfg(not(test))]
 const CALIBRATION_N: u64 = 300_000_000;
 #[cfg(test)]
@@ -199,6 +203,9 @@ pub fn verdict(target: &str, r: Option<&Ratchet>, a: Asked<'_>, slow: f64) -> (b
     } else {
         raw
     };
+    if measured >= ceiling && mode == "run" && slow > TRUSTED_SLOWDOWN {
+        return (true, format!("{target}: {raw}s raw, not judged: the host is slowed {slow:.2}x, and the correction for that is trusted up to {TRUSTED_SLOWDOWN}x"));
+    }
     if measured >= ceiling {
         return (
             false,
@@ -223,11 +230,26 @@ fn digits(words: &[String], at: usize) -> Option<i64> {
         .and_then(|w| w.parse().ok())
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
+// Whether a launcher built one of the project's programs under `dir` from the second `since` on. It gives a program the time its build
+// began, and the notes it keeps beside one all have an extension.
+fn built_since(dir: &Path, since: u64) -> bool {
+    let from = UNIX_EPOCH + Duration::from_secs(since);
+    ["tool", "cheap"]
+        .iter()
+        .filter_map(|kind| std::fs::read_dir(dir.join(kind)).ok())
+        .flatten()
+        .flatten()
+        .filter(|f| f.path().extension().is_none())
+        .filter_map(|f| f.metadata().ok())
+        .any(|m| m.is_file() && m.modified().is_ok_and(|at| at >= from))
+}
+
 fn workers_of(setting: Option<String>) -> usize {
     setting.and_then(|w| w.parse().ok()).unwrap_or(6)
 }
 
-// `l7r-gate measure ratchet <target> <seconds> [median] [scope] [runs] | --calibrate [workers]`.
+// `l7r-gate measure ratchet <target> <seconds> [median] [scope] [runs] | <target> <seconds> --built <dir> <epoch> | --calibrate [workers]`.
 #[must_use]
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let workers = workers_of(std::env::var("XDIST_WORKERS").ok());
@@ -257,6 +279,15 @@ fn decide(
         );
     }
     let target = args.first().map_or("", String::as_str);
+    let mut args = args;
+    if let Some(at) = args.iter().position(|a| a == "--built") {
+        let since = args.get(at + 2).and_then(|s| s.parse().ok());
+        if since.is_some_and(|s| built_since(Path::new(&args[at + 1]), s)) {
+            let says = format!("{target}: not judged, as this run built a tool\n");
+            return reply(says, String::new(), 0);
+        }
+        args = &args[..at];
+    }
     let a = Asked {
         seconds: digits(args, 1),
         median: digits(args, 2),
@@ -275,7 +306,12 @@ fn decide(
         _ => 1.0,
     };
     let (ok, message) = verdict(target, r.as_ref(), a, slow);
-    crate::stamp::record_for(root, USAGE_LOG_TOOL, if ok { "passed" } else { "refused" });
+    let outcome = match ok {
+        true if message.contains("not judged") => "unjudged",
+        true => "passed",
+        false => "refused",
+    };
+    crate::stamp::record_for(root, USAGE_LOG_TOOL, outcome);
     if !ok {
         return reply(String::new(), message + "\n", 1);
     }

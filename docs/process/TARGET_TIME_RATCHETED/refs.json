@@ -119,6 +119,14 @@
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
+      "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
@@ -140,6 +148,10 @@
     {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "citation": "# PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
       "file": "scripts/make/measure.mk",
@@ -230,6 +242,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S1435"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "S1436"
     },
     {
@@ -278,11 +294,23 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "S2078"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "444 T39"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "449 T70"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
       "name": "449 T75"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
+      "name": "449 T78"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -394,6 +422,10 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "S1435"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S1436"
     },
     {
@@ -423,6 +455,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
       "name": "S2038"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/results/2026-12-26T23-55-00Z/commands.txt",
+      "name": "scripts/gates/l7r-gate.sh"
     }
   ],
   "rules": [
@@ -636,6 +672,10 @@
     },
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.quick_net_of_load"
     },
     {
@@ -661,6 +701,10 @@
     {
       "file": "scripts/make/gate.mk",
       "rule": "TARGET_TIME_RATCHETED.full_runs_only"
+    },
+    {
+      "file": "scripts/make/gate.mk",
+      "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
       "file": "scripts/make/measure.mk",

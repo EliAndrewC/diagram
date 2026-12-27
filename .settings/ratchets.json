@@ -1,7 +1,7 @@
 {
   "quick": {
-    "baseline": 11,
-    "reason": "measured 2026-08-29 after feature 158 took quick from 41 s to 10.5 s; the GM stated 15 s against this figure",
+    "baseline": 9,
+    "reason": "measured 2026-12-26 on the Rust checks (S1435): five warm runs net of the host's load took 3.7, 6.0, 8.5, 9.1 and 17.7 s, median 8.5. The 11 s before it was the Python tests', measured 2026-08-29 after feature 158, and the GM stated 15 s against that figure",
     "hard_ceiling": 15,
     "compare": "run",
     "armed": true,

@@ -55,7 +55,7 @@ done:          ## [tests] tier 3, the whole gate: lint, the static checks, the r
 	if [ -n "$$par" ]; then wait $$spid; cat "$$G/static.log"; fail="$$(cat "$$G/static-fail" 2>/dev/null)$$fail"; rm -f "$$G/static.log" "$$G/static-fail"; fi; \
 	if [ -n "$$fail" ]; then RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" "failed:$$fail"; $(COMMIT_RUN_RECORD) red; $(STATE) failed-gate $(DONE_NAME); printf '\n\033[1mGATE FAILED:%s\033[0m (every phase ran - fix them together, then re-run once)\n' "$$fail"; exit 1; fi; \
 	root=$$(git rev-parse --show-toplevel 2>/dev/null); \
-	mode=incremental; sel=; \
+	mode=$(if $(FULL),full,incremental); sel=; \
 	[ -z "$$root" ] || "$$root/scripts/gates/l7r-gate.sh" preflight --root "$$root" --tree-check "$$(git rev-parse --absolute-git-dir)/gate-tree.json" || { RUN_STATS="$$($(RUNSTATS) end "$$G" 2>/dev/null)" $(LOGRUN) $(DONE_NAME) "$(if $(FULL),full,reference)" "$$(( $$(date +%s) - $$T0 ))" "failed: tree moved"; $(STATE) failed-gate tree-moved; $(COMMIT_RUN_RECORD) failed; exit 1; }; \
 	"$$root/scripts/gates/l7r-gate.sh" check run-plausible $(DONE_NAME) "$$(( $$(date +%s) - $$T0 ))" "$$mode" || exit 1; \
 	: "A RUN TOLD TO KEEP CHECKS ACROSS A FIX-UP IS GREEN FOR ITS OWN LANE ATTEMPT ALONE (standalone S9): the crate checks it kept did not run on the fixed code, so the next gate must find no green here and run them"; \
@@ -66,7 +66,7 @@ done:          ## [tests] tier 3, the whole gate: lint, the static checks, the r
 	scp="$(if $(FULL),full,reference)"; \
 	med=$$("$$root/scripts/gates/l7r-gate.sh" measure gatecost $(DONE_NAME) "$$scp" 2>/dev/null | grep -oE '^[0-9]+' | head -1); \
 	n=$$("$$root/scripts/gates/l7r-gate.sh" measure gatecost --count $(DONE_NAME) "$$scp" 2>/dev/null || echo 0); \
-	if [ "$$mode" = incremental ]; then printf 'ratchet: incremental run (%s tests) - not judged; the median is over full runs\n' "$$sel"; else "$$root/scripts/gates/l7r-gate.sh" measure ratchet $(DONE_NAME) "$$(( $$(date +%s) - $$T0 ))" "$${med:-}" "$$scp" "$$n" || exit 1; fi; \
+	if [ "$$mode" = incremental ]; then printf 'ratchet: not judged - a run that reuses results times the change, not the gate; the median is over FULL=1 runs\n'; else "$$root/scripts/gates/l7r-gate.sh" measure ratchet $(DONE_NAME) "$$(( $$(date +%s) - $$T0 ))" "$${med:-}" "$$scp" "$$n" || exit 1; fi; \
 	$(STATE) green-local $(DONE_NAME) $$own; \
 	$(if $(FULL),printf '\n\033[1mgate green (FULL - plus the perf bookends)\033[0m\n',printf '\n\033[1mgate green\033[0m (the whole suite and every pool map; `FULL=1` adds only the perf bookends)\n')
 
@@ -134,9 +134,15 @@ preflight:      ## [tests] the gate's first phase, in seconds: a probe test left
 	@$(call TIMED,preflight,preflight,"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" preflight --root "$$(git rev-parse --show-toplevel)")
 
 # Timed with date +%s, not $$SECONDS: make's shell is sh, where SECONDS is unset.
-# The ratchet and the budget judge warm, selective runs only; raise the budget only with a measurement.
+# The ratchet judges a run that built no tool and is not the gate's preflight; the green is recorded once it passes (S1435). It has a line
+# of its own, since `make -n quick`, which `make task-add` reads, runs any line that names $(MAKE). make reads a recipe whole before its
+# first line runs, so QUICK_T0 is the start.
+# PROCESS: TARGET_TIME_RATCHETED.quick_on_the_run
 quick:           ## [tests] tier 2: the fast tree checks (no Python test remains since feature 449 T211; pytest is gone since T213, ruff since T158)
-	@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)
+	$(eval QUICK_T0 := $(shell date +%s))@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)
+	$(if $(FROM_PREFLIGHT),,@root=$$(git rev-parse --show-toplevel); "$$root/scripts/gates/l7r-gate.sh" measure ratchet quick "$$(( $$(date +%s) - $(QUICK_T0) ))" --built "$${L7R_GATE_TARGET:-$$HOME/.cache/l7r-cargo-target/$${root##*/}}" "$(QUICK_T0)")
+	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
+	@$(STATE) green-local quick
 
 # make quick's checks, timed whole by `quick` into its Phase line (feature 451 T153)
 # THE DERIVED FILES (451 T198): each file `make done`'s preflight regenerates is checked here too, so a stale one fails a builder's
@@ -152,8 +158,6 @@ quick:           ## [tests] tier 2: the fast tree checks (no Python test remains
 _quick:
 	@$(MAKE) --no-print-directory _doc-checks
 	@g="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; "$$g" switches map-skip "make quick's building-maps building-programs --check" || "$$g" building-maps building-programs --check
-	@printf '\n\033[1mquick: clean\033[0m - `make done` before pushing.\n'
-	@$(STATE) green-local quick
 
 # EVERY LINE OF QUICK BUT ITS ENGINE BUILD (500 T35): the conversion checklist sent a light tree, where nothing compiles, to make quick,
 # which is refused there, so its text, size, ident and tree checks ran on no hand-in (500 T58, T61). quick runs this and then the build,

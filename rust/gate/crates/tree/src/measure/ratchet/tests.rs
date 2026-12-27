@@ -228,3 +228,67 @@ fn the_command_line_judges_says_and_measures_only_at_the_ceiling() {
         (3, 6, 6)
     );
 }
+
+// Would catch a time judged that is a compile's and not the target's.
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+#[test]
+fn a_quick_run_that_built_a_tool_is_not_judged() {
+    let row = json!({"baseline": 11, "hard_ceiling": 15, "hard_at_or_below": 11});
+    let root = tree(&json!({ "quick": row }));
+    let dir = root.join("target");
+    let of = |since: &str| {
+        let words = ["quick", "99", "--built", dir.to_str().unwrap(), since];
+        ask(&root, &words, &constant)
+    };
+    assert_eq!(of("0").code, 1); // no folder, so nothing was built
+    std::fs::create_dir_all(dir.join("cheap")).unwrap();
+    std::fs::write(dir.join("cheap/l7r-gate.looked"), "").unwrap();
+    assert_eq!(of("0").code, 1); // a launcher's note is no program
+    std::fs::write(dir.join("cheap/l7r-gate"), "").unwrap();
+    let built = of("0");
+    assert!(built.code == 0 && built.stdout.contains("this run built a tool"));
+    assert_eq!(of("99999999999").code, 1); // built before the run began
+    assert_eq!(of("x").code, 1);
+    assert_eq!(ask(&root, &["quick", "99", "--built"], &constant).code, 1);
+}
+
+// Would catch what stopped both targets being judged from 2026-11-10 to 2026-12-26: a recipe rewritten without its call, and a run marked
+// incremental whatever it did.
+// Asserts TARGET_TIME_RATCHETED.quick_on_the_run.
+// Asserts TARGET_TIME_RATCHETED.full_runs_only.
+#[test]
+fn the_recipes_ask_the_check_of_quick_and_of_a_full_done() {
+    let gate = std::fs::read_to_string(repository().join("scripts/make/gate.mk")).unwrap();
+    let recipe = |target: &str| {
+        let from = gate.find(&format!("\n{target}:")).unwrap() + 1;
+        let lines = gate[from..].lines().skip(1);
+        lines
+            .take_while(|l| l.starts_with('\t'))
+            .collect::<Vec<_>>()
+            .join("\n")
+    };
+    let (quick, done) = (recipe("quick"), recipe("done"));
+    assert!(quick.contains(" measure ratchet quick ") && quick.contains(" --built "));
+    assert!(done.contains(" measure ratchet $(DONE_NAME) "));
+    assert!(done.contains("mode=$(if $(FULL),full,incremental);"));
+}
+
+// Would catch a run refused for the host's load: 170 s raw was 36 s net of a slowdown of 4.75, with nothing slower in it.
+// Asserts TARGET_TIME_RATCHETED.quick_net_of_load.
+#[test]
+fn a_run_over_its_ceiling_on_a_host_slowed_past_what_the_loop_was_checked_at_is_not_judged() {
+    let r = real("quick");
+    let (ok, msg) = verdict("quick", Some(&r), runs(170), 4.75);
+    assert!(ok && msg.contains("170s raw, not judged: the host is slowed 4.75x"));
+    assert!(!verdict("quick", Some(&r), runs(170), 2.24).0);
+    let (ok, msg) = verdict("quick", Some(&r), runs(40), 4.0);
+    assert!(ok && msg.contains("10s net"));
+    let row =
+        json!({"baseline": 11, "hard_ceiling": 15, "hard_at_or_below": 11, "calibration_s": 0.1});
+    let said = ask(
+        &tree(&json!({ "quick": row })),
+        &["quick", "170"],
+        &constant,
+    );
+    assert!(said.code == 0 && said.stdout.contains("slowed 10.00x"));
+}

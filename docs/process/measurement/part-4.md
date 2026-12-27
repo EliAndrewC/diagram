@@ -100,6 +100,7 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
   `rust/gate/crates/measure/src/measure/runstats.rs`) and holds the run to its runtime ratchet, the median of its recorded green runs
   (`l7r-gate measure gatecost`, `rust/gate/crates/measure/src/measure/gatecost.rs`, and `measure ratchet`,
   `rust/gate/crates/tree/src/measure/ratchet.rs`).
+- `make quick`: holds a run that built no tool to its ceiling, net of the host's load (`measure ratchet`, the same file).
 - `make help`: lists every target, then prints `make done`'s median time over its recent recorded runs (`measure gatecost`).
 - `make map`: draws one pool map, then says whether its drawing moved (`measure maps-moved`).
 - `make hooks-test`: runs every hook suite and writes one Phase line a suite (`measure event-log phase`).

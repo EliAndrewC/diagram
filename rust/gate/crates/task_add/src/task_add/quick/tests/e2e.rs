@@ -6,7 +6,7 @@ use crate::task_add::tests::quick_repo;
 
 // `make quick` is one wrapper line, `$(MAKE) _quick` between two clock reads, and `make -n quick` lists that line before the sub-make's
 // own. Taken for a check it would run every check again, write the stamp and run the check set aside; and as `make -n` runs that line for
-// real, the listing would log a Phase line. The checks alone are listed and run.
+// real, the listing would log a Phase line. Nor is the judgment of its time a check of what is written. The checks alone are listed and run.
 #[test]
 fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     let (_dir, root) = quick_repo("task-add-quick-timed");
@@ -16,7 +16,7 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
     l7r_gate_core::ci::fixtures::put(
         &root,
         "Makefile",
-        &format!("TIMED = t0=0; $(3); rc=$$?; touch phased; exit $$rc\nquick:\n\t@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)\n_quick:\n{checks}\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n"),
+        &format!("TIMED = t0=0; $(3); rc=$$?; touch phased; exit $$rc\nquick:\n\t@$(call TIMED,quick,quick,$(MAKE) --no-print-directory _quick)\n\t$(if $(FROM_PREFLIGHT),,@touch judged)\n_quick:\n{checks}\t@printf 'clean\\n' > printed\n\t@touch stamped # state write green-local quick\n"),
     );
     let lines = lines(&root).unwrap();
     assert_eq!(
@@ -24,7 +24,7 @@ fn a_timed_quick_lists_its_checks_and_not_the_make_that_runs_them() {
         ["sh early.sh", "touch ruffed # python3 -m ruff check l7r/"]
     );
     assert!(run(&root, &lines).is_empty());
-    let ran: Vec<_> = ["ruffed", "phased", "stamped", "unread", "printed"]
+    let ran: Vec<_> = ["ruffed", "phased", "judged", "stamped", "unread", "printed"]
         .into_iter()
         .filter(|f| root.join(f).exists())
         .collect();

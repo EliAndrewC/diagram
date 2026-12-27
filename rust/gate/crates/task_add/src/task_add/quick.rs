@@ -77,10 +77,16 @@ pub(super) fn mask(finding: &str) -> String {
 // parent make's flags are not handed down, since they would change what is listed.
 pub(super) fn lines(root: &Path) -> Result<Vec<String>, String> {
     // `TIMED` is given as the bare command: `make -n` runs a recursive line for real, so the timing around `$(MAKE) _quick` would log a
-    // `quick` Phase line for every listing
+    // `quick` Phase line for every listing; `FROM_PREFLIGHT` leaves out the judgment of quick's own time, which is no check of what is written
     let mut listing = Command::new("make");
     listing
-        .args(["-n", "--no-print-directory", "quick", "TIMED=$(3)"])
+        .args([
+            "-n",
+            "--no-print-directory",
+            "quick",
+            "TIMED=$(3)",
+            "FROM_PREFLIGHT=1",
+        ])
         .current_dir(root)
         .env_remove("MAKEFLAGS")
         .env_remove("MFLAGS")

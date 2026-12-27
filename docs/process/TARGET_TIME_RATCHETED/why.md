@@ -1,22 +1,23 @@
 `make done` went from a median of 35 s to 148 s in three days and nothing failed. Every run's time was recorded, but nothing compared
 one with another. Each step up was small, so no single run looked wrong.
 
-**The code judges neither target today.** Nothing asks the check about `make quick`, and `make done` marks every run incremental, so
-`full_runs_only` passes over all of them. The rules below stand as decided, and the fault is filed.
+**No `make done` has been judged since 2026-11-10.** Only a run with `FULL=1` can be, and none is on record since the gate was rewritten
+in Rust. What slows the gate from day to day is watched by `finished_tasks_looked_at`, in promotion's figures.
 
 - `slower_fails`: covers the targets with an armed row, at the end of a green run. A failed run's time says where it stopped, not
   what the target costs, and a run answered from an earlier green did no work, so neither is counted. The case for a longer time that
   is right and permanent is a moved baseline (`baseline_pinned`); there is no token to pass one run. `make audit` shows the past
   runs, and `make test-times CRATE=<dir>` times a crate's tests.
 - `quick_on_the_run`: 15 s is the GM's number, given when `make quick` took 11 s, and he spoke of a single run. The target's times
-  are close together, so one run is a fair sample. The Makefile, while it judged `make quick`, left out a cold run and one of all
-  tests; no source explains that boundary.
+  are close together, so one run is a fair sample. A run that built a tool is left out, since its
+  time is the compiler's, and so is one inside `make done`, which feature 375 left unjudged.
 - `done_on_the_median`: `make done` shares the host with other sessions, and its times ran from 25 s to 334 s. Judged by the run,
   many normal runs would have failed, and a check that fires on correct work is soon ignored. The window is 25 because the first
   baseline was the median of 25 runs, so bar and baseline describe the same runs. 45 s at a baseline of 35 s is the GM's
-  number, and he spoke of a run, so the median ends there. The baseline is 400 s today, which gives a ceiling of 520 s.
+  number, and he spoke of a run, so the median ends there. The baseline is 400 s, which gives a ceiling of
+  520 s. It was measured on the Python gate, and a task holds measuring it again.
 - `full_runs_only`: an incremental run does only what the change calls for, so its time measures the change and not the target.
-  It covers `make done` alone.
+  Every run without `FULL=1` reuses the results of crates that did not change, so it is no full one. It covers `make done` alone.
 - `few_runs_on_the_run`: under 5 runs the run stands in for the median, so that a target with no history is still judged; no source
   explains why it is 5. That holds at reference scope alone, which is `make done` without `FULL=1`: the baseline was measured there, and
   a full run does more work, so it would fail with nothing slower in it. Each run is recorded before the median is asked for, so
@@ -33,7 +34,8 @@ one with another. Each step up was small, so no single run looked wrong.
   calculation is timed on as many threads as the target's workers (6 unless set) and compared with its pinned time. 6 was measured
   on 2026-10-04 as the smallest worker count within 10% of the fastest median. The pinned time was decided as 0.12 s, measured at
   a load average of 1.0. The Rust loop is pinned at 0.116 s for 300,000,000 steps, measured on 6 threads at a load average of 7 on
-  the 22-CPU host. Under load the calculation slowed 2.24 times and a test suite 2.13 times, so it tracks. The floor of 1 keeps a
+  the 22-CPU host. Under load the calculation slowed 2.24 times and a test suite 2.13 times, so it tracks. It does not always: one unchanged `make quick` came to
+  3.7 to 36 s net at slowdowns of 2.43 to 11, two of seven runs over the ceiling. The bound of 2.24 stands under the least of them. The floor of 1 keeps a
   quiet host from tightening the bar. It is timed only at 15 s or over, so a faster run pays nothing. `make done` is outside it:
   the load question was put for `make quick` alone, and a median already absorbs one loaded run.
 - `short_for_many`: each kind of map converted adds maps to draw and checks to run, so the time is watched as it grows. Sessions are to work side by side, each relying on `make done`, and a time that is short only on an idle host does

@@ -2,10 +2,11 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
 
 - `slower_fails`: a judged target whose time is at or over its ceiling fails. The message gives the time, the ceiling and the
   baseline. Stop and find what got slower. There is no escape.
-- `quick_on_the_run`: `make quick` fails at 15 s, judged on the run itself.
+- `quick_on_the_run`: `make quick` fails at 15 s, judged on the run itself. A run that built a tool, or that is part of
+  `make done`, is not judged.
 - `done_on_the_median`: `make done` is judged on the median of its last 25 green runs of the same scope. Once its baseline is 35 s
   or less, it is judged on the run itself and fails at 45 s.
-- `full_runs_only`: an incremental `make done` is not judged and enters no median.
+- `full_runs_only`: an incremental `make done` is not judged and enters no median. A full run is one with `FULL=1`, which reuses no result.
 - `few_runs_on_the_run`: with fewer than 5 green runs of its scope, a `make done` without `FULL=1` is judged by itself, and one with
   it is not judged.
 - `ceiling_derived`: where no ceiling of the GM's is in force, the ceiling is the larger of the baseline + 4 s and the baseline x 1.3,
@@ -14,7 +15,8 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   writes the reason beside it. A test fails on a baseline whose written reason is under 5 words. Nothing refuses a number moved
   while its old reason stays: the edit's review holds that.
 - `quick_net_of_load`: a `make quick` run at or over 15 s is divided by the host's measured slowdown, never below 1, before it is
-  judged. Both times are printed.
+  judged. Both times are printed. A run still over 15 s is not judged where the slowdown is over 2.24, past which
+  the correction is not trusted.
 - `short_for_many`: `make done` is kept short enough that several sessions working at once can each rely on it. A change proposed to
   the tooling is argued with its measured effect on that time. No number is set for it and nothing refuses: judge by the measurement.
 - `target_is_a_row`: a new target is a row of `docs/settings/ratchets.json`. A target with no row, or a row not armed, is not
