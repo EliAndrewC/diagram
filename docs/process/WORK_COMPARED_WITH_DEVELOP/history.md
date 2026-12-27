@@ -149,3 +149,12 @@
 - **Taken**: `starts_at_develop`, its words unchanged: `make builder-done` always runs the coordinator's launcher, and the tools come from
   `develop` wherever one stands. S2158 deletes the row once no held tree began before this landed.
 - **Reopens**: as the start itself does (2026-11-28, above).
+
+## The setting's row itself goes (2026-12-27, S2158)
+
+- **Weighed**: a further attempt after S1774, 503 T104, S1776 and S2147, not enough because each left the row for a stated reason, the last that
+  held trees still ran scripts that read it.
+- **Rejected**: a wait until every tree of the pool holds S2147: a free tree is moved to a new start before anything runs in it, and the lane's
+  tree is put on its batch's base before its landing runs.
+- **Taken**: `starts_at_develop`, its words unchanged: the row goes from `switches.json` and `knobs.json`, and with it the test that kept it there.
+- **Reopens**: as the start itself does (2026-11-28, above).

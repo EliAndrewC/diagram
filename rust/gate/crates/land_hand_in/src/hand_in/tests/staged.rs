@@ -78,6 +78,7 @@ impl Drop for Seam {
     }
 }
 
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
 #[test]
 fn a_hand_in_lands_on_staging_s_tip_and_moves_staging_to_it() {
     let (_dir, root, t01, _t02) = two("staged-plain");
@@ -218,6 +219,7 @@ fn a_carry_that_stops_in_conflict_is_the_builder_s_on_the_new_tip() {
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.build_half_later.
+// Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
 #[test]
 fn a_build_half_s_hand_in_goes_onto_staging_its_task_left_open() {
     let (_dir, root, t01, _t02) = two("staged-build-half");

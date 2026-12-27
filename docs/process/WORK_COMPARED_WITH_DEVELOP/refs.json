@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/audits/hand-in-base.md",
+      "citation": "<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop -->"
+    },
+    {
       "file": "docs/process/audits/start-base.md",
       "citation": "<!-- PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop -->"
     },
@@ -24,6 +28,10 @@
     {
       "file": "rust/gate/crates/core/src/delta_base.rs",
       "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
+      "citation": "// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/gate/crates/lane_base/src/ask.rs",
@@ -104,11 +112,14 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/history.md",
     "docs/process/SPEC_LINTED_BEFORE_REVIEW/refs.json",
+    "docs/process/audits/hand-in-base.md",
     "docs/process/audits/start-base.md",
     "docs/process/hand-edit-checklist.md",
     "rust/gate/crates/checks/src/checks/main_refs.rs",
     "rust/gate/crates/checks/src/checks/main_refs/tests.rs",
     "rust/gate/crates/core/src/delta_base.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
     "rust/gate/crates/lane/src/flow/tests/old_base_row.rs",
     "rust/gate/crates/lane_base/src/ask.rs",
     "rust/gate/crates/lane_base/src/ask/tests.rs",
@@ -292,6 +303,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "rust/gate/crates/lane_base/src/ask/tests.rs"
     },
     {
@@ -337,6 +352,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S2147"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S2158"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",
@@ -429,6 +448,10 @@
       "rule": "WORK_COMPARED_WITH_DEVELOP.staging_start"
     },
     {
+      "file": "docs/process/audits/hand-in-base.md",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
       "file": "docs/process/audits/start-base.md",
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
@@ -455,6 +478,14 @@
     {
       "file": "rust/gate/crates/core/src/delta_base.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/gate/crates/lane/src/flow/tests/old_base_row.rs",

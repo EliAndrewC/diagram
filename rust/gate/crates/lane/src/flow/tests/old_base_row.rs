@@ -1,5 +1,5 @@
-// WHERE A HAND-IN GOES IS NO SETTING: the row of the setting that once named the base may stand in the record for a while, and it moves
-// nothing (S1776).
+// WHERE A HAND-IN GOES IS NO SETTING: a record that still holds the row of the setting that once named the base
+// moves nothing by it (S1776).
 
 use l7r_gate_core::ci::fixtures::{git, put};
 

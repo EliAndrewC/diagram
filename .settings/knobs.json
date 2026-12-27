@@ -1,12 +1,4 @@
 {
-  "hand-in-base": {
-    "takes": [
-      "staged"
-    ],
-    "default": "staged",
-    "sets": "nothing any more: every hand-in goes onto staging's tip; no script here reads the row, which waits for the trees that still run older scripts (S2158)",
-    "place": "never moved: one value is left, and the row is kept only while a held tree's older scripts read it"
-  },
   "check-tier-checks": {
     "takes": "targets",
     "default": "rust-changed lint-changed hooks-changed",

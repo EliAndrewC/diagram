@@ -17,12 +17,6 @@
     "who": "Eli Courtwright",
     "utc": "2026-12-25T19:17:29Z"
   },
-  "hand-in-base": {
-    "state": "staged",
-    "why": "the GM 2026-11-28: one measured task handed in onto staging before anything moves toward develop",
-    "who": "Eli Courtwright",
-    "utc": "2026-11-29T00:07:46Z"
-  },
   "builders": {
     "state": "12",
     "why": "8 against 12 in two-hour blocks, told to the GM 2026-12-26; 12 stands after",

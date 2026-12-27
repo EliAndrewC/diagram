@@ -60,6 +60,7 @@ pub(super) fn left_open(f: &Found, message: String) -> String {
 // The `done` line's `base`: the word of the base the commit stands on, which the lane's batches read.
 pub const WORD: &str = "staged";
 
+// PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
 // The hand-in base: `staging`'s tip. A `staging` that does not exist is the refusal to say, nothing done.
 pub fn base(tree: &std::path::Path) -> Result<Result<String, Reply>, String> {
     Ok(branches::tip(tree, STAGING)?.ok_or_else(|| {

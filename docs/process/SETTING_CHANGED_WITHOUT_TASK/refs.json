@@ -419,10 +419,6 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
       "name": "rust/guard/shared/lane_facts/src/knobs/built_in.json"
-    },
-    {
-      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
-      "name": "specs/open/features/529-process-changes-learn/request.md"
     }
   ],
   "rules": [
