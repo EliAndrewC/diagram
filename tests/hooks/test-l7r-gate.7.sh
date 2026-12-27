@@ -47,7 +47,6 @@ is "no cargo in any of them" no "$([ -e "$TMP/cargo-calls" ] && echo yes || echo
 T="$TMP/tools"; rm -rf "$T"; sha=$(git -C "$M" rev-parse HEAD); mkdir -p "$T/good.$sha"
 for b in l7r-gate l7r-rust; do printf '#!/usr/bin/env bash\necho "kept $L7R_GATE_TREE $*"\n' > "$T/good.$sha/$b"; chmod +x "$T/good.$sha/$b"; done
 echo "$sha" > "$T/good.$sha/commit"; echo "$C" > "$T/good.$sha/clone"; ln -s "good.$sha" "$T/good"; echo "$C" > "$T/on"
-mkdir -p "$C/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$C/docs/settings/switches.json"
 git -C "$M" branch -q develop
 kept() { L7R_TOOLS_DIR="$T" "$P/scripts/gates/l7r-gate.sh" "$@" 2>&1; }
 is "a paperwork tree runs the kept shared build, not the coordinator's" "kept $P --version" "$(kept --version)"
@@ -58,7 +57,7 @@ echo b >> "$P/rust/gate/lib.rs"
 is "its sources match no kept build: develop's good one" "kept $P --version" "$(kept --version)"
 git -C "$P" checkout -q -- rust
 # the unmarked tree, the tools off, its own target a built binary: its own; the marked one is refused though it has one
-printf '{\n  "hand-in-base": {\n    "state": "origin"\n  }\n}\n' > "$C/docs/settings/switches.json"; built "$TMP/own-u" own
+git -C "$M" update-ref -d refs/heads/develop; built "$TMP/own-u" own
 is "a hand tree with no mark, the tools off, runs its own build" "own $U --version" \
   "$(L7R_GATE_TARGET="$TMP/own-u" "$U/scripts/gates/l7r-gate.sh" --version 2>&1)"
 is "a paperwork tree, the tools off: refused" 1 "$(L7R_GATE_TARGET="$TMP/own-u" "$P/scripts/gates/l7r-gate.sh" --version > /dev/null 2>&1; echo $?)"

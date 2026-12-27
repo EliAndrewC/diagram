@@ -147,3 +147,13 @@
   sent KILL.
 - **Rejected**: KILL at once: git takes its lock files away on TERM, and a lock file left behind stops the next sync.
 - **Reopens**: a lock file of git's found left in the coordinator's tree by a sync ended at its bound.
+
+## 2026-12-27: what the tree and the main checkout take is read from the branches (S2147)
+
+- **Weighed**: a further attempt after S1774, 503 T104 and S1776 at taking out a finished setting, not enough because S1774 took out its twin
+  alone, 503 T104 ran in a tree that compiles nothing, and S1776 kept to the Rust code: the sync still asked the row `hand-in-base`.
+- **Rejected**: the row's deletion in the same landing: a pool tree that began before it runs the older scripts, which read the row in the
+  coordinator's file and turn the shared tools off where it is gone.
+- **Taken**: `staged_tree_takes_develop` and `checkout_follows_develop` ask whether a `develop` stands, by `tools_develop`. The case of a
+  coordinator's tree that takes main and then `develop` goes with the setting's other values. S2158 deletes the row.
+- **Reopens**: a repository with a `develop` whose coordinator's tree must take GitHub's main.

@@ -17,7 +17,6 @@ pkg() { printf '[[package]]\nname = "%s"\nversion = "%s"\n' "$1" "$2"; }
 for c in gate gate/crates/rustc guard embed browser; do n=l7r_${c##*/}; [ "$n" != l7r_rustc ] || n=l7r_gate_rustc; echo 'fn a() {}' > "$M/rust/$c/src/main.rs"; printf '[package]\nname = "%s"\n' "$n" > "$M/rust/$c/Cargo.toml"; done
 for n in l7r_gate l7r_gate_rustc l7r_guard l7r_embed l7r_browser; do pkg "$n" 0.1.0; done > "$M/rust/Cargo.lock"
 : > "$M/rust/Cargo.toml"; : > "$M/.cargo/config.toml"; echo pin | tee "$M/scripts/container/onnxruntime.pin" > "$M/scripts/container/chromium.pin"
-printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$M/docs/settings/switches.json"
 git init -q -b main "$M"; git -C "$M" add -A; git -C "$M" commit -qm base; git -C "$M" branch staging; git -C "$M" checkout -q -b develop
 for t in "$B" "$L" "$K"; do git -C "$M" worktree add -q --detach "$t"; done
 cat > "$TMP/cargo" <<'EOS'

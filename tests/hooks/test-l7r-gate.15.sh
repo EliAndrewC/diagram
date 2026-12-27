@@ -25,7 +25,6 @@ mkdir -p "$M/rust/guard/shared"; echo a > "$M/rust/guard/shared/lib.rs"; : > "$M
 printf '[package]\nname = "c"\n\n[dependencies]\nl7r_gate_core = { path = "../core" }\n\n[dev-dependencies]\nl7r_gate_lane = { path = "../lane" }\n' \
   > "$M/rust/gate/crates/checks/Cargo.toml"
 printf '[package]\nname = "k"\n\n[dependencies.l7r_shared]\npath = "../../../guard/shared"\n' > "$M/rust/gate/crates/core/Cargo.toml"
-printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/docs/settings/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
 echo .worktrees/ >> "$M/.git/info/exclude"
 C="$M/.worktrees/coordinator"; L="$M/.worktrees/b1"
@@ -118,7 +117,7 @@ is "...and its wait is a Phase line of the tree's own" 1 "$(grep -c -- "--root $
 own17="$TMP/b1-target/tool/l7r-gate"; mkdir -p "${own17%/*}"; printf '#!/usr/bin/env bash\necho "own $*"\n' > "$own17"; chmod +x "$own17"
 at9 "$TMP/c17" L7R_GATE_AS_BUILT=1
 is "as built, the tree's own build current: that one" "ended own x" "$(ended9 $AT9) $(cat "$TMP/c17")"
-touch -d '-1 day' "$own17"; sed -i 's/"staged"/"origin"/' "$C/docs/settings/switches.json"; at9 "$TMP/d17" L7R_GATE_AS_BUILT=1
+touch -d '-1 day' "$own17"; git -C "$C" update-ref -d refs/heads/develop; at9 "$TMP/d17" L7R_GATE_AS_BUILT=1
 is "as built, the tools off: the tree's own, stale, and none built" "ended own x 0" "$(ended9 $AT9) $(cat "$TMP/d17") $(grep -c "" "$TMP/d17.err")"
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.15.sh: all passed"
 exit "$FAILED"

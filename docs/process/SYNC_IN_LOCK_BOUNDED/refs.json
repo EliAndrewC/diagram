@@ -243,6 +243,22 @@
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "S1774"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "S1776"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "S2147"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "S2158"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "405 T35"
     },
     {
@@ -308,6 +324,10 @@
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
       "name": "500 T92"
+    },
+    {
+      "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",
+      "name": "503 T104"
     },
     {
       "file": "docs/process/SYNC_IN_LOCK_BOUNDED/history.md",

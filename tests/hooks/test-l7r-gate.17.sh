@@ -14,7 +14,6 @@ mkdir -p "$M/scripts/gates" "$M/scripts/hooks" "$M/tests/hooks" "$M/docs/setting
 cp "$ROOT/scripts/gates/l7r-gate.sh" "$M/scripts/gates/"; cp -r "$ROOT/scripts/hooks/lib" "$ROOT/scripts/hooks/l7r-guard.sh" "$M/scripts/hooks/"
 echo 'fn a() {}' | tee "$M"/rust/{gate,guard}/src/lib.rs > /dev/null; : > "$M/rust/Cargo.toml"; : > "$M/rust/Cargo.lock"; : > "$M/.cargo/config.toml"
 printf 'T=${BASH_SOURCE[0]%%/tests/hooks/*}\n"$T/scripts/gates/l7r-gate.sh" x; "$T/scripts/gates/l7r-gate.sh" building-maps z; "$T/scripts/hooks/l7r-guard.sh" w < /dev/null\n' > "$M/tests/hooks/test-fake.sh"
-printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$M/docs/settings/switches.json"  # the tools on, or the launcher's look turns them off
 git init -q -b main "$M"; git -C "$M" add -A; git -C "$M" commit -qm base; git -C "$M" branch develop; good=$(git -C "$M" rev-parse HEAD)
 git -C "$M" worktree add -q --detach "$B"; echo 'fn b() {}' | tee -a "$B"/rust/{gate,guard}/src/lib.rs > /dev/null; git -C "$B" commit -qam other
 git -C "$M" branch staging "$(git -C "$B" rev-parse HEAD)"; git -C "$M" worktree add -q --detach "$K" staging

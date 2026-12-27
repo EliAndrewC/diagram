@@ -278,18 +278,18 @@ OUT=$(cd "$R" && LAYOUT_MAIN="$RP" make --no-print-directory render-sync 2>&1); 
 [ "$rc2" -ne 0 ] && [ ! -e "$R/.calls" ] && yes_ || no_ "the layout's main checkout (the resolver's main-checkout) ran render-sync without DIAGRAM_ALLOW_MAIN=1 (rc=$rc2)"
 OUT=$(cd "$R" && LAYOUT_MAIN=/elsewhere make --no-print-directory render-sync 2>&1); check "a layout worktree (not the main checkout): render-sync runs" 0 $?
 OUT=$(cd "$R" && make --no-print-directory render-sync 2>&1); check "no main-checkout answer (no binary): render-sync runs" 0 $?
-# builder-done reads the switch record from the resolver's switch-home and, staged, runs the coordinator's gate: here the coordinator
+# builder-done runs the gate of the resolver's coordinator: here the coordinator
 # is not the common directory's parent (the layout's /diagram/.worktrees/coordinator); red before T069, which read dirname(common)
-local X=$T/coordinator; mkdir -p "$X/scripts/gates" "$X/docs/settings"; echo '{"hand-in-base":{"state":"staged"}}' > "$X/docs/settings/switches.json"
+local X=$T/coordinator; mkdir -p "$X/scripts/gates"
 printf '#!/usr/bin/env bash\necho "coordinator $*" >> "%s/.calls"\n' "$R" > "$X/scripts/gates/l7r-gate.sh"; chmod +x "$X/scripts/gates/l7r-gate.sh"
 rm -f "$R/.calls"
-OUT=$(cd "$R" && LAYOUT_HOME="$X" LAYOUT_COORD="$X" MSG=m L7R_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
-[ "$(cat "$R/.calls" 2>/dev/null)" = "coordinator land --hand-in T01 140" ] && yes_ || no_ "builder-done at staged did not run the resolver's coordinator's gate: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
+OUT=$(cd "$R" && LAYOUT_COORD="$X" MSG=m L7R_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, the coordinator elsewhere: exits 0" 0 $?
+[ "$(cat "$R/.calls" 2>/dev/null)" = "coordinator land --hand-in T01 140" ] && yes_ || no_ "builder-done did not run the resolver's coordinator's gate: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 # no layout answer (a binary built before T076, or none): refused naming the build, nothing handed in (476 T54: the old shape's
-# fallback, the common directory's parent, is the main checkout in the new shape, whose switch record is main's)
+# fallback, the common directory's parent, is the main checkout in the new shape)
 rm -f "$R/.calls"
 OUT=$(cd "$R" && MSG=m L7R_HAND_IN_HELD=1 make --no-print-directory builder-done T=T01 F=140 2>&1); check "builder-done, no layout answer: refused" 2 $?
-expect_out "layout switch-home, then run this again; nothing was handed in"
+expect_out "layout coordinator, then run this again; nothing was handed in"
 [ ! -e "$R/.calls" ] && yes_ || no_ "builder-done with no layout answer handed in: $(cat "$R/.calls" 2>/dev/null | paste -sd '|')"
 }
 
@@ -509,9 +509,8 @@ p=$(git -C "$D/github.git" show main:specs/open/features/468-x/plan.md) && seen 
 }
 
 case_50() {  # S1241: not yet measured
-echo "50. the coordinator's sync-in drops a stale stub at each of its two merges, main's and then develop's (S1241)"
-# red before S1241: the drop ran once, after both merges, against the HEAD before the first, so with develop merged last it named no
-# parent of HEAD and nothing was dropped
+echo "50. the coordinator's sync-in drops a stale stub at the merge it makes: main's with no develop, develop's where one stands (S1241)"
+# the tree takes one of the two and never both, since develop's being there is what decides (S2147)
 D=$(topology stubs-twice)
 local M c dev f=specs/open/features/468-x; M="$D/main"; c="$M/.worktrees/c"; dev="$M/.worktrees/dev"
 ( cd "$D/seed" && git pull -q "$D/github.git" main && mkdir -p $f && printf '# plan\n\n### T66 six\n\nFilled.\n\n' > $f/plan.md \
@@ -524,28 +523,23 @@ develops() { git -C "$M" update-ref refs/heads/develop "$(git -C "$dev" rev-pars
 dropped() { # <task> <what>
   check "$2" 0 "$3"
   expect_out "the pull's stale stubs of closed tasks dropped - $f/plan.md ($1)"
-  expect_out "took develop's tip"
   grep -q "$1" "$c/$f/plan.md" && no_ "$2: $1's stale stub was kept" || yes_
   [ -z "$(git -C "$c" status --porcelain -- specs)" ] && yes_ || no_ "$2: left uncommitted: $(git -C "$c" status --porcelain)"
 }
-# main's merge brings the withdrawal, develop's merge comes after it
-( cd "$c" && files T67 ) && ( cd "$D/seed" && withdraws T67 && git push -q "$D/github.git" HEAD:main ) \
-  && ( cd "$dev" && echo one > dv && git add dv && git commit -qm one ) && develops && yes_ || no_ "the fixture of T67"
-OUT=$(syncmain "$D" sync-in); dropped T67 "main withdrew it, develop merged after" $?
-# develop's merge brings it, main's merge comes before
+# no develop: main's merge brings the withdrawal
+( cd "$c" && files T67 ) && ( cd "$D/seed" && withdraws T67 && git push -q "$D/github.git" HEAD:main ) && yes_ || no_ "the fixture of T67"
+OUT=$(syncmain "$D" sync-in); dropped T67 "main withdrew it" $?
+# develop there: its merge brings it, and main, which moved too, is not taken
 git -C "$dev" checkout -q --detach "$(git -C "$c" rev-parse HEAD)"
 ( cd "$c" && files T68 ) && ( cd "$D/seed" && echo two > g2 && git add g2 && git commit -qm two && git push -q "$D/github.git" HEAD:main ) \
   && ( cd "$dev" && withdraws T68 ) && develops && yes_ || no_ "the fixture of T68"
-OUT=$(syncmain "$D" sync-in); dropped T68 "develop withdrew it, main merged before" $?
-# main fast-forwards the tree and holds the stub itself, develop's merge brings the withdrawal
-git -C "$dev" checkout -q --detach "$(git -C "$c" rev-parse HEAD)"
-( cd "$D/seed" && git pull -q --ff-only "$c" HEAD && files T69 && git push -q "$D/github.git" HEAD:main ) \
-  && ( cd "$dev" && withdraws T69 ) && develops && yes_ || no_ "the fixture of T69"
-OUT=$(syncmain "$D" sync-in); dropped T69 "main fast-forwarded, develop withdrew it" $?
+OUT=$(syncmain "$D" sync-in); dropped T68 "develop withdrew it" $?
+expect_out "took develop's tip"
+[ -e "$c/g2" ] && no_ "the tree took GitHub main beside develop" || yes_
 }
 
 case_42() {  # 463 T100: not yet measured
-echo "42. sync-in in the coordinator's tree takes develop's tip after GitHub main; another tree takes main alone (463 T100)"
+echo "42. sync-in in the coordinator's tree takes develop's tip; another tree takes main alone (463 T100)"
 # Asserts SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop.
 # the coordinator's tree tracks develop (the tools build from it, its builders start at it, 464 T62), and clone-sync judges it stale
 # against develop's tip - so its sync must take develop, or the guard refuses what the sync cannot mend. red before T100: the sync took
@@ -648,8 +642,7 @@ echo "45. under the staged tiers the coordinator's tree takes develop, never Git
 # staging did not hold, and every later make file-staged stopped on it; promotion's integrate brings main, never this sync
 D=$(topology staged-main)
 local M c gh dv; M="$D/main"; c="$M/.worktrees/c"
-( cd "$c" && printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > docs/settings/switches.json \
-  && git add docs/settings/switches.json && git commit -qm staged && git update-ref refs/heads/develop HEAD )
+( cd "$c" && git commit -q --allow-empty -m staged && git update-ref refs/heads/develop HEAD )
 ( cd "$D/seed" && echo upstream > g && git add -A && git commit -qm upstream && git push -q "$D/github.git" HEAD:main )
 gh=$(git -C "$D/github.git" rev-parse main)
 OUT=$(syncmain "$D" sync-in); check "staged: sync-in with GitHub main ahead" 0 $?
@@ -677,8 +670,7 @@ hung() { # <topology dir> <tree> args: the script in that tree over the hanging 
   ( cd "$t" && GIT_SSH_COMMAND="$HANG" CLONE_MAIN="$d/main" CLONE_GITHUB=ssh://git@example.invalid/hangs.git GITHUB_TOKEN=unused "$SYNC" "$@" 2>&1 )
 }
 staged_c() { # <topology dir>: the coordinator's tree at the staged tiers, develop at its HEAD
-  ( cd "$1/main/.worktrees/c" && printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > docs/settings/switches.json \
-    && git add docs/settings/switches.json && git commit -qm staged && git update-ref refs/heads/develop HEAD )
+  ( cd "$1/main/.worktrees/c" && echo there > staged && git add staged && git commit -qm staged && git update-ref refs/heads/develop HEAD )
 }
 
 # the main checkout waited for until it stands, detached, at develop and its runner has ended (15 s at most)
@@ -697,16 +689,16 @@ case_49() {  # S1497: not yet measured
 # Asserts SYNC_IN_LOCK_BOUNDED.checkout_follows_develop.
 # Asserts SYNC_IN_LOCK_BOUNDED.checkout_moved_clean.
 # Asserts SYNC_IN_LOCK_BOUNDED.diverged_checkout_stops.
-echo "49. under the staged tiers the main checkout follows develop: moved behind a render, never over work in it, back on main at origin (S1497)"
+echo "49. under the staged tiers the main checkout follows develop: moved behind a render, never over work in it, back on main with no develop (S1497)"
 D=$(topology follow)
 local M c b s; M="$D/main"; c="$M/.worktrees/c"; s="$M/.worktrees/.render-sync.status"
-# off the staged tiers a promotion moves nothing
-OUT=$(syncmain "$D" follow); check "follow off the staged tiers" 0 $?
-[ ! -e "$s" ] && [ "$(git -C "$M" symbolic-ref HEAD)" = refs/heads/main ] && yes_ || no_ "follow moved a checkout off the staged tiers: $OUT"
+# with no develop nothing is moved
+OUT=$(syncmain "$D" follow); check "follow with no develop" 0 $?
+[ ! -e "$s" ] && [ "$(git -C "$M" symbolic-ref HEAD)" = refs/heads/main ] && yes_ || no_ "follow moved a checkout with no develop: $OUT"
 staged_c "$D"
 OUT=$(syncmain "$D" follow); check "follow after a promotion" 0 $?
 follows "$M" && yes_ || no_ "the checkout did not follow develop: $(cat "$s" "$M/.worktrees/.render-sync.log")"
-[ -f "$M/docs/settings/switches.json" ] && [ -z "$(git -C "$M" status --porcelain --untracked-files=no)" ] && yes_ || no_ "the checkout's files are not develop's"
+[ -f "$M/staged" ] && [ -z "$(git -C "$M" status --porcelain --untracked-files=no)" ] && yes_ || no_ "the checkout's files are not develop's"
 # a render holds the lock: the checkout stands until it ends, then moves
 promoted "$c" two; b=$(git -C "$M" rev-parse HEAD)
 rm -f "$s"; flock "$M/.worktrees/.sync.lock" sh -c "until [ -e '$D/release' ]; do sleep 0.02; done" & lock_held "$M/.worktrees/.sync.lock"
@@ -737,9 +729,9 @@ OUT=$(syncmain "$D" follow); ended "$M" '^HELD .*neither develop nor GitHub main
 OUT=$(syncmain "$D" mirror); check "mirror over a hand commit" 1 $?
 expect_out "which neither develop nor GitHub main holds"
 git -C "$M" checkout -q --detach refs/heads/develop
-# back at `origin`: the checkout takes its branch main again
-( cd "$c" && git rm -q docs/settings/switches.json && git commit -qm origin )
-OUT=$(syncmain "$D" mirror); check "mirror, back at origin" 0 $?
+# develop gone, the checkout detached on what GitHub main holds: it takes its branch main again
+git -C "$M" checkout -q --detach refs/heads/main; git -C "$M" update-ref -d refs/heads/develop
+OUT=$(syncmain "$D" mirror); check "mirror, develop gone" 0 $?
 [ "$(git -C "$M" symbolic-ref HEAD)" = refs/heads/main ] && [ "$(git -C "$M" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the checkout did not go back to main: $OUT"
 }
 
@@ -802,5 +794,6 @@ git -C "$M" worktree add -q --detach "$l" origin/main
 ( cd "$l" && echo landed > note.md && git add -A && git commit -qm "landed" )
 OUT=$(cd "$l" && CI_ROUTE=DIRECT CI_MERGE=false CLONE_MAIN="$M" CLONE_GITHUB="$D/github.git" GITHUB_TOKEN=unused "$SYNC" push 2>&1); check "the landing's push over it" 0 $?
 git -C "$D/github.git" merge-base --is-ancestor "$gh" main && git -C "$D/github.git" cat-file -e main:note.md && yes_ || no_ "GitHub main does not hold both pushes: $OUT"
-[ "$(git -C "$M" rev-parse HEAD)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the mirror did not follow the landing"
+for _ in $(seq 1 300); do [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && break; sleep 0.05; done
+follows "$M" && [ "$(git -C "$M" rev-parse refs/heads/main)" = "$(git -C "$D/github.git" rev-parse main)" ] && yes_ || no_ "the landing did not leave the mirror at develop with main followed"
 }

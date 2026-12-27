@@ -4,8 +4,8 @@
       "staged"
     ],
     "default": "staged",
-    "sets": "nothing any more: every hand-in goes onto staging's tip; the shell launchers still read the row, which goes with them (S2147)",
-    "place": "never moved: one value is left, and the row is kept only while a script reads it"
+    "sets": "nothing any more: every hand-in goes onto staging's tip; no script here reads the row, which waits for the trees that still run older scripts (S2158)",
+    "place": "never moved: one value is left, and the row is kept only while a held tree's older scripts read it"
   },
   "check-tier-checks": {
     "takes": "targets",

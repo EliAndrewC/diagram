@@ -311,18 +311,17 @@ is "tools_cargo: a scratch tools directory takes both" "$H $TMP/cargo" "$(seams 
 
 
 # 12. THE CORRECTNESS TIER STARTS THE REFRESH WHEN IT MOVES DEVELOP (464 T71): `tool-source.sh check <tree>` is tools_check from
-# outside a gate call - off the staged tiers nothing, on them the refresh of develop's tip started detached, the call back at once
+# outside a gate call - with no develop nothing, with one the refresh of develop's tip started detached, the call back at once
 T12="$TMP/tools12"; rm -rf "$T12"
 L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
-is "check, off the staged tiers: no tools turned on" "no" "$([ -e "$T12/on" ] && echo yes || echo no)"
-mkdir -p "$R/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$R/docs/settings/switches.json"
+is "check, no develop: no tools turned on" "no" "$([ -e "$T12/on" ] && echo yes || echo no)"
 git -C "$R" update-ref refs/heads/develop HEAD
 fresh
 t0=$SECONDS
 L7R_TOOLS_DIR="$T12" L7R_TOOLS_CARGO="$TMP/cargo" bash "$C/scripts/hooks/lib/tool-source.sh" check "$R"
-is "check, staged: back at once, the refresh detached" 1 "$(( SECONDS - t0 <= 3 ))"
+is "check, develop there: back at once, the refresh detached" 1 "$(( SECONDS - t0 <= 3 ))"
 for _ in $(seq 200); do [ -e "$T12/good/commit" ] && break; sleep 0.1; done
-is "check, staged: develop's tip is the tools' build" "$(git -C "$R" rev-parse refs/heads/develop)" "$(cat "$T12/good/commit" 2>/dev/null)"
+is "check, develop there: develop's tip is the tools' build" "$(git -C "$R" rev-parse refs/heads/develop)" "$(cat "$T12/good/commit" 2>/dev/null)"
 is "check, staged: the tools are on for the coordinator's tree" "$R" "$(cat "$T12/on" 2>/dev/null)"
 # the refresh names good/commit before it reads develop again and frees the lock: section 13's first check must find it free, or
 # under load it leaves at the held lock and the first tip is never built (hooks-test red at lane-125's gate, 2026-12-03)

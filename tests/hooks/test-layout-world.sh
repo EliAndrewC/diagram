@@ -56,11 +56,10 @@ for t in $LW_TREES; do
   untouched "  ...and not rewritten: the tree is no mirror"
 done
 
-echo "--- 2. no-branch: a push to main reads the coordinator's switch record, from every tree (H1) ---"
-mkdir -p "$LW_COORD/docs/settings" && echo '{"hand-in-base": {"state": "staged"}}' > "$LW_COORD/docs/settings/switches.json"
+echo "--- 2. no-branch: a push to main is refused, from every tree (H1) ---"
 for t in $LW_TREES $LW_MAIN; do
   bash_in no-branch-hooks "$t" "git push origin HEAD:main"
-  check "$(name "$t"): git push origin HEAD:main under a staged hand-in base -> refused" 2 "$RC"
+  check "$(name "$t"): git push origin HEAD:main -> refused" 2 "$RC"
   says "  ...naming the staged route" "make file-staged MSG="
 done
 

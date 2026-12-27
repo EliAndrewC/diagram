@@ -27,7 +27,6 @@ mkdir -p "$M/rust/guard/shared"; echo a > "$M/rust/guard/shared/lib.rs"; : > "$M
 printf '[package]\nname = "c"\n\n[dependencies]\nl7r_gate_core = { path = "../core" }\n\n[dev-dependencies]\nl7r_gate_lane = { path = "../lane" }\n' \
   > "$M/rust/gate/crates/checks/Cargo.toml"
 printf '[package]\nname = "k"\n\n[dependencies.l7r_shared]\npath = "../../../guard/shared"\n' > "$M/rust/gate/crates/core/Cargo.toml"
-printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/docs/settings/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop
 echo .worktrees/ >> "$M/.git/info/exclude"
 C="$M/.worktrees/coordinator"; L="$M/.worktrees/b1"
@@ -233,8 +232,8 @@ is "...a source edited since: the kept one, none built" "develop v9 l7r-gate x 1
 roled land; echo b > "$L/rust/gate/lib.rs"
 is "print-fresh in a lane's tree that edited a tool source: develop's" "$shared" "$(L7R_GATE_PRINT_FRESH=1 lgate)"
 tree
-printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$C/docs/settings/switches.json"
-is "origin: its own" "own x" "$(lgate x)"
+d6=$(git -C "$C" rev-parse develop); git -C "$C" update-ref -d refs/heads/develop
+is "no develop: its own" "own x" "$(lgate x)"
 
 # 5. THE LAYOUT COMMAND RUNS THROUGH THIS WRAPPER (463 T070): `layout <name>` reaches the binary as any subcommand does, and a `layout`
 # asked from inside a layout call's own wrapper - a sourced library asking it before the exec - is refused at once, not run again
@@ -256,7 +255,7 @@ is "a stale marker: answered" "own layout shape" "$(L7R_GATE_IN_LAYOUT=999999999
 
 # 6. THE COORDINATOR'S TREE RUNS DEVELOP'S COPY, whatever it has checked out or edited, and builds none (the GM, 2026-12-24); that develop's
 # may be older than the data there is a line's to say (test-l7r-gate.10.sh)
-printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$C/docs/settings/switches.json"
+git -C "$C" update-ref refs/heads/develop "$d6"
 develop v10; refresh
 git -C "$C" checkout -q --detach develop
 cgate() { L7R_GATE_TARGET="$TMP/c-target" "$C/scripts/gates/l7r-gate.sh" "$@" 2>/dev/null; }

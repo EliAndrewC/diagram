@@ -25,7 +25,6 @@ for c in task land checks lane measure tree cohort ci; do mkdir -p "$G/crates/$c
 echo '"builder-brief" "--since"' > "$G/crates/task/src/lib.rs"; echo '"--file-staged" "--hand-in"' > "$G/crates/land/src/land.rs"
 echo a > "$G/crates/land/src/land/process_refs.rs"; echo a > "$G/crates/checks/src/checks/process_idents.rs"
 printf 'builder-brief:\n\t@"scripts/gates/l7r-gate.sh" builder-brief "$(T)"\nfile-staged:\n\t@MSG= $(LAND_RUN) --file-staged\n' > "$M/Makefile"
-printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$M/docs/settings/switches.json"
 git init -q -b main "$M" && git -C "$M" add -A && git -C "$M" commit -qm base && git -C "$M" branch develop && git -C "$M" branch staging
 echo .worktrees/ >> "$M/.git/info/exclude"
 C="$M/.worktrees/coordinator"; git -C "$M" worktree add -q --detach "$C"

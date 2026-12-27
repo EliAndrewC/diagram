@@ -139,3 +139,13 @@
 - **Taken**: `starts_at_develop` with the hand-in onto `staging` a fact of the code. The setting's row stays in
   `switches.json`, read by the shell launchers alone, and in `knobs.json` with `staged` its one value, until S2147 takes both.
 - **Reopens**: as the start itself does (2026-11-28, above).
+
+## The scripts ask no setting for where a hand-in goes (2026-12-27, S2147)
+
+- **Weighed**: a further attempt after S1774, 503 T104 and S1776, not enough because S1774 took out the twin setting alone, 503 T104 ran in a
+  tree that compiles nothing, and S1776 took the Rust code and left the shell launchers' reading here.
+- **Rejected**: the row deleted with its last readers: a held pool tree's older scripts still read it in the coordinator's file, and with no
+  row take the shared tools' mark away, so each would build its own.
+- **Taken**: `starts_at_develop`, its words unchanged: `make builder-done` always runs the coordinator's launcher, and the tools come from
+  `develop` wherever one stands. S2158 deletes the row once no held tree began before this landed.
+- **Reopens**: as the start itself does (2026-11-28, above).

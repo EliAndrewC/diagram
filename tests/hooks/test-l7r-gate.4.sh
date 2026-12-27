@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # test-l7r-gate.4.sh - the fourth shard of l7r-gate.sh's suite: THE TOOLS FROM DEVELOP (feature 464 T62; scripts/hooks/lib/tool-source.sh).
 # A scratch checkout in the new shape (476 T69: the coordinator's tree under its `.worktrees/`, the registry naming it, a builder's tree
-# beside it, a `develop` branch and the tiers' record in the coordinator's tree) beside two fake cargos - the tree's own build answers
-# `own`, the tools' build answers `develop <the VERSION file it was built from>` - so the redirect, the record switching it on and off,
+# beside it, a `develop` branch) beside two fake cargos - the tree's own build answers
+# `own`, the tools' build answers `develop <the VERSION file it was built from>` - so the redirect, on where `develop` stands and off where it does not,
 # the refresh never waited on but by the runners' query, and a develop that does not pass kept off with the last good build in use,
 # are each decided in milliseconds.
 set -uo pipefail
@@ -23,14 +23,17 @@ checkout() {
   cp "$ROOT/scripts/gates/l7r-gate.sh" "$m/scripts/gates/"
   cp "$ROOT/scripts/hooks/lib/"tool-{source,refresh,command}.sh "$ROOT/scripts/hooks/lib/lld-path.sh" "$ROOT/scripts/hooks/lib/"build-slot{,-pool}.sh "$ROOT/scripts/hooks/lib/tool-store.sh" "$ROOT/scripts/hooks/lib/put-back.sh" "$m/scripts/hooks/lib/"
   : > "$m/rust/Cargo.toml"; : > "$m/rust/Cargo.lock"; echo v1 > "$m/VERSION"; : > "$m/rust/gate/lib.rs"
-  printf '{\n  "hand-in-base": {\n    "state": "origin",\n    "why": "t"\n  }\n}\n' > "$m/docs/settings/switches.json"
   git init -q -b main "$m" && git -C "$m" add -A && git -C "$m" commit -qm base && git -C "$m" branch develop
   echo .worktrees/ >> "$m/.git/info/exclude"
   git -C "$m" worktree add -q --detach "$m/.worktrees/coordinator" && git -C "$m" worktree add -q --detach "$m/.worktrees/b1" develop
   printf '{\n  "trees": [\n    {\n      "tree": "%s",\n      "feature": "476",\n      "tasks": [\n        "T69"\n      ],\n      "since": "t"\n    },\n    {\n      "tree": "%s",\n      "feature": "",\n      "tasks": [\n        "coordinator"\n      ],\n      "since": "t"\n    }\n  ]\n}\n' "$m/.worktrees/b1" "$m/.worktrees/coordinator" > "$m/.git/builder-pool.json"
 }
 M="$TMP/main"; checkout "$M"; C="$M/.worktrees/coordinator"
-record() { printf '{\n  "hand-in-base": {\n    "state": "%s",\n    "why": "t"\n  }\n}\n' "$1" > "$C/docs/settings/switches.json"; }
+# tools off: the checkout has no develop; tools on: the develop it had is back
+tools() {
+  if [ "$1" = off ]; then git -C "$M" rev-parse develop > "$TMP/develop-was"; git -C "$M" update-ref -d refs/heads/develop
+  else git -C "$M" update-ref refs/heads/develop "$(cat "$TMP/develop-was")"; fi
+}
 # develop <version> [file]: develop moved one commit, its VERSION <version>, with [file] (BREAK: does not compile; BADCHECK: fails the
 # guard's self-check) and without the others
 develop() {
@@ -76,12 +79,13 @@ settle() {
 }
 calls() { wc -l < "$CALLS" 2>/dev/null | tr -d ' ' || echo 0; }
 
-# 1. under origin nothing moves: the tree's own build, no tools on
-is "origin: the tree's own gate" "own x" "$(gate x)"
-[ -e "$TOOLS/on" ]; is "origin: no tools on" 1 $?
+# 1. with no develop nothing moves: the tree's own build, no tools on
+tools off
+is "no develop: the tree's own gate" "own x" "$(gate x)"
+[ -e "$TOOLS/on" ]; is "no develop: no tools on" 1 $?
 
-# 2. staged: the first call, with nothing kept yet, waits for develop's refresh and builds none; every later one runs what is kept
-record staged; develop v1
+# 2. develop there, with no setting that says so (S2147): the first call, with nothing kept yet, waits for develop's refresh and builds none; every later one runs what is kept
+tools on; develop v1
 dev1=$(git -C "$C" rev-parse develop)
 out=$(gate x); settle "$dev1"
 is "staged, none kept yet: the call waits for develop's and builds none of its own" "develop v1 l7r-gate x" "$out"
@@ -100,8 +104,8 @@ git -C "$M" worktree add -q --detach "$M/.worktrees/land" "$(git -C "$L" rev-par
 is "a lane's tree that edits a tool source: develop's" "develop v1 l7r-gate x" "$(L7R_GATE_TARGET="$TMP/land-target" "$M/.worktrees/land/scripts/gates/l7r-gate.sh" x 2>/dev/null)"
 is "fresh-binary call naming this tree's build: develop's still" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TMP/own-target/tool/l7r-gate" gate x)"
 is "fresh-binary call naming the tools' build (a gate process's later call): develop's" "develop v1 l7r-gate x" "$(L7R_GATE_FRESH="$TOOLS/good/l7r-gate" gate x)"
-# a second staged checkout's coordinator does not take the tools while the first's stands
-M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"; cp "$C/docs/settings/switches.json" "$C2/docs/settings/"
+# a second checkout's coordinator does not take the tools while the first's stands
+M2="$TMP/main2"; checkout "$M2"; C2="$M2/.worktrees/coordinator"
 L7R_GATE_TARGET="$TMP/c2-target" "$C2/scripts/gates/l7r-gate.sh" x > /dev/null 2>&1; settle
 is "a second checkout: the tools stay the first's coordinator's" "$C" "$(cat "$TOOLS/on")"
 # 4. the runners' query and run (L7R_GATE_TOOLS=1) are the tools', from any tree of the checkout
@@ -146,10 +150,11 @@ is "promotion's query: the kept build, develop's owed" "$TOOLS/good.$dev4/l7r-ga
 exec 7>&-; settle "$dev5"
 is "promotion's query, once it is built: develop's, nothing owed" "$TOOLS/good.$dev5/l7r-gate " "$(ahead)"
 
-# 8. back to origin: the tools go off and every call is its tree's own again
-record origin
-is "origin again: the tree's own gate" "own x" "$(gate x)"
-[ -e "$TOOLS/on" ]; is "origin again: the tools are off" 1 $?
+# 8. develop gone: the tools go off and every call is its tree's own again
+tools off
+is "develop gone: the tree's own gate" "own x" "$(gate x)"
+[ -e "$TOOLS/on" ]; is "develop gone: the tools are off" 1 $?
+tools on
 
 # 9. THE LAYOUT IS THE RESOLVER'S (feature 463 T071): tool-source.sh is `l7r-gate.sh layout`'s own launcher, so it reads the files the
 # resolver reads itself - and its every answer is pinned here to the real gate's `layout switch-home` and `layout common`, asked in the
@@ -171,7 +176,6 @@ is "...that switch home is the coordinator's tree" "$CO $NR/.git" "$(ts "$B1")"
 sed -i 's/"coordinator"/"coordinator",\n        "T9"/' "$NR/.git/builder-pool.json"
 is "a tree held by coordinator and a task is not the coordinator's, as the resolver says" "$(want "$B1")" "$(ts "$B1")"
 # develop's tip is read from the common directory: the coordinator's `.git` is a worktree's file
-mkdir -p "$CO/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$CO/docs/settings/switches.json"
 is "develop's tip read through the coordinator's tree, from the common directory" "$(git -C "$N" rev-parse develop)" \
   "$(. "$C/scripts/hooks/lib/tool-source.sh"; tools_develop "$CO"; printf %s "$TOOLS_WANT")"
 git -C "$N" pack-refs --all
@@ -181,9 +185,7 @@ sed -i '/"T9"/d; s/"coordinator",$/"coordinator"/' "$NR/.git/builder-pool.json"
 is "(the registry's coordinator again)" "$CO $NR/.git" "$(ts "$B1")"
 # another checkout's `on` is kept while its coordinator's tree stands, its registry's coordinator: the tree's `.git` is a file
 T9="$TMP/t9"; mkdir -p "$T9"; printf '%s\n' "$CO" > "$T9/on"
-record staged  # (under origin tools_check returns before it reads `on` at all)
 ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T9; tools_check "$C" )
-record origin
 is "an 'on' naming another checkout's standing coordinator's tree (a .git file) is not taken" "$CO" "$(cat "$T9/on")"
 
 # 10. A TREE THAT IS NOT ITS OWN REGISTRY'S SWITCH HOME DOES NOT HOLD `on` (463 T147): after step 8's cutover `on` kept naming a tree
@@ -191,7 +193,6 @@ is "an 'on' naming another checkout's standing coordinator's tree (a .git file) 
 # to 2026-12-03 06:38Z) while every tree built its own. Against a registry's switch home, a tree its own registry no longer names
 # coordinator holds nothing: here the second checkout's, its coordinator held beside a task.
 sed -i 's/"coordinator"/"coordinator",\n        "T9"/' "$M2/.git/builder-pool.json"
-record staged
 T10="$TMP/t10"; mkdir -p "$T10"; printf '%s\n' "$C2" > "$T10/on"; git -C "$N" rev-parse develop > "$T10/failed"
 ( . "$C/scripts/hooks/lib/tool-source.sh"; TOOLS=$T10; tools_check "$CO" )
 is "the switch home takes 'on' from a standing tree its registry no longer names coordinator" "$CO" "$(cat "$T10/on")"
@@ -272,7 +273,6 @@ hold12 token-2 token-3 token-4 token-5 token-6 token-7
 is "develop's refresh, every token past the reserve held: on the reserved token-0, with no wait" "critical-0=signed mark=critical waited=no cargo=1 token-0=held" \
   "$(built12 tools_refresh "$d11") $(grep -o 'token-0=[a-z]*' "$TMP/jobs.log")"
 release12
-record origin
 
 [ "$FAILED" -eq 0 ] && echo "test-l7r-gate.4.sh: all passed"
 exit "$FAILED"

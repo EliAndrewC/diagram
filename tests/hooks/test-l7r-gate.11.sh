@@ -36,8 +36,7 @@ is "it names common.md's paragraph" yes "$said"
 sha=$(git -C "$M" rev-parse HEAD); mkdir -p "$TMP/tools/good.$sha"
 for b in l7r-gate l7r-rust l7r-guard; do printf '#!/usr/bin/env bash\necho "kept %s $*"\n' "$b" > "$TMP/tools/good.$sha/$b"; chmod +x "$TMP/tools/good.$sha/$b"; done
 echo "$sha" > "$TMP/tools/good.$sha/commit"; echo "$C" > "$TMP/tools/good.$sha/clone"; ln -s "good.$sha" "$TMP/tools/good"; echo "$C" > "$TMP/tools/on"
-# the tools stay on only where the coordinator's record says staged and develop is there
-mkdir -p "$C/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged"\n  }\n}\n' > "$C/docs/settings/switches.json"
+# the tools stay on only where develop is there
 git -C "$M" branch -q develop
 is "the kept build runs" "kept l7r-gate --version" "$(gate --version)"
 is "and its l7r-rust" "kept l7r-rust comments" "$(gate rust comments)"

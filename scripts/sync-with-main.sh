@@ -165,12 +165,12 @@ push_token() {
   fi
 }
 
-# THE MIRROR IS REFRESHED FROM GITHUB MAIN, UNDER THE LOCK, FAST-FORWARD ONLY (FR-030), off the staged tiers. It is
+# THE MIRROR IS REFRESHED FROM GITHUB MAIN, UNDER THE LOCK, FAST-FORWARD ONLY (FR-030), where the repository has no develop. It is
 # nobody's workspace, so a refusal here means someone committed in main by hand - the procedure stops
 # and says so rather than merging in the mirror. Render-sync follows, cache-short-circuited.
 # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
 # UNDER THE STAGED TIERS THE MIRROR FOLLOWS DEVELOP (S1497, the GM 2026-12-25: "I thought our main checkout would be on develop by now,
-# not main"; GUARD_EDIT_OK: the commit it stands at, nothing refused is loosened), as `tools_develop` reads the tiers; at any other setting
+# not main"; GUARD_EDIT_OK: the commit it stands at, nothing refused is loosened): where the repository has a `develop` (`tools_develop`), else
 # it stands at GitHub main. It stands DETACHED at develop's commit, never on the branch: the tools move refs/heads/develop by a swap,
 # which would leave a checkout of the branch reading as dirty. Its files are moved by the render runner alone (`mirror_follow`).
 mirror_at_develop() {
@@ -224,7 +224,7 @@ mirror_refresh() { # [wait-seconds] [local]: with the first, returns 75 when the
     ! mirror_stray || exit 1
     return 0
   fi
-  # back from the staged tiers: detached on what GitHub main or develop holds, it takes its branch again
+  # no develop any more: detached on what GitHub main holds, it takes its branch again
   if ! git -C "$MAIN" symbolic-ref -q HEAD >/dev/null && ! mirror_stray 2>/dev/null; then refresh_from='git -C "$M" checkout -q main && '; else refresh_from=; fi
   local refresh='git -C "$M" fetch -q "$U" +refs/heads/main:refs/remotes/origin/main && git -C "$M" merge -q --ff-only refs/remotes/origin/main'
   [ "${2:-}" != local ] || refresh='git -C "$M" merge -q --ff-only refs/remotes/origin/main'
@@ -321,8 +321,7 @@ coordinator_tree() { [ "$(cd "$ROOT" && built_only "$SYNC_GATE" layout coordinat
 # correctness tier's promotion brings main in by its integrate. WHY: on 2026-12-13 this sync-in merged GitHub main into the tree
 # (7e997e81f6), giving it an archive staging did not hold, so every later `make file-staged` stopped on 477's archive and the runner's
 # handouts were refused for the tree's unfiled commits until the session moved the tree back onto staging's tip by hand. True where
-# this tree is the registry's coordinator tree, its record (`docs/settings/switches.json`) holds `hand-in-base` `staged` and develop
-# exists (`tools_develop`, the tools' own reading); clone-sync judges that tree against develop alone (`clone_sync_hooks.rs`, `staged`).
+# this tree is the registry's coordinator tree and develop exists (`tools_develop`, the tools' own reading); clone-sync judges that tree against develop alone (`clone_sync_hooks.rs`, `staged`).
 staged_coordinator() {
   # shellcheck source=hooks/lib/tool-source.sh
   source "$(dirname "${BASH_SOURCE[0]}")/hooks/lib/tool-source.sh"
@@ -870,7 +869,7 @@ case "${1:-}" in
   # PROCESS: SYNC_IN_LOCK_BOUNDED.push_refreshes_checkout
   mirror)      mirror_refresh; render_sync_background ;;
   # DEVELOP MOVED (S1497): promotion's call each time it moves develop (rust/gate/crates/lane_tier/src/snapshot/checkout.rs). The
-  # runner brings the mirror to the new tip and draws its maps; nothing off the staged tiers. GitHub is not asked
+  # runner brings the mirror to the new tip and draws its maps; nothing where there is no develop. GitHub is not asked
   # PROCESS: SYNC_IN_LOCK_BOUNDED.checkout_follows_develop
   follow)      ! mirror_at_develop || render_sync_background ;;
   render-sync) render_sync ;;

@@ -4,7 +4,7 @@
 # WHY: a tooling fix waited for the lane to land develop on main before any session or runner ran it. The measurement behind the
 # ruling (tier 3's reds on 2026-11-29): coverage (most) and lint (~10), ~6 hook or test reds the correctness tier's narrower run
 # missed, ~4 review findings none breaking a session; the one tooling bug that stopped work (a short-commit stall) was on main. So
-# under `hand-in-base` `staged` the tools every session and runner USE - the guard a hook runs, the gate (`l7r-gate`, `l7r-rust`) a
+# where a `develop` branch stands the tools every session and runner USE - the guard a hook runs, the gate (`l7r-gate`, `l7r-rust`) a
 # clone's own make runs, the lane's and the correctness tier's runners - are one build of develop's tip, shared by the account; a
 # tooling bug that passes the self-check and the correctness tier reaches every session in minutes, mended by a revert on develop in
 # minutes (docs/process/worktrees.md, "The three branches and the switch").
@@ -16,14 +16,14 @@
 # TREE COMPILES NO TOOL AT ALL: a command that copy does not know is left to validation there (`tools_left`). A BUILDER'S TREE
 # RUNS A KEPT BUILD WHATEVER IT EDITED (`tools_kept_any`): first one that holds the command's own crates and all they build on (489 T64,
 # `tools_command_same`), then one that holds its own (489 T65, T66, `tools_beside`), then the nearest; what it does still build is the
-# cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). Under `origin` nothing here acts: the record off, every call as before.
+# cheap profile, in a folder of its own (`l7r-gate.sh`, "A BUILDER'S OWN BUILD IS THE CHEAP ONE"). In a clone with no `develop` nothing here acts: every call is its tree's own.
 #
 # THE LAYOUT, under TOOLS (`L7R_TOOLS_DIR`, a test seam; else <home>/.cache/l7r-tools): `src/` develop's checkout, kept by a
 # private index (`src.index`) and `read-tree -u`, so a move rewrites only the files it changes and the incremental build stays warm
 # (an archive's fresh times rebuilt every crate); `target/` its cargo target; `good` a link to `good.<sha>/`, the last build that passed
 # (`l7r-guard`, `l7r-gate`, `l7r-rust`, each gate binary's `.build.json` naming the commit, `commit`, and `clone` the clone it was built
 # from, 463 T147; and that commit's hook scripts, `main-checkout` naming the checkout they serve, `tools_shell`); `failed` the sha whose
-# build did not pass, never retried until develop moves; `on` the clone the tools come from, present while its record reads `staged`;
+# build did not pass, never retried until develop moves; `on` the clone the tools come from, present while it has a `develop`;
 # `notice` the failed build's one line, said once by the next gate call; `lock` one refresh at a time; `build.log`.
 #
 # NOTHING IS BUILT FOR STAGING'S TIP AHEAD OF AN ASK (the GM, 2026-12-23, taking out what 495 T36 and 501 T73 added): a tree there runs
@@ -176,20 +176,10 @@ tools_ref() {
   return 0
 }
 
-# tools_develop <clone>: TOOLS_WANT, develop's tip where the clone's record (`docs/settings/switches.json`, as the tiers' reader reads it) holds
-# `hand-in-base` `staged` and `refs/heads/develop` exists (loose, else packed); empty otherwise. Read with no process started: the
-# gate's every call in the clone asks it.
-tools_develop() {
-  local c=$1 line in= state=
-  TOOLS_WANT=
-  [ -r "$c/docs/settings/switches.json" ] || return 0
-  while IFS= read -r line; do
-    case $line in *'"hand-in-base": {'*) in=1 ;; esac
-    if [ -n "$in" ]; then case $line in *'"state": "'*) state=${line#*\"state\": \"}; state=${state%%\"*}; break ;; esac; fi
-  done < "$c/docs/settings/switches.json"
-  [ "$state" = staged ] || return 0
-  tools_ref "$c" develop; TOOLS_WANT=$TOOLS_REF
-}
+# PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
+# tools_develop <clone>: TOOLS_WANT, the tip of the clone's `refs/heads/develop` (loose, else packed); empty where it has none, and by nothing
+# else: no setting turns the tools off (S2147). Read with no process started: the gate's every call in the clone asks it.
+tools_develop() { tools_ref "$1" develop; TOOLS_WANT=$TOOLS_REF; }
 
 # tools_first <file>: TOOLS_LINE, the file's first line, empty where it is missing
 tools_first() { TOOLS_LINE=; [ -r "$1" ] && read -r TOOLS_LINE < "$1"; return 0; }
@@ -229,7 +219,7 @@ tools_lib() {
   return 0
 }
 
-# tools_check <clone> [wait|ahead]: the tools kept in step with the clone's record. Off (not staged, or no develop): an `on` naming this
+# tools_check <clone> [wait|ahead]: the tools kept in step with the clone's develop. Off (it has none): an `on` naming this
 # clone is removed, and every call is its tree's own again. On: `on` names the clone, and where develop's tip is neither the good
 # build's nor the failed one's, the refresh runs - detached (the gate's call goes on with the last good build), or with `wait`
 # in the foreground, under the lock, for the runners' query. With `ahead` that same wait runs detached, so the refresh keeps the query's
@@ -243,7 +233,7 @@ tools_check() {
     [ "$TOOLS_LINE" = "$clone" ] && rm -f "$TOOLS/on"
     return 0
   fi
-  # ONE CLONE'S TOOLS: another clone's `on` is not taken while that clone holds it (a second staged clone, or a fixture with the
+  # ONE CLONE'S TOOLS: another clone's `on` is not taken while that clone holds it (a second clone with a develop, or a fixture with the
   # real launcher, would else move every session's tools); one whose clone is gone, parked, or no switch home against one is
   # (`tools_holds`, 463 T147)
   [ -n "$TOOLS_LINE" ] && [ "$TOOLS_LINE" != "$clone" ] && tools_holds "$TOOLS_LINE" "$clone" && return 0
@@ -821,7 +811,7 @@ tools_newest() {
 
 # `check <clone>`: tools_check from outside a gate call (464 T71) - run right after develop moves, so the
 # refresh of develop's new tip starts then (detached, never waited on), not at the next gate call in the clone or runner's query;
-# under the account's home, as l7r-gate.sh's own call reads it. Off the staged tiers it does nothing.
+# under the account's home, as l7r-gate.sh's own call reads it. In a clone with no develop it does nothing.
 if [ "${1:-}" = check ] && [ "${BASH_SOURCE[0]}" = "$0" ]; then
   tools_cargo
   tools_at "$TOOLS_REAL"

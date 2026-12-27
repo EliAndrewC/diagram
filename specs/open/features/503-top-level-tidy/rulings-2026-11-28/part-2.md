@@ -72,3 +72,9 @@ minutes), and from then, for the rest of that session, a change that fixes the p
 record, plan review, claims round or lane: its builder's first-tier checks, one commit, carried and pushed on `EXPEDITE_OK` and
 `GATE_STAMP_OK` with his words, and ONE full `make done` on main after the stretch, a red fixed forward. Its bound is his: that
 session, and changes that fix the process. Feature work keeps the normal procedure.
+
+## The setting `hand-in-base` at `staged` (2026-11-28)
+
+The setting's own reason, copied whole from `.settings/switches.json` by S2147 (2026-12-27); it does not say whether it gives his words or a
+paraphrase: "the GM 2026-11-28: one measured task handed in onto staging before anything moves toward develop". Set by Eli Courtwright,
+2026-11-29T00:07:46Z. Applied: `docs/process/audits/hand-in-base.md`.

@@ -20,7 +20,6 @@ LIB="$ROOT/scripts/hooks/lib/tool-source.sh"
 C="$TMP/clone"; mkdir -p "$C/rust/gate" "$C/docs/settings"
 for i in 1 2 3 4 5; do echo v1 > "$C/rust/gate/c$i"; done
 echo note > "$C/NOTE"
-printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$C/docs/settings/switches.json"
 git init -q -b develop "$C" && git -C "$C" add -A && git -C "$C" commit -qm base
 # moved <file> <text>: develop moved one commit, <file> changed; its tip
 moved() { echo "$2" > "$C/$1"; git -C "$C" commit -qam "$2"; git -C "$C" rev-parse develop; }

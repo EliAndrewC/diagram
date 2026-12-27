@@ -52,7 +52,6 @@ g -C "$M" worktree add -q --detach "$C" && mkdir -p "$C/docs/settings"
 
 run() { local d=$1; shift; OUT=$(cd "$d" && make --no-print-directory "$@" 2>&1); RC=$?; }
 answer() { echo "$1" > "$T/rc"; rm -f "$T/calls"; }
-staged() { printf '{"hand-in-base": {"state": "%s"}}\n' "$1" > "$C/docs/settings/switches.json"; }
 
 echo "case 1: make guard in the main checkout - refused, sent to CLAUDE.md's 'Worktrees'"
 answer 0; run "$M" guard
@@ -72,20 +71,18 @@ echo "case 3: a .clones/ directory is no mark of main - a tree the resolver does
 answer 0; mkdir -p "$C/.clones"; run "$C" guard; rmdir "$C/.clones"
 ok "exit 0" '[ "$RC" = 0 ]'
 
-echo "case 4: make builder-done reads the switch home and the coordinator from the resolver"
-answer 0; staged staged; run "$C" builder-done T=T9 F=999 MSG=subject
-ok "at staged, the coordinator's launcher hands in, on develop's shared tools, STALE_OK (511 T76)" \
+echo "case 4: make builder-done reads the coordinator from the resolver, and no setting (S2147)"
+answer 0; run "$C" builder-done T=T9 F=999 MSG=subject
+ok "the coordinator's launcher hands in, on develop's shared tools, STALE_OK (511 T76)" \
    '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh TOOLS=1 STALE_OK=1 land --hand-in T9 999" ]'
-answer 0; staged origin; run "$C" builder-done T=T9 F=999 MSG=subject
-ok "at origin, the tree's own launcher" '[ "$(cat "$T/calls" 2>/dev/null)" = "$C/scripts/gates/l7r-gate.sh STALE_OK= land --hand-in T9 999" ]'
 
 echo "case 5: make builder-done with no resolver answer - refused naming the fix, nothing handed in"
-answer 1; staged staged; printf '{"hand-in-base": {"state": "origin"}}\n' > "$M/docs/settings/switches.json"
+answer 1
 run "$C" builder-done T=T9 F=999 MSG=subject
 ok "exit nonzero" '[ "$RC" != 0 ]'
-ok "no hand-in call (the old fallback read the main checkout's switches and handed in)" '[ ! -e "$T/calls" ]'
+ok "no hand-in call (the old fallback took the main checkout for the coordinator and handed in)" '[ ! -e "$T/calls" ]'
 ok "names the resolver's question and its fix" \
-   'case $OUT in *"layout switch-home"*"scripts/gates/l7r-gate.sh layout switch-home"*) true ;; *) false ;; esac'
+   'case $OUT in *"layout coordinator"*"scripts/gates/l7r-gate.sh layout coordinator"*) true ;; *) false ;; esac'
 
 echo "case 6: make tiers reads the knobs unbuilt (495 T35: a tree on staging ahead of develop built l7r-gate for it, 4.9 min)"
 answer 0; run "$C" tiers
@@ -189,7 +186,6 @@ kept() { # develop brought to HEAD, and its build kept, whose process-idents is 
   g -C "$B" rev-parse HEAD > "$d/commit"; echo "$B" > "$d/clone"
   ln -s "${d##*/}" "$T/tools/good"; g -C "$B" branch -f develop HEAD
 }
-mkdir -p "$B/docs/settings"; printf '{\n  "hand-in-base": {\n    "state": "staged",\n    "why": "t"\n  }\n}\n' > "$B/docs/settings/switches.json"
 g -C "$B" add -A; g -C "$B" commit -qm "the check as develop has it"; kept; echo c > "$B/rust/gate/lib.rs"; checks 1 '-1 day' 0
 ok "a kept build with the check as the tree holds it: its red counts, nothing built" '[ "$RC" != 0 ] && [ "$ASKED" = kept ] && says kept && ! uncounted'
 mkdir -p "$B/rust/gate/crates/process_checks/tests"; echo a > "$B/rust/gate/crates/process_checks/tests/t.rs"; echo a > "$B/rust/gate/crates/process_checks/tests.rs"
