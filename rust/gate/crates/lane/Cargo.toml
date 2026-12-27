@@ -18,6 +18,7 @@ readers = [
   "flow::tests::hand_in::a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries",
   "flow::tests::hand_in_green::",
   "flow::tests::last_check::",
+  "flow::tests::standalone::a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key",
   "segment::tests::script::",
   "segment::format::tests::tracked::",
   "lane::tests::e2e::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",

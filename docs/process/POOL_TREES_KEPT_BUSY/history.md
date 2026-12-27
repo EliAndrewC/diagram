@@ -230,3 +230,10 @@
   research until that evening.
 - **Taken**: `runner_dispatches` as it now reads; a name of `make prioritize` still goes before it.
 - **Reopens**: a reply whose waits are met that stands an hour (a GUESS) while another open task is given a research place.
+
+## The session's word on a standalone task (2026-12-26, S1564)
+
+- **Weighed**: the key read from `T=S<n>` in each of `make restart-override` and `make run-stop`, against `F` exported by the Makefile.
+- **Rejected**: in each: the next command to read `F` would answer its usage, as both did for every standalone task.
+- **Taken**: the export; `runner_dispatches` reads as it did.
+- **Reopens**: a make command that finds no `F` for a standalone task.

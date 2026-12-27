@@ -26,10 +26,12 @@ $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),
 	 notes-census glossary page-lit picture-diff \
 	 ci-status gated-check
 
+# PROCESS: POOL_TREES_KEPT_BUSY.runner_dispatches
 # A STANDALONE TASK NAMES ITS OWN HOME (498 T24): `T=S123` needs no F=, and an exported SPECIFY_FEATURE, or an F= given, is another
-# feature's. The recipes take the key `standalone` where a feature's number stands.
+# feature's. The recipes take the key `standalone` where a feature's number stands. Exported, as make exports an F= given:
+# `restart-override` and `run-stop` read it from the environment, which a bare override never reaches (S1564).
 ifneq ($(filter S0% S1% S2% S3% S4% S5% S6% S7% S8% S9%,$(firstword $(T))),)
-override F := standalone
+override export F := standalone
 endif
 
 # THE RUST CHECKS REUSE A CRATE'S LAST GREEN RESULT BY DEFAULT (feature 449 T93; the GM 2026-11-11: "being able to reuse things which have

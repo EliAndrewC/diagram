@@ -439,3 +439,51 @@ fn a_started_standalone_task_holds_another_s_landing_that_touches_their_home() {
     let own = w.land_as(KEY, "S2", HOME);
     assert_eq!(own.code, 0, "{}\n{}", own.stdout, own.stderr);
 }
+
+// Catches a make verb that reads its feature from the environment told of none for a standalone task, `F=` given or not: the real
+// recipes are run, and what they hand on is what the lane answers.
+#[test]
+fn a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key() {
+    let w = World::new("flow-standalone-verbs");
+    let ours = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&ours, &w.root);
+    let gate = w.root.join("scripts/gates/l7r-gate.sh");
+    std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
+    let script = "#!/bin/sh\nprintf '%s\\n' \"$2\" \"T=$T\" \"F=$F\" \"REASON=$REASON\"\n";
+    l7r_gate_core::write_executable(&gate, script);
+    let verdict = serde_json::json!({"move": "restart-verdict", "task": "standalone S128", "verdict": "STOP", "why": "nothing moved"});
+    crate::log::append(&w.common, "2026-12-25T19:11:08Z", "move", &verdict).unwrap();
+    let answered = |verb: &str, of: &[&str]| {
+        let mut make = std::process::Command::new("make");
+        make.args([verb, "REASON=the bar was relaxed"])
+            .args(of)
+            .current_dir(&w.root);
+        for inherited in ["MAKEFLAGS", "MFLAGS", "MAKELEVEL", "T", "F"] {
+            make.env_remove(inherited);
+        }
+        let ran = make.output().unwrap();
+        let handed = String::from_utf8(ran.stdout).unwrap();
+        let env = |k: &str| match k {
+            "ON" => Some("session".to_owned()),
+            _ => handed
+                .lines()
+                .find_map(|l| l.strip_prefix(k)?.strip_prefix('='))
+                .map(str::to_owned),
+        };
+        assert_eq!(handed.lines().next(), Some(verb));
+        let args = [verb.to_owned()];
+        crate::lane::cli(&args, &w.root, std::path::Path::new("/no/exe"), &env)
+    };
+    for of in [&["T=S128", "F=standalone"][..], &["T=S128"]] {
+        // the review is found: what refuses is the tree, which this world never gave the task
+        let r = answered("restart-override", of);
+        assert_eq!(r.code, 1, "{}", r.stderr);
+        assert!(r.stderr.contains("is no longer its task's"), "{}", r.stderr);
+        let r = answered("run-stop", of);
+        assert_eq!(r.code, 1, "{}", r.stderr);
+        assert!(r.stderr.contains("standalone S128 not stopped"));
+    }
+    // a feature's task keeps the feature given
+    let r = answered("run-stop", &["T=T01", "F=900"]);
+    assert!(r.stderr.contains("900 T01 not stopped"), "{}", r.stderr);
+}
