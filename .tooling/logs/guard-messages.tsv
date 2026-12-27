@@ -307,7 +307,6 @@ key	verdict	chars	guard	kind	by	over	head
 58e756d98323a145	PASS	987	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 5942d13a2076c680	PASS	166	workflow-hooks	refuse	af2a3c05966af4e2f		BLOCKED: unit a: verify step N needs a prompt and an agentType
 595977a8a7c9ba40	PASS	337	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: a builder does not fork or spawn a sub-agent (general-purpose). Run
-595c249f9dfa642a	PASS	648	wake-calls-hooks	refuse	a7e969f70008b44db		BLOCKED (by-hand): N commands of your own in a row. Finding a
 5a30411c6634376b	BASELINE	318	gate-write-hooks	refuse	unreviewed - gate-write, its refusals reworded by S96 alone, a family of 12 keys: 7 shown in its busiest 7 days, 2,688 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (gate-write): make record-checked (it writes a tracked record) while this tree's
 5a35798c0d0bdef5	PASS	145	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 5a84a528916d7ff0	PASS	155	spec-commit-hooks	refuse	aeb049f002e81eead		BLOCKED: SWEEP_OK with no reason given. Give one where the token is,
@@ -537,6 +536,7 @@ key	verdict	chars	guard	kind	by	over	head
 97312879fe605079	PASS	260	record-edit-hooks	refuse	message-check a967a58e2393fca2d		BLOCKED: q:N's checks have returned, and this edit is none of the
 976350a80f0e8e40	PASS	511	check-bundle-hooks	refuse	message-check aeb5890c3b0eeed94		BLOCKED: this `source-reader` dispatch points the agent at files IN the repository.
 9775c2818766cf44	PASS	368	make-only-hooks	refuse	a60527a8eaf0bd4f0		BLOCKED: rustfmt run outside make: it rewrites a file's `mod` children too.
+984f256fec5d3f7c	PASS	663	wake-calls-hooks	refuse	message-check abdc98ee5273cddce		BLOCKED (by-hand): N commands of your own in a row. Finding a
 9862b826f3b35574	PASS	745	coordinator-hooks	refuse	name alone, from 5c933c37c5d1ba2d, 745 characters: docs/records/review-ledger/ -> .tooling/logs/review-ledger/		BLOCKED: Makefile - the coordinating session writes only a feature's tasks.md and
 9892646828c083b1	PASS	1037	builder-confine-hooks	refuse	a5eddf465033bdbbf		BLOCKED (builder-confine): a builder's call reads at most N bytes of files,
 98bc74a1c61b2bdd	BASELINE	477	coordinator-hooks	refuse	unreviewed - coordinator, its refusals reworded by S96 alone, a family of 25 keys: 312 shown in its busiest 7 days, 246,480 characters at most, under 25 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: <path> - this subagent was dispatched with no BUILDER-BRIEF line and
