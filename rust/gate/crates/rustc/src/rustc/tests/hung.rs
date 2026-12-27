@@ -8,7 +8,7 @@ use super::procs::process;
 use super::slot::{quick, quiet, telling};
 use crate::checks::scratch;
 use crate::rustc::slot::hung::{compiling, live, signer};
-use crate::rustc::slot::{take, take_every, Slots};
+use crate::rustc::slot::{take, take_every, try_lock, Slots};
 
 // A holder's process in a `/proc` of the test's own (`procs.rs`), a pid past any the kernel gives.
 const PID: u32 = 5_000_001;
@@ -44,6 +44,33 @@ fn a_signature_names_its_pid_and_a_tree_is_live_while_a_compiler_runs_in_it() {
     assert!(held.is_some());
     process(&proc, std::process::id(), "cargo", 1);
     assert!(!live(&[&quick(&mine, 1)], &proc));
+}
+
+// Catches a free slot taken for a held one: a slot let go keeps its last signer's words, and that signer may be compiling elsewhere,
+// so a call kept from the free slots by a build waiting ahead would wait on it with no end.
+#[test]
+fn past_the_ceiling_a_free_slot_s_old_signer_is_no_holder_whatever_it_compiles() {
+    let dir = scratch("hung-freed");
+    let proc = scratch("hung-freed-proc");
+    process(&proc, PID, "cargo", 1);
+    let slots = Slots {
+        ceiling: Duration::ZERO,
+        proc: proc.to_path_buf(),
+        ..quick(&dir, 1)
+    };
+    let held = take(&slots, &signed(PID), &mut quiet).hold;
+    assert!(live(&[&slots], &proc), "held, its signer compiling");
+    drop(held);
+    assert_eq!(
+        std::fs::read_to_string(dir.join("slot-0")).unwrap(),
+        signed(PID)
+    );
+    let ahead = std::fs::File::create(dir.join("ahead")).unwrap();
+    assert_eq!(try_lock(&ahead), Ok(true));
+    // asked first, so that a fault here is a red and no endless wait
+    assert!(!live(&[&slots], &proc), "free, its signer compiling");
+    let taken = take(&slots, "patient\n", &mut quiet);
+    assert!(taken.hold.is_none() && taken.waited.is_some());
 }
 
 #[test]

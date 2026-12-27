@@ -6,6 +6,8 @@
 // gone, unnamed, or with no compiler of its own running
 // - a hung holder, which would otherwise hold every later compile on the machine with it. A holder in the waiter's own process is
 // never waited on past the ceiling: it is the waiter's own run, or another test thread of its binary.
+// Nor is the last signer of a slot nobody holds, whatever it compiles now: a call kept from free slots by a build waiting ahead
+// (`ahead.rs`) would wait on it for nothing.
 
 use std::path::Path;
 
@@ -39,8 +41,7 @@ pub(in crate::rustc) fn compiling(proc: &Path, pid: u32) -> bool {
 pub(in crate::rustc) fn live(sets: &[&Slots], proc: &Path) -> bool {
     let me = std::process::id();
     sets.iter()
-        .flat_map(|s| (0..s.open()).map(move |i| super::slot_file(s, i)))
-        .filter_map(|f| std::fs::read_to_string(f).ok())
+        .flat_map(|s| super::held(s))
         .filter_map(|text| signer(&text))
         .filter(|&pid| pid != me)
         .any(|pid| compiling(proc, pid))

@@ -389,13 +389,19 @@ pub(super) fn lock_at(slots: &Slots, i: usize, who: &str) -> Result<Option<File>
     Ok(Some(file))
 }
 
-// Each slot HELD at this look, for a waiter's line: its signature after its class, since a signature alone does not say what kind
-// of work holds the slot. A free slot keeps its last signer's words, so it is left out.
-fn holders(slots: &Slots) -> String {
+// The signature of each slot HELD at this look. A free slot keeps its last signer's words, and that signer may well run on elsewhere,
+// so whoever asks after the holders reads them here, never the slot files themselves.
+fn held(slots: &Slots) -> impl Iterator<Item = String> + '_ {
     (0..slots.open())
         .map(|i| slot_file(slots, i))
         .filter(|path| File::open(path).is_ok_and(|f| ahead::look(&f)))
         .filter_map(|path| std::fs::read_to_string(path).ok())
+}
+
+// Each holder, for a waiter's line: its signature after its class, since a signature alone does not say what kind of work holds
+// the slot.
+fn holders(slots: &Slots) -> String {
+    held(slots)
         .map(|s| s.trim().to_owned())
         .filter(|s| !s.is_empty())
         .map(|s| format!("[{}] {s}", class(&s)))

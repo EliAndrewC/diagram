@@ -805,6 +805,17 @@ release; rm -f "$SLOTS/policy"
 #     a live compile (a cargo in its tree), and runs without one once that compile is gone, its slot still held
 mkdir -p "$TMP/live"; printf '#!/bin/sh\nread x\n' > "$TMP/live/cargo"; chmod +x "$TMP/live/cargo"; mkfifo "$TMP/live/fifo"
 "$TMP/live/cargo" <> "$TMP/live/fifo" & livepid=$!
+# a slot let go keeps its last signer's words: one compiling elsewhere is no holder, so a build kept from the free slots by one waiting
+# ahead runs without a slot past the ceiling (S1680)
+fresh; rm -f "$TMP/live/freed"; hold ahead small-0
+for f in slot-0 slot-1; do echo "other (pid $livepid, make builder-checks): cargo test" > "$SLOTS/$f"; done
+( L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null; echo done > "$TMP/live/freed" ) & waiter=$!
+for _ in $(seq 200); do [ -e "$TMP/live/freed" ] && break; sleep 0.05; done
+is "ceiling, a free slot's old signer compiling elsewhere: not waited on" done "$(cat "$TMP/live/freed" 2>/dev/null)"
+[ -e "$TMP/live/freed" ] || kill "$waiter"
+is "ceiling, a free slot's old signer: built without the mark" "mark=" "$(last "$CALLS" | cut -d' ' -f1)"
+release
+"$TMP/live/cargo" <> "$TMP/live/fifo" & livepid=$!
 fresh; hold small-0 slot-0 slot-1
 for f in slot-0 slot-1; do echo "other (pid $livepid, make builder-checks): cargo test" > "$SLOTS/$f"; done
 ( L7R_BUILD_SLOT_CEILING=0 gate x > /dev/null; echo done > "$TMP/live/ended" ) & waiter=$!

@@ -207,3 +207,11 @@
 - **Rejected**: what a build truly waited: cargo does not say when it wants a place, and only an offer it leaves unread shows that it does not.
 - **Taken**: `further_wait_logged`, one line a build in the file of the holds.
 - **Reopens**: the figure read as a wait and a count moved on it, or the line's writing seen to slow a build.
+
+## 2026-12-26: a free slot's last signer is no holder (S1680)
+
+- **Weighed**: a call past the ceiling waits while a holder is a live compile, told by the words in the slot's file. A slot let go keeps its
+  last signer's words, so one that compiled elsewhere kept a call from running without a slot while a build waited ahead.
+- **Rejected**: the words wiped as a slot is let go: a holder that is killed wipes nothing.
+- **Taken**: `slots_hold_nothing_back`, as it stands: the words are read of a held slot alone, by the checks and the shell's tool builds both.
+- **Reopens**: a call that waits past the ceiling with every slot it looks at free.

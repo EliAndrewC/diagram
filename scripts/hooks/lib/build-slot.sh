@@ -333,13 +333,16 @@ _build_slot_leaves() {
 
 # _build_slot_live <dir> <file>...: true where a held file's signature names the pid (`(pid <n>`) of another process in whose tree a
 # cargo, rustc or clippy-driver runs - a LIVE holder, which a call past the ceiling waits out; a holder gone, unnamed or with no
-# compiler of its own (hung) is none (477 T628's plan review: the escape is from a hung holder only, `slot/hung.rs` says why)
+# compiler of its own (hung) is none (477 T628's plan review: the escape is from a hung holder only, `slot/hung.rs` says why);
+# nor is the last signer of a slot nobody holds, whose words stay in the file (S1680)
 _build_slot_live() {
   local dir=$1 f line pids=(); shift
   for f in "$@"; do
     [ -r "$dir/$f" ] && read -r line < "$dir/$f" || continue
     [[ $line =~ \(pid\ ([0-9]+) ]] || continue
-    [ "${BASH_REMATCH[1]}" = "$$" ] || pids+=("${BASH_REMATCH[1]}")
+    [ "${BASH_REMATCH[1]}" = "$$" ] && continue
+    flock -s -n "$dir/$f" true 2>/dev/null && continue
+    pids+=("${BASH_REMATCH[1]}")
   done
   [ "${#pids[@]}" -gt 0 ] && _build_slot_compiling "${pids[@]}"
 }

@@ -423,6 +423,10 @@
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
+      "name": "S1680"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/history.md",
       "name": "S1716"
     },
     {
@@ -712,6 +716,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
       "name": "scripts/hooks/lib/build-slot.sh"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/ident.json",
+      "name": "S1680"
     },
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements.jsonl",
