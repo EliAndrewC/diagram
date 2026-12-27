@@ -7,12 +7,15 @@
     }
   ],
   "named_by": [
+    ".tooling/templates/spec-template.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MAPS_DRAWN_TRUE_SIZE/refs.json",
     "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/map-work-checklist.md",
-    "research/CLAUDE.md"
+    "research/CLAUDE.md",
+    "research/questions/0001-the-five-sizes-of-settlement-hamlet-village-town-provincial-city-and-capital.drawing.html",
+    "research/questions/0237-burial-grounds-of-towns-and-cities-and-paupers-grounds-yizhong.drawing.html"
   ],
   "names": [
     {

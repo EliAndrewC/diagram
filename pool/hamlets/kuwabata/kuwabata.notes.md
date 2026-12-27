@@ -262,7 +262,7 @@ none is drawn. Drawn at 1 ft/px.
   work, Lake Balaton, Dutch wave-exposure studies) says stem density RISES as the water shallows,
   which argues the densest reed should hug the toe; against that, a maintained polder dike's toe is
   walked, cut for withies and kept clear, which is the bare berm we now draw. If both stand for the
-  same ground it is a KNOB (`research-doctrine.md`); the reviewer's read is that they split by
+  same ground it is a KNOB (`ATTESTED_FORMS_ROLLED`); the reviewer's read is that they split by
   SITUATION - berm on a diked margin, gradient on an undiked toe marsh - which needs no knob. Those
   citations came from the review pass and have NOT been re-read by a `source-reader`; they are
   SUMMARY-ONLY until they are, and nothing in the engine rests on them today.

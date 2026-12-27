@@ -186,7 +186,7 @@ pub fn filed(root: &Path, only: Option<&[String]>, from: &str) -> Result<Vec<Str
         } else {
             format!(" by {from}")
         };
-        let call = format!("Decided{whose} without a search, so that the work could go on. The call made on each is in its own words below, and stands on our maps until this is done. A source that gives another size, place or use, for the settings the page is about, shows it wrong. For each: search (`docs/guidance/research/research-doctrine.md`), write what is found on its page, and relabel the decision ATTESTED or GUESS, the drawing changed where it was wrong.");
+        let call = format!("Decided{whose} without a search, so that the work could go on. The call made on each is in its own words below, and stands on our maps until this is done. A source that gives another size, place or use, for the settings the page is about, shows it wrong. For each: search (`docs/process/RESEARCH_BEFORE_GUESS/`), write what is found on its page, and relabel the decision ATTESTED or GUESS, the drawing changed where it was wrong.");
         let id = follow_ups::file(root, Kind::Research, &title, &call, &items)?;
         out.push(format!(
             "{id} filed: it holds {n} UNRESEARCHED decision(s) of {path}"

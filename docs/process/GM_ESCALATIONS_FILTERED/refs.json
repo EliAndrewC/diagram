@@ -355,7 +355,6 @@
     ".tooling/logs/review-ledger/2026-12-108.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
-    "docs/guidance/research/research-doctrine/part-1.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GM_ESCALATIONS_FILTERED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -452,10 +451,6 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/CLAUDE.md",
       "name": "docs/process/question-lists"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
-      "name": "docs/guidance/research/research-doctrine/part-1.md"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -890,10 +885,6 @@
     {
       "file": ".claude/agents/question-miss.md",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-1.md",
-      "rule": "GM_ESCALATIONS_FILTERED.answered_question_cut"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/CLAUDE.md",

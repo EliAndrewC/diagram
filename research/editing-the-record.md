@@ -24,18 +24,29 @@ on the same page as `#id`, the registry as `../SOURCES.html#<key>`.
 assembled `assets/glossary.json` is written by `make glossary`, and the site's `glossary.js` by `make record`; neither
 is hand-edited.
 
+**Is a word defined?** `grep -i '^towpath' research/assets/glossary-variants.txt` answers, naming the term that owns it: a word in prose is
+usually a variant, and only this index maps it to its term. `ls map-data/interactive/assets/glossary/*/*-towpath.json` asks whether it is a term
+itself. Never list the folder whole; it holds thousands of names.
+**The setting's canon** is searched with `make canon TERMS="a|b|c"`, every term in one call.
+
 **Checking** (feature 250). `make check-bundle Q=<NNNN>` (a question's number - both its pages - or one page's file
 name; `KEY=<k>` for a registry entry; `NOTES=<key,key>` to re-check only those)
 copies what ONE check reads out of the repository into one `MANIFEST.md`; dispatch the check naming that MANIFEST and
 nothing under `/diagram`; four or more of one check go as one `check-wave` workflow where it takes the type, a unit per MANIFEST
 ([`docs/process/reviews.md`](../docs/process/reviews.md)). `make notes Q= KEYS=` prints a few notes and the paragraphs carrying them; `IN=<section or
-tag>` runs a prepass over a whole section. A report's findings are applied in ONE turn - every turn re-reads the whole
+tag>` runs a prepass over a whole section. For a source, `KEY=<k>` gives a long page as an excerpt (its
+front, and a window around each passage the record quotes), for `source-applicability`; `KEY=<k> WHOLE=1` gives all of it, in parts, for
+`source-reader`. The reading of a source goes to `source-reader`, each claim word for word with its pointer: it answers READ with the
+passage, NOT-FOUND or CONTRADICTED, and the note is written from the passage. A report's findings are applied in ONE turn - every turn re-reads the whole
 context. Which checks a change owes: [`record-checks.md`](record-checks.md).
 
 <!-- PROCESS: RESEARCH_SESSION_LOAD_CAPPED.four_questions, RESEARCH_SESSION_LOAD_CAPPED.ten_keys -->
 **Write sessions.** Over the cap (four questions, ten new registry keys) the runner names the split (`<g>a-write.md`,
 `<g>b-write.md`); at the eleventh key, finish the question in hand, write the unreached items to `$L7R_CONTINUE` as a
 brief of the same shape, commit and stop. Escapes, logged: `WRITE_CAP_OK='<reason>'`, `KEY_CAP_OK='<reason>'`.
+A running queue shows on the status line, in a session that stands in the queue's clone: `active 20s ago`; `QUIET 9m`, the session and its
+subagents having written nothing for five minutes; `DEAD 9m`, its runner gone: start it again. It is `_pages` in
+`~/.claude/hooks/usage_cap.py`, which reads the queue's run log.
 
 <!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.every_read_recorded -->
 <!-- PROCESS: PAGE_FETCH_CHECKED_FIRST.earlier_attempts_told -->
@@ -100,6 +111,7 @@ only with the `size-exception` check's INDIVISIBLE verdict.
 The reader is a casual RPG enthusiast at the map, not the next session. They go map -> modal -> "See
 references" (the QUESTIONS we asked) -> the answer on the research page -> the sources. So:
 
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.heading_is_question -->
 - **A title names the topic in plain English** ([`STYLE.md`](STYLE.md), section 1). The
   bookkeeping (date, feature, task) is an HTML comment on the next line, never in the heading.
 <!-- PROCESS: MODAL_ENTRY_DRIFT_CHECKED.entry_resolves -->
@@ -115,11 +127,13 @@ references" (the QUESTIONS we asked) -> the answer on the research page -> the s
 
 1. **A term the reader would not know is a glossary tooltip** - one glossary for the map and the record, each
    definition written from the record's own text; nothing is wrapped by hand.
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.session_note_hidden -->
 2. **A note for a session is an HTML comment**: the `Grounds:` and `Evidence:` fields, a feature, a task, a spec,
    a test, a make target, an engine identifier, a fetch verdict. Visible: a source key's link, a decision and the
    alternatives it declined - told as the project's choice, never as a GM ruling (feature 292, GM 2026-09-29: the
    ruling, its date and the file that holds the words go in an HTML comment beside it) - the honest label on a claim (a GUESS; that a search
    found nothing - its date and terms are a comment).
+<!-- PROCESS: RECORD_PAGE_WRITTEN_FOR_READER.history_not_told -->
 3. **No history of the document in the document**: no "used to say", no correction dates, no "re-sourced by".
    A changed finding is REWRITTEN; git holds the old wording. An absence note's provenance ("the passage came from
    `key`") is an HTML comment inside its `<li>`.

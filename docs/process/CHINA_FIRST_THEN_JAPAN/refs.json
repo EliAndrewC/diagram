@@ -12,10 +12,14 @@
   ],
   "named_by": [
     ".claude/agents/research-pass.md",
+    "docs/instructions/page-session-rules.md",
     "docs/process/MONEY_SOURCES_ONLY_COMPARED/history.md",
     "docs/process/MONEY_SOURCES_ONLY_COMPARED/refs.json",
     "docs/process/PERIOD_DEFAULTS_EDO_SENGOKU/refs.json",
-    "docs/process/map-work-checklist.md"
+    "docs/process/map-work-checklist.md",
+    "map-data/CLAUDE.md",
+    "research/CLAUDE.md",
+    "research/questions/0093-the-main-gate-and-its-gatekeepers-nagaya-mon.drawing.html"
   ],
   "names": [
     {

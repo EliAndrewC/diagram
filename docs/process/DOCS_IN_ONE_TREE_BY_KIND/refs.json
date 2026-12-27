@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind, DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it -->"
     },
     {
+      "file": "docs/guidance/CLAUDE.md",
+      "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind -->"
+    },
+    {
       "file": "docs/process/measurement/part-3.md",
       "citation": "<!-- PROCESS: DOCS_IN_ONE_TREE_BY_KIND.measurement_with_its_decision -->"
     },
@@ -30,6 +34,7 @@
     ".tooling/logs/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/CLAUDE.md",
+    "docs/guidance/CLAUDE.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOCUMENT_LINKS_RESOLVE/history.md",
     "docs/process/DOCUMENT_LINKS_RESOLVE/refs.json",
@@ -76,6 +81,14 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "S1900"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "S1901"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "484 T10"
     },
     {
@@ -100,6 +113,10 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
+      "name": "503 T74"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
       "name": "526 T70"
     },
     {
@@ -116,7 +133,19 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": ".tooling/templates"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "docs/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/guidance"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "docs/instructions"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
@@ -128,11 +157,31 @@
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "research/citation-rules"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "research/citation-rules.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "research/editing-the-record.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "research/source-tags.md"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "specs/open/features"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
       "name": "specs/open/standalone-tasks/measurements"
+    },
+    {
+      "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/ident.json",
+      "name": "S1901"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/measurements/looks.jsonl",
@@ -171,6 +220,10 @@
     {
       "file": "docs/CLAUDE.md",
       "rule": "DOCS_IN_ONE_TREE_BY_KIND.record_placed_by_who_cites_it"
+    },
+    {
+      "file": "docs/guidance/CLAUDE.md",
+      "rule": "DOCS_IN_ONE_TREE_BY_KIND.one_tree_nested_by_kind"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/why.md",

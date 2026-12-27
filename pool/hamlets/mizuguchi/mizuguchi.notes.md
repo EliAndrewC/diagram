@@ -163,7 +163,7 @@ WHAT CHANGED, ACROSS ALL FOUR SCRIPTED HAMLETS (2026-08-18)
 - **`byre_form` is a knob now** - `courtyard` (the ox in its owner's own homestead: the *magariya*
   曲家 whose short arm IS the stable, the north-China *sanheyuan* animal range) or
   `detached_commons` (a shared shed on the ground between homesteads, the old behavior, still the
-  default), rolled per settlement per `research-doctrine.md`. The *doma* rule and the byre placer had been
+  default), rolled per settlement per `ATTESTED_FORMS_ROLLED`. The *doma* rule and the byre placer had been
   quietly contradicting each other; both are attested, so neither is the correction.
 - **and the overlap registry had been describing code that no longer existed** - its `byres` entry
   claimed the byre "abuts its own farmhouse (draft_byres places it against the wall)", which the
@@ -354,7 +354,7 @@ network**, which is the part that took two review rounds to get right.
 The research is decisive that a house in a nucleated cluster is reached: "every house in the
 nucleated village is accessible via the interconnected system of narrow lanes and alleys". The FORM
 is a seeded knob, because the record supports two and two such answers become variance, not
-a choice (`research-doctrine.md`). This map rolled **`back_lane`**, which runs PARALLEL to the field margin behind the ranks of plots, tied to the rest by cross-links - the planned form the sources call a "rectangular framework", the one that says the place was LAID OUT. It carries **4 web
+a choice (`ATTESTED_FORMS_ROLLED`). This map rolled **`back_lane`**, which runs PARALLEL to the field margin behind the ranks of plots, tied to the rest by cross-links - the planned form the sources call a "rectangular framework", the one that says the place was LAID OUT. It carries **4 web
 lanes** of 8.
 
 **Four things here are load-bearing, and each was learned by getting it wrong first.**
@@ -525,7 +525,7 @@ board did not follow it. Re-measured by the settlement-review of 2026-08-29: **5
 It is not the failure shape that rule exists to catch - the board is inside the cluster, on a lane, 22 ft
 from a public wellhead that eight households draw from, and a well IS traffic. It is recorded here as a
 KNOB candidate rather than a defect, and feature 152 makes it one: where a kosatsuba stands (the busiest
-frontage, or the drawing-water place) is attested both ways, and `research-doctrine.md` makes two supportable
+frontage, or the drawing-water place) is attested both ways, and `ATTESTED_FORMS_ROLLED` makes two supportable
 answers a knob, not a picked answer.
 
 This map's `.gen.py` is unchanged; the engine moved underneath it, and the review gate correctly

@@ -35,7 +35,7 @@ question the record does not answer needs no research pass before it is written:
 clause that it is not recorded ("how many hens a household kept is not recorded"), and the figure the map draws is a guess
 bullet (M11) - labeled UNRESEARCHED where nobody has searched yet (it waits on the backlog, `make research-backlog`), GUESS
 where a search found nothing. A search still comes first where the answer is foundational or the guess is likely visibly
-wrong (`research-doctrine.md`). Never a figure the record does not give, stated as fact. (GM: *"certainly for accuracy, and
+wrong (`docs/process/RESEARCH_BEFORE_GUESS/`). Never a figure the record does not give, stated as fact. (GM: *"certainly for accuracy, and
 consistency with the research"*; the spec's Assumption; the backlog, the GM 2026-11-25, `F451/request.md`, "2026-11-25, a research backlog: UNRESEARCHED, no search before a guess")
 
 <!-- PROCESS: MODAL_ANSWERS_ITS_READER.place_in_a_sentence -->

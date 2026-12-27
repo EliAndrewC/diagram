@@ -6,26 +6,6 @@
       "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.quote_verified -->"
     },
     {
-      "file": "docs/guidance/research/research-doctrine.md",
-      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine.md",
-      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.passage_quoted -->"
-    },
-    {
-      "file": "docs/guidance/research/research-record-rules/part-2.md",
-      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build -->"
-    },
-    {
-      "file": "docs/guidance/research/research-record-rules/part-2.md",
-      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->"
-    },
-    {
-      "file": "docs/guidance/research/research-record-rules/part-2.md",
-      "citation": "<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.readable_page -->"
-    },
-    {
       "file": "rust/gate/crates/research/src/citations.rs",
       "citation": "// PROCESS: CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
     },
@@ -40,9 +20,8 @@
   ],
   "named_by": [
     ".claude/agents/quote-check.md",
+    ".claude/agents/source-reader.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/guidance/research/research-doctrine.md",
-    "docs/guidance/research/research-record-rules/part-2.md",
     "docs/process/CITED_PAGES_ARCHIVED/history.md",
     "docs/process/CITED_PAGES_ARCHIVED/refs.json",
     "docs/process/DOWNLOAD_COPY_MARKED_BY_GM/refs.json",
@@ -53,6 +32,7 @@
     "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/refs.json",
     "docs/process/SOURCE_JUDGED_BEFORE_USE/history.md",
     "docs/process/SOURCE_JUDGED_BEFORE_USE/refs.json",
+    "research/citing.md",
     "rust/gate/crates/research/src/citations.rs",
     "rust/gate/crates/research/src/citations/tests.rs",
     "rust/gate/crates/research/src/record/rules.rs",
@@ -66,10 +46,6 @@
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/criteria.md",
       "name": ".claude/agents/quote-check.md"
-    },
-    {
-      "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
-      "name": "docs/guidance/research/research-record-rules/part-2.md"
     },
     {
       "file": "docs/process/CITATION_QUOTES_ITS_SOURCE/history.md",
@@ -130,28 +106,20 @@
       "rule": "CITATION_QUOTES_ITS_SOURCE.quote_verified"
     },
     {
-      "file": "docs/guidance/research/research-doctrine.md",
+      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
+      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
+    },
+    {
+      "file": "research/citing.md",
       "rule": "CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted"
     },
     {
-      "file": "docs/guidance/research/research-doctrine.md",
+      "file": "research/citing.md",
       "rule": "CITATION_QUOTES_ITS_SOURCE.passage_quoted"
     },
     {
-      "file": "docs/guidance/research/research-record-rules/part-2.md",
-      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
-    },
-    {
-      "file": "docs/guidance/research/research-record-rules/part-2.md",
-      "rule": "CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted"
-    },
-    {
-      "file": "docs/guidance/research/research-record-rules/part-2.md",
+      "file": "research/citing.md",
       "rule": "CITATION_QUOTES_ITS_SOURCE.readable_page"
-    },
-    {
-      "file": "docs/process/RECORD_PAGE_WRITTEN_FOR_READER/ident.json",
-      "rule": "CITATION_QUOTES_ITS_SOURCE.form_refused_at_build"
     },
     {
       "file": "rust/gate/crates/research/src/citations.rs",

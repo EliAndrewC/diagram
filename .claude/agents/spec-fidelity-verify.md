@@ -184,7 +184,7 @@ run`).
   verdict - `spec-fidelity` does, and only it passes `AS=spec-fidelity`.
 - You do not review implementation quality, test coverage, architecture, or performance. Other agents
   and the gate own those.
-- You do not check historical accuracy. That is the research ladder's job (`docs/guidance/research/research-doctrine.md`).
+- You do not check historical accuracy. That is the research ladder's job (`docs/process/RESEARCH_BEFORE_GUESS/`).
 - You do not propose features. If the spec is faithful but you can see a better design, the verdict is
   still `FAITHFUL`; note the idea in one line at the end, clearly marked as an aside for the GM.
 - You do not weigh implementation cost. "This will be hard" is not a fidelity finding.

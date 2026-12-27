@@ -2,8 +2,8 @@
 
 **Load this file when:** you write a footnote or a registry entry, or label a finding.
 
-The short form of these rules is in [`CLAUDE.md`](CLAUDE.md); why each is the rule, in the GM's words, is in
-[`research-record-rules.md`](../docs/guidance/research/research-record-rules.md). How a footnote is keyed and a page fetched:
+The short form of these rules is in [`CLAUDE.md`](CLAUDE.md); why each is the rule is in the process decisions
+`docs/process/CITATION_QUOTES_ITS_SOURCE/` and `docs/process/SOURCE_JUDGED_BEFORE_USE/`. How a footnote is keyed and a page fetched:
 [`editing-the-record.md`](editing-the-record.md).
 
 ## Five labels (GM 2026-09-05, feature 183; the fifth GM 2026-11-25, feature 451 T236)
@@ -31,6 +31,7 @@ wrong kind of target (`rust/gate/crates/research/src/record/rules.rs`); a work n
 
 ## A reference QUOTES what it rests on (GM 2026-09-06, feature 194)
 
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.passage_quoted -->
 A footnote per assertion - several a sentence when it asserts several things, two on a sentence resting on two
 sources - and every note quotes the passage it rests on, VERBATIM including the source's own spelling and dashes (the
 house-style guard exempts quoted spans). A foreign passage is quoted in English translation, marked: `「English」
@@ -51,6 +52,7 @@ memory.
 
 ## A citation links to a page where its quote can be READ - or it is not a citation (GM 2026-09-06, feature 195)
 
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.readable_page -->
 A note is one of THREE forms:
 
 - **CITATION**: `<a href="https://..."><code>key</code></a> - 「passage」 (gloss)` - the link a public page on which
@@ -83,6 +85,7 @@ A note is one of THREE forms:
   note converted from an absence note keeps its search in an HTML comment.
 
 <!-- PROCESS: DOWNLOAD_COPY_MARKED_BY_GM.list_appended -->
+<!-- PROCESS: CITATION_QUOTES_ITS_SOURCE.gm_notes_excepted -->
 The one exception, by the GM's ruling: the GM's own campaign notes are canon and keep their registry link; the registry
 entry they open cites the notes on GitHub (feature 307, GM 2026-10-02): the file at
 `https://github.com/EliAndrewC/l7r/blob/master/setting/<file>.md`, and each quoted section followed by its heading's URL,

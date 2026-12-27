@@ -4,8 +4,9 @@ files were still used.
 - `one_tree_nested_by_kind`: folders inside one directory divide documents as well as two directories do, and a reader has one place to
   begin. The kinds are what a reader does with a file: reads it to know how to work, looks up what happened, sets what a tool reads, or
   leaves it to the tool that writes it. Process documents are one folder by the GM's ruling.
-  - `guidance/` is how to do the work itself: the engine, the maps, the research record. `process/` is how the work is run: the decisions,
-    worktrees, reviews, measuring, the container. Why the line is there is unexplained, no source giving a reason.
+  - How to do the work itself, on the engine, the maps or the research record, had a folder, `guidance/`. It said the rules of the process
+    decisions over again, up to four times, and some of its passages were at odds with a later ruling (F503's `sorting/guidance-research.md`). With its
+    subject, a guide is met by whoever works there, and the program that reads it moves with it. `process/` is how the work is run.
   - `instructions/` is what a program hands a session or a builder as it starts. The GM asked that `scripts/` hold scripts and its Markdown
     stand in `docs/` (F503 FR-012).
   - It covers what `docs/` and `dev/` held. The guides that stand beside the code they describe (a folder's `CLAUDE.md`,

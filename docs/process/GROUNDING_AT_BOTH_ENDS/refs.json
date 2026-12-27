@@ -15,8 +15,10 @@
     }
   ],
   "named_by": [
+    ".tooling/templates/plan-template.md",
     "docs/process/RESEARCH_BEFORE_GUESS/refs.json",
-    "docs/process/map-work-checklist.md"
+    "docs/process/map-work-checklist.md",
+    "research/questions/0191-execution-and-punishment-grounds-keijo.drawing.html"
   ],
   "names": [
     {

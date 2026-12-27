@@ -77,3 +77,14 @@
 - **Taken**: `one_tree_nested_by_kind` loses the kind `records/`, and `record_placed_by_who_cites_it` places a cited record with what it was
   made for. The map is in `.tooling/logs/`, the two notes with `MODAL_ENTRY_DRIFT_CHECKED`; the rest is in git history.
 - **Reopens**: a record something cites that was made for no decision, feature or task.
+
+## No folder of guidance (2026-12-26, S1901; F503 FR-020, 503 request.md, 10:47)
+
+- **Weighed**: a further attempt after 484 FR-006, 484's one process folder, 503 T69, 229 and S1900, not enough because a folder of guidance
+  apart from the decisions and from the work let one rule be written in several places, and each left it standing. Where the last guidance, the research record's, goes: left in `guidance/`, all of it into `process/`, or to where it is used.
+- **Rejected**: left there: it said 34 decisions over up to four times, and twelve passages were at odds with a later ruling or stale.
+- **Rejected**: all of it into `process/`: the inventory of citation rules and the source tags are read by whoever edits the record, and by programs that
+  work on it, so they stand in `research/`.
+- **Taken**: `one_tree_nested_by_kind` loses the kind `guidance/`. The rules are process decisions (S1900); the rest is in `research/`. The folder holds an index
+  of where things went until 503 T74 takes it away.
+- **Reopens**: guidance that serves several subjects and is no process decision.

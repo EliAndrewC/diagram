@@ -36,8 +36,7 @@ evidence, never a gate.
 Three gates, what no tool can judge, each marked PASS, N/A (one line why) or DEFERRED (the GM's approval, before the tasks are filed).
 The project's other rules are asked where their work is done.
 
-- **The historical grounding bookends (NON-NEGOTIABLE)** (`docs/guidance/research/research-doctrine/part-1.md`,
-  "The historical grounding bookends"): does the feature change what a generator ASSERTS ABOUT THE WORLD? If yes, the plan commits to BOTH:
+- **The historical grounding bookends (NON-NEGOTIABLE)** (`docs/process/GROUNDING_AT_BOTH_ENDS/`): does the feature change what a generator ASSERTS ABOUT THE WORLD? If yes, the plan commits to BOTH:
   - **Opening (in `research.md`, before any code)**: for each element added or changed, the historical reality (China-first, Japan
     corroborating) in checkable detail, whether the design matches it, and WHAT DETERMINES the element in reality (topography /
     season / tenure / economy). A design that does not match is changed or dropped HERE, and a rejected one is recorded too.

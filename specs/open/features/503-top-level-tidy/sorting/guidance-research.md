@@ -3,7 +3,7 @@
 Load this file when: you judge this sorting (T33, T36), correct it (T35), or move `docs/guidance/research/` by it (T46, T66, T74).
 
 **Result, 2026-12-22, at develop 0c5200a29f: 12 files, 1,256 lines, 286 passages - 217 decisions, 33 reference, 36 dead.** The
-decision passages say the same rules up to four times over; they come to 34 decisions, below. Gone so far: the index, `CLAUDE.md`, by T46. Corrected by
+decision passages say the same rules up to four times over; they come to 34 decisions, below. All are gone: the index, `CLAUDE.md`, by T46, the rest by S1901. Corrected by
 T35 on the findings of [`readings/guidance-a-1.md`](../readings/guidance-a-1.md), and by T36 on those of [`readings/guidance-2.md`](../readings/guidance-2.md).
 
 - **A program names every document of the folder**, so nearly all of it is T66's and only the index is left to T46: "What names each file".
@@ -104,6 +104,8 @@ Thirteen are written under the names above, but where this says otherwise; S1901
   `RECORD_CHECKS_OWED_BY_WORDS.task_boxes`; the class's entry is `MODAL_ENTRY_DRIFT_CHECKED.entry_resolves`.
 - **No rule made**: `counts_first`, the form of a check's reply, which each agent's file states.
 - **A9**: kept as the record's guide has it, its history saying why.
+- **Moved** (S1901, 2026-12-26): the inventory is `research/citation-rules.md` and `research/citation-rules/part-2.md`, without its "stated in" column;
+  the tags are `research/source-tags.md`; the rest of the reference is in `research/editing-the-record.md` and the decisions. The folder is gone.
 - **His words**: the last three of the five are copied; the first two stood there already (527 T79).
 
 ## What names each file

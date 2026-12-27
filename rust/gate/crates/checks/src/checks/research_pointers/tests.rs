@@ -289,7 +289,7 @@ fn the_download_lists_parts_folder_is_a_current_directory() {
     put(
         &dir,
         "docs/a.md",
-        "see `research/to-download/` and research/to-download/part-001.md\n",
+        "see `research/citation-rules/`, `research/to-download/` and research/to-download/part-001.md\n",
     );
     commit(&dir);
     assert_eq!(run(&dir).stderr, "");
@@ -362,7 +362,7 @@ fn a_page_of_the_built_site_is_refused_outside_the_build() {
         "rust/gate/crates/research/src/record/site.rs",
         "rust/gate/crates/owed/src/record/leaves/tests.rs",
         "tests/hooks/a.sh",
-        "docs/guidance/research/research-record-rules/part-1.md",
+        "scripts/make/maps.mk",
         "docs/generated/placement-stages-frozen/a.html",
     ] {
         put(&dir, named, page);
@@ -377,7 +377,7 @@ fn a_page_of_the_built_site_is_refused_outside_the_build() {
         &format!("{page}research/site/all.html\n"),
     );
     // a file that may name a built page is still asked every other pointer
-    let part = "docs/guidance/research/research-record-rules/part-1.md";
+    let part = "scripts/make/maps.mk";
     put(
         &dir,
         part,
@@ -388,7 +388,7 @@ fn a_page_of_the_built_site_is_refused_outside_the_build() {
     for want in [
         "docs/b.md:1: `research/site/q/a.html` - a page of the built site",
         "docs/b.md:2: `research/site/all.html` - a page of the built site",
-        "part-1.md:2: `research/questions/0499-gone.html` - no such question file",
+        "maps.mk:2: `research/questions/0499-gone.html` - no such question file",
     ] {
         assert!(refused.contains(want), "{refused}");
     }

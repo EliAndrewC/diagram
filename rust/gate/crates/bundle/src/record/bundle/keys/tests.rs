@@ -257,7 +257,7 @@ fn several_keys_and_the_intro_batch() {
     // the source tags, which the agent's file does not hold, are in the bundle once whatever the keys
     let text = std::fs::read_to_string(root.join("out/MANIFEST.md")).unwrap();
     assert_eq!(
-        text.matches("## `tags.md` - origin `docs/guidance/research/source-tags.md`")
+        text.matches("## `tags.md` - origin `research/source-tags.md`")
             .count(),
         1
     );

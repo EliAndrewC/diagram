@@ -1,7 +1,7 @@
 # research/ - the historical record: its index and its rules
 
 This file loads with every research file a session reads, so each rule is short here; the documents below hold the rules in full.
-Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
+Why each is the rule is in the process decision that its `PROCESS:` line names, under `docs/process/`.
 
 | when you | load |
 |---|---|
@@ -10,8 +10,9 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 | write or restyle a section | [`STYLE.md`](STYLE.md) |
 | need a source only the GM can fetch, archive a cited URL, or the GM says "ingest" or "sync" | [`downloads.md`](downloads.md) |
 | push a change to the record: which checks it owes and how to record an answer | [`record-checks.md`](record-checks.md) |
-| choose or judge a source's tags | [`source-tags.md`](../docs/guidance/research/source-tags.md), derived by `make source-tags-contract` |
-| meet a question no rule here settles: what counts as a readable source, when a guess may be recorded, how a finding of two forms becomes a knob | [`research-doctrine.md`](../docs/guidance/research/research-doctrine.md) |
+| choose or judge a source's tags | [`source-tags.md`](source-tags.md), derived by `make source-tags-contract` |
+| add or change a rule of citation, or rename a tool that holds one: its row names what holds it, and a new rule gets its row in the same change | [`citation-rules.md`](citation-rules.md) |
+| meet a question no rule here settles: when a guess may be recorded, how a finding of two forms becomes a knob, which country a map follows | the process decisions `RESEARCH_BEFORE_GUESS`, `ATTESTED_FORMS_ROLLED` and `CHINA_FIRST_THEN_JAPAN`, in `docs/process/` |
 | work a money request (a GitHub issue from gm-assistant's money skill) | [`money-requests.md`](money-requests.md) |
 
 `language.md` is about the engine (why its rebuilt phases are Rust), not about the record.
@@ -30,7 +31,7 @@ Why each is the rule, in the GM's words: [`research-record-rules.md`](../docs/gu
 | the copy of a cited page | its row in `archive/`; the copy itself is in a private repository (`downloads.md`) |
 | the download list | `to-download/`, its `part-NNN.md` files read in order |
 | a glossary term | `map-data/interactive/assets/glossary/<range>/NNNN-<term>.json`, filed the same way; `research/assets/glossary-variants.txt` maps a word to its term |
-| how a record page looks and behaves | `research/assets/`: `record.css`, `record.js`, `site.css`, `site.js`, `theme.js` |
+| how a record page looks and behaves | `research/assets/`: `record.css`, `record.js`, `site.css`, `site.js`, `theme.js`; hover a reference and its note appears beside it |
 | the money conversions | `research/assets/money-conversions.json`, copied from gm-assistant by `make money-conversions`; `money-eras-awaiting.json` beside it, the eras it still lacks |
 | the page a reader opens | `site/`, built by `make record`: never committed, never edited |
 
@@ -109,6 +110,10 @@ players: the source is tagged `comparative`, cited only by a question tagged `su
 a Rokugani price or anything on a map, and not sought unless the GM asks for it or approves it.
 
 ## When findings change
+
+<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.research_followed, MAPS_FOLLOW_RESEARCH_UNASKED.firm_decision_stands -->
+Where the research shows a place otherwise than a map draws it, the map is changed, unasked. Only a firm decision to the contrary, a
+labeled deviation or a ruling of the GM's, goes to the GM.
 
 <!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->
 A feature that changes a question's findings also checks the code that rests on them: `make impl-check F=<n>` lists what is owed, and

@@ -43,7 +43,8 @@ RULES="<IDENT>.<rule>"` prints the rule with its reason. No tool asks these ques
 6. **What does it read again for each candidate that does not change between them?** Name the index asked instead, and look for one that
    stands already. <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.scan_questioned -->
    <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.indexed_once -->
-7. **What gets more room when nothing passes?** <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->
+7. **What gets more room when nothing passes?** No rule is relaxed, no thing dropped and no map refused in its place.
+   <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.never_forced --> <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->
 8. **Which one map shows it, and which seeds are its cohort, run on the unchanged engine too?** Of a knob: how is each value shown to do
    the job, and what does each make impossible? <!-- PROCESS: ONE_MAP_PROVEN_BEFORE_MANY.each_value_shown -->
    <!-- PROCESS: ONE_MAP_PROVEN_BEFORE_MANY.tier_before_done -->

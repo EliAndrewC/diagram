@@ -4,7 +4,7 @@
 `academic-sources/` are to be processed, a cited URL has to be archived, or the GM says "ingest" or "sync".
 
 The rules a session needs on every research turn (archive first, `make download-add`) are one line each in the root
-`CLAUDE.md`; this is the workflow behind them. Why: [`../docs/guidance/research/research-doctrine.md`](../docs/guidance/research/research-doctrine.md) and
+`CLAUDE.md`; this is the workflow behind them. Why: `docs/process/ARCHIVE_READ_BEFORE_WEB/`, `docs/process/CITED_PAGES_ARCHIVED/`,
 `F309`, `F313`.
 
 <!-- PROCESS: ARCHIVE_READ_BEFORE_WEB.local_before_web -->

@@ -59,7 +59,7 @@ by tier is `research/contents.json#tiers`. Both share the labels (`docs/process/
   `.compound.json`. A settlement map from its spec, for a hamlet alone. Read `pool/hamlets/inashiro/` for a scripted map and
   `pool/legacy/villages/kikuta/` for one drawn by hand. The finished map's checks are in `rust/phases/src/driver/check.rs`.
 - **Sizes**: each kind of map's scale is on research question 0001's drawing page. How large one thing is beside another is on the page
-  that carries its rule. The order of sources, China and then Japan, is in `docs/guidance/research/research-doctrine.md`.
+  that carries its rule. The order of sources, China and then Japan, is in `docs/process/CHINA_FIRST_THEN_JAPAN/`.
 - **The renderer** is `resvg` (`docs/process/container.md`).
 - **The GM's setting notes**, read-only under `/host-l7r-repo/gm-assistant/setting/`: `village-headsmen.md` (a village, its strips and its
   headman), `median-domain.md` (samurai a town, and other sizes), `government.md` (who holds which office), `hierarchies.md` (province,

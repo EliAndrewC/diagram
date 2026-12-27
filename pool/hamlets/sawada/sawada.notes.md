@@ -196,7 +196,7 @@ WHAT CHANGED, ACROSS ALL FOUR SCRIPTED HAMLETS (2026-08-18)
   the byre placer drew a detached shed on the shared ground. Both are attested - a household that
   OWNS its team houses it in its own homestead (the *magariya* 曲家, whose short arm IS the stable;
   the animal range of the north-China *sanheyuan*), while a team that is SHARED or hired stands
-  where the borrowing household can reach it - so per `research-doctrine.md` it becomes a per-settlement
+  where the borrowing household can reach it - so per `ATTESTED_FORMS_ROLLED` it becomes a per-settlement
   roll, not a ruling. `courtyard` follows the wealth (owners straight down the ranking, no
   spread objective, the spiral held to the owner's own yard); `detached_commons` follows the sharing
   and is unchanged and still the default.
@@ -390,7 +390,7 @@ network**, which is the part that took two review rounds to get right.
 The research is decisive that a house in a nucleated cluster is reached: "every house in the
 nucleated village is accessible via the interconnected system of narrow lanes and alleys". The FORM
 is a seeded knob, because the record supports two and two such answers become variance, not
-a choice (`research-doctrine.md`). This map rolled **`alleys`**, which narrow LATERALS threading back between columns of houses, hung off the skeleton - the accretive Chinese gridiron, the form that says the place GREW. It carries **11 web
+a choice (`ATTESTED_FORMS_ROLLED`). This map rolled **`alleys`**, which narrow LATERALS threading back between columns of houses, hung off the skeleton - the accretive Chinese gridiron, the form that says the place GREW. It carries **11 web
 lanes** of 15.
 
 **Four things here are load-bearing, and each was learned by getting it wrong first.**
@@ -597,7 +597,7 @@ never a plot of open ground beside it."**
 So this is an IMPLEMENTATION task, not a research one, and the record is decisive in two directions:
 
 1. **Four attested placements is already a knob's worth of variance** - the center, the entrance, the
-   bridgehead, the headman's frontage (and the shrine precinct) - which by `research-doctrine.md`'s ladder
+   bridgehead, the headman's frontage (and the shrine precinct) - which by `ATTESTED_FORMS_ROLLED`'s ladder
    becomes a seeded settlement knob, not a reading someone picks. The research to build it
    exists today; nothing further needs reading.
 2. **This board matches NONE of them, so it is not a defensible edge placement.** A dead-end spur is

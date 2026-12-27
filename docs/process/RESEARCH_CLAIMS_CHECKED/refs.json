@@ -10,18 +10,6 @@
       "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted -->"
     },
     {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.closes_checked -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.phase_task_clean -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.switch_decides -->"
-    },
-    {
       "file": "docs/process/reviews/part-2.md",
       "citation": "<!-- PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused -->"
     },
@@ -216,7 +204,6 @@
     ".tooling/logs/review-ledger/2026-12-121.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-149.md",
-    "docs/guidance/research/research-doctrine/part-4.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/CLAUDE.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
@@ -501,18 +488,6 @@
     {
       "file": ".claude/agents/impl-drift.md",
       "rule": "RESEARCH_CLAIMS_CHECKED.verdict_fingerprinted"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "rule": "RESEARCH_CLAIMS_CHECKED.closes_checked"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "rule": "RESEARCH_CLAIMS_CHECKED.phase_task_clean"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "rule": "RESEARCH_CLAIMS_CHECKED.switch_decides"
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/CLAUDE.md",

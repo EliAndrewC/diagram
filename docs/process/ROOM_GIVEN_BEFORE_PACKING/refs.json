@@ -10,20 +10,8 @@
       "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_first -->"
     },
     {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.never_forced -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.own_number_moves -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_first -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.within_research -->"
+      "file": ".claude/agents/round-arbiter.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.within_research, ROOM_GIVEN_BEFORE_PACKING.own_number_moves -->"
     },
     {
       "file": "docs/process/approach-checklist.md",
@@ -31,13 +19,16 @@
     },
     {
       "file": "docs/process/map-work-checklist.md",
-      "citation": "7. **What gets more room when nothing passes?** <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->"
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.never_forced --> <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "citation": "<!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.never_forced --> <!-- PROCESS: ROOM_GIVEN_BEFORE_PACKING.room_asked -->"
     }
   ],
   "named_by": [
     ".claude/agents/round-arbiter.md",
     ".tooling/logs/claims-section-words.jsonl",
-    "docs/guidance/research/research-doctrine/part-4.md",
     "docs/process/approach-checklist.md",
     "docs/process/map-work-checklist.md",
     "docs/process/performance-checklist.md",
@@ -85,6 +76,10 @@
   "rules": [
     {
       "file": ".claude/agents/round-arbiter.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.own_number_moves"
+    },
+    {
+      "file": ".claude/agents/round-arbiter.md",
       "rule": "ROOM_GIVEN_BEFORE_PACKING.room_asked"
     },
     {
@@ -92,24 +87,16 @@
       "rule": "ROOM_GIVEN_BEFORE_PACKING.room_first"
     },
     {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "rule": "ROOM_GIVEN_BEFORE_PACKING.never_forced"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "rule": "ROOM_GIVEN_BEFORE_PACKING.own_number_moves"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
-      "rule": "ROOM_GIVEN_BEFORE_PACKING.room_first"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine/part-4.md",
+      "file": ".claude/agents/round-arbiter.md",
       "rule": "ROOM_GIVEN_BEFORE_PACKING.within_research"
     },
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "ROOM_GIVEN_BEFORE_PACKING.room_asked"
+    },
+    {
+      "file": "docs/process/map-work-checklist.md",
+      "rule": "ROOM_GIVEN_BEFORE_PACKING.never_forced"
     },
     {
       "file": "docs/process/map-work-checklist.md",

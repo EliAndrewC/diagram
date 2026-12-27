@@ -8,4 +8,4 @@ A map draws a form only where a premodern source attests it, however well its mo
 
 **Asked, not refused**, so there is no escape: the verdict of a `research-pass` counts premodern practice alone, and question 27 of
 `docs/process/map-work-checklist.md` asks it of the map. The dates where the premodern ends, by region, are in
-`docs/guidance/research/source-tags.md`.
+`research/source-tags.md`.

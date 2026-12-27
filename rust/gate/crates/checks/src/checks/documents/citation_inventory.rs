@@ -1,4 +1,4 @@
-// The citation-rule inventory in `docs/guidance/research/research-doctrine.md` and its parts names tools that exist.
+// The citation-rule inventory in `research/citation-rules.md` and its parts names tools that exist.
 //
 // The inventory lists every citation rule with the tool that holds it, so that the rules are enforced and not only remembered. A tool
 // renamed or deleted would leave a rule held by nothing while the table still claimed otherwise. So every file the table names - a script,
@@ -10,9 +10,9 @@ use l7r_text::py_text::strip;
 
 use super::{dirs_under, re, read};
 
-const DOC: &str = "docs/guidance/research/research-doctrine.md";
-// The doctrine's parts, `part-1.md`, `part-2.md` and on, read after the head up to the first number absent.
-const PARTS: &str = "docs/guidance/research/research-doctrine";
+const DOC: &str = "research/citation-rules.md";
+// The table's later parts, `part-2.md` and on, read after the head, which is the first, up to the first number absent.
+const PARTS: &str = "research/citation-rules";
 const HEADING: &str = "## What enforces each citation rule (feature 312, FR-005)";
 const PATH: &str = r"`([A-Za-z0-9_./-]+\.(?:py|sh|md|json|jsonl|rs))(?:::[A-Za-z0-9_]+)?`";
 
@@ -74,7 +74,7 @@ fn rows(doc: &str) -> Option<Vec<Vec<String>>> {
 }
 
 fn tool_cell(row: &[String]) -> &str {
-    row.get(3).map_or("", String::as_str)
+    row.get(2).map_or("", String::as_str)
 }
 
 fn missing(repo: &Path, rows: &[Vec<String>]) -> Vec<String> {
@@ -114,11 +114,11 @@ fn bare(rows: &[Vec<String>]) -> Vec<String> {
     out
 }
 
-// The doctrine's text: its head, then each part in number order to the first absent. The document is split to stay within the size bar, its
-// head keeping the path and naming the parts, so the inventory's heading and rows sit in the parts.
-fn doctrine(repo: &Path) -> String {
+// The inventory's text: its head, which holds the first rows, then each part in number order to the first absent. The table is split to
+// stay within the size bar.
+fn inventory(repo: &Path) -> String {
     let mut text = read(&repo.join(DOC));
-    for n in 1.. {
+    for n in 2.. {
         let part = repo.join(format!("{PARTS}/part-{n}.md"));
         if !part.is_file() {
             break;
@@ -129,7 +129,7 @@ fn doctrine(repo: &Path) -> String {
 }
 
 fn problems(repo: &Path) -> (Vec<String>, Vec<String>) {
-    rows(&doctrine(repo)).map_or_else(
+    rows(&inventory(repo)).map_or_else(
         || {
             let gone = vec![format!("{DOC} has no '{HEADING}' heading - restore it")];
             (gone.clone(), gone)
@@ -156,10 +156,10 @@ mod tests {
         let dir = crate::checks::scratch("citation-inventory");
         crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
         crate::checks::tests::put(&dir, "scripts/__pycache__/x.pyc", "");
-        let mut doc = format!("# x\n\n{HEADING}\n\n| # | rule | in | by | m |\n");
-        doc.push_str("| 1 | a | b | `held.sh`, `tests/test_x.py`, `test_y.py` | yes |\n");
-        doc.push_str("| 2 | a\\|b | b | `gone.py::f` | yes |\n");
-        doc.push_str("| 3 | a | b | nothing | no |\n| 4 | a | b | out of FR-005's scope | no |\n| 5 | a | b | private | no |\n");
+        let mut doc = format!("# x\n\n{HEADING}\n\n| # | rule | by | m |\n");
+        doc.push_str("| 1 | a | `held.sh`, `tests/test_x.py`, `test_y.py` | yes |\n");
+        doc.push_str("| 2 | a\\|b | `gone.py::f` | yes |\n");
+        doc.push_str("| 3 | a | nothing | no |\n| 4 | a | out of FR-005's scope | no |\n| 5 | a | private | no |\n");
         crate::checks::tests::put(&dir, DOC, &doc);
         let (gone, no_tool) = problems(&dir);
         assert_eq!(
@@ -183,34 +183,33 @@ mod tests {
     fn a_split_inventorys_parts_are_read_in_number_order_to_the_first_absent() {
         let dir = crate::checks::scratch("citation-inventory-parts");
         crate::checks::tests::put(&dir, "scripts/gates/held.sh", "");
-        crate::checks::tests::put(&dir, DOC, "# x\n\n## Parts\n");
-        let header = "| # | rule | in | by | m |\n|---|---|---|---|---|\n";
+        let header = "| # | rule | by | m |\n|---|---|---|---|\n";
         crate::checks::tests::put(
             &dir,
-            &format!("{PARTS}/part-1.md"),
-            &format!("# x - part 1\n\n{HEADING}\n\n{header}| 1 | a | b | `held.sh` | yes |\n"),
+            DOC,
+            &format!("# x\n\n{HEADING}\n\n{header}| 1 | a | `held.sh` | yes |\n"),
         );
         let more = (3..=11).fold(String::new(), |mut s, n| {
             use std::fmt::Write as _;
-            _ = writeln!(s, "| {n} | a | b | `held.sh` | yes |");
+            _ = writeln!(s, "| {n} | a | `held.sh` | yes |");
             s
         });
         crate::checks::tests::put(
             &dir,
             &format!("{PARTS}/part-2.md"),
             &format!(
-            "# x - part 2\n\n{HEADING} (continued)\n\n{header}| 2 | a | b | `gone.sh` | yes |\n"
-        ),
+                "# x - part 2\n\n{HEADING} (continued)\n\n{header}| 2 | a | `gone.sh` | yes |\n"
+            ),
         );
         crate::checks::tests::put(
             &dir,
             &format!("{PARTS}/part-10.md"),
-            &format!("# x - part 10\n\n{header}{more}| 12 | a | b | nothing | no |\n"),
+            &format!("# x - part 10\n\n{header}{more}| 12 | a | nothing | no |\n"),
         );
         crate::checks::tests::put(
             &dir,
             &format!("{PARTS}/part-3.md"),
-            "# x - part 3\n\n| 13 | a | b | nothing | no |\n",
+            "# x - part 3\n\n| 13 | a | nothing | no |\n",
         );
         let (gone, no_tool) = problems(&dir);
         assert_eq!(

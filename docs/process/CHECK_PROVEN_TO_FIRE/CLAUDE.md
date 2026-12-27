@@ -6,7 +6,7 @@ A check is shown to fire on a fault, and to pass what is right, before it is bel
 - `subjects_counted`: a check says how many things it judged, and fails where it judged none. What it says it reads is what it
   reads. Seven scans of the repository fail under a floor above one, and no rule asks one of a new scan:
   - 9 quotes of a `CLAUDE.md` in the tooling, and 11 agent files;
-  - 60 numbered rows in the inventory of `docs/guidance/research/research-doctrine.md`;
+  - 60 numbered rows in the inventory of `research/citation-rules.md`;
   - more than 400 question pages, 100 green full gate runs on record, 30 crates under `rust/` and 30 of the gate's.
 - `declaration_asserted`: where a rule judges only what declares something, a test asserts that the declaration is there.
 - `threshold_from_world`: a check's limit comes from the thing judged, never from the generator it judges.

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/guidance/research/research-doctrine.md",
-      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded -->"
-    },
-    {
       "file": "docs/instructions/builder/common-end.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     },
@@ -40,7 +36,6 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/guidance/research/research-doctrine.md",
     "docs/instructions/builder/common-end.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -169,10 +164,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/guidance/research/research-doctrine.md",
-      "rule": "DECISION_RECORDED_WHERE_MADE.accepted_limit_recorded"
-    },
     {
       "file": "docs/instructions/builder/common-end.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"

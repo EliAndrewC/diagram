@@ -44,8 +44,7 @@
 
 <!--
   ONLY for a feature that changes what a map draws or states: every rendering decision it makes, a glyph, a size, a placement rule,
-  a distance, a density, with its class and where the record landed (`docs/guidance/research/research-doctrine.md`, "WHAT THE
-  RECORD IS FOR"). The spec review checks this table against the diff.
+  a distance, a density, with its class and where the record landed (`docs/process/RENDERING_DECISION_LABELED/`). The spec review checks this table against the diff.
 -->
 
 | Decision | Class (accurate / deviation / convention / guess / unresearched) | Why | Recorded at |

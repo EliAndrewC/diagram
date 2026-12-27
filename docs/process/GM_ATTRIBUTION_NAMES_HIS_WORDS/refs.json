@@ -82,10 +82,6 @@
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
-      "name": "docs/guidance/research/research-record-rules/part-1.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/history.md",
       "name": "S1709"
     },
     {
@@ -167,38 +163,6 @@
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/ident.json",
       "name": "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/research-doctrine.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/research-doctrine/part-1.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/research-doctrine/part-2.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/research-doctrine/part-3.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/research-record-rules/part-1.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/research-record-rules/part-2.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/research-record-rules/part-3.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
-      "name": "docs/guidance/research/source-tags.md"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T06-39-31Z/counts.tsv",
@@ -363,18 +327,6 @@
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/commands.txt",
       "name": "527 T79"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/guidance/research/research-doctrine/part-2.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/guidance/research/research-doctrine/part-3.md"
-    },
-    {
-      "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",
-      "name": "docs/guidance/research/research-record-rules/part-1.md"
     },
     {
       "file": "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/measurements/results/2026-12-25T07-02-28Z/counts.tsv",

@@ -22,7 +22,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-research-pointers";
 const RECORD: &str = "research";
 const MAPPING: &str = "moved-303.json";
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.retired_refused
-// `to-download` is the download list's parts folder, never a retired page directory
+// `to-download` is the download list's parts folder and `citation-rules` the inventory's, neither a retired page directory
 const CURRENT_DIRS: &[&str] = &[
     "questions",
     "sources",
@@ -30,6 +30,7 @@ const CURRENT_DIRS: &[&str] = &[
     "site",
     "archive",
     "to-download",
+    "citation-rules",
 ];
 // PROCESS: RESEARCH_POINTER_NAMES_FRAGMENT.records_not_asked
 const VERBATIM: &[&str] = &[
@@ -118,7 +119,6 @@ const SITE_PAGE: &str = "a page of the built site";
 const SITE_NAMED: &[&str] = &[
     "rust/gate/crates/research/src/",
     "scripts/make/maps.mk",
-    "docs/guidance/research/research-record-rules/part-1.md",
     // the feature that made the site, and the one that wrote its home page's opening
     "specs/closed/features/301-record-site/",
     "specs/closed/features/424-record-intro-maps-money/spec.md",

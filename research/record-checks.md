@@ -4,7 +4,7 @@
 record a check's answer, or why the push refused it (`entry-gate.sh`, `claims-gate.sh`).
 
 How a check is dispatched (on a bundle, `make check-bundle`) is in [`editing-the-record.md`](editing-the-record.md), "Checking"; why each rule
-holds is in [`../docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md).
+holds is in `docs/process/RECORD_CHECKS_OWED_BY_WORDS/` and `docs/process/MODAL_ENTRY_DRIFT_CHECKED/`.
 
 ## Owed by the words that changed (GM 2026-10-02, feature 311)
 

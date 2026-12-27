@@ -5,6 +5,23 @@
   "triggers": [
     {
       "kind": "looks",
+      "task": "S1901",
+      "rule": "one_tree_nested_by_kind",
+      "figures": {
+        "works": {
+          "by_hand": "the session: git ls-tree -r --name-only origin/main docs/guidance | wc -l, 12 on 2026-12-26 before it landed, above 1 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: git grep -l docs/guidance/research origin/main -- .claude .tooling/templates CLAUDE.md map-data research/*.md rust scripts tests docs/instructions | wc -l, above 0 is a miss",
+          "ongoing": true
+        },
+        "used": {
+          "by_hand": "the session: commits on origin/main since the landing that change research/citation-rules.md, research/citation-rules/, research/source-tags.md or research/editing-the-record.md, below 1 in two weeks is a miss"
+        }
+      }
+    },
+    {
+      "kind": "looks",
       "task": "F503.T69",
       "rule": "record_placed_by_who_cites_it",
       "figures": {

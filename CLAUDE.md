@@ -43,7 +43,7 @@ never by its path: they move between folders, and the landing refuses a new path
 
 ### Research
 
-Every rule in full, with the GM's words: `docs/guidance/research/research-doctrine.md`.
+The record's own rules are in `research/CLAUDE.md`; why each rule below holds is in its process decision, from `docs/process/RESEARCH_BEFORE_GUESS/` on.
 
 - A question about how a place was built, farmed, planted or lived in is a RESEARCH question: search (the `research-pass`
   agent) before asking the GM or writing "guess", or draw a new rendering decision as `UNRESEARCHED` onto

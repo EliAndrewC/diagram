@@ -12,19 +12,10 @@
     {
       "file": ".claude/agents/escalation-check.md",
       "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine.md",
-      "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.firm_decision_stands -->"
-    },
-    {
-      "file": "docs/guidance/research/research-doctrine.md",
-      "citation": "<!-- PROCESS: MAPS_FOLLOW_RESEARCH_UNASKED.research_followed -->"
     }
   ],
   "named_by": [
     ".claude/agents/escalation-check.md",
-    "docs/guidance/research/research-doctrine.md",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/history.md",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",
@@ -36,7 +27,8 @@
     "docs/process/RESEARCH_WAITS_ON_SWITCH/refs.json",
     "docs/process/TASK_APPROACH_ANSWERED/history.md",
     "docs/process/TASK_APPROACH_ANSWERED/refs.json",
-    "docs/process/question-lists/maps.md"
+    "docs/process/question-lists/maps.md",
+    "research/CLAUDE.md"
   ],
   "names": [
     {
@@ -66,16 +58,16 @@
       "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.silent_record_easier"
     },
     {
-      "file": "docs/guidance/research/research-doctrine.md",
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
+      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.question_cut"
+    },
+    {
+      "file": "research/CLAUDE.md",
       "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.firm_decision_stands"
     },
     {
-      "file": "docs/guidance/research/research-doctrine.md",
+      "file": "research/CLAUDE.md",
       "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.research_followed"
-    },
-    {
-      "file": "docs/process/GM_ESCALATIONS_FILTERED/why.md",
-      "rule": "MAPS_FOLLOW_RESEARCH_UNASKED.question_cut"
     }
   ]
 }

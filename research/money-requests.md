@@ -58,4 +58,4 @@ wages were like."*
 - **How it is marked**: the source carries the kind `comparative` (`research/source-tags.json`); a question citing it is
   tagged `subject=comparative,money` and lives in the "Comparative money" section. `make record` refuses a comparative
   source cited by any other question; `source-applicability` judges it on its own society's terms.
-- Why, in the GM's words: [`docs/guidance/research/research-record-rules.md`](../docs/guidance/research/research-record-rules.md), under the same heading.
+- Why: `docs/process/MONEY_SOURCES_ONLY_COMPARED/`.

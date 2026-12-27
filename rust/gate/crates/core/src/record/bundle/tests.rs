@@ -40,7 +40,7 @@ fn read_besides(root: &Path) {
     put(root, "research/STYLE.md", "# Style\n");
     put(
         root,
-        "docs/guidance/research/source-tags.md",
+        "research/source-tags.md",
         "- `kind=primary` - **Primary**\n",
     );
     put(

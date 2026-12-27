@@ -48,7 +48,7 @@ call Bash '{"command":"make source-pages OUT=/tmp/x URL=https://grokipedia.com/p
 
 echo "2. what is not a fetch of a blocked domain passes"
 # Asserts PAGE_FETCH_CHECKED_FIRST.blocked_fetch_refused.
-call Bash '{"command":"grep -rn grokipedia.com docs/guidance/research/research-doctrine.md"}'
+call Bash '{"command":"grep -rn grokipedia.com research/citation-rules.md"}'
 [ "$(rc)" -eq 0 ] && ok "a grep for the domain (a mention)" || no "a mention was refused"
 call Bash '{"command":"curl -sL https://notgrokipedia.com/x"}'
 [ "$(rc)" -eq 0 ] && ok "a domain that merely ends with the same letters" || no "refused" "(rc=$(rc))"

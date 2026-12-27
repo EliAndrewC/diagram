@@ -2,7 +2,7 @@
 // PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.claim_not_trimmed
 // PROCESS: RESEARCH_QUESTION_SIZE_CAPPED.own_limit
 // A research question's prose stays under a size cap, on the questions a change touches. The cap is about what a check reads in one turn,
-// and only unusually large questions are over it (`docs/guidance/research/research-record-rules/part-4.md`, "A question has a size"); each
+// and only unusually large questions are over it (`research/editing-the-record.md`, "A question has a size"); each
 // one over it is split along its topics by the session that works its page. A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
 //
 // Its HTML comments count: what the cap bounds is a check agent's read, and a check's bundle copies the page whole, comments and all
@@ -128,7 +128,7 @@ fn report(root: &Path) -> Outcome {
     Outcome::out(out)
 }
 
-const SPLIT: &str = "HTML comments count: a check's bundle copies the page whole, so its agent reads them; split it along its topics (a finding stays with its decision; each part its own question and heading; the joins point, they do not restate). Why and how: docs/guidance/research/research-record-rules.md, 'A question has a size'";
+const SPLIT: &str = "HTML comments count: a check's bundle copies the page whole, so its agent reads them; split it along its topics (a finding stays with its decision; each part its own question and heading; the joins point, they do not restate). Why and how: research/editing-the-record.md, 'A question has a size'";
 
 // The refusal of a size edit of `q` (the page over its limit at `base`, or the words it removed putting it back over) that
 // drops a claim-bearing token the page and the pages its split pointers (`<a class="moved">`) name no longer hold.

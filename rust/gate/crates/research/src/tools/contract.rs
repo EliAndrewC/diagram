@@ -11,7 +11,7 @@ use crate::record::source_tags as st;
 use crate::Error;
 
 // The contract, from the tree.
-pub const CONTRACT: &str = "docs/guidance/research/source-tags.md";
+pub const CONTRACT: &str = "research/source-tags.md";
 
 // The command in the repository `tree`. `--contract` and `--research-dir`, which name another contract and record, are for tests.
 //
