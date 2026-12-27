@@ -346,3 +346,36 @@ fn a_report_is_named_for_its_repair_where_its_task_is_not_that_repair() {
     assert_eq!(report_name("486", "T12", ""), "486-T12");
     assert_eq!(report_name("main", "r5", "r5"), "main-r5");
 }
+
+// Catches built work left in its tree for good once what its builder waited for has come: the runner's own end leaves it to the hold, and
+// the ranking offers no task that holds a tree.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_run_list_builder_that_waited_is_named_once_its_wait_is_over() {
+    let mut w = World::new("waited");
+    w.hold("b1", "T35", "2026-12-22T01:00:00Z");
+    // briefed three times, past the limit of failed tries
+    for m in 1..=3 {
+        let utc = format!("2026-12-22T01:0{m}:00Z");
+        w.line(json!({"event": "brief", "kind": "fix"}), "b1", &utc);
+    }
+    w.start("b1", "2026-12-22T01:03:02Z", "a.log");
+    let lane = l7r_text::names::lane_dir(w.common()).join(l7r_text::names::LANE_LOG);
+    let started = std::fs::read_to_string(&lane).unwrap();
+    let hold = |utc: &str, until: &str| {
+        let m = json!({"utc": utc, "event": "move", "move": early::EARLY, "task": "491 T35", "built": true, "until": until});
+        std::fs::write(&lane, format!("{started}{m}\n")).unwrap();
+    };
+    hold("2026-12-22T02:00:00Z", "2999-01-01T00:00:00Z");
+    assert!(w.names().is_empty(), "it waits still");
+    hold("2026-12-22T02:00:00Z", "2026-12-22T03:00:00Z");
+    let found = w.at(NOW);
+    assert_eq!(w.names(), ["491 T35"]);
+    assert!(!found[0].over());
+    let said = found[0].said("builder-next");
+    let come = "brief it again there (what it waited for has come)";
+    assert!(said.contains(come), "{said}");
+    // a hold from before its last brief is an earlier builder's
+    hold("2026-12-22T01:02:30Z", "2026-12-22T01:02:40Z");
+    assert!(w.names().is_empty());
+}

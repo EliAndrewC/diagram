@@ -63,3 +63,16 @@ fn naming_neither_it_is_held_for_the_bound() {
     assert!(held(&json!({"utc": AT}), at(AT), &none_landed).is_none());
     assert!(held(&json!({"task": "499 T63"}), at(AT), &none_landed).is_none());
 }
+
+// Several named hold it till the last of them lands, and a task built already is said as such.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn several_named_tasks_hold_it_till_the_last_lands() {
+    let m = json!({"utc": AT, "task": "499 T62", "why": "waits", "built": true, "after": "499 T56, r7"});
+    let (e, _) = held(&m, at(AT), &|t| t == "r7").unwrap();
+    assert_eq!(
+        e.why,
+        "its run-list builder stopped with it built (waits): held off until 499 T56, r7 land"
+    );
+    assert!(held(&m, at(AT), &|t| t == "r7" || t == "499 T56").is_none());
+}

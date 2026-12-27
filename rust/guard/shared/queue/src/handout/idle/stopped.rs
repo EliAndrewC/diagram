@@ -6,14 +6,15 @@
 // WHOSE: every brief but the runner's own run-list ones, which it briefs again itself (the lane crate's `dispatch::run::resume`): a hand
 // or stand-in brief (`hand`) and the runner's of a repair or fix-up (`runner`), as the pool's log names them. A run-list brief too, once
 // it is [`GRACE_S`] old, whose builder the lane's log holds no start of ([`launched`]): its runner was killed between the two, and
-// `resume` knows a builder by its start alone, so the tree would be held empty for good. NOT YET where the last
+// `resume` knows a builder by its start alone, so the tree would be held empty for good. And a run-list brief whose builder was held off
+// since, its hold now ended (`policy::early`): `resume` left it to that hold, and the ranking offers no task that holds a tree. NOT YET where the last
 // brief is under [`GRACE_S`] old with no end recorded since: its builder is being started. But a brief of the runner's whose runner is
 // gone ([`cut_off`]) starts none, so it waits for nothing: the next runner briefs it at once. NOT YET either while the tree's own
 // hand-in or filing still runs ([`own_work`]), which a fresh builder would work over. NEVER where the builder's report says its
 // hand-in was refused (that is the session's to answer, as `resume` leaves it) or the task is held (`make pool-hold`).
 //
 // THE LIMIT is the restart review's: after [`RESUMES`] briefs again in one hold no more is offered, and it is said as the session's
-// ([`Stopped::over`]); one the runner took meanwhile goes on to its reviewer, these briefs counted.
+// ([`Stopped::over`]), but one that only waited is no failed try; one the runner took meanwhile goes on to its reviewer, these briefs counted.
 
 use std::path::Path;
 use std::time::SystemTime;
@@ -23,6 +24,7 @@ use l7r_text::builder_pool::Tree;
 use serde_json::Value;
 
 use super::{at_work, held_idle_in, own_work};
+use crate::builder_queue::policy::early;
 
 // How many times a stopped task is briefed again in its held tree before its restart is judged, the lane's `dispatch::run::RESUMES`: a
 // guess, resting on two tasks that each needed one fresh builder.
@@ -44,13 +46,15 @@ pub struct Stopped {
     pub briefs: usize,
     // When its builder's end was recorded; none for one that died without a stop.
     pub ended: Option<String>,
+    // Whether its builder stopped to wait, and what it waited for has come.
+    pub waited: bool,
 }
 
 impl Stopped {
-    // Whether it was briefed again [`RESUMES`] times already.
+    // Whether it was briefed again [`RESUMES`] times already, its last builder's stop no wait.
     #[must_use]
     pub fn over(&self) -> bool {
-        self.briefs > RESUMES
+        !self.waited && self.briefs > RESUMES
     }
 
     // Its name as the runner briefs it: `491 T36`, a repair's `491 T19 (repair r692)`.
@@ -104,7 +108,15 @@ impl Stopped {
         if self.over() {
             return format!("{verb}: {what}, briefed again {RESUMES} times already, so it is yours to judge: read its handoffs and reports; still moving, brief it by hand; too big, split it; else free its tree (make builder-tree-release)\n");
         }
-        format!("{verb}: FIRST, ahead of any new pick - {what}: brief it again there (resume {} of {RESUMES})\n  {}\n", self.briefs, self.command())
+        let again = if self.waited {
+            "what it waited for has come".to_owned()
+        } else {
+            format!("resume {} of {RESUMES}", self.briefs)
+        };
+        format!(
+            "{verb}: FIRST, ahead of any new pick - {what}: brief it again there ({again})\n  {}\n",
+            self.command()
+        )
     }
 }
 
@@ -112,7 +124,11 @@ impl Stopped {
 #[must_use]
 pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let mut out = standing(common, proc, now);
-    out.retain(|s| (marked(&s.brief) || !launched(common, s)) && !refused(common, s));
+    for s in out.iter_mut().filter(|s| !marked(&s.brief)) {
+        let since = at(&s.brief).unwrap_or(f64::MAX);
+        s.waited = early::waited(common, &s.tree.holder(), since);
+    }
+    out.retain(|s| (marked(&s.brief) || s.waited || !launched(common, s)) && !refused(common, s));
     out
 }
 
@@ -221,6 +237,7 @@ fn of(
         brief: last.clone(),
         briefs: briefs.len(),
         ended,
+        waited: false,
     };
     (over || cut(&s)).then_some(s)
 }
