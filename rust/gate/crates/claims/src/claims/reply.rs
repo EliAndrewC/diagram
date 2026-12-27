@@ -158,7 +158,7 @@ pub fn record(
             continue;
         };
         let mut row = verdict_row(key, fp, verdict, note, today, numbered, &mut msgs);
-        // a row re-keyed when its Python unit became a Rust one names its old key in `ported`, under which the push looks its
+        // a row re-keyed when its Python unit became a Rust one (`ports.rs`) names its old key in `ported`, under which the push looks its
         // finding up at the base
         if let Some(from) = index.get(key).and_then(|r| r.get("ported")) {
             row.insert("ported".into(), from.clone());

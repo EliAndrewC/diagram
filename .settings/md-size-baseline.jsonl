@@ -1,3 +1,4 @@
+{"file":"map-data/interactive/CLAUDE.md","bytes":25123}
 {"file":"pool/legacy/capitals/shiro-daika/shiro-daika.notes.md","bytes":45966}
 {"file":"pool/legacy/provincial-cities/minami/minami.notes.md","bytes":20733}
 {"file":"pool/legacy/towns/ubame/ubame.notes.md","bytes":34330}
@@ -11,6 +12,7 @@
 {"file":"pool/magistracies/hayakawa-magistracy/hayakawa-magistracy.notes.md","bytes":70287}
 {"file":"pool/magistracies/ochiba-magistracy/ochiba-magistracy.notes.md","bytes":62636}
 {"file":"pool/magistracies/ubame-magistracy/ubame-magistracy.notes.md","bytes":69600}
+{"file":"research/CLAUDE.md","bytes":24726}
 {"file":"research/STYLE.md","bytes":22864}
 {"file":"rust/gate/crates/trials/src/measure/work_budget_bundle/derivation/sheets/T198-placer.md","bytes":29793}
 {"file":"F107/research.md","bytes":21596}
@@ -238,10 +240,12 @@
 {"file":"F383/spec.md","bytes":44152}
 {"file":"F383/tasks.md","bytes":24970}
 {"file":"F385/plan-done.md","bytes":295396}
+{"file":"F385/plan.md","bytes":81442}
 {"file":"F385/report.md","bytes":177458}
 {"file":"F385/request.md","bytes":39073}
 {"file":"F385/retro.md","bytes":91604}
 {"file":"F385/spec.md","bytes":23116}
+{"file":"F385/tasks.md","bytes":46684}
 {"file":"F387/plan.md","bytes":20498}
 {"file":"F387/spec.md","bytes":21203}
 {"file":"F395/request.md","bytes":47467}
@@ -287,6 +291,7 @@
 {"file":"F444/phases/homesteads_greenfield.derivation.md","bytes":21647}
 {"file":"F444/phases/seat_greenfield.derivation.md","bytes":28835}
 {"file":"F444/plan-done.md","bytes":100984}
+{"file":"F444/plan.md","bytes":138565}
 {"file":"F444/request.md","bytes":47849}
 {"file":"F444/spec.md","bytes":43553}
 {"file":"F444/t42-brief.md","bytes":20754}
@@ -508,6 +513,7 @@
 {"file":"F451/report/10-each-task-s-decision-log-skeleton-plan-9.md","bytes":32898}
 {"file":"F451/request.md","bytes":62190}
 {"file":"F451/tasks.md","bytes":32065}
+{"file":"F452/plan.md","bytes":34481}
 {"file":"F453/passes/a-bales.md","bytes":32163}
 {"file":"F454/briefs/handoff.md","bytes":107909}
 {"file":"F454/passes/a-ratios-japan.md","bytes":35685}
@@ -577,6 +583,8 @@
 {"file":"F474/report.md","bytes":26204}
 {"file":"F474/tasks-done.md","bytes":60747}
 {"file":"F475/tasks-done.md","bytes":28165}
+{"file":"F476/plan.md","bytes":46859}
+{"file":"F477/plan.md","bytes":25108}
 {"file":"F479/plan-done.md","bytes":113295}
 {"file":"F479/plan.md","bytes":73367}
 {"file":"F479/request.md","bytes":26123}
@@ -586,4 +594,5 @@
 {"file":"F481/archive/plan-done/001-T01-T11.md","bytes":33513}
 {"file":"F481/archive/plan-done/020-T18-T18.md","bytes":43896}
 {"file":"F481/spec.md","bytes":33195}
+{"file":"F484/plan.md","bytes":33893}
 {"file":"F484/spec.md","bytes":21066}

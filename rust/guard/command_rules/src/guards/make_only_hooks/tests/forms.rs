@@ -7,8 +7,8 @@ const HELD: &[(&str, &str, &str)] = &[
     (".settings/switches.json", ".settings", "switches.json"),
     (".settings/switches.toml", ".settings", "switches.toml"),
     (
-        "rust/gate/crates/trials/work-budget.json",
-        "rust/gate/crates/trials",
+        ".settings/work-budget.json",
+        ".settings",
         "work-budget.json",
     ),
     ("Makefile", "/diagram/.clones/s", "Makefile"),

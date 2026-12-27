@@ -47,8 +47,8 @@ check blocked "$ROOT/.claude/settings.json" "x" "Write"
 check blocked "$ROOT/.settings/switches.toml"
 check blocked "$ROOT/docs/settings/switches.json"
 check blocked "$ROOT/docs/settings/switches.json" "x" "Write"
-check blocked "$ROOT/rust/gate/crates/trials/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change
-check blocked "$ROOT/rust/gate/crates/trials/work-budget.json" "x" "Write"
+check blocked "$ROOT/docs/settings/work-budget.json"  # feature 443 T03: the work budgets, written by make budget-set / budget-change
+check blocked "$ROOT/docs/settings/work-budget.json" "x" "Write"
 # feature 449 T229 - the guards' own sources (the port moved what a guard refuses into rust/guard/src/ and the dispatcher script)
 check blocked "$ROOT/rust/guard/command_rules/src/guards/make_only_hooks.rs"
 check blocked "$ROOT/rust/guard/command_rules/src/guards/make_only_hooks.rs" "x" "Write"
@@ -216,7 +216,7 @@ echo "9. A GUARD FILE'S NAME IN SCRATCH IS NO GUARD FILE (451 T87): under /tmp o
 # Asserts GUARD_EDIT_STATES_REASON.scratch_free.
 SCR=$(mktemp -d); mkdir -p "$SCR/docs/settings" "$SCR/rust/guard/src/guards"; ln -s "$FIX" "$SCR/link"
 check ok "$SCR/Makefile"
-check ok "$SCR/rust/gate/crates/trials/work-budget.json" "x" "Write"
+check ok "$SCR/docs/settings/work-budget.json" "x" "Write"
 check ok "$SCR/rust/guard/src/guards/a_hooks.rs"
 check blocked "$SCR/link/Makefile"
 check blocked "/Makefile"

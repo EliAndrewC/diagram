@@ -87,7 +87,7 @@ pub(super) fn tree(root: &Path) {
         ("rust/phases/src/field/mod.rs", "    fn stage_field() {}\n"),
         ("rust/target/debug/gen.rs", "fn stage_target() {}\nfn fill_out() {}\n"),
         ("docs/process/work-budget-rubric.md", "# rubric\r\nS1-S11\n"),
-        ("rust/gate/crates/trials/work-budget.json", "{\"program\": {}, \"stages\": {\"hem\": {\"status\": \"budgeted\", \"per_thing\": 1.5, \"note\": \"caf\u{e9}\"}, \"grid\": {}}}"),
+        ("docs/settings/work-budget.json", "{\"program\": {}, \"stages\": {\"hem\": {\"status\": \"budgeted\", \"per_thing\": 1.5, \"note\": \"caf\u{e9}\"}, \"grid\": {}}}"),
         (".tooling/logs/work-budget/20261101T000000Z-a.json", "{}"),
         (".tooling/logs/work-budget/20261102T000000Z-b.json", RUN),
         ("pool/hamlets/one/one.json", "{\"manifest_key\": {\"nested_key\": [{\"listed_key\": 1}]}}"),
@@ -309,13 +309,13 @@ fn a_derivation_holding_todays_code_is_refused() {
     assert_eq!(refused("the `grid_size` knob, big_one, manifest_key, nested_key, listed_key, hem, stray_key, `placer.py.txt`\n").code, 0);
     put(
         &d,
-        "rust/gate/crates/trials/work-budget.json",
+        "docs/settings/work-budget.json",
         b"{\"stages\": [\"fill_out\"]}",
     );
     assert_eq!(refused("fill_out\n").code, 0);
     put(
         &d,
-        "rust/gate/crates/trials/work-budget.json",
+        "docs/settings/work-budget.json",
         b"{\"stages\": \"fill_out\"}",
     );
     assert_eq!(refused("fill_out\n").code, 1);
@@ -325,14 +325,10 @@ fn a_derivation_holding_todays_code_is_refused() {
         ("{", 1),
         ("{\"program\": {}}", 0),
     ] {
-        put(
-            &d,
-            "rust/gate/crates/trials/work-budget.json",
-            table.as_bytes(),
-        );
+        put(&d, "docs/settings/work-budget.json", table.as_bytes());
         assert_eq!(refused("").code, code, "{table}");
     }
-    std::fs::remove_file(d.join("rust/gate/crates/trials/work-budget.json")).unwrap();
+    std::fs::remove_file(d.join("docs/settings/work-budget.json")).unwrap();
     assert_eq!(refused("fill_out\n").code, 1);
     put(&d, "pool/hamlets/one/dir.json/x", b"1");
     // a directory named `.json` among the manifests is an error
@@ -402,7 +398,7 @@ fn a_building_maps_derivation_bundles_and_a_hamlet_stage_cannot_take_its_form() 
         .unwrap()
         .contains("- Sizes: pool sheets: county-magistracy-example"));
     let hamlet = budget(&d, t198);
-    assert_eq!(hamlet.stderr, "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.tooling/templates/derivation.md):\n  `Sizes:` pool sheets - `grid` is a hamlet stage of rust/gate/crates/trials/work-budget.json, sized by households\n");
+    assert_eq!(hamlet.stderr, "work-budget-bundle: REFUSED - the derivation is short of the template's fields (.tooling/templates/derivation.md):\n  `Sizes:` pool sheets - `grid` is a hamlet stage of docs/settings/work-budget.json, sized by households\n");
 }
 
 #[test]
@@ -427,7 +423,7 @@ fn a_form_of_a_hamlet_stage_cannot_take_a_building_maps_form_and_with_no_table_a
     );
     assert!(form.stderr.contains("`grid.wide` is a hamlet stage"));
     // no table: no stage is the roll's
-    std::fs::remove_file(d.join("rust/gate/crates/trials/work-budget.json")).unwrap();
+    std::fs::remove_file(d.join("docs/settings/work-budget.json")).unwrap();
     assert_eq!(budget(&d, t198).code, 0);
 }
 
@@ -775,8 +771,8 @@ fn an_audit_fails_where_the_record_or_the_budgets_cannot_be_read() {
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 2, \"stages\": {\"hem\": {\"ops\": 0}}}], \"summary\": {\"stages\": {}}}", 0),
             (RECORD, "{\"rows\": [{\"seed\": 1, \"households\": 2, \"stages\": {\"hem\": {\"ops\": \"\"}}}], \"summary\": {\"stages\": {}}}", 0),
             (RECORD, "{\"rows\": []}", 1),
-            ("rust/gate/crates/trials/work-budget.json", "{}", 1),
-            ("rust/gate/crates/trials/work-budget.json", "{", 1),
+            ("docs/settings/work-budget.json", "{}", 1),
+            ("docs/settings/work-budget.json", "{", 1),
         ],
     );
 }
@@ -819,10 +815,7 @@ fn an_audit_fails_on_a_source_that_is_no_utf8_or_a_budget_or_rubric_it_cannot_re
     assert_eq!(run(&d, &["audit", "hem", "--budget", "nope.json"]).code, 1);
     std::fs::remove_file(d.join("docs/process/work-budget-rubric.md")).unwrap();
     assert_eq!(run(&d, &["audit", "hem"]).code, 1);
-    let table = d.join(l7r_text::settings_dir::WORK_BUDGET);
-    let held = std::fs::read(&table).unwrap();
     std::fs::remove_dir_all(d.join("rust")).unwrap();
-    put(&d, l7r_text::settings_dir::WORK_BUDGET, &held);
     std::fs::remove_dir_all(d.join("map-data/settlement")).unwrap();
     put(&d, "docs/process/work-budget-rubric.md", b"r");
     rekey(&d);

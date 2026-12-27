@@ -23,7 +23,7 @@ use serde_json::Value;
 
 use crate::Reply;
 
-// The name the usage log records a run under (`rust/gate/crates/checks/tool-registry.json`).
+// The name the usage log records a run under (`scripts/tool-registry.json`).
 const USAGE_LOG_TOOL: &str = "close_check";
 
 const USAGE: &str = "    close_check.py <feature dir>        the reasons it may not close, one a line (none: it may)

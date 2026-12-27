@@ -13,6 +13,14 @@ is paid for.
   is not the delta's and is never counted.
 - **`owed_unchecked_stops`**: with no check running, nothing is coming. Its cure is `make claims-triage` or `make claims-bundle
   OWED=1`, the agent dispatched on the bundle, and its reply recorded by `make claims-triaged` or `make claims-checked`.
+- **`unported_stops`**: a check judges a claim on a unit that exists, so none can answer for a deleted one. Where the unit
+  was ported, its cure is the port named under `ports` in `docs/settings/claims-ports.json`, or its `Research:` line carried onto
+  the port, then `make claims-rekey`. A unit deleted with no port stops the landing too, until that map accounts for it. A unit
+  deleted because the research overruled its rule is named under `retired`, with the key of the claims round's DRIFTED or
+  MISLABELED finding against it. A file deleted after a phase task rebuilt its job from a derivation is named under `rebuilt`, and
+  its old claims go only once nothing under the new code's paths is owed a check. `make claims-rekey` then drops the rows. A claim
+  the map cannot account for is a new ask, `make arbiter-ask`, never a hand rewrite. The claims gate asks this of `.py` units
+  alone, the units the ruling (Q10) names, so a claim on a deleted Rust unit is not stopped by this rule.
 - **`in_flight_waits`**: the check and the gate can run side by side, so an owed claim being checked costs the landing nothing until
   the gate ends. The wait after the gate is for a clean tree too, whether or not a claim is owed: the claims round is recorded and
   committed in the landing's tree beside the gate, and the push refuses uncommitted work. In flight is seen from a mark: `make claims-bundle` and `make claims-triage` write it, and recording the reply clears it. The mark lives in the git common directory, so a check started from any worktree

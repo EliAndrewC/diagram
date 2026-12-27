@@ -391,6 +391,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
+      "name": "docs/settings/known-seeds.txt"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/2026-12-15T06-34-49Z/answers-reader.md",
       "name": "405 T41"
     },
     {
@@ -444,6 +448,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
       "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",
+      "name": "docs/settings/known-seeds.txt"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/measurements/quiz/questions.md",

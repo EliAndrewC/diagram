@@ -312,29 +312,22 @@ fn a_file_of_the_real_tree_a_suite_reads_by_here_is_in_its_key() {
 // Asserts HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it.
 #[test]
 fn the_held_suite_holds_every_file_of_the_scripts_it_copies() {
-    // its suite copies scripts/ whole, and the gate it runs there reads rust/gate/crates/checks/tool-registry.json; the index holds only scripts' .sh,
+    // its suite copies scripts/ whole, and the gate it runs there reads scripts/tool-registry.json; the index holds only scripts' .sh,
     // .py and .txt files, so the registry and the extensionless hook launcher must be held besides
     let root = tree("held-all");
-    put(&root, "rust/gate/crates/checks/tool-registry.json", "{}\n");
+    put(&root, "scripts/tool-registry.json", "{}\n");
     put(&root, "scripts/hooks/l7r-hook", "#!/bin/sh\n");
     put(&root, "scripts/hooks/lib/__pycache__/x.pyc", "stale\n");
     let t = Tree::at(&root);
     let held = t.deps_for("sync-with-main.sh");
-    assert!(
-        names(&held, "rust/gate/crates/checks/tool-registry.json")
-            && names(&held, "scripts/hooks/l7r-hook")
-    );
+    assert!(names(&held, "scripts/tool-registry.json") && names(&held, "scripts/hooks/l7r-hook"));
     assert!(!held.iter().any(|d| d.contains("__pycache__")));
     assert!(!names(
         &t.deps_for("a-hooks.sh"),
-        "rust/gate/crates/checks/tool-registry.json"
+        "scripts/tool-registry.json"
     ));
     let before = t.key_for("sync-with-main.sh");
-    put(
-        &root,
-        "rust/gate/crates/checks/tool-registry.json",
-        "{\"x\": 1}\n",
-    );
+    put(&root, "scripts/tool-registry.json", "{\"x\": 1}\n");
     assert_ne!(Tree::at(&root).key_for("sync-with-main.sh"), before);
 }
 
@@ -364,7 +357,7 @@ fn the_check_is_green_on_a_tree_followed_as_it_is_read_and_names_each_rule_that_
     }
     for (file, text) in [
         ("scripts/gates/l7r-gate.sh", "echo\n"),
-        ("rust/gate/crates/checks/tool-registry.json", "{}\n"),
+        ("scripts/tool-registry.json", "{}\n"),
         (".tooling/affects.json", "{}\n"),
         (
             "tests/hooks/test-sync-with-main.sh",

@@ -14,13 +14,13 @@ ok() { echo "  ok      $1"; PASS=$((PASS+1)); }
 no() { echo "  FAIL    $1 ${2:-}"; FAIL=$((FAIL+1)); }
 
 fixture() { # a clean repository: one wired hook, one gate check, one entry-named script, a registry in step
-  rm -rf "$T/r"; mkdir -p "$T/r/.claude" "$T/r/scripts/hooks" "$T/r/scripts/gates" "$T/r/scripts/tools" "$T/r/rust/gate/crates/checks"
+  rm -rf "$T/r"; mkdir -p "$T/r/.claude" "$T/r/scripts/hooks" "$T/r/scripts/gates" "$T/r/scripts/tools"
   printf '{"hooks":{"PreToolUse":[{"hooks":[{"command":"scripts/hooks/foo-hooks.sh pretool"}]}]}}\n' > "$T/r/.claude/settings.json"
   printf 'done: lint\nlint:\n\t@python3 scripts/tools/lint.py\nquick:\n\t@true\ntick:\n\t@true\n' > "$T/r/Makefile"
   printf '#!/bin/bash\n. guardlog.sh\nguard_log foo blocked x\n' > "$T/r/scripts/hooks/foo-hooks.sh"
   printf 'import usage_log\nif __name__ == "__main__":\n    usage_log.exited("gatey", 0)\n' > "$T/r/scripts/gates/gatey.py"
   printf '# TOOL_RECORD: its run is make lint in the usage log\n' > "$T/r/scripts/tools/lint.py"
-  printf '{"tools":{"gatey":{"kind":"check","what":"x"}}}\n' > "$T/r/rust/gate/crates/checks/tool-registry.json"
+  printf '{"tools":{"gatey":{"kind":"check","what":"x"}}}\n' > "$T/r/scripts/tool-registry.json"
 }
 run() { "$CHECK" check tool-signals --root "$T/r" > "$T/out" 2>&1; echo $? > "$T/rc"; }
 rc() { cat "$T/rc"; }
@@ -48,14 +48,14 @@ fixture; printf 'print(1)\n' > "$T/r/scripts/tools/other.py"; run
 
 echo "6. a usage-log call the registry lacks"
 fixture; printf 'import usage_log\nusage_log.record(root, "stray", "step", "changed")\n' > "$T/r/scripts/tools/step.py"; run
-[ "$(rc)" -eq 1 ] && grep -q 'records `stray`, which rust/gate/crates/checks/tool-registry.json lacks' "$T/out" && ok "refused, naming the call" || no "an unregistered call passed" "$(cat "$T/out")"
+[ "$(rc)" -eq 1 ] && grep -q 'records `stray`, which scripts/tool-registry.json lacks' "$T/out" && ok "refused, naming the call" || no "an unregistered call passed" "$(cat "$T/out")"
 
 echo "7. a shell call by --tool the registry lacks"
 fixture; printf 'python3 usage_log.py record --tool shelly --kind step --outcome changed\n' > "$T/r/scripts/tools/s.sh"; run
 [ "$(rc)" -eq 1 ] && grep -q 'records `shelly`' "$T/out" && ok "refused, naming the shell call" || no "an unregistered shell call passed" "$(cat "$T/out")"
 
 echo "8. a registry entry nothing records"
-fixture; printf '{"tools":{"gatey":{"kind":"check","what":"x"},"ghost":{"kind":"step","what":"y"}}}\n' > "$T/r/rust/gate/crates/checks/tool-registry.json"; run
+fixture; printf '{"tools":{"gatey":{"kind":"check","what":"x"},"ghost":{"kind":"step","what":"y"}}}\n' > "$T/r/scripts/tool-registry.json"; run
 [ "$(rc)" -eq 1 ] && grep -q '`ghost` is registered but no code records it' "$T/out" && ok "refused, naming the entry" || no "an unused entry passed" "$(cat "$T/out")"
 
 echo "9. this repository is clean"

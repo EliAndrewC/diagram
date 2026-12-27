@@ -646,8 +646,7 @@ fn since(root: &Path, s: &Setting) -> u64 {
 // PROCESS: SETTING_CITES_ITS_DECISION.new_setting_cites, SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks
 // The settings rule's refusals over `found`, the baseline at `root` read.
 pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) {
-    let text =
-        std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
+    let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
     let listed: Vec<Key> = rows(&text);
     let (ok, used) = carried(found, &listed, &|s| since(root, s));
     for (_, s) in found
@@ -696,7 +695,7 @@ pub(super) fn judge(root: &Path, found: &[Setting], problems: &mut Vec<String>) 
 
 // `--seed` (the list written only where there is none) or `--prune` (the lines no longer needed dropped, none added).
 pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
-    let have = std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).ok();
+    let have = std::fs::read_to_string(root.join(BASELINE)).ok();
     let found = read(root);
     let text = match (seed, have) {
         (true, Some(_)) => {
@@ -724,10 +723,10 @@ pub(super) fn write(root: &Path, seed: bool) -> Result<String, String> {
         }
     };
     let lines = text.lines().count();
-    if let Some(dir) = l7r_text::settings_dir::at(root, BASELINE).parent() {
+    if let Some(dir) = root.join(BASELINE).parent() {
         let _ = std::fs::create_dir_all(dir);
     }
-    std::fs::write(l7r_text::settings_dir::at(root, BASELINE), text)
+    std::fs::write(root.join(BASELINE), text)
         .map_err(|e| format!("cannot write {BASELINE}: {e}"))?;
     Ok(format!("{BASELINE}: {lines} line(s)"))
 }

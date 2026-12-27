@@ -675,9 +675,9 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
     std::os::unix::fs::symlink(&*d, s.join("link")).unwrap();
     let freed = [
         p(&s, "Makefile"),
-        p(&s, "rust/gate/crates/trials/work-budget.json"),
+        p(&s, "docs/settings/work-budget.json"),
         p(&s, "rust/guard/src/guards/a.rs"),
-        "/tmp/tmp.XXXXXXXXXX/rust/gate/crates/trials/work-budget.json".to_owned(),
+        "/tmp/tmp.XXXXXXXXXX/docs/settings/work-budget.json".to_owned(),
         // where `/tmp/l7r-check` leads
         "/diagram/.git/l7r-tmp-kept/l7r-check/one/Makefile".to_owned(),
     ];
@@ -688,7 +688,7 @@ fn a_guard_file_name_in_scratch_is_not_held_but_one_in_a_project_tree_is() {
         p(&d, "Makefile"),
         p(&s, "link/Makefile"),
         "/Makefile".to_owned(),
-        "/rust/gate/crates/trials/work-budget.json".to_owned(),
+        "/docs/settings/work-budget.json".to_owned(),
         format!("{home}/.claude/settings.json"),
         "/r/scripts/hooks/a-hooks.sh".to_owned(),
     ];
@@ -858,13 +858,10 @@ fn every_file_the_hook_holds_is_granted_and_told_on_a_read() {
         assert!(super::grantable(held), "{held} is granted");
         assert!(read_context(held).is_some(), "{held} is told on a Read");
     }
-    let budget = "/r/rust/gate/crates/trials/work-budget.json";
+    let budget = "/r/docs/settings/work-budget.json";
     assert!(super::named(budget) && !super::grantable(budget));
     assert_eq!(read_context(budget), None);
-    for gone in [
-        "/r/dev/switches.json",
-        "/r/rust/gate/crates/tree/ratchets.json",
-    ] {
+    for gone in ["/r/dev/switches.json", "/r/docs/settings/ratchets.json"] {
         assert!(!super::grantable(gone), "{gone} is not granted");
         assert_eq!(read_context(gone), None);
     }

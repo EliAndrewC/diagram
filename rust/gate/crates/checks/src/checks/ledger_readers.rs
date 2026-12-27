@@ -1,4 +1,4 @@
-// The review ledger's readers, each listed with what it reads the rows for (`rust/gate/crates/checks/ledger-readers.jsonl`, one a line).
+// The review ledger's readers, each listed with what it reads the rows for (`docs/settings/ledger-readers.jsonl`, one a line).
 //
 // A ledger row is the history of a review pass that ran, and no reader takes it for a task's state: so an eject, which keeps the rows
 // of the work it takes back, does no harm. The list holds that over every source under `rust/` that is no test and names the ledger in
@@ -15,7 +15,7 @@ use super::{delta_files, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-ledger-readers";
 
-const LIST: &str = "rust/gate/crates/checks/ledger-readers.jsonl";
+const LIST: &str = "docs/settings/ledger-readers.jsonl";
 
 // The ledger is a folder, which a reader finds by its name or through `l7r_records::ledger::folder`.
 const NAMES: [&str; 2] = ["review-ledger", "ledger::folder"];
@@ -70,7 +70,7 @@ fn row(file: &str) -> String {
 // Every refusal of the change `changed` names, in the tree at `root`.
 // PROCESS: CHECK_PASS_OWES_LEDGER_ROW.row_never_a_task_state
 fn refusals(root: &Path, changed: &[String]) -> Vec<String> {
-    let text = std::fs::read_to_string(l7r_text::settings_dir::at(root, LIST)).unwrap_or_default();
+    let text = std::fs::read_to_string(root.join(LIST)).unwrap_or_default();
     let (files, malformed) = listed(&text);
     let mut out = Vec::new();
     // each file judged, with whether the list names it

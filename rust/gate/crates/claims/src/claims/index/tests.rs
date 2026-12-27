@@ -216,12 +216,6 @@ fn each_reason_a_claim_is_owed() {
     ] {
         assert_eq!(got.get(k).map(String::as_str), Some(w), "{k}");
     }
-    // a row carried from the Python its code replaced owes a full check, where the same row without the mark owes less
-    let ctri = "rust/phases/src/lib.rs::ctri#ctri";
-    let mut ported = obj(&index);
-    ported[ctri]["ported"] = json!("a.py::ctri#ctri");
-    let due = owed(&cur, &ported, Some(&q), Some(&store)).unwrap();
-    assert!(due.contains(&(ctri.to_owned(), "ported".to_owned())));
     assert!(!got.contains_key("ok"));
     let none = owed(&cur, &obj(&index), None, None).unwrap();
     assert!(none

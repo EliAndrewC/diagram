@@ -160,13 +160,3 @@
   - `measurements/results/2026-12-25T07-38-00Z/`: the lane's log holds 6 hand-ins told as owing, on 41 claims in all, from 2026-12-22
     to 2026-12-23, and no batch has held a change out for an owed claim. The 31 attempts stopped on an owed claim are the 31 of the
     run before, among 5,818 logs.
-
-## 2026-12-27: no claim is left on a Python unit
-
-- **Weighed**: a further attempt after 503 T103, not enough because a deletion alone could not mend the answer that `claims rekey` ended in:
-  whether `unported_stops` still guards anything (503 T71). It read `.py` units alone. The last of those is deleted, no key of the
-  claims index names one, and the claims gate reads none at the merge base.
-- **Taken**: the rule goes, with the port map (`claims-ports.json`) and the code that carried a claim from a Python unit to its Rust one. The
-  index's rows that still say `ported` each owe their full check as before (`owed_one`, `claims/index.rs`).
-- **Rejected**: keeping the map for a port to come: its `ports`, `retired` and `rebuilt` took `.py` units alone, and no Python is left to port.
-- **Reopens**: 1 or more claims lost because their unit was deleted or rewritten in another language (a GUESS).

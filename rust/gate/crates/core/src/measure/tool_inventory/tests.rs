@@ -80,7 +80,7 @@ fn the_inventory_of_a_scratch_repository() {
     );
     put(
         &r,
-        "rust/gate/crates/checks/tool-registry.json",
+        "scripts/tool-registry.json",
         r#"{"tools":{"s":{"kind":"step"}}}"#,
     );
     assert_eq!(
@@ -104,7 +104,7 @@ fn the_inventory_of_a_scratch_repository() {
     assert!(registry(&r).unwrap().contains_key("s"));
     assert_eq!(read_lossy(&r.join("scripts/gates/c.sh")), "\n");
     assert_eq!(read_lossy(&r.join("nope")), "");
-    std::fs::remove_file(r.join("rust/gate/crates/checks/tool-registry.json")).unwrap();
+    std::fs::remove_file(r.join("scripts/tool-registry.json")).unwrap();
     assert!(registry(&r).unwrap().is_empty());
 }
 
@@ -134,7 +134,7 @@ fn each_read_fails_where_the_python_raised() {
     std::fs::write(r.join("rust/gate/crates/cohort/src/push.rs"), b"\xff").unwrap();
     assert!(check_paths(&r).is_err());
     for bad in ["nope", "[]", r#"{"tools":[]}"#] {
-        put(&r, "rust/gate/crates/checks/tool-registry.json", bad);
+        put(&r, "scripts/tool-registry.json", bad);
         assert!(registry(&r).is_err());
     }
 }

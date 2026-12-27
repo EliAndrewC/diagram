@@ -10,7 +10,7 @@
 // - the counts for the stage, at each size, by kind and by function, from the newest `make work-budget WRITE=1` run of the code the tree
 //   holds; where no run counted this code, the bundle is refused;
 // - the stage's section of the newest call-chain report that is kept, though nothing writes such a report any longer;
-// - the stage's budget from `rust/gate/crates/trials/work-budget.json`, or from `BUDGET=<file>`, which lets a test case for the agent bring its
+// - the stage's budget from `docs/settings/work-budget.json`, or from `BUDGET=<file>`, which lets a test case for the agent bring its
 //   own.
 //
 // The bundle is written to `/tmp/l7r-check/work-budget-<mode>-<stage>/`, with a `MANIFEST.md` naming each file. The first line of the
@@ -40,7 +40,7 @@ pub use derivation::{pool_sheets, sheet_budget, sizes, SheetBudget};
 pub(crate) type R<T> = Result<T, String>;
 
 const RUBRIC: &str = "docs/process/work-budget-rubric.md";
-const TABLE: &str = "rust/gate/crates/trials/work-budget.json";
+const TABLE: &str = "docs/settings/work-budget.json";
 pub(crate) const RUNS: &str = l7r_text::logs_dir::BUDGET_RUNS;
 
 // A pattern written for Python's `re`, compiled so it matches as there: `\s` is Python's whitespace (`str.isspace`, the
@@ -305,7 +305,7 @@ fn budget_bundle(root: &Path, phase: &str, derivation: &str, out: &Path) -> R<(i
 // Whether `phase` is a stage of the roll's budget table (`stages`), or a form of one (`<stage>.<form>`, as `budget-set` reads it). Where
 // there is no table, no phase is one.
 fn hamlet_stage(root: &Path, phase: &str) -> R<bool> {
-    let path = l7r_text::settings_dir::at(root, TABLE);
+    let path = root.join(TABLE);
     if !path.is_file() {
         return Ok(false);
     }
@@ -397,7 +397,7 @@ fn audit_bundle(root: &Path, phase: &str, out: &Path, budget: &str) -> R<(i32, S
         Err(refusal) => return Ok((2, refusal)),
     };
     let counts = stage_rows(&run, phase)?;
-    let table = load(&l7r_text::settings_dir::at(root, TABLE))?;
+    let table = load(&root.join(TABLE))?;
     let mut seeds: Vec<PathBuf> = files
         .iter()
         .filter(|p| p.extension().is_some_and(|e| e == "py"))

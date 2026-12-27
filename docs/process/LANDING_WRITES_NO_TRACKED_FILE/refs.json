@@ -59,12 +59,12 @@
     }
   ],
   "named_by": [
+    ".settings/builder-steps.json",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/RESEARCH_CLAIMS_CHECKED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
-    "rust/gate/crates/checks/builder-steps.json",
     "rust/gate/crates/claims/src/claims/carry/staged.rs",
     "rust/gate/crates/claims/src/claims/carry/staged/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/plan_rows.rs",
@@ -176,7 +176,7 @@
   ],
   "rules": [
     {
-      "file": "rust/gate/crates/checks/builder-steps.json",
+      "file": ".settings/builder-steps.json",
       "rule": "LANDING_WRITES_NO_TRACKED_FILE.compared_file_by_hand_in"
     },
     {

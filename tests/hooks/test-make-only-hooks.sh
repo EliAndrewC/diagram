@@ -210,7 +210,7 @@ check "sed -E -i over settings.json"             blocked "sed -E -i 's/a/b/' .cl
 # 451 T87: a guard file's name written in scratch is no guard write; where the walk cannot place a write, HEAD's reading stands
 check "a scratch Makefile written"                ok      "printf x > /tmp/q/Makefile"
 check "a \$(mktemp -d) place's Makefile"          ok      'T=$(mktemp -d); printf x > $T/Makefile'
-check "the budget copied into a mktemp preview"   ok      'S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/docs/settings; cp rust/gate/crates/trials/work-budget.json $S/rust/gate/crates/trials/work-budget.json'
+check "the budget copied into a mktemp preview"   ok      'S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/docs/settings; cp docs/settings/work-budget.json $S/docs/settings/work-budget.json'
 check "...a write beside it the walk cannot place" blocked 'printf x > /tmp/q/Makefile; F=$(ls); sed -i s/a/b/ $F/Makefile'
 check "...a prefix nothing places"                blocked 'echo x > $CLAUDE_PROJECT_DIR/Makefile'
 check "...a write beside it the walk cannot see"  blocked 'cp Makefile /tmp/q/Makefile; ls | xargs sed -i s/a/b/ Makefile'

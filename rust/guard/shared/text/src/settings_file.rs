@@ -55,7 +55,7 @@ impl File {
     // Every name the file has had, for a search of the history.
     #[must_use]
     pub fn names(self) -> [String; 3] {
-        let moved = settings_dir::others(self.before).concat();
+        let moved = settings_dir::other(self.before).unwrap_or_default();
         [self.toml.to_owned(), self.before.to_owned(), moved]
     }
 }

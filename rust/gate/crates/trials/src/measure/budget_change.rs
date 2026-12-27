@@ -1,4 +1,4 @@
-// `make budget-set`, `budget-change`, `budget-accept` and `budget-program`: the one writer of `rust/gate/crates/trials/work-budget.json`, the
+// `make budget-set`, `budget-change`, `budget-accept` and `budget-program`: the one writer of `docs/settings/work-budget.json`, the
 // work budgets of the hamlet roll and of the building maps, and of its log `.tooling/logs/work-budget-changes.jsonl`. `make
 // budget-sheets` compares counts against the table and writes nothing. (`measure work-budget --write` writes
 // `docs/generated/work-budget.md` and the run files, none of these.)
@@ -37,7 +37,7 @@ use super::work_budget_bundle::{
 mod rules;
 mod sheets;
 
-const TABLE: &str = "rust/gate/crates/trials/work-budget.json";
+const TABLE: &str = "docs/settings/work-budget.json";
 const LOG: &str = l7r_text::logs_dir::BUDGET_CHANGES;
 const SOUND: &str = "SOUND";
 // The households a hamlet stage's items are counted at: its budget at a size is per thing times the derivation's own items there.
@@ -65,7 +65,7 @@ const ITEM_FLAGS: [&str; 4] = [
 ];
 
 fn load(root: &Path) -> R<Map<String, Value>> {
-    let path = l7r_text::settings_dir::at(root, TABLE);
+    let path = root.join(TABLE);
     match loads(&read(&path)?).map_err(|e| format!("{}: {e}", path.display()))? {
         Value::Object(m) => Ok(m),
         _ => Err(format!("TypeError: {TABLE} is no mapping")),
@@ -73,7 +73,7 @@ fn load(root: &Path) -> R<Map<String, Value>> {
 }
 
 fn save(root: &Path, table: &Map<String, Value>) -> R<()> {
-    let path = l7r_text::settings_dir::at(root, TABLE);
+    let path = root.join(TABLE);
     super::work_budget_bundle::io(
         &path,
         std::fs::write(

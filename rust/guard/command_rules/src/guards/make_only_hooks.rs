@@ -49,7 +49,7 @@ pub const GUARD: Guard = Guard {
 // `l7r-guard.sh`, the dispatcher's own suite, `tests/hooks/test-l7r-guard.sh`, would count as a guard file. It is the name's end alone: a
 // pattern that must cross the path before it writes `[\w./-]*` itself, and one that needs no path does not, since that run, tried again
 // from each byte of a path, is most of what a search costs.
-const GUARD_FILE: &str = r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.(?:toml|json)|work-budget\.json)|crates/trials/work-budget\.json|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
+const GUARD_FILE: &str = r"(?:Makefile|scripts/make/[\w-]+\.mk|-hooks\.sh|settings\.json|tests/rolls\.py|(?:docs/|\.)settings/(?:switches\.(?:toml|json)|work-budget\.json)|rust/guard/(?:[a-z_]+/){0,2}src/(?!(?:[\w.-]+/)*tests(?:\.rs|/))[\w./-]+|rust/guard/(?:[a-z_]+/){0,2}Cargo\.toml|(?<![\w-])l7r-guard\.sh|(?<![\w-])l7r-hook(?![\w.-]))";
 // The names a command must hold before its writes are resolved: each guard file's last part alone, so that a write after a `cd` into
 // its directory (`cd .settings && cat > switches.toml`) still names it.
 const GUARD_NAMES: &[&str] = &[
@@ -475,7 +475,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         // twice. A marker inside the text being written does not count because a guard file's text may already hold one.
         "guard-write" => {
             fire("blocked", &verdict);
-            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
+            vec![Answer::Refuse(String::from("BLOCKED: a GUARD FILE written from a shell command.\n\nRun this instead:  make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool; or the same command ending in a trailing comment:  <command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>  - a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone. docs/settings/work-budget.json takes the comment alone, and never for a figure: that is written by `make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)"))]
         }
         _ => Vec::new(),
     }

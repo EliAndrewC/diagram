@@ -61,11 +61,8 @@ const AREAS: [Area; 3] = [
         patterns: &[
             // everything under scripts/: the hook launchers (`scripts/hooks/l7r-hook` among them), every shell script that hooks-test
             // covers (the gate scripts, `sync-with-main.sh`, `land-tooling.sh`), and the data files that they and the
-            // guards read (`scripts/container/*.pin`)
+            // guards read (`scripts/gates/room_table.json`, `scripts/container/*.pin`)
             "scripts/*",
-            // the data of the gate's that the suites' runs of it read
-            "rust/gate/crates/cohort/room-table.json",
-            "rust/gate/crates/checks/tool-registry.json",
             // the suites and their fixtures
             "tests/hooks/*",
             // which hook fires on which tool

@@ -868,7 +868,15 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
         "rekey" => {
             let mut index = index;
             let n = rekey(&cur, &mut index);
-            if n > 0 || !mixed.is_empty() {
+            // and across a port, by the port map
+            let ported = super::ports::rekey_ports(root, &cur, &mut index)?;
+            if n > 0
+                || !ported.carried.is_empty()
+                || !ported.dropped.is_empty()
+                || !ported.retired.is_empty()
+                || !ported.rebuilt.is_empty()
+                || !mixed.is_empty()
+            {
                 save_index(&root.join(INDEX), &index)?;
             }
             // a landing's first pass runs this and commits the index: the mixed answers' withdrawal is written with it, so a
@@ -880,7 +888,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
             o.say(&format!(
                 "claims-rekey: {n} claim row(s) carried to the file their unit moved to"
             ));
-            Ok(0)
+            Ok(super::ports::say(&ported, o))
         }
         "accept" => accept_cmd(root, &cur, &index, p, o),
         "owed" => owed_cmd(root, &pairs, &cur, &index, &store, &mixed, o),
@@ -897,7 +905,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
         "triage-replay" => replay_cmd(root, &cur, &index, &store, p, o),
         "triaged" => triaged_cmd(root, &cur, &index, &store, p, o),
         "report" => {
-            let deferred = load_deferred(&l7r_text::settings_dir::at(root, DEFERRED))?;
+            let deferred = load_deferred(&root.join(DEFERRED))?;
             let text = report(&cur, &index, &qdir, &store, &deferred, p.on("--all"))?;
             o.out
                 .push_str(&super::pager::page(&text, &super::pager::Screen::here()));

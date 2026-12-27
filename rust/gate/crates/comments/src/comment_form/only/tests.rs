@@ -101,9 +101,9 @@ fn a_data_file_of_the_documents_is_read_as_a_md_is() {
     }
     // a setting, the same data anywhere else, and code that stands among the documents
     for path in [
-        "rust/gate/crates/claims/claims-deferred.json",
+        "docs/settings/claims-deferred.json",
         "docs/settings/X/ident.json",
-        "rust/gate/crates/claims/claims-deferred.json",
+        ".settings/claims-deferred.json",
         "a/docs/process/X/refs.json",
         "rust/x/measurements/rows.tsv",
         "plan-review.json",

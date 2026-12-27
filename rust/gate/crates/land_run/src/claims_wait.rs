@@ -14,6 +14,7 @@ use super::{head, Land};
 const CURE_OPENINGS: &[&str] = &[
     "claims-gate.sh refuses on a finding no check in flight can cure",
     "claims-gate.sh: a claim is owed a check and none is in flight",
+    "claims-gate.sh refuses on a claim whose unit was deleted unported",
 ];
 
 // Where a claims refusal met in the first pass goes: `(false, its cure)`, a stop, when no wait can cure it ([`claims_cure`]),
@@ -49,6 +50,20 @@ pub(super) fn claims_cure(out: &str, in_flight: &[String]) -> String {
         .copied()
         .filter(|l| l.contains("owed ("))
         .collect();
+    // a claim on a deleted `.py` unit no port carried: only the port map and a rekey cure it, never a check
+    let unported: Vec<&str> = lines
+        .iter()
+        .copied()
+        .filter(|l| l.starts_with("unported:"))
+        .collect();
+    // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops
+    if !unported.is_empty() {
+        return format!(
+            "{} - {}. Each line names its fix: map the unit in docs/settings/claims-ports.json, or carry its `Research:` line onto its port, then `make claims-rekey` (ask:449-phase4-slices Q10) - then run make land again",
+            CURE_OPENINGS[2],
+            head(&unported.join(" | "), 600)
+        );
+    }
     // PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops
     if !introduced.is_empty() {
         let also = if owed.is_empty() {

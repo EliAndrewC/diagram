@@ -65,7 +65,7 @@
 # `go` before it takes a lock or a build slot (`--after`, rust/gate/crates/rustc/src/rustc/reaching.rs), so that a red still compiles
 # nothing and no slot is held for the wait. `go again`: a list was written, so it reads the tree afresh.
 # A STEP ADDED HERE IS PAID FOR BY EVERY BUILDER, many times a day: docs/process/builder-step-checklist.md first, and its row in
-# rust/gate/crates/checks/builder-steps.json, or the promotion refuses it.
+# docs/settings/builder-steps.json, or the promotion refuses it.
 # PROCESS: BUILDER_STEP_WEIGHED.row_judged
 # A MANIFEST'S SECOND FEATURE SET IS TOLD BEFORE ANYTHING COMPILES (S1648), and asked only where a Cargo.toml under rust/ changed: the
 # promotion compiles the batch before make static's scan reads it, and every batch after pays for the second build until then.

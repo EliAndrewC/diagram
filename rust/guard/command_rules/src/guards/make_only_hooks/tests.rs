@@ -369,7 +369,7 @@ fn the_guard_file_refusal_says_its_route_once() {
         "make guard-edit FILE=<the guard file> WHY=\"<reason: 2+ words, 8+ characters>\", then the Edit tool",
         "<command>  # GUARD_EDIT_OK: <reason: 2+ words, 8+ characters>",
         "a marker INSIDE the text written does not count. The Makefile and scripts/make/ take the first alone.",
-        "rust/gate/crates/trials/work-budget.json takes the comment alone, and never for a figure",
+        "docs/settings/work-budget.json takes the comment alone, and never for a figure",
         "`make budget-change PHASE=<stage> TO=<ops> WORDS=\"<the GM's words>\"` (a first budget: `make budget-set`, its arguments in `make help`)",
     ] {
         assert!(refused(&got, kept), "{kept}: {got:?}");
@@ -478,7 +478,7 @@ fn no_comment_passes_a_shell_write_of_the_root_makefile() {
         "sed -i s/a/b/ sub/Makefile",
         "sed -i s/a/b/ sub/x.mk",
         "grep -n x scripts/make/gate.mk",
-        "sed -i s/a/b/ rust/gate/crates/trials/work-budget.json",
+        "sed -i s/a/b/ docs/settings/work-budget.json",
         "sed -i s/a/b/ scripts/x-hooks.sh",
         "grep -n x Makefile",
         "chmod 644 Makefile",

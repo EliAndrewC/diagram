@@ -31,7 +31,7 @@ fn clean() -> l7r_os::tempdir::TempDir {
     put(&r, "scripts/tools/lint.py", "# TOOL_RECORD: its run\n");
     put(
         &r,
-        "rust/gate/crates/checks/tool-registry.json",
+        "scripts/tool-registry.json",
         "{\"tools\":{\"gatey\":{\"kind\":\"check\",\"what\":\"x\"}}}\n",
     );
     r
@@ -74,7 +74,7 @@ fn a_call_the_registry_lacks_and_an_entry_nothing_records_are_refused() {
     );
     assert!(ask(&r)
         .stderr
-        .contains("records `stray`, which rust/gate/crates/checks/tool-registry.json lacks"));
+        .contains("records `stray`, which scripts/tool-registry.json lacks"));
     let r = clean();
     put(
         &r,
@@ -85,7 +85,7 @@ fn a_call_the_registry_lacks_and_an_entry_nothing_records_are_refused() {
     let r = clean();
     put(
         &r,
-        "rust/gate/crates/checks/tool-registry.json",
+        "scripts/tool-registry.json",
         "{\"tools\":{\"gatey\":{},\"ghost\":{}}}\n",
     );
     assert!(ask(&r)
@@ -102,7 +102,7 @@ fn an_inventory_it_cannot_read_fails_the_check_as_the_python_import_failed_it() 
     for (rel, text) in [
         (".claude/settings.json", "not json"),
         ("Makefile", ""),
-        ("rust/gate/crates/checks/tool-registry.json", "[1]"),
+        ("scripts/tool-registry.json", "[1]"),
     ] {
         let r = clean();
         if text.is_empty() {

@@ -308,7 +308,7 @@ fn said(rows: &[Value], took: &BTreeMap<String, Took>, day: &str) -> Option<Stri
             new.join(", ")
         ));
     }
-    let mut line = format!("lane: builders' steps on {day} past twice their stated minutes or memory (rust/gate/crates/checks/builder-steps.json): ");
+    let mut line = format!("lane: builders' steps on {day} past twice their stated minutes or memory (docs/settings/builder-steps.json): ");
     let _ = write!(line, "{} - for each, make it cheap, move it to promotion or validation, or take it out (a parallel step's minutes hold no builder back: weigh its memory, processor time and tokens); every step: make builder-steps-cost DAY={day}", parts.join("; "));
     (!parts.is_empty()).then_some(line)
 }

@@ -12,7 +12,7 @@
 //
 // `compound-counts <spec>`, in the counting build alone, gives the generator's counted work on its program before any caption is placed:
 // by key, by kind (`crate::work_counts::KINDS`) and in total, the total being the figure `make budget-sheets PHASE=compound` compares
-// with each sheet's budget (`rust/gate/crates/trials/work-budget.json`).
+// with each sheet's budget (`docs/settings/work-budget.json`).
 //
 // Research: the compound sheet driver - NONE: the generator's steps in their order, each deciding where it is claimed
 

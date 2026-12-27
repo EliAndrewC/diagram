@@ -54,10 +54,10 @@ fn cohort(first: i64, count: i64, archetype: Option<&str>) {
 
 // `hamlet --budget`: a reference hamlet rolled on four seeds at each size, each stage's counted operations printed one `seed size
 // stage ops` line a roll and stage, then its counters one `... key n` line each, for `make work-budget` to set against
-// `rust/gate/crates/trials/work-budget.json`. It needs a build with the `counters` feature on.
+// `docs/settings/work-budget.json`. It needs a build with the `counters` feature on.
 //
 // `hamlet --budget polder`: the same seeds as a grid polder at 10 and 20 households, the sizes its forms are budgeted at (`sizes`
-// in `rust/gate/crates/trials/work-budget.json`), each stage named `<stage>.polder` so its counts never join the comb's.
+// in `docs/settings/work-budget.json`), each stage named `<stage>.polder` so its counts never join the comb's.
 fn budget(form: Option<&str>) {
     let (sizes, archetype, suffix): (&[u32], &str, &str) = match form {
         Some("polder") => (
@@ -185,7 +185,7 @@ fn main() {
     if args.get(1).map(String::as_str) == Some("--seeds") {
         seeds(
             args.get(2)
-                .map_or("rust/phases/known-seeds.txt", String::as_str),
+                .map_or("docs/settings/known-seeds.txt", String::as_str),
             args.get(3).and_then(|v| v.parse().ok()).unwrap_or(200),
         );
         return;

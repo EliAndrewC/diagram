@@ -261,9 +261,9 @@ fn record_and_report(root: &Path, out: &Path) {
         "{}",
         got.stdout
     );
-    std::fs::create_dir_all(root.join("rust/gate/crates/claims")).unwrap();
+    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
     std::fs::write(
-        root.join("rust/gate/crates/claims/claims-deferred.json"),
+        root.join("docs/settings/claims-deferred.json"),
         "{\"units\": [\"rust/phases/src/owed.rs::TABLE\"]}",
     )
     .unwrap();

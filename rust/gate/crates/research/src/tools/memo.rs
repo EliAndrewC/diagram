@@ -24,7 +24,7 @@ use serde_json::{json, Value};
 use super::{said, Run};
 use crate::{re, Error};
 
-// The usage log's name for every run, which `rust/gate/crates/checks/tool-registry.json` lists: the row `l7r-gate log usage` would write, written in
+// The usage log's name for every run, which `scripts/tool-registry.json` lists: the row `l7r-gate log usage` would write, written in
 // process. `check tool-signals` reads the name here.
 pub const USAGE_LOG_TOOL: &str = "memo_check";
 pub const USAGE: &str = "usage: l7r-gate record check record|glossary, or <name> --inputs <tree> ... [--code <file> ...] -- <command ...>\n";

@@ -356,11 +356,11 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
     let homes = features(At::Tree(root), Which::All).unwrap_or_default();
     let listed = baseline(
         &homes,
-        &std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default(),
+        &std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default(),
         &mut err,
     );
     let mut rolling = rows(
-        &std::fs::read_to_string(l7r_text::settings_dir::at(root, ROLLING)).unwrap_or_default(),
+        &std::fs::read_to_string(root.join(ROLLING)).unwrap_or_default(),
         ROLLING,
         &mut err,
         rolling_row,

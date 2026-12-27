@@ -14,7 +14,7 @@ const HELD_READS: [&str; 5] = [
     "l7r-gate.sh",
     "guardlog.sh",
     ".tooling/affects.json",
-    "rust/gate/crates/checks/tool-registry.json",
+    "scripts/tool-registry.json",
     "Makefile",
 ];
 

@@ -10,4 +10,4 @@ Paths are under `src/`.
 | `state.rs` | the last verification, `verification-state.json` of the tree's git directory |
 | `checks.rs` | which check a change starts |
 | `lock.rs` | one `make done` at a time (`lock`, `own-make`) |
-| `measure/ratchet.rs` | a target refused for getting slower, `rust/gate/crates/tree/ratchets.json` |
+| `measure/ratchet.rs` | a target refused for getting slower, `docs/settings/ratchets.json` |

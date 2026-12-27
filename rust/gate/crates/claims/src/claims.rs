@@ -33,6 +33,7 @@ mod own_units;
 pub use index::{map_of, INDEX as RESEARCH, STORE};
 pub use owed_in::{in_flight_keys, owed_in, Owed};
 mod pager;
+mod ports;
 pub mod process;
 mod reads;
 mod reply;
@@ -47,7 +48,7 @@ mod units;
 
 // The files `claims rekey` carries rows in and by: the index, the deferred list and the port map. A hand-in's carry asks the
 // rekey again only where one of them moved.
-pub const REKEYED: [&str; 2] = [index::INDEX, index::DEFERRED];
+pub const REKEYED: [&str; 3] = [index::INDEX, index::DEFERRED, ports::PORTS];
 
 // Whether a change to `path` can leave `claims rekey` a row to carry: a file it carries rows in and by ([`REKEYED`]), or one that holds
 // claimed units, a Rust source the walk reads or a procedure document with its parts. A row moves only with its unit, so a hand-in that
@@ -84,6 +85,7 @@ pub fn read_paths() -> Vec<&'static str> {
         index::DEFERRED,
         index::STORE,
         index::QUESTIONS,
+        ports::PORTS,
     ]);
     out
 }

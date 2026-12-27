@@ -175,7 +175,7 @@
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
-      "name": "rust/gate/crates/trials/work-budget.json"
+      "name": "docs/settings/work-budget.json"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/CLAUDE.md",
@@ -196,6 +196,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": ".claude/settings.json"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "docs/settings/work-budget.json"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
