@@ -2,12 +2,8 @@
 // list again by hand to keep it first.
 //
 // `make prioritize T=<task> F=<feature>` puts the task first with what it waits on pulled ahead of it ([`Reader::block`]), each of
-// those with its own waits ahead of it in turn. A wait is read from:
-//
-// - its line's `(waits: ...)` clause, `after T<n>` and `once T<n> lands`, each naming a task of its own feature or, written `<feature>
-//   T<n>`, of another;
-// - an open line that says it `lands before` it, in its own feature, or naming it `<feature> T<n>` in a feature the run list or
-//   the priority holds (for a follow-up's own waits, in one the block holds too).
+// those with its own waits ahead of it in turn. What a wait is read
+// from: `l7r_queue::builder_queue::policy::ahead`.
 //
 // Its open follow-ups (a line naming itself `<task>'s follow-up`, in its own feature or one the run list, the priority or the block
 // holds) go beside it, behind. A wait that has no open box is said and not pulled, so none is left to memory.
@@ -33,7 +29,7 @@
 //
 // Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said.
 
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::Path;
 use std::sync::LazyLock;
@@ -42,12 +38,9 @@ use fancy_regex::Regex;
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold::{self, named, run::Run};
 use l7r_lane::tiers;
+use l7r_queue::builder_queue::policy::ahead::{names, Lines, Load};
 use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
-use l7r_records::features::lookup::task_file;
-use l7r_records::features::task_view::waits_outside;
 use l7r_records::features::tasks::id_key;
-use l7r_text::names::{own, STANDALONE};
-use l7r_text::py_text::is_task;
 
 use crate::builder_tree::{feature_key, pool, refused, Pool};
 use crate::reply;
@@ -56,19 +49,6 @@ fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A line's wait clause, right after its id's bracketed tags.
-static WAITS: LazyLock<Regex> = LazyLock::new(|| re(r"^(?:\[[^\]\n]*\] +)*(\(waits: ([^)\n]+)\))"));
-// A task or a range of them inside a wait clause (`T07`, `T02-T21`, `470 T59`), its feature's number or none.
-static NAMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\b(?:(\d{3,4}) )?T(\d+)([a-z]?)(?:-T(\d+))?\b"));
-// A task the line comes after, a feature's number allowed before it.
-static AFTER: LazyLock<Regex> = LazyLock::new(|| re(r"\bafter (?:(\d{3,4}) )?([ST]\d+[a-z]?)\b"));
-// A task whose landing the line waits for (`once T05 lands`, `once 470 T59 lands`).
-static ONCE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\bonce (?:(\d{3,4}) )?([ST]\d+[a-z]?) lands?\b"));
-// An open line saying it lands before another.
-static BEFORE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\blands before (?:(\d{3,4}) )?([ST]\d+[a-z]?)\b"));
 // A line naming itself a task's follow-up (`(477 T416's follow-up)`), its feature's number or none.
 static FOLLOW_UP: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b(?:(\d+) )?([ST]\d+[a-z]?)'s follow-up"));
@@ -171,7 +151,7 @@ pub fn run(cwd: &Path, (task, feature_word, clear): (&str, &str, bool), utc: &st
     }
     let key = feature_key(feature_word);
     let name = format!("{key} {task}");
-    let standing = pool_hold::run::read(&p.common);
+    let standing = pool_hold::run::worked(&p.common);
     match mark(&p.clone, &name) {
         Mark::Ticked => {
             return refused(format!("prioritize: {name} is ticked - nothing to put first (a lane repair of it is offered by make builder-next); nothing set\n"));
@@ -226,7 +206,7 @@ fn at_end(common: &Path, name: String, utc: &str) -> Reply {
 // `task` of the feature keyed `key` put at the head of the list of `p`'s clone with its block, the features read through `load`.
 fn first(p: &Pool, key: &str, task: &str, load: Load<'_>, utc: &str) -> Reply {
     let name = format!("{key} {task}");
-    let standing = pool_hold::run::read(&p.common);
+    let standing = pool_hold::run::worked(&p.common);
     // the features whose lines may name the task's follow-ups: its own, the run list's and the priority's
     let earlier = pool_hold::run::standing_priority(&p.common);
     let mut keys: BTreeSet<String> = standing
@@ -294,56 +274,22 @@ fn lift(common: &Path, ids: &[String], out: &mut String) {
     }
 }
 
-// A feature's open boxes (id, the rest of the line).
-#[derive(Default)]
-struct Feature {
-    open: Vec<(String, String)>,
-}
-
-// A feature's open boxes, as [`Reader`]'s `load` gives them; `None` where no such feature is.
-type Load<'a> = &'a dyn Fn(&str) -> Option<Vec<(String, String)>>;
-
 // The waits and follow-ups of tasks read across features, each feature read once through `load` (its open boxes,
 // none where no such feature is).
 struct Reader<'a> {
-    load: Load<'a>,
-    read: BTreeMap<String, Feature>,
+    lines: Lines<'a>,
     // The id keys visited, `<feature> <id key>`.
     seen: BTreeSet<String>,
     ids: Vec<String>,
-    // The features in play, whose lines are read for one that lands before a task or is its follow-up.
-    keys: BTreeSet<String>,
 }
 
 impl<'a> Reader<'a> {
     fn new(load: Load<'a>) -> Self {
         Reader {
-            load,
-            read: BTreeMap::new(),
+            lines: Lines::new(load),
             seen: BTreeSet::new(),
             ids: Vec::new(),
-            keys: BTreeSet::new(),
         }
-    }
-
-    // The feature `key` as read, read once.
-    fn feature(&mut self, key: &str) -> &Feature {
-        let load = self.load;
-        self.read.entry(key.to_owned()).or_insert_with(|| {
-            let Some(open) = load(key) else {
-                return Feature::default();
-            };
-            Feature { open }
-        })
-    }
-
-    // The open box of `key` whose id is `id`'s, as its line writes the id, with the line's rest.
-    fn boxed(&mut self, key: &str, id: &str) -> Option<(String, String)> {
-        self.feature(key)
-            .open
-            .iter()
-            .find(|(o, _)| id_key(o) == id_key(id))
-            .cloned()
     }
 
     // THE BLOCK put first: what `key`'s `id` waits on, each with its own waits ahead of it ([`Self::visit`]), then itself, then its
@@ -356,7 +302,7 @@ impl<'a> Reader<'a> {
         keys: &BTreeSet<String>,
         out: &mut String,
     ) -> Vec<String> {
-        self.keys.clone_from(keys);
+        self.lines.keys.clone_from(keys);
         self.visit(key, id, out);
         // and the features its waits were pulled from
         let mut keys = keys.clone();
@@ -365,7 +311,7 @@ impl<'a> Reader<'a> {
                 .iter()
                 .filter_map(|n| n.split_once(' ').map(|(k, _)| k.to_owned())),
         );
-        self.keys.clone_from(&keys);
+        self.lines.keys.clone_from(&keys);
         for (k, f) in self.follow_ups(key, id, &keys) {
             if !self.seen.contains(&format!("{k} {}", id_key(&f))) {
                 let _ = writeln!(
@@ -383,11 +329,11 @@ impl<'a> Reader<'a> {
         if !self.seen.insert(format!("{key} {}", id_key(id))) {
             return;
         }
-        for (k, w, why) in self.ahead(key, id) {
+        for (k, w, why) in self.lines.ahead(key, id) {
             if self.seen.contains(&format!("{k} {}", id_key(&w))) {
                 continue;
             }
-            match self.boxed(&k, &w) {
+            match self.lines.boxed(&k, &w) {
                 Some((open, _)) => {
                     let _ = writeln!(
                         out,
@@ -403,77 +349,6 @@ impl<'a> Reader<'a> {
         self.ids.push(format!("{key} {id}"));
     }
 
-    // What `key`'s `id` waits on directly, in the order read, each as its feature, id and why: its line's wait clause, `after`,
-    // `once ... lands` (each a task of `key` or of the feature it names), and an open line that `lands before`
-    // it - of `key` naming it bare or by number, of a feature in play by number. Not itself.
-    fn ahead(&mut self, key: &str, id: &str) -> Vec<(String, String, String)> {
-        let title = self.boxed(key, id).map(|(_, t)| t).unwrap_or_default();
-        let mut out: Vec<(String, String, String)> = Vec::new();
-        let of = |f: Option<fancy_regex::Match<'_>>| {
-            f.map_or_else(|| key.to_owned(), |m| m.as_str().to_owned())
-        };
-        if let Ok(Some(c)) = WAITS.captures(&title) {
-            let clause = c[1].to_owned();
-            for n in NAMED.captures_iter(&c[2]).map_while(Result::ok) {
-                let k = of(n.get(1));
-                let num = |s: &str| s.parse::<u64>().unwrap_or_default();
-                match n.get(4) {
-                    None => out.push((k, format!("T{}{}", &n[2], &n[3]), clause.clone())),
-                    Some(hi) => {
-                        let range = num(&n[2])..=num(hi.as_str());
-                        let open: Vec<String> = self
-                            .feature(&k)
-                            .open
-                            .iter()
-                            .map(|(o, _)| o.clone())
-                            .collect();
-                        for o in open {
-                            let digits: String =
-                                o.chars().skip(1).take_while(char::is_ascii_digit).collect();
-                            if range.contains(&num(&digits)) {
-                                out.push((k.clone(), o, clause.clone()));
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        for rx in [&*AFTER, &*ONCE] {
-            for c in rx.captures_iter(&title).map_while(Result::ok) {
-                let k = own(&of(c.get(1)), &c[2]).0.to_owned();
-                out.push((k, c[2].to_owned(), c[0].to_owned()));
-            }
-        }
-        // a task that is a file of its own names what it waits on outside its feature by its whole id (498 T24)
-        for w in waits_outside(&title) {
-            let (k, t) = task_file(w).unwrap_or((STANDALONE, w));
-            if is_task(t) {
-                out.push((k.to_owned(), t.to_owned(), format!("its waits-on {w}")));
-            }
-        }
-        // a line that lands before it: in its own feature naming it bare or by its number, in a feature in play by its number
-        let mut keys = self.keys.clone();
-        keys.insert(key.to_owned());
-        for k in &keys {
-            for (o, t) in &self.feature(k).open {
-                let before = BEFORE
-                    .captures_iter(t)
-                    .map_while(Result::ok)
-                    .find(|c| names(c, (k, key, id)));
-                if let Some(c) = before {
-                    let whose = if k == key {
-                        "its line".to_owned()
-                    } else {
-                        format!("{k} {o}'s line")
-                    };
-                    out.push((k.clone(), o.clone(), format!("{whose}: {}", &c[0])));
-                }
-            }
-        }
-        out.retain(|(k, w, _)| !(k == key && id_key(w) == id_key(id)));
-        out
-    }
-
     // The open tasks of the features `keys` whose line names itself `key`'s `id`'s follow-up: in `key` with or without its number,
     // elsewhere only with it.
     fn follow_ups(
@@ -484,7 +359,7 @@ impl<'a> Reader<'a> {
     ) -> Vec<(String, String)> {
         let mut out = Vec::new();
         for k in keys {
-            for (o, t) in &self.feature(k).open {
+            for (o, t) in self.lines.open(k) {
                 let names = FOLLOW_UP
                     .captures_iter(t)
                     .map_while(Result::ok)
@@ -496,13 +371,6 @@ impl<'a> Reader<'a> {
         }
         out
     }
-}
-
-// Whether `c`, the task a line of the feature `k` names with its feature's number or none, is `key`'s `id`: bare, it is `k`'s own, or a
-// standalone one.
-fn names(c: &fancy_regex::Captures<'_>, (k, key, id): (&str, &str, &str)) -> bool {
-    let whose = c.get(1).map_or(own(k, &c[2]).0, |f| f.as_str());
-    whose == key && id_key(&c[2]) == id_key(id)
 }
 
 // A list set again keeps the priority: of `names`, those prioritized (by the standing run `was`, or with none by the priority

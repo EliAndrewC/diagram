@@ -268,13 +268,13 @@ fn write_all(
     on_file: Option<&Pause>,
     held: &[Held],
 ) -> Result<(), String> {
-    write_full(common, pause, on_file, held, run::read(common).as_ref())
+    write_full(common, pause, on_file, held, run::list(common).as_ref())
 }
 
 // The run list set to `r`, or ended where none, the rest of the hold's file kept; its own priority before a change of it goes to the
 // pool's log first ([`run::was`]).
 fn write_run(common: &Path, r: Option<&run::Run>) -> Result<(), String> {
-    let was = run::read(common).unwrap_or_default();
+    let was = run::list(common).unwrap_or_default();
     let now = r.map(|r| r.priority.as_slice()).unwrap_or_default();
     let utc = l7r_os::iso::utc(l7r_os::iso::now() as u64);
     run::was::kept(common, "run", (&was.priority, &was.joined), now, &utc)?;
@@ -602,8 +602,10 @@ pub fn hold_filed_as(
     utc: &str,
     (parents, kind, domain): (&[String], Option<&str>, Option<&str>),
 ) -> Result<Option<String>, String> {
+    // under designated work what it came of is written down, a pause or none, and nothing is held for being outside it
+    designated::filed(common, name, parents, None)?;
     if paused(common).is_none() {
-        if let Some(mut r) = run::read(common) {
+        if let Some(mut r) = run::worked(common) {
             let follow = run::joined(&mut r, name, parents, kind);
             if matches!(follow, run::Follow::Joined { .. }) {
                 write_run(common, Some(&r))?;
@@ -657,7 +659,7 @@ pub fn hold_filed_as(
             ),
             on::FILINGS,
         )
-    } else if let Some(mut r) = run::read(common) {
+    } else if let Some(mut r) = run::worked(common) {
         let joined = if parents.is_empty() {
             run::session(&mut r, name, (kind, domain))
         } else {
@@ -692,6 +694,7 @@ pub fn hold_filed_as(
 pub mod category;
 pub mod reviewer;
 
+pub mod designated;
 pub mod detection;
 pub mod ended;
 pub mod first;

@@ -62,11 +62,14 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         return clear(&p.common);
     }
     if w.tasks.trim().is_empty() {
-        let out = pool_hold::run::read(&p.common).map_or_else(
+        let out = pool_hold::run::list(&p.common).map_or_else(
             || "pool-run: no run list stands - the scheduling policy hands out (make pool-run TASKS=\"<F> T<n> ...\" sets one)\n".to_owned(),
             |r| listed(&r) + &over_lines("pool-run", &crate::builder_queue::passed_over(&p)),
         );
         return reply(out, String::new(), 0);
+    }
+    if pool_hold::designated::read(&p.common).is_some() {
+        return refused("pool-run: designated work stands (make designate): end it first with make designate CLEAR=1; nothing set\n".to_owned());
     }
     let follow = match w.follow.trim() {
         "" | "0" | "off" => false,
@@ -81,7 +84,7 @@ pub fn run(cwd: &Path, w: &Words, utc: &str) -> Reply {
         Ok(n) => n,
         Err(why) => return refused(format!("pool-run: {why}\n")),
     };
-    let was = pool_hold::run::read(&p.common);
+    let was = pool_hold::run::list(&p.common);
     let mut out = String::new();
     let names = match sorted(&p.common, &p.clone, names, was.as_ref(), &mut out) {
         Ok(n) => n,

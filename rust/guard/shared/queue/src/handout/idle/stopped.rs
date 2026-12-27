@@ -124,11 +124,15 @@ impl Stopped {
 #[must_use]
 pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let mut out = standing(common, proc, now);
+    super::outside::kept_in(common, &mut out);
     for s in out.iter_mut().filter(|s| !marked(&s.brief)) {
         let since = at(&s.brief).unwrap_or(f64::MAX);
         s.waited = early::waited(common, &s.tree.holder(), since);
     }
-    out.retain(|s| (marked(&s.brief) || s.waited || !launched(common, s)) && !refused(common, s));
+    out.retain(|s| {
+        (marked(&s.brief) || s.waited || !launched(common, s) || put_off(common, s))
+            && !refused(common, s)
+    });
     out
 }
 
@@ -137,6 +141,15 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
 // crate's `wake::promotion`).
 #[must_use]
 pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
+    let on_hold = l7r_lane::pool_hold::read_at_work(common);
+    let mut out = empty(common, proc, now);
+    out.retain(|s| !kept_back(&on_hold, s));
+    out
+}
+
+// The held trees with no builder in them, oldest hold first, a task on hold among them.
+#[must_use]
+pub fn empty(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let mut held = l7r_text::builder_pool::read(common);
     held.retain(|t| !t.free() && !t.reserved());
     if held.is_empty() {
@@ -152,7 +165,6 @@ pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
     let pool = l7r_lane::lane_log::kept::pool_lines(common, &["\"brief\""]);
     let secs = now.duration_since(SystemTime::UNIX_EPOCH);
     let secs = secs.unwrap_or_default().as_secs_f64();
-    let on_hold = l7r_lane::pool_hold::read_at_work(common);
     let mut out: Vec<Stopped> = held
         .iter()
         .filter(|t| !working.contains(t) && own_work::of(t, &runs).is_none())
@@ -161,7 +173,6 @@ pub fn standing(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
             let cut = |s: &Stopped| cut_off(common, proc, s);
             of(t, &pool, ended.map(|(_, at)| at.clone()), (secs, &cut))
         })
-        .filter(|s| !kept_back(&on_hold, s))
         .collect();
     out.sort_by(|a, b| a.tree.since.cmp(&b.tree.since));
     out
@@ -198,6 +209,18 @@ fn cut_off(common: &Path, proc: &Path, s: &Stopped) -> bool {
     briefing::cut_off(common, proc, &s.tree.feature, &s.tree.tasks) && !launched(common, s)
 }
 
+// The field of a run-list builder's recorded end that says its task was outside the designated work, and so not briefed again then.
+pub const PUT_OFF: &str = "outside";
+
+// Whether `s`'s builder ended while its task was outside the designated work, since its last brief: once the designation is over nothing
+// else would brief it again.
+fn put_off(common: &Path, s: &Stopped) -> bool {
+    let log = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let ends = l7r_lane::lane_log::lines_with(&log, &["\"outside\""]);
+    ends.iter()
+        .any(|l| l[PUT_OFF] == true && l["task"] == s.name().as_str() && at(l) >= at(&s.brief))
+}
+
 // How many briefs of the hold `t` the pool's log under `common` has.
 #[must_use]
 pub fn briefed(common: &Path, t: &Tree) -> usize {
@@ -206,7 +229,7 @@ pub fn briefed(common: &Path, t: &Tree) -> usize {
 }
 
 // The brief lines of the hold `t` among the pool's log's brief lines `pool`.
-fn briefs_of<'a>(t: &Tree, pool: &'a [Value]) -> Vec<&'a Value> {
+pub(super) fn briefs_of<'a>(t: &Tree, pool: &'a [Value]) -> Vec<&'a Value> {
     let since = l7r_os::iso::parse(&t.since);
     let tree = t.tree.display().to_string();
     pool.iter()

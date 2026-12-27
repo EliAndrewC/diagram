@@ -95,16 +95,17 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     // a task whose own brief the sizing refuses is set aside
     let oversized = passed::unlisted_aside(&mut work);
     // the priority's unticked names are kept, so each one left out is said with its reason
-    let first = run
+    let list = run.as_ref().filter(|s| s.run.designated.is_none());
+    let first = list
         .is_none()
         .then(|| run::priority_of(clone))
         .unwrap_or_default();
     let priority = run::unticked(&ground, &first, &mut passed);
     let mut work = rank(&read.policy, work, &held, prefer);
-    if let Some(s) = &run {
+    if let Some(s) = list {
         run::order(&mut work, &s.run);
     } else {
-        // with no run standing, a priority set by make prioritize ranks first after an owed repair
+        // with no list standing, a priority set by make prioritize ranks first after an owed repair
         run::prioritized(&mut work, &first);
     }
     Ranking {

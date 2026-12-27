@@ -55,7 +55,7 @@ pub fn detected(
             z.reason
         )
     });
-    let Some(mut r) = super::run::read(common) else {
+    let Some(mut r) = super::run::worked(common) else {
         return Ok(format!(
             "detection: {name} is held by no filing hold - the scheduling policy ranks it first after an owed repair and make prioritize's names (477 T626){paused}\n"
         ));

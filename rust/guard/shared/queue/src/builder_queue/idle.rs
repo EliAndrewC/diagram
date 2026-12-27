@@ -271,7 +271,7 @@ pub fn held_at(
     if held < builders {
         return None;
     }
-    let idle = held_idle(read, trees, &theirs);
+    let idle = held_idle(read, trees, &theirs) + outside_in(read, trees, &theirs);
     Some(held - idle).filter(|h| *h >= builders)
 }
 
@@ -294,6 +294,24 @@ fn held_idle(
         .into_iter()
         .filter(|(t, _)| !theirs.contains(t))
         .count()
+}
+
+// How many more of `trees` are held for work outside the designated set with no builder in them ([`crate::handout::idle::outside`]).
+fn outside_in(
+    read: &l7r_lane::lane_wake::Reading,
+    trees: &[l7r_text::builder_pool::Tree],
+    theirs: &[&l7r_text::builder_pool::Tree],
+) -> usize {
+    use crate::handout::idle::{held_idle_in, outside, PROC};
+    let left = outside::trees(read.common(), Path::new(PROC));
+    if left.is_empty() {
+        return 0;
+    }
+    let idle = held_idle_in(read.common(), Path::new(PROC), trees);
+    let counted = |t: &&l7r_text::builder_pool::Tree| {
+        left.contains(&t.tree) && !theirs.contains(t) && !idle.iter().any(|(i, _)| i == t)
+    };
+    trees.iter().filter(counted).count()
 }
 
 // What [`served`] finds: the pick and the unlisted work ranked `above` every listed piece (as [`policy::handout`] made them

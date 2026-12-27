@@ -16,6 +16,7 @@ use l7r_queue::builder_queue::policy::{BLOCKING_TAG, BUGFIX_TAG};
 use l7r_records::features::{task_file, task_view};
 use l7r_text::py_text::strip;
 
+use crate::task_add::designated::marked;
 use crate::tick::{repo_root, spec_dir, Env, Raise};
 use crate::{raised, read_strict, reply, write_file, Reply};
 
@@ -37,6 +38,23 @@ fn with_tag(text: &str, task: &str, mark: &str, open: bool) -> Result<Option<Str
     task_file::with_field(text, key, "yes")
         .map(Some)
         .map_err(faults)
+}
+
+// The task `task` of the feature at `d` just tagged `mark`: where that makes it a showstopper while designated work stands, it is in
+// (`make designate`), said.
+fn designated(root: &Path, d: &Path, task: &str, mark: &str) -> String {
+    let key = l7r_text::names::key_of(&d.file_name().unwrap_or_default().to_string_lossy());
+    let lines = l7r_gate_core::change_kind::lines(root, &key);
+    let line = lines.get(&l7r_records::features::tasks::id_key(task));
+    let words = line
+        .and_then(|l| l.split_once(task))
+        .map_or(mark, |(_, t)| t.trim_start());
+    let common = l7r_text::layout::common_dir(root)
+        .filter(|_| l7r_queue::builder_queue::policy::ranks_blocking(words));
+    let said = common.map_or(Ok(String::new()), |c| {
+        marked(&c, root, (&format!("{key} {task}"), words), &[])
+    });
+    said.unwrap_or_else(|e| format!("task-tag: not written into the designated work - {e}\n"))
 }
 
 // The id as the boxes write it: `T<n>`, zero-padded as the feature pads it, with an optional letter (`T07b`), or a standalone task's `S<n>`. `None` for anything
@@ -112,6 +130,7 @@ fn tag(
         Ok(None) => Ok(Ok(format!("task-tag: {feature} {task} is already tagged {mark}: nothing written\n"))),
         Ok(Some(out)) => {
             write_file(path, out.as_bytes())?;
+            let marked = designated(&root, &d, task, mark);
             let class = if mark == BLOCKING_TAG {
                 "the scheduling policy ranks it above every class and its hand-in lands by the direct route"
             } else {
@@ -123,7 +142,7 @@ fn tag(
             } else {
                 "commit it with your next filing"
             };
-            Ok(Ok(format!("task-tag: {feature} {task} tagged {mark} in {shown}: {class}; nothing staged or committed - {then}\n")))
+            Ok(Ok(format!("task-tag: {feature} {task} tagged {mark} in {shown}: {class}; nothing staged or committed - {then}\n{marked}")))
         }
     }
 }

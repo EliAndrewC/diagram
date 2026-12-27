@@ -1,4 +1,4 @@
-// What `make pool-run` starts. It is here and not with the run list's own module
+// What `make pool-run` and `make designate` start. It is here and not with the run list's own module
 // (`rust/gate/crates/lane_dispatch/src/dispatch/run.rs`), because only this crate stands above the runner's and can start the
 // runner.
 
@@ -10,7 +10,7 @@ use crate::asks::{Asks, Programs};
 use crate::locks::START_WAIT_S;
 use crate::runner;
 
-// `done`, the answer of the task verb `verb` run from `cwd`, with the runner started where a `pool-run` succeeded. Only the
+// `done`, the answer of the task verb `verb` run from `cwd`, with the runner started where a `pool-run` or a `designate` succeeded. Only the
 // lane's runner sweeps the run list, a hand-in starts it, and it ends by itself when idle ([`crate::locks::LANE_IDLE_S`]).
 // Without this, a run list set while no runner is alive would start nothing until someone briefed a task by hand.
 //
@@ -26,7 +26,7 @@ pub fn after_verb(verb: &str, done: Reply, cwd: &Path, exe: &Path) -> Reply {
 
 // [`after_verb`] in the clone `asks` names.
 fn after_in(verb: &str, mut done: Reply, exe: &Path, asks: &dyn Asks) -> Reply {
-    if verb != "pool-run" || done.code != 0 {
+    if !["pool-run", "designate"].contains(&verb) || done.code != 0 {
         return done;
     }
     let Ok(Some(common)) = asks.clone_dir() else {
@@ -36,6 +36,8 @@ fn after_in(verb: &str, mut done: Reply, exe: &Path, asks: &dyn Asks) -> Reply {
         l7r_lane::lane_wake::serves_hand_ins(&l7r_lane_facts::knobs::hand_in_base(&common));
     if !(serves
         && l7r_lane::tiers::run_dispatches(&common)
+        // a pause that stands beside designated work keeps it unworked, so it starts no runner
+        && (verb == "pool-run" || l7r_lane::pool_hold::paused(&common).is_none())
         && l7r_lane::pool_hold::run::read(&common).is_some())
     {
         return done;

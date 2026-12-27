@@ -53,7 +53,7 @@ use l7r_lane_facts::{
     builder_brief::scratch, builder_brief::Marker, builder_brief::Oversize, builder_brief::AGENT,
     builder_brief::KINDS, builder_brief::MEASURES_MAX,
 };
-use l7r_queue::builder_queue::policy::unpromoted;
+use l7r_queue::builder_queue::policy::{designated, unpromoted};
 use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
 use l7r_queue::builder_queue::tool_wait::ToolWaits;
 use l7r_records::features::marks;
@@ -173,6 +173,16 @@ fn logged(
     line["tier"] = json!(l7r_lane_facts::knobs::review_tier_at(tree).word());
     if hand {
         line[run_held::HAND] = json!(true);
+    }
+    // while designated work stands, why the task is in it or that it is outside: the set is gone when its log is read
+    let tasks: Vec<String> = a.task.split(',').map(str::to_owned).collect();
+    if let Some(why) = designated::why(
+        tree,
+        &builder_tree::feature_key(a.feature),
+        &tasks,
+        !a.repair.is_empty(),
+    ) {
+        line["designated"] = json!(why);
     }
     // its other arguments, for the brief again of a builder that stopped (`handout::idle::stopped`'s command)
     let args = args_of(a);

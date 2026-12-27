@@ -65,7 +65,7 @@ use l7r_lane::lane_wake::INFO;
 use l7r_lane::pool_hold::run::Run;
 use l7r_lane_facts::agent;
 use l7r_queue::builder_queue::{policy, Idle, Verdict};
-use l7r_queue::handout::idle::stopped::Stopped;
+use l7r_queue::handout::idle::stopped::{Stopped, PUT_OFF};
 use serde_json::{json, Value};
 
 use super::builder::{brief_as, command, FIELD};
@@ -619,6 +619,11 @@ fn ended_until(
         if let Some(r) = empty {
             mv["empty"] = json!(r);
         }
+        // outside the designated work it wakes no one, and is briefed again once that is over
+        if matches!(again, resume::Again::PutOff) {
+            fields[INFO] = json!(true);
+            mv[PUT_OFF] = json!(true);
+        }
         made.extend(said(common, now, &fields, &mv));
     }
     made
@@ -830,6 +835,7 @@ pub fn handouts_until(
 ) -> Vec<Value> {
     // develop's shared tools that do not build open one repair, ahead of the picks below; a look that fails is made again next time
     let _ = tools_red::look(common, env, now);
+    landing::designation_kept(common, env, now);
     let mut made = super::builder::tier::unheld(common, env);
     if !l7r_lane::tiers::run_dispatches(common) {
         return made;

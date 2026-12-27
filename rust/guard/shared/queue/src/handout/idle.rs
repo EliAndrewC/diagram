@@ -28,6 +28,7 @@ pub mod hand;
 
 pub mod at_work;
 pub mod left;
+pub mod outside;
 pub mod own_work;
 pub mod stopped;
 

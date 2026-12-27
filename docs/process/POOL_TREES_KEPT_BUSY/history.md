@@ -6,36 +6,6 @@
 - **Taken**: `overlap_by_crate`. Both folders are crates too, so a file of such a crate's own stands for its `src` alone.
 - **Reopens**: a hand-in conflict between a task that named only such a folder and a tree under it.
 
-## The builders started beside validation, or beside promotion (2026-12-23, 511 T23)
-
-- **Weighed**: the dispatch on validation's runner, against on promotion's; a run list needed for any start, against the ranking worked with
-  none.
-- **Rejected**: validation's: held from 2026-12-22 19:24Z on, it started no builder, and private scripts did. Ruled by
-  the GM (RN-247, in 511's `request.md`). Between promotion's polls: checks of up to two
-  hours hold its loop, so the threads run beside it. The list needed: someone must keep it filled, and it holds what is filed meanwhile.
-- **Taken**: `runner_dispatches` at the `staged` base on promotion's runner, which then neither idles out nor stays dead.
-- **Reopens**: promotion slowed or killed by the dispatch beside it, or a free tree empty past ten minutes with work ranked and memory free,
-  on more than 5 of the last 50 landed tasks (each figure a GUESS).
-
-## A red promotion's repair with no memory for its builder (2026-12-23, 519 T20)
-
-- **Weighed**: the repair started whatever the memory, against waiting as the runner's own, or handed to the session.
-- **Rejected**: started: every other builder's start asks the memory, and a stalled container slows all of them. The session: it would be
-  woken for a start that only time clears, and could brief a second builder beside the runner's.
-- **Taken**: `runner_dispatches`: it waits, marked the runner's, and is briefed before any new pick. A builder restarted for a joined
-  ejection asks no memory, since it takes the place of the one just stopped (the head of
-  `rust/gate/crates/lane_dispatch/src/dispatch/builder/tier.rs`).
-- **Reopens**: a repair that waits past an hour while the pool's builders fill the memory, on more than 2 of the last 50 landed tasks
-  (each figure a GUESS).
-
-## A builder's wait, read from staging (2026-12-23, 501 T81)
-
-- **Weighed**: the whole queue read at `staging`, as the task lines are, against the coordinator's file with `staging`'s waits joined.
-- **Rejected**: the whole queue at `staging`: an entry the session has just written and not yet filed would not be read.
-- **Taken**: `queue_file`: a builder whose task must wait on another writes the wait onto `staging` and frees its tree.
-  501 T25 had held b6 for a wait on T01, nothing in it to do, on 2026-12-22.
-- **Reopens**: a task handed out while `staging` holds its wait, or one held by a wait the session took off its line.
-
 ## The research places filled by the runner (2026-12-24, the GM's ask of 3:46 PM ET, in no task; the commit that adds this entry)
 
 - **Weighed**: a research task briefed as a builder's, in a light tree, against `make page-session` started by the runner; and the session
@@ -48,19 +18,6 @@
 - **Taken**: `runner_dispatches`, one start a sweep; a refused start is made again ten minutes on (GUESS).
 - **Reopens**: a place empty past ten minutes with the runner alive, on more than 5 of the last 50 landed tasks (each figure a GUESS), or
   a task worked by two sessions at once.
-
-## What the runner may start: the soft cap, one path a repair, a wait it can read (2026-12-18 to 12-20, 489 T60; 494 T60; 499 T10)
-
-- **Weighed**: the pause at the weekly soft cap left to a session's command, against written by the runner (499 T10, the GM's words of
-  2026-12-20 in 499's `request.md`).
-- **Rejected**: the command: only a session that typed it paused, and the runner briefed the run list on past the cap.
-- **Weighed**: a repair briefed by whichever path reaches it, against one path holding its lock (489 T60).
-- **Rejected**: either: on 2026-12-18 the correctness tier and the run list both briefed r621 into b2, and the second, refused, freed the
-  tree under the first's builder.
-- **Weighed**: a wait clause no tool reads taken as no wait, against refused where it is written (494 T60).
-- **Rejected**: taken as none: 490 T92's builder started with T91, which its line named, still open.
-- **Taken**: `soft_cap_starts_nothing`, `repair_one_dispatcher` and `unread_wait_refused`.
-- **Reopens**: a new task started past the cap on the login, two builders of one repair, or a task started before a wait its line names.
 
 ## Eleven behaviors no rule named: this decision's, or others' (2026-12-25, 528 T51)
 
@@ -233,3 +190,18 @@
 - **Taken**: `too_early_held_off` as it now reads. The wait counts as no failed try, and a RESUME line gives the words.
 - **Reopens**: a report that asks for a hold in words the runner does not read, on more than 1 in 3 of such reports (a GUESS), or a tree
   held a day by a wait that nothing ends (tasks that wait on each other).
+
+## Only the designated work handed out, while usage is short (2026-12-27, 531 T01, `designated_only`)
+
+- **Weighed**: a further attempt after 477 T344 (too loose: single tasks, with nothing of their waits, of whole features or of an end), 477
+  T360 (its follow-up cap guards a list, where the GM asked for any follow-up) and 477 T464 (too loose: every tooling filing of the
+  session joins). A second form of the run list whose set is worked out at each ranking from what was named, against tasks stored as found.
+- **Rejected**: stored: a list goes stale as a wait changes or `DROP=` takes a cause away. `make pool-run` replaced: not asked for. The record in
+  `pool-hold.json`: a tree built before the mode writes that file whole and would end it.
+- **Taken**: `designated_only`, and `run_list` never beside it. The cause mended: a filing is in for what it is for, not for who filed it.
+- **Taken**: a tree left with no builder by work outside the set gives way. A sweep starts no such builder again, the ranking counts no clash
+  with its tree, and neither the runner's count nor `make builder-tree`'s holds it: a tree more is made beside it, none of these empties it
+  or hands it on, and its task is briefed there again once the mode is over. On 2026-12-27 such trees held all 12 builders' places, and no
+  tree could be had. One held for a lane repair, or with a builder at work, counts as ever.
+- **Taken**: 501 T68 (`next_named`, a stopped task briefed first) set aside for that work alone, and only while the mode stands, by FR-001.
+- **Reopens**: a brief whose `designated` in `builder-pool.log` is `outside`, or a member that waits on a tree nobody works in.

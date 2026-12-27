@@ -182,6 +182,28 @@ fn with_no_run_list_the_ranking_s_first_pick_is_briefed() {
     assert_eq!(p.moved(DISPATCHED)[0], "900 T02");
 }
 
+// Catches the runner starting work outside what `make designate` names, though it is prioritized and two trees stand free, and that left
+// unstarted once the designation is over.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn only_designated_work_is_started_while_a_designation_stands() {
+    use l7r_lane::pool_hold::designated::{change, Designated};
+    let p = Promoting::new("flow-promo-designated");
+    p.knob(BUILDER_COUNT, "2");
+    l7r_lane::pool_hold::run::write_priority(&p.w.common, &["900 T01".to_owned()], "t").unwrap();
+    let d = Designated {
+        names: vec!["900 T02".to_owned()],
+        ..Designated::default()
+    };
+    change(&p.w.common, |was| *was = Some(d)).unwrap();
+    p.handouts();
+    let started = p.moved(DISPATCHED);
+    assert!(!started.is_empty() && started.iter().all(|t| t == "900 T02"));
+    change(&p.w.common, |was| *was = None).unwrap();
+    p.handouts();
+    assert!(p.moved(DISPATCHED).contains(&"900 T01".to_owned()));
+}
+
 // Catches a slow brief holding the start behind it: T01's block waits for T02's brief to begin, which it does once T01 holds its tree.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]

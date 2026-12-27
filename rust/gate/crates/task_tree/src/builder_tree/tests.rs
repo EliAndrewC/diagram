@@ -607,6 +607,7 @@ mod check;
 mod close_out;
 mod count;
 mod credentials;
+mod designated;
 mod develop;
 mod filed;
 mod git_settings;

@@ -544,6 +544,8 @@ fn back(common: &Path, word: &str) -> Vec<String> {
 
 // a whole category held, and the open tasks counted with what waits by category
 pub mod category;
+// the work the GM designates while usage is short
+pub mod designate;
 // the holds past their end, said by make builder-next
 pub(crate) mod ended;
 // the tree a task just held still holds, and how its builder is stopped

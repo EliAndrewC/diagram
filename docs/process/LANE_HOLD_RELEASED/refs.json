@@ -124,7 +124,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-46.md",
-    "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+    "docs/process/BUILDER_SCHEDULING_POLICY/history/02.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/POOL_TREES_KEPT_BUSY.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/LANE_HOLD_RELEASED.md",

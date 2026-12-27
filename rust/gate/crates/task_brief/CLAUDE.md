@@ -9,6 +9,7 @@ list on disk - are the guard's: `rust/guard/shared/queue/` and `rust/guard/share
 | `builder_queue.rs` | `make queue`, `builder-next` |
 | `pool_hold.rs` | `make pool-hold`, `pool-pause`, `pool-resume` |
 | `pool_hold/run.rs` | `make pool-run`, the run list; `run/carried.rs`, a refused task kept on the next list |
+| `pool_hold/designate.rs` | `make designate`, the only work handed out while usage is short |
 | `pool_hold/run/prioritize.rs` | `make prioritize` |
 | `builder_done.rs` | `make builder-done`'s commit, its task branch and the tree's release; the rest of the hand-in is `land_hand_in` |
 

@@ -28,6 +28,8 @@ task-add: export TASK_BUGFIX = $(BUGFIX)
 task-add: export TASK_DETECTION = $(DETECTION)
 task-add: export TASK_PROCEDURE = $(PROCEDURE)
 task-add: export TASK_WAITS = $(WAITS)
+# PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
+task-add: export TASK_OF = $(OF)
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged
 task-add: export TASK_FIGURES = $(FIGURES)
 task-add: export TASK_POPULATION = $(POPULATION)

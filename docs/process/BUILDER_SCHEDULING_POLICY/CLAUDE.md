@@ -7,7 +7,7 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `rank_order`: an owed repair or fix-up; `[detection]`; `[blocking]`; a `<key> first` feature; class measurement; the
   other class lines; the feature's form (floor unmet, `all`, `share`, floor met); the caller's feature; name order; queue
   lines by task number, then unlisted tasks. A `make prioritize` task or the run list (`POOL_TREES_KEPT_BUSY.run_list`) comes next after an
-  owed repair.
+  owed repair. `make designate`'s work stands in this order, what `LAST=` names behind the rest.
 - `closing_half_ahead`: a prioritized or run-list task whose build half is in goes ahead of the listed tasks not begun.
 - `perf_by_benefit`: in class perf the larger `[benefit: ...]` first, an unestimated task last, one under 5 min/day after
   class bugfix; `make task-add` tags a speed filing `[perf]` and asks it `[blocking]` or not, and a fix `[blocking]`, `[perf]` or neither.

@@ -12,6 +12,7 @@ use std::path::Path;
 // the reader of a box's line whatever its mark, and staging's branch, for [`mark`]
 use super::super::light::Lights;
 use super::super::staging_start::{task_line, task_lines, STAGING};
+use super::designated::{self, Member, Set};
 use super::{boxes, dir_of, Ground, Passed, Ranked, Source, Work};
 use l7r_lane::pool_hold::run::Run;
 
@@ -22,6 +23,9 @@ pub struct State {
     pub run: Run,
     // Its tasks not yet ticked or handed in, in its order (an in-flight task among them).
     pub left: Vec<String>,
+    // The open designated tasks with why each is in, where `run` is the designated work's; `left` then names those not handed in.
+    #[serde(default)]
+    pub members: Vec<Member>,
 }
 
 impl State {
@@ -29,6 +33,10 @@ impl State {
     #[must_use]
     pub fn done(&self) -> Option<String> {
         let r = &self.run;
+        if let Some(d) = &r.designated {
+            let named: Vec<&str> = d.names.iter().chain(&d.last).map(String::as_str).collect();
+            return self.left.is_empty().then(|| format!("the designated work is done ({}): nothing else is handed out until the week's usage resets, make designate ADD=\"...\" adds to it or CLEAR=1 ends it", named.join(", ")));
+        }
         let joined = match r.joined.len() {
             0 if !r.follow => String::new(),
             n => format!(", {n} follow-up(s) joined"),
@@ -45,6 +53,9 @@ impl State {
     // The line naming what is left of the run, none once it is done.
     #[must_use]
     pub fn standing(&self) -> Option<String> {
+        if self.run.designated.is_some() {
+            return (!self.left.is_empty()).then(|| format!("only the designated work is handed out, {} open (make designate lists it, CLEAR=1 ends it)", self.left.len()));
+        }
         (!self.left.is_empty()).then(|| {
             format!(
                 "the run list stands, {} of {} left: {} (make pool-run lists it, make pool-run CLEAR=1 ends it)",
@@ -68,6 +79,9 @@ fn standing(g: &Ground) -> Option<Run> {
 // The tasks the run lists, `<key> <task>` (a repair's id left out), or with no run standing the priority's: put forward by
 // `unlisted_of` whatever their feature's form, since a task ranked first is of no use where its feature is not put forward.
 pub(super) fn listed(g: &Ground) -> Vec<String> {
+    if let Some(all) = designated::of(g) {
+        return all.members.into_iter().map(|m| m.name).collect();
+    }
     let mut names = standing(g).map_or_else(|| priority_of(g.clone), |r| r.tasks);
     names.retain(|t| t.contains(' '));
     names
@@ -85,6 +99,9 @@ fn ours(run: &Run, w: &Work) -> bool {
 // THE ALLOW-LIST: where a run stands, each piece of `out` that is not the run's dropped, said in `passed` as [`OFF`];
 // with what is left of the run. None where no run stands.
 pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) -> Option<State> {
+    if let Some(all) = designated::of(g) {
+        return Some(confined(out, g, passed, all));
+    }
     let run = standing(g)?;
     out.retain(|w| {
         if ours(&run, w) {
@@ -115,7 +132,33 @@ pub(super) fn confine(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>)
         })
         .cloned()
         .collect();
-    Some(State { run, left })
+    Some(State {
+        run,
+        left,
+        members: Vec::new(),
+    })
+}
+
+// [`confine`] to the designated work `all`: what is outside is dropped as [`designated::OFF`], and a last one as [`designated::LAST`] while
+// another member will still be done.
+fn confined(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>, all: Set) -> State {
+    out.retain(|w| {
+        let names: Vec<String> = w.tasks.iter().map(|t| format!("{} {t}", w.key)).collect();
+        let repair = matches!(w.source, Source::Repair(_));
+        let Some(why) = all.passed(&names).filter(|_| !repair) else {
+            return true;
+        };
+        passed.push(Passed {
+            name: w.name(),
+            why: why.to_owned(),
+        });
+        false
+    });
+    State {
+        run: standing(g).unwrap_or_default(),
+        left: all.left,
+        members: all.members,
+    }
 }
 
 // A feature the run lists, as one ranking reads it: read once for all its listed names, where [`mark`] reads each name's feature
@@ -272,7 +315,7 @@ pub const UNSAID: &str =
 // while the list's first task stands unoffered and nobody is told.
 #[must_use]
 pub fn passed_over(r: &super::Ranking, pick: Option<&Work>) -> Vec<(usize, Passed)> {
-    let Some(State { run, left }) = &r.run else {
+    let Some(State { run, left, .. }) = &r.run else {
         return Vec::new();
     };
     let at = |w: &Work| match w.source {

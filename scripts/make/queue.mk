@@ -49,6 +49,15 @@ pool-run: export POOL_RUN_CLEAR = $(CLEAR)
 pool-run: export POOL_RUN_FOLLOW = $(FOLLOW)
 pool-run:       ## [project] THE POOL'S RUN LIST (pool-hold.json's run field): make builder-next and the pool-idle Stop offer only the tasks named, in the order given (memory, overlap and owed-repair checks as ever; a listed task's own lane repairs with them), a task ticked or handed in skipped; each task filed meanwhile held as under make pool-pause but the session's own tooling or bug filing (KIND=<kind>/tooling, KIND=local/<domain>), which joins its end (477 T464); once every one is done nothing else is handed out, said, until a new list, CLEAR=1 or make pool-resume; setting it lifts a pause and the listed tasks' holds; FOLLOW=1 lets a listed task's follow-ups (filed from its builder's tree) join its end, a task's own :<n> or make tiers' run-follow-depth levels, at most run-follow-cap joined, the next one held and the run going on; at make tiers' run-dispatch=runner a list set starts the lane's runner where none lives, which takes its tasks (477 T420); bare, it lists the run; set or listed, it names each listed task passed over above the pick with why, the held tree and the path it overlaps at (494 T67) (feature 477 T344)   TASKS="<F> T<n>[:<depth>] [T<n> ...] [<F> T<n> ...]" [FOLLOW=1] [REASON="<why>"] | CLEAR=1
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" pool-run
+# PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
+designate: export DESIGNATE_WORK = $(WORK)
+designate: export DESIGNATE_ADD = $(ADD)
+designate: export DESIGNATE_DROP = $(DROP)
+designate: export DESIGNATE_LAST = $(LAST)
+designate: export DESIGNATE_GM = $(GM)
+designate: export DESIGNATE_CLEAR = $(CLEAR)
+designate:      ## [project] ONLY THE DESIGNATED WORK IS HANDED OUT, while usage is short (531): the tasks and whole features named, what they wait on, every repair, every new [blocking] filing and the follow-ups of these; everything else is passed over, no hold written. LAST= names work for the end, ADD= and DROP= change the set, GM="<his words>" lifts the hold of each task named by itself, CLEAR=1 ends it, and the week's usage reset does; no argument lists it, each member with why. Lifts no pause; refused beside a run list (make pool-run)   [WORK="530 503 S2117"] [ADD=] [LAST=] [DROP=] [GM=] [CLEAR=1]
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" designate
 prioritize: export PRIORITIZE_T = $(T)
 prioritize: export PRIORITIZE_F = $(or $(F),$(SPECIFY_FEATURE))
 prioritize: export PRIORITIZE_CLEAR = $(CLEAR)

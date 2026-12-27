@@ -44,7 +44,7 @@ pub(super) fn write(common: &Path, count: usize, now: f64) {
 
 // The ranking `r` just made: its count kept under `common` where no run list stands, since one counts by its own rule.
 pub fn ranked(common: &Path, r: &Ranking) {
-    if pool_hold::run::read(common).is_none() {
+    if pool_hold::run::worked(common).is_none() {
         write(common, super::queued::of(r).len(), l7r_os::iso::now());
     }
 }

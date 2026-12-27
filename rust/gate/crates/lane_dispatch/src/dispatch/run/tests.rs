@@ -692,3 +692,52 @@ fn a_run_builder_that_outlives_its_report_is_ended_and_its_end_says_so() {
                 .contains("its process outlived its report and the runner ended it")
     );
 }
+
+// Would catch: the designated work done with nobody told, said at each sweep, or never said again once more was added and done; a week's
+// reset not written by the first reading, or a set past it left standing.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn the_designated_work_is_said_done_once_for_each_time_it_is_set_and_ends_at_the_reset() {
+    use super::landing::designation_kept;
+    use l7r_lane::pool_hold::designated::{change, read, recorded, Designated};
+    let (t, common) = repo("t531-designated-done");
+    let now = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+    let dir = "specs/open/features/477-lane";
+    let tree = crate::git::pool_tree(&common);
+    l7r_gate_core::ci::fixtures::tasks(&tree, dir, &["T416 a"]);
+    l7r_gate_core::ci::fixtures::tasks_done(&tree, dir, &["T417 b"]);
+    let designate = |name: &str, changed: &str| {
+        let d = Designated {
+            names: vec![name.to_owned()],
+            changed: changed.to_owned(),
+            ..Designated::default()
+        };
+        change(&common, |was| *was = Some(d)).unwrap();
+    };
+    designate("477 T416", "u1");
+    assert!(landed(&common, &now).is_empty());
+    designate("477", "u1");
+    assert!(landed(&common, &now).is_empty());
+    designate("477 T417", "u2");
+    assert_eq!(landed(&common, &now).len(), 2);
+    let woke = stand::unread(&common);
+    assert!(woke[0].contains("the designated work is done (477 T417)"));
+    assert!(landed(&common, &now).is_empty());
+    designate("477 T417", "u3");
+    assert_eq!(landed(&common, &now).len(), 2);
+    // the reset
+    let caps = t.path().join("caps");
+    let env = |k: &str| (k == "USAGE_CAP_DIR").then(|| caps.to_string_lossy().into_owned());
+    designation_kept(&common, &env, &now);
+    assert_eq!(read(&common).unwrap().reset, None);
+    std::fs::create_dir_all(&caps).unwrap();
+    let v = json!({"seven_day": 40.0, "seven_day_resets_at": 4_000_000_000_u64, "account": {"uuid": "a", "name": "n"}});
+    std::fs::write(caps.join("latest-s.json"), v.to_string()).unwrap();
+    designation_kept(&common, &env, &now);
+    assert_eq!(read(&common).unwrap().reset, Some(4_000_000_000));
+    change(&common, |d| d.as_mut().unwrap().reset = Some(1)).unwrap();
+    designation_kept(&common, &env, &now);
+    assert!(recorded(&common).is_none());
+    let log = std::fs::read_to_string(common.join("builder-pool.log")).unwrap();
+    assert!(log.contains("\"ended\""), "{log}");
+}

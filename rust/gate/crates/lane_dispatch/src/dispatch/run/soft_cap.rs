@@ -22,7 +22,7 @@
 
 use std::path::Path;
 
-use l7r_base::soft_cap::{self, Reading, SoftCap};
+use l7r_base::soft_cap::{self, SoftCap};
 use l7r_lane::lane_wake::INFO;
 use l7r_lane::pool_hold::{self, Pause};
 use serde_json::{json, Value};
@@ -33,27 +33,7 @@ use crate::{log, moves};
 // The move the runner's pause at the soft cap logs, once a run list, account and cap.
 pub const PAUSED: &str = "soft-cap-pause";
 
-// The newest live reading under the cap's directory `dir` at `now` (epoch seconds): of its `latest-<session>.json` files, the one
-// last written that names an account and whose week has not reset; none where none does.
-#[must_use]
-pub fn newest(dir: &Path, now: f64) -> Option<Reading> {
-    let mut files: Vec<(std::time::SystemTime, String)> = std::fs::read_dir(dir)
-        .ok()?
-        .filter_map(Result::ok)
-        .filter_map(|e| {
-            let name = e.file_name().to_string_lossy().into_owned();
-            let sid = name
-                .strip_prefix("latest-")?
-                .strip_suffix(".json")?
-                .to_owned();
-            Some((e.metadata().ok()?.modified().ok()?, sid))
-        })
-        .collect();
-    files.sort_by(|a, b| b.0.cmp(&a.0));
-    files
-        .iter()
-        .find_map(|(_, sid)| soft_cap::reading(dir, sid, now))
-}
+pub use l7r_base::soft_cap::newest;
 
 // The seconds of the week a 7-day figure covers.
 // PROCESS: NONE

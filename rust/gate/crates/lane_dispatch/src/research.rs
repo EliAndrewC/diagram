@@ -11,6 +11,8 @@
 //   and the queue's own `readings::waits_on`), and that nobody has taken ([`taken`]). Work on the drawings or the engine carries another
 //   kind, so it is never offered here.
 //
+// Under designated work (`make designate`) only its tasks, and the trees that hold them, are taken.
+//
 // While the research switch reads `deferred`, a task that searches the internet for new sources is passed over as any held one is
 // (`pool_hold::category`); work on the record goes on. Nothing is looked for under a pause of the pool or with every place filled.
 
@@ -65,10 +67,26 @@ pub fn look(common: &Path, proc: &Path) -> Option<Look> {
     if busy.len() >= count {
         return None;
     }
-    let unfiled: Vec<PathBuf> = idle.into_iter().filter(|t| !trees::filed(t)).collect();
+    let mut unfiled: Vec<PathBuf> = idle.into_iter().filter(|t| !trees::filed(t)).collect();
     let at_work: Vec<String> = busy.iter().chain(&unfiled).map(|t| name(t)).collect();
     let live = busy.len();
-    let tasks = open(common, &taken(common, &at_work));
+    let mut tasks = open(common, &taken(common, &at_work));
+    // under designated work a place takes its tasks alone, and the trees whose task is one; a tree whose task cannot be told is left
+    if let Some(set) = policy::designated::standing(&crate::git::pool_tree(common)) {
+        tasks.retain(|t| set.passed(std::slice::from_ref(t)).is_none());
+        let claims = l7r_gate_pages::taken::read(common);
+        let claims: Vec<_> = claims
+            .lines()
+            .filter_map(l7r_gate_pages::taken::claimed)
+            .collect();
+        unfiled.retain(|tree| {
+            let of = |(task, at): &(String, &str)| {
+                let last = set.passed(std::slice::from_ref(task)) == Some(policy::designated::LAST);
+                *at == name(tree) && set.inside.contains(task) && !last
+            };
+            claims.iter().any(of)
+        });
+    }
     let work: Vec<Work> = unfiled
         .into_iter()
         .map(Work::Unfiled)

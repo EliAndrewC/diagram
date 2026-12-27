@@ -587,6 +587,10 @@
     },
     {
       "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
+      "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/designated.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_BRIEF_FROM_TOOLING/ident.json",
       "name": "rust/guard/shared/queue/src/builder_queue/policy/tests/detection.rs"
     },
     {

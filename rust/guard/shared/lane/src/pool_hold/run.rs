@@ -81,6 +81,9 @@ pub struct Run {
     // joining beside it ([`joined`]), and a re-set keeping those it lists at its head (the gate's `make pool-run`).
     #[serde(default)]
     pub priority: Vec<String>,
+    // The designated work, where this is `make designate`'s and no list: `tasks` is then empty, which says nothing of what is left.
+    #[serde(default)]
+    pub designated: Option<super::designated::Designated>,
 }
 
 impl Run {
@@ -159,6 +162,7 @@ pub(super) fn of(v: &Value) -> Option<Run> {
         kind: words_by(r, "kind"),
         counted: words_by(r, "counted"),
         priority: words("priority"),
+        designated: None,
     })
 }
 
@@ -169,10 +173,33 @@ pub(super) fn value(r: &Run) -> Value {
         "lifted": r.lifted.as_ref().map(super::pause_value)})
 }
 
-// The run standing under `common`, if any.
+// The run standing under `common`, if any: the designated work first ([`super::designated`]), else the list. The designated work is
+// ranked as with no list, so it is the stand-in with the standing priority: a builder started before it was set is briefed again
+// under it, and one started under it after it ends.
 #[must_use]
 pub fn read(common: &Path) -> Option<Run> {
+    let of = |d| Run {
+        reason: "make designate".to_owned(),
+        utc: STAND_IN.to_owned(),
+        priority: standing_priority(common),
+        designated: Some(d),
+        ..Run::default()
+    };
+    super::designated::read(common)
+        .map(of)
+        .or_else(|| list(common))
+}
+
+// The run list alone as `make pool-run` recorded it, whether or not designated work stands over it.
+#[must_use]
+pub fn list(common: &Path) -> Option<Run> {
     of(&super::raw(common))
+}
+
+// The run list that is worked: none where designated work stands.
+#[must_use]
+pub fn worked(common: &Path) -> Option<Run> {
+    read(common).filter(|r| r.designated.is_none())
 }
 
 // GUARD_EDIT_OK: feature 511 T23 - adding an operation, the ranking worked with no run list standing
@@ -240,7 +267,7 @@ pub fn set(
     (reason, utc): (&str, &str),
     (follow, depth, cap): (bool, u64, u64),
 ) -> Result<(), String> {
-    let was = read(common).unwrap_or_default();
+    let was = list(common).unwrap_or_default();
     let listed = |n: &&String| names.iter().any(|(m, _)| m == *n);
     let r = Run {
         tasks: names.iter().map(|(n, _)| n.clone()).collect(),
@@ -263,7 +290,7 @@ pub fn set(
             .filter(|(n, _)| listed(&n))
             .collect(),
         // a re-set keeps the prioritized names it lists prioritized; a first set takes the priority set with no run standing
-        priority: if read(common).is_some() {
+        priority: if list(common).is_some() {
             was.priority
         } else {
             standing_priority(common)
@@ -272,6 +299,7 @@ pub fn set(
         .filter(listed)
         .cloned()
         .collect(),
+        designated: None,
     };
     super::write_run(common, Some(&r))
 }
@@ -368,13 +396,14 @@ pub fn turned(
         }
         out
     };
+    super::designated::turned(common, turn)?;
     let (names, joined) = priority_file(common);
     let new = each(&names);
     let mut changed = new != names;
     if changed {
         write_file(common, &new, &each(&joined), utc)?;
     }
-    let Some(mut r) = read(common) else {
+    let Some(mut r) = worked(common) else {
         return Ok(changed);
     };
     let new = each(&r.priority);
@@ -470,7 +499,7 @@ pub fn prioritize(
     block: &[(String, u64)],
     kinds: &BTreeMap<String, String>,
 ) -> Result<Option<Run>, String> {
-    let Some(mut r) = read(common) else {
+    let Some(mut r) = worked(common) else {
         return Ok(None);
     };
     first(&mut r, block, kinds);
@@ -484,7 +513,7 @@ pub fn prioritize(
 // # Errors
 // The file's path and the write's error, where it cannot be written.
 pub fn last(common: &Path, name: &str, utc: &str) -> Result<usize, String> {
-    let run = read(common);
+    let run = worked(common);
     let mut names = run
         .as_ref()
         .map_or_else(|| standing_priority(common), |r| r.priority.clone());
@@ -513,7 +542,7 @@ pub fn last(common: &Path, name: &str, utc: &str) -> Result<usize, String> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn lifted(common: &Path, z: &super::Pause) -> Result<(), String> {
-    let Some(mut r) = read(common) else {
+    let Some(mut r) = worked(common) else {
         return Ok(());
     };
     r.lifted = Some(z.clone());
@@ -526,7 +555,7 @@ pub fn lifted(common: &Path, z: &super::Pause) -> Result<(), String> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn kinds(common: &Path, kinds: &BTreeMap<String, String>) -> Result<(), String> {
-    let Some(mut r) = read(common) else {
+    let Some(mut r) = worked(common) else {
         return Ok(());
     };
     r.kind.clone_from(kinds);
@@ -538,7 +567,7 @@ pub fn kinds(common: &Path, kinds: &BTreeMap<String, String>) -> Result<(), Stri
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn clear(common: &Path) -> Result<Option<Run>, String> {
-    let Some(r) = read(common) else {
+    let Some(r) = list(common) else {
         return Ok(None);
     };
     super::write_run(common, None)?;

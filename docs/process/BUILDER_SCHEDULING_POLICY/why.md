@@ -34,7 +34,8 @@ remember them. So the order is written down, every handout reads it, and a depar
   entry briefed KIND=measurement. Its place is fixed, so its line must be the file's first class line: anywhere else it is refused as
   malformed, the file read as the default and the error said. The default ranks it too, as it ranks perf and bugfix. Under a `make
   pool-run` list an owed repair still comes first, on the list or off it; after it the order is the list's
-  (`POOL_TREES_KEPT_BUSY.run_list`), the set the GM chose being worked as he chose it. A `make prioritize` priority puts its one task
+  (`POOL_TREES_KEPT_BUSY.run_list`), the set the GM chose being worked as he chose it. `make designate`'s
+  work keeps this order, since he settled that priorities order it. A `make prioritize` priority puts its one task
   first after an owed repair, ahead of `[detection]` and `[blocking]` too, and leaves the rest in this order.
 - **`perf_by_benefit`: performance work is ranked by what it saves.** A level class lets a sub-minute saving take a builder
   a stall-costing task needs. A task's line carries

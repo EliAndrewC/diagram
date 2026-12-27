@@ -69,6 +69,16 @@ fn a_run_list_set_at_runner_starts_the_lane_s_runner_and_nothing_else_does() {
     let runs = again.ends_with(&format!("lane: the runner already runs (pid {pid})\n"));
     assert!(runs, "{again}");
     assert_eq!(crate::runner::stop(&common, true, 5.0).code, 0);
+    // designated work starts one too, but none beside a pause, which it leaves standing
+    use l7r_lane::pool_hold::{designated, pause, resume};
+    let d = designated::Designated::default();
+    designated::change(&common, |was| *was = Some(d)).unwrap();
+    pause(&common, "the soft cap", "t").unwrap();
+    assert_eq!(ask("designate", ok()), ok());
+    resume(&common).unwrap();
+    let started = ask("designate", ok()).stdout;
+    assert!(started.contains("lane: the runner started"), "{started}");
+    assert_eq!(crate::runner::stop(&common, true, 5.0).code, 0);
     // outside a repository the verb's reply stands
     let nowhere = TempDir::new("t420-pool-run-norepo");
     assert_eq!(

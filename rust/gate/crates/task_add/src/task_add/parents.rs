@@ -40,7 +40,7 @@ pub(super) fn cli_wrote_by_with(
 }
 
 // The filing's parents, each as `<feature key> T<n>`: the tasks the pool tree at `root` is held for, none where it is no held pool tree,
-// and after them those `env` names under [`PARENTS`].
+// and after them those `env` names under [`PARENTS`] and by `OF=`.
 pub(super) fn parents(common: &Path, root: &Path, env: Env) -> Vec<String> {
     let named: Vec<String> = env(PARENTS)
         .unwrap_or_default()
@@ -59,5 +59,6 @@ pub(super) fn parents(common: &Path, root: &Path, env: Env) -> Vec<String> {
             t.tasks.into_iter().map(move |id| format!("{key} {id}"))
         })
         .chain(named)
+        .chain(super::designated::of(env).unwrap_or_default())
         .collect()
 }

@@ -32,6 +32,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_task_base::run_held;
+use l7r_queue::handout::idle::outside::left_aside;
 use serde_json::{json, Value};
 
 use super::{dispatched, launch, one_path, restart, started, RESUMES};
@@ -50,6 +51,8 @@ pub enum Again {
     No,
     // The session holds its task: the hold's words and what became of its tree ([`set_aside`]).
     Held(String),
+    // Its task is outside the designated work (`make designate`): its tree keeps its work, and it is briefed again once that is over.
+    PutOff,
     // Briefed again [`RESUMES`] times already: after how many builders its restart is reviewed, and the reviewer's output.
     Reviewing(usize, String),
     // Briefed again [`RESUMES`] times already and no reviewer started: why, and the override's command.
@@ -67,6 +70,10 @@ impl Again {
         match self {
             Self::No => (false, String::new()),
             Self::Held(why) => (false, format!("; not briefed again - {why}")),
+            Self::PutOff => (
+                false,
+                "; outside the designated work (make designate), its tree keeps its work and it is briefed again once that ends".to_owned(),
+            ),
             Self::Reviewing(n, out) => (
                 true,
                 format!("; stopped {n} times, its restart is reviewed (489 T98; the reviewer's output: {out})"),
@@ -107,6 +114,12 @@ pub fn again(
     }
     if let Some(why) = hold(common, d).and_then(|_| set_aside(common, env, d)) {
         return Again::Held(why);
+    }
+    let name = d["task"].as_str().unwrap_or_default();
+    let (feature, ids) = restart::feature_ids(name);
+    let ids: Vec<String> = ids.split(',').map(str::to_owned).collect();
+    if left_aside(common, (feature, &ids), super::repair_of(name).is_some()) {
+        return Again::PutOff;
     }
     let (Some(_), Some(run), Some(program)) = (
         d["cmd"].as_str(),

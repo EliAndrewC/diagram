@@ -39,11 +39,13 @@ use crate::Reply;
 pub fn held<'a>(common: &Path, proc: &Path, trees: &'a [Tree]) -> Vec<&'a Tree> {
     let theirs = repairs::runner_held(common, trees);
     let idle = handout::idle::held_idle_in(common, proc, trees);
+    let left = handout::idle::outside::trees(common, proc);
     trees
         .iter()
         .filter(|t| !t.light()) // a light builder's is no place of the Rust count's
         .filter(|t| !t.free() && !t.reserved() && !theirs.iter().any(|r| r.tree == t.tree))
         .filter(|t| !idle.iter().any(|(i, _)| i.tree == t.tree))
+        .filter(|t| !left.contains(&t.tree)) // left by work outside the designated set
         .collect()
 }
 

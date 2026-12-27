@@ -110,6 +110,37 @@ pub struct Reading {
     pub resets: Option<f64>,
 }
 
+// The newest live reading under the cap's directory `dir` at `now` (epoch seconds): of its `latest-<session>.json` files, the one
+// last written that names an account and whose week has not reset; none where none does.
+#[must_use]
+pub fn newest(dir: &Path, now: f64) -> Option<Reading> {
+    let mut files: Vec<(std::time::SystemTime, String)> = std::fs::read_dir(dir)
+        .ok()?
+        .filter_map(Result::ok)
+        .filter_map(|e| {
+            let name = e.file_name().to_string_lossy().into_owned();
+            let sid = name
+                .strip_prefix("latest-")?
+                .strip_suffix(".json")?
+                .to_owned();
+            Some((e.metadata().ok()?.modified().ok()?, sid))
+        })
+        .collect();
+    files.sort_by(|a, b| b.0.cmp(&a.0));
+    files.iter().find_map(|(_, sid)| reading(dir, sid, now))
+}
+
+// The reset of the account's week by the newest live reading ([`newest`]), epoch seconds; none where no reading gives one.
+#[must_use]
+#[expect(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "epoch seconds"
+)]
+pub fn resets(dir: &Path, now: f64) -> Option<u64> {
+    newest(dir, now)?.resets.map(|r| r as u64)
+}
+
 // The session `sid`'s reading under `dir` (`latest-<session>.json`) at `now` (epoch seconds); none where it has none, names no
 // account, or its week has reset - last week's figure decides nothing, as `usage_cap._live_pct` reads it.
 #[must_use]

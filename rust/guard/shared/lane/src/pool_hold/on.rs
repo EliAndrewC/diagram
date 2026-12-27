@@ -101,7 +101,7 @@ pub struct Filing {
 impl Filing {
     #[must_use]
     pub fn of(common: &Path) -> Self {
-        let run = super::run::read(common);
+        let run = super::run::list(common);
         Self {
             // `make pool-run CLEAR=1` puts back the pause its list lifted
             pause: super::paused(common).is_some()

@@ -7,6 +7,26 @@ use super::*;
 use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
+// Would catch: a stopped task outside the designated work briefed again while it stands, or never again once it is over.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_run_list_builder_put_off_by_designated_work_is_named_once_that_is_over() {
+    let mut w = World::new("put-off");
+    w.hold("b1", "T36", "2026-12-22T01:00:00Z");
+    w.line(
+        json!({"event": "brief", "kind": "fix"}),
+        "b1",
+        "2026-12-22T01:00:00Z",
+    );
+    w.start("b1", "2026-12-22T01:00:05Z", "/a.log");
+    assert!(w.names().is_empty());
+    let lane = l7r_text::names::lane_dir(w.common()).join(l7r_text::names::LANE_LOG);
+    let was = std::fs::read_to_string(&lane).unwrap();
+    let end = json!({"utc": "2026-12-22T02:00:00Z", "event": "move", "move": "run-ended", "task": "491 T36", PUT_OFF: true});
+    std::fs::write(&lane, format!("{was}{end}\n")).unwrap();
+    assert_eq!(w.names().len(), 1);
+}
+
 const NOW: &str = "2026-12-22T03:58:00Z";
 
 fn secs(utc: &str) -> f64 {

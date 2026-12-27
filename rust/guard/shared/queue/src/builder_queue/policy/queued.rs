@@ -55,7 +55,7 @@ struct Feature {
 // The count's readings, each feature read at its first ask.
 struct Walk<'a> {
     clone: &'a Path,
-    reads: Reads,
+    reads: &'a Reads,
     trees: Vec<Tree>,
     listed: BTreeSet<String>,
     holds: Vec<pool_hold::Held>,
@@ -77,7 +77,8 @@ struct Walk<'a> {
 #[must_use]
 pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> {
     let common = logs.common();
-    let Some(list) = pool_hold::run::read(common) else {
+    // the designated work is worked out by the ranking, which offers its members alone
+    let Some(list) = pool_hold::run::worked(common) else {
         return ready(clone, logs);
     };
     let _memo = super::super::memo::Scope::begin();
@@ -103,17 +104,14 @@ pub fn queued(clone: &Path, logs: &l7r_lane::lane_wake::Reading) -> Vec<String> 
         clone,
         trees: l7r_text::builder_pool::read(common),
         listed: list.tasks.iter().cloned().collect(),
-        holds: super::passed::holds(clone, common)
-            .into_iter()
-            .chain(pool_hold::reviewer::read(clone))
-            .collect(),
+        holds: holds(clone, common),
         owed: owed.iter().map(on_main::Owed::name).collect(),
         left: left.into_iter().map(|l| (l.name(), l)).collect(),
         features: BTreeMap::new(),
         judged: BTreeMap::new(),
         steps: BTreeSet::new(),
         fixes: Aside::new(common),
-        reads,
+        reads: &reads,
     };
     let mut out = list.tasks;
     out.retain(|t| walk.queued(t));
@@ -135,6 +133,35 @@ pub(super) fn of(r: &super::Ranking) -> Vec<String> {
         .collect()
 }
 
+// Each hold a listed task may stand under.
+#[must_use]
+pub fn holds(clone: &Path, common: &Path) -> Vec<pool_hold::Held> {
+    super::passed::holds(clone, common)
+        .into_iter()
+        .chain(pool_hold::reviewer::read(clone))
+        .collect()
+}
+
+// Those of the open tasks `names` that will be done with no word of the GM's, as the set's reading `f` finds them: in work, handed in, or neither held
+// nor waiting on one that is held, by the same rule as [`queued`].
+pub(super) fn going(f: &super::designated::From, names: &BTreeSet<String>) -> Vec<String> {
+    let common = super::super::common_of(f.clone);
+    let mut walk = Walk {
+        clone: f.clone,
+        trees: f.held.to_vec(),
+        listed: names.clone(),
+        holds: holds(f.clone, &common),
+        owed: f.on_main.clone(),
+        left: f.left.clone(),
+        features: BTreeMap::new(),
+        judged: BTreeMap::new(),
+        steps: BTreeSet::new(),
+        fixes: Aside::new(&common),
+        reads: f.reads,
+    };
+    names.iter().filter(|n| walk.clears(n)).cloned().collect()
+}
+
 impl Walk<'_> {
     // The feature keyed `key`, read once; none where no directory holds it, in the clone or on `staging`.
     fn feature(&mut self, key: &str) -> Option<&Feature> {
@@ -153,7 +180,7 @@ impl Walk<'_> {
             .to_string_lossy()
             .into_owned();
         Feature {
-            facts: facts::facts_in(dir, &self.reads),
+            facts: facts::facts_in(dir, self.reads),
             held: readings::holds::held(self.clone, &name).is_some(),
             ruled: readings::holds::named(self.clone, &name),
             name,

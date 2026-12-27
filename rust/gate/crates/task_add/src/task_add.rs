@@ -429,6 +429,7 @@ fn cli_into(
     let given = asks::filled(words, told);
     let mut asks = Asks::of((&given, &joined), env, need_kind);
     asks.or(asks::marks_read(env), &[], || ());
+    asks.or(designated::of(env).map(|_| ()), &[], || ());
     let rest = match own_file::form(&given, env) {
         Ok(own_file::Form::Note(rest)) => {
             return note(&rest, cwd, &joined, &mut asks, wrote).unwrap_or_else(|refused| refused)
@@ -508,6 +509,16 @@ fn paused(root: &Path, d: &Path, tid: &str, mut said: Reply, env: Env) -> Reply 
         l.split_once(tid)
             .is_some_and(|(_, t)| l7r_queue::builder_queue::policy::detection(t.trim_start()))
     });
+    // under designated work, what puts it in is marked and whether it is in is said
+    let words = line
+        .and_then(|l| l.split_once(tid))
+        .map_or("", |(_, t)| t.trim_start());
+    match designated::marked(&common, root, (&format!("{number} {tid}"), words), &parents) {
+        Ok(line) => said.stdout.push_str(&line),
+        Err(e) => {
+            let _ = writeln!(said.stderr, "task-add: {tid} filed, but not written into the designated work - {e}; make designate ADD=\"{number} {tid}\" takes it in");
+        }
+    }
     // a close-out's fix round is held for the close-out's own brief and never joins the run list
     let held = match close_out::held(&common, (&number, tid), &utc, env) {
         Ok(None) if detection => l7r_lane::pool_hold::detection::detected(
@@ -591,6 +602,7 @@ pub mod close_out;
 mod closed;
 pub mod compiler;
 pub mod coordinator;
+pub(crate) mod designated;
 mod figure;
 mod fold;
 mod held;

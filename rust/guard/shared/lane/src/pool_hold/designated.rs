@@ -1,0 +1,164 @@
+// PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`
+// THE DESIGNATED WORK (`make designate`): the tasks and features the GM names while usage is short. While it stands the scheduler works
+// only those, what they wait on, the repairs, the new showstoppers and what comes of any of them; the ranking orders them as ever. This
+// is the record; which tasks are in is worked out from it at each ranking (`l7r_queue::builder_queue::policy::designated`), never stored.
+//
+// It stands in a file of its own beside the hold's: a tree built before it writes `pool-hold.json` whole and drops what it does not
+// know, so one hold from such a tree would end the mode. Each change is made under a lock, since two filings at once each add to it.
+//
+// It ends by the clock: every reader takes a record past its week's reset as none ([`read`]), so it ends with no runner alive.
+
+use std::collections::BTreeMap;
+use std::path::Path;
+
+use serde::{Deserialize, Serialize};
+
+// The record, in the git common directory.
+pub const FILE: &str = "pool-designated.json";
+
+// Why a task is in on a mark's account.
+pub const OF_REPAIR: &str = "come of a repair";
+pub const SHOWSTOPPER: &str = "a new showstopper";
+
+// The designated work as recorded.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct Designated {
+    // What was named: a task (`530 T09`, `standalone S2117`), or a feature whole (`530`).
+    pub names: Vec<String>,
+    // What `LAST=` named, handed out once no other member is open.
+    #[serde(default)]
+    pub last: Vec<String>,
+    // When it was set, and when it was last set or added to.
+    pub utc: String,
+    #[serde(default)]
+    pub changed: String,
+    // The reset of the account's week that ends it, epoch seconds; none until a usage reading gives it.
+    #[serde(default)]
+    pub reset: Option<u64>,
+    // Each task filed meanwhile that came of others, with those.
+    #[serde(default)]
+    pub parents: BTreeMap<String, Vec<String>>,
+    // The tasks in by a mark made as they were filed or tagged ([`OF_REPAIR`], [`SHOWSTOPPER`]).
+    #[serde(default)]
+    pub marks: BTreeMap<String, String>,
+}
+
+// The record under `common` as written, one past its reset too.
+#[must_use]
+pub fn recorded(common: &Path) -> Option<Designated> {
+    let text = std::fs::read_to_string(common.join(FILE)).ok()?;
+    serde_json::from_str(&text).ok()
+}
+
+// The designated work standing under `common`; none where the record is absent, unreadable or past its reset.
+#[must_use]
+pub fn read(common: &Path) -> Option<Designated> {
+    recorded(common).filter(|d| !over(d, l7r_os::iso::now()))
+}
+
+// Whether the week of `d` has reset by `now`.
+#[must_use]
+#[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
+pub fn over(d: &Designated, now: f64) -> bool {
+    d.reset.is_some_and(|r| now >= r as f64)
+}
+
+// The record changed by `turn` under its lock, what `turn` leaves written, or removed where it leaves none; what `turn` returned.
+//
+// # Errors
+// The file's path and the error, where the lock is not had in ten seconds or the record cannot be written.
+pub fn change<T>(
+    common: &Path,
+    turn: impl FnOnce(&mut Option<Designated>) -> T,
+) -> Result<T, String> {
+    let p = common.join(FILE);
+    let said = |e: std::io::Error| format!("{}: {e}", p.display());
+    let held = || std::io::Error::other("its lock is held");
+    let lock = l7r_os::tool::flock_within(&common.join(format!("{FILE}.lock")), 10.0)
+        .and_then(|l| l.ok_or_else(held))
+        .map_err(said)?;
+    let was = recorded(common);
+    let mut d = was.clone();
+    let out = turn(&mut d);
+    let done = match &d {
+        _ if d == was => Ok(()),
+        Some(d) => {
+            let scratch = common.join(format!("{FILE}.{}.tmp", std::process::id()));
+            std::fs::write(&scratch, serde_json::json!(d).to_string() + "\n")
+                .and_then(|()| std::fs::rename(&scratch, &p))
+        }
+        None => std::fs::remove_file(&p),
+    };
+    l7r_os::tool::flock_released(&lock);
+    done.map_err(said)?;
+    Ok(out)
+}
+
+// The record removed where it is past its reset; it, where it was. A reading takes it as none already, so this only clears it away.
+//
+// # Errors
+// [`change`]'s.
+pub fn ended(common: &Path) -> Result<Option<Designated>, String> {
+    if recorded(common).is_none_or(|d| !over(&d, l7r_os::iso::now())) {
+        return Ok(None);
+    }
+    change(common, |d| {
+        let past = d.as_ref().is_some_and(|d| over(d, l7r_os::iso::now()));
+        past.then(|| d.take()).flatten()
+    })
+}
+
+// The task `name` filed under a standing designation: its `parents` written down, and the mark `why` that puts it in by itself, if
+// any. Whether a designation stands.
+//
+// # Errors
+// [`change`]'s.
+pub fn filed(
+    common: &Path,
+    name: &str,
+    parents: &[String],
+    why: Option<&str>,
+) -> Result<bool, String> {
+    if read(common).is_none() {
+        return Ok(false);
+    }
+    change(common, |d| {
+        let Some(d) = d else { return false };
+        if !parents.is_empty() {
+            let of = d.parents.entry(name.to_owned()).or_default();
+            of.extend(parents.iter().cloned());
+            of.sort();
+            of.dedup();
+        }
+        if let Some(why) = why {
+            d.marks.insert(name.to_owned(), why.to_owned());
+        }
+        true
+    })
+}
+
+// Each task the record names turned by `turn`, as [`super::run::turned`] turns the priority's: a moved task keeps its place.
+//
+// # Errors
+// [`change`]'s.
+pub fn turned(common: &Path, turn: &dyn Fn(&str) -> Option<String>) -> Result<(), String> {
+    if recorded(common).is_none() {
+        return Ok(());
+    }
+    let now = |n: &String| turn(n).unwrap_or_else(|| n.clone());
+    change(common, |d| {
+        for d in d.iter_mut() {
+            d.names = d.names.iter().map(now).collect();
+            d.last = d.last.iter().map(now).collect();
+            let parents = std::mem::take(&mut d.parents).into_iter();
+            d.parents = parents
+                .map(|(n, of)| (now(&n), of.iter().map(now).collect()))
+                .collect();
+            let marks = std::mem::take(&mut d.marks).into_iter();
+            d.marks = marks.map(|(n, why)| (now(&n), why)).collect();
+        }
+    })
+}
+
+#[cfg(test)]
+mod tests;

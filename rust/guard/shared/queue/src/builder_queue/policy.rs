@@ -94,8 +94,10 @@ mod ranked;
 pub use ranked::{ranked, ranked_in};
 mod departure;
 pub use departure::{asked, departs, departs_from, handout};
+pub mod ahead;
 pub mod awaits;
 pub mod count;
+pub mod designated;
 pub mod forms;
 pub mod kept;
 pub mod queued;
@@ -761,7 +763,15 @@ pub fn gather_passed(p: &Policy, g: &Ground) -> (Vec<Work>, Vec<Passed>) {
     let mut passed = Vec::new();
     let mut out = repairs_of(g);
     out.extend(unlisted_of(p, g, &mut passed));
-    held::unclash(&mut out, g.clone, g.reads, g.held, &mut passed);
+    // a tree left by work outside the designated set holds back no member of it
+    let vacant = crate::handout::idle::outside::vacant(g, designated::of(g).as_ref());
+    let met: Vec<Tree> = g
+        .held
+        .iter()
+        .filter(|t| !vacant.contains(&t.tree))
+        .cloned()
+        .collect();
+    held::unclash(&mut out, g.clone, g.reads, &met, &mut passed);
     // work whose every task is handed in is owed its tick or its promotion, not a builder; a repair stays: the
     // lane's own entry, answered by its own hand-in
     let done = |w: &Work| {

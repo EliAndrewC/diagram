@@ -39,6 +39,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/task_tree/src/builder_tree/tests/designated.rs", "why": "which held trees fill the builder count under make designate, POOL_TREES_KEPT_BUSY.designated_only, asserted there; how a tree is made is unchanged"},
     {
       "tests": "rust/gate/crates/task_tree/src/builder_tree/tests/close_out.rs::a_close_out_s_hold_that_cannot_be_written_is_said_and_holds_nothing",
       "why": "a close-out's hold whose file cannot be written: the error said, no tree made or removed"

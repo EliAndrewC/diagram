@@ -8,6 +8,8 @@ use super::cli_with;
 use crate::held::repo;
 use crate::tests::{env_of, root_of};
 
+mod designated;
+
 fn words(a: &[&str]) -> Vec<String> {
     a.iter().map(|s| (*s).to_owned()).collect()
 }

@@ -361,3 +361,28 @@ fn the_briefs_of_a_hold_before_the_runner_s_count_to_the_restart_review() {
     lines[0][super::super::stopped::BEFORE] = json!(RESUMES);
     assert_eq!(count(&lines), RESUMES + 1);
 }
+
+// Would catch: a builder outside the designated work started again in its held tree when it stops, its end waking the session, its work
+// lost, or a member's own not started again.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_builder_outside_the_designated_work_that_stops_short_is_not_started_again() {
+    use l7r_lane::pool_hold::designated::{change, Designated};
+    let designate = |h: &Held, name: &str| {
+        let d = Designated {
+            names: vec![name.to_owned()],
+            ..Designated::default()
+        };
+        change(&h.common, |was| *was = Some(d)).unwrap();
+    };
+    let h = held("531-outside", "477 T16; NOT met: its context cap");
+    designate(&h, "477 T99");
+    let _ = swept(&h);
+    let _ = swept(&h);
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), 1);
+    let ends = moves_named(&h.common, ENDED);
+    assert_eq!(ends.len(), 1, "{ends:?}");
+    assert_eq!(ends[0][l7r_queue::handout::idle::stopped::PUT_OFF], true);
+    assert!(woke(&h.common).iter().all(|l| !l.contains("477 T16")));
+    assert_eq!(l7r_text::builder_pool::read(&h.common)[0].tasks, ["T16"]);
+}

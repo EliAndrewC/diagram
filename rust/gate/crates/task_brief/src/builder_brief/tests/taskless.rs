@@ -154,6 +154,10 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
     );
     assert!(stray.stderr.contains("builder-brief: refused - F=main holds a lane repair with no feature of its own: T is its entry's id, REPAIR=r<n> alone as make builder-next prints it (or T=r<n> F=main KIND=fix REPAIR=r<n>)"), "{}", stray.stderr);
     assert!(pool_of(&root).is_empty());
+    // designated work stands: the line says why the brief is in it
+    use l7r_lane::pool_hold::designated;
+    let d = designated::Designated::default();
+    designated::change(&common_of(&root), |was| *was = Some(d)).unwrap();
     let r = run(&words(&["r152", "main", "fix"]), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     assert!(
@@ -165,6 +169,7 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
     // the brief's line of the pool's log names the entry, as REPAIR= would, for make builder-done's repair_of
     let log = std::fs::read_to_string(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(log.contains("\"repair\":\"r152\""), "{log}");
+    assert!(log.contains("\"designated\":\"an owed repair\""), "{log}");
     drop(dir);
 }
 

@@ -711,6 +711,7 @@ fn an_open_feature_with_no_live_start_names_its_class_work_to_every_caller() {
 mod benefit;
 mod bugfix_rank;
 mod closed;
+mod designated;
 mod half;
 mod held;
 mod layout;

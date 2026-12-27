@@ -25,7 +25,7 @@ pub const DRY: &str = "run-dry";
 // and none with no tree free under the count.
 #[must_use]
 pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> {
-    let Some(run) = l7r_lane::pool_hold::run::read(common) else {
+    let Some(run) = l7r_lane::pool_hold::run::worked(common) else {
         return Vec::new();
     };
     let told = log::read(common).iter().any(|l| {

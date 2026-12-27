@@ -149,7 +149,7 @@ pub fn lists(lines: &[Value], standing: Option<&Run>) -> Vec<(String, Vec<String
 // ([`ticked_ids`]), however many lists wait on them.
 #[must_use]
 pub fn landed(common: &Path, now: &str) -> Vec<Value> {
-    let standing = l7r_lane::pool_hold::run::read(common);
+    let standing = l7r_lane::pool_hold::run::worked(common);
     let lines = log::read(common);
     if let Some(r) = &standing {
         let held = lists(&lines, None).contains(&(r.utc.clone(), names(r)));
@@ -193,5 +193,62 @@ pub fn landed(common: &Path, now: &str) -> Vec<Value> {
         }
     }
     KEPT.set(ticks);
+    made.extend(designated_done(common, now, &lines));
     made
+}
+
+// The word of a [`LANDED`] move that says the designated work is done.
+const DESIGNATED: &str = "designated";
+
+// The one line that says the designated work (`make designate`) is done, once for each time it is set or added to, by the lane's `lines`:
+// no task of the set is open. The set is worked out only once every task and feature named is done, since each sweep asks.
+fn designated_done(common: &Path, now: &str, lines: &[Value]) -> Vec<Value> {
+    use l7r_queue::builder_queue::policy::{designated, run};
+    let Some(d) = l7r_lane::pool_hold::designated::read(common) else {
+        return Vec::new();
+    };
+    let told = lines
+        .iter()
+        .any(|l| l["move"] == LANDED && l["on"] == DESIGNATED && l["run"] == d.changed.as_str());
+    let clone = crate::git::pool_tree(common);
+    let open = |n: &String| match n.split_once(' ') {
+        Some(_) => run::mark(&clone, n) == run::Mark::Open,
+        None => run::feature(&clone, n).is_some_and(|open| !open.is_empty()),
+    };
+    if told
+        || d.names.iter().chain(&d.last).any(open)
+        || designated::standing(&clone).is_none_or(|set| !set.members.is_empty())
+    {
+        return Vec::new();
+    }
+    let named = [d.names, d.last].concat().join(", ");
+    let line = format!("lane: the designated work is done ({named}) - nothing else is handed out until the week's usage resets; make designate ADD=\"...\" adds to it, CLEAR=1 ends it");
+    let owed = json!({"why": WHY, "line": line, "on": DESIGNATED});
+    let mv = json!({"move": LANDED, "run": d.changed, "on": DESIGNATED});
+    said(common, now, &owed, &mv)
+}
+
+// The designation's end at its week's reset, asked each sweep at `now`: one past it is cleared away and its end logged, and one set with no
+// usage reading at hand is given the reset by the first that comes, the cap's directory from `env`. A failed write is tried again the
+// next sweep.
+pub(super) fn designation_kept(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) {
+    use l7r_lane::pool_hold::designated;
+    if let Ok(Some(d)) = designated::ended(common) {
+        l7r_gate_task_tree::builder_tree::log_in(
+            common,
+            &json!({"utc": now, "event": "designated", "what": "ended", "detail": d.names.join(", ")}),
+        );
+    }
+    if designated::read(common).is_none_or(|d| d.reset.is_some()) {
+        return;
+    }
+    let clock = l7r_os::iso::parse(now).unwrap_or(0.0);
+    let dir = l7r_base::soft_cap::cap_dir(env);
+    if let Some(at) = dir.and_then(|dir| l7r_base::soft_cap::resets(&dir, clock)) {
+        let _ = designated::change(common, |d| {
+            if let Some(d) = d {
+                d.reset = d.reset.or(Some(at));
+            }
+        });
+    }
 }

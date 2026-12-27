@@ -7,6 +7,8 @@ use l7r_text::builder_pool::{write, Tree, COORDINATOR};
 
 use super::{look, name, queue, waits, Look, Work};
 
+mod designated;
+
 pub(super) struct Site {
     dir: l7r_os::tempdir::TempDir,
     pub(super) main: PathBuf,

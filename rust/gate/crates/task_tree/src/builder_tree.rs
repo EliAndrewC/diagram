@@ -357,14 +357,18 @@ fn over_cap(p: &Pool, trees: &[Tree], env: &Env) -> bool {
     !env.lane_agent && !env.close_out && at_count(p, trees, env)
 }
 
-// Whether the builders' trees of `trees` that stand in the cap, a repair's and one held idle left out, reach it.
+// Whether the builders' trees of `trees` that stand in the cap reach it. A repair's, one held idle and one left by work outside the
+// designated set are not counted: a tree more is made beside the last, whose work stays in it.
 fn at_count(p: &Pool, trees: &[Tree], env: &Env) -> bool {
     let theirs = l7r_queue::builder_queue::repairs::runner_held(&p.common, trees);
     let idle = l7r_queue::handout::idle::held_idle_in(&p.common, &env.proc, trees);
-    let idle = idle
-        .iter()
-        .filter(|(t, _)| !t.light() && !theirs.contains(t));
-    let outside = theirs.len() + idle.count();
+    let left = l7r_queue::handout::idle::outside::trees(&p.common, &env.proc);
+    let uncounted = |t: &&Tree| {
+        !t.light()
+            && !theirs.contains(t)
+            && (left.contains(&t.tree) || idle.iter().any(|(i, _)| i == t))
+    };
+    let outside = theirs.len() + trees.iter().filter(uncounted).count();
     builders(trees).saturating_sub(outside) >= env.cap
 }
 

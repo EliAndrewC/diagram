@@ -72,6 +72,10 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   default of the GM's own usage hook, for which no source gives a basis. The GM set what goes on under it. The newest live reading of any
   session counts, the machine having one login. The pause is written once a list, account and cap, so one the session lifted is not written
   again.
+- **`designated_only`: with usage short, only what the GM named and what comes of it is worked.** Without it a chosen set meant
+  "putting everything ELSE on hold" (2026-12-27), each hold to be lifted again by hand. The set follows waits and follow-ups because a named
+  task cannot land without them, and ends at the reset because the shortage does. `GM=` is asked for a hold since the command cannot tell whose
+  choice a name is.
 - **`run_list`: a chosen set is worked in the GM's order without pausing the pool and briefing each task by hand.** A listed
   task is named whatever the ranking puts first. An owed lane repair goes first, its task listed or not: it is the lane's own work, never the
   list's to confine. Setting a list lifts a standing pause, kept with the run for `make pool-run CLEAR=1` to put back. The session's own

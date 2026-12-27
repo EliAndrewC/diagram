@@ -1,0 +1,237 @@
+// Under `make designate` the ranking offers the designated work alone, in its own order: what was named, what it waits on, what came of it,
+// each repair and each new showstopper. Everything else is passed over and nothing is held.
+
+use super::*;
+use crate::builder_queue::policy::designated::{self, standing, LAST, OFF, OUTSIDE, REPAIR};
+use l7r_lane::pool_hold;
+use l7r_lane::pool_hold::designated::{change, filed, Designated, OF_REPAIR, SHOWSTOPPER};
+
+const UTC: &str = "2026-12-27T15:00:00Z";
+
+fn designate(clone: &Path, names: &[&str], last: &[&str]) {
+    let of = |names: &[&str]| names.iter().map(|n| (*n).to_owned()).collect();
+    let d = Designated {
+        names: of(names),
+        last: of(last),
+        utc: UTC.to_owned(),
+        changed: UTC.to_owned(),
+        ..Designated::default()
+    };
+    change(&clone.join(".git"), |was| *was = Some(d)).unwrap();
+}
+
+fn tasks(clone: &Path, feature: &str, lines: &str) {
+    let dir = clone.join("specs/open/features").join(feature);
+    l7r_os::testkit::tasks::put(&dir, lines);
+    put(&dir.join("spec.md"), OPEN_SPEC);
+}
+
+fn why_of(r: &Ranking, name: &str) -> Option<String> {
+    let of = r.passed.iter().find(|p| p.name == name);
+    of.map(|p| p.why.clone())
+}
+
+fn why_in(clone: &Path, name: &str) -> Option<String> {
+    standing(clone)?.member(name).map(|m| m.why.clone())
+}
+
+fn come_of(clone: &Path, name: &str, of: &[&str], why: Option<&str>) {
+    let of: Vec<String> = of.iter().map(|n| (*n).to_owned()).collect();
+    assert!(filed(&clone.join(".git"), name, &of, why).unwrap());
+}
+
+// SC-001. Would catch: any way in that is missed, an unrelated task of a higher class offered or held, a showstopper that stood before
+// taken in, and the members ordered by how they were named.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only, BUILDER_SCHEDULING_POLICY.rank_order.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn only_the_designated_work_and_what_comes_of_it_is_offered() {
+    let (_dir, clone) = world("designated", "");
+    let git = clone.join(".git");
+    tasks(
+        &clone,
+        "462-efficiency-backlog",
+        "- [ ] T533 [waits-on: F470.T1] disk\n- [ ] T550 [perf] faster\n- [ ] T301 disk\n",
+    );
+    tasks(&clone, "470-dep", "- [ ] T1 needed\n- [ ] T2 [blocking] stood before\n- [ ] T3 a follow-up\n- [ ] T4 its own follow-up\n- [ ] T5 [perf] unrelated\n- [ ] T6 [blocking] tagged since\n- [ ] T7 of a repair\n- [ ] T8 needed by a member\n- [ ] T9 unrelated\n");
+    let before = names(&ranked(&clone, "").work);
+    assert!(before.contains(&"470 T5".to_owned()), "{before:?}");
+    designate(&clone, &["461 T81", "462"], &[]);
+    // one filed after, in the designated feature
+    tasks(&clone, "462-efficiency-backlog", "- [ ] T533 [waits-on: F470.T1] disk\n- [ ] T550 [perf] faster\n- [ ] T301 disk\n- [ ] T560 filed since\n");
+    come_of(&clone, "470 T3", &["461 T81"], None);
+    come_of(&clone, "470 T4", &["470 T3"], None);
+    come_of(&clone, "470 T6", &[], Some(SHOWSTOPPER));
+    come_of(&clone, "470 T7", &[], Some(OF_REPAIR));
+    come_of(&clone, "470 T8", &["462 T533"], None);
+    assert_eq!(pool_hold::hold_filed(&git, "470 T9", UTC).unwrap(), None);
+    assert!(pool_hold::read(&git).is_empty());
+    let r = ranked(&clone, "");
+    let all = names(&r.work);
+    // the repair, then the policy's own order: the showstopper, performance, and the rest
+    assert_eq!(all[..3], ["462 T301", "470 T6", "462 T550"], "{all:?}");
+    let mut rest = all[3..].to_vec();
+    rest.sort();
+    assert_eq!(
+        rest,
+        ["461 T81", "462 T301", "462 T560", "470 T1", "470 T3", "470 T4", "470 T7", "470 T8"]
+    );
+    assert_eq!(why_of(&r, "470 T2").as_deref(), Some(OFF));
+    assert_eq!(why_of(&r, "470 T5").as_deref(), Some(OFF));
+    assert_eq!(
+        why_in(&clone, "470 T1").as_deref(),
+        Some("462 T533 waits on it")
+    );
+    assert_eq!(why_in(&clone, "470 T4").as_deref(), Some("come of 470 T3"));
+    assert_eq!(why_in(&clone, "470 T9"), None);
+    let run = r.run.unwrap();
+    assert!(run.standing().unwrap().contains("make designate"));
+    assert!(run.done().is_none());
+    // the priority puts a member first, and one outside is dropped like any other
+    let first = ["470 T9".to_owned(), "462 T560".to_owned()];
+    pool_hold::run::write_priority(&git, &first, UTC).unwrap();
+    let all = names(&ranked(&clone, "").work);
+    assert_eq!(all[1], "462 T560", "{all:?}");
+    assert!(!all.contains(&"470 T9".to_owned()));
+    // a brief's line says why its task is in, or that it is not
+    let why = |t: &str, repair| designated::why(&clone, "470", &[t.to_owned()], repair).unwrap();
+    assert_eq!(why("T6", false), SHOWSTOPPER);
+    assert_eq!(why("T9", false), OUTSIDE);
+    assert_eq!(why("T9", true), REPAIR);
+    // the end leaves the ordinary ranking and no hold
+    change(&git, |d| d.as_mut().unwrap().reset = Some(1)).unwrap();
+    assert!(names(&ranked(&clone, "").work).contains(&"470 T5".to_owned()));
+    assert!(standing(&clone).is_none() && pool_hold::read(&git).is_empty());
+    assert!(designated::why(&clone, "470", &["T6".to_owned()], false).is_none());
+}
+
+// Would catch: a ring of waits walked for ever, a done member's follow-up lost, a task dropped with its cause still in, and a wait on a
+// whole feature, or a line that lands before a member, not followed.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn waits_are_followed_to_their_end_and_a_dropped_cause_takes_its_own_out() {
+    let (_dir, clone) = world("designated-walk", "");
+    tasks(&clone, "470-dep", "- [x] T1 done\n- [x] T2 done (after T1)\n- [ ] T3 of T1\n- [ ] T4 (waits: T5) a ring\n- [ ] T5 (waits: T4) a ring\n- [ ] T6 lands before 480 T1\n- [ ] T7 plain\n");
+    tasks(&clone, "480-other", "- [ ] T1 plain\n- [ ] T2 more\n");
+    tasks(&clone, "490-more", "- [x] T1 done\n- [ ] T2 of 470 T1\n");
+    designate(&clone, &["470 T4", "480", "490", "470 T2"], &[]);
+    come_of(&clone, "470 T3", &["470 T1"], None);
+    let names_in = |clone: &Path| -> Vec<String> {
+        let set = standing(clone).unwrap();
+        set.members.into_iter().map(|m| m.name).collect()
+    };
+    assert_eq!(
+        names_in(&clone),
+        ["470 T3", "470 T4", "470 T5", "470 T6", "480 T1", "480 T2", "490 T2"]
+    );
+    designate(&clone, &["470 T4"], &[]);
+    assert_eq!(names_in(&clone), ["470 T4", "470 T5"]);
+    // every task done is said, and nothing else handed out
+    designate(&clone, &["470 T1"], &[]);
+    answered(&clone);
+    let r = ranked(&clone, "");
+    assert!(r.work.is_empty(), "{:?}", names(&r.work));
+    let done = r.run.unwrap().done().unwrap();
+    assert!(
+        done.contains("the designated work is done (470 T1)"),
+        "{done}"
+    );
+}
+
+// SC-005. Would catch: last work handed out while other work is to be done, or held back for good by a held task and one that waits on it.
+//
+// Asserts POOL_TREES_KEPT_BUSY.designated_only, BUILDER_SCHEDULING_POLICY.rank_order.
+#[test]
+fn the_last_ones_wait_for_every_other_member_but_a_held_one() {
+    let (_dir, clone) = world("designated-last", "");
+    let git = clone.join(".git");
+    answered(&clone);
+    tasks(&clone, "470-dep", "- [ ] T1 plain\n- [ ] T2 held\n- [ ] T3 (waits: T2) behind it\n- [ ] T4 needed by both\n- [ ] T5 (after T4) plain\n");
+    tasks(
+        &clone,
+        "480-other",
+        "- [ ] T1 [perf] faster\n- [ ] T2 (after 470 T4) more\n",
+    );
+    designate(&clone, &["470"], &["480"]);
+    pool_hold::set(&git, &["470 T2".to_owned()], "the GM's go", UTC).unwrap();
+    let r = ranked(&clone, "");
+    let all = names(&r.work);
+    assert_eq!(all, ["470 T1", "470 T4"], "{all:?}");
+    assert_eq!(why_of(&r, "480 T1").as_deref(), Some(LAST));
+    let set = standing(&clone).unwrap();
+    assert!(set.waits && set.member("480 T1").unwrap().last);
+    assert!(!set.member("470 T4").unwrap().last);
+    tasks(&clone, "470-dep", "- [x] T1 plain\n- [ ] T2 held\n- [ ] T3 (waits: T2) behind it\n- [x] T4 needed\n- [x] T5 plain\n");
+    assert_eq!(names(&ranked(&clone, "").work), ["480 T1", "480 T2"]);
+}
+
+// D8. Would catch: a member kept from starting by a tree whose builder stopped, for work nobody starts again; and a crate shared with a
+// builder still at work.
+//
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_tree_left_by_work_outside_the_set_holds_no_member_back() {
+    let (_dir, clone) = world("designated-left", "");
+    let git = clone.join(".git");
+    answered(&clone);
+    let touching = "[touches: rust/guard/shared/lane/src/a.rs]";
+    tasks(
+        &clone,
+        "470-dep",
+        &format!("- [ ] T1 {touching} a member\n"),
+    );
+    tasks(&clone, "480-other", &format!("- [ ] T1 {touching} left\n"));
+    let at = clone.join(".worktrees/b0");
+    let mut held = tree(&at.to_string_lossy(), "480", &["T1"]);
+    held.since = "2026-12-27T01:00:00Z".to_owned();
+    l7r_text::builder_pool::write(&git, &[held]).unwrap();
+    designate(&clone, &["470"], &[]);
+    let brief = |utc: &str, more: &str| {
+        let line = format!(
+            "{{\"utc\": \"{utc}\", \"event\": \"brief\", \"tree\": \"{}\"{more}}}\n",
+            at.display()
+        );
+        put(&git.join("builder-pool.log"), &line);
+    };
+    // just briefed, its builder is being started
+    let now = l7r_os::iso::utc(l7r_os::iso::now() as u64);
+    brief(&now, "");
+    assert!(names(&ranked(&clone, "").work).is_empty());
+    brief("2026-12-27T01:00:01Z", "");
+    assert_eq!(names(&ranked(&clone, "").work), ["470 T1"]);
+    // a lane repair's tree is the lane's own work
+    brief("2026-12-27T01:00:01Z", ", \"repair\": \"r9\"");
+    assert!(names(&ranked(&clone, "").work).is_empty());
+}
+
+// Would catch: a way of writing a task or a feature read as another, and a filing's place read before its box is on staging.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn the_names_are_read_as_tasks_and_features() {
+    let of = |t: &str| designated::names(t);
+    assert_eq!(
+        of("530 T09 T10, 503 F461.T81 S2117 531-designated-work").unwrap(),
+        [
+            "530 T09",
+            "530 T10",
+            "503",
+            "461 T81",
+            "standalone S2117",
+            "531"
+        ]
+    );
+    assert_eq!(
+        of("T9").unwrap_err(),
+        "T9 names no feature: give <feature> T9"
+    );
+    assert!(of("S2117 T9").is_err());
+    assert_eq!(of("word").unwrap_err(), "word is no task and no feature");
+    let (_dir, clone) = world("designated-takes", "");
+    designate(&clone, &["462", "461 T81"], &[]);
+    let set = standing(&clone).unwrap();
+    assert!(set.takes("462 T999", &[]) && set.takes("470 T1", &["461 T81".to_owned()]));
+    assert!(!set.takes("470 T1", &["461 T82".to_owned()]));
+    assert!(
+        set.outside(&tree("b0", "461", &["T76"])) && !set.outside(&tree("b0", "498", &["461:T81"]))
+    );
+}
