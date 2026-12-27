@@ -494,12 +494,9 @@ fn adds_marker(input: &Value) -> bool {
 
 const MARKER_NO_REASON: &str = "BLOCKED: GUARD_EDIT_OK with no reason given.
 
-The marker is what puts your intent in the diff, where the GM reads it - a bare marker puts
-nothing there. Write it the way the rest of the tree does:
+The GM reads the reason in the diff; write it as (at least two words and eight characters):
 
-    # GUARD_EDIT_OK: <why this edit to a guard is legitimate>
-
-Two words and eight characters is the whole bar (GM 2026-08-30, feature 170).";
+    # GUARD_EDIT_OK: <why this edit to a guard is legitimate>";
 
 // PROCESS: GUARD_EDIT_STATES_REASON.makefile_permit_only
 const MAKEFILE_MARKER: &str =

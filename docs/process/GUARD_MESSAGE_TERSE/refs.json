@@ -212,7 +212,8 @@
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/ledger_hooks.rs",
     "scripts/make/hooks-test.mk",
-    "scripts/make/hooks.mk"
+    "scripts/make/hooks.mk",
+    "tests/hooks/test-guard-log.sh"
   ],
   "names": [
     {
@@ -230,6 +231,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "S1282"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "S1462"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
@@ -274,6 +279,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
       "name": "500 T39"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/history.md",
+      "name": "523 T47"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -381,6 +390,10 @@
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "tests/hooks/test-guard-log.sh"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
     },
     {
@@ -390,6 +403,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
       "name": "S1311"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
+      "name": "S1462"
     },
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/ident.json",
@@ -506,6 +523,10 @@
     {
       "file": "docs/process/GUARD_MESSAGE_TERSE/measurements/results/2026-12-15T21-05-33Z/commands.sh",
       "name": "rust/guard/src/suite_tools/messages.rs"
+    },
+    {
+      "file": "docs/process/GUARD_MESSAGE_TERSE/why.md",
+      "name": "tests/hooks/test-guard-log.sh"
     }
   ],
   "rules": [
@@ -708,6 +729,10 @@
     {
       "file": "scripts/make/hooks.mk",
       "rule": "GUARD_MESSAGE_TERSE.budget_by_kind"
+    },
+    {
+      "file": "tests/hooks/test-guard-log.sh",
+      "rule": "GUARD_MESSAGE_TERSE.review_owed"
     }
   ]
 }

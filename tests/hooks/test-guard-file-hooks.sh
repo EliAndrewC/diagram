@@ -81,6 +81,10 @@ echo "3. THE ESCAPE WORKS, and puts the intent in the diff"
 # Asserts GUARD_EDIT_STATES_REASON.reason_stated.
 check ok "$ROOT/scripts/hooks/make-only-hooks.sh" "GUARD_EDIT_OK - adding a verdict for a new operation"
 check ok "$ROOT/scripts/hooks/gate-hooks.sh" "GUARD_EDIT_OK - it was firing on correct work"
+rc=$(run "$ROOT/scripts/hooks/gate-hooks.sh" "GUARD_EDIT_OK: why")
+if [ "$rc" -ne 0 ] && grep -q "GUARD_EDIT_OK with no reason given" "$HOOK_ERR"; then
+  echo "  ok      a marker with no reason is refused, and told so"; PASS=$((PASS+1))
+else echo "  FAIL    a marker with no reason: rc=$rc, $(cat "$HOOK_ERR")"; FAIL=$((FAIL+1)); fi
 
 echo
 echo "4. THE REFUSAL TELLS YOU WHAT TO DO"

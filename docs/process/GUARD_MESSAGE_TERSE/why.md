@@ -31,6 +31,7 @@ written; the length is held by a check that reads the text the guard suites rend
   Neither `budget_by_kind` nor `review_owed` holds or reviews a message that no
   guard-suite case renders (`worst_case_held`'s cases apart), and the fix of that shared limit is that a guard which adds or
   changes a message gives it a suite case that renders it (history.md's entry on a message no suite renders).
+  `tests/hooks/test-guard-log.sh` counts as no such case: it drives every guard to read the log, under fixture names of its own.
 - **`list_capped`: a list says a few items and where the rest are.** A message that grew with a list reached a session at many
   times its budget (history.md's entry on a list inside a message gives the longest two), blocked-fetch's attempts notice at
   6,077 characters over one URL's earlier attempts among them (measured 2026-11-23 over the coordinator's transcript and its

@@ -21,6 +21,10 @@ trap cleanup EXIT
 # a suite run by a headless builder reads as the main session's, as `hookrun.sh` makes it: a guard that speaks to that session alone is
 # silent under these
 unset L7R_LANE_AGENT CLAUDE_CODE_CHILD_SESSION CLAUDE_CODE_ENTRYPOINT
+# PROCESS: GUARD_MESSAGE_TERSE.review_owed
+# this suite reads the log and not the words: a guard's wordings are reviewed as its own suite renders them (GUARD_MESSAGE_TERSE.review_owed),
+# so what these payloads render goes to a corpus of this run's own and never to the store `make guard-messages` judges
+CORPUS=${L7R_MESSAGE_CORPUS:-}; export L7R_MESSAGE_CORPUS="$T/messages"
 unset CLONE_MAIN L7R_EVENTS_DIR L7R_FEATURE_DIRECTORY SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY COORDINATOR_ROOT
 export HOME="$T/home" CLONE_SESSIONS_DIR="$T/sessions" GUARD_LOG_DIR="$T/log"
 mkdir -p "$HOME" "$CLONE_SESSIONS_DIR"
@@ -254,6 +258,10 @@ fires stall-watchdog-hooks started watchdog-started prompt '{}' STALL_STATE_DIR=
 mkdir -p "$T/sweep/claude/-x/gone-session" "$T/sweep/proc"; touch -d '30 days ago' "$T/sweep/claude/-x/gone-session" "$T/sweep/claude/-x"
 WAIT=30
 fires scratch-sweep-hooks swept scratch-sweep prompt '{"session_id": "t"}' SCRATCH_SWEEP_STATE="$T/sweep/state" SCRATCH_SWEEP_ROOT="$T/sweep/claude" SCRATCH_SWEEP_PROC="$T/sweep/proc"
+
+# Asserts GUARD_MESSAGE_TERSE.review_owed.
+if [ -s "$T/messages/messages.jsonl" ] && { [ -z "$CORPUS" ] || [ ! -e "$CORPUS/messages.jsonl" ]; }; then PASS=$((PASS+1))
+else FAIL=$((FAIL+1)); echo "FAIL  a rendering of this suite's own payloads reached the store of reviewed wordings ($CORPUS)"; fi
 
 echo "test-guard-log: $PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

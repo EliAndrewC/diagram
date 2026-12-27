@@ -163,3 +163,15 @@
 - **Rejected**: every changed wording reviewed, as before: the reviewer reads the text alone and cannot say whether a name is right.
 - **Reopens**: the carried row used for more than a name: more than 0 of the last 50 commits on `develop` changing
   `docs/records/guard-messages.tsv` (a GUESS) recording a `name alone` row whose text differs from its old key's by another word.
+
+## What the firing-log suite renders: reviewed as any suite's, or kept out of the store (2026-12-26, S1462)
+
+- **Weighed**: a further attempt after S1282, not enough because it carries a verdict to a renamed wording by hand, a row a key, and
+  here a second suite rendered standing messages under its own fixture's names: `test-guard-log.sh` (523 T47) drives every guard and
+  owed a review for 17 of its 72 wordings, red at the develop-to-main promotion (`make guard-messages SUITE=guard-log`, 2026-12-26).
+- **Taken**: `review_owed` leaves that suite out: its renderings go to a corpus of its own run, and its last case
+  asserts it. The one message it alone rendered, the guard-file refusal of a marker with no reason, has a case in its own suite now. A later
+  message that `test-guard-log.sh` alone renders is held by nothing.
+- **Rejected**: the payloads of the guards' own suites copied into it: they match only until either side changes.
+- **Rejected**: 17 reviews recorded: each new case or changed payload would owe another, of words already ruled on.
+- **Reopens**: a message found that `test-guard-log.sh` alone renders (above 0).

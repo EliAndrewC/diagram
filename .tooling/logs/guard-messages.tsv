@@ -774,6 +774,7 @@ d9fe74a480978e0e	BASELINE	441	ledger-hooks	notice	unreviewed - ledger, its refus
 da33b52361a3fb6f	PASS	1002	builder-confine-hooks	refuse	message-check a0260a1e975c40de1		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its
 da7228cba8cbceb9	PASS	980	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 da78b46fb72130c3	PASS	326	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: a builder does not fork or spawn a sub-agent (fork). Run
+da85acb7e887da82	PASS	200	guard-file-hooks	refuse	ae6dad680ef6128eb		BLOCKED: GUARD_EDIT_OK with no reason given. The GM reads the reason in
 db0ac5dfd566e01e	PASS	899	research-switch-hooks	refuse	ab1f8dfca53ff572b		BLOCKED: a research-pass dispatch - the research switch's record is MISSING, so
 db116a131ed264b2	PASS	71	clone-sync-hooks	notice	a20831df02fee8ad3		lane: batch N-N landed - N TN (N change(s), N run(s), N.N
 dbbb6a0e05562710	BASELINE	410	house-style-hooks	notice	unreviewed - house-style's both-spellings notice, a family of 2 keys: 20 shown a session, 8,300 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style, in this command payload: `—`. Not corrected for you: this
