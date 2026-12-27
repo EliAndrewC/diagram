@@ -6,12 +6,14 @@
 // - The clock ([`idle`]) starts when both are true: at the later of the last batch's end ([`ended`]) and the oldest waiting
 //   change's arrival on `staging`, by the branch's reflog ([`live::staged`]). A batch's own minutes of testing are never counted, nor is
 //   the time that something held promotion on purpose (below): the clock starts again where that ends, since the runner has yet to
-//   take the work up.
+//   take the work up. A red whose change is put out may be searched further for its other crates (`lane_tier`'s `red.rs`, step 4b): the
+//   clock then starts at the last run of that search.
 // - The line says since when, and what the runner has done in that time ([`doing`]), so that its reader can act: the lock it waits
 //   for and whose it is, its tools asked for, no runner alive, how often it was started again, a repair nobody works.
 // - It is said once past [`IDLE_S`] and again each [`AGAIN_S`] that the freeze lasts.
 // - What is held on purpose ([`purpose`]) is named as that, once, and called no freeze: promotion held by a lane hold
-//   (`l7r_lane::deliberate::held`, the one rule of what a hold holds), or a change that waits on a repair in work.
+//   (`l7r_lane::deliberate::held`, the one rule of what a hold holds), or a change that waits on a repair in work. An open task that a known
+//   red is filed for ([`filed`]) is such a repair, in work while a builder's tree holds it.
 //
 // This is the one alarm for it. `make lane-wait` has none of its own, and its heartbeat stands back once this has been said
 // ([`said_since`]).
@@ -117,6 +119,10 @@ fn batch(lines: &[Value]) -> Vec<&Value> {
 // of the runner's own round (its tools asked for, a start, a stop, a change waited for) is written between batches alone.
 fn ends(l: &Value, id: &Value) -> bool {
     let event = l["event"].as_str().unwrap_or_default();
+    // no snapshot is run while a known red stands, whichever batch showed it
+    if l["holds"].is_string() {
+        return true;
+    }
     if ["rebuild", "start", "stop", "restart", "waits", "kept"].contains(&event) {
         return true;
     }
@@ -139,16 +145,43 @@ pub fn ended(lines: &[Value], alive: bool) -> Option<f64> {
     let Some(first) = batch.first() else {
         return Some(0.0);
     };
-    let over = batch.iter().find(|l| ends(l, &first["id"]));
+    let over = batch.iter().position(|l| ends(l, &first["id"]));
     match over {
-        Some(l) => at(l),
+        Some(i) => {
+            let searched = |l: &&&Value| {
+                l["event"] == "run" && l["id"] == first["id"] && !l["prefix"].is_null()
+            };
+            at(batch[i..].iter().rfind(searched).unwrap_or(&batch[i]))
+        }
         None if alive => None,
         None => batch.iter().rev().find_map(|l| at(l)),
     }
 }
 
-// The repair that promotion waits on: the one it is held short for, or the one a red batch of `staging`'s very tip filed, since the
-// tier runs no commit twice that ran red. Empty where it waits for a ruling of the round arbiter.
+// What opens the name of a task that is waited on as a repair is.
+const TASK: &str = "task ";
+
+// The open task that promotion waits on, by the line that said so since the last snapshot; none once its tests passed on `staging`'s tip.
+fn filed(s: &Seen) -> Option<String> {
+    let batch = batch(s.lines);
+    let last = batch.iter().rfind(|l| l["holds"].is_string())?;
+    let task = last["task"].as_str()?;
+    let passed = |l: &&&Value| l["event"] == "recheck" && l["task"] == task;
+    let red = batch.iter().rfind(passed).is_none_or(|l| l["code"] != 0);
+    red.then(|| format!("{TASK}{task}"))
+}
+
+// What the repair or task `id` is called in a line.
+fn called(id: &str) -> String {
+    if id.starts_with(TASK) {
+        id.to_owned()
+    } else {
+        format!("repair {id}")
+    }
+}
+
+// The repair that promotion waits on: the one it is held short for, the task a known red is filed for ([`filed`]), or the one a red batch
+// of `staging`'s very tip filed, since the tier runs no commit twice that ran red. Empty where it waits for a ruling of the round arbiter.
 fn waited(s: &Seen) -> Option<String> {
     let red = || {
         let run = s.lines.iter().rev().find(|l| {
@@ -164,7 +197,7 @@ fn waited(s: &Seen) -> Option<String> {
             .as_str()
             .map(str::to_owned)
     };
-    (s.short)().or_else(red)
+    (s.short)().or_else(|| filed(s)).or_else(red)
 }
 
 // What holds promotion on purpose, in a few words: a lane hold, or the repair `waits` being worked.
@@ -176,7 +209,7 @@ fn purpose(s: &Seen, waits: Option<&(String, Repair)>) -> Option<String> {
     }
     waits
         .filter(|(_, r)| *r == Repair::Worked)
-        .map(|(id, _)| format!("it waits on repair {id}, which is in work"))
+        .map(|(id, _)| format!("it waits on {}, which is in work", called(id)))
 }
 
 // The lock that the runner waits for, by the tier's lines `after`: the last `lock-wait` with no `lock-waited` of its lock nor a start
@@ -237,8 +270,10 @@ fn doing(s: &Seen, waits: Option<&(String, Repair)>) -> String {
     }
     out.extend(waits.map(|(id, r)| match r {
         _ if id.is_empty() => "it waits for the round arbiter's ruling".to_owned(),
-        Repair::Unworked(why) => format!("it waits on repair {id}, which nobody works ({why})"),
-        _ => format!("it waited on repair {id}, which is closed"),
+        Repair::Unworked(why) => {
+            format!("it waits on {}, which nobody works ({why})", called(id))
+        }
+        _ => format!("it waited on {}, which is closed", called(id)),
     }));
     out.push(format!("its last line: {last}"));
     out.join("; ")

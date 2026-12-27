@@ -65,7 +65,7 @@ pub(super) fn merge_red(
     let at = if whole {
         snap.attempt.to_path_buf()
     } else {
-        snap.attempt.with_file_name(format!("{}-p{k}.log", snap.id))
+        super::bisect::searched_attempt(snap, k)
     };
     let prefix = std::fs::read_to_string(&at).unwrap_or_default();
     let main: Vec<String> = attribute::reds(&[], ("", ""), &place, &prefix)

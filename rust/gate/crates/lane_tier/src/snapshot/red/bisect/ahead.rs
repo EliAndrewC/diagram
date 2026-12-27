@@ -21,12 +21,13 @@ use crate::attribute::afresh::probe;
 use crate::attribute::Red;
 use crate::log;
 use crate::snapshot::red::shows;
+use crate::snapshot::red::tip::Answered;
 
 // Units red in one way of asking, and the attempt file that shows them.
 pub(in crate::snapshot::red) type Stood = (Vec<String>, PathBuf);
 
-// The placed `units` of the change at chain index `k` that are red just before it. Nothing at all where a fix on `staging` names the red
-// meanwhile, its line said: the snapshot's red ends there.
+// The placed `units` of the change at chain index `k` that are red just before it. Where a fix on `staging` names the red meanwhile, its
+// line said: what of the red it answers.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked
 pub(in crate::snapshot::red) fn stands(
     t: &Tier,
@@ -34,17 +35,17 @@ pub(in crate::snapshot::red) fn stands(
     ctx: (&[Value], &[log::HandIn], &[Repair]),
     reds: &[Red],
     (k, units): (usize, &[String]),
-) -> Result<Option<Vec<Stood>>, String> {
+) -> Result<Result<Vec<Stood>, Answered>, String> {
     let asked: Vec<&Red> = reds
         .iter()
         .filter(|r| units.contains(&r.unit) && !suites::is_suite(&r.unit))
         .collect();
     if k == 0 || asked.is_empty() {
-        return Ok(Some(Vec::new()));
+        return Ok(Ok(Vec::new()));
     }
     match stood(t, snap, ctx, (reds, &asked), k) {
-        Ok(stood) => Ok(Some(stood)),
-        Err(End::Fixed(f)) => fixed::said(t, snap, &f).map(|()| None),
+        Ok(stood) => Ok(Ok(stood)),
+        Err(End::Fixed(f)) => fixed::said(t, snap, &f).map(|()| Err(f.of)),
         Err(End::Failed(e)) => Err(e),
     }
 }

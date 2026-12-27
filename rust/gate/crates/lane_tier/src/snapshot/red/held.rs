@@ -58,6 +58,7 @@ pub(in crate::snapshot) fn mended(
         chain: &[],
         since: None,
         part: None,
+        nth: 0,
     };
     Ok(tip::mends(t, &snap)?.is_some())
 }
@@ -82,8 +83,9 @@ pub(in crate::snapshot) fn unanswered<'a>(
     let green = own[i..].iter().filter(|l| l["code"] == 0).any(|l| {
         let ran = l["prefix"].as_str().or_else(|| l["snapshot"].as_str());
         let recheck = l["event"] == crate::moot::RECHECK && l["snapshot"] == s;
-        // the green of one part says nothing of the rest of the red
-        let recheck = recheck && l["part"] != true && !left;
+        // the green of one part says nothing of the rest of the red, nor does that of one prefix's red or of what a task is filed for
+        let part = l["part"] == true || l["narrowed"] == true || !l["task"].is_null();
+        let recheck = recheck && !part && !left;
         recheck || (l["event"] == "run" && ran.is_some_and(|c| holds(tree, c, s)))
     });
     let charged = || {

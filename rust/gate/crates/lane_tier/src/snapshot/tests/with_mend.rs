@@ -112,7 +112,7 @@ fn a_quick_check_mended_on_staging_ends_the_search() {
 }
 
 // Two reds of two changes, the first change's mend on `staging`: the whole red is not mended there, but the change's own is, so it is not
-// ejected; the next snapshot finds the other. Catches a mend asked only for the whole snapshot's red.
+// ejected; the other is searched for in the same red. Catches a mend asked only for the whole snapshot's red.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mend_tried_before_ejection.
 #[test]
 fn a_change_goes_on_with_its_mend_where_another_red_stands() {
@@ -139,14 +139,15 @@ fn a_change_goes_on_with_its_mend_where_another_red_stands() {
         targets(&green),
         ["rust-test CRATE=rust/crate_b L7R_RUST_FRESH=1"]
     );
-    let said = of(&w, "owed").pop().unwrap()["line"].to_string();
-    assert!(said.contains("which goes on with it"), "{said}");
-    for _ in 0..2 {
-        red_in(&w, RUST, &files, true, &|_| {});
-    }
+    let said = of(&w, "owed");
+    let on = said.iter().filter_map(|l| l["line"].as_str());
+    let on = on.filter(|l| l.contains("which goes on with it"));
+    assert_eq!(on.count(), 1, "{said:?}");
     let out: Vec<Value> = of(&w, "eject");
     assert_eq!(out.len(), 1, "{out:?}");
     assert_eq!(out[0]["change"], other.as_str());
+    red_in(&w, RUST, &files, true, &|_| {});
+    assert_eq!(of(&w, "eject").len(), 1);
     assert!(holds(&w, STAGING, files[0]) && !first.is_empty());
 }
 

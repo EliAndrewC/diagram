@@ -2,7 +2,7 @@
 
 use serde_json::json;
 
-use super::{answers, says};
+use super::{answers, says, Answered};
 
 // Asserts RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search.
 #[test]
@@ -37,7 +37,8 @@ fn a_repair_answers_the_red_it_was_filed_for_and_one_it_mends_on_top_but_no_othe
         ["r1", "r2", "r3", "r4", "r5"].map(|r| answers(&entries, r, Some("check-9"), &units));
     // a part of the snapshot's red is mended by no repair of the snapshot's other part
     let part = ["r1", "r2", "r3", "r4", "r5"].map(|r| answers(&entries, r, None, &units));
-    assert!(part.iter().zip(&answered).all(|(p, a)| *a || !p));
-    assert_ne!(part, answered);
-    assert_eq!(answered, [true, true, false, false, false]);
+    let on_top = || Some(Answered::Units(units.to_vec()));
+    assert_eq!(part, [None, on_top(), None, None, None]);
+    // one filed for the snapshot answers its whole red, one it mends on top the units it names
+    assert_eq!(answered, [Some(Answered::All), on_top(), None, None, None]);
 }
