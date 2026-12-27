@@ -171,7 +171,7 @@
 - **Taken**: `live_kept` judges those two by the build directory, as it did the other shares: one that a live process holds a path
   under, or whose run record names a live process, is passed over, and a build elsewhere holds nothing. Asked again before each
   removal; a unit goes under its profile's cargo lock, and a profile is renamed before it is deleted, so that a build beginning
-  in it starts from an empty one.
+  in it starts from an empty one. Answers RN-133 with `live_kept`.
 - **Rejected**: taking cargo's lock for a whole profile, since the lock's own file goes with the profile and a second build would
   then lock another.
 - **Reopens**: a build fails or a live unit is built again because the sweep took what it was using; or the cache stands over its

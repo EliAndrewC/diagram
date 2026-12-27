@@ -4,6 +4,7 @@
   too, against listed once and exempt; a push with an escape, against one with none.
 - **Taken**: one check asked by every closing route, `every_route_asks`, for the report, `report_stands`, and the carried keys,
   `carried_key_held`; the features closed at its landing listed once, `earlier_closed_exempt`, and nothing else exempt.
+  Answers RN-179 with `every_route_asks`.
 - **Taken**: `CLOSE_OK` at the push alone, `push_escape`, its reason held to the floor and recorded
   (`specs/375-enforced-wave-process/plan.md`, the paragraph opening `Amendment 2 (2026-10-10, batch 4, as built)`, not that
   plan's later section `Amendment 2 (FR-017, FR-018)`).

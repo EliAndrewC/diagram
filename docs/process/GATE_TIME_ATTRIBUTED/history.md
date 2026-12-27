@@ -20,7 +20,7 @@
 
 - **Weighed**: booking a gap to the marked task, against the task its call names; and one between-turns column, against three.
 - **Taken**: `time_by_piece`'s order of call, last named and mark (385 T89, plan D110), for why.md's reason; and
-  `between_turns_apart`'s three classes by the prompt that ends the wait (385 T90, plan D111).
+  `between_turns_apart`'s three classes by the prompt that ends the wait (385 T90, plan D111). Answers RN-121 with `time_by_piece`.
 - **Reopens**: a gap booked to a task its call does not name, filed as a bug in more than 4 of the last 200 landed tasks (2%, a GUESS).
 
 ## 2026-11-21 - compile split out of every run
@@ -47,14 +47,14 @@
   checks apart by their span.
 - **Taken**: every invocation, each listed with its crates and seconds under its task (`compile_by_crate`), and a no-op told by a span
   under `NOOP_BELOW_S`, a GUESS (`noop_told`; 451 T522, on the GM's question about one task's compiles and test runs). The spans it was
-  set from are the first line of `measurements.jsonl`.
+  set from are the first line of `measurements.jsonl`. Answers RN-142 with `compile_by_crate`. Answers RN-142 with `noop_told`.
 - **Reopens**: the share of landed tasks the next entry, "cargo's word before the span", states.
 
 ## 2026-11-27 - cargo's word before the span
 
 - **Weighed**: the span as the only sign, against a count written by the check from cargo's own messages.
 - **Taken**: in the code, the count first and the span where there is none (451 T528), for why.md's reason. No ruling approving
-  it was found, so `noop_told` stood as decided, by the span, until the 2026-12-24 entry.
+  it was found, so `noop_told` stood as decided, by the span, until the 2026-12-24 entry. Answers RN-143 with `noop_told`.
 - **Reopens**: the count and the span disagreeing on more than a tenth of a task's compile lines in more than 20 of the last 200
   landed tasks (10%, a GUESS). The threshold in `docs/process/audits/compile-noop-threshold.md`, one in ten of a day's compile
   lines, was passed on 4 of the 7 days from 2026-12-17, nearly all of them slow no-ops; 522 T65 restated the audit (the last entry).
@@ -90,7 +90,8 @@
   after the GM was given a conclusion drawn from mixed sums, that reviews of plans cost 10 to 14 hours a day, where the wait for one had
   a median of 1.0 minute, though a note of 2026-11-28 had warned of them (RN-243, RN-036).
 - **Taken**: `blocking_told_apart`, the GM's ruling (516 T27, RN-243), for the reason why.md gives: one list of the reports and one
-  place that prints it, with a test that a new report is in it (commit c4ab3ddc9a).
+  place that prints it, with a test that a new report is in it (commit c4ab3ddc9a). Answers RN-036 with `blocking_told_apart`.
+  Answers RN-122 with `blocking_told_apart`. Answers RN-243 with `blocking_told_apart`.
 - **Rejected**: past audit entries rewritten at once (516 T27's plan section, which gives no reason).
 - **Reopens**: a cut proposed on minutes that no report had said the work waits on.
 

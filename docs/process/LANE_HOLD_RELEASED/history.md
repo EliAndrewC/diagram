@@ -67,6 +67,7 @@
   card, against an ident of their own, `LANE_STOPPED_BY_COMMAND` or `LANDING_ONLY_IN_LANE`.
 - **Taken**: `runner_held`, `wind_down_parks`, `release_starts_runner`, `hand_landing_holds` and `unparsed_is_hold` on this card,
   its summary widened to say the hold stops the runner; the label stays `CONVENTION`, no ruling of the GM's being on these effects.
+  Answers RN-045 with `hand_landing_holds`.
 - **Rejected**: an ident of its own: the effects and the reminder are of one file and one pair of verbs, and the reminder exists
   because of what the hold stops. `LANE_STOPPED_BY_COMMAND`: its rule is the runner's stop command and a hand kill refused, where
   the hold ends no runner by its pid and every runner reads it. `LANDING_ONLY_IN_LANE`: its rule is where a landing runs, and a

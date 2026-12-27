@@ -7,7 +7,8 @@
 - **Taken**: an ident a question, this one holding `own_ident_given`, `session_judges` and `first_case_writes_procedure`, for the
   reasons `why.md` gives; `changed_rule_new_ident`, already the convention (479 FR-007, the session's choice and not the GM's),
   named as the settled part of the wider question. Its trigger is the first case that arises, its enforcement and its
-  self-assessment declared none until then, those two also the session's choice.
+  self-assessment declared none until then, those two also the session's choice. Answers RN-095 with `own_ident_given`.
+  Answers RN-096 with `own_ident_given`.
 - **Reopens**: the first case that arises.
 
 ## The conversion: the first case has come, its procedure is owed (2026-12-24, 519 T88)

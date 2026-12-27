@@ -144,7 +144,7 @@
 - **Rejected**: a process group of the run's own, killed whole: `make land-stop` would no longer reach a test run (461 T107's audit
   entry, `docs/process/audits/test-run-ceiling.md`).
 - **Taken**: `overlong_run_killed`, `CEILING` 15 minutes, a GUESS, for the reason why.md gives. The coverage binary, the one that hung
-  and until then unwatched, is watched as the others are (commit 5f63243115).
+  and until then unwatched, is watched as the others are (commit 5f63243115). Answers RN-021 with `overlong_run_killed`.
 - **Reopens**: an honest run killed at the ceiling, its named tests still making progress.
 
 ## A slow run: recorded, or named in the check's output too (2026-12-20, 497 T10)

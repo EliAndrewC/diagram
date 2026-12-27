@@ -4,7 +4,8 @@
   figure's target run in `make quick`, or in `make process-owed` alone. Refusing what is due, against listing it, is weighed in no source.
 - **Taken**: `trigger_says_when_owed` and `owed_not_refused`. Time and tasks landed are the GM's; the figure crossing a line is the
   session's, and the event is the plan's, for a decision waiting on its first case. `why.md` says what each kind is for, and why a
-  figure waits for `make process-owed`.
+  figure waits for `make process-owed`. Answers RN-062 with `trigger_says_when_owed`. Answers RN-095 with `owed_not_refused`.
+  Answers RN-136 with `trigger_says_when_owed`. Answers RN-224 with `trigger_says_when_owed`.
 - **Reopens**: a decision found out of date by hand whose trigger could have been one a tool reads.
 
 ## The count starts at the last measurement's commit (2026-12-07, 479 T40)

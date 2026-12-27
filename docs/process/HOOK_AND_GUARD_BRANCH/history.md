@@ -4,7 +4,9 @@
   stall of 2 h 40 min.
 - **Taken**: `guard_from_develop`, for now, until the process review rules. The GM's words are in
   `specs/503-top-level-tidy/rulings-2026-12-07.md`, RN-101. The guard binary had come from `develop` since 464 T62.
+  Answers RN-101 with `guard_from_develop`. Answers RN-116 with `guard_from_develop`. Answers RN-183 with `guard_from_develop`.
 - **Taken**: `crash_falls_back` and `failed_build_falls_back`, at about 0.6 ms a call for reading the input first.
+  Answers RN-116 with `crash_falls_back`. Answers RN-183 with `crash_falls_back`. Answers RN-183 with `failed_build_falls_back`.
 - **Rejected**: the wrapper from `develop` too: nothing then stood between a broken wrapper and every session's calls.
 - **Rejected**: the last good build of `develop` answering while a build stands failed, as it had until then: the task asked for `main`'s.
 - **Reopens**: the process review taking the guards back to `main`; or a wrong block of a `develop` guard that locks sessions
@@ -25,7 +27,7 @@
   off, so sessions ran its old scripts. The GM's words are in `docs/process/process-decisions/part-10.md`; no feature or task records
   them.
 - **Taken**: `shell_from_develop`, in place of `wrapper_from_main`. A copy that fails its check leaves the last good build's scripts
-  standing.
+  standing. Answers RN-101 with `shell_from_develop`.
 - **Rejected**: the launcher running the guard with no script between: a change to the dispatcher on `develop` would then
   reach no session.
 - **Rejected**: `bash` for the kept dispatcher: a hook call then took 10.8 ms of CPU against 10.3 before the change

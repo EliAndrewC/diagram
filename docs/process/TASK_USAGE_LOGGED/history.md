@@ -8,7 +8,8 @@
   the second half; that it is why the other lost is set here).
 - **Taken**: `logged_as_task_finishes`, a line holding the task's whole; `account_never_email`; `unread_is_unknown`; and, of
   `week_and_hours_logged`, the line for a percentage that moves. The GM asked for the percentage, the account, and time, turns and tokens
-  a task, where that can be done mechanically (494 request.md, his words of 2026-12-19).
+  a task, where that can be done mechanically (494 request.md, his words of 2026-12-19). Answers RN-016 with `week_and_hours_logged`.
+  Answers RN-147 with `logged_as_task_finishes`. Answers RN-214 with `logged_as_task_finishes`.
 - **Reopens**: a hand-in refused or held up by its line. Set here, no source giving a trigger.
 
 ## What it went on, and the work after (2026-12-19, 494 T87)
@@ -21,7 +22,8 @@
 - **Rejected**: a second copy under the mended task, which would count its tokens twice (D4 there). The task's line put a repair under the
   same task; the build departed from it for this reason.
 - **Taken**: `spend_by_rule`, `later_work_its_own_line` and `filled_and_marked`. One sweep took 2.5 s, measured 2026-12-19, at most once
-  every 300 s (`docs/process/audits/usage-log-sweep.md`).
+  every 300 s (`docs/process/audits/usage-log-sweep.md`). Answers RN-006 with `spend_by_rule`. Answers RN-016 with `spend_by_rule`.
+  Answers RN-019 with `spend_by_rule`. Answers RN-150 with `spend_by_rule`. Answers RN-214 with `spend_by_rule`.
 - **Reopens**: a sweep over 10 s (a GUESS), or a task with no `after` line two days after its hand-in, as that audit has them.
 
 ## The hours, and a report of the log alone (2026-12-20, 494 T84)
@@ -33,6 +35,8 @@
   leave out more.
 - **Rejected**: the hour's line with its price, which a later change of price would not reach (494 T84's plan section, D2).
 - **Taken**: the hour's line of `week_and_hours_logged`, its counts raw, and `reported_from_log_alone`, the larger of two such lines kept.
+  Answers RN-006 with `reported_from_log_alone`. Answers RN-145 with `week_and_hours_logged`. Answers RN-148 with `week_and_hours_logged`.
+  Answers RN-214 with `reported_from_log_alone`.
 - **Reopens**: a question the GM asks of the week's usage that the log cannot answer. Set here, no source giving a trigger.
 
 ## A reading is its own week's (2026-12-20, 497 T47)

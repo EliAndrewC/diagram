@@ -50,7 +50,7 @@ wrong reason looks just like one that works.
 - **What happened**: running new tests once before the code existed surprised 5 of 33 tasks and changed no design. The GM dropped that run.
   A check on formatting looked just as idle: formatting alone had sent back no batch in a week. It still went red once, and was kept.
 - **It would have caught**: the early run, had anyone counted sooner.
-- **From**: RN-001, RN-009, RN-032, RN-128, RN-179, RN-181, RN-215; declined: format-check-kept.
+- **From**: RN-001, RN-009, RN-032, RN-128, RN-179, RN-181, RN-215; declined: format-check-kept. Answers RN-032. Answers RN-128.
 
 ## 2. Have we tried this before, or has the GM ruled on it?
 
@@ -59,7 +59,7 @@ wrong reason looks just like one that works.
   and say what is different now. If nothing is, stop and do not build it.
 - **What happened**: lint was put back into the builders after the GM had ruled it out, for the third time.
 - **It would have caught**: the second time and the third.
-- **From**: RN-010, RN-029, RN-063; reversed: check-tier-checks.
+- **From**: RN-010, RN-029, RN-063; reversed: check-tier-checks. Answers RN-063.
 
 ## 3. What harm is done if the next stage finds the fault instead?
 
@@ -75,7 +75,8 @@ that can hold it (`CHECK_RUN_AT_LATEST_STAGE`). Being found earlier is not a rea
   the kind this looks for.
 - **It would have caught**: that step, before it was put there. This is the question that comes back most in the notes.
 - **From**: RN-036, RN-047, RN-048, RN-051, RN-090, RN-104, RN-105, RN-106, RN-122, RN-127, RN-157, RN-164, RN-167, RN-174, RN-175, RN-210,
-  RN-213; declined: first-attempt-lint-cover-reds; reversed: review-tier.
+  RN-213; declined: first-attempt-lint-cover-reds; reversed: review-tier. Answers RN-051. Answers RN-127. Answers RN-175. Answers RN-213.
+  Answers RN-232.
 
 ## 4. Could a tool put it right, and if not, who acts on a red?
 
@@ -111,7 +112,7 @@ that can hold it (`CHECK_RUN_AT_LATEST_STAGE`). Being found earlier is not a rea
 - **What happened**: a long check failed three times on small points of text, after about 100 seconds each. Those checks take seconds and now
   run first. Another time a lint failure hid two other checks, which then never ran.
 - **It would have caught**: both.
-- **From**: RN-065, RN-087, RN-127; conversion 5, verdict 6; `GATE_PREFLIGHT_FIRST`.
+- **From**: RN-065, RN-087, RN-127; conversion 5, verdict 6; `GATE_PREFLIGHT_FIRST`. Answers RN-087.
 
 ## 7. Does it run again, or hold, what it has no use for?
 
@@ -122,6 +123,7 @@ that can hold it (`CHECK_RUN_AT_LATEST_STAGE`). Being found earlier is not a rea
 - **What happened**: tests kept a build place for 133 minutes while building nothing. One task of about 1,200 lines ran the tests 19 times.
 - **It would have caught**: the build place. The 19 runs only if the count had been looked at.
 - **From**: RN-002, RN-015, RN-061, RN-065, RN-080, RN-084, RN-113, RN-123; reversed: cover-one-wide-slot; `CHECKS_RERUN_ONLY_WHAT_CHANGED`.
+  Answers RN-084. Answers RN-123.
 
 ## 8. Is its limit measured, and would we notice it growing slower?
 
@@ -133,7 +135,8 @@ that can hold it (`CHECK_RUN_AT_LATEST_STAGE`). Being found earlier is not a rea
 - **What happened**: an old limit sent work back over chance differences. A 20% allowance then let the time grow anyway. And one set of tests
   went from 9 to 487 seconds with nothing watching.
 - **It would have caught**: the old limit. The 487 seconds only if the comparison is made by a tool, since nobody looks by hand.
-- **From**: RN-002, RN-011, RN-017, RN-022, RN-023, RN-024, RN-074, RN-088, RN-090, RN-126, RN-192, RN-193.
+- **From**: RN-002, RN-011, RN-017, RN-022, RN-023, RN-024, RN-074, RN-088, RN-090, RN-126, RN-192, RN-193. Answers RN-011. Answers RN-126.
+  Answers RN-224. Answers RN-235.
 
 ## 9. Does the test need the real thing, and does it always answer the same?
 
@@ -145,7 +148,7 @@ The real thing is a real copy of the project, a real program such as git, the cl
   under-load`). A test that failed by chance is always run so, before its fix and after.
 - **What happened**: 2,969 of 9,507 tests took 96% of the time, mostly by working with real copies of the project.
 - **It would have caught**: most of them, one at a time, as each was written.
-- **From**: RN-194, RN-195, RN-201; 462 T638.
+- **From**: RN-194, RN-195, RN-201; 462 T638. Answers RN-138. Answers RN-194.
 
 ## 10. If it breaks or is cut off, can its own fix still land?
 
@@ -156,7 +159,7 @@ The real thing is a real copy of the project, a real program such as git, the cl
 - **What happened**: a fix waited behind the very check it mended, and main stood still for about two and a half hours. Cutting a background
   build short broke the next build in 29 of 54 tries.
 - **It would have caught**: the fix that waited, for certain. The broken builds only by stopping several runs, as one try could have gone well.
-- **From**: RN-066, RN-127; reversed: builder-prewarm, unfinished-carry-over.
+- **From**: RN-066, RN-127; reversed: builder-prewarm, unfinished-carry-over. Answers RN-066.
 
 <!-- PROCESS: FAULT_FIXED_AT_ITS_CAUSE.limit_not_raised -->
 

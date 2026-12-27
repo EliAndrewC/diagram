@@ -62,6 +62,7 @@
   a guard refuses such a kill, naming `make lane-stop NOW=1`, or the runner ends its own group on a TERM.
 - **Taken**: both, `kill_refused` and `term_ends_group`, for both runners. The refusal is a rule of the builder-pool guard, since the
   lane's tree is a pool tree (464 T89's landing commit, a908c0bbf2). No ruling of the GM's is behind it: its label is `CONVENTION`.
+  Answers RN-163 with `kill_refused`.
 - **Rejected**: a guard of its own, which would need a registration of its own (the same commit).
 - **Reopens**: a runner whose gate can no longer outlive it.
 

@@ -7,7 +7,7 @@
   The directory in each tree: the hook would have to guess the tree (162's `plan.md`, Phase 4). The shared file: a shared,
   append-only log conflicts on every concurrent push, the run log's reason (162 research R6).
 - **Taken**: `one_file_each`, `log_on_host`, `census_rates` and `failure_swallowed` (162 T02, T03), for the two guards that feature
-  touched.
+  touched. Answers RN-085 with `census_rates`. Answers RN-198 with `census_rates`.
 - **Reopens**: a guard whose escape rate has to be worked out from the transcripts again.
 
 ## A cost in a guard's message: typed, or asked of the run log (2026-08-30, 162 FR-005; 2026-09-06, 191 FR-005)
@@ -27,6 +27,7 @@
   alone: `batching`, outside them, had fired 119 times (162 research R6).
 - **Taken**: `act_logged`, with the escape as a branch and a guard's own permits recorded; `rule_named` (168 FR-003);
   `suites_log_apart` (168 FR-005), after 24 entries of a suite's run had been found in the log; `runner_exempt` (168 FR-002).
+  Answers RN-070 with `act_logged`.
 - **Reopens**: a guard that acts and has no entries in the log, or `idle-tests` given a branch that refuses or corrects a command.
 - **Measurements**:
   - `measurements/results/2026-12-24T08-49-44Z/` - the log of 2026-11-24 to 2026-12-24: 194,746 entries of 68 guards, 32,992

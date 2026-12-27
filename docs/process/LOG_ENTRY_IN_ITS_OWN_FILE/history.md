@@ -30,7 +30,8 @@
 ## Tracked with the code, or kept beside it (2026-11-29, 462 T595)
 
 - **Weighed**: the logs in the repository, against the git common directory with a copy sent to a private one.
-- **Taken**: `one_store`, by the GM's ruling as the head of `rust/guard/shared/records/src/records.rs` gives it.
+- **Taken**: `one_store`, by the GM's ruling as the head of `rust/guard/shared/records/src/records.rs` gives it. Answers RN-049 with `one_store`.
+  Answers RN-050 with `one_store`.
 - **Rejected**: the logs in the repository: they were about 10,000 of its 31,652 tracked files (462 T595, counted by 2026-11-29).
 - **Reopens**: a reader that needs a record in the commit it belongs to.
 

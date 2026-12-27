@@ -25,7 +25,7 @@
 ## 2026-12-02: a brief sent to a builder that has reported (470 T15)
 
 - **Weighed**: the knob `builder-reuse` (462 T588) held by the session's document alone; the guard reading `SendMessage` too.
-- **Taken**: the guard reads it: `reuse_by_knob`.
+- **Taken**: the guard reads it: `reuse_by_knob`. Answers RN-103 with `reuse_by_knob`. Answers RN-119 with `reuse_by_knob`.
 - **Rejected**: the document alone, since nothing refused a marked message while the knob was `fresh`.
 - **Reopens**: the knob's record moving its default to `warm`.
 

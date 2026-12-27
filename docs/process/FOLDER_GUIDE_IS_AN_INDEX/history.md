@@ -8,6 +8,7 @@
   held against the modules' comments, and none held anything its module lacked (`specs/503-top-level-tidy/sweep/gate-guide.md`). 503 T84's
   line asked for the parts to be cut short; they were deleted (b855894983), since each crate's `CLAUDE.md` already said what a short one would.
 - **Taken**: `what_and_when_to_open`, `kept_where_needed`, `given_where_names_do_not_tell` and `module_explains_itself`.
+  Answers RN-234 with `what_and_when_to_open`. Answers RN-234 with `kept_where_needed`. Answers RN-234 with `given_where_names_do_not_tell`.
 - **Reopens**: a session misled by a guide, or one that opened the wrong files for want of one.
 
 ## No standing reader yet (2026-12-22, 503 FR-016)

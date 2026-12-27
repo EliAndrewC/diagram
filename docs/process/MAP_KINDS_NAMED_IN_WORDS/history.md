@@ -8,7 +8,7 @@
 - **Taken**: `no_mode_letters`, for the reason `why.md` gives, and `quotation_keeps_letters`. The phrase "building and compound maps" is
   the session's, made from the GM's words. Comments and documents went first, since a documentation tree can change them without
   compiling (503 FR-001, FR-004); the crate, its program and the printed strings are a rename of their own (503 T62), the research
-  pages another (503 T64). No task names the letters left in `docs/guidance/`, a folder 503 T74 empties.
+  pages another (503 T64). No task names the letters left in `docs/guidance/`, a folder 503 T74 empties. Answers RN-234 with `no_mode_letters`.
 - **Reopens**: a third kind of map, which neither phrase covers.
 
 ## An ident of its own (2026-12-25, 528 T27)

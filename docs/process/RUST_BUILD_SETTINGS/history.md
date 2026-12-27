@@ -94,6 +94,7 @@
   the event logs show this one built for 40 s or more once in 3.4 test steps.
 - **Rejected**: a cut: `l7r_guard` alone builds on it and uses all of it (`CRATE_SPLIT_BY_ITS_USERS.users_not_lines`).
 - **Taken**: 0, in `own_crates_unoptimized`. The other seven are S1906's: some hold the Stop's guards, whose test by hand reads a test build.
+  Answers RN-202 with `own_crates_unoptimized`.
 - **Measurements**: `measurements/2026-12-26/command-rules-opt-level-0/results.md`.
 - **Reopens**: its suite over twice its time at 2, or a guard of the Stop's put in it.
 

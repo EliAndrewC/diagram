@@ -7,6 +7,7 @@
   reasons `why.md` gives; and, for what a split involves, `successors_named` and `citations_moved`, which carry on the convention
   for any retired ident (479 FR-007, the session's choice and not the GM's). Its trigger is the first case that arises, its
   enforcement and its self-assessment declared none until then, those two also the session's choice.
+  Answers RN-096 with `first_case_writes_procedure`.
 - **Reopens**: the first case that arises.
 
 ## The conversion: a listing for the self-assessment, a fault of the code filed (2026-12-24, 522 T70)

@@ -5,7 +5,7 @@
 - **Rejected**: a checklist for every decision: a tool, a checklist step or a reviewer may each carry one, whichever fits.
 - **Rejected**: the enforcement alone: the GM held that how a decision is itself evaluated is a separate thing.
 - **Taken**: `declared_apart`, each declaration required, either then allowed to be `none` with its why. That `none` was the session's
-  choice.
+  choice. Answers RN-098 with `declared_apart`.
 - **Reopens**: a decision that needs a kind outside the three.
 
 ## A checklist filled in by two hands (2026-12-07, 479 request.md amendment 2; 479 D18, 479 D19, 479 D20)
@@ -17,7 +17,9 @@
 - **Rejected**: the standing `measure-reader` as the measurer: it reads whatever its prompt names, where this one is given recorded
   commands and no expected answer.
 - **Taken**: `checklist_is_answer_form`, `measurer_apart_from_assessor` and `author_first_assessor_blind`. The last was the session's
-  proposal, approved by the GM with the rest.
+  proposal, approved by the GM with the rest. Answers RN-037 with `measurer_apart_from_assessor`. Answers RN-099 with `checklist_is_answer_form`.
+  Answers RN-099 with `author_first_assessor_blind`. Answers RN-100 with `measurer_apart_from_assessor`.
+  Answers RN-184 with `measurer_apart_from_assessor`.
 - **Reopens**: over the last 10 runs, an assessor that returns more than half its items `NEEDS-MEASUREMENT`, or that differs from
   the author on none (GUESSES, `docs/process/audits/process-self-assessment-agents.md`, which says the first 10; the last 10 is
   set here, so that the trigger can fire more than once).
@@ -40,7 +42,8 @@
 - **Rejected**: the key alone to tell it: in another copy of the repository the run read as a real one, and its close would have
   written findings about the decision from a planted figure.
 - **Rejected**: the outcome read into the calibration figures: a use of the test the GM had not asked for.
-- **Taken**: `assessor_tested_by_seeded_flaw`, run by hand.
+- **Taken**: `assessor_tested_by_seeded_flaw`, run by hand. Answers RN-040 with `assessor_tested_by_seeded_flaw`.
+  Answers RN-100 with `assessor_tested_by_seeded_flaw`. Answers RN-184 with `assessor_tested_by_seeded_flaw`.
 - **Reopens**: the first real run by the checklist, which gives the test something to copy. Set here, no source giving a trigger.
 
 ## No self-assessment of none in the new layout (2026-12-09, 483 FR-018)

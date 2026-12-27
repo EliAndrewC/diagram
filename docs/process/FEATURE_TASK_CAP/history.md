@@ -4,7 +4,8 @@
   has looked (RN-199). The GM's words are in 489 request.md, "2026-12-16: close out a long-lived feature, a 100-task cap until the
   process reviewer looks".
 - **Rejected**: splitting and archiving alone: the files stay in the feature's directory, where an agent may still load them.
-- **Taken**: `task_cap`, at the GM's 100, with the count as 489's spec has it (FR-001).
+- **Taken**: `task_cap`, at the GM's 100, with the count as 489's spec has it (FR-001). Answers RN-018 with `task_cap`.
+  Answers RN-052 with `task_cap`. Answers RN-176 with `task_cap`. Answers RN-179 with `task_cap`. Answers RN-181 with `task_cap`.
 - **Reopens**: the process reviewer's ruling on RN-199; or, of the last 500 landed tasks, more than 20% filed in features that filled
   while under 200 KB, or more than 5% whose filing needed a successor's claim of over 30 minutes of session time. Every figure is a
   GUESS, the 200 KB and the 30 minutes those of `docs/process/audits/feature-task-cap.md`.

@@ -123,7 +123,7 @@
 - **Rejected**: the step-back: it is switched off.
 - **Rejected**: a wake: it would be one more turn.
 - **Rejected**: counting in the status line's refresh: it does not know which transcript is the coordinating session's.
-- **Taken**: `busy_day_said`, for the reasons `why.md` gives under it.
+- **Taken**: `busy_day_said`, for the reasons `why.md` gives under it. Answers RN-253 with `busy_day_said`.
 - **Reopens**: the line naming three ordinary days in a week (a GUESS), or a day the GM calls chatty that it did not name.
 
 ## The words of the turns that the GM did not start (2026-12-25, S153)

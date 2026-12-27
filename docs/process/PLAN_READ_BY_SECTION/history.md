@@ -9,7 +9,8 @@
 - **Taken**: `records_cut`, at 65,536 bytes a part then, with `part_by_index` and `note_for_reader`. On a copy of 451, one
   finished task's section read 56,874 bytes where the flat file cost 3,661,843 (2026-11-27,
   `docs/process/PLAN_READ_BY_SECTION/measurements/2026-11-27/t536-record-readers/results.md`, "The AFTER figure"). A tick cut only a feature with an
-  `archive/` (451 T537's plan section; the reason is `cut_when`'s in `why.md`).
+  `archive/` (451 T537's plan section; the reason is `cut_when`'s in `why.md`). Answers RN-018 with `records_cut`.
+  Answers RN-018 with `note_for_reader`. Answers RN-146 with `records_cut`. Answers RN-149 with `records_cut`.
 - **Reopens**: a reader of one task that needs more than its own parts.
 
 ## 2026-11-27: one command for one task's plan sections (451 T501)

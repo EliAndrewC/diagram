@@ -60,7 +60,7 @@
 - **Rejected**: after the work: of 67 reviews in 24 hours 61 were sent after the builder's checks had run, and in the 29 followed
   whole the builder waited a median of 1.0 minute each.
 - **Taken**: `reviewed_beside_work`, the GM's word (516's `request.md`, "the plan review beside the work"). That a review mostly adds
-  edge cases or places not thought of, and seldom undoes the work, is his account there.
+  edge cases or places not thought of, and seldom undoes the work, is his account there. Answers RN-243 with `reviewed_beside_work`.
 - **Reopens**: second reviews of a changed section that cost more than the early verdicts save.
 
 ## Four rules the code carried and the card did not state (2026-12-25, 528 T58)
@@ -170,7 +170,7 @@
 - **Rejected**: the list by itself as the sign that no review is owed: a hook's task that also measures carries the list and lands code.
   The checklist's heading stays, written at the filing of work that lands no code, and holds one line in place of the items.
 - **Taken**: the list alone, in `blocks_judged`, on the GM's sign-off of 2026-12-22 (`docs/process/question-lists/measurements.md`,
-  "What becomes of the filing checklist").
+  "What becomes of the filing checklist"). Answers RN-212 with `blocks_judged`.
 - **Reopens**: a measurement handed in with work left that its question 10 does not name, found by its reader.
 
 ## A start asked of a task whose commits are already known: at each hand-in and tick, or not (2026-12-26, S152)

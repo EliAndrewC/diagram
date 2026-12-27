@@ -23,7 +23,7 @@
   session's choices where both left a case open. For what holds it afterward: a lint, a reader for each edited function, or nothing yet.
 - **Rejected**: leaving them: 26,621 of 107,822 comment lines named a task, a date or the GM, and comments were 28% of the bytes.
 - **Rejected**: a check in the same feature: the GM left standing checks for the process reviewer to weigh later (RN-236).
-- **Taken**: `why_never_history`, with no check for now; its reason is why.md's.
+- **Taken**: `why_never_history`, with no check for now; its reason is why.md's. Answers RN-236 with `why_never_history`.
 - **Reopens**: RN-236 weighed; or, of the last 50 landed tasks, more than 5 (10%, a GUESS) that each added a comment line holding a date
   outside the tests.
 

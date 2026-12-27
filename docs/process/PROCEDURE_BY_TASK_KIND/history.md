@@ -10,7 +10,8 @@
 - **Rejected**: a kind dropping the plan review with nothing named in its place: it would be judged by nobody (485's spec, US1
   scenario 4).
 - **Taken**: `own_procedure_named`, `close_out_replaces_review`, `one_procedure_a_brief`, `opening_check_first` and
-  `one_decision_in_scope`, for `why.md`'s reasons; the conversion is the first kind.
+  `one_decision_in_scope`, for `why.md`'s reasons; the conversion is the first kind. Answers RN-189 with `own_procedure_named`.
+  Answers RN-189 with `close_out_replaces_review`.
 - **Reopens**: more than 5% of the last 50 tasks closed by a procedure mended later for a fault a plan review reads for (a GUESS).
 
 ## A fix-up is not checked (2026-12-12, 485 T03)
