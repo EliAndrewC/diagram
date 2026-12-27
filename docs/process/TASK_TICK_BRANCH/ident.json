@@ -42,6 +42,22 @@
           "by_hand": "the session: make builder-next prints in the transcripts holding the words its box left open, owed; 0 before the change, below 1 is a miss"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "S1765",
+      "rule": "tick_in_hand_in",
+      "figures": {
+        "works": {
+          "by_hand": "the session: make builder-done calls in the transcripts whose ALSO= or Built here: line names a bare S<n> from a feature's builder, refused for that S<n> read as the feature's own task; 1 known before the change (503 T72, 2026-12-25), above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: of the done lines of builder-pool.log whose also list names a T<n> or <feature>:T<n>, those whose task is not ticked in its own feature by that commit; a Leaves open: host left out; above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: done lines of builder-pool.log with a feature's number in detail and an S<n> or standalone:S<n> in also, counted; 1 on 2026-12-26 before the change, below 2 is a miss"
+        }
+      }
     }
   ],
   "enforcement": [

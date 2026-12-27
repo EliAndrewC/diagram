@@ -207,3 +207,11 @@
   `staging`'s copy, where a task its hand-in ticked is not listed at all. It serves `promotion_ticks_nothing`,
   whose words are unchanged; the comments that said a promotion ticks were mended with it.
 - **Reopens**: a tool's line or a comment found saying that a promotion ticks a box.
+
+## A bare standalone id in `ALSO=`: the longer form taught, or the id read for what it is (2026-12-26, S1765)
+
+- **Weighed**: telling every builder to write `standalone:S<n>` in `ALSO=`, against reading a bare `S<n>` so.
+- **Rejected**: the telling: a builder forgets it, and is then refused for a missing plan section of a feature that cannot hold the
+  task, as 503 T72 was with S1383 (2026-12-25). No feature has an `S` id, so the bare form is never in doubt.
+- **Taken**: the reading, for a hand-in's ticks and for the lane's list of tasks owed one; the rule's words are unchanged.
+- **Reopens**: a hand-in refused because the id of a task built inside it was read under the wrong feature.

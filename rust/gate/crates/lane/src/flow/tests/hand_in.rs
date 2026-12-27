@@ -554,6 +554,34 @@ fn another_feature_s_task_built_here_is_withdrawn_in_the_hand_in_s_commit() {
     assert!(w.ticked_at(&tip, "T01"));
 }
 
+// T01's work is also the whole of a standalone task, named by its bare id: `ALSO=S5` ticks it in the hand-in's one commit, as
+// `ALSO=standalone:S5` does. It would catch the id read as a task of T01's own feature, whose tick is refused (503 T72 with S1383).
+#[test]
+fn a_standalone_task_built_here_is_named_by_its_bare_id() {
+    const FILED: &str = "specs/open/standalone-tasks/S5.md";
+    for (tag, also) in [("bare", "S5"), ("keyed", "standalone:S5")] {
+        let w = World::new(&format!("flow-also-standalone-{tag}"));
+        let own = super::standalone::OWN.replace("id: S2", "id: S5");
+        put(&w.root, FILED, &own);
+        git(&w.root, &["add", "-A"]);
+        git(&w.root, &["commit", "-qm", "S5: filed"]);
+        git(&w.root, &["update-ref", STAGING, "HEAD"]);
+        git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+        put(&w.tree, super::WORK, "the flow's work\n");
+        let args = ["T01".to_owned(), super::FEATURE.to_owned()];
+        let var = |name: &str| match name {
+            "MSG" => super::MSG.to_owned(),
+            "ALSO" => also.to_owned(),
+            _ => String::new(),
+        };
+        handed(&l7r_gate_land::hand_in_with(&args, &w.tree, &var));
+        let tip = w.tip(STAGING);
+        assert!(w.ticked_at(&tip, "T01"), "{tag}");
+        let files = super::standalone::files(&w, &tip);
+        assert_eq!(files, ["specs/closed/standalone-tasks/S5.md"], "{tag}");
+    }
+}
+
 // A measurement's hand-in takes in a second one that its record answers (494 T12 with T13): the host's section holds a filing checklist,
 // so no plan review will ever rule on it, and the second task was handed out to nobody, so it has no start. Both ways of naming it tick it
 // in the one commit: a `Built here:` line in the host's section, its own section still its stub, and `ALSO=` with a checklist of its own.

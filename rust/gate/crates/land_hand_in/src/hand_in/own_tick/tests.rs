@@ -13,14 +13,15 @@ fn tasks(list: &[&str]) -> Vec<String> {
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 #[test]
 fn a_fix_ticks_its_own_tasks_and_each_it_builds_inside_it() {
-    let message = "900 T01: the work\n\nBuilt here: T07 - built in full by this hand-in (make builder-done ALSO=)\nBuilt here: 481:T22 - its rest\n\nDecisions: none\n";
+    let message = "900 T01: the work\n\nBuilt here: T07 - built in full by this hand-in (make builder-done ALSO=)\nBuilt here: 481:T22 - its rest\nBuilt here: S1383 - its fix\n\nDecisions: none\n";
     assert_eq!(
         tasks_of("900", &tasks(&["T01", "T02"]), message),
         pairs(&[
             ("900", "T01"),
             ("900", "T02"),
             ("900", "T07"),
-            ("481", "T22")
+            ("481", "T22"),
+            ("standalone", "S1383")
         ])
     );
 }

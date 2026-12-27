@@ -24,7 +24,7 @@ pub const BUILT: &str = "built in full by this hand-in (make builder-done ALSO=)
 //
 // # Errors
 // A word of `also` that is no task id (`T` and digits, a late note's one lowercase letter after them allowed), or no other
-// feature's (`481:T22`).
+// feature's (`481:T22`). A standalone task's `S123` is one, and is read as `standalone:S123` ([`on_main::inside`]).
 pub fn into_msg(msg: &str, also: &str) -> Result<String, String> {
     let named = written(msg);
     let mut lines = Vec::new();
@@ -33,7 +33,7 @@ pub fn into_msg(msg: &str, also: &str) -> Result<String, String> {
         // spanning features names it; each is read by the queue's one reading, which must take the whole word
         let id = on_main::task_at(&word).map(|(f, t)| on_main::written(f.as_deref(), &t));
         if id.as_deref() != Some(word.as_str()) {
-            return Err(format!("builder-done: refused - ALSO names {word:?}, no task id: ALSO=\"T<n> [<feature>:T<n> ...]\", each a task this hand-in built in full\n"));
+            return Err(format!("builder-done: refused - ALSO names {word:?}, no task id: ALSO=\"T<n> [S<n> <feature>:T<n> ...]\", each a task this hand-in built in full\n"));
         }
         let line = format!("Built here: {word} - {BUILT}");
         if !named.contains(&word) && !lines.contains(&line) {

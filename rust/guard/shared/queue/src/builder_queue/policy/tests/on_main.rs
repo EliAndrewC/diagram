@@ -122,6 +122,48 @@ fn a_hand_in_s_message_names_a_task_built_inside_it_by_its_built_here_line_and_a
     assert!(t("464", "closes the box; T38 named here, not ticked\n").is_empty());
 }
 
+// A bare `S123` is the standalone task, as `standalone:S123` is: no feature has an `S` id. It would catch a feature's hand-in reading one
+// as its own, its tick then refused for want of a plan section (503 T72 with S1383), and its box, still open once landed, owed no tick.
+// Asserts TASK_TICK_BRANCH.tick_in_hand_in.
+#[test]
+fn a_bare_standalone_id_is_the_standalone_task_whatever_feature_hands_it_in() {
+    use super::super::on_main::inside;
+    let got = inside(
+        "503",
+        "Built here: S1383 and T7\nBuilt here: standalone:S9\n",
+    );
+    let got: Vec<String> = got.iter().map(|(k, t, _)| format!("{k} {t}")).collect();
+    assert_eq!(got, ["standalone S1383", "503 T7", "standalone S9"]);
+    // one feature's `done` line, then one that spans two
+    for (tag, rest) in [
+        (
+            "alone",
+            "503 T72\", \"also\": [\"S1383\"], \"handed_in\": true",
+        ),
+        (
+            "spans",
+            "503 503:T72,481:T05\", \"also\": [\"S1383\"], \"repair_of\": \"r1\"",
+        ),
+    ] {
+        let (_dir, clone) = world(
+            &format!("bare-standalone-{tag}"),
+            &format!("503 all{WORDS}\n"),
+        );
+        let done = commit(&clone, "503 T72: the work\n\nBuilt here: S1383 - its fix\n");
+        git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+        let line = format!("{{\"utc\": \"2026-12-25T19:36:53Z\", \"event\": \"done\", \"tree\": \"/t\", \"commit\": \"{done}\", \"detail\": \"{rest}}}\n");
+        put(&clone.join(".git/builder-pool.log"), &line);
+        let open_of = |k: &str| match k {
+            "standalone" => vec!["S1383".to_owned()],
+            _ => Vec::new(),
+        };
+        let owed =
+            crate::builder_queue::policy::on_main::read(&clone, &clone.join(".git"), &open_of);
+        let got: Vec<String> = owed.iter().map(super::super::on_main::Owed::name).collect();
+        assert_eq!(got, ["standalone S1383"], "{tag}");
+    }
+}
+
 // A hand-in's prose that QUOTES "closes ..." names nothing built, as in the message below. Only the tools' own form, a `Built
 // here:` line, is read.
 // Asserts TASK_TICK_BRANCH.done_on_develop.

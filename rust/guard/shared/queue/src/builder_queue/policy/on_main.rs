@@ -39,7 +39,8 @@ use std::path::Path;
 // the branch refs stand in `builder_queue::branches`, so the facts and repairs name no policy module
 pub use crate::builder_queue::branches::{DEVELOP, MAIN};
 use l7r_lane::lane_log::HandIn;
-use l7r_text::names::STAGING;
+use l7r_text::names::{key_for, STAGING, STANDALONE};
+use l7r_text::py_text::is_standalone;
 
 // Where a task's last hand-in stands: on [`MAIN`] or [`DEVELOP`], owed its tick; or on [`STAGING`] only, owed its promotion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
@@ -164,14 +165,17 @@ pub fn built_here(message: &str) -> Vec<(Option<String>, String)> {
 }
 
 // THE TASKS A HAND-IN'S MESSAGE NAMES AS BUILT INSIDE IT (the module's form 2), as `(key, task, form)`: each task a line opening
-// `Built here:` names ([`built_here`]), its key the feature it names (`481:T22`) or else the hand-in's own, `key`.
+// `Built here:` names ([`built_here`]), its key the feature it names (`481:T22`), [`STANDALONE`] of a bare `S123`, which is no
+// feature's (`l7r_text::names::key_for`), or else the hand-in's own, `key`.
+// PROCESS: TASK_TICK_BRANCH.tick_in_hand_in
 #[must_use]
 pub fn inside(key: &str, message: &str) -> Vec<(String, String, String)> {
     built_here(message)
         .into_iter()
         .map(|(f, t)| {
             let form = format!("Built here: {}", written(f.as_deref(), &t));
-            (f.unwrap_or_else(|| key.to_owned()), t, form)
+            let key = f.unwrap_or_else(|| key_for(key, &t).to_owned());
+            (key, t, form)
         })
         .collect()
 }
@@ -188,10 +192,10 @@ fn spanned<'a>(
 
 // The feature a bare id `task` of `h`'s `Built here:` lines is read under: the hand-in's own, but in a fix-up spanning features
 // ([`spanned`]) the one of them that has that id at all - an open box (`open`) or any box, ticked too (`known`) - none where two
-// or none do. Read under the leading feature alone, a bare `T05` built for a fix-up's second feature would leave that one's box
-// unread and make the first's T05, unbuilt, owed a tick. AT ALL, NOT OPEN: read by open boxes alone the answer would move as
-// boxes are ticked - a bare `T40` ambiguous while both features' T40s are open would become the first's once the second's was
-// ticked, and the first's, unbuilt, would be owed its tick.
+// or none do. A bare `S123` is the standalone tasks' whatever the hand-in's feature. Read under the leading feature alone, a bare
+// `T05` built for a fix-up's second feature would leave that one's box unread and make the first's T05, unbuilt, owed a tick. AT
+// ALL, NOT OPEN: read by open boxes alone the answer would move as boxes are ticked - a bare `T40` ambiguous while both features'
+// T40s are open would become the first's once the second's was ticked, and the first's, unbuilt, would be owed its tick.
 fn bare_key(
     h: &HandIn,
     task: &str,
@@ -199,6 +203,9 @@ fn bare_key(
     open: &BTreeMap<String, Vec<String>>,
     known: &BTreeMap<String, BTreeSet<String>>,
 ) -> Option<String> {
+    if is_standalone(task) {
+        return Some(STANDALONE.to_owned());
+    }
     let Some(span) = spanned(h, spans) else {
         return Some(h.feature.clone());
     };
