@@ -6,6 +6,7 @@
 - **Taken**: five detectors (`guard_module`, `threshold_constant`, `chain_target`, `landing_step`, `agent_file`), `entry_whole`,
   `delta_alone`, `prose_by_hand` and `overdue_listed`, for the reasons in `why.md`. Replayed over 20 landings (2026-11-26): 9
   detections in 6 of them, each a real mechanism. The threshold words keep 136 of the 228 constants then in scope.
+  Answers RN-085 with `guard_module`.
 - **Rejected**: a check on rule lines in prose, which would fire on correct work. Entries in JSON, which would hold the reasoning as
   escaped strings. Comparing constants file by file, which would fire on every file split. A second list for declined options, since one
   lister and one cadence serve both.

@@ -59,7 +59,7 @@ repeat them. They are for whoever writes, while the source is still open in fron
   and divide the page by its topics, or find where the number came from.
 - **What happened**: two pages were once cut to fit a size limit, and lost claims.
 - **It would have caught**: both, when they were cut.
-- **From**: RN-126, RN-207. The case is from `RESEARCH_QUESTION_SIZE_CAPPED`.
+- **From**: RN-126, RN-207. The case is from `RESEARCH_QUESTION_SIZE_CAPPED`. Answers RN-126.
 
 ## 4. What else says the old thing?
 

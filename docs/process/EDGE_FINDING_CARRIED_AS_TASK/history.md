@@ -4,7 +4,8 @@
   were fixed in place, 56 of them edge cases; a fix-up took a median of 14 minutes, and 21 of 47 checked drew new findings.
 - **Taken**: `edge_carried`, `others_in_place` and `refused_filing_red`, as a trial judged on changes that reach `main` per hour, 1.43
   before it. The GM's question raised it and he approved the proposal: `specs/503-top-level-tidy/rulings-2026-12-05/part-1.md`,
-  RN-073 and RN-074.
+  RN-073 and RN-074. Answers RN-048 with `edge_carried`. Answers RN-073 with `edge_carried`. Answers RN-073 with `others_in_place`.
+  Answers RN-074 with `edge_carried`. Answers RN-157 with `others_in_place`. Answers RN-174 with `others_in_place`.
 - **Rejected**: `prose` carried with it: the guard read past its bar before the start (`prose_held_back`; the tier review's finding
   f239).
 - **Reopens**: landings per hour no better than 1.43, or a carried finding that a later change was built on.

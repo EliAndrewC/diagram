@@ -19,6 +19,7 @@
   (`scripts_held_alike`), which until then had only to name some model. The line's reason must meet the floor of every guard's escape, two
   words and eight characters (`GUARD_ESCAPE_STATES_REASON`, the GM, 2026-08-30) and the refusal's own placeholder pasted back is refused
   (`judging_inherits_session`); a script's model is read from the call's options only (`scripts_held_alike`).
+  Answers RN-141 with `judging_inherits_session`.
 - **Rejected**: the marker in the description's head or the prompt's first line, both read for the task a dispatch serves; an unmarked
   dispatch let through, which puts reading work back on the session's model; a list of refused names in place of allowed ones, which
   passes the next alias unread.

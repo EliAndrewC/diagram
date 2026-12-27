@@ -4,7 +4,7 @@
   (479 D3, 479 D5, 479 D6; the GM's request, `specs/479-process-idents/request.md`, "The GM's request").
 - **Taken**: `every_item_ledgered`, `coverage_lost_with_reason` and `row_never_removed`. What an item is, and that a passage may be split,
   are the session's ruling (479 D3); the comparison item by item is the plan's (479 D6), and when a split loses coverage is
-  spec-fidelity's ruling there.
+  spec-fidelity's ruling there. Answers RN-096 with `every_item_ledgered`.
 - **Rejected**: whole sections as items, which would hide uncovered concerns.
 - **Rejected**: a bare count that only falls, which would refuse every new note.
 - **Rejected**: a covered passage split into uncovered parts with no reason, which loses coverage with nothing on record.

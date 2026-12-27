@@ -6,6 +6,7 @@
 - **Rejected**: the recipe of `builder-checks`: `crate-checks` and `rust-test` would not have gained it, and the lane's and tiers' runs, which
   have no such limit, would have changed.
 - **Taken**: `run_followed_not_restarted`; and of `ended_on_moved_code_alone`, that a run no call follows is stopped once its code moved.
+  Answers RN-235 with `run_followed_not_restarted`.
 - **Reopens**: a same-command rerun after a stopped call that starts the check from its beginning, the code unmoved.
 
 ## What a check does not read stops no run (2026-12-19, 494 T95, on the GM's words in it)

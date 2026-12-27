@@ -44,7 +44,7 @@ too, and before any work to make it faster.
 - **What happened**: the session was asked at dozens of turns in one day whether work was scheduled, after three other things had
   begun to watch for that.
 - **It would have caught**: that hook, when the first of the three others arrived.
-- **From**: RN-140, RN-198, RN-212, RN-217; the GM's "still serving its purpose".
+- **From**: RN-140, RN-198, RN-212, RN-217; the GM's "still serving its purpose". Answers RN-140. Answers RN-198. Answers RN-217.
 
 ## 2. Is a hook the best way to do it?
 
@@ -58,7 +58,7 @@ Could a clearer instruction do, or a tool that does the work itself? Could it ru
 - **What happened**: for two weeks a hook stopped the session to make it hand out the next task. Then the program that runs the lane
   was set to hand out the listed tasks itself.
 - **It would have caught**: the stops themselves. They were asking a person for something a program could do.
-- **From**: RN-086, RN-087, RN-091, RN-098, RN-190, RN-217; the GM's "a better way to do it".
+- **From**: RN-086, RN-087, RN-091, RN-098, RN-190, RN-217; the GM's "a better way to do it". Answers RN-091. Answers RN-217.
 
 ## 3. Have we tried this before, or has the GM ruled on it?
 
@@ -85,7 +85,7 @@ Count seconds, extra turns and tokens, on the days when nothing is wrong. Those 
   waits for something. Then time it while the machine is busy, and count the extra turns it causes in an hour.
 - **What happened**: the usual wait each time the session stopped went from 0.13 to 10.2 seconds in a month.
 - **It would have caught**: each addition to that wait as it was made, and not the sum of them a month later.
-- **From**: RN-085, RN-086, RN-134, RN-146, RN-196; the GM's "how long it takes".
+- **From**: RN-085, RN-086, RN-134, RN-146, RN-196; the GM's "how long it takes". Answers RN-085. Answers RN-086. Answers RN-134.
 
 ## 5. How often does it step in, and was it needed each time?
 
@@ -99,7 +99,8 @@ alone can make.
 - **What happened**: 37 turns were forced in one morning, and about 14 of them needed no decision. The idle-builder hook later
   stopped most of the session's turns for two days.
 - **It would have caught**: both, from the first day's log.
-- **From**: RN-001, RN-009, RN-028, RN-032, RN-070, RN-091; reversed: plan-gate-escape, check-tier-checks.
+- **From**: RN-001, RN-009, RN-028, RN-032, RN-070, RN-091; reversed: plan-gate-escape, check-tier-checks. Answers RN-070. Answers RN-086.
+  Answers RN-091. Answers RN-128. Answers RN-198.
 
 ## 6. Can whoever it stops do what it asks, and does one answer clear it?
 
@@ -110,7 +111,7 @@ alone can make.
 - **What happened**: with every builder busy, the idle-builder hook asked for a task to be handed out. Once told why not, it asked
   about the next task.
 - **It would have caught**: that hook, before it was in use. Nobody had tried it with every builder busy.
-- **From**: RN-085, RN-086, RN-200; reversed: lane-hold; sites 3; conversions 12 to 14.
+- **From**: RN-085, RN-086, RN-200; reversed: lane-hold; sites 3; conversions 12 to 14. Answers RN-085. Answers RN-086.
 
 ## 7. If it breaks, can everyone still work, and how does the fix reach them?
 
@@ -124,7 +125,7 @@ Breaking includes being too slow and being cut off. "Still work" includes still 
 - **What happened**: a hook waited 45 seconds for a build that took over 60, then used the old build anyway. Another time three
   fixes to hooks waited over two and a half hours, because sessions ran main's copy and main was standing still.
 - **It would have caught**: the 45-second wait, for certain. It would have shown the three fixes' delay was possible, not prevented it.
-- **From**: RN-025, RN-066, RN-101, RN-116, RN-183.
+- **From**: RN-025, RN-066, RN-101, RN-116, RN-183. Answers RN-025. Answers RN-066.
 
 ## 8. Having fixed the fault we were shown, did we look for others like it?
 
@@ -135,7 +136,7 @@ Breaking includes being too slow and being cut off. "Still work" includes still 
 - **What happened**: the GM had to point out wasteful hook messages three times. Each time, the ones he named were fixed and others
   were left for him to find.
 - **It would have caught**: the second and third times.
-- **From**: RN-070.
+- **From**: RN-070. Answers RN-070.
 
 ## 9. What will show whether it works, and when do we look?
 

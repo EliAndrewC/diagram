@@ -3,7 +3,7 @@
 - **Weighed**: with the pool-idle Stop's per-turn demand retired (`POOL_TREES_KEPT_BUSY`'s history, 477 T633), its
   final-message `SCHED_OK:` line, the one writer of a kept pass, kept as an escape no turn needs, or dropped from the card.
 - **Taken**: dropped; `one_ranking` names the watchdog's pick wake in the Stop's place, and `pass_kept` reads a recorded pass
-  only, one already kept standing to its end.
+  only, one already kept standing to its end. Answers RN-198 with `pass_kept`.
 - **Rejected**: retiring the pass record (`sched_pass`, its skip, `pass_kept`) in the same task: a change to the ranking's
   reading beyond the Stop's own, filed as 477 T686, now 494 T25.
 - **Reopens**: a writer of a pass again, which makes `pass_kept` a live rule.
@@ -93,11 +93,12 @@
   by the GM but never on `make prioritize`'s list, waited for a promotion of its filing until 4:43 PM, and private scripts then moved its
   builds and hand-ins ahead by pausing others. In his words in 511's request (RN-239), work he names as critical goes unworked.
 - **Taken**: `first_at_every_wait`: the start's base and the compile places. The hand-in's line, the third wait, had gone (516 T01).
+  Answers RN-030 with `first_at_every_wait`. Answers RN-239 with `first_at_every_wait`.
 - **Rejected**: every name on the list, over a hundred: a class everyone is in puts nobody first; the 8 is a GUESS. A compile class of its
   own: 30 of 494 waits had another build to pass (`measurements/2026-12-23/511-t22-priority-scripts/results.md`).
 - **Weighed**: a filing whose title alone is tested for his words, against one that must say. 502 T26 was filed from words of his that hoped
   for it as a high priority (511 request.md), on a line that neither quoted nor named him.
-- **Taken**: `priority_asked`.
+- **Taken**: `priority_asked`. Answers RN-239 with `priority_asked`.
 - **Reopens**: a prioritized task found behind work off the list that could have waited, or its hand-in losing a swap to another's.
 
 ## A wait that `SCHED_OK` passed: the escape's to set aside, or never (2026-12-20, 499 T41; documented 2026-12-25, 528 T73)
@@ -119,6 +120,7 @@
   no `[perf]` and no benefit, had not been started at noon the next day.
 - **Taken**: `ruled_priority_given_unasked`, for the reason why.md gives; weighed together with `rank_order`, whose classes it applies.
   How it is made to happen he left open; `make task-tag` writing `[perf]` and a benefit is 526 T14's.
+  Answers RN-256 with `ruled_priority_given_unasked`.
 - **Rejected**: `POOL_TREES_KEPT_BUSY`: it fills a free tree by the order and gives no task its rank.
 - **Reopens**: the process review's answer on how it is made to happen.
 

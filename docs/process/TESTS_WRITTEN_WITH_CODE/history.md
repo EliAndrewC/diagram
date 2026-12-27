@@ -13,7 +13,8 @@
   saved without it (`measurements/2026-12-19/red-first/results.md`).
 - **Rejected**: dropping it whole: a fix for a fault never seen would have no proof the fault is real.
 - **Taken**: `run_with_the_code` and `unseen_fault_shown_first`, for `why.md`'s reasons; `says_what_it_catches` and
-  `no_logic_covered_only` stay from the order it replaced.
+  `no_logic_covered_only` stay from the order it replaced. Answers RN-215 with `run_with_the_code`.
+  Answers RN-215 with `unseen_fault_shown_first`.
 - **Reopens**: 2 in 100 landed code tasks with no early run whose tests are found to test nothing, or whose fix did not mend its fault (a
   GUESS: 1 of 33 was seen with the early run in place; no earlier rate was measured).
 

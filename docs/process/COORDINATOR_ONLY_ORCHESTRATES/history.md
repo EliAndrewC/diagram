@@ -180,7 +180,7 @@
 - **Rejected**: asking: no rule of the project had asked it, and a duplicate session started by mistake held compile places for 23
   minutes meanwhile.
 - **Taken**: its own judgment, `ends_own_sessions` (why.md), by the GM's ruling
-  (`specs/526-lane-builder-followups-16/request.md`).
+  (`specs/526-lane-builder-followups-16/request.md`). Answers RN-263 with `ends_own_sessions`.
 - **Reopens**: a session ended that it had not started, or work lost with one it had.
 
 ## Three rules placed here, one beside (2026-12-25, 528 T54)

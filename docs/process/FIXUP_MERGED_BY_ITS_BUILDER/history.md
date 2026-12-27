@@ -10,7 +10,8 @@
   from.
 - **Taken**: `merged_at_hand_in`, `batch_never_waits`, `conflict_is_the_builders` and `main_taken_as_backstop`. The GM approved it
   (497 request.md, 497#1). Replayed on the 48: 10 leave no conflict, 31 are resolved during the second check, 7 stop again, and `staging`
-  would lack main 279 minutes.
+  would lack main 279 minutes. Answers RN-083 with `merged_at_hand_in`. Answers RN-083 with `main_taken_as_backstop`.
+  Answers RN-219 with `merged_at_hand_in`. Answers RN-219 with `main_taken_as_backstop`.
 - **Reopens**: stopped takings of main, each taken as a task of its own, past 1% of the last 500 landed tasks (a GUESS, and a bound from
   above, since a taking names no task). 497 T48 also set one judgment for two weeks on: the share of takings that stop, 21.9% from
   2026-12-13, or the median minutes `staging` lacks main after a stop, 18.4, no lower than before.

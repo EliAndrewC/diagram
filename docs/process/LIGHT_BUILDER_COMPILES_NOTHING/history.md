@@ -4,6 +4,7 @@
   what holds such a builder to it: the guard on its commands alone, or the compiling steps and the tool wrappers refusing too; and an
   escape from the guard, or none.
 - **Taken**: `nothing_compiles_there`, in all three layers, the light count kept at none until they stood.
+  Answers RN-218 with `nothing_compiles_there`.
 - **Rejected**: the guard alone: a command it misreads would compile (the opening comment of `builder_confine_hooks/light.rs`).
 - **Rejected**: an escape from the guard: the other layers would refuse the command all the same (497 T09's plan section, decision 6).
   That holds of a command that goes through `l7r-gate rust` or the wrapper; of a bare `cargo` the source says nothing.

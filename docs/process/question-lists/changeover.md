@@ -113,7 +113,7 @@ Spec Kit retired (496) and standalone tasks (498). The last is still being built
 - **What happened**: the counts for the develop branch were right, and the first task landed. But two things nobody had listed stayed
   behind. The model file one test needs was missing from the lane's new copy, so that test failed in every landing. And the setting that
   says where the shared tools come from pointed at the old copy for about 11 hours, so each working copy built its own.
-- **From**: 463 T145, T147.
+- **From**: 463 T145, T147. Answers RN-167.
 
 # Delete the old
 

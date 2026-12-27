@@ -35,8 +35,8 @@
 - **Weighed**: whether planned speed work is judged by its gain or by what the work should take; which decision holds that rule; and
   whether the answer is only asked for, or held at the hand-in. The GM asked for it that day, after RN-258.
 - **Taken**: `should_take_worked_out`, in this decision: it says what a speed change is judged by, and owns the list that asks it.
-  `HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take` points here.
-- **Taken**: `unfinished_names_next`, for the Speed-up list alone.
+  `HAND_EDIT_CHECKLIST_ANSWERED.judged_by_what_it_should_take` points here. Answers RN-258 with `should_take_worked_out`.
+- **Taken**: `unfinished_names_next`, for the Speed-up list alone. Answers RN-258 with `unfinished_names_next`.
 - **Rejected**: the gain as the measure: S128 aimed at 300 MB, a guess, where about 40 should do.
 - **Rejected**: `HAND_EDIT_CHECKLIST_ANSWERED` as its home: it speaks of fixes made with no task.
 - **Rejected**: `QUESTIONS_ANSWERED_IN_PROPORTION` as its home: it says how a list is answered, not what good speed work is.

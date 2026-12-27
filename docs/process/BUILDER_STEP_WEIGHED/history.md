@@ -8,7 +8,10 @@
   Lint: taken out by the GM's ruling in 462's `request.md` (2026-11-28), put back by 464 T123 on 2026-11-30, and taken out again by
   464 T153 (RN-063's case, `docs/process/reviewer-notes/part-10.md`).
 - **Taken**: `row_judged`, `taken_out_stays_out`, `asked_at_promotion` and `day_told`, as the task line has them from the GM's message of
-  2026-12-23 (516 `request.md`, RN-242). Why at promotion is in why.md's `asked_at_promotion`.
+  2026-12-23 (516 `request.md`, RN-242). Why at promotion is in why.md's `asked_at_promotion`. Answers RN-042 with `row_judged`.
+  Answers RN-042 with `day_told`. Answers RN-044 with `day_told`. Answers RN-063 with `taken_out_stays_out`.
+  Answers RN-213 with `row_judged`. Answers RN-232 with `row_judged`. Answers RN-242 with `row_judged`.
+  Answers RN-242 with `asked_at_promotion`. Answers RN-242 with `day_told`. Answers RN-242 with `taken_out_stays_out`.
 - **Rejected**: a question alone, since the notes that said the same of coverage and of checks moved earlier (RN-210, RN-213) stood
   uncovered: no check asked their questions when the next steps were added. The check in a builder or its hand-in: it would be a
   step of the kind it weighs. Steps standing when the list was made judged one by one first: that would hold the list back, and the
@@ -24,7 +27,7 @@
 
 - **Weighed**: one figure of minutes for every step, or the waited and the parallel apart.
 - **Taken**: `waits_apart`, and `day_told` naming the kind of each step it tells of, from the GM's message of the same day (516's request,
-  RN-243).
+  RN-243). Answers RN-243 with `waits_apart`.
 - **Rejected**: leaving parallel steps out of the day's telling: their memory is a cost the task line has read back, and processor
   time one RN-243 has a parallel step judged on. Taking a step for parallel because it was built to run so: most plan reviews were
   dispatched with nothing left to do beside them.

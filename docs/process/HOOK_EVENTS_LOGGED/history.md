@@ -51,7 +51,7 @@
 - **Weighed**: `feature.json`'s feature for every line, or the feature of the task the line carries; and whether any number in a brief
   names a feature.
 - **Taken**: `own_task_filed`, the line's own words before the start log and `feature.json`, and the mark on a line only the last
-  filed. 50 lines of 451's tasks had been filed in 449's log (451 T26's plan section).
+  filed. 50 lines of 451's tasks had been filed in 449's log (451 T26's plan section). Answers RN-144 with `own_task_filed`.
 - **Rejected**: any number as a feature, which moved 2,707 lines, 545 of them to feature 008 for the words "FR-008" (the
   same section).
 - **Reopens**: a session that works one feature alone in each tree.
@@ -81,7 +81,7 @@
 - **Weighed**: the tree a call ran in, or the session's; and whether a session with no claim is found by its name.
 - **Taken**: `session_tree_log`, the claim alone, a deviation the builder chose from how the context cap's guard finds the
   tree, which the task line had asked for (451 T74's plan section). 364 lines of 451's log had gone to another checkout's. A call
-  outside any tree still files nothing.
+  outside any tree still files nothing. Answers RN-144 with `session_tree_log`.
 - **Rejected**: the name, for its cost a call: finding a session by it reads its whole transcript, 142.7 ms a call on one of
   122 MB, against 1.8 before the change; the claim alone takes 1.7. The sessions it would have found wrote 17 of that checkout's
   5,296 unassigned lines (the same section).

@@ -5,7 +5,8 @@
 - **Rejected**: `is open` alone, and waiting until a gate finishes, as words that put a defect off: a task is open while it is built, and
   waiting for a gate is work in hand.
 - **Taken**: `deferral_held` with its escape; `lane_and_tools_only`, as features 461 and 464 (a CONVENTION); and `in_hand_passes` for a
-  task ranked `[blocking]`, the class 461 T228 made from the same words, or held by a builder's tree.
+  task ranked `[blocking]`, the class 461 T228 made from the same words, or held by a builder's tree. Answers RN-057 with `deferral_held`.
+  Answers RN-058 with `deferral_held`. Answers RN-058 with `lane_and_tools_only`.
 - **Reopens**: a crucial defect of the lane or the tools found waiting in the queue, its deferral not held; or `DEFER_OK` taken in more than 5
   of the last 50 landed tasks (a GUESS). That share is a bound from above: the guard log names no task, so each escape logged over the span of
   those 50 counts as a task of its own.

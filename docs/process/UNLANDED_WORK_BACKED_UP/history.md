@@ -8,7 +8,8 @@
   (`failure_is_one_line`), and the two guards left as they were, their passing of it held by cases (`guards_pass_it`). Those cases are the plain forms a person
   would type, the push and the delete in both its spellings (321's plan, D4 and D6). The old text's "the push or its delete" meant
   these: the conditional delete, `--force-with-lease`, is the script's own, which no guard sees, and typed by hand it was refused
-  already, by the force-push guard of 2026-08-24 (`HISTORY_NEVER_REWRITTEN`).
+  already, by the force-push guard of 2026-08-24 (`HISTORY_NEVER_REWRITTEN`). Answers RN-032 with `failure_is_one_line`.
+  Answers RN-141 with `backed_up_at_stop`.
 - **Rejected**: a push at every save: the GM's words there set it aside for its time. The sweep at `sync-in` once a day, in
   `make idle-tests` or as a target of its own: each needs a timer file, or is a command nobody runs.
   `( push_cmd ) || rc=$?`: bash ignores `set -e` there, so a failed push would fall through. Refusing other branch names on GitHub, and
@@ -55,6 +56,7 @@
   Leaving at once, against a short wait.
 - **Taken**: the wait, `LOCK_WAIT_S`, 1.0 s, a GUESS (`staged_push_holds_nothing`): ample for the moment between a fork and its exec,
   and shorter than a real push. The bound is asked again under the lock, so a child that waited pushes nothing twice.
+  Answers RN-032 with `staged_push_holds_nothing`.
 - **Rejected**: a retry in the test alone: the child itself, under the same load, would still skip a due backup until the branch's
   next move.
 - **Reopens**: a lock no one holds is still read as held past the wait.

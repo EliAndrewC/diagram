@@ -6,7 +6,7 @@
   the diff's base, since a round's fixes may share one commit, span several or stand uncommitted; and the bare words "plan" and
   "exception" as the marks of the other two reviews, since correct prompts of a spec round use them.
 - **Taken**: `later_round_rewritten`, `changes_read_alone`, `verdict_recovered`, `snapshot_base`, `mode_told_apart` and
-  `full_read_escapes`, on the GM's words in 249's request of that day. The reasons are in why.md.
+  `full_read_escapes`, on the GM's words in 249's request of that day. The reasons are in why.md. Answers RN-187 with `changes_read_alone`.
 - **Reopens**: a round given the diff that misses a contradiction the change made, in a passage no grep of its ids and terms reaches.
 
 ## A later round goes to a narrower agent (2026-09-19, 251 research R4)

@@ -67,6 +67,7 @@
 - **Taken**: at once, on the GM's words that 461 T232's line holds (`direct_route_unasked`). The coverage run stands open, not
   rejected: 477 T22 put an uncovered line on main and every batch after it went red, and 477 T32, which asked for the run, built none
   and left it to the GM (697ab83175's message), since it reverses what he accepted and adds minutes to each blocking hand-in.
+  Answers RN-097 with `direct_route_unasked`.
 - **Rejected**: the wait - the change was holding up everything else.
 - **Reopens**: more than 20 of the last 200 changes to reach main take this route (10%, a GUESS).
 
@@ -127,6 +128,7 @@
 - **Weighed**: each builder running coverage over the crates it changed; the promotion to develop running it; the landing gate alone.
 - **Taken**: the landing gate alone, `BUILDER_COVER=1` the opt-in, a session's note asking a builder for it refused (477 T71;
   `landing_tier_only`). The GM's words: 451's `request.md` under 2026-11-26 and 489's under 2026-12-18.
+  Answers RN-210 with `landing_tier_only`.
 - **Rejected**: the builder's run, tried twice and reversed twice - as 451 T381, 7 to 111 s on each builder's own path to save repairs
   that block none; as 477 T678, after 28 of 35 first reds were coverage, 2-187 s a crate. The promotion - ruled out in the same words.
 - **Reopens**: the repairs after a landing gate are measured to hold builders back by more than the run would.

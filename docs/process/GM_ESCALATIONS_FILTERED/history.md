@@ -4,6 +4,7 @@
   against a small model reading each message to him; a hold at the Stop, against one from the background check; every fault, against
   the session's own lapses alone; one read, against three that agree.
 - **Taken**: `lapse_mended`. Haiku reads from the background check, three reads agreeing, on the session's own lapses.
+  Answers RN-163 with `lapse_mended`. Answers RN-262 with `lapse_mended`.
 - **Rejected**: words, since an admitted fault has none of its own; the Stop itself, whose guards share one second, while the message is
   before the GM by then; the faults of tools and processes, all 3 holds on them wrong (filed as 526 T64); the
   messages of turns the GM did not start, 5 holds in 300 long ones, 2 right at most, and 2 in 300 one-line ones, neither right (filed as 526 T81); one read, which held 30 of
@@ -86,7 +87,7 @@
 - **Rejected**: a refusal at the Stop: the GM has the message by then, and the refusal makes one more turn.
 - **Rejected**: the line at every notice: one that comes while a turn runs would say again what the turn's opening said, or say it in a
   turn of the GM's.
-- **Taken**: `unasked_turn_quiet`.
+- **Taken**: `unasked_turn_quiet`. Answers RN-253 with `unasked_turn_quiet`.
 - **Measurements**: before the line, words written a turn the GM did not start: 136 on 12-22 (28,378 over 208), 152 on 12-23 (70,621 over
   466), 124 on 12-24 (74,672 over 602) and 69 by 10:20 AM on 12-25 (16,869 over 244); measured 2026-12-25 (`make session-turns`, every
   cause but the GM).

@@ -20,7 +20,8 @@
 - **Rejected**: the coordinator filing onto `develop` in place of main: it moves the coordinator's workspace, another feature's
   subject (463).
 - **Taken**: `starts_at_develop`, main merged into the tree's own base (given up on 2026-12-19, below), `origin` kept as a value, and the
-  refusal of the two knobs that clash.
+  refusal of the two knobs that clash. Answers RN-027 with `starts_at_develop`. Answers RN-164 with `starts_at_develop`.
+  Answers RN-173 with `starts_at_develop`.
 - **Reopens**: hand-ins onto `staging` that conflict with work `develop` did not yet hold: one among the last 100 landed tasks, both
   GUESSES, kept in `docs/process/audits/start-base.md`.
 
@@ -56,7 +57,7 @@
 - **Rejected**: each its own: the GM found work still compared with main after the rule had been agreed (his words as RN-259 names them).
 - **Rejected**: an unset base read as main: a check run with none named judged everyone's work.
 - **Taken**: `base_from_helper`, `landing_from_main` and `main_name_refused` (commits `5ece46810b`, `bca488f238`, `a31dc5d825`), the
-  scan the session's own addition.
+  scan the session's own addition. Answers RN-259 with `main_name_refused`.
 - **Reopens**: a place found comparing work with main that the scan passes.
 
 ## An ident of its own (2026-12-25, 528 T05)

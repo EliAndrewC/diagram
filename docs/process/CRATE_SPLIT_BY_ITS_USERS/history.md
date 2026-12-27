@@ -28,7 +28,8 @@
 - **Rejected**: cutting every crate on the list: `l7r_gate_rustc`, at 35.7k lines, is one knot, and moving three names out of it saved
   more than a split would (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-22/501-t90-four-crate-splits/results.md`).
 - **Taken**: the replay before each cut, in `saving_outweighs_cut`. Lines chose which crates were looked at: 20,000 for 499 T91, 25,000
-  for 501 T90, the map engine's left out at the GM's word (501's request.md, 2026-12-22).
+  for 501 T90, the map engine's left out at the GM's word (501's request.md, 2026-12-22). Answers RN-202 with `saving_outweighs_cut`.
+  Answers RN-207 with `saving_outweighs_cut`. Answers RN-233 with `saving_outweighs_cut`. Answers RN-251 with `saving_outweighs_cut`.
 - **Reopens**: closed by the next entry, which took the line count out.
 
 ## By who uses which item (2026-12-23, 519 T23, 519 T34, 519 T35, 519 T36)
@@ -41,7 +42,8 @@
   (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
 - **Rejected**: the idle handout out of `l7r_queue`: 0.22% of the modeled seconds saved and 197 crate builds added
   (`measurements/2026-12-24/519-t35-two-crate-cuts/results.md`), where the reading in the task's line had modeled 70 more builds.
-- **Taken**: `users_not_lines`, and the replay run on the moved tree too, in `saving_outweighs_cut`.
+- **Taken**: `users_not_lines`, and the replay run on the moved tree too, in `saving_outweighs_cut`. Answers RN-202 with `users_not_lines`.
+  Answers RN-207 with `users_not_lines`. Answers RN-233 with `users_not_lines`. Answers RN-251 with `users_not_lines`.
 - **Reopens**: a replay of the commits to `rust/` of the last 500 landed tasks (a GUESS) in which a declined cut saves more than 0.45% of
   the modeled seconds, a GUESS set at the least cut that was built.
 

@@ -6,7 +6,8 @@
   read by `make reviewer-calibration` from the review ledger's rows of feature 294 on, every `arbiter.jsonl` and the task lines'
   regression marks (commit abe94851a7); the lines `MIN_RUNS` 20, `HARSH_WORDING` 0.25, `LENIENT_PASS` 0.9 and
   `LENIENT_REGRESSIONS` 1, each a GUESS, as FR-028 asks of each until figures size it; `remeasured` every 100 landed tasks, a
-  GUESS; `acts_on_nothing`, enforcement `none`; for the reasons why.md gives.
+  GUESS; `acts_on_nothing`, enforcement `none`; for the reasons why.md gives. Answers RN-100 with `too_harsh`.
+  Answers RN-100 with `too_lenient`.
 - **Rejected**: one ident a decision: FR-028 records calibration as one decision shared across reviewers, not one per
   decision, and gives no further reason.
 - **Rejected**: the seeded-flaw test's record read here (479 D25): the GM had that test built with no use for it yet (479's request.md,
