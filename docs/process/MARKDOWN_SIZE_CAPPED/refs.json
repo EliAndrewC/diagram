@@ -359,10 +359,6 @@
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/commands.txt",
-      "name": "docs/settings/md-size-baseline.jsonl"
-    },
-    {
-      "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/results/2026-12-24T18-13-43Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
     },
     {
