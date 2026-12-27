@@ -30,6 +30,8 @@ const REFUSED: &[(&[&str], i32, &str)] = &[
         "coverage-bundle",
     ),
     (&["coverage-checked"], 2, "coverage-checked"),
+    (&["note-mark"], 2, "make note-mark"),
+    (&["note-marks", "--nope"], 2, "make note-marks"),
 ];
 
 #[test]

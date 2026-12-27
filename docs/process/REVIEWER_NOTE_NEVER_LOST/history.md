@@ -84,3 +84,19 @@
   (`an_items_words_end_with_its_part`). That opening text now goes to the part's own first item.
 - **Rejected**: each part read apart: a section that runs on into the next part would lose the heading its items are shown under.
 - **Reopens**: a bundled item whose words hold text of another item's part.
+
+## The marks leave the checked-in ledger (2026-12-27, 530 T09)
+
+- **Weighed**: a further attempt after 479 T02, 479 T03 and 479 T18, not enough because other: to mark a note, or to record a
+  ruling on it, took a checked-in change, and in twenty days not one of 264 notes was marked and no ruling was recorded. The marks
+  kept in `coverage.jsonl`, as `status` and `returns`, or in a store that every tree shares and nobody checks in (530 plan D1 to D4; the GM's request, `F530/request.md`, 3:09 PM).
+- **Taken**: the store, `marks_in_shared_store`, with seven states in place of three. `every_item_ledgered` and `row_never_removed` now
+  hold the list of notes alone, and `coverage_judged_when_asked` reads the marks and records its rulings beside them.
+- **Taken**: the rulings out of the files the session keeps, where 479 T18 had put `coverage-rulings.jsonl`: no such file is made now.
+- **Taken**: fixed words for a pointer, `pointer_names_the_note`.
+- **Rejected**: the marks in the ledger: each one would be a checked-in change to a file that says nothing about the maps.
+- **Rejected**: `coverage_lost_with_reason`, taken out with the statuses it compared. Its reason lives on as the `WHY=` of a mark that
+  leaves `full` or `unmeasured`. No row had ever been covered, so it had never refused anything.
+- **Rejected**: splitting an item that is answered in part. Its mark now says what is left, so the note stays one row.
+- **Rejected**: counting every `RN-` number as a pointer: most only mention a note.
+- **Reopens**: a mark lost, or a note found marked `full` that nothing answers.

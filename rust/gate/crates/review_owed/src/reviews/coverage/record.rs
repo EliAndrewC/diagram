@@ -1,19 +1,16 @@
-// A coverage-check reply recorded: each ruling one line of `docs/process/coverage-rulings.jsonl`, its `id` the next `CR-<n>`. A reply
-// that breaks its form ([`parse`], [`wrong`]) is refused whole and nothing is written, so that no reply is ever half recorded. Among
-// what is refused: an item of its bundle left out, ruled twice or not in it; a ruling outside the three, or one with no `WHY`; a
-// `PARTIAL` that says neither `DISTINCT` nor `ONE`; and a concern that is not quoted from the item's words.
+// A coverage-check reply recorded: each ruling one line of `kind: ruling` in the store of the marks (`note_marks.rs`), naming the mark it
+// judged by its time, so that a ruling says nothing of a mark set after it. A reply that breaks its form ([`parse`], [`wrong`]) is
+// refused whole and nothing is written, so that no reply is ever half recorded. Among what is refused: an item of its bundle left out,
+// ruled twice or not in it; a ruling outside the three, or one with no `WHY`; and a `PARTIAL` with no `LEFT`, or a `LEFT` on any other.
 //
-// The reply names its bundle (`BUNDLE: <path>`, copied from the bundle), whose `.json` beside it holds the items asked, their
-// idents, their words and the ledger's commit: so a reply is checked against what its agent was given, not the ledger as it stands
-// when it is recorded.
+// The reply names its bundle (`BUNDLE: <path>`, copied from the bundle), whose `.json` beside it holds the items asked, their evidence and
+// the tree's commit: so a reply is checked against what its agent was given, not the marks as they stand when it is recorded.
 
-use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::quoted::flat;
 use serde_json::{json, Value};
 
-use super::RULINGS;
+use super::super::note_marks;
 
 // The three rulings.
 const RULINGS_ALLOWED: [&str; 3] = ["CAPTURED", "PARTIAL", "MISSED"];
@@ -24,8 +21,7 @@ struct Ruling {
     item: String,
     verdict: String,
     why: Vec<String>,
-    split: Option<String>,
-    concerns: Vec<String>,
+    left: Vec<String>,
 }
 
 // A line's key and value, its Markdown markup (`#`, `*`, `-`, `>`, backticks) off both ends.
@@ -36,47 +32,47 @@ fn keyed(line: &str) -> Option<(&str, &str)> {
         return Some(("ITEM", id.trim_matches(markup)));
     }
     let (key, value) = bare.split_once(':')?;
-    ["BUNDLE", "RULING", "WHY", "SPLIT", "CONCERN"]
+    ["BUNDLE", "RULING", "WHY", "LEFT"]
         .contains(&key)
         .then(|| (key, value.trim_matches(markup)))
 }
 
-// The reply's bundle path and its rulings in order, or the first line out of form.
+// The reply's bundle path and its rulings in order, or the first line out of form. A WHY or a LEFT runs on over the lines after it, to a
+// blank one.
 fn parse(reply: &str) -> Result<(String, Vec<Ruling>), String> {
     let mut bundle = None;
     let mut out: Vec<Ruling> = Vec::new();
-    let mut in_why = false;
+    let mut open = "";
     for line in reply.lines() {
         match keyed(line) {
             Some(("BUNDLE", path)) => {
                 bundle.get_or_insert_with(|| path.to_owned());
-                in_why = false;
+                open = "";
             }
             Some(("ITEM", id)) => {
                 out.push(Ruling {
                     item: id.to_owned(),
                     ..Ruling::default()
                 });
-                in_why = false;
+                open = "";
             }
             Some((key, value)) => {
                 let Some(cur) = out.last_mut() else {
                     return Err(format!("`{}` stands before any ITEM line", line.trim()));
                 };
-                in_why = key == "WHY";
+                open = key;
                 match key {
                     "RULING" => value.clone_into(&mut cur.verdict),
                     "WHY" => cur.why.push(value.to_owned()),
-                    "SPLIT" => cur.split = Some(value.to_owned()),
-                    _ => cur.concerns.push(value.trim_matches('"').to_owned()),
+                    _ => cur.left.push(value.to_owned()),
                 }
             }
-            None if in_why && !line.trim().is_empty() => {
-                if let Some(cur) = out.last_mut() {
-                    cur.why.push(line.trim().to_owned());
-                }
-            }
-            None => in_why = in_why && !line.trim().is_empty(),
+            None if line.trim().is_empty() => open = "",
+            None => match (open, out.last_mut()) {
+                ("WHY", Some(cur)) => cur.why.push(line.trim().to_owned()),
+                ("LEFT", Some(cur)) => cur.left.push(line.trim().to_owned()),
+                _ => {}
+            },
         }
     }
     let bundle = bundle
@@ -84,55 +80,35 @@ fn parse(reply: &str) -> Result<(String, Vec<Ruling>), String> {
     Ok((bundle, out))
 }
 
-// What is wrong with one ruling against its item's words, or nothing.
-fn wrong(r: &Ruling, words: &str) -> Option<String> {
+// What is wrong with one ruling, or nothing.
+fn wrong(r: &Ruling) -> Option<String> {
     let id = &r.item;
+    let none = |words: &[String]| words.iter().all(|w| w.trim().is_empty());
     if !RULINGS_ALLOWED.contains(&r.verdict.as_str()) {
         return Some(format!(
             "{id}: `{}` is no ruling - CAPTURED, PARTIAL or MISSED",
             r.verdict
         ));
     }
-    if r.why.iter().all(|w| w.trim().is_empty()) {
+    if none(&r.why) {
         return Some(format!(
-            "{id}: no WHY - the ruling quotes the item's words and the decision's"
+            "{id}: no WHY - the ruling quotes the item's words and the evidence's"
         ));
     }
-    if r.verdict != "PARTIAL" {
-        return (r.split.is_some() || !r.concerns.is_empty()).then(|| {
-            format!(
-                "{id}: SPLIT and CONCERN belong to a PARTIAL alone, not to {}",
-                r.verdict
-            )
-        });
-    }
-    match r.split.as_deref() {
-        Some("ONE") if !r.concerns.is_empty() => Some(format!("{id}: a PARTIAL of ONE concern quotes no CONCERN - DISTINCT, if the passage holds several")),
-        Some("ONE") => None,
-        Some("DISTINCT") if r.concerns.len() < 2 => Some(format!("{id}: a DISTINCT PARTIAL quotes two concerns or more, one CONCERN line each")),
-        Some("DISTINCT") => {
-            // compared as `check process-coverage` compares a split child's anchor: blockquote marks dropped
-            let whole = flat(words);
-            r.concerns
-                .iter()
-                .find(|c| !whole.contains(&flat(c)))
-                .map(|c| format!("{id}: the concern \"{c}\" is not quoted from the item's words - quote them whole, no ellipsis (a split child's anchor, plan D3)"))
-        }
-        _ => Some(format!("{id}: a PARTIAL says SPLIT: DISTINCT (the passage holds distinct concerns, each quoted) or SPLIT: ONE (one concern partly spoken to)")),
+    match (r.verdict == "PARTIAL", none(&r.left)) {
+        (true, true) => Some(format!(
+            "{id}: a PARTIAL says LEFT: what the evidence does not speak to"
+        )),
+        (false, false) => Some(format!(
+            "{id}: LEFT belongs to a PARTIAL alone, not to {}",
+            r.verdict
+        )),
+        _ => None,
     }
 }
 
-// The highest `CR-<n>` the rulings file holds, 0 for none.
-fn highest(text: &str) -> usize {
-    text.lines()
-        .filter_map(|l| serde_json::from_str::<Value>(l).ok())
-        .filter_map(|v| v.get("id")?.as_str()?.strip_prefix("CR-")?.parse().ok())
-        .max()
-        .unwrap_or(0)
-}
-
-// The reply's rulings appended to the rulings file, or why the reply is refused whole.
-pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, String> {
+// The reply's rulings added to the store under `common`, or why the reply is refused whole.
+pub(super) fn record(common: &Path, reply: &str) -> Result<String, String> {
     let (bundle, rulings) = parse(reply)?;
     let data_path = Path::new(&bundle).with_extension("json");
     let data: Value = std::fs::read_to_string(&data_path)
@@ -154,7 +130,7 @@ pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, St
             Some(_) if rulings[..n].iter().any(|e| e.item == r.item) => {
                 problems.push(format!("{} is ruled twice", r.item));
             }
-            Some(i) => problems.extend(wrong(r, i["words"].as_str().unwrap_or_default())),
+            Some(_) => problems.extend(wrong(r)),
         }
     }
     for i in items {
@@ -166,52 +142,35 @@ pub(super) fn record(root: &Path, reply: &str, today: &str) -> Result<String, St
     if !problems.is_empty() {
         return Err(format!("the reply is refused whole, nothing recorded:\n  {}\nAsk the agent again for the item(s) named, or mend the reply's form, and run it again.", problems.join("\n  ")));
     }
-    let path = root.join(RULINGS);
-    let before = std::fs::read_to_string(&path).unwrap_or_default();
-    let first = highest(&before) + 1;
-    let mut lines = String::new();
-    for (n, r) in rulings.iter().enumerate() {
-        let concerns = if r.split.as_deref() == Some("DISTINCT") {
-            r.concerns.clone()
-        } else {
-            Vec::new()
-        };
-        let line = json!({
-            "id": format!("CR-{:03}", first + n),
-            "item": r.item,
-            "idents": item(&r.item).map_or(Value::Null, |i| i["idents"].clone()),
-            "ruling": r.verdict,
-            "why": r.why.join(" "),
-            "concerns": concerns,
-            "date": today,
-            "ledger_commit": data["ledger_commit"],
-        });
-        lines.push_str(&l7r_text::pyjson::dumps(&line, None, false));
-        lines.push('\n');
-    }
-    let sep = if before.is_empty() || before.ends_with('\n') {
-        ""
-    } else {
-        "\n"
-    };
-    std::fs::write(&path, format!("{before}{sep}{lines}"))
-        .map_err(|e| format!("{RULINGS} cannot be written: {e}"))?;
     let count = |w: &str| rulings.iter().filter(|r| r.verdict == w).count();
-    let distinct = rulings
-        .iter()
-        .filter(|r| r.split.as_deref() == Some("DISTINCT"))
-        .count();
-    let last = first + rulings.len() - 1;
-    let mut said = format!(
-        "coverage-checked: {} ruling(s) recorded (CR-{first:03} to CR-{last:03}) in {RULINGS}: ",
-        rulings.len()
-    );
-    let _ = writeln!(
-        said,
-        "{} CAPTURED, {} PARTIAL ({distinct} on distinct concerns - a split the session may record in the ledger, plan D3), {} MISSED",
+    let said = format!(
+        "coverage-checked: {} ruling(s) recorded in {}: {} CAPTURED, {} PARTIAL, {} MISSED\n",
+        rulings.len(),
+        note_marks::path(common).display(),
         count("CAPTURED"),
         count("PARTIAL"),
         count("MISSED")
     );
-    Ok(said)
+    note_marks::add(common, |_| {
+        let utc = crate::record::repo::utc_now();
+        let line = |r: &Ruling| {
+            let asked = item(&r.item).cloned().unwrap_or_default();
+            let mut line = json!({
+                "kind": "ruling",
+                "note": r.item,
+                "ruling": r.verdict,
+                "why": r.why.join(" "),
+                "by": super::AGENT,
+                "utc": utc,
+                "mark": asked["mark"],
+                "evidence": asked["evidence"],
+                "commit": data["commit"],
+            });
+            if !r.left.is_empty() {
+                line["left"] = json!(r.left.join(" "));
+            }
+            line
+        };
+        Ok((rulings.iter().map(line).collect(), said))
+    })
 }

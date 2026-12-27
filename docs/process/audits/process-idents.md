@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the process idents' check
-for: every process ident's directory whole and its ident.json well formed, both declarations present (enforcement and self-assessment), and no PROCESS citation or COVERED row naming an ident with no directory (479 spec FR-007 to FR-012, FR-018, FR-019)
+for: every process ident's directory whole and its ident.json well formed, both declarations present (enforcement and self-assessment), and no PROCESS citation naming an ident with no directory (479 spec FR-007 to FR-012, FR-018, FR-019)
 measured: 2026-12-07
 measurement: 0.24 to 0.27 s a run (two warm runs of the launcher and the check over the real tree, no ident directory and no citation yet, by /usr/bin/time; --owed 0.40 s; the first run, 153 s, built the binary)
 command: scripts/gates/l7r-gate.sh check process-idents .

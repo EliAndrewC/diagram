@@ -13,7 +13,7 @@ directory holds and how code cites it is `docs/process/process-idents.md`.
 | `process_idents/looks.rs`, `looks/take.rs`, `looks/asking.rs` | `make process-looks`: the looks at a landed process change; what an agent is asked after them, a hand fix's rule and the day's question |
 | `process_idents/review.rs`, `later.rs`, `replaced.rs`, `named.rs` | `make process-format-owed` and `process-format-bundle`; a later run's bundle; the decision and history a conversion replaced; the sources a history entry names |
 | `process_idents/rule_history.rs` | `make rule-history`: the earlier attempts at a rule |
-| `process_coverage.rs`, `process_coverage/` | the reviewer notes and their ledger, `docs/process/coverage.jsonl`: an item with no id, no status, or coverage lost |
+| `process_coverage.rs`, `process_coverage/` | the reviewer notes and their ledger, `docs/process/coverage.jsonl`: an item with no id or no row, or a row taken out |
 | `process_self_assessment.rs`, `process_self_assessment/run.rs`, `run/` | `make self-assessment-check`; a run's record and bundles; a dispute (`dispute.rs`); a flaw planted to test the assessor (`seed.rs`) |
 | `decision_quiz.rs`, `decision_quiz/` | `make decision-quiz`: [its own `CLAUDE.md`](src/checks/decision_quiz/CLAUDE.md) |
 

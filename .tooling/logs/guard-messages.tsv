@@ -199,6 +199,7 @@ key	verdict	chars	guard	kind	by	over	head
 3a7aebecb09d29c8	BASELINE	162	idle-tests-hooks	notice	unreviewed - stood before 451 T170		idle-tests: ran NTNZ in Ns on N (<path>; suspends N, deferrals N):
 3ae2bbbbc60d906b	PASS	592	shell-check-hooks	refuse	af182aec969551eba (a second review failing on BREVITY alone - the text stands, the round arbiter's standing rule, ask:guard-wordings-sleep-and-slot; the first: a04b1ee97c197148c, key de9adc32fa0028d3)		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double
 3b4219808fe0288e	PASS	415	guard-file-hooks	notice	abde8c175b2761729		This is the ROSTER OF ROLLED HAMLETS, and it is a GUARD
+3bf7514ab441c9e8	BASELINE	716	coordinator-hooks	refuse	unreviewed - name alone, from 4d5d0ef5ffff5461, 716 characters: docs/process/coverage-rulings.jsonl -> (named no more)		BLOCKED: .gitignore - the coordinating session writes only a feature's tasks.md and
 3c4db61b4fe5be8b	PASS	582	make-only-hooks	refuse	af6e4fbe17abad75a		BLOCKED: a GUARD FILE written from a shell command. Run this instead:
 3c518d125bb41c89	PASS	165	static-runs-hooks	refuse	message-check aa930347e449c8b72		BLOCKED: FOREGROUND_OK with no reason given. Give one where the token is,
 3c5c0ca843bd070c	BASELINE	209	new-file-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: a new registry file takes a RESERVED prefix, so parallel queues
@@ -546,6 +547,7 @@ key	verdict	chars	guard	kind	by	over	head
 99b2c53e34d03521	PASS	306	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): a shell write of a.txt (`cp <path> a.txt`) while this
 9a13f4f6a170311f	BASELINE	322	spec-commit-hooks	refuse	unreviewed - spec-commit, its refusals reworded by S96 alone, a family of 12 keys: 6 shown in its busiest 7 days, 7,872 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: this git add would stage another agent's uncommitted edits, and your
 9a3a5628c966093e	FAIL	905	shell-check-hooks	refuse	a04b1ee97c197148c		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
+9a4cdd0effe0dc41	BASELINE	753	coordinator-hooks	refuse	unreviewed - name alone, from c9d7d629645d7fa0, 753 characters: docs/process/coverage-rulings.jsonl -> (named no more)		BLOCKED: <path> - the coordinating session writes only a feature's tasks.md and
 9a6b2e1755556f42	PASS	245	research-switch-hooks	refuse	a41f268cfaeb7f04e		BLOCKED: a research-pass dispatch whose prompt does not say which task waits
 9b4d409766950e69	PASS	972	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 9b88f0df15ae7ca1	BASELINE	577	no-poll-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED (no-poll): a periodic report kept as a backgrounded watcher loses its
@@ -880,6 +882,7 @@ f4860b90ac7cb94a	PASS	922	main-tree-hooks	refuse	af2a3c05966af4e2f		BLOCKED: thi
 f4b2f585ad205e9c	PASS	384	coordinator-hooks	refuse	a572e6506b6b06e14		BLOCKED: <path> - the coordinating session's own code changes go to a
 f4c2a3758dadc27a	BASELINE	195	house-style-hooks	notice	unreviewed - house-style's command notice, a family of 2 keys: 22 shown a session, 4,686 characters, under 2 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this command for you (`colour` -> `color`).
 f4f5b16d1384785f	PASS	375	repo-safety-hooks	refuse	af9cd2f4b39f724fb		BLOCKED (repo-safety): `git pull` writes in <path>: the GM does all git
+f53c83ae59c39ab0	BASELINE	714	coordinator-hooks	refuse	unreviewed - name alone, from 44678e1097119090, 714 characters: docs/process/coverage-rulings.jsonl -> (named no more)		BLOCKED: Makefile - the coordinating session writes only a feature's tasks.md and
 f59bf215705c7eac	PASS	144	research-switch-hooks	refuse	a7d96724557e39ebb		BLOCKED: RESEARCH_OK with no reason given. Put one, two words or more,
 f5a1d4844de9b2ee	PASS	366	escalation-hooks	refuse	a0c6918ce77a0ff82		FILINGS NOT FILED: no filing runs, and the coordinator's tree holds work
 f5c15109e8b22044	PASS	741	phase-source-hooks	refuse	aa99d498ad421cc98		BLOCKED: this search over <path> prints lines of <path> - the old

@@ -1,20 +1,21 @@
 {
   "label": "RULED",
-  "summary": "Every note for the process reviewer keeps an id and a status until a process decision covers it or it is declined",
+  "summary": "Every note for the process reviewer keeps an id, and a mark says where it stands until something answers it",
   "values": [
     {"name": "BUNDLE_ITEMS", "value": 8, "date": "2026-12-07", "measurement": null, "at": "rust/gate/crates/review_owed/src/reviews/coverage.rs:BUNDLE_ITEMS"}
   ],
   "triggers": [
-    {"kind": "looks", "task": "S1197", "rule": "coverage_judged_when_asked", "figures": {"works": {"by_hand": "the session: items of a bundle make coverage-bundle wrote whose words hold a line opening with one # and a space, a part's title; above 0 is a miss"}, "unbroken": {"by_hand": "the session: failing tests of reviews::coverage under make rust-test CRATE=rust/gate/crates/review_owed; 0 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: the COVERED items make coverage-bundle says it bundled; 0 on 2026-12-26, since docs/process/coverage.jsonl holds none"}}},
+    {"kind": "looks", "task": "F530.T09", "rule": "marks_in_shared_store", "figures": {"works": {"by_hand": "the session: the notes with no mark, which make note-marks prints beside its count of those not begun; 0 of 264 on 2026-12-27, above 0 is a miss"}, "unbroken": {"by_hand": "the session: commits since the task landed that change docs/process/coverage.jsonl only to say where a note stands; above 0 is a miss"}, "used": {"by_hand": "the session: marks in l7r-note-marks/marks.jsonl whose utc is after the task landed and whose by is not of F530; 0 is a miss"}}},
+    {"kind": "looks", "task": "S1197", "rule": "coverage_judged_when_asked", "figures": {"works": {"by_hand": "the session: items of a bundle make coverage-bundle wrote whose words hold a line opening with one # and a space, a part's title; above 0 is a miss"}, "unbroken": {"by_hand": "the session: failing tests of reviews::coverage under make rust-test CRATE=rust/gate/crates/review_owed; 0 on 2026-12-26, above 0 is a miss"}, "used": {"by_hand": "the session: the items marked full or unmeasured that make coverage-bundle says it bundled; 0 on 2026-12-26, before any mark stood"}}},
     {"kind": "event", "case": "a note for the reviewer found with no row or written outside the notes, or the coverage-check agent's first 30 rulings recorded"}
   ],
   "enforcement": [
-    {"kind": "tool", "what": "l7r-gate check process-coverage refuses an item with no id or row, coverage lost with no reason and a row removed, in make quick and at the push"},
+    {"kind": "tool", "what": "l7r-gate check process-coverage refuses an item with no id or row and a row removed, in make quick and at the push"},
     {"kind": "tool", "what": "rust/gate/crates/land_filing/src/file_staged/coverage.rs asks the same check of the commit a filing would put on staging"},
-    {"kind": "tool", "what": "make coverage-bundle gives the coverage-check agent each covered item beside its decision, and make coverage-checked records its rulings, when asked"}
+    {"kind": "tool", "what": "make coverage-bundle gives the coverage-check agent each item marked as addressed beside its evidence, and make coverage-checked adds its rulings to the store, when asked"}
   ],
   "self_assessment": [
-    {"kind": "tool", "what": "the ledger's rows in each commit of develop compared with the commit before, rows removed and statuses changed counted, recorded under measurements/results/"}
+    {"kind": "tool", "what": "the ledger's rows in each commit of develop compared with the commit before, rows removed counted, and make note-marks's counts beside them, recorded under measurements/results/"}
   ],
   "untested_by_design": [
     {"tests": "rust/gate/crates/cohort/src/push/tests.rs", "why": "how the push runs its table of checks; the notes' own check is tested in the process_checks crate"},

@@ -1,5 +1,5 @@
 // The files the coordinating session keeps by hand, in one list: the tasks and requests of a feature, the standalone tasks,
-// the reviewer notes with their coverage ledger and rulings, the review ledger, the figures of a conversion's run and the
+// the reviewer notes with their coverage ledger, the review ledger, the figures of a conversion's run and the
 // status line's format. [`kept`] names each where it matches it.
 //
 // The guard refuses the session's Edit of any other file of the clone (`rust/guard/session/src/guards/coordinator_hooks.rs`, which adds the
@@ -21,7 +21,6 @@ pub const PATHSPECS: &[&str] = &[
     "docs/process/reviewer-notes",
     "docs/process/reviewer-notes.md",
     "docs/process/coverage.jsonl",
-    "docs/process/coverage-rulings.jsonl",
     "docs/process/audits/citation-trials",
     "docs/process/audits/citation-trials.md",
     "docs/settings/status-line.jinja",
@@ -76,7 +75,7 @@ pub fn kept(parts: &[&str]) -> bool {
                 | [
                     "docs",
                     "process",
-                    "reviewer-notes.md" | "coverage.jsonl" | "coverage-rulings.jsonl"
+                    "reviewer-notes.md" | "coverage.jsonl"
                 ]
         ),
     }
@@ -168,7 +167,6 @@ mod tests {
         let mut want: Vec<String> = [
             "docs/process/audits/citation-trials.md",
             "docs/process/audits/citation-trials/500-T58.md",
-            "docs/process/coverage-rulings.jsonl",
             "docs/process/coverage.jsonl",
             "docs/process/reviewer-notes.md",
             "docs/process/reviewer-notes/part-1.md",
@@ -266,7 +264,6 @@ mod tests {
             ".tooling/logs/review-ledger/2026-12.md",
             ".tooling/logs/review-ledger/2026-12-2.md",
             "docs/process/coverage.jsonl",
-            "docs/process/coverage-rulings.jsonl",
             "docs/process/reviewer-notes/part-1.md",
             "docs/process/reviewer-notes/part-12.md",
             "specs/open/features/483-x/request/01-the-question-2026-12-07.md",
@@ -287,7 +284,7 @@ mod tests {
             "docs/process/reviewer-notes/old/part-1.md",
             "docs/process/reviewer-notes/notes.md",
             "dev/coverage.jsonl",
-            "dev/coverage-rulings.jsonl",
+            "docs/process/coverage-rulings.jsonl",
             "dev/reviewer-notes.md",
             "tasks.md",
             "docs/process/audits/review-ledger.md",

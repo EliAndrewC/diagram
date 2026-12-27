@@ -1,5 +1,5 @@
 // A filing of the process reviewer notes or their ledger asks `check process-coverage` of what it would put on `staging`: a note with no
-// id, a source that is not filed, or coverage lost with no return stops it, `staging` unmoved; a whole one files.
+// id, a source that is not filed, or a row taken out stops it, `staging` unmoved; a whole one files.
 
 use l7r_gate_core::ci::fixtures::{git, put};
 
@@ -11,19 +11,13 @@ const NOTES: &str = "docs/process/reviewer-notes.md";
 const LEDGER: &str = "docs/process/coverage.jsonl";
 const WHOLE: &str = "# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> words\n<!-- END SOURCE -->\n";
 
-fn row(id: &str, source: &str, status: &str) -> String {
-    format!("{{\"id\": \"{id}\", \"source\": \"{source}\", \"anchor\": \"a\", {status}, \"returns\": []}}\n")
+fn row(id: &str, source: &str) -> String {
+    format!("{{\"id\": \"{id}\", \"source\": \"{source}\", \"anchor\": \"a\"}}\n")
 }
 
-// A clone whose `staging` holds the ident the rows name.
+// A clone with a `staging` of its own.
 fn world(tag: &str) -> World {
     let w = World::new(tag, STAGED);
-    let ident = "docs/process/GATE_WAIT_BOUND";
-    put(&w.root, &format!("{ident}/CLAUDE.md"), "the summary\n");
-    put(&w.root, &format!("{ident}/why.md"), "why\n");
-    put(&w.root, &format!("{ident}/ident.json"), "{}\n");
-    git(&w.root, &["add", "-A"]);
-    git(&w.root, &["commit", "-qm", "the ident"]);
     git(&w.root, &["update-ref", STAGING, "HEAD"]);
     w
 }
@@ -33,8 +27,7 @@ fn world(tag: &str) -> World {
 fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
     let w = world("file-staged-coverage");
     put(&w.root, NOTES, WHOLE);
-    let covered = "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\"";
-    put(&w.root, LEDGER, &row("RN-001", NOTES, covered));
+    put(&w.root, LEDGER, &row("RN-001", NOTES));
     let said = file(
         &w.root,
         "479: the notes",
@@ -54,8 +47,8 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
         LEDGER,
         &format!(
             "{}{}",
-            row("RN-001", NOTES, covered),
-            row("RN-002", "docs/unfiled.md", "\"status\": \"UNCOVERED\"")
+            row("RN-001", NOTES),
+            row("RN-002", "docs/unfiled.md")
         ),
     );
     let said = file(&w.root, "479: a second note", &[], None);
@@ -76,35 +69,25 @@ fn a_filing_of_the_notes_or_the_ledger_is_checked_and_a_refusal_stops_it() {
         "{err}"
     );
     assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
-    // the ratchet against staging's tip: RN-001 back to UNCOVERED with no return
-    put(&w.root, NOTES, WHOLE);
-    put(
-        &w.root,
-        LEDGER,
-        &row("RN-001", NOTES, "\"status\": \"UNCOVERED\""),
-    );
-    let said = file(&w.root, "479: coverage lost", &[], None);
+    // the ratchet against staging's tip: RN-001 taken out of the notes and of the ledger
+    put(&w.root, NOTES, "# Notes\n");
+    put(&w.root, LEDGER, "\n");
+    let said = file(&w.root, "479: a row taken out", &[], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(
         said.stderr
-            .contains("RN-001 was COVERED at the base and is UNCOVERED with no new return"),
+            .contains("RN-001 was a row at the base and is gone"),
         "{}",
         said.stderr
     );
-    // with its return, and a source the filing holds (a directory too): filed
+    // back, and a source the filing holds (a directory too): filed
+    put(&w.root, NOTES, WHOLE);
     put(&w.root, "docs/records/kept/x.md", "x\n");
-    let back = "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"UNCOVERED\", \"returns\": [{\"date\": \"2026-12-07\", \"reason\": \"its ident retired\"}]}\n";
-    put(
-        &w.root,
-        LEDGER,
-        &format!(
-            "{back}{}",
-            row("RN-002", "docs/records/kept", "\"status\": \"UNCOVERED\"")
-        ),
-    );
+    let rows = row("RN-001", NOTES) + &row("RN-002", "docs/records/kept");
+    put(&w.root, LEDGER, &rows);
     let said = file(
         &w.root,
-        "479: coverage returned",
+        "479: the row back",
         &["docs/records/kept/x.md".to_owned()],
         None,
     );
@@ -124,8 +107,7 @@ fn a_filing_of_a_part_of_the_notes_is_checked() {
     let part = "docs/process/reviewer-notes/part-1.md";
     put(&w.root, NOTES, "# Notes\n");
     put(&w.root, part, WHOLE);
-    let covered = "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\"";
-    put(&w.root, LEDGER, &row("RN-001", NOTES, covered));
+    put(&w.root, LEDGER, &row("RN-001", NOTES));
     let said = file(
         &w.root,
         "484: the notes in parts",
@@ -154,8 +136,7 @@ fn a_filing_of_a_part_of_the_notes_is_checked() {
 fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
     let w = world("file-staged-coverage-held");
     put(&w.root, NOTES, WHOLE);
-    let covered = "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\"";
-    put(&w.root, LEDGER, &row("RN-001", NOTES, covered));
+    put(&w.root, LEDGER, &row("RN-001", NOTES));
     let said = file(
         &w.root,
         "479: the notes",
@@ -172,11 +153,7 @@ fn a_note_pointing_into_a_held_back_directory_is_held_back_with_it() {
     );
     let noted = format!("{WHOLE}\n## His second message\n\n<!-- item: RN-002 -->\nThe GM's words: `F490/request.md`, \"The GM on nesting (2026-12-12)\", from \"Also, I keep seeing\".\n");
     put(&w.root, NOTES, &noted);
-    let rows = format!(
-        "{}{}",
-        row("RN-001", NOTES, covered),
-        row("RN-002", NOTES, "\"status\": \"UNCOVERED\"")
-    );
+    let rows = format!("{}{}", row("RN-001", NOTES), row("RN-002", NOTES));
     put(&w.root, LEDGER, &rows);
     super::with_task(&w.root, "T10");
     let said = file(
@@ -227,8 +204,7 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
     put(&w.root, old, words);
     let pointed = format!("# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\nThe GM's words: `{old}`, \"Words\", from \"Also, the old words\".\n");
     put(&w.root, NOTES, &pointed);
-    let covered = "\"status\": \"COVERED\", \"by\": [\"GATE_WAIT_BOUND\"], \"extent\": \"fully\"";
-    put(&w.root, LEDGER, &row("RN-001", NOTES, covered));
+    put(&w.root, LEDGER, &row("RN-001", NOTES));
     let said = file(
         &w.root,
         "479: the notes",
@@ -248,11 +224,7 @@ fn the_commit_with_the_notes_held_back_is_judged_again() {
     git(&w.root, &["commit", "-qm", "the old file removed"]);
     let noted = format!("{WHOLE}\n## His second message\n\n<!-- item: RN-002 -->\nThe GM's words: `{request}`, \"The GM on nesting (2026-12-12)\", from \"Also, I keep seeing\".\n");
     put(&w.root, NOTES, &noted);
-    let rows = format!(
-        "{}{}",
-        row("RN-001", NOTES, covered),
-        row("RN-002", NOTES, "\"status\": \"UNCOVERED\"")
-    );
+    let rows = format!("{}{}", row("RN-001", NOTES), row("RN-002", NOTES));
     put(&w.root, LEDGER, &rows);
     let said = file(&w.root, "485: the note", &[request.to_owned()], None);
     assert_eq!(said.code, 1, "{}", said.stdout);
@@ -286,11 +258,7 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
     };
     let whole = format!("# Notes, part 1\n\n{}\n\n", note("001"));
     put(&w.root, PART, &whole);
-    put(
-        &w.root,
-        LEDGER,
-        &row("RN-001", NOTES, "\"status\": \"UNCOVERED\""),
-    );
+    put(&w.root, LEDGER, &row("RN-001", NOTES));
     let said = file(
         &w.root,
         "501: a part",
@@ -311,8 +279,8 @@ fn a_notes_part_the_carry_would_not_keep_as_it_stands_stops_the_filing() {
 }
 
 // The notes unchanged, a file one of them points at is edited: the quoted words gone from it stop the filing, and words that were gone
-// before it stop no later one. A ledger row naming no ident stops one too, by the whole tree's checks. The note names
-// the file by its path here, and by its feature's number in the next test.
+// before it stop no later one. The note names the file by its path here, and by its
+// feature's number in the next test.
 // Asserts REVIEWER_NOTE_NEVER_LOST.asked_at_filing.
 #[test]
 fn a_file_a_note_points_at_edited_out_of_its_words_stops_the_filing() {
@@ -336,7 +304,7 @@ fn edited_out(tag: &str, pointer: &str) {
     put(&w.root, request, words);
     let pointed = format!("# Notes\n\n## His first message\n\n<!-- item: RN-001 -->\nThe GM's words: `{pointer}`, \"Words\", from \"Also, the old words\".\n");
     put(&w.root, NOTES, &pointed);
-    let uncovered = row("RN-001", NOTES, "\"status\": \"UNCOVERED\"");
+    let uncovered = row("RN-001", NOTES);
     put(&w.root, LEDGER, &uncovered);
     let new = [NOTES.to_owned(), LEDGER.to_owned(), request.to_owned()];
     let said = file(&w.root, "479: the notes", &new, None);
@@ -361,18 +329,6 @@ fn edited_out(tag: &str, pointer: &str) {
     git(&w.root, &["commit", "-qam", "none"]);
     let refused = super::super::coverage::refusals(&w.root, &gone, "HEAD").unwrap();
     assert_eq!(refused, [""; 0]);
-    git(&w.root, &["checkout", "-q", "--detach", &more]);
-    let named = "\"status\": \"COVERED\", \"by\": [\"NO_SUCH\"], \"extent\": \"fully\"";
-    put(&w.root, LEDGER, &row("RN-001", NOTES, named));
-    let said = file(&w.root, "479: a row", &[], None);
-    let err = said.stderr;
-    assert!(
-        said.code == 1
-            && err.contains("a check of the whole tree would refuse every batch")
-            && err.contains("RN-001 is COVERED by NO_SUCH"),
-        "{err}"
-    );
-    assert_eq!(git(&w.root, &["rev-parse", STAGING]), more);
 }
 
 // Catches a request named by its feature's number read as not there once the feature stands in a folder, and one that is not there passed.
@@ -386,11 +342,7 @@ fn a_row_s_source_is_found_by_its_feature_s_number() {
     git(&w.root, &["commit", "-qm", "a request"]);
     let tip = w.rev("HEAD");
     let judged = |source: &str| {
-        put(
-            &w.root,
-            LEDGER,
-            &row("RN-001", source, "\"status\": \"UNCOVERED\""),
-        );
+        put(&w.root, LEDGER, &row("RN-001", source));
         git(&w.root, &["add", "-A"]);
         git(&w.root, &["commit", "-qm", "a row"]);
         let said = super::super::coverage::judged(&w.root, &tip, &w.rev("HEAD")).unwrap();

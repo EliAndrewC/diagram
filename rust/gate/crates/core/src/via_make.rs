@@ -238,6 +238,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("reviews checkpoint switch off", "step-back-off"),
     ("reviews checkpoint switch on", "step-back-on"),
     ("reviews coverage-checked", "coverage-checked"),
+    ("reviews note-mark", "note-mark"),
     ("reviews discharge", "review-discharge"),
     ("lane start", "lane-start"),
     ("lane stop", "lane-stop"),

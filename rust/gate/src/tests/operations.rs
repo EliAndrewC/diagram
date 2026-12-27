@@ -119,6 +119,7 @@ const FORMS: [(&str, &[&str]); 4] = [
             "reviews checkpoint switch",
             "reviews prereq gate-state",
             "reviews review-cost",
+            "reviews note-marks",
             "reviews wait-reply",
         ],
     ),

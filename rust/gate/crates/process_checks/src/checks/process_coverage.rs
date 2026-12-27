@@ -1,17 +1,15 @@
-// `l7r-gate check process-coverage [ROOT]`: the process reviewer notes and their coverage ledger kept whole.
+// `l7r-gate check process-coverage [ROOT]`: the process reviewer notes and the list of them kept whole.
 //
-// Everything the GM's notes for the process reviewer ask for is to end up in a process decision, so nothing in them may be lost on
-// the way. Each item of the notes - each quoted GM passage, and each headed section holding none - therefore carries a written id
-// and one row of `docs/process/coverage.jsonl` with its status, and an item loses its coverage only with a reason on record. A note
-// added without an id, or an item without a status, is refused here; so is coverage lost with no reason (the ratchet,
-// `ratchet.rs`).
+// Everything the GM's notes for the process reviewer ask for is to be answered, so nothing in them may be lost on the way. Each item of the
+// notes - each quoted GM passage, and each headed section holding none - therefore carries a written id and one row of
+// `docs/process/coverage.jsonl`. A note added without an id or a row is refused here, and so is a row taken out (`ratchet.rs`). Where a
+// note stands is no part of either: that is a mark, kept in the shared store of `make note-mark`, which this check does not read.
 //
-// What is read: the notes (`notes.rs`: blocks closed, ids placed, each item's words); the ledger (`ledger.rs`: the rows, their
-// fields and their splits); the rulings of `make coverage-checked` (`docs/process/coverage-rulings.jsonl`, absent read as none);
-// and the ledger at the base - `L7R_DELTA_BASE` at a hand-in, else the merge base of HEAD with `develop`; with none there, no
-// ratchet. It runs in `make quick`, in the push's table and in `make file-staged` where a filing changes the notes or the ledger
-// (the `land_filing` crate's `file_staged/coverage.rs`, which hands [`judge`] the filed commit's files and `staging`'s ledger as
-// the base). A run is recorded by `usage_log` under `USAGE_LOG_TOOL`.
+// What is read: the notes (`notes.rs`: blocks closed, ids placed); the ledger (`ledger.rs`: the rows and their fields); and the ledger at
+// the base - `L7R_DELTA_BASE` at a hand-in, else the merge base of HEAD with `develop`; with none there, no ratchet. It runs in `make
+// quick`, in the push's table and in `make file-staged` where a filing changes the notes or the ledger (the `land_filing` crate's
+// `file_staged/coverage.rs`, which hands [`judge`] the filed commit's files and `staging`'s ledger as the base). A run is recorded by
+// `usage_log` under `USAGE_LOG_TOOL`.
 
 use std::path::{Path, PathBuf};
 
@@ -32,8 +30,6 @@ pub const NOTES: &str = "docs/process/reviewer-notes.md";
 pub const PARTS: &str = "docs/process/reviewer-notes";
 // The ledger, one JSON line an item.
 pub const LEDGER: &str = "docs/process/coverage.jsonl";
-// The coverage check's rulings, which a split's `split_ruling` names.
-pub const RULINGS: &str = "docs/process/coverage-rulings.jsonl";
 
 // The notes as read in `tree`: the head, where it exists, then each part in order, each `(path, text)`.
 pub fn notes_files(read: &dyn Fn(&str) -> Option<String>) -> Vec<(String, String)> {
@@ -57,7 +53,7 @@ pub struct Tree<'a> {
 pub struct Verdict {
     // Each refusal, its place and its fix.
     pub problems: Vec<String>,
-    // The item, UNCOVERED and return counts.
+    // The items' count.
     pub summary: String,
 }
 
@@ -72,24 +68,11 @@ fn number(id: &str) -> u64 {
 }
 
 fn summary(rows: &[ledger::Row]) -> String {
-    let leaves: Vec<&ledger::Row> = rows
-        .iter()
-        .filter(|r| !r.v.contains_key("split_into"))
-        .collect();
-    let count = |s: &str| leaves.iter().filter(|r| r.status() == s).count();
-    let in_notes = leaves.iter().filter(|r| r.text("source") == NOTES).count();
-    let returns: usize = rows.iter().map(ledger::Row::returns).sum();
-    let children = leaves
-        .iter()
-        .filter(|r| r.v.contains_key("split_from") && r.status() == "UNCOVERED")
-        .count();
+    let in_notes = rows.iter().filter(|r| r.text("source") == NOTES).count();
     format!(
-        "{} items ({in_notes} in the notes, {} kept elsewhere), {} UNCOVERED, {} COVERED, {} DECLINED; {returns} returns; {children} UNCOVERED split children",
-        leaves.len(),
-        leaves.len() - in_notes,
-        count("UNCOVERED"),
-        count("COVERED"),
-        count("DECLINED"),
+        "{} items ({in_notes} in the notes, {} kept elsewhere)",
+        rows.len(),
+        rows.len() - in_notes
     )
 }
 
@@ -120,12 +103,11 @@ pub fn judge(tree: &Tree<'_>, base: Option<&str>) -> Verdict {
     let next = format!("RN-{:03}", top + 1);
     let notes = notes::read_all(&notes_files, &next, tree.read);
     problems.extend(notes.problems.iter().cloned());
-    let rulings = ledger::rulings((tree.read)(RULINGS).as_deref());
-    ledger::judge(&rows, &notes, tree, &rulings, &mut problems);
+    ledger::judge(&rows, &notes, tree, &mut problems);
     if let Some(base) = base {
         let mut ignored = Vec::new();
         let base_rows = ledger::rows(base, &mut ignored);
-        ratchet::judge(&rows, &base_rows, &rulings, &mut problems);
+        ratchet::judge(&rows, &base_rows, &mut problems);
     }
     Verdict {
         problems,

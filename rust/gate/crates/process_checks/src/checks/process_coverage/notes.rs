@@ -1,24 +1,16 @@
 // The reviewer notes read for their items: each GM block closed and with its id line immediately before it, each `##` or `###`
-// section holding no block with its id line immediately after its heading, ids unique, and each item's words.
+// section holding no block with its id line immediately after its heading, and ids unique.
 //
-// A line inside a GM block is the GM's: a heading or an id line there is his text, not a mark of ours. An item's words run from its
-// id line to the next id line or the next heading (`#` to `###`), whichever comes first; a section's first item begins at its
-// heading, so the session's text before a section's first block joins that passage, and a blockless section's item is the whole
-// section.
+// A line inside a GM block is the GM's: a heading or an id line there is his text, not a mark of ours.
 //
 // A pointer line (`l7r_gate_core::quoted::pointer`) stands where a block stood before the GM's words moved to another file. It is
-// read as that block, with the words it finds there, so that a concern quoted from them still stands in the item's words; a pointer
-// that finds none is refused with its fix. A line after an id line that opens as a pointer and does not parse is read as a block
-// too, so that the refusal names its malformed part and not the id line before it, which stands where it should.
+// read as that block; a pointer that finds no words is refused with its fix. A line after an id line that opens as a pointer and does not
+// parse is read as a block too, so that the refusal names its malformed part and not the id line before it, which stands where it should.
 
-use std::collections::BTreeMap;
-
-// What the notes hold: their problems (each a line, its fix), each id with the place it is written (`<file>:<line>`), and each id's
-// words.
+// What the notes hold: their problems (each a line, its fix), and each id with the place it is written (`<file>:<line>`).
 pub(super) struct Notes {
     pub(super) problems: Vec<String>,
     pub(super) ids: Vec<(String, String)>,
-    pub(super) words: BTreeMap<String, String>,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -110,10 +102,6 @@ fn unclosed(file: &str, at: usize) -> String {
     format!("{file}:{}: a GM block opened here is not closed before the next opening or the file's end - write <!-- END SOURCE --> on the line after its last quoted line, outside his words", at + 1)
 }
 
-// `text` as words: each line's blockquote marks dropped, every run of whitespace one space. It is `core`'s, so that `make
-// coverage-checked` compares a concern in the same way.
-pub(super) use l7r_gate_core::quoted::flat;
-
 // A GM block or a pointer standing for one, a malformed one too.
 fn is_block(kind: Kind) -> bool {
     matches!(kind, Kind::Open | Kind::Pointer | Kind::Malformed)
@@ -128,27 +116,21 @@ pub(super) fn read(
     next: &str,
     read_file: &dyn Fn(&str) -> Option<String>,
 ) -> Notes {
-    let mut lines: Vec<String> = text.lines().map(str::to_owned).collect();
+    let lines: Vec<&str> = text.lines().collect();
     let mut problems = Vec::new();
-    let kinds = kinds(
-        &lines.iter().map(String::as_str).collect::<Vec<_>>(),
-        file,
-        &mut problems,
-    );
-    // each pointer read as the block it points to, its words in its line's place
+    let kinds = kinds(&lines, file, &mut problems);
+    // each pointer finds the words it points to
     // PROCESS: GM_ATTRIBUTION_NAMES_HIS_WORDS.note_pointer_followed
     for (at, kind) in kinds.iter().enumerate() {
         if *kind != Kind::Pointer {
             continue;
         }
-        let at_ptr = l7r_gate_core::quoted::pointer(&lines[at])
+        let at_ptr = l7r_gate_core::quoted::pointer(lines[at])
             .unwrap_or_else(|| unreachable!("a pointer line"));
-        match l7r_gate_core::quoted::words(&at_ptr, read_file) {
-            Ok(w) => lines[at] = l7r_gate_core::quoted::block(&w),
-            Err(why) => problems.push(format!("{file}:{}: the GM's words this line points to are not found: {why} - point it at the heading and the opening of his words as their file writes them", at + 1)),
+        if let Err(why) = l7r_gate_core::quoted::words(&at_ptr, read_file) {
+            problems.push(format!("{file}:{}: the GM's words this line points to are not found: {why} - point it at the heading and the opening of his words as their file writes them", at + 1));
         }
     }
-    let lines: Vec<&str> = lines.iter().map(String::as_str).collect();
     let headed = |at: usize| matches!(kinds[at], Kind::Heading(_));
     // the sections: each `##` or `###` heading and whether a block opens before the next heading
     let mut blockless = vec![false; lines.len()];
@@ -160,22 +142,15 @@ pub(super) fn read(
             let empty = !kinds[at + 1..end].iter().any(|k| is_block(*k));
             blockless[at] = *l > 1 && empty;
             if blockless[at] && kinds.get(at + 1) != Some(&Kind::Id) {
-                problems.push(format!("{file}:{}: the section \"{}\" holds no GM block and has no id line after its heading - write <!-- item: {next} --> on the line after it, and append its UNCOVERED row to {}", at + 1, lines[at].trim_start_matches('#').trim(), super::LEDGER));
+                problems.push(format!("{file}:{}: the section \"{}\" holds no GM block and has no id line after its heading - write <!-- item: {next} --> on the line after it, and append its row to {}", at + 1, lines[at].trim_start_matches('#').trim(), super::LEDGER));
             }
         }
     }
     let mut ids: Vec<(String, String)> = Vec::new();
-    let mut words = BTreeMap::new();
-    let mut section_start = 0;
-    let mut first_in_section = true;
     for (at, kind) in kinds.iter().enumerate() {
         match kind {
-            Kind::Heading(_) => {
-                section_start = at;
-                first_in_section = true;
-            }
             Kind::Open | Kind::Pointer if at == 0 || kinds[at - 1] != Kind::Id => {
-                problems.push(format!("{file}:{}: a GM block has no id line before it - write <!-- item: {next} --> on the line before its opening, and append its UNCOVERED row to {}", at + 1, super::LEDGER));
+                problems.push(format!("{file}:{}: a GM block has no id line before it - write <!-- item: {next} --> on the line before its opening, and append its row to {}", at + 1, super::LEDGER));
             }
             Kind::Id => {
                 let id = id_of(lines[at]).unwrap_or_default().to_owned();
@@ -186,28 +161,17 @@ pub(super) fn read(
                 }
                 if let Some((_, first)) = ids.iter().find(|(i, _)| *i == id) {
                     problems.push(format!("{file}:{}: {id} is written twice (first at {first}) - give this item a new id, {next}, and its own row", at + 1));
-                } else {
-                    let start = if first_in_section { section_start } else { at };
-                    let end = (at + 1..lines.len())
-                        .find(|&i| matches!(kinds[i], Kind::Id | Kind::Heading(_)))
-                        .unwrap_or(lines.len());
-                    words.insert(id.clone(), flat(&lines[start..end].join("\n")));
                 }
-                first_in_section = false;
                 ids.push((id, format!("{file}:{}", at + 1)));
             }
             _ => {}
         }
     }
-    Notes {
-        problems,
-        ids,
-        words,
-    }
+    Notes { problems, ids }
 }
 
 // The notes in `files` (a head and its parts), each `(path, text)` read as [`read`] reads one, in order: an id written in an
-// earlier file and again in a later one is refused at the later, and its words are the first file's.
+// earlier file and again in a later one is refused at the later.
 pub(super) fn read_all(
     files: &[(String, String)],
     next: &str,
@@ -216,7 +180,6 @@ pub(super) fn read_all(
     let mut all = Notes {
         problems: Vec::new(),
         ids: Vec::new(),
-        words: BTreeMap::new(),
     };
     for (file, text) in files {
         let one = read(text, file, next, read_file);
@@ -227,9 +190,6 @@ pub(super) fn read_all(
                 all.problems.push(format!("{at}: {id} is written twice (first at {first}) - give this item a new id, {next}, and its own row"));
             }
             all.ids.push((id, at));
-        }
-        for (id, w) in one.words {
-            all.words.entry(id).or_insert(w);
         }
     }
     all

@@ -10,12 +10,24 @@ use super::*;
 const NOTES_TEXT: &str = "# Notes\n\nHeader text.\n\n## First message\n<!-- item: RN-001 -->\n<!-- SOURCE: GM NOTES -->\n> First words of the GM.\n<!-- END SOURCE -->\n\nSession text after the first block.\n\n<!-- item: RN-002 -->\n<!-- SOURCE: GM NOTES -->\n> Second block words.\n<!-- END SOURCE -->\n\nSession note after second.\n\n## A section with no block\n<!-- item: RN-003 -->\nSession prose of the section.\n\n### Third message\nSession text before the block.\n<!-- item: RN-004 -->\n<!-- SOURCE: GM NOTES -->\n> Fourth words.\n>\n> Fifth words.\n<!-- END SOURCE -->\nTrailing session text.\n";
 
 const LEDGER_TEXT: &str = concat!(
-    "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\"], \"extent\": \"fully\", \"returns\": []}\n",
-    "{\"id\": \"RN-002\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"b\", \"status\": \"UNCOVERED\", \"returns\": []}\n",
+    "{\"id\": \"RN-001\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"a\"}\n",
+    "{\"id\": \"RN-002\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"b\"}\n",
     "\n",
-    "{\"id\": \"RN-003\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"c\", \"status\": \"DECLINED\", \"reason\": \"r\", \"returns\": []}\n",
-    "{\"id\": \"RN-004\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"d\", \"status\": \"COVERED\", \"by\": [\"MEASURED_MAX_BUILDERS\", \"TOKEN_COST_FIRST\"], \"extent\": \"partly\", \"returns\": []}\n",
+    "{\"id\": \"RN-003\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"c\"}\n",
+    "{\"id\": \"RN-004\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"d\"}\n",
 );
+
+// RN-001 and RN-004 addressed, by a rule, a list's question, a tool and a decision that is not there; RN-002 in part; RN-003 waiting.
+const MARKS: &str = concat!(
+    "{\"note\": \"RN-001\", \"state\": \"full\", \"evidence\": [\"COUNT_IS_MEASURED.count_measured\", \"checks.md#5\"], \"by\": \"t\", \"utc\": \"2026-12-25T20:00:00Z\"}\n",
+    "{\"note\": \"RN-002\", \"state\": \"partly\", \"evidence\": [\"checks.md#5\"], \"left\": \"the other half\", \"by\": \"t\", \"utc\": \"2026-12-25T20:00:00Z\"}\n",
+    "{\"note\": \"RN-003\", \"state\": \"waits\", \"on\": \"reviewer\", \"by\": \"t\", \"utc\": \"2026-12-25T20:00:00Z\"}\n",
+    "{\"note\": \"RN-004\", \"state\": \"unmeasured\", \"figure\": \"none known\", \"evidence\": [\"COUNT_IS_MEASURED\", \"rust/tool.rs\", \"TOKEN_COST_FIRST.cheapest\"], \"by\": \"t\", \"utc\": \"2026-12-25T21:00:00Z\"}\n",
+);
+
+fn store() -> Store {
+    Store::of(MARKS)
+}
 
 // A tree holding the notes, the ledger and one ident's directory (`TOKEN_COST_FIRST` has none).
 fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
@@ -24,22 +36,33 @@ fn world(name: &str) -> l7r_os::tempdir::Held<std::path::PathBuf> {
     put(&d, LEDGER, LEDGER_TEXT);
     put(
         &d,
-        "docs/process/MEASURED_MAX_BUILDERS/why.md",
+        "docs/process/COUNT_IS_MEASURED/CLAUDE.md",
+        "- `count_measured`: the count is measured.\n",
+    );
+    put(
+        &d,
+        "docs/process/question-lists/checks.md",
+        "# Checks\n\n## 5. Does it see every case?\n\nThe whole list.\n",
+    );
+    put(&d, "rust/tool.rs", "// The tool, whole.\n");
+    put(
+        &d,
+        "docs/process/COUNT_IS_MEASURED/why.md",
         "The builder count is measured.\n",
     );
     put(
         &d,
-        "docs/process/MEASURED_MAX_BUILDERS/data/run.json",
+        "docs/process/COUNT_IS_MEASURED/data/run.json",
         "{\"n\": 4}\n",
     );
     put(
         &d,
-        "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-11-25/unit/results.md",
+        "docs/process/COUNT_IS_MEASURED/measurements/2026-11-25/unit/results.md",
         "A measured unit's long figures.\n",
     );
     put(
         &d,
-        "docs/process/MEASURED_MAX_BUILDERS/measurements/2026-12-01/other/run.log",
+        "docs/process/COUNT_IS_MEASURED/measurements/2026-12-01/other/run.log",
         "Another unit.\n",
     );
     d
@@ -50,10 +73,6 @@ fn row(id: &str, source: &str, anchor: &str) -> Row {
         id: id.to_owned(),
         source: source.to_owned(),
         anchor: anchor.to_owned(),
-        status: "COVERED".to_owned(),
-        by: vec!["A_B".to_owned()],
-        split: false,
-        child: false,
     }
 }
 
@@ -168,14 +187,8 @@ fn an_item_outside_the_notes_is_read_by_its_anchor() {
 }
 
 #[test]
-fn a_split_child_is_its_anchor_and_a_notes_row_its_id_line() {
-    let d = world("cov-child");
-    let mut child = row("RN-300", NOTES, "Second block words.");
-    child.child = true;
-    assert_eq!(
-        words_of(&d, NOTES_TEXT, &child).text.unwrap(),
-        "Second block words."
-    );
+fn a_notes_row_is_read_by_its_id_line_and_another_by_its_source() {
+    let d = world("cov-row");
     let notes = row("RN-003", NOTES, "ignored");
     assert!(words_of(&d, NOTES_TEXT, &notes)
         .text
@@ -189,10 +202,7 @@ fn a_split_child_is_its_anchor_and_a_notes_row_its_id_line() {
 fn the_ledger_is_read_row_by_row_and_a_bad_line_named() {
     let got = rows(LEDGER_TEXT).unwrap();
     assert_eq!(got.len(), 4);
-    assert_eq!(got[3].by, ["MEASURED_MAX_BUILDERS", "TOKEN_COST_FIRST"]);
-    let one = rows("{\"id\": \"RN-1\", \"by\": \"ONE_IDENT\", \"split_into\": [\"RN-2\"], \"split_from\": null}\n").unwrap();
-    assert_eq!(one[0].by, ["ONE_IDENT"]);
-    assert!(one[0].split && !one[0].child);
+    assert_eq!(got[3], row("RN-004", NOTES, "d"));
     assert_eq!(
         rows("{}\n[1]\n").unwrap_err(),
         format!("{LEDGER} line 2 is no JSON object")
@@ -201,64 +211,65 @@ fn the_ledger_is_read_row_by_row_and_a_bad_line_named() {
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
-fn the_covered_items_are_chosen_and_a_named_one_must_be_covered() {
-    let mut all = rows(LEDGER_TEXT).unwrap();
-    let ids = |v: &[Row]| v.iter().map(|r| r.id.clone()).collect::<Vec<_>>();
-    assert_eq!(ids(&chosen(&all, None).unwrap()), ["RN-001", "RN-004"]);
-    let named = |list: &[&str]| list.iter().map(|s| (*s).to_owned()).collect::<Vec<_>>();
+fn the_addressed_notes_are_chosen_and_a_named_one_must_rest_on_something() {
+    let all = rows(LEDGER_TEXT).unwrap();
+    let ids = |v: &[Item]| v.iter().map(|i| i.row.id.clone()).collect::<Vec<_>>();
+    let named = |list: &[&str]| {
+        let list: Vec<String> = list.iter().map(|s| (*s).to_owned()).collect();
+        chosen(&all, &store(), Some(&list))
+    };
     assert_eq!(
-        ids(&chosen(&all, Some(&named(&["RN-004", "RN-004"]))).unwrap()),
-        ["RN-004"]
+        ids(&chosen(&all, &store(), None).unwrap()),
+        ["RN-001", "RN-004"]
     );
-    assert!(chosen(&all, Some(&named(&["RN-002"])))
+    // one marked in part is judged where it is named, once
+    assert_eq!(ids(&named(&["RN-002", "RN-002"]).unwrap()), ["RN-002"]);
+    assert!(named(&["RN-003"])
         .unwrap_err()
-        .contains("UNCOVERED, not COVERED"));
-    assert!(chosen(&all, Some(&named(&["RN-777"])))
-        .unwrap_err()
-        .contains("no row"));
-    all[0].split = true;
-    assert_eq!(ids(&chosen(&all, None).unwrap()), ["RN-004"]);
-    assert!(chosen(&all, Some(&named(&["RN-001"])))
-        .unwrap_err()
-        .contains("is split"));
+        .contains("no mark that names evidence"));
+    assert!(named(&["RN-777"]).unwrap_err().contains("no row"));
 }
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked, REVIEWER_NOTE_NEVER_LOST.measurement_units_named.
 #[test]
-fn two_covered_items_and_a_stand_in_ident_bundle_together() {
+fn two_notes_are_bundled_with_what_their_marks_rest_on() {
     let d = world("cov-bundle");
     let out = d.join("out");
-    let said = bundle(&d, None, &out, "abc123").unwrap();
-    assert!(said.contains("2 COVERED item(s) in 1 bundle(s)"), "{said}");
+    let said = bundle(&d, &store(), None, &out, "abc123").unwrap();
+    assert!(said.contains("2 item(s) in 1 bundle(s)"), "{said}");
     let md_path = out.join("bundle-01.md");
     assert!(said.contains(&format!("Agent(subagent_type: \"coverage-check\", prompt: \"Read the bundle {} and rule each item in it.\")", md_path.display())));
     let md = std::fs::read_to_string(&md_path).unwrap();
     assert!(md.contains(&format!(
-        "BUNDLE: {}\nLEDGER: abc123\nITEMS: RN-001 RN-004\n",
+        "BUNDLE: {}\nTREE: abc123\nITEMS: RN-001 RN-004\n",
         md_path.display()
     )));
     assert!(md.contains("## ITEM RN-001") && md.contains("## ITEM RN-004"));
     // a passage's words hold the session's text after its block
     assert!(md.contains("> First words of the GM.\n<!-- END SOURCE -->\n\nSession text after the first block.\n````"));
     assert!(md.contains("UNDER: ### Third message"));
-    // each ident's files once, a missing directory said
+    // what each rests on, once whichever note names it: a decision, a list and a tool whole; what is not there is said
+    assert!(md.contains("MARKED: unmeasured\nBY: COUNT_IS_MEASURED rust/tool.rs TOKEN_COST_FIRST.cheapest\nFIGURE, as marked: none known\n"));
+    assert_eq!(md.matches("\n## COUNT_IS_MEASURED\n").count(), 1);
+    assert!(
+        md.contains("### docs/process/question-lists/checks.md\n\n````text\n# Checks")
+            && md.contains("The whole list.")
+    );
+    assert!(md.contains("### rust/tool.rs\n\n````text\n// The tool, whole."));
     assert_eq!(md.matches("The builder count is measured.").count(), 1);
-    assert!(md.contains("### docs/process/MEASURED_MAX_BUILDERS/data/run.json"));
+    assert!(md.contains("### docs/process/COUNT_IS_MEASURED/data/run.json"));
     // the ident's measurement units are named, not bundled whole
     assert!(!md.contains("A measured unit's long figures."));
-    assert!(!md.contains("### docs/process/MEASURED_MAX_BUILDERS/measurements/"));
-    assert!(md.contains("MEASUREMENTS NOT BUNDLED: docs/process/MEASURED_MAX_BUILDERS/measurements/ holds 2 file(s) in 2 unit(s) (2026-11-25/unit, 2026-12-01/other); named, not given: the decision and its measurements.jsonl stand for them.\n"));
-    assert!(md.contains("NO FILES: docs/process/TOKEN_COST_FIRST/ holds nothing"));
+    assert!(!md.contains("### docs/process/COUNT_IS_MEASURED/measurements/"));
+    assert!(md.contains("MEASUREMENTS NOT BUNDLED: docs/process/COUNT_IS_MEASURED/measurements/ holds 2 file(s) in 2 unit(s) (2026-11-25/unit, 2026-12-01/other); named, not given: the decision and its measurements.jsonl stand for them.\n"));
+    assert!(md.contains("## TOKEN_COST_FIRST\n\nNOT FOUND: TOKEN_COST_FIRST.cheapest: no decision docs/process/TOKEN_COST_FIRST/"));
     let data: Value =
         serde_json::from_str(&std::fs::read_to_string(out.join("bundle-01.json")).unwrap())
             .unwrap();
-    assert_eq!(data["ledger_commit"], "abc123");
+    assert_eq!(data["commit"], "abc123");
     assert_eq!(data["items"][1]["id"], "RN-004");
-    assert_eq!(data["items"][1]["idents"][1], "TOKEN_COST_FIRST");
-    assert!(data["items"][0]["words"]
-        .as_str()
-        .unwrap()
-        .ends_with("Session text after the first block."));
+    assert_eq!(data["items"][1]["mark"], "2026-12-25T21:00:00Z");
+    assert_eq!(data["items"][1]["evidence"][1], "rust/tool.rs");
 }
 
 // The notes are a head and its parts, `reviewer-notes/part-<n>.md`: an item's words are read from the part that holds it.
@@ -273,7 +284,7 @@ fn an_item_in_a_part_of_the_notes_is_bundled_with_its_words() {
         &format!("# Notes - part 1 of 1\n\n### Third message{rest}"),
     );
     let out = d.join("out");
-    bundle(&d, None, &out, "c").unwrap();
+    bundle(&d, &store(), None, &out, "c").unwrap();
     let md = std::fs::read_to_string(out.join("bundle-01.md")).unwrap();
     assert!(md.contains("> Fourth words.\n>\n> Fifth words."), "{md}");
     assert!(md.contains("UNDER: ### Third message"), "{md}");
@@ -327,45 +338,40 @@ fn an_items_words_end_with_its_part() {
 #[test]
 fn items_past_a_bundles_size_go_to_the_next_bundle() {
     let d = world("cov-many");
+    let ids = 1..=BUNDLE_ITEMS + 1;
     let line = |i: usize| {
-        format!("{{\"id\": \"RN-{i:03}\", \"source\": \"x.md\", \"anchor\": \"line 1: \\\"x\\\"\", \"status\": \"COVERED\", \"by\": [\"A_B\"]}}\n")
+        format!(
+            "{{\"id\": \"RN-{i:03}\", \"source\": \"x.md\", \"anchor\": \"line 1: \\\"x\\\"\"}}\n"
+        )
     };
-    put(
-        &d,
-        LEDGER,
-        &(1..=BUNDLE_ITEMS + 1).map(line).collect::<String>(),
-    );
+    let mark = |i: usize| {
+        format!(
+            "{{\"note\": \"RN-{i:03}\", \"state\": \"full\", \"evidence\": [\"rust/tool.rs\"]}}\n"
+        )
+    };
+    put(&d, LEDGER, &ids.clone().map(line).collect::<String>());
+    let store = Store::of(&ids.map(mark).collect::<String>());
     let out = d.join("out");
-    let said = bundle(&d, None, &out, "c").unwrap();
+    let said = bundle(&d, &store, None, &out, "c").unwrap();
     assert!(said.contains("in 2 bundle(s)"), "{said}");
     let second = std::fs::read_to_string(out.join("bundle-02.md")).unwrap();
-    assert!(second.contains(&"bundle 2 of 2 (479 T04)".to_string()));
+    assert!(second.contains(&"bundle 2 of 2\n".to_string()));
     assert!(second.contains("NO WORDS FOUND: x.md cannot be read"));
     assert!(second.contains("ANCHOR: line 1: \"x\""));
 }
 
 #[test]
-fn nothing_covered_bundles_nothing_and_a_bad_world_is_named() {
+fn nothing_addressed_bundles_nothing_and_a_bad_world_is_named() {
     let d = dir("cov-none");
-    assert!(bundle(&d, None, &d.join("o"), "c")
-        .unwrap_err()
-        .contains("cannot be read"));
-    put(
-        &d,
-        LEDGER,
-        "{\"id\": \"RN-001\", \"status\": \"UNCOVERED\"}\n",
-    );
+    let run = |store: &Store, out: &str| bundle(&d, store, None, &d.join(out), "c");
+    assert!(run(&store(), "o").unwrap_err().contains("cannot be read"));
+    put(&d, LEDGER, LEDGER_TEXT);
     assert_eq!(
-        bundle(&d, None, &d.join("o"), "c").unwrap(),
-        format!("coverage-bundle: 0 COVERED items in {LEDGER} - nothing to bundle\n")
-    );
-    put(
-        &d,
-        LEDGER,
-        "{\"id\": \"RN-001\", \"status\": \"COVERED\", \"by\": [\"A_B\"]}\n",
+        run(&Store::default(), "o").unwrap(),
+        format!("coverage-bundle: no note of {LEDGER} is marked full or unmeasured - nothing to bundle\n")
     );
     put(&d, "blocker", "a file");
-    assert!(bundle(&d, None, &d.join("blocker/o"), "c")
+    assert!(run(&store(), "blocker/o")
         .unwrap_err()
         .contains("cannot be made"));
 }
@@ -378,7 +384,7 @@ fn a_fence_outruns_the_backticks_inside() {
 
 // The bundle of the world's two items, made, and its Markdown's path.
 fn bundled(d: &Path) -> std::path::PathBuf {
-    bundle(d, None, &d.join("out"), "abc123").unwrap();
+    bundle(d, &store(), None, &d.join("out"), "abc123").unwrap();
     d.join("out/bundle-01.md")
 }
 
@@ -386,49 +392,43 @@ fn reply(md: &Path, body: &str) -> String {
     format!("Some preamble.\n\nBUNDLE: {}\n\n{body}", md.display())
 }
 
-const GOOD: &str = "ITEM RN-001\nRULING: CAPTURED\nWHY: \"First words\" is spoken to by \"measured\".\n\n**ITEM RN-004**\nRULING: PARTIAL\nWHY: the count is spoken to;\nthe token cost is not.\nSPLIT: DISTINCT\nCONCERN: \"Session text before the block.\"\n- CONCERN: \"Fourth   words.\"\n";
+const GOOD: &str = "ITEM RN-001\nRULING: CAPTURED\nWHY: \"First words\" is spoken to by \"measured\".\n\n**ITEM RN-004**\nRULING: PARTIAL\nWHY: the count is spoken to;\nthe token cost is not.\nLEFT: the token cost\nof each builder\n\nThat is all.\n";
 
 fn rulings(d: &Path) -> Vec<Value> {
-    std::fs::read_to_string(d.join(RULINGS))
-        .unwrap()
-        .lines()
-        .map(|l| serde_json::from_str(l).unwrap())
-        .collect()
+    Store::read(d).rulings
 }
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
 #[test]
-fn recorded_rulings_take_cr_001_and_cr_002_in_order_and_the_next_run_goes_on() {
+fn each_ruling_is_a_line_of_the_marks_store_naming_the_mark_it_judged() {
     let d = world("cov-record");
     let md = bundled(&d);
-    let said = record::record(&d, &reply(&md, GOOD), "2026-12-06").unwrap();
-    assert!(said.contains("2 ruling(s) recorded (CR-001 to CR-002)"));
-    assert!(said.contains("1 CAPTURED, 1 PARTIAL (1 on distinct concerns"));
-    let got = rulings(&d);
-    assert_eq!(got[0]["id"], "CR-001");
-    assert_eq!(got[0]["item"], "RN-001");
-    assert_eq!(got[0]["ruling"], "CAPTURED");
-    assert_eq!(got[0]["concerns"], serde_json::json!([]));
-    assert_eq!(got[0]["ledger_commit"], "abc123");
-    assert_eq!(got[0]["date"], "2026-12-06");
-    assert_eq!(got[1]["id"], "CR-002");
-    assert_eq!(
-        got[1]["idents"],
-        serde_json::json!(["MEASURED_MAX_BUILDERS", "TOKEN_COST_FIRST"])
+    let said = record::record(&d, &reply(&md, GOOD)).unwrap();
+    assert!(
+        said.contains("2 ruling(s) recorded") && said.contains("1 CAPTURED, 1 PARTIAL, 0 MISSED")
     );
+    let got = rulings(&d);
+    assert_eq!(
+        (&got[0]["note"], &got[0]["ruling"]),
+        (&json!("RN-001"), &json!("CAPTURED"))
+    );
+    assert!(got[0].get("left").is_none());
     assert_eq!(
         got[1]["why"],
         "the count is spoken to; the token cost is not."
     );
+    assert_eq!(got[1]["left"], "the token cost of each builder");
+    assert_eq!(got[1]["mark"], "2026-12-25T21:00:00Z");
+    assert_eq!(got[1]["evidence"][1], "rust/tool.rs");
     assert_eq!(
-        got[1]["concerns"],
-        serde_json::json!(["Session text before the block.", "Fourth   words."])
+        (&got[1]["commit"], &got[1]["by"]),
+        (&json!("abc123"), &json!(AGENT))
     );
-    // a second reply numbers on from the file's highest
-    let again = "ITEM RN-001\nRULING: MISSED\nWHY: nothing names it.\nITEM RN-004\nRULING: PARTIAL\nWHY: one concern, half met.\nSPLIT: ONE\n";
-    let said = record::record(&d, &reply(&md, again), "2026-12-07").unwrap();
-    assert!(said.contains("(CR-003 to CR-004)") && said.contains("1 MISSED"));
-    assert_eq!(rulings(&d)[3]["concerns"], serde_json::json!([]));
+    // a second reply is added after the first
+    let again = "ITEM RN-001\nRULING: MISSED\nWHY: nothing names it.\nITEM RN-004\nRULING: CAPTURED\nWHY: w\n";
+    record::record(&d, &reply(&md, again)).unwrap();
+    assert_eq!(rulings(&d).len(), 4);
+    assert_eq!(rulings(&d)[2]["ruling"], "MISSED");
 }
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
@@ -436,76 +436,67 @@ fn recorded_rulings_take_cr_001_and_cr_002_in_order_and_the_next_run_goes_on() {
 fn a_bad_reply_is_refused_whole_and_nothing_written() {
     let d = world("cov-refuse");
     let md = bundled(&d);
-    let cases: [(&str, &str); 13] = [
-        ("ITEM RN-001\nRULING: SPOKEN\nWHY: w\nITEM RN-004\nRULING: MISSED\nWHY: w\n", "RN-001: `SPOKEN` is no ruling"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: PARTIAL\nWHY: w\n", "RN-004: a PARTIAL says SPLIT: DISTINCT"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: PARTIAL\nWHY: w\nSPLIT: SOME\n", "RN-004: a PARTIAL says SPLIT: DISTINCT"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\n", "no ruling for RN-004"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: MISSED\nWHY: w\nITEM RN-009\nRULING: MISSED\nWHY: w\n", "RN-009 is not an item of"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-001\nRULING: MISSED\nWHY: w\nITEM RN-004\nRULING: MISSED\nWHY: w\n", "RN-001 is ruled twice"),
-        ("ITEM RN-001\nRULING: CAPTURED\nITEM RN-004\nRULING: MISSED\nWHY: w\n", "RN-001: no WHY"),
-        ("ITEM RN-001\nWHY: w\nITEM RN-004\nRULING: MISSED\nWHY: w\n", "RN-001: `` is no ruling"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: PARTIAL\nWHY: w\nSPLIT: DISTINCT\nCONCERN: \"Fourth words.\"\n", "RN-004: a DISTINCT PARTIAL quotes two concerns or more"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: PARTIAL\nWHY: w\nSPLIT: DISTINCT\nCONCERN: \"Fourth words.\"\nCONCERN: \"words the GM never wrote\"\n", "RN-004: the concern \"words the GM never wrote\" is not quoted from the item's words"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nSPLIT: DISTINCT\nITEM RN-004\nRULING: MISSED\nWHY: w\n", "RN-001: SPLIT and CONCERN belong to a PARTIAL"),
-        ("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: PARTIAL\nWHY: w\nSPLIT: ONE\nCONCERN: \"Fourth words.\"\n", "RN-004: a PARTIAL of ONE concern quotes no CONCERN"),
-        ("RULING: CAPTURED\nITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: MISSED\nWHY: w\n", "`RULING: CAPTURED` stands before any ITEM line"),
+    let four = "ITEM RN-004\nRULING: MISSED\nWHY: w\n";
+    let one = "ITEM RN-001\nRULING: CAPTURED\nWHY: w\n";
+    let cases = [
+        (
+            format!("ITEM RN-001\nRULING: SPOKEN\nWHY: w\n{four}"),
+            "RN-001: `SPOKEN` is no ruling",
+        ),
+        (
+            format!("{one}ITEM RN-004\nRULING: PARTIAL\nWHY: w\n"),
+            "RN-004: a PARTIAL says LEFT",
+        ),
+        (
+            format!("{one}LEFT: some\n{four}"),
+            "RN-001: LEFT belongs to a PARTIAL alone, not to CAPTURED",
+        ),
+        (one.to_owned(), "no ruling for RN-004"),
+        (
+            format!("{one}{four}ITEM RN-009\nRULING: MISSED\nWHY: w\n"),
+            "RN-009 is not an item of",
+        ),
+        (format!("{one}{one}{four}"), "RN-001 is ruled twice"),
+        (
+            format!("ITEM RN-001\nRULING: CAPTURED\n{four}"),
+            "RN-001: no WHY",
+        ),
+        (
+            format!("ITEM RN-001\nWHY: w\n{four}"),
+            "RN-001: `` is no ruling",
+        ),
+        (
+            format!("RULING: CAPTURED\n{one}{four}"),
+            "`RULING: CAPTURED` stands before any ITEM line",
+        ),
     ];
     for (body, want) in cases {
-        let got = record::record(&d, &reply(&md, body), "2026-12-06").unwrap_err();
+        let got = record::record(&d, &reply(&md, &body)).unwrap_err();
         assert!(got.contains(want), "{want}\n{got}");
     }
-    assert!(record::record(&d, GOOD, "d")
+    assert!(record::record(&d, GOOD)
         .unwrap_err()
         .contains("no `BUNDLE: <path>` line"));
     let gone = reply(&d.join("out/bundle-09.md"), GOOD);
-    assert!(record::record(&d, &gone, "d")
+    assert!(record::record(&d, &gone)
         .unwrap_err()
         .contains("bundle-09.json cannot be read"));
     put(&d, "out/bundle-08.json", "[]\n");
     let bad = reply(&d.join("out/bundle-08.md"), GOOD);
-    assert!(record::record(&d, &bad, "d")
+    assert!(record::record(&d, &bad)
         .unwrap_err()
         .contains("bundle-08.json is no bundle's record"));
-    assert!(!d.join(RULINGS).exists());
-    // a rulings file that cannot be written refuses; a bundle that cannot be written too
-    std::fs::create_dir_all(d.join(RULINGS)).unwrap();
-    assert!(record::record(&d, &reply(&md, GOOD), "d")
+    assert!(rulings(&d).is_empty());
+    // a store that cannot be written refuses; a bundle that cannot be written too
+    std::fs::create_dir_all(super::super::note_marks::path(&d)).unwrap();
+    assert!(record::record(&d, &reply(&md, GOOD))
         .unwrap_err()
         .contains("cannot be written"));
     let e = world("cov-unwritable");
     std::fs::create_dir_all(e.join("out/bundle-01.md")).unwrap();
-    assert!(bundle(&e, None, &e.join("out"), "c")
+    assert!(bundle(&e, &store(), None, &e.join("out"), "c")
         .unwrap_err()
         .contains("bundle-01.md cannot be written"));
-}
-
-// A concern across two of the GM's quoted paragraphs is compared as `check process-coverage` compares it, the blockquote marks of the
-// item's words dropped. Written without them it is taken; written with them it is refused here, where its split child's anchor would
-// fail that check.
-#[test]
-fn a_concern_across_two_quoted_paragraphs_is_read_as_the_coverage_check_reads_it() {
-    let d = world("cov-quoted");
-    let md = bundled(&d);
-    let body = |c: &str| {
-        format!("ITEM RN-001\nRULING: CAPTURED\nWHY: w\nITEM RN-004\nRULING: PARTIAL\nWHY: w\nSPLIT: DISTINCT\nCONCERN: \"Session text before the block.\"\nCONCERN: \"{c}\"\n")
-    };
-    let said = record::record(&d, &reply(&md, &body("Fourth words. Fifth words.")), "d");
-    assert!(said.is_ok(), "{said:?}");
-    let marked = reply(&md, &body("Fourth words. > > Fifth words."));
-    let got = record::record(&d, &marked, "d").unwrap_err();
-    let refused = got.contains("the concern \"Fourth words. > > Fifth words.\" is not quoted");
-    assert!(refused, "{got}");
-}
-
-#[test]
-fn a_rulings_file_with_no_last_newline_is_appended_on_a_line_of_its_own() {
-    let d = world("cov-append");
-    let md = bundled(&d);
-    put(&d, RULINGS, "{\"id\": \"CR-007\"}\nnot json");
-    record::record(&d, &reply(&md, GOOD), "d").unwrap();
-    let text = std::fs::read_to_string(d.join(RULINGS)).unwrap();
-    assert!(text.starts_with("{\"id\": \"CR-007\"}\nnot json\n{\"id\": \"CR-008\""));
 }
 
 // Asserts REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked.
@@ -517,6 +508,7 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
         let args = ["--ids".to_owned(), ids.to_owned()];
         bundle_by(&args, &d, &|| Some("c0".to_owned()))
     };
+    put(&d, ".git/l7r-note-marks/marks.jsonl", MARKS);
     let got = bundle("RN-001,RN-004");
     assert_eq!(got.code, 0, "{}", got.stderr);
     let md = got
@@ -530,50 +522,35 @@ fn the_commands_bundle_in_a_repository_and_record_a_saved_reply() {
         .to_owned();
     assert!(md.contains("/l7r-coverage/"), "{md}");
     let text = std::fs::read_to_string(&md).unwrap();
-    assert!(text.contains("LEDGER: c0\n"), "{text}");
+    assert!(text.contains("TREE: c0\n"), "{text}");
     put(&d, "reply.txt", &reply(Path::new(&md), GOOD));
     let rec = checked_cli(&[d.join("reply.txt").display().to_string()], &d);
     assert_eq!(rec.code, 0, "{}", rec.stderr);
-    assert_eq!(rulings(&d).len(), 2);
-    assert_eq!(bundle("RN-002").code, 1);
+    assert_eq!(rulings(&d.join(".git")).len(), 2);
+    assert_eq!(bundle("RN-003").code, 1);
     assert_eq!(checked_cli(&[], &d).code, 2);
     let missing = checked_cli(&[d.join("none.txt").display().to_string()], &d);
     assert!(missing.stderr.contains("none.txt cannot be read"));
     let outside = dir("cov-cli-outside");
-    assert!(bundle_cli(&[], &outside)
-        .stderr
-        .contains("is in no git repository"));
+    for got in [
+        bundle_cli(&[], &outside),
+        checked_cli(&["r".to_owned()], &outside),
+    ] {
+        assert!(got.stderr.contains("is in no git repository"), "{got:?}");
+    }
 }
 
 #[test]
-fn a_split_child_is_marked_an_uncommitted_ledger_named_and_a_record_not_json_refused() {
-    let d = world("cov-child-bundle");
-    put(
-        &d,
-        LEDGER,
-        "{\"id\": \"RN-300\", \"source\": \"docs/process/reviewer-notes.md\", \"anchor\": \"Second block words.\", \"status\": \"COVERED\", \"by\": [\"A_B\"], \"split_from\": \"RN-002\"}\n",
-    );
-    std::fs::create_dir_all(d.join(".git")).unwrap();
+fn a_repository_with_no_commit_is_said_and_a_record_not_json_refused() {
+    let d = world("cov-uncommitted");
+    put(&d, ".git/l7r-note-marks/marks.jsonl", MARKS);
     let got = bundle_by(&[], &d, &|| None);
-    assert_eq!(got.code, 0, "{}", got.stderr);
-    let md = got
-        .stdout
-        .lines()
-        .find_map(|l| l.split("Read the bundle ").nth(1))
-        .unwrap()
-        .split(" and rule")
-        .next()
-        .unwrap()
-        .to_owned();
-    let text = std::fs::read_to_string(&md).unwrap();
-    assert!(text.contains("LEDGER: uncommitted\n"), "{text}");
-    let child = text.contains("A SPLIT CHILD: its words are its concern");
-    assert!(child, "{text}");
+    let at = got.stdout.split("Read the bundle ").nth(1).unwrap();
+    let text = std::fs::read_to_string(at.split(" and rule").next().unwrap()).unwrap();
+    assert!(text.contains("TREE: uncommitted\n"), "{text}");
     put(&d, "out/bundle-07.json", "not json\n");
     let bad = reply(&d.join("out/bundle-07.md"), GOOD);
-    assert!(record::record(&d, &bad, "d")
-        .unwrap_err()
-        .contains("expected"));
+    assert!(record::record(&d, &bad).unwrap_err().contains("expected"));
 }
 
 // The GM's words kept in another file: RN-001's block in the notes is a pointer line, its words stand in a part of a dated rulings
@@ -634,18 +611,25 @@ fn a_pointer_that_finds_no_words_says_why() {
 mod e2e {
     use super::*;
 
-    // on real `git`: the command's one reading by it, the newest commit that changed the ledger
+    // on real `git`: the tree's commit, and a commit given as evidence by its message and its files
     #[test]
-    fn a_bundle_names_the_commit_that_last_changed_the_ledger() {
-        let d = world("cov-ledger-commit");
+    fn a_bundle_names_the_trees_commit_and_shows_one_given_as_evidence() {
+        let d = world("cov-commit");
         sh(
             &d,
-            "git init -q . && git add docs && git -c user.email=a@b -c user.name=a commit -qm x",
+            "git init -q . && git add docs && git -c user.email=a@b -c user.name=a commit -qm 'the message'",
         );
         let id = super::super::super::git(&d, &["rev-parse", "HEAD"]).unwrap();
+        let mark =
+            format!("{{\"note\": \"RN-001\", \"state\": \"full\", \"evidence\": [\"{id}\"]}}\n");
+        put(&d, ".git/l7r-note-marks/marks.jsonl", &mark);
         let got = bundle_cli(&["--ids".to_owned(), "RN-001".to_owned()], &d);
         let at = got.stdout.split("Read the bundle ").nth(1).unwrap();
         let text = std::fs::read_to_string(at.split(" and rule").next().unwrap()).unwrap();
-        assert!(text.contains(&format!("LEDGER: {id}\n")), "{text}");
+        assert!(text.contains(&format!("TREE: {id}\n")), "{text}");
+        assert!(text.contains(&format!("### commit {id}, its message")),);
+        assert!(
+            text.contains("\nthe message\n") && text.contains("A\tdocs/process/coverage.jsonl"),
+        );
     }
 }

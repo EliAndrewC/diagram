@@ -10,4 +10,5 @@ only this crate reads stays here, where an edit rebuilds the fewest crates.
 | `prereq.rs`, `prereq/` | may a review be dispatched now; `make review-verdict` (`verdict.rs`), `make review-fixed` (`scoped.rs`), a verdict that still stands (`stands.rs`) |
 | `snapshot.rs` | what `make verify` copies for a reviewer, and the dispatch prompts |
 | `coverage.rs`, `coverage/` | `make coverage-bundle` and `coverage-checked`, over the process reviewer notes |
+| `note_marks.rs`, `note_marks/` | `make note-mark` and `note-marks`: where each of those notes stands, in a store that is not checked in |
 | `readings.rs` | what these decisions ask of git and the gate, all in one place |

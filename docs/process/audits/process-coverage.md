@@ -1,7 +1,7 @@
 ---
 kind: adopted
 title: the process reviewer notes' coverage check
-for: no note for the process reviewer is added without an id, no item stands without a status, and no item loses its coverage with no reason on record (479 spec FR-003, FR-004)
+for: no note for the process reviewer is added without an id, no item stands without a row, and no row is taken out (479 spec FR-003; 530 T09 took where an item stands out of the ledger)
 measured: 2026-12-07
 measurement: 0.45 s a run (two warm runs of the launcher and the check over the real tree, 184 rows, 1,344-line notes, by /usr/bin/time; the first run, 35.9 s, built the binary)
 command: scripts/gates/l7r-gate.sh check process-coverage .

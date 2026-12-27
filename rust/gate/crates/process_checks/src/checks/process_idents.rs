@@ -12,7 +12,6 @@
 // - each directory of `docs/process/` whose name is of an ident's form (`ident.rs`); one of another name holding an `ident.json` is
 //   refused, and any other is no ident;
 // - every citation under `CITED` (`cite.rs`);
-// - each `COVERED` row's `by` idents of the coverage ledger;
 // - every tooling setting (`settings.rs`): it cites, or stands in the baseline, which `--prune` shrinks and `--seed` writes where
 //   none exists, and an ident's value matches the setting its `at` names;
 // - the format standards, each a named rule of `docs/process/process-format.md`: the checked ones refused (`format.rs`), the judged
@@ -81,8 +80,6 @@ pub use untested::merged as merge_ident_json;
 pub const USAGE_LOG_TOOL: &str = "check-process-idents";
 // Where the idents' directories live, beside the coverage ledger's files.
 pub const DIR: &str = "docs/process";
-// The coverage ledger, whose `COVERED` rows name the idents that cover them.
-const LEDGER: &str = super::process_coverage::LEDGER;
 
 #[cfg(test)]
 thread_local! {
@@ -245,37 +242,6 @@ fn place(ident: &str) -> String {
     format!("{DIR}/{ident}/")
 }
 
-// Every `COVERED` row's `by` ident of an ident's form with no directory (the form itself is `check process-coverage`'s).
-fn ledger(root: &Path, idents: &BTreeMap<String, ident::Ident>, problems: &mut Vec<String>) {
-    let text = std::fs::read_to_string(root.join(LEDGER)).unwrap_or_default();
-    for (n, line) in text.lines().enumerate() {
-        let Ok(row) = serde_json::from_str::<serde_json::Value>(line) else {
-            continue;
-        };
-        if row.get("status").and_then(serde_json::Value::as_str) != Some("COVERED") {
-            continue;
-        }
-        let id = row
-            .get("id")
-            .and_then(serde_json::Value::as_str)
-            .unwrap_or("?");
-        let by = row.get("by").and_then(serde_json::Value::as_array);
-        for name in by
-            .into_iter()
-            .flatten()
-            .filter_map(serde_json::Value::as_str)
-        {
-            if super::process_coverage::ledger::ident_form(name) && !idents.contains_key(name) {
-                problems.push(format!(
-                    "{LEDGER}:{}: {id} is COVERED by {name}, which has no directory {} - write the ident's directory (docs/process/process-idents.md) or name the ident that covers it",
-                    n + 1,
-                    place(name)
-                ));
-            }
-        }
-    }
-}
-
 // The check over the tree at `root` on `today` (`YYYY-MM-DD`); `figure` given, each figure trigger read and each event named.
 #[must_use]
 pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
@@ -337,7 +303,6 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     }
     summary::citations(&cited, &idents, &mut problems);
     capture::check(root, &mut problems);
-    ledger(root, &idents, &mut problems);
     let found = match only.filter(|o| !o.settings) {
         Some(o) => settings::named_by(root, o.name),
         None => settings::read(root),

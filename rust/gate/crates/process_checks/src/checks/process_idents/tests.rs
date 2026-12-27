@@ -105,7 +105,7 @@ fn a_tree_with_no_ident_and_the_ledger_s_files_at_the_top_passes() {
     put(
         &root,
         &format!("{DIR}/coverage.jsonl"),
-        "{\"id\": \"RN-001\", \"status\": \"UNCOVERED\"}\nnot json\n",
+        "{\"id\": \"RN-001\"}\nnot json\n",
     );
     put(
         &root,
@@ -437,17 +437,6 @@ fn a_citation_of_no_ident_is_refused_and_a_quoted_one_is_none() {
     assert!(!out.stderr.contains("IDENT"), "{}", out.stderr);
     // a kind that cites nothing, read alone: the walk passes it over before it reaches here
     assert!(super::cite::of("rust/gate/e.json", &cite("#", "NO_SUCH_RULE")).is_empty());
-}
-
-#[test]
-fn a_ledger_row_covered_by_no_ident_is_refused() {
-    let root = repo("pi-ledger");
-    ident(&root, "SOME_RULE", GOOD);
-    put(&root, &format!("{DIR}/coverage.jsonl"), "{\"id\": \"RN-001\", \"status\": \"COVERED\", \"by\": [\"SOME_RULE\", \"GONE_RULE\", \"bad\"]}\n{\"id\": \"RN-002\", \"status\": \"COVERED\"}\n");
-    let out = run(&root, &[]);
-    refused(&out, "docs/process/coverage.jsonl:1: RN-001 is COVERED by GONE_RULE, which has no directory docs/process/GONE_RULE/");
-    assert!(!out.stderr.contains("SOME_RULE,"), "{}", out.stderr);
-    assert!(!out.stderr.contains("bad"), "{}", out.stderr);
 }
 
 // Asserts IDENT_SPLIT_WHEN_OVERGROWN.citations_moved.

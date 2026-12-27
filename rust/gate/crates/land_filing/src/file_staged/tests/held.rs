@@ -624,3 +624,31 @@ fn a_landing_s_filing_a_stop_refuses_says_the_stop() {
     assert!(stop.contains("task id T9"), "{stop}");
     assert_eq!(w.rev(STAGING), tip);
 }
+
+// Catches a filing that names a rule its decision's card does not have passed, where the whole tree's own check would refuse every batch.
+// Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
+#[test]
+fn a_rule_no_card_names_stops_the_filing() {
+    let w = World::new("file-staged-rule-unnamed", STAGED);
+    let ident = "docs/process/HELD_RULE";
+    let card = "the summary\n\n- `first`: one\n";
+    put(&w.root, &format!("{ident}/CLAUDE.md"), card);
+    put(&w.root, &format!("{ident}/why.md"), "why\n");
+    put(&w.root, &format!("{ident}/ident.json"), "{}\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "the decision"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    let tip = git(&w.root, &["rev-parse", STAGING]);
+    // a file the coordinator keeps, so no answers are asked of it first
+    let entry = "docs/process/audits/citation-trials/500-T58.md";
+    put(&w.root, entry, "HELD_RULE.other\n");
+    let said = file(&w.root, "479: a rule", &[entry.to_owned()], None);
+    let err = said.stderr;
+    assert_eq!(said.code, 1, "{err}");
+    assert!(
+        err.contains("a check of the whole tree would refuse every batch"),
+        "{err}"
+    );
+    assert!(err.contains("HELD_RULE.other"), "{err}");
+    assert_eq!(git(&w.root, &["rev-parse", STAGING]), tip);
+}

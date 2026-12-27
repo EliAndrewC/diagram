@@ -15,11 +15,11 @@
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
-      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
-      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.row_never_removed"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
@@ -39,19 +39,11 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
-      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
-      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
@@ -63,11 +55,47 @@
     },
     {
       "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/coverage.rs",
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/evidence.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/form.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/form.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/set.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/show.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     },
     {
       "file": "scripts/make/reviews.mk",
       "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     }
   ],
   "named_by": [
@@ -79,6 +107,7 @@
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/audits/coverage-check.md",
     "docs/process/process-idents/part-1.md",
     "docs/process/reviewer-notes.md",
     "rust/gate/crates/cohort/src/push.rs",
@@ -91,6 +120,12 @@
     "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
     "rust/gate/crates/review_owed/src/reviews/coverage.rs",
     "rust/gate/crates/review_owed/src/reviews/coverage/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/note_marks.rs",
+    "rust/gate/crates/review_owed/src/reviews/note_marks/evidence.rs",
+    "rust/gate/crates/review_owed/src/reviews/note_marks/form.rs",
+    "rust/gate/crates/review_owed/src/reviews/note_marks/set.rs",
+    "rust/gate/crates/review_owed/src/reviews/note_marks/show.rs",
+    "rust/gate/crates/review_owed/src/reviews/note_marks/tests.rs",
     "scripts/make/reviews.mk"
   ],
   "names": [
@@ -136,6 +171,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "479 T18"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "484 T18"
     },
     {
@@ -149,6 +188,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "528 T78"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "530 T09"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
@@ -218,11 +261,11 @@
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
-      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
+      "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
     },
     {
       "file": "rust/gate/crates/cohort/src/push.rs",
-      "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
+      "rule": "REVIEWER_NOTE_NEVER_LOST.row_never_removed"
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/coverage.rs",
@@ -242,19 +285,11 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
-      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ledger.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage/notes.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
-      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage/ratchet.rs",
@@ -266,10 +301,6 @@
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
-      "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_lost_with_reason"
-    },
-    {
-      "file": "rust/gate/crates/process_checks/src/checks/process_coverage/tests.rs",
       "rule": "REVIEWER_NOTE_NEVER_LOST.every_item_ledgered"
     },
     {
@@ -293,8 +324,44 @@
       "rule": "REVIEWER_NOTE_NEVER_LOST.measurement_units_named"
     },
     {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/evidence.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/form.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/set.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/show.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/tests.rs",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
       "file": "scripts/make/reviews.mk",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "scripts/make/reviews.mk",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     }
   ]
 }

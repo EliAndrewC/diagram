@@ -16,7 +16,6 @@ use super::{brought, brought_to_develop, named, sought, Change, Files, Moved, Ro
 const SPEC: &str = "specs/open/features/451-x";
 // The record's pages, apart from a page's name: the pointer check reads this source too, and the page below is none of this tree.
 const PAGES: &str = "research/questions";
-const LEDGER: &str = "docs/process/coverage.jsonl";
 const BACKFILL: &str = "specs/open/features/413-money-tooltip-on-the-record/backfill.md";
 
 // The tree of `root` committed whole; the commit.
@@ -40,13 +39,9 @@ fn world(tag: &str, files: &[(&str, &str)]) -> (TempDir, String) {
     (root, at)
 }
 
-fn covered(id: &str, by: &str) -> String {
-    format!("{{\"id\": \"{id}\", \"source\": \"docs/a.md\", \"anchor\": \"a\", \"status\": \"COVERED\", \"by\": [\"{by}\"], \"extent\": \"fully\", \"returns\": []}}\n")
-}
-
 // Asserts LANDING_TAKES_FINISHED_WORK.filing_holds_back.
 #[test]
-fn a_covered_row_naming_no_ident_is_refused_once_and_a_task_asks_nothing() {
+fn an_entry_naming_no_rule_of_a_card_is_refused_once_and_a_task_asks_nothing() {
     let root = repo("whole-idents");
     tasks(&root, SPEC, &["T1 one"]);
     let start = commit(&root);
@@ -54,11 +49,6 @@ fn a_covered_row_naming_no_ident_is_refused_once_and_a_task_asks_nothing() {
     tasks(&root, SPEC, &["T2 two"]);
     let line = commit(&root);
     assert_eq!(brought_to_develop(&root, &start, &line).unwrap(), [""; 0]);
-    let bad = on(&root, &[(LEDGER, &covered("RN-002", "NO_SUCH"))]);
-    let said = brought(&root, &line, &bad).unwrap();
-    let ok =
-        said.len() == 1 && said[0].contains("RN-002 is COVERED by NO_SUCH, which has no directory");
-    assert!(ok, "{said:?}");
     // a rule its card does not name, in an entry; one it names asks nothing
     let ident = "docs/process/HELD_RULE";
     let card = "the summary\n\n- `first`: one\n";
@@ -77,11 +67,9 @@ fn a_covered_row_naming_no_ident_is_refused_once_and_a_task_asks_nothing() {
     let said = brought(&root, &first, &other).unwrap();
     let ok = said.len() == 1 && said[0].contains("HELD_RULE.other");
     assert!(ok, "{said:?}");
-    git(&root, &["checkout", "-q", &bad]);
     // moved a line down by the next filing, which brings nothing
-    let rows = covered("RN-001", "NONE") + &covered("RN-002", "NO_SUCH");
-    let next = on(&root, &[(LEDGER, &rows)]);
-    assert_eq!(brought(&root, &bad, &next).unwrap(), [""; 0]);
+    let next = on(&root, &[(entry, "A line.\nHELD_RULE.other\n")]);
+    assert_eq!(brought(&root, &other, &next).unwrap(), [""; 0]);
 }
 
 // Catches a tick, which moves the task's file and adds no line of it, filed unasked: by the words of its title, or by its `rule`.

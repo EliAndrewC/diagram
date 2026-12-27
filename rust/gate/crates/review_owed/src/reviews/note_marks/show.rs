@@ -1,0 +1,237 @@
+// `l7r-gate reviews note-marks` (`make note-marks`): where the notes stand. It prints the count and the list of each state, which add up
+// to the ledger's notes, a note with no mark counted as not begun; the rulings on the marks as they stand; and each half of a mark and
+// its pointer that lacks the other. `--note RN-233` prints one note's marks and rulings, oldest first.
+//
+// A pointer is the words `Answers RN-233 with <rule>` in a decision's `history.md`, the rule in backticks, or `Answers RN-233` in a
+// question list. An `RN-` number in any other words only mentions the note, and is not read.
+
+use std::collections::{BTreeMap, BTreeSet};
+use std::fmt::Write as _;
+use std::path::Path;
+
+use l7r_gate_core::quoted::flat;
+use serde_json::Value;
+
+use super::super::{gitdir, reply};
+use super::{evidence, form, list, text, Store};
+use crate::Reply;
+
+const PROCESS: &str = "docs/process";
+const LISTS: &str = "docs/process/question-lists";
+// The ids on one printed line.
+// PROCESS: NONE (how a list is laid out)
+const A_LINE: usize = 12;
+
+// The notes a page answers, by the pointers in it; `ruled` where the form names a rule too.
+fn answered(page: &str, ruled: bool) -> BTreeSet<String> {
+    let page = flat(page);
+    let one = |after: &str| {
+        let n: String = after.chars().take_while(char::is_ascii_digit).collect();
+        let rest = &after[n.len()..];
+        let whole = !ruled || rest.starts_with(" with `");
+        (n.len() >= 3 && whole).then(|| format!("RN-{n}"))
+    };
+    page.split("Answers RN-").skip(1).filter_map(one).collect()
+}
+
+// Every page that can answer a note and does, with the notes it answers.
+fn pointers(root: &Path) -> BTreeMap<String, BTreeSet<String>> {
+    let names = |dir: &str| -> Vec<String> {
+        let all = std::fs::read_dir(root.join(dir)).into_iter().flatten();
+        all.flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect()
+    };
+    let histories = names(PROCESS)
+        .into_iter()
+        .map(|d| (format!("{PROCESS}/{d}/history.md"), true));
+    let lists = names(LISTS)
+        .into_iter()
+        .map(|f| (format!("{LISTS}/{f}"), false));
+    histories
+        .chain(lists)
+        .filter_map(|(p, ruled)| {
+            let page = std::fs::read_to_string(root.join(&p)).ok()?;
+            Some((p, answered(&page, ruled)))
+        })
+        .filter(|(_, a)| !a.is_empty())
+        .collect()
+}
+
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
+// Each mark that a decision or a list answers its note, wholly or partly, where that page does not point back; and each pointer to a
+// note whose mark does not name the page.
+fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String> {
+    let pointers = pointers(root);
+    let mut pages_of: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
+    let mut out = Vec::new();
+    for note in notes {
+        let Some(mark) = store.last(note) else {
+            continue;
+        };
+        if !form::addressed(mark) && text(mark, "state") != "partly" {
+            continue;
+        }
+        let mut pages = BTreeSet::new();
+        for word in list(mark, "evidence") {
+            match evidence::find(root, word) {
+                Ok(e) => pages.extend(evidence::pointer_page(&e)),
+                Err(why) => out.push(format!(
+                    "{note} ({}) rests on what is gone: {why}",
+                    text(mark, "state")
+                )),
+            }
+        }
+        let silent: Vec<&str> = pages
+            .iter()
+            .filter(|p| !pointers.get(*p).is_some_and(|a| a.contains(note)))
+            .map(String::as_str)
+            .collect();
+        if !silent.is_empty() {
+            out.push(format!(
+                "{note} ({}) is not named in {}",
+                text(mark, "state"),
+                silent.join(", ")
+            ));
+        }
+        pages_of.insert(note, pages);
+    }
+    for (page, answers) in &pointers {
+        for note in answers {
+            if !pages_of
+                .get(note.as_str())
+                .is_some_and(|p| p.contains(page))
+            {
+                let state = store.last(note).map_or("no mark", |m| text(m, "state"));
+                out.push(format!("{page} says it answers {note}, whose mark ({state}) does not name it as addressed there"));
+            }
+        }
+    }
+    out
+}
+
+// The rulings on the marks that say a note is addressed whole.
+fn ruled(notes: &BTreeSet<String>, store: &Store) -> String {
+    let marks: Vec<&Value> = notes
+        .iter()
+        .filter_map(|n| store.last(n))
+        .filter(|m| form::addressed(m))
+        .collect();
+    let by = |want: &str| -> Vec<&str> {
+        let got = |m: &&&Value| store.ruling(m).map_or("", |r| text(r, "ruling")) == want;
+        marks.iter().filter(got).map(|m| text(m, "note")).collect()
+    };
+    let named = |ids: Vec<&str>| match ids.len() {
+        0 => "0".to_owned(),
+        n => format!("{n} ({})", ids.join(" ")),
+    };
+    format!(
+        "rulings on the {} addressed: CAPTURED {}, PARTIAL {}, MISSED {}, not judged since their mark {}\n",
+        marks.len(),
+        by("CAPTURED").len(),
+        named(by("PARTIAL")),
+        named(by("MISSED")),
+        by("").len()
+    )
+}
+
+// The counts, the lists, the rulings and what does not match.
+fn overview(root: &Path, notes: &BTreeSet<String>, store: &Store) -> String {
+    let state = |n: &String| store.last(n).map_or("not-begun", |m| text(m, "state"));
+    let mut out = format!("note-marks: {} notes\n", notes.len());
+    for (name, words) in form::STATES {
+        let ids: Vec<&str> = notes
+            .iter()
+            .filter(|n| state(n) == name)
+            .map(String::as_str)
+            .collect();
+        let bare = ids.iter().filter(|n| store.last(n).is_none()).count();
+        let bare = if bare > 0 {
+            format!(", {bare} of them with no mark")
+        } else {
+            String::new()
+        };
+        let _ = writeln!(out, "\n{words} ({name}): {}{bare}", ids.len());
+        for row in ids.chunks(A_LINE) {
+            let _ = writeln!(out, "  {}", row.join(" "));
+        }
+    }
+    let _ = write!(out, "\n{}", ruled(notes, store));
+    let wrong = unmatched(root, notes, store);
+    let _ = writeln!(
+        out,
+        "\nmarks and pointers with one half missing: {}",
+        wrong.len()
+    );
+    for w in wrong {
+        let _ = writeln!(out, "  {w}");
+    }
+    if store.unread > 0 {
+        let _ = writeln!(
+            out,
+            "\n{} line(s) of the store could not be read and are passed over",
+            store.unread
+        );
+    }
+    out
+}
+
+// One note's marks and rulings, oldest first, each line as it is kept.
+fn history(note: &str, store: &Store) -> String {
+    let mut all: Vec<&Value> = store.history(note);
+    all.extend(store.rulings.iter().filter(|r| text(r, "note") == note));
+    all.sort_by(|a, b| text(a, "utc").cmp(text(b, "utc")));
+    let mut out = format!(
+        "note-marks: {note}, {} line(s), oldest first; its last mark counts\n",
+        all.len()
+    );
+    for line in all {
+        let kind = if text(line, "kind").is_empty() {
+            "state"
+        } else {
+            "ruling"
+        };
+        let _ = writeln!(
+            out,
+            "\n{} {} by {}",
+            text(line, "utc"),
+            text(line, kind),
+            text(line, "by")
+        );
+        for (key, v) in line.as_object().into_iter().flatten() {
+            if !["note", "kind", "utc", "by", kind].contains(&key.as_str()) {
+                let v = v
+                    .as_str()
+                    .map_or_else(|| list(line, key).join(" "), str::to_owned);
+                let _ = writeln!(out, "  {key}: {v}");
+            }
+        }
+    }
+    out
+}
+
+// `note-marks [--note <id>]`, in the gate's tree.
+#[must_use]
+pub fn cli(args: &[String], root: &Path) -> Reply {
+    let Some(given) = super::set::options(args, &["note"]) else {
+        return reply(
+            String::new(),
+            "usage: make note-marks [NOTE=RN-233]\n".to_owned(),
+            2,
+        );
+    };
+    let refused = |why: String| reply(String::new(), format!("note-marks: {why}\n"), 1);
+    let Some(common) = gitdir(root) else {
+        return refused(format!("{} is in no git repository", root.display()));
+    };
+    let store = Store::read(&common);
+    match (super::set::notes(root), given.get("note")) {
+        (Err(why), _) => refused(why),
+        (Ok(notes), None) => reply(overview(root, &notes, &store), String::new(), 0),
+        (Ok(notes), Some(n)) if notes.contains(n) => reply(history(n, &store), String::new(), 0),
+        (Ok(_), Some(n)) => refused(format!(
+            "{n} is no note of {}",
+            super::super::coverage::LEDGER
+        )),
+    }
+}

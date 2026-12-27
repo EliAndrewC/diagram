@@ -5,7 +5,7 @@ use std::path::PathBuf;
 
 use l7r_gate_core::Reply;
 use l7r_gate_review_ledger::reviews::{agent_sync, calibration, census, ledger, ledger_passes};
-use l7r_gate_review_owed::reviews::{checkpoint, coverage, owed, prereq, snapshot};
+use l7r_gate_review_owed::reviews::{checkpoint, coverage, note_marks, owed, prereq, snapshot};
 use l7r_gate_reviews::reviews::reply;
 use l7r_gate_wait_reply::wait_reply;
 
@@ -31,9 +31,11 @@ pub fn cli(args: &[String]) -> Reply {
         Some("wait-reply") => wait_reply::cli(rest),
         Some("coverage-bundle") => coverage::bundle_cli(rest, &gate_tree()),
         Some("coverage-checked") => coverage::checked_cli(rest, &gate_tree()),
+        Some("note-mark") => note_marks::set::cli(rest, &gate_tree()),
+        Some("note-marks") => note_marks::show::cli(rest, &gate_tree()),
         _ => reply(
             String::new(),
-            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|calibration|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked ...\n".to_owned(),
+            "usage: l7r-gate reviews owed|deferred|discharge|prereq|checkpoint|snapshot|census|calibration|agent-sync|ledger-lint|ledger-rows|review-cost|ledger-owed|ledger-passes|wait-reply|coverage-bundle|coverage-checked|note-mark|note-marks ...\n".to_owned(),
             2,
         ),
     }

@@ -18,8 +18,7 @@ own, and fills the GM's view with diffs where he expects dispatches and answers.
   goes to a builder (`make builder-brief`), and the refusal names the task that automates each hand fix it used to make. Each kept
   file is a record the session writes as the GM's coordinator: a task filed in `tasks.md` or a file of its own, a feature's or a
   standalone one, the GM's words appended to
-  `request.md`, a process reviewer's note in the reviewer notes, the coverage ledger and the rulings `make coverage-checked`
-  writes on them in its tree, a ledger row in the review ledger's month files, and the records its filing or a procedure names it
+  `request.md`, a process reviewer's note in the reviewer notes, the coverage ledger, a ledger row in the review ledger's month files, and the records its filing or a procedure names it
   the writer of: a conversion's run figures under
   `docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/<date>/citation-trials/` and in `docs/process/audits/citation-trials.md` or a file of its own under
   `docs/process/audits/citation-trials/` (each an escape before; history.md). One kept file is no record: the status line's

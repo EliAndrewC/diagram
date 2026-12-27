@@ -14,7 +14,8 @@
 - `guards/` - where to look when a guard blocked you.
 - `claims-index.json`, `claims-blocks.json` - each process citation's last verdict and the text it was judged against; written by
   `make claims-checked KIND=process`, never by hand.
-- `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes and which decision covers each.
+- `reviewer-notes.md`, `coverage.jsonl`, `coverage-sources.md` - the process reviewer's notes, the list of them, and where they
+  came from; where each stands is in no file here (`make note-marks`).
 
 **Doing the work**
 

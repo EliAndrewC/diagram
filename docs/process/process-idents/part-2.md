@@ -89,8 +89,6 @@ of the git common directory, or `OUT=`. Under the open question, each list item 
 - a citation naming a word not of an ident's form, other than GUESS and NONE;
 - a citation naming an ident with no directory;
 - a citation naming nothing;
-- a `COVERED` row of the coverage ledger (`docs/process/coverage.jsonl`) whose `by` names an ident with no directory. The ident's
-  form there is `check process-coverage`'s check.
 <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule -->
 - asked of a delta (`--delta`), an exit or setting it changes that cites a new-layout ident bare, not `<IDENT>.<rule>` (483 T19).
 

@@ -121,17 +121,8 @@ impl Change {
         })
     }
 
-    // Whether a line the move adds outside `specs/` names an ident of a coverage row that `to` has no directory of, or a rule that its
-    // ident's card there does not name. The check reads the whole tree for some fifteen CPU-seconds, and the session files a ledger row
-    // for most notes it keeps, so the names are looked up first.
+    // Whether a line the move adds outside `specs/` names a rule that its ident's card in `to` does not name.
     fn unnamed(&self, tree: &Path, to: &str) -> Result<bool, String> {
-        let named: BTreeSet<String> = self.outside.lines().flat_map(covering).collect();
-        for name in named {
-            let dir = format!("{to}:{}", ident_dir(&name));
-            if git(tree, &["cat-file", "-e", &dir])?.0 != 0 {
-                return Ok(true);
-            }
-        }
         for found in RULE.captures_iter(&self.outside).map_while(Result::ok) {
             let card = format!("{to}:{}/CLAUDE.md", ident_dir(&found[1]));
             let (rc, text) = git(tree, &["show", &card])?;
@@ -171,13 +162,6 @@ impl Change {
 // A process decision's directory, from the root.
 fn ident_dir(name: &str) -> String {
     format!("docs/process/{name}")
-}
-
-// The idents a ledger row says its item is covered by; none for a line that is no row.
-fn covering(line: &str) -> Vec<String> {
-    let row: Value = serde_json::from_str(line).unwrap_or_default();
-    let by = row["by"].as_array().into_iter().flatten();
-    by.filter_map(Value::as_str).map(str::to_owned).collect()
 }
 
 // How a check finds a feature's file that only moved, its feature closed or reopened, by what a page wrote before: such words are not

@@ -15,9 +15,7 @@ use std::path::Path;
 
 use l7r_gate_core::record::repo::cat_blobs;
 use l7r_gate_core::spec_dir;
-use l7r_gate_process_checks::checks::process_coverage::{
-    judge, Tree, LEDGER, NOTES, PARTS, RULINGS,
-};
+use l7r_gate_process_checks::checks::process_coverage::{judge, Tree, LEDGER, NOTES, PARTS};
 use l7r_records::features::lookup::{self, in_numbered, At, Which};
 
 use l7r_gate_checks::checks::introduced;
@@ -79,7 +77,7 @@ pub(super) fn changed(raw: &str) -> (Vec<String>, BTreeSet<String>) {
     (all.iter().map(|(p, _)| (*p).to_owned()).collect(), edited)
 }
 
-// The refusals `tip..to` brings by changing the ledger's rulings, or a file the notes or the ledger points at, neither of those two
+// The refusals `tip..to` brings by changing a file the notes or the ledger points at, neither of those two
 // changed: the check reads the quoted words there. What it refuses at `tip` already is left out.
 fn pointed_at(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     let args = [
@@ -93,16 +91,13 @@ fn pointed_at(tree: &Path, tip: &str, to: &str) -> Result<Vec<String>, String> {
     ];
     let raw = super::must_raw(tree, &args)?;
     let (paths, edited) = changed(&raw);
-    let ruled = paths.iter().any(|p| p == RULINGS);
-    if !ruled
-        && !super::whole::named(
-            tree,
-            to,
-            &paths,
-            Moved::ByNumber(&edited),
-            &[NOTES, PARTS, LEDGER],
-        )?
-    {
+    if !super::whole::named(
+        tree,
+        to,
+        &paths,
+        Moved::ByNumber(&edited),
+        &[NOTES, PARTS, LEDGER],
+    )? {
         return Ok(Vec::new());
     }
     let found = judged(tree, tip, to)?;
@@ -124,7 +119,7 @@ fn carried(path: &str, text: &str) -> Option<String> {
     })
 }
 
-// The texts of the notes, their ledger and its rulings at `to`, and of each document they name, by their paths there (`at`), read by two
+// The texts of the notes and their ledger at `to`, and of each document they name, by their paths there (`at`), read by two
 // git processes: the ledger's rows quote some hundreds of files.
 fn quoted(
     tree: &Path,
@@ -137,7 +132,7 @@ fn quoted(
         let texts = cat_blobs(tree, &named).into_iter().map(Some);
         paths.into_iter().zip(texts).collect()
     };
-    let own = [NOTES, LEDGER, RULINGS].map(str::to_owned);
+    let own = [NOTES, LEDGER].map(str::to_owned);
     let own = own.into_iter().filter(|p| files.has(p));
     let mut out = read(own.chain(files.under(PARTS)).collect());
     let word = |c: char| !(c.is_ascii_alphanumeric() || "_./-".contains(c));

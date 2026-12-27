@@ -12,6 +12,7 @@
 pub mod checkpoint;
 pub mod coverage;
 pub mod glyph;
+pub mod note_marks;
 pub mod owed;
 pub mod prereq;
 pub mod readings;
