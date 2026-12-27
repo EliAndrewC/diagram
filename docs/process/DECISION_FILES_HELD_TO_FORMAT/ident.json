@@ -17,6 +17,7 @@
   ],
   "untested_by_design": [
     {"tests": "rust/gate/crates/land_filing/src/process_refs.rs", "why": "a copy that fails is said, plumbing no card rule states"},
+    {"tests": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs", "why": "a rekey of the claims index that fails is said, a record that is no decision's file"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/format.rs", "why": "each holds one standard of docs/process/process-format.md, which names it; the card states that the check holds them"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/later_run.rs", "why": "how a verdict and its bundle are read, and the bundle of a close-out's closing run, which this card leaves to the close-out"},
     {"tests": "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs", "why": "a failed write, the read that writes nothing and how an ident's name is told from another's, plumbing no card rule states"},

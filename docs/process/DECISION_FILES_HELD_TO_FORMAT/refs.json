@@ -261,6 +261,10 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/format.rs"
     },
     {

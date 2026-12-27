@@ -158,10 +158,13 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     } else {
         ""
     };
-    let (generated, regenerated) =
+    let (generated, regenerated, rekey) =
         generated::written(&hand.tree, &hand.base, (&hand.listed, green))?;
     hand.f.part("lists", lists);
     hand.listed.clone_from(&hand.base);
+    if let Some(said) = rekey {
+        hand.unmoved = said;
+    }
     // each is named in the resolved list, so that a resume after a refusal below holds it as a rule's
     hand.noted(&regenerated)?;
     // the commit is marked where every such write ran, so that the landing files none for it (`rows_filed.rs`)
@@ -285,8 +288,9 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{rows}{closing}{flagged}{brought}{owing}{unclosed}{off}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{}{rows}{closing}{flagged}{brought}{owing}{unclosed}{off}{}{}",
         made.ticked,
+        hand.unmoved,
         direct.unwrap_or_default(),
         kept.stdout
     );

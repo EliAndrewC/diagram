@@ -398,6 +398,23 @@ fn a_hand_in_that_changes_the_lists_writer_has_its_own_tree_write_them_once() {
     assert_eq!(w.tip(branch), half);
 }
 
+// A hand-in whose rekey of the claims index fails goes onto `staging` and says so, naming what the rekey could not read (S1520).
+#[test]
+fn a_hand_in_whose_rekey_fails_goes_on_and_says_it() {
+    let w = World::new("flow-hand-in-rekey");
+    put(&w.root, "docs/generated/claims-index.json", "no object\n");
+    git(&w.root, &["add", "-A"]);
+    git(&w.root, &["commit", "-qm", "an index no tool reads"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    put(&w.tree, "rust/hamlet/src/a.rs", "fn a() {}\n");
+    let said = w.hand_in();
+    handed(&said);
+    for part in ["`claims rekey` FAILED (exit 1)", "JSONDecodeError"] {
+        assert!(said.stdout.contains(part), "{}", said.stdout);
+    }
+}
+
 // A task ticked on `staging` while this tree was held comes back by no road: its unfilled stub, which the tree's own roll-over had moved
 // into a new part of the plan, is in neither the open plan nor the archive. A part is not taken whole because its file is new.
 #[test]

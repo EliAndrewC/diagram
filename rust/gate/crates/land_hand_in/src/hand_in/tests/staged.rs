@@ -300,6 +300,29 @@ fn moved(root: &Path, path: &str) {
     );
 }
 
+// A rekey that failed is in the reply of a hand-in whose swap was then lost, though its carry, on a move that no claims row stands in,
+// asks for none. Would catch the first write's failure lost with its attempt.
+#[test]
+fn a_failed_rekey_is_said_after_a_carry_that_asks_none() {
+    let (_dir, root, t01, _t02) = two("staged-rekey");
+    let index = "docs/generated/claims-index.json";
+    super::commit(&root, "an index no tool reads", &[(index, "no object\n")]);
+    git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&t01, &["checkout", "-q", "--detach", STAGING]);
+    put(&t01, "rust/hamlet/src/a.rs", "fn a() {}\n");
+    let calls = Rc::new(Cell::new(0));
+    let (root_, calls_) = (root.clone(), Rc::clone(&calls));
+    let _seam = Seam::set(move || {
+        if calls_.replace(calls_.get() + 1) == 0 {
+            moved(&root_, "rust/c.rs");
+        }
+    });
+    let said = handed(&t01, "staged", &clear);
+    landed(&said);
+    has(&said.stdout, "1 time(s) after a lost swap)");
+    has(&said.stdout, "hand-in: `claims rekey` FAILED (exit 1)");
+}
+
 // A filing for another feature that takes the swap sends the hand-in back to its swap alone: no settle, tick or commit step runs again,
 // and its commit is laid onto the filing with its own change and message. There are two such filings, the second meeting the commit as
 // laid onto the first.

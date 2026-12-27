@@ -446,6 +446,9 @@ struct Hand<'a> {
     base: String,
     // The base this run last wrote the generated records on, "" until written (`generated.rs`).
     listed: String,
+    // What the run's last `claims rekey` said of a failure, "" where it went through or none was asked (`generated.rs`): a lost swap's
+    // carry may ask none, and the failure still stands.
+    unmoved: String,
     // The base the builder's confirmed green wrote the decisions' lists on, "" where none is known to have (`confirmed::listed_on`).
     green: String,
     // What the write of the ledger rows said, once this run has written them (`rows.rs`).
@@ -666,6 +669,7 @@ fn handed(
         held: String::new(),
         base: String::new(),
         listed: String::new(),
+        unmoved: String::new(),
         green: String::new(),
         rows: None,
         knob: base,

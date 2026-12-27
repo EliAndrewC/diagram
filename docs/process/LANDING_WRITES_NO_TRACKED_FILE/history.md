@@ -41,3 +41,11 @@
   - `measurements/results/2026-12-25T06-09-16Z/` - commits on main made by a landing itself, by month: 352 in October
     2026, 1,408 in November and 337 in December up to the rule; none of the 4,318 commits after it, to 2026-12-21.
 - **Reopens**: a tracked file that a landing writes found in the code that this card does not name.
+
+## A rekey that failed is said (2026-12-26, S1520)
+
+- **Weighed**: `compared_file_by_hand_in`, served: a hand-in whose `claims rekey` failed passed its reply over, as it had since 486 T10. The
+  rekey refused every run from c719257a49 to repair r719, and nobody was told (S166).
+- **Rejected**: the hand-in refused: the fault may be another change's, and the claims gate refuses a row left behind.
+- **Taken**: the hand-in says the failure, with its exit and its reply, and goes on.
+- **Reopens**: a claims row found at a place its unit has left, with no hand-in having said a failed rekey.
