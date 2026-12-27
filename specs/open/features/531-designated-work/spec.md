@@ -33,7 +33,9 @@ Today's nearest thing is the run list (`make pool-run`, `rust/guard/shared/lane/
 order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEPT_BUSY.run_list` and `BUILDER_SCHEDULING_POLICY`.
 
 - **FR-001**: One command, `make designate WORK="530 503 S2117"`, sets the designated work, tasks and whole features together; `ADD=` and
-  `DROP=` change it, `CLEAR=1` ends it. While it stands the scheduler hands out members of the set and nothing else.
+  `DROP=` change it, `CLEAR=1` ends it. While it stands the scheduler hands out members of the set and nothing else. A
+  builder already at work outside the set finishes. If it stops short, its task is not started again while the mode stands, unlike under the
+  soft cap's pause, because the scheduler "works only those".
 - **FR-002**: A designated feature brings in each of its open tasks, one filed later too.
 - **FR-003**: The set is transitive ("it could be transitive"), with no limit of depth or count: whatever a member waits on is a member, in
   its own feature or another, and so is every follow-up filed from a member's work, whoever files it: a filing from
@@ -49,8 +51,9 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
 - **FR-008**: When every member is done, nothing else is handed out while the mode stands, and the session is told so once.
 - **FR-009**: A pause, the soft cap's included, works as today, and designating lifts none: he will "designate a bunch of tasks
   and then have you turn the scheduler back on".
-- **FR-010**: What is on hold stays on hold when it becomes a member: a task held for the GM or the session, research while its switch is
-  off, a map category.
+- **FR-010**: A task the GM names by itself has its own hold (`make pool-hold`) lifted as it is designated, and the command says so, as
+  `make pool-run` does today: he designates tasks "to do". The hold stays on a member brought in by a feature, a wait or a follow-up, and on
+  one the session adds without his word. Research while its switch is off, and a category on hold, stay held in every case.
 - **FR-011**: `make designate` alone lists what was designated, every open member with why it is in, and every held member with its hold's
   reason.
 - **FR-012**: The status line shows the mode, as `only: 530, 503, S2117`, through a field of `docs/settings/status-line.jinja`, and its
@@ -64,7 +67,8 @@ order and holds what is filed meanwhile. The rules this changes: `POOL_TREES_KEP
   ranking's order, only the members: the feature's tasks, one filed after, a task of another feature that a member waits on, a follow-up of
   a follow-up, and a repair with its follow-up. An unrelated filing is not picked and carries no hold.
 - **SC-002**: A test passes the reset, and another gives `CLEAR=1`: the next pick is the ordinary ranking's, with no hold left behind.
-- **SC-003**: Tests show a held member named with its reason and not picked, a set worked out said once with nothing else picked, and the
+- **SC-003**: Tests show a held task named by itself with its hold lifted, that said, and the task picked; a held task brought in by its
+  feature listed with its reason and not picked; a set worked out said once with nothing else picked; and the
   watchdog silent over the empty trees.
 - **SC-004**: `make status-line` prints `only:` with what was designated, and a queued count equal to the members waiting.
 
@@ -74,11 +78,13 @@ The session's, not the GM's words:
 
 - The command's name and arguments, and FR-011's listing.
 - "Usage resets" is read as the weekly reset, the one his soft cap is counted by.
-- FR-010: designating a held task does not lift its hold. The hold was a decision of its own, and the listing makes it seen.
-- A builder already at work on a task outside the set finishes it, as under the soft cap's pause; no new one starts on such a task.
+- FR-010: a hold stays on a member he did not name himself, since naming a feature says nothing of a hold on one of its tasks. The listing
+  makes it seen.
 - A follow-up filed before its parent was designated is not looked for, since a filing's parent is not written on the task
   today (`rust/gate/crates/task_add/src/task_add/parents.rs` hands it to the run list and the priority); `ADD=` takes it.
 - `DROP=` takes back what was designated, and with it whatever was in only on its account. One task is kept out by holding it.
 - The mode extends the run list if it can, rather than standing beside it; whether `make pool-run` stays as it is, the plan decides.
 
 ## Review history
+
+- 2026-12-27, round 1: CHANGES REQUIRED, 2 items (hold lifted when GM names; stopped builder outside not restarted), applied.
