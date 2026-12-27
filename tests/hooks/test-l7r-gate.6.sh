@@ -134,6 +134,8 @@ is "two tools changes behind, its build kept: shared" "develop v2 l7r-gate x" "$
 # (the builder's tree removed first: a tree standing at a build keeps it, 3b; the checkout's and the coordinator's HEADs, at dev1,
 # keep dev1's)
 git -C "$C" worktree remove --force "$L"
+# from here on the tools' target is a link to a folder elsewhere, as it is where the disk is short
+mv "$TOOLS/target" "$TMP/far-target"; ln -s "$TMP/far-target" "$TOOLS/target"
 L7R_TOOLS_KEEP=2 develop v5 rust/gate/lib.rs e; L7R_TOOLS_KEEP=2 refresh
 is "the kept builds: the newest two, at L7R_TOOLS_KEEP=2, and the checkout's and coordinator's HEAD's" "$(printf '%s\n' "$dev1" "$dev4" "$(git -C "$C" rev-parse develop)" | sort)" \
   "$(ls -d "$TOOLS"/good.*/ | sed 's|.*/good\.||; s|/$||' | sort)"
@@ -142,7 +144,7 @@ is "a lane's tree past the kept builds: develop's" "develop v5 l7r-gate x 0" "$(
 pooled
 # the refresh ends by having what later builds replaced removed from its own target, by the guard it just built (S1826)
 # Asserts DISK_SWEPT_BY_AGE.tools_replaced
-is "a refresh has what later builds replaced removed from its target" "swept by v5: --scratch-sweep replaced $TOOLS/target" \
+is "a refresh has what later builds replaced removed from its target, a link named by where it leads" "swept by v5: --scratch-sweep replaced $(readlink -f "$TMP/far-target")" \
   "$(grep '^swept by' "$TOOLS/build.log" | tail -1)"
 
 # 3b. A BUILD A LIVE TREE NAMES OUTLASTS THE KEPT BUILDS (461 T217): a tree's `.tools-same.*` stamp, under its own target

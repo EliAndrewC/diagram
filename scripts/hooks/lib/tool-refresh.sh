@@ -432,8 +432,9 @@ tools_prune() {
 # its caller holds; the disk's hourly sweep reads no directory of the tools. Its one line goes to the log; a guard of before S1826 answers
 # with its usage, and neither that nor a failure is the refresh's
 # PROCESS: DISK_SWEPT_BY_AGE.tools_replaced
+# A target may be a link to another disk (2026-12-27): it is handed over resolved, since the sweep removes nothing under a link and says nothing.
 tools_replaced() {
-  "$TOOLS/good/l7r-guard" --scratch-sweep replaced "$1" < /dev/null 2> /dev/null || true
+  "$TOOLS/good/l7r-guard" --scratch-sweep replaced "$(readlink -f "$1")" < /dev/null 2> /dev/null || true
 }
 
 # THE SEARCH PROGRAM AND THE BROWSER PROGRAM ARE BUILT ONCE TOO (the GM, 2026-12-24: tools are compiled in one place, for develop):
