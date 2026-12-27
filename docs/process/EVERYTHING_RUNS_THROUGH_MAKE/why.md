@@ -28,12 +28,14 @@ impossible, but that none can pass for care: what is left is an edit that shows 
   `test`, or bound to a name, runs nothing; the name run as a command is the binary run. The gate's
   programs for each area (`l7r-gate-land` and its like) are known by the form of their names and the others by a list; a test holds
   both to the programs the workspace builds, since a program added later was once left off and ran unrefused.
-- `makefile_own`: a makefile of two lines is enough to put a make above any command. The guard refuses the option whatever file it
-  names, the project's own needing none. Instead: `make <target>` from the repository's root; for an experiment on a scratch makefile,
-  `make -C <its directory>`, which passes because the refusals on record were experiments on a scratch makefile, and it runs them
-  legally. `run_under_make` still refuses an operation started by a make standing outside this repository. The code falls short
-  here: it finds the option only where nothing but dash options stand between it and `make`, so `make quick -f <file>` and
-  `make -C <directory> -f <file>` run unrefused, as does the attached `-f<file>`. A fault of the code, filed.
+- `makefile_own`: a makefile of two lines is enough to put a make above any command, and `--eval` needs no file at all: the recipe is
+  one argument, and the process tree then shows a make of this repository. The guard refuses the option whatever file it names, the
+  project's own needing none. Instead: `make <target>` from the repository's root; for an experiment on a scratch makefile, `make -C
+  <its directory>`, which passes because the refusals on record were experiments on a scratch makefile, and it runs them legally.
+  `run_under_make` still refuses an operation started by a make standing outside this repository. An option of another command whose
+  output the call takes, as in `FROM=$(readlink -f <path>)`, is not make's and passes. A suite's own `--eval` passes too, since the guard reads the
+  session's command and not the script it starts: `tests/hooks/under-make.sh` rests on that, so `run_under_make` does not refuse the
+  option. A makefile or an option handed over in `MAKEFILES` or `MAKEFLAGS` is not read: no session was found doing it.
 - `prompt_answered`: the prompt before a costly run cancels unless it is answered, and that default is the whole mechanism; an
   override written beforehand skips it. It covers these three names, beside a make call or before one; why these three and no
   other override, no source explains. `echo REF_OK=1` passes. The full run's own recipe refuses `REF_WHY` again where no terminal

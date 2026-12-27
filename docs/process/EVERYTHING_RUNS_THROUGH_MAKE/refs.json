@@ -144,6 +144,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+    "rust/guard/shared/base/src/make/own_recipe/tests.rs",
     "scripts/make/gate.mk",
     "tests/hooks/test-make-only-hooks.sh",
     "tests/hooks/under-make.sh"
@@ -167,6 +168,10 @@
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S1344"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "S1591"
     },
     {
@@ -176,6 +181,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "S2159"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S2161"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
@@ -310,6 +319,10 @@
       "name": "S2159"
     },
     {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "S2161"
+    },
+    {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
       "name": "rust/gate/crates/core/src/via_make.rs"
     },
@@ -336,6 +349,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
       "name": "scripts/hooks/l7r-guard.sh"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md",
+      "name": "tests/hooks/under-make.sh"
     }
   ],
   "rules": [
@@ -534,6 +551,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/own_recipe/tests.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
     },
     {
       "file": "scripts/make/gate.mk",

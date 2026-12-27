@@ -181,3 +181,19 @@
 - **Rejected**: a value in the environment by which a suite says who it is, which any session can set (127 FR-003); a make in the scratch
   repository, which the refusal takes for another project's; a make written into each suite, as review-round-hooks had (S2157).
 - **Reopens**: a suite found red on the refusal again.
+
+## A recipe on the command line is a makefile of one's own (2026-12-27, S2161 and S1344)
+
+- **Weighed**: a further attempt after feature 127 and the fault left at the close-out (519 T93), not enough because the rule was too
+  loose: it listed three spellings at one place in the call. The cause: the pattern read the words beside `make`, not the options make
+  takes. Another spelling on that list, against reading every option of the call as make does; and the refusal in the guard alone,
+  against `run_under_make` too.
+- **Taken**: the reading, `makefile_own`, in the guard alone: `--eval` and `-E`, a shortened name, a cluster such as `-sf`, a quoted
+  option, and any of them after a target or a directory.
+- **Rejected**: `run_under_make` refusing `--eval`, which would stop the suites that run an operation under a make of their own
+  (S2159); reading `MAKEFILES` and `MAKEFLAGS`, which no session was found using to go round a target.
+- **Reopens**: a call of correct work refused that `make -C <directory>` cannot do; or a makefile or recipe handed to make by a way the
+  guard does not read.
+- **Measurements**: the 82,598 distinct commands naming make in the transcripts changed in the 7 days to 2026-12-27, read by the new code
+  - 27 are refused, each with such an option of make's own; 7 of them the old pattern let through, 2 of those running
+    `switches map-skip` by `--eval` (method: a throwaway test over the Bash calls' text, every hit read).

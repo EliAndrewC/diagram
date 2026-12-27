@@ -1,10 +1,10 @@
 // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target
 // PROCESS: WHO_MAY_WRITE_WHERE.make_only
 // `make-only-hooks`: every operation goes through its make target, so an expensive run can first ask whether a cheaper one would do.
-// An engine entry point, a bare cargo or rustfmt, a Rust binary of ours run directly, a foreign makefile, a variable set twice in one
-// make call, an override given on the command line (`REF_OK=`, `REF_WHY=`, `GATE_OK=`) and a guard file written from the shell are
-// refused; an entry point that a make target wraps is rewritten into that target. `GUARD_EDIT_OK` with a reason is the escape,
-// and passes a run only where the reason names the rule it broke (`waived`).
+// An engine entry point, a bare cargo or rustfmt, a Rust binary of ours run directly, a make given its own makefile or recipe, a
+// variable set twice in one make call, an override given on the command line (`REF_OK=`, `REF_WHY=`, `GATE_OK=`) and a guard file
+// written from the shell are refused; an entry point that a make target wraps is rewritten into that target. `GUARD_EDIT_OK` with a
+// reason is the escape, and passes a run only where the reason names the rule it broke (`waived`).
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -15,6 +15,7 @@ use serde_json::{json, Value};
 
 use crate::guards::guard_file_hooks::{held, named, project_makefile};
 use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
+use l7r_base::make::own_recipe::gives_own_recipe;
 use l7r_base::make::{POS, PY};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
@@ -103,10 +104,6 @@ lazy!(
     format!(
         r#"(?s)^\s*(?:(?:[A-Za-z]|[a-z_][a-z0-9_]*)=[\w./~:@%+,=-]*\s*;\s*)*(?:cat(?:[ \t]*>>?[ \t]*{STORED_WORD})?|tee(?:[ \t]+-a)?(?:[ \t]+{STORED_WORD})+)[ \t]*<<(-?)[ \t]*(?:'([^'\n]+)'|"([^"\\\n]+)"|\\([^\s'"\\;&|<>()`]+))[ \t]*(?:>>?[ \t]*{STORED_WORD})?[ \t]*\n(.*?)\n(\t*)(?:\2|\3|\4)\n*$"#
     )
-);
-lazy!(
-    FOREIGN,
-    format!(r"{POS}make\s+(?:-\S+\s+)*(?:-f|--file|--makefile)(?:[=\s]|$)")
 );
 lazy!(
     ENTRY_MODULE,
@@ -211,11 +208,8 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     let clean = strip_quotes(bare);
     let judged = |rule: &str| !waived(whys, rule);
     // each pattern below is compiled only for a command holding what it must name: compiling them all took 11 ms of every `make` call
-    let names_a_file = cmd.split_whitespace().any(|w| {
-        w == "-f" || w.starts_with("-f=") || w.starts_with("--file") || w.starts_with("--makefile")
-    });
     // PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own
-    if cmd.contains("make") && names_a_file && judged("foreign-makefile") && hit(&FOREIGN, &clean) {
+    if judged("foreign-makefile") && gives_own_recipe(bare) {
         return Some("foreign-makefile".to_owned());
     }
     if cmd.contains("l7r") && judged("engine-entry-point") && hit(&ENTRY_MODULE, &clean) {
@@ -462,7 +456,7 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         "bare-cargo" => refuse(&verdict, "cargo run outside make.", "make static (clippy, rustfmt --check) | make format FILE=<path> or make format CRATE=<dir> (rustfmt, that file or crate alone) | make rust-test (cargo test)"),
         "bare-rustfmt" => refuse(&verdict, "rustfmt run outside make: it rewrites a file's `mod` children too.", "make format FILE=<path> (that file alone) | make format CRATE=<dir> (one crate) | make static (rustfmt --check)"),
         "bare-binary" => refuse(&verdict, "a Rust binary run directly rather than through make.", "make hooks-test (the guards) | make hamlet SPEC=pool/hamlets/<name>/<name>.spec.json | make cohort"),
-        "foreign-makefile" => refuse(&verdict, "a make driven by a named makefile. This project's targets are in its own Makefile.", "make <target>   (from the repository root)"),
+        "foreign-makefile" => refuse(&verdict, "a make given a makefile (`-f`) or a recipe (`--eval`) on its command line. This project's targets are in its own Makefile.", "make <target>   (from the repository root)"),
         "engine-entry-point" => match wrapped(cmd, &makefile_for(given, &ctx.tree)) {
             Ok(fixed) => {
                 fire("rewrote", "entry-point");

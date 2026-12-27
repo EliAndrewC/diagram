@@ -32,6 +32,15 @@ fn each_verdict_has_its_shape() {
         ("", "ok"),
         ("make quick", "ok"),
         ("make -f /tmp/x y", "foreign-makefile"),
+        ("make quick -f /tmp/x", "foreign-makefile"),
+        ("make --eval='x: ; ls' x", "foreign-makefile"),
+        (
+            "make --eval='x: ; ls' x # GUARD_EDIT_OK: foreign-makefile one variable of the Makefile read",
+            "guard-edit-ok",
+        ),
+        ("make -C /tmp/x y", "ok"),
+        ("bash tests/hooks/test-scratch-sweep-hooks.sh", "ok"),
+        ("make apply-edits FROM=$(readlink -f a)", "ok"),
         ("python3 -m l7r.diagram.tools.x", "engine-entry-point"),
         ("cargo test", "bare-cargo"),
         ("~/.cargo/bin/cargo clippy", "bare-cargo"),
@@ -758,7 +767,6 @@ fn the_mask_blanks_a_heredoc_at_its_length() {
 #[test]
 fn the_patterns_on_a_command_position_are_whole_and_still_end_at_a_word() {
     for pattern in [
-        &super::FOREIGN,
         &super::ENTRY_MODULE,
         &super::CARGO,
         &super::RUSTFMT,

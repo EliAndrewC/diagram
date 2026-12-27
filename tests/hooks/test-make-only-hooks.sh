@@ -87,6 +87,9 @@ else echo "  FAIL    ...the refusal names the variable and the quoted list"; FAI
 check "tier 4: a forged makefile"              blocked "make -f /tmp/evil.mk probe"
 check "tier 4: --file spelling"                blocked "make --file /tmp/evil.mk probe"
 check "tier 4: --makefile spelling"            blocked "make --makefile=/tmp/evil.mk probe"
+check "tier 4: after a target (S1344)"         blocked "make probe -f /tmp/evil.mk"
+check "tier 4: a recipe on the line (S2161)"   blocked "make -s --eval='x: ; @ls' x"
+check "...another command's -f is not make's"  ok      "make apply-edits FROM=\$(readlink -f a)"
 
 echo
 echo "2. IT STAYS QUIET - ordinary work must never be blocked (FR-016)"

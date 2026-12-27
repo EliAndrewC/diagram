@@ -9,7 +9,8 @@ Every engine run, check and tool is started through its make target
 - `own_build_refused`: `L7R_GATE_OWN_BUILD=` or `L7R_GUARD_OWN_BUILD=`, which compile a tree's own tool, typed in a builder's tree whose task has
   not changed that tool's code. `OWN_BUILD_OK="<reason>"` before the command passes it.
 - `binary_refused`: a Rust binary of the project run by its path, or by a name bound to it. The wrapper scripts pass.
-- `makefile_own`: `make -f`, `--file` or `--makefile`. `make -C <directory>` passes.
+- `makefile_own`: a `make` given a makefile (`-f`, `--file`, `--makefile`) or a recipe (`-E`, `--eval`) on its command line, wherever
+  in the call the option stands, is refused. `make -C <directory>` passes.
 - `prompt_answered`: `REF_OK=`, `REF_WHY=` or `GATE_OK=` given with a make call is refused. Run the target without it and answer its
   prompt.
 - `variable_once`: one variable set twice in one make call is refused. Give one quoted list, `Q="<a> <b>"`, or one call a value.

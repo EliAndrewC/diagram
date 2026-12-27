@@ -12,6 +12,7 @@ use l7r_text::shape::{strip_heredocs, strip_quotes};
 use crate::escape::used;
 
 pub mod detached;
+pub mod own_recipe;
 
 // A command position: the start, or after `;`, `|`, `&`, `&&`, `||`, `(`, `{ `, a newline or the quote that opens a shell's `-c`
 // string, and then past any words that run the command after them: a further `(` or `{`, a shell keyword, a wrapper with its
