@@ -3916,6 +3916,10 @@
     {
       "file": "docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-26/standalone-s1329-niceness-share/results.md",
       "name": "S1954"
+    },
+    {
+      "file": "docs/process/COMPILER_PLACES_SHARED/measurements/looks.jsonl",
+      "name": "S1680"
     }
   ],
   "rules": [
