@@ -23,7 +23,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   holds, and the wait writes a line each ceiling, while the lane's work has waited an hour (GUESS) to reach `develop` - `staging` ahead of
   it, a batch open, a hand-in it lacks. `origin/main` unmoved behind `develop` holds nothing, since it blocks no further work. It counts
   from the later of the correctness tier's last move of `develop` and the arrival of the oldest work waiting, so a lane idle because nothing
-  was handed in is no stall, and a batch still forming, or a lane whose runner wrote a batch's line within the stall's 45 minutes , wakes no
+  was handed in is no stall, and a batch still forming, or a lane whose runner wrote a batch's line within the stall's 45 minutes, wakes no
   one. A running wait is a lane-wait or watchdog of this session's tree (by `-C` or working directory; one of another tree neither passes
   the Stop nor is refused, unexplained) in `/proc`, or this session's background launch with no notice yet whose output was written within a
   minute (GUESS; a wait had its notice 7 s after its line, history.md); a launch silent longer is a dead wait. Its limit: with no batch
@@ -40,9 +40,7 @@ rule here is either one or a check that one runs. No one layer sees every case.
   promotion check (15.4 at the day's slowest); a batch that can form does so in 1.5 to 2.4. The reason goes to
   the lane's log and `make lane`. Do instead: mend the state the line names.
 - **`unbuilt_fixup_said`: the runner waits on the fix-up's commit and would write nothing for hours.** Eleven fix-ups that came took 8 to 50
-  minutes from their brief, so 45 is past all but the slowest. A builder at work has a quiet line, since a second brief would put two on one
-  repair. One whose turn ended on its Stop hook's wait may hand in nothing, so it does not count. Do instead: brief a fresh builder, by the
-  command the line gives.
+  minutes from their brief, so 45 is past all but the slowest. A builder at work has a quiet line, lest a second join it. One whose turn ended on its Stop hook's wait may hand in nothing, so it does not count. Do instead: the line's command.
 - **`unheld_repair_said`: a repair nobody works says nothing itself.** The clock starts at the last sign of a builder, so one left again is
   said again; once a stall, since one set aside on purpose would wake the session for good. The 15 minutes leave the runner time to brief it
   again itself, 5 minutes (GUESS) after the last brief. While a hold
@@ -101,22 +99,24 @@ rule here is either one or a check that one runs. No one layer sees every case.
   - A listed name is kept true, as nothing can start a dead one; a GM's mark so lost wakes: his order lost its work.
   - A read of the watchdog's own that fails 3 times in a row (GUESS) is said, then hourly, since what it looks for goes unsaid. Do instead:
     run the read by hand, as the line gives it.
-- **`progress_judged`: a check that waits hours on compiler places leaves its runner alive and its log moving.** So no test of liveness
-  finds it. Only green first runs make the median: a red run and its search take several times as long, and would pass a stuck check for an
-  ordinary one. Three times leaves room for a slow but sound run, and the 30 minutes for a tier whose median is a few. An hour is four of
-  promotion's usual checks or more. Builds that count more places than others starve them. The line says what the run spent its time on. A
+- **`progress_judged`: a check that waits hours on compiler places leaves its runner alive and its log moving.** So no test of
+  liveness finds it. Only green first runs make the median: a red run and its search, several times as long, would pass a stuck check for an
+  ordinary one. Three times leaves room for a slow but sound run, the 30 minutes for a median of a few. An hour is four of
+  promotion's usual checks or more. Builds that count more places than others starve them. A
   hold silences its own tier's lines, never the compiler places'. Do instead: the command it gives. Its limit: with fewer than 3 (GUESS)
   green runs there is no median and no line.
+- **`slow_climb_told`: the median of the last ten runs climbs with them.** Do instead: mend the step that grew. Its
+  limits: a climb under half in a week, or under 5 (GUESS) green runs on a side, goes unsaid.
 - **`compiled_twice_said`: a run's time does not tell waste from a large change.** Where one crate turns on a feature of a shared library,
-  the library and all built on it are compiled again, and the run looks like any long one. No source is edited inside a run, so a crate it
+  it and all built on it are compiled again, and the run looks like any long one. No source is edited inside a run, so a crate it
   builds twice is waste whatever changed. Do instead: give the library one feature set. Its limits: a build is counted at its end, and the
   library is known only where the run's output names it.
 - **`slow_run_answered`: a large change is a cause always at hand, so it gets given without a look.** So the answer is held to the count.
-  Do instead: read the six figures `make slow-run` prints. Every bound here is a guess, and the marks are what moves it, either way.
+  Do instead: read the six figures `make slow-run` prints. Every bound here is a guess that the marks move, either way.
 - **`lane_stall_said`: a quiet wait holds the heartbeat back while the runners live.** The 20 minutes are meant to outlast an ordinary red's
   search and eject. A red someone deals with needs no one woken. Do instead: file the red's repair, or ask the arbiter.
 - **`still_command_said`: a hung command keeps its agent waiting with nothing to say so.** Passed over are the `make` targets that wait by
-  design, `WAITERS` in `watchdog/still.rs`: `lane-wait`, `watchdog`, `wait-for`, `wait-reply`. Why no other command is there is
+  design, `WAITERS` in `watchdog/still.rs`. Why no other command is there is
   unexplained. The 20 minutes are meant to outlast a compile's wait for its turn, unmeasured. Do instead: run the kill the line gives, or
   leave a command meant to wait.
 - **`stray_code_said`: old code at work breaks nothing the other findings read.** Every process lives, every branch moves. 12 hours is past

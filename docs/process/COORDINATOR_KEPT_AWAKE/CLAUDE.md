@@ -45,6 +45,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   tier's last ten (GUESS) green runs and at least 30 minutes (GUESS), a flag under `slow_run_answered`; and, then hourly, `develop` or
   `main` taking none of the work queued for it for an hour (GUESS), a filing put straight onto `develop` not counted; and live builds that would use different counts of compiler places, one that
   sets none using the default. No escape.
+- `slow_climb_told`: the watchdog also says when promotion's or validation's usual time has climbed: the median and the minutes a change
+  carried, over the last day's green runs, both 1.5 times those of the week around a week before, and the median 2 minutes up (each a GUESS).
+  Fuller runs alone are no climb. Said once in 7 days (GUESS), sooner where it climbs as far again. No escape.
 - `compiled_twice_said`: the watchdog also flags a promotion check, a batch or a builder's check that has spent 5 minutes (GUESS)
   compiling crates it had already compiled, naming them, the minutes and the library whose features differ. No escape.
 - `slow_run_answered`: a flagged run is said again every 10 minutes (GUESS) until `make slow-run RUN= CAUSE= WHY=` with `TASK=` or

@@ -153,6 +153,8 @@ fn each_alarm_is_silent_under_a_hold_of_its_own_tier_and_said_under_the_other_s(
     let alarms = [
         (progress::SLOW, json!({"check": true}), promotion),
         (progress::SLOW, json!({"check": false}), validation),
+        (progress::climb::CLIMB, json!({"check": true}), promotion),
+        (progress::climb::CLIMB, json!({"check": false}), validation),
         (progress::DEVELOP, json!({}), promotion),
         (progress::MAIN, json!({}), validation),
         (twice::KIND, json!({"tier": "check"}), promotion),

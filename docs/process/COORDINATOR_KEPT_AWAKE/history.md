@@ -207,3 +207,20 @@
   stands still outside it agrees with the setting, and every other fault of the line is said.
 - **Taken**: `watchdog_idle_wake` as it now reads. A lane repair's tree and a member's, its box open or closed, are said as before.
 - **Reopens**: a wake under a designation over a tree or a task outside it, or a member left standing with nobody told.
+
+## A stage's usual time that climbs over days (2026-12-27, 530 T12)
+
+- **Measurements**: landings went from a few minutes to over half an hour in a day or two, 2026-11-28, and nothing said so. Validation's median
+  went from 4 minutes to 20 by 2026-12-09 and to 86 by 2026-12-18; `progress_judged` compares a run with the ten before it alone.
+- **Weighed**: a further attempt after feature 171, S1927, S1957 and S968 (`TARGET_TIME_RATCHETED`), not enough because other: the first
+  judges make targets with a pinned row, the next two hold figures to fixed limits, of which validation has none, and the last looks for a jump in a crate's tests.
+- **Weighed**: what a climb is told by - a tier's median, or the median and the minutes a change carried together; and the share it must have grown by.
+- **Rejected**: the median alone: it would have told of promotion on 2026-12-20 and 2026-12-25, when each run carried more and each change cost less.
+  The GM, 2026-12-26, wants no such growth held against it (`TARGET_TIME_RATCHETED.finished_tasks_looked_at`).
+- **Rejected**: 1.25 times: 7 wakes over the same log for 1.5's 4, the first 2 hours sooner.
+- **Weighed**: held to the week just before, or the week around the day a week before.
+- **Rejected**: the week just before: a slow climb is half in it.
+- **Taken**: `slow_climb_told`, figures in `measurements/2026-12-27/530-t12-slow-climb/results.md`. Answers RN-022 with `slow_climb_told`.
+  Answers RN-024 with `slow_climb_told`. Answers RN-192 with `slow_climb_told`. The regular look and the judgment they ask for are the process reviewer's.
+- **Reopens**: a climb told where no step had grown, or a week in which a stage's median and minutes a change both stood at
+  twice those of its best earlier week with nothing told.

@@ -10,11 +10,12 @@
 //   stands ahead of it, by promotion's moves alone, since each filing moves it too; or `origin/main` while `develop` does. The second is not asked while the switch `validation` is off.
 // - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*` but the
 //   memory sampler) would use different counts of the pool ([`split`]), so that those counting more starve the others.
+// - A stage whose usual time has grown over days ([`climb`]), which the median above cannot tell, since it grows with the runs.
 //
-// Each is said once and then hourly, and none of a tier that a lane hold holds (`super::find`). A slow run is a flag (`super::flag`): it
+// Each but the last is said once and then hourly, and none of a tier that a lane hold holds (`super::find`). A slow run is a flag (`super::flag`): it
 // stays open until it is answered, and one its change explains ([`Whole::one_off`]) is said once, as a one-off.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, HashSet};
 
 use serde_json::{json, Value};
 
@@ -149,31 +150,38 @@ pub fn running(lines: &[Value], tier: &Tier) -> Option<(String, f64)> {
 // as long, so with them in the median a stuck check would pass for an ordinary one.
 #[must_use]
 pub fn median(lines: &[Value], tier: &Tier) -> Option<(f64, usize)> {
-    let mut ended: Vec<&str> = Vec::new();
-    let mut m: Vec<f64> = Vec::new();
-    for l in lines
+    let mut m: Vec<f64> = firsts(lines, tier)
         .iter()
-        .filter(|l| tier.holds(l) && l["event"] == tier.end)
-    {
-        let id = l[tier.id].as_str().unwrap_or("");
-        if ended.contains(&id) {
-            continue;
-        }
-        ended.push(id);
-        m.extend(l["minutes"].as_f64().filter(|_| green(l)));
-    }
+        .filter_map(|l| l["minutes"].as_f64())
+        .collect();
     m.drain(..m.len().saturating_sub(MEDIAN_N));
     if m.len() < MEDIAN_MIN {
         return None;
     }
+    let n = m.len();
+    Some((mid(m), n))
+}
+
+// The first ends of `tier`'s runs in `lines` that are green ([`green`]), in order.
+fn firsts<'a>(lines: &'a [Value], tier: &Tier) -> Vec<&'a Value> {
+    let mut ended: HashSet<&str> = HashSet::new();
+    lines
+        .iter()
+        .filter(|l| tier.holds(l) && l["event"] == tier.end)
+        .filter(|l| ended.insert(l[tier.id].as_str().unwrap_or("")))
+        .filter(|l| green(l))
+        .collect()
+}
+
+// The median of `m`, which holds one figure at least.
+fn mid(mut m: Vec<f64>) -> f64 {
     m.sort_by(f64::total_cmp);
     let n = m.len();
-    let mid = if n % 2 == 1 {
+    if n % 2 == 1 {
         m[n / 2]
     } else {
         f64::midpoint(m[n / 2 - 1], m[n / 2])
-    };
-    Some((mid, n))
+    }
 }
 
 // Whether a run's end `l` says that it ran green: its `code` is 0 and its `red` empty (promotion), or its `landed` list is not
@@ -550,9 +558,11 @@ pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) ->
         out.extend(unmoved(br, log, now, b));
     }
     out.extend(token_split((&seen.takers, seen.pool), log, now, b));
+    out.extend(climb::found(&seen.lines, log, now));
     out
 }
 
+pub mod climb;
 pub mod live;
 
 #[cfg(test)]
