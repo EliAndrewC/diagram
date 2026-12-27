@@ -464,6 +464,51 @@ fn a_fix_up_takes_first_each_fix_up_carried_onto_staging_that_its_batch_lacks() 
     );
 }
 
+// A fix-up its own builder merged into staging is named by the fix, the merge's second parent, and not by the merge, which holds the
+// whole batch. Not named: one of the batch's own, one whose fix the batch holds though not the merge, one whose merge it holds copied.
+// Asserts FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first.
+#[test]
+fn a_fix_up_takes_first_each_fix_up_its_builder_merged_into_staging_that_its_batch_lacks() {
+    let (_dir, root) = world("brief-fixup-merged");
+    let empty = |subject: &str, parents: &[&str]| {
+        let tree = git(&root, &["rev-parse", "HEAD^{tree}"]);
+        let mut args = vec!["commit-tree", &tree, "-m", subject];
+        args.extend(parents.iter().flat_map(|p| ["-p", *p]));
+        git(&root, &args)
+    };
+    let cut = git(&root, &["rev-parse", "HEAD"]);
+    let merge = |id: &str, r: &str| {
+        format!("take fix-up: batch lane-{id}'s {r} 1111111111 merged into staging 2222222222")
+    };
+    let batch = empty("another batch's change", &[&cut]);
+    let [lacked, own, landed, copied] =
+        ["the fix", "its own", "landed", "copied"].map(|s| empty(s, &[&batch]));
+    let at = empty(&merge("503", "r403"), &[&landed]);
+    let r = Repair {
+        kind: "fixup".to_owned(),
+        batch: "lane-530".to_owned(),
+        at,
+        ..Repair::default()
+    };
+    let subject = format!("{}, its conflict resolved", merge("501", "r401"));
+    let on = [
+        (subject.clone(), &lacked),
+        (merge("530", "r400"), &own),
+        (merge("502", "r402"), &landed),
+        (merge("503", "r403"), &copied),
+    ]
+    .iter()
+    .fold(cut, |tip, (s, fix)| empty(s, &[&tip, fix]));
+    // the same merge made again, and one copied as a commit of one parent
+    let on = empty(&subject, &[&on, &lacked]);
+    let on = empty(&merge("504", "r404"), &[&on]);
+    git(&root, &["update-ref", "refs/heads/staging", &on]);
+    assert_eq!(
+        super::super::repair_lines::carried_first(&root, &r),
+        format!("HEAD START, first: `git cherry-pick -n {lacked}` - {subject}, which this batch lacks.\nThen run the red again BEFORE fixing anything: fix only what still stands, never a red those took.\n")
+    );
+}
+
 // An eject whose stacked revert reached past its files - nothing reverted, nothing kept, the red fixed on top.
 #[test]
 fn a_revert_too_wide_is_lined_as_a_fix_on_top_and_taken_at_staging() {

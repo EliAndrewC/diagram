@@ -51,13 +51,7 @@ fn holds(tree: &Path, owed: &Owed, tip: &str) -> Result<bool, String> {
 }
 
 fn subject(owed: &Owed, tip: &str) -> String {
-    format!(
-        "take fix-up: batch {}'s {} {} merged into staging {}",
-        owed.batch,
-        owed.repair,
-        short(&owed.commit),
-        short(tip)
-    )
+    l7r_gate_task_base::carried::merged(&owed.batch, &owed.repair, &owed.commit, tip)
 }
 
 // The fix-up merged onto `staging`'s tip and `staging` moved there.

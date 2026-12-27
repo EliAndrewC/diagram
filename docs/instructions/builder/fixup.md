@@ -17,9 +17,9 @@ same command again. Change nothing else there: a new fix is the batch's next fix
 main makes the merge after the landing. WHY: `staging` lacked main 1,021 minutes over 48 such conflicts, each mended by a fresh builder.
 
 <!-- PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first -->
-FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up the lane's end carried onto `staging` that
-your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what still
-stands. WHY: on 2026-12-16 lane-530's fix-up r558 made lane-529's r557 again, and taking main into `staging` stopped on all five
+FIX-UPS ALREADY ON STAGING FIRST (477 T599): a `HEAD START` line naming a fix-up that the lane's end or its own builder put on
+`staging` and your batch lacks is taken first (`git cherry-pick -n`), then the red is run again BEFORE you fix anything: fix only what
+still stands. WHY: on 2026-12-16 lane-530's fix-up r558 made lane-529's r557 again, and taking main into `staging` stopped on all five
 files (integrate repair r560).
 
 COVERAGE GAPS: ALL OF THEM, THEN ONE RUN (the GM, 2026-12-05). The red names every uncovered line (its units, the attempt log):

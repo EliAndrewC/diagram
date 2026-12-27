@@ -49,3 +49,16 @@
 - **Rejected**: `EJECTED_COMMITS_ONE_REPAIR`: it covers changes thrown out, and a fix-up's batch throws none out.
 - **Rejected**: `CHECKS_RERUN_ONLY_WHAT_CHANGED`: it says which checks a fix-up's own attempt runs, not what the fix-up holds.
 - **Reopens**: what a later fix-up takes first no longer depending on how fix-ups reach `staging`.
+
+## A fix-up its builder merged is named too (2026-12-26, S1695)
+
+- **Weighed**: a further attempt after 477 T599, not enough because a plain bug: 497 T48 gave a fix-up a second way onto `staging`, its
+  builder's merge, and the brief went on reading the lane's carry alone. How the brief finds a merged one: by the merge's subject, as a
+  carried one is found, or by a record kept beside `staging`; and which commit the later builder takes.
+- **Rejected**: a record kept beside it: the subject travels with the history, and the merges made before this change have it already.
+- **Rejected**: the merge as what is taken, since it holds the whole batch; and the merge's subject alone as the sign that a batch holds
+  the fix: main held the fixes of r679 and r681 that day, and neither merge.
+- **Taken**: `standing_fixup_taken_first`, whose words did not change: the fix is the merge's second parent.
+- **Measurements**: read from git on 2026-12-26, a batch cut from `origin/main` (9a7fb23c19) would lack two such fix-ups, r686 and r692, and
+  its brief would name neither.
+- **Reopens**: main stopped again on one red mended twice, the earlier mend on `staging` under a subject this does not read.

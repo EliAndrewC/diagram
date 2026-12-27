@@ -268,7 +268,7 @@ pub(super) fn fixup_checks(r: Option<&Repair>, crates: &str, wait: &str) -> Stri
     }
 }
 
-// A fix-up's head start from `staging` (`l7r_gate_task_base::carried::lacked`): each fix-up the lane's end carried onto `clone`'s
+// A fix-up's head start (`l7r_gate_task_base::carried::lacked`): each fix-up the lane's end or its own builder put on `clone`'s
 // `staging` that the batch `r` stands at lacks, taken first, then the red run again before anything is fixed - else two fix-ups
 // make one fix twice, and taking main into `staging` stops on every file of it. Empty where none is lacked.
 // PROCESS: FIXUP_MERGED_BY_ITS_BUILDER.standing_fixup_taken_first

@@ -3,8 +3,9 @@ A fix-up is written on a batch bound for main, so `staging` lacks it, and work h
 - `standing_fixup_taken_first`: two batches can meet one red, and two builders mend it in different words on the same lines. One mend is
   then on main and the other on `staging`, and main stops on every such file as it is merged back.
   - How old the earlier fix-up is does not matter, since one made before the batch was cut and missing from it collides the same way.
-  - Only a fix-up the lane carried to `staging` when its batch ended is named, known by its commit's subject. One that its builder had
-    merged there already is not carried, so it is not named. The fault is filed as a task.
+  - A fix-up the lane carried to `staging` when its batch ended and one its builder merged there are both named, each known by its
+    commit's subject. A merged one is taken as the fix alone, since the merge holds its whole batch.
+  - A batch that landed brings its fix to main without that merge, so a fix that the batch's history holds is not named.
   - The brief tells the builder, and nothing checks that it was done.
 - `merged_at_hand_in`: the fix-up's author knows one side of a conflict already, and the batch's second check gives the time to resolve
   it in. The merge waits for the hand-in because the fix is not a commit before it.

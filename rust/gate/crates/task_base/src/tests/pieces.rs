@@ -78,6 +78,34 @@ fn a_carried_fix_up_is_read_from_its_copy_s_subject() {
     assert!(crate::carried::lacked(&root, &copy, "lane-2").is_empty());
 }
 
+// Catches a fix-up its builder merged into staging left out, named by the merge and not by the fix, or named where the batch is its own,
+// holds the fix without the merge, or can take it from no second parent.
+#[test]
+fn a_fix_up_merged_into_staging_is_lacked_until_the_batch_holds_its_fix() {
+    let dir = held_repo("merged-fixups");
+    let root = root_of(&dir);
+    let base = git(&root, &["rev-parse", "HEAD"]);
+    let fix = committed(&root, "scripts/fix.py", "x = 7\n", "the fix");
+    let subject = crate::carried::merged("lane-1", "r1", &fix, &base);
+    assert_eq!(
+        subject,
+        format!(
+            "take fix-up: batch lane-1's r1 {} merged into staging {}",
+            &fix[..10],
+            &base[..10]
+        )
+    );
+    git(&root, &["checkout", "-q", "--detach", &base]);
+    git(&root, &["merge", "-q", "--no-ff", "-m", &subject, &fix]);
+    let copied = crate::carried::merged("lane-3", "r3", &base, &base);
+    committed(&root, "scripts/copied.py", "x = 8\n", &copied);
+    git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+    let lacked = |at: &str, batch: &str| crate::carried::lacked(&root, at, batch);
+    assert_eq!(lacked(&base, "lane-2"), [(fix.clone(), subject)]);
+    assert!(lacked(&base, "lane-1").is_empty());
+    assert!(lacked(&fix, "lane-2").is_empty());
+}
+
 // Catches a root found outside git that is not the nearest ancestor holding `specs/`, or a feature keyed by more than its number.
 #[test]
 fn the_root_and_a_feature_s_key_are_found_as_the_tick_finds_them() {
