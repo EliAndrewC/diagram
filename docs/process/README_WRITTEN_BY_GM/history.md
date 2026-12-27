@@ -99,3 +99,15 @@
   placeholder is code and not text.
 - **Rejected**: the named calls alone: `GIT_DIR=<dir> git worktree add` and `open(os.path.join(d, 'README.md'), 'w')` do the same harm.
 - **Reopens**: a program refused for a README on a directory it computed, where such directories prove to be scratch.
+
+## A README reached through a directory (S1466)
+
+- **Weighed**: a further attempt after 451 T67, 524 T43 and 524 T88, not enough because each read the names in a call better, and a
+  directory's name is no README's. For `readme_refused`, what tells the READMEs of a directory a call names: the disk walked, with a list of the directories
+  of builds and packages to pass over, or git asked (`git ls-files`); and the directory's removal alone, or each call that reaches a file
+  so, a glob and a copy into a directory with it.
+- **Taken**: git asked, and each such call. Git knows what is the project's: it leaves out what it ignores and what another checkout
+  holds, and reads its own pathspecs. A whole checkout removed or moved passes, since a session clears its own work trees; the main one does not.
+- **Rejected**: the disk walked: a build directory is large, and each kind of package directory would have to be listed. A copy
+  whose source is a variable (`cp $F docs/`) refused unseen: its name is not known before the call runs, and most such files are no README.
+- **Reopens**: a README of the tree lost by a call the guard passed, or a removal refused for a README that is not the GM's.

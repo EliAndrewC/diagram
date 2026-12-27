@@ -4,11 +4,13 @@
 // `README_OK` with a reason that quotes the GM's authorization is the escape.
 //
 // Judged: the file a file tool names, and a Bash command's write targets as `l7r_tree_walk::tree`'s walk finds them, with the files that
-// a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`). A README written in
+// a `git rm`, `mv`, `checkout`, `restore`, `clean` or `merge-file` names (`by_git`), and those either
+// reaches through a directory (`by_dir`). A README written in
 // the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it. A name the command
 // merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) is not, nor is a README outside the tree (a
 // scratch file, or a scratch repository of its own), by either route.
 
+mod by_dir;
 mod by_git;
 
 use std::path::Path;
@@ -38,6 +40,8 @@ fn re(pattern: &str) -> Regex {
 }
 
 static FILE: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)(^|/)README(\.[A-Za-z0-9]+)?$"));
+// A command that can take a directory's files with it, naming none of them.
+static TAKES: LazyLock<Regex> = LazyLock::new(|| re(r"\b(?:rm|mv|clean|checkout|restore)\b"));
 // The places in a command where a README would be written (a redirect, `sed -i`, `tee`, a copy's or move's second word), a variable's
 // characters allowed in the path: what judges a destination the walk cannot resolve.
 static UNRESOLVED: LazyLock<Regex> = LazyLock::new(|| {
@@ -286,8 +290,9 @@ fn tool_file(input: &serde_json::Value) -> &str {
 // What would write a README in the tree `main`, or None.
 pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
-    // every README is named in the input; with none there the walk is spared
-    if !input.to_string().to_ascii_lowercase().contains("readme") {
+    // a README is named in the input, or lies in a directory that a command takes; with neither there the walk is spared
+    let takes = || TAKES.is_match(field(input, "command")).unwrap_or(false);
+    if !input.to_string().to_ascii_lowercase().contains("readme") && !takes() {
         return None;
     }
     if ["Write", "Edit", "NotebookEdit"].contains(&event.tool()) {
@@ -519,10 +524,14 @@ fn command_hit(
     home: &str,
 ) -> Option<String> {
     let walk = walk_judged(cmd, Some(standing), main, home);
+    let made = |dir: &str| {
+        let mut dirs = walk.targets.iter().filter(|t| t.head.starts_with("mkdir"));
+        dirs.any(|t| t.path.as_deref() == Some(dir))
+    };
     let found = walk
         .targets
         .iter()
-        .find_map(|t| written(t, tree))
+        .find_map(|t| written(t, tree).or_else(|| by_dir::hit(t, main, &made, tree)))
         .or_else(|| walk.gits.iter().find_map(|run| by_git::hit(run, tree)));
     // a shell's `-c` program is one word to the walk, which blanks it: its own writes are walked where the shell stands
     found.or_else(|| {

@@ -4,7 +4,23 @@
   "values": [],
   "triggers": [
     {"kind": "event", "case": "the guard refuses a call that writes or removes no README of the tree, or a README a session wrote is found in it"},
-    {"kind": "event", "case": "README_OK used more than once in the span of the last 50 landed tasks (over 2%, a GUESS; a bound, each use taken as a task of its own, since the guard log names none)"}
+    {"kind": "event", "case": "README_OK used more than once in the span of the last 50 landed tasks (over 2%, a GUESS; a bound, each use taken as a task of its own, since the guard log names none)"},
+    {
+      "kind": "looks",
+      "task": "S1466",
+      "rule": "readme_refused",
+      "figures": {
+        "works": {
+          "by_hand": "the session: READMEs of the tree that a commit since the last look removed, moved or added with no README_OK row in the guard log (git log --diff-filter=ADR over README names, beside make guard-log GUARD=readme); 0 on 2026-12-26, when no README is tracked, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked of a command that takes or puts no README of the tree; above 0 since S1466 landed is a miss"
+        },
+        "used": {
+          "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked whose command names a directory and no README's own path; 0 on 2026-12-26, and 0 is no miss while the tree tracks no README"
+        }
+      }
+    }
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written or removed in the tree, by a file tool or a Bash command"}

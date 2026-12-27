@@ -7,20 +7,27 @@ use l7r_tree_walk::tree::{normpath, GitRun};
 
 use super::named;
 
-// The files of the work tree `run` names to change, as written. A dry run, a `restore` of the index alone, and a `checkout` or
-// `restore` that puts the committed text back (`discard`) change nothing the GM wrote and committed; `discard_hooks` guards the
-// uncommitted. A `checkout`'s branch is among them, since only the disk tells it from a file.
-fn files(run: &GitRun) -> Vec<&str> {
-    let valued: &[&str] = match run.sub.as_str() {
-        "rm" => &["--pathspec-from-file"],
-        "mv" => &[],
-        "clean" => &["-e", "--exclude"],
-        "checkout" => &["-b", "-B", "--orphan", "--conflict", "--pathspec-from-file"],
-        "restore" => &["-s", "--source", "--conflict", "--pathspec-from-file"],
-        "merge-file" => &["-L", "--marker-size", "--diff-algorithm"],
-        _ => return Vec::new(),
+// The pathspecs of the files `run` changes, as written, or None where it changes none: a dry run, a `restore` of the index alone, and a
+// `checkout` or `restore` that puts the committed text back (`discard`) change nothing the GM wrote and committed; `discard_hooks`
+// guards the uncommitted. A `checkout`'s branch is among them, since only the disk tells it from a file.
+fn files(run: &GitRun) -> Option<Vec<&str>> {
+    let mut valued = match run.sub.as_str() {
+        "rm" => vec!["--pathspec-from-file"],
+        "mv" => vec![],
+        "clean" => vec!["-e", "--exclude"],
+        "checkout" => vec!["-b", "-B", "--orphan", "--conflict", "--pathspec-from-file"],
+        "restore" => vec!["-s", "--source", "--conflict", "--pathspec-from-file"],
+        "merge-file" => vec!["-L", "--marker-size", "--diff-algorithm"],
+        _ => return None,
     };
-    let (mut ops, flags) = git_operands(&run.args, valued);
+    if run.sub == "clean" {
+        // a cluster that ends in `e` takes its pattern from the next word (`-fde p`)
+        let ends = |a: &&str| {
+            a.starts_with('-') && !a.starts_with("--") && a.find('e') == Some(a.len() - 1)
+        };
+        valued.extend(run.args.iter().map(String::as_str).filter(ends));
+    }
+    let (mut ops, flags) = git_operands(&run.args, &valued);
     // a flag by its long name, or by its letter alone or in a cluster (`-nfd`), whose `e` begins `clean`'s pattern
     let has = |long: &str, short: char| {
         flags.iter().any(|f| {
@@ -40,10 +47,7 @@ fn files(run: &GitRun) -> Vec<&str> {
         }
         _ => has("--dry-run", 'n'),
     };
-    if spared {
-        return Vec::new();
-    }
-    ops.into_iter().filter_map(pathspec).collect()
+    (!spared).then_some(ops)
 }
 
 // The path of a git pathspec, its magic read past (`:/F`, `:(top)F`), taken from where git runs; None for one that excludes (`:!F`,
@@ -60,16 +64,17 @@ fn pathspec(word: &str) -> Option<&str> {
 
 // The README in the tree that `run` changes (`tree` says where it lies), or None.
 pub(super) fn hit(run: &GitRun, tree: &dyn Fn(&str) -> bool) -> Option<String> {
-    let files = files(run);
+    let files = files(run)?;
     let last = files.len().saturating_sub(1);
-    files.iter().enumerate().find_map(|(k, file)| {
+    let by_name = files.iter().enumerate().find_map(|(k, word)| {
+        let file = pathspec(word)?;
         if !named(file) {
             return None;
         }
         // PROCESS: README_WRITTEN_BY_GM.unresolved_refused
         // a place only the shell can tell: an `mv`'s destination counts, failing closed, as a plain `mv`'s does
         if file.contains(['$', '`']) {
-            return (run.sub == "mv" && k == last).then(|| (*file).to_owned());
+            return (run.sub == "mv" && k == last).then(|| file.to_owned());
         }
         let path = if file.starts_with('/') {
             normpath(file)
@@ -77,5 +82,6 @@ pub(super) fn hit(run: &GitRun, tree: &dyn Fn(&str) -> bool) -> Option<String> {
             normpath(&format!("{}/{file}", run.at.as_deref()?))
         };
         tree(&path).then_some(path)
-    })
+    });
+    by_name.or_else(|| super::by_dir::by_git(run, &files, tree))
 }

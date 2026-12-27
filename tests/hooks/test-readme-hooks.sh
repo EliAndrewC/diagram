@@ -57,6 +57,7 @@ check "git mv onto one"            blocked "$(bash_ev 'git mv a.md docs/README.m
 check "git mv of one"              blocked "$(bash_ev 'git mv docs/README.md b.md')"
 check "git checkout of one"        blocked "$(bash_ev 'git checkout HEAD~1 -- docs/README.md')"
 check "cp onto one"                blocked "$(bash_ev 'cp a.md dev/README.md')"
+check "cp into a directory"         blocked "$(bash_ev 'cp /tmp/README.md dev/')"
 
 echo
 echo "2. IT STAYS QUIET - reading, searching and versioning a README are all fine"

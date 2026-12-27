@@ -9,9 +9,12 @@ people, so changing one is not a session's to do.
   that names it and takes another revision's text or a conflict's side. Putting the committed text back passes, since none of it is the
   session's (work not yet committed is `docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/`'s to keep), and so do a dry run and `git restore --staged`, which
   leave the file as it is.
-- It falls short in one place, a fault of the guard: a README is seen where the call names it, so one that lies in a directory the call
-  names (`git rm -r docs`, `rm -r docs`), that is copied into a directory (`cp /tmp/README.md docs/`), or that a merge, a patch or a
-  stash brings passes. The rule holds there too.
+- A README is also reached through a directory or a glob the call names: one a removal, a move or git takes with it (`rm -r docs`,
+  `git mv docs old`, `git clean -fd`), and one put into a directory (`cp /tmp/README.md docs/`). Git is asked what the directory holds,
+  so a README it ignores (a build's, a package's) is none of the project's, and a whole checkout but the main one may be removed or
+  moved, the project keeping the text.
+- It falls short in two places. A README that a copied directory brings, or that `find -delete` or `rsync --delete` removes, passes: a
+  fault of the guard. So does one that a merge, a patch or a stash brings. The rule holds there too.
 
 `knowledge_home`: those are the two places a session does read, and the refusal names both. It covers what a session needs in order to
 act; what is meant for people is the GM's to put in a README or leave out. No guard asks where such knowledge went.
