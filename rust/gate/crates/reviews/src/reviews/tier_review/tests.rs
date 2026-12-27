@@ -796,10 +796,24 @@ fn a_carrying_records_lock_reads_live_until_it_is_dropped() {
     let said = refused.contains("another record of 464-1 holds");
     assert!(said, "{refused}");
     drop(hold);
-    freed(common, "464-1");
     assert!(!carrying::live(common, "464-1"));
     let units = state(&read(common), "464-1").units();
     assert_eq!(units, ["review f1 edge", "review f2 interface"]);
+}
+
+// A child that another thread forked holds a copy of the lock's descriptor until its exec, and a lock let go by the close alone reads held
+// through it, its ended record live. Dropped, the lock is free whoever still holds a copy.
+#[test]
+fn a_dropped_carrying_lock_is_free_while_a_copy_of_its_descriptor_lives() {
+    use super::carrying;
+    let dir = scratch("tier-review-carrying-copy");
+    let common = dir.path();
+    let hold = carrying::hold_within(common, "464-1", 0.0).unwrap();
+    let copy = hold.file.try_clone().unwrap();
+    assert!(carrying::live_within(common, "464-1", 0.0));
+    drop(hold);
+    assert!(!carrying::live_within(common, "464-1", 0.0));
+    drop(copy);
 }
 
 // A batch's lock that cannot be taken (its directory a file) refuses the carrying record, naming the path, and reads as no live record:
@@ -821,16 +835,6 @@ fn a_carrying_lock_that_cannot_be_taken_refuses_the_record_and_reads_as_no_recor
         serde_json::json!({"utc": "t", "event": "reviewed", "batch": "464-1", "findings": ["f1"]});
     std::fs::write(super::path(common), format!("{finding}\n{reviewed}\n")).unwrap();
     assert_eq!(state(&read(common), "464-1").units(), ["review f1 edge"]);
-}
-
-// Batch `batch`'s carrying lock waited for until free: a lock dropped reads held a moment longer, while a child another test's thread
-// forked holds its file.
-fn freed(common: &std::path::Path, batch: &str) {
-    let at = common
-        .join(l7r_text::names::LANE_DIR)
-        .join(super::carrying::FIELD)
-        .join(format!("{batch}.lock"));
-    assert!(l7r_os::tool::flock_within(&at, 10.0).unwrap().is_some());
 }
 
 // The first finding ends with its line in `in:` and lists the places on the lines below, which are its text too.

@@ -25,8 +25,8 @@ use serde_json::{json, Value};
 pub const FIELD: &str = "carrying";
 // The seconds a carrying record waits for its batch's lock that another record of the batch holds.
 const WAIT: f64 = 30.0;
-// The seconds a lock must stay held before a reader reads its record live: a lock dropped reads held a moment longer, while a child
-// another thread forked before its exec holds its file. A GUESS knob; a reader pays it only while some carry is open.
+// The seconds a lock must stay held before a reader reads its record live: another reader's look holds it for a moment, and so does a
+// child a killed record had forked, until its exec. A GUESS knob; a reader pays it only while some carry is open.
 const LIVE: f64 = 0.2;
 
 // Each `finding` line of `lines` of a class [`CARRIED`](super::CARRIED) names marked [`FIELD`].
@@ -74,7 +74,15 @@ pub fn uncarry(common: &Path, now: &str, batch: &str, id: &str) -> Result<(), St
 // A carrying record's lock on its batch (the module's doc), held while this lives: dropped, or its process killed, it is free.
 #[derive(Debug)]
 pub struct Hold {
-    _file: std::fs::File,
+    pub(super) file: std::fs::File,
+}
+
+impl Drop for Hold {
+    // Let go by `flock -u` and not by the close alone: a child that another thread forked before its exec holds a copy of the
+    // descriptor, and the ended record would read live through it.
+    fn drop(&mut self) {
+        l7r_os::tool::flock_released(&self.file);
+    }
 }
 
 // Batch `batch`'s lock under the git common directory `common`.
@@ -83,6 +91,13 @@ fn lock(common: &Path, batch: &str) -> PathBuf {
         .join(l7r_text::names::LANE_DIR)
         .join(FIELD)
         .join(format!("{batch}.lock"))
+}
+
+// Batch `batch`'s lock waited for `wait` seconds; None where another holds it past them. A reader's look takes it as a [`Hold`] too, so
+// that what it took for a moment is let go the same way.
+fn take(common: &Path, batch: &str, wait: f64) -> std::io::Result<Option<Hold>> {
+    let got = l7r_os::tool::flock_within(&lock(common, batch), wait)?;
+    Ok(got.map(|file| Hold { file }))
 }
 
 // Batch `batch`'s lock taken by its carrying record, waited for [`WAIT`] seconds.
@@ -101,8 +116,8 @@ pub(super) fn hold(common: &Path, batch: &str) -> Result<Hold, String> {
 // [`hold`]'s.
 pub(super) fn hold_within(common: &Path, batch: &str, wait: f64) -> Result<Hold, String> {
     let at = lock(common, batch);
-    match l7r_os::tool::flock_within(&at, wait) {
-        Ok(Some(file)) => Ok(Hold { _file: file }),
+    match take(common, batch, wait) {
+        Ok(Some(held)) => Ok(held),
         Ok(None) => Err(format!("tier review: another record of {batch} holds {} past {wait} s - record the reply again once it ends", at.display())),
         Err(e) => Err(format!("tier review: {}: {e}", at.display())),
     }
@@ -116,10 +131,7 @@ pub(super) fn live(common: &Path, batch: &str) -> bool {
 
 // [`live`], the lock seen held through `wait` seconds.
 pub(super) fn live_within(common: &Path, batch: &str, wait: f64) -> bool {
-    matches!(
-        l7r_os::tool::flock_within(&lock(common, batch), wait),
-        Ok(None)
-    )
+    matches!(take(common, batch, wait), Ok(None))
 }
 
 // The `(batch, id)` of each finding of `log` marked [`FIELD`] that no `deferred`, `folded` or `uncarried` line closes: its carry
