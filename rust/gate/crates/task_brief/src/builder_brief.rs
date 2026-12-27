@@ -410,6 +410,7 @@ fn block(
     // a repair's builder is FRESH and given what it needs whole: the gate's output and the change
     if let Some(r) = fixing {
         let _ = writeln!(out, "{}", repair_line(r, tree));
+        out.push_str(&red_beside::line(r).unwrap_or_default());
     }
     let _ = writeln!(out, "{stop}\n{checks}");
     // a measurement starts from the measure subcommands and the earlier records' scripts for its question
@@ -901,6 +902,7 @@ mod close_out;
 mod departure;
 // a task's procedure, its tag, file and opening check; its ident rule is read by task-add too
 pub mod procedure;
+mod red_beside;
 mod repair_fit;
 mod repair_lines;
 pub(crate) mod repair_of;

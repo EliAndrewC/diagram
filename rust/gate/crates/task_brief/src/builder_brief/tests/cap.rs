@@ -99,6 +99,15 @@ fn the_longest_repair_lines_leave_a_fix_s_block_under_the_cap() {
         changes: vec!["a".repeat(40), "b".repeat(40)],
         ..ruled.clone()
     };
+    // the longest line of reds the search met beside its log's, of the lane's real names
+    let beside = "RED TOO in the search's logs beside it, by this change or another: rust/gate/crates/measure_session (check-3781-p19.log), rust/gate/crates/measure_session (check-3781-p19.log), rust/gate/crates/measure_session (check-3781-p19.log) (+12 more).\n";
+    let red = Repair {
+        attempt: format!("{lane}/check-3781.log"),
+        ..repair("fix", "red")
+    };
+    let line = format!("{}\n{beside}", line_over(&red, &|| None));
+    let n = blocked(&red, &line).chars().count();
+    assert!(n < CAP, "{n}");
     for (r, rest) in [
         (ruled, None),
         (ruled_both, None),

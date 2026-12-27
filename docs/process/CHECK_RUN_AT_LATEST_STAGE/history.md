@@ -135,3 +135,20 @@
 - **Taken**: `callers_at_promotion`. It names all four from the change at fault, and adds 3.3 crates a promotion on the mean, none in half of them
   (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-26/s1991-callers/results.md`). The builders still run none.
 - **Reopens**: more than 1 such break in a week met after the change reached `develop`; or `docs/process/audits/builder-dependents-tests.md`'s cost.
+
+## A repair is told each red its promotion's search met (2026-12-27, S2092)
+
+- **Weighed**: a further attempt after S1991, S2032 and 516 T03, not enough because the rule was too loose: the crates it picks left out
+  three that one cause turned red a second time (check-4213, then check-4217 after its repair r739), and S2032 tells of the snapshot's own
+  log alone, not of a red only the search met. The ways: `callers_at_promotion` followed one call
+  further, or two; every crate built on the change tested once by the repair of a red in a crate its change had not
+  edited; the crates red in the search's own logs named to the repair.
+- **Rejected**: the calls followed further. One call does not reach `land_carry` or `programs/rest`, two of the three crates red again; two
+  calls reach them and test 10.6 crates more a promotion on the mean, against 4.3 as it stands.
+- **Rejected**: the repair's run. `builder-step-check` (af599045fddbe4c80) refused it: the second red was seen once, promotion met it, and it is
+  the dependents' run taken out of the builders, for fewer of them, without the GM's word. It holds all three crates, 67 for r739.
+- **Taken**: the names. The brief says each crate red in the search's logs and not in the promotion's own. It would have named `land_carry`
+  to r739, and nothing to any other of the week's 36 repairs. `measure_where` and `programs/rest` were in no log of check-4213, and are
+  still met at the next promotion (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/results.md`).
+- **Reopens**: a second repair in a week whose next promotion is red by the same cause in a crate neither changed; the repair's run then
+  goes to the GM with the count.

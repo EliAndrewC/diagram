@@ -58,6 +58,10 @@
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
+    },
+    {
       "file": "scripts/gates/builder-green.sh",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -128,6 +132,7 @@
     "rust/gate/crates/rustc/src/rustc/tests/changed.rs",
     "rust/gate/crates/rustc/src/rustc/tests/changed/callers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
     "scripts/gates/builder-green.sh",
     "scripts/make/builder-checks.mk",
     "tests/hooks/test-makefile-layout.sh"
@@ -168,6 +173,14 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "S1991"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2032"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S2092"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -252,6 +265,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "S1991"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S2092"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-15/485-t59-comment-cost/phases.sh",
@@ -470,6 +487,46 @@
       "name": "529 T06"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/callers.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/dependents.py",
+      "name": "rust/gate/crates/land_carry"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/dependents.py",
+      "name": "rust/gate/crates/measure_where"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/dependents.py",
+      "name": "rust/gate/programs/rest"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/dependents.py",
+      "name": "rust/guard/shared/set_down"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/further.py",
+      "name": "rust/Cargo.toml"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/results.md",
+      "name": "rust/gate/crates/rustc/src/rustc/changed/callers.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/results.md",
+      "name": "S1950"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/results.md",
+      "name": "S2014"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s2092-further/results.md",
+      "name": "S2092"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "S1991"
     },
@@ -610,6 +667,10 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.comments_compile_nothing"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/red_beside.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.callers_at_promotion"
     },
     {
       "file": "scripts/gates/builder-green.sh",
