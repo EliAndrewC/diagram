@@ -5,20 +5,26 @@
 // again in its held tree (`super::resume`), and the ranking passes it over, saying why, until that reason can have changed (the
 // queue crate's `policy::early`).
 //
+// So is one whose builder built it and waits on others (S1610): its STATE says `NOT met: <what is open>` and names what it waits for
+// in the forms below. One that names nothing is briefed again at once, as any stop is. Its work stays in the tree it holds, where it is
+// briefed again once the hold ends (the queue crate's `handout::idle::stopped`).
+//
 // The move names the task and the reason, and what the STATE says will lift the hold, where it says so: `not before <utc>`
-// (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair (`after`). It keeps how the task itself reads then too
-// (`reads`), so that a task changed since, its reason perhaps mended, is offered again at once.
+// (`until`), or `until <feature> T<n> lands` or `until r<n> lands`, a lane repair, several of them listed (`after`). It keeps how the
+// task itself reads then too (`reads`), so that a task changed since, its reason perhaps mended, is offered again at once.
 
 use std::path::Path;
 
 use serde_json::{json, Value};
 
-use l7r_queue::builder_queue::policy::early::{reads, EARLY, READS};
+use l7r_queue::builder_queue::policy::early::{reads, AND, BUILT, EARLY, READS};
 
 use crate::{log, moves};
 
 // The words of a STATE that say its builder stopped before building.
 const STOPPED: &str = "stopped before building";
+// The words of one that say it stopped with something open.
+const NOT_MET: &str = "not met";
 
 // The most characters of the reason the move keeps: a line's worth, since each pass of the ranking says it.
 // PROCESS: NONE
@@ -36,21 +42,29 @@ pub fn held(common: &Path, now: &str, name: &str, text: Option<&str>) -> bool {
     log::append(common, now, moves::MOVE, &mv).is_ok()
 }
 
-// The [`EARLY`] move report `text` makes of task `name`, none where its STATE does not say it stopped before building or says it
-// was already built.
+// The [`EARLY`] move report `text` makes of task `name`, none where its STATE does not say it stopped before building or built and
+// waits ([`waiting`]), or says it was already built or handed in.
 #[must_use]
 pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
     let state = text?
         .lines()
         .find_map(|l| l.trim().strip_prefix("STATE:"))?
         .trim();
-    let lower = state.to_lowercase();
-    let at = lower.find(STOPPED)?;
-    if lower.contains("already built") {
+    // ASCII alone, so that a place found in it is the same place in `state`
+    let lower = state.to_ascii_lowercase();
+    // one that handed in may tell of such a stop as its own work (S163)
+    if lower.contains("already built") || lower.contains("handed in:") {
         return None;
     }
-    let rest = &state[at + STOPPED.len()..];
-    let why: String = rest
+    let stopped = lower.find(STOPPED).map(|at| at + STOPPED.len());
+    let built = stopped.is_none();
+    let from = stopped.or_else(|| waiting(name, &lower))?;
+    let until = until(&lower[from..]);
+    let after = after(&state[from..]);
+    if built && until.is_none() && after.is_empty() {
+        return None;
+    }
+    let why: String = state[from..]
         .split(';')
         .next()
         .unwrap_or_default()
@@ -60,13 +74,28 @@ pub fn of(name: &str, text: Option<&str>) -> Option<Value> {
         .take(WHY_CHARS)
         .collect();
     let mut mv = json!({"move": EARLY, "task": name, "why": why});
-    if let Some(u) = until(&lower) {
+    if built {
+        mv[BUILT] = json!(true);
+    }
+    if let Some(u) = until {
         mv["until"] = json!(u);
     }
-    if let Some(a) = after(state) {
-        mv["after"] = json!(a);
+    if !after.is_empty() {
+        mv["after"] = json!(after.join(AND));
     }
     Some(mv)
+}
+
+// Where the reason starts in the lowercased STATE `lower` of a builder of task `name` that stopped with its work done but for what it
+// waits on: after its `not met`. None where its hand-in was refused or met a conflict, or for a lane repair, which is never held off.
+fn waiting(name: &str, lower: &str) -> Option<usize> {
+    let not = super::repair_of(name).is_some()
+        || lower.contains("refused:")
+        || lower.contains("conflict:");
+    lower
+        .find(NOT_MET)
+        .map(|at| at + NOT_MET.len())
+        .filter(|_| !not)
 }
 
 // The time after `not before` in the lowercased STATE `lower`, as a UTC stamp: `2026-12-22T01:00Z`, or its date and time apart
@@ -93,27 +122,54 @@ fn until(lower: &str) -> Option<String> {
     Some(l7r_os::iso::utc(t as u64))
 }
 
-// The task of `until <feature> T<n> lands` in the STATE `state`, `<feature> T<n>`, or the lane repair of `until r<n> lands`, `r<n>`.
-fn after(state: &str) -> Option<String> {
+// What the STATE `state` waits for by name: the tasks and lane repairs between an `until` and its `land` or `lands`, as in
+// `until 499 T56 lands` or `until S128, S164 and r673 land`; empty where no `until` reads whole so.
+fn after(state: &str) -> Vec<String> {
     let words: Vec<&str> = state
         .split_whitespace()
         .map(|w| w.trim_end_matches([',', ';', ')', '.']))
         .collect();
+    let from = |(i, w): (usize, &&str)| w.eq_ignore_ascii_case("until").then_some(i + 1);
+    words
+        .iter()
+        .enumerate()
+        .filter_map(from)
+        .find_map(|i| listed(&words[i..]))
+        .unwrap_or_default()
+}
+
+// The tasks and repairs `words` opens with, up to `land` or `lands`: `499 T56` (a further `T57` is the same feature's), `S128` or
+// `standalone S128`, `F499.T56` and `r673`. None where another word stands among them, or none of them.
+fn listed(words: &[&str]) -> Option<Vec<String>> {
     let numbered = |w: &str, p: char| {
         w.strip_prefix(p)
             .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
     };
-    let until = |w: &str| w.eq_ignore_ascii_case("until");
-    let task = words.windows(4).find_map(|w| {
-        let feature = l7r_text::names::is_key(w[1]);
-        (until(w[0]) && feature && (numbered(w[2], 'T') || numbered(w[2], 'S')) && w[3] == "lands")
-            .then(|| format!("{} {}", w[1], w[2]))
-    });
-    task.or_else(|| {
-        words.windows(3).find_map(|w| {
-            (until(w[0]) && numbered(w[1], 'r') && w[2] == "lands").then(|| w[1].to_owned())
-        })
-    })
+    let mut feature = None;
+    let mut out = Vec::new();
+    for w in words {
+        if matches!(*w, "land" | "lands") {
+            return (!out.is_empty()).then_some(out);
+        }
+        if *w == "and" {
+            continue;
+        }
+        if l7r_text::names::is_key(w) {
+            feature = Some(*w);
+        } else if numbered(w, 'S') {
+            out.push(format!("{} {w}", l7r_text::names::STANDALONE));
+        } else if numbered(w, 'r') {
+            out.push((*w).to_owned());
+        } else {
+            let own = w.strip_prefix('F').and_then(|r| r.split_once('.'));
+            let (f, t) = own.or_else(|| Some((feature?, *w)))?;
+            if !(l7r_text::names::is_key(f) && numbered(t, 'T')) {
+                return None;
+            }
+            out.push(format!("{f} {t}"));
+        }
+    }
+    None
 }
 
 #[cfg(test)]

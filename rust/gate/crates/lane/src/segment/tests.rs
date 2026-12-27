@@ -90,6 +90,8 @@ fn a_watchdog_down_while_the_lane_runs_is_shown() {
     use l7r_lane::lane_wake::{watchdog, CHECK_LOCK, WATCHDOG_LOCK};
     let dir = repo("lane-segment-watchdog");
     let common = dir.path().join(".git");
+    // no cap of the account's: one set since the stop below lifts it
+    l7r_text::env::set("USAGE_CAP_DIR", dir.path());
     put(dir.path(), ".git/l7r-lane/lane.jsonl", "");
     let wake = json!({"t": 1_797_963_900.0, "event": "wake"});
     watchdog::record(&common, &wake).unwrap();

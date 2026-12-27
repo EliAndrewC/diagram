@@ -77,4 +77,10 @@ fn a_task_held_off_until_another_lands_waits_on_it() {
         awaits("519", why),
         Awaits::Landing(vec!["505 T03".to_owned()])
     );
+    let several = "its run-list builder stopped with it built (waits): held off until 505 T03, standalone S9 land";
+    let both = vec!["505 T03".to_owned(), "standalone S9".to_owned()];
+    assert_eq!(awaits("519", several), Awaits::Landing(both));
+    let repair =
+        "its run-list builder stopped with it built (waits): held off until 505 T03, r7 land";
+    assert_eq!(awaits("519", repair), Awaits::Other);
 }

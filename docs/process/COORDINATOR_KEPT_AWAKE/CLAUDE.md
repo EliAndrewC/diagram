@@ -60,7 +60,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
 - `stray_code_said`: the watchdog also says, then hourly, a live process started from a worktree's old scripts, 12 hours (GUESS) behind
   `develop`, and 3 tools (GUESS) built in an hour (GUESS) into a folder nobody owns. No hold silences it; no escape.
 - `promotion_idle`: the watchdog also says, then each 10 minutes (GUESS), that changes wait on `staging` with no batch in test for 3
-  minutes (GUESS), and what the runner does. Time held on purpose, by a hold or a repair in work, is not counted. No other alarm says it; no escape.
+  minutes (GUESS), and what the runner does. Time held on purpose, by a hold, or a repair or a red's filed task in work, is not
+  counted. No other alarm says it; no escape.
 - `research_idle`: the watchdog also says, once, a research place (the knob `research-trees`) empty for 10 minutes (GUESS) while a
   pages tree holds work `staging` lacks or an open research task can start. No escape: `make pool-hold` the task, or lower the knob.
 - `filing_wakes_nobody`: a finding of the watchdog whose only answer is a filing, a slow hook or a tool built needlessly, wakes nobody. It is

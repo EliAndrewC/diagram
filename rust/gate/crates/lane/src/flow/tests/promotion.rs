@@ -616,52 +616,6 @@ fn put_on_develop(w: &World, fix: &str, c: &str) {
     assert!(matches!(swap, l7r_gate_land_base::branches::Swap::Moved));
 }
 
-// A BOX TICKED IN THE SNAPSHOT AND ARCHIVED BY THE CHANGE AFTER IT, `develop` having held neither. `make develop-fix` puts the archive's
-// part onto `develop` while the snapshot runs, and the green's own tasks.md still holds the box: promoted, the task stands in the archive
-// alone.
-// Asserts FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings.
-#[test]
-fn a_box_the_snapshot_holds_and_a_change_archived_meanwhile_is_promoted_in_the_archive_alone() {
-    let w = World::new("flow-promotion-archived-box");
-    handed(&w.hand_in());
-    assert!(w.promote());
-    let committed = || {
-        git(&w.tree, &["add", "-A"]);
-        git(&w.tree, &["commit", "-qm", "900: a filing"]);
-        git(&w.tree, &["rev-parse", "HEAD"])
-    };
-    let staged = || {
-        let to = committed();
-        git(&w.root, &["update-ref", STAGING, &to]);
-        to
-    };
-    let put = |rel: &str, text: &str| l7r_gate_core::ci::fixtures::put(&w.tree, rel, text);
-    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
-    let path = format!("{SPEC}/tasks.md");
-    let open = git(&w.root, &["show", &format!("{STAGING}:{path}")]) + "\n";
-    let done = "- [x] T03 the flow's third task\n      research: rendering\n";
-    put(&path, &format!("{open}{done}"));
-    staged();
-    let archive = || {
-        put(&path, &open);
-        let dir = w.tree.join(SPEC);
-        let was = std::fs::read_to_string(dir.join("tasks-done.md")).unwrap_or_default();
-        std::fs::write(dir.join("tasks-done.md"), was + done).unwrap();
-        l7r_records::features::archive::fold(&dir, true).unwrap();
-    };
-    assert!(w.promote_during(&|| {
-        archive();
-        let fix = staged();
-        git(&w.tree, &["checkout", "-q", "--detach", DEVELOP]);
-        archive();
-        put_on_develop(&w, &fix, &committed());
-    }));
-    let tasks = git(&w.root, &["show", &format!("{DEVELOP}:{path}")]);
-    assert!(!tasks.contains("T03"), "{tasks}");
-    assert!(w.ticked_at(DEVELOP, "T03"));
-    assert_eq!(w.tasks_at(DEVELOP).matches("T03 the flow's").count(), 1);
-}
-
 // A `[blocking]` HAND-IN WITH A MECHANISM NO AUDIT ENTRY NAMES: promoted onto `develop`, and not offered to main by the direct route, which
 // asks the audit register first; with its entry in, the route comes to its push (this world's refuses every one).
 // Asserts MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing.

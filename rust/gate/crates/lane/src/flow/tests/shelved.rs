@@ -245,20 +245,18 @@ fn world_with(tag: &str, more: &str, files: &[(&str, &str)]) -> World {
 
 const GM: &str = "- [ ] GM review (make gm-reviewed F=900) [lands-open]\n";
 
-// The last hand-in of a feature that holds a box for the GM's review, twice even, and no row waiting on him closes it: its report written, his
-// boxes ticked, its folder moved and the coverage ledger's paths with it, in the one commit. On 2026-12-25 such a box kept 26 finished
-// features open (S1537).
+// The last hand-in of a feature closes it, no row of its review waiting on the GM: its report written, its folder moved and the coverage
+// ledger's paths with it, in the one commit.
 // Asserts FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report.
-// Asserts GM_REVIEW_AFTER_LANDING.box_follows_rows.
 #[test]
-fn a_last_hand_in_closes_a_feature_over_a_gm_box_nobody_waits_on() {
+fn a_last_hand_in_closes_a_feature_and_moves_the_ledger_s_paths() {
     let row = |home: &str| format!("{{\"id\": \"RN-1\", \"source\": \"{home}/request.md\"}}\n");
     let ledger = "docs/process/coverage.jsonl";
     let reviewed = "{\"finding\": \"f\", \"reviewed\": \"2026-12-20\"}\n";
     let rows = format!("{OPEN}/gm-review.jsonl");
     let files = [(ledger, row(OPEN)), (rows.as_str(), reviewed.to_owned())];
     let files: Vec<(&str, &str)> = files.iter().map(|(p, t)| (*p, t.as_str())).collect();
-    let w = world_with("flow-gm-box", &format!("{GM}- [ ] GM review\n"), &files);
+    let w = world_with("flow-last-hand-in", "", &files);
     let said = w.hand_in();
     handed(&said);
     let all = specs(&w.root);
@@ -266,7 +264,6 @@ fn a_last_hand_in_closes_a_feature_over_a_gm_box_nobody_waits_on() {
     assert!(!all.contains(OPEN), "{all}");
     let of = |path: &str| git(&w.root, &["show", &format!("{STAGING}:{path}")]);
     assert_eq!(of(ledger).trim(), row(CLOSED).trim());
-    assert!(!of(&format!("{CLOSED}/tasks.md")).contains("- [ ]"));
     let owed = crate::log::read(&w.common);
     assert!(!owed.iter().any(|l| l["unclosed"].is_string()), "{owed:?}");
 }

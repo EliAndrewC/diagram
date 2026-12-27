@@ -30,8 +30,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   one, and says so; set again without the task, it drops it.
 - `dry_list_said`: a run list with fewer tasks the runner can start than free trees wakes the session once, with the count the GM's
   hold keeps back.
-- `too_early_held_off`: a task whose builder stopped before building is passed over until the time or landing its report names, or 4 hours
-  (a GUESS) where it names none, or until its own line or file changes or `make pool-hold CLEAR=1` lifts it; never a lane repair.
+- `too_early_held_off`: a task whose builder stopped before building is passed over until the time or landings its report names, or 4 hours
+  (a GUESS) where it names none, or until its own line or file changes or `make pool-hold CLEAR=1` lifts it; never a lane repair. So is
+  built work whose report says `NOT met` and names one; it keeps its tree, and is briefed there first once the hold ends.
 - `oversized_set_aside`: a task whose own brief the sizing rule refuses is no pick, so the next one is briefed; a listed one is said once
   a list, with what mends it.
 - `parked_batch_still_dispatches`: at `run-dispatch` = `runner` a batch whose step fails is parked and the runner lives on, until `make

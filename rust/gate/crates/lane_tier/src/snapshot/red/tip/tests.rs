@@ -45,6 +45,7 @@ impl World {
             chain: &[],
             since: None,
             part: None,
+            nth: 0,
         }
     }
 

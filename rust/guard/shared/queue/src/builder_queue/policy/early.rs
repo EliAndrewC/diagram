@@ -6,6 +6,8 @@
 // the lane repair it names (`until r<n> lands`) is no longer open, or, where it names none of these, [`EARLY_S`] since the move.
 // The hold ends before that once the task itself reads differently than it did at the move ([`READS`]: its line, and its own file's
 // text), since whoever changed it may have mended the reason, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
+// So is one whose builder built it and waits on others ([`BUILT`]), whose report names what it waits for; its tree still holds it, so once
+// its hold ends it is a stopped builder's task ([`waited`], `crate::handout::idle::stopped`).
 // The last move of a task stands. A lane repair is never held so. Without this the runner briefs the same task again within
 // minutes, and each builder stops for the same reason.
 
@@ -26,6 +28,12 @@ pub const EARLY_S: f64 = 4.0 * 3600.0;
 
 // The field of an [`EARLY`] move that keeps how the task read then ([`reads`]).
 pub const READS: &str = "reads";
+
+// The field of an [`EARLY`] move whose builder built the task and stopped to wait for others.
+pub const BUILT: &str = "built";
+
+// What stands between the names of an [`EARLY`] move's `after`, where it waits for several.
+pub const AND: &str = ", ";
 
 // How the task `name` reads now, as [`READS`] keeps it: a hash of its line and its own file's text. None where it is not read, by a
 // failed read too. It is read through the coordinator's tree of `clone`'s repository, whichever checkout asks: another's switch record may
@@ -107,6 +115,22 @@ pub fn standing(common: &Path, clone: &Path, now: f64) -> Vec<Early> {
         .collect()
 }
 
+// Whether the task `name` was held off at or after `since` (epoch seconds) and is no longer, its last move's hold ended.
+#[must_use]
+pub fn waited(common: &Path, name: &str, since: f64) -> bool {
+    let lane = l7r_text::names::lane_dir(common).join(l7r_text::names::LANE_LOG);
+    let token = format!("\"{EARLY}\"");
+    let mut lines = l7r_lane::lane_log::kept::lines_kept(&lane, common, &[token.as_str()]).to_vec();
+    lines.retain(|l| l["task"] == name);
+    let at = |m: &&Value| m["utc"].as_str().and_then(l7r_os::iso::parse);
+    let clone = l7r_lane_facts::knobs::clone_of(common);
+    moves(&lines)
+        .first()
+        .and_then(at)
+        .is_some_and(|t| t >= since)
+        && standing_in(&lines, &clone, l7r_os::iso::now()).is_empty()
+}
+
 // The holds of `names` lifted at `utc`, every one standing where `names` is empty; the names lifted. Each lift is an [`EARLY`] move of
 // its own whose time has come, which stands as the task's last. A lift that cannot be written is not named.
 #[must_use]
@@ -123,7 +147,7 @@ pub fn clear(common: &Path, clone: &Path, names: &[String], utc: &str) -> Vec<St
         .collect()
 }
 
-// The hold move `m` makes at `now`, `landed` saying whether the task it names is ticked, or the lane repair it names no longer
+// The hold move `m` makes at `now`, `landed` saying whether a task it names is ticked, or a lane repair it names no longer
 // open; with the time it lapses by the clock (none where only a task or a repair bounds it); none once lifted.
 fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Option<f64>)> {
     let text = |k: &str| m[k].as_str().filter(|s| !s.is_empty());
@@ -139,8 +163,9 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
         lifts.push(format!("not before {u}"));
     }
     if let Some(a) = after {
-        stands |= !landed(a);
-        lifts.push(format!("until {a} lands"));
+        stands |= !a.split(AND).all(landed);
+        let s = if a.contains(AND) { "" } else { "s" };
+        lifts.push(format!("until {a} land{s}"));
     }
     if lifts.is_empty() {
         let end = l7r_os::iso::parse(text("utc")?)? + EARLY_S;
@@ -156,10 +181,15 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
             l7r_os::iso::utc(end as u64)
         ));
     }
+    let stopped = if m[BUILT] == true {
+        "with it built"
+    } else {
+        "before building"
+    };
     let early = Early {
         name: name.to_owned(),
         why: format!(
-            "its run-list builder stopped before building ({}): held off {}",
+            "its run-list builder stopped {stopped} ({}): held off {}",
             text("why").unwrap_or("no reason given"),
             lifts.join(" and ")
         ),

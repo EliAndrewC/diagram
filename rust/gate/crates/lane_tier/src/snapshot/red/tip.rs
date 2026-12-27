@@ -36,6 +36,9 @@
 // ([`stands`]) and a mend may lie in a crate theirs is built on. They are asked while a builder works on the repair as well: a green then lets the
 // snapshots go on, and the repair is left to its builder.
 //
+// [`left`] tells which runs of the red a search did not answer, [`asked`] asks those on the tip before they are searched for, and [`known`]
+// those an open task is filed for (`filed.rs`): red, the task is their repair, and they hold the snapshots as `develop`'s own red does.
+//
 // The repair's turn (`one_path`) is held from the first look to the moot, so that the run list starts no builder on it meanwhile.
 
 use std::path::Path;
@@ -46,7 +49,7 @@ use l7r_queue::builder_queue::repairs;
 use serde_json::{json, Value};
 
 use super::fixed::Fixed;
-use super::{events, git, hand_ins, held, line, named, Snap, Tier, REPORTED_STEPS};
+use super::{events, filed, git, hand_ins, held, line, named, Snap, Tier, REPORTED_STEPS};
 use crate::attribute::afresh::Afresh;
 use crate::attribute::{self, Red};
 use crate::dispatch::builder::tier;
@@ -64,6 +67,43 @@ pub(in crate::snapshot) struct Runs {
 }
 
 impl Runs {
+    // These with `more`'s, each once.
+    pub(super) fn add(&mut self, more: &Self) {
+        let new = more.less(self);
+        self.checks.extend(new.checks);
+        self.afresh.crates.extend(new.afresh.crates);
+        self.afresh.suites.extend(new.afresh.suites);
+    }
+
+    // These without `other`'s.
+    fn less(&self, other: &Self) -> Self {
+        let out = |mine: &[String], theirs: &[String]| -> Vec<String> {
+            let left = mine.iter().filter(|m| !theirs.contains(m));
+            left.cloned().collect()
+        };
+        Self {
+            checks: out(&self.checks, &other.checks),
+            afresh: Afresh {
+                crates: out(&self.afresh.crates, &other.afresh.crates),
+                suites: out(&self.afresh.suites, &other.afresh.suites),
+                whole: true,
+            },
+        }
+    }
+
+    // Those of these that the open task `task` is filed for.
+    fn of_task(&self, task: &filed::Filed) -> Self {
+        let named = |all: &[String]| all.iter().filter(|w| task.names(w)).cloned().collect();
+        Self {
+            checks: Vec::new(),
+            afresh: Afresh {
+                crates: named(&self.afresh.crates),
+                suites: named(&self.afresh.suites),
+                whole: true,
+            },
+        }
+    }
+
     // The `make` targets, the whole checks first.
     pub(super) fn targets(&self) -> Vec<String> {
         [self.checks.clone(), self.afresh.targets()].concat()
@@ -116,7 +156,7 @@ fn answered(
 
 // Repair `repair` answered moot where `runs` pass on `staging`'s tip: what was found, in words; its turn is the caller's.
 fn closed(t: &Tier, asked: &Asked, runs: &Runs, repair: &str) -> Result<Option<String>, String> {
-    let Some((_, green)) = passes(t, asked, runs, Some(repair))? else {
+    let Some((_, green)) = passes(t, asked, runs, For::Repair(repair))? else {
         return Ok(None);
     };
     let now = l7r_gate_core::record::repo::utc_now();
@@ -152,34 +192,15 @@ pub(in crate::snapshot) fn reasked(t: &Tier, tree: &Path, chain: &[String]) -> R
             continue;
         };
         let runs = runs_of(last);
-        let text = |k: &str| last[k].as_str().unwrap_or_default();
-        let moved = || {
-            let since = [
-                "diff",
-                "--no-renames",
-                "--name-only",
-                text("staging"),
-                STAGING,
-            ];
-            let paths = git(tree, &since).unwrap_or_default();
-            paths
-                .lines()
-                .any(|p| runs.touched_by(p) || (holds && !spec_only(p)))
-        };
-        if runs.targets().is_empty() || !(last["code"] == 0 || moved()) {
+        if runs.targets().is_empty() || !(last["code"] == 0 || moved(tree, last, &runs, holds)) {
             continue;
         }
         let turn = one_path::turn(t.common, &repair, 0.0);
         let free = turn.is_some() && !worked(t.common, Path::new("/proc"), &repair);
-        let asked = Asked {
-            id: text("id"),
-            s: text("snapshot"),
-            beside: Path::new(text("attempt")),
-            part: None,
-        };
+        let asked = Asked::again(last);
         // its builder answers the repair: only whether the snapshots may go on is asked
         if holds && !free && last["code"] != 0 {
-            passes(t, &asked, &runs, Some(&repair))?;
+            passes(t, &asked, &runs, For::Repair(&repair))?;
         }
         let close = || closed(t, &asked, &runs, &repair);
         if let Some(said) = free.then(close).transpose()?.flatten() {
@@ -191,7 +212,56 @@ pub(in crate::snapshot) fn reasked(t: &Tier, tree: &Path, chain: &[String]) -> R
             )?;
         }
     }
+    for (task, last) in filed_for(tree, &lane) {
+        let runs = runs_of(last);
+        if !moved(tree, last, &runs, true) {
+            continue;
+        }
+        let asked = Asked::again(last);
+        if let Some((_, green)) = passes(t, &asked, &runs, For::Task(&task))? {
+            let words = format!(
+                "lane: the red of {} that task {task} is filed for is mended on staging - {green}",
+                asked.id
+            );
+            line(
+                t.common,
+                "owed",
+                &json!({"id": asked.id, "snapshot": asked.s, "why": super::RED, "task": task, "line": words, "info": true}),
+            )?;
+        }
+    }
     Ok(())
+}
+
+// Whether `staging` has moved since the `recheck` line `last` in what may turn its `runs`; in more than specs, where the red `holds` every snapshot.
+fn moved(tree: &Path, last: &Value, runs: &Runs, holds: bool) -> bool {
+    let from = last["staging"].as_str().unwrap_or_default();
+    let since = ["diff", "--no-renames", "--name-only", from, STAGING];
+    let paths = git(tree, &since).unwrap_or_default();
+    paths
+        .lines()
+        .any(|p| runs.touched_by(p) || (holds && !spec_only(p)))
+}
+
+// Each open task a red is filed under that stood on `staging`'s tip when it was last run there, with that `recheck` line.
+fn filed_for<'a>(tree: &Path, lane: &'a [Value]) -> Vec<(String, &'a Value)> {
+    let mut last: Vec<(&str, &Value)> = Vec::new();
+    for l in lane.iter().rev() {
+        let task = l["task"]
+            .as_str()
+            .filter(|_| l["event"] == crate::moot::RECHECK);
+        if let Some(task) = task.filter(|t| last.iter().all(|(seen, _)| seen != t)) {
+            last.push((task, l));
+        }
+    }
+    last.retain(|(_, l)| l["code"] != 0);
+    if last.is_empty() {
+        return Vec::new();
+    }
+    let open = filed::open(tree);
+    last.retain(|(task, _)| open.iter().any(|f| f.name == *task));
+    let named = last.into_iter().map(|(task, l)| (task.to_owned(), l));
+    named.collect()
 }
 
 // The last `recheck` line of `repair`.
@@ -207,8 +277,8 @@ fn holding(common: &Path) -> impl Iterator<Item = repairs::Repair> {
     })
 }
 
-// Whether a snapshot of `at` would be red in a red that is known: one of [`holding`]'s, red when it was last run on `staging`'s tip. The hand-ins'
-// is only in a snapshot that holds the one it was found in. A line that owes nothing says so, once a repair. A red that no short run answers,
+// Whether a snapshot of `at` would be red in a red that is known: one of [`holding`]'s, or one an open task is filed for ([`known`]), red when it
+// was last run on `staging`'s tip. The hand-ins' and a task's are only in a snapshot that holds the one it was found in. A line that owes nothing says so, once a repair. A red that no short run answers,
 // or whose repair is closed, holds nothing.
 //
 // # Errors
@@ -228,7 +298,26 @@ pub(in crate::snapshot) fn stands(
         })
     });
     let Some(r) = standing else {
-        return Ok(false);
+        let mut filed = filed_for(tree, own).into_iter();
+        let task =
+            filed.find(|(_, l)| held::holds(tree, at, l["snapshot"].as_str().unwrap_or_default()));
+        let Some((task, last)) = task else {
+            return Ok(false);
+        };
+        // said once for each red, by which the watchdog knows that nothing is in test and what is waited for (`watchdog/idle.rs`)
+        if !own
+            .iter()
+            .any(|l| l["holds"] == task.as_str() && l["id"] == last["id"])
+        {
+            let id = last["id"].as_str().unwrap_or_default();
+            let said = format!("lane: no snapshot is run while the red of {id} that task {task} is filed for stands on staging's tip - it is run there again each time staging moves, and ends with the task");
+            line(
+                t.common,
+                "owed",
+                &json!({"id": id, "why": super::RED, "task": task, "holds": task, "line": said, "info": true}),
+            )?;
+        }
+        return Ok(true);
     };
     if !own.iter().any(|l| l["holds"] == r.id.as_str()) {
         let said = format!(
@@ -285,7 +374,7 @@ pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
         .iter()
         .filter(|l| l["event"] == crate::moot::RECHECK && l["id"] == snap.id)
         // the runs of `develop`'s part tried nothing of this one
-        .rfind(|l| snap.part.is_none() || l["part"] == true)
+        .rfind(|l| snap.part.is_none() || (l["part"] == true && l["task"].is_null()))
         .and_then(|l| l["staging"].as_str())
         .unwrap_or(snap.s);
     let since = ["diff", "--no-renames", "--name-only", tried, tip.trim()];
@@ -300,12 +389,120 @@ pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
         return Ok(None);
     }
     Ok(
-        passes(t, &Asked::of(snap), &runs, None)?.map(|(tip, green)| Fixed {
+        passes(t, &Asked::of(snap), &runs, For::Search)?.map(|(tip, green)| Fixed {
             commit: tip,
             how: format!("on staging, {green}"),
             repair: None,
+            of: Answered::All,
         }),
     )
+}
+
+// What an end of a search answered of its red: the whole of it, what the runs answer, or its units.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub(super) enum Answered {
+    All,
+    Runs(Runs),
+    Units(Vec<String>),
+}
+
+// The runs that `answered` stands for in the whole snapshot `snap`; none where it is the whole red.
+pub(super) fn answers(t: &Tier, snap: &Snap, answered: &Answered) -> Option<Runs> {
+    match answered {
+        Answered::All => None,
+        Answered::Runs(runs) => Some(runs.clone()),
+        Answered::Units(units) => {
+            let mut runs = Runs::default();
+            for own in units.iter().filter_map(|u| each(t, snap, u)) {
+                runs.add(&own);
+            }
+            Some(runs)
+        }
+    }
+}
+
+// The runs that answer the one `unit` of the whole snapshot `snap`.
+fn each(t: &Tier, snap: &Snap, unit: &String) -> Option<Runs> {
+    again(t, snap, std::slice::from_ref(unit), None)
+}
+
+// The red `units` of the whole snapshot `snap` that the runs `done` do not answer, and the runs that do; none where nothing is left. A unit
+// no short run answers is not among them: the next snapshot is asked it.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again
+pub(super) fn left(
+    t: &Tier,
+    snap: &Snap,
+    units: &[String],
+    done: &Runs,
+) -> Option<(Vec<String>, Runs)> {
+    let (mut red, mut runs) = (Vec::new(), Runs::default());
+    for u in units {
+        let own = each(t, snap, u).map_or_else(Runs::default, |r| r.less(done));
+        if !own.targets().is_empty() {
+            runs.add(&own);
+            red.push(u.clone());
+        }
+    }
+    (!red.is_empty()).then_some((red, runs))
+}
+
+// The red `units` of the whole snapshot `snap` that an end which answered `of` leaves ([`left`]).
+pub(super) fn unanswered(t: &Tier, snap: &Snap, units: &[String], of: &Answered) -> Vec<String> {
+    let left = answers(t, snap, of).and_then(|done| left(t, snap, units, &done));
+    left.map_or_else(Vec::new, |(red, _)| red)
+}
+
+// The part `snap` of a red, which no search has answered, asked on `staging`'s tip wherever that is past the snapshot; none where it is red there.
+//
+// # Errors
+//
+// A line that could not be written.
+pub(super) fn asked(t: &Tier, snap: &Snap, runs: &Runs) -> Result<Option<Fixed>, String> {
+    if git(snap.tree, &["rev-parse", STAGING]).is_none_or(|tip| tip.trim() == snap.s) {
+        return Ok(None);
+    }
+    let green = passes(t, &Asked::of(snap), runs, For::Search)?;
+    Ok(green.map(|(tip, green)| Fixed {
+        commit: tip,
+        how: format!("on staging, {green}"),
+        repair: None,
+        of: Answered::All,
+    }))
+}
+
+// The `runs` of the part `snap` of a red that open tasks are filed for (`filed.rs`), each asked on `staging`'s tip: a pass answers them, and red
+// they hold the snapshots until they pass or the task is closed ([`stands`]). Either way they are searched for no more.
+//
+// # Errors
+//
+// A line that could not be written.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again
+pub(super) fn known(t: &Tier, snap: &Snap, runs: &Runs) -> Result<Runs, String> {
+    let mut known = Runs::default();
+    for task in filed::open(snap.tree) {
+        let own = runs.of_task(&task).less(&known);
+        if own.targets().is_empty() {
+            continue;
+        }
+        let name = &task.name;
+        let what = own.targets().join(", ");
+        let ended = match passes(t, &Asked::of(snap), &own, For::Task(name))? {
+            Some((_, green)) => format!("mended since on staging, {green}"),
+            None => format!("task {name} is its repair: no snapshot is run while it stands on staging's tip, where it is run again each time staging moves, until it passes or {name} is closed"),
+        };
+        let said = format!(
+            "lane: the correctness tier's snapshot {} ({}) is red in what task {name} is filed for too ({what}) - {ended}",
+            snap.id,
+            short(snap.s)
+        );
+        line(
+            t.common,
+            "owed",
+            &json!({"id": snap.id, "snapshot": snap.s, "why": super::RED, "task": name, "line": said, "info": true}),
+        )?;
+        known.add(&own);
+    }
+    Ok(known)
 }
 
 // The runs that answer the red `units`, short of the snapshot's whole checks; those a part of the red is searched by, where it is one.
@@ -352,11 +549,16 @@ pub(super) fn beside(
         .into_iter()
         .filter(|u| units.contains(u) || snap.red.contains(u))
         .collect();
-    let runs = snap
+    let short_runs = snap
         .part
         .cloned()
-        .or_else(|| again(t, snap, &own, output.as_deref()))
-        .unwrap_or_else(|| whole(t, snap, &own));
+        .or_else(|| again(t, snap, &own, output.as_deref()));
+    let whole = short_runs.is_none();
+    let runs = short_runs.unwrap_or_else(|| self::whole(t, snap, &own));
+    let asked = Asked {
+        narrowed: snap.part.is_none() && !whole,
+        ..Asked::of(snap)
+    };
     let tip = git(snap.tree, &["rev-parse", STAGING]).unwrap_or_default();
     let known = lane.iter().any(|l| {
         l["event"] == crate::moot::RECHECK
@@ -370,8 +572,13 @@ pub(super) fn beside(
         return Ok(None);
     }
     Ok(
-        passes(t, &Asked::of(snap), &runs, None)?.map(|(tip, green)| Fixed {
+        passes(t, &asked, &runs, For::Search)?.map(|(tip, green)| Fixed {
             commit: tip,
+            of: if whole {
+                Answered::All
+            } else {
+                Answered::Runs(runs.clone())
+            },
             how: format!(
                 "on staging by a later commit that touches the files of {}, which goes on with it, {green}",
                 short(sha)
@@ -430,6 +637,16 @@ struct Asked<'a> {
     beside: &'a Path,
     // the part of the red alone that is asked, where it is one
     part: Option<&'a Snap<'a>>,
+    // whether the runs answer the red of one prefix, which may be less than the snapshot's
+    narrowed: bool,
+}
+
+// Whom a run on the tip is for: a search, a repair by its id, or an open task by its name.
+#[derive(Clone, Copy)]
+enum For<'a> {
+    Search,
+    Repair(&'a str),
+    Task(&'a str),
 }
 
 impl<'a> Asked<'a> {
@@ -439,6 +656,19 @@ impl<'a> Asked<'a> {
             s: snap.s,
             beside: snap.attempt,
             part: snap.part.map(|_| snap),
+            narrowed: false,
+        }
+    }
+
+    // The one a `recheck` line asked.
+    fn again(last: &'a Value) -> Self {
+        let text = |k: &str| last[k].as_str().unwrap_or_default();
+        Self {
+            id: text("id"),
+            s: text("snapshot"),
+            beside: Path::new(text("attempt")),
+            part: None,
+            narrowed: false,
         }
     }
 }
@@ -449,8 +679,13 @@ fn passes(
     t: &Tier,
     asked: &Asked,
     runs: &Runs,
-    repair: Option<&str>,
+    whose: For,
 ) -> Result<Option<(String, String)>, String> {
+    let (repair, task) = match whose {
+        For::Search => (None, None),
+        For::Repair(r) => (Some(r), None),
+        For::Task(n) => (None, Some(n)),
+    };
     let targets = runs.targets();
     let Some((tree, tip)) = (t.tree)("")
         .ok()
@@ -461,7 +696,7 @@ fn passes(
     let attempt = asked.beside.with_file_name(format!(
         "{}-{}-tip.log",
         asked.id,
-        repair.unwrap_or(&short(&tip))
+        repair.or(task).unwrap_or(&short(&tip)).replace(' ', "-")
     ));
     let began = (t.now)();
     let (mut code, mut left) = (0, false);
@@ -484,7 +719,7 @@ fn passes(
     line(
         t.common,
         crate::moot::RECHECK,
-        &json!({"id": asked.id, "snapshot": asked.s, "repair": repair, "staging": tip, "whole": runs.checks, "crates": runs.afresh.crates, "suites": runs.afresh.suites, "checks": ran, "code": code, "part": asked.part.is_some(),
+        &json!({"id": asked.id, "snapshot": asked.s, "repair": repair, "task": task, "narrowed": asked.narrowed, "staging": tip, "whole": runs.checks, "crates": runs.afresh.crates, "suites": runs.afresh.suites, "checks": ran, "code": code, "part": asked.part.is_some(),
                 "minutes": crate::snapshot::minutes_since(t, began), "attempt": attempt.to_string_lossy()}),
     )?;
     if code != 0 || left {

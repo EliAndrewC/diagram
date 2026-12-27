@@ -9,7 +9,7 @@ const BAD: &str = "rust/crate_a/bad.rs";
 const MENDED: &str = "rust/crate_a/fix.rs";
 
 // A red crate of a tree: its directory, the step its Phase line names, and the output of its failing case, empty where it does not build.
-type RedCrate = (&'static str, &'static str, &'static str);
+pub(super) type RedCrate = (&'static str, &'static str, &'static str);
 
 // `crate_b` red wherever the tree holds `BROKEN`, and `crate_a`, which does not build, wherever it holds `BAD` and not `MENDED`.
 fn reds(tree: &Path) -> Vec<RedCrate> {
@@ -48,7 +48,11 @@ fn broken(w: World) -> (World, String) {
 }
 
 // One step whose runs are red as `reds` says of their tree, a crate's own run in that crate alone; `before` is told each target first.
-fn stepped(w: &World, reds: &dyn Fn(&Path) -> Vec<RedCrate>, before: &dyn Fn(&str)) -> bool {
+pub(super) fn stepped(
+    w: &World,
+    reds: &dyn Fn(&Path) -> Vec<RedCrate>,
+    before: &dyn Fn(&str),
+) -> bool {
     let make = |tree: &Path, target: &str, attempt: &Path| {
         before(target);
         let mut red = reds(tree);
@@ -77,7 +81,11 @@ fn stepped(w: &World, reds: &dyn Fn(&Path) -> Vec<RedCrate>, before: &dyn Fn(&st
 }
 
 // One step whose `checks` are run by `make`.
-fn stepped_by(w: &World, checks: &[&str], make: &dyn Fn(&Path, &str, &Path) -> i32) -> bool {
+pub(super) fn stepped_by(
+    w: &World,
+    checks: &[&str],
+    make: &dyn Fn(&Path, &str, &Path) -> i32,
+) -> bool {
     let checks: Vec<String> = checks.iter().map(|c| (*c).to_owned()).collect();
     let t = |c: &str| brought(&w.common, c);
     let tier = Tier {
@@ -96,7 +104,7 @@ fn stepped_by(w: &World, checks: &[&str], make: &dyn Fn(&Path, &str, &Path) -> i
 }
 
 // `file` taken out on `staging`.
-fn removed(w: &World, file: &str) -> String {
+pub(super) fn removed(w: &World, file: &str) -> String {
     let side = w.root.with_file_name("hand");
     git(&side, &["checkout", "-q", "--detach", STAGING]);
     git(&side, &["rm", "-q", file]);
@@ -106,7 +114,7 @@ fn removed(w: &World, file: &str) -> String {
     sha
 }
 
-fn repairs(w: &World) -> Vec<(Value, Value)> {
+pub(super) fn repairs(w: &World) -> Vec<(Value, Value)> {
     let read = crate::repairs::read(&w.common);
     read.iter()
         .map(|r| (r["why"].clone(), r["units"].clone()))
