@@ -5,10 +5,9 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_process_checks::checks::process_idents::{refs_stand, regenerate_refs};
 
 use super::super::{eject, Back, Ejected};
-use super::{World, NOW, STAGING};
+use super::{World, FIRST, NOTES, NOW, STAGING, WITH_C, WITH_L};
 
 const REFS: &str = "docs/process/HELD_RULE/refs.json";
-const NOTES: &str = "docs/notes.md";
 // The month file the change newly makes.
 const NEW: &str = ".tooling/logs/review-ledger/2026-12.md";
 
@@ -17,7 +16,7 @@ fn world(tag: &str, bare: bool) -> World {
     let files = [
         ("docs/process/HELD_RULE/CLAUDE.md", "the summary\n"),
         ("docs/process/HELD_RULE/why.md", "Why.\n"),
-        (NOTES, "The quick brown fox jumps.\n"),
+        (NOTES, FIRST),
     ];
     let w = World::new(tag, &files);
     if !bare {
@@ -105,13 +104,13 @@ fn a_hand_in_carried_back_has_its_list_written_on_the_tip_it_comes_back_to() {
     let cites = |first: &str, last: &str| format!("{first}\n1\n2\n3\n4\n5\n6\n7\n8\n{last}\n");
     listed(&w, "451 T1", &[(CITES, &cites("By HELD_RULE.", "end"))]);
     let files = [
-        (NOTES, "The slow brown fox jumps.\n"),
+        (NOTES, WITH_C),
         (CITES, &cites("By HELD_RULE.", "And HELD_RULE.")),
         (NEW, "| HELD_RULE |\n"),
     ];
     let c = listed(&w, "451 T2: c", &files);
     let files = [
-        (NOTES, "The slow brown fox leaps.\n"),
+        (NOTES, WITH_L),
         (CITES, &cites("By none.", "And HELD_RULE.")),
     ];
     let l = listed(&w, "451 T3: l", &files);

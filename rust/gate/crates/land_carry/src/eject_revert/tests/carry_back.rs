@@ -7,19 +7,13 @@ use std::rc::Rc;
 use l7r_gate_core::ci::fixtures::{git, put};
 
 use super::super::{eject, Back};
-use super::{parent, reverted, seam, unseam, World, NOW, STAGING};
+use super::{parent, reverted, seam, unseam, World, FIRST, NOTES, NOW, STAGING, WITH_C, WITH_L};
 
 // The world of a later hand-in that is reverted with the failing change and carried back clean, with the change and the hand-in.
 fn carried_world(tag: &str) -> (Rc<World>, String, String) {
-    let w = World::new(tag, &[("docs/notes.md", "The quick brown fox jumps.\n")]);
-    let c = w.on_staging(
-        "451 T2: c",
-        &[("docs/notes.md", "The slow brown fox jumps.\n")],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[("docs/notes.md", "The slow brown fox leaps.\n")],
-    );
+    let w = World::new(tag, &[(NOTES, FIRST)]);
+    let c = w.on_staging("451 T2: c", &[(NOTES, WITH_C)]);
+    let l = w.on_staging("451 T3: l", &[(NOTES, WITH_L)]);
     (Rc::new(w), c, l)
 }
 
@@ -71,24 +65,9 @@ fn a_carry_back_whose_swap_is_lost_every_time_is_given_up() {
 fn a_carry_back_the_carry_refuses_is_said_and_the_tree_put_back() {
     // A file that the change added and the hand-in changed stands untracked once the revert removed it, so the pick that would carry
     // the hand-in back does not start. The hand-in changes only the change's own files, or it would not be reverted with it.
-    let w = Rc::new(World::new(
-        "eject-carry-refused",
-        &[("docs/notes.md", "The quick brown fox jumps.\n")],
-    ));
-    let c = w.on_staging(
-        "451 T2: c",
-        &[
-            ("docs/notes.md", "The slow brown fox jumps.\n"),
-            ("docs/l.md", "c\n"),
-        ],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[
-            ("docs/notes.md", "The slow brown fox leaps.\n"),
-            ("docs/l.md", "l\n"),
-        ],
-    );
+    let w = Rc::new(World::new("eject-carry-refused", &[(NOTES, FIRST)]));
+    let c = w.on_staging("451 T2: c", &[(NOTES, WITH_C), ("docs/l.md", "c\n")]);
+    let l = w.on_staging("451 T3: l", &[(NOTES, WITH_L), ("docs/l.md", "l\n")]);
     let tree = w.tree.clone();
     seam(move |n| {
         if n == 1 {

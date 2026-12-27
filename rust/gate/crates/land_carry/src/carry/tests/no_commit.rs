@@ -284,7 +284,7 @@ fn a_code_conflict_is_left_in_the_tree_named_and_verified_once_resolved_by_hand(
     has(&err, "carry: STOPPED - ");
     // the refusal must name tasks.md beside rust/lib.rs, the one path no rule resolves: the rules resolve all or none, so tasks.md
     // is left unmerged too
-    has(&err, " uncommitted, with a conflict this command does not resolve - the paths left unmerged: rust/lib.rs (a line that is not prose: `fn a() {}`), specs/open/features/451-x/tasks.md (its rule would resolve it; left with the rest) - resolve each, `git -C ");
+    has(&err, " uncommitted, with a conflict this command does not resolve - the paths left unmerged: rust/lib.rs (both sides changed the passage at `fn a() {}`), specs/open/features/451-x/tasks.md (its rule would resolve it; left with the rest) - resolve each, `git -C ");
     has(
         &err,
         "add -- <path>`, and nothing to continue or commit (the no-commit form's caller commits)\n",

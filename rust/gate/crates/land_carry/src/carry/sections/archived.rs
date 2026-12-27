@@ -18,7 +18,7 @@
 
 use std::path::Path;
 
-use super::super::words::{self, Prose};
+use super::super::words;
 use super::super::{feature_dir, git};
 use super::{marker, merged_with, named, same_words, split, unmarked, Carried, Whose};
 
@@ -43,9 +43,7 @@ pub fn into_part(text: &str, carried: &Carried) -> Result<Option<String>, String
     }
     let said = match &carried.was {
         Some(was) if same_words(kept, was) => open,
-        Some(was) => {
-            words::merged(&unmarked(was), &unmarked(kept), &open, Prose::Markdown).unwrap_or(open)
-        }
+        Some(was) => words::merged(&unmarked(was), &unmarked(kept), &open).unwrap_or(open),
         None => open,
     };
     // the part's tail: what follows its last line of words

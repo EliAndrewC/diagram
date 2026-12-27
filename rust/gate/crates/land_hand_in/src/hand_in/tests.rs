@@ -212,7 +212,7 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     put(&tree, TASKS_MD, &with_line("T01"));
     let said = handed(&tree, "clone", &clear);
     nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
-    has(&said.stderr, "rust/lib.rs (a line that is not prose");
+    has(&said.stderr, "rust/lib.rs (both sides changed the passage");
     has(
         &said.stderr,
         "specs/open/features/451-x/tasks.md (its rule would resolve it; left with the rest)",
@@ -226,7 +226,12 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), head);
     // run again unresolved: only the path no rule resolves is named
     let again = handed(&tree, "clone", &clear);
-    nothing_done(&root, &again, 2, "rust/lib.rs (a line that is not prose");
+    nothing_done(
+        &root,
+        &again,
+        2,
+        "rust/lib.rs (both sides changed the passage",
+    );
     assert!(!again.stderr.contains("tasks.md ("));
     // resolved by hand: the resume resolves tasks.md by its rule and lands one commit on the base
     put(&tree, "rust/lib.rs", "fn both() {}\n");
@@ -252,14 +257,10 @@ fn a_hand_in_that_conflicts_with_its_base_is_refused_naming_the_files_and_resume
 #[test]
 fn a_first_pass_refusal_commits_nothing_and_the_resume_reads_the_rules_resolved_list() {
     let (_dir, root, tree) = pool("hand-in-first-pass");
-    commit(&root, "a page", &[("docs/a.md", "one two three\n")]);
+    commit(&root, "a log", &[("docs/a.jsonl", "1\n")]);
     handed_out(&root, &tree);
-    commit(
-        &root,
-        "the clone's word",
-        &[("docs/a.md", "ONE two three\n")],
-    );
-    put(&tree, "docs/a.md", "one two THREE\n");
+    commit(&root, "the clone's record", &[("docs/a.jsonl", "1\n2\n")]);
+    put(&tree, "docs/a.jsonl", "1\n3\n");
     let owed =
         |_: &Asked| vec!["the plan review is owed: make plan-review T=T01 F=9001".to_owned()];
     let said = handed(&tree, "clone", &owed);
@@ -274,13 +275,13 @@ fn a_first_pass_refusal_commits_nothing_and_the_resume_reads_the_rules_resolved_
         "\n  the plan review is owed: make plan-review T=T01 F=9001\n",
     );
     let resolved = std::fs::read_to_string(files(&tree).join("9001-T01.resolved")).unwrap();
-    assert!(resolved.starts_with("docs/a.md ("), "{resolved}");
+    assert!(resolved.starts_with("docs/a.jsonl ("), "{resolved}");
     assert!(holds(&root, SCRATCH));
     let resumed = handed(&tree, "clone", &clear);
     landed(&resumed);
     assert_eq!(
-        git(&root, &["show", &format!("{DONE}:docs/a.md")]),
-        "ONE two THREE"
+        git(&root, &["show", &format!("{DONE}:docs/a.jsonl")]),
+        "1\n2\n3"
     );
     assert!(!files(&tree).join("9001-T01.resolved").exists());
 }
@@ -309,31 +310,28 @@ fn a_resolution_that_drops_the_work_is_not_verified() {
 
 #[test]
 fn a_file_a_rule_resolved_back_to_the_base_s_text_stays_resolved_past_a_failed_end() {
-    // docs/a.md's words rule merges it to the clone's own text, which the working tree then holds: unchanged against HEAD and not
+    // docs/a.jsonl's rule merges it to the clone's own text, which the working tree then holds: unchanged against HEAD and not
     // at the scratch commit's blob, so only the `.resolved` list tells it from a file missing
     let (_dir, root, tree) = pool("hand-in-ruled-past-not-verified");
-    commit(&root, "a page", &[("docs/a.md", "one two three\n")]);
+    commit(&root, "a log", &[("docs/a.jsonl", "1\n2\n3\n")]);
     handed_out(&root, &tree);
     commit(
         &root,
         "the clone's",
-        &[
-            ("docs/a.md", "ONE TWO three\n"),
-            ("rust/lib.rs", "fn clone() {}\n"),
-        ],
+        &[("docs/a.jsonl", "3\n"), ("rust/lib.rs", "fn clone() {}\n")],
     );
-    put(&tree, "docs/a.md", "ONE two three\n");
+    put(&tree, "docs/a.jsonl", "1\n3\n");
     put(&tree, "rust/lib.rs", "fn builder() {}\n");
     nothing_done(&root, &handed(&tree, "clone", &clear), 2, "STOPPED");
-    // resolved by taking the base's side: the resume resolves docs/a.md by its rule, then its end fails on lib.rs
+    // resolved by taking the base's side: the resume resolves docs/a.jsonl by its rule, then its end fails on lib.rs
     put(&tree, "rust/lib.rs", "fn clone() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
     let dropped = handed(&tree, "clone", &clear);
     nothing_done(&root, &dropped, 1, "NOT VERIFIED");
     let resolved =
         std::fs::read_to_string(files(&tree).join("9001-T01.resolved")).unwrap_or_default();
-    assert!(resolved.starts_with("docs/a.md ("), "{resolved}");
-    // mended: the third run lands, docs/a.md held by its rule though the base's text
+    assert!(resolved.starts_with("docs/a.jsonl ("), "{resolved}");
+    // mended: the third run lands, docs/a.jsonl held by its rule though the base's text
     put(&tree, "rust/lib.rs", "fn both() {}\n");
     git(&tree, &["add", "--", "rust/lib.rs"]);
     let mended = handed(&tree, "clone", &clear);

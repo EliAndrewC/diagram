@@ -236,7 +236,7 @@ fn a_code_conflict_is_aborted_filed_once_as_an_integrate_entry_and_staging_is_no
         ("rust/lib.rs", "fn a() { filed() }\n"),
         (TASKS_MD, &with_line("T8")),
     ]);
-    let files = vec!["rust/lib.rs (a line that is not prose: `fn a() {}`)".to_owned()];
+    let files = vec!["rust/lib.rs (both sides changed the passage at `fn a() {}`)".to_owned()];
     assert_eq!(
         take_main(&w.tree, NOW),
         Ok(Took::Conflict {
@@ -276,7 +276,7 @@ fn a_code_conflict_is_aborted_filed_once_as_an_integrate_entry_and_staging_is_no
     assert_eq!(
         again.stderr,
         format!(
-            "take-main: origin/main {} NOT taken - the merge stops in rust/lib.rs (a line that is not prose: `fn a() {{}}`) - aborted, staging not moved, repair r1 filed (integrate, why main)\n",
+            "take-main: origin/main {} NOT taken - the merge stops in rust/lib.rs (both sides changed the passage at `fn a() {{}}`) - aborted, staging not moved, repair r1 filed (integrate, why main)\n",
             &main[..10]
         )
     );

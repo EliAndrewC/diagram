@@ -3,7 +3,7 @@
 // - The checks brief (`specs/open/features/<feature>/briefs/<name>-checks.md`): a brief's builder hands in the stub (its one heading line) and the
 //   session appends one line for each check below it in the pages tree, so both sides added the file and git stops on it. Where one
 //   side's text opens with the other's whole, it is that one appended to, and the longer is taken; where neither does, the file
-//   stops. A brief the merge base already holds is merged by words as any other `.md` file.
+//   stops. A brief the merge base already holds has the rule of any other `.md` file ([`super::added`]).
 // - A merge of two merge bases (a criss-cross: the pages tree and `staging` had each merged the same two commits). Git's stage 1 is
 //   then a virtual base, the bases' own merge, which can hold that merge's conflict as lines. A hunk both sides only added to then
 //   reads as one both changed, or the tasks.md rule takes the marker lines for its own and files `=======` and `>>>>>>>` lines. So the

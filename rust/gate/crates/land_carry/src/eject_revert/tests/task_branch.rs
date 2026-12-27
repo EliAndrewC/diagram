@@ -4,7 +4,7 @@
 use l7r_gate_core::ci::fixtures::git;
 
 use super::super::{eject, Back};
-use super::{parent, reverted, World, NOW};
+use super::{parent, reverted, World, FIRST, NOTES, NOW, WITH_C, WITH_L};
 
 // The branch of a two-task handout that keeps the later hand-in, in the form of `task_refs`.
 const BRANCH: &str = "refs/heads/task/451-T3+T5";
@@ -12,18 +12,9 @@ const BRANCH: &str = "refs/heads/task/451-T3+T5";
 // Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_hand_in_carried_back_moves_its_task_branch() {
-    let w = World::new(
-        "eject-branch",
-        &[("docs/notes.md", "The quick brown fox jumps.\n")],
-    );
-    let c = w.on_staging(
-        "451 T2: c",
-        &[("docs/notes.md", "The slow brown fox jumps.\n")],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[("docs/notes.md", "The slow brown fox leaps.\n")],
-    );
+    let w = World::new("eject-branch", &[(NOTES, FIRST)]);
+    let c = w.on_staging("451 T2: c", &[(NOTES, WITH_C)]);
+    let l = w.on_staging("451 T3: l", &[(NOTES, WITH_L)]);
     git(&w.root, &["update-ref", BRANCH, &l]);
     let got = eject(&w.tree, NOW, &w.ejection(&c));
     let new = &w.staging();

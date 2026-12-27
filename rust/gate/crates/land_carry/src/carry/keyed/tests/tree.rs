@@ -98,7 +98,7 @@ const BY_HAND: &[&str] = &[
     "scripts/tool-registry.json",
 ];
 
-// Whether a rule of the carry merges `path`, or writes it again: prose and Rust by words, records by key or by line.
+// Whether a rule of the carry merges `path`, or writes it again: the blocks both sides added to prose or Rust, records by key or by line.
 fn ruled(path: &str) -> bool {
     is_keyed(path)
         // a shell program is a person's, merged as text or stopped

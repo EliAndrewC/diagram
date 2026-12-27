@@ -53,7 +53,7 @@ fn a_conflict_in_code_refuses_and_the_named_route_ends_in_a_pass() {
     // the rule read the base's line, which a scratch index with no stages never gives
     has(
         &said.stderr,
-        &format!("  {CODE} (a line that is not prose: `fn a() {{}}`)\n"),
+        &format!("  {CODE} (both sides changed the passage at `fn a() {{}}`)\n"),
     );
     has(
         &said.stderr,

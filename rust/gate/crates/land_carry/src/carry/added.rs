@@ -1,6 +1,8 @@
-// A conflict in a file that no rule of its own takes, resolved hunk by hunk. A hunk with base lines is merged by words
-// ([`super::words`]). In a hunk with none, each side added whole lines at one place: where one side's lines hold the other's, the
-// fuller side is taken ([`held`]), else both sides' blocks are kept, the clone's first, where the file's kind says what a block is:
+// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped
+// A conflict in a file that no rule of its own takes, resolved hunk by hunk. A hunk with base lines is one both sides changed: it stops,
+// prose as code, since a merge by words once lost an edit (S1587). In a hunk with none, each side added whole lines at one place: where
+// one side's lines hold the other's, the fuller side is taken ([`held`]), else both sides' blocks are kept, the clone's first, where the
+// file's kind says what a block is:
 //
 // - a Makefile: each side's lines open at a block's first line (not a recipe's tab-indented one) and hold a target's line, and no
 //   target is added by both. Ours, one blank line, theirs, with the blank line a side ended with kept at the end;
@@ -12,7 +14,7 @@
 //
 // Anything else both added at one place - two functions of a Rust source, two paragraphs - stops, since their order can matter.
 
-use super::words::{self, Prose};
+use super::words::Prose;
 use super::{both, Kind};
 
 // The names of the targets `side` defines.
@@ -180,27 +182,29 @@ fn hunks(
     Ok(out)
 }
 
-// A diff3 merge (`git merge-file -p --diff3`) with every conflict resolved by its hunk's rule, and the rules used - or why not.
+// Why a hunk both sides changed stops, its first line opening the passage named.
+fn changed(base: &str) -> String {
+    let short: String = base
+        .trim()
+        .lines()
+        .take(1)
+        .flat_map(|l| l.chars().take(60))
+        .collect();
+    format!("both sides changed the passage at `{short}`")
+}
+
+// A diff3 merge (`git merge-file -p --diff3`) with every conflict resolved by its hunk's rule, and the rule used - or why not.
 pub fn merged(text: &str, kind: Prose) -> Result<(String, &'static str), String> {
-    let (mut by_words, mut by_block, mut by_held) = (false, false, false);
+    let mut rule = HELD;
     let out = hunks(text, &mut |[ours, base, theirs]| {
-        if base.is_empty() {
-            if let Some(fuller) = held(ours, theirs) {
-                by_held = true;
-                return Ok(fuller.to_owned());
-            }
-            by_block = true;
-            blocks(ours, theirs, kind)
-        } else {
-            by_words = true;
-            words::merged(base, ours, theirs, kind)
+        if !base.is_empty() {
+            return Err(changed(base));
         }
+        if let Some(fuller) = held(ours, theirs) {
+            return Ok(fuller.to_owned());
+        }
+        rule = "both sides' added blocks";
+        blocks(ours, theirs, kind)
     })?;
-    let rule = match (by_words, by_block, by_held) {
-        (false, false, true) => HELD,
-        (true, true, _) => "by words and both sides' added blocks",
-        (true, false, _) => "by words",
-        (_, _, _) => "both sides' added blocks",
-    };
     Ok((out, rule))
 }

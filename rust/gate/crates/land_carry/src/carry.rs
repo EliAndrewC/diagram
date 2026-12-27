@@ -31,8 +31,7 @@
 // - `docs/generated/make-targets.html`, generated from the Makefile, is never merged: once every other conflict is resolved it is
 //   regenerated (`make docs`' own code, `l7r_gate_cohort::make_docs::write`) and staged. Where that fails, the carry stops with the
 //   other files resolved and staged and says what to run.
-// - a hunk of prose with base lines - a `.md` line, a Makefile comment or ` ## ` help line, a `.rs` comment line - by words against
-//   the merge base ([`words`]): both sides' changes made where they do not overlap, stopped where they do.
+// - a hunk with base lines, both sides having changed the passage, stops in prose as in code ([`added`]).
 // - a hunk with no base lines, both sides having added whole lines at one place ([`added`]): two Makefile target blocks or two
 //   Markdown bullets, both kept, the clone's first. Where one side's added lines hold the other's whole, the fuller side is taken,
 //   also in a file no other rule names. Comment lines that each only name a process rule are kept from both sides, each once.

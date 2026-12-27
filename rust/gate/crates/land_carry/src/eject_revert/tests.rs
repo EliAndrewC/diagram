@@ -21,6 +21,13 @@ pub(super) const MONTH: &str = ".tooling/logs/review-ledger/2026-11.md";
 const PLAN: &str = "specs/open/features/451-x/plan.md";
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 
+// A file of records that the ejected change and a later one each append to: the revert meets the later one, and the records' rule
+// brings its record back.
+pub(super) const NOTES: &str = "docs/notes.jsonl";
+pub(super) const FIRST: &str = "{\"n\":1}\n";
+pub(super) const WITH_C: &str = "{\"n\":1}\n{\"n\":2}\n";
+pub(super) const WITH_L: &str = "{\"n\":1}\n{\"n\":2}\n{\"n\":3}\n";
+
 struct World {
     dir: TempDir,
     root: PathBuf,
@@ -294,18 +301,9 @@ fn a_lost_swap_every_time_reverts_nothing() {
 // Asserts RED_CHANGE_TAKEN_OFF_STAGING.later_work_carried_back.
 #[test]
 fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
-    let w = World::new(
-        "eject-with",
-        &[("docs/notes.md", "The quick brown fox jumps.\n")],
-    );
-    let c = w.on_staging(
-        "451 T2: c",
-        &[("docs/notes.md", "The slow brown fox jumps.\n")],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[("docs/notes.md", "The slow brown fox leaps.\n")],
-    );
+    let w = World::new("eject-with", &[(NOTES, FIRST)]);
+    let c = w.on_staging("451 T2: c", &[(NOTES, WITH_C)]);
+    let l = w.on_staging("451 T3: l", &[(NOTES, WITH_L)]);
     git(&w.root, &["update-ref", "refs/l7r/done/451-T3", &l]);
     let tip = w.staging();
     let got = eject(&w.tree, NOW, &w.ejection(&c));
@@ -317,9 +315,9 @@ fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
     };
     assert_eq!(got, Ok(reverted(&revert, "r1", vec![back])));
     assert_eq!(parent(&w, &revert), tip);
-    // the failing change's words are out, and the later one's are back
-    let words = w.at(new, "docs/notes.md");
-    assert_eq!(words.as_deref(), Some("The quick brown fox leaps.\n"));
+    // the failing change's record is out, and the later one's is back
+    let words = w.at(new, NOTES);
+    assert_eq!(words.as_deref(), Some("{\"n\":1}\n{\"n\":3}\n"));
     // its done ref moved
     assert_eq!(git(&w.root, &["rev-parse", "refs/l7r/done/451-T3"]), *new);
     assert_eq!(
@@ -333,18 +331,9 @@ fn a_later_hand_in_the_revert_meets_is_reverted_with_it_and_carried_back() {
 
 #[test]
 fn a_held_change_is_reverted_with_no_repair_its_eject_line_naming_the_trigger() {
-    let w = World::new(
-        "eject-held",
-        &[("docs/notes.md", "The quick brown fox jumps.\n")],
-    );
-    let c = w.on_staging(
-        "451 T2: c",
-        &[("docs/notes.md", "The slow brown fox jumps.\n")],
-    );
-    let l = w.on_staging(
-        "451 T3: l",
-        &[("docs/notes.md", "The slow brown fox leaps.\n")],
-    );
+    let w = World::new("eject-held", &[(NOTES, FIRST)]);
+    let c = w.on_staging("451 T2: c", &[(NOTES, WITH_C)]);
+    let l = w.on_staging("451 T3: l", &[(NOTES, WITH_L)]);
     let mut e = w.ejection(&c);
     e.hold = Some("ask:lane-T2".to_owned());
     let got = eject(&w.tree, NOW, &e);

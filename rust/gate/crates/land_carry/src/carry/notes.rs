@@ -3,8 +3,8 @@
 // its key is that id. An item's caption, the one-line paragraph just before its marker that ends in `:` or `)`, belongs to the item; any
 // other line before a marker belongs to the item before it (a `## ` heading opens a run of items and stays where it stands).
 //
-// The merge by words ([`super::words`]) will not do here: where one side removes an item and the other appends one after it, it reads
-// the two as one change of the same words.
+// A merge of the text by lines or words will not do here: where one side removes an item and the other appends one after it, it reads
+// the two as one change.
 //
 // The rule, each text judged against the base with the blank space around it ignored, as a plan's sections are ([`super::sections`]):
 // the opening is the side's that changed it; the clone's order is kept; an item only one side changed is that side's; one a side

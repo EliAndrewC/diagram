@@ -42,6 +42,10 @@
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/added.rs",
+      "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/apply.rs",
       "citation": "// PROCESS: UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
@@ -148,6 +152,7 @@
     "rust/gate/crates/land_base/src/unfinished/tests.rs",
     "rust/gate/crates/land_base/src/unfinished/tests/e2e.rs",
     "rust/gate/crates/land_carry/src/carry.rs",
+    "rust/gate/crates/land_carry/src/carry/added.rs",
     "rust/gate/crates/land_carry/src/carry/apply.rs",
     "rust/gate/crates/land_carry/src/carry/decided.rs",
     "rust/gate/crates/land_carry/src/carry/keyed.rs",
@@ -191,6 +196,7 @@
     "rust/gate/crates/land_run/src/tests/unfinished.rs",
     "rust/gate/crates/lane/src/flow/tests/keyed.rs",
     "rust/gate/crates/lane/src/flow/tests/onto_staging.rs",
+    "rust/gate/crates/lane/src/flow/tests/prose.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/land-tooling.sh",
     "scripts/make/tiers.mk",
@@ -215,10 +221,6 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
       "name": "specs/open/features"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/CLAUDE.md",
-      "name": "S1587"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -451,6 +453,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "S1433"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "S1587"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",
@@ -1275,6 +1281,10 @@
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/carry/added.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
+    },
+    {
       "file": "rust/gate/crates/land_carry/src/carry/apply.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.carry_verified"
     },
@@ -1473,6 +1483,10 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/prose.rs",
+      "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {
       "file": "scripts/container/setup-dev-env.sh",

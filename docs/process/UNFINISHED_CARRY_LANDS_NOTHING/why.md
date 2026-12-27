@@ -42,8 +42,9 @@ code, while its task can already be ticked, so a landing puts the tick on main w
   reads the merge first. A file of git's `union` merge is no conflict to git, and stops a pick only because the carry turns that driver
   off to merge the review ledger by its rows. The hand-in, the filing and the taking of main resolve more kinds, by the coordinating session's ruling
   of 2026-12-25: 1,737 of 4,821 hand-in applies had resolved a conflict, and a stop on each would hold the landings. The kinds stand because past
-  applies showed no lost or doubled work in them, save one edit of a task line whose cause was mended the day after; prose changed on both sides lost an edit once, so it is to stop; the code
-  still merges it, and `history.md` names the task that ends that. No past apply of a checks brief or of the reviewer's notes was on the log to look at. The opening
+  applies showed no lost or doubled work in them, save one edit of a task line whose cause was mended the day after. Prose changed on both
+  sides is not among them: merged word by word, it lost an edit once, since a change both sides made was made once though only one of them
+  was right. No past apply of a checks brief or of the reviewer's notes was on the log to look at. The opening
   comment of `rust/gate/crates/land_carry/src/carry.rs` lists every case. After a stop, resolve the files it names, `git add` them
   and run the command it printed; until then `unfinished_refused` holds the landing.
 - `carry_verified`: exit 0 is a commit carried and verified or one HEAD already holds, 2 a refusal or a stop, 1 a failed check,

@@ -1,5 +1,5 @@
-// The carry's rules for files outside a feature's spec directory: the generated target page is regenerated, a hunk of prose is merged
-// by words, of two added blocks both are kept, and a file of one record a line keeps the records of both sides.
+// The carry's rules for files outside a feature's spec directory: the generated target page is regenerated, a passage both
+// sides changed stops, of two added blocks both are kept, and a file of one record a line keeps the records of both sides.
 
 use std::path::{Path, PathBuf};
 
@@ -110,121 +110,72 @@ fn a_page_regenerated_to_the_clones_own_text_is_still_verified() {
     drop(dir);
 }
 
+// 481 T13's hand-in (6fe702abc3): of "06 to 08", one side made "07 and 08" and the other "06 and 08". Merged by words that read "07 and
+// 08", the task's edit gone, since both had made "to" into "and".
 #[test]
-fn prose_lines_both_sides_added_words_to_are_merged_by_words() {
+fn prose_both_sides_changed_stops_and_nothing_is_resolved() {
     // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
-    // a row of a crate table, a Makefile help line and a comment line, each one long line to which both sides add words
-    let row = "| crate | what |\n|---|---|\n| `task` | the task gate: `tick` (`tick.rs`) and `task-add` (`add.rs`) |\n| `land` | the landing |\n";
-    let help = "builder-tree:   ## [project] a builder's worktree from the pool: a free tree held by the task   T=<task>\n\t@true\n";
-    let doc = "// The pool: a tree is handed out warm and released at the landing.\nfn pool() {}\n";
-    let ours = |text: &str| {
-        text.replace("(`tick.rs`)", "(`tick.rs`, its `--resolve` kept as a form)")
-            .replace("held by the task", "held by the task (feature 451 T285)")
-            .replace("out warm", "out warm (451 T285)")
-    };
-    let theirs = |text: &str| {
-        text.replace(
-            "(`add.rs`)",
-            "(`add.rs`) and `builder-tree` (`builder_tree.rs`, T285)",
-        )
-        .replace("a free tree", "a free tree brought to HEAD")
-        .replace("The pool:", "The pool of the clone:")
-    };
-    let both = |text: &str| theirs(&ours(text));
-    let (_dir, root, (code, out, err)) = met(
-        "carry-words",
-        &[
-            ("Makefile", [help, &ours(help), &theirs(help)]),
-            ("scripts/make/x.mk", [help, &ours(help), &theirs(help)]),
-            ("rust/gate/CLAUDE.md", [row, &ours(row), &theirs(row)]),
-            ("rust/pool.rs", [doc, &ours(doc), &theirs(doc)]),
-        ],
-    );
-    assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    assert_eq!(out.lines().count(), 1);
-    has(
-        &out,
-        "; resolved Makefile (by words), rust/gate/CLAUDE.md (by words), rust/pool.rs (by words), scripts/make/x.mk (by words)\n",
-    );
-    for (rel, base) in [
-        ("Makefile", help),
-        ("scripts/make/x.mk", help),
-        ("rust/gate/CLAUDE.md", row),
-        ("rust/pool.rs", doc),
-    ] {
-        assert_eq!(read(&root, rel), both(base), "{rel}");
-    }
-    assert_eq!(git(&root, &["status", "--porcelain"]), "");
-}
-
-#[test]
-fn lines_one_side_added_beside_a_line_the_other_reworded_are_merged_by_words_and_a_list_takes_both_bullets(
-) {
-    // the clone adds a bullet above the line the builder reworded, so the sides have 3, 1 and 1 lines; and a list to which each tree
-    // appends a bullet
-    let brief = "- Two builders at once.\n- A builder FILES what it found (451 T289; the block's line): `make task-add` allots the\n  id under the feature's lock.\n";
-    let sampler = "- The sampler starts with a handout: `make builder-tree` starts it where none runs, and\n  the shell loop is retired (451 T274).\n";
-    let ours = brief.replace("- A builder", &format!("{sampler}- A builder"));
-    let theirs = brief.replace(
-        "block's line)",
-        "block's line, and this file's last paragraph)",
-    );
-    let list = "# Notes\n\n- one\n- two\n";
-    let (_dir, root, (code, out, err)) = met(
-        "carry-mixed",
-        &[
-            ("docs/brief.md", [brief, &ours, &theirs]),
-            (
-                "docs/list.md",
-                [
-                    list,
-                    &format!("{list}- three, the clone's\n"),
-                    &format!("{list}- four, the builder's\n  with its second line\n"),
-                ],
-            ),
-        ],
-    );
-    assert_eq!((code, err.as_str()), (0, ""), "{out}");
-    has(
-        &out,
-        "; resolved docs/brief.md (by words), docs/list.md (both sides' added blocks)\n",
-    );
-    assert_eq!(
-        read(&root, "docs/brief.md"),
-        ours.replace(
-            "block's line)",
-            "block's line, and this file's last paragraph)"
-        )
-    );
-    assert_eq!(
-        read(&root, "docs/list.md"),
-        format!("{list}- three, the clone's\n- four, the builder's\n  with its second line\n")
-    );
-}
-
-#[test]
-fn words_both_sides_changed_stop_and_nothing_is_resolved() {
-    // Asserts UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped.
-    let row = "| `task` | the task gate: `tick` (`tick.rs`) |\n";
+    let row = "| `guide/` | the guards, parts 06 to 08 |\n";
+    let help = "tree:   ## [project] a free tree held by the task   T=<task>\n\t@true\n";
+    let doc = "// The pool: a tree is handed out warm.\nfn pool() {}\n";
     let list = "- one\n";
     let (_dir, root, (code, out, err)) = met(
-        "carry-words-stop",
+        "carry-prose-stop",
         &[
             ("docs/list.md", [list, "- one\n- two\n", "- one\n- three\n"]),
             (
                 "docs/row.md",
                 [
                     row,
-                    &row.replace("gate:", "gate (T1):"),
-                    &row.replace("gate:", "gate (T2):"),
+                    &row.replace("06 to", "07 and"),
+                    &row.replace("06 to", "06 and"),
+                ],
+            ),
+            // changes that do not meet stop too, in a help line and a comment
+            (
+                "scripts/make/x.mk",
+                [
+                    help,
+                    &help.replace("a free", "a warm free"),
+                    &help.replace("the task ", "the task named "),
+                ],
+            ),
+            (
+                "rust/pool.rs",
+                [
+                    doc,
+                    &doc.replace("The pool", "The clone's pool"),
+                    &doc.replace("out warm", "out warm and clean"),
                 ],
             ),
         ],
     );
     assert_eq!((code, out.as_str()), (2, ""), "{err}");
-    has(&err, "a conflict this command does not resolve, in docs/row.md (both sides changed the same words: `gate:`) - nothing was resolved\n");
+    for said in [
+        "docs/row.md (both sides changed the passage at `| `guide/` | the guards, parts 06 to 08 |`)",
+        "scripts/make/x.mk (both sides changed the passage at `tree:   ## [project] a free tree held by the task   T=<task>`)",
+        "rust/pool.rs (both sides changed the passage at `// The pool: a tree is handed out warm.`)",
+        " - nothing was resolved\n",
+    ] {
+        has(&err, said);
+    }
     assert!(read(&root, "docs/list.md").contains("<<<<<<<"));
     assert!(root.join(".git/CHERRY_PICK_HEAD").exists());
+}
+
+#[test]
+fn a_list_takes_both_sides_bullets() {
+    let list = "# Notes\n\n- one\n- two\n";
+    let ours = format!("{list}- three, the clone's\n");
+    let theirs = format!("{list}- four, the builder's\n  with its second line\n");
+    let (_dir, root, (code, out, err)) =
+        met("carry-list", &[("docs/list.md", [list, &ours, &theirs])]);
+    assert_eq!((code, err.as_str()), (0, ""), "{out}");
+    has(&out, "; resolved docs/list.md (both sides' added blocks)\n");
+    assert_eq!(
+        read(&root, "docs/list.md"),
+        format!("{ours}- four, the builder's\n  with its second line\n")
+    );
 }
 
 #[test]
@@ -312,71 +263,27 @@ fn a_files_kind_is_read_from_its_name() {
 }
 
 #[test]
-fn words_are_merged_only_in_prose_and_never_by_choosing() {
-    let md =
-        |base: &str, ours: &str, theirs: &str| words::merged(base, ours, theirs, Prose::Markdown);
+fn words_are_merged_never_by_choosing() {
+    let merged = |base: &str, ours: &str, theirs: &str| words::merged(base, ours, theirs);
     assert_eq!(words::tokens("a  b\n c"), ["a", "  ", "b", "\n ", "c"]);
     assert!(words::tokens("").is_empty());
     // a change made by both sides is made once, beside one that only the builder made
     assert_eq!(
-        md("one two three\n", "one 2 three\n", "one 2 three four\n"),
-        Ok("one 2 three four\n".to_owned())
+        merged("one two three\n", "one 2 three\n", "one 2 three four\n").as_deref(),
+        Some("one 2 three four\n")
     );
     // each side's words added at one point are both kept, the clone's first
     assert_eq!(
-        md("one |\n", "one ours |\n", "one theirs |\n"),
-        Ok("one ours theirs |\n".to_owned())
+        merged("one |\n", "one ours |\n", "one theirs |\n").as_deref(),
+        Some("one ours theirs |\n")
     );
-    // an insertion of one side inside what the other replaced stops, while one beside it, with the words between unchanged, is made
-    let inside = md(
-        "one two three four\n",
-        "one two 2.5 three four\n",
-        "one 2 four\n",
-    );
+    // an insertion of one side inside what the other replaced is no merge, while one beside it, with the words between unchanged, is made
+    let (base, ours) = ("one two three four\n", "one two 2.5 three four\n");
+    assert_eq!(merged(base, ours, "one 2 four\n"), None);
     assert_eq!(
-        inside,
-        Err("both sides changed the same words: `three`".to_owned())
+        merged(base, ours, "one 2 3 four\n").as_deref(),
+        Some("one 2 2.5 3 four\n")
     );
-    let beside = md(
-        "one two three four\n",
-        "one two 2.5 three four\n",
-        "one 2 3 four\n",
-    );
-    assert_eq!(beside, Ok("one 2 2.5 3 four\n".to_owned()));
-    // of a Makefile a comment line and a help line are prose, a recipe's line and a variable's are not, and a help line keeps its target
-    let make =
-        |base: &str, ours: &str, theirs: &str| words::merged(base, ours, theirs, Prose::Makefile);
-    assert_eq!(
-        make(
-            "# why\na: b  ## does a\n",
-            "# why, said\na: b  ## does a\n",
-            "# why\na: b  ## does a well\n"
-        ),
-        Ok("# why, said\na: b  ## does a well\n".to_owned())
-    );
-    assert_eq!(
-        make(
-            "a: b  ## does a\n",
-            "a: b c  ## does a\n",
-            "a: b  ## does a well\n"
-        ),
-        Err("a side changed a help line's target, not only its words".to_owned())
-    );
-    for code in ["\t@true\n", "X := 1\n", "\n"] {
-        let stop = make(code, "# ours\n", "# theirs\n");
-        assert_eq!(
-            stop,
-            Err(format!("a line that is not prose: `{}`", code.trim()))
-        );
-    }
-    // a Rust source: an indented comment is prose
-    let rust = words::merged(
-        "    // a b\n",
-        "    // a b c\n",
-        "    // z a b\n",
-        Prose::Rust,
-    );
-    assert_eq!(rust, Ok("    // z a b c\n".to_owned()));
 }
 
 // The text of a diff3 merge: `plain`, then one conflict of the three sides.
@@ -413,15 +320,12 @@ fn added_blocks_are_kept_both_only_where_the_files_kind_says_what_a_block_is() {
         rust,
         Err("both sides added lines at one place of a source file".to_owned())
     );
-    // a file with a hunk of each kind names both rules
+    // one passage both sides changed stops the file, though its other hunk has a rule
     let text = conflict("# Notes\n", "- one, ours\n", "", "- two, theirs\n")
         + &conflict("\nplain\n", "a b c\n", "a b\n", "z a b\n");
     assert_eq!(
         added::merged(&text, Prose::Markdown),
-        Ok((
-            "# Notes\n- one, ours\n- two, theirs\n\nplain\nz a b c\n".to_owned(),
-            "by words and both sides' added blocks"
-        ))
+        Err("both sides changed the passage at `a b`".to_owned())
     );
 }
 

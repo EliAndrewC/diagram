@@ -16,8 +16,8 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
   ticked or removed, over the other's edit of its open box; a feature's archive index and parts, and its `tasks-done.md` and
   `plan-done.md`, by section; dated sections both sides added to a `request.md`;
   the make page and a `refs.json`, regenerated; a `.jsonl`, by record; whole lines or blocks both sides added at one place; a page's
-  checks brief, where one side's text opens with the other's; the reviewer's notes, by item; an `ident.json`; and prose, by words, which is
-  to stop (S1587).
+  checks brief, where one side's text opens with the other's; the reviewer's notes, by item; and an `ident.json`. A passage of any
+  other file that both sides changed stops, prose as code, though their words do not meet.
 - `keyed_files_by_key`: a file a tool writes as records under keys (the claims' indexes and their stores, the guard messages' verdicts,
   the task map, the glossary and its variants, a feature's `measurements.json`,
   `rust/Cargo.lock`) is merged record by record in the carry and in every

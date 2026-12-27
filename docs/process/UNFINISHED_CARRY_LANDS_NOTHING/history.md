@@ -213,3 +213,17 @@
 - **Rejected**: a command that takes the whole tree (`git add -A`, `restore --staged .`): it would also take paths the refusal does not
   name, a tick's spared archive files among them.
 - **Reopens**: a printed finishing command fails when run as printed, or is too long for one.
+
+## Prose both sides changed stops (2026-12-26, S1587)
+
+- **Weighed**: a further attempt after 451 T300 and S1468, not enough because a plain bug in the first's merge by words lost an edit, which the
+  second found and left to this task. What S1468's ruling asked, that prose both sides changed stops, against a narrower stop on the one form that lost the edit:
+  a change both sides made alike, beside another they made apart.
+- **Taken**: `conflict_ruled_or_stopped` stops on every passage both sides changed, and names the passage. Lines one side added beside a
+  line the other reworded are one such passage to git, so they stop too.
+- **Rejected**: the narrower stop. The ruling stops the kind, and two edits whose words do not meet can still say two things.
+  Also a stop on an archived plan section the other side edited: `archived_section_wins` says that merge does not stop, and its two copies are still merged by words.
+- **Reopens**: more than 1 in 5 of the hand-ins of a week stop on prose alone (a GUESS).
+- **Measurements**: of the 2,500 applies the event log calls `resolved`, 2026-12-02 to 2026-12-26, 64 (51 tasks) held a `.md` or `.rs` passage that
+  both sides changed, outside `specs/`, the review ledger and the reviewer's notes: each path merged again by `git merge-file --diff3`, a hunk
+  with base lines counted. 20 of them came on 2026-12-25, a day of 167 stops, and 10 on 2026-12-26, a day of 165.
