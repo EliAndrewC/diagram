@@ -78,3 +78,15 @@
   `measurements/2026-12-25/standalone-s164-base-in-three/results.md` on the moved tree.
 - **Reopens**: a later week in which a cut of one of the seven spares more than
   0.45% of the build minutes.
+
+## What a cut costs once is asked beside the replay (2026-12-27, 530 T16)
+
+- **Weighed**: a further attempt after 494 T97, 501 T89, 501 T90 and 519 T23, not enough because a question was missing: the replay sets
+  the compiling saved against the lines moved and the crate added, and nobody was asked of the tests moved off the code they cover, the
+  manifests and the dead builds (RN-233). The sweep takes the dead builds since 494 T97 and 501 T89 (`DISK_SWEPT_BY_AGE.dead_builds`), but
+  only those a `Cargo.lock` or `Cargo.toml` proves dead, and each of the two mended a kind that a split had already left behind. A
+  question list of its own for a split, as the GM thought likely, or a line in the one for a move.
+- **Taken**: the line, in question 6 of `docs/process/question-lists/moves.md`, with how often the crate changes; of dead builds it asks
+  for a kind the sweep would not know. `saving_outweighs_cut` stands as it was.
+- **Rejected**: a list of its own: a split of code is a move, and question 6 asked most of it already.
+- **Reopens**: a cut whose cost outside the replay is found only after it is built.

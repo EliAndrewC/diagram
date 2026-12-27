@@ -30,6 +30,8 @@ The lane's log is `lane.jsonl`, and its list of repairs `repairs.jsonl`, both in
 The lane's own tests, which run its real steps on a small made-up repository, are in `rust/gate/crates/lane/src/flow/tests/`; the
 `CLAUDE.md` one folder up says which file tests which step.
 
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
+
 # The questions
 
 ## 1. Is it what the GM asked for, and has he already ruled on it?
@@ -46,14 +48,18 @@ The lane's own tests, which run its real steps on a small made-up repository, ar
 ## 2. If it stops, or never finishes, what notices?
 
 - **SETTLED BY**: the name of what would wake someone (`make watchdog`, or a line of the lane's log that asks for an action), how long
-  that takes, and the test that shows it. For a step that takes in new work, also the point after which it takes in no more.
+  that takes, and the test that shows it. For a step that takes in new work, also the point after which it takes in no more. And each
+  standing duty that lives inside the part (a restart, a watch, a start, a cleanup): who does it while the part is switched off, and what
+  says so.
 - **DEEPER WHEN**: nothing would notice; it would take more than an hour (GUESS); or it relies on the session remembering to look. Then
   write down each way it can stop - its program gone, hung, or waiting for a builder who never came - and what notices each. One that
   nothing notices is mended here or filed.
 - **What happened**: the lane waited about twelve hours for a repair nobody was making, and the GM found it. Another time a hung test
-  held it for almost five.
-- **It would have caught**: both, if it had been asked of the wait for a repair and of the test run.
-- **From**: RN-021, RN-026, RN-028, RN-064, RN-188.
+  held it for almost five. And the scheduler that starts builders was written into validation's runner: with validation held off for a
+  day it started nobody, and a session's private script did its work unseen (2026-12-23).
+- **It would have caught**: the first two, if it had been asked of the wait for a repair and of the test run; and the scheduler, when it was
+  put there.
+- **From**: RN-021, RN-026, RN-028, RN-064, RN-188. Answers RN-026. Answers RN-064. Answers RN-135. Answers RN-238. Answers RN-247.
 
 ## 3. Can it wait forever on another rule, or on its own fix?
 
@@ -65,7 +71,7 @@ The lane's own tests, which run its real steps on a small made-up repository, ar
 - **What happened**: promotion stood still for over an hour on a ring of rules, each sensible alone: a fix needed a tree, and the
   trees were held by work waiting for the fix. Another fix waited behind the very check it mended, for about two and a half hours.
 - **It would have caught**: the second, for certain. The ring only if whoever answered went on to the case where every tree is taken.
-- **From**: RN-066, RN-200.
+- **From**: RN-066, RN-200. Answers RN-066. Answers RN-200.
 
 ## 4. When one change is stopped, do the others still land?
 
@@ -77,7 +83,7 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
   through and file the finding. Where several fail together, also say how the one at fault is found, and in how many runs.
 - **What happened**: one minor finding held back 9 changes, and one refused tick held back 24.
 - **It would have caught**: both.
-- **From**: RN-073, RN-074, RN-077, RN-097.
+- **From**: RN-073, RN-074, RN-077, RN-097. Answers RN-073. Answers RN-074. Answers RN-097.
 
 ## 5. Does urgent work still get through quickly?
 
@@ -88,7 +94,8 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 - **What happened**: the fix for the day's worst delay got a builder at once, then waited behind four others at the lane. It took over
   two hours to land. Later the urgent route was found still to run the full 11-minute check.
 - **It would have caught**: the wait behind four others, and the full check on the urgent route.
-- **From**: RN-030, RN-033, RN-034, RN-035, RN-057, RN-058, RN-097, RN-109, RN-117, RN-156, RN-162, RN-208.
+- **From**: RN-030, RN-033, RN-034, RN-035, RN-057, RN-058, RN-097, RN-109, RN-117, RN-156, RN-162, RN-208. Answers RN-030.
+  Answers RN-033. Answers RN-034. Answers RN-057. Answers RN-162.
 
 ## 6. Does everything handed over arrive whole, even if a run is cut short?
 
@@ -104,14 +111,17 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 ## 7. How often is work sent back or rescued by hand, and is the cause built in?
 
 - **SETTLED BY**: last week's count of changes landed, sent back, and moved on by hand, from the lane's log and its list of repairs, with
-  five of the last two kinds read: what caused each? For a mended fault, how often that fault is among them, and one search for the
-  same cause elsewhere in the lane.
+  five of the last two kinds read: what caused each? Before a tool of ours is blamed, one look at whether the cause lay outside, as when
+  GitHub or the network is down. For a mended fault, how often that fault is among them, and one search for the same cause elsewhere in
+  the lane.
 - **DEEPER WHEN**: two of the five have one cause; or more were sent back than landed. Then read 20, or all if fewer, and mend the
   commonest cause, not the single case. If one run hid a second failure behind the first, or two repairs were made where one would
   do, that is such a cause.
 - **What happened**: in half a day 15 changes landed and 20 were sent back. A lint failure hid two other checks, which then never ran.
-- **It would have caught**: the half day, on the same day. It is a look back, so it catches the second case and not the first.
-- **From**: RN-021, RN-065, RN-078, RN-079, RN-080, RN-083, RN-087, RN-089, RN-112, RN-114, RN-171.
+  And on 2026-12-14 three builders hung for over five hours: the network was down.
+- **It would have caught**: the half day, on the same day, and the network as the cause of the hung builders. It is a look back, so it
+  catches the second case and not the first.
+- **From**: RN-021, RN-065, RN-078, RN-079, RN-080, RN-083, RN-087, RN-089, RN-112, RN-114, RN-171. Answers RN-021. Answers RN-141.
 
 ## 8. Is each check at the right stage, and run again only for what a fix touched?
 
@@ -124,7 +134,7 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
   it looks for.
 - **It would have caught**: that retest, and the checks moved earlier again and again because a later stage had found something.
 - **From**: RN-036, RN-047, RN-048, RN-051, RN-065, RN-080, RN-090, RN-104, RN-105, RN-106, RN-113, RN-127, RN-157, RN-164, RN-167,
-  RN-174, RN-175, RN-210, RN-213; reversed: review-tier.
+  RN-174, RN-175, RN-210, RN-213; reversed: review-tier. Answers RN-127. Answers RN-213.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
 
@@ -141,7 +151,7 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
 - **What happened**: landings went from a few minutes to as many as 36 and nobody noticed. Later promotion had grown to 20 to 40 minutes,
   with nothing watching it either.
 - **It would have caught**: both, months of small additions at a time, if any lane task had been asked it on the way.
-- **From**: RN-022, RN-023, RN-024, RN-061, RN-074, RN-084, RN-090, RN-192, RN-193; reversed: cover-one-wide-slot.
+- **From**: RN-022, RN-023, RN-024, RN-061, RN-074, RN-084, RN-090, RN-192, RN-193; reversed: cover-one-wide-slot. Answers RN-074.
 
 ## 10. What will show whether it works, and when do we look?
 
@@ -151,7 +161,7 @@ It may not need to be stopped at all: a small finding can be a task of its own. 
   entry's own command, and judge it on what it costs. If it has no command, that is a task of its own and is filed.
 - **What happened**: when the GM went back to check, some safeguards had caught nothing and slowed everything.
 - **It would have caught**: those safeguards, at the first date set for them.
-- **From**: RN-001, RN-002, RN-009, RN-013, RN-015, RN-020, RN-029, RN-032, RN-136.
+- **From**: RN-001, RN-002, RN-009, RN-013, RN-015, RN-020, RN-029, RN-032, RN-136. Answers RN-032.
 
 # Tried on five past cases
 

@@ -181,3 +181,12 @@
 - **Rejected**: the word "elapsed" alone: the trials' minutes are read beside a decision's size, and hours in which nobody worked say
   nothing of that.
 - **Reopens**: a trial line whose working minutes are its elapsed ones though its run stood waiting.
+
+## The list for task handling tells the kinds apart (2026-12-27, 530 T16)
+
+- **Weighed**: a further attempt after 516 T08, 516 T27 and S1452, not enough because a question was missing: they hold a builder's steps,
+  the reports and a close-out's figures to it. The lists for a check and a speed-up ask whether the work waits, and question 3 of the one
+  for task handling asked a step's minutes alone (RN-243).
+- **Taken**: the words in that question; `blocking_told_apart` stands as it was.
+- **Rejected**: a question of its own: it is the same look at the same figure.
+- **Reopens**: a step of task handling cut or kept on minutes that nobody had said the work waits on.

@@ -138,3 +138,13 @@
   moved.
 - **Rejected**: keeping an entry that holds a pointer in `history.md` when its older neighbors are rolled over: the parts are the history too.
 - **Reopens**: a pointer that stands in a decision's history listed as missing.
+
+## The lists for the lane, a move and task handling say it too (2026-12-27, 530 T16)
+
+- **Weighed**: a further attempt after 530 T14, not enough because other: it wrote the pointers of three lists, and these three were left
+  to this batch.
+- **Taken**: `pointer_names_the_note` served on them, each question read against its note first. RN-239 is pointed at by question 1 of
+  `task-handling.md` as well as 8, since the second way he wants taken out is asked there.
+- **Rejected**: question 7 of `task-handling.md` for RN-067, as the sort had it: the note gave that question its case, eight tasks at once
+  in one part of the code, and asks how filed work is counted, which question 10 answers.
+- **Reopens**: a pointer on one of these lists found at a question that does not answer its note.

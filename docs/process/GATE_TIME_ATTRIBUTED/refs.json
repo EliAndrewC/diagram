@@ -18,6 +18,10 @@
       "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->"
     },
     {
+      "file": "docs/process/question-lists/task-handling.md",
+      "citation": "<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->"
+    },
+    {
       "file": "rust/gate/crates/core/src/measure/time_kind.rs",
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
     },
@@ -107,6 +111,7 @@
     "docs/process/iteration-loop/part-2.md",
     "docs/process/measurement/part-1.md",
     "docs/process/question-lists/speed-ups.md",
+    "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/core/src/measure/time_kind.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
@@ -231,6 +236,10 @@
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "516 T08"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "516 T27"
     },
     {
@@ -256,6 +265,10 @@
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "name": "528 T62"
+    },
+    {
+      "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
+      "name": "530 T16"
     },
     {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/ident.json",
@@ -401,6 +414,10 @@
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",
+      "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
+    },
+    {
+      "file": "docs/process/question-lists/task-handling.md",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
     },
     {

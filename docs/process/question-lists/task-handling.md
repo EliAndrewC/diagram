@@ -30,17 +30,23 @@ puts right something that did not do what it was meant to, and changes no rule. 
 | 9 | Can it stand still, or happen twice, with nobody noticing? | yes | yes | yes |
 | 10 | What will show whether it worked, and when do we look? | yes | yes | no |
 
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
+
 # The questions
 
 ## 1. Does the trouble cost us anything, and is the reason for today's way still true?
 
 - **SETTLED BY**: one time it went wrong, with its date and what it cost, and the process decision that says why the present way was
-  chosen, with one sentence on whether that still holds.
+  chosen, with one sentence on whether that still holds. Also any second way to do the same thing: who uses it, and why it was easier. Of a
+  right way and a bugged one, the bugged one is taken out.
 - **DEEPER WHEN**: there is no such time, or only one that cost nothing. Then look for it over the last week in the records it would
   show in (`make task-time SINCE=168h` for minutes, `make guard-log` for refusals). If that finds nothing, stop, and say so.
 - **What happened**: the session filed a task to flag large features. The GM had it withdrawn, as nobody knew they were a problem.
-- **It would have caught**: that task, before it was filed.
-- **From**: RN-140, RN-179, RN-181, RN-212; declined: staging-commit-fold.
+  And on 2026-12-22 work he had named as critical was "at the front of the queue" only in a private file, kept beside the real list. Nine
+  hours later it had not landed.
+- **It would have caught**: that task, before it was filed, and the private file.
+- **From**: RN-140, RN-179, RN-181, RN-212; declined: staging-commit-fold. Answers RN-140. Answers RN-141. Answers RN-179. Answers RN-181.
+  Answers RN-239.
 
 ## 2. Have we tried this before, or has the GM ruled on it?
 
@@ -51,36 +57,43 @@ puts right something that did not do what it was meant to, and changes no rule. 
 - **What happened**: joining small tasks into one looks like an easy saving, and it keeps being raised. It was measured at 1.6 to 6.4
   hours out of 285, and dropped.
 - **It would have caught**: the next proposal to join them, unless something has changed.
-- **From**: RN-010, RN-029, RN-063, RN-118, RN-182; reversed: pool-idle-queue.
+- **From**: RN-010, RN-029, RN-063, RN-118, RN-182; reversed: pool-idle-queue. Answers RN-063. Answers RN-094.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->
+<!-- PROCESS: GATE_TIME_ATTRIBUTED.blocking_told_apart -->
 
 ## 3. What does it add to each task, beside the work itself?
 
 Count the minutes and tokens of filing, briefing, reviewing and closing. Every task pays them, however small it is.
 
-- **SETTLED BY**: the minutes the step takes on one ordinary task, beside that whole task's minutes (`make task-time`), and the kinds
-  of task that will pay it. For each kind, one sentence on what the step would find there. A new one that reads logs or transcripts also says what it should
-  take, worked out from what it must read, keep and print, and how many times above that its first version stands
-  (question 11 of `measurements.md`).
+- **SETTLED BY**: the minutes the step takes on one ordinary task, beside that whole task's minutes (`make task-time`), and the kinds of
+  task that will pay it. Of each figure, whether the work waits on it, it runs beside the work, or that was not measured; the kinds are
+  never added together. For each kind of task, one sentence on what the step would find there. A new one that reads logs or transcripts
+  also says what it should take, worked out from what it must read, keep and print, and how many times above that its first version
+  stands (question 11 of `measurements.md`).
 - **DEEPER WHEN**: a kind of task would pay for a step that finds nothing in it, or the step takes more than a tenth of a small task
   (GUESS). Then say what that kind could do in its place, or which step could go. Look at five recent tasks of that kind, no more.
 - **What happened**: writing one process decision took 3.7 of 50.5 minutes. The plan reviews and the hand-in took 6.6, though other
-  checks were the ones that judged it. Elsewhere cleanups of about three minutes cost 80,000 to 120,000 tokens each.
-- **It would have caught**: the steps that did nothing for that kind of task, when they were first asked of every kind.
-- **From**: RN-006, RN-007, RN-042, RN-046, RN-093, RN-094, RN-189, RN-212.
+  checks were the ones that judged it. Elsewhere cleanups of about three minutes cost 80,000 to 120,000 tokens each. And plan reviews were
+  said to cost 10 to 14 hours a day, in one figure that did not say what waited.
+- **It would have caught**: the steps that did nothing for that kind of task, when they were first asked of every kind; and that figure.
+- **From**: RN-006, RN-007, RN-042, RN-046, RN-093, RN-094, RN-189, RN-212. Answers RN-042. Answers RN-044. Answers RN-137.
+  Answers RN-189. Answers RN-243.
 
 ## 4. Must the main session do this, or could a program?
 
 - **SETTLED BY**: each point where the main session is woken or asked, and what it decides there that a script, a saved workflow or an
   agent could not. A point where it decides nothing is given to a program. The same goes for anything that works only if the session
-  remembers it.
+  remembers it. Where the work goes to an agent, three things weighed together: how much sooner the session is free for the GM, the tokens the
+  agent adds, and what it does worse for lacking what the session knows. A little more time or tokens is a good trade; many more tokens, or
+  worse work, is not.
 - **DEEPER WHEN**: a point decides nothing and there is a reason to leave it with the session. Then write that reason down, and how
   many times a day it will happen.
 - **What happened**: the session made 1,237 calls in one night, most of them to answer routine notices. The GM's own messages waited
-  up to 71 seconds.
-- **It would have caught**: the notices that ask for nothing, one at a time as each was added.
-- **From**: RN-004, RN-028, RN-053, RN-069, RN-081, RN-130, RN-135, RN-191.
+  up to 71 seconds. The other way round, an edit the session can make in one turn costs it about half the tokens of a small builder.
+- **It would have caught**: the notices that ask for nothing, one at a time as each was added; and such an edit given to a builder.
+- **From**: RN-004, RN-028, RN-053, RN-069, RN-081, RN-130, RN-135, RN-191. Answers RN-004. Answers RN-054. Answers RN-082.
+  Answers RN-130. Answers RN-135.
 
 ## 5. Who reads what it writes, and how often?
 
@@ -93,7 +106,7 @@ This is about task lists, briefs, reports and the files a builder is told to rea
 - **What happened**: one feature's records added about 50,000 characters to what each of its builders read. And builders started by
   the lane had their folder and the date near the top of what they were given, which can stop the rest being reused cheaply.
 - **It would have caught**: both: the first once the records had a reader who read them whole, the second when that text was written.
-- **From**: RN-018, RN-052, RN-071, RN-092, RN-107, RN-111, RN-146.
+- **From**: RN-018, RN-052, RN-071, RN-092, RN-107, RN-111, RN-146. Answers RN-134.
 
 ## 6. Does the builder start from something sound, and is it a job for one builder?
 
@@ -107,7 +120,7 @@ This is about task lists, briefs, reports and the files a builder is told to rea
 - **What happened**: 27 of 97 builders ran out of room. Twice a task was judged on old text it had not written, because nobody had
   checked that text first. Once the session wrote a remedy into a task's line, and the GM saw a better one at once.
 - **It would have caught**: the old text and the remedy. Of the 27, those whose reading alone was too much.
-- **From**: RN-137, RN-186; conversion 1, 2 and 4; declined: context-cap-600k.
+- **From**: RN-137, RN-186; conversion 1, 2 and 4; declined: context-cap-600k. Answers RN-137. Answers RN-186.
 
 ## 7. Does it hold back work that could go on?
 
@@ -123,7 +136,8 @@ A rule may keep tasks apart, or a limit may say how many run at once.
   time new builders were refused 105 times in a week for lack of memory, though it was the compilers that used it.
 - **It would have caught**: the 90, on the first day a task that only changed comments held a tree. The refusals too, as builders
   were not what ran out.
-- **From**: RN-017, RN-067, RN-072, RN-088, RN-102, RN-125, RN-154, RN-197, RN-209; reversed: builder-count-auto.
+- **From**: RN-017, RN-067, RN-072, RN-088, RN-102, RN-125, RN-154, RN-197, RN-209; reversed: builder-count-auto. Answers RN-124.
+  Answers RN-125.
 
 ## 8. Does the work that matters most go first, all the way through?
 
@@ -134,7 +148,8 @@ A rule may keep tasks apart, or a limit may say how many run at once.
 - **What happened**: the fix for a day's worst delay got a builder at once, then waited behind four others at the lane. It took over
   two hours to land after it was written.
 - **It would have caught**: that wait, as the lane's line had nothing to put the fix first.
-- **From**: RN-030, RN-033, RN-034, RN-035, RN-057, RN-058, RN-097, RN-109, RN-139, RN-204.
+- **From**: RN-030, RN-033, RN-034, RN-035, RN-057, RN-058, RN-097, RN-109, RN-139, RN-204. Answers RN-030. Answers RN-139.
+  Answers RN-239.
 
 ## 9. Can it stand still, or happen twice, with nobody noticing?
 
@@ -148,7 +163,7 @@ A rule may keep tasks apart, or a limit may say how many run at once.
   and the GM found it. In the first trials two builders filed the same task number, twice.
 - **It would have caught**: the twelve hours and the task numbers. The ring only if whoever changed one of its rules looked at the
   others, which is what the deeper look asks.
-- **From**: RN-021, RN-064, RN-115, RN-138, RN-177, RN-188, RN-200.
+- **From**: RN-021, RN-064, RN-115, RN-138, RN-177, RN-188, RN-200. Answers RN-138. Answers RN-200.
 
 <!-- PROCESS: NEW_TASKS_COUNTED_BY_KIND.kinds_apart -->
 ## 10. What will show whether it worked, and when do we look?
@@ -161,7 +176,8 @@ A rule may keep tasks apart, or a limit may say how many run at once.
 - **What happened**: one night 94 tasks were filed and 175 closed. That looks like progress, but fewer may be open because less
   breaks, or because less is filed. The GM calls the ratio important and easy to game.
 - **It would have caught**: a ratio given alone.
-- **From**: RN-001, RN-002, RN-013, RN-020, RN-048, RN-067, RN-068, RN-075, RN-112, RN-136, RN-150, RN-171.
+- **From**: RN-001, RN-002, RN-013, RN-020, RN-048, RN-067, RN-068, RN-075, RN-112, RN-136, RN-150, RN-171. Answers RN-067.
+  Answers RN-075.
 
 # Tried on seven past cases
 

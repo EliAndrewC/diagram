@@ -26,6 +26,8 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 **When the way we work changes too**, and not only where a thing stands, the feature is a changeover. It answers
 [changeover.md](changeover.md) once, for the whole feature, and each of its tasks answers this list for the part it moves.
 
+<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
+
 # The questions
 
 ## 1. Is it worth doing, and is this the right home?
@@ -37,7 +39,7 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 - **What happened**: about a third of the project's files were records of past runs, one small file for each event, and every search of
   the files had to pass over them. Another time a split was given "10,000 to 20,000 lines" as its goal, a figure written from memory.
 - **It would have caught**: the goal from memory, before the split was planned. The records would have been asked who reads them.
-- **From**: RN-010, RN-029, RN-049, RN-126, RN-179, RN-181, RN-207.
+- **From**: RN-010, RN-029, RN-049, RN-126, RN-179, RN-181, RN-207. Answers RN-050.
 
 ## 2. What still uses the old place, and could the search see all of it?
 
@@ -50,7 +52,7 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
   and a new review each. Another search left out the tests and the comments, and found about two thirds of the work.
 - **It would have caught**: the tests and the comments, for certain. The filing, only if someone asked which code follows the rule and
   not only which code names the branch.
-- **From**: RN-053, RN-094; conversion 7, conversion 19; sites 1, sites 2.
+- **From**: RN-053, RN-094; conversion 7, conversion 19; sites 1, sites 2. Answers RN-054. Answers RN-094.
 
 ## 3. What is already running or under way when it happens?
 
@@ -67,7 +69,7 @@ builder has not handed in.
   mended. Another time eight tasks ran at once in one part of the code, and 5 of that night's 8 new faults came from there.
 - **It would have caught**: neither, as neither was a move. They show that the copy in use is not the copy in the files. The two moves
   in the trial below that went wrong this way are the better evidence.
-- **From**: RN-067, RN-101, RN-116, RN-183; the third question of [changeover.md](changeover.md).
+- **From**: RN-067, RN-101, RN-116, RN-183; the third question of [changeover.md](changeover.md). Answers RN-138.
 
 ## 4. Does everything that watched over it still see it?
 
@@ -91,19 +93,24 @@ A test, a check or a review that looks in the old place finds nothing there, and
 - **What happened**: after filing had moved off main, the session was asked not to push to main while a batch was landing, and did it
   again. Nothing in the old way of doing it said no.
 - **It would have caught**: the second time.
-- **From**: RN-028, RN-053, RN-058, RN-130.
+- **From**: RN-028, RN-053, RN-058, RN-130. Answers RN-054. Answers RN-130.
+
+<!-- PROCESS: CRATE_SPLIT_BY_ITS_USERS.saving_outweighs_cut -->
 
 ## 6. Does the split follow what is used together?
 
 - **SETTLED BY**: for each part, one sentence on what it is about, and who needs it without the others. For code, also which parts must
-  be built again when one changes. For a page, which reader now opens fewer words.
+  be built again when one changes, how often it changes, and what the split costs once, which a replay of the saving leaves out: tests
+  moved away from the code they cover, more manifests, and dead builds in every tree's cache. The hourly sweep takes only the builds that a
+  `Cargo.lock` or `Cargo.toml` proves dead, so say whether this split leaves any other. For a page, which reader now opens fewer words.
 - **DEEPER WHEN**: most users need every part, or the line was drawn by size alone. Then list who uses what, from the imports or the
   links, and draw the line there. If no line separates them, do not split it for speed or for reading; where a size limit forces it,
   say so.
 - **What happened**: any change to the hooks' code rebuilt 27 other parts. The first two splits planned for it were each "in two by
-  lines", and nobody had looked at which part uses which.
-- **It would have caught**: those two plans. The GM's questions stopped them.
-- **From**: RN-123, RN-202, RN-207.
+  lines", and nobody had looked at which part uses which. And crate splits left builds that nothing could use again and the
+  sweep of the day did not know as dead: 105.8 GB by 2026-12-19, and 95.7 GB by 2026-12-22.
+- **It would have caught**: those two plans, which the GM's questions stopped, and the dead builds, both times.
+- **From**: RN-123, RN-202, RN-207. Answers RN-202. Answers RN-233.
 
 ## 7. Is anything lost that we would want back?
 
@@ -115,7 +122,7 @@ A test, a check or a review that looks in the old place finds nothing there, and
   doing that work again would cost less. Elsewhere, a cleaning threw away files that had been saving time, and the old hourly reviewer
   stayed in the code long after it was switched off.
 - **It would have caught**: the files that saved time, and the old reviewer. The old copies were decided well: this is how it should go.
-- **From**: RN-002, RN-003, RN-133, RN-141, RN-171; declined: build-levers, shallow-clones.
+- **From**: RN-002, RN-003, RN-133, RN-141, RN-171; declined: build-levers, shallow-clones. Answers RN-133. Answers RN-171.
 
 ## 8. What ordinary work has gone through since?
 
