@@ -115,12 +115,6 @@ fn said(items: &[String]) -> String {
     }
 }
 
-// Whether report `text` has a FOR THE SESSION field that asks for nothing.
-#[must_use]
-pub fn nothing_asked(text: &str) -> bool {
-    session_of(text).is_some_and(|i| nothing(&i))
-}
-
 // Whether report `text` puts something to the session: its FOR THE SESSION field holds an item that asks.
 #[must_use]
 pub fn asks(text: &str) -> bool {

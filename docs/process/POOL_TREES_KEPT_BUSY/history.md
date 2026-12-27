@@ -17,6 +17,23 @@
 - **Reopens**: promotion slowed or killed by the dispatch beside it, or a free tree empty past ten minutes with work ranked and memory free,
   on more than 5 of the last 50 landed tasks (each figure a GUESS).
 
+## The queue file read by nothing (2026-12-26, S1872)
+
+- **Weighed**: the readers of `queue.txt` kept for a file someone might still write, against all of them taken out.
+- **Rejected**: kept: no open feature has held the file since S1534, so they were a second way to offer a task that never ran, which
+  each reader of the ranking had to follow.
+- **Taken**: `queue_file`: no code reads the file; `make queue` lists what the ranking offers.
+  `ready_entry` is asked of tasks alone.
+- **Reopens**: a kind, a path or a wait of a task that its own file or a hold cannot say.
+
+## A queue file that no task shares (2026-12-26, S1534)
+
+- **Weighed**: a line per task in each feature's `queue.txt`, against the wait in the task's own file and every other wait as a hold.
+- **Rejected**: the line: every task's change wrote one file, which the GM ruled out (2026-12-25: no file under `specs/` is shared by
+  tasks); at the end two open files held 8 lines, 2 of them of closed tasks.
+- **Taken**: `queue_file`: `make queue-add` is gone, and `make builder-done WAITS=` writes `waits-on`. S1872 took out the readers.
+- **Reopens**: a wait a task's own file or a hold cannot say.
+
 ## A red promotion's repair with no memory for its builder (2026-12-23, 519 T20)
 
 - **Weighed**: the repair started whatever the memory, against waiting as the runner's own, or handed to the session.
@@ -220,16 +237,3 @@
 - **Rejected**: in each: the next command to read `F` would answer its usage, as both did for every standalone task.
 - **Taken**: the export; `runner_dispatches` reads as it did.
 - **Reopens**: a make command that finds no `F` for a standalone task.
-
-## Built work that waits on other tasks held off too (2026-12-26, S1610)
-
-- **Weighed**: a further attempt after 477 T283, 501 T51, 494 T60, 499 T73 and S163, not enough because each read one more place or form of a
-  wait and none a builder's `NOT met`: built work held off by the same hold, against a hold of its own; its wait read in fixed words,
-  against any words that say it waits.
-- **Rejected**: a hold of its own: `make pool-hold` would list and lift two. Any words: "because S128 and S164 are still at work" names no
-  end a tool can ask for. On 2026-12-25 S1518's builder ended at 2:00 PM ET asking for a hold, and the next, sent a minute on, waited
-  half an hour in a builder's place, then finished. 498 T20, held off with its tree kept, was offered again only once a hand had
-  freed the tree.
-- **Taken**: `too_early_held_off` as it now reads. The wait counts as no failed try, and a RESUME line gives the words.
-- **Reopens**: a report that asks for a hold in words the runner does not read, on more than 1 in 3 of such reports (a GUESS), or a tree
-  held a day by a wait that nothing ends (tasks that wait on each other).

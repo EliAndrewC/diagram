@@ -347,10 +347,6 @@ pub(super) fn handoffs(at: restart::At<'_>, tries: &[&Value]) -> Vec<PathBuf> {
     found
 }
 
-// How a builder briefed again is told to report a wait, so that one reported in words the runner does not read costs one builder at most.
-// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
-pub(super) const WAIT_WORDS: &str = "If you can only wait, stop: a STATE of `NOT met: <what is open>, until S128 and 502 T26 land` or `NOT met: <what is open>, not before <YYYY-MM-DDTHH:MMZ>` holds the task off in its tree.";
-
 // The RESUME line a builder briefed again reads after its task: the report `kept` and the `handoffs` of the builder before it,
 // and the resume's number `n` with what it rests on (`on`: the runner's own count, or a review's words).
 fn resume_line(
@@ -375,7 +371,7 @@ fn resume_line(
         format!("read {} first", read.join(" and "))
     };
     format!(
-        "RESUME: this task's run-list builder before you (its output {}) ended with its work uncommitted in this tree, which the task still holds - {first}; keep the tree's changes and carry on from where it stopped, never starting over (resume {n} {on}). {WAIT_WORDS}\n",
+        "RESUME: this task's run-list builder before you (its output {}) ended with its work uncommitted in this tree, which the task still holds - {first}; keep the tree's changes and carry on from where it stopped, never starting over (resume {n} {on}).\n",
         d["agent_log"].as_str().unwrap_or_default()
     )
 }

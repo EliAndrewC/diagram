@@ -61,16 +61,16 @@ pub fn awaits(key: &str, why: &str) -> Awaits {
     }
 }
 
-// What a task held off once its builder stopped before building waits for (`super::early`): a time to come, or the tasks it is held until.
+// What a task held off once its builder stopped before building waits for (`super::early`): a time to come, or the task it is held until.
 fn held_off(key: &str, end: &str) -> Awaits {
     if end.starts_with("not before ") {
         return Awaits::Itself;
     }
     let on = end
         .strip_prefix("until ")
-        .and_then(|e| e.strip_suffix(" lands").or_else(|| e.strip_suffix(" land")));
-    on.and_then(|o| o.split(super::early::AND).map(|n| task(key, n)).collect())
-        .map_or(Awaits::Other, Awaits::Landing)
+        .and_then(|e| e.strip_suffix(" lands"));
+    on.and_then(|n| task(key, n))
+        .map_or(Awaits::Other, |t| Awaits::Landing(vec![t]))
 }
 
 // `n` as a task's whole name, one with no feature of its own being `key`'s; none where it names no task. What follows it in brackets
