@@ -141,13 +141,15 @@ fn a_finding_the_cure_mends_and_the_change_makes_again_is_the_change_s() {
     assert_eq!(ejected(&w).first(), Some(&x));
 }
 
-// Red with the cure alone: the red is not `develop`'s, and the record's charge stands.
+// Red with the cure alone: the red is not `develop`'s, nor the change's before the cure, and the cure is put out for it.
 // Asserts RED_CHARGED_TO_ITS_CAUSE.develop_asked_first.
 #[test]
 fn a_finding_only_the_cure_shows_is_not_develop_s() {
     let (w, x) = cured("placed-cure-red", &|has| has("uses.txt"));
     assert_eq!(on_develop(&w, "check-1"), [2, 0]);
-    assert_eq!(ejected(&w).first(), Some(&x));
+    let out = ejected(&w);
+    assert!(!out.is_empty() && !out.contains(&x), "{out:?}");
+    assert!(holds(&w, &out[0], "uses.txt"), "{out:?}");
     assert!(repairs(&w).is_empty());
 }
 

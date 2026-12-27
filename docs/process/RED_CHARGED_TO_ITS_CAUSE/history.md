@@ -198,3 +198,16 @@
 - **Taken**: `known_red_not_run_again`, widened to each crate and suite of the red.
 - **Reopens**: a snapshot red in a crate that the one before it was red in, with no ejection, repair, task or pass of it between; or promotion
   held an hour under a task that no builder has.
+
+## The state at the change asked too (2026-12-27, S2139)
+
+- **Weighed**: a further attempt after 527 T05, S108, 499 T04, 477 T194 and 497 T44, not enough because the rule was too loose: the first three
+  asked only what stood before the change, where a red that a later change brought is green too, and the last two asked no run.
+  Asked at the change for crates' tests alone, or for every placed unit; and the later changes searched by the snapshot's whole checks in
+  the usual order, or by the red's own runs with the likely ones first.
+- **Rejected**: crates' tests alone: a later change that alters a check's rule does the same to whoever edited the file.
+- **Rejected**: the whole checks, where a short run answers the red: each prefix would cost minutes, for a red of one crate.
+- **Rejected**: the likely changes alone: a test may read what no manifest names, so the others are searched after them.
+- **Taken**: `prefix_before_asked`, widened in promotion and validation. In promotion `check-3716` had put out 498 T07 for a red of 509 T19's,
+  and `check-4258` put out S1059 for one of S1772's. Validation's gap was read in the code, and not seen to happen.
+- **Reopens**: a change ejected or refused by promotion or validation for a red that a later change of the set brought.

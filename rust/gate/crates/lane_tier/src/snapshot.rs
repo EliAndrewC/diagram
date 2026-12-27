@@ -418,6 +418,7 @@ fn run(t: &Tier, nth: usize, s: &str, d: &str, first: Option<&str>) -> Result<bo
             since: since.as_deref(),
             part: None,
             nth: 0,
+            from: 0,
         };
         return red::red(t, &snap);
     }

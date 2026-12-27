@@ -3,10 +3,14 @@
 // check's rule, or code the crate is built on. `origin/main` is green there, so asking it says nothing. The prefix that ends just
 // before the change is run for its units, and those red there too are not the change's.
 //
+// A later change may have brought it too, and the prefix before is green then as it is for a red of the change's own. So what is left is
+// asked once more of the prefix that ends with the change ([`after`]), and what is not red there is not the change's either. The candidate's
+// last change is not asked so, for the prefix that ends with it is the candidate, red already.
+//
 // The prefix is brought as the bisection brings one, the fix-up riding it and its spans' reverts applied. It ends at a cut
 // ([`cuts`]), so never inside a repair chain, whose repair it would lack. A unit that a run of crates or hook suites answers is asked
 // by that run, afresh, and any other by one `make done`. Not asked are a first-pass row and a review's finding, which no such run
-// says, a crate the prefix does not hold, and the change no cut stands before: `origin/main` does, and has answered.
+// says, a crate the prefix does not hold, and, of the prefix before, the change no cut stands before: `origin/main` does, and has answered.
 
 use std::path::Path;
 
@@ -20,8 +24,8 @@ use crate::attribute::{self, Red, Rerun};
 use crate::log;
 use crate::run::{HandIn, Lane, Redden};
 
-// Those of `units`, placed on the change `todo[i]`, that are red just before it: its `spared` line written where there is one, and
-// each run counted in `runs`.
+// Those of `units`, placed on the change `todo[i]`, that another change brought: red just before it, or not red with it. A `spared` line is
+// written for each kind there is, and each run counted in `runs`.
 //
 // # Errors
 //
@@ -36,33 +40,58 @@ pub(in crate::run::snapshot::red) fn stands(
     fix: Option<&str>,
     runs: &mut usize,
 ) -> Result<Vec<String>, String> {
-    let asked: Vec<String> = units.iter().filter(|u| askable(r, u)).cloned().collect();
+    let mut asked: Vec<String> = units.iter().filter(|u| askable(r, u)).cloned().collect();
     let d = read(l, s, todo, fix);
     let change = &todo[i].commit;
-    let before = before(&d, change).filter(|_| !asked.is_empty());
-    let Some(k) = before else {
-        return Ok(Vec::new());
-    };
-    // a prefix that cannot be brought shows nothing, and the record's charge stands
+    let mut others = Vec::new();
+    for (cut, later) in [(before(&d, change), false), (after(&d, change), true)] {
+        let Some(k) = cut.filter(|_| !asked.is_empty()) else {
+            continue;
+        };
+        let (ran, red) = at_cut(l, s, todo, r, (&d, k), (&asked, fix), runs)?;
+        // before the change its red is an earlier one's; missing at the change, a later one's
+        let mut theirs = if later { ran } else { red.clone() };
+        theirs.retain(|u| !later || !red.contains(u));
+        if !theirs.is_empty() {
+            let line =
+                json!({"batch": s.id, "change": change, "units": theirs, "k": k, "later": later});
+            l.append("spared", &line)?;
+            asked.retain(|u| !theirs.contains(u));
+            others.extend(theirs);
+        }
+    }
+    Ok(others)
+}
+
+// Those of `units` that a run of the prefix of length `k` was made for, and those it shows. A prefix that cannot be brought is asked
+// nothing, and the record's charge stands.
+fn at_cut(
+    l: &Lane,
+    s: &Snap,
+    todo: &[&HandIn],
+    r: &Redden,
+    (d, k): (&Desc, usize),
+    (units, fix): (&[String], Option<&str>),
+    runs: &mut usize,
+) -> Result<(Vec<String>, Vec<String>), String> {
+    let (mut ran, mut red) = (Vec::new(), Vec::new());
     if !laid(l, s, &d.chain[k - 1].sha, fix)? {
-        return Ok(Vec::new());
+        return Ok((ran, red));
     }
     let (again, gated): (Vec<String>, Vec<String>) =
-        asked.into_iter().partition(|u| of_run(r, u, s.tree));
+        units.iter().cloned().partition(|u| of_run(r, u, s.tree));
     let again = base::answered(r, &again, s.tree);
-    let mut stood = Vec::new();
     for (part, afresh) in [(again, true), (gated, false)] {
         if !part.is_empty() {
             *runs += 1;
-            let on = (&d, k, *runs);
-            stood.extend(shown(l, s, todo, r, on, (part, afresh), &alone)?);
+            let on = (d, k, *runs);
+            red.extend(shown(l, s, todo, r, on, (part.clone(), afresh), &alone)?);
+            if run_line(&log::read(l.common), s, *runs).is_some() {
+                ran.extend(part);
+            }
         }
     }
-    if !stood.is_empty() {
-        let line = json!({"batch": s.id, "change": change, "units": stood, "k": k});
-        l.append("spared", &line)?;
-    }
-    Ok(stood)
+    Ok((ran, red))
 }
 
 // Whether a run can say `unit`: a red the gate read, and no first-pass row.
@@ -90,6 +119,20 @@ pub(super) fn before(d: &Desc, change: &str) -> Option<usize> {
         .rfind(|&k| k <= at)
 }
 
+// The length of the shortest prefix that ends at a cut and holds `change`; none where that is the whole candidate, red already.
+pub(super) fn after(d: &Desc, change: &str) -> Option<usize> {
+    let mut chain = d.chain.iter();
+    let at = chain.position(|p| p.change.as_deref() == Some(change))?;
+    let mut cuts = cuts(d.chain.len(), &d.chains).into_iter();
+    cuts.find(|&k| k > at).filter(|&k| k < d.chain.len())
+}
+
+// The line of the batch's run `n`; none where a span's revert could not be applied, so nothing ran.
+fn run_line<'a>(lane: &'a [Value], s: &Snap, n: usize) -> Option<&'a Value> {
+    lane.iter()
+        .rfind(|x| x["event"] == "run" && x["batch"] == s.id && x["n"] == n)
+}
+
 // Those of `units` that the prefix of length `k`, as it lies in the tree, shows in its run `n`: `afresh`, by the failing case each
 // names (`attribute::shown`), else by the units the gate's `run` line says. `gated` runs it ([`alone`]), and is the caller's.
 fn shown(
@@ -115,10 +158,8 @@ fn shown(
     if gated(l, &p, &inside(&d.spans, k))? {
         return Ok(Vec::new());
     }
-    // no line where a span's revert could not be applied, so nothing ran
-    let ran = |x: &&Value| x["event"] == "run" && x["batch"] == s.id && x["n"] == n;
     let lane = log::read(l.common);
-    let Some(line) = lane.iter().rfind(ran) else {
+    let Some(line) = run_line(&lane, s, n) else {
         return Ok(Vec::new());
     };
     let read = |p: &str| std::fs::read_to_string(p).unwrap_or_default();

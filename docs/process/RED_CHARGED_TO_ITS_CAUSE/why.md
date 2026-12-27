@@ -11,8 +11,12 @@ What a check prints says where it is red, and the record says who edited the fil
   the file or the crate next. `develop` is green there, so asking it says nothing. The run costs one crate's tests or the red checks, against
   an ejection, a repair and a second red snapshot.
   - The set's first change is not asked, since `develop` stands just before it.
-  - Validation asks a check's finding or a coverage gap by a whole gate, having no shorter run for one. It pays that here and not for
-    `origin/main`, since the changes before are untested together while `main` passed its gate.
+  - A later change can break a crate it never touches, through code the crate is built on. `develop` and the state before the placed change are
+    green then, just as they are for a red of the change's own. Only a run that ends with the change tells the two apart. The set's last
+    change has none after it, and is not asked.
+  - Validation asks a check's finding or a coverage gap by a whole gate, having no shorter run for one, and by one gate more where the finding
+    is asked at the change too. It pays that here and not for `origin/main`, since the changes before are untested together while `main`
+    passed its gate.
   - A refusal's row is asked by the first pass alone, or by `make quick` for a file's size, and only where the row names a file that stood before
     the change: nothing earlier can have brought a row on a file the change made.
 - `asked_afresh`: a kept green is keyed by the files a test is built from and says nothing of the machine. A test that reads the machine can be

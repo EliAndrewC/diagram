@@ -109,6 +109,11 @@ impl Runs {
         [self.checks.clone(), self.afresh.targets()].concat()
     }
 
+    // The crates run by themselves.
+    pub(super) fn crates(&self) -> &[String] {
+        &self.afresh.crates
+    }
+
     // Whether a change of `path` may turn them: any may turn a whole check.
     fn touched_by(&self, path: &str) -> bool {
         !self.checks.is_empty() || touches(&self.afresh, path)
@@ -533,9 +538,10 @@ pub(super) fn beside(
     }
     let lane = crate::log::read(t.common);
     let ran = |l: &&Value| {
-        l["event"] == "run" && l["id"] == snap.id && l["prefix"] == sha && l["code"] != 0
+        let search = l["event"] == "run" && l["id"] == snap.id && l["before"] != true;
+        search && l["prefix"] == sha && l["code"] != 0
     };
-    // the red of the prefix that ends at the change, where one was run: the snapshot's may be other changes' too
+    // the red of the prefix that ends at the change, where a search ran one (a run before a charge asks the placed units alone): the snapshot's may be other changes' too
     let (own, output) = lane.iter().rfind(ran).map_or_else(
         || (units.to_vec(), None),
         |l| {

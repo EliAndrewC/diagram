@@ -45,3 +45,31 @@ fn a_batch_s_red_an_earlier_hand_in_brought_ejects_that_one_and_lands_the_file_s
     assert_eq!(told("eject", "change"), [json!(rule)]);
     assert_eq!(told("landed", "landed"), [json!([edit])], "{log:#?}");
 }
+
+// The same with the two handed in the other way round and one more after them: the gate run on the file's editor alone is green, so the
+// later change that altered the rule is held out, and the editor lands.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_batch_s_red_a_later_hand_in_brought_ejects_that_one_and_lands_the_file_s_editor() {
+    let w = world_of("flow-stood-later", MAKEFILE, &|_| {});
+    let edit = handed(&w, "T03", &[("tools/tool.sh", "t\n")], None);
+    let rule = handed(&w, "T04", &[("rules/rule.txt", "r\n")], None);
+    let last = handed(&w, "T05", &[("notes/n.md", "n\n")], None);
+    let moved = RefCell::new(None);
+    let l = Lane {
+        common: &w.common,
+        now: &|| 1000.0,
+        env: &env,
+        moved: &moved,
+    };
+    let stepped = step(&l);
+    let log = crate::log::read(&w.common).to_vec();
+    assert_eq!(stepped, Ok(true), "{log:#?}");
+    let told = |event: &str, field: &str| -> Vec<Value> {
+        let of = lines(&w, event);
+        of.iter().map(|x| x[field].clone()).collect()
+    };
+    assert_eq!(told("spared", "change"), [json!(edit)], "{log:#?}");
+    assert_eq!(told("eject", "change"), [json!(rule)]);
+    assert_eq!(told("landed", "landed"), [json!([edit, last])], "{log:#?}");
+}

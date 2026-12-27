@@ -36,6 +36,8 @@ fn cases_of(common: &Path, lane: &[Value], u: &Unreverted) -> Vec<Case> {
         l["event"] == "run"
             && l["id"] == batch
             && l["code"] != 0
+            // one before the charge asks a single crate, and the change may be red in more
+            && l["before"] != true
             && l["prefix"]
                 .as_str()
                 .is_some_and(|p| log::names(p, &u.change))

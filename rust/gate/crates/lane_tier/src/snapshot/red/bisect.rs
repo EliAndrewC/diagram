@@ -21,6 +21,7 @@ use std::time::SystemTime;
 use l7r_event_log::guards::event_log_hooks::now_stamp;
 use l7r_gate_land_base::branches::{self, short, DEVELOP};
 use l7r_gate_land_filing::fast_track::{promote, Unmoved};
+use l7r_gate_rustc_base::built::rests_on;
 use serde_json::{json, Value};
 
 use super::cures::{self, apart, lacking, rooted, rootless, Cure};
@@ -30,8 +31,8 @@ use super::named;
 use super::stray::{self, Stray};
 use super::tip::Answered;
 use super::{
-    ejectable, git, hand_ins, inside, is_merge, one, owe_develop, spans, stands, stuck, tip, Own,
-    Repair, Snap, Span, Tier, REPORTED, REPORTED_STEPS,
+    ejectable, files_of, git, hand_ins, inside, is_merge, one, owe_develop, spans, stands, stuck,
+    tip, Own, Repair, Snap, Span, Tier, REPORTED, REPORTED_STEPS,
 };
 use crate::attribute::{self, cases};
 use crate::log;
@@ -206,7 +207,8 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     if let Some(own) = base::standing(t, snap, with)? {
         return Ok(Found::Develops(own));
     }
-    let found = crate::bisect::first_red(snap.chain.len(), &mut |k| {
+    let likely = likely(snap);
+    let found = crate::bisect::first_red_from(snap.from, snap.chain.len(), &likely, &mut |k| {
         // asked between prefixes, since it takes the tier's tree
         if let Some(f) = tip::mends(t, snap)? {
             mended = Some(f);
@@ -275,6 +277,23 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
         }
     }
     Ok(Found::Red(found, None))
+}
+
+// The changes past the prefix the search starts from (`Snap::from`), by their index, that touch what a red crate's tests rest on: asked first,
+// since the change that broke a crate it left untouched most often altered one that crate is built on. The crates are read as the tier's tree
+// holds them now, at whatever commit: a wrong guess costs a run and no wrong answer.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked
+fn likely(snap: &Snap) -> Vec<usize> {
+    let crates = snap.part.map_or(&[][..], tip::Runs::crates);
+    if snap.from == 0 || crates.is_empty() {
+        return Vec::new();
+    }
+    let touches = |i: &usize| {
+        let files = files_of(snap.tree, &snap.chain[*i]);
+        let files: Vec<&str> = files.iter().map(String::as_str).collect();
+        !files.is_empty() && crates.iter().any(|c| rests_on(snap.tree, c, &files))
+    };
+    (snap.from..snap.chain.len()).filter(touches).collect()
 }
 
 // `with`, its cures left out.

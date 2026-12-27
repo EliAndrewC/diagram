@@ -46,6 +46,7 @@ impl World {
             since: None,
             part: None,
             nth: 0,
+            from: 0,
         }
     }
 

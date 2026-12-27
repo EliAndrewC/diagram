@@ -687,7 +687,10 @@ fn a_red_placed_by_the_record_ejects_its_change_with_no_bisection() {
     let b = w.hand_in("crate_b/bad.rs");
     w.hand_in("crate_c/c.rs");
     assert!(step_by(&w, &m, &mut None));
-    assert!(prefix_runs(&w, "check-1").is_empty());
+    // one run at the change itself, red: a later change brought none of it
+    let runs = prefix_runs(&w, "check-1");
+    assert_eq!(runs.len(), 1, "{runs:?}");
+    assert_eq!((&runs[0]["k"], &runs[0]["code"]), (&2.into(), &2.into()));
     let attribute: Vec<Value> = lines(&w.common)
         .into_iter()
         .filter(|l| l["event"] == "attribute")

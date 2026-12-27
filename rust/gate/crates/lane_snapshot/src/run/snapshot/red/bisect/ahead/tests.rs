@@ -221,3 +221,52 @@ fn a_prefix_that_does_not_merge_with_main_spares_nothing() {
     assert_eq!(asked(&w, &of, &r), (Vec::new(), 0));
     assert!(w.of("run").is_empty() && w.of("spared").is_empty());
 }
+
+// The shortest prefix that holds the change, never inside a repair chain; none at the candidate's end, nor for a change it lacks.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn the_prefix_with_the_change_ends_at_it_and_inside_no_repair_chain() {
+    let mut d = Desc {
+        chain: ["a", "b", "c", "d", "e"].map(point).to_vec(),
+        ..Desc::default()
+    };
+    let of = |d: &Desc| ["a", "b", "e", "x"].map(|c| after(d, c));
+    assert_eq!(of(&d), [Some(1), Some(2), None, None]);
+    d.chains = vec![Chain {
+        first: 1,
+        repair: 3,
+        last: 3,
+    }];
+    assert_eq!(of(&d), [Some(1), Some(4), None, None]);
+}
+
+// A red that a later change brought is not there with the change it is placed on: it is not that change's, asked by its crate's tests or by
+// one gate. One that is there with it is its own.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_red_not_there_with_the_change_is_a_later_one_s() {
+    let krate = redden(&reds(&[phase("test", "lib/two")], ""), &[]);
+    let finding = redden(&reds(&[], &gap("lib/two/x.rs")), &[]);
+    for r in [krate, finding] {
+        for (own, later) in [("lib/two/y.rs", true), ("rule.txt", false)] {
+            let w = ruled("lane-ahead-later", "");
+            let edit = [("lib/two/x.rs", "x\n"), (own, "1\n")];
+            let of = [
+                w.change("T01", &edit),
+                w.change("T02", &[("rule.txt", "2\n")]),
+                w.change("T03", &[("a.txt", "1\n")]),
+            ];
+            let todo: Vec<&HandIn> = of.iter().collect();
+            let mut runs = 0;
+            let on = (0, &r.units[..]);
+            let theirs = stands(&w.lane(), &w.snap(), &todo, &r, on, None, &mut runs).unwrap();
+            let want = if later { r.units.clone() } else { Vec::new() };
+            // a gate red with no line that names the unit does not show it
+            if later || r.units[0].ends_with(" test") {
+                assert_eq!((theirs, runs), (want, 1), "{:?}", r.units);
+                assert_eq!(w.of("spared").len(), usize::from(later));
+            }
+            assert_eq!(w.each("run", "prefix"), [json!(of[0].commit)]);
+        }
+    }
+}

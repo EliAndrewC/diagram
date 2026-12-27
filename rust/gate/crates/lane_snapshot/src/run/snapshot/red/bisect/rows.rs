@@ -1,7 +1,8 @@
 // A first-pass refusal's rows traced to the change that brought them, before the change they name is ejected. A row names the change that
 // last wrote the file it finds wrong, and an earlier commit of the candidate may have brought the refusal by altering the check. Each
 // named change is asked of the prefix just before it ([`super::ahead`] says which prefix that is), by the landing's first pass over the
-// changes that prefix holds, or by `make quick` for a file past its size bar, which the first pass does not say. A row that stands there
+// changes that prefix holds, or by `make quick` for a file past its size bar, which the first pass does not say. A row that does not stand
+// there is asked of the prefix that ends with the change too: not standing there either, a later change brought it. In both cases the row
 // is searched for its first prefix, and the change of that one is ejected in the named one's place. No search follows a refusal
 // otherwise, as one does a red of the gate, so it is made here.
 //
@@ -16,7 +17,7 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::{base, main_red, placed_at, Out, Snap, ASKS};
-use super::ahead::before;
+use super::ahead::{after, before};
 use super::step::{blamed, cuts, Desc};
 use super::{cannot, laid, read};
 use crate::attribute::{Change, MD_SIZE};
@@ -100,7 +101,7 @@ struct Asked<'a> {
 
 impl Asked<'_> {
     // The commit that brought `rows`, which name the change `todo[i]` of `files`, by its place in the chain with the change it is read on;
-    // none where the rows do not stand before the change.
+    // none where the rows are the change's own: they do not stand before it, and stand with it.
     fn brought_by(
         &mut self,
         i: usize,
@@ -108,27 +109,51 @@ impl Asked<'_> {
         files: &[String],
     ) -> Result<Option<(usize, Option<usize>)>, String> {
         let change = &self.todo[i].commit;
-        let Some((k, parts)) = before(self.d, change).zip(parts(rows, files)) else {
+        let Some(parts) = parts(rows, files) else {
             return Ok(None);
         };
-        let at = &self.d.chain[k - 1].sha;
-        let held = |(_, file): &(String, String)| holds_file(self.s.tree, at, file);
-        if !parts.iter().all(held) || !self.shows(k, &parts)? {
-            return Ok(None);
-        }
+        let held = |k: &usize| {
+            let at = &self.d.chain[k - 1].sha;
+            let mut files = parts.iter().map(|(_, file)| file);
+            files.all(|f| holds_file(self.s.tree, at, f))
+        };
+        let earlier = before(self.d, change).filter(held);
+        let later = after(self.d, change).filter(held);
         let mut cuts = cuts(self.d.chain.len(), &self.d.chains);
-        cuts.retain(|&c| c <= k);
-        let found =
-            crate::bisect::first_red(cuts.len(), &mut |c| Ok(!self.shows(cuts[c - 1], &parts)?))?;
+        // how many of the cuts are known not to show the rows
+        let mut green = 0;
+        let (k, later) = match (earlier, later) {
+            (Some(k), _) if self.shows(k, &parts)? => {
+                cuts.retain(|&c| c <= k);
+                (k, false)
+            }
+            (_, Some(k)) if self.silent(k, &parts)? => {
+                green = cuts.iter().filter(|&&c| c <= k).count();
+                (k, true)
+            }
+            _ => return Ok(None),
+        };
+        let found = crate::bisect::first_red_from(green, cuts.len(), &[], &mut |c| {
+            Ok(!self.shows(cuts[c - 1], &parts)?)
+        })?;
         let from = found.checked_sub(1).map_or(0, |c| cuts[c]);
         let place = cuts[found] - 1;
         let by = blamed(self.d, &[], from, place).filter(|_| !self.d.chain[place].merge);
         let by = by.and_then(|c| self.todo.iter().position(|h| h.commit == *c));
         self.l.append(
             "spared",
-            &json!({"batch": self.s.id, "change": change, "units": rows, "k": k, "by": self.d.chain[place].sha}),
+            &json!({"batch": self.s.id, "change": change, "units": rows, "k": k, "by": self.d.chain[place].sha, "later": later}),
         )?;
         Ok(Some((place, by)))
+    }
+
+    // Whether the prefix of length `k` was asked and does not say every one of `parts`; one that could not be asked said nothing at all.
+    fn silent(&mut self, k: usize, parts: &[(String, String)]) -> Result<bool, String> {
+        if self.shows(k, parts)? {
+            return Ok(false);
+        }
+        let mut said = self.said.iter().filter(|((at, _), _)| *at == k);
+        Ok(said.all(|(_, text)| !text.is_empty()))
     }
 
     // Whether the prefix of length `k` says every one of `parts`.

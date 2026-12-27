@@ -1,7 +1,7 @@
 // The bisection by prefix: every place of one bad change among n found in at most ceil(log2 n) runs, no prefix run twice, the
 // snapshot and develop never run.
 
-use super::first_red;
+use super::{first_red, first_red_from};
 
 fn ceil_log2(n: usize) -> usize {
     let mut k = 0;
@@ -40,4 +40,26 @@ fn no_change_or_a_failed_probe_is_an_error() {
         first_red(4, &mut |_| Err("gone".to_owned())),
         Err("gone".to_owned())
     );
+}
+
+// Every place of the bad change past a green prefix, one likely change named or none: found all the same, nothing run twice or outside
+// what is left to search, and a likely change that is the bad one found in two runs at most.
+#[test]
+fn a_likely_change_is_asked_first_and_a_wrong_guess_finds_the_bad_one_still() {
+    for (from, n) in [(0, 9), (2, 9), (8, 9)] {
+        for bad in from..n {
+            for likely in from..n {
+                let mut ran: Vec<usize> = Vec::new();
+                let found = first_red_from(from, n, &[likely], &mut |k| {
+                    assert!(k > from && k < n && !ran.contains(&k), "n {n} k {k}");
+                    ran.push(k);
+                    Ok(k <= bad)
+                });
+                assert_eq!(found, Ok(bad), "from {from} likely {likely}");
+                let most = if likely == bad { 2 } else { 2 + ceil_log2(n) };
+                assert!(ran.len() <= most, "bad {bad} likely {likely}: {ran:?}");
+            }
+        }
+    }
+    assert!(first_red_from(3, 3, &[], &mut |_| Ok(true)).is_err());
 }

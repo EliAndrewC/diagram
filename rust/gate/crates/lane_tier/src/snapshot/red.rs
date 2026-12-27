@@ -9,6 +9,8 @@
 //    only the one it turns red at is ejected for it (`red/contested.rs`).
 //    A unit that is red just before its change too was brought by an earlier one: the change is spared it (a `spared` line), and where
 //    nothing else is ejected the search of step 2 finds which brought it (`red/bisect/ahead.rs`).
+//    A unit that is not red at its change either was brought by a later one: the change is spared it too, and the red is searched for past that
+//    change alone, by its own crates' and suites' runs where they answer it, first at the changes to what those crates rest on.
 //
 // 1a. Before step 1's placement, where a `[blocking]` hand-in stands on `staging` past the snapshot's end, the checks are run on
 //     `develop` (`check-<n>-p0.log`). The red the hand-in mends is `develop`'s own and in every prefix, and no run of the snapshot can
@@ -154,6 +156,8 @@ pub(super) struct Snap<'a> {
     pub part: Option<&'a tip::Runs>,
     // how many searches of this snapshot's red came before (step 4b)
     pub nth: usize,
+    // the longest prefix a run showed without the red searched for, 0 where none did (step 1)
+    pub from: usize,
 }
 
 impl Snap<'_> {
@@ -216,14 +220,7 @@ fn changes(tree: &Path, chain: &[String], lane: &[Value], hand_ins: &[log::HandI
         .iter()
         .map(|c| {
             let files = if ejectable(tree, c, lane) {
-                git(
-                    tree,
-                    &["diff-tree", "--no-commit-id", "--name-only", "-r", c],
-                )
-                .unwrap_or_default()
-                .lines()
-                .map(str::to_owned)
-                .collect()
+                files_of(tree, c)
             } else {
                 Vec::new()
             };
@@ -233,6 +230,13 @@ fn changes(tree: &Path, chain: &[String], lane: &[Value], hand_ins: &[log::HandI
             }
         })
         .collect()
+}
+
+// The files the commit `sha` changes; none of a merge's.
+fn files_of(tree: &Path, sha: &str) -> Vec<String> {
+    let args = ["diff-tree", "--no-commit-id", "--name-only", "-r", sha];
+    let names = git(tree, &args).unwrap_or_default();
+    names.lines().map(str::to_owned).collect()
 }
 
 // The words an ejection's owed line names its change by: its hand-in's feature and tasks; or, where no hand-in names it, the lane
@@ -329,68 +333,109 @@ pub(super) fn red(t: &Tier, snap: &Snap) -> Result<bool, String> {
     own_part |= !mine.is_empty();
     mine.extend(cured.into_iter().flatten());
     let repairs = waits::repaired(t.common, snap.tree, snap.chain, &pool, &lane)?;
-    // a red that the record placed but that stands before its change too: bisected for, that change not ejected
-    let mut spared: Vec<String> = Vec::new();
-    let mut ejected_one = false;
+    let ctx = (&lane[..], &hand_ins[..], &repairs[..], &held[..]);
+    let mut left = Left {
+        units,
+        mine,
+        own_part,
+        ..Left::default()
+    };
     if let Verdict::Placed(placed) = verdict {
-        // a failing test placed on several changes is charged to the one it turns red at (`red/contested.rs`); not asked where develop
-        // is red itself, the units then its own
-        let mut placed = if !own_part {
-            contested::settled(t, snap, &attribute::contested(&reds, &changes), placed)?
-        } else {
-            placed
-        };
-        spare(&mut placed, &mine);
-        // a red no probe asks for is asked of develop before the record's charge (`red/bisect/placed.rs`)
-        let unasked = unasked(&reds, &placed, |i| {
-            held.iter().any(|(c, _)| *c == snap.chain[i])
-        });
-        let theirs = match bisect::placed::develops(t, snap, &hand_ins, &unasked)? {
-            Ok(theirs) => theirs,
-            // the units a hand-in names have their mend, as `develop`'s own have their repair
-            Err(of) => {
-                let mut all: Vec<String> = placed.iter().flat_map(|(_, u)| u.clone()).collect();
-                let left = tip::unanswered(t, snap, &all, &of);
-                all.retain(|u| !left.contains(u));
-                all
-            }
-        };
-        spare(&mut placed, &theirs);
-        own_part |= !theirs.is_empty();
-        mine.extend(theirs);
-        let (moved, before) = charge(
-            t,
-            snap,
-            (&lane, &hand_ins, &repairs),
-            (&reds, &held),
-            placed,
-        )?;
-        ejected_one = moved;
-        if before.is_empty() {
-            return Ok(moved);
-        }
-        for u in before.iter().flat_map(|(_, u)| u) {
-            if !spared.contains(u) {
-                spared.push(u.clone());
-            }
-        }
-        // a bisection rests on a green develop: its suites asked of it too, where no change spared them at it already (any other unit was asked above)
-        let on_develop = match before.iter().find(|(i, _)| *i == 0) {
-            Some((_, units)) => units.clone(),
-            None => bisect::stands_before(t, snap, (&lane, &hand_ins, &repairs), 0, &spared)?,
-        };
-        if !on_develop.is_empty() {
-            develop_suites(t, snap, &on_develop)?;
-            own_part = true;
-            mine.extend(on_develop);
+        recorded(t, snap, ctx, (&reds, &changes), placed, &mut left)?;
+        if left.units.is_empty() {
+            return Ok(left.moved);
         }
     }
-    let units = if spared.is_empty() { units } else { spared };
-    let ctx = (&lane[..], &hand_ins[..], &repairs[..], &held[..]);
     // after an ejection the spared units alone are left of the red
-    let own_part = own_part || ejected_one;
-    let moved = parts(t, snap, ctx, (units, &mine), (own_part, unplaced))?;
-    Ok(moved || ejected_one)
+    let own_part = left.own_part
+        || left.moved
+        || (left.from > 0 && tip::answering(t, snap, &left.units).is_some());
+    // a whole run of a prefix may be red in more than the spared units, and its search starts at `develop`
+    let snap = Snap {
+        from: if own_part { left.from } else { 0 },
+        ..*snap
+    };
+    let moved = parts(
+        t,
+        &snap,
+        ctx,
+        (left.units, &left.mine),
+        (own_part, unplaced),
+    )?;
+    Ok(moved || left.moved)
+}
+
+// What the record's charge leaves of a red.
+#[derive(Default)]
+struct Left {
+    // the units to search for: all of them, or those spared the changes the record placed them on
+    units: Vec<String>,
+    // the units that are `develop`'s own or have their mend, and whether there are any
+    mine: Vec<String>,
+    own_part: bool,
+    // whether a change was ejected
+    moved: bool,
+    // the longest prefix known to show none of `units` (`Snap::from`)
+    from: usize,
+}
+
+// Step 1's `placed` units, each asked who brought it, and its change ejected where it did; `left` says what is then left of the red.
+fn recorded(
+    t: &Tier,
+    snap: &Snap,
+    (lane, hand_ins, repairs, held): Known,
+    (reds, changes): (&[Red], &[Change]),
+    placed: Placed,
+    left: &mut Left,
+) -> Result<(), String> {
+    // a failing test placed on several changes is charged to the one it turns red at (`red/contested.rs`); not asked where develop
+    // is red itself, the units then its own
+    let mut placed = if left.own_part {
+        placed
+    } else {
+        contested::settled(t, snap, &attribute::contested(reds, changes), placed)?
+    };
+    spare(&mut placed, &left.mine);
+    // a red no probe asks for is asked of develop before the record's charge (`red/bisect/placed.rs`)
+    let unasked = unasked(reds, &placed, |i| {
+        held.iter().any(|(c, _)| *c == snap.chain[i])
+    });
+    let theirs = match bisect::placed::develops(t, snap, hand_ins, &unasked)? {
+        Ok(theirs) => theirs,
+        // the units a hand-in names have their mend, as `develop`'s own have their repair
+        Err(of) => {
+            let mut all: Vec<String> = placed.iter().flat_map(|(_, u)| u.clone()).collect();
+            let left = tip::unanswered(t, snap, &all, &of);
+            all.retain(|u| !left.contains(u));
+            all
+        }
+    };
+    spare(&mut placed, &theirs);
+    left.own_part |= !theirs.is_empty();
+    left.mine.extend(theirs);
+    let ctx = (lane, hand_ins, repairs);
+    let (moved, spared, from) = charge(t, snap, ctx, (reds, held), placed)?;
+    (left.moved, left.from) = (moved, from);
+    left.units.clear();
+    for u in spared.iter().flat_map(|(_, u)| u) {
+        if !left.units.contains(u) {
+            left.units.push(u.clone());
+        }
+    }
+    if left.units.is_empty() {
+        return Ok(());
+    }
+    // a bisection rests on a green develop: its suites asked of it too, where no change spared them at it already (any other unit was asked above)
+    let on_develop = match spared.iter().find(|(i, _)| *i == 0) {
+        Some((_, units)) => units.clone(),
+        None => bisect::stands_before(t, snap, ctx, 0, &left.units)?,
+    };
+    if !on_develop.is_empty() {
+        develop_suites(t, snap, &on_develop)?;
+        left.own_part = true;
+        left.mine.extend(on_develop);
+    }
+    Ok(())
 }
 
 // The red `units` searched for until none of them is left unanswered (step 4b), but `mine`, which are `develop`'s own: where there are such
@@ -548,28 +593,25 @@ fn unasked(reds: &[Red], placed: &Placed, waits: impl Fn(usize) -> bool) -> Vec<
 // Step 1's charge: each change the record `placed` its units on is ejected for them (`one`), with two exceptions. A change that
 // waits for a repair the snapshot lacks is not (`red/on_top.rs`). Nor is one for a red that stands on the prefix before the change too, a
 // hook suite run there by name (`named.rs`) and any other unit asked by `red/bisect/ahead.rs`: that unit is spared, a `spared` line says
-// so, and the change is ejected for its other units alone. Before the first ejection `staging`'s tip is asked whether it mends the red already (`red/tip.rs`),
-// and then nothing is ejected or spared. It gives whether `staging` moved, and the spared units by their change's chain index.
+// so, and the change is ejected for its other units alone. So is one not red on the prefix that ends with the change. Before the first ejection `staging`'s tip is asked whether it mends the red already (`red/tip.rs`),
+// and then nothing is ejected or spared. It gives whether `staging` moved, the spared units, each with the length of the prefix that spared
+// it, and the longest prefix known to show none of them, 0 where there is none.
 fn charge(
     t: &Tier,
     snap: &Snap,
     ctx: (&[Value], &[log::HandIn], &[Repair]),
     (reds, held): (&[Red], &[(String, String)]),
     placed: Placed,
-) -> Result<(bool, Placed), String> {
+) -> Result<(bool, Placed, usize), String> {
     let mut moved = false;
+    let mut from = usize::MAX;
     let mut spared = Vec::new();
     let waits = |i: &usize| held.iter().any(|(c, _)| *c == snap.chain[*i]);
     let charged = placed.into_iter();
     let mut charged = charged.filter(|(i, units)| !units.is_empty() && !waits(i));
     while let Some((i, mut units)) = charged.next() {
-        let mut before = Vec::new();
-        let suites = bisect::stands_before(t, snap, ctx, i, &units)?;
-        if !suites.is_empty() {
-            before.push((suites, bisect::before_attempt(snap, i)));
-        }
-        let stood = match bisect::ahead::stands(t, snap, ctx, reds, (i, &units))? {
-            Ok(stood) => stood,
+        let around = match bisect::ahead::around(t, snap, ctx, reds, (i, &units))? {
+            Ok(around) => around,
             // what the hand-in does not name is searched for
             Err(of) => {
                 units.extend(charged.flat_map(|(_, u)| u));
@@ -577,11 +619,11 @@ fn charge(
                 if !left.is_empty() {
                     spared.push((i.max(1), left));
                 }
-                return Ok((moved, spared));
+                return Ok((moved, spared, 0));
             }
         };
-        before.extend(stood);
-        for (own, attempt) in before {
+        for (own, attempt) in around.before {
+            from = 0;
             line(
                 t.common,
                 "spared",
@@ -591,10 +633,22 @@ fn charge(
             units.retain(|u| !own.contains(u));
             spared.push((i, own));
         }
+        if !around.gone.is_empty() {
+            let green = i + 1;
+            line(
+                t.common,
+                "spared",
+                &json!({"id": snap.id, "snapshot": snap.s, "change": snap.chain[i], "units": around.gone, "k": green, "later": true}),
+            )?;
+            units.retain(|u| !around.gone.contains(u));
+            let cured = bisect::ahead::cured(t, snap, (ctx.0, ctx.1), green)?;
+            from = from.min(if cured { 0 } else { green });
+            spared.push((green, around.gone));
+        }
         if !units.is_empty() {
             if let Some(f) = (!moved).then(|| tip::mends(t, snap)).transpose()?.flatten() {
                 fixed::said(t, snap, &f)?;
-                return Ok((false, Vec::new()));
+                return Ok((false, Vec::new(), 0));
             }
             // its own mend on `staging` goes on with it: the other changes are asked still
             if let Some(f) = tip::beside(t, snap, &snap.chain[i], &units)? {
@@ -603,13 +657,14 @@ fn charge(
                 let left = tip::unanswered(t, snap, &units, &f.of);
                 if !left.is_empty() {
                     spared.push((i.max(1), left));
+                    from = 0;
                 }
                 continue;
             }
             moved |= one(t, snap, ctx.1, &snap.chain[i], &units, snap.d)?;
         }
     }
-    Ok((moved, spared))
+    Ok((moved, spared, from))
 }
 
 // A suite's red that stands on `develop` itself, found where the chain's first change was spared it or by running the spared

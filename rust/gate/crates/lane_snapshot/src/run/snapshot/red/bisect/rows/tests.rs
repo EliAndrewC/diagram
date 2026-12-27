@@ -129,6 +129,7 @@ fn a_refusal_an_earlier_change_brought_ejects_that_one_and_spares_the_file_s_edi
     assert_eq!(w.each(ROWS_AGAIN, "k"), [2, 1]);
     assert_eq!(w.each("spared", "change"), [json!(of[2].commit)]);
     assert_eq!(w.each("spared", "by"), [json!(of[1].commit)]);
+    assert_eq!(w.each("spared", "later"), [json!(false)]);
 }
 
 // A row that does not stand before its change is that change's own, and so is one on a file the change made, for which nothing is
@@ -146,7 +147,8 @@ fn a_refusal_that_does_not_stand_before_a_change_is_its_own() {
     let mut gone = placed(&w, &of, &both).gone;
     gone.sort_by_key(|c| *c == of[2].commit);
     assert_eq!(gone, [of[1].commit.clone(), of[2].commit.clone()]);
-    assert_eq!(w.each(ROWS_AGAIN, "k"), [1]);
+    // before the change, and with it
+    assert_eq!(w.each(ROWS_AGAIN, "k"), [1, 2]);
     assert!(w.of("spared").is_empty());
 }
 
@@ -211,4 +213,54 @@ fn a_refusal_with_no_change_before_the_one_it_names_is_that_one_s() {
     let of = [w.change("T02", &[("f/t2.md", "more\n")])];
     assert_eq!(placed(&w, &of, &row(ROW)).gone, [of[0].commit.clone()]);
     assert!(w.of(ROWS_AGAIN).is_empty());
+}
+
+// A refusal that a later change brought, by altering the check, ejects that one: the prefix that ends with the file's editor is not
+// refused. Said of a file the editor made too, and never of the change whose prefix cannot be asked.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_refusal_a_later_change_brought_ejects_that_one_and_spares_the_file_s_editor() {
+    let w = refusing("lane-rows-later");
+    let of = [
+        w.change("T02", &[("f/t2.md", "more\n")]),
+        w.change("T01", &[("a.txt", "1\n")]),
+        w.change("T03", &[("rule.txt", "1\n")]),
+        w.change("T04", &[("b.txt", "1\n")]),
+    ];
+    let out = placed(&w, &of, &row(ROW));
+    assert_eq!((out.gone, out.end), (vec![of[2].commit.clone()], None));
+    assert_eq!(w.each(ROWS_AGAIN, "k"), [1, 2, 3]);
+    assert_eq!(w.each("spared", "change"), [json!(of[0].commit)]);
+    assert_eq!(w.each("spared", "by"), [json!(of[2].commit)]);
+    assert_eq!(w.each("spared", "later"), [json!(true)]);
+}
+
+// A prefix that said nothing at all was not asked, and shows no change innocent.
+// Asserts RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked.
+#[test]
+fn a_prefix_that_said_nothing_spares_no_change() {
+    let b = crate::run::bare::bare("lane-rows-silent");
+    let (l, d) = (b.lane(), Desc::default());
+    let s = Snap {
+        id: crate::run::bare::ID,
+        d: "d1",
+        tree: &b.tree,
+    };
+    let said = |text: &str| BTreeMap::from([((1, false), text.to_owned())]);
+    let of = |text: &str| {
+        let mut asked = Asked {
+            l: &l,
+            s: &s,
+            todo: &[],
+            fix: None,
+            n: 1,
+            d: &d,
+            said: said(text),
+        };
+        asked.silent(1, &[("no page".to_owned(), "f/a.md".to_owned())])
+    };
+    assert_eq!(
+        ["", "clean", "no page"].map(of),
+        [Ok(false), Ok(true), Ok(false)]
+    );
 }

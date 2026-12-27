@@ -6,6 +6,10 @@
 // file, is asked of its crate's probe, afresh; any other of the snapshot's red checks, as `placed.rs` asks them of `develop`. The chain's
 // first change is not asked: `develop` stands before it, and has answered.
 //
+// A LATER change may have brought it too, through code the red crate is built on, and `develop` and the prefix before are green then as
+// they are for a red of the change's own. So what is left is asked once more at the prefix that ends with the change, a hook suite's by name
+// ([`gone`]). A unit not red there is not the change's. Not asked is the chain's last change, whose prefix is the snapshot, red already.
+//
 // The prefix is run as the bisection runs one, with its spans' reverts, the repairs it wants and the cures it lacks. A cure is judged by as
 // `placed.rs` does.
 
@@ -15,7 +19,8 @@ use serde_json::Value;
 
 use super::placed::{named, shown};
 use super::{
-    attempt_of, cures, fixed, git, named as suites, spans, End, Repair, Run, Runs, Snap, Tier, With,
+    attempt_of, before_attempt, cures, fixed, git, lacking, named as suites, spans, stands_before,
+    End, Repair, Run, Runs, Snap, Tier, With,
 };
 use crate::attribute::afresh::probe;
 use crate::attribute::Red;
@@ -24,12 +29,84 @@ use crate::snapshot::red::shows;
 use crate::snapshot::red::tip::Answered;
 
 // Units red in one way of asking, and the attempt file that shows them.
-pub(in crate::snapshot::red) type Stood = (Vec<String>, PathBuf);
+type Stood = (Vec<String>, PathBuf);
+
+// Which of a change's placed units are not its own: those red just before it, and those not red at it, which a later change brought.
+pub(in crate::snapshot::red) struct Around {
+    pub before: Vec<Stood>,
+    pub gone: Vec<String>,
+}
+
+// The placed `units` of the change at chain index `i` asked just before it and then at it. Where a fix on `staging` names the red meanwhile,
+// its line said: what of the red it answers.
+pub(in crate::snapshot::red) fn around(
+    t: &Tier,
+    snap: &Snap,
+    ctx: (&[Value], &[log::HandIn], &[Repair]),
+    reds: &[Red],
+    (i, units): (usize, &[String]),
+) -> Result<Result<Around, Answered>, String> {
+    let mut before = Vec::new();
+    let suites = stands_before(t, snap, ctx, i, units)?;
+    if !suites.is_empty() {
+        before.push((suites, before_attempt(snap, i)));
+    }
+    match stands(t, snap, ctx, reds, (i, units))? {
+        Ok(stood) => before.extend(stood),
+        Err(of) => return Ok(Err(of)),
+    }
+    let mut left = units.to_vec();
+    left.retain(|u| !before.iter().any(|(own, _)| own.contains(u)));
+    let gone = gone(t, snap, ctx, reds, (i + 1, &left))?;
+    Ok(gone.map(|gone| Around { before, gone }))
+}
+
+// The `units` that a run of the prefix of length `k` could show and does not. None at the snapshot itself.
+// PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked
+fn gone(
+    t: &Tier,
+    snap: &Snap,
+    ctx: (&[Value], &[log::HandIn], &[Repair]),
+    reds: &[Red],
+    (k, units): (usize, &[String]),
+) -> Result<Result<Vec<String>, Answered>, String> {
+    if units.is_empty() || k >= snap.chain.len() {
+        return Ok(Ok(Vec::new()));
+    }
+    let mut shown = stands_before(t, snap, ctx, k, units)?;
+    match stands(t, snap, ctx, reds, (k, units))? {
+        Ok(stood) => shown.extend(stood.into_iter().flat_map(|(own, _)| own)),
+        Err(of) => return Ok(Err(of)),
+    }
+    let hooks = t.checks.iter().any(|c| suites::runs_hooks(c));
+    // a unit nothing was run for says nothing, and the record's charge stands
+    let asked = |r: &Red| {
+        if suites::is_suite(&r.unit) {
+            return hooks;
+        }
+        let dirs = dirs(reds, &[r]);
+        !of_crate(r) || (!dirs.is_empty() && dirs.iter().all(|d| held(snap, k, d)))
+    };
+    let mut gone = units.to_vec();
+    gone.retain(|u| !shown.contains(u) && reds.iter().any(|r| r.unit == *u && asked(r)));
+    Ok(Ok(gone))
+}
+
+// Whether the prefix of length `k` lacks a cure of the chain, whose runs then say less of it than the search's do.
+pub(in crate::snapshot::red) fn cured(
+    t: &Tier,
+    snap: &Snap,
+    (lane, hand_ins): (&[Value], &[log::HandIn]),
+    k: usize,
+) -> Result<bool, String> {
+    let cures = cures::of(t.common, snap, lane, hand_ins)?;
+    Ok(!lacking(&cures, k).is_empty())
+}
 
 // The placed `units` of the change at chain index `k` that are red just before it. Where a fix on `staging` names the red meanwhile, its
 // line said: what of the red it answers.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked
-pub(in crate::snapshot::red) fn stands(
+fn stands(
     t: &Tier,
     snap: &Snap,
     ctx: (&[Value], &[log::HandIn], &[Repair]),
@@ -118,11 +195,7 @@ fn by_crates(
     // each crate red there, with its probe's output, and the last such output's file
     let mut red: Vec<(&String, String)> = Vec::new();
     let mut attempt = None;
-    let held = |dir: &str| {
-        let at = format!("{}:{dir}", snap.chain[k - 1]);
-        git(snap.tree, &["rev-parse", "-q", "--verify", &at]).is_some()
-    };
-    let dirs = dirs(reds, crates).into_iter().filter(|d| held(d));
+    let dirs = dirs(reds, crates).into_iter().filter(|d| held(snap, k, d));
     for (n, dir) in dirs.enumerate() {
         let with = With {
             units: &units,
@@ -147,6 +220,12 @@ fn by_crates(
     Ok(attempt
         .filter(|_| !own.is_empty())
         .map(|at| (units_of(&own), at)))
+}
+
+// Whether the prefix of length `k` holds the crate at `dir`.
+fn held(snap: &Snap, k: usize, dir: &str) -> bool {
+    let at = format!("{}:{dir}", snap.chain[k - 1]);
+    git(snap.tree, &["rev-parse", "-q", "--verify", &at]).is_some()
 }
 
 // The crates that answer `crates`, each once: those a unit names, and the one of the snapshot's red crates that holds a failing test's file.

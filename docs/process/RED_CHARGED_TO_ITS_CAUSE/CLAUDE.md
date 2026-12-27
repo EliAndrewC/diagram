@@ -14,6 +14,8 @@ set by running prefixes of it.
     closed.
 - `prefix_before_asked`: promotion and validation run a red the record places on a change just before that change too. Red there, the change
   is spared it, and the search finds which earlier change brought it. Validation asks a refusal's row the same.
+  - Both then run it, a refusal's row included, at that change too. Not red there, the change is spared it as well, and the later
+    changes are searched, in promotion those to what the red crate is built on first.
 - `asked_afresh`: a run that asks whether a red is there without the changes charged stands on no kept green.
 - `absence_not_charged`: a prefix that lacks a revert, a repair or a `[blocking]` fix of the set runs with it applied, and a red owed to
   what it lacks charges no change. Where no run tells which change brought a red, one repair is filed that names those it lies among, none is

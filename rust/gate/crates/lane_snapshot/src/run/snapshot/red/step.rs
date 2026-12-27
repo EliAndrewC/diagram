@@ -70,7 +70,7 @@ pub(in crate::run) enum Do {
     Base,
     // the base at `main` asked for the `units` placed on one change
     Ask { main: String, units: Vec<String> },
-    // the prefix just before the change `on` asked for the `units` left on it
+    // the prefix just before the change `on`, and the one that ends with it, asked for the `units` left on it
     Before { on: usize, units: Vec<String> },
     // main's repair over `units`, the base red in every placed unit
     Main { main: String, units: Vec<String> },
@@ -100,7 +100,7 @@ pub(in crate::run) enum Outcome {
     Base(String),
     // the units of the change asked of that the base is red in too
     Asked(Vec<String>),
-    // the units of the change asked of that the prefix before it is red in too
+    // the units of the change asked of that the prefix before it is red in too, or the one that ends with it is not
     Stood(Vec<String>),
     // the batch's end line of main's repair
     Main(String),

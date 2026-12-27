@@ -91,6 +91,7 @@ fn settled(w: &World, sha: &str) -> (String, String) {
         since: None,
         part: None,
         nth: 0,
+        from: 0,
     };
     let moved = super::super::red::one(&tier, &snap, &[], sha, &units, &d).unwrap();
     assert!(!moved);
