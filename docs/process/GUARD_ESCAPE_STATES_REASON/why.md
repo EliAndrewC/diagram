@@ -9,7 +9,8 @@ that reading.
     `CI is down` through. The floor asks for effort, not quality: no tool can grade a reason, and the reader of the log does.
   - In the shared floor a hyphen or a slash parts two words, so `read-only` passes. No source says why. One at either end also counts
     as parting a word, so `required-` passes.
-  - The checks' own reader splits on whitespace alone, so it refuses `read-only`. The reason for the difference is not recorded.
+  - Every reader asks the one shared floor. Eight files kept a copy that split on whitespace alone, so one reason passed one guard
+    and was refused by the next. The scan `escape-records` now names a file that counts words or characters for itself.
   - A decision may ask more of its own token, as `docs/process/FILE_LINE_CAP/` does, and never less. What each token opens, and for
     which cases, is the decision's whose guard reads it.
   - The code falls short of the rule. `ESCALATION_OK` in an agent's prompt passes with no reason. `CHECK_ORDER_OK`, `AGENT_PREFIX_OK`, `WAVE_OK`, `GP_OK` and a file's own

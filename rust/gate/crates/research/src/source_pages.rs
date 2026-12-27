@@ -78,8 +78,7 @@ pub fn judged_before(root: &Path, url: &str, question: &str) -> Result<Vec<Value
 // Has the reason two words and eight characters, the project's bar for an escape's reason?
 #[must_use]
 pub fn reason_ok(reason: &str) -> bool {
-    use l7r_text::py_text::{split, strip};
-    strip(reason).chars().count() >= 8 && split(reason).len() >= 2
+    l7r_base::escape::enough(l7r_text::py_text::strip(reason))
 }
 
 // The name of a page's file, `<nn>-<host>.txt`, the host read as `page` where the URL has none.

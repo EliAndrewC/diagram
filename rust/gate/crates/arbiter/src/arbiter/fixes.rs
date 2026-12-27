@@ -159,7 +159,7 @@ pub(super) fn settle_fix(
                 "{trigger} has no open tooling fix in {name} - `make tick` names the open ones"
             ))
         })?;
-    if note.split_whitespace().count() < 2 || note.chars().count() < 8 {
+    if !l7r_base::escape::enough(note) {
         return Err(Stop::Refused(
             "the NOTE (or REASON) needs two words and eight characters - it is what the GM reads"
                 .to_owned(),

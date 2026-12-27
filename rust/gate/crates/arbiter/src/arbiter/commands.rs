@@ -162,11 +162,8 @@ pub(super) fn ruled_batch_cli(root: &Rooted, file: &str, who: &str) -> Reply {
 pub(super) fn ask_cli(root: &Rooted, args: &[String]) -> Reply {
     let (subject, why) = (args[0].trim(), args[1].trim());
     let review = args.get(2).map_or("", |r| r.trim());
-    if !ASK_SUBJECT.is_match(subject).unwrap_or(false)
-        || why.split_whitespace().count() < 2
-        || why.chars().count() < 8
-    {
-        return fail("arbiter-ask: SUBJECT is one short id (letters, digits, . _ -) and WHY the question, two words or more\n".to_owned(), 2);
+    if !ASK_SUBJECT.is_match(subject).unwrap_or(false) || !l7r_base::escape::enough(why) {
+        return fail("arbiter-ask: SUBJECT is one short id (letters, digits, . _ -) and WHY the question, two words and eight characters or more\n".to_owned(), 2);
     }
     if !review.is_empty()
         && !REVIEWS.contains(&review)

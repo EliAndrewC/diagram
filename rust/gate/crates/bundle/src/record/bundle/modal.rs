@@ -612,8 +612,8 @@ fn held_back(
     }
     let held = order_hold(&store, m, for_, rows);
     let first = strip(order_ok).to_owned();
-    if !held.is_empty() && split(&first).len() < 2 {
-        run.warn(&format!("modal-bundle: {held}. To bundle it anyway: CHECK_ORDER_OK=\"<why>\" (two words or more; the MANIFEST records it)"));
+    if !held.is_empty() && !l7r_base::escape::enough(&first) {
+        run.warn(&format!("modal-bundle: {held}. To bundle it anyway: CHECK_ORDER_OK=\"<why>\" (two words and eight characters or more; the MANIFEST records it)"));
         return Ok(Err(3));
     }
     if !held.is_empty() {

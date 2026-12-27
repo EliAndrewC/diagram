@@ -14,6 +14,10 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/question_size.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -48,6 +52,10 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
@@ -286,11 +294,23 @@
   "names": [
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S29"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "S63"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "S92"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S96"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S1353"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -351,6 +371,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "523 T63"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "526 T16"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -415,6 +439,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "tests/hooks/test-pair-hooks.sh"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "S1353"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/why.md",
@@ -603,8 +631,16 @@
       "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/question_size.rs",
@@ -669,6 +705,10 @@
     {
       "file": "rust/guard/questions/src/guards/escalation_hooks/tests.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.prompt_excepted"
+    },
+    {
+      "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/guard/run_state/src/guards/pair_hooks/review.rs",

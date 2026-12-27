@@ -37,6 +37,7 @@ fn every_verb_answers_on_a_clone() {
     );
     let asked = run(&root, &["ask", "ok-1", "two words here", "spec"]);
     assert!(asked.code == 0 && asked.stdout.contains("(REVIEW=spec: an accept stands"));
+    assert_eq!(run(&root, &["ask", "ok-5", "read-only"]).code, 0);
     let hint = run(&root, &["ask", "ok-2", "a plan review question"]);
     assert!(hint.stdout.contains("arbiter-ask: hint"));
     assert_eq!(

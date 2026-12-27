@@ -74,7 +74,7 @@ pub fn escaped(token: &str, body: &str) -> bool {
     else {
         return false;
     };
-    if reason.split_whitespace().count() < 2 || reason.chars().count() < 8 {
+    if !l7r_base::escape::enough(&reason) {
         return false;
     }
     let shown: String = reason.chars().take(200).collect();

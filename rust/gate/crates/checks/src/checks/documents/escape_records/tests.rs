@@ -95,6 +95,33 @@ fn a_pattern_that_opens_with_a_token_reads_it() {
     }
 }
 
+// Catches a reader that writes the floor out again: each form a copy stood in, broken over lines as the formatter breaks it.
+// Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
+#[test]
+fn a_floor_counted_out_in_place_is_named_and_the_shared_one_passes() {
+    let floors = |text: &str, other: &[(&str, &str)]| {
+        let dir = crate::checks::scratch("escape-records-floor");
+        put(&dir, FILE, text);
+        put(&dir, OTHER, "x: why.chars().count() < 8\n");
+        own_floors(&sources(&dir), other)
+    };
+    for copy in [
+        "if why.split_whitespace().count() < 2 {}\n",
+        "why.split_whitespace()\n    .count()\n    >= 2\n",
+        "strip(why).chars().count() >= 8\n",
+        "if split(&first).len() < 2 {}\n",
+    ] {
+        let said = floors(copy, &[]);
+        assert_eq!(said.len(), 1, "{copy}: {said:?}");
+        assert!(said[0].starts_with(&format!("{FILE} counts a reason's words")));
+        assert_eq!(floors(copy, &[(FILE, "a record")]), Vec::<String>::new());
+    }
+    let shared = "if !enough(why) || why.chars().count() < 80 {}\n";
+    assert_eq!(floors(shared, &[]), Vec::<String>::new());
+    let gone = floors(shared, &[(FILE, "a record")]);
+    assert!(gone.len() == 1 && gone[0].contains("which counts none"));
+}
+
 // An empty tree fails for the table's own rows: the scan asks the real table.
 // Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 #[test]
@@ -103,4 +130,5 @@ fn the_scan_asks_the_table_of_the_tree() {
     let said = scan(&dir);
     assert!(said.iter().any(|p| p.contains("PLACES has a row for")));
     assert!(said.iter().any(|p| p.starts_with("NOT_ESCAPES lists")));
+    assert!(said.iter().any(|p| p.starts_with("OTHER_FLOORS lists")));
 }

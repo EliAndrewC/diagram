@@ -1,13 +1,14 @@
-// Every place an escape token (`*_OK`) is let through keeps a record of it.
+// Every place an escape token (`*_OK`) is let through keeps a record of it, and none counts out a reason floor of its own.
 //
 // A place is a file that reads a token's value: the guards and the gate's tools in Rust, the shell scripts and the `make` recipes. A place
 // passes by itself where the same file records the escape under the token's own rule (`GATE_OK` as `gate-ok`, or `$(LOGESCAPE) GATE_OK`).
 // Any other owes a row in [`places::PLACES`] naming the line that records it, or why none is owed, and the named line must
 // stand in the tree beside a recording word. So a new token, a token read at a new place and a record taken away each fail here.
 //
-// WHAT IT DOES NOT SEE: a second branch of one file that already records the token, which the guard's own suite holds; an escape whose
-// name does not end in `_OK`; and a file that reads a token in a form the scan does not know, such as a shell `case` pattern, where another
-// file reads the same token in a known one. Only a token no file reads in a known form is told of.
+// WHAT IT DOES NOT SEE: whether the record it finds holds the reason, which the guard's own tests hold; a second branch of one file that
+// already records the token, which the guard's own suite holds; an escape whose name does not end in `_OK`; and a file that reads a token
+// in a form the scan does not know, such as a shell `case` pattern, where another file reads the same token in a known one. Only a token
+// no file reads in a known form is told of.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
@@ -19,7 +20,7 @@ use super::{files_under, re, read, rel};
 
 mod places;
 
-use places::{Kept, NOT_ESCAPES, PLACES};
+use places::{Kept, NOT_ESCAPES, OTHER_FLOORS, PLACES};
 
 // A row of the table: the token, the file that reads it, and where its record is kept.
 type Row = (&'static str, &'static str, Kept);
@@ -32,6 +33,13 @@ static READ_RUST: LazyLock<Regex> = LazyLock::new(|| {
 });
 // A token read in the shell or in a recipe: its value expanded.
 static READ_SHELL: LazyLock<Regex> = LazyLock::new(|| re(r"\$[{(]?([A-Z][A-Z0-9_]*_OK)\b"));
+
+// A reason's floor counted out in place: two words, or eight characters, whichever line the count and the bound stand on.
+static OWN_FLOOR: LazyLock<Regex> = LazyLock::new(|| {
+    re(
+        r"(?:split_whitespace\(\)\s*\.count\(\)|\b(?:split|words)\([^()]*\)\s*\.len\(\))\s*(?:<|>=)\s*2\b|chars\(\)\s*\.count\(\)\s*(?:<|>=)\s*8\b",
+    )
+});
 
 // How many lines above the rule's own a record's call may open.
 // PROCESS: GUESS
@@ -190,10 +198,34 @@ fn judged(
     problems
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
+// The Rust files that count out a floor in place of the shared one, but those `other` says ask it of no escape: a copy goes its own way at
+// the first change of either, as those of eight files had (S1353).
+fn own_floors(sources: &BTreeMap<String, Vec<String>>, other: &[(&str, &str)]) -> Vec<String> {
+    let counts: BTreeSet<&str> = sources
+        .iter()
+        .filter(|(file, lines)| {
+            file.ends_with(".rs") && OWN_FLOOR.is_match(&lines.join("\n")).unwrap_or(false)
+        })
+        .map(|(file, _)| file.as_str())
+        .collect();
+    let listed: BTreeSet<&str> = other.iter().map(|(file, _)| *file).collect();
+    let copies = counts.difference(&listed).map(|file| {
+        format!("{file} counts a reason's words or characters itself - call l7r_base::escape::enough, or, where it is no escape's reason, list the file in OTHER_FLOORS with why (documents/escape_records/places.rs)")
+    });
+    let gone = listed.difference(&counts).map(|file| {
+        format!("OTHER_FLOORS lists {file}, which counts none - delete it (documents/escape_records/places.rs)")
+    });
+    copies.chain(gone).collect()
+}
+
 // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
-// Every place under `top` that lets a token through and keeps no record of it.
+// Every place under `top` that lets a token through and keeps no record of it, or counts out a floor of its own.
 pub(in crate::checks) fn scan(top: &Path) -> Vec<String> {
-    judged(&sources(top), PLACES, NOT_ESCAPES)
+    let sources = sources(top);
+    let mut problems = judged(&sources, PLACES, NOT_ESCAPES);
+    problems.extend(own_floors(&sources, OTHER_FLOORS));
+    problems
 }
 
 #[cfg(test)]

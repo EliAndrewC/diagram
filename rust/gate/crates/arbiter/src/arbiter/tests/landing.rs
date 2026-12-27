@@ -163,7 +163,7 @@ fn a_hand_in_pends_a_fix_that_stands_uncommitted_in_its_tree() {
         ),
         (
             "ask:e1",
-            "the fix built here",
+            "read-only",
             FIX,
             "is not a file under tests/ or a Rust crate's tests",
         ),

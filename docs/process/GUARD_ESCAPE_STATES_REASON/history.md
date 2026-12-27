@@ -134,3 +134,17 @@
   store is needed for it, and S63 and 528 T93 have since kept the record and the floor for every token.
 - **Rejected**: recording the reason beside the old patterns: a pass with an empty reason would be logged.
 - **Reopens**: a prompt whose true reason stood on the line below its token, refused, once.
+
+## One floor in every reader, and the reason in the guard log (2026-12-26, S1353)
+
+- **Weighed**: a further attempt after 170 T02 to T05, 526 T16, S29, S92, S96 and S1985, not enough because nothing enforced the rule (170)
+  and a plain bug (the rest): each mended the readers it met and left other copies, and the scan of S92 finds that a record stands, not
+  that it holds the reason. The copies of the floor that split words on spaces alone, against the shared one: the checks' own escapes,
+  `DECIDE_OK` in two guards, `make review-accept`, the arbiter's question and its fix's note, and a page's re-read. `CHECK_ORDER_OK`
+  asked two words alone.
+- **Taken**: `reason_floor` read by the shared floor in all of them. By `escape_recorded`, the guard log's rows for `GATE_RED_OK`,
+  `GLYPH_DUE_OK` and `REVIEW_PREREQ_OK` hold the reason, which stood in the bypass record alone; one function now writes both
+  records for every token of a review's dispatch. No place was silent, so the case that reopens S92's entry has not come.
+- **Taken**: the scan `escape-records` names a file that counts out a floor of its own, so that the next copy fails `make static`.
+- **Rejected**: the shared floor brought to the copies: it would refuse `read-only`, which most guards take.
+- **Reopens**: a reason of one hyphenated word that says nothing, found in the guard log, once.

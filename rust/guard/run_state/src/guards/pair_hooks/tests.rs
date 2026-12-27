@@ -226,6 +226,13 @@ fn a_review_waits_for_the_plans_decisions_unless_decide_ok_says_why() {
     );
     ok.set("undecided", "no verdict").set("green", "");
     assert!(ok.judge().is_empty());
+    let joined = Fixture::new(
+        "decide-joined",
+        "Agent",
+        &review(r#"DECIDE_OK="read-only""#),
+    );
+    joined.set("undecided", "no verdict").set("green", "");
+    assert!(joined.judge().is_empty(), "a hyphen joins two words");
     let short = Fixture::new("decide-short", "Agent", &review(r#"DECIDE_OK="ok""#));
     short.set("undecided", "no verdict");
     assert!(refusal(&short.judge()).contains("on its prompt"));
@@ -289,13 +296,29 @@ fn a_glyph_unit_waits_for_its_hour_unless_glyph_due_ok_says_why() {
     assert!(due.judge().is_empty() && due.has("glyph-g1"));
 }
 
+// The guard log's rows of a call `f` lets through, in a log of its own: a row that names an escape and not its reason shows here.
+fn guard_rows(f: &Fixture) -> String {
+    let dir = f.clone.join("guard-log");
+    l7r_text::env::set("GUARD_LOG_DIR", dir.as_os_str());
+    let said = f.judge();
+    l7r_text::env::unset("GUARD_LOG_DIR");
+    assert!(said.is_empty());
+    let files = std::fs::read_dir(dir).unwrap().flatten();
+    files
+        .map(|e| std::fs::read_to_string(e.path()).unwrap())
+        .collect()
+}
+
 // Asserts GLYPH_CHECK_HOURLY.early_refused.
 // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
+// Asserts GUARD_ESCAPE_STATES_REASON.escape_recorded.
 #[test]
 fn glyph_due_ok_needs_its_reason_and_an_unnamed_unit_waits_for_no_hour() {
     let escaped = glyph("glyph-ok", r#"GLYPH_DUE_OK="the GM asked now""#);
     escaped.set("early", "");
-    assert!(escaped.judge().is_empty() && escaped.has("glyph-g1-escaped"));
+    let rows = guard_rows(&escaped);
+    assert!(escaped.has("glyph-g1-escaped"));
+    assert!(rows.contains("glyph-check: the GM asked now"), "{rows}");
     let bare = glyph("glyph-bare", "GLYPH_DUE_OK=now");
     assert!(refusal(&bare.judge()).contains("GLYPH_DUE_OK needs a REASON"));
     let none = Fixture::new(
@@ -327,7 +350,8 @@ fn a_review_is_not_spent_on_unverified_work() {
         &review(r#"REVIEW_PREREQ_OK="left so on purpose""#),
     );
     ok.set("problems", "stale").set("green", "");
-    assert!(ok.judge().is_empty());
+    let rows = guard_rows(&ok);
+    assert!(rows.contains(": left so on purpose"), "{rows}");
     let bare = Fixture::new("prereq-bare", "Agent", &review(r#"REVIEW_PREREQ_OK="no""#));
     assert!(refusal(&bare.judge()).contains("REVIEW_PREREQ_OK needs a REASON"));
 }
@@ -536,7 +560,9 @@ fn a_red_paired_gate_refuses_a_review_pair_ok_or_not() {
         )),
     );
     ok.set("named", "m1\n").set("gate-state", "red\n");
-    assert!(ok.judge().is_empty());
+    let rows = guard_rows(&ok);
+    let kept = rows.contains(": the verdict is not wanted, only the read");
+    assert!(kept, "{rows}");
     let bare = Fixture::new(
         "gate-red-bare",
         "Agent",

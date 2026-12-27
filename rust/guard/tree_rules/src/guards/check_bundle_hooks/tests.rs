@@ -239,17 +239,11 @@ fn decide_first_and_the_dispatch_counter_run_first() {
         ),
         "on its prompt: decide first"
     ));
-    let escaped = call(
-        &event(
-            "Agent",
-            at,
-            "record-format",
-            "DECIDE_OK=\"the GM asked for it\" plain",
-        ),
-        &root,
-        &root,
-    );
-    assert!(escaped.is_empty());
+    for why in ["the GM asked for it", "read-only"] {
+        let prompt = format!("DECIDE_OK=\"{why}\" plain");
+        let escaped = call(&event("Agent", at, "record-format", &prompt), &root, &root);
+        assert!(escaped.is_empty(), "{why}");
+    }
     assert!(refused(
         &call(
             &event("Agent", at, "record-format", "DECIDE_OK=\"x\" 9 T1 plain"),

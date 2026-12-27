@@ -217,7 +217,9 @@ fn a_finding_is_accepted_with_a_reason_for_its_round() {
         V,
         r#"{"verdict": "NOT-REVIEWABLE", "carried_from": "fedcba9876543210", "carried": [{"id": "F3"}], "concluded": "PASS", "findings": [{"id": "F4"}]}"#,
     );
-    assert_eq!(acc("F4", "left on purpose").code, 0);
+    assert_eq!(acc("F4", "read-only").code, 0);
+    // a reason the acceptance took is one the readers count
+    assert!(accepted_ids(&r, "settlement-review--m", "").contains("F4"));
     assert_eq!(
         read(&r, ".git/review-dispositions/settlement-review--m.json")["accepted"][2]["round"],
         json!("fedcba987654")

@@ -56,10 +56,11 @@ fn a_long_page_is_cut_to_its_front_and_its_quotes() {
     assert_eq!(
         [
             reason_ok("two words"),
+            reason_ok("read-only"),
             reason_ok("short x"),
             reason_ok("onlyoneword")
         ],
-        [true, false, false]
+        [true, true, false, false]
     );
 }
 

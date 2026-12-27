@@ -117,9 +117,7 @@ fn decide_first(
     here: &Path,
     tree: &Path,
 ) -> Option<Answer> {
-    if let Some(why) = capture(&DECIDE_OK, prompt)
-        .filter(|w| w.split_whitespace().count() >= 2 && w.chars().count() >= 8)
-    {
+    if let Some(why) = capture(&DECIDE_OK, prompt).filter(|w| escape::enough(w)) {
         fire(event, "escaped", &why, "decide-ok", None, session);
         return None;
     }

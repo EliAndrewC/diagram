@@ -24,6 +24,7 @@ use crate::cohort::truthy;
 use crate::record::args::{parse_with, Parsed, Spec};
 use crate::record::bundle::{head, py_repr, py_str};
 use crate::Reply;
+use l7r_base::escape::enough;
 use l7r_gate_pool::{walk, Walk, LIVE};
 use l7r_text::layout::common_git_dir;
 
@@ -107,7 +108,7 @@ fn accepted_ids(clone: &Path, name: &str, key: &str) -> BTreeSet<String> {
         .filter(|i| {
             i.is_object()
                 && is(i, "finding")
-                && text_of(i, "reason", "").split_whitespace().count() >= 2
+                && enough(text_of(i, "reason", "").trim())
                 && (key.is_empty() || (is(i, "round") && key.starts_with(&text_of(i, "round", ""))))
         })
         .map(|i| text_of(i, "finding", ""))
@@ -470,7 +471,7 @@ fn check(
 
 // Record a finding deliberately left as it is: the refusal, or None when recorded.
 fn accept(clone: &Path, name: &str, finding: &str, reason: &str) -> Option<String> {
-    if reason.split_whitespace().count() < 2 || reason.trim().chars().count() < 8 {
+    if !enough(reason.trim()) {
         return Some("an acceptance needs a REASON of at least two words and eight characters - it is what a later audit reads".to_owned());
     }
     let verdict = latest_verdict(clone, name).unwrap_or(Value::Null);

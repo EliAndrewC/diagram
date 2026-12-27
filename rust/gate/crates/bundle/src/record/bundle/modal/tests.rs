@@ -391,16 +391,11 @@ fn the_order_and_the_triage_hold_a_bundle() {
             .contains("modal-form:hamlet/well is owed and unanswered")
             && run.err.contains("CHECK_ORDER_OK=\"<why>\"")
     );
-    assert_eq!(
-        bundle(
-            &mut run_on(&root),
-            &root,
-            "hamlet/well",
-            &ask("modal-research", &o, "", "x")
-        )
-        .unwrap(),
-        3
-    );
+    for short in ["x", "a b"] {
+        let asked = ask("modal-research", &o, "", short);
+        let code = bundle(&mut run_on(&root), &root, "hamlet/well", &asked).unwrap();
+        assert_eq!(code, 3, "{short}");
+    }
     let mut run = run_on(&root);
     assert_eq!(
         bundle(

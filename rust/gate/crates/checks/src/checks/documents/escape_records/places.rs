@@ -13,6 +13,22 @@ pub(super) enum Kept {
 
 use Kept::{At, Here, NoneOwed};
 
+// The files that ask two words of a text that is no escape's reason, each with what it is.
+pub(super) const OTHER_FLOORS: &[(&str, &str)] = &[
+    (
+        "rust/gate/crates/downloads/src/record/access_tags.rs",
+        "what a source's recorded state rests on",
+    ),
+    (
+        "rust/gate/crates/reviews/src/reviews/gm_review.rs",
+        "an accepted finding's reason and the GM's own words, both in a record",
+    ),
+    (
+        "rust/gate/crates/reviews/src/reviews/gm_review/questions.rs",
+        "the words of a question's record",
+    ),
+];
+
 // Names of the same shape that let nothing through, each with its reason.
 pub(super) const NOT_ESCAPES: &[(&str, &str)] = &[
     ("FOO_OK", "a seeded name of the close-out's dry run"),

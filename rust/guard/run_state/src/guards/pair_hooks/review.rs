@@ -141,17 +141,17 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         state::write_pairing(&cx.clone, "review_dispatch_key", &key);
     }
     // PROCESS: REVIEW_ON_GREEN_GATE.one_sided_escape
-    let escape = one_sided(ptext);
-    if let Some(Some(why)) = &escape {
+    let one_sided = one_sided(ptext);
+    if let Some(Some(why)) = &one_sided {
         if let Some(refused) = gate_red(cx, atype, ptext, unit) {
             return vec![refused];
         }
-        cx.log("escaped", &format!("{atype}: {why}"), "pair-ok-review");
-        state::log_bypass(
-            &cx.clone,
-            &format!("PAIR_OK: {why}"),
+        escape(
+            cx,
+            atype,
+            ("PAIR_OK", "pair-ok-review"),
             "review alone",
-            SystemTime::now(),
+            why,
         );
         dispatched(cx, atype, &named, &key, glyph_escaped);
         return Vec::new();
@@ -168,7 +168,7 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
         return Vec::new();
     }
     // on a green gate the token had nothing to escape, so its reason is asked only here
-    if escape.is_some() {
+    if one_sided.is_some() {
         return vec![no_reason(cx, atype, "PAIR_OK", "pair-ok")];
     }
     vec![no_green_gate(cx, atype)]
@@ -217,12 +217,12 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
             Ok(why) => why,
             Err(refused) => return Some(refused),
         };
-        cx.log("escaped", atype, "gate-red-ok");
-        state::log_bypass(
-            &cx.clone,
-            &format!("GATE_RED_OK: {why}"),
+        escape(
+            cx,
+            atype,
+            ("GATE_RED_OK", "gate-red-ok"),
             "review on a red paired gate",
-            SystemTime::now(),
+            &why,
         );
         return None;
     }
@@ -245,7 +245,7 @@ fn gate_red(cx: &Ctx, atype: &str, ptext: &str, unit: &str) -> Option<Answer> {
 // need not.
 fn decided(cx: &Ctx, atype: &str, ptext: &str) -> Option<Answer> {
     let why = quoted(&DECIDE_OK, ptext);
-    if why.split_whitespace().count() >= 2 && why.chars().count() >= 8 {
+    if enough(&why) {
         cx.log("escaped", &why, "decide-ok");
         return None;
     }
@@ -281,6 +281,15 @@ fn reasoned(
     Ok(why)
 }
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
+// An escape taken, `token` under `rule`, with its reason in the guard log and in the bypass record: the one writer of both for a review's
+// dispatch, so that neither goes without the reason.
+fn escape(cx: &Ctx, atype: &str, (token, rule): (&str, &str), what: &str, why: &str) {
+    cx.log("escaped", &format!("{atype}: {why}"), rule);
+    let said = format!("{token}: {why}");
+    state::log_bypass(&cx.clone, &said, what, SystemTime::now());
+}
+
 // The refusal of `token` given with no reason, or too short a one.
 fn no_reason(cx: &Ctx, atype: &str, token: &str, rule: &str) -> Answer {
     cx.log("blocked", atype, &format!("{rule}-no-reason"));
@@ -297,12 +306,12 @@ fn glyph(cx: &Ctx, atype: &str, ptext: &str, named: &[String]) -> Result<bool, A
     }
     if ptext.contains("GLYPH_DUE_OK=") {
         let why = reasoned(cx, atype, &GLYPH_DUE_OK, "GLYPH_DUE_OK", ptext, "glyph-due")?;
-        cx.log("escaped", atype, "glyph-due-ok");
-        state::log_bypass(
-            &cx.clone,
-            &format!("GLYPH_DUE_OK: {why}"),
+        escape(
+            cx,
+            atype,
+            ("GLYPH_DUE_OK", "glyph-due-ok"),
             "glyph check before its hour",
-            SystemTime::now(),
+            &why,
         );
         return Ok(true);
     }
@@ -371,12 +380,12 @@ fn prerequisites(
             Ok(why) => why,
             Err(refused) => return Some(refused),
         };
-        cx.log("escaped", atype, "review-prereq-ok");
-        state::log_bypass(
-            &cx.clone,
-            &format!("REVIEW_PREREQ_OK: {why}"),
+        escape(
+            cx,
+            atype,
+            ("REVIEW_PREREQ_OK", "review-prereq-ok"),
             "review prerequisites",
-            SystemTime::now(),
+            &why,
         );
         return None;
     }

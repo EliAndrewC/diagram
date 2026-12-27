@@ -186,7 +186,9 @@ fn escapes_and_their_rules() {
     assert!(batched.ends_with(", batched"));
     assert!(!escaped("X_OK", "no token"));
     assert!(!escaped("X_OK", "X_OK=\"short\""));
-    assert!(!escaped("X_OK", "X_OK=\"oneword-long-enough\""));
+    // two words joined by a hyphen are two, as every guard counts them
+    assert!(!escaped("X_OK", "X_OK=\"onewordlongenough\""));
+    assert!(escaped("X_OK", "X_OK=\"read-only\""));
     assert!(escaped("X_OK", "X_OK=\"two words enough\""));
     assert_eq!(escape_for("a, batched"), "BATCH_OK");
     assert_eq!(escape_for("the arbiter said"), "ARBITER_OK");
