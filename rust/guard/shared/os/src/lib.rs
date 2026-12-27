@@ -6,6 +6,7 @@ pub mod arena;
 pub mod blocked;
 pub mod change_kind;
 pub mod file_swap;
+pub mod held;
 pub mod html_text;
 pub mod iso;
 pub mod log;

@@ -116,7 +116,12 @@ fn a_host_builds_what_its_clear_open_section_names() {
     let review = review_of(&plan, "T10").to_string();
     l7r_records::features::testkit::review(&d, review);
     assert_eq!(builds(d, "T10"), ["T11", "T12"]);
+    // the archive, a pile of every closed task, is not read for it
+    let _ = l7r_os::held::makes();
     assert!(builds(d, "T11").is_empty());
+    let made = l7r_os::held::makes();
+    assert!(made.contains_key("plan.md"), "{made:?}");
+    assert!(!made.contains_key("plan-done.md"), "{made:?}");
     std::fs::rename(d.join("plan.md"), d.join("plan-done.md")).unwrap();
     assert!(builds(d, "T10").is_empty());
 }

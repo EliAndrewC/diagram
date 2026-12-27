@@ -27,7 +27,7 @@ pub mod refusal;
 pub mod text;
 
 use std::fmt::Write as _;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use l7r_gate_reviews::reviews::closing::landing::{self, Ticked};
 use l7r_lane_facts::research_boxes;
@@ -94,6 +94,22 @@ pub fn checks(
 // # Errors
 // As [`checks`].
 pub fn checks_of(
+    root: &Path,
+    dir: &Path,
+    note: &str,
+    (tasks, batch): (&[String], &[Ticked]),
+    boxes: bool,
+    env: Env,
+    section: Section,
+) -> Raise<Vec<Checked>> {
+    // each file read once for every task's refusals: nothing asked here writes what it reads
+    l7r_gate_plan::plan::held_reads(|| {
+        checks_held(root, dir, note, (tasks, batch), boxes, env, section)
+    })
+}
+
+// [`checks_of`], inside its hold.
+fn checks_held(
     root: &Path,
     dir: &Path,
     note: &str,
@@ -296,93 +312,47 @@ fn closing_said(reasons: &[String]) -> String {
     )
 }
 
+// What a tick writes, every refusal asked and answered.
+struct Judged {
+    // the task's line, ticked
+    line: String,
+    late: late::Split,
+    host: Option<l7r_gate_plan::plan::Host>,
+    leaving: leaving::Leaving,
+    gm_said: Option<(bool, String)>,
+    // the tasks still open after it, and what was said on the way
+    remaining: usize,
+    out: String,
+    err: String,
+}
+
 // One task ticked in `dir` of `root`; the reply is what `make tick` prints. Every refusal is asked first (the landed check left out when
 // `landing`), then the closing check at the last tick, and what is finished is archived after. `make land` ticks its tasks through this in
 // process.
 #[must_use]
 pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
-    let Ask {
-        root,
-        dir,
-        task,
-        note,
-        ..
-    } = *ask;
-    let (mut out, mut err) = (String::new(), String::new());
-    // where the open tasks stand: the standalone tasks' home has no list
-    let path = if is_home_dir(dir) {
-        dir.to_path_buf()
-    } else {
-        dir.join("tasks.md")
-    };
-    // a hand tick on main under the staged tiers, refused before anything is read
-    if let Some(why) = (!landing).then(|| refusal::on_main(root)).flatten() {
-        return reply(out, format!("{why}\n"), 2);
-    }
-    // the refusals read a tooling fix pending on a task ticked in this tree as done, so nothing is settled here
-    let (why, message) = match refusal::refusal(ask, !landing, boxes) {
-        Ok(found) => found,
-        Err(why) => return raised("tick", out, &err, &why),
-    };
-    if !message.is_empty() {
-        let _ = writeln!(out, "{message}");
-    }
-    if !why.is_empty() {
-        return reply(out, format!("{why}\n"), 2);
-    }
-    // the whole open tasks as lines
-    let text = match crate::open_tasks::whole(dir) {
-        Ok(t) => t,
-        Err(why) => return raised("tick", out, &err, &why),
-    };
-    // a note folded into the task while its builder was at work, or filed after its last hand-in, may not be built: it is kept open as a
-    // box of its own and not archived with the task
-    let late = match late::split(root, dir, &text, task) {
-        Ok(late) => late,
-        Err(why) => return raised("tick", out, &err, &why),
-    };
-    let text = &late.text;
-    let (new, line) = match tick_text(dir, text, task, note, boxes) {
-        Ok(done) => done,
-        Err(Refused::Value(why)) => {
-            return reply(
-                out,
-                format!("tick: refused - {why} ({})\n", path.display()),
-                2,
-            )
-        }
-        Err(Refused::Exit(why)) => return reply(out, format!("{why}\n"), 1),
-    };
-    // a task built inside another's section, its refusals asked above: its box says so, and its stub goes
-    let (new, host) = inside_box(dir, task, new, &line);
-    // the tasks that only look something up, where they are all else left, are judged as gone: they go once the tick is written
-    let (new, leaving) = match leaving::judged(ask, &new) {
+    let Ask { root, dir, .. } = *ask;
+    // nothing is written until every refusal is answered, so each file is read, and what is made of the task files made, once for them all;
+    // the hold ends before the first write
+    let judged = l7r_gate_plan::plan::held_reads(|| judged(ask, boxes, landing));
+    let Judged {
+        line,
+        late,
+        host,
+        leaving,
+        gm_said,
+        remaining,
+        mut out,
+        mut err,
+    } = match judged {
         Ok(judged) => judged,
-        Err(why) => return raised("tick", out, &err, &why),
+        Err(refused) => return refused,
     };
-    // the GM's box, where it is the one left open, is ticked with the task if his review is owed nothing and the close check passes
-    let (new, gm_said) = match gm_box(ask, new) {
-        Ok(done) => done,
-        Err(why) => return raised("tick", out, &err, &why),
-    };
-    let remaining = l7r_records::features::splitlines(&new)
-        .iter()
-        .filter(|l| l.starts_with("- [ ] "))
-        .count();
-    // the standalone tasks' home is no feature, and never closes
-    let closes = remaining == 0 && !is_home_dir(dir);
     let gm_ticked = gm_said.as_ref().is_some_and(|(ticked, _)| *ticked);
-    if closes && !gm_ticked {
-        // the last tick closes the feature, so what its close owes is asked first
-        match closing(ask, &mut out, &mut err) {
-            Ok(true) => {}
-            Ok(false) => return reply(out, err, 2),
-            Err(why) => return raised("tick", out, &err, &why),
-        }
-    }
     if let Err(why) = written(ask, gm_ticked, &late, host.as_ref(), boxes) {
         return raised("tick", out, &err, &why);
     }
+    let path = tasks_path(dir);
     let rel = match from_root(&path, root) {
         Ok(rel) => rel,
         Err(why) => return raised("tick", out, &err, &why),
@@ -417,6 +387,103 @@ pub fn tick(ask: &Ask, boxes: bool, landing: bool) -> Reply {
     let outcome = if changed { "changed" } else { "unchanged" };
     l7r_base::usage::record(root, USAGE_LOG_TOOL, "step", outcome);
     reply(out, err, 0)
+}
+
+// Every refusal of the tick asked, the landed check left out when `landing`, then the closing check at the last tick: what the tick will
+// write, or the reply that refuses it. Writes nothing.
+fn judged(ask: &Ask, boxes: bool, landing: bool) -> Result<Judged, Reply> {
+    let Ask {
+        root,
+        dir,
+        task,
+        note,
+        ..
+    } = *ask;
+    let (mut out, mut err) = (String::new(), String::new());
+    let path = tasks_path(dir);
+    // a hand tick on main under the staged tiers, refused before anything is read
+    if let Some(why) = (!landing).then(|| refusal::on_main(root)).flatten() {
+        return Err(reply(out, format!("{why}\n"), 2));
+    }
+    // the refusals read a tooling fix pending on a task ticked in this tree as done, so nothing is settled here
+    let (why, message) = match refusal::refusal(ask, !landing, boxes) {
+        Ok(found) => found,
+        Err(why) => return Err(raised("tick", out, &err, &why)),
+    };
+    if !message.is_empty() {
+        let _ = writeln!(out, "{message}");
+    }
+    if !why.is_empty() {
+        return Err(reply(out, format!("{why}\n"), 2));
+    }
+    // the whole open tasks: tasks.md's lines and the tasks that are files
+    let text = match crate::open_tasks::whole(dir) {
+        Ok(t) => t,
+        Err(why) => return Err(raised("tick", out, &err, &why)),
+    };
+    // a note folded into the task while its builder was at work, or filed after its last hand-in, may not be built: it is kept open as a
+    // box of its own and not archived with the task
+    let late = match late::split(root, dir, &text, task) {
+        Ok(late) => late,
+        Err(why) => return Err(raised("tick", out, &err, &why)),
+    };
+    let text = &late.text;
+    let (new, line) = match tick_text(dir, text, task, note, boxes) {
+        Ok(done) => done,
+        Err(Refused::Value(why)) => {
+            return Err(reply(
+                out,
+                format!("tick: refused - {why} ({})\n", path.display()),
+                2,
+            ))
+        }
+        Err(Refused::Exit(why)) => return Err(reply(out, format!("{why}\n"), 1)),
+    };
+    // a task built inside another's section, its refusals asked above: its box says so, and its stub goes
+    let (new, host) = inside_box(dir, task, new, &line);
+    // the tasks that only look something up, where they are all else left, are judged as gone: they go once the tick is written
+    let (new, leaving) = match leaving::judged(ask, &new) {
+        Ok(judged) => judged,
+        Err(why) => return Err(raised("tick", out, &err, &why)),
+    };
+    // the GM's box, where it is the one left open, is ticked with the task if his review is owed nothing and the close check passes
+    let (new, gm_said) = match gm_box(ask, new) {
+        Ok(done) => done,
+        Err(why) => return Err(raised("tick", out, &err, &why)),
+    };
+    let remaining = l7r_records::features::splitlines(&new)
+        .iter()
+        .filter(|l| l.starts_with("- [ ] "))
+        .count();
+    // the standalone tasks' home is no feature, and never closes
+    let closes = remaining == 0 && !is_home_dir(dir);
+    if closes && gm_said.as_ref().is_none_or(|(ticked, _)| !ticked) {
+        // the last tick closes the feature, so what its close owes is asked first
+        match closing(ask, &mut out, &mut err) {
+            Ok(true) => {}
+            Ok(false) => return Err(reply(out, err, 2)),
+            Err(why) => return Err(raised("tick", out, &err, &why)),
+        }
+    }
+    Ok(Judged {
+        line,
+        late,
+        host,
+        leaving,
+        gm_said,
+        remaining,
+        out,
+        err,
+    })
+}
+
+// Where the open tasks of the feature directory `dir` stand: the standalone tasks' home has no list.
+fn tasks_path(dir: &Path) -> PathBuf {
+    if is_home_dir(dir) {
+        dir.to_path_buf()
+    } else {
+        dir.join("tasks.md")
+    }
 }
 
 // The finished text of feature directory `dir` archived, each step said under `tool`'s name: the tick's last step, and that of the filing
@@ -548,7 +615,7 @@ fn file_closed(
     host: Option<&l7r_gate_plan::plan::Host>,
     boxes: bool,
 ) -> Raise<()> {
-    let files = task_view::of_dir(dir);
+    let files = task_view::once_of(dir);
     let Some(file) = task_view::holding(&files, task).filter(|f| f.open) else {
         return Ok(());
     };

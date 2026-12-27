@@ -352,3 +352,14 @@ fn a_file_s_research_boxes_are_those_above_its_first_heading() {
     let above = ticked.replace("[ ] three", "[x] three");
     assert_eq!(boxes_ticked(text, all), above);
 }
+
+// Catches the open tasks and the archived ones each listing the task files for itself.
+#[test]
+fn every_task_s_text_lists_the_task_files_once() {
+    let t = tree("specs/open/features/498-x");
+    let d = t.path().join("specs/open/features/498-x");
+    let _ = l7r_os::held::makes();
+    let text = all_text(&d).unwrap();
+    assert!(text.contains(LINE) && text.contains(CLOSED_LINE), "{text}");
+    assert_eq!(l7r_os::held::makes()["task files"], 1);
+}

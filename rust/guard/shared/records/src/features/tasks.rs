@@ -116,7 +116,7 @@ pub fn done_text(d: &Path) -> Result<String, String> {
     };
     Ok(joined(
         &text,
-        &task_view::lines(&task_view::of_dir(d), false),
+        &task_view::lines(&task_view::once_of(d), false),
     ))
 }
 
@@ -168,7 +168,7 @@ pub fn open_text(d: &Path) -> Result<String, String> {
     let list = text_if_file(&d.join(OPEN))?;
     Ok(joined(
         &listed_in(&list),
-        &task_view::lines(&task_view::of_dir(d), true),
+        &task_view::lines(&task_view::once_of(d), true),
     ))
 }
 
@@ -177,7 +177,8 @@ pub fn open_text(d: &Path) -> Result<String, String> {
 // # Errors
 // A tasks.md or tasks-done.md that cannot be read.
 pub fn all_text(d: &Path) -> Result<String, String> {
-    Ok(joined(&open_text(d)?, &done_text(d)?))
+    // the task files, which both read, are listed once
+    l7r_os::held::held(|| Ok(joined(&open_text(d)?, &done_text(d)?)))
 }
 
 // Every task of feature `key`'s spec directory (its whole name, or the one of its number) as `rev` holds it, read from git under

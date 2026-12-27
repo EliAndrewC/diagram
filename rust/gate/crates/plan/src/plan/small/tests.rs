@@ -335,3 +335,22 @@ fn the_code_lines_of_a_text_leave_out_its_tests_comments_and_blank_lines() {
     assert_eq!(of("rust/x/src/a/tests.rs"), [0_usize; 0]);
     assert_eq!(of("docs/a.md"), [0_usize; 0]);
 }
+
+// Catches a tick that asks git for the tree's whole work again for each question put to it, and one told of the work as it stood before
+// its hold (S2083). The count that says whether a change is small is the same inside the hold.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+// Asserts PLAN_LINTED_BEFORE_REVIEW.small_change_unlabeled.
+// Asserts TASK_APPROACH_ANSWERED.small_change_not_asked.
+#[test]
+fn the_tree_s_work_is_asked_of_git_once_in_a_hold() {
+    let (root, _dir) = held("## T05 the bath\n");
+    put(&root, "rust/new.rs", &code(3));
+    let lines = || work(&root, "").map(|s| s.lines);
+    let _ = (l7r_os::held::makes(), l7r_base::untracked::scans());
+    let asked = super::super::held_reads(|| (lines(), lines(), tree_lines(&root)));
+    assert_eq!(asked, (Some(3), Some(3), Some(3)));
+    assert_eq!(l7r_os::held::makes()["tree's work"], 1);
+    assert_eq!(l7r_base::untracked::scans(), 1);
+    put(&root, "rust/new.rs", &code(4));
+    assert_eq!(lines(), Some(4));
+}

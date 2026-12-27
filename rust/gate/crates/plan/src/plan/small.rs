@@ -38,6 +38,7 @@ static TESTS: LazyLock<Regex> =
 static HUNK: LazyLock<Regex> = LazyLock::new(|| re(r"^@@ -\d+(?:,(\d+))? \+(\d+)(?:,(\d+))? @@"));
 
 // A small change: how many code lines, and its whole diff, documents and tests with it, `specs/` apart.
+#[derive(Clone)]
 pub(super) struct Small {
     pub(super) lines: usize,
     pub(super) diff: String,
@@ -148,7 +149,16 @@ fn diff_of(root: &Path, revs: &[&str]) -> Option<String> {
 
 // The whole work of the tree `root` against its HEAD and its code lines, None where git gives no diff. A file git does not track yet is in
 // it, written out as all added.
+//
+// In a call that holds its reads it is made once: a tick asks it from several places, each a `git diff` and a `git status` of every file.
 fn whole(root: &Path) -> Option<Small> {
+    super::once::made("tree's work", root, || read_whole(root))
+        .as_ref()
+        .clone()
+}
+
+// [`whole`], asked of git.
+fn read_whole(root: &Path) -> Option<Small> {
     let read = |path: &str| {
         let bytes = std::fs::read(root.join(path)).unwrap_or_default();
         String::from_utf8_lossy(&bytes).into_owned()

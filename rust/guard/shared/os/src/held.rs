@@ -3,17 +3,27 @@
 // call shares one reader between the crates it asks. `make decide` is why: it runs the checks crate's spec lint and then the plan
 // crate's own reading over the same spec files, some of them large.
 //
+// What is made of the files is made once too ([`made`]): a directory's task files listed and parsed, its joined texts.
+//
 // Hold only a call that writes none of the files it reads: a text served from memory is the one read first.
 
+use std::any::Any;
 use std::cell::RefCell;
 use std::collections::HashMap;
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 // The texts read while held, by path (`None`: no file there, or not text).
 type Texts = HashMap<PathBuf, Option<String>>;
 
+// What was made while held, by its maker's own word and the directory it was made of.
+type Made = HashMap<(&'static str, PathBuf), Rc<dyn Any>>;
+
 thread_local! {
     static HELD: RefCell<Option<Texts>> = const { RefCell::new(None) };
+    static MADE: RefCell<Made> = RefCell::default();
+    // How often each thing [`made`] names was made on this thread, for the same tests.
+    static MAKES: RefCell<HashMap<&'static str, usize>> = RefCell::default();
     // Each path's reads from disk through this module on this thread, for the tests of every crate that reads through it.
     static READS: RefCell<HashMap<PathBuf, usize>> = RefCell::new(HashMap::new());
 }
@@ -24,6 +34,7 @@ struct Release;
 impl Drop for Release {
     fn drop(&mut self) {
         HELD.with(|h| *h.borrow_mut() = None);
+        MADE.take();
     }
 }
 
@@ -59,6 +70,21 @@ pub fn read(path: &Path) -> Option<String> {
     got
 }
 
+// What `make` gives as `what` of the directory `dir`: made once inside [`held`], each time outside it. One word names one type.
+pub fn made<T: 'static>(what: &'static str, dir: &Path, make: impl FnOnce() -> T) -> Rc<T> {
+    let key = (what, dir.to_owned());
+    let kept = MADE.with_borrow(|m| m.get(&key).cloned());
+    if let Some(kept) = kept.and_then(|k| k.downcast().ok()) {
+        return kept;
+    }
+    MAKES.with_borrow_mut(|n| *n.entry(what).or_default() += 1);
+    let new = Rc::new(make());
+    if HELD.with(|h| h.borrow().is_some()) {
+        MADE.with_borrow_mut(|m| m.insert(key, Rc::clone(&new) as Rc<dyn Any>));
+    }
+    new
+}
+
 // The text of `path`, or "".
 #[must_use]
 pub fn text(path: &Path) -> String {
@@ -74,6 +100,12 @@ pub fn files(d: &Path) -> impl Fn(&str) -> Option<String> + '_ {
 #[must_use]
 pub fn reads() -> HashMap<PathBuf, usize> {
     READS.with(|r| std::mem::take(&mut *r.borrow_mut()))
+}
+
+// How often this thread has made each thing [`made`] names since the last call; the count is cleared. For tests.
+#[must_use]
+pub fn makes() -> HashMap<&'static str, usize> {
+    MAKES.take()
 }
 
 #[cfg(test)]

@@ -173,8 +173,11 @@ pub fn full_with(read: super::Read) -> String {
 // read of it (`task_view::apart`).
 #[must_use]
 pub fn full(d: &Path) -> String {
-    let files = task_view::of_dir(d);
-    task_view::with_sections(task_view::apart(&SERIES.full(d), &files), &files, true)
+    let whole = l7r_os::held::made("whole plan", d, || {
+        let files = task_view::once_of(d);
+        task_view::with_sections(task_view::apart(&SERIES.full(d), &files), &files, true)
+    });
+    whole.as_ref().clone()
 }
 
 // [`full_with`] of the feature directory `home` (`specs/<name>`, a `/` after it or not) as the revision `rev` of the repository at

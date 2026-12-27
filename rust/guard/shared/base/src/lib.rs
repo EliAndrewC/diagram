@@ -7,7 +7,7 @@ pub mod diff;
 pub mod difflib;
 pub mod escape;
 pub mod harness;
-pub mod held;
+pub use l7r_os::held;
 pub mod kept_file;
 pub mod kept_tree;
 pub mod light_builds;

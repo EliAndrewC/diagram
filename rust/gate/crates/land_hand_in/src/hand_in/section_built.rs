@@ -23,6 +23,13 @@ pub fn named(f: &mut Found) {
     if staged::build_half(f) || fixup::is(f) || integrate::is(f) {
         return;
     }
+    // the open tasks' files are listed once for all it asks: nothing here writes
+    let built = l7r_base::held::held(|| built_in(f));
+    f.builds(&built);
+}
+
+// The tasks the sections of the tasks of `f` name as built inside them and still open, each with its host.
+fn built_in(f: &Found) -> Vec<(String, String)> {
     let mut built = Vec::new();
     for host in completes::ticked(f.feature(), f.tasks(), &f.message()) {
         let (feature, id) = own(f.feature(), &host);
@@ -37,5 +44,5 @@ pub fn named(f: &mut Found) {
             }
         }
     }
-    f.builds(&built);
+    built
 }

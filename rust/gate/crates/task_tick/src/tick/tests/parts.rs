@@ -146,3 +146,29 @@ fn a_task_file_s_research_boxes_are_asked_and_ticked() {
     let closed = std::fs::read_to_string(root.join("specs/closed/standalone-tasks/S7.md")).unwrap();
     assert!(closed.contains("      - [x] research pass\n"), "{closed}");
 }
+
+// Catches a tick that lists and parses the standalone tasks' files anew for each question it asks: over a thousand of them, a dozen times,
+// were most of a hand-in's wait (S2083). They are read once for every refusal, and once more to close the file, after the first write.
+#[test]
+fn a_standalone_tick_reads_the_task_files_once_before_it_writes_and_once_after() {
+    let dir = held_repo("tick-standalone-once");
+    let root = root_of(&dir);
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
+    for n in 7..=9 {
+        let text = format!("---\nid: S{n}\ntitle: task {n}\ntype: Lane\n---\n\nWhy.\n");
+        put(
+            &root,
+            &format!("specs/open/standalone-tasks/S{n}.md"),
+            &text,
+        );
+    }
+    let d = root.join("specs/open/standalone-tasks");
+    let _ = l7r_os::held::makes();
+    let said = tick(&ask(&root, &d, "S7", "seen to work"), false, false);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let made = l7r_os::held::makes();
+    assert_eq!(made["task files"], 2, "{made:?}");
+    // the hold ended with the refusals: a tick after it reads what the first wrote
+    let again = tick(&ask(&root, &d, "S7", "n"), false, false);
+    assert!(again.stderr.contains("already ticked"), "{}", again.stderr);
+}

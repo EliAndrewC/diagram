@@ -29,6 +29,7 @@ mod lint;
 pub use lint::red_exit_unrouted;
 mod members;
 mod once;
+pub use once::held_reads;
 mod procedure;
 pub mod questions;
 mod record;

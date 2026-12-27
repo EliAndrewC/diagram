@@ -2,9 +2,9 @@
 // review record parsed once; outside it every read goes to disk. A plan call's helpers each read the records afresh, and a long
 // feature's archived plan is megabytes that every changed block's earlier-text check would read again.
 //
-// Only `plan delta`, `plan decide` and `plan section-sha` hold their reads: they write none of the files they read (the bundle goes under
-// the bundles root, an escape to the guard log), so nothing served is stale. A caller that writes a record between its reads (tick,
-// record) holds nothing, and its reads through here are plain reads.
+// `plan delta`, `plan decide`, `plan section-sha` and a tick up to its first write (`tick::tick`, S2083) hold their reads: they write none of
+// the files they read (the bundle goes under the bundles root, an escape to the guard log), so nothing served is stale. A caller that
+// writes a record between its reads (record) holds nothing, and its reads through here are plain reads.
 //
 // The texts are `l7r_base::held`'s: the gate's `make decide` and `make plan-delta` hold the spec lint and the plan's call together, so
 // that the checks crate's lint and this crate read each file once between them.
@@ -12,62 +12,25 @@
 // WHAT IS MADE OF THE FILES IS MADE ONCE TOO ([`made`]): a feature's task files listed and parsed, its joined texts, its review record, its
 // task boxes. A standalone task is a file of its own, so with the files alone held each asker parsed over a thousand of them again.
 
-use std::any::Any;
-use std::cell::RefCell;
-use std::collections::HashMap;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 use std::rc::Rc;
 
+pub use l7r_base::held::held;
+pub(super) use l7r_base::held::made;
+#[cfg(test)]
+pub(super) use l7r_base::held::{makes, reads};
 use l7r_records::features::task_file::Listed;
 use serde_json::{json, Value};
 
-type Made = HashMap<(&'static str, PathBuf), Rc<dyn Any>>;
-
-thread_local! {
-    // What was made while held, by its maker's own word and the feature directory it was made of.
-    static MADE: RefCell<Option<Made>> = const { RefCell::new(None) };
-}
-
-// Ends the hold of what was made, a panic's unwinding included, and puts back the one it replaced.
-struct Release(Option<Made>);
-
-impl Drop for Release {
-    fn drop(&mut self) {
-        let before = self.0.take();
-        MADE.with_borrow_mut(|m| *m = before);
-    }
-}
-
-// `f`'s value, every read through this module during it held: each file read from disk once (a caller's hold joined).
-pub(super) fn held<T>(f: impl FnOnce() -> T) -> T {
-    let before = MADE.with_borrow_mut(|m| m.replace(HashMap::new()));
-    let _release = Release(before);
-    l7r_base::held::held(f)
-}
-
-// What `make` gives as `what` of the feature directory `dir`: made once inside [`held`], each time outside it. One word names one type.
-pub(super) fn made<T: 'static>(what: &'static str, dir: &Path, make: impl FnOnce() -> T) -> Rc<T> {
-    let key = (what, dir.to_owned());
-    let kept = MADE.with_borrow(|m| m.as_ref().and_then(|m| m.get(&key).cloned()));
-    if let Some(kept) = kept.and_then(|k| k.downcast().ok()) {
-        return kept;
-    }
-    #[cfg(test)]
-    MAKES.with_borrow_mut(|n| *n.entry(what).or_default() += 1);
-    let new = Rc::new(make());
-    MADE.with_borrow_mut(|m| {
-        if let Some(m) = m.as_mut() {
-            m.insert(key, Rc::clone(&new) as Rc<dyn Any>);
-        }
-    });
-    new
+// [`held`] for a caller outside this crate that asks many questions of one tree before it writes to it, as a tick does: git's list of the
+// tree's untracked and edited files is asked once too.
+pub fn held_reads<T>(f: impl FnOnce() -> T) -> T {
+    l7r_base::untracked::held(|| held(f))
 }
 
 // The task files of `dir` (`task_view::of_dir`).
 pub(super) fn files(dir: &Path) -> Rc<Vec<Listed>> {
-    made("task files", dir, || {
-        l7r_records::features::task_view::of_dir(dir)
-    })
+    l7r_records::features::task_view::once_of(dir)
 }
 
 // The text of `path`, or None where it cannot be read as text. A feature's `plan.md` is read WHOLE: where it is rolled over into `plan/`
@@ -168,23 +131,6 @@ pub(super) fn record(dir: &Path) -> Rc<Value> {
             .and_then(|t| serde_json::from_str(&t).ok())
             .unwrap_or_else(|| json!({}))
     })
-}
-
-// This thread's reads from disk through this module, by path, since the last call; the count is cleared.
-#[cfg(test)]
-pub(super) fn reads() -> HashMap<PathBuf, usize> {
-    l7r_base::held::reads()
-}
-
-#[cfg(test)]
-thread_local! {
-    static MAKES: RefCell<HashMap<&'static str, usize>> = RefCell::default();
-}
-
-// How often this thread has made each thing [`made`] names since the last call; the count is cleared.
-#[cfg(test)]
-pub(super) fn makes() -> HashMap<&'static str, usize> {
-    MAKES.take()
 }
 
 #[cfg(test)]

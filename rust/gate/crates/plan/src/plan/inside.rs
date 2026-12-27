@@ -111,7 +111,7 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
 #[must_use]
 pub fn builds(dir: &Path, host: &str) -> Vec<String> {
     let by_host = |h: &str, section: &str| (h == host).then(|| section.to_owned());
-    let found = hosted(dir, by_host).filter(|h| h.clear && !h.archived);
+    let found = hosted_in(dir, false, by_host).filter(|h| h.clear);
     let Some(Host { what: section, .. }) = found else {
         return Vec::new();
     };
@@ -121,52 +121,56 @@ pub fn builds(dir: &Path, host: &str) -> Vec<String> {
 
 // The first task section of `dir`'s plan.md, then of plan-done.md, that `pick` takes (what it says was built), with its verdict.
 fn hosted(dir: &Path, pick: impl Fn(&str, &str) -> Option<String>) -> Option<Host> {
-    let read = |name: &str| super::once::text(&dir.join(name));
+    super::once::held(|| hosted_in(dir, false, &pick).or_else(|| hosted_in(dir, true, &pick)))
+}
+
+// [`hosted`] of plan-done.md where `archived`, else of plan.md, the other not read.
+fn hosted_in(
+    dir: &Path,
+    archived: bool,
+    pick: impl Fn(&str, &str) -> Option<String>,
+) -> Option<Host> {
     let plan_path = dir.join("plan.md");
-    let review: serde_json::Value = super::once::record(dir).as_ref().clone();
+    let text = if archived {
+        super::once::plan_done(dir)
+    } else {
+        super::once::text(&plan_path)
+    };
+    let (host, section, what) = task_sections(&text)
+        .into_iter()
+        .find_map(|(host, section)| pick(&host, &section).map(|what| (host, section, what)))?;
+    // what judges a verdict is read only once a host is found, which most tasks have none of
     let history = History::new(&plan_path, "HEAD");
     // an archived section is read without history: its text moved byte for byte, so its recorded digest still holds
-    for (text, history, archived) in [
-        (read("plan.md"), Some(&history), false),
-        (super::once::plan_done(dir), None, true),
-    ] {
-        let splits = super::status::splits_of(&text, history);
-        for (host, section) in task_sections(&text) {
-            let Some(what) = pick(&host, &section) else {
-                continue;
-            };
-            // an archived host's verdict may stand in the review's parts, read for that host alone
-            let merged;
-            let review = if archived {
-                merged = l7r_records::features::archive::review(
-                    &l7r_records::features::archive::files(dir),
-                    super::status::reviewed(dir),
-                    &host,
-                );
-                &merged
-            } else {
-                &review
-            };
-            // the last archived section, where closed task files follow it, ends in the blank line `with_sections` parts them by, which
-            // its review never read (527 T23's hand-in, refused 2026-12-25): judged as it stands, then without that line
-            let bare = section.strip_suffix('\n').filter(|_| archived);
-            let clear = super::checklist::unreviewed(&section)
-                || [Some(section.as_str()), bare]
-                    .into_iter()
-                    .flatten()
-                    .any(|s| {
-                        section_current(review, &text, &host, s, history, &splits)
-                            || section_clear(review, s, history)
-                    });
-            return Some(Host {
-                task: host,
-                what,
-                clear,
-                archived,
+    let history = Some(&history).filter(|_| !archived);
+    let splits = super::status::splits_of(&text, history);
+    // an archived host's verdict may stand in the review's parts, read for that host alone
+    let review = if archived {
+        l7r_records::features::archive::review(
+            &l7r_records::features::archive::files(dir),
+            super::status::reviewed(dir),
+            &host,
+        )
+    } else {
+        super::once::record(dir).as_ref().clone()
+    };
+    // the last archived section, where closed task files follow it, ends in the blank line `with_sections` parts them by, which its review
+    // never read (527 T23's hand-in, refused 2026-12-25): judged as it stands, then without that line
+    let bare = section.strip_suffix('\n').filter(|_| archived);
+    let clear = super::checklist::unreviewed(&section)
+        || [Some(section.as_str()), bare]
+            .into_iter()
+            .flatten()
+            .any(|s| {
+                section_current(&review, &text, &host, s, history, &splits)
+                    || section_clear(&review, s, history)
             });
-        }
-    }
-    None
+    Some(Host {
+        task: host,
+        what,
+        clear,
+        archived,
+    })
 }
 
 // THE CARRIER OF A TASK BUILT UNDER `make builder-done ALSO=`: the first task of the last `done` line of the pool's log

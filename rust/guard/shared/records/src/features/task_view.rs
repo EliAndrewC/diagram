@@ -10,6 +10,7 @@
 // PROCESS: TASK_IS_ITS_OWN_FILE.malformed_reported
 
 use std::path::{Path, PathBuf};
+use std::rc::Rc;
 
 use l7r_os::plan_text::leading_tasks;
 
@@ -49,6 +50,18 @@ pub const FOLDED: &str = "      folded in: ";
 // cannot be listed.
 #[must_use]
 pub fn of_dir(d: &Path) -> Vec<Listed> {
+    once_of(d).as_ref().clone()
+}
+
+// [`of_dir`], listed and parsed once in a call that holds its reads (`l7r_os::held`): a standalone task's home is over a thousand
+// files, and a tick asks for them from a dozen places.
+#[must_use]
+pub fn once_of(d: &Path) -> Rc<Vec<Listed>> {
+    l7r_os::held::made("task files", d, || read_dir(d))
+}
+
+// The task files [`of_dir`] gives, read from disk.
+fn read_dir(d: &Path) -> Vec<Listed> {
     if is_home_dir(d) {
         return in_order(listed(At::Tree(&place_of(d).0), None).unwrap_or_default());
     }
