@@ -119,6 +119,27 @@ built='arbiter gate-held|record (check |\$\(if \$\(CHECK\),check|sources mark-fi
 OUT=$(grep -nE 'l7r-gate\.sh"? (arbiter|record|research-[a-z]+) ' <(makefile_text "$SRC") | grep -vF '$(UNBUILT)' | grep -vE "l7r-gate\\.sh\"? ($built)")
 RC=0; ok "no other arbiter or record recipe runs a tree's own build" '[ -z "$OUT" ]'
 
+echo "case: a name nobody gave reads as empty (530 T23: make's own AS=as went to make note-mark, which refused every mark)"
+# Asserts REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store.
+called() { # <what the launcher is to be handed, whole> <make words>...
+  local want=$1; shift; answer 0; run "$C" "$@"
+  ok "make $*" '[ "$RC" = 0 ] && [ "$(sed "s/.*STALE_OK=1\? //" "$T/calls" 2>/dev/null)" = "$want" ]'
+}
+called "reviews note-mark --note RN-1 --state full --evidence x" note-mark NOTE=RN-1 STATE=full EVIDENCE=x
+called "reviews note-mark --why a reason --undo RN-1" note-mark UNDO=RN-1 WHY="a reason"
+called "reviews note-mark --take /x" note-mark TAKE=/x
+called "reviews note-mark --note RN-1 --state not-begun --as rule --touches y" note-mark NOTE=RN-1 STATE=not-begun AS=rule TOUCHES=y
+called "plan record 530 /x --as main" plan-verdict F=530 FILE=/x
+called "arbiter ruled t /x --as main" arbiter-ruled TRIGGER=t FILE=/x
+called "plan procedure-sort X /v $C/new.json" procedure-sort IDENT=X VERDICT=/v NEW=new.json
+AS=rule called "reviews note-mark --note RN-1 --as rule" note-mark NOTE=RN-1
+# every argument a `##` line names, against every name make or the Makefile sets when none is given; would catch a new variable or
+# argument that takes the other's name
+OUT=$(cd "$C" && make -pn help 2>/dev/null | grep -A1 -E '^# (default|makefile|.override. directive)' | grep -oE '^((export|override) )*[A-Z_][A-Z_0-9]* :?=' | grep -oE '[A-Z_][A-Z_0-9]+' | sort -u)
+RC=0; ok "the names the Makefile sets are read" 'grep -qx STATE_WRITE <<<"$OUT" && grep -qx MAKE_PARTS <<<"$OUT"'
+OUT=$(comm -12 <(echo "$OUT") <(makefile_text "$SRC" | grep '##' | grep -oE '\b[A-Z][A-Z_0-9]+=' | tr -d = | sort -u))
+ok "no target's argument is a name make or the Makefile sets" '[ -z "$OUT" ]'
+
 echo "case 8: make builder-checks asks process-idents of the l7r-gate there is and builds none (516 T21: a median 92 s each, 78 in two days)"
 # the real launcher over a fake cargo, whose build would be a fresh one; each answer is logged to $T/asked
 B="$T/b" D="$T/target/tool"; mkdir -p "$B/scripts/gates" "$B/scripts/hooks/lib" "$B/rust/gate" "$B/rust/guard" "$D"

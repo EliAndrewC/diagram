@@ -108,3 +108,14 @@
 - **Taken**: named alone, in `measurement_units_named`. It lists the files that cite the decision, and says nothing of what was decided.
 - **Rejected**: whole: two of them were 33,542 of the 218,587 bytes of a bundle of four notes (530 T09's report, 2026-12-27).
 - **Reopens**: a ruling found wrong because the agent did not see which files cite a decision.
+
+## A name nobody gave reads as empty (2026-12-27, 530 T23)
+
+- **Weighed**: a further attempt after 530 T09, not enough because a plain bug: make sets `AS=as` itself and the Makefile set `STATE`, so
+  `make note-mark` refused 8 marks of 8, and `UNDO=` and `TAKE=` were given a state nobody named. Mended in that one recipe, or for
+  every name.
+- **Taken**: for every name, serving `marks_in_shared_store`: the Makefile drops what make sets for itself, its own variable is
+  `STATE_WRITE`, and `tests/hooks/test-makefile-layout.sh` fails on any argument whose name is set when nobody gave it.
+- **Rejected**: an empty `AS=` on each command, or another name for the one argument: `make plan-verdict` and `make arbiter-ruled` read
+  `AS` too.
+- **Reopens**: a recipe handed a value nobody gave.

@@ -19,6 +19,12 @@ FREE_TEXT = UNITS WITH KEYS KEY CLASS KIND SUBJECT REASON GROWTH_REASON SPREAD N
 	WHAT FILING_WAITS_OK LEFT QUOTE
 $(foreach v,$(FREE_TEXT),$(if $(filter command line environment,$(origin $(v))),$(eval override $(v) := $$(value $(v)))$(eval export $(v))))
 
+# PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store
+# A NAME NOBODY GAVE IS EMPTY (530 T23): make itself sets some 60 names for compiling C (AS=as, CC=cc, GET, LINT), so a recipe's $(AS)
+# read `as` where no AS= was given, and make note-mark was refused every time. All go here but MAKE and its kin; one given on the command
+# line or in the environment stays. For the same reason no variable below takes the name of a target's argument.
+$(foreach v,$(filter-out MAKE% .%,$(.VARIABLES)),$(if $(filter default,$(origin $(v))),$(eval undefine $(v))))
+
 .PHONY: rust-changed lint-changed hooks-changed audits state-push state-restore modal-bundle modal-prepass done docs static format guard _reference _quick bypass-audit quick page-check tick claim open-features audit guard-edit context-ok guard-log scratch-sweep cache-clean disk-sweep disk-audit hooks-test guard-messages citations fragment-move \
 	 switches _switch research-deferred research-open tiers tiers-init \
 	 map maps cohort cohort-landing hamlet placement-stages pool-index pool-index-if-stale compound render-sync idle-tests \
@@ -43,7 +49,7 @@ FRESH_ESCAPE = $(if $(FRESH),$(LOGESCAPE) FRESH "$$REASON",@:)
 static rust-test counters-inert: export L7R_RUST_FRESH := $(if $(FRESH),1,$(L7R_RUST_FRESH))
 done: export L7R_RUST_FRESH := $(if $(FULL),1,)
 
-STATE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state write
+STATE_WRITE = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" state write
 
 # the logs the tools write and read, from the tree's top (`rust/guard/shared/text/src/logs_dir.rs` names each)
 LOGS = .tooling/logs

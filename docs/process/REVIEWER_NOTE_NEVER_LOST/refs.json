@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked -->"
     },
     {
+      "file": "Makefile",
+      "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -105,6 +109,7 @@
   "named_by": [
     ".claude/agents/coverage-check.md",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "Makefile",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
@@ -130,7 +135,8 @@
     "rust/gate/crates/review_owed/src/reviews/note_marks/set.rs",
     "rust/gate/crates/review_owed/src/reviews/note_marks/show.rs",
     "rust/gate/crates/review_owed/src/reviews/note_marks/tests.rs",
-    "scripts/make/reviews.mk"
+    "scripts/make/reviews.mk",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
@@ -140,6 +146,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/CLAUDE.md",
       "name": "docs/process/reviewer-notes.md"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "tests/hooks/test-makefile-layout.sh"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
@@ -202,6 +212,10 @@
       "name": "530 T22"
     },
     {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "530 T23"
+    },
+    {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "docs/process"
     },
@@ -262,6 +276,10 @@
     {
       "file": ".claude/agents/coverage-check.md",
       "rule": "REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
+    },
+    {
+      "file": "Makefile",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
@@ -374,6 +392,10 @@
     {
       "file": "scripts/make/reviews.mk",
       "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     }
   ]
 }
