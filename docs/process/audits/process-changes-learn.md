@@ -8,7 +8,7 @@ command: make process-changes
 falsifier: of the process changes landed since, those that a later one calls a further attempt
 threshold: 1 in 10 (GUESS)
 cost: at a filing, one field; at a start, one short file read where a rule is named; at make decide, six answers for work that names a rule, and one file more for the reviewer of work that changes a rule; at each plan review of a tooling task, a search of about a minute (GUESS), and a review of the rule alone for work that skips the plan review and can change our process, 5 to 20 a day (measured 2026-12-26)
-last-audited: 2026-12-26
+last-audited: 2026-12-27
 cadence-days: 14
 ---
 
@@ -31,3 +31,11 @@ mean taking the day's question out (GUESS).
 The trial before anything is refused (529 T04, 2026-12-26): five past repeats and two first attempts told apart, and six false answers of six blocked,
 in three rounds that changed the page twice (`docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/results.md`). It was one run a case, so
 the first twenty process changes stay the test of it.
+
+**The first twenty read** (529 T08, 2026-12-27, `docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md`). The six
+questions took 5.1% of those tasks' tokens, 5.4% over all 91 with a cost, against a line of 5%. 18 of the 20 were repeats; none was put
+down to the wrong checklist, so no first question asking for it is added. Question 6 changed the work of none. The reviewer's 13 blocks were all right,
+none asked for other code, and each cost about 1.4M tokens and 4.5 minutes. **The recommendation to the GM**: loosen it in one place. A left-out attempt
+still blocks and must still be named, but where naming it asks nothing of the work, the builder adds it and lands with no second review.
+Keep question 6, whose answer the looks read, and hold the mark to it (F529.T18). Nothing is changed until he says so. The same is read
+again at a hundred changes with a cost, by the `figure` trigger in the decision's `ident.json`.

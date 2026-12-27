@@ -60,27 +60,4 @@ the titles).
 | T10 | FR-021, FR-022, FR-025 | T11 needs a sheet to run |
 | T11 | FR-023, FR-024 (the word, the task for a sheet) | the feature's close |
 
-<!-- plan-archive: T09 to T09 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
-### T09 Approach (repair r721, checklist part A)
-
-1. **The goal, in the world.** Whoever adds or moves a setting is told what its value is judged by, for every setting there is, and the
-   promotion to develop is no longer held by the one that had no place.
-2. **The constraints.** The test is not weakened, no value moves, and T09's work comes back whole.
-3. **Where each comes from.** O: the gate's output, `check-4025.log`, and the commits 26c2442500 (T09) and c03d1652d9 (S1539). The
-   constraint on the test is T09's own rule, `placed_when_added`.
-4. **Do they describe the world here?** Yes: every row of the list in this tree has a place.
-5. **The order.** Before 529 T10, which writes the first sheets and turns their rows to `sheet`.
-6. **The exits.** Green: the crate's tests pass and T09 is handed in. Red: what failed recorded and the task set down, a claim that it
-   cannot be done ruled through `make arbiter-ask`.
-7. **The search smell.** None.
-8. **The budget.** One hand-in.
-9. **Done, measured.** `make builder-checks CRATE="rust/guard/shared/lane_facts"` green, the red test in it.
-10. **Before moving a constant.** n/a: no value moves.
-11. **Before fitting things into room.** n/a.
-12. **Before any fix.** The defect: the snapshot was red and T09 was taken off staging.
-
-**Found and left?** none
-
-**Performance work?** no
-
-**Decided by a measurement?** no
+<!-- plan-archive: T09 to T09 moved to plan-done.md, 2026-12-27 (feature 375 FR-044) -->

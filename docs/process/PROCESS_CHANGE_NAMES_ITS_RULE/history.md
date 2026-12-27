@@ -164,3 +164,19 @@
   asks that the reason name the rule it was weighed against.
 - **Weighed**: the entries that are near by the files' citations. **Rejected**: up to 320 for one task.
 - **Reopens**: a real attempt named as another trouble to pass, or first rounds blocked as often as before for what stands in neither part.
+
+## The first twenty changes read (2026-12-27, 529 T08)
+
+- **Weighed**: the first twenty by when they finished, or the first twenty whose cost and whose word on what changed were both kept. **Taken**: the
+  second: the 45 that finished before had no cost to read.
+- **Weighed**: a first question that asks for the right checklist. **Rejected**: "the wrong checklist" is the reason of none of the 84 given.
+- **Weighed**: question 6 taken out, as it changed the work of none of the 45 tasks that say. **Rejected** here: a question is dropped on the GM's
+  word alone, and the looks read its answer.
+- **Weighed**: the reviewer loosened, tightened or left. Its 13 blocks on the twenty were all right and none asked for other code, at 1.4M tokens
+  and 4.5 minutes each. The choice is the GM's; nothing is changed here.
+- **Taken**: the same reading again once a hundred changes hold a cost, by the `figure` trigger on `make process-changes`. Its reader moves
+  the line, or takes the trigger out.
+- **Measurements**:
+  - `2026-12-27T02-03-05Z`: the first twenty process changes: what the six questions cost, the repeats and their reasons, which answers changed the
+    work, and each block of the reviewer's read.
+- **Reopens**: a block that the reading at a hundred finds wrong, or a repeat that it finds let through.

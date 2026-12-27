@@ -505,6 +505,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "529 T08"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "529 T12"
     },
     {
@@ -1454,6 +1458,146 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-26T18-18-32Z/results.md",
       "name": "529 T04"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S968"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S1000"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S1265"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S1310"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S1321"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S1335"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S1419"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S2032"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S2036"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S2045"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S2048"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "S2095"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/results.md",
+      "name": "529 T08"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S968"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1000"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1228"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1265"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1309"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1310"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1311"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1312"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1321"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1334"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1335"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S1419"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2032"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2034"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2036"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2045"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2047"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2048"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/results/2026-12-27T02-03-05Z/twenty.tsv",
+      "name": "S2054"
     }
   ],
   "rules": [
