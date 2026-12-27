@@ -86,7 +86,7 @@ Added since, judged at T71's start (2026-12-27):
 | pace.json | `pace/limits.rs`, `lane_facts/figure.rs` | hand | setting, stays: limits chosen for our work, each with its reason |
 | sheets/ | `lane_facts` (a knob's `place`), `trials/setting_trials/` | hand; `trials.jsonl` by `make trials` | stays: the figures by which a setting's value is judged; `trials.jsonl`, a log, goes to the trials crate with S2187 |
 | status-line.jinja | `lane/segment/format.rs` | hand | setting, stays (T70) |
-| builder-steps.json | `checks/builder_steps.rs` | hand, `make builder-step-judged` | wanted; to the checks crate |
+| builder-steps.json | `checks/builder_steps.rs` | hand, `make builder-step-judged` | wanted; to the checks crate with S2187, since every promotion reads it by develop's shared build |
 | ledger-readers.jsonl | `checks/ledger_readers.rs` | hand | wanted; to the checks crate |
 
 The switches it lacked, `builders-light` (15, default 2), `compiler-places` (10, 8), `research-trees` (9, 3) and `other-cpu-cores` (4, 2): each live, each

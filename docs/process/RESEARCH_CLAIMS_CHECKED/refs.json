@@ -485,7 +485,7 @@
     },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
-      "name": "docs/settings/claims-deferred.json"
+      "name": "rust/gate/crates/claims/claims-deferred.json"
     }
   ],
   "rules": [

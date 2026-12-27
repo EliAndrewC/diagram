@@ -36,7 +36,7 @@ fn world(
 ) -> l7r_os::tempdir::TempDir {
     let root = l7r_gate_core::checks::scratch(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join("rust/gate/crates/trials")).unwrap();
     std::fs::create_dir_all(root.join("rust/phases/src")).unwrap();
     std::fs::create_dir_all(root.join("pool/magistracies/hand")).unwrap();
     std::fs::create_dir_all(root.join("pool/magistracies/made")).unwrap();
@@ -49,7 +49,7 @@ fn world(
     .unwrap();
     std::fs::write(root.join("pool/magistracies/made/made.svg"), "<svg/>\n").unwrap();
     std::fs::write(
-        root.join("docs/settings/work-budget.json"),
+        root.join("rust/gate/crates/trials/work-budget.json"),
         table.to_string(),
     )
     .unwrap();
@@ -168,7 +168,11 @@ fn every_held_stage_within_passes_printing_its_counts_and_what_it_could_not_coun
     // a sheet added to the table is counted, not read from the counts kept before it
     let mut t = table();
     t["sheet_stages"]["compound"]["sheets"]["hand"] = json!({"budget": 1000.0});
-    std::fs::write(root.join("docs/settings/work-budget.json"), t.to_string()).unwrap();
+    std::fs::write(
+        root.join("rust/gate/crates/trials/work-budget.json"),
+        t.to_string(),
+    )
+    .unwrap();
     std::fs::write(root.join("scripts/gates/l7r-gate.sh.calls"), "").unwrap();
     let added = route(&root, "GATED");
     assert!(added
@@ -276,19 +280,23 @@ fn a_failed_run_or_an_unreadable_table_is_an_error() {
     assert!(route(&root, "GATED")
         .stderr
         .contains("a driver line does not parse"));
-    std::fs::write(root.join("docs/settings/work-budget.json"), "not json").unwrap();
+    std::fs::write(
+        root.join("rust/gate/crates/trials/work-budget.json"),
+        "not json",
+    )
+    .unwrap();
     assert!(route(&root, "GATED").stderr.contains("does not read"));
     std::fs::remove_file(root.join("scripts/gates/l7r-gate.sh")).unwrap();
     std::fs::write(
-        root.join("docs/settings/work-budget.json"),
+        root.join("rust/gate/crates/trials/work-budget.json"),
         table().to_string(),
     )
     .unwrap();
     assert!(route(&root, "GATED").stderr.contains("did not start"));
     let bare = l7r_gate_core::checks::scratch("wbr-bare");
-    std::fs::create_dir_all(bare.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(bare.join("rust/gate/crates/trials")).unwrap();
     std::fs::write(
-        bare.join("docs/settings/work-budget.json"),
+        bare.join("rust/gate/crates/trials/work-budget.json"),
         table().to_string(),
     )
     .unwrap();

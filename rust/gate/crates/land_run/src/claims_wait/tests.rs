@@ -12,7 +12,6 @@ fn ticks() -> Vec<String> {
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.introduced_stops.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.owed_unchecked_stops.
-// Asserts CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.stop_names_cure.
 #[test]
@@ -28,13 +27,6 @@ fn what_waiting_cannot_cure_is_said_with_its_cure() {
     );
     assert_eq!(claims_cure("owed (impl-drift) y\n", &flight), "");
     assert_eq!(claims_cure("carry: x\n", &[]), "");
-    // a claim on a deleted unit no port carried waits for nothing
-    let unported = claims_cure(
-        "unported: k - its unit is deleted\nowed (new): y\n",
-        &flight,
-    );
-    assert!(unported.starts_with("claims-gate.sh refuses on a claim whose unit was deleted unported - unported: k - its unit is deleted. Each line names its fix"));
-    assert!(claims_stop_line(&unported).contains("waiting cannot cure it"));
     assert_eq!(
         claims_route("carry: x", "said", &[]),
         (true, "said".to_owned())
@@ -43,7 +35,8 @@ fn what_waiting_cannot_cure_is_said_with_its_cure() {
     assert!(claims_stop_line(&claims_cure("introduced: x", &[])).contains("waiting cannot cure it"));
     assert!(claims_stop_line("claims-gate.sh: x").contains("did not finish in 20 min"));
     // both stops open with the words by which the lane faults no change of its batch
-    assert!(claims_stop_line(&unported).starts_with(super::super::CLAIMS_STOPPED));
+    assert!(claims_stop_line(&claims_cure("introduced: x", &[]))
+        .starts_with(super::super::CLAIMS_STOPPED));
     assert!(claims_stop_line("claims-gate.sh: x").starts_with(super::super::CLAIMS_STOPPED));
 }
 

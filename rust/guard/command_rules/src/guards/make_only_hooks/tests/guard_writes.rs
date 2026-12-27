@@ -255,7 +255,7 @@ fn reads_and_writes_elsewhere_through_an_interpreter_are_left_alone() {
 }
 
 // A guard file's name written in scratch is no guard write: a literal `/tmp` place, a `$(mktemp -d)` one, a copy of
-// `docs/settings/work-budget.json` into a `$(mktemp -d ...)` preview, a scratch copy of a guard source, quoted or not, and a Python
+// `rust/gate/crates/trials/work-budget.json` into a `$(mktemp -d ...)` preview, a scratch copy of a guard source, quoted or not, and a Python
 // program's write standing in scratch. The same write is still judged by its name in a project tree, under a prefix nothing places
 // (`$CLAUDE_PROJECT_DIR`, read as unassigned), and beside a write the walk cannot place or cannot see (a `find -exec`'s).
 #[test]
@@ -264,7 +264,7 @@ fn a_guard_files_name_written_in_scratch_is_no_guard_write() {
     for cmd in [
         "printf x > /tmp/q/Makefile",
         "T=$(mktemp -d); git init -q $T; printf 'all:\\n' > $T/Makefile",
-        "S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/dev; cp docs/settings/work-budget.json $S/docs/settings/work-budget.json",
+        "S=$(mktemp -d /tmp/t226/preview.XXXX); mkdir -p $S/dev; cp rust/gate/crates/trials/work-budget.json $S/rust/gate/crates/trials/work-budget.json",
         "cd /tmp/q && sed -i s/a/b/ Makefile",
         "cp /tmp/x /tmp/t42/src/rust/guard/src/guards/a.rs",
         "printf 'all:\\n' > /tmp/q/Makefile",

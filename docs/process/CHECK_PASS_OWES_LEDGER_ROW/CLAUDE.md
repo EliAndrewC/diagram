@@ -20,6 +20,6 @@ Every pass of a check owes a measured row in the review ledger, so how often the
   landing also on every pass no other open task owns. The rest is `push_refuses`'s to ask.
 - `staging_row_counts`: a landing, a lane batch or the session's filing also takes a row standing on `staging`.
 - `row_never_a_task_state`: a row is the history of a pass that ran, and no code takes it for a task's state. Each Rust source that reads
-  the ledger is listed in `docs/settings/ledger-readers.jsonl` with what it reads the rows for. A push is refused for an unlisted
+  the ledger is listed in `rust/gate/crates/checks/ledger-readers.jsonl` with what it reads the rows for. A push is refused for an unlisted
   reader, or a listed one that reads it no more, among the files it changes. No escape: list it, or change a reader that takes a row so.
 - `state_read_chunk`: the Bash hooks read the check state 64 KiB at a time (`CHUNK`, a GUESS).

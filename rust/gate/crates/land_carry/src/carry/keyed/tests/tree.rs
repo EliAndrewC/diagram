@@ -92,11 +92,11 @@ const BY_HAND: &[&str] = &[
     "scripts/container/onnxruntime.pin",
     "scripts/container/sccache.pin",
     "scripts/gates/last-run/make",
-    "scripts/gates/room_table.json",
+    "rust/gate/crates/cohort/room-table.json",
     "scripts/git-hooks/pre-commit",
     "scripts/hooks/l7r-hook",
     "scripts/statusline-segment",
-    "scripts/tool-registry.json",
+    "rust/gate/crates/checks/tool-registry.json",
 ];
 
 // Whether a rule of the carry merges `path`, or writes it again: the blocks both sides added to prose or Rust, records by key or by line.
@@ -167,11 +167,9 @@ fn gitattributes_names_the_driver_of_each_keyed_file() {
         .filter(|l| !l.ends_with(": merge: keyed"))
         .collect();
     assert_eq!(other, Vec::<&str>::new());
-    // by the settings folder's own name, and by its old one, which a tree on an older base still merges
-    for seeds in [".settings/known-seeds.txt", "docs/settings/known-seeds.txt"] {
-        let said = git(&root(), &["check-attr", "merge", "--", seeds]);
-        assert!(said.ends_with(": merge: union"), "{said}");
-    }
+    let seeds = "rust/phases/known-seeds.txt";
+    let said = git(&root(), &["check-attr", "merge", "--", seeds]);
+    assert!(said.ends_with(": merge: union"), "{said}");
 }
 
 // Catches a rule that writes a file otherwise than its writer does, which every merge would then leave stale.

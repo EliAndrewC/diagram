@@ -46,7 +46,8 @@ pub fn names_fit(text: &str) -> bool {
 // The table as Markdown, headed with what to do with it.
 pub fn table(root: &Path) -> String {
     let data: Value = serde_json::from_str(
-        &std::fs::read_to_string(root.join("scripts/gates/room_table.json")).unwrap_or_default(),
+        &std::fs::read_to_string(root.join("rust/gate/crates/cohort/room-table.json"))
+            .unwrap_or_default(),
     )
     .unwrap_or_default();
     let mut out = "## The room table (405 T113) - a fit failure: weigh more room within these ceilings before packing (B6)\n\nA room probe grows the BAND with the gap: a knob marked DOES NOT GROW, widened alone, deals the same seats into the same band - packing, not room.\n\n| knob | value | label | measures | research ceiling | the seating band |\n|---|---|---|---|---|---|\n".to_owned();

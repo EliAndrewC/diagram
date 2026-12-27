@@ -42,7 +42,7 @@ use text::Refused;
 // The error of a [`Raise`] is the message of what failed, some worded as the Python exception each stands for.
 pub use l7r_gate_task_base::place::{repo_root, spec_dir, Raise};
 
-// The name the tick's automatic archive step is recorded under in the usage log (`usage_log`), registered in `scripts/tool-registry.json`.
+// The name the tick's automatic archive step is recorded under in the usage log (`usage_log`), registered in `rust/gate/crates/checks/tool-registry.json`.
 // The tick itself records no run.
 const USAGE_LOG_TOOL: &str = "tick-archive";
 

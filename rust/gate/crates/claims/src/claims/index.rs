@@ -21,7 +21,9 @@ use crate::record::repo::{fail, Fail};
 use crate::record::units::{digest, re};
 
 pub const INDEX: &str = "docs/generated/claims-index.json";
-pub const DEFERRED: &str = "docs/settings/claims-deferred.json";
+pub const DEFERRED: &str = l7r_text::settings_dir::CLAIMS_DEFERRED;
+// Why a row carried across the port of its code from Python is owed: its code is in another language, so its check is a full one.
+const PORTED: &str = "ported";
 pub const STORE: &str = "docs/generated/claims-pages.json";
 pub const QUESTIONS: &str = "research/questions";
 pub const SECTION_TRIAGE: &str = "section triage";
@@ -716,7 +718,7 @@ fn owed_one(
 ) -> Result<Option<String>, Fail> {
     if was.get("ported").is_some() && !is(was, "code", &row.code) {
         // carried across a port: the code is in another language now, so it owes a full check and never a triage
-        return Ok(Some(super::ports::PORTED.to_owned()));
+        return Ok(Some(PORTED.to_owned()));
     }
     let relabeled = |q: &Path| -> Result<bool, Fail> {
         let root = q.parent().and_then(Path::parent).unwrap_or(Path::new(""));

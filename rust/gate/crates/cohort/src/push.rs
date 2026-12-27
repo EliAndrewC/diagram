@@ -30,12 +30,10 @@ pub fn judges(gate: &str) -> Option<(&'static [&'static str], &'static str)> {
                 "docs/buildings/",
                 "research/questions/",
                 "docs/generated/claims-index.json",
-                "docs/settings/claims-deferred.json",
+                l7r_text::settings_dir::CLAIMS_DEFERRED,
                 "docs/generated/claims-pages.json",
                 // a procedure section's kept words, which the triage reads
                 l7r_text::logs_dir::SECTION_WORDS,
-                // the port map, which carries a claim from its old file to the Rust that replaced it
-                "docs/settings/claims-ports.json",
                 "specs/",
             ],
             "engine code, building-map procedure, cited page, claims record or task row",
@@ -247,7 +245,7 @@ const CHECKS: &[Row] = &[
     // PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
     Row("audit-register", Tool::Gate, &["check", "audit-register", "--delta", "{root}"], "a guard module, threshold, gate-chain make target or agent file this push adds has no audit entry, or an entry is malformed (above) - 451 T259; write the entry the lines above give (docs/process/audits/<slug>.md), or AUDIT_ENTRY_OK=\"<reason>\" (recorded)", false, "docs/process/audits"),
     // an eject keeps the review ledger's rows, harmless while no reader takes one for a task's state
-    Row("ledger-readers", Tool::Gate, &["check", "ledger-readers", "{root}"], "a reader of the review ledger is not listed, or a listed one reads it no longer (above) - each line above says the fix", false, "docs/settings/ledger-readers.jsonl"),
+    Row("ledger-readers", Tool::Gate, &["check", "ledger-readers", "{root}"], "a reader of the review ledger is not listed, or a listed one reads it no longer (above) - each line above says the fix", false, "rust/gate/crates/checks/ledger-readers.jsonl"),
     Row("open-features check", Tool::Gate, &["open-features", "--root", "{root}", "--check"], "an open feature does not say what it affects, or a feature or task stands in the wrong folder for its state (above): do what its lines say - make open-features CHECK=1 re-checks", false, ""),
     // PROCESS: CONFLICT_MARKERS_NEVER_STAGED.tracked_scanned
     Row("conflict selftest", Tool::Gate, &["check", "conflict", "--selftest"], "conflict-marker selftest failed - the guard itself is broken; fix rust/guard/shared/hooks/src/guards/conflict_marker_hooks.rs before pushing", true, ""),

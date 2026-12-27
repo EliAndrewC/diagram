@@ -187,11 +187,11 @@ fn an_edit_is_seen_beside_a_deleted_file_and_a_link_to_a_folder() {
 #[test]
 fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     let root = repo("pf-tree");
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
-    std::fs::write(root.join("docs/settings/known-seeds.txt"), "1\n").unwrap();
+    std::fs::create_dir_all(root.join("rust/phases")).unwrap();
+    std::fs::write(root.join("rust/phases/known-seeds.txt"), "1\n").unwrap();
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "seeds"]);
-    std::fs::write(root.join("docs/settings/known-seeds.txt"), "2\n").unwrap();
+    std::fs::write(root.join("rust/phases/known-seeds.txt"), "2\n").unwrap();
     assert_eq!(tree(&root).len(), 1);
     std::fs::write(root.join("notes.md"), "z\n").unwrap();
     let got = tree(&root);
@@ -202,7 +202,7 @@ fn the_tree_records_what_differs_and_not_what_the_gate_writes() {
     l7r_gate_core::ci::fixtures::settings_moved(&root);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "moved"]);
-    std::fs::write(root.join("docs/settings/known-seeds.txt"), "3\n").unwrap();
+    std::fs::write(root.join("rust/phases/known-seeds.txt"), "3\n").unwrap();
     assert_eq!(tree(&root).len(), 1);
 }
 

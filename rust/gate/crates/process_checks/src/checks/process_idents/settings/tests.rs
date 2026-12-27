@@ -741,11 +741,11 @@ fn a_mid_line_marker_is_named_with_the_line_of_its_own_to_write() {
     );
 }
 
-// A change of the baseline is judged by either name of its folder; another file there moves nothing.
+// A change of the baseline is judged by each of its names; another settings file moves nothing.
 // Asserts SETTING_CITES_ITS_DECISION.old_settings_baseline_shrinks.
 #[test]
-fn the_baseline_is_judged_from_by_both_its_folder_s_names() {
-    let new = l7r_text::settings_dir::other(super::BASELINE).unwrap();
-    assert!(super::judged_from(super::BASELINE) && super::judged_from(&new));
+fn the_baseline_is_judged_from_by_each_of_its_names() {
+    let names = l7r_text::settings_dir::names(super::BASELINE);
+    assert!(names.len() == 3 && names.iter().all(|n| super::judged_from(n)));
     assert!(!super::judged_from(".settings/knobs.json"));
 }

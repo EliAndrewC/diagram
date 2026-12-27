@@ -125,7 +125,7 @@ pub fn delta_form_problems(root: &Path, pairs: &[Pair]) -> Vec<String> {
         .collect()
 }
 
-// The units and single claims whose findings are DEFERRED (`docs/settings/claims-deferred.json`), or none.
+// The units and single claims whose findings are DEFERRED (`rust/gate/crates/claims/claims-deferred.json`), or none.
 pub fn load_deferred(path: &Path) -> Result<HashSet<String>, Fail> {
     let doc = Value::Object(load_map(path)?);
     let mut out = HashSet::new();
@@ -397,7 +397,7 @@ pub fn classify(cur: &Cur, index: &Index, base: &Base) -> Result<Judged, Fail> {
         {
             continue;
         }
-        // a row re-keyed when its Python unit became a Rust one (`ports.rs`) is looked up at the base under its old key
+        // a row re-keyed when its Python unit became a Rust one is looked up at the base under its old key
         let was = base.index.get(key).or_else(|| {
             v.get("ported")
                 .and_then(Value::as_str)

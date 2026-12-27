@@ -37,6 +37,8 @@ fn found(pattern: &Regex, text: &str) -> bool {
 
 // PROCESS: HOOK_SUITES_RUN_BY_CHANGE.doubt_runs_it
 const HELD_WHOLE_TREE: &str = "sync-with-main.sh";
+// The registry of the tools that record their runs, which the gate run in that suite's fixtures reads.
+const REGISTRY: &str = "rust/gate/crates/checks/tool-registry.json";
 // A suite that drives `l7r-guard` tests the binary built from these, which the name index over scripts/ and tests/hooks/ never sees.
 const RUST_GUARD: &[&str] = &[
     "rust/guard",
@@ -293,8 +295,8 @@ impl Tree {
             // Its suite copies scripts/ whole into its fixtures and the Makefile beside them, and reads no other suite, so it is held to
             // those and its own closure: held to tests/hooks/ too, an edit of any suite would move its key, and the correctness tier,
             // which leaves it unrun then, would write no hooks stamp. Every file of scripts/ is held, not the index's .sh, .py and .txt
-            // alone: the gate it runs there reads scripts/tool-registry.json, and scripts/hooks/l7r-hook has no extension. One the index
-            // does not name is named by its path.
+            // alone, since scripts/hooks/l7r-hook has no extension; one the index does not name is named by its path. The registry of
+            // tools is held beside them, which the gate it runs there reads.
             let makefile = self.root.join("Makefile");
             let mut held: BTreeSet<String> = self
                 .index
@@ -312,6 +314,9 @@ impl Tree {
                             .map_or_else(|| self.rel(&path), |n| (*n).clone()),
                     );
                 }
+            }
+            if self.root.join(REGISTRY).exists() {
+                held.insert(REGISTRY.to_owned());
             }
             held.extend(self.closure(vec![guard.to_owned(), suite]));
             let reads = self.real_reads(&held);

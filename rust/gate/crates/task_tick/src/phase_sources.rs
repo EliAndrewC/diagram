@@ -29,7 +29,7 @@ use crate::{common_text, now_secs, raised, read_strict, reply, utc_text, Reply};
 // In the git common directory, beside `active-task`.
 const STATE: &str = "phase-sources.json";
 const ALLOW_MINUTES: u64 = 10;
-// The name `make phase-read` is recorded under in the usage log (`usage_log`), registered in `scripts/tool-registry.json`.
+// The name `make phase-read` is recorded under in the usage log (`usage_log`), registered in `rust/gate/crates/checks/tool-registry.json`.
 const USAGE_LOG_TOOL: &str = "phase_sources";
 
 static PHASE: LazyLock<Regex> = LazyLock::new(|| {

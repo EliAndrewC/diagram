@@ -31,8 +31,8 @@ maps-moved:     ## [maps] which live maps' drawings (the generation cache's arti
 # builds only where rust/phases or the workspace's files are newer than its binary, under a wide slot, booked `tool-build`, then execs it
 HAMLET_RUN = "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" hamlet
 
-seeds:          ## [maps] NO FIXED SEEDS: the known-failing pool (docs/settings/known-seeds.txt) rolled again - a seed that now rolls clean dropped - and N fresh seeds of each field form from a start the clock draws, a failing one added to the pool; refuses while any fails. make done runs it at rust-only (feature 444 T36; the GM 2026-11-07)   [N=200]
-	@$(HAMLET_RUN) --seeds "$(CURDIR)/docs/settings/known-seeds.txt" $(or $(N),200)
+seeds:          ## [maps] NO FIXED SEEDS: the known-failing pool (rust/phases/known-seeds.txt) rolled again - a seed that now rolls clean dropped - and N fresh seeds of each field form from a start the clock draws, a failing one added to the pool; refuses while any fails. make done runs it at rust-only (feature 444 T36; the GM 2026-11-07)   [N=200]
+	@$(HAMLET_RUN) --seeds "$(CURDIR)/rust/phases/known-seeds.txt" $(or $(N),200)
 
 cohort-seeds:   ## [maps] which seeds found which failure, the fewest first seeds that find them all, and the fresh-seed rate (feature 375, 386)
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" cohort seeds

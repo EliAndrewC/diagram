@@ -247,7 +247,7 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/CLAUDE.md",
-      "name": "docs/settings/ratchets.json"
+      "name": "rust/gate/crates/tree/ratchets.json"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history.md",
@@ -379,10 +379,6 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
-      "name": "docs/settings/ratchets.json"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/history/01.md",
       "name": "444 T39"
     },
     {
@@ -451,10 +447,6 @@
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
-      "name": "docs/settings/ratchets.json"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs"
     },
     {
@@ -464,6 +456,10 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "rust/gate/crates/pace"
+    },
+    {
+      "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
+      "name": "rust/gate/crates/tree/ratchets.json"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
@@ -512,10 +508,6 @@
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/ident.json",
       "name": "S2120"
-    },
-    {
-      "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",
-      "name": "docs/settings/ratchets.json"
     },
     {
       "file": "docs/process/TARGET_TIME_RATCHETED/measurements/looks.jsonl",

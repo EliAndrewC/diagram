@@ -273,8 +273,8 @@ fn a_rekey_is_owed_only_by_what_can_move_a_row() {
     for path in [
         "rust/hamlet/src/a.rs",
         "docs/generated/claims-index.json",
-        "docs/settings/claims-ports.json",
-        ".settings/claims-ports.json",
+        "rust/gate/crates/claims/claims-deferred.json",
+        ".settings/claims-deferred.json",
         "map-data/buildings/drawing.md",
         "map-data/buildings/drawing/part-2.md",
     ] {

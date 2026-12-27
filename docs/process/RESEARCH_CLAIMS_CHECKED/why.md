@@ -52,7 +52,7 @@ which finding it rests on, and a judge reads the two together whenever either si
   REASON="<why>"` throw it. A malformed switch file reads as `clean`, the stricter state. Deferred findings and
   `UNRESEARCHED` claims are refused at neither. The findings deferred are those on code that only the legacy hand-drawn
   villages, towns and cities run, which the GM judged probably not worth the effort to edit.
-  `docs/settings/claims-deferred.json` lists the code.
+  `rust/gate/crates/claims/claims-deferred.json` lists the code.
 - **`introduced_refused`**: introduced is a finding on code or a claim the change touched, where the base held none. A
   finding the check says rests on none of the changed lines, under a claim the change neither added nor reworded, is carried
   instead (`carried_filed`). One exception: a finding on a claim with no row at the base counts as pre-existing where the

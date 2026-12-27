@@ -134,6 +134,25 @@ impl World {
     }
 }
 
+// The list stays in the settings folder until develop's shared build, which runs this check at each promotion, finds it beside this crate
+// too: r746 was a promotion turned red by that build finding no list. This build reads and writes it at whichever place holds it.
+// Asserts BUILDER_STEP_WEIGHED.asked_at_promotion
+#[test]
+fn the_list_is_read_and_judged_in_the_settings_folder_and_beside_its_check() {
+    let w = World::new("steps-moved");
+    assert!(w.root().join("docs/settings/builder-steps.json").exists());
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    let home = "rust/gate/crates/checks/builder-steps.json";
+    w.put(home, "");
+    std::fs::rename(w.root().join(LIST), w.root().join(home)).unwrap();
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    let step = "builder-checks: rust lint";
+    assert_eq!(w.ask(&["--judge", step, "adopt", "r746"]).code, 0);
+    assert!(!w.root().join(LIST).exists());
+    let text = std::fs::read_to_string(w.root().join(home)).unwrap();
+    assert!(text.contains("\"by\": \"r746\""), "{text}");
+}
+
 // Asserts BUILDER_STEP_WEIGHED.row_judged
 #[test]
 fn a_step_with_no_row_is_refused_until_a_reader_adopts_its_row() {

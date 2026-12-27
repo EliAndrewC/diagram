@@ -16,7 +16,8 @@ What is not told by a file's name:
 | `gm_attributions.rs` | a line that names a ruling of the GM's and does not point at the record of his words |
 | `audit_register.rs`, `audit_register/` | a new mechanism or measurement refused for having no audit entry or decision |
 | `builder_steps.rs`, `builder_steps/` | a promotion refused for a step every builder pays for, or the day's costs of those steps |
-| `ledger_readers.rs` | a push refused for a source that reads the review ledger and has no line in `docs/settings/ledger-readers.jsonl` |
+| `ledger_readers.rs` | a push refused for a source that reads the review ledger and has no line in `rust/gate/crates/checks/ledger-readers.jsonl` |
+| `tool-registry.json` | the tools that record their runs; a new one is listed here |
 | `main_refs.rs` | a source of the gate, the guard or the scripts that names main to git, outside its list of files with their reasons: work is compared with `develop` (`l7r_os::work_base`) |
 | `file_scale.rs` | a source file past the 1,000-line bar |
 | `guard_deps.rs`, `guard_deps/` | a manifest that builds on the guard; a library compiled with two sets of features |

@@ -212,6 +212,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.day_told"
     },
     {

@@ -620,6 +620,7 @@ abe19e7484342f12	PASS	196	house-style-hooks	notice	ad-hoc sonnet message-check a
 abf6fe50d6b293b1	PASS	468	no-branch-hooks	refuse	a62a3405f5ec5e0c7		BLOCKED (no-branch): `git -C <path> update-ref --stdin` writes `staging`. staging and develop
 ac4424a6d3fa2c76	PASS	699	main-tree-hooks	notice	message-check a9a2fc677d890a4aa		This command cd'd into <path> - the MIRROR, main's tree, never a
 ac4aace767663ba4	PASS	442	ledger-hooks	notice	a876ed5dc80051b22		ledger-owed: N check pass(es) have no row in <path>'s measured table -
+ad372bbe43bd5e68	PASS	632	make-only-hooks	refuse	name alone, from 3ce58babf61644cb, 632 characters: docs/settings/work-budget.json -> rust/gate/crates/trials/work-budget.json		BLOCKED: a GUARD FILE written from a shell command. Run this instead:
 ad4f4ef43ec53ac3	PASS	371	make-only-hooks	refuse	a2140c7bcab652b3c		BLOCKED: an engine entry point run outside make - no make target
 adf50a4bc1524316	BASELINE	497	escalation-hooks	refuse	unreviewed - stood before 451 T170		FINDINGS UNFILTERED: settlement-review returned and no escalation-check has read what you are
 ae054c001bf80df8	PASS	1113	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCKED (builder-confine): N TN's builder writes only in its tree, <path>, its

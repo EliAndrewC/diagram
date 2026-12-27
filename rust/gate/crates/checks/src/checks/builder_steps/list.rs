@@ -28,7 +28,7 @@ const WAITED: [&str; 3] = ["blocking", "parallel", "not measured"];
 //
 // A file that is missing or is no list of objects each naming its `step`.
 pub(super) fn read(root: &Path) -> Result<Vec<Value>, String> {
-    let text = std::fs::read_to_string(root.join(LIST))
+    let text = std::fs::read_to_string(l7r_text::settings_dir::at(root, LIST))
         .map_err(|e| format!("check-builder-steps: {LIST}: {e}\n"))?;
     parsed(&text).ok_or_else(|| {
         format!("check-builder-steps: {LIST} is not {{\"steps\": [{{\"step\": \"...\"}}, ...]}}\n")
@@ -259,7 +259,7 @@ pub(super) fn judge(
     let on_what = key(r);
     r["judged"] = json!({"verdict": verdict, "by": by, "on": on, "key": on_what});
     let text = serde_json::to_string_pretty(&json!({ "steps": rows })).unwrap_or_default();
-    std::fs::write(root.join(LIST), text + "\n")
+    std::fs::write(l7r_text::settings_dir::at(root, LIST), text + "\n")
         .map_err(|e| format!("check-builder-steps: {LIST}: {e}\n"))?;
     Ok(format!(
         "check-builder-steps: {step:?} - {verdict}, by {by}\n"

@@ -5,7 +5,7 @@ A guard file is edited only with its reason stated
   a marker the replaced text already held does not count.
 - `files_held`: the guard files, by name: any `Makefile`, the files the root one includes, `scripts/make/*.mk`,
   `scripts/**/*-hooks.sh`, `.claude/settings.json`, `tests/rolls.py`,
-  `.settings/switches.toml`, `docs/settings/work-budget.json`, the sources and manifests of the crates under `rust/guard/`,
+  `.settings/switches.toml`, `rust/gate/crates/trials/work-budget.json`, the sources and manifests of the crates under `rust/guard/`,
   `scripts/hooks/l7r-guard.sh`, `l7r-kept.sh` and `l7r-hook`. The guards' tests and suites are free.
 - `scratch_free`: such a name under `/tmp`, `$TMPDIR` or the sweep's `.git/l7r-tmp-kept` is free, unless its real path is in a project tree or in a git worktree of one,
   or the shell command writing it names `CDPATH` or `worktree add`.

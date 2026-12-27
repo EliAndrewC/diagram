@@ -6,8 +6,8 @@ use std::path::Path;
 use serde_json::{json, Value};
 
 use super::{
-    carry, claims_mode, every_unit_gone, file_keys, filed, files_into, key_of, open_ids,
-    recorded_known, rows, spec_glob, target, tasks, touches_engine,
+    carry, claims_mode, file_keys, filed, files_into, key_of, open_ids, recorded_known, rows,
+    spec_glob, target, tasks, touches_engine,
 };
 use crate::claims::tests::{claims, commit_as_origin, fixture};
 use crate::record::testkit::{git, put};
@@ -579,12 +579,6 @@ fn a_ruling_s_carry_needs_its_keys_and_the_recorded_drifts_read_as_python_read_t
     assert!(recorded_known(&root)
         .unwrap_err()
         .starts_with("AttributeError"));
-}
-
-#[test]
-fn every_unit_the_base_held_is_gone() {
-    let gone = every_unit_gone("rust/phases/src/lib.rs::reach");
-    assert!(gone);
 }
 
 // A carry and a known drift a landing filed onto `staging` answer the gate beside the tree's own rows. Read from its own tree
