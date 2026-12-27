@@ -71,7 +71,9 @@
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
     "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
     "rust/gate/crates/core/src/record/args.rs",
-    "rust/gate/crates/core/src/record/args/tests.rs"
+    "rust/gate/crates/core/src/record/args/tests.rs",
+    "tests/hooks/hookrun.sh",
+    "tests/hooks/test-parts.2.sh"
   ],
   "names": [
     {
@@ -87,8 +89,20 @@
       "name": "tests/fixtures"
     },
     {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "rust/gate/crates/core/src/record/args.rs"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "S1176"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -97,6 +111,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "S2035"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "S2160"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -164,7 +182,15 @@
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "S1260"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "S2160"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/measurements/looks.jsonl",
@@ -243,6 +269,14 @@
     {
       "file": "rust/gate/crates/core/src/record/args/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "tests/hooks/hookrun.sh",
+      "rule": "CHECK_PROVEN_TO_FIRE.escape_spares_its_test"
+    },
+    {
+      "file": "tests/hooks/test-parts.2.sh",
+      "rule": "CHECK_PROVEN_TO_FIRE.escape_spares_its_test"
     }
   ]
 }

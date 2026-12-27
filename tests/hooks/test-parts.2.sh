@@ -132,6 +132,13 @@ rm -f "$H/cl.out" "$H/claude.real"; env -u HOOKS_SHIM -u L7R_TEST PATH="$H/fakeb
 check "a suite's claude is the runner's stub, never the one on the caller's PATH" '[ "$(cat "$H/cl.out" 2>/dev/null)" = "rc=0 test=1" ] && [ ! -e "$H/claude.real" ]'
 check "the stub records its call in the work directory" '[ "$(cat "$H/w/cl.claude-calls" 2>/dev/null)" = "-p MODE review: x" ]'
 
+# Asserts CHECK_PROVEN_TO_FIRE.escape_spares_its_test.
+# S2160: NO SUITE READS THE SESSION'S FEATURE - a builder exports its own, which stands over the one a suite's fixture names
+# (test-checks-hooks.sh, 2 of 27 red under it, 2026-12-27). The case beside it keeps an ordinary variable reaching the suite.
+printf '#!/bin/sh\nenv | grep -E "^(SPECIFY_FEATURE|SPECIFY_FEATURE_DIRECTORY|L7R_FEATURE_DIRECTORY|L7R_EVENTS_DIR|S2160_KEPT)=" > "%s"\n' "$H/ft.out" > "$H/ft.sh"; chmod +x "$H/ft.sh"
+rm -f "$H/ft.out"; env -u HOOKS_SHIM SPECIFY_FEATURE=140-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/140-x L7R_FEATURE_DIRECTORY=specs/open/features/140-x L7R_EVENTS_DIR="$H/ev" S2160_KEPT=1 TMPDIR="$H/tmp" bash "$H/hookrun.sh" --swept "$H/w" "$H/g" ft ft.sh sha
+check "a suite reads no feature the session exported, and any other variable of it" '[ "$(cat "$H/ft.out" 2>/dev/null)" = S2160_KEPT=1 ]'
+
 # feature 473 T08: A SUITE'S TMPDIR IS A TMPFS, as the Rust test runners' is (462 T565, rust/gate/crates/rustc/src/rustc/tmpfs.rs): the
 # runner mounts one over the suite's own directory in a namespace of its own and runs the suite as the caller in a nested one, so a
 # read-only file still refuses a write; the leak pin reads the tmpfs's listing, written from inside; L7R_TESTS_TMPFS=0 keeps the disk.

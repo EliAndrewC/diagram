@@ -3,12 +3,17 @@
   "summary": "A check is shown to fire on a fault, and to pass what is right, before it is believed",
   "triggers": [
     {"kind": "looks", "task": "S1260", "rule": "subjects_counted", "figures": {"works": {"by_hand": "the session: of l7r-gate.sh record modal-triage bundle, record modal-owed, claims owed, tunables, research-backlog, open-features and check audit-register --list, those that exit 0 with --root /nonexistent/at/all; 7 of 7 before the change, above 0 is a miss"}, "unbroken": {"by_hand": "the session: lines of l7r-lane/attempts/*.log written since the landing that hold FileNotFoundError or NotADirectoryError with PosixPath( and name a directory that is there; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the lines of rust/gate/crates outside tests that name given_root, its use and pub fn lines left out, 8 as built; below 8 is a miss"}}},
+    {"kind": "looks", "task": "S2160", "rule": "escape_spares_its_test", "figures": {"works": {"by_hand": "the session: logs in .git/l7r-hooks-failed written since the landing whose suite is red under the variables a session exports and green on the same code without them; 3 of the 7 of checks-hooks dated 2026-12-27 before the change fail on its two cases alone, above 0 is a miss"}, "unbroken": {"by_hand": "the session: logs in .git/l7r-hooks-failed written since the landing whose suite is green only with SPECIFY_FEATURE, SPECIFY_FEATURE_DIRECTORY, L7R_FEATURE_DIRECTORY or L7R_EVENTS_DIR left to it by the session; none known as built, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: of those four variables, the ones an unset line of tests/hooks/hookrun.sh names; 4 as built, below 4 is a miss"}}},
     {
       "kind": "event",
       "case": "a check found to have judged nothing, or everything alike"
     }
   ],
   "enforcement": [
+    {
+      "kind": "tool",
+      "what": "tests/hooks/hookrun.sh clears the escapes and the feature a session exports before it starts a suite"
+    },
     {
       "kind": "tool",
       "what": "rust/gate/crates/core/src/record/args.rs refuses a --root that is no directory, asked by the listings of what is owed"

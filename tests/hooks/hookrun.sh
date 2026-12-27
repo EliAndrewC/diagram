@@ -408,6 +408,11 @@ unset CLAUDE_CODE_CHILD_SESSION
 # (CLAUDE_CODE_ENTRYPOINT=sdk-cli), so a suite run from a headless session or the lane's runner read every fixture Stop as
 # headless - test-set-down-hooks.sh 15 of 46 red (check-2620, 2026-12-14). A case that tests the entrypoint sets its own.
 unset CLAUDE_CODE_ENTRYPOINT
+# PROCESS: CHECK_PROVEN_TO_FIRE.escape_spares_its_test
+# GUARD_EDIT_OK: S2160 - NOR THE SESSION'S FEATURE: a builder exports its own (SPECIFY_FEATURE, as its brief says), which stands over the
+# feature a suite's fixture names, so the arbiter read the fixture's owed trigger as another feature's and its ruling as none -
+# test-checks-hooks.sh 2 of 27 red (2026-12-27), test-pair-hooks.sh 7 (S1176). A case that tests an exported feature sets its own.
+unset SPECIFY_FEATURE SPECIFY_FEATURE_DIRECTORY L7R_FEATURE_DIRECTORY L7R_EVENTS_DIR
 # GUARD_EDIT_OK: feature 383 amendment 4 - beside other suites a split suite runs in at most PARTS_MAX parts (make hooks-test sets it from the cores and the suites running; two when run without it): eight
 # suites of eight parts each hit the containers' shared 10 GB memory cap (2026-10-17). A suite run alone keeps its own count.
 export PARTS_MAX=${PARTS_MAX:-2}

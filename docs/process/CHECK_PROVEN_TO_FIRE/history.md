@@ -1,3 +1,13 @@
+## A session's feature read by a guard's suite (2026-12-27, S2160)
+
+- **Weighed**: a further attempt after 503 T66, not enough because the rule was too loose: it left each test to clear what silences its
+  guard, and named no feature a session exports. Four suites had cleared theirs, S1176's after 7 red cases; `test-checks-hooks.sh` had
+  not, and passed two dispatches it should have refused. The unset in that suite as well, or once in the runner that starts them all.
+- **Taken**: `escape_spares_its_test`, reworded: `tests/hooks/hookrun.sh` clears the feature beside the escapes it cleared already, for
+  every suite.
+- **Rejected**: a guard that does not read the exported feature: a builder's own feature is rightly read there.
+- **Reopens**: a suite red under a variable the session exports that the runner does not clear.
+
 ## A listing asked of a root that is not there (2026-12-26, S1260)
 
 - **Weighed**: a further attempt after 162 and 491 T30, not enough because nothing enforced the rule outside the checks they mended. A

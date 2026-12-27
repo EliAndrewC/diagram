@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Tests for checks-hooks.sh with the two guards that read its state - decide, then freeze (feature 375, FR-003(b)(c)).
-# Run: tests/hooks/test-checks-hooks.sh   (exit 0 = all green)
+# Run: make hooks-test SUITE=checks-hooks   (exit 0 = all green)
 # GUARD_EDIT_OK: feature 375 - a NEW hook's companion suite.
 #
 # The whole round through the REAL hooks, in a throwaway clone: a quote-check dispatched on 0105 (check-bundle-hooks.sh records
