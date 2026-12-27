@@ -50,6 +50,10 @@
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
     },
     {
+      "file": "rust/gate/crates/task_base/src/run_held.rs",
+      "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "citation": "// PROCESS: BUILDER_BRIEF_FROM_TOOLING.block_short"
     },

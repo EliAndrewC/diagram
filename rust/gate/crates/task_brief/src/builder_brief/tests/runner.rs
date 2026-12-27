@@ -318,6 +318,44 @@ fn the_runner_s_brief_of_a_tree_a_hand_brief_handed_out_waits_for_that_builder_s
     drop(dir);
 }
 
+// Catches the run list's brief refused for good where the hand-briefed builder died with no report (S1947 in b6, 2026-12-26: ended
+// 15:34:22Z, refused six times by 15:43:15Z), though the runner's sweep offers it; and one let in beside a builder starting or at work.
+// Asserts BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree.
+#[test]
+fn the_runner_s_brief_takes_the_tree_of_a_hand_briefed_builder_that_is_gone() {
+    let (dir, root) = world("brief-hand-gone");
+    dir.real_locks();
+    let mut e = env(&dir);
+    let ask = words(&["T01", "9001", "fix"]);
+    let common = common_of(&root);
+    let hand = run(&ask, &root, &e, "");
+    assert_eq!(hand.code, 0, "{}", hand.stderr);
+    let tree = pool_of(&root)[0].tree.clone();
+    // the runner above this process on the test's `/proc` stand-in
+    let me = std::process::id();
+    let stat = format!("{me} (l7r-gate) S 4343 1\n");
+    put(&e.proc, &format!("{me}/stat"), &stat);
+    let _lock = crate::run_held::briefing(&common, "9001 T01", 4343);
+    // its builder may still be starting
+    "2026-11-26T12:02:00Z".clone_into(&mut e.now);
+    let early = run(&ask, &root, &e, "");
+    assert_eq!(early.code, 2, "{}", early.stdout);
+    assert!(early.stderr.contains("by a hand brief at"));
+    // or at work, however long ago it was briefed
+    "2026-11-26T12:06:00Z".clone_into(&mut e.now);
+    put(&e.proc, "77/cmdline", "claude\0-p\0");
+    std::os::unix::fs::symlink(&tree, e.proc.join("77/cwd")).unwrap();
+    assert_eq!(run(&ask, &root, &e, "").code, 2);
+    // gone: briefed in the tree it left
+    std::fs::remove_dir_all(e.proc.join("77")).unwrap();
+    let again = run(&ask, &root, &e, "");
+    assert_eq!(again.code, 0, "{}", again.stderr);
+    let held = pool_of(&root);
+    let held: Vec<_> = held.iter().filter(|t| !t.free()).collect();
+    assert_eq!((held.len(), &held[0].tree), (1, &tree));
+    drop(dir);
+}
+
 // A hand brief holds its task's lock while it runs, so a second brief of it meanwhile is refused naming it; a lock that cannot be asked
 // refuses none.
 #[test]

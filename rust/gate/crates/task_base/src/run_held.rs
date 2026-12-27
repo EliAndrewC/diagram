@@ -11,8 +11,8 @@
 // - the runner's launch record names a living builder in the tree held for the task, whatever the log says ([`launched_refusal`]);
 // - another command holds the task's briefing lock ([`locked`]);
 // - it is the run list's own brief, and the task's tree was last handed out by a hand brief, with no report or handoff of the task
-//   written since to say that its builder ended ([`handed`]). Only a line of the pool's log that carries the mark [`HAND`] is a hand
-//   brief's, so a resume of the runner's own builder passes.
+//   written since to say that its builder ended, and a builder in it or being started ([`handed`]). Only a line of the pool's log that
+//   carries the mark [`HAND`] is a hand brief's, so a resume of the runner's own builder passes.
 //
 // A builder that is gone or has ended holds nothing. There is no escape: the living builder's report, or its end with none, wakes the
 // session, and a second brief beside it is the very fault.
@@ -36,6 +36,8 @@ use l7r_lane_facts::launched;
 use l7r_os::tool::{flock, flock_within};
 use l7r_text::builder_pool;
 use serde_json::Value;
+
+mod gone;
 
 // The move the lane's runner logs for each run-list builder it started (the lane's `dispatch::run::DISPATCHED`, which names it).
 pub const DISPATCHED: &str = "run-dispatch";
@@ -229,7 +231,7 @@ pub fn works_here(common: &Path, proc: &Path, tree: &Path) -> bool {
 
 // THE TURN OF A BRIEF of `tasks` of feature `key` that is not under the runner's marker (the module's doc): its tasks' briefing locks,
 // held while the returned value lives, and whether it is the run list's own, a process under the runner that holds them (`proc` read
-// for the parents).
+// for the parents). `now` is the brief's own time, as its log line writes it.
 //
 // # Errors
 //
@@ -237,14 +239,17 @@ pub fn works_here(common: &Path, proc: &Path, tree: &Path) -> bool {
 // brief handed out.
 pub fn enter(
     common: &Path,
-    proc: &Path,
+    (proc, now): (&Path, &str),
     key: &str,
     tasks: &[String],
 ) -> Result<(Briefing, bool), String> {
     let (held, runs) = locked(common, proc, key, tasks)?;
     let why = refusal(common, proc, key, tasks)
         .or_else(|| launched_refusal(common, proc, key, tasks))
-        .or_else(|| handed(common, key, tasks).filter(|_| runs));
+        .or_else(|| {
+            runs.then(|| handed(common, (proc, now), key, tasks))
+                .flatten()
+        });
     why.map_or(Ok((held, runs)), Err)
 }
 
@@ -288,8 +293,16 @@ fn locked(
 }
 
 // The refusal of the run list's brief of `tasks` of feature `key` whose held tree under `common` a hand brief handed out last, no
-// report or handoff of the task written since ([`ended_since`]); none where none did.
-fn handed(common: &Path, key: &str, tasks: &[String]) -> Option<String> {
+// report or handoff of the task written since ([`ended_since`]); none where none did. Nor where that builder is gone with neither, by the
+// reading that offers its task to the run list again ([`gone`], at `now` with `proc`): one asked of its files alone refuses
+// for good the brief the runner's sweep offers.
+// PROCESS: BUILDER_BRIEF_FROM_TOOLING.one_builder_a_tree
+fn handed(
+    common: &Path,
+    (proc, now): (&Path, &str),
+    key: &str,
+    tasks: &[String],
+) -> Option<String> {
     let pool = builder_pool::read(common);
     let held = pool
         .iter()
@@ -299,7 +312,10 @@ fn handed(common: &Path, key: &str, tasks: &[String]) -> Option<String> {
         l["event"] == "brief" && l["tree"].as_str().map(Path::new) == Some(held.tree.as_path())
     })?;
     let utc = last["utc"].as_str().unwrap_or_default();
-    if last[HAND] != true || ended_since(common, key, &held.tasks, utc) {
+    if last[HAND] != true
+        || ended_since(common, key, &held.tasks, utc)
+        || gone::gone(common, (proc, now), &held.tree)
+    {
         return None;
     }
     Some(format!("builder-brief: refused - {} was handed out for {key} {} by a hand brief at {utc}, and no report or handoff of its builder stands since: the run list's brief would start a second builder in it (495 T55, 2026-12-20)\n", held.tree.display(), held.tasks.join(",")))

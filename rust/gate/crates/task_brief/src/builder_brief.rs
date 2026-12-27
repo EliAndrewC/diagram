@@ -609,7 +609,8 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     }
     // a task that another brief, or the runner's builder, has in hand is refused before its tree is handed out again; the task's
     // turn is held to this brief's end
-    let turn = (!env.lane_agent).then(|| run_held::enter(&common, &env.proc, &key, &bundle));
+    let turn =
+        (!env.lane_agent).then(|| run_held::enter(&common, (&env.proc, &env.now), &key, &bundle));
     let (_turn, runs) = match turn.transpose() {
         Ok(t) => t.unzip(),
         Err(why) => return refused(why),

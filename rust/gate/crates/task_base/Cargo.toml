@@ -19,6 +19,7 @@ l7r_records = { path = "../../../guard/shared/records" }
 l7r_hooks = { path = "../../../guard/shared/hooks" }
 l7r_lane = { path = "../../../guard/shared/lane" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
+l7r_queue = { path = "../../../guard/shared/queue" }
 serde_json = { workspace = true }
 # the git in memory the testkit's `held_repo` stands on (491 T62), for the tests alone
 l7r_held_git = { path = "../../../guard/shared/held_git", optional = true }

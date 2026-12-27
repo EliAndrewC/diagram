@@ -10,6 +10,9 @@ use serde_json::json;
 
 use super::{briefing_path, briefing_within, enter, turn, unended, BRIEFS, HOLDS, STOPS};
 
+// The brief's own time.
+const NOW: &str = "2026-12-27T12:00:00Z";
+
 // A held pid no test process has.
 const OTHER: u32 = 999_999;
 
@@ -84,11 +87,11 @@ fn a_hand_brief_is_refused_beside_a_living_run_list_builder() {
     assert_eq!(open.len(), 1);
     assert_eq!(open[0]["agent_log"], "o1");
     // its builder gone: nothing holds the task
-    let (lock, runs) = enter(&common, &proc, "9001", &t01()).unwrap();
+    let (lock, runs) = enter(&common, (&proc, NOW), "9001", &t01()).unwrap();
     assert!(!runs && !lock.missed());
     drop(lock);
     process(&proc, 4242, 1, "m1");
-    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    let why = enter(&common, (&proc, NOW), "9001", &t01()).unwrap_err();
     has(&why, "9001 T01 is the lane's runner's: its run-list builder m1 (pid 4242, output o1) works it in b1");
 }
 
@@ -103,9 +106,9 @@ fn a_hand_brief_is_refused_where_the_launch_record_names_a_living_builder() {
         &l7r_lane_facts::launched::path(&common),
         &[json!({"tree": tree, "pid": 4242, "marker": "m1", "utc": "u1", "agent_log": "o1"})],
     );
-    assert!(enter(&common, &proc, "9001", &t01()).is_ok());
+    assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
     process(&proc, 4242, 1, "m1");
-    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    let why = enter(&common, (&proc, NOW), "9001", &t01()).unwrap_err();
     has(&why, "is held for 9001 T01 and the lane's runner's builder m1 (pid 4242, launched u1, output o1)");
 }
 
@@ -118,14 +121,14 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
     let me = u64::from(std::process::id());
     // the runner's lock, held by a process this one is not under
     let runner = briefing_within(&common, "9001 T01", (OTHER, BRIEFS), 0.0);
-    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    let why = enter(&common, (&proc, NOW), "9001", &t01()).unwrap_err();
     has(
         &why,
         &format!("9001 T01 is being briefed by the lane's runner (pid {OTHER})"),
     );
     drop(runner);
     let hold = briefing_within(&common, "9001 T01", (OTHER, HOLDS), 0.0);
-    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    let why = enter(&common, (&proc, NOW), "9001", &t01()).unwrap_err();
     has(
         &why,
         &format!("9001 T01's briefing lock is taken by {HOLDS} (pid {OTHER}) now"),
@@ -135,7 +138,7 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
     process(&proc, me, u64::from(OTHER), "");
     process(&proc, u64::from(OTHER), 1, "");
     let _runner = briefing_within(&common, "9001 T01", (OTHER, BRIEFS), 0.0);
-    let (_, runs) = enter(&common, &proc, "9001", &t01()).unwrap();
+    let (_, runs) = enter(&common, (&proc, NOW), "9001", &t01()).unwrap();
     assert!(runs);
     // ...refused where a hand brief handed the task's held tree out last, until a report of its builder is written since
     let tree = t.path().join("b1");
@@ -143,9 +146,9 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
     let pool_log = common.join(l7r_text::names::POOL_LOG);
     let brief = |hand: bool| json!({"event": "brief", "tree": tree, "utc": "2020-01-01T00:00:00Z", "hand": hand});
     logged(&pool_log, &[brief(false)]);
-    assert!(enter(&common, &proc, "9001", &t01()).is_ok());
+    assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
     logged(&pool_log, &[brief(true)]);
-    let why = enter(&common, &proc, "9001", &t01()).unwrap_err();
+    let why = enter(&common, (&proc, NOW), "9001", &t01()).unwrap_err();
     has(
         &why,
         "was handed out for 9001 T01 by a hand brief at 2020-01-01T00:00:00Z",
@@ -153,10 +156,10 @@ fn a_lock_another_holds_refuses_and_the_runner_s_own_brief_is_held_to_a_hand_bri
     std::fs::create_dir_all(common.join("l7r-handoffs")).unwrap();
     std::fs::write(common.join("l7r-handoffs/9001-T01-notes.md"), "").unwrap();
     std::fs::write(common.join("l7r-handoffs/9001-T012.md"), "").unwrap();
-    assert!(enter(&common, &proc, "9001", &t01()).is_err());
+    assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_err());
     std::fs::create_dir_all(common.join("l7r-reports")).unwrap();
     std::fs::write(common.join("l7r-reports/9001-T01-r1.md"), "").unwrap();
-    assert!(enter(&common, &proc, "9001", &t01()).is_ok());
+    assert!(enter(&common, (&proc, NOW), "9001", &t01()).is_ok());
 }
 
 // Catches a release's or a hold's turn that waits on its own lock, takes one another holds, or names the wrong holder.
@@ -194,7 +197,7 @@ fn a_lock_that_cannot_be_made_holds_no_one() {
     std::fs::write(&blocked, "").unwrap();
     let got = turn(&blocked, &proc, ("9001", &t01()), (STOPS, 0.0)).unwrap();
     assert!(got.0.is_empty());
-    let (got, runs) = enter(&blocked, &proc, "9001", &t01()).unwrap();
+    let (got, runs) = enter(&blocked, (&proc, NOW), "9001", &t01()).unwrap();
     assert!(got.0.is_empty() && !runs);
 }
 

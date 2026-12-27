@@ -7,7 +7,8 @@ use l7r_lane::tiers::{set, By, BUILDER_COUNT, LANE_DISPATCH, RUN_DISPATCH};
 use l7r_text::builder_pool;
 use serde_json::json;
 
-use super::World;
+use super::repair::hand_in_as;
+use super::{handed, World, FEATURE, STAGING};
 use crate::dispatch::builder::SHELL;
 use crate::dispatch::run::{handouts, in_flight, stopped::BEFORE, DISPATCHED};
 use crate::dispatch::PROGRAM;
@@ -238,4 +239,43 @@ fn a_brief_that_outlived_its_runner_gets_its_builder_in_the_next_runner_s_first_
         !in_flight(&w.common, std::path::Path::new("/proc"))
     });
     assert!(done);
+}
+
+// T01'S HAND-BRIEFED BUILDER DIED WITH NO REPORT (S1947, 2026-12-26): the sweep offers its task, the brief it runs is made in the tree that
+// builder left, and the next builder's hand-in ticks T01. Nobody frees the tree or writes a report for the dead one.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn a_task_whose_hand_briefed_builder_died_is_briefed_again_in_its_tree_and_handed_in() {
+    let w = World::new("flow-hand-died");
+    let since = "2026-12-16T16:28:30Z";
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        since.clone_into(&mut t.since);
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    let brief = json!({"utc": since, "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "fix", "hand": true});
+    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let before = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{before}{brief}\n")).unwrap();
+    let mut env = l7r_gate_task_tree::world::staged(w.root.parent().unwrap());
+    "2026-12-16T16:40:00Z".clone_into(&mut env.now);
+    let at = l7r_os::iso::parse(&env.now).unwrap();
+    let at = std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(at);
+    let found = l7r_queue::handout::idle::stopped::stopped(&w.common, &env.proc, at);
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[0].command(),
+        "make builder-brief T=T01 F=900 KIND=fix"
+    );
+    // the brief as the runner makes it: a process under the one that holds the task's lock
+    let me = std::process::id();
+    let stat = format!("{me} (l7r-gate) S 4343 1\n");
+    put(&env.proc, &format!("{me}/stat"), &stat);
+    let turn = l7r_gate_task_base::run_held::briefing(&w.common, "900 T01", 4343);
+    let ask = ["T01", FEATURE, "fix"].map(str::to_owned);
+    let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
+    assert_eq!(briefed.code, 0, "{}", briefed.stderr);
+    drop(turn);
+    handed(&hand_in_as(&w, "T01", FEATURE));
+    assert!(w.ticked_at(STAGING, "T01"));
 }
