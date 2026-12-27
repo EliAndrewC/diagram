@@ -387,3 +387,74 @@ fn a_run_given_an_earlier_ruling_neither_mends_nor_asks_its_claims() {
     let record = prompt_of(&calls, "runner record");
     assert!(record.contains("RULED=ask:X-drift\n"), "{record}");
 }
+
+// Every arg a stop prints is one the next run takes: the stop on the drift claims named none, and its trigger given as an accept's was
+// refused at the record.
+#[test]
+fn a_ruling_to_go_on_with_the_drift_claims_names_the_args_of_the_next_run() {
+    let none = json!({});
+    let left = (LEFT, "DRIFTED - the text says more; fix: text");
+    let fault = (
+        FAULT,
+        "DRIFTED - x; fix: code; effect: a safe write is refused",
+    );
+    let fresh = (OTHER_TEXT, "DRIFTED - the text says less; fix: text");
+    let go_on = json!({"verdict": "continue", "count": 0, "text": "{\"ruling\": \"continue\"}"});
+    let accept = json!({"verdict": "accept", "count": 1, "text": "{\"ruling\": \"accept\"}"});
+    let over = json!({"drift": [drifted(&[left, fault]), drifted(&[left])], "arbiter": [go_on]});
+    let (result, calls) = closing(&none, 2, &over, &thrice());
+    let args = format!("runs close-out again with format: '/t/l7r-close-out/485-T136-format1.md', drift_continued: 'ask:X-drift', filed: ['485 T901 {FAULT}']; last reply");
+    let ok = result.contains("STOPPED at step 4 - the arbiter ruled continue on the drift claims")
+        && result.contains(&args);
+    assert!(ok, "{result}");
+    assert!(prompt_of(&calls, "runner record").is_empty());
+
+    // a claim accepted first stays accepted: its ruling is the one RULED= takes, beside the later ruling's own arg
+    let over = json!({
+        "drift": [drifted(&[left]), drifted(&[left]), drifted(&[left, fresh])],
+        "arbiter": [accept, go_on],
+    });
+    let (result, _) = closing(&none, 2, &over, &thrice());
+    let args = format!("format: '/t/l7r-close-out/485-T136-format-close.md', drift_ruled: 'ask:X-drift {LEFT}', drift_continued: 'ask:X-drift-close'; last reply");
+    assert!(result.contains(&args), "{result}");
+
+    // so does a stop on the closing run's findings, and a format accept's trigger goes on as `ruled`
+    let given = json!({"drift_ruled": format!("ask:X-drift {LEFT}"), "drift_continued": "ask:X-drift-close", "ruled": "ask:X-format"});
+    let old = json!([{"text": "terse_card at docs/process/X/CLAUDE.md: \"w\" (first seen in run 1)", "path": NEW}]);
+    let over = json!({"drift": [drifted(&[left])], "arbiter": [go_on]});
+    let mut steps = thrice();
+    steps["format-close sort"] = old;
+    let (result, _) = closing(&given, 2, &over, &steps);
+    let args = format!("format: '/t/l7r-close-out/485-T136-X-format-close-ruling.md', drift_ruled: 'ask:X-drift {LEFT}', drift_continued: 'ask:X-drift-close', ruled: 'ask:X-format'; last reply");
+    assert!(result.contains(&args), "{result}");
+}
+
+// Given the trigger, the next run judges the claims again, records no ruling where none is left, and asks what is left under a subject
+// not yet ruled.
+#[test]
+fn a_run_after_a_ruling_to_go_on_records_no_ruling_and_asks_a_new_subject() {
+    let left = (LEFT, "DRIFTED - the text says more; fix: text");
+    let clean = json!({"drift1 bundle": [{"line": "NONE"}]});
+    let given = |trigger: &str| json!({"format": "/t/f.md", "drift_continued": trigger});
+    let (result, calls) = closing(&given("ask:X-drift"), 0, &json!({}), &clean);
+    ends(&result, "; fallback none");
+    let record = prompt_of(&calls, "runner record");
+    assert!(!record.is_empty() && !record.contains("RULED="), "{record}");
+
+    for (trigger, subject) in [
+        ("ask:X-drift", "X-drift-close"),
+        ("ask:X-drift-close", "X-drift-close2"),
+        ("ask:X-drift-close2", "X-drift-close3"),
+    ] {
+        let mut steps = thrice();
+        let line = format!("ask:{subject}");
+        steps[format!("{subject} ask")] = json!([{"line": line, "path": "/b/MANIFEST.md"}]);
+        let over = json!({"drift": [drifted(&[left]), drifted(&[left])]});
+        let (result, calls) = closing(&given(trigger), 0, &over, &steps);
+        ends(&result, "; fallback none");
+        let ask = prompt_of(&calls, &format!("runner {subject} ask"));
+        assert!(ask.contains(LEFT), "{subject}: {ask}");
+        let record = prompt_of(&calls, "runner record");
+        assert!(record.contains(&format!("RULED={line}\n")), "{record}");
+    }
+}

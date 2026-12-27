@@ -1,7 +1,7 @@
 export const meta = {
   name: 'close-out',
   description: 'A procedure task\'s close-out, hand-in to record: format runs and apply steps under the stopping rule, the claims triage, process-drift, make procedure-close, the ledger and the figures',
-  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim, by its key or in words>`), drift_ruled? (text claims an arbiter accepted before, `<trigger> <claim key> ...`)}',
+  whenToUse: 'once per procedure task after its hand-in (485 T133, in place of the close-out-cycle agent): args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun? (a step or a list), filed? (code faults filed before, `<feature> T<n> <claim, by its key or in words>`), drift_ruled? (text claims an arbiter accepted before, `<trigger> <claim key> ...`), drift_continued? (the trigger of an arbiter\'s ruling on the drift claims other than accept), ruled? (the trigger of an accept, for RULED=)}',
   phases: [{ title: 'Format' }, { title: 'Claims' }, { title: 'Record' }],
 }
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES
@@ -20,7 +20,7 @@ export const meta = {
 // `l7r_base::harness`, the pass log's subject and `make prompt-head`).
 const A = args || {}
 for (const k of ['tree', 'feature', 'task', 'ident', 'procedure', 'brief_at']) {
-  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun?, filed?}: ${k} missing`)
+  if (!A[k]) throw new Error(`close-out needs args {tree, feature, task, ident, procedure, brief_at, as? (the close-out task, in the pool tree held for it), run?, format?, fallback?, rerun?, filed?, drift_ruled?, drift_continued?, ruled?}: ${k} missing`)
 }
 const { tree: TREE, feature: F, task: T, ident: ID } = A
 // PROCESS: CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task
@@ -494,16 +494,39 @@ const sortOf = (step, file, b) => [`${step} sort`, `Sort the findings of ${file}
 // 1. process-format under its stopping rule: runs 1 and 2 each followed by a fix round, the third run's findings classed.
 // Runs 2 and 3 are bundled with PREVIOUS= the last run's verdict (485 T131): the diff since and its BROKEN items alone judged.
 let format = null
-let ruled = String(A.drift_ruled || '').trim().split(/\s+/)[0]
+let ruled = String(A.ruled || A.drift_ruled || '').trim().split(/\s+/)[0]
 let formatRuled = ''
 // THE TEXT CLAIMS AN ARBITER ACCEPTED (523 T42), by key: a ruling binds and make arbiter-ask takes one ask a trigger, so a claim left
 // standing by it is not put again by the pass after the closing run, nor by a run started anew after a stop, which is given
 // `drift_ruled: '<the trigger> <claim key> ...'`. 522 T99 stopped at step 4 on the second ask, 47 agents in, and could not record.
-const [driftTrigger = '', ...driftKeys] = String(A.drift_ruled || '').split(/\s+/).filter(Boolean)
+let [driftTrigger = '', ...driftKeys] = String(A.drift_ruled || '').split(/\s+/).filter(Boolean)
 const acceptedText = new Set(driftKeys)
-let driftAsked = !!driftTrigger
+// A RULING OTHER THAN ACCEPT ON THEM (S1425): the session makes its fixes and starts a run anew. `drift_continued` is that ruling's trigger,
+// never RULED=, which make procedure-close takes for an accept alone; the claims are judged again, and one still left is asked under the
+// next subject, `-drift`, `-drift-close`, `-drift-close2` and on. 524 T90's stop named no args, and its trigger given as `drift_ruled` was
+// refused at the record.
+let driftContinued = String(A.drift_continued || '').trim().split(/\s+/)[0]
+const askNo = trigger => {
+  const m = trigger.match(/-drift-close(\d*)$/)
+  return m ? Number(m[1] || 1) + 1 : trigger ? 1 : 0
+}
+let driftAsks = Math.max(askNo(driftTrigger), askNo(driftContinued))
+const driftSubject = () => `${ID}-drift${driftAsks ? '-close' : ''}${driftAsks > 1 ? driftAsks : ''}`
 // an accept's ruling file: FORMAT= where procedure-close holds run 3's or the closing run's findings old (485 T163)
 let formatRuling = ''
+// The args a run started anew after a ruling needs beside its first ones: all this one holds that the text does not. `verdict` is the
+// format verdict or ruling it closes on.
+const anew = verdict => {
+  const quoted = s => `'${s.replace(/'/g, "\\'")}'`
+  const filed = [...new Set([...FILED, ...filedCode].map(c => `${refOf(c)} ${c.key}`))]
+  return `the session makes its fixes and runs close-out again with ${[
+    `format: ${quoted(verdict)}`,
+    ...(driftTrigger ? [`drift_ruled: ${quoted([driftTrigger, ...acceptedText].join(' '))}`] : []),
+    ...(driftContinued ? [`drift_continued: ${quoted(driftContinued)}`] : []),
+    ...(ruled && ruled !== driftTrigger ? [`ruled: ${quoted(ruled)}`] : []),
+    ...(filed.length ? [`filed: [${filed.map(quoted).join(', ')}]`] : []),
+  ].join(', ')}`
+}
 // a resume: `run` the run to start at, or `format` a verdict or ruling already settled (a `continue` ruling whose fixes are made)
 let runNo = A.format ? 4 : Number(A.run || 1)
 let classed = false
@@ -868,10 +891,14 @@ const claimsSettled = async ({ pass, dfile, code, text, none }, mayMend, named) 
   }
   if (mends || (pass === 1 && code.some(c => !none.includes(c)))) return { again: true }
   if (!text.length) return {}
-  const ar = await arbiter(`${ID}-drift${driftAsked ? '-close' : ''}`, `drift run ${pass}'s claims whose fix is the text, after the one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
+  const ar = await arbiter(driftSubject(), `drift run ${pass}'s claims whose fix is the text, after the one drift fix round: ${text.map(c => `${quotable(c.key)} ${c.verdict}`).join(', ')} (${dfile})`, 'Claims')
   if (ar.stop) return { stop: stopped(4, ar.stop, dfile) }
-  if (!ar.accept) return { stop: stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims`, ar.file) }
-  driftAsked = true
+  if (!ar.accept) {
+    driftContinued = ar.trigger
+    return { stop: stopped(4, `the arbiter ruled ${ar.verdict} on the drift claims: ${anew(formatRuling || format)}`, ar.file) }
+  }
+  driftAsks++
+  driftTrigger = ar.trigger
   text.forEach(c => acceptedText.add(c.key))
   ruled = ruled || ar.trigger
   return {}
@@ -962,7 +989,7 @@ for (; runNo <= 3; runNo++) {
   if (sort.text.trim()) {
     const ar = await arbiter(`${ID}-format`, sort.text.trim(), 'Format')
     if (ar.stop) return stopped(1, ar.stop, file)
-    if (!ar.accept) return stopped(1, `the arbiter ruled ${ar.verdict} on the format findings: the session makes its fixes and runs close-out again with format: '${ar.file}'`, ar.file)
+    if (!ar.accept) return stopped(1, `the arbiter ruled ${ar.verdict} on the format findings: ${anew(ar.file)}`, ar.file)
     // 485 T163: procedure-close takes run 3's verdict with RULED= the accept's trigger (485 T137, closed by hand so), and the
     // ruling itself where it reads a finding as text an earlier run saw
     format = file
@@ -1036,7 +1063,7 @@ if (!String(A.format || '').endsWith(`-${ID}-format-close-ruling.md`)) {
       if (rest.length) {
         const ar = await arbiter(`${ID}-format-close`, rest.join('; '), 'Format')
         if (ar.stop) return stopped(4, ar.stop, file)
-        if (!ar.accept) return stopped(4, `the arbiter ruled ${ar.verdict} on the closing run's findings: the session makes its fixes and runs close-out again with format: '${ar.file}'`, ar.file)
+        if (!ar.accept) return stopped(4, `the arbiter ruled ${ar.verdict} on the closing run's findings: ${anew(ar.file)}`, ar.file)
         formatRuling = ar.file
         ruled = ruled || ar.trigger
         closed = `accept (${ar.trigger})`

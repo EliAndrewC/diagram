@@ -154,3 +154,15 @@
 - **Taken**: `order_is_code` as it stands. A resume reruns the step the call stopped at, whether or not the reply held it, and a step
   that hangs on the one before is told what that one returned.
 - **Reopens**: a resume given the `rerun` its stop printed that stops again with no call run live.
+
+## A ruling to go on with the drift claims given args of its own (2026-12-26, S1425)
+
+- **Weighed**: a further attempt after 485 T29, 485 T31 and 523 T42, not enough because each opened the way for the one ruling its case
+  had met: any on the format findings, an accept of the scope, an accept of the drift claims. 524 T90's `continue` stopped the close-out with no args named, and its trigger, given as an accept's, was refused at the
+  record.
+- **Rejected**: `make procedure-close` taking a `continue` as `RULED=`: that waives files out of the close-out's scope, which only an accept
+  may.
+- **Rejected**: the claims a `continue` names passed over in the next run: the session has changed the text since, so they are judged again.
+- **Taken**: `order_is_code` as it stands. Every stop on a ruling prints all the args the next run needs, and claims still left are asked
+  under a new subject.
+- **Reopens**: a run given the args its stop printed that is refused, or stops, for want of another.
