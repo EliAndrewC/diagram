@@ -468,7 +468,15 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
+      "name": ".settings/switches.toml"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
       "name": "docs/process/question-lists/task-handling.md"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
+      "name": "S1686"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/results/2026-12-25T05-24-00Z/commands.txt",
