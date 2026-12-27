@@ -31,3 +31,7 @@ and the repairs and follow-ups they lead to? It would run until your usage reset
 -> please close out features 529 and 530
 
 Sound good?"
+
+## 2026-12-27, about 9:45 AM Eastern: showstoppers and what the goal needs
+
+"Thanks, and presumably you understand that any new critical showstopper bugs or anything else you later realize is necessary to reach this goal should also be automatically designated to be worked too, right?"
