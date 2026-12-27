@@ -127,3 +127,12 @@
 - **Taken**: `rule_named`, by `l7r_os::log::write_entry`: a test that writes such an entry fails, and a program keeps it as `no-rule`. The
   five branches give their rules.
 - **Reopens**: an entry in the live log whose rule is `no-rule`.
+
+## The case of a session with no tree: a world with no registry, or a session with no id (2026-12-27, S2156)
+
+- **Weighed**: `act_logged` as it stands, its suite red since S1413: `tests/hooks/test-guard-log.sh` took the scratch mirror's registry
+  away to leave a session with no tree, and a repository whose registry names no coordinator is no longer judged as a project. A session
+  with no id in a registered mirror, against the guard judging an unregistered repository again.
+- **Rejected**: the guard changed: it would refuse a scratch repository's own writes again, which S1413 mended.
+- **Taken**: `act_logged`, its wording unchanged: the case is a session with no id, as in the guard's own suite.
+- **Reopens**: a kept failed log of the suite in which `main-tree-hooks` wrote no entry.

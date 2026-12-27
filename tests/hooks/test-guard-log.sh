@@ -63,6 +63,7 @@ AT=$R
 
 echo "1. calls judged by their words alone"
 fires no-poll-hooks blocked busy-wait-loop pretool "$(bash_in 'while :; do sleep 5; done')"
+entry_holds "a session whose tree does not resolve is logged by its id" '.session_name == "t"'
 fires no-poll-hooks blocked disguised-sleep pretool "$(bash_in 'command sleep 30')"
 fires no-poll-hooks escaped poll-ok pretool "$(bash_in 'make done  # POLL_OK: an external port')"
 fires no-poll-hooks rewrote escaped-self-match pretool "$(bash_in 'POLL_OK="waits on a detached daemon"; until ! pgrep -f "cherryd --serve" >/dev/null; do sleep 5; done')"
@@ -184,7 +185,9 @@ mkdir -p "$C/scripts/gates" "$B/scripts/gates/last-run"; printf 'echo "451-x T84
 cp "$HERE/../../scripts/gates/last-run/make" "$B/scripts/gates/last-run/"
 AT=$C
 fires main-tree-hooks blocked named-main pretool "$(bash_in "git -C $N commit -am x")" CLONE_MAIN="$N"
-# a mirror whose pool registry names the coordinator's tree; the same write by a session with no registry has no tree to move to
+# PROCESS: GUARD_FIRINGS_LOGGED.act_logged
+# a mirror whose pool registry names the coordinator's tree; the same write by a session with no id has no tree to move to. The registry stays:
+# a repository whose registry names no coordinator is no project, and the guard judges the checkout it serves in its place (S1413)
 MIRROR="$T/mirror"; g init -q "$MIRROR"; echo a > "$MIRROR/f"; g -C "$MIRROR" add f; g -C "$MIRROR" commit -qm a; g -C "$MIRROR" worktree add -q --detach "$MIRROR/.worktrees/worker"
 printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "since": ""}]}\n' "$MIRROR/.worktrees/worker" > "$MIRROR/.git/builder-pool.json"
 LONG="git add -A && git commit -m $(printf 'x%.0s' $(seq 300))"
@@ -195,9 +198,7 @@ entry_holds "a moved write's entry names the session, its place and the whole co
   --arg m "$MIRROR" --arg c "$LONG"
 entry_holds "a moved write's entry holds the verdict and the tree, and no copy of the payload" \
   '.context.verdict == "rewrite" and .context.context.clone == $w and (.context | has("hook") | not)' --arg w "$MIRROR/.worktrees/worker"
-rm "$MIRROR/.git/builder-pool.json"
-fires main-tree-hooks blocked clone-unresolved pretool "$(bash_in 'git commit -am x')"
-entry_holds "a session whose tree does not resolve is logged by its id" '.session_name == "t"'
+fires main-tree-hooks blocked clone-unresolved pretool "$(bash_in 'git commit -am x' '{"session_id": ""}')"
 AT=$C
 fires coordinator-hooks blocked spec pretool "$(edit_in "$C/specs/open/features/$F/spec.md" y)" COORDINATOR_ROOT="$C"
 fires foreground-hooks rewrote quiet-job pretool "$(bash_in 'make file-staged MSG=x')" COORDINATOR_ROOT="$C"

@@ -140,6 +140,10 @@
   "names": [
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "tests/hooks/test-guard-log.sh"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "S142"
     },
     {
@@ -152,7 +156,15 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "S1413"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
       "name": "S1867"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+      "name": "S2156"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/history.md",
@@ -236,11 +248,19 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "tests/hooks/test-guard-log.sh"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "tests/hooks/test-idle-tests-hooks.sh"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
       "name": "S1363"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/ident.json",
+      "name": "S2156"
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
