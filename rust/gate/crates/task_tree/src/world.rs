@@ -32,7 +32,6 @@ pub fn env(dir: &Path) -> Env {
         // these worlds have no origin; a test that needs one as the base sets it
         origin: false,
         staged: false,
-        develop: false,
         land: Vec::new(),
         beside: Vec::new(),
         limit: Vec::new(),
@@ -76,6 +75,22 @@ pub fn layout_world(tag: &str) -> (l7r_os::tempdir::TempDir, PathBuf) {
     (dir, into_layout(&checkout))
 }
 
+// `develop` at `root`'s HEAD, where a handout's tree starts: a case that commits to the clone and wants its tree to hold the commit asks
+// it again.
+pub fn develops(root: &Path) {
+    git(root, &["update-ref", "refs/heads/develop", "HEAD"]);
+}
+
+// What a case wrote in `root` committed, and `develop` brought to it: the ranking and a brief pass over a task whose line `develop` lacks.
+pub fn filed_on_develop(root: &Path) {
+    git(root, &["add", "-A"]);
+    git(
+        root,
+        &["commit", "-q", "--allow-empty", "-m", "the tasks filed"],
+    );
+    develops(root);
+}
+
 // Moves a suite's own fixture checkout, its work committed on `main`, into the develop branch layout as [`layout_world`] does and
 // answers the coordinator's tree.
 #[must_use]
@@ -94,6 +109,7 @@ pub fn into_layout(checkout: &Path) -> PathBuf {
         ],
     );
     builder_pool::write(&checkout.join(".git"), &[coordinator_entry(&coordinator)]).unwrap();
+    develops(&coordinator);
     coordinator
 }
 
@@ -187,7 +203,6 @@ pub fn staged(dir: &Path) -> Env {
     Env {
         origin: true,
         staged: true,
-        develop: true,
         land: doors(dir),
         apply: apply(dir),
         ..env(dir)

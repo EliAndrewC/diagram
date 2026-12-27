@@ -741,22 +741,21 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
     };
     // Where a line is read from `staging` and the tree's start, `develop`, lacks it yet, the builder is told where to read it; not
     // where the tree starts at `staging`'s tip, which holds it.
-    let at_staging = env.develop
-        && (closing
-            || builder_tree::staging_start_waiting(&clone, &key, &bundle, &env.waits).is_some());
+    let at_staging =
+        closing || builder_tree::staging_start_waiting(&clone, &key, &bundle, &env.waits).is_some();
     // A task, no repair, whose tree would start at a `develop` lacking its line is refused, its wait named, as the ranking passes
     // it over. So is one whose line names a target only staging holds, its wait that hand-in's promotion (a target handed in is no
     // new mechanism).
-    if env.develop && !main && repair.is_none() && !at_staging {
+    if !main && repair.is_none() && !at_staging {
         let staged = || {
-            unpromoted::Staged::read(&clone).first(&clone, &key, &bundle, &lines).map(|(t, w)| format!("builder-brief: refused - {t}: {w}. At start-base develop a tree starts at develop's tip, so a task is briefed once develop holds the targets its line names; make builder-next offers the work it holds\n"))
+            unpromoted::Staged::read(&clone).first(&clone, &key, &bundle, &lines).map(|(t, w)| format!("builder-brief: refused - {t}: {w}. A tree starts at develop's tip, so a task is briefed once develop holds the targets its line names; make builder-next offers the work it holds\n"))
         };
         if let Some(why) = unpromoted_wait(&clone, &key, &lines).or_else(staged) {
             return refused(why);
         }
     }
     // Light work that waits on a command the tools' build lacks is refused wherever its tree starts, as the ranking passes it over.
-    if env.develop && !main && repair.is_none() {
+    if !main && repair.is_none() {
         let waits = ToolWaits::new(&clone, &common);
         let staged = unpromoted::Staged::read(&clone);
         if let Some((t, w)) = waits.first(&staged, &key, &bundle, &env.waits) {
@@ -774,7 +773,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
             tools.push_str(&repair_lines::carried_first(&clone, r));
         }
     }
-    let known = unpromoted::known(&clone, env.develop);
+    let known = unpromoted::known(&clone);
     let named = lines
         .iter()
         .find_map(|(t, line)| mechanism(line, &known).map(|what| (*t, what)));

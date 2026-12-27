@@ -102,16 +102,16 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
         .all(l7r_text::builder_pool::Tree::free));
 }
 
-// The same entry outside the staged setting is handed out at the clone's HEAD, building on the task's done commits.
+// The same entry outside the staged setting is handed out at `develop`'s tip, building on the task's done commits.
 #[test]
 fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (dir, root) = layout_world("pool-repair-clone");
     let (_, staging) = ejected_on_staging(&root);
+    l7r_gate_task_tree::world::develops(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let e = Env {
         origin: false,
         staged: false,
-        develop: false,
         land: Vec::new(),
         ..staged(&dir)
     };

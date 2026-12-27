@@ -14,6 +14,9 @@ fn a_task_whose_build_half_is_handed_in_is_offered_as_its_closing_half_whether_o
 ) {
     let tasks = "- [ ] T70 two halves\n- [ ] T71 no half\n";
     let (_dir, clone) = handed_in("half-open", tasks, &[]);
+    // `develop`, moved below, holds the tasks' lines
+    git(&clone, &["add", "-A"]);
+    commit(&clone, "the record");
     let mut log = String::new();
     let mut hand_in = |kind: &str, body: &str| {
         let sha = commit(&clone, &format!("462 T70: a half{body}"));

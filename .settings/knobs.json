@@ -9,15 +9,6 @@
     "sets": "where make builder-done applies a builder's work: the clone's HEAD, origin/main after a fetch, or staging's tip",
     "place": "never moved: it says which branch work lands on, set once when the branches came in"
   },
-  "start-base": {
-    "takes": [
-      "origin",
-      "develop"
-    ],
-    "default": "origin",
-    "sets": "where make builder-tree starts a builder's tree: the clone's HEAD (held equal to origin/main), or develop's tip",
-    "place": "never moved: it says which branch a builder's tree starts from, set once when the branches came in"
-  },
   "check-tier-checks": {
     "takes": "targets",
     "default": "rust-changed lint-changed hooks-changed",

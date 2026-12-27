@@ -19,7 +19,8 @@ failed fetch refuses with nothing done; any other value of the knob is refused n
 taken: `origin/main` in phase 1 (it would build on a main without the staged work the tree was handed out on, and D13 would
 refuse every handout while a batch stood staged); the lane's tip (work the lane may yet eject).
 
-THE SWITCH (464 T05, 461 plan D24): `make tiers-staged` sets this knob to `staged` first and `start-base` to `develop` after
+THE SWITCH (464 T05, 461 plan D24), gone with `start-base` since S1774 (2026-12-27); `make tiers` now refuses this knob's
+`origin`. As it was: `make tiers-staged` sets this knob to `staged` first and `start-base` to `develop` after
 (the set refuses `develop` beside `origin`), and `make tiers-origin` sets `start-base` back first and this knob last, so a
 handout never starts on `develop` while its hand-in would land on `origin/main`. The lane crate's `lane_snapshot/src/run/tests/switch.rs`
 holds both ways end to end on a scratch world: two trees in flight and a batch open at the switch, every hand-in on main at the

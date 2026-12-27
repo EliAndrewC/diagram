@@ -99,14 +99,12 @@ fn a_filing_of_one_line_a_few_bytes_longer_leaves_an_old_feature_as_it_stands() 
     let back = was_two.replace("(waits: R0)", "once R0 lands:");
     assert!(back.len() > was_two.len());
     put(&w.root, &two, &back);
+    let before = w.rev(STAGING);
     let said = file(&w.root, "451 T02's title put back", &own("T02"), None);
     assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
     assert!(!said.stdout.contains("477 T588"), "{}", said.stdout);
     assert_eq!(listed(&w), was);
-    let changed = git(
-        &w.root,
-        &["diff", "--name-only", &format!("{STAGING}^"), STAGING],
-    );
+    let changed = git(&w.root, &["diff", "--name-only", &before, STAGING]);
     assert_eq!(changed, two);
 }
 

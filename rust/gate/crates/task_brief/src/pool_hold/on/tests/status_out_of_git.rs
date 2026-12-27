@@ -34,6 +34,7 @@ fn a_claim_a_hold_a_release_and_a_new_order_leave_git_as_it_was() {
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "S2: filed"]);
+    l7r_gate_task_tree::world::develops(&root);
     let before = kept(&root);
     for (task, feature) in [("T01", "9001"), ("S2", "standalone")] {
         let name = format!("{feature} {task}");

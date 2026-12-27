@@ -1505,10 +1505,6 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/held_filing/e2e.rs"
-    },
-    {
-      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/rehanded/e2e.rs"
     },
     {

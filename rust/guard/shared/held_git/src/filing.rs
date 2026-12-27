@@ -69,6 +69,20 @@ impl Repo {
         fails(0)
     }
 
+    // `update-index --refresh`: each path of the index whose file on disk is another or gone, named. The times that git's index keeps, which
+    // this one does not, are what the real one writes: a test of a file's time asks the real git.
+    pub fn refreshed(&self) -> Said {
+        let disk = self.on_disk();
+        let other = |(path, text): &(&String, &String)| disk.get(*path) != Some(*text);
+        let named = self.index.iter().filter(other);
+        let out: String = named.map(|(p, _)| format!("{p}: needs update\n")).collect();
+        Said {
+            code: i32::from(!out.is_empty()),
+            out,
+            ..Said::default()
+        }
+    }
+
     // `update-index --force-remove -- <path>`: the path out of the index, whether or not the index held it.
     pub fn off_index(&mut self, from: &str, path: &str) -> Said {
         let Some(path) = self.spec(from, path) else {

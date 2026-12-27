@@ -23,6 +23,14 @@ const SCRIPT: &[Step] = &[
     Git("add -A"),
     Git("commit -qm base"),
     Git("update-ref refs/tags/base HEAD"),
+    // the index held to the disk: a file as it was, another, gone
+    Git("update-index --refresh"),
+    Write("a.md", "another\n"),
+    Remove("a/one.md"),
+    Git("update-index --refresh"),
+    Write("a.md", BASE),
+    Write("a/one.md", "RULE_ONE here\nnot RULE_ONES\n"),
+    Git("update-index --refresh"),
     // a directory's own id, whole and in a listing
     Git("rev-parse HEAD^{tree}"),
     Git("rev-parse HEAD:a"),

@@ -261,8 +261,8 @@ fn a_list_that_does_not_parse_is_refused_and_a_row_that_does_not_read_is_refused
         assert_eq!(value(t.path(), HAND_IN_BASE), Ok("origin".to_owned()));
     }
     assert_eq!(
-        built_in("start-base").takes,
-        Takes::Words(vec!["origin".to_owned(), "develop".to_owned()])
+        built_in("builder-reuse").takes,
+        Takes::Words(vec!["fresh".to_owned(), "warm".to_owned()])
     );
 }
 
@@ -288,7 +288,6 @@ fn a_record_or_an_entry_that_does_not_parse_is_refused_never_read_as_a_default()
 fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     let record = json!({
         "hand-in-base": {"state": "soon"},
-        "start-base": {"state": "staging"},
         "check-tier-checks": {"state": "rust-test  hooks-test"},
         "check-tier-wait-s": {"state": "-1"},
         "land-tier-wait-s": {"state": "a while"},
@@ -296,7 +295,6 @@ fn a_value_a_knob_does_not_take_is_refused_with_the_values_it_takes() {
     let (t, common) = recorded("tiers-refused", &record);
     let want = [
         (HAND_IN_BASE, "hand-in-base takes clone, origin, staged, not \"soon\""),
-        ("start-base", "start-base takes origin, develop, not \"staging\""),
         ("check-tier-checks", "check-tier-checks takes make targets, a space between (rust-test hooks-test), not \"rust-test  hooks-test\""),
         ("check-tier-wait-s", "check-tier-wait-s takes a whole number of seconds, not \"-1\""),
         ("land-tier-wait-s", "land-tier-wait-s takes a whole number of seconds, not \"a while\""),

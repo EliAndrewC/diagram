@@ -19,6 +19,7 @@ fn a_brief_that_departs_from_the_policy_is_refused_with_the_policy_s_pick() {
         &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "pool-features.txt",
@@ -117,6 +118,7 @@ fn a_departure_names_the_command_that_quiets_a_pick_that_waits() {
         &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n- [ ] T06 more of it\n",
     );
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "pool-features.txt",
@@ -160,6 +162,7 @@ fn a_bundle_s_brief_is_asked_member_by_member() {
         "specs/open/features/9001-x/spec.md",
         crate::tests::OPEN_SPEC,
     );
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     let e = env(&dir);
     let brief = |t: &str| run(&words(&[t, "9001", "fix"]), &root, &e, "");
     let no = brief("T01,T03");
@@ -184,6 +187,7 @@ fn a_dated_task_first_in_the_priority_is_the_pick_only_once_its_time_has_come() 
         let (dir, root) = world("brief-departs-dated");
         let tasks = format!("- [ ] T05 [kind: mechanism/tooling] (waits: {time}) counted first\n- [ ] T06 the next of it\n");
         task_files(&root.join("specs/open/features/9002-y"), &tasks);
+        l7r_gate_task_tree::world::filed_on_develop(&root);
         let common = common_of(&root);
         let record = "9002 all note=the GM, 2026-11-28, a test's words\n";
         put(&common, "pool-features.txt", record);

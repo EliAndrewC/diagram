@@ -384,7 +384,7 @@ fn a_brief_line_that_asks_to_build_on_another_task_s_commit_is_refused() {
     }
     // the tooling's own lines, and a line of work that names no commit to stand on
     for body in [
-        "builder-tree: it builds on task/468-T240 (26b0d2c702, \"x\"), not yet carried: applied onto the clone's HEAD uncommitted",
+        "builder-tree: it builds on task/468-T240 (26b0d2c702, \"x\"), not yet carried: applied onto the tree's start uncommitted",
         "builder-brief: dispatch it as subagent_type \"builder\"",
         "HAND IN last, the checks clean, your one commit.",
         "The hand-in builds the commit itself; check out the plan section first.",

@@ -8,9 +8,8 @@ use serde_json::{json, Value};
 use super::{builders_at, whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use super::{
     describe, describe_knobs, env_refusal, host_io_report_only, runner_dispatches, seconds, set,
-    slot_wait_report_only, start_base, targets, By, Start, BUILDER_COUNT, CHECK_TIER_CHECKS,
-    CHECK_TIER_WAIT_S, HOST_IO_REPORT_ONLY, LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY,
-    START_BASE,
+    slot_wait_report_only, targets, By, BUILDER_COUNT, CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S,
+    HOST_IO_REPORT_ONLY, LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY,
 };
 // the light builders' count
 use super::{lights, lights_at, BUILDERS_LIGHT};
@@ -52,7 +51,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     assert_eq!(
         read,
         [
-            "origin",
             "origin",
             "rust-changed lint-changed hooks-changed",
             "0",
@@ -127,7 +125,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
     // no record is a fresh builder a task
     assert_eq!(builder_reuse(&common), Ok(Reuse::Fresh));
     assert_eq!(hand_in_base(&common), Ok(Base::Origin));
-    assert_eq!(start_base(&common), Ok(Start::Origin));
     assert_eq!(seconds(&common, CHECK_TIER_WAIT_S), Ok(0));
     assert_eq!(seconds(&common, LAND_TIER_WAIT_S), Ok(0));
     assert_eq!(
@@ -155,10 +152,6 @@ fn each_knob_reads_each_value_it_takes() {
         let (_t, common) = recorded("tiers-base", &json!({"hand-in-base": {"state": word}}));
         assert_eq!(hand_in_base(&common), Ok(base));
     }
-    for (word, start) in [("origin", Start::Origin), ("develop", Start::Develop)] {
-        let (_t, common) = recorded("tiers-start", &json!({"start-base": {"state": word}}));
-        assert_eq!(start_base(&common), Ok(start));
-    }
     let record = json!({
         "check-tier-checks": {"state": "rust-test"},
         "check-tier-wait-s": {"state": "30"},
@@ -173,12 +166,10 @@ fn each_knob_reads_each_value_it_takes() {
 #[test]
 fn a_value_a_knob_does_not_take_is_refused_by_each_kind_of_reading() {
     let record = json!({
-        "start-base": {"state": "staging"},
         "check-tier-checks": {"state": "rust-test  hooks-test"},
         "check-tier-wait-s": {"state": "-1"},
     });
     let (_t, common) = recorded("tiers-refused", &record);
-    assert!(start_base(&common).is_err());
     assert!(
         seconds(&common, CHECK_TIER_WAIT_S).is_err()
             && targets(&common, CHECK_TIER_CHECKS).is_err()
@@ -216,28 +207,24 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
     let want = json!({"state": "staged", "why": "the GM said so", "who": "E", "utc": "2026-11-28T20:00:00Z"});
     assert_eq!(now["hand-in-base"], want);
     // set again: the value it had is the record's
-    let back = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap();
-    assert_eq!((back.from.as_str(), back.to.as_str()), ("staged", "origin"));
+    let back = set(t.path(), HAND_IN_BASE, "clone", BY).unwrap();
+    assert_eq!((back.from.as_str(), back.to.as_str()), ("staged", "clone"));
     // the refusals: the value it has, no reason, no such knob, a value it does not take - nothing written by any
     let before = std::fs::read_to_string(t.path().join(FILE)).unwrap();
     assert_eq!(
-        set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err(),
-        "hand-in-base is origin already: nothing written"
-    );
-    assert_eq!(
-        set(t.path(), START_BASE, "origin", BY).unwrap_err(),
-        "start-base is origin already: nothing written"
+        set(t.path(), HAND_IN_BASE, "clone", BY).unwrap_err(),
+        "hand-in-base is clone already: nothing written"
     );
     let silent = By { why: " ", ..BY };
-    assert!(set(t.path(), HAND_IN_BASE, "clone", silent)
+    assert!(set(t.path(), HAND_IN_BASE, "staged", silent)
         .unwrap_err()
         .starts_with("a reason is required (REASON=...)"));
     assert!(set(t.path(), "base", "clone", BY)
         .unwrap_err()
         .starts_with("no knob \"base\": the knobs are hand-in-base, "));
     assert_eq!(
-        set(t.path(), START_BASE, "staged", BY).unwrap_err(),
-        "start-base takes origin, develop, not \"staged\""
+        set(t.path(), HAND_IN_BASE, "develop", BY).unwrap_err(),
+        "hand-in-base takes clone, origin, staged, not \"develop\""
     );
     assert_eq!(
         std::fs::read_to_string(t.path().join(FILE)).unwrap(),
@@ -255,21 +242,18 @@ fn a_set_writes_the_knob_with_its_reason_and_keeps_every_other_entry() {
 #[test]
 fn the_record_is_shown_a_knob_a_pair_of_lines() {
     let entry = json!({"state": "staged", "why": "the GM", "who": "E", "utc": "t"});
-    let (t, _common) = recorded(
-        "tiers-show",
-        &json!({"hand-in-base": entry, "start-base": {"state": "develop"}}),
-    );
+    let (t, _common) = recorded("tiers-show", &json!({"hand-in-base": entry}));
     let shown = describe(t.path());
     let lines: Vec<&str> = shown.lines().collect();
     // a heading, then two lines a knob
     let knobs = Knobs::of(t.path()).unwrap().names().count();
     assert_eq!(lines.len(), 1 + 2 * knobs);
     assert_eq!(
-        lines[11],
+        lines[9],
         "  review-tier        develop-to-main        (default)"
     );
     assert_eq!(
-        lines[19],
+        lines[17],
         "  builder-reuse      fresh                  (default)"
     );
     assert_eq!(
@@ -283,10 +267,6 @@ fn the_record_is_shown_a_knob_a_pair_of_lines() {
     assert_eq!(lines[2], "                     takes clone, origin, staged");
     assert_eq!(
         lines[3],
-        "  start-base         develop                since ? by ?: ?"
-    );
-    assert_eq!(
-        lines[5],
         "  check-tier-checks  rust-changed lint-changed hooks-changed (default)"
     );
 }
@@ -305,29 +285,18 @@ fn the_old_variable_is_refused_naming_the_fix() {
 
 // Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.
 #[test]
-fn start_base_develop_with_hand_in_base_origin_is_refused_whichever_is_set_second() {
-    let (t, common) = recorded("tiers-clash", &json!({}));
-    // the default hand-in base is origin: develop is refused first, nothing written
-    let err = set(t.path(), START_BASE, "develop", BY).unwrap_err();
-    let said = err.starts_with("start-base develop with hand-in-base origin makes no sense, and hand-in-base is origin: a tree started at develop's tip")
-        && err.contains("set hand-in-base=staged before start-base=develop");
-    assert!(said, "{err}");
-    assert_eq!(start_base(&common), Ok(Start::Origin));
-    // staged first, then develop; then origin is refused while develop stands, and allowed once start-base is origin again
-    set(t.path(), HAND_IN_BASE, "staged", BY).unwrap();
-    set(t.path(), START_BASE, "develop", BY).unwrap();
-    let back = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err();
-    assert!(back.contains("and start-base is develop"), "{back}");
-    set(t.path(), HAND_IN_BASE, "clone", BY).unwrap();
-    set(t.path(), START_BASE, "origin", BY).unwrap();
-    set(t.path(), HAND_IN_BASE, "origin", BY).unwrap();
-    assert_eq!(hand_in_base(&common), Ok(Base::Origin));
+fn a_hand_in_base_of_origin_is_refused_since_a_tree_starts_at_develop() {
+    let (t, common) = recorded("tiers-clash", &json!({"hand-in-base": {"state": "staged"}}));
+    let err = set(t.path(), HAND_IN_BASE, "origin", BY).unwrap_err();
+    let why = "hand-in-base origin makes no sense: a builder's tree starts at develop's tip";
+    assert!(err.starts_with(why), "{err}");
+    assert_eq!(hand_in_base(&common), Ok(Base::Staged));
 }
 
 // The knob takes `staged-to-develop`, and a record holding it reads as that tier and not as `builder`.
 #[test]
 fn staged_to_develop_is_taken_once_the_correctness_tier_asks_its_review() {
-    let (t, common) = recorded("tiers-staged-review", &json!({}));
+    let (t, common) = recorded("tiers-review-staged", &json!({}));
     set(t.path(), REVIEW_TIER, "staged-to-develop", BY).unwrap();
     assert_eq!(review_tier(&common), Ok(ReviewTier::StagedToDevelop));
     assert_eq!(review_tier_at(t.path()), ReviewTier::StagedToDevelop);

@@ -145,7 +145,7 @@ pub fn handout_waits(p: &Pool, tasks: &[String], feature: &str, env: &Env) -> Op
         }
     };
     let w = waits(p, &dones, tasks, feature, &[])?;
-    Some(format!("builder-tree: refused - no tree handed out: {w}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n"))
+    Some(format!("builder-tree: refused - no tree handed out: {w}\n  a handout starts at develop's tip, so this task's next builder would start without that commit's work\n"))
 }
 
 // Logs that `tree`, held for `holder`, builds on `sha`. The hand-in (`task_brief`'s `Found::unready`) reads the line, so that the
@@ -242,13 +242,13 @@ pub fn build_on(
         if let (Some(why), None) = (&failed, &left) {
             git(tree, &["reset", "-q", "--hard"]);
             git(tree, &["clean", "-fdq"]);
-            return Err(format!("builder-tree: refused - no tree handed out: the handout could not build on {named}: its no-commit apply onto the clone's HEAD did not end verified - {}\n  the tree is put back at the clone's HEAD and free; carry it first: {}\n", why.trim_end(), carry_command(p, sha)));
+            return Err(format!("builder-tree: refused - no tree handed out: the handout could not build on {named}: its no-commit apply onto the tree's start did not end verified - {}\n  the tree is put back at its start and free; carry it first: {}\n", why.trim_end(), carry_command(p, sha)));
         }
         logged(sha);
         match left {
             Some(paths) => {
                 let paths = paths.replace('\n', " ");
-                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: {paths} (resolve each, `git add` it; the builder's done supersedes it)");
+                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the tree's start uncommitted, IN CONFLICT - left unmerged for the builder: {paths} (resolve each, `git add` it; the builder's done supersedes it)");
                 let later: Vec<String> = all[i + 1..].iter().map(|(s, _)| s.clone()).collect();
                 if !later.is_empty() {
                     for (s, refs) in &all[i + 1..] {
@@ -265,7 +265,7 @@ pub fn build_on(
                 }
             }
             None => {
-                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the clone's HEAD uncommitted - the builder's done supersedes it");
+                let _ = writeln!(said, "builder-tree: it builds on {named}: applied onto the tree's start uncommitted - the builder's done supersedes it");
             }
         }
     }

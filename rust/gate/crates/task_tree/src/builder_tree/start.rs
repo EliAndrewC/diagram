@@ -1,8 +1,8 @@
-// Where a handout starts, and the take's small steps beside it: `develop`'s tip, the clone's HEAD or, for a batch's fix-up, the
+// Where a handout starts, and the take's small steps beside it: `develop`'s tip, `staging`'s or, for a batch's fix-up, the
 // commit its ref names ([`Start`], [`start_of`], [`cold_at`]); and the trees whose tasks have landed, named and left held at a
 // handout ([`landed_held`]).
 //
-// At start-base `develop`, a task that needs what `staging` holds and `develop` lacks starts at `staging`'s tip instead
+// A task that needs what `staging` holds and `develop` lacks starts at `staging`'s tip instead
 // ([`staging_start_waiting`], whose module lists what says so; a `[blocking]` task always does), and so does a close-out's fix
 // round ([`CLOSE_OUT_START`]). The ranking of tasks asks the same rule (`l7r_queue::builder_queue::staging_start`), so that it
 // passes over a task whose line `develop` lacks only where its tree would start at `develop`.
@@ -15,12 +15,12 @@ use l7r_text::builder_pool::Tree;
 
 use super::{git, landed, refused, text, Env, Pool};
 
-// Where a handout starts: the clone's HEAD, `develop`'s tip (or `staging`'s) at `start-base` `develop`, or the commit of the ref
+// Where a handout starts: `develop`'s tip (or `staging`'s), or the commit of the ref
 // its brief names (a batch's fix-up, or a repair at `staging`).
 pub struct Start {
     // The commit.
     pub sha: String,
-    // As a line names it: `the clone's HEAD`, or the ref with what it is.
+    // As a line names it: `develop's tip`, or the ref with what it is.
     pub name: String,
     // The handout builds on its tasks' done commits not yet carried ([`crate::dones::build_on`]): never at a ref the brief names.
     pub builds: bool,
@@ -49,9 +49,9 @@ pub use l7r_queue::builder_queue::staging_start::staging_start_waiting;
 pub const CLOSE_OUT_START: &str =
     "a close-out's fix round, built on the commits its close-out filed onto staging, 500 T19";
 
-// The start `at` asks for `tasks` of `feature`: for none, `develop`'s tip where the knob says so - `staging`'s where
-// [`staging_start_waiting`] gives a reason (the brief's `WAITS=` read too) - else the clone's HEAD; else the commit that ref names
-// (a fix-up's batch, whatever the knob says), or the refusal where it names none.
+// The start `at` asks for `tasks` of `feature`: for none, `develop`'s tip - `staging`'s where
+// [`staging_start_waiting`] gives a reason (the brief's `WAITS=` read too); else the commit that ref names
+// (a fix-up's batch), or the refusal where it names none.
 pub(super) fn start_of(
     p: &Pool,
     at: Option<&str>,
@@ -60,33 +60,24 @@ pub(super) fn start_of(
     env: &Env,
 ) -> Result<Start, Reply> {
     let Some(name) = at else {
-        if env.develop {
-            let sha = super::base::develop_tip(p).map_err(refused)?;
-            let why = staging_start_waiting(&p.clone, feature, tasks, &env.waits)
-                .or_else(|| env.close_out.then(|| CLOSE_OUT_START.to_owned()));
-            let Some(why) = why else {
-                return Ok(Start {
-                    sha,
-                    name: "develop's tip".to_owned(),
-                    builds: true,
-                    develop: true,
-                    staging: None,
-                });
-            };
+        let sha = super::base::develop_tip(p).map_err(refused)?;
+        let why = staging_start_waiting(&p.clone, feature, tasks, &env.waits)
+            .or_else(|| env.close_out.then(|| CLOSE_OUT_START.to_owned()));
+        let Some(why) = why else {
             return Ok(Start {
-                sha: super::base::staging_tip(p).map_err(refused)?,
-                name: "staging's tip".to_owned(),
+                sha,
+                name: "develop's tip".to_owned(),
                 builds: true,
                 develop: true,
-                staging: Some(why),
+                staging: None,
             });
-        }
+        };
         return Ok(Start {
-            sha: p.head.clone(),
-            name: "the clone's HEAD".to_owned(),
+            sha: super::base::staging_tip(p).map_err(refused)?,
+            name: "staging's tip".to_owned(),
             builds: true,
-            develop: false,
-            staging: None,
+            develop: true,
+            staging: Some(why),
         });
     };
     let commit = format!("{name}^{{commit}}");

@@ -14,7 +14,7 @@
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::ci::fixtures::{git, put};
-use l7r_lane::tiers::{self, Start};
+use l7r_lane::tiers;
 use l7r_lane_facts::knobs;
 use l7r_text::builder_pool::{self, Started, Tree};
 use l7r_text::layout::{Layout, Shape, WORKTREES};
@@ -48,23 +48,11 @@ fn new_shape(w: &World) -> PathBuf {
         utc: "2026-12-02T00:00:00Z",
     };
     tiers::set(&coordinator, knobs::REVIEW_TIER, "builder", by).unwrap();
-    let said = l7r_gate_lane_tier::tiers::switch::staged(
-        &w.common,
-        &coordinator,
-        "the new shape end to end",
-        &l7r_gate_core::record::repo::utc_now(),
-    );
-    assert_eq!(
-        (said.code, said.stderr.as_str()),
-        (0, ""),
-        "{}",
-        said.stdout
-    );
-    assert_eq!(tiers::start_base(&w.common), Ok(Start::Develop));
+    tiers::set(&coordinator, knobs::HAND_IN_BASE, "staged", by).unwrap();
     coordinator
 }
 
-// The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, the start base the staged setting names: the tree added
+// The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, where every handout with no `at=` starts: the tree added
 // (or, freed by an earlier hand-in, brought there), held in the registry with its start recorded as the handout records it, and the
 // handout's own task-branch step run there (`builder_tree::task_branch::made`); the tree and
 // that step's line.

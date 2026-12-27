@@ -1,4 +1,4 @@
-// WORK WHOSE LINE `develop` LACKS IS PASSED OVER. At `start-base` `develop` a handout's tree starts at `develop`'s tip, but the
+// WORK WHOSE LINE `develop` LACKS IS PASSED OVER. A handout's tree starts at `develop`'s tip, but the
 // ranking reads a task's line where it is filed (`staging`, at `hand-in-base` `staged`). A task filed or written onto `staging`
 // alone would be briefed into a tree that does not hold its line, so it is passed over ([`held_back`]) with its wait named
 // ([`wait`]) until the correctness tier promotes `staging` onto `develop` - unless its tree starts at `staging`'s tip
@@ -18,12 +18,8 @@ use super::{Ground, Source, Work};
 
 // Drops from `out` each piece of work (not a lane repair) one of whose tasks' lines `develop` lacks, or names a target only
 // `staging` has, and says it in `passed` with its wait - unless its tree starts at `staging`'s tip ([`staging_start`]). It does
-// nothing where `start-base` is not `develop` or there is no `develop`.
+// nothing where there is no `develop`.
 pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>) {
-    let common = super::super::common_of(g.clone);
-    if !super::super::memo::shared_knob_is(&common, l7r_lane::tiers::START_BASE, "develop") {
-        return;
-    }
     // no develop: the handout refuses on its own (`builder_tree/base.rs`), so nothing is held back here for it
     if l7r_os::ref_tips::id(g.clone, DEVELOP).is_none() {
         return;
@@ -38,7 +34,7 @@ pub(super) fn held_back(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed
     let mut develop = l7r_records::features::tasks::TextsAt::new(g.clone, DEVELOP);
     develop.prefetch(&keys);
     let staged = Staged::read(g.clone);
-    let tools = ToolWaits::new(g.clone, &common);
+    let tools = ToolWaits::new(g.clone, &super::super::common_of(g.clone));
     // each feature's lines by task, read once for all its work
     let mut lines = BTreeMap::new();
     let mut kept = Vec::with_capacity(out.len());
@@ -88,27 +84,19 @@ fn targets_at(clone: &Path, rev: &str) -> BTreeSet<String> {
 }
 
 // THE TARGETS A TASK'S LINE MAY NAME AS BUILT, by which its kind is sized ([`l7r_lane_facts::builder_brief::mechanism`]): the clone's
-// Makefile's and, where a tree starts at `develop` (`develop`, the knob `start-base`'s), `develop`'s and `staging`'s too. Read from
+// Makefile's, and `develop`'s and `staging`'s too, a tree starting at `develop`. Read from
 // the clone's Makefile alone, a task that names a target already handed in would be sized as a new mechanism, two builders' work.
 #[must_use]
-pub fn known(clone: &Path, develop: bool) -> BTreeSet<String> {
-    let mut known = l7r_lane_facts::builder_brief::targets(
-        &l7r_text::makefile::text(clone).unwrap_or_default(),
-    );
-    if develop {
-        known.extend(targets_at(clone, DEVELOP));
-        known.extend(targets_at(clone, STAGING));
-    }
+pub fn known(clone: &Path) -> BTreeSet<String> {
+    let mut known = here(clone);
+    known.extend(targets_at(clone, DEVELOP));
+    known.extend(targets_at(clone, STAGING));
     known
 }
 
-// [`known`] at the clone's own `start-base`.
-#[must_use]
-pub fn known_here(clone: &Path) -> BTreeSet<String> {
-    let common = super::super::common_of(clone);
-    let develop =
-        super::super::memo::shared_knob_is(&common, l7r_lane::tiers::START_BASE, "develop");
-    known(clone, develop)
+// The targets of the clone's own Makefile.
+fn here(clone: &Path) -> BTreeSet<String> {
+    l7r_lane_facts::builder_brief::targets(&l7r_text::makefile::text(clone).unwrap_or_default())
 }
 
 // THE TARGETS A HAND-IN PUT ON `staging` THAT `develop` LACKS: those of `staging`'s Makefile that neither `develop`'s nor the
@@ -126,7 +114,7 @@ impl Staged {
         if only.is_empty() {
             return Self::default();
         }
-        let here = known(clone, false);
+        let here = here(clone);
         let develop = targets_at(clone, DEVELOP);
         only.retain(|t| !here.contains(t) && !develop.contains(t));
         Self { only }

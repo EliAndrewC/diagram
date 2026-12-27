@@ -1,4 +1,4 @@
-// Where `start-base` is `develop`, a filing of files under `specs/` alone goes onto `develop` at once, `staging` holding it, so its task is offered while
+// A filing of files under `specs/` alone goes onto `develop` at once, `staging` holding it, so its task is offered while
 // `staging` stands ahead of `develop` and red. Were it to wait for the correctness tier to promote `staging`, a red `staging` would make
 // that wait unbounded. A filing carrying code still waits for the promotion.
 
@@ -10,8 +10,7 @@ use super::super::super::branches::STAGING;
 use super::super::file;
 use super::{with_task, World};
 
-const AT_DEVELOP: &str =
-    "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n";
+const AT_DEVELOP: &str = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
 
 // A new task's file, its path and its text.
 fn new_task(w: &World, id: &str) -> [String; 1] {
@@ -21,7 +20,7 @@ fn new_task(w: &World, id: &str) -> [String; 1] {
     [path]
 }
 
-// A clone at `start-base` `develop`, `develop` at `staging`'s tip, then a hand-in of code on `staging` the tier has not promoted -
+// A clone, `develop` at `staging`'s tip, then a hand-in of code on `staging` the tier has not promoted -
 // `staging` ahead of `develop`, as it stands while its snapshot is red.
 fn ahead(tag: &str) -> (World, String) {
     let w = World::new(tag, AT_DEVELOP);
@@ -76,7 +75,7 @@ fn a_new_task_is_on_develop_at_once_while_staging_stands_ahead_and_red() {
 
 // Asserts FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once.
 #[test]
-fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_nothing_moves() {
+fn a_filing_carrying_code_waits_for_the_promotion() {
     let (w, d) = ahead("file-staged-develop-code");
     new_task(&w, "T10");
     put(&w.root, "rust/lib.rs", "fn a() { 1; }\n");
@@ -87,20 +86,4 @@ fn a_filing_carrying_code_waits_for_the_promotion_and_off_start_base_develop_not
     let out = said.stdout;
     let waits = out.contains("not put onto develop at once: it carries rust/lib.rs");
     assert!(waits, "{out}");
-    // at start-base origin the tree starts at the clone's HEAD: a filing leaves develop as it stands, and says nothing of it
-    let (w, d) = ahead("file-staged-develop-origin");
-    put(
-        &w.root,
-        "docs/settings/switches.json",
-        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
-    );
-    git(
-        &w.root,
-        &["commit", "-qam", "chore: tiers start-base=origin"],
-    );
-    with_task(&w.root, "T10");
-    let said = file(&w.root, "451: T10 filed", &[], None);
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert_eq!(w.rev(DEVELOP), d);
-    assert!(!said.stdout.contains("develop at once"), "{}", said.stdout);
 }

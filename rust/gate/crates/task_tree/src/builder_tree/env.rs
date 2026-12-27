@@ -41,15 +41,12 @@ pub struct Env {
     // --no-commit`, given `""` and the sha, run in the tree; empty where the binary is not known.
     pub apply: Vec<String>,
     // The clone's `hand-in-base` is not `clone` (`l7r_lane_facts::knobs::hand_in_base`; `staged` counts too): a handout is refused while the
-    // clone's HEAD holds commits its hand-in's base lacks, but at `staged` with a `develop` start (`settled.rs`), and a done commit is
+    // clone's HEAD holds commits its hand-in's base lacks, but at `staged` (`settled.rs`), and a done commit is
     // carried once `origin/main` holds it.
     pub origin: bool,
     // The hand-in base is `staged`: the clone files onto `staging` (`make file-staged`), so its commits are counted against `staging`,
     // not `origin/main`, and the brief reads `staging`'s tasks.
     pub staged: bool,
-    // The start base is `develop` (`l7r_lane::tiers::start_base`): a handout with no `at=` stands at `develop`'s tip, or at `staging`'s
-    // where `start.rs` gives a reason, asking nothing of main (`base.rs`).
-    pub develop: bool,
     // The gate binary's `land`, whose doors a handout runs (`base.rs`, `keep.rs`); empty where the binary is not known.
     pub land: Vec<String>,
     // The program and arguments that file the clone's HEAD onto `staging` apart from a handout (`filing.rs`); empty for filing it in this
@@ -103,14 +100,13 @@ impl Env {
         let var = |n: &str| std::env::var(n).unwrap_or_default();
         // a git that could not name the clone's common directory hands out no tree, saying why: read as no repository, it would
         // hand one out on the defaults
-        let (origin, develop, knobs, staged) = match crate::common_text(cwd) {
+        let (origin, knobs, staged) = match crate::common_text(cwd) {
             Ok(common) => {
-                let (origin, develop, knobs) = knobs(&common, &var(builder_pool::HAND_IN_BASE));
-                (origin, develop, knobs, staged(&common))
+                let (origin, knobs) = knobs(&common, &var(builder_pool::HAND_IN_BASE));
+                (origin, knobs, staged(&common))
             }
             Err(why) => (
                 true,
-                false,
                 format!("the clone's switches cannot be read: {why}"),
                 false,
             ),
@@ -145,7 +141,6 @@ impl Env {
             limit: vec!["timeout".to_owned(), FILING_S.to_string()],
             origin,
             staged,
-            develop,
             knobs,
             sched: var("SCHED_OK"),
             built: var("BUILT_OK"),
@@ -169,18 +164,17 @@ impl Env {
 
 // What the clone's knobs say to a handout, read from the switch record of the clone whose git common directory is `common` ("" outside a
 // repository: the defaults). First, [`Env::origin`]: true at every hand-in base but `clone`, and at a value the reader refuses, the
-// stricter reading. Then whether the start base is `develop`. Last, why no tree is handed out, empty where one is: a `HAND_IN_BASE=`
-// still given in the environment (`var`), refused naming `make tiers`, or a start base the reader refuses.
-pub(super) fn knobs(common: &str, var: &str) -> (bool, bool, String) {
+// stricter reading. Then why no tree is handed out, empty where one is: a `HAND_IN_BASE=` still given in the environment (`var`),
+// refused naming `make tiers`, or a record that does not parse.
+pub(super) fn knobs(common: &str, var: &str) -> (bool, String) {
     if common.is_empty() {
-        return (true, false, String::new());
+        return (true, String::new());
     }
     let common = std::path::Path::new(common);
     let origin = knobs::hand_in_base(common) != Ok(builder_pool::Base::Clone);
-    let start = tiers::start_base(common);
-    let develop = start == Ok(tiers::Start::Develop);
-    let held = tiers::env_refusal(Some(var)).or_else(|| start.err());
-    (origin, develop, held.unwrap_or_default())
+    let held =
+        tiers::env_refusal(Some(var)).or_else(|| knobs::record(&knobs::clone_of(common)).err());
+    (origin, held.unwrap_or_default())
 }
 
 // Whether the clone whose git common directory is `common` ("" outside a repository) hands in at `staged`.

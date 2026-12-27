@@ -13,6 +13,7 @@ const KEY: &str = "ff8983905809d86d";
 fn given(tag: &str) -> (crate::told::Told, std::path::PathBuf) {
     let (dir, root) = world(tag);
     task_files(&root.join("specs/open/features/9002-y"), &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n"));
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "pool-features.txt",
@@ -123,6 +124,7 @@ fn a_run_list_pick_the_brief_refuses_as_built_is_said_so_not_as_the_runner_s() {
     dir.real_locks();
     let common = common_of(&root);
     task_files(&root.join("specs/open/features/9002-y"), &format!("- [ ] T05 a refusal renders unreviewed: red on key {KEY}; bundle it\n- [ ] T06 more of it\n- [ ] T07 the rest\n"));
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     let names = l7r_lane::pool_hold::run::parse("9002 T05 9002 T06 9002 T07").unwrap();
     l7r_lane::pool_hold::run::set(&common, &names, ("a set", "t"), (false, 2, 10)).unwrap();
     let by = l7r_lane::tiers::By {

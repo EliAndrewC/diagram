@@ -79,7 +79,6 @@ fn a_hand_in_with_no_code_that_closes_its_feature_closes_it_on_develop_too() {
             utc: "2026-12-25T00:00:00Z",
         };
         let clone = l7r_lane_facts::knobs::clone_of(&w.common);
-        l7r_lane::tiers::set(&clone, l7r_lane::tiers::START_BASE, "develop", by).unwrap();
         put(&w.tree, &format!("{OPEN}/answers.md"), "# Answers\n");
         let said = if code {
             w.hand_in()

@@ -1,5 +1,5 @@
-// A pool tree's sources keep the times their last build read them at (`built_times.rs`), on the pool's own handout and release and
-// on the two steps alone.
+// A pool tree's sources keep the times their last build read them at (`built_times.rs`), on the
+// two steps alone, and on real `git` on the pool's own handout and release (`e2e.rs`).
 
 use std::fs::{create_dir_all, File};
 use std::path::{Path, PathBuf};
@@ -10,9 +10,7 @@ use l7r_os::os_lock::{asked, LOCK_EX, LOCK_UN};
 use l7r_text::given_times::LIST;
 use l7r_text::layout::own_git_dir;
 
-use super::{env, words};
 use crate::builder_tree::built_times::{note, put_back};
-use crate::builder_tree::run;
 use crate::told::layout_world;
 
 const UNIT: &str = "debug/.fingerprint/l7r_base-1/invoked.timestamp";
@@ -74,35 +72,6 @@ impl Built {
         self.written("one\n");
         put_back(&self.root, &self.cache)
     }
-}
-
-// Would catch a handout after a release that leaves a source newer than the build made of it, though it holds what that build read,
-// and one that gives a source a time older than a change the build has not seen.
-// Asserts BUILDER_TREES_FROM_POOL.built_times_kept.
-#[test]
-fn a_tree_parked_and_handed_out_again_keeps_the_times_its_build_read() {
-    let (dir, root) = layout_world("built-times-pool");
-    commit(&root, "rust/moved.rs", "one\n");
-    commit(&root, "rust/same.rs", "one\n");
-    let was = git(&root, &["rev-parse", "HEAD"]);
-    let e = env(&dir);
-    let b1 = dir.join("repo/.worktrees/b1");
-    let asks = |w: &[&str]| assert_eq!(run(&words(w), &root, &e).code, 0);
-    asks(&["take", "T01", "9001"]);
-    let old = aged(&b1.join("rust/same.rs"), 3600);
-    aged(&b1.join("rust/moved.rs"), 3600);
-    put(&dir, "cache/b1/debug/libx.rlib", "");
-    aged(&dir.join("cache/b1/debug/libx.rlib"), 1800);
-    // parked where both sources say something else, and handed out where one is as it was built
-    commit(&root, "rust/same.rs", "two\n");
-    commit(&root, "rust/moved.rs", "two\n");
-    asks(&["release", "T01", "9001"]);
-    assert!(time(&b1.join("rust/same.rs")) > old);
-    commit(&root, "rust/same.rs", "one\n");
-    asks(&["take", "T02", "9001"]);
-    assert_ne!(git(&b1, &["rev-parse", "HEAD"]), was);
-    assert_eq!(time(&b1.join("rust/same.rs")), old);
-    assert!(time(&b1.join("rust/moved.rs")) > old);
 }
 
 // Would catch a build made of the other content that an old time would hide: by cargo's unit in a build directory at each depth, by a
@@ -199,3 +168,5 @@ fn a_note_holds_what_the_tree_held_and_stands_until_a_build() {
     std::fs::remove_dir_all(&other.cache).unwrap();
     assert_eq!(other.round(|| ()), 0);
 }
+
+mod e2e;

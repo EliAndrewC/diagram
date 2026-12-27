@@ -27,6 +27,7 @@ fn cited(root: &std::path::Path) {
         open("ask:9001-fixed")
     );
     put(root, "specs/open/features/9001-x/arbiter.jsonl", &made);
+    l7r_gate_task_tree::world::filed_on_develop(root);
 }
 
 const HAND_IN: &str = "MSG=\"<subject>\" ARBITER_FIX=\"ask:9002-stuck\" NOTE=\"<what was built>\" TEST=<its test>` [GUARD=\"<why>\"]";
@@ -63,10 +64,7 @@ fn at_staged_the_open_fix_is_read_on_staging() {
     let mut e = env(&dir);
     e.cap = 2;
     e.staged = true;
-    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
     cited(&root);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the rulings filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
     git(
         &root,

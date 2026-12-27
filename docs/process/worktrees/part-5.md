@@ -44,7 +44,7 @@ under `refs/l7r/done/<feature>-<task>`. The clone `diagram-backlog` is parked by
 - **The three branches** (461 plan D16 to D24, 464 T05): at `hand-in-base` `staged` a hand-in lands on the tools' own `staging`,
   the correctness tier moves `develop`, and the lane lands `develop`'s snapshot on main; nobody commits to either by hand.
   There the coordinator never pushes to main: it files with `make file-staged MSG=`, and a brief reads the task's line from `staging` at once, its tree still at `develop` (464 T144).
-  `make tiers-staged REASON=` and `make tiers-origin REASON=` switch both bases together; `make tiers` shows them (full text:
+  `make tiers` shows the setting (full text:
   `docs/session-clones.md`, "The three branches and the switch").
 <!-- PROCESS: HISTORY_NEVER_REWRITTEN.rewrite_refused -->
 <!-- PROCESS: HOST_REPO_NO_GIT_WRITES.git_write_refused -->

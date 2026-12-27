@@ -87,27 +87,8 @@ disk or memory, its linker included, opens nothing: it is built again after ten 
   `~/.cache/l7r-tools/build.log`), while builders and promotions still built the tools themselves.
 - **Reopened** by failures often enough to cost throughput: the compile check in the promotion is then weighed again.
 
-**The switch sets both bases at once** - where a builder's tree starts (`start-base`) and where its hand-in lands
-(`hand-in-base`) - and commits `docs/settings/switches.json` once:
-
-- `make tiers-staged REASON="<why>"`: `hand-in-base` `staged`, then `start-base` `develop` (the set refuses `develop` beside an
-  `origin` hand-in base). REFUSED, nothing written, while any ground does not stand, every one named with its fix: `origin/main`
-  fetched, both branches made (`make tiers-init`) and holding `origin/main` as last fetched, the correctness tier's tree in the pool
-  (`scripts/gates/l7r-gate.sh builder-tree check`), the lane's tree in the pool with its launcher (`make builder-tree-adopt`), and no
-  `make lane-hold` standing.
-- `make tiers-origin REASON="<why>"`: `start-base` `origin`, then `hand-in-base` `origin`; it refuses nothing of the branches or
-  the runners.
-- A knob already at its value is left and said; both already set is refused (exit 2), so `make` makes no empty commit. Each knob
-  set writes its own `knob` line on the lane's log, as `make tiers SET=` does. After either way the command names each runner
-  that is not running, with `make lane-start`: the switch starts neither.
-
-**What is in flight at the switch lands, each way** (the lane crate's `lane_snapshot/src/run/tests/switch.rs`, end to end on a scratch
-world). To `staged`: a tree handed out at `origin/main` hands in onto `staging`'s tip; a batch open at the switch is resumed and
-lands as an `origin` batch, and the lane lands every hand-in made at `origin` before it takes `develop`'s snapshot. Back to
-`origin`: a tree handed out at `develop` hands in onto `staging` all the same, since its work may rest on code main lacks (the
-hand-in reads its tree's registry start, 461 plan D18 and D24's row; a tree handed out at `origin/main` after the switch hands in
-there); an open snapshot batch is resumed and lands; then the lane batches every hand-in still waiting - those on
-`staging` the correctness tier has not run among them, gated by the lane's own full gate - and the correctness tier takes main into `staging` and moves `develop` until all three hold the same
-hand-ins. `staging` and `develop` are left standing; `make tiers-staged` later finds them holding main.
+**Where a tree starts and where its hand-in lands**: a builder's tree starts at `develop`'s tip, and its hand-in lands on `staging`
+(`hand-in-base` `staged`; `make tiers` refuses `origin`). The setting `start-base` and the two commands that set both bases at once are
+gone since S1774 (2026-12-27; `docs/process/audits/start-base.md`).
 
 ---

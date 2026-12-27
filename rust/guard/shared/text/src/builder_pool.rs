@@ -274,8 +274,8 @@ pub fn read_all(common: &Path) -> Vec<Tree> {
         .unwrap_or_default()
 }
 
-// Where a held tree started: the registry's entry for a held tree records its `start`, the clone's `start-base` at the handout,
-// and its base's commit, so that a hand-in follows the start its tree had, whatever the knob says later. It is kept on the entry
+// Where a held tree started: the registry's entry for a held tree records its `start`, the branch it was handed out at (`origin` for none),
+// and its base's commit, so that a hand-in follows the start its tree had. It is kept on the entry
 // beside [`Tree`]'s fields and not in them, because [`Tree`] is built field by field in many places that know nothing of it;
 // [`write`] keeps it while the entry's hold is the same, and drops it at the release.
 #[derive(Debug, Clone, PartialEq, Eq)]

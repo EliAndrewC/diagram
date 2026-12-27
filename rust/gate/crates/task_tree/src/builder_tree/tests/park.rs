@@ -24,6 +24,7 @@ fn a_freed_tree_is_parked_at_the_tools_build_else_at_the_clone_s_head() {
     let b1 = dir.join("repo/.worktrees/b1");
     let good = git(&root, &["rev-parse", "HEAD"]);
     commit(&root, "scripts/later.py", "w = 1\n");
+    crate::world::develops(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let cycle = |t: &str| {
         assert_eq!(run(&words(&["take", t, "9001"]), &root, &e).code, 0);
@@ -43,7 +44,7 @@ fn a_freed_tree_is_parked_at_the_tools_build_else_at_the_clone_s_head() {
         "{}",
         r.stdout
     );
-    // the next handout brings it to the clone's HEAD again
+    // the next handout brings it to develop's tip again
     assert_eq!(run(&words(&["take", "T03", "9001"]), &root, &e).code, 0);
     assert_eq!(git(&b1, &["rev-parse", "HEAD"]), head);
     // work the tree holds that HEAD has and the good commit lacks (a landed edit): the clone's HEAD
@@ -52,6 +53,7 @@ fn a_freed_tree_is_parked_at_the_tools_build_else_at_the_clone_s_head() {
     put(&root, "scripts/landed.py", "z = 1\n");
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "landed"]);
+    crate::world::develops(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let r = run(&words(&["release", "T03", "9001"]), &root, &e);
     assert!(r.stdout.contains("at the clone's HEAD"), "{}", r.stdout);

@@ -72,7 +72,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
             .map(|t| format!("{} {}", super::super::key_of(Path::new(&t.feature)), t.id))
             .collect(),
         // a target handed in onto staging or develop is no new mechanism
-        known: super::unpromoted::known_here(clone),
+        known: super::unpromoted::known(clone),
         on_main: owed.iter().map(on_main::Owed::name).collect(),
         left: left.into_iter().map(|l| (l.name(), l)).collect(),
         unqueued: unqueued

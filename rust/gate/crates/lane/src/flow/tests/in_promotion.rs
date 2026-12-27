@@ -381,7 +381,7 @@ fn at_staged_validation_s_runner_starts_none_and_still_restarts_its_fix_up() {
 #[test]
 fn at_another_base_validation_s_runner_dispatches() {
     let p = Promoting::new("flow-promo-origin");
-    p.knob(HAND_IN_BASE, "origin");
+    p.knob(HAND_IN_BASE, "clone");
     assert!(!p.beside(Which::Check, 1, || !p.moved(DISPATCHED).is_empty()));
     assert!(p.beside(Which::Lane, 60, || !p.moved(DISPATCHED).is_empty()));
 }

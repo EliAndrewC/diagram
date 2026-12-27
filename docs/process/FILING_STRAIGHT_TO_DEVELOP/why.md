@@ -10,7 +10,6 @@ a new task would wait for `staging` to run green, and a red `staging` makes that
   - One file that must wait holds the whole filing back, not its part: a new task filed with it may rest on it.
   - The review ledger and the audits wait: documents outside `specs/` are read by tests.
   - A decision's `refs.json` is made from the whole tree, so only one written from `develop`'s own tree is right there.
-  - With `start-base` at `origin` trees do not start at `develop`, so nothing is laid and nothing said.
 - `move_laid_whole`: a close reads as every file of a folder taken away and added elsewhere, so judged file by file it always waited. On
   2026-12-25 27 features stood closed on `staging` and open on `develop`, and the GM asked "What's the hold-up with that?".
   - The folder goes whole because it has one right state: a part of it in each folder would be two features.

@@ -18,11 +18,14 @@ fn closing(root: &std::path::Path) {
         &root.join("specs/open/features/9002-y"),
         "- [ ] T05 the work given every builder\n",
     );
+    l7r_gate_task_tree::world::filed_on_develop(root);
     put(
         &common_of(root),
         "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
+    // a fix round starts at `staging`'s tip
+    git(root, &["update-ref", "refs/heads/staging", "HEAD"]);
 }
 
 fn ask<'a>(task: &'a str, kind: &'a str, close: &'a str) -> Vec<String> {
@@ -110,6 +113,7 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
     let (dir, root) = world("brief-close-out-successor");
     closing(&root);
     task_files(&root.join("specs/open/features/9002-y"), "- [ ] T05 the work given every builder\n- [ ] T06 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of 9001 T05: /c/v.md, the findings\n- [ ] T07 [kind: docs/tooling] SOME_IDENT process-format fix round 1 of T05: /c/v.md\n");
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     let e = env(&dir);
     let ask = |task: &str, close: &str| {
         let asked = words(&[task, "9002", "fix", "", "", "", "", "", "", close]);
@@ -139,17 +143,11 @@ fn a_fix_round_filed_in_a_successor_names_its_close_out_by_feature() {
 
 // The world of a close-out that briefs its round from a pool tree the session holds for it, where verdict-apply has committed the
 // findings it applied; a round's tree without those commits has its builder redo them, and its hand-in then conflicts when the
-// close-out takes it in. Start-base is `develop`: the round filed and promoted, `staging` one commit ahead of `develop`, the clone
+// close-out takes it in. The round filed and promoted, `staging` one commit ahead of `develop`, the clone
 // on `develop`'s line; the land doors a script that logs each ask (its words and where it was asked) and exits `code`.
 fn staged_world(tag: &str, code: u8) -> (crate::told::Told, std::path::PathBuf, Env) {
     let (dir, root) = world(tag);
     closing(&root);
-    git(&root, &["add", "-A"]);
-    git(
-        &root,
-        &["commit", "-qm", "file-staged: T05 and its round T06 filed"],
-    );
-    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
     git(&root, &["checkout", "-q", "--detach"]);
     put(
         &root,
@@ -175,7 +173,6 @@ fn staged_world(tag: &str, code: u8) -> (crate::told::Told, std::path::PathBuf, 
     );
     let mut e: Env = env(&dir);
     e.staged = true;
-    e.develop = true;
     e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
     (dir, root, e)
 }

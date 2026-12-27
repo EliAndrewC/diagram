@@ -15,14 +15,14 @@ use crate::{git, reply};
 // cannot be read. It is read from the clone's own copy with no fetch: a push that lands moves that copy for every tree, and a
 // fetch would cost each handout a round over the network.
 //
-// At `staged` the coordinator never pushes to main: its commits go onto `staging` by `make file-staged`, so what counts there is
-// what `staging` lacks ([`unfiled`]).
+// At `staged` the coordinator never pushes to main: its commits go onto `staging` by `make file-staged`, so none
+// of them counts there ([`unfiled`]).
 pub(super) fn unpushed(p: &Pool, env: &Env) -> Option<String> {
     if !env.origin {
         return None;
     }
     if env.staged {
-        return unfiled(p, env);
+        return unfiled(p);
     }
     let (rc, out) = git(&p.clone, &["rev-list", "--count", "origin/main..HEAD"]);
     let n = text(&out);
@@ -84,28 +84,18 @@ fn noted(p: &Pool, env: &Env, why: Option<String>) -> Option<String> {
     why
 }
 
-// [`unpushed`] at `staged`: the clone's commits that `refs/heads/staging` lacks, with the `make file-staged` that files them.
+// [`unpushed`] at `staged`: refused only where `refs/heads/staging` cannot be read.
 //
-// At a `develop` start none of them refuses a handout. The tree is checked out at `develop`'s tip, or `staging`'s (`base.rs`),
-// never at the clone's HEAD, and the hand-in applies onto `staging`, so no unfiled commit reaches a builder's tree or its
-// hand-in; to refuse would stop all dispatch at every commit the coordinator makes. [`filing`] then says whether the handout
-// files them. Off a `develop` start the tree stands at the clone's HEAD, so every commit counts but a held spec draft
-// ([`drafts`]).
+// None of the clone's commits that `staging` lacks refuses a handout. The tree is checked out at `develop`'s tip, or `staging`'s
+// (`base.rs`), never at the clone's HEAD, and the hand-in applies onto `staging`, so no unfiled commit reaches a builder's tree or its
+// hand-in; to refuse would stop all dispatch at every commit the coordinator makes. [`filing`] says whether the handout files them.
 // PROCESS: `POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree`
-fn unfiled(p: &Pool, env: &Env) -> Option<String> {
-    let (rc, out) = git(
+fn unfiled(p: &Pool) -> Option<String> {
+    let (rc, _) = git(
         &p.clone,
-        &["rev-list", "--count", "refs/heads/staging..HEAD"],
+        &["rev-parse", "-q", "--verify", super::start::STAGING],
     );
-    let n = text(&out);
-    if rc != Some(0) {
-        return Some(format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-list refs/heads/staging..HEAD failed), and at hand-in-base staged a handout waits until staging holds the clone's HEAD: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()));
-    }
-    if env.develop {
-        return None;
-    }
-    let n = drafts(p).map_or(n, |left| left.to_string());
-    (n != "0").then(|| format!("builder-tree: refused - no tree handed out: the clone's HEAD holds {n} commit(s) refs/heads/staging lacks, and at hand-in-base staged the coordinator's commits reach a builder only through staging and develop - file them: make file-staged MSG=\"<subject>\" in {}, then make builder-tree again\n", p.clone.display()))
+    (rc != Some(0)).then(|| format!("builder-tree: refused - no tree handed out: refs/heads/staging cannot be read in {} (git rev-parse refs/heads/staging failed), and at hand-in-base staged a hand-in lands on staging: make tiers-init in the clone, then make builder-tree again\n", p.clone.display()))
 }
 
 // What a `develop` handout's filing of the clone's HEAD onto `staging` (`filing.rs`) may carry: Ok with the count of the clone's
@@ -135,26 +125,6 @@ pub(super) fn filing(p: &Pool) -> Result<usize, String> {
         .collect::<Vec<_>>()
         .join("; ");
     Err(format!("builder-tree: the clone's HEAD is not filed onto staging: it holds {} commit(s) of its own changing a file no handout files, only spec and coordinator files being filed for it ({named}); {file}", kept.len()))
-}
-
-// Off a `develop` start, the count of the clone's commits with held spec drafts left out. The settings allow `staged` with a
-// start base of `origin`, and `make tiers-origin` passes through that pair. There nothing files the clone's HEAD at a handout, so
-// a spec draft that `make file-staged` holds back until its review passes would refuse every handout until then. A commit is left
-// out where every path of it that `staging` lacks lies in a spec directory: no build reads it, the brief reads the task's line
-// from `staging`, and the builder's hand-in carries its own changes, never the draft. A merge and any other commit still count.
-// None where the commits cannot be read, and then every commit counts.
-//
-// They are counted by content ([`crate::lacked::lacking`], as `make file-staged` counts), not by `staging..HEAD`. While a draft
-// is held, each filing gives `staging` a copy of the filing and leaves the clone on commits of its own, so that range would go on
-// growing though `staging` holds their changes.
-fn drafts(p: &Pool) -> Option<usize> {
-    let lacked = crate::lacked::lacking(&p.clone, "refs/heads/staging", "HEAD").ok()?;
-    Some(
-        lacked
-            .iter()
-            .filter(|c| c.merge || !c.paths.iter().all(|f| spec_dir(f)))
-            .count(),
-    )
 }
 
 // Whether `rel` lies in a spec directory: a file of a feature, or a standalone task's, wherever the feature's folder stands.

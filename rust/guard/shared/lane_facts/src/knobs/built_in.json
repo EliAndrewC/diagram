@@ -1,6 +1,5 @@
 {
   "hand-in-base": {"takes": ["clone", "origin", "staged"], "default": "origin"},
-  "start-base": {"takes": ["origin", "develop"], "default": "origin"},
   "check-tier-checks": {"takes": "targets", "default": "rust-changed lint-changed hooks-changed"},
   "check-tier-wait-s": {"takes": "seconds", "default": "0"},
   "land-tier-wait-s": {"takes": "seconds", "default": "0"},

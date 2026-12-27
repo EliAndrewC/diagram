@@ -11,9 +11,8 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
 - `main_name_refused`: `check tree-scans` (`make static`) refuses a source under `rust/gate`, `rust/guard` or `scripts` that names main
   to git. Instead: ask the helper. A file that must read main takes a row with its reason in `LISTED` (`main_refs.rs`), its one
   escape; a row whose file names main no more is refused too. Comments, prose and tests pass.
-- `starts_at_develop`: at the knob `start-base` = `develop`, as it stands, a builder's tree starts at `develop`'s tip and asks nothing
-  of main. `make tiers` refuses it beside `hand-in-base` = `origin`, with no escape. Instead: set `hand-in-base` =
-  `staged` before `start-base` = `develop`, and `start-base` = `origin` before `hand-in-base` = `origin`.
+- `starts_at_develop`: a builder's tree starts at `develop`'s tip and asks nothing of main; no setting changes it. `make tiers` refuses
+  `hand-in-base` = `origin`, with no escape. Instead: leave `hand-in-base` at `staged`.
 - `staging_start`: the tree starts at `staging`'s tip instead where the task needs what `staging` alone holds: its line is
   `[blocking]`, or names such a commit or a task whose hand-in is one; its brief's `WAITS=` waits on such a task; its own build half's
   hand-in is there; it is among the first of `make prioritize` and `develop` lacks its line; or it is a close-out's fix round.

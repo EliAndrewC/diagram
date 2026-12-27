@@ -35,6 +35,7 @@ fn filed(root: &Path) {
     task_files(&root.join("specs/open/features/9001-x"), TASKS);
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the conversion filed"]);
+    l7r_gate_task_tree::world::develops(root);
 }
 
 fn refused(r: &l7r_gate_core::Reply, task: &str, why: &str) {
@@ -192,7 +193,6 @@ fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {
     e.sched = "the fixture's own order".to_owned();
     e.cap = 2;
     e.staged = true;
-    git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);
     filed(&root);
     git(&root, &["update-ref", super::super::STAGING, "HEAD"]);
     git(&root, &["rm", "-rq", "docs/process", "rust/x"]);
@@ -731,6 +731,7 @@ fn a_close_out_s_brief_carries_the_workflow_s_args() {
     put(&root, "docs/process/procedures/close-out.md", CONVERSION);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the close-outs filed"]);
+    l7r_gate_task_tree::world::develops(&root);
     let common = l7r_text::layout::common_dir(&root).unwrap();
     let log = common.join(l7r_text::names::POOL_LOG);
     let was = std::fs::read_to_string(&log).unwrap_or_default();

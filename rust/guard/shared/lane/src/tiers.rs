@@ -5,7 +5,7 @@
 // A new knob is a row of `docs/settings/knobs.json`, and its name stands where it is read, as the text handed to
 // [`l7r_lane_facts::knobs::value`], [`whole`] or [`seconds`]: a constant here would compile every crate built on this one.
 //
-// Two values are refused together: `start-base` `develop` with `hand-in-base` `origin` ([`set`]). Knobs have audit entries under
+// One value is refused though its knob takes it: `hand-in-base` `origin` ([`set`]). Knobs have audit entries under
 // `docs/process/audits/`.
 
 use std::path::Path;
@@ -19,8 +19,6 @@ use l7r_lane_facts::knobs::{
 };
 use l7r_lane_facts::switches::FILE;
 
-// Where a builder's tree starts: [`Start`].
-pub const START_BASE: &str = "start-base";
 // The correctness tier's checks.
 pub const CHECK_TIER_CHECKS: &str = "check-tier-checks";
 // The seconds the correctness tier waits before a snapshot.
@@ -197,28 +195,6 @@ pub fn session_restarts(common: &Path) -> bool {
     value(&clone_of(common), SESSION_RESTART).is_ok_and(|v| v == "on")
 }
 
-// Where a builder's tree starts ([`START_BASE`]).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Start {
-    // `origin`: the clone's HEAD, which the handout holds equal to `origin/main`.
-    Origin,
-    // `develop`: `develop`'s tip, and nothing asked of main.
-    Develop,
-}
-
-// The builder's start base, read as [`hand_in_base`] is.
-//
-// # Errors
-// [`value`]'s.
-pub fn start_base(common: &Path) -> Result<Start, String> {
-    let state = value(&clone_of(common), START_BASE)?;
-    Ok(if state == "develop" {
-        Start::Develop
-    } else {
-        Start::Origin
-    })
-}
-
 // Whether the build-slot waits are only reported ([`SLOT_WAIT_REPORT_ONLY`] `on`) in the clone whose git common directory is
 // `common`; a record that does not read is `off`, the default.
 #[must_use]
@@ -325,22 +301,11 @@ pub struct By<'a> {
 }
 
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
-// The one pair of values refused together, `start-base` `develop` with `hand-in-base` `origin`, whichever of the two is set
-// second (the default `hand-in-base` is `origin`, so `develop` is set after `staged`). A tree started at `develop` rests on work
-// that `develop` holds and `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on `origin/main`, every
-// other tree's work would skip the tiers. Returns why `name` = `to` is refused beside the other knob, none where it is not.
-fn clash(clone: &Path, name: &str, to: &str) -> Option<String> {
-    let other = match (name, to) {
-        (START_BASE, "develop") => HAND_IN_BASE,
-        (HAND_IN_BASE, "origin") => START_BASE,
-        _ => return None,
-    };
-    let stands = value(clone, other).ok()?;
-    let refused = match other {
-        HAND_IN_BASE => stands == "origin",
-        _ => stands == "develop",
-    };
-    refused.then(|| format!("{START_BASE} develop with {HAND_IN_BASE} origin makes no sense, and {other} is {stands}: a tree started at develop's tip rests on work develop holds and origin/main may lack, so its hand-in must go onto staging, while the hand-in base origin lands every other hand-in on origin/main past the tiers - set {HAND_IN_BASE}=staged before {START_BASE}=develop, and {START_BASE}=origin before {HAND_IN_BASE}=origin"))
+// The one value refused though its knob takes it: `hand-in-base` `origin`. A builder's tree starts at `develop`, whose work
+// `origin/main` may lack, so its hand-in goes onto `staging`; with the hand-in on `origin/main`, every other tree's work would skip
+// the tiers. Returns why `name` = `to` is refused, none where it is not.
+fn clash(name: &str, to: &str) -> Option<String> {
+    (name == HAND_IN_BASE && to == "origin").then(|| format!("{HAND_IN_BASE} origin makes no sense: a builder's tree starts at develop's tip and rests on work develop holds and origin/main may lack, so its hand-in must go onto staging, while origin lands every hand-in on origin/main past the tiers"))
 }
 
 // `name` set to `to` in the clone's record, with its reason, who and when; every other entry of the file kept as it is.
@@ -360,7 +325,7 @@ pub fn set(clone: &Path, name: &str, to: &str, by: By) -> Result<Change, String>
         ));
     }
     knob.takes(to)?;
-    if let Some(why) = clash(clone, name, to) {
+    if let Some(why) = clash(name, to) {
         return Err(why);
     }
     let mut all = Arc::unwrap_or_clone(record(clone)?);

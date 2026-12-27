@@ -117,3 +117,13 @@
   S1419 compiled 23 libraries, 456 s, for it.
 - **Measurements**: `measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md`.
 - **Reopens**: a prioritized task held for a promotion, or one whose builder laid `staging`'s work into its tree by hand.
+
+## The way back to main as a tree's start goes (2026-12-27, S1774)
+
+- **Weighed**: a further attempt after 461 T134, 464 T05 and 503 T104, not enough because the first two kept `origin` and a way back with
+  no time set for them to go, and the third ran in a tree that compiles nothing: the setting `start-base` kept, or taken out with the way
+  not chosen.
+- **Rejected**: kept: it had stood at `develop` since 2026-11-29 with no return, and every handout asked it.
+- **Taken**: `starts_at_develop` with no setting; `make tiers-staged` and `make tiers-origin`, which set it with `hand-in-base`, go too.
+  The setting's own reason, author and date stand in `docs/process/audits/start-base.md`.
+- **Reopens**: as the start itself does (2026-11-28, above); the way back is then built again.

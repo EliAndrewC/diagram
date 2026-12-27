@@ -32,6 +32,6 @@ fn the_runner_that_starts_the_builders_is_promotion_s_at_staged_and_validation_s
         })
     };
     assert_eq!(asked("staged"), [false, false, true, true]);
-    assert_eq!(asked("origin"), [true, true, false, false]);
+    assert_eq!(asked("clone"), [true, true, false, false]);
     assert!(!super::dispatcher_lives(&common));
 }

@@ -102,13 +102,13 @@ fn a_staged_repair_s_tree_stands_at_staging_with_the_ejected_change_applied_unco
         .all(l7r_text::builder_pool::Tree::free));
 }
 
-// The same entry outside the staged setting is handed out at the clone's HEAD, with no ejected change applied.
+// The same entry outside the staged setting is handed out at `develop`'s tip, with no ejected change applied.
 // Asserts REPAIR_TREE_AT_ITS_REF.change_applied_at_staging.
 #[test]
 fn a_repair_outside_staged_is_handed_out_at_its_start_as_before() {
     let (dir, root) = layout_world("pool-repair-clone");
     let (_, staging) = ejected_on_staging(&root);
-    let head = git(&root, &["rev-parse", "HEAD"]);
+    let head = git(&root, &["rev-parse", "refs/heads/develop"]);
     let e = Env {
         apply: staged(&dir).apply,
         ..env(&dir)

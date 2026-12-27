@@ -2,10 +2,8 @@
 //
 // That is far fewer than `staging..HEAD` lists. While a feature's directory is held back from filing
 // (`rust/gate/crates/land_filing/src/file_staged/held.rs`), `staging` takes a copy of each filing and the clone keeps its own commits
-// beside it, so the list grows with every filing until that directory is filed, to hundreds of commits of which a few are lacked. Three
-// commands need the true count: `make file-staged`, for its reply ([`lacked`]); the handout of a builder's tree that starts at `develop`,
-// which the full list would always refuse ([`lacking`], in `rust/gate/crates/task_tree/src/builder_tree/settled.rs`); and `make
-// paperwork-tree-drop`, which keeps a tree that holds an unfiled commit ([`crate::paperwork_tree`]).
+// beside it, so the list grows with every filing until that directory is filed, to hundreds of commits of which a few are lacked. Two
+// commands need the true count: `make file-staged`, for its reply ([`lacked`]); and `make paperwork-tree-drop`, which keeps a tree that holds an unfiled commit ([`crate::paperwork_tree`]).
 //
 // THE RULE. A commit's change is what it changed from its first parent; for a merge, what it brought onto that parent. `staging` holds
 // the change where, for every path in it, the clone agreed with `staging` at that commit or at a later one. The clone is compared at each

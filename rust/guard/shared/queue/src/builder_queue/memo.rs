@@ -171,25 +171,25 @@ mod tests {
         std::fs::create_dir_all(clone.join("docs/settings")).unwrap();
         std::fs::create_dir_all(&common).unwrap();
         let set = |word: &str| {
-            let text = format!("{{\"start-base\": {{\"state\": \"{word}\"}}}}");
+            let text = format!("{{\"hand-in-base\": {{\"state\": \"{word}\"}}}}");
             std::fs::write(clone.join(l7r_lane_facts::switches::FILE), text).unwrap();
         };
-        let name = l7r_lane::tiers::START_BASE;
+        let name = l7r_lane_facts::knobs::HAND_IN_BASE;
         let both = |word: &str| {
             [
                 knob_is(&clone, name, word),
                 shared_knob_is(&common, name, word),
             ]
         };
-        set("develop");
-        assert_eq!(both("develop"), [true, true]);
+        set("staged");
+        assert_eq!(both("staged"), [true, true]);
         {
             let _ranking = Scope::begin();
-            assert_eq!(both("develop"), [true, true]);
+            assert_eq!(both("staged"), [true, true]);
             set("origin");
-            assert_eq!(both("develop"), [true, true]);
+            assert_eq!(both("staged"), [true, true]);
         }
-        assert_eq!(both("develop"), [false, false]);
+        assert_eq!(both("staged"), [false, false]);
         set("no such base");
         assert_eq!(both("no such base"), [false, false]);
     }

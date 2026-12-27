@@ -16,6 +16,7 @@ use crate::world::{common_of, env, layout_world, pool_of, words};
 fn held(tag: &str, tasks: &str) -> (l7r_os::tempdir::TempDir, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     commit(&root, ".gitignore", "*.profraw\n");
+    l7r_gate_task_tree::world::develops(&root);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", tasks, "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -337,12 +338,13 @@ fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_t
     let first = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     // the clone moved under it: the build half no longer applies clean
     commit(&root, "scripts/n.py", "n = 3\n");
+    l7r_gate_task_tree::world::develops(&root);
     let plain = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(plain.code, 2, "{}", plain.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
     let r = crate::builder_brief::run(&words(&["T01", "9001", "closing-half"]), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(r.stderr.contains(&format!("builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", r.stderr);
+    assert!(r.stderr.contains(&format!("builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the tree's start uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", r.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
     // resolved and added, the closing half's done supersedes the build half's ref: one ref, one commit of both
     put(&b1, "scripts/n.py", "n = 4\n");
@@ -354,6 +356,7 @@ fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_t
     assert_ne!(second, first);
     // a measurement's handout: the keep read past its share's word
     commit(&root, "scripts/n.py", "n = 5\n");
+    l7r_gate_task_tree::world::develops(&root);
     let kept = builder_tree::run(
         &words(&["take", "T01", "9001", "measurement", "conflict-kept"]),
         &root,

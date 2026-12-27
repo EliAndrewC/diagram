@@ -1,6 +1,6 @@
-// AT `staged` THE BRIEF READS `staging`: a tree starts at `develop`, but a task's line is read where the coordinator files it,
-// `staging`, so a filing is briefable at once - `develop` red or not yet promoted. A task the clone holds that `staging` does not
-// is refused as not yet filed, naming `make file-staged`.
+// AT `staged` THE BRIEF READS `staging`: a task's line is read where the coordinator files it. A task the clone holds that `staging` does
+// not is refused as not yet filed, naming `make file-staged`; one `staging` holds and `develop`, where its tree would start, does not
+// waits for its promotion.
 
 use l7r_gate_core::ci::fixtures::task_files;
 use l7r_gate_core::ci::fixtures::{git, put};
@@ -55,31 +55,6 @@ fn at_staged_a_task_the_clone_holds_and_staging_lacks_is_refused_as_unfiled() {
     );
 }
 
-// A filing made while `develop` stands red (unmoved) does not wait for the correctness tier's promotion: it is briefed from
-// `staging` at once, the tree still at `develop`, and the block says where the builder reads the line its tree lacks.
-#[test]
-fn a_filing_made_while_develop_is_red_is_briefed_from_staging_at_once() {
-    let (dir, root) = world("brief-develop-red");
-    let mut e = env(&dir);
-    e.staged = true;
-    // develop held at the fixture's commit, as a red snapshot leaves it
-    git(&root, &["update-ref", DEVELOP, "HEAD"]);
-    let filed = format!("{TASKS}- [ ] T50 filed while develop is red\n      research: rendering\n");
-    task_files(&root.join("specs/open/features/9001-x"), &filed);
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "T50 filed"]);
-    git(&root, &["update-ref", STAGING, "HEAD"]);
-    let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(
-        said.stdout
-            .contains("git show refs/heads/staging:specs/open/features/9001-x/tasks/F9001.T50.md"),
-        "{}",
-        said.stdout
-    );
-    assert_eq!(pool_of(&root).len(), 1);
-}
-
 // A `[blocking]` filing's tree starts at `staging`'s tip, which holds its line, so the block does not send its builder to `git
 // show` it.
 #[test]
@@ -87,7 +62,6 @@ fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_re
     let (dir, root) = world("brief-develop-blocking");
     let mut e = env(&dir);
     e.staged = true;
-    e.develop = true;
     // the land doors: none asked of a staging start whose clone HEAD staging holds
     let doors = dir.join("land-doors");
     l7r_gate_core::write_executable(&doors, "#!/bin/sh\nexit 2\n");
@@ -118,14 +92,13 @@ fn a_blocking_filing_is_briefed_at_staging_s_tip_with_no_line_saying_where_to_re
     );
 }
 
-// At start-base `develop`, a task filed onto `staging` and not yet on `develop` would get a tree lacking its line. Such a brief is
+// A task filed onto `staging` and not yet on `develop` would get a tree lacking its line. Such a brief is
 // refused before any tree is taken, its wait named as `make builder-next` names it, and no tree is held.
 #[test]
-fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wait() {
+fn a_task_whose_line_develop_lacks_is_refused_with_its_wait() {
     let (dir, root) = world("brief-develop-unpromoted");
     let mut e = env(&dir);
     e.staged = true;
-    e.develop = true;
     git(&root, &["update-ref", DEVELOP, "HEAD"]);
     let filed = format!("{TASKS}- [ ] T50 filed onto staging\n      research: rendering\n");
     task_files(&root.join("specs/open/features/9001-x"), &filed);
@@ -140,25 +113,24 @@ fn at_start_base_develop_a_task_whose_line_develop_lacks_is_refused_with_its_wai
         "{}",
         said.stderr
     );
-    let wait = format!("builder-brief: refused - T50: its line is on staging, not yet on develop, where its tree would start - filed by {} (file-staged: T50 filed); it waits for the correctness tier to promote staging (468 T186). At start-base develop", &tip[..10]);
+    let wait = format!("builder-brief: refused - T50: its line is on staging, not yet on develop, where its tree would start - filed by {} (file-staged: T50 filed); it waits for the correctness tier to promote staging (468 T186). A tree starts at", &tip[..10]);
     assert!(said.stderr.contains(&wait), "{}", said.stderr);
     assert!(pool_of(&root).is_empty());
 }
 
-// At start-base `develop` a task whose line `develop` holds is briefed, and with no `develop` at all nothing is refused for its
+// A task whose line `develop` holds is briefed, and with no `develop` at all nothing is refused for its
 // line (the handout refuses that on its own).
 #[test]
-fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_nothing_for_its_line(
-) {
+fn a_task_develop_holds_is_briefed_and_no_develop_refuses_nothing_for_its_line() {
     let (dir, root) = world("brief-develop-holds");
     let mut e = env(&dir);
     e.staged = true;
-    e.develop = true;
     let filed = format!("{TASKS}- [ ] T50 filed and promoted\n      research: rendering\n");
     task_files(&root.join("specs/open/features/9001-x"), &filed);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "file-staged: T50 filed"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["update-ref", "-d", DEVELOP]);
     // no develop: no refusal for the line, whatever the handout then says
     let said = run(&words(&["T50", "9001", "fix"]), &root, &e, "");
     assert!(!said.stderr.contains("468 T186"), "{}", said.stderr);
@@ -168,7 +140,7 @@ fn at_start_base_develop_a_task_develop_holds_is_briefed_and_no_develop_refuses_
 }
 
 // Catches a line refused as a new mechanism (two builders) only because the clone's Makefile lacks the target it names. A target
-// `develop` already holds is no new mechanism, and one `staging` holds and `develop` lacks is none either: at start-base `develop`
+// `develop` already holds is no new mechanism, and one `staging` holds and `develop` lacks is none either:
 // the brief is refused with its wait - the hand-in's promotion - and no tree taken.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.mechanism_split.
 #[test]
@@ -176,7 +148,6 @@ fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is
     let (dir, root) = world("brief-develop-target");
     let mut e = env(&dir);
     e.staged = true;
-    e.develop = true;
     let filed =
         format!("{TASKS}- [ ] T50 make lane-eject's refusal reworded\n      research: rendering\n");
     task_files(&root.join("specs/open/features/9001-x"), &filed);
@@ -199,7 +170,7 @@ fn a_target_handed_in_onto_staging_waits_for_its_promotion_and_one_on_develop_is
         "{}",
         said.stderr
     );
-    let wait = format!("builder-brief: refused - T50: its line names `make lane-eject`, on staging, not yet on develop, where its tree would start - handed in by 477 T146's hand-in {}; it waits for the correctness tier to promote staging (477 T155). At start-base develop", &tip[..10]);
+    let wait = format!("builder-brief: refused - T50: its line names `make lane-eject`, on staging, not yet on develop, where its tree would start - handed in by 477 T146's hand-in {}; it waits for the correctness tier to promote staging (477 T155). A tree starts at", &tip[..10]);
     assert!(said.stderr.contains(&wait), "{}", said.stderr);
     assert!(pool_of(&root).is_empty());
     // promoted: develop holds it, the clone's Makefile still not - no new mechanism, no wait
@@ -218,7 +189,6 @@ fn a_target_whose_hand_in_the_line_names_is_briefed_at_staging_as_a_fix() {
     let (dir, root) = world("brief-develop-target-named");
     let mut e = env(&dir);
     e.staged = true;
-    e.develop = true;
     let doors = dir.join("land-doors");
     l7r_gate_core::write_executable(&doors, "#!/bin/sh\nexit 2\n");
     e.land = vec![doors.to_string_lossy().into_owned(), "land".to_owned()];
@@ -296,7 +266,6 @@ fn a_light_task_whose_wait_the_tools_build_lacks_is_refused_and_no_tree_taken() 
     // the machine's own build of the tools is of no commit here, so develop is asked
     let mut e = env(&dir);
     e.staged = true;
-    e.develop = true;
     let filed =
         format!("{TASKS}- [ ] T50 [kind: docs/tooling] the moves\n      research: rendering\n");
     task_files(&root.join("specs/open/features/9001-x"), &filed);

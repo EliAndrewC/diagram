@@ -218,6 +218,8 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
 ) {
     let (_dir, clone) = world("staged", &format!("461 all{WORDS}\n462 all{WORDS}\n"));
     l7r_os::testkit::tasks::put(&clone.join("specs/open/features/462-efficiency-backlog"), "- [ ] T582 [bugfix] on develop\n- [ ] T604 [bugfix] on staging\n- [ ] T611 [bugfix] on main\n- [ ] T700 [bugfix] in no branch\n");
+    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [ ] T207 [bugfix] on develop\n- [ ] T210 [bugfix] built inside T207\n- [ ] T300 [bugfix] real work\n");
+    git(&clone, &["add", "-A"]);
     let main = commit(&clone, "462 T611: landed");
     git(&clone, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     let develop = commit(
@@ -230,7 +232,6 @@ fn the_2026_11_30_case_a_hand_in_on_develop_is_owed_its_tick_and_one_on_staging_
     git(&clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     let nowhere = commit(&clone, "462 T700: handed in nowhere yet");
     git(&clone, &["update-ref", "refs/heads/staging", &staging]);
-    l7r_os::testkit::tasks::put(&clone.join("specs/open/features/461-landing-lane"), "- [ ] T207 [bugfix] on develop\n- [ ] T210 [bugfix] built inside T207\n- [ ] T300 [bugfix] real work\n");
     put(
         &clone.join(".git/builder-pool.log"),
         &[

@@ -20,6 +20,7 @@ fn filed(tag: &str) -> (crate::told::Told, std::path::PathBuf, String) {
     );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the filings"]);
+    l7r_gate_task_tree::world::develops(&root);
     let built = git(&root, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(

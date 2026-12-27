@@ -1,6 +1,6 @@
 A filing of files under `specs/` alone, new or edited, goes onto `develop` at once, not at the next promotion
 
-It covers every filing `make file-staged` puts on `staging`, while the setting `start-base` is `develop`.
+It covers every filing `make file-staged` puts on `staging`.
 
 - `specs_alone_laid_at_once`: a filing is laid onto `develop` as a commit of its own, with no run of the promotion's checks, where every
   file it adds or edits is under `specs/` and its edits merge cleanly with `develop`'s copies. A filing with any other file, one taken

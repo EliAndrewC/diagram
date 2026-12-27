@@ -374,7 +374,6 @@ pub fn staged(dir: &Path) -> crate::builder_tree::Env {
     crate::builder_tree::Env {
         origin: true,
         staged: true,
-        develop: true,
         land: doors("no rule/"),
         apply: ["git", "cherry-pick", "-n"].map(str::to_owned).to_vec(),
         ..crate::world::env(dir)

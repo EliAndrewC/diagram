@@ -43,5 +43,5 @@ fn a_clone_whose_git_fails_reads_as_switches_unread() {
     let unread = e.knobs.starts_with("the clone's switches cannot be read: ")
         && e.knobs.contains("bad config");
     assert!(unread, "{}", e.knobs);
-    assert!(e.origin && !e.develop && !e.staged);
+    assert!(e.origin && !e.staged);
 }

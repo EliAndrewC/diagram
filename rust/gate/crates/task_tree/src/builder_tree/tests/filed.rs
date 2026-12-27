@@ -1,6 +1,5 @@
 // At `staged` the clone files onto `staging` and not main. A clone ahead of `origin/main` by filings that `staging` holds is no
-// refusal. One holding commits `staging` lacks is refused, naming `make file-staged`, off a `develop` start, and is handed a tree
-// all the same at one. A `staging` the clone cannot read is refused, naming `make tiers-init`.
+// refusal, and one holding commits `staging` lacks is handed a tree all the same. A `staging` the clone cannot read is refused, naming `make tiers-init`.
 
 use l7r_gate_core::ci::fixtures::{commit, git};
 
@@ -36,7 +35,7 @@ fn handed_unfiled(said: &l7r_gate_core::Reply) {
     );
 }
 
-// The tiers allow `start-base` `develop` with `hand-in-base` `clone`, and there the clone's HEAD is routinely not under `staging`.
+// The tiers allow `hand-in-base` `clone`, and there the clone's HEAD is routinely not under `staging`.
 // The filing is for `staged` alone, so the handout neither files nor asks the door, which refuses off `staged` and would so refuse
 // every handout in that setting.
 #[test]

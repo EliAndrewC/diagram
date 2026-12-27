@@ -23,7 +23,7 @@ fn task(id: &str) -> String {
     format!("---\nid: {id}\ntitle: filed\ntype: Lane\nkind: local/tooling\n---\n\nWhy.\n")
 }
 
-// A repository at `start-base` `develop`, `staging` and `develop` at its HEAD, the tree detached.
+// A repository, `staging` and `develop` at its HEAD, the tree detached.
 pub(super) fn tiers(tag: &str) -> (l7r_os::tempdir::TempDir, std::path::PathBuf) {
     tiers_in(held::repo(tag))
 }
@@ -35,7 +35,7 @@ fn tiers_in(
     put(
         &root,
         "docs/settings/switches.json",
-        "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n",
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "the switch"]);
@@ -351,13 +351,9 @@ fn each_ground_of_a_wait_is_said_and_nothing_new_is_silent() {
     let nine = task("F451.T9");
     let path = "specs/open/features/451-x/tasks/F451.T9.md";
     waits(&listed, &[(path, &nine)], "a second task line on develop: ");
-    // with no develop, and at start-base origin: silent
+    // with no develop: silent
     let to = on(&root, &d, &[(T10, ten)]);
     git(&root, &["update-ref", "-d", DEVELOP]);
-    assert_eq!(filed(&root, &d, &to).unwrap(), Track::Silent);
-    git(&root, &["update-ref", DEVELOP, &d]);
-    let origin = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
-    put(&root, "docs/settings/switches.json", origin);
     assert_eq!(filed(&root, &d, &to).unwrap(), Track::Silent);
 }
 

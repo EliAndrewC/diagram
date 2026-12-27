@@ -71,16 +71,7 @@ fn the_record_is_shown_and_a_set_writes_it_with_a_knob_line_on_the_lane_s_log() 
         "{}",
         staged.stdout
     );
-    let develop = super::set(&common, &coordinator, "start-base=develop", "w", NOW);
-    // the change and the record, no note between them
-    assert!(
-        develop
-            .stdout
-            .starts_with("tiers: start-base origin -> develop\ntiers ("),
-        "{}",
-        develop.stdout
-    );
-    assert_eq!(log::read(&common).to_vec().len(), 3);
+    assert_eq!(log::read(&common).to_vec().len(), 2);
     // a knob line is no batch's and no hand-in's: the lane reads as it did
     assert!(log::batches(&log::read(&common).to_vec()).is_empty());
     // the record is the coordinator's tree's, never the main checkout's
@@ -134,15 +125,15 @@ fn a_set_is_refused_with_nothing_written_outside_the_clone_and_on_a_pair_or_a_va
     );
     nothing(
         &super::set(&common, &coordinator, "base=clone", "w", NOW),
-        "no knob \"base\": the knobs are hand-in-base, start-base",
+        "no knob \"base\": the knobs are hand-in-base, check-tier-checks",
     );
     nothing(
         &super::set(&common, &coordinator, "hand-in-base=clone", "", NOW),
         "a reason is required (REASON=...)",
     );
     nothing(
-        &super::set(&common, &coordinator, "hand-in-base=origin", "w", NOW),
-        "hand-in-base is origin already",
+        &super::set(&common, &coordinator, "builder-reuse=fresh", "w", NOW),
+        "builder-reuse is fresh already",
     );
     // no user.name: the record says unknown; a lane log that cannot be written is said, the record standing (exit 1)
     git(dir.path(), &["config", "user.name", ""]);

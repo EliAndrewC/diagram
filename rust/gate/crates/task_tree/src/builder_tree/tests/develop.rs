@@ -31,7 +31,6 @@ fn branches(root: &Path) -> (String, String) {
 // A `develop` start whose filing door moves `staging` to the commit it is given; no handout asks any other form of it.
 pub(super) fn at_develop(dir: &Path) -> Env {
     Env {
-        develop: true,
         land: doors(""),
         ..env(dir)
     }
@@ -96,13 +95,15 @@ fn a_develop_handout_is_refused_where_develop_is_missing_or_its_checkout_fails()
     let (dir, root) = layout_world("pool-develop-refused");
     git(&root, &["update-ref", MAIN, "HEAD"]);
     git(&root, &["update-ref", STAGING, "HEAD"]);
+    git(&root, &["update-ref", "-d", DEVELOP]);
     // no develop: refused before any tree is made
     let e = at_develop(&dir);
     let none = run(&words(&["take", "T01", "9001"]), &root, &e);
     assert_eq!(none.code, 2);
     assert!(
-        none.stderr
-            .contains("start-base is develop and refs/heads/develop does not exist in"),
+        none.stderr.contains(
+            "a builder's tree starts at develop and refs/heads/develop does not exist in"
+        ),
         "{}",
         none.stderr
     );
@@ -163,23 +164,6 @@ fn a_start_on_a_tree_no_entry_holds_is_said_not_recorded() {
         "{said}"
     );
     assert!(said.contains("is held in no entry of the pool"), "{said}");
-}
-
-#[test]
-fn an_origin_handout_records_its_start_at_the_clone_s_head() {
-    let (dir, root) = layout_world("pool-origin-start");
-    let e = env(&dir);
-    let took = run(&words(&["take", "T01", "9001"]), &root, &e);
-    let tree = PathBuf::from(took.stdout.trim());
-    let head = git(&root, &["rev-parse", "HEAD"]);
-    assert_eq!(
-        started(&root, &tree),
-        Some(Started {
-            start: "origin".to_owned(),
-            base: head
-        })
-    );
-    assert!(crate::git(&root, &["rev-parse", "-q", "--verify", BASE]).0 != Some(0));
 }
 
 // Asserts WORK_COMPARED_WITH_DEVELOP.starts_at_develop.

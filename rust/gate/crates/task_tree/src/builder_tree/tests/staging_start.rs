@@ -1,4 +1,4 @@
-// A handout at `staging`'s tip. At start-base `develop`, a `[blocking]` task, which repairs what `staging` holds, and any task
+// A handout at `staging`'s tip. A `[blocking]` task, which repairs what `staging` holds, and any task
 // whose line names a commit that `staging` holds and `develop` lacks are handed a tree at `staging`'s tip, since `develop`'s lacks
 // the commits they repair. A close-out's fix round starts there too, on what its close-out filed. Any other task still starts at
 // `develop`.

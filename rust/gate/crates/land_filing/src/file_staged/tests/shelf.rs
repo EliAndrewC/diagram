@@ -77,8 +77,7 @@ fn a_last_tick_filed_closes_the_feature_and_a_task_filed_on_it_opens_it_again() 
 
 #[test]
 fn a_status_line_that_closes_moves_the_feature_and_waits_for_the_promotion() {
-    let knob =
-        "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n";
+    let knob = "{\"hand-in-base\": {\"state\": \"staged\"}}\n";
     let w = world("file-staged-shelf-status", knob, true);
     let was = w.rev(DEVELOP);
     let spec = FAITHFUL_SPEC.replace("**Status**: Draft", "**Status**: Withdrawn - no need");

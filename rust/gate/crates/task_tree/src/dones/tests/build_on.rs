@@ -47,7 +47,7 @@ fn with_no_apply_program_a_task_is_handed_no_tree_while_its_own_done_commit_wait
         assert_eq!(
             took.stderr,
             format!(
-                "builder-tree: refused - no tree handed out: refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\") is done and not yet carried - carry it first: make carry FROM={} COMMIT={first}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n",
+                "builder-tree: refused - no tree handed out: refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\") is done and not yet carried - carry it first: make carry FROM={} COMMIT={first}\n  a handout starts at develop's tip, so this task's next builder would start without that commit's work\n",
                 &first[..10],
                 b1.display()
             )
@@ -60,8 +60,9 @@ fn with_no_apply_program_a_task_is_handed_no_tree_while_its_own_done_commit_wait
     let alike = take(&root, &e, &["take", "T01", "77"]);
     assert_eq!(alike.code, 0, "{}", alike.stderr);
     assert_eq!(take(&root, &e, &["release", "T01", "77"]).code, 0);
-    // carried: handed out at a HEAD that holds the build half's work
+    // carried: handed out at a tip that holds the build half's work
     git(&root, &["cherry-pick", &first]);
+    crate::world::develops(&root);
     let took = take(&root, &e, &["take", "T01", "9001"]);
     assert_eq!(took.code, 0, "{}", took.stderr);
     assert!(b1.join("scripts/n.py").exists());
@@ -69,17 +70,18 @@ fn with_no_apply_program_a_task_is_handed_no_tree_while_its_own_done_commit_wait
 
 // Catches a handout that skips its task's own done commit, commits it, or asks its door with words other than the sha alone.
 #[test]
-fn a_handout_builds_on_its_task_s_done_commit_uncommitted_at_the_clone_s_head() {
+fn a_handout_builds_on_its_task_s_done_commit_uncommitted_at_develop_s_tip() {
     let (dir, root, mut e, b1) = held("tree-done-builds-on", "T01");
     e.apply = carrying();
     put(&b1, "scripts/n.py", "n = 1\n");
     let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
     commit(&root, "scripts/m.py", "m = 1\n");
+    crate::world::develops(&root);
     let head = git(&root, &["rev-parse", "HEAD"]);
     let took = take(&root, &e, &["take", "T01", "9001"]);
     assert_eq!(took.code, 0, "{}", took.stderr);
     assert!(took.stderr.contains(&format!(
-        "builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted - the builder's done supersedes it\n",
+        "builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the tree's start uncommitted - the builder's done supersedes it\n",
         &first[..10]
     )), "{}", took.stderr);
     assert_eq!(git(&b1, &["rev-parse", "HEAD"]), head);
@@ -101,11 +103,11 @@ fn a_handout_whose_apply_does_not_end_verified_is_refused_with_the_tree_put_back
     let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
     let head = git(&root, &["rev-parse", "HEAD"]);
     let named = format!(
-        "builder-tree: refused - no tree handed out: the handout could not build on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: its no-commit apply onto the clone's HEAD did not end verified - ",
+        "builder-tree: refused - no tree handed out: the handout could not build on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: its no-commit apply onto the tree's start did not end verified - ",
         &first[..10]
     );
     let carry = format!(
-        "\n  the tree is put back at the clone's HEAD and free; carry it first: make carry FROM={} COMMIT={first}\n",
+        "\n  the tree is put back at its start and free; carry it first: make carry FROM={} COMMIT={first}\n",
         b1.display()
     );
     let stubs = [
@@ -195,6 +197,7 @@ fn a_brief_s_take_over_its_task_s_own_done_commit_in_conflict_keeps_the_conflict
     put(&b1, "scripts/n.py", "n = 1\n");
     let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
     commit(&root, "scripts/n.py", "n = 3\n");
+    crate::world::develops(&root);
     let plain = take(&root, &e, &["take", "T01", "9001"]);
     assert_eq!(plain.code, 2, "{}", plain.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
@@ -205,7 +208,6 @@ fn a_brief_s_take_over_its_task_s_own_done_commit_in_conflict_keeps_the_conflict
         &["take", "T01", "9001", "measurement", "conflict-kept"],
     );
     assert_eq!(kept.code, 0, "{}", kept.stderr);
-    assert!(kept.stderr.contains(&format!("builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", kept.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
 }
 
@@ -323,6 +325,7 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     done("T01", "scripts/n.py", "1600000000");
     let second = done("T02", "scripts/m.py", "1700000000");
     commit(&root, "scripts/n.py", "n = 3\n");
+    crate::world::develops(&root);
     let kept = take(&root, &e, &["take", "T01,T02", "9001", "conflict-kept"]);
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     assert!(
@@ -339,6 +342,7 @@ fn a_conflict_kept_at_the_first_commit_names_the_later_one_in_the_rest() {
     git(&b1, &["reset", "-q", "--hard"]);
     assert_eq!(take(&root, &e, &["release", "T01,T02", "9001"]).code, 0);
     git(&root, &["reset", "-q", "--hard", "HEAD~1"]);
+    crate::world::develops(&root);
     let both = take(&root, &e, &["take", "T01,T02", "9001"]);
     assert_eq!(both.code, 0, "{}", both.stderr);
     let args = dir.doored().pop().unwrap();

@@ -90,7 +90,7 @@ fn a_pin_that_cannot_write_its_ref_refuses_as_before_saying_why() {
     let held = run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(held.code, 2);
     assert!(
-        held.stderr.contains("is free and held by uncommitted work that is not in the clone's HEAD: scripts/w.py (not pinned: git update-ref exited")
+        held.stderr.contains("is free and held by uncommitted work that is not in develop's tip: scripts/w.py (not pinned: git update-ref exited")
             && held.stderr.contains("DISCARD="),
         "{}",
         held.stderr

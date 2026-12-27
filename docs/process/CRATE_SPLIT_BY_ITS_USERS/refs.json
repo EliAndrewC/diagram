@@ -1254,14 +1254,6 @@
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/tiers/switch.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
-      "name": "rust/gate/crates/lane_tier/src/tiers/switch/tests.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-18/494-t35-lane-measure-split/moved.json",
       "name": "rust/gate/crates/lane_tier/src/tiers/tests.rs"
     },
     {
@@ -3947,10 +3939,6 @@
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/gone.rs"
-    },
-    {
-      "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",
-      "name": "rust/gate/crates/task_tree/src/builder_tree/tests/held_filing.rs"
     },
     {
       "file": "docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-20/497-t92-land-task-split/moved.json",

@@ -35,9 +35,11 @@ fn a_done_commit_not_carried_is_listed_once_with_its_carry_or_its_wait_on_the_la
         said.contains(&format!("  {}  9001-T01  9001 T01: listed\n", &sha[..10])),
         "{said}"
     );
-    git(&root, &["update-ref", "refs/remotes/origin/main", &sha]);
+    for landed in ["refs/remotes/origin/main", "refs/heads/develop"] {
+        git(&root, &["update-ref", landed, &sha]);
+    }
     assert!(listed(&p, &e).starts_with(
-        "builder-trees: no done commit waits on the lane (origin/main holds every one)\n"
+        "builder-trees: no done commit waits on the lane (develop holds every one)\n"
     ));
 }
 

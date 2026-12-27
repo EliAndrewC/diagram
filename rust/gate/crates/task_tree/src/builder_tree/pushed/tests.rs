@@ -13,6 +13,7 @@ use crate::world::{env, pool_of, words};
 // The clone's HEAD on `origin/main`, as a push leaves it.
 fn push(root: &Path) {
     git(root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
+    crate::world::develops(root);
 }
 
 // A pool of four builders with `tasks` of 9001 each holding a tree, the clone pushed: the trees in the tasks' order.
@@ -34,7 +35,7 @@ fn holding(tag: &str, tasks: &[&str]) -> (Told, PathBuf, Env, Vec<PathBuf>) {
 // The push's line on `tree`, held by 9001 `task`.
 fn named(tree: &Path, task: &str) -> String {
     format!(
-        "builder-tree: {} is held by 9001 {task}, whose work origin/main now holds: left held - its builder's make builder-done frees it, or make builder-tree-release T={task} F=9001 once that builder has ended\n",
+        "builder-tree: {} is held by 9001 {task}, whose work develop now holds: left held - its builder's make builder-done frees it, or make builder-tree-release T={task} F=9001 once that builder has ended\n",
         tree.display()
     )
 }
@@ -59,7 +60,7 @@ fn a_push_that_lands_a_held_tree_s_work_names_it_and_the_list_names_it_first() {
     assert!(!run(&words(&["list"]), &root, &e).stdout.contains("LANDED"));
     push(&root);
     let listed = run(&words(&["list"]), &root, &e).stdout;
-    let landed = "LANDED - its work is on origin/main: make builder-tree-release T=T01 F=9001";
+    let landed = "LANDED - its work is on develop: make builder-tree-release T=T01 F=9001";
     let ok = listed.contains("9001 T01  since")
         && listed.contains(landed)
         && listed.contains("make builder-tree-release T=T02 F=9001");
@@ -96,8 +97,10 @@ fn a_held_tree_with_no_work_or_with_work_main_lacks_is_named_by_neither() {
     let ok = listed.contains("T=T03 F=9001") && !listed.contains("T=T04");
     assert!(ok, "{listed}");
     assert_eq!(pool_of(&root).iter().filter(|t| !t.free()).count(), 2);
-    // origin/main unreadable: nothing said
-    git(&root, &["update-ref", "-d", "refs/remotes/origin/main"]);
+    // origin/main and develop unreadable: nothing said
+    for gone in ["refs/remotes/origin/main", "refs/heads/develop"] {
+        git(&root, &["update-ref", "-d", gone]);
+    }
     let unread = asked("pushed");
     assert_eq!((unread.code, unread.stderr.as_str()), (0, ""));
     assert!(!asked("list").stdout.contains("LANDED"));
@@ -127,7 +130,7 @@ fn a_push_landing_a_running_builder_s_work_leaves_its_tree_held_and_never_handed
     let pushed = run(&words(&["pushed"]), &root, &e);
     assert_eq!(pushed.code, 0, "{}", pushed.stderr);
     let named = format!(
-        "builder-tree: {} is held by 463 T150, whose work origin/main now holds: left held - its builder's make builder-done frees it, or make builder-tree-release T=T150 F=463 once that builder has ended\n",
+        "builder-tree: {} is held by 463 T150, whose work develop now holds: left held - its builder's make builder-done frees it, or make builder-tree-release T=T150 F=463 once that builder has ended\n",
         b2.display()
     );
     assert_eq!(pushed.stderr, named);

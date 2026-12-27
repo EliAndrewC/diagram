@@ -108,7 +108,10 @@ fn a_brief_departs_only_from_a_pick_its_own_builders_could_take() {
         "pool-features.txt",
         "9002 all note=the GM, 2026-11-28, a test's words\n",
     );
-    let first = |line: &str| task_files(&root.join("specs/open/features/9002-y"), line);
+    let first = |line: &str| {
+        task_files(&root.join("specs/open/features/9002-y"), line);
+        l7r_gate_task_tree::world::filed_on_develop(&root);
+    };
     let refused = |e: &crate::builder_tree::Env, t: &str| {
         let r = super::run(&words(&[t, "9001", "fix"]), &root, e, "");
         assert_eq!(r.code, 2, "{}", r.stdout);

@@ -40,7 +40,6 @@ fn env(dir: &Path) -> Env {
         apply: Vec::new(),
         origin: false,
         staged: false,
-        develop: false,
         land: Vec::new(),
         beside: Vec::new(),
         limit: Vec::new(),
@@ -84,6 +83,7 @@ fn filled(root: &Path) {
     );
     git(root, &["add", "-A"]);
     git(root, &["commit", "-qm", "the fixture"]);
+    l7r_gate_task_tree::world::develops(root);
 }
 
 fn pool_of(root: &Path) -> Vec<builder_pool::Tree> {
@@ -415,6 +415,7 @@ fn a_feature_is_found_by_its_number_and_an_archived_task_by_its_line() {
         &root.join("specs/open/features/9003"),
         "- [ ] T01 the only one\n",
     );
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     let file = run(&words(&["T01", "9002", "fix"]), &root, &e, "");
     assert!(file.stderr.contains("no feature 9002 in this tree ("),);
     let bare = run(&words(&["T01", "9003", "fix"]), &root, &e, "");
@@ -528,6 +529,7 @@ fn a_task_whose_wait_has_not_landed_is_refused_naming_the_wait() {
         format!("# Tasks\n\n- [ ] T01 the reader\n- [{t04}] T04 the measurement\n- [ ] T05 [kind: local/tooling] step 1 (waits: T04 lands)\n- [ ] T06 (waits: T01, T04 land) both\n- [ ] T07 quotes its (waits: T04 lands) in prose\n")
     };
     task_files(&root.join("specs/open/features/9001-x"), &tasks(" "));
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     let said = |t: &str, on: &str| {
         format!("builder-brief: refused - {t} waits on {on}, which its line's (waits: ...) names and whose box is open: not landed yet (499 T41). Brief it once {on} lands; a wait that no longer holds is reworded out of its line first\n")
     };
@@ -950,6 +952,7 @@ fn a_standalone_task_is_briefed_from_its_file() {
     put(&root, "specs/open/standalone-tasks/S2.md", own);
     git(&root, &["add", "-A"]);
     git(&root, &["commit", "-qm", "S2: filed"]);
+    l7r_gate_task_tree::world::develops(&root);
     let r = run(&words(&["S2", "standalone", "fix"]), &root, &env(&dir), "");
     assert_eq!(r.code, 0, "{}", r.stderr);
     for said in [

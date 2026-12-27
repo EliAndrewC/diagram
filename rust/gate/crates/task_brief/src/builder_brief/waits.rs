@@ -185,7 +185,7 @@ pub(super) fn unpromoted_wait(
         let on = tasks::all_text_at(clone, DEVELOP, f);
         task_line(&on, id).is_none().then(|| {
             let wait = l7r_queue::builder_queue::policy::unpromoted::wait(clone, f, id);
-            format!("builder-brief: refused - {t}: {wait}. At start-base develop a tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")
+            format!("builder-brief: refused - {t}: {wait}. A tree starts at develop's tip, so a task is briefed once develop holds its line (468 T186); make builder-next offers the work it holds\n")
         })
     })
 }

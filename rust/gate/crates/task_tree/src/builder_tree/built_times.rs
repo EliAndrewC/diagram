@@ -232,6 +232,9 @@ pub fn put_back(tree: &Path, cache: &Path) -> usize {
             open.and_then(|f| f.set_modified(*t)).ok().map(|()| path)
         })
         .collect();
+    // git's index read again: by its old times each file given one back looks changed, and the handout's next `checkout -f` (`base.rs`)
+    // would write it anew
+    git(tree, &["update-index", "--refresh"]);
     given_times::note(tree, &given);
     given.len()
 }

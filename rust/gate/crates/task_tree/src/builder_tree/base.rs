@@ -1,9 +1,9 @@
 // PROCESS: WORK_COMPARED_WITH_DEVELOP.starts_at_develop
-// The builder's start base. At `start-base` = `develop` (`l7r_lane::tiers`) the tree of a handout with no `at=`, held and out of the
+// The builder's start base. The tree of a handout with no `at=`, held and out of the
 // registry's turn, stands at `develop`'s tip, or at `staging`'s where the task needs what only `staging` holds (`start.rs`), the commit
 // kept at `refs/l7r/base/<feature>-<tasks>` until the tree's release. `develop` itself never moves here: only the correctness tier moves
 // it. The registry's entry records each such handout's start and its base's sha (`l7r_text::builder_pool::Started`), the word `origin`
-// standing for every start but those two, so a hand-in follows its tree's start whatever the knob says later.
+// standing for every start but those two, so a hand-in follows its tree's start.
 //
 // Nothing is asked of main: a handout that merged it would be refused whenever the merge failed, and no builder could start until that
 // was repaired. The correctness tier's runner takes what main holds into `staging` and files the repair of a conflict
@@ -31,7 +31,7 @@ pub(super) fn develop_tip(p: &Pool) -> Result<String, String> {
         tip_read(p, DEVELOP),
         DEVELOP,
         &p.clone,
-        "start-base is develop and ",
+        "a builder's tree starts at develop and ",
     )
 }
 
@@ -97,7 +97,7 @@ pub fn develop(
     env: &Env,
 ) -> Result<(String, String), String> {
     let refused = |what: &str, said: &str| {
-        format!("builder-tree: refused - no tree handed out: at start-base develop, {what} in {}: {said}", tree.display())
+        format!("builder-tree: refused - no tree handed out: at its start, develop, {what} in {}: {said}", tree.display())
     };
     // the coordinator's HEAD filed apart, which no builder's tree waits for
     let mut said = super::filing::beside(p, env);

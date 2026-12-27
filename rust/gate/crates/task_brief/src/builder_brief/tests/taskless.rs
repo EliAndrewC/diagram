@@ -202,7 +202,6 @@ fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop()
         write_executable(&door, "#!/bin/sh\ncase \"$2\" in\nesac\nexit 2\n");
         let e = Env {
             staged: true,
-            develop: true,
             land: vec![door.to_string_lossy().into_owned(), "land".to_owned()],
             ..env(&dir)
         };

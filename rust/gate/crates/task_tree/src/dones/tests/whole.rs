@@ -23,6 +23,7 @@ pub(super) fn held_with(tag: &str, tasks: &str, map: &str) -> (Told, PathBuf, En
     if !map.is_empty() {
         commit(&root, "specs/task-map.tsv", map);
     }
+    crate::world::develops(&root);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", tasks, "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());

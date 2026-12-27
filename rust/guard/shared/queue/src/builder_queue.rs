@@ -87,7 +87,7 @@ pub fn unlisted(clone: &Path, common: &Path, prefer: &str) -> Vec<Unlisted> {
     });
     let open =
         crate::builder_queue::readings::open_performance(clone, common, &first.unwrap_or_default());
-    let known = policy::unpromoted::known_here(clone); // a make target already handed in is no new mechanism
+    let known = policy::unpromoted::known(clone); // a make target already handed in is no new mechanism
     let mut out = Vec::new();
     for t in open.unwrap_or_default() {
         let key = key_of(Path::new(&t.feature));

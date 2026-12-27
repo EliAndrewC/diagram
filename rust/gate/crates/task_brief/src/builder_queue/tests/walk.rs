@@ -15,7 +15,7 @@ use crate::world::common_of;
 #[test]
 fn builder_next_asks_where_the_branches_stand_as_often_for_many_features_as_for_few() {
     let (_dir, root) = layout_world("queue-walk-asks");
-    let staged = r#"{"hand-in-base": {"state": "staged"}, "start-base": {"state": "develop"}}"#;
+    let staged = r#"{"hand-in-base": {"state": "staged"}}"#;
     put(&root, "docs/settings/switches.json", staged);
     // enough features that their files are read over one listing of the spec root, as the repository's are
     let asked = |features: usize| {
@@ -58,6 +58,7 @@ fn at_the_count_builder_next_names_the_tooling_fix_s_task_below_the_first() {
         git(&root, &["commit", "-qm", "tasks"]);
         git(&root, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
         git(&root, &["update-ref", "refs/heads/staging", "HEAD"]);
+        l7r_gate_task_tree::world::develops(&root);
     };
     for dir in ["9001-x", "9002-y"] {
         put(

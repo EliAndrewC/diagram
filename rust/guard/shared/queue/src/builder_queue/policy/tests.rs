@@ -721,7 +721,7 @@ mod on_main;
 mod single;
 mod sized;
 mod unqueued;
-// a task whose line develop lacks, at start-base develop, passed over with its wait named
+// a task whose line develop lacks, passed over with its wait named
 mod unpromoted;
 // the run list: only its work offered, in its order, its done line
 mod run;

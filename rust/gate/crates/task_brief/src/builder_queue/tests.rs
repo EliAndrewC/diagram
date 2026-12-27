@@ -25,6 +25,7 @@ fn queued(tag: &str) -> (crate::told::Told, PathBuf, Env, PathBuf) {
     let (dir, root) = layout_world(tag);
     put(&root, "specs/open/features/9001-x/spec.md", OPEN_SPEC);
     task_files(&root.join("specs/open/features/9001-x"), TASKS);
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -167,6 +168,7 @@ fn with_perf(tag: &str) -> (crate::told::Told, PathBuf, Env) {
             TASKS.replace("[measurement] ", "")
         ),
     );
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     put(
         &common_of(&root),
         "task-starts.jsonl",
@@ -216,6 +218,7 @@ fn a_standalone_task_is_named_by_its_own_file() {
     let file = "specs/open/standalone-tasks/S6.md";
     let text = "---\nid: S6\ntitle: the faster gate\ntype: Lane\nkind: speed/tooling\nblocking: yes\n---\n";
     put(&root, file, text);
+    l7r_gate_task_tree::world::filed_on_develop(&root);
     let next = ask("builder-next", &["standalone"], &root);
     let at = format!("S6, open in {file},");
     assert!(next.stdout.contains(&at), "{} {}", next.stdout, next.stderr);

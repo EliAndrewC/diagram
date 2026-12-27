@@ -69,8 +69,8 @@ fn a_branch_tip_git_could_not_read_is_said_never_read_as_missing() {
         Ok("abc".to_owned())
     );
     assert_eq!(
-        tip_of(ran(1, ""), "refs/heads/develop", clone, "start-base is develop and "),
-        Err("builder-tree: refused - no tree handed out: start-base is develop and refs/heads/develop does not exist in /c - make tiers-init makes it\n".to_owned())
+        tip_of(ran(1, ""), "refs/heads/develop", clone, "a builder's tree starts at develop and "),
+        Err("builder-tree: refused - no tree handed out: a builder's tree starts at develop and refs/heads/develop does not exist in /c - make tiers-init makes it\n".to_owned())
     );
 }
 

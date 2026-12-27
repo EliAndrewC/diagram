@@ -1,4 +1,4 @@
-// At `start-base` `develop` a task whose line `develop` lacks is passed over, its wait named (on `staging`, filed or by a hand-in):
+// A task whose line `develop` lacks is passed over, its wait named (on `staging`, filed or by a hand-in):
 // its tree would be handed out at `develop`'s tip without its line. It is offered where its tree starts at `staging`'s tip
 // (`[blocking]`, or naming what only `staging` holds), which holds the line.
 
@@ -9,8 +9,8 @@ use crate::testkit::git;
 const FEATURE: &str = "specs/open/features/461-landing-lane";
 
 // The clone's specs committed and `develop` there, then each task of `filings` filed in 461 in a commit of its subject, `staging`
-// moved onto them; the tiers at `hand-in-base` `staged` and `start-base` `start`.
-fn tiers(clone: &Path, start: &str, filings: &[(&str, &str)]) {
+// moved onto them; the tiers at `hand-in-base` `staged`.
+fn tiers(clone: &Path, filings: &[(&str, &str)]) {
     git(clone, &["add", "-A"]);
     git(clone, &["commit", "-q", "-m", "the record"]);
     git(clone, &["update-ref", "refs/heads/develop", "HEAD"]);
@@ -22,7 +22,7 @@ fn tiers(clone: &Path, start: &str, filings: &[(&str, &str)]) {
     git(clone, &["update-ref", "refs/heads/staging", "HEAD"]);
     put(
         &clone.join("docs/settings/switches.json"),
-        &format!("{{\"hand-in-base\": {{\"state\": \"staged\"}}, \"start-base\": {{\"state\": \"{start}\"}}}}\n"),
+        "{\"hand-in-base\": {\"state\": \"staged\"}}\n",
     );
 }
 
@@ -40,7 +40,6 @@ fn the_2026_12_05_case_a_task_whose_line_develop_lacks_is_passed_over_with_its_w
     answered(&clone);
     tiers(
         &clone,
-        "develop",
         &[
             (
                 "file-staged: the clone's 1234 filed",
@@ -86,36 +85,29 @@ fn the_2026_12_05_case_a_task_whose_line_develop_lacks_is_passed_over_with_its_w
 
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
-fn at_start_base_origin_or_with_no_develop_nothing_is_passed_over_for_its_line() {
+fn with_no_develop_nothing_is_passed_over_for_its_line() {
     let (_dir, clone) = world("unpromoted-origin", &format!("461 all{WORDS}\n"));
     answered(&clone);
     tiers(
         &clone,
-        "origin",
         &[(
             "file-staged: a filing",
             "- [ ] T90 [bugfix] filed onto staging",
         )],
     );
-    assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
-    // start-base develop with no develop branch: the handout refuses on its own, the ranking holds nothing back for it
-    put(
-        &clone.join("docs/settings/switches.json"),
-        "{\"hand-in-base\": {\"state\": \"staged\"}, \"start-base\": {\"state\": \"develop\"}}\n",
-    );
+    // the handout refuses on its own, the ranking holds nothing back for it
     git(&clone, &["update-ref", "-d", "refs/heads/develop"]);
     assert!(names(&ranked(&clone, "").work).contains(&"461 T90".to_owned()));
 }
 
-// A lane repair is never held for its line: at `start-base` `develop` with a task line `develop` lacks beside it, the world's repair
+// A lane repair is never held for its line: with a task line `develop` lacks beside it, the world's repair
 // r1 is still offered, its entry the lane's own.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
 #[test]
-fn at_start_base_develop_a_lane_repair_is_never_passed_over_for_its_line() {
+fn a_lane_repair_is_never_passed_over_for_its_line() {
     let (_dir, clone) = world("unpromoted-repair", &format!("461 all{WORDS}\n"));
     tiers(
         &clone,
-        "develop",
         &[(
             "file-staged: a filing",
             "- [ ] T90 [bugfix] filed onto staging",
@@ -135,7 +127,7 @@ fn at_start_base_develop_a_lane_repair_is_never_passed_over_for_its_line() {
 fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
     let (_dir, clone) = world("unpromoted-neither", "");
     answered(&clone);
-    tiers(&clone, "develop", &[]);
+    tiers(&clone, &[]);
     assert_eq!(
         crate::builder_queue::policy::unpromoted::wait(&clone, "461", "T99"),
         "its line is not yet on develop, where its tree would start, nor on staging - it waits for its filing or hand-in to reach staging, then for the correctness tier to promote staging (468 T186)"
@@ -148,7 +140,7 @@ fn the_wait_of_a_line_on_neither_branch_names_its_filing_first() {
 fn the_wait_of_a_standalone_task_names_the_commit_that_filed_its_file() {
     let (_dir, clone) = world("unpromoted-standalone", "");
     answered(&clone);
-    tiers(&clone, "develop", &[]);
+    tiers(&clone, &[]);
     let file = clone.join("specs/open/standalone-tasks/S7.md");
     put(&file, "---\nid: S7\ntitle: seven\n---\n");
     git(&clone, &["add", "specs"]);
@@ -162,7 +154,7 @@ fn the_wait_of_a_standalone_task_names_the_commit_that_filed_its_file() {
     assert!(said.contains(&by), "{said}");
 }
 
-// At `start-base` `develop` a task whose line names a make target `staging` holds and `develop` lacks is passed over with its wait,
+// A task whose line names a make target `staging` holds and `develop` lacks is passed over with its wait,
 // the hand-in's promotion; once `develop` holds it, it is offered as a fix. It must not be offered as `KIND=build-half`, a new
 // mechanism, only because the clone's own Makefile lacks the target.
 // Asserts TASK_TICK_BRANCH.waits_read_develop.
@@ -172,7 +164,6 @@ fn a_task_naming_a_target_only_staging_holds_waits_for_its_promotion_then_is_a_f
     answered(&clone);
     tiers(
         &clone,
-        "develop",
         &[(
             "file-staged: T90 filed",
             "- [ ] T90 [bugfix] make lane-eject refuses a batch not open",
@@ -270,7 +261,7 @@ fn a_prioritized_task_develop_lacks_is_offered_and_one_not_on_the_list_still_wai
         ("file-staged: one", "- [ ] T90 [bugfix] filed onto staging"),
         ("file-staged: two", "- [ ] T91 [bugfix] filed onto staging"),
     ];
-    tiers(&clone, "develop", &filings);
+    tiers(&clone, &filings);
     let common = super::super::super::common_of(&clone);
     l7r_lane::pool_hold::run::write_priority(&common, &["461 T90".to_owned()], "u").unwrap();
     let r = ranked(&clone, "");
@@ -290,7 +281,6 @@ fn a_light_task_waiting_on_a_command_only_staging_holds_is_passed_over() {
     answered(&clone);
     tiers(
         &clone,
-        "develop",
         &[(
             "file-staged: T90 filed",
             "- [ ] T90 [kind: docs/tooling] (waits: T09 lands) the moves, by 461 T09's command",

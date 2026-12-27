@@ -26,7 +26,6 @@ fn back_with(tag: &str, map: &str) -> (Told, PathBuf, Env, l7r_gate_core::Reply)
     task_files(&p.clone.join("specs/open/features/9001-x"), "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n- [ ] T02 [kind: docs/tooling] a guide\n");
     put(&p.clone, "specs/task-map.tsv", map);
     let mut e = Env {
-        develop: false,
         staged: false,
         origin: false,
         ..staged(&dir)
@@ -134,6 +133,7 @@ fn a_turned_back_work_in_conflict_is_left_for_the_builder_and_one_that_cannot_be
     dir.refuse("");
     // the same new file landed meanwhile: in conflict, left unmerged
     commit(&root, "rust/new.rs", "fn other() {}\n");
+    crate::world::develops(&root);
     let pick = git(&root, &["rev-parse", "HEAD"]);
     let r = take(&root, &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
@@ -208,7 +208,6 @@ fn a_waiting_task_s_next_tree_starts_with_its_work() {
     let (dir, root) = layout_world("pool-waits");
     let p = pool(&root).unwrap();
     let e = Env {
-        develop: false,
         staged: false,
         origin: false,
         ..staged(&dir)
@@ -259,7 +258,6 @@ fn lit(tag: &str) -> (Told, PathBuf, Env, PathBuf, String) {
         "# Tasks\n\n- [ ] T01 [kind: docs/tooling] a guide\n",
     );
     let mut e = Env {
-        develop: false,
         staged: false,
         origin: false,
         ..staged(&dir)

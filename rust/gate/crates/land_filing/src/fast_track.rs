@@ -1,5 +1,5 @@
 // A filing of files under `specs/` alone goes onto `develop` at once, new or edited: the promotion would run no check of it that its own
-// filing has not. Where `start-base` is `develop`, a handout's tree starts at `develop` and a task `develop` lacks is passed over. Without
+// filing has not. A handout's tree starts at `develop`, and a task `develop` lacks is passed over. Without
 // this, such a task would wait until the correctness tier promotes `staging`, and a red `staging` makes that wait unbounded.
 //
 // [`filed`] runs once `make file-staged` has moved `staging` from `tip` to `to`. Where that move holds files under `specs/` alone
@@ -135,7 +135,7 @@ fn under_staging(tree: &Path, c: &str, made_of: &[&str]) -> Result<Result<String
 // What a filing's fast track came to.
 #[derive(Debug, PartialEq, Eq)]
 pub enum Track {
-    // Nothing to say: not at `start-base` `develop`, no `develop`, or nothing for it to take.
+    // Nothing to say: no `develop`, or nothing for it to take.
     Silent,
     // Not taken: the filing waits for the correctness tier's promotion, and why.
     Waits(String),
@@ -197,13 +197,6 @@ enum What {
 }
 
 fn track(tree: &Path, what: What, tip: &str, to: &str) -> Result<Track, String> {
-    let common = super::common_dir(tree)?;
-    if !matches!(
-        l7r_lane::tiers::start_base(&common),
-        Ok(l7r_lane::tiers::Start::Develop)
-    ) {
-        return Ok(Track::Silent);
-    }
     for _ in 0..=TAKE_TRIES {
         let Some(d) = branches::tip(tree, DEVELOP)? else {
             return Ok(Track::Silent);

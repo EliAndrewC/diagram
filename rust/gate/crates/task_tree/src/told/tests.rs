@@ -897,6 +897,7 @@ mod e2e {
                     "the guard wrapper",
                 ],
             );
+            crate::world::develops(&root);
             let root = root.canonicalize().unwrap();
             let all = super::asked(&root);
             drop(dir);

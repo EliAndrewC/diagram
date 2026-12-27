@@ -3,7 +3,7 @@
 //
 // - `take <tasks> <feature>` (`make builder-tree`): the tree the tasks already hold, else the first free tree brought to its start
 //   (`start.rs`) and marked held, its path on stdout. With none free, one more is made (`cold.rs`) up to the cap; at the cap, who holds
-//   each. A tree that would start at the clone's HEAD waits while that HEAD holds commits its hand-in's base lacks (`settled.rs`).
+//   each. A handout waits while the clone's HEAD holds commits its hand-in's base lacks (`settled.rs`).
 //   A batch's fix-up (`at=<ref>`, which `make builder-brief KIND=fixup` asks) starts at the commit that ref names and builds on no done
 //   commit: the batch's changes stand committed there already, and their done refs would apply them a second time.
 // - The sampler: every handout asks for the repository's memory and load sampler, so the samples the builder count rests on never wait

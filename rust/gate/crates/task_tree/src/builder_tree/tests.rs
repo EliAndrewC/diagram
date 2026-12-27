@@ -57,8 +57,9 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
         (none.code, none.stdout.as_str()),
         (0, "builder-tree: T07 holds no pool tree\n")
     );
-    // the next task gets the same tree, warm, at the clone's new HEAD
+    // the next task gets the same tree, warm, at develop's new tip
     commit(&root, "scripts/later.py", "w = 1\n");
+    crate::world::develops(&root);
     let next = run(
         &words(&["take", "T02,T03", "specs/open/features/9001-x/"]),
         &root,
@@ -67,7 +68,7 @@ fn a_tree_is_made_cold_handed_out_again_warm_and_survives_its_landing() {
     assert_eq!(next.stdout, first.stdout);
     assert!(
         next.stderr
-            .contains("held by 9001 T02,T03, at the clone's HEAD")
+            .contains("held by 9001 T02,T03, at develop's tip")
             && next.stderr.contains("warm"),
         "{}",
         next.stderr
@@ -548,8 +549,8 @@ fn from_phase_two_s_base_a_handout_waits_until_the_clone_s_own_commits_are_pushe
     );
 }
 
-// The handout reads the clone's switch record: `origin` is on at every hand-in base but `clone` (so at `staged`), a start base of
-// `develop` is read, and the old variable is refused, naming `make tiers`.
+// The handout reads the clone's switch record: `origin` is on at every hand-in base but `clone` (so at `staged`), a record
+// that does not parse hands nothing out, and the old variable is refused, naming `make tiers`.
 #[test]
 fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
     let (dir, root) = layout_world("pool-knobs");
@@ -559,8 +560,8 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
         std::fs::write(root.join("docs/settings/switches.json"), body).unwrap();
     };
     // no record, and outside a repository: the defaults, and nothing refused
-    assert_eq!(super::knobs(&common, ""), (true, false, String::new()));
-    assert_eq!(super::knobs("", ""), (true, false, String::new()));
+    assert_eq!(super::knobs(&common, ""), (true, String::new()));
+    assert_eq!(super::knobs("", ""), (true, String::new()));
     for (base, origin) in [
         ("clone", false),
         ("origin", true),
@@ -568,21 +569,17 @@ fn the_handout_reads_the_clone_s_knobs_and_refuses_the_old_variable() {
         ("soon", true),
     ] {
         record(&format!("{{\"hand-in-base\": {{\"state\": \"{base}\"}}}}"));
-        assert_eq!(super::knobs(&common, ""), (origin, false, String::new()));
+        assert_eq!(super::knobs(&common, ""), (origin, String::new()));
         // only `staged` files onto staging
         assert_eq!(super::env::staged(&common), base == "staged");
     }
     assert!(!super::env::staged(""));
-    let given = super::knobs(&common, "clone").2;
+    let given = super::knobs(&common, "clone").1;
     assert!(
         given.starts_with("HAND_IN_BASE=clone is no longer read from the environment (461 T130)")
     );
-    record("{\"start-base\": {\"state\": \"develop\"}}");
-    assert_eq!(super::knobs(&common, ""), (true, true, String::new()));
-    record("{\"start-base\": {\"state\": \"staging\"}}");
-    assert!(super::knobs(&common, "")
-        .2
-        .starts_with("start-base takes origin, develop, not \"staging\""));
+    record("{");
+    assert!(super::knobs(&common, "").1.contains("MALFORMED"));
     // the handout says it and hands nothing out; with the knob back, it hands a tree out
     let mut e = env(&dir);
     e.knobs = given.clone();
@@ -614,7 +611,6 @@ mod git_settings;
 mod gone;
 mod grow;
 mod grown;
-mod held_filing;
 mod hooks_path;
 mod lane;
 mod launched;

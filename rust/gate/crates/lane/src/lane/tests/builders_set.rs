@@ -27,8 +27,7 @@ fn the_eject_verb_reads_batch_change_and_reason_from_the_environment() {
     assert!(said.stderr.contains(want), "{}", said.stderr);
 }
 
-// `make tiers`, `make tiers-staged` and `make tiers-origin` reach the tier crate's own functions: the record shown, the switch
-// refused with its grounds where nothing it needs stands, and the way back refused where both bases are origin already.
+// `make tiers` reaches the tier crate's own function, the record shown and nothing written.
 #[test]
 fn the_tiers_verbs_are_asked_of_the_clone() {
     let dir = repo("lane-tiers-verbs");
@@ -38,10 +37,5 @@ fn the_tiers_verbs_are_asked_of_the_clone() {
     let shown = ask(&["tiers"], tree);
     assert_eq!(shown.code, 0);
     assert!(shown.stdout.contains("hand-in-base       origin"));
-    let staged = ask(&["tiers", "staged", "--why", "go"], tree);
-    assert_ne!(staged.code, 0);
-    let back = ask(&["tiers", "origin", "--why", "go"], tree);
-    let said = "both bases are origin already";
-    assert!(back.stderr.contains(said), "{}", back.stderr);
     assert!(unwritten(dir.path(), tree));
 }

@@ -4,10 +4,8 @@
 // log, so that every count can be cut at the change.
 //
 // A set is refused outside the coordinator's tree: `make tiers` commits the file there, and a commit made in a pool tree or the
-// lane's tree would record that tree's copy, which no reader reads. `start-base` `develop` beside `hand-in-base` `origin` is
-// refused by the record itself (`l7r_lane::tiers::set`).
-//
-// `switch.rs` sets the two bases together: `make tiers-staged` and `make tiers-origin`.
+// lane's tree would record that tree's copy, which no reader reads. `hand-in-base` `origin` is refused by the record itself
+// (`l7r_lane::tiers::set`).
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -198,7 +196,6 @@ pub(crate) fn logged(common: &Path, now: &str, done: &tiers::Change, by: By) -> 
 }
 
 mod off_staging;
-pub mod switch;
 
 #[cfg(test)]
 mod tests;

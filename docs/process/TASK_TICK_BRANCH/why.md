@@ -66,7 +66,7 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   Only the wait's read moves: the open boxes the queue offers stay `staging`'s, so a task handed in is not offered again. A
   `develop` the read cannot reach holds no box, so every wait stays unmet, the safe side. A wait unmet is waited out; the
   promotion meets it. A wait is also met by the waited-on task's done commit in the tree the entry's handout starts from:
-  `develop` or `origin/main`, or at `start-base` `develop` `staging`'s tip for an entry whose line names or waits on the task,
+  `develop` or `origin/main`, or `staging`'s tip for an entry whose line names or waits on the task,
   which `make builder-brief` starts there; the builder works on that tree, so the work it waits for is already under it.
 - **`eject_unticks`: an ejected task is open again.** The revert keeps the record as the tip has it but for this: the box goes
   back where the tick took it, in task order, its archive part taken out (a part left empty removed), and its plan section
