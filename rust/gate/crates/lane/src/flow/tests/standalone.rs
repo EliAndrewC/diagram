@@ -218,6 +218,35 @@ fn a_small_change_is_handed_in_unreviewed_with_its_aims_answered() {
     assert_eq!(files(&w, &w.tip(STAGING)), [CLOSED]);
 }
 
+// Would catch: a task built inside a small change asked for the approach the change itself does not owe, its host's file being closed first
+// in the same hand-in (S2161 with S1344).
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+#[test]
+fn a_task_built_inside_a_small_change_is_handed_in_with_it() {
+    let w = World::new("flow-standalone-small-inside");
+    let stub = l7r_gate_plan::plan::template::stubs("S3")[1].clone();
+    let head = OWN.replace("id: S2", "id: S3").replace("Why.\n", "");
+    let other = format!("{head}{stub}");
+    filed_beside(&w, &[("specs/open/standalone-tasks/S3.md", &other)]);
+    w.review_by_builder();
+    let aims = "**Aims.** (1) No complaint. (2) No amount. (3) `docs/a.md` shows the cause gone.";
+    // map work, whose rule no reviewer is asked of
+    let own = OWN.replace("mechanism/tooling", "mechanism/map");
+    let list = "## A. At task start\n\n1. one\n";
+    put(&w.tree, "docs/process/approach-checklist.md", list);
+    let built = "Built here: S3 - the same bound";
+    let plan = "### S2 (it)\n\n**Small change.** One bound is mended.";
+    put(
+        &w.tree,
+        OPEN,
+        &format!("{own}\n{plan}\n\n{aims}\n\n{built}\n"),
+    );
+    put(&w.tree, WORK, &LARGE.repeat(20));
+    handed(&hand_in_as(&w, "S2: the flow's work\n\nDecisions: none"));
+    let closed = [CLOSED, "specs/closed/standalone-tasks/S3.md"];
+    assert_eq!(files(&w, &w.tip(STAGING)), closed);
+}
+
 // Would catch: a change to documents alone whose section says small change held at its hand-in for the lists it does not owe (S2009).
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
 #[test]

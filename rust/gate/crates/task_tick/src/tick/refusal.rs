@@ -532,9 +532,11 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
     };
     let mut sections = task_sections(&plan_text);
     // a hand-in's tree holds its work alone, and a small change owes no part A and the aims at most; a tick by hand has no such tree
+    // a host is closed first in its own hand-in, and its section is then in the open plan no more: read from the host itself, wherever it is
     // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none
     let small = !procedure && ask.changed.is_some() && {
-        let planned = sections.get(gated).map_or("", String::as_str);
+        let own = || sections.get(task).map_or("", String::as_str);
+        let planned = host.as_ref().map_or_else(own, |h| h.section.as_str());
         l7r_gate_plan::plan::small_change(root, planned)
     };
     let section = sections.remove(task);

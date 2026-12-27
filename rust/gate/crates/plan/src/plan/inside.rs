@@ -77,6 +77,8 @@ pub struct Host {
     pub clear: bool,
     // Its section stands in plan-done.md (archived at its tick), not plan.md.
     pub archived: bool,
+    // Its section's whole text, from wherever it stands; "" where it has none.
+    pub section: String,
 }
 
 // The task whose section in `dir`'s plan.md - or plan-done.md, where its tick archived it before this task's - names `task` in a
@@ -102,6 +104,7 @@ pub fn built_inside(dir: &Path, task: &str) -> Option<Host> {
         what: ALSO.to_owned(),
         clear: false,
         archived: false,
+        section: String::new(),
     }))
 }
 
@@ -170,6 +173,7 @@ fn hosted_in(
         what,
         clear,
         archived,
+        section,
     })
 }
 

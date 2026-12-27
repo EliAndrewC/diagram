@@ -45,6 +45,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
             what: "the half it absorbed".to_owned(),
             clear: true,
             archived: false,
+            section: task_sections(&plan)["T10"].clone(),
         };
         assert_eq!(built_inside(d, "T11"), Some(want.clone()));
         // ...and still current once the stub is gone
@@ -64,6 +65,7 @@ fn the_host_is_found_with_its_verdict_wherever_its_section_stands() {
     l7r_records::features::testkit::review(&d, review_of(&done, "T10").to_string());
     let host = built_inside(d, "T12").unwrap();
     assert!(host.clear && host.archived && host.task == "T10");
+    assert_eq!(host.section, task_sections(&done)["T10"]);
     // the archived host's verdict moved to a review part by the split, the flat record live only, still read
     let mut part = review_of(&done, "T10");
     part["part"] = serde_json::json!("a part");

@@ -178,3 +178,13 @@
 - **Taken**: question 1 of the same list sorts a measurement into guess and check, or measure twice, cut once (RN-228), a further attempt
   after 530 T10, not enough because the rule was too loose: it raises a limit quickly and says nothing of other changes.
 - **Reopens**: a guess told to the GM as a figure.
+
+## A task built inside a small change is asked what the change is (2026-12-27, S2172)
+
+- **Weighed**: a further attempt after 494 T79 and S152, not enough because the rule was too loose: each let a task built inside a host pass
+  without the CLEAR verdict its host does not owe, and left the Approach asked. The cause: a hand-in closes the host first, and the tick
+  then looked for its section in the open plan alone. The section read wherever it stands, or the tasks inside ticked before their host.
+- **Taken**: the section read wherever it stands, for `small_change_asked_none`. S2161, S1377 and S1471 were refused so.
+- **Rejected**: the tasks inside ticked first: each is refused while its host is neither ticked nor in the landing, and a host ticked by an
+  earlier hand-in would still be missed.
+- **Reopens**: a task found built inside a small change whose own constraint nobody asked about, and which went wrong for it.
