@@ -103,3 +103,12 @@
 - **Taken**: cleared once, before a handout applies anything. Work kept from a task that was turned back or that waits keeps the list with it, and
   its next tree names those changes again.
 - **Reopens**: a hand-in refused over a change its own hold never named, or one that lacks a change its rest named.
+
+## A grown tree's start is recorded again (2026-12-27, S1772)
+
+- **Weighed**: a fault the tests showed once the setting `hand-in-ref` went and they ran on task branches. As a tree grew
+  (`grown_for_joined_change`) the registry dropped the start it had recorded for the old hold, so the new task branch, made where the tree
+  now stands, read as a done commit waiting on its carry, and a hand-in of part of the hold could be refused.
+- **Rejected**: the hand-in taught to pass over such a branch: a release and the next handout ask for the recorded start too.
+- **Taken**: the start recorded again at the commit the tree was moved to, whatever brief had held it.
+- **Reopens**: a grown hold's hand-in refused over its own task branch.

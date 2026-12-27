@@ -26,6 +26,8 @@ fn a_task_handed_in_before_a_grow_stays_handed_in_and_the_last_hand_in_releases_
     let r = brief(&root, "T01,T02", &e);
     assert_eq!(r.code, 0, "{}", r.stderr);
     let done = |tasks: &str| {
+        // off its task branch before the commit, as `make builder-done` commits
+        git(&tree, &["checkout", "-q", "--detach"]);
         crate::builder_done::run(
             &words(&[tasks, "9001"]),
             &root,

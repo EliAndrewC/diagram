@@ -139,7 +139,7 @@ fn two_hand_ins_racing_one_tip_the_loser_is_carried_and_landed_on_the_new_tip() 
         &said.stdout,
         "(carried onto its new tip 1 time(s) after a lost swap)",
     );
-    let b = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
+    let b = git(&root, &["rev-parse", "refs/heads/task/9001-T02"]);
     assert_eq!(git(&root, &["rev-parse", &format!("{b}^")]), base);
     // T01's commit stands on T02's, holds its own work alone, and staging names it
     assert_eq!(done(&root), (b, "rust/a.rs".to_owned()));
@@ -215,7 +215,7 @@ fn a_carry_that_stops_in_conflict_is_the_builder_s_on_the_new_tip() {
     });
     let said = handed(&t01, "staged", &clear);
     nothing_done(&root, &said, 2, "hand-in: STOPPED - nothing committed: ");
-    let b = git(&root, &["rev-parse", "refs/l7r/done/9001-T02"]);
+    let b = git(&root, &["rev-parse", "refs/heads/task/9001-T02"]);
     assert_eq!(
         (git(&t01, &["rev-parse", "HEAD"]), tip(&root)),
         (b.clone(), b)
@@ -428,9 +428,12 @@ fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {
     landed(&said);
     assert_eq!(
         tip(&fx.root),
-        git(&fx.root, &["rev-parse", "refs/l7r/done/449-T1"])
+        git(&fx.root, &["rev-parse", "refs/heads/task/449-T1"])
     );
-    assert_eq!(git(&fx.root, &["rev-parse", "refs/l7r/done/449-T1^"]), was);
+    assert_eq!(
+        git(&fx.root, &["rev-parse", "refs/heads/task/449-T1^"]),
+        was
+    );
     let log = fx.log();
     assert!(!log.contains("plan-gate.sh"), "{log}");
     let clone = fx.root.display().to_string();
@@ -474,7 +477,7 @@ fn a_lost_swap_whose_carry_cannot_be_placed_puts_the_work_back_on_its_old_base()
     has(&git(&t01, &["status", "--porcelain"]), "rust/a.rs");
     assert_eq!(
         tip(&root),
-        git(&root, &["rev-parse", "refs/l7r/done/9001-T02"])
+        git(&root, &["rev-parse", "refs/heads/task/9001-T02"])
     );
 }
 

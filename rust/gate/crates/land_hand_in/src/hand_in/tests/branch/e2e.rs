@@ -7,15 +7,9 @@ use super::*;
 
 const BRANCH: &str = "refs/heads/task/9001-T01";
 
-// The pool's tree on its task branch at the clone's HEAD, the knob `hand-in-ref` at `branch`, as the handout leaves it.
+// The pool's tree on its task branch at the clone's HEAD, as the handout leaves it.
 fn on_branch(tag: &str) -> (TempDir, PathBuf, PathBuf) {
     let (dir, root, tree) = pool(tag);
-    let by = l7r_lane::tiers::By {
-        why: "463 T158's test",
-        who: "test",
-        utc: "2026-12-05T04:00:00Z",
-    };
-    l7r_lane::tiers::set(&root, l7r_lane::tiers::HAND_IN_REF, "branch", by).unwrap();
     git(&tree, &["checkout", "-q", "-B", "task/9001-T01"]);
     (dir, root, tree)
 }
@@ -44,5 +38,5 @@ fn a_hand_in_undone_leaves_its_branch_at_its_base_and_one_that_ends_keeps_its_co
         git(&root, &["show", "--name-only", "--format=", &sha]),
         "rust/held.rs"
     );
-    assert!(!holds(&root, DONE));
+    assert!(!holds(&root, CARRIED));
 }

@@ -16,10 +16,14 @@ covers: rule of docs/instructions/builder-brief.md: at a builder's end the hand-
 
 451 T394 (`rust/gate/crates/task_brief/src/builder_done.rs`). The GM, 2026-11-27, on `make task-time`'s 123.3 blocking minutes for the
 second tier, `F451/request.md`, "2026-11-27: a pool tree is handed on as soon as its builder's work is committed (451 T394)". `make builder-done T= F= MSG=`
-commits the builder's pool tree, keeps the commit on the task branch its handout made, `task/<feature>-<tasks>` (463 D5, the
-switch's `hand-in-ref` at `branch` since 463 T159; one done ref a task, `<feature>-<task>`, before it), releases the tree and
+commits the builder's pool tree, keeps the commit on the task branch its handout made, `task/<feature>-<tasks>` (463 D5; one
+done ref a task, `<feature>-<task>`, before 463 T159, and still for a task `ALSO=` names), releases the tree and
 prints the next dispatch and then `handed in to the lane` (461 T08's hand-in; `make carry FROM= COMMIT=` as 451 T394 built it);
 `make builder-trees` lists each done commit the base it was handed in onto does not hold.
+
+The setting `hand-in-ref`, which chose between the two, is gone since 2026-12-27 (S1772, by 503's FR-023), the branch the one way. It
+had stood at `branch` since 2026-12-05T12:54:17Z, set by Eli Courtwright, its reason "463 step 9: B1, B2 and B3 landed (T158, T161,
+T162), E1a's world at branch landed (T163, lane-189)". The other value, `done-ref`, its default, was only a way back and was never taken.
 
 Weighed and not taken: reading the queue's next task from `specs/open/features/<feature>/queue.md` (prose a session edits, which code would
 guess at; the command prints a placeholder, and the machine-readable queue is 451 T313's); telling a carried commit by

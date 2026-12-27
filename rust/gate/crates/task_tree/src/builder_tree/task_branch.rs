@@ -1,19 +1,16 @@
 // The task branch a handout stands on.
 //
-// Where the knob `hand-in-ref` reads `branch` (`l7r_lane::tiers`), a handout ends with its tree checked out on its task branch,
+// A handout ends with its tree checked out on its task branch,
 // `task/<feature>-<T1>[+<T2>...]` or a fix-up's `task/<repair>`, at the base it stands at ([`made`], which says where the tree
-// stays detached instead), and `make builder-done` keeps the hand-in's commit on that branch instead of under done refs. A release
-// detaches the tree ([`detached`]), so that no free tree stands on a branch that a carry deletes. Where the knob reads `done-ref`,
-// its default, the tree stays detached and the commit is kept under its done refs.
+// stays detached instead), and `make builder-done` keeps the hand-in's commit on that branch (463 D5). A release
+// detaches the tree ([`detached`]), so that no free tree stands on a branch that a carry deletes.
 
 use std::path::Path;
 
 use super::{git, text, tree_git_dir};
 
-// Checks `tree`, handed out to `feature`'s `tasks`, out on its task branch at its HEAD where the knob of the clone at `common`
-// reads `branch`. Returns the handout's line: that the tree stands on the branch, that it is left detached because the branch keeps
-// a commit its base lacks, or that git could not check it out (the hand-in still keeps its commit on the branch). Empty at
-// `done-ref`.
+// Checks `tree`, handed out to `feature`'s `tasks`, out on its task branch at its HEAD. Returns the handout's line: that the tree stands on the branch, that it is left detached because the branch keeps
+// a commit its base lacks, or that git could not check it out (the hand-in still keeps its commit on the branch).
 //
 // A branch that stands is moved (`-B`) only where the tree's base holds its commit. A branch left from an earlier handout at a
 // commit the base lacks may be the only ref to that commit, so it is left alone until this hold's hand-in replaces it; `build_on`
@@ -32,9 +29,6 @@ pub fn made(
     feature: &str,
     at: Option<&str>,
 ) -> String {
-    if !l7r_lane::tiers::hand_in_branch(common) {
-        return String::new();
-    }
     let names: Vec<&str> = tasks.iter().map(String::as_str).collect();
     let branch = at
         .and_then(|r| of_fixup(common, r))
@@ -43,12 +37,12 @@ pub fn made(
     let full = format!("refs/heads/{branch}");
     let stands = git(tree, &["rev-parse", "-q", "--verify", &full]).0 == Some(0);
     if stands && git(tree, &["merge-base", "--is-ancestor", &full, "HEAD"]).0 != Some(0) {
-        return format!("builder-tree: {at} is left detached: {branch} keeps a commit its base lacks, built on here uncommitted, until this hold's hand-in replaces it (hand-in-ref branch, 463 T162)\n");
+        return format!("builder-tree: {at} is left detached: {branch} keeps a commit its base lacks, built on here uncommitted, until this hold's hand-in replaces it (463 T162)\n");
     }
     // `-b` where the branch was not found: git then refuses rather than moving one that does stand
     let make = if stands { "-B" } else { "-b" };
     if git(tree, &["checkout", "-q", make, &branch]).0 == Some(0) {
-        format!("builder-tree: {at} stands on its task branch {branch} (hand-in-ref branch, 463 T158)\n")
+        format!("builder-tree: {at} stands on its task branch {branch} (463 T158)\n")
     } else {
         format!("builder-tree: {at} could NOT be checked out on its task branch {branch} (git checkout {make} failed): it stands detached, and its hand-in keeps its commit on the branch all the same\n")
     }
@@ -66,7 +60,7 @@ fn of_fixup(common: &Path, at: &str) -> Option<String> {
 }
 
 // Detaches `tree` where it stands, its work kept, where its HEAD names a task branch, and returns that branch's full name for
-// [`dropped`]. It does not ask the knob, so that a tree still on a branch when the knob was set back to `done-ref` leaves it too.
+// [`dropped`].
 // HEAD is read from its file in the tree's own git directory, and a tree that is detached already is left as it is.
 pub(super) fn detached(tree: &Path) -> Option<String> {
     let head = tree_git_dir(tree)

@@ -10,7 +10,7 @@ use serde_json::{json, Value};
 use super::{guard_file, quoted};
 use bare::{world, FREED, NEXT, SHA};
 
-const T01: &str = "refs/l7r/done/9001-T01";
+const T01: &str = "refs/heads/task/9001-T01";
 const T02: &str = "refs/l7r/done/9001-T02";
 const OLD: &str = "01d01d01d01d01d01d01d01d01d01d01d01d01d0";
 
@@ -220,29 +220,21 @@ fn a_builder_the_runner_started_waits_for_no_pick_of_the_next_task() {
 
 #[test]
 fn a_task_built_here_beside_the_held_one_gets_its_done_ref_and_the_done_line_s_also() {
-    // a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also`; at `hand-in-ref`
-    // `branch` too, since no handout named T02 a branch
+    // a `Built here: T02` line (what `ALSO=T02` writes) keeps T02 under its own done ref, on the done line's `also`, since no handout
+    // named T02 a branch
     let msg = "9001 T01: the fix\n\nBuilt here: T02 - its flag";
-    for (branch, own) in [(false, T01), (true, "refs/heads/task/9001-T01")] {
-        let w = world("done-also", "T01");
-        if branch {
-            branch::at_branch(&w.coord);
-        }
-        w.change("??", "scripts/n.py", "n = 1\n");
-        let said = w.done("T01", msg);
-        assert_eq!(said.code, 0, "{}", said.stderr);
-        let kept = [
-            format!("update-ref {own} {SHA}"),
-            format!("update-ref {T02} {SHA}"),
-        ];
-        assert_eq!(w.acts()[2..4], kept);
-        assert!(said.stdout.contains(&format!("kept at {own}, {T02}\n")));
-        assert_eq!(w.last("done")["also"], json!(["T02"]));
-    }
+    let w = world("done-also", "T01");
+    w.change("??", "scripts/n.py", "n = 1\n");
+    let said = w.done("T01", msg);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let kept = [T01, T02].map(|r| format!("update-ref {r} {SHA}"));
+    assert_eq!(w.acts()[2..4], kept);
+    assert!(said.stdout.contains(&format!("kept at {T01}, {T02}\n")));
+    assert_eq!(w.last("done")["also"], json!(["T02"]));
 }
 
 #[test]
-fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
+fn a_bundle_is_one_commit_on_its_one_task_branch() {
     let w = world("done-bundle", "T01,T02");
     w.change("??", "scripts/n.py", "n = 1\n");
     // named in either order: the hold's order is kept
@@ -251,23 +243,21 @@ fn a_bundle_is_one_commit_under_a_ref_for_each_task() {
     let acts = w.acts();
     let commits = acts.iter().filter(|a| a.starts_with("commit ")).count();
     assert_eq!(commits, 1);
-    let kept = [T01, T02].map(|r| format!("update-ref {r} {SHA}"));
-    assert_eq!(acts[2..4], kept);
-    assert_eq!(acts[4], "release 9001 T01,T02");
+    assert_eq!(acts[2], format!("update-ref {T01}+T02 {SHA}"));
+    assert_eq!(acts[3], "release 9001 T01,T02");
     assert_eq!(w.last("done")["detail"], "9001 T01,T02");
 }
 
-// A repair spanning features, handed in as `T=T01,9002:T02 F=9001`, keeps each task's done ref under its own feature: `9002-T02`, never
-// `9001-9002:T02`, a name git refuses, which would leave the second task no ref at all. The done line's detail stays as written, read
+// A repair spanning features, handed in as `T=T01,9002:T02 F=9001`, is kept on one branch that names each task under its own feature:
+// `9002-T02`, never `9001-9002:T02`, a name git refuses, which would leave the commit no ref at all. The done line's detail stays as written, read
 // by its own feature downstream.
 #[test]
-fn a_task_of_another_feature_is_kept_under_its_own_feature_s_done_ref() {
+fn a_task_of_another_feature_is_named_on_the_branch_under_its_own_feature() {
     let w = world("done-spanning", "T01,9002:T02");
     w.change("??", "scripts/n.py", "n = 1\n");
     let said = w.done("T01,9002:T02", "9001 T01, 9002 T02: the repair");
     assert_eq!(said.code, 0, "{}", said.stderr);
-    let kept = [T01, "refs/l7r/done/9002-T02"].map(|r| format!("update-ref {r} {SHA}"));
-    assert_eq!(w.acts()[2..4], kept);
+    assert_eq!(w.acts()[2], format!("update-ref {T01}+9002-T02 {SHA}"));
     assert_eq!(w.last("done")["detail"], "9001 T01,9002:T02");
 }
 
@@ -324,21 +314,21 @@ fn another_tasks_done_keeps_the_ref_of_a_commit_that_waits_and_deletes_a_carried
     assert_eq!(deleted, [two, T02].map(|r| format!("delete {r} {OLD}")));
 }
 
-// Catches a commit the handout built on left waiting on a ref the hand-in does not write over (a moved task's old name, a task branch
-// beside a done ref), which the next handout would apply again; and one deleted that stands for a task not handed in here.
+// Catches a commit the handout built on left waiting on a ref the hand-in does not write over (a moved task's old name, a done ref
+// beside a task branch), which the next handout would apply again; and one deleted that stands for a task not handed in here.
 #[test]
 fn a_ref_built_on_and_not_written_over_goes_unless_it_stands_for_another_task() {
     let w = world("done-built-on-ref", "T01");
-    let (own, two) = ("refs/heads/task/9001-T01", "refs/heads/task/9001-T01+T02");
+    let (old, two) = ("refs/l7r/done/9001-T01", "refs/heads/task/9001-T01+T02");
     w.change("??", "scripts/o.py", "o = 1\n");
-    for r in [T01, own, two] {
+    for r in [T01, old, two] {
         w.waits(r, OLD, "9001 T01: the build half");
     }
     w.log("builds-on", "9001 T01", &json!({"commit": OLD}));
     assert_eq!(w.done("T01", "9001 T01: the closing half").code, 0);
     let refs = [
         format!("update-ref {T01} {SHA}"),
-        format!("delete {own} {OLD}"),
+        format!("delete {old} {OLD}"),
     ];
     assert_eq!(w.acts()[2..4], refs);
     assert!(!w.acts().contains(&format!("delete {two} {OLD}")));
@@ -360,7 +350,6 @@ fn a_commit_git_refuses_leaves_nothing_staged_and_the_tree_held() {
 mod agents;
 mod at_base;
 pub mod bare;
-mod branch;
 mod delta;
 mod e2e;
 mod ejected;
@@ -422,7 +411,8 @@ fn a_superseded_batch_s_fix_up_is_kept_under_its_tasks_done_refs_for_a_carry() {
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     let said = kept.stdout.contains(&format!("make carry COMMIT={SHA}"));
     assert!(said, "{}", kept.stdout);
-    assert!(w.acts().contains(&format!("update-ref {T01} {SHA}")));
+    let done = format!("update-ref refs/l7r/done/9001-T01 {SHA}");
+    assert!(w.acts().contains(&done));
 }
 
 // The hand-in's command line, reached from its own crate (the `task` crate's dispatch test reaches it only through its `cli`): with

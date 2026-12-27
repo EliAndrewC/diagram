@@ -36,7 +36,7 @@ fn a_clean_tree_held_again_builds_on_its_task_s_done_commit() {
     assert!(again.stderr.contains("is held again by 9001 T01"));
     assert!(again
         .stderr
-        .contains("it builds on refs/l7r/done/9001-T01 ("));
+        .contains("it builds on refs/heads/task/9001-T01 ("));
     assert_eq!(git(&b1, &["status", "--porcelain"]), "A  scripts/n.py");
     let p = pool(&root).ok().unwrap();
     assert_eq!(built_on(&p, &b1, "9001 T01"), [first]);
@@ -80,7 +80,7 @@ fn a_tree_held_again_with_work_in_it_names_its_task_s_done_commit() {
     let again = take(&root, &e, &["take", "T01", "9001"]);
     assert_eq!(again.code, 0, "{}", again.stderr);
     let named = format!(
-        "builder-tree: refs/l7r/done/9001-T01 ({}) is not yet carried, and the work in the tree is not known to hold it\n",
+        "builder-tree: refs/heads/task/9001-T01 ({}) is not yet carried, and the work in the tree is not known to hold it\n",
         &first[..10]
     );
     assert!(again.stderr.contains(&named), "{}", again.stderr);

@@ -12,7 +12,7 @@ use l7r_queue::builder_queue::repairs;
 use super::phases::{named, steps};
 use super::{
     at_hand_in, begun, clear, commit, handed, has, held, holds, key, pass, pool, real_locks, tool,
-    Asked, DONE, SCRATCH,
+    Asked, CARRIED, DONE, SCRATCH,
 };
 
 mod e2e;
@@ -330,15 +330,15 @@ fn a_superseded_batch_s_fix_up_hand_in_keeps_its_work_for_a_carry_and_frees_the_
     assert_eq!((said.code, said.stderr.as_str()), (0, ""));
     assert_eq!(asked.get(), 0);
     // the work is one commit on the batch as carried, kept at the task's done ref, its carry named
-    let sha = git(&root, &["rev-parse", DONE]);
-    assert_eq!(git(&root, &["rev-parse", &format!("{DONE}^")]), base);
+    let sha = git(&root, &["rev-parse", CARRIED]);
+    assert_eq!(git(&root, &["rev-parse", &format!("{CARRIED}^")]), base);
     assert_eq!(
-        git(&root, &["show", "--name-only", "--format=", DONE]),
+        git(&root, &["show", "--name-only", "--format=", CARRIED]),
         REACH
     );
     let first = format!("hand-in: batch 9001-1 was ended by the lane as superseded (its changes all on origin/main by another route), so fix-up r1's work goes onto no batch: committed as {} on the batch as carried, {}, and kept for a carry\n", &sha[..10], &base[..10]);
     assert!(said.stdout.starts_with(&first), "{}", said.stdout);
-    has(&said.stdout, &format!("kept at {DONE} for a carry"));
+    has(&said.stdout, &format!("kept at {CARRIED} for a carry"));
     has(&said.stdout, &format!("make carry COMMIT={sha}"));
     // no batch ref made again, no `handed_in` line, the tree free and clean
     assert!(!holds(&root, AT) && !held(&root));
@@ -384,8 +384,8 @@ fn a_folded_fix_up_s_hand_in_is_parked_for_the_later_fix_up_never_left_to_a_carr
     let kept = "refs/l7r/fixup-ended/9001-1";
     let sha = git(&root, &["rev-parse", kept]);
     assert_eq!(git(&root, &["rev-parse", &format!("{kept}^")]), base);
-    assert!(!holds(&root, DONE) && !held(&root));
-    has(&said.stdout, &format!("folded into fix-up r2 (batch 9001-2), which owes its reds now: parked at {kept}, off the done refs a carry spends ({DONE}) - no carry; r2's builder takes it as a head start: git cherry-pick -n {sha}"));
+    assert!(!holds(&root, CARRIED) && !held(&root));
+    has(&said.stdout, &format!("folded into fix-up r2 (batch 9001-2), which owes its reds now: parked at {kept}, off the done refs a carry spends ({CARRIED}) - no carry; r2's builder takes it as a head start: git cherry-pick -n {sha}"));
 }
 
 // [`awaiting`]'s world with its fix-up owed while the gate of attempt 1 (`/a.log`) runs: the `fixup` line marked early, and

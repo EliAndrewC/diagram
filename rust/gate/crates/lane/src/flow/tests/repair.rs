@@ -163,8 +163,8 @@ fn an_ejected_task_s_repair_is_refused_by_name_until_its_tree_is_briefed_with_it
     let w = World::new("flow-repair");
     let repair = ejected(&w);
     refused_with_no_tree(&w, &repair);
-    // a hold with no repair named builds on no ejected change: its done ref is the carry's, gone as a landing leaves it
-    let done = "refs/l7r/done/900-T01";
+    // a hold with no repair named builds on no ejected change: its task branch is the carry's, gone as a landing leaves it
+    let done = "refs/heads/task/900-T01";
     let kept = w.tip(done);
     git(&w.root, &["update-ref", "-d", done]);
     held_as_task(&w, None);
@@ -196,8 +196,8 @@ fn a_builder_whose_task_is_ejected_takes_up_the_repair_in_its_tree_and_hands_it_
     let base = w.tip(STAGING);
     let start = "staging".to_owned();
     builder_pool::set_started(&w.common, &w.tree, &builder_pool::Started { start, base }).unwrap();
-    // its done ref is the carry's, gone as a landing leaves it, for the refusal to be the tick's
-    let done = "refs/l7r/done/900-T01";
+    // its task branch is the carry's, gone as a landing leaves it, for the refusal to be the tick's
+    let done = "refs/heads/task/900-T01";
     let kept = w.tip(done);
     git(&w.root, &["update-ref", "-d", done]);
     refused_unbriefed(&w, &repair);
@@ -236,8 +236,8 @@ fn an_ejected_task_s_repair_takes_up_the_tree_its_ended_builder_left_and_hands_i
     let w = World::new("flow-left");
     let repair = ejected(&w);
     held_as_task(&w, None);
-    // its done ref is the carry's, gone as a landing leaves it, for the refusal to be the tick's
-    let done = "refs/l7r/done/900-T01";
+    // its task branch is the carry's, gone as a landing leaves it, for the refusal to be the tick's
+    let done = "refs/heads/task/900-T01";
     let kept = w.tip(done);
     git(&w.root, &["update-ref", "-d", done]);
     refused_unbriefed(&w, &repair);

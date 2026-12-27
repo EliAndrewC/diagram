@@ -74,6 +74,10 @@
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
+      "name": "S1772"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
       "name": "S1887"
     },
     {
@@ -131,6 +135,10 @@
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
       "name": "S1207"
+    },
+    {
+      "file": "docs/process/REPAIR_TREE_AT_ITS_REF/ident.json",
+      "name": "S1772"
     },
     {
       "file": "docs/process/REPAIR_TREE_AT_ITS_REF/measurements/looks.jsonl",

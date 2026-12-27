@@ -7,10 +7,10 @@ use serde_json::{json, Value};
 
 use super::{builders_at, whole, RUN_FOLLOW_CAP, RUN_FOLLOW_DEPTH};
 use super::{
-    describe, describe_knobs, env_refusal, hand_in_branch, host_io_report_only, runner_dispatches,
-    seconds, set, slot_wait_report_only, start_base, targets, By, Start, BUILDER_COUNT,
-    CHECK_TIER_CHECKS, CHECK_TIER_WAIT_S, HAND_IN_REF, HOST_IO_REPORT_ONLY, LAND_TIER_WAIT_S,
-    LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY, START_BASE,
+    describe, describe_knobs, env_refusal, host_io_report_only, runner_dispatches, seconds, set,
+    slot_wait_report_only, start_base, targets, By, Start, BUILDER_COUNT, CHECK_TIER_CHECKS,
+    CHECK_TIER_WAIT_S, HOST_IO_REPORT_ONLY, LAND_TIER_WAIT_S, LANE_DISPATCH, SLOT_WAIT_REPORT_ONLY,
+    START_BASE,
 };
 // the light builders' count
 use super::{lights, lights_at, BUILDERS_LIGHT};
@@ -68,7 +68,6 @@ fn a_clone_with_no_record_reads_every_knob_s_default_which_is_today_s_behavior()
             "off",
             // step-up-builders
             "0",
-            "done-ref",
             "2",
             "10",
             // run-dispatch
@@ -505,22 +504,6 @@ fn host_io_report_only_reads_on_and_anything_else_is_the_rule_before_it() {
     }
     let none = repo("tiers-host-io-none");
     assert!(!host_io_report_only(&none.common));
-}
-
-// A hand-in is kept on its handout's task branch where the knob reads `branch`; no record, `done-ref` or a record that does not
-// read is the done refs.
-#[test]
-fn hand_in_ref_reads_branch_and_anything_else_is_the_done_refs() {
-    for (state, branch) in [("branch", true), ("done-ref", false), ("task", false)] {
-        let (_t, common) = recorded("tiers-hand-in-ref", &json!({HAND_IN_REF: {"state": state}}));
-        assert_eq!(hand_in_branch(&common), branch);
-    }
-    let none = repo("tiers-hand-in-ref-none");
-    assert!(!hand_in_branch(&none.common));
-    assert_eq!(
-        built_in(HAND_IN_REF).takes("tag"),
-        Err("hand-in-ref takes done-ref, branch, not \"tag\"".to_owned())
-    );
 }
 
 // The coordinating session is restarted onto an update only where the record says `on`; unset, off or unread, never.

@@ -15,7 +15,7 @@
 // 3. It stages everything not ignored and commits it through `git commit -F <file>`: `MSG` the subject, a `GUARD_EDIT_OK:` line when
 //    `GUARD=` is given, the co-author trailer.
 // 4. It keeps the commit under a ref, so that it outlives the tree's next handout (git may prune a commit no ref names), and appends a
-//    `done` line to the pool's log. The setting `hand-in-ref` says which ref ([`Found::keep_refs`]).
+//    `done` line to the pool's log. The ref is the handout's task branch ([`Found::keep_refs`]).
 // 5. It releases the tree, as `make builder-tree-release` does ([`builder_tree::release`]). A tree briefed for a repair whose builder
 //    hands in only some of its tasks stays held for the rest ([`Found::stays`]), and the last of them releases it.
 // 6. It prints, last, the two commands to run next, in this order: the next dispatch, then `make land` of these tasks, with `make
@@ -612,19 +612,14 @@ impl Found {
         }
     }
 
-    // `sha` kept under the hand-in's refs, each named. With `hand-in-ref` at `branch`, the held tasks' commit is kept on their
-    // handout's task branch in place of their done refs. An `ALSO=` task, which no handout named, always has a done ref; every reader
+    // `sha` kept under the hand-in's refs, each named: the held tasks' commit on their handout's task branch. An `ALSO=` task, which no handout named, always has a done ref; every reader
     // reads both.
     fn keep_refs(&self, sha: &str) -> Vec<String> {
         let a = self.ask();
         let done = |t: &String| format!("{REFS}{}", a.ref_of(t));
-        let mut kept: Vec<String> = if l7r_lane::tiers::hand_in_branch(&self.p.common) {
-            let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
-            let branch = l7r_text::names::branch_of(a.feature, &names);
-            vec![format!("refs/heads/{branch}")]
-        } else {
-            a.tasks.iter().map(done).collect()
-        };
+        let names: Vec<&str> = a.tasks.iter().map(String::as_str).collect();
+        let branch = l7r_text::names::branch_of(a.feature, &names);
+        let mut kept = vec![format!("refs/heads/{branch}")];
         kept.extend(self.also.iter().map(done));
         for name in &kept {
             (self.doors.git)(&self.p.clone, &["update-ref", name, sha]);

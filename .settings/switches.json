@@ -59,12 +59,6 @@
     "who": "Eli Courtwright",
     "utc": "2026-12-05T03:20:00Z"
   },
-  "hand-in-ref": {
-    "state": "branch",
-    "why": "463 step 9: B1, B2 and B3 landed (T158, T161, T162), E1a's world at branch landed (T163, lane-189)",
-    "who": "Eli Courtwright",
-    "utc": "2026-12-05T12:54:17Z"
-  },
   "check-tier-checks": {
     "state": "rust-changed",
     "why": "ask:check-3479-frozen: hooks reds environmental, held until 501 T01 lands",

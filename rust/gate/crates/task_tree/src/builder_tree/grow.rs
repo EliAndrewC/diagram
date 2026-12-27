@@ -147,6 +147,7 @@ pub(super) fn grow(
             return refused(why);
         }
     };
+    let began = builder_pool::started(&p.common, &tree);
     let turn = lock(&p.common, env.lock_tries);
     let mut current = builder_pool::read_all(&p.common);
     for t in current.iter_mut().filter(|t| t.tree == tree) {
@@ -174,6 +175,10 @@ pub(super) fn grow(
         base::unbase(p, feature, tasks);
         notes.push_str(&base::record(p, env, &tree, "origin", start));
         handed_out_at(&tree, start);
+    } else if let Some(at) = began {
+        // the write above dropped the start with the hold's old tasks: recorded again where the tree now stands, or the grown hold's
+        // task branch, made there, reads as a done commit that waits on its carry (S1772)
+        notes.push_str(&base::record(p, env, &tree, &at.start, start));
     }
     notes.push_str(&crate::go::go(&p.common, tasks, feature));
     reply(format!("{}\n", tree.display()), notes, 0)

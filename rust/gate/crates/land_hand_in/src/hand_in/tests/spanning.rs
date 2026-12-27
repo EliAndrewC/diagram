@@ -58,9 +58,8 @@ fn a_repair_spanning_features_stops_and_resumes_on_each_task_s_own_scratch_ref()
     landed(&hand(&t01, "T01,9002:T02"));
     assert_eq!(scratches(&root), "");
     let tip = git(&root, &["rev-parse", STAGING]);
-    for done in ["refs/l7r/done/9001-T01", "refs/l7r/done/9002-T02"] {
-        assert_eq!(git(&root, &["rev-parse", done]), tip);
-    }
+    let branch = "refs/heads/task/9001-T01+9002-T02";
+    assert_eq!(git(&root, &["rev-parse", branch]), tip);
 }
 
 #[test]
@@ -77,7 +76,7 @@ fn the_other_feature_s_task_alone_is_kept_and_resumed_under_its_own_feature() {
     git(&t01, &["add", "--", "rust/lib.rs"]);
     landed(&hand(&t01, "9002:T02"));
     assert_eq!(scratches(&root), "");
-    assert!(holds(&root, "refs/l7r/done/9002-T02"));
+    assert!(holds(&root, "refs/heads/task/9002-T02"));
 }
 
 #[test]

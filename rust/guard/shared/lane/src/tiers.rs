@@ -53,9 +53,6 @@ pub const HOST_IO_REPORT_ONLY: &str = "host-io-report-only";
 // PROCESS: MEASURED_MAX_BUILDERS.stepped_by_sampler
 pub const STEP_UP_BUILDERS: &str = "step-up-builders";
 
-// Where a hand-in's commit is kept, under a done ref a task or on its handout's task branch: [`hand_in_branch`].
-pub const HAND_IN_REF: &str = "hand-in-ref";
-
 // How many levels of a listed task's follow-ups join a run list under `make pool-run FOLLOW=1`, for a task with no kind of
 // change. A tagged task takes its kind's depth, and a task's own `:<n>` in the list stands over either. Two is unmeasured, a
 // GUESS.
@@ -177,13 +174,6 @@ pub fn start_room(common: &Path) -> (u64, u32) {
             .and_then(|v| v.parse().ok())
             .unwrap_or(START_STALL_PCT_UNREAD),
     )
-}
-
-// Whether a hand-in's commit is kept on its handout's task branch ([`HAND_IN_REF`] `branch`) in the clone whose git common
-// directory is `common`; a record that does not read is the done refs, the default.
-#[must_use]
-pub fn hand_in_branch(common: &Path) -> bool {
-    value(&clone_of(common), HAND_IN_REF).is_ok_and(|v| v == "branch")
 }
 
 // Whether the lane's runner itself dispatches a batch's tier-cycle agent, and its fix-up and repair builders ([`LANE_DISPATCH`]

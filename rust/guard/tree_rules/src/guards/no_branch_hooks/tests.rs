@@ -693,7 +693,7 @@ fn every_refusal_spells_its_escape_whole() {
 fn a_hand_made_task_branch_is_refused_naming_make_builder_tree() {
     let (whose, maker) = (
         "a task/ branch is made by",
-        "`make builder-tree T=<task>` (when hand-in-ref=branch), not by hand",
+        "`make builder-tree T=<task>`, not by hand",
     );
     let escape = "NO_BRANCH_OK=\"<why: 2+ words, 8+ characters>\"";
     for cmd in [

@@ -47,7 +47,7 @@ fn a_task_built_in_full_under_the_hand_in_is_kept_and_passed_over() {
         &said.stdout,
         "9001 T03 built in full by this hand-in (ALSO=)",
     );
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    let sha = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     assert_eq!(git(&root, &["rev-parse", ALSO_DONE]), sha);
     let line = done_line(&root);
     assert_eq!(
@@ -79,7 +79,7 @@ fn off_staging_the_also_task_s_done_ref_passes_it_over_until_its_carry() {
     put(&t01, "rust/a.rs", "fn a() {}\n");
     let msg = l7r_gate_task_brief::builder_done::also("9001 T01: the work", "T03 T04").unwrap();
     landed(&handed(&t01, &msg, Base::Clone));
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    let sha = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     assert_eq!(git(&root, &["rev-parse", ALSO_DONE]), sha);
     assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T04"]), sha);
     assert_eq!(done_line(&root)["also"], serde_json::json!(["T03", "T04"]));

@@ -1,7 +1,7 @@
 // The develop branch layout crossed whole, on a scratch world of its shape: the main checkout (`repo`, the stand-in for the real
 // one), its bare `origin`, and every tree a linked worktree under its `.worktrees/` - the coordinator's (the pool registry's reserved
 // holder, so the layout resolver answers [`Shape::Layout`]), a builder's `b1`, the correctness tier's `check` (made by the pool
-// from the coordinator's tree) and the lane's `land`. At the staged setting and `hand-in-ref` `branch`, switched from the
+// from the coordinator's tree) and the lane's `land`. At the staged setting, switched from the
 // coordinator's tree: a handout of `b1` on its task branch at `develop`; two hand-ins onto `staging`, one green and one red; the
 // correctness tier moving `develop` over the green one and keeping the red one off it (ejected, a revert on `staging`); the lane
 // landing `develop`'s snapshot on `main` and the landed task's branch deleted; and the main checkout left clean, on the commit it
@@ -26,7 +26,7 @@ use l7r_gate_lane_tier::snapshot::{self as check, Seen, Tier};
 // The world of that shape, at the staged setting: the launcher committed to main; the coordinator's tree registered
 // ([`world`]); the lane's tree at `.worktrees/land`, where the world made it; `staging` and `develop` made by `make
 // tiers-init`'s own function; the correctness tier's tree made by the pool; `review-tier` `builder` (no tier review asked), the
-// switch to `staged` and `hand-in-ref` `branch` run from the coordinator's tree, whose `docs/settings/switches.json` is the record. Returns the coordinator's
+// switch to `staged` run from the coordinator's tree, whose `docs/settings/switches.json` is the record. Returns the coordinator's
 // tree.
 fn new_shape(w: &World) -> PathBuf {
     put(&w.clone, "scripts/gates/l7r-gate.sh", "");
@@ -61,19 +61,12 @@ fn new_shape(w: &World) -> PathBuf {
         said.stdout
     );
     assert_eq!(tiers::start_base(&w.common), Ok(Start::Develop));
-    let by = tiers::By {
-        why: "463 T163: the switch's world",
-        who: "t",
-        utc: "2026-12-05T00:00:00Z",
-    };
-    tiers::set(&coordinator, tiers::HAND_IN_REF, "branch", by).unwrap();
-    assert!(tiers::hand_in_branch(&w.common));
     coordinator
 }
 
 // The handout of `task` to the builder's tree `.worktrees/b1` at `develop`, the start base the staged setting names: the tree added
 // (or, freed by an earlier hand-in, brought there), held in the registry with its start recorded as the handout records it, and the
-// handout's own task-branch step run there (`builder_tree::task_branch::made`; nothing at `hand-in-ref` `done-ref`); the tree and
+// handout's own task-branch step run there (`builder_tree::task_branch::made`); the tree and
 // that step's line.
 fn taken(w: &World, task: &str) -> (PathBuf, String) {
     let tree = Layout::from_common(&w.common).role_tree("b1");

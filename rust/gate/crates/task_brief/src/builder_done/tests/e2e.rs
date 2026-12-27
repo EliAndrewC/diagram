@@ -30,7 +30,12 @@ fn done(root: &Path, e: &Env, tasks: &str, msg: &str, guard: &str) -> Reply {
 fn refs(root: &Path) -> String {
     git(
         root,
-        &["for-each-ref", "--format=%(refname)", "refs/l7r/done"],
+        &[
+            "for-each-ref",
+            "--format=%(refname)",
+            "refs/l7r/done",
+            "refs/heads/task",
+        ],
     )
 }
 
@@ -49,16 +54,6 @@ fn applier(dir: &Path, body: &str) -> Vec<String> {
     [&*at.to_string_lossy(), "land", "--carry", "--no-commit"]
         .map(str::to_owned)
         .to_vec()
-}
-
-// The clone's knob `hand-in-ref` set to `value`, as `make tiers SET=` sets it.
-fn hand_in_ref(root: &Path, value: &str) {
-    let by = l7r_lane::tiers::By {
-        why: "463 T158's test",
-        who: "test",
-        utc: "2026-12-05T04:00:00Z",
-    };
-    l7r_lane::tiers::set(root, l7r_lane::tiers::HAND_IN_REF, value, by).unwrap();
 }
 
 // The ref `tree`'s HEAD names, "" where it stands detached.
@@ -84,7 +79,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     let said = done(&b1, &e, "T01", " 9001 T01: the reader reads\n", "");
     assert_eq!(said.code, 0);
     // the commit: the builder's work on the clone's HEAD, the subject and the trailer, under a ref of its own
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    let sha = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     assert_eq!(
         git(&root, &["log", "-1", "--format=%P%n%B", &sha]),
         format!("{head}\n9001 T01: the reader reads\n\n{}", trailer())
@@ -150,7 +145,7 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     commit(&root, "scripts/later.py", "w = 1\n");
     let next = builder_tree::run(&words(&["take", "T02", "9001"]), &root, &e);
     assert_eq!(PathBuf::from(next.stdout.trim()), b1);
-    assert_eq!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
+    assert_eq!(git(&root, &["rev-parse", "refs/heads/task/9001-T01"]), sha);
     git(&root, &["cherry-pick", &sha]);
     assert_eq!(
         std::fs::read_to_string(root.join("scripts/new.py")).unwrap(),
@@ -160,18 +155,17 @@ fn a_tree_is_committed_kept_and_released_in_one_call_and_its_commit_outlives_the
     assert!(list(&root, &e).ends_with("builder-trees: no done commit waits on its carry\n"));
     put(&b1, "scripts/b.py", "z = 1\n");
     assert_eq!(done(&root, &e, "T02", "9001 T02: the second", "").code, 0);
-    assert_eq!(refs(&root), "refs/l7r/done/9001-T02");
+    assert_eq!(refs(&root), "refs/heads/task/9001-T02");
     // a done ref the log names no tree for is carried from the clone
     std::fs::remove_file(common_of(&root).join("builder-pool.log")).unwrap();
     assert!(list(&root, &e).contains(&format!("make carry FROM={} COMMIT=", root.display())));
 }
 
-// At `hand-in-ref` `branch` a handout stands on its task branch at its base, a hand-in keeps its commit there in place of the done
+// A handout stands on its task branch at its base, a hand-in keeps its commit there in place of the done
 // refs, and its release leaves the tree detached.
 #[test]
-fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there() {
+fn a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there() {
     let (dir, root) = layout_world("done-at-branch");
-    hand_in_ref(&root, "branch");
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01,T02", "9001"]), &root, &e);
     assert_eq!(took.code, 0, "{}", took.stderr);
@@ -198,18 +192,17 @@ fn at_branch_a_handout_stands_on_its_branch_and_a_hand_in_keeps_its_commit_there
         "{}",
         said.stdout
     );
-    assert_eq!(refs(&root), "");
+    assert_eq!(refs(&root), TWO);
     assert_eq!(on(&tree), "");
 }
 
-// A release at `branch` detaches the tree even where it is left holding uncommitted work, so that no free tree stands on a branch the
+// A release detaches the tree even where it is left holding uncommitted work, so that no free tree stands on a branch the
 // carry deletes. It drops a task branch still at its hold's start, with no hand-in on it: left, the next handout of those tasks would
 // read the base as their done commit and try to carry it. A branch holding a hand-in's commit outlives its release, as the test above
 // shows.
 #[test]
 fn a_release_detaches_its_tree_and_drops_a_task_branch_still_at_its_start() {
     let (dir, root) = layout_world("release-at-branch");
-    hand_in_ref(&root, "branch");
     let e = env(&dir);
     let took = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
     let tree = PathBuf::from(took.stdout.trim());
@@ -239,7 +232,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     e.apply = applier(&dir, "exec git cherry-pick -n \"$5\"");
     put(&b1, "scripts/n.py", "n = 1\n");
     assert_eq!(done(&root, &e, "T01", "9001 T01: the change", "").code, 0);
-    let sha = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    let sha = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     ejected(&root, &sha);
     put(
         &root,
@@ -291,7 +284,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
     assert!(r.stdout.contains(&line), "{}", r.stdout);
     assert!(
         r.stderr
-            .contains("builder-tree: it builds on refs/l7r/done/9001-T01"),
+            .contains("builder-tree: it builds on refs/heads/task/9001-T01"),
         "{}",
         r.stderr
     );
@@ -323,7 +316,7 @@ fn a_repair_entry_is_dispatched_first_briefed_with_the_gate_s_output_and_answere
         .rfind(|l| l.contains("\"event\":\"done\""))
         .unwrap();
     assert!(last.contains("\"repair_of\":\"r1\""), "{last}");
-    assert_ne!(git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]), sha);
+    assert_ne!(git(&root, &["rev-parse", "refs/heads/task/9001-T01"]), sha);
     assert!(l7r_queue::builder_queue::repairs::open(&common_of(&root)).is_empty());
     assert!(!fixed.stdout.contains("REPAIR=r1"), "{}", fixed.stdout);
 }
@@ -341,7 +334,7 @@ fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_t
         done(&root, &e, "T01", "9001 T01: the build half", "").code,
         0
     );
-    let first = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    let first = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     // the clone moved under it: the build half no longer applies clean
     commit(&root, "scripts/n.py", "n = 3\n");
     let plain = builder_tree::run(&words(&["take", "T01", "9001"]), &root, &e);
@@ -349,15 +342,15 @@ fn a_brief_over_its_task_s_own_done_commit_in_conflict_hands_the_tree_out_with_t
     assert_eq!(git(&b1, &["status", "--porcelain"]), "");
     let r = crate::builder_brief::run(&words(&["T01", "9001", "closing-half"]), &root, &e, "");
     assert_eq!(r.code, 0, "{}", r.stderr);
-    assert!(r.stderr.contains(&format!("builder-tree: it builds on refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", r.stderr);
+    assert!(r.stderr.contains(&format!("builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", r.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
     // resolved and added, the closing half's done supersedes the build half's ref: one ref, one commit of both
     put(&b1, "scripts/n.py", "n = 4\n");
     git(&b1, &["add", "--", "scripts/n.py"]);
     let closed = done(&root, &e, "T01", "9001 T01: the closing half", "");
     assert_eq!(closed.code, 0, "{}", closed.stderr);
-    assert_eq!(refs(&root), "refs/l7r/done/9001-T01");
-    let second = git(&root, &["rev-parse", "refs/l7r/done/9001-T01"]);
+    assert_eq!(refs(&root), "refs/heads/task/9001-T01");
+    let second = git(&root, &["rev-parse", "refs/heads/task/9001-T01"]);
     assert_ne!(second, first);
     // a measurement's handout: the keep read past its share's word
     commit(&root, "scripts/n.py", "n = 5\n");

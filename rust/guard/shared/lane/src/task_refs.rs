@@ -1,6 +1,6 @@
-// The hand-in refs, read in one place. A hand-in's commit is kept under a done ref, `refs/l7r/done/<feature>-<task>`
-// ([`DONE_REFS`]), or, where the knob `hand-in-ref` is `branch`, on its handout's task branch,
-// `refs/heads/task/<feature>-<T1>[+<T2>...]` ([`TASK_BRANCHES`]). A reader of the hand-ins asks [`read`], so a task branch counts
+// The hand-in refs, read in one place. A hand-in's commit is kept on its handout's task branch,
+// `refs/heads/task/<feature>-<T1>[+<T2>...]` ([`TASK_BRANCHES`]), and, for a task its `ALSO=` names, which no handout named, under
+// a done ref, `refs/l7r/done/<feature>-<task>` ([`DONE_REFS`]). A reader of the hand-ins asks [`read`], so a task branch counts
 // wherever a done ref does, and it needs one key alone: a branch reads back ([`names`]) as the done-ref names `<feature>-<task>`
 // of its tasks.
 //
@@ -19,7 +19,7 @@ use l7r_text::names::DONE_REFS;
 pub const CHECKED_OUT_FORMAT: &str = "--format=%(refname)%09%(objectname)%09%(worktreepath)";
 
 // Whether a worktree stands on the branch, given git's `%(worktreepath)` for it; such a branch is no hand-in yet, and [`read`]
-// passes over it. Where `hand-in-ref` is `branch`, a handout checks its tree out on its task branch at its base, before any
+// passes over it. A handout checks its tree out on its task branch at its base, before any
 // hand-in, and the hand-in detaches the tree before it keeps its commit there. Read as a hand-in at its base, the branch would
 // make the builder's own hand-in refuse as done and not yet carried, or, where the base is on `origin/main`, would read as
 // carried and be deleted under the held tree, since `git update-ref -d` asks no worktree. Git names any worktree's HEAD, the main

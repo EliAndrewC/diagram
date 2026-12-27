@@ -46,11 +46,10 @@ file-staged`; a landing's own ticks (`make land`, the lane's direct route) are n
 not HEAD's position: the coordinator's tree is normally detached with its own commits beside a `staging` a hand-in moved, so a
 detached HEAD at main's tip is not refused.
 
-**A builder's hand-in stands on its task branch** (463 D5, the switch's `hand-in-ref` at `branch` since 2026-12-05, 463 T159):
-`make builder-done` commits on `task/<feature>-<tasks>`, the hand-in, the correctness tier and the lane read the branch, and the
-carry deletes it when the work is in the history it was carried onto or returned as a repair. `make tiers
-SET=hand-in-ref=done-ref REASON="<why>"` is the rollback to the private done refs that stood before (history: until 2026-12-05 a
-hand-in was kept under a private ref per task); the reader of both stays, so nothing in flight at a switch is dropped.
+**A builder's hand-in stands on its task branch** (463 D5, since 2026-12-05, 463 T159): `make builder-done` commits on
+`task/<feature>-<tasks>`, the hand-in, the correctness tier and the lane read the branch, and the carry deletes it when the work is
+in the history it was carried onto or returned as a repair. A task that `ALSO=` names, which no handout gave a branch, is kept under
+a private ref, `refs/l7r/done/<feature>-<task>`, and so is a superseded batch's fix-up; every reader reads both.
 
 **A batch ended by `make lane-end` keeps its fix-up** (464 T69): one that arrived on `refs/l7r/batch/<id>` is carried onto
 `staging` before the ref is deleted - its delta alone (`git merge-tree --merge-base=<fix>^`), committed on the tip and moved by

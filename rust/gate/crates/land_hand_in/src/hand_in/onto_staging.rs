@@ -107,8 +107,7 @@ pub fn left(hand: &Hand) -> Result<Reply, String> {
 // PROCESS: NONE
 const TURN_TENTHS: u32 = 100;
 
-// The tree's start recorded as `staging` at `hand.base`, and the tree put on its task branch there where the knob `hand-in-ref`
-// keeps one: the branch's line. Both or neither where the registry records a start, for a release drops the branch only where it
+// The tree's start recorded as `staging` at `hand.base`, and the tree put on its task branch there: the branch's line. Both or neither where the registry records a start, for a release drops the branch only where it
 // stands at that base.
 fn recorded(hand: &Hand) -> Result<String, String> {
     let (f, common) = (hand.f, hand.f.common());

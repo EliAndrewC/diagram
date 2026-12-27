@@ -279,19 +279,22 @@ fn at_ref(tree: &Path, name: &str) -> String {
 const T01_BRANCH: &str = "refs/heads/task/9001-T01";
 
 // A grow moves the tree to `staging`'s tip, which holds the joined change's revert. A tree standing on its task branch (as the handout
-// leaves it at `hand-in-ref` `branch`) must not take the branch there with it, by a `reset --hard`: its hand-in would read that revert
+// leaves it) must not take the branch there with it, by a `reset --hard`: its hand-in would read that revert
 // as T01's done commit not carried.
 #[test]
 fn a_grow_moves_no_task_branch_onto_staging_s_tip_and_drops_the_branch_its_hold_started_on() {
     let (dir, root, tree, [_, _, s1]) = joined("pool-grow-branch", false);
-    git(&tree, &["checkout", "-q", "-b", "task/9001-T01"]);
+    assert_eq!(on_ref(&tree), T01_BRANCH);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 0, "{}", r.stderr);
     let tip = git(&root, &["rev-parse", STAGING]);
     assert_ne!(tip, s1);
     assert_eq!(git(&tree, &["rev-parse", "HEAD"]), tip);
-    // the tree detached, and the branch - at its hold's base, nothing of its own - dropped, never moved to the revert
-    assert_eq!(on_ref(&tree), "");
+    // the tree on the grown hold's branch, and the one it left - at its hold's base, nothing of its own - dropped, never moved to
+    // the revert; the new branch's start is the hold's recorded one, so that no hand-in reads it as a done commit that waits
+    assert_eq!(on_ref(&tree), "refs/heads/task/9001-T01+T02");
+    let at = l7r_text::builder_pool::started(&common_of(&root), &tree).unwrap();
+    assert_eq!(at.base, tip);
     assert_eq!(at_ref(&tree, T01_BRANCH), "");
 }
 
@@ -299,7 +302,7 @@ fn a_grow_moves_no_task_branch_onto_staging_s_tip_and_drops_the_branch_its_hold_
 #[test]
 fn a_refused_grow_leaves_the_tree_on_its_task_branch_where_it_stood() {
     let (dir, root, tree, [_, c2, s1]) = joined("pool-grow-branch-back", false);
-    git(&tree, &["checkout", "-q", "-b", "task/9001-T01"]);
+    assert_eq!(on_ref(&tree), T01_BRANCH);
     dir.refuse(&c2);
     let r = brief(&root, "T01,T02", &staged(&dir));
     assert_eq!(r.code, 2, "{}", r.stderr);

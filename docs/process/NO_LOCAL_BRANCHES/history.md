@@ -81,3 +81,11 @@
 - **Rejected**: opening a script file an earlier call wrote: the command does not hold its text. Refusing a `fetch` or an `update-ref`
   that moves a branch already there: it makes none.
 - **Reopens**: a branch found made by a script written in one call and run in another.
+
+## The setting behind the handout's branch removed (2026-12-27, S1772)
+
+- **Weighed**: the setting `hand-in-ref` kept, whose other value, `done-ref`, made no branch at the handout, or the branch made the one way.
+- **Taken**: the one way, so `task_branch_by_handout` holds under no setting, and its refusal no longer says `when hand-in-ref=branch`.
+  The setting had stood at `branch` since 2026-12-05; feature 503's FR-023 asks that a finished setting go.
+- **Rejected**: `done-ref` kept as a way back: it was never taken.
+- **Reopens**: handouts that make no branch wanted again, now a change of the code. This takes the place of the 2026-12-05 entry's.

@@ -115,15 +115,6 @@
     "why": "0, since a climb of one builder a gap left places empty for most of an hour after the cause had gone. A GUESS.",
     "place": "never moved: it has stood at its default since it came in, and no one has asked for another figure"
   },
-  "hand-in-ref": {
-    "takes": [
-      "done-ref",
-      "branch"
-    ],
-    "default": "done-ref",
-    "sets": "where a hand-in's commit is kept: under refs/l7r/done/<feature>-<task>, one ref a task (done-ref), or on the task branch task/<feature>-<tasks> its handout made and checked its tree out on, the tree detached at its release (branch)",
-    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
-  },
   "run-follow-depth": {
     "takes": "whole",
     "default": "2",

@@ -45,7 +45,7 @@ pub(super) fn refused_by_the_first_pass(fx: &Fx, said: &Reply, reason: &str) {
     assert!(!holds(&fx.root, &format!("{REFS_DONE}449-T1")));
 }
 
-pub(super) const REFS_DONE: &str = "refs/l7r/done/";
+pub(super) const REFS_DONE: &str = "refs/heads/task/";
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 #[test]
@@ -200,7 +200,7 @@ fn a_build_half_hands_in_with_its_section_still_to_come() {
     has(
         &git(
             &fx.root,
-            &["show", "--name-only", "--format=", "refs/l7r/done/449-T1"],
+            &["show", "--name-only", "--format=", "refs/heads/task/449-T1"],
         ),
         "rust/held.rs",
     );

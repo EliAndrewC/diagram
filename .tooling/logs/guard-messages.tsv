@@ -641,6 +641,7 @@ b4354a6bfd983cc4	PASS	631	conflict-marker-hooks	refuse	a08cee32e510c28de		BLOCKE
 b43cfd9d3a33a25b	PASS	286	gate-write-hooks	refuse	af73b9ebe55fcb488		BLOCKED (gate-write): an Edit of <path> while this tree's `make done` runs.
 b457770ed18dc58a	PASS	109	pair-hooks	refuse	a0948a2f951d56b92		BLOCKED: REVIEW_PREREQ_OK needs a REASON: REVIEW_PREREQ_OK="<at least two words, eight characters>"
 b4a6a713c9e2de94	PASS	384	workflow-hooks	refuse	ab3cc94d35d3f3398		BLOCKED: an ad-hoc agent() call names the model `opus`: agent('is it right',
+b4a80d3cfa353b04	PASS	218	no-branch-hooks	refuse	ac29aee15b43e7a66		BLOCKED (no-branch): a <path> branch is made by `make builder-tree T=<task>`, not
 b566bf3ab63d04e2	PASS	503	builder-confine-hooks	refuse	a4a7ada2fec86acf2		BLOCKED (builder-confine): `make rust-test` compiles, and <path> is a light tree, where
 b56f0b10336b8ef7	BASELINE	100	check-bundle-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: CHECK_NOT_OWED_OK needs a REASON - two words and eight characters -
 b5777f6fd9c08950	BASELINE	494	pair-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this settlement-review would spend its round on work that has not

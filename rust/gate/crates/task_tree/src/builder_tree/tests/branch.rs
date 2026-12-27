@@ -1,4 +1,4 @@
-// The task branch a handout stands on (`task_branch.rs`), asked of its own steps: the knob `hand-in-ref` at `branch`, the branch
+// The task branch a handout stands on (`task_branch.rs`), asked of its own steps: the branch
 // made, or reset where the base holds its commit, a tree left detached where the branch keeps a commit the base lacks, the failure
 // said where git cannot make it, and a batch's fix-up named by its repair or its batch. The hand-ins that read the branch are
 // `task_brief`'s `builder_done/tests/e2e.rs`.
@@ -10,32 +10,17 @@ use l7r_gate_core::ci::fixtures::{commit, git, put};
 use super::{common_of, layout_world};
 use crate::builder_tree::task_branch::{detached, made};
 
-// The clone's knob `hand-in-ref` set to `value`, as `make tiers SET=` sets it.
-fn hand_in_ref(root: &Path, value: &str) {
-    let by = l7r_lane::tiers::By {
-        why: "497 T92's test",
-        who: "test",
-        utc: "2026-12-20T22:00:00Z",
-    };
-    l7r_lane::tiers::set(root, l7r_lane::tiers::HAND_IN_REF, value, by).unwrap();
-}
-
 fn tasks(names: &[&str]) -> Vec<String> {
     names.iter().map(|&t| t.to_owned()).collect()
 }
 
-// Catches a handout put on a branch while the knob keeps done refs, a branch git can make left unmade, or one holding a commit its
+// Catches a branch git can make left unmade, or one holding a commit its
 // base lacks moved back to the base (its commit then on no ref).
 #[test]
 fn a_handout_stands_on_its_task_branch_and_is_left_detached_where_the_branch_is_ahead() {
     let (_dir, root) = layout_world("branch-made");
     let common = common_of(&root);
     let t01 = tasks(&["T01"]);
-    assert_eq!(made(&common, &root, &t01, "9001", None), "");
-    hand_in_ref(&root, "branch");
-    // committed, so a checkout of the base below keeps it
-    git(&root, &["add", "-A"]);
-    git(&root, &["commit", "-qm", "the knob"]);
     let said = made(&common, &root, &t01, "9001", None);
     assert!(
         said.contains("stands on its task branch task/9001-T01"),
@@ -73,7 +58,6 @@ fn a_handout_stands_on_its_task_branch_and_is_left_detached_where_the_branch_is_
 fn a_branch_git_cannot_make_is_said_and_a_fix_up_s_is_named_by_its_batch() {
     let (_dir, root) = layout_world("branch-refused");
     let common = common_of(&root);
-    hand_in_ref(&root, "branch");
     let head = git(&root, &["rev-parse", "HEAD"]);
     // a ref under the branch's name as a directory: git cannot make the branch
     git(&root, &["update-ref", "refs/heads/task/9001-T05/x", &head]);

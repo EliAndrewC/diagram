@@ -41,7 +41,12 @@ fn a_refs_json_the_hand_in_regenerated_to_the_base_s_text_is_held_on_its_resume(
     landed(&again);
     let names = git(
         &root,
-        &["show", "--name-only", "--format=", "refs/l7r/done/9001-T01"],
+        &[
+            "show",
+            "--name-only",
+            "--format=",
+            "refs/heads/task/9001-T01",
+        ],
     );
     assert_eq!(names, "docs/named.md");
 }

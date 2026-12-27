@@ -57,7 +57,9 @@ pub(super) use world::{begun, landing, on_git, real_locks, refusing, stepping};
 
 const TASKS_MD: &str = "specs/open/features/451-x/tasks.md";
 pub(super) const SCRATCH: &str = "refs/l7r/hand-in/9001-T01";
-const DONE: &str = "refs/l7r/done/9001-T01";
+const DONE: &str = "refs/heads/task/9001-T01";
+// Where a superseded fix-up's work is kept for a carry, and an `ALSO=` task's commit.
+const CARRIED: &str = "refs/l7r/done/9001-T01";
 
 fn with_line(line: &str) -> String {
     TASKS.replace(
@@ -158,11 +160,13 @@ pub(super) fn landed(said: &Reply) {
     assert_eq!(got, (0, ""), "{}", said.stdout);
 }
 
-// Every refusal with nothing committed: no done ref, the tree still held.
+// Every refusal with nothing committed: no commit of T01's on its branch, which may stand
+// at its base, the tree still held.
 pub(super) fn nothing_done(root: &Path, said: &Reply, code: i32, why: &str) {
     assert_eq!((said.code, said.stdout.as_str()), (code, ""));
     has(&said.stderr, why);
-    assert!(!holds(root, DONE));
+    let subject = || git(root, &["log", "-1", "--format=%s", DONE]);
+    assert!(!holds(root, DONE) || !subject().starts_with("9001 T01"));
     assert!(held(root));
 }
 

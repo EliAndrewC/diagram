@@ -13,7 +13,6 @@
   "slot-wait-report-only": {"takes": ["off", "on"], "default": "off"},
   "host-io-report-only": {"takes": ["off", "on"], "default": "off"},
   "step-up-builders": {"takes": "whole", "default": "0"},
-  "hand-in-ref": {"takes": ["done-ref", "branch"], "default": "done-ref"},
   "run-follow-depth": {"takes": "whole", "default": "2"},
   "run-follow-cap": {"takes": "whole", "default": "10"},
   "run-dispatch": {"takes": ["session", "runner"], "default": "session"},

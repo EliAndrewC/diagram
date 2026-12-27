@@ -20,6 +20,22 @@
       }
     },
     {
+      "kind": "looks",
+      "task": "S1772",
+      "rule": "grown_for_joined_change",
+      "figures": {
+        "works": {
+          "by_hand": "the session: hand-ins of the week by a hold with a 'grown' take line in builder-pool.log, refused with 'done and not yet carried' over that hold's own task branch; above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: done lines of the week whose held task's commit was kept at refs/l7r/done/ and not on its task branch, a superseded batch's fix-up apart; above 0 is a miss"
+        },
+        "used": {
+          "by_hand": "the session: take lines of the week with 'grown' in builder-pool.log; below 1 is a miss"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "a repair's builder starting in a tree without the change it mends, or a repair refused a tree for a conflict"
     }

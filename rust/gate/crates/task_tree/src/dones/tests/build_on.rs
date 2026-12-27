@@ -12,7 +12,7 @@ use crate::builder_tree::{self, Env};
 use crate::told::{carrying, layout_world};
 use crate::world::{common_of, pool_of, words};
 
-// `task`'s done commit made from `tree`'s edits with subject `msg`, kept under its done ref, the tree stepped back and released, as
+// `task`'s done commit made from `tree`'s edits with subject `msg`, kept on its task branch, the tree stepped back and released, as
 // `make builder-done` leaves it: the commit's sha.
 pub(super) fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -> String {
     git(tree, &["add", "-A"]);
@@ -20,7 +20,7 @@ pub(super) fn handed(root: &Path, e: &Env, tree: &Path, task: &str, msg: &str) -
     let sha = git(tree, &["rev-parse", "HEAD"]);
     git(
         root,
-        &["update-ref", &format!("refs/l7r/done/9001-{task}"), &sha],
+        &["update-ref", &format!("refs/heads/task/9001-{task}"), &sha],
     );
     let line = serde_json::json!({"event": "done", "tree": tree, "detail": format!("9001 {task}"), "commit": sha});
     builder_tree::log_in(&common_of(root), &line);
@@ -47,7 +47,7 @@ fn with_no_apply_program_a_task_is_handed_no_tree_while_its_own_done_commit_wait
         assert_eq!(
             took.stderr,
             format!(
-                "builder-tree: refused - no tree handed out: refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\") is done and not yet carried - carry it first: make carry FROM={} COMMIT={first}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n",
+                "builder-tree: refused - no tree handed out: refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\") is done and not yet carried - carry it first: make carry FROM={} COMMIT={first}\n  a handout starts at the clone's HEAD, so this task's next builder would start without that commit's work\n",
                 &first[..10],
                 b1.display()
             )
@@ -79,7 +79,7 @@ fn a_handout_builds_on_its_task_s_done_commit_uncommitted_at_the_clone_s_head() 
     let took = take(&root, &e, &["take", "T01", "9001"]);
     assert_eq!(took.code, 0, "{}", took.stderr);
     assert!(took.stderr.contains(&format!(
-        "builder-tree: it builds on refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted - the builder's done supersedes it\n",
+        "builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted - the builder's done supersedes it\n",
         &first[..10]
     )), "{}", took.stderr);
     assert_eq!(git(&b1, &["rev-parse", "HEAD"]), head);
@@ -101,7 +101,7 @@ fn a_handout_whose_apply_does_not_end_verified_is_refused_with_the_tree_put_back
     let first = handed(&root, &e, &b1, "T01", "9001 T01: the build half");
     let head = git(&root, &["rev-parse", "HEAD"]);
     let named = format!(
-        "builder-tree: refused - no tree handed out: the handout could not build on refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: its no-commit apply onto the clone's HEAD did not end verified - ",
+        "builder-tree: refused - no tree handed out: the handout could not build on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: its no-commit apply onto the clone's HEAD did not end verified - ",
         &first[..10]
     );
     let carry = format!(
@@ -205,7 +205,7 @@ fn a_brief_s_take_over_its_task_s_own_done_commit_in_conflict_keeps_the_conflict
         &["take", "T01", "9001", "measurement", "conflict-kept"],
     );
     assert_eq!(kept.code, 0, "{}", kept.stderr);
-    assert!(kept.stderr.contains(&format!("builder-tree: it builds on refs/l7r/done/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", kept.stderr);
+    assert!(kept.stderr.contains(&format!("builder-tree: it builds on refs/heads/task/9001-T01 ({}, \"9001 T01: the build half\"), not yet carried: applied onto the clone's HEAD uncommitted, IN CONFLICT - left unmerged for the builder: scripts/n.py (resolve each, `git add` it; the builder's done supersedes it)\n", &first[..10])), "{}", kept.stderr);
     assert_eq!(git(&b1, &["status", "--porcelain"]), "AA scripts/n.py");
 }
 
@@ -397,6 +397,7 @@ fn the_start_of_a_tree_held_under_a_moved_task_s_old_name_is_no_done_commit() {
         "9001 T01\t9001 T02\t2026-12-25\n",
     );
     let p = crate::builder_tree::pool(&root).unwrap();
+    git(&tree, &["checkout", "-q", "--detach"]);
     git(&tree, &["commit", "-q", "--allow-empty", "-m", "the start"]);
     let base = git(&tree, &["rev-parse", "HEAD"]);
     git(&root, &["update-ref", "refs/heads/task/9001-T01", &base]);
