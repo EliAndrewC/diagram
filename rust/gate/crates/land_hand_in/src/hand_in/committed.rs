@@ -12,9 +12,9 @@ use l7r_text::logs_dir;
 
 use super::super::unfinished::lines;
 use super::{
-    claims_owed, copied, decisions, direct, generated, late, must, own_tick, page, past_filing,
-    plan, relocated, rerun, rows, said, settled, staged, staging, stepped, unclosed, unreviewed,
-    Asked, FirstPass, Hand,
+    claims_owed, copied, decisions, direct, generated, late, must, others, own_tick, page,
+    past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped, unclosed,
+    unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -251,6 +251,9 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
     let flagged = copied::notice(&hand.tree, &hand.base, sha);
     // a feature with no plan review that the work brings into the batch is told
     let brought = unreviewed::notice(&hand.tree, &hand.base, sha);
+    // a file of another task or feature that it changes is named
+    let of = (hand.f.feature(), hand.f.tasks());
+    let others = others::notice((&hand.tree, &hand.base, sha), of, &made.done)?;
     // the claims its commit owes a check are read before the keep releases the tree, and said on the lane's owed line once it is
     // kept
     let commit = claims_owed::Commit {
@@ -288,7 +291,7 @@ fn kept(hand: &mut Hand, made: &Made, w: &Written, onto: bool) -> Result<Reply, 
         ..
     } = w;
     kept.stdout = format!(
-        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{}{rows}{closing}{flagged}{brought}{owing}{unclosed}{off}{}{}",
+        "hand-in: the work applied onto {tree}'s base {base}, verified, and committed there{moved}\n{}{unmarked}{rolled}{page}{generated}{}{rows}{closing}{flagged}{others}{brought}{owing}{unclosed}{off}{}{}",
         made.ticked,
         hand.unmoved,
         direct.unwrap_or_default(),

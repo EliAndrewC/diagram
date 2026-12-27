@@ -23,6 +23,7 @@ use l7r_records::features::numbered::{self, Kind};
 use super::super::unfinished::git;
 
 mod feature;
+mod followed;
 mod store;
 
 use store::{Entry, Store};
@@ -30,14 +31,15 @@ use store::{Entry, Store};
 // The mode of a file these rules write.
 const FILE: &str = "100644";
 
-// `sha` as it is to be picked onto `rev`: itself unless `rev` has the move and `sha`'s parent has not.
+// `sha` as it is to be picked onto `rev`: itself unless `rev` has the move and `sha`'s parent has not, or a task's file it changes
+// stands elsewhere there ([`followed`]).
 //
 // # Errors
 // git that cannot be run or fails.
 pub fn onto(root: &Path, sha: &str, rev: &str) -> Result<String, String> {
     let parent = format!("{sha}^");
     if moved(root, rev)? != Some(true) || moved(root, &parent)? != Some(false) {
-        return Ok(sha.to_owned());
+        return followed::onto(root, sha, rev);
     }
     let store = Store::new(root);
     let of = |rev: &str| store.line(&["rev-parse", "--verify", &format!("{rev}^{{commit}}")]);

@@ -227,3 +227,17 @@
 - **Measurements**: of the 2,500 applies the event log calls `resolved`, 2026-12-02 to 2026-12-26, 64 (51 tasks) held a `.md` or `.rs` passage that
   both sides changed, outside `specs/`, the review ledger and the reviewer's notes: each path merged again by `git merge-file --diff3`, a hunk
   with base lines counted. 20 of them came on 2026-12-25, a day of 167 stops, and 10 on 2026-12-26, a day of 165.
+
+## A task's file is followed by its id (2026-12-26, S1548)
+
+- **Weighed**: a further attempt after S1468, not enough because it stops the merge by words, built the same day as S1587, and does not choose
+  the file. S1523's hand-in of 2026-12-25 wrote 19 lines for S1532 into S1314's file. Both had closed on the new base; S1532's file was
+  rewritten as it closed, so git, which finds a moved file by likeness, took S1314's stub for it. The conflict it met there was settled by the merge
+  by words, which S1587 has stopped since, and nothing was said. The hand-in had also taken in four task files that a script of
+  the coordinating session had written into its tree (S2106), and said nothing; 462 T626 had met other agents' edits swept into a filing.
+- **Taken**: `task_file_by_id`: the commit is written again with each task's file where the base holds that id, before any pick; and
+  `others_files_said`, a notice.
+- **Rejected**: git's rename search switched off: every edit of a task closed meanwhile would stop. A refusal in place of the notice: 34 of
+  the week's 1,890 hand-ins changed another standalone task's file; of the ten closed
+  files among them, nine were meant.
+- **Reopens**: a carry puts a change into another task's file, or a file named by the notice turns out to be no edit of its builder's.

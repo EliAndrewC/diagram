@@ -29,6 +29,10 @@ Nothing lands over an unfinished carry-over, and a carry, hand-in or tool merge 
 - `dropped_change_named`: a hand-in that dropped its change to a file outside `specs/` is refused until its next run names why:
   `MOVED="<file>=<the file it moved to>"`, `REVERTED="<the base's revert>"` or `RULED="<the round arbiter's trigger>"`. A name that
   does not hold is refused.
+- `task_file_by_id`: a change of a task's file goes into the file that holds that task on the new base, open or closed, never into one like it.
+  Where both changed one line, or the base has the task nowhere, the carry stops at that task's file.
+- `others_files_said`: a hand-in names each file under `specs/` it changes that is not its own task's or feature's, but one it adds. Read
+  each; report one you did not edit.
 - `archived_section_wins`: where one side of a merge archived a plan section and the other edited it, the section leaves the open plan
   and the edit goes into its archive part; the merge does not stop for it.
 - `branch_merges_ruled_alike`: a tool's merge of `staging` and `develop` merges `specs/open/features/*/tasks.md` by task block and `specs/open/features/*/plan.md` by

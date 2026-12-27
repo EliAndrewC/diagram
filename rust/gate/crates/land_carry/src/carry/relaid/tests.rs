@@ -12,7 +12,7 @@ const TASKS: &str = "# Tasks\n\n- [ ] T01 one\n- [ ] T02 [kind: docs/tooling] tw
 const PLAN: &str = "# Plan\n\nhead\n\n### T01 (one)\n\nfirst\n\n### T02 (two)\n\nstub\n";
 const HOME: &str = "specs/open/features/498-a";
 
-fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) -> String {
+pub(super) fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) -> String {
     for (path, text) in files {
         if text.is_empty() {
             git(tree, &["rm", "-q", "--ignore-unmatch", "--", path]);
@@ -25,7 +25,7 @@ fn commit(tree: &Path, subject: &str, files: &[(&str, &str)]) -> String {
     git(tree, &["rev-parse", "HEAD"])
 }
 
-fn task(id: &str, fields: &str, text: &str) -> String {
+pub(super) fn task(id: &str, fields: &str, text: &str) -> String {
     format!("---\nid: {id}\n{fields}\n---\n\n{text}")
 }
 
@@ -108,7 +108,7 @@ fn carried(root: &Path, base: &str, work: &[(&str, &str)]) -> String {
     )
 }
 
-fn at(root: &Path, path: &str) -> String {
+pub(super) fn at(root: &Path, path: &str) -> String {
     std::fs::read_to_string(root.join(path)).unwrap()
 }
 
