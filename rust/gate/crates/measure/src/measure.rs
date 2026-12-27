@@ -184,8 +184,9 @@ mod tests {
         let listed = usage.trim().trim_start_matches("usage: l7r-gate measure ");
         let timed = |c: &str| REPORTS.iter().any(|(n, _)| n.split(' ').next() == Some(c));
         for c in listed.split(" | ") {
-            // `sampler` is in both: its report states time, its other words none
-            assert!(timed(c) != NO_TIME.contains(&c) || c == "sampler", "{c}");
+            // these two are in both: the report of each states time, its other words none
+            let both = ["sampler", "spent"].contains(&c);
+            assert!(timed(c) != NO_TIME.contains(&c) || both, "{c}");
         }
         assert!(NO_TIME.iter().all(|c| listed.split(" | ").any(|l| l == *c)));
     }

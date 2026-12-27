@@ -169,3 +169,14 @@
   line had been booked wrong yet: none of the event logs written to since 2026-12-24 holds a marked one (read 2026-12-26).
 - **Rejected**: the readers telling the two apart by the token line's `ticket`: each of them would have to, where one writer knows.
 - **Reopens**: a `slot-wait` line that holds both `ticket` and `scratch`.
+
+## A close-out's working minutes read from the transcripts (2026-12-26, S1452)
+
+- **Weighed**: a further attempt after 133 T32 and 516 T27, not enough because the one asks that a time be computed and the other that a
+  `measure` report say its kind: a close-out's trial line gave a time truly computed, the clock from the brief to now, under the name of
+  working minutes (524 T56 read 536), and a script's prompt wrote it, which is no such report.
+- **Taken**: `clock_read` and `blocking_told_apart` as they read. `make spent TASK=` computes the working minutes, and the close-out's
+  figures give them and the elapsed ones each by its name. A silence over 10 minutes is a wait (GUESS: the longest a foreground command runs).
+- **Rejected**: the word "elapsed" alone: the trials' minutes are read beside a decision's size, and hours in which nobody worked say
+  nothing of that.
+- **Reopens**: a trial line whose working minutes are its elapsed ones though its run stood waiting.

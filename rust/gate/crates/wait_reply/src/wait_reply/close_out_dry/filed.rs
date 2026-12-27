@@ -40,6 +40,19 @@ fn the_figures_step_adds_the_trial_s_line_to_the_audit_entry() {
     }
 }
 
+// Catches the time from the brief to now written as working minutes: 524 T56 read 536, its close-out's own runs about 15 of them.
+#[test]
+fn the_figures_step_tells_working_minutes_from_elapsed_ones() {
+    let (_, calls) = dry_run(&json!({}), "");
+    let figures = prompt_of(&calls, "runner figures");
+    for want in [
+        "the working minutes make spent prints below, and apart from them the elapsed minutes from z to now",
+        "working min (<the minutes from brief to now> elapsed), <turns> turns",
+    ] {
+        assert!(figures.contains(want), "{figures}");
+    }
+}
+
 // Catches a figures step whose agent searches for the run's transcripts itself, which took most of its five minutes.
 #[test]
 fn the_figures_step_is_given_its_tokens_by_one_command() {

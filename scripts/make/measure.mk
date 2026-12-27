@@ -39,7 +39,7 @@ tool-builds:    ## [project] the builder trees' tool builds of a window and thei
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure tool-builds --common "$$(git rev-parse --path-format=absolute --git-common-dir)" $(if $(FROM),--from "$(FROM)",) $(if $(TO),--to "$(TO)",) $(if $(TSV),--tsv "$(TSV)",)
 
 .PHONY: spent
-spent:          ## [project] a pass's spent tokens: its transcripts' assistant records folded by message id, input + cache creation + cache read + output summed, one JSON line to stdout (calls, fresh, cache_read, output, total) - the figure a budgeted pass checks against its budget (477 T165, first built as 484 T09; 484 T01's spent.sh); with TASK= a conversion's builders and close-out dispatches in tables, their transcripts found by it   TRANSCRIPT="<transcript.jsonl> ..." | TASK="<feature> T<n>"
+spent:          ## [project] a pass's spent tokens: its transcripts' assistant records folded by message id, input + cache creation + cache read + output summed, one JSON line to stdout (calls, fresh, cache_read, output, total) - the figure a budgeted pass checks against its budget (477 T165, first built as 484 T09; 484 T01's spent.sh); with TASK= a conversion's builders and close-out dispatches in tables and the minutes any of them was at work, their transcripts found by it   TRANSCRIPT="<transcript.jsonl> ..." | TASK="<feature> T<n>"
 	@if [ -z "$(TRANSCRIPT)$(TASK)" ]; then printf 'make spent: TRANSCRIPT="<transcript.jsonl> ..." or TASK="<feature> T<n>" is required\n' >&2; exit 2; fi
 	@"$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure spent $(if $(TASK),--task $(TASK),$(TRANSCRIPT))
 

@@ -114,10 +114,39 @@ fn a_task_s_builders_and_close_out_stages_are_found_and_summed_by_type() {
          | process-drift (general-purpose fallback, 485 T145) | 1 | 1 | 1,000 | 0 | 500 | 1,500 |\n\
          | unknown | 1 | 1 | 1,000 | 0 | 1 | 1,001 |\n\
          | total | 4 | 4 | 4,000 | 0 | 508 | 4,508 |\n\n\
-         Builder plus close-out dispatches = 6,511 tokens in 6 calls.\n",
+         Builder plus close-out dispatches = 6,511 tokens in 6 calls.\n\
+         Working minutes = 0.0: one or more of them at work, a silence over 10 min left out.\n",
         home.display()
     );
     assert_eq!((got.code, got.stdout), (0, want));
     // three transcripts are no task
     assert_eq!(cli(&words(&["/no/a", "/no/b", "/no/c"])).code, 1);
+}
+
+// Catches the time a conversion stood waiting counted as work, and two agents at work at once counted twice.
+// Asserts GATE_TIME_ATTRIBUTED.clock_read.
+#[test]
+fn a_task_s_working_minutes_leave_out_its_waits_and_count_an_overlap_once() {
+    let home = crate::checks::scratch("measure-spent-minutes");
+    let dir = home.join("-diagram--worktrees-light1");
+    std::fs::create_dir_all(&dir).unwrap();
+    // the builder works 20 min with 10 min commands in them, stands silent to 08:00, then works 1; the close-out's two steps overlap
+    let cases = [
+        (
+            "b",
+            "BUILDER-BRIEF 522 T5 KIND=fix",
+            &["00:00", "00:10", "00:20", "08:00", "08:01"][..],
+        ),
+        ("c", "CLOSE-OUT 522 T5 X format1", &["08:30", "08:36"]),
+        ("d", "CLOSE-OUT 522 T5 X drift1", &["08:33", "08:39"]),
+        ("e", "CLOSE-OUT 522 T50 X take", &["09:00", "09:05"]),
+    ];
+    for (name, task, times) in cases {
+        let mut lines = vec![json!({"type": "user", "message": {"content": task}}).to_string()];
+        let record = |t: &&str| json!({"timestamp": format!("2026-12-24T{t}:00.000Z")}).to_string();
+        lines.extend(times.iter().map(record));
+        std::fs::write(dir.join(format!("{name}.jsonl")), lines.join("\n")).unwrap();
+    }
+    let got = super::cli(&words(&["--task", "522", "T5"]), &home).stdout;
+    assert!(got.contains("\nWorking minutes = 30.0: "), "{got}");
 }

@@ -185,6 +185,13 @@ pub const REPORTS: &[Report] = &[
     ),
     ("census", &[(Unmeasured, "the episodes' seconds")]),
     (
+        "spent --task",
+        &[(
+            Unmeasured,
+            "the working minutes (any of the task's agents at work, its waits left out)",
+        )],
+    ),
+    (
         "sampler report",
         &[(
             Unmeasured,
