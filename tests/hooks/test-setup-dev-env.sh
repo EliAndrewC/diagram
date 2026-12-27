@@ -3,6 +3,7 @@
 # settings and the committer identity, the main checkout read from `l7r-gate.sh layout main-checkout` with a fallback to the script's
 # own tree (463 T069), in the develop branch layout (476 T54, step 11: the old shape's world, a separate clone beside the main one,
 # removed with its cases).
+# Case 8 holds keep-commands.sh beside it, which the setup hands to dpkg (S1531).
 # Run: tests/hooks/test-setup-dev-env.sh   (exit 0 = all green)
 #
 # The seam is `setup-dev-env.sh --git-config`: that section alone - no apt, no sudo, no download, no ~/.bashrc - and no container
@@ -120,6 +121,38 @@ echo "case 7: an identity already set and no shared file - kept"
 setup; answer "$M"; git -C "$M" config user.email kept@example.invalid; run
 ok "exit 0" '[ "$RC" = 0 ]'
 ok "the set address is kept" '[ "$(cfg "$M" user.email)" = kept@example.invalid ]'
+
+echo "case 8: keep-commands.sh, which dpkg runs before and after an install - a name the install moved is put back and said (S1531)"
+# the real update-alternatives over scratch folders; `alt` registers a program for a name, the higher number taking it
+KEEP="$HERE/../../scripts/container/keep-commands.sh"
+UA=$(command -v update-alternatives); A="$T/alt"; mkdir -p "$A/etc" "$A/admin" "$A/bin" "$A/prog"
+printf '#!/bin/sh\nexec "%s" --altdir "%s/etc" --admindir "%s/admin" --log /dev/null "$@"\n' "$UA" "$A" "$A" > "$T/bin/update-alternatives"
+chmod +x "$T/bin/update-alternatives"
+alt() { : > "$A/prog/$2"; update-alternatives --install "$A/bin/$1" "$1" "$A/prog/$2" "$3" >/dev/null 2>&1; }
+to() { readlink "$A/etc/$1"; }
+keep() { KEEP_COMMANDS_STATE="$A/kept" sh "$KEEP" "$1" >"$T/out" 2>&1; RC=$?; }
+alt awk mawk 5; alt pager less 5; alt java java25 5; keep before
+ok "before: exit 0, nothing said" '[ "$RC" = 0 ] && [ ! -s "$T/out" ]'
+alt awk gawk 10; alt nw new 5; alt java java26 10; update-alternatives --remove java "$A/prog/java25" >/dev/null 2>&1
+ok "the install moved awk (the fault of r720)" '[ "$(to awk)" = "$A/prog/gawk" ]'
+keep after
+ok "exit 0" '[ "$RC" = 0 ]'
+# Asserts CONTAINER_MISSING_PROGRAM_SUDO.names_kept.
+ok "awk is mawk again" '[ "$(to awk)" = "$A/prog/mawk" ]'
+ok "it says which name, what took it and where it is back" 'grep -F "\`awk\` $A/prog/gawk for every tree; put back to $A/prog/mawk" "$T/out" >/dev/null'
+ok "a name new with the package, one unmoved and one whose old program is gone are left, unsaid" \
+   '[ "$(to nw)" = "$A/prog/new" ] && [ "$(to java)" = "$A/prog/java26" ] && [ "$(wc -l < "$T/out")" = 1 ]'
+keep before; alt awk busybox 20; keep after
+ok "a name once put back stays through the next install, nothing said" '[ "$(to awk)" = "$A/prog/mawk" ] && [ ! -s "$T/out" ]'
+update-alternatives --set awk "$A/prog/gawk" >/dev/null 2>&1; keep before; keep after
+ok "a name moved on purpose, outside an install, stays moved" '[ "$(to awk)" = "$A/prog/gawk" ] && [ ! -s "$T/out" ]'
+keep after
+ok "with no list from before, exit 0 and nothing said" '[ "$RC" = 0 ] && [ ! -s "$T/out" ]'
+alt ed vi 5; keep before; alt ed nano 10
+printf '#!/bin/sh\ncase "$1" in --set) exit 2;; esac\nexec "%s" --altdir "%s/etc" --admindir "%s/admin" --log /dev/null "$@"\n' "$UA" "$A" "$A" > "$T/bin/update-alternatives"
+keep after
+ok "a name it cannot put back is said with the command that does, exit 0" \
+   '[ "$RC" = 0 ] && grep -F "Put it back: sudo update-alternatives --set ed $A/prog/vi" "$T/out" >/dev/null'
 
 echo
 echo "$PASS passed, $FAIL failed"

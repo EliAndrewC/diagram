@@ -145,7 +145,7 @@ env_key() {
     cat "${BASH_SOURCE[0]}" "$SKILL_DIR/scripts/container/chromium.pin" \
         "$SKILL_DIR/scripts/container/install-chromium.sh" "$SKILL_DIR/scripts/container/onnxruntime.pin" \
         "$SKILL_DIR/scripts/container/install-onnxruntime.sh" "$SKILL_DIR/scripts/container/sccache.pin" \
-        "$SKILL_DIR/scripts/container/install-sccache.sh" 2>/dev/null | sha256sum | cut -d' ' -f1
+        "$SKILL_DIR/scripts/container/install-sccache.sh" "$SKILL_DIR/scripts/container/keep-commands.sh" 2>/dev/null | sha256sum | cut -d' ' -f1
 }
 if [ "$ENSURE" = 1 ]; then
     in_container || exit 0
@@ -183,6 +183,8 @@ fi
 # Each is (label, test command). The SAME list drives --check and the post-install verification, so
 # the script can never report success for something it did not actually establish.
 ITALIC_FONT=/usr/share/fonts/truetype/dejavu/DejaVuSerif-Italic.ttf
+KEEP_COMMANDS=/usr/local/sbin/l7r-keep-commands
+KEEP_COMMANDS_CFG=/etc/dpkg/dpkg.cfg.d/l7r-keep-commands
 check_all() {
     local bad=0
     _t() { # label, test
@@ -209,6 +211,8 @@ check_all() {
     _t "ONNX Runtime (the embedder crate)"       ". $REPO/scripts/container/onnxruntime.pin && V=\$ONNXRUNTIME_VERSION && [ -f \"\${L7R_ONNXRUNTIME_HOME:-\$HOME/.cache/l7r-onnxruntime}/\$V/onnxruntime-linux-x64-\$V/lib/libonnxruntime.so.\$V\" ]"
     # the compiler cache a task's first build shares with the other trees (S1527), at the version scripts/container/sccache.pin names
     _t "sccache (a task's first build)"          ". $REPO/scripts/container/sccache.pin && \"\$HOME/.cache/l7r-sccache/\$SCCACHE_VERSION/sccache\" --version"
+    # an install leaves the command names every tree uses where they pointed (S1531)
+    _t "command names kept over an install"      "cmp -s $REPO/scripts/container/keep-commands.sh $KEEP_COMMANDS && grep -qF 'post-invoke=$KEEP_COMMANDS after' $KEEP_COMMANDS_CFG"
     # no Python package is checked or installed: the last Python and its lint (ruff), lockfiles and pyproject.toml went with
     # feature 449 T158
     # the claude() wrapper that appends this repo's standing authorizations to the system prompt.
@@ -240,6 +244,10 @@ if ! command -v resvg >/dev/null 2>&1 || ! command -v pdftotext >/dev/null 2>&1 
 else
     echo "    already present"
 fi
+# PROCESS: CONTAINER_MISSING_PROGRAM_SUDO.names_kept
+# after the container's own packages, whose names are the ones to keep (S1531). A copy, not a link: dpkg runs it as root
+$SUDO install -m 755 "$REPO/scripts/container/keep-commands.sh" "$KEEP_COMMANDS"
+printf 'pre-invoke=%s before || true\npost-invoke=%s after || true\n' "$KEEP_COMMANDS" "$KEEP_COMMANDS" | $SUDO tee "$KEEP_COMMANDS_CFG" >/dev/null
 
 # The semantic index's model runtime (feature 447; Rust since feature 449 T138, `ask:449-phase4-slices` Q11): the ONNX Runtime the
 # embedder crate (`rust/embed/`) loads, Microsoft's release of the version fastembed ran on, pinned by scripts/container/onnxruntime.pin

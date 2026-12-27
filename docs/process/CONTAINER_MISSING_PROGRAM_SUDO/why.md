@@ -25,6 +25,9 @@ missing, in that command's own result, so that the program is installed rather t
   installed at all.
 - `container_only`: every container has sudo and the host is not assumed to. A container is known by `/run/.containerenv` (podman),
   `/.dockerenv` (docker), the `container` environment variable or a container's name in `/proc/1/cgroup`.
+- `names_kept`: one container serves every tree, so a name one builder's package takes is changed for all of them, and the red it causes
+  shows in work that installed nothing. `dpkg` itself runs the check, before and after each of its runs, so an install by a script or in
+  the background is covered with one typed by hand. A program that is no longer registered cannot be put back, so its name is left.
 - `user_level`: the reminder was wanted in every project and container, and each container mounts the host's `~/.claude`, so one hook
   there reaches them all. It stops at a container started without that mount (gm-assistant's `launch-container.sh --no-claude`), and
   at one with no `python3`, where the hook says nothing rather than fail.

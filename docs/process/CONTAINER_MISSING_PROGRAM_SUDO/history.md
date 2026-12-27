@@ -54,3 +54,13 @@
 - **Measurements**:
   - `measurements/results/2026-12-26T22-10-00Z`: over 48,723 calls of 2026-12-17 to 2026-12-23, 24 of the 101 notes given named a
     redirect, a file, a glob or a number; the mended hook names none.
+
+## 2026-12-26: a name an install takes is put back (S1531)
+
+- **Weighed**: a first attempt. `gawk`, installed for a measurement on 2026-12-25, became `awk` for every tree, and `develop`'s check was
+  red until r720. A guard that compares the names around a session's own install command, `dpkg` comparing them around each of its
+  runs, or each script asking for its tool by one name.
+- **Taken**: `names_kept`, by `dpkg`'s own two settings, which `scripts/container/setup-dev-env.sh` writes.
+- **Rejected**: the guard, which sees neither an install inside a script nor the end of one in the background, and costs time on every
+  call; one name in each script, which mends the scripts one at a time and leaves the name moved.
+- **Reopens**: a name found moved by an install, or an install that fails in `keep-commands.sh`.
