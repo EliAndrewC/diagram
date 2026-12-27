@@ -88,3 +88,4 @@ The session's, not the GM's words:
 ## Review history
 
 - 2026-12-27, round 1: CHANGES REQUIRED, 2 items (hold lifted when GM names; stopped builder outside not restarted), applied.
+- 2026-12-27, round 2: FAITHFUL.
