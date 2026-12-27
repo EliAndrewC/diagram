@@ -14,7 +14,11 @@ fn tree() -> TempDir {
     for (rel, text) in [
         ("specs/open/features/196-a/spec.md", "x"),
         ("specs/open/features/196-b/spec.md", "x"),
-        ("specs/open/features/498-tasks/tasks.md", "- [ ] T06 six\n"),
+        ("specs/open/features/498-tasks/tasks.md", "# Tasks\n"),
+        (
+            "specs/open/features/498-tasks/tasks/F498.T06.md",
+            "---\nid: F498.T06\ntitle: six\ntype: Lane\n---\n",
+        ),
         ("specs/open/standalone-tasks/S7.md", "---\n"),
     ] {
         std::fs::create_dir_all(d.join(rel).parent().unwrap()).unwrap();
@@ -39,7 +43,10 @@ fn a_reference_prints_its_path_and_a_miss_its_code() {
             &["498", "tasks.md"],
             "specs/open/features/498-tasks/tasks.md",
         ),
-        (&["498 T06"], "specs/open/features/498-tasks/tasks.md"),
+        (
+            &["498 T06"],
+            "specs/open/features/498-tasks/tasks/F498.T06.md",
+        ),
         (&["S7"], "specs/open/standalone-tasks/S7.md"),
     ] {
         assert_eq!(find(&d, args, ""), (format!("{path}\n"), String::new(), 0));
@@ -69,7 +76,7 @@ fn the_tasks_that_are_files_are_listed_the_malformed_ones_too() {
         let good = format!("---\nid: {id}\ntitle: the {id}\ntype: Lane\n---\n");
         std::fs::write(d.join(path), good).unwrap();
     }
-    let own = "F498.T08\topen\tthe F498.T08\nF498.T01\tclosed\tthe F498.T01\n";
+    let own = "F498.T06\topen\tsix\nF498.T08\topen\tthe F498.T08\nF498.T01\tclosed\tthe F498.T01\n";
     let bad = "S7\topen\tMALFORMED specs/open/standalone-tasks/S7.md: no line `---` ends its header within 40 lines\n";
     let every = find(&d, &["--tasks"], "");
     assert_eq!(every, (format!("{bad}{own}"), String::new(), 0));
@@ -89,7 +96,7 @@ fn the_tasks_a_conversion_found_are_printed() {
     // the tree's S7 is malformed, so it is listed with its path
     let (out, why, code) = asked("498", "T6");
     assert_eq!((why.as_str(), code), ("", 0));
-    let bad = "498 T06 six\nS7 [malformed] specs/open/standalone-tasks/S7.md is no task's file: ";
+    let bad = "498 T06 [touches: none] six\nS7 [malformed] specs/open/standalone-tasks/S7.md is no task's file: ";
     assert!(out.starts_with(bad), "{out}");
     let none = "l7r-gate find: no feature 777 in this tree\n".to_owned();
     assert_eq!(asked("777", ""), (String::new(), none, 2));
