@@ -86,7 +86,7 @@
     "default": "session",
     "sets": "who dispatches a batch's owed tier review, fix-up check or fix-up builder: the coordinating session, woken by the lane's owed line (session), or the lane's runner, which starts a headless claude -p --agent tier-cycle, or a headless builder in the pool tree make builder-brief takes, and wakes the session only where that agent ends without its reply recorded or its fix-up handed in (runner)",
     "why": "The default starts no headless agent: one started by the runner was a kind of dispatch no live run had measured when it was set.",
-    "place": "never moved: it was set once to bring this way of working in, and goes back only where that way is given up"
+    "place": "general"
   },
   "slot-wait-report-only": {
     "takes": [

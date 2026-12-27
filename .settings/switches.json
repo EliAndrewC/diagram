@@ -42,10 +42,10 @@
     "utc": "2026-12-26T04:02:03Z"
   },
   "lane-dispatch": {
-    "state": "runner",
-    "why": "468 T87 live trial, brought forward by the GM 2026-12-03 ('Yeah, doing that trial early seems good')",
+    "state": "session",
+    "why": "the GM, 2026-12-27: promotion alone, no new tasks, no repair without a yes (Q5: 'yes that sounds good, thanks')",
     "who": "Eli Courtwright",
-    "utc": "2026-12-03T01:46:02Z"
+    "utc": "2026-12-27T06:56:32Z"
   },
   "slot-wait-report-only": {
     "state": "on",
