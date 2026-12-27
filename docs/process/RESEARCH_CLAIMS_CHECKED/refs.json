@@ -228,6 +228,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "docs/process/reviews/part-2.md",
+    "map-data/CLAUDE.md",
     "research/CLAUDE.md",
     "research/record-checks.md",
     "rust/gate/crates/ci/src/ci/switches.rs",

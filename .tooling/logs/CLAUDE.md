@@ -6,7 +6,7 @@ Append through the tool that owns a log, never by hand-editing its past rows. Ea
 that nothing reviewed cites is not committed: it lives in `<git common dir>/l7r-records/`
 (`rust/guard/shared/records/src/records.rs`).
 
-- `review-ledger/` - one row a review finding, a file a month (its own index); `review-ledger-r0.json`, the rows before feature 294.
+- `review-ledger/` - one row a review finding, a month's rows in numbered files (its own index); `review-ledger-r0.json`, the rows before feature 294.
 - `guard-messages.tsv` - each guard message's verdict: `make guard-messages`.
 - `deferred-reviews.jsonl` - reviews deferred at a push, each its time and commit.
 - `measurement-ruled-out.jsonl` - why a make target reports no figure (`check measurement-doc`), a row a target, written by hand.

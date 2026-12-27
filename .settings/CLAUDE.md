@@ -1,6 +1,6 @@
 # `.settings/` - what was set, and what can be
 
-Look here when a check or target behaves by a list, switch or baseline and you need to see or change it; most change through
+Look here when a check or target behaves by a switch, knob or policy and you need to see or change it; most change through
 their own make target, named in each entry.
 
 <!-- PROCESS: MISSING_SETTINGS_RECORD_SAID.never_read_as_unset -->
@@ -11,8 +11,9 @@ never taking the setting as unset.
 - `switches.toml` - the iteration switches (`claims`, `port`, `research`: `make switches`) and the tiers' knobs (`make tiers`).
 <!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.row_not_a_constant -->
 - `knobs.json` - the list of the tiers' knobs whose values `switches.toml` holds: what each takes, its default, what it sets and why the
-  default. A knob is added or reworded here, with no Rust but its reader's, which gives the name as text to `l7r_lane_facts::knobs::value`
-  (`whole`, `seconds`). A changed default or `takes` of a knob in `rust/guard/shared/lane_facts/src/knobs/built_in.json` is changed there too.
+  default. A knob is added or reworded here, with no Rust but its reader's, which gives the name as text to `value`, `number` or `count` of
+  `rust/guard/shared/lane_facts/src/knobs.rs`, or to `whole` or `seconds` of `rust/guard/shared/lane/src/tiers.rs`.
+  A changed default or `takes` of a knob in `rust/guard/shared/lane_facts/src/knobs/built_in.json` is changed there too.
   - `place` says how a value of it is judged: `sheet` (its page in `sheets/`), `general` (`sheets/general.md`), or `never moved: <why>`. A row
     without one is refused. `claims`, `port` and `research` have rows for this; `set-by` names the commands that set them.
 <!-- PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at -->
@@ -29,17 +30,8 @@ never taking the setting as unset.
   tries a draft.
 - `step-back.toml` - the hourly step-back checkpoint, `off` to suspend it (`make step-back-off`, `make step-back-on`).
   Its place - never moved: an on/off switch, set on the GM's word and unmoved since 2026-10-21.
-- `process-citation-baseline.jsonl` - checklist rows owing a process citation when the check landed; it only shrinks.
-- `builder-steps.json` - every step a builder pays for, what it catches and costs and who approved it: `make builder-steps`; a new row
-  answers `docs/process/builder-step-checklist.md`, its verdict written by `make builder-step-judged`.
-- `md-size-baseline.jsonl` - every `.md` that stood over the 20,000-byte bar when `check md-size` began, each held to its bytes; it only shrinks.
-- `tested-behaviors-baseline.jsonl` - by ident and file, how many tests of code citing a process decision named no rule of its card when
-  `check process-idents` began to ask; it only shrinks.
-- `md-rolling.jsonl` - the `.md` files a tool appends to, each declared as rolling over at the 20,000-byte bar (`check
-  md-size`).
-
-Five of these are lists and no setting: `builder-steps.json`, the two `md-` and the two others named `-baseline`. S2187 moves them beside
-their checks, and `sheets/trials.jsonl` to the trials crate. Lists that stood here before 2026-12-27 are beside their tools, all under
-`rust/gate/crates/` but the last: `checks/ledger-readers.jsonl`, `checks/tool-registry.json`, `claims/claims-deferred.json`,
-`cohort/room-table.json`, `tree/ratchets.json`, `trials/work-budget.json` and `rust/phases/known-seeds.txt`. `docs/settings` is a link to
-this folder, which S2187 takes out: write `.settings/`.
+Lists that stood here are beside the tools that read them, under `rust/gate/crates/` but for the last: in `checks/`, `builder-steps.json`
+(`make builder-steps`), `ledger-readers.jsonl`, `md-rolling.jsonl`, `md-size-baseline.jsonl` and `tool-registry.json`; in `process_checks/`,
+`process-citation-baseline.jsonl` and `tested-behaviors-baseline.jsonl`; `claims/claims-deferred.json`, `cohort/room-table.json`,
+`tree/ratchets.json`, `trials/work-budget.json` and `rust/phases/known-seeds.txt`. `docs/settings` is a link to this folder, which S2195 takes
+out, moving `sheets/trials.jsonl` too: write `.settings/`.

@@ -144,7 +144,7 @@ names, since no test sees a folder that such a list misses.
 - `.cargo/` - the Rust build's settings: when a build's flags or target directory surprise you.
 - `.claude/` - Claude Code's settings, `agents/` (the review and verification agents), `workflows/`: when you
   dispatch an agent or wire a hook.
-- `.settings/` - the switches, knobs, policies and baselines the tools read: when a check or a target behaves by one.
+- `.settings/` - the switches, knobs and policies the tools read: when a check or a target behaves by one.
 - `.tooling/` - our own templates (`templates/`: the spec, the plan, a phase's checklist, a budget's derivation) and
   `affects.json`, the tags a spec's `**Affects**:` line may name: when you start one of them. `logs/`: the logs the tools write
   and read, the review ledger among them.

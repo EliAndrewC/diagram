@@ -40,3 +40,14 @@
   `map-data/CLAUDE.md` a rule that a decision's card holds is now a line and a pointer, 17,405 bytes to 14,038 (F503, `sweep/moved.md`).
 - **Rejected**: a check of a guide's words: RN-234 weighs whether one should stand.
 - **Reopens**: RN-234 weighed, or that guide past 15,500 bytes again (GUESS).
+
+## What the reading of those guides found (2026-12-27, S2193; F503 FR-016)
+
+- **Weighed**: a further attempt after 503 T75, not enough because its writer checked their own words. The reader of F503.T76 found 6 faults
+  in three guides, 4 of them untrue.
+  And a move's question asked only for a search for the old path, which misses a guide that names its files with no path.
+- **Taken**: all 6 put right under `kept_where_needed`, whose words do not change, and with them the lists that
+  `.settings/CLAUDE.md` still named after S2187 had moved them that day. S2194 has the guides read again.
+  Question 2 of `docs/process/question-lists/moves.md` now has the guides of the folder left and of the one gone to opened and put right.
+- **Rejected**: a check of a guide's words: RN-234 weighs whether one should stand.
+- **Reopens**: a statement of the three guides that S2194's reading finds untrue, or a guide left stale by a move that answered question 2.

@@ -1,14 +1,16 @@
 # The diagram engine - dev loop
 
 Building maps and settlement maps are one project in one repository.
+<!-- PROCESS: FOLDER_GUIDE_IS_AN_INDEX.kept_where_needed -->
 <!-- PROCESS: MAP_KINDS_NAMED_IN_WORDS.no_mode_letters, MAP_KINDS_NAMED_IN_WORDS.quotation_keeps_letters -->
 
 Working on the engine (`rust/building_maps/`, `rust/phases/`, and the data and words here in `map-data/`), as opposed to drawing a map with it
 (that is "Drawing a map" below). This file auto-loads under `map-data/`, and `pool/CLAUDE.md`
 imports it. The project-wide doctrine - iterate once and gate once, the regression baseline in a
 detached worktree, fix what you find, build what was asked, reviews on their occasion, the research ladder
-and knobs, the `Research:` claims gate - is the root [`CLAUDE.md`](../CLAUDE.md); this file holds only what is
-specific to the engine. Every command is a `make` target at the repository root, described in
+and knobs - is the root [`CLAUDE.md`](../CLAUDE.md), and the `Research:` claims the code carries are
+[`docs/process/RESEARCH_CLAIMS_CHECKED/`](../docs/process/RESEARCH_CLAIMS_CHECKED/CLAUDE.md); this file holds only what is specific to the engine.
+Every command is a `make` target at the repository root, described in
 [`docs/generated/make-targets.html`](../docs/generated/make-targets.html) (generated from the Makefile's `##` lines).
 
 ## Where things live
@@ -27,7 +29,7 @@ history, and nothing here is Python.
 | [`tools/`](tools/CLAUDE.md) | which command answers which question about a map | a map came out wrong and you need to ask why, or a number needs measuring |
 | [`tests/`](../tests/CLAUDE.md) | the guard suites, and the fixtures the Rust tests read | you need a fixture or a guard's suite |
 
-`pool/` holds the live maps (its `CLAUDE.md` says what each folder has); `pool/legacy/` the frozen hand-drawn exhibits.
+`pool/` holds the maps (its `CLAUDE.md` says what each folder has).
 
 ## The dev docs (load the one your task is in)
 
@@ -36,7 +38,6 @@ history, and nothing here is Python.
 | [`docs/process/map-work-checklist.md`](../docs/process/map-work-checklist.md) | you add a kind of thing, a rule of placement, a check, a probe or a file the engine reads, change a page or the pool, or leave a decision open: the questions, each with the decision it holds |
 | [`docs/process/performance-checklist.md`](../docs/process/performance-checklist.md) | a gen or a check got slow (or "hangs"), or you are about to undo a time-for-memory trade |
 | [`rust/gate/crates/pool/cache.md`](../rust/gate/crates/pool/cache.md) | a map is drawn again, or not, and you do not see why, or you change how maps are drawn |
-| [`docs/process/LEGACY_MAPS_FROZEN/`](../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) | you are about to touch a hand-drawn settlement map or convert one |
 | [`docs/process/when-a-fix-fails.md`](../docs/process/when-a-fix-fails.md) | a fix is not working and you are about to try another |
 | [`docs/process/reviews.md`](../docs/process/reviews.md) | you are about to launch a review check or write a feature's `## Occasions` |
 | [`pool/CONVERSION.md`](../pool/CONVERSION.md) | you script a settlement map, or finish a conversion: which kinds have a generator, and what each next one must learn |
@@ -56,8 +57,8 @@ the labels and the first look. The vocabulary of a building map is `buildings/dr
 by tier is `research/contents.json#tiers`. Both share the labels (`docs/process/MAP_LABEL_WORDS/`) and the author's own look.
 
 - **How it is drawn**: a building or compound map by hand from the template that `buildings/drawing.md` names, or whole from a
-  `.compound.json`. A settlement map from its spec, for a hamlet alone. Read `pool/hamlets/inashiro/` for a scripted map and
-  `pool/legacy/villages/kikuta/` for one drawn by hand. The finished map's checks are in `rust/phases/src/driver/check.rs`.
+  `.compound.json`. A settlement map from its spec, for a hamlet alone. Read `pool/hamlets/inashiro/` for a scripted map. The
+  finished map's checks are in `rust/phases/src/driver/check.rs`.
 - **Sizes**: each kind of map's scale is on research question 0001's drawing page. How large one thing is beside another is on the page
   that carries its rule. The order of sources, China and then Japan, is in `docs/process/CHINA_FIRST_THEN_JAPAN/`.
 - **The renderer** is `resvg` (`docs/process/container.md`).
@@ -76,7 +77,7 @@ change to it is proposed.
 **The loop** ([`docs/process/ONE_MAP_PROVEN_BEFORE_MANY/`](../docs/process/ONE_MAP_PROVEN_BEFORE_MANY/CLAUDE.md))
 
 <!-- PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.run_by_target -->
-- **Nothing runs outside make**: an engine entry point a target wraps is rewritten to that target; any other, a bare cargo or a foreign
+- **A command outside make**: an engine entry point a target wraps is rewritten to that target; any other, a bare cargo or a foreign
   makefile is refused. A refusal of correct work is a bug in the guard, to be fixed
   (`rust/guard/command_rules/src/guards/make_only_hooks.rs`).
 - `make map MAP=pool/<tier>/<map>` draws one map - a hamlet, a generated compound or a hand sheet - and prints `CACHED`, `REGENERATED` (with
@@ -91,7 +92,7 @@ change to it is proposed.
 - **A check with the fix** (GM 2026-08-10, opening eleven defects on the Shiro Daika capital: *"which all need to be
   fixed after we add new automated checks to catch these issues in the future"*): for each defect the GM names, write
   the check and the fix and run both together, keeping the diagnosis in the failure message. Prove
-  the check RUNS at every tier it should: an exact `scale == "city"` test once skipped 74 rules at the capital tier.
+  the check RUNS at every tier it should.
 <!-- PROCESS: PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS.computed_not_pinned -->
 - **Derive, don't pin** (`PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS`): a place that follows from other geometry is computed from it at draw time, and
   its check measures the CURRENT geometry, both bounds. A pinned coordinate fails silently once the river moves (GM 2026-08-10: *"the angle of
@@ -134,13 +135,13 @@ change to it is proposed.
 <!-- PROCESS: OVERLAP_SCAN_INDEXED_ONCE.check_not_coarsened -->
 - Every slow drawing profiled here read unchanging geometry again for each candidate: build the blocked ground ONCE and ask it per candidate
   (`OVERLAP_SCAN_INDEXED_ONCE`). A slow CHECK is indexed, never coarsened.
-- **Maps may always change for speed, and for any other change**, so long as the rules and the research claims hold: tests pass, a drawn output
-  passes its checks, a ported check still fails its red fixtures (`docs/process/feature-work/part-2.md`). The same code and seed still give
-  the same map.
+- **The same code and seed give the same map**, after a speed change too. What else holds when a change moves the maps:
+  `docs/process/feature-work/part-2.md`.
 - **Some slowness is bought memory**: read `docs/process/MEMORY_BOUGHT_WITH_TIME/` before undoing one; the RAM each undo costs goes to the GM.
 
-**The pool** - `LEGACY_MAPS_FROZEN`: its 19 hand-drawn settlement maps are exhibits, never drawn again; the fix for one is
-conversion. A cohort of seeds is a stronger test than one map, and a seed that passed before your change and fails after it is a REGRESSION.
+**The pool** - the 19 hand-drawn settlement maps of `pool/legacy/` are exhibits, never drawn again; the fix for one is conversion. Read
+[`docs/process/LEGACY_MAPS_FROZEN/`](../docs/process/LEGACY_MAPS_FROZEN/CLAUDE.md) before you touch or convert one.
+A cohort of seeds is a stronger test than one map, and a seed that passed before your change and fails after it is a REGRESSION.
 
 **A fix that FAILED is recorded at the point of change** (a comment beside the code it concerns), so
 a later session does not re-try it. **Before you build on a property of the engine, check whether anyone DECIDED it**

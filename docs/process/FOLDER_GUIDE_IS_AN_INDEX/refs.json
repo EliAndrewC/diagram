@@ -23,6 +23,7 @@
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/history.md",
     "docs/process/MAP_KINDS_NAMED_IN_WORDS/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "map-data/CLAUDE.md",
     "rust/gate/CLAUDE.md"
   ],
   "names": [
@@ -32,7 +33,27 @@
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": ".settings/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "docs/process/question-lists/moves.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
       "name": "map-data/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "S2193"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
+      "name": "S2194"
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/history.md",
@@ -56,7 +77,27 @@
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
+      "name": ".settings/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
+      "name": ".tooling/logs/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
+      "name": "docs/process/question-lists/moves.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
       "name": "map-data/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
+      "name": "S2193"
+    },
+    {
+      "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/ident.json",
+      "name": "S2194"
     },
     {
       "file": "docs/process/FOLDER_GUIDE_IS_AN_INDEX/measurements/looks.jsonl",
@@ -99,6 +140,10 @@
     {
       "file": "docs/CLAUDE.md",
       "rule": "FOLDER_GUIDE_IS_AN_INDEX.what_and_when_to_open"
+    },
+    {
+      "file": "map-data/CLAUDE.md",
+      "rule": "FOLDER_GUIDE_IS_AN_INDEX.kept_where_needed"
     },
     {
       "file": "rust/gate/CLAUDE.md",

@@ -13,7 +13,7 @@ another holds and does not copy it. How to do the work on one subject stands wit
 - `instructions/` - what a builder, a page session and the main session are told at their start; read by the tools that start them.
 - `generated/` - what a tool writes; never edited by hand.
 
-Not here: the switches, policies and baselines the tools read, in `.settings/` (`docs/settings` is a link to it, soon gone: S2187); the logs
+Not here: the switches, knobs and policies the tools read, in `.settings/` (`docs/settings` is a link to it, soon gone: S2195); the logs
 the tools write or read, the review ledger among them, in `.tooling/logs/`; and the evidence a decision cites, a saved measurement, which
 stands with what it was made for (`process/measurement/part-3.md`, section 7).
 

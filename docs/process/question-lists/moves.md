@@ -45,11 +45,14 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 
 - **SETTLED BY**: the search as it was typed, how many uses it found, and what became of them: changed, or left for a named reason. It
   covers code, tests, comments, guides and settings, and leaves out no folder without saying so. It is run again when the work is done.
+  The `CLAUDE.md` of the folder left, and of the one gone to, is opened as well and put right: a folder's own guide names its files with no
+  path, so a search for the old path does not find them.
 - **DEEPER WHEN**: the name can be written another way: put together from parts, written as a search pattern (`switches\.json`), given
   as a link from a file nearby, or not written at all because the code follows a rule such as "every file in this folder". Or something
   outside the repository uses it. Then search once for each of those ways, and look at the outside things by hand.
 - **What happened**: when develop became the shared branch, filing a task still went to main. Two batches failed over it, at an hour
   and a new review each. Another search left out the tests and the comments, and found about two thirds of the work.
+  On 2026-12-27 five lists left `.settings/` after a search for `docs/settings`, and the folder's own guide went on listing them (S2187).
 - **It would have caught**: the tests and the comments, for certain. The filing, only if someone asked which code follows the rule and
   not only which code names the branch.
 - **From**: RN-053, RN-094; conversion 7, conversion 19; sites 1, sites 2. Answers RN-054. Answers RN-094.

@@ -21,6 +21,22 @@
       }
     },
     {
+      "kind": "looks",
+      "task": "S2193",
+      "rule": "kept_where_needed",
+      "figures": {
+        "works": {
+          "by_hand": "the session: statements of map-data/CLAUDE.md, .settings/CLAUDE.md and .tooling/logs/CLAUDE.md that F503/readings/moved-2.md (S2194) finds the tree does not bear out, 4 on 2026-12-27 before it landed, above 0 is a miss"
+        },
+        "unbroken": {
+          "by_hand": "the session: git show origin/main:map-data/CLAUDE.md | wc -c, 14038 on 2026-12-27 before it landed, 13848 after, above 15500 is a miss (GUESS)"
+        },
+        "used": {
+          "by_hand": "the session: tasks of type Move finished in the two weeks after the landing whose answer to question 2 of docs/process/question-lists/moves.md names a CLAUDE.md it opened, not counted before it landed, below half of them is a miss (GUESS)"
+        }
+      }
+    },
+    {
       "kind": "event",
       "case": "the process reviewer's note RN-234 weighed; or a session misled by a folder's guide"
     }
