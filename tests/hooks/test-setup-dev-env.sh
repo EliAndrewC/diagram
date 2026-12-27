@@ -122,6 +122,20 @@ setup; answer "$M"; git -C "$M" config user.email kept@example.invalid; run
 ok "exit 0" '[ "$RC" = 0 ]'
 ok "the set address is kept" '[ "$(cfg "$M" user.email)" = kept@example.invalid ]'
 
+echo "case 9: the programs kept beside the keys are linked into ~/.local/bin, and without them nothing is done"
+priv() { bash "$C/scripts/container/setup-dev-env.sh" --private-programs >"$T/out" 2>&1; RC=$?; }
+setup; priv
+ok "no private folder: exit 0, nothing said, nothing made" '[ "$RC" = 0 ] && [ ! -s "$T/out" ] && [ ! -e "$HOME/.local" ]'
+mkdir -p "$HOME/.config/l7r/bin"
+for n in l7r-claude-account l7r-key-spend; do printf '#!/bin/sh\necho "%s runs"\n' "$n" > "$HOME/.config/l7r/bin/$n"; chmod 700 "$HOME/.config/l7r/bin/$n"; done
+priv; priv
+ok "both run by name from ~/.local/bin, a second run changing nothing" \
+   '[ "$("$HOME/.local/bin/l7r-claude-account")" = "l7r-claude-account runs" ] && [ "$("$HOME/.local/bin/l7r-key-spend")" = "l7r-key-spend runs" ]'
+ok "both are links" '[ -L "$HOME/.local/bin/l7r-claude-account" ] && [ -L "$HOME/.local/bin/l7r-key-spend" ]'
+rm "$HOME/.local/bin/l7r-key-spend"; echo own > "$HOME/.local/bin/l7r-key-spend"; priv
+ok "a real file of the name is left as it is" '[ "$RC" = 0 ] && [ "$(cat "$HOME/.local/bin/l7r-key-spend")" = own ]'
+ok "nothing was installed" '[ ! -e "$T/forbidden" ]'
+
 echo "case 8: keep-commands.sh, which dpkg runs before and after an install - a name the install moved is put back and said (S1531)"
 # the real update-alternatives over scratch folders; `alt` registers a program for a name, the higher number taking it
 KEEP="$HERE/../../scripts/container/keep-commands.sh"

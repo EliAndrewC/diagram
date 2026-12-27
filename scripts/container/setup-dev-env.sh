@@ -5,6 +5,7 @@
 #   scripts/container/setup-dev-env.sh --check  verify only (fast, no network), exit 1 if anything is missing
 #   scripts/container/setup-dev-env.sh --ensure install once per container, then a no-op (the SessionStart hook)
 #   scripts/container/setup-dev-env.sh --git-config  the main checkout's git config alone (no install; the test seam, 475 T02)
+#   scripts/container/setup-dev-env.sh --private-programs  the links to the programs kept beside the keys alone (no install; a test seam)
 #
 # Run this on a fresh container, and any time something that used to work stops working with a
 # "command not found" / "No module named" / "resvg not found" error. A container rebuild does NOT
@@ -117,6 +118,24 @@ main_git_config() {
 }
 if [ "${1:-}" = "--git-config" ]; then
     main_git_config
+    exit 0
+fi
+
+# THE BUILDER ACCOUNTS' TWO PROGRAMS stand beside the keys in ~/.config/l7r, a private folder of the laptop's where it is mounted, so that
+# neither is lost with a container (2026-12-27: both had stood inside the container alone). Linked by name into ~/.local/bin. Without the
+# folder nothing is done or said, and a real file of the name is left as it is: it may be the only copy.
+private_programs() {
+    local name from to
+    for name in l7r-claude-account l7r-key-spend; do
+        from=$HOME/.config/l7r/bin/$name to=$HOME/.local/bin/$name
+        [ -f "$from" ] || continue
+        [ -e "$to" ] && [ ! -L "$to" ] && continue
+        mkdir -p "$HOME/.local/bin" && ln -sfn "$from" "$to"
+    done
+}
+# its test seam, as --git-config is the section's above
+if [ "${1:-}" = "--private-programs" ]; then
+    private_programs
     exit 0
 fi
 
@@ -236,6 +255,7 @@ fi
 # ---- install ----------------------------------------------------------------------------------
 # Passwordless sudo is available in this container precisely so a session can install what it needs
 # without asking. Never work around a missing dependency - install it.
+private_programs
 echo "==> system packages (apt)"
 if ! command -v resvg >/dev/null 2>&1 || ! command -v pdftotext >/dev/null 2>&1 \
     || ! command -v catdoc >/dev/null 2>&1 || [ ! -f "$ITALIC_FONT" ]; then
