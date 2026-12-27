@@ -14,6 +14,10 @@
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     },
     {
+      "file": "docs/process/process-format.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.outside_practice_dated -->"
+    },
+    {
       "file": "docs/process/process-idents/part-2.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule -->"
     },
@@ -132,6 +136,10 @@
       "name": "530 T13"
     },
     {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "530 T17"
+    },
+    {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
       "name": "docs/process/question-lists/speed-ups.md"
     },
@@ -220,6 +228,10 @@
     {
       "file": "docs/process/process-format.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
+    },
+    {
+      "file": "docs/process/process-format.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.outside_practice_dated"
     },
     {
       "file": "docs/process/process-idents/part-2.md",

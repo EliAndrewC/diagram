@@ -148,3 +148,12 @@
 - **Rejected**: question 7 of `task-handling.md` for RN-067, as the sort had it: the note gave that question its case, eight tasks at once
   in one part of the code, and asks how filed work is counted, which question 10 answers.
 - **Reopens**: a pointer on one of these lists found at a question that does not answer its note.
+
+## Guides and an agent's file say it too (2026-12-27, 530 T17)
+
+- **Weighed**: a further attempt after 530 T14 and T16, not enough because other: they held the lists, and these six files are neither a list
+  nor a decision, so their readers saw no note.
+- **Taken**: `pointer_names_the_note` served: the words stand at the end of the paragraph that answers the note, and in the decision's entry
+  where a rule was made for it.
+- **Rejected**: the pointer in the decision's entry alone: two of the seven notes are met by a guide's words, with no rule.
+- **Reopens**: a pointer in one of these files found at a paragraph that does not answer its note.

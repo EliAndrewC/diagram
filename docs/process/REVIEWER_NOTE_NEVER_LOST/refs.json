@@ -10,6 +10,10 @@
       "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
     },
     {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->"
+    },
+    {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.one_place_for_notes -->"
     },
@@ -132,6 +136,7 @@
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/GM_ATTRIBUTION_NAMES_HIS_WORDS/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/approach-checklist.md",
     "docs/process/audits/coverage-check.md",
     "docs/process/process-idents/part-1.md",
     "docs/process/question-lists/CLAUDE.md",
@@ -237,6 +242,10 @@
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
+      "name": "530 T17"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/history.md",
       "name": "530 T22"
     },
     {
@@ -316,6 +325,10 @@
     {
       "file": "Makefile",
       "rule": "REVIEWER_NOTE_NEVER_LOST.marks_in_shared_store"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     },
     {
       "file": "docs/process/process-idents/part-1.md",

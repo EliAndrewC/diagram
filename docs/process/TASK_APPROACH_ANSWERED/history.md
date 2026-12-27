@@ -208,3 +208,12 @@
 - **Weighed**: a first question that asks whether this is the right checklist. **Rejected** for now: the GM called it "a little extreme for now";
   529 T08 counts how often the wrong one was picked.
 - **Reopens**: a task found to have answered the wrong one, or a finding filed by hand for want of a domain more than once a week (a GUESS).
+
+## Two habits for every kind of work (2026-12-27, 530 T17)
+
+- **Weighed**: a first attempt for all work: F495's lists ask the one of measurements and the other of task handling alone. An item of part A,
+  which each task must answer, or a habit of part C, which holds for tooling too.
+- **Taken**: `mechanical_first` and `line_remedy_weighed`, in part C. Answers RN-203 with `mechanical_first`. Answers RN-186 with
+  `line_remedy_weighed`.
+- **Rejected**: part A: each item there is refused when left empty, a cost for every task, before either is known to go wrong often.
+- **Reopens**: a remedy from a task's line found poor after it was built, or a task that read at length what a count would have told.

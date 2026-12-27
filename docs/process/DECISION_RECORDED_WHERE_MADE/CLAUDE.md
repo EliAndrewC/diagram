@@ -8,8 +8,10 @@ A decision is written down where it is made, an option declined or a limit accep
 - `agreed_rule_carried_through`: when a rule is agreed with the GM, every place it reaches is searched for, and the rule's `history.md` entry
   says what became of each: changed, filed as a task, or kept as an exception. An exception kept then, or found later in any work, is told
   to the GM with its reason and its cost. A comment in the code does not tell him.
+- `outside_practice_dated`: where a choice rests on how others do it, its entry says when that was looked up, what was found and how
+  sure we are, in a line or two. Whoever weighs the question again reads it first, and searches again only where it may have changed.
 
-These four are kept by hand and have no escape. Nothing refuses a breach but `measurement_named`, for what it sees.
+These five are kept by hand and have no escape. Nothing refuses a breach but `measurement_named`, for what it sees.
 
 **Refused:**
 

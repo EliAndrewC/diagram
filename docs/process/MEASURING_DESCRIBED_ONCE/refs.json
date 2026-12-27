@@ -6,6 +6,10 @@
       "citation": "<!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document, MEASURING_DESCRIBED_ONCE.code_is_right -->"
     },
     {
+      "file": "docs/process/measurement/part-1.md",
+      "citation": "<!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document -->"
+    },
+    {
       "file": "docs/process/measurement/part-3.md",
       "citation": "<!-- PROCESS: MEASURING_DESCRIBED_ONCE.others_ruled_out -->"
     },
@@ -43,9 +47,11 @@
     "docs/process/DISAGREEING_DOCUMENTS_SETTLED/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
+    "docs/process/LOG_ENTRY_IN_ITS_OWN_FILE/refs.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/measurement.md",
+    "docs/process/measurement/part-1.md",
     "docs/process/measurement/part-3.md",
     "rust/gate/crates/checks/src/checks/measurement_doc.rs",
     "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs",
@@ -114,6 +120,10 @@
       "name": "528 T87"
     },
     {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "530 T17"
+    },
+    {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "rust/gate/crates/checks/src/checks/measurement_doc.rs"
     },
@@ -153,6 +163,10 @@
     },
     {
       "file": "docs/process/measurement.md",
+      "rule": "MEASURING_DESCRIBED_ONCE.one_document"
+    },
+    {
+      "file": "docs/process/measurement/part-1.md",
       "rule": "MEASURING_DESCRIBED_ONCE.one_document"
     },
     {

@@ -1,4 +1,4 @@
-A feature started is worked to its landing without stopping to ask
+A feature started is worked to its landing without stopping to ask; words that would change a ruling are weighed first
 
 - `run_to_landing`: once the GM has started a feature, the session works through its tasks until the work is on `main`. It ends no turn
   on a question about how to go on.
@@ -6,6 +6,10 @@ A feature started is worked to its landing without stopping to ask
 - `stop_on_evidence`: a session stops only on evidence that no approach is likely to do the thing. Hard, slow, or several ways to do it is
   no such evidence; the next step when stuck is a measurement.
 - `costly_guess_asked`: one question may come first: what is wanted, where a wrong guess would throw away an hour or more of work.
+- `changed_ruling_weighed`: words of the GM's that would change a recorded ruling are weighed before they become a rule or code: what they
+  reverse, what it costs by measure, whether a narrower reading fits, whether it can be undone. Then the first that fits: do it, where
+  nothing on record is reversed; ask, as `costly_guess_asked` has it; leave it and tell him why; or do it and tell him what it replaces
+  and whether it is a good idea. Never left or changed in silence. Kept by hand; no escape.
 
 **Refused**:
 

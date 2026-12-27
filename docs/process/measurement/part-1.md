@@ -3,11 +3,12 @@
 Part 1 of [measurement.md](../measurement.md), which lists every part; split by its own headings within the 20,000-byte bar (484 T33).
 
 ## 1. Why we measure
+<!-- PROCESS: MEASURING_DESCRIBED_ONCE.one_document -->
 
-The GM asks for measurements so that changes to the process are judged by what they did, not by impressions, and he weighs token
-cost as heavily as speed. Token cost is as important as task throughput, since over a week tokens are often the real limit on throughput (his fifth
-message of the process reviewer's notes, 2026-11-27, `docs/process/reviewer-notes.md`, which a check reads verbatim and so keeps
-his words).
+The GM asks for measurements so that changes to the process are judged by what they did, not by impressions. He weighs time first,
+tokens second, and turns only as far as they move either (2026-12-19, `F494/request/03-2026-12-17-a-hook-never-compiles-the.md`). This
+replaces his words of 2026-11-27, which put tokens level with throughput. Their reason still holds: over a week, tokens are often the
+real limit on throughput (his fifth message, `docs/process/reviewer-notes.md`). Answers RN-214.
 
 On how exact a figure must be: not 100% exact, only a broad understanding of where a task's time goes (his ruling on blocking
 time, `F451/request.md`, "2026-11-25: the task time breakdown (451 T243)").

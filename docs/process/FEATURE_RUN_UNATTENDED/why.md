@@ -9,6 +9,9 @@ where they left it.
   can be measured. Going on means making progress, not making changes.
 - **`costly_guess_asked`: only the GM knows what is wanted**, and an hour is about where rebuilding costs more than asking. The hour is
   the GM's figure, not a measured one. How hard the thing is to build is never such a question.
+- **`changed_ruling_weighed`: a remark can sound like a new requirement and not be one.** Taken at its letter it undoes a ruling he still
+  wants; passed over, a good idea is lost. The four questions are what a session can answer without him, and telling him is what lets him
+  correct a wrong reading the same day. It stops at rulings on record: words that change none are simply done.
 - **`set_down_held`: setting a feature down is how a turn may end with its tasks open**, so that is where a stop can be caught. The
   soft cap is the line because past it the week's allowance is a reason to stop, and under it there is none. Its value and the file that
   holds it are in `docs/process/BUILDER_ACCOUNT_BY_KNOB/why.md`, under `soft_cap_not_for_keys`.

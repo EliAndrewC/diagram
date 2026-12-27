@@ -70,3 +70,13 @@
   carried through everywhere, and an exception to it goes to the GM (RN-259)".
 - **Rejected**: a check that refuses a new place breaking a rule: each rule would need its own, so it is weighed rule by rule.
 - **Reopens**: an exception to an agreed rule found in a comment and in no message to the GM.
+
+## A look at others' practice, dated where it was used (2026-12-27, 530 T17)
+
+- **Weighed**: a first attempt; 451 T320 has an option recorded once declined, and says nothing of where its evidence came from. A page of its
+  own for such looks, or a line in the entry that used one; a rule of the format alone, or of this decision.
+- **Taken**: `outside_practice_dated`, a line in the entry, asked by a rule of the format. Answers RN-012 with `outside_practice_dated`. The
+  GM's words are in `F503/rulings-2026-11-27/part-2.md`, which ask for when, what was found and how sure, and no more.
+- **Rejected**: a page of its own: its reader would have to know that it exists, and the entry is read already.
+- **Rejected**: `DECISION_FILES_HELD_TO_FORMAT` as its home: that holds how the files are written, and this is what must be recorded.
+- **Reopens**: a look made again within months of one that was on record, or a choice found resting on others' practice with no date.

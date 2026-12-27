@@ -58,6 +58,21 @@ the review ledger (`.tooling/logs/review-ledger/`, each review's cost cells); th
 (`<git common dir>/builder-pool.log`); the memory and load sampler's samples (`<git common dir>/l7r-events/samples/`); and git
 itself, for when a task's box was ticked and what a landing carried.
 
+**Who reads the run records.** `<git common dir>/l7r-records/` holds six logs (2026-12-27: `find` for the files, a search of `rust/` and
+`scripts/` for the readers). The first two are still written:
+
+| log | files | newest record | read by |
+|---|---|---|---|
+| `bypass-log` | 6,696 | 2026-12-27 | `make audit`, `make tool-yield` |
+| `run-log` | 3,419 | 2026-12-22 | `make audit`, `make feature-report`, the round arbiter's bundle, the check that a run's time is plausible, the hook on measurements |
+| `cohort-log` | 860 | 2026-11-06 | `l7r-gate cohort check`, the count of fresh seeds; nothing writes it now |
+| `perf-log` | 1,023 | 2026-11-06 | the work-budget bundle, which opens one file, the newest call-chain report; nothing writes it now |
+| `rust-gate` | 95 | 2026-11-06 | `l7r-gate cohort check`; nothing writes it now |
+| `idle-log` | 17 | 2026-09-04 | the hook that runs the tests in an idle session, which writes it too |
+
+So nobody reads 1,022 files of the `perf-log`, and they could go. They are 7.7 MB outside the repository, where no search passes over
+them, and `LOG_ENTRY_IN_ITS_OWN_FILE.never_edited` keeps every record: taking them out is a change of that rule. Answers RN-050.
+
 **A script that reads git asks it once.** A script written for one measurement asks for all its objects in one `git cat-file --batch`, and
 for a history in one `git log`, never one git an object. 500 objects took 1.06 s one at a time and 0.05 s together, and such scripts were
 20% of all git calls in 30 minutes of 2026-12-25, one of them starting git more than 33,000 times (S1573,

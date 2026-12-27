@@ -35,11 +35,14 @@
     "docs/process/HOOK_EVENTS_LOGGED/why.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
+    "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+    "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/process/measurement/part-2.md",
     "rust/gate/crates/land_carry/src/carry/ledger.rs",
     "rust/gate/crates/land_carry/src/carry/ledger/tests.rs",
     "rust/gate/crates/land_carry/src/carry/tests/appended.rs",
@@ -97,8 +100,16 @@
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.one_file_an_entry"
     },
     {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.never_edited"
+    },
+    {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
+    },
+    {
+      "file": "docs/process/measurement/part-2.md",
+      "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.never_edited"
     },
     {
       "file": "rust/gate/crates/land_carry/src/carry/ledger.rs",

@@ -1,29 +1,3 @@
-## A stub in a wording whose paths have moved: a written section, or a stub (2026-12-26, S1517)
-
-- **Weighed**: a further attempt after 451 T359, 451 T307 and 451 T462, not enough because nothing enforced the rule: they know a
-  stub by the wordings kept in `template.rs`, and 484 T13 (2026-12-08) rewrote the paths in those too, unseen.
-- **Rejected**: a stub known by its prompts alone, whatever their words: a section somebody wrote in part could pass as one.
-- **Taken**: the older paths kept beside today's, and a test that holds the length of every older wording, in `blocks_judged`.
-- **Reopens**: a stub nobody wrote in, refused as a written section.
-
-## An unfilled template line removed from a written block after a CLEAR: reviewed again, or passed over (2026-12-26, S18)
-
-- **Weighed**: the verdict kept only where a whole stub block goes, against also where one unfilled template line goes from a
-  block somebody wrote.
-- **Rejected**: the whole block alone: 528 T68's tick refused on 2026-12-25 after its `- **Approach**: <what changes...>` line was
-  taken out, and the second round found nothing else changed.
-- **Taken**: both, in `stub_removal_owes_nothing`.
-- **Reopens**: a decision removed with a line ruled unfilled.
-
-## A close-out task's own record: a second close-out, or its conversion's row (2026-12-22, 500 T62)
-
-- **Weighed**: holding a close-out task (the conversion's checks as a task of its own) on evidence of its own, against the row
-  `make procedure-close` writes for the conversion.
-- **Rejected**: evidence of its own: the task is the gathering of the conversion's evidence, so a second set would judge nothing.
-- **Taken**: `reviewer_records` writes the one row for both tasks, and a hold on the close-out names the
-  conversion's command.
-- **Reopens**: a close-out task ticked with its conversion's record missing, once.
-
 ## An archived section rewritten after its CLEAR: owed by every builder of the feature, or by its own task (2026-12-23, 519 T21)
 
 - **Weighed**: a recorded block gone from the plan, its task archived at another text, bundled by every `make plan-delta` as
@@ -230,3 +204,13 @@
 - **Taken**: cleared by the tool, one more writer in `reviewer_records`, where the reviewer said that the attempts ask nothing more of the work and
   all else in the section stands. Why, and what is given up: the history of `PROCESS_CHANGE_NAMES_ITS_RULE`, the same task.
 - **Reopens**: a section cleared so whose text changed in more than those answers.
+
+## A decision that meets his words by the letter alone (2026-12-27, 530 T17)
+
+- **Weighed**: a further attempt after 243 D1, not enough because the rule was too loose: the reviewer finds each decision by itself, and was not
+  told that one which can be read as his words may still be another thing. Its **Reopens** case came true: on 2026-12-17 a fixed share of the
+  compilers for each build was ruled `within`, since it held the total, where he had asked for one shared limit (477 T621).
+- **Taken**: `letter_alone_narrows`, said in `.claude/agents/spec-fidelity.md`. Answers RN-206 with `letter_alone_narrows`.
+- **Rejected**: a second, adversarial reviewer: the GM asked not to make the reviews costlier on one case.
+- **Rejected**: the words left to the spec's review: the case was a plan's, and `SPEC_REVIEWED_BEFORE_BUILD` leaves plans to this decision.
+- **Reopens**: a plan ruled CLEAR whose work the GM finds to be another thing than he asked for.

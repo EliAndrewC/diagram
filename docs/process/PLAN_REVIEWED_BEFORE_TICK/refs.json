@@ -11,6 +11,10 @@
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records -->"
     },
     {
@@ -429,6 +433,7 @@
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/CLAUDE.md",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/refs.json",
+    "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/refs.json",
     "docs/process/SPEC_REVIEWED_BEFORE_BUILD/why.md",
     "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -528,6 +533,10 @@
   "names": [
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": ".claude/agents/spec-fidelity.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "docs/process/question-lists/measurements.md"
     },
     {
@@ -561,10 +570,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1498"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "S1517"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -628,18 +633,6 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "451 T307"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "451 T359"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "451 T462"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "477 T311"
     },
     {
@@ -648,7 +641,7 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "484 T13"
+      "name": "477 T621"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -669,10 +662,6 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "497 T71"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "500 T62"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -704,15 +693,15 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
-      "name": "528 T68"
-    },
-    {
-      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "528 T73"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "528 T93"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "530 T17"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/01.md",
@@ -928,7 +917,31 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "S18"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "S1517"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "451 T307"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "451 T359"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "451 T462"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
       "name": "461 T136"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "484 T13"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
@@ -957,6 +970,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
       "name": "497 T71"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "500 T62"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history/07.md",
+      "name": "528 T68"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -2678,6 +2699,10 @@
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
     },
     {
@@ -2739,6 +2764,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",

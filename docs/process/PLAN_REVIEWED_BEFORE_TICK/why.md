@@ -102,6 +102,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   of a snapshot batch alone (the develop-to-main tier's spec: the review runs once over each `develop` to `main` batch), so they have
   none to read; why the tier asks no review of them is unexplained. The lane's runner asks the same state before it gates, so the push
   holds only a batch that went round it.
+- **`letter_alone_narrows`: a review that looks for conflict with his words finds none in a thing that technically fits them.** The builds'
+  compilers were once capped so, by a share for each build, and a lone build ran at 3 of 22 cores. No tool can tell; the reviewer judges.
 - **`reviewer_records`: the reviewer finds the decisions, since an author may frame a narrowing as a question the spec left open.** So
   the reviewer is given the GM's `request.md` verbatim beside the spec and the plan and finds the decisions itself, every one the spec
   does not settle. It records a ruling on each, and the tool derives CLEAR or BLOCKED from the rulings. `make plan-verdict` declines

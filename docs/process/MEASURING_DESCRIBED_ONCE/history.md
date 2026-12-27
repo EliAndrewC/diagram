@@ -60,3 +60,12 @@
 - **Rejected**: the pattern pointed at `scripts/gates/`: nearly every recipe runs a script there, and few of them measure.
 - **Taken**: `report_named` without that pattern, the script entered in `NAMED`.
 - **Reopens**: a second measuring script run by a recipe directly.
+
+## What he weighs first, and who reads each run record (2026-12-27, 530 T17)
+
+- **Weighed**: a first attempt; the document gave his words of 2026-11-27, tokens level with throughput, and said of the run records only where
+  they stand. His words of 2026-12-19 put time first, tokens second, and turns as far as they move either.
+- **Taken**: `one_document` served: his later words stand in part 1 with what they replace, by `DISAGREEING_DOCUMENTS_SETTLED.gm_words_first`, and
+  part 2 names the readers of each log. Answers RN-214 with `one_document`. Answers RN-050 with `one_document`.
+- **Rejected**: the 1,022 `perf-log` files that nobody reads taken out now: `LOG_ENTRY_IN_ITS_OWN_FILE.never_edited` keeps each record.
+- **Reopens**: a change judged by its tokens where it cost time, on this document's word.

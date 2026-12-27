@@ -94,3 +94,15 @@
 - **Rejected**: read as planned: a question put to the GM would make a spec nobody builds owe a review.
 - **Taken**: `unbuilt_exempt` holds until a task stands in the file.
 - **Reopens**: a feature with a task filed whose spec is passed as unbuilt.
+
+## Met by the letter, or the thing he asked for (2026-12-27, 530 T17)
+
+- **Weighed**: a further attempt after the first entry above, not enough because the rule was too loose: a spec was asked to match his words,
+  which the letter can do. The case was a plan's: a limit on compilers ruled within his words that was not the shared one he had asked for.
+- **Weighed**: a second, adversarial reviewer, or a sentence in the one there is.
+- **Taken**: `independent_review` names the case, and `.claude/agents/spec-fidelity.md` says it. For a plan it is
+  `PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows`. Answers RN-206 with `independent_review`. The GM's words are in `F491/request.md`, "2026-12-16/17: the total of simultaneous
+  compilers, and why the build work misfired".
+- **Rejected**: a second reviewer: he asked not to make the reviews costlier on one case. Whether the sentence would have caught it is to be
+  tried on his words of that day, which the process reviewer holds.
+- **Reopens**: a spec ruled FAITHFUL whose work he finds to be another thing than he asked for.

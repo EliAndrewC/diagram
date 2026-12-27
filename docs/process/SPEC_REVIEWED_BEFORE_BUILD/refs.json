@@ -64,8 +64,11 @@
     ".tooling/logs/review-ledger/2026-12-99.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/SPEC_REVIEWED_BEFORE_BUILD.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
+    "docs/process/FEATURE_RUN_UNATTENDED/history.md",
+    "docs/process/FEATURE_RUN_UNATTENDED/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/why.md",
@@ -98,6 +101,10 @@
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/CLAUDE.md",
       "name": "scripts/gates/review-gate.sh"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": ".claude/agents/spec-fidelity.md"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
@@ -134,6 +141,10 @@
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
       "name": "523 T56"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "530 T17"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",

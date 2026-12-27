@@ -13,6 +13,10 @@ what was already measured.
   exceptions. The list, made while the rule is fresh, is what shows a place left out. The GM hears of an exception since its reason may be
   one he has not weighed.
   - What asks for it: question 4 of `docs/process/question-lists/rule-text.md`; a hand fix is asked by its own checklist.
+- **`outside_practice_dated`: with no date, nobody can tell whether a look at others' practice is still good**, so it is made again at full
+  cost, or never. It stands in the entry since that is opened only when its question is weighed. It asks none of the research record's
+  rigor, no exact quotation and no second reader: it is there to save our own time, and is shown to nobody else.
+  - What asks for it: the format's rule of the same name, which the `process-format` agent judges.
 - **`measurement_named`: a saved measurement is the one trace of a decision that a tool can see.** It reads only what the delta adds,
   so a measurement that already stands is not refused at a later push. A decision made with no measurement passes it unseen.
   It looks for the entry in a decision's own files, `docs/process/process-decisions.md`, its parts and `docs/process/audits/`. A decision's

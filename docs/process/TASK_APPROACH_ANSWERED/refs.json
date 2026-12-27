@@ -15,6 +15,14 @@
     },
     {
       "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.mechanical_first -->"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.property_traced -->"
     },
     {
@@ -444,6 +452,10 @@
       "name": "529 T08"
     },
     {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "530 T17"
+    },
+    {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
       "name": "docs/process/approach-checklist.md"
     },
@@ -544,6 +556,14 @@
     {
       "file": "docs/process/approach-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
+    },
+    {
+      "file": "docs/process/approach-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.mechanical_first"
     },
     {
       "file": "docs/process/approach-checklist.md",

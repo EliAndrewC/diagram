@@ -145,3 +145,13 @@ These hold for work on the tooling as well.
    <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_asked, NEW_RULE_LANDS_IN_GENERATOR.inherited_on_conversion -->
    <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.generator_first -->
    <!-- PROCESS: NEW_RULE_LANDS_IN_GENERATOR.lag_recorded -->
+12. **A count, a search or a script before reading.** Can a tool's own output, a search or a short script answer the question, or most of
+   it? Then read only what that leaves. (*9,507 tests were timed from the test tool's own output, and the source was read for the 30
+   slowest alone* - 477 T624.) Answers RN-203.
+   <!-- PROCESS: TASK_APPROACH_ANSWERED.mechanical_first -->
+   <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
+13. **A remedy written into a task's line is a design choice.** The line says what else was weighed and why this is better, or it names the
+   trouble and leaves the remedy open. The plan's review takes the line as what was asked, so it does not question it. (*A line had filings
+   wait while a spec was being worked on. The GM saw at once that they could be taken as a builder's work is, with no wait* - 477 T355.)
+   Answers RN-186.
+   <!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->

@@ -65,8 +65,7 @@ A rule's line is `` - `<name>` (checked|judged): `` its text, then its source in
   the file whose job it is (US6 scenario 4). Between `why.md` and `history.md` the split is: a rejected option's reason stands only
   in its `history.md` Rejected bullet; the Taken bullet names the choice, points to `why.md`'s rule for its reason and adds only
   its figures; `why.md` says why the current rule exists and is built so, never a rejected option or an event (the GM
-  2026-12-09, `request/02-the-gm-s-review-of-the-pilot-2026-12-09.md`: history shows "what led us to reject it"; with
-  `decisions_weighed` and `particular_reasons`).
+  2026-12-09, `request/02-the-gm-s-review-of-the-pilot-2026-12-09.md`: history shows "what led us to reject it").
 - `task_share_thresholds` (judged): a Reopens threshold is a share of tasks over a recent window (the last N landed tasks or
   amendments), never a count per hour, day or week (US7 scenario 1). Where the log counted names no task (the guard log
   names a tree and a time), the share is bounded from above: the escapes in the window's span over its landed tasks, each
@@ -120,7 +119,7 @@ of run 3's 103 fell on text there from the start).
 <!-- PROCESS: BUILDER_BRIEF_FROM_TOOLING.source_notes_named -->
 
 477 T410 (the GM's four cuts, 2026-12-12, 483 request.md): 483 T33's fix round 1 spent 6 of its 14.7 minutes rereading every
-source its conversion had read (observed 2026-12-12, as 477 T410's line records it). A notes file is the builder's, never
+source its conversion had read (2026-12-12). A notes file is the builder's, never
 the ident's: the agent judges none, and no check reads it.
 
 - `source_notes`: the builder that converts, rewrites or changes an ident writes, before it hands in, `<git common
@@ -165,6 +164,10 @@ each says what breaks it.
   amendment <n>`, `<feature> T<n>'s plan section` or `brief`, `RN-<n>`, an `ask:` ruling. A converted ident's old `history.md` follows
   them, a source of any entry's reason. The agent judges each reason against that text. Scenario: an entry gives "the repairs were Python edits" where its task's line says they were shell writes
   the Edit tool's permit does not cover; the agent quotes both (US8 scenario 5).
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.outside_practice_dated -->
+- `outside_practice_dated` (judged): where a choice rests on how others do it, the entry's Weighed bullet says when that was looked
+  up, what was found and how sure we are, in a line or two. Whoever weighs the question again reads it first, and searches again only
+  where it may have changed since. Answers RN-012.
 - `rules_testable` (judged): each named rule gives, on the card or in `why.md`, what happens when it fires, its escape (or that
   it has none), the case each escape is for - the situation it is meant to pass, not only the rule it opens - and what to do
   instead - enough for a reader to answer "given this situation, what does the guard do, which

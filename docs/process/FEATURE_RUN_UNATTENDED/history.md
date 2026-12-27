@@ -36,3 +36,18 @@
 - **Taken**: `set_down_held` holds such an account at any figure, as the user's hook, `usage_cap.py`, reads `off`: no cap. Read as 90%, a
   set-down passed above it as if the cap were reached.
 - **Reopens**: a session with its cap off and its week's usage spent that is refused a set-down.
+
+## Words that would change a ruling: done, told, left or asked (2026-12-27, 530 T17)
+
+- **Weighed**: a further attempt after question 1 of `docs/process/question-lists/rule-text.md` (F495), not enough because a question was
+  missing: it is asked of rule text alone, and has him told, but not when to leave a thing or to ask. The case is 477 T678 of
+  2026-12-17: a remark on coverage built as a requirement, 22% of the builders' building and testing time for 18 hours.
+- **Taken**: `changed_ruling_weighed`, in `docs/process/feature-work/part-1.md` beside the rule to do the literal thing. It is weighed
+  together with `costly_guess_asked`, which says when to ask.
+  It comes before `DISAGREEING_DOCUMENTS_SETTLED.gm_words_first`: that puts his later words first once it is known that he meant a change,
+  and this finds out whether he did. Answers RN-211 with `changed_ruling_weighed`. The GM's words are in
+  `F489/request/03-2026-12-17-a-hook-never-compiles-the.md`, "2026-12-18: builder coverage was a misreading".
+- **Rejected**: `GM_ESCALATIONS_FILTERED` as its home: it judges what is about to reach him, and here nothing may. `SPEC_REVIEWED_BEFORE_BUILD`:
+  it judges a spec once written, and this comes before one.
+- **Rejected**: asking him each time: it costs him the span he is away.
+- **Reopens**: a ruling found changed, or his words found set aside, with no message that told him.
