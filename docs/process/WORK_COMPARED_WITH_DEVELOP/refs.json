@@ -82,6 +82,8 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+    "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/why.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",

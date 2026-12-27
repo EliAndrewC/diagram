@@ -15,6 +15,10 @@
     },
     {
       "file": ".settings/sheets/general.md",
+      "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers -->"
+    },
+    {
+      "file": ".settings/sheets/general.md",
       "citation": "<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly, FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended -->"
     },
     {
@@ -226,7 +230,19 @@
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "451 T284"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "461 T130"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "470 T119"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "497 T07"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -275,6 +291,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "530 T10"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "530 T13"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -417,6 +437,10 @@
     {
       "file": ".settings/sheets/CLAUDE.md",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": ".settings/sheets/general.md",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
     },
     {
       "file": ".settings/sheets/general.md",

@@ -9,6 +9,8 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
   (a GUESS), with a comment saying why nothing stands in for it.
 - `slow_test_rewritten`: a unit test of 100 ms or more is rewritten. One of 10 ms or more is too, unless a named list gives its reason. A
   slow test is not moved to a later stage instead, and one taken out is mapped to the test that now checks its decision.
+- `heavy_test_one_off`: a test that needs gigabytes of memory is no unit test. An integration test that heavy is a one-off, run by hand on
+  purpose, and never part of a builder's checks, promotion or validation. No bar in bytes is set: none is measured.
 - `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of
   them, and only when what it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`).
 

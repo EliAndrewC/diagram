@@ -1,7 +1,10 @@
 # The hand-edit checklist - v1 (2026-12-24)
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit -->
 
-Load this file when: fixing something by hand, on the expedited route, with no builder and no plan section. A hand edit meets none of
+<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.named_expedite, EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round -->
+Load this file when: fixing something by hand, with no builder and no plan section; the fix is filed on `staging` and promoted as any other,
+so it is not the expedite of `docs/process/EXPEDITE_BYPASSES_FULL_GATE/`. A fix of the gate or the promotion it must itself pass goes round
+it, as `broken_gate_gone_round` there says. A hand edit meets none of
 the questions a task answers in its plan (`approach-checklist.md` for the maps, `tooling-checklist.md` for the tooling); these stand in
 their place. The GM asked for it on 2026-12-24
 (RN-260). Answer each in a line before the first edit; the fix is not filed without the answers.
@@ -26,7 +29,8 @@ their place. The GM asked for it on 2026-12-24
    it, with the reason and what it costs, before the fix is filed (RN-259).
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.small_or_not_by_hand -->
 7. **Is it still a hand edit?** One cause, small, its covering tests named. What every session runs through (the hooks' launcher, the
-   dispatcher, the gate's launcher) has its whole suite run.
+   dispatcher, the gate's launcher) has its whole suite run. Judge it by the lines it changes and the testing it needs, never by what it
+   affects: that decides only how closely the next promotion is watched (RN-248).
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.branch_users_paused_first -->
 8. **Does it move a branch another process is working from?** Pause that process first. On 2026-12-24 develop was moved by hand while a
    batch was in test, and the batch, green, was thrown away.

@@ -23,3 +23,5 @@ decisions they checked take microseconds once what `git` said is a value.
   - Whether slow tests should run at a later stage is held for the GM's ruling, and whether a check should time a test as it is
     written is the process reviewer's to weigh. Until then a new slow test is found only by timing them all again.
 - **`shell_suite_real`: a mock hides the fault that only the real program shows**, and its price is fair where it is paid only when called for.
+- **`heavy_test_one_off`: memory is shared by every tree**, so one heavy test can end another builder's work, which a slow one cannot. Nothing
+  refuses such a test; `BUILDER_MEMORY_WARNED.warned_at_next_call` tells a builder of its own only as it runs.

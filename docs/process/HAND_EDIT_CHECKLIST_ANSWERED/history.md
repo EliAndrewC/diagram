@@ -6,7 +6,7 @@
   `branch_users_paused_first` and `seen_working_live` are the session's own questions, not his. Two incidents stand behind them. On
   2026-12-24 `develop` was moved by hand while check-3877 was in test, and the green batch was lost (the lane's log, 17:56:23Z and
   17:56:25Z). The 131 asks a check gave up on in 13 hours are the checklist's own words (its question 9), and no other record gives that
-  figure: RN-257 counts 103 in 13 hours for the same check (looked for 2026-12-25).
+  figure: RN-257 counts 103 in 13 hours for the same check (looked for 2026-12-25). Answers RN-260 with `answered_before_edit`.
 - **Rejected**: the approach checklist: it is answered in a plan section, which a hand fix has none of.
 - **Reopens**: a fault of a hand fix that none of the nine questions would have caught.
 
@@ -16,7 +16,7 @@
 - **Rejected**: the ratio: the session had set 2 s as the aim for a check whose git command takes 0.012 s.
 - **Taken**: `judged_by_what_it_should_take`. The GM's words are in `specs/524-lane-builder-followups-15/request.md`, "2026-12-24: a
   speed-up is judged against what the work should take"; the ten times is his "order of magnitude". He left the wider cure to the process
-  reviewer's notes for now.
+  reviewer's notes for now. Answers RN-258 with `judged_by_what_it_should_take`.
 - **Reopens**: the process review taking up RN-258 for planned speed work.
 
 ## An exception noted in the code, or told to the GM (2026-12-24, RN-259)
@@ -24,7 +24,7 @@
 - **Weighed**: an exception kept with its reason in a comment, or put to the GM.
 - **Rejected**: the comment: the coordinating session's tree had built its own tools 46 times in 36 hours for a reason that stood only there.
 - **Taken**: `kept_exception_told_to_gm`. The GM's words are in `specs/526-lane-builder-followups-16/request.md`, "2026-12-24: a rule agreed on
-  is carried through everywhere, and an exception to it goes to the GM (RN-259)".
+  is carried through everywhere, and an exception to it goes to the GM (RN-259)". Answers RN-259 with `kept_exception_told_to_gm`.
 - **Reopens**: the process review taking up RN-259 for work of every kind.
 
 ## An ident of its own (2026-12-25, 528 T25)
@@ -59,3 +59,11 @@
 - **Rejected**: a paperwork tree left out whole: the record of a close-out or a spec-cycle covers its pages, and no code (the plan review of
   S1479).
 - **Reopens**: a tool's commit stopped for answers, or a hand fix found on `develop` with none.
+
+## Size decides, not what a fix affects (2026-12-27, 530 T13)
+
+- **Weighed**: `small_or_not_by_hand` silent on a small fix with a wide effect, or saying that it goes by hand all the same.
+- **Taken**: said there and in question 7 of the checklist. Answers RN-248 with `small_or_not_by_hand`. The GM's words are in `F516/request.md`,
+  "2026-12-23: small, easy fixes are expedited, by size and never by what they affect; whether that becomes a documented procedure (RN-248)".
+- **Rejected**: a number of lines for small: he gave none, and the fixes of that day have not been measured.
+- **Reopens**: the times and later faults of the fixes made by hand on 2026-12-23, once they are read.

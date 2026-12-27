@@ -28,7 +28,9 @@ No tool asks these; whoever writes the code or reviews it does. Each names the d
 4. **Is a long function long for one thing it does, or for several?** The cap is no call for small functions: cutting a design too small
    harms it more than length does. <!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.hundred_line_cap -->
    <!-- PROCESS: FUNCTION_SPLIT_BY_STEPS.split_by_steps -->
-5. **Does a unit test start a program?** <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
+5. **Does a unit test start a program, or need gigabytes of memory?** An integration test that heavy is a one-off, run by hand, and never in the
+   checks. <!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->
+   <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->
    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few -->
    <!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->
 6. **Does a list that later work adds to declare its own length?** Write it as a slice, `&[T]`, not `[T; 14]`. Two hand-ins that each add

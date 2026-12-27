@@ -38,6 +38,8 @@ tasks were alike and what else changed; the command lists the hand-ins of each s
 For a limit on how much runs at once: raise it by several at once where the machine has carried more before
 (`SETTING_CHANGED_WITHOUT_TASK.limit_raised_quickly`). Before lowering it, say whether a bug is behind the strain. If one is, the limit stays
 until the bug is mended, but for a rare exception such as urgent work held up, which the reason names (`FAULT_FIXED_AT_ITS_CAUSE.load_kept_until_mended`).
+<!-- PROCESS: SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers -->
+Before lowering a count of workers, name the one action that uses up what is short, by its measurement, and limit that instead.
 
 ## Other settings that do affect a trial of it
 

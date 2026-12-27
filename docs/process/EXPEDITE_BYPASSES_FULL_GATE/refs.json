@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/hand-edit-checklist.md",
+      "citation": "<!-- PROCESS: EXPEDITE_BYPASSES_FULL_GATE.named_expedite, EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round -->"
+    },
+    {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
       "citation": "// PROCESS: EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
     },
@@ -31,6 +35,7 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/ident.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/claims-blocks.json",
+    "docs/process/hand-edit-checklist.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
     "rust/gate/crates/lane_tier/src/develop_fix.rs",
@@ -47,11 +52,23 @@
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "461 T232"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "468 T44"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
       "name": "503 T42"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
       "name": "526 T42"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/history.md",
+      "name": "530 T13"
     },
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/ident.json",
@@ -71,6 +88,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.broken_gate_gone_round"
+    },
+    {
+      "file": "docs/process/hand-edit-checklist.md",
+      "rule": "EXPEDITE_BYPASSES_FULL_GATE.named_expedite"
+    },
     {
       "file": "rust/gate/crates/ci/src/ci/gated.rs",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"

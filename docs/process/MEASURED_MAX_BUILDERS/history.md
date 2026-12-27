@@ -3,7 +3,8 @@
 - **Weighed**: the count, held at 2 by the host's io, against the GM's ask of that day that the line be shown a real and important
   number (`specs/503-top-level-tidy/rulings-2026-12-05/part-2.md`, "The host's io is reported, not deciding; its owed steps given back (2026-12-05)").
 - **Taken**: the knob `host-io-report-only` set on, and in `stepped_by_sampler` a reading that tells nothing of the builders' speed only
-  reported, its owed steps given back.
+  reported, its owed steps given back. Answers RN-017 with `stepped_by_sampler`. Answers RN-062 with `stepped_by_sampler`.
+  Answers RN-088 with `stepped_by_sampler`. Answers RN-153 with `stepped_by_sampler`.
 - **Rejected**: a higher line: no level of the reading went with a slower builder, so any line would be a GUESS standing in for one.
 - **Reopens**: as the entry above on the two readings says.
 
@@ -30,6 +31,7 @@
 - **Weighed**: the GM's proposal of 2026-12-19 (497 T07; `specs/497-lane-builder-followups-6/request.md`): the builder count was held
   down by the memory and CPU of Rust builds, which a documents task never runs.
 - **Taken**: `light_counted_apart`, at none until nothing could build in such a tree (497 T07), then at two (497 T09).
+  Answers RN-218 with `light_counted_apart`. Answers RN-237 with `light_counted_apart`.
 - **Rejected**: one count of 6 for every kind of task, where a full set of Rust builders holds a documents task back.
 - **Reopens**: Rust builds wait longer for a build slot with the light builders at work than before them.
 
@@ -40,6 +42,7 @@
   them pass the light builders' count (497 T07).
 - **Taken**: all three pass the builder count, in `refused_at_count`. An owed repair, the tooling fix's task and the close-out's round pass
   the light count too, in `light_counted_apart`; the runner's own brief does not. `why.md` has the reasons.
+  Answers RN-200 with `refused_at_count`.
 - **Rejected**: each held to the count. A fix's own task got no tree while the trees were held by builders whose hand-ins waited on that
   fix, and one repair was briefed three times to no end (477 T643); each of 485 T66's three fix rounds cost the main session a resume (485 T129).
 - **Rejected**: the runner's own brief let past the light count: nothing else bounds the light set.
@@ -96,6 +99,8 @@
 - **Weighed**: which of the old decision's guard row is this decision's: the count, or also the queue, the pick, the escapes and the lane's hold.
 - **Taken**: the count's four rules here; the rest stands with the owners the card names. Two behaviors of the count that no decision
   records, the handout's refusal at the builder count and the sampler's steps, are left to 523 T94, which rules on their owner.
+  Answers RN-017 with `count_recorded`. Answers RN-072 with `count_recorded`. Answers RN-102 with `count_recorded`.
+  Answers RN-125 with `count_recorded`. Answers RN-153 with `count_recorded`. Answers RN-154 with `count_recorded`.
 - **Rejected**: writing those two as rules here: a conversion captures recorded rules and settles no owner.
 - **Reopens**: 523 T94 gives either behavior to this decision.
 - **Measurements**:
@@ -118,7 +123,7 @@
   on the trial of five builders and not from the GM's words, against his note RN-255 of 2026-12-24
   (`specs/524-lane-builder-followups-15/request.md`, "2026-12-24: load that exposes a bug is kept on until the bug is found (RN-255)").
 - **Taken**: the words come out of `count_recorded`, and a kill no longer reopens the decision: the count stays up while what grew is
-  found and mended.
+  found and mended. Answers RN-255 with `count_recorded`. Answers RN-237 with `count_recorded`.
 - **Rejected**: the kill as an exception because it ends work under way: the one of that morning cost 30 seconds and no builder, and
   the same load had shown three faults.
 - **Reopens**: kills by the memory guard are measured to cost more landed tasks than the higher count adds.
@@ -129,7 +134,8 @@
   had carried; and a limit never to be reached, against one reached now and then. After a morning short of memory the session held 4
   builders, against 9 the day before, with 4 GB to spare.
 - **Taken**: `raised_quickly`, on the GM's words of that day (`specs/524-lane-builder-followups-15/request.md`, "2026-12-24: limits are
-  raised quickly and backed off, a limit never hit being a fault too (RN-254)").
+  raised quickly and backed off, a limit never hit being a fault too (RN-254)"). Answers RN-088 with `raised_quickly`.
+  Answers RN-254 with `raised_quickly`.
 - **Rejected**: the slow climb: most of a day would pass under a count already known to fit.
 - **Reopens**: a count gone back to in one change lands fewer of the last 50 landed tasks an hour than the lower one did (a GUESS).
 
@@ -143,7 +149,7 @@
 - **Weighed**: which decision states it: this one, or `POOL_TREES_KEPT_BUSY`, whose reasons for `idle_pick` named the trees left out though
   neither card did.
 - **Taken**: `idle_hold_uncounted` and `repair_tree_uncounted`, here: what one place of the count is would be weighed again with the
-  count itself. `idle_pick` points here.
+  count itself. `idle_pick` points here. Answers RN-200 with `repair_tree_uncounted`.
 - **Rejected**: a restart under review given its place away at once: a sixth builder started 31 seconds after such an end, and the resume
   would have made a seventh (497 T21).
 - **Rejected**: `POOL_TREES_KEPT_BUSY`: it says when a free tree is offered a task, and reads the count as this decision gives it.
@@ -207,3 +213,12 @@
 - **Rejected**: a tree whose builder ended left out too, as `idle_hold_uncounted` has it: the pool's log alone does not say whether that end
   stands.
 - **Reopens**: `make pool-count` shows more trees held than the count, and the trees past it are of a kind the handout passes over.
+
+## 2026-12-27: a cheaper compile reopens the count (530 T13)
+
+- **Weighed**: the trigger as it stood, a higher count that lands no more, or a landing that changes what a compile costs named beside it. The
+  counts of December were fitted before the crate splits, and nothing asked for them again after.
+- **Taken**: the event named in `ident.json`, for `count_recorded` here and for `COMPILER_PLACES_SHARED.one_pool`. Answers RN-224 with
+  `count_recorded`. The GM's words are in `F499/request.md`, "2026-12-21: re-measure the limits after a change in build efficiency (RN-224)".
+- **Rejected**: a figure that would make it due by itself: none is measured, so an event waits for whoever lands the change.
+- **Reopens**: a count found left as it was after such a landing.

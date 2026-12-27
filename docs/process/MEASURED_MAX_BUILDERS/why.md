@@ -75,3 +75,15 @@ measured and recorded, and the figure itself is a setting.
   light tree: an owed repair, the critical path of its batch; a task that builds its feature's open tooling fix, which the feature's
   other hand-ins wait on; and a close-out's fix round, since each round whose brief was refused cost the main session a resume.
   The default of 2 is a GUESS: more than one was wanted, and two is the least that is.
+
+**The limits a builder can hit**, kept here beside `count_recorded` by hand: whoever adds a limit or takes one away changes this list. Each is
+its owner's to set and to explain.
+
+- A place: the builder count, the light builders' count and the pool's cap, this decision's; the disk under the trees,
+  `BUILDER_TREES_FROM_POOL.shed_past_count`.
+- A compile: the compiler places, `COMPILER_PLACES_SHARED.one_pool`; the turn in a target directory, `COMPILER_PLACES_SHARED.no_place_held_idle`.
+- The processor: promotion's builds go first, `COMPILER_PLACES_SHARED.builders_yield_cpu`.
+- Memory: the container's limit, of which `stepped_by_sampler` and `COMPILER_PLACES_SHARED.limit_lowers_places` read only a lowered one; one
+  builder's own share, warned of and never refused, `BUILDER_MEMORY_WARNED.warned_at_next_call`.
+- The process slots, the host's io and other containers: `stepped_by_sampler`.
+- Its own context: `BUILDER_CONTEXT_CAP.cap`.

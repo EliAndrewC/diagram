@@ -176,6 +176,8 @@ record supports - that is a knob rolled per settlement, never theirs, and a DEGR
 liberty, also not theirs); a cost only they can price (money,
 their own time, a tier's scope, never a required fix's); the acceptance of a finished thing they asked to see; and a question
 they themselves asked in this session, which is answered rather than filtered.
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through -->
+KEEP, `LEVEL=know`, an exception left standing to a rule he agreed, told with its reason and cost: no test cuts it.
 
 ## MODE: PROMISE - a standing change in how the session works
 

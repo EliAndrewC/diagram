@@ -311,12 +311,15 @@
     "docs/process/CONFLICT_ASKED_BEFORE_COMPILE/refs.json",
     "docs/process/CRATE_SPLIT_BY_ITS_USERS/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/history.md",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/history.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/history.md",
     "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-11-30/461-t214-tools-share/results.md",
@@ -3932,8 +3935,32 @@
       "rule": "COMPILER_PLACES_SHARED.short_builds_apart"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
+      "rule": "COMPILER_PLACES_SHARED.builders_yield_cpu"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
+      "rule": "COMPILER_PLACES_SHARED.limit_lowers_places"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
+      "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
+    },
+    {
       "file": "docs/process/ONE_RUN_IN_A_TARGET_DIRECTORY/CLAUDE.md",
       "rule": "COMPILER_PLACES_SHARED.no_place_held_idle"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "rule": "COMPILER_PLACES_SHARED.one_pool"
     },
     {
       "file": "docs/process/audits/build-slot.md",

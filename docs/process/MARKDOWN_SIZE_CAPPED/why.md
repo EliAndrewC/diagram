@@ -49,3 +49,5 @@ A document that a session or the GM opens whole costs its full length, and nobod
   - It is still needed for a ledger part that a pull merged, and for a part of any other rolling series that a merge fills.
   - The check cannot tell a merge from an append, so one append of that size passes too. `make static` has no base to compare with,
     so there such a part passes for as long as it stands.
+- What is not known of `bar_refused`: whether 20,000 bytes is a good size. No practice of others was looked up, and nothing measured what a
+  shorter or a longer page costs its readers. No date makes that look due.

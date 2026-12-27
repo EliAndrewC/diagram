@@ -38,7 +38,7 @@
   `PYTHON_FUNCTION_STATEMENT_CAP`, `RUST_BUILD_SETTINGS`, or an ident of its own.
 - **Taken**: this one, as `hundred_line_cap`, on the question whether the two are weighed together: `lower_bar_once_refused` is set below
   the cap and is asked only of what the cap refused, so moving the cap means weighing the 70 again. No behavior changed: the cap is the
-  GM's 100 (370's `request.md`), held on Rust since 444 T17.
+  GM's 100 (370's `request.md`), held on Rust since 444 T17. Answers RN-011 with `hundred_line_cap`.
 - **Rejected**: `FILE_LINE_CAP`: its rule and its reason are of a file, and either figure moves without the other.
 - **Rejected**: `PYTHON_FUNCTION_STATEMENT_CAP`: it holds the same ruling, but on Python's statements, and is retired; it now names this
   ident as its replacement.

@@ -28,3 +28,5 @@ a refusal lowers the bar for that function.
   what does. The lane runs `make lint-fix` in a tree no builder holds only to apply the machine fixes; nobody splits a function
   there. A builder's own checks leave length out because it is lint, which promotion asks: a builder first meets the refusal when a
   repair is handed to it.
+- What is not known of `hundred_line_cap`: whether 100 lines is a good length. The survey says what others set, for statements, and nothing here
+  measured what a function's length costs whoever reads or changes it. No date makes that look due.

@@ -66,7 +66,7 @@
 - **Rejected**: at most two borrowed by a build: two builds then borrow all four.
 - **Rejected**: place 0 alone kept back: a critical build could still stand on it alone, as check-3636 did for 20 minutes.
 - **Taken**: `critical_first` with both kept, which neither half of its falsifier spoke against after a day (511 T60); then
-  `idle_critical_place_lent`, a build having waited with a place free in 289 of 476 looks.
+  `idle_critical_place_lent`, a build having waited with a place free in 289 of 476 looks. Answers RN-061 with `critical_first`.
 - **Reopens**: a critical build that waits for its first place while an ordinary one stands on place 1.
 
 ## Arrival order, one wait a run, no place held idle (2026-12-23 and 2026-12-24, 511 T81, 519 T13)
@@ -76,7 +76,8 @@
 - **Rejected**: whoever looks first: 24 waits passed 30 minutes in two days, a median of 13 later-come builds served before each (511 T81).
 - **Rejected**: a place for each build: 46 of the 62.5 minutes of one request were waiting.
 - **Rejected**: a place held through that wait: one was, for 1301 s with no CPU used, while a check waited over 1685 s (519 T13).
-- **Taken**: `longest_waiter_first`, `one_wait_a_run` and `no_place_held_idle`.
+- **Taken**: `longest_waiter_first`, `one_wait_a_run` and `no_place_held_idle`. Answers RN-062 with `one_wait_a_run`.
+  Answers RN-208 with `longest_waiter_first`.
 - **Reopens**: a wait over 30 minutes that a later-come build of the same kind passed.
 
 ## The count a setting (2026-12-23, 501 T18)
@@ -97,7 +98,8 @@
 - **Rejected**: ten: set that evening, and put back within four hours, when the memory guard killed promotion's runner (commit 65de7902f4).
 - **Taken**: eight, `one_pool`. It was lowered for some hours at a time, after further kills or while the disk stalled, to six, five and four,
   and once to two, where the build of a hand-in's own fix waited for a place, critical or not (commits f88e1d975e, 1691311f02). It was
-  raised again on the GM's word (`docs/settings/switches.json`, 2026-12-24).
+  raised again on the GM's word (`docs/settings/switches.json`, 2026-12-24). Answers RN-061 with `one_pool`. Answers RN-206 with `one_pool`.
+  Answers RN-237 with `one_pool`.
 - **Reopens**: a memory limit over 10 GiB that stays.
 
 ## A run's builds joined (2026-12-20 and 2026-12-23, 497 T67, 497 T76, 497 T98)
@@ -155,7 +157,8 @@
 - **Weighed**: the critical builds' places, the short builds' and the wide slots as constants beside a count that is a setting, or as settings
   laid the same way.
 - **Taken**: `critical-places`, `short-places` and `build-wide`, in `critical_first`, `short_builds_apart` and `limit_lowers_places`, each
-  still 2, each in a file beside the tokens as `compiler-places` is.
+  still 2, each in a file beside the tokens as `compiler-places` is. Answers RN-062 with `limit_lowers_places`.
+  Answers RN-208 with `short_builds_apart`.
 - **Rejected**: each build reading the record itself: a tool kept from another tree knows its tokens' directory and no repository.
 - **Reopens**: a share is set that leaves the long builds no place of their own but the last.
 
@@ -170,6 +173,7 @@
 - **Rejected**: the place past the count alone, the refresh growing as before: it is left empty when memory is short.
 - **Taken**: `critical_first`, no build growing by the two places; and `idle_critical_place_lent`, a lent place 1 back before other builds'
   wants once a critical build stands on place 0; and `extra_short_place`, a critical build's first too, for the batch that finds both held.
+  Answers RN-208 with `extra_short_place`.
 - **Measurements**: `docs/process/COMPILER_PLACES_SHARED/measurements/2026-12-25/standalone-s1716-critical-places/results.md`. The cost, a refresh on seven places and not
   eight, is reckoned at 7 minutes a day at most.
 - **Reopens**: a day in which promotion's checks still wait 40 minutes or more for a place (GUESS, half of this day's), looked at on

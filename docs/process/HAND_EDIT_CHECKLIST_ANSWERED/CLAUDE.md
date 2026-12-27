@@ -16,7 +16,9 @@ is `PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too`.
   and its cost, before the fix is filed. Once he is told it may be filed, with no wait for his answer; a comment in the code does not tell
   him.
 - `small_or_not_by_hand`: a hand fix has one cause, is small and names the tests that cover it. A fix of what every session runs through
-  (the hooks' launcher, the dispatcher, the gate's launcher) has its whole suite run. Anything larger is a task.
+  (the hooks' launcher, the dispatcher, the gate's launcher) has its whole suite run. Anything larger is a task. Its size decides, the lines
+  it changes and the testing it needs, and whoever makes it says so. What it affects never holds it back, and decides only how closely the
+  next promotion is watched.
 - `branch_users_paused_first`: before a fix moves a branch another process is working from, that process is paused.
 - `seen_working_live`: a fix names the figure or the record that will be looked at once it is live, and when. Filed is not fixed: where the
   figure shows no change, the fix is not done.

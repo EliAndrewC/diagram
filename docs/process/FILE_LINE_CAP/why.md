@@ -41,3 +41,5 @@ is a check with the remedy in its message, and the remedy is a shape that lets a
   that, while a split is still cheap. 5,000 is a GUESS, a fifth of that wall, with no measurement behind it. What a file holds makes no
   difference to a glob, so nothing is left out but git's own folder, other worktrees and `node_modules`. A reader that lists one level would
   silently miss what a split moved down, hence the recursive search. Only the whole-tree check asks it, not its `--delta` form.
+- What is not known of `over_bar_refused`: whether 1,000 lines is a good size. No practice of others was looked up and nothing here measured
+  what a file's length costs, nor whether bytes, which the bar on documents counts, would serve code better. No date makes that look due.

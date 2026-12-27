@@ -9,6 +9,10 @@ what was already measured.
   no measurement is written in the turn it is made, in the same places. No source says why the line is the turn.
   - What asks for this and the two rules above: question 9 of `docs/process/question-lists/speed-ups.md` and each plan section's `Decided by a measurement?`,
     for an option adopted or declined. Nothing asks for an accepted limit.
+- **`agreed_rule_carried_through`: a rule agreed and written down was found, weeks later, unapplied in many places**, spoken of as known
+  exceptions. The list, made while the rule is fresh, is what shows a place left out. The GM hears of an exception since its reason may be
+  one he has not weighed.
+  - What asks for it: question 4 of `docs/process/question-lists/rule-text.md`; a hand fix is asked by its own checklist.
 - **`measurement_named`: a saved measurement is the one trace of a decision that a tool can see.** It reads only what the delta adds,
   so a measurement that already stands is not refused at a later push. A decision made with no measurement passes it unseen.
   It looks for the entry in a decision's own files, `docs/process/process-decisions.md`, its parts and `docs/process/audits/`. A decision's

@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/escalation-check.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through -->"
+    },
+    {
       "file": "docs/instructions/builder/common-end.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     },
@@ -12,6 +16,10 @@
     {
       "file": "docs/process/process-idents/part-2.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule -->"
+    },
+    {
+      "file": "docs/process/question-lists/rule-text.md",
+      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through -->"
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",
@@ -35,6 +43,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/escalation-check.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/instructions/builder/common-end.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
@@ -56,6 +65,8 @@
     "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
     "docs/process/GM_REVIEW_AFTER_LANDING/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
+    "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/why.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/why.md",
@@ -70,10 +81,12 @@
     "docs/process/RULES_KEPT_WITHOUT_CONSTITUTION/refs.json",
     "docs/process/SETTING_CITES_ITS_DECISION/CLAUDE.md",
     "docs/process/SETTING_CITES_ITS_DECISION/refs.json",
+    "docs/process/WORK_COMPARED_WITH_DEVELOP/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/measurement/part-3.md",
     "docs/process/process-format.md",
     "docs/process/process-idents/part-2.md",
+    "docs/process/question-lists/rule-text.md",
     "docs/process/question-lists/speed-ups.md",
     "rust/gate/crates/checks/src/checks/audit_register/measured.rs",
     "rust/gate/crates/checks/src/checks/audit_register/tests/measurement.rs",
@@ -113,6 +126,10 @@
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
       "name": "528 T66"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/history.md",
+      "name": "530 T13"
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/ident.json",
@@ -160,10 +177,18 @@
     },
     {
       "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
+      "name": "docs/process/question-lists/rule-text.md"
+    },
+    {
+      "file": "docs/process/DECISION_RECORDED_WHERE_MADE/why.md",
       "name": "docs/process/question-lists/speed-ups.md"
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/escalation-check.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
+    },
     {
       "file": "docs/instructions/builder/common-end.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
@@ -171,6 +196,10 @@
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.measurement_named"
+    },
+    {
+      "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/why.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
     },
     {
       "file": "docs/process/RENDERING_DECISION_LABELED/CLAUDE.md",
@@ -195,6 +224,10 @@
     {
       "file": "docs/process/process-idents/part-2.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule"
+    },
+    {
+      "file": "docs/process/question-lists/rule-text.md",
+      "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",

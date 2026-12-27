@@ -14,9 +14,9 @@ it is made in haste, on what is holding up everyone else.
 - **`kept_exception_told_to_gm`: a rule he laid down and the session agreed to was found, weeks later, unapplied in many places**, spoken of
   as known exceptions. Where the reason for one is real, it is one he may not have weighed, so he hears it. The checks that keep
   needless questions from him are not meant to stop this one.
-  - He said it of every rule agreed with him. Only this checklist asks it, so an exception met in planned work is not asked about until the
-    process review takes that up.
+  - He said it of every rule agreed with him. For work of any other kind it is `DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through`.
 - **`small_or_not_by_hand`: what every session runs through stops every session when it breaks.** Why the line stands at one cause is not
   recorded, and no size is given for small.
+  - A small fix that affects much is the one most worth having at once. Much to test is what needs a builder.
 - **`branch_users_paused_first`: a branch moved under a running batch throws the batch away**, however green it is.
 - **`seen_working_live`: a fix can be live and do nothing.** One check was called live for 13 hours in which it gave up on 131 of its asks.

@@ -5,8 +5,11 @@ A decision is written down where it is made, an option declined or a limit accep
 - `declined_recorded`: an option declined is recorded as one adopted is: the question, the measurement with its date and command, the
   alternatives, and what would reopen it.
 - `same_landing`: the record lands with the work or the measurement it decides, never later.
+- `agreed_rule_carried_through`: when a rule is agreed with the GM, every place it reaches is searched for, and the rule's `history.md` entry
+  says what became of each: changed, filed as a task, or kept as an exception. An exception kept then, or found later in any work, is told
+  to the GM with its reason and its cost. A comment in the code does not tell him.
 
-These three are kept by hand and have no escape. Nothing refuses a breach but `measurement_named`, for what it sees.
+These four are kept by hand and have no escape. Nothing refuses a breach but `measurement_named`, for what it sees.
 
 **Refused:**
 

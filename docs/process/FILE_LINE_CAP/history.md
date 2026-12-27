@@ -9,7 +9,7 @@
 - **Weighed**: the report of long files `make audit` printed, against a check that fails the gate and the push (the GM, 173
   `request.md`); where the check runs; whether any file may stay long.
 - **Taken**: `over_bar_refused`, in the lint step and at the push, `split_into_directory` as the remedy the refusal prints,
-  `reason_in_file` and `repeating_list_derived` as its two exceptions, for `why.md`'s reasons.
+  `reason_in_file` and `repeating_list_derived` as its two exceptions, for `why.md`'s reasons. Answers RN-011 with `over_bar_refused`.
 - **Rejected**: a unit test as the only home, since the quick run picked tests by what changed and would not have rerun it when a
   file grew; a gate step of its own, for a check of milliseconds; the escape for a map's draw script of 1,592 lines, which was
   a program with functions of its own, and whose argument, that its order of execution is a contract, nearly every module could make

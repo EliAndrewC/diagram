@@ -2,6 +2,9 @@ When the thing being fixed is what slows everything down, each hour the fix wait
 queue alone does not end the wait, since the full gate still stands before `main`.
 
 - **`named_expedite`: the route takes a check off `main`**, so it is the GM's to open, each time.
+- **`broken_gate_gone_round`: a fault in a gate never mends itself from behind that gate.** Each run meets the same red or the same stall, and
+  the line behind it grows, so a fix filed into that line has not been acted on. An expedite asks whether a change may skip the wait; here
+  the wait has no end, and to ask first only lengthens it.
 - **`own_tests_first`: the change's own tests are the quick part of the gate** and the part likeliest to catch its own fault. What is
   put off is the rest of the workspace.
 - **`gate_excused`: those two conditions are the full gate seen from the push.** The others ask different things: whether the feature is

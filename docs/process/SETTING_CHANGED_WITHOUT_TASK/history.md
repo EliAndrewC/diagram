@@ -4,6 +4,8 @@
 - **Rejected**: the variable: the hand-in would move to another base while the Stop rule and the handout kept the old one (461 T130's plan section,
   which gives it as plan D19's reason).
 - **Taken**: `read_from_the_record`, for the three branches' knobs alone; `HAND_IN_BASE=` on a command is refused, naming the set.
+  Answers RN-151 with `read_from_the_record`. Answers RN-164 with `read_from_the_record`. Answers RN-172 with `read_from_the_record`.
+  Answers RN-173 with `read_from_the_record`.
 - **Reopens**: a reader that must hold a value of its own, which the record cannot give it.
 
 ## Every count and toggle, not the branches' alone (2026-12-21, RN-222, 499 T83)
@@ -13,6 +15,8 @@
 - **Rejected**: a task for each: a number moved often cost a filed, built and landed task every time (the GM's ruling, RN-222, in
   `specs/499-lane-builder-followups-7/request.md`).
 - **Taken**: `set_without_a_task`, as a general rule for the settings of every process decision. The rows still wanted are 499 T83's.
+  Answers RN-151 with `set_without_a_task`. Answers RN-161 with `set_without_a_task`. Answers RN-221 with `set_without_a_task`.
+  Answers RN-222 with `set_without_a_task`. Answers RN-228 with `set_without_a_task`.
 - **Reopens**: the GM's word, or a setting moved by mistake that a review would have stopped.
 
 ## The list of settings is a file (2026-12-23, 519 T27, on 519 T23's measurement)
@@ -23,6 +27,7 @@
 - **Rejected**: the move, which saved 3.07M recompiled lines where the file saved 4.38M
   (`docs/process/CRATE_SPLIT_BY_ITS_USERS/measurements/2026-12-23/519-t23-shared-crate-cuts/results.md`).
 - **Taken**: `row_not_a_constant`, with the built-in rows for a tree that has no list or an older one.
+  Answers RN-222 with `row_not_a_constant`.
 - **Reopens**: a build found to read a setting wrongly because the list and the built-in rows disagree.
 
 ## The compiler places set for every build at once (2026-12-23, commit 0c081e57d2, 499 T83)
@@ -62,6 +67,7 @@
   the list that `make tiers` already sets.
 - **Taken**: rows, thirteen of them: a brief's jobs, the context cap, the wide slots, the two shares of the compiler places, the sampler's
   seven lines and waits, and its margin. `read_from_the_record` names the builds' files and `L7R_MEM_MARGIN_GIB` as its exceptions.
+  Answers RN-222 with `read_from_the_record`.
 - **Rejected**: the second command: two ways to set one record.
 - **Reopens**: a build found reading a count that differs from the record.
 
@@ -163,3 +169,13 @@
 - **Taken**: 0.60 of a processor for each tree at work, on the sheet. No setting moves and no rule changes.
 - **Measurements**: `measurements/2026-12-26/529-t13-documentation-takes/results.md`.
 - **Reopens**: a trial with eight or more documentation trees at work whose use for each is far from it.
+
+## The action limited, not the workers (2026-12-27, 530 T13)
+
+- **Weighed**: a further attempt after 451 T284, 497 T07, 470 T119, not enough because the rule was too loose: each freed the builder count
+  from one load, compiles, documentation work or the host's io. `COMPILER_PLACES_SHARED.one_pool`, which limits one action apart from the
+  builders, left as the one case, or the same said of every limit.
+- **Taken**: `action_throttled_not_workers`. Answers RN-237 with `action_throttled_not_workers`. The GM's words are in `F502/request.md`,
+  "2026-12-22: as much at a time as possible, and only the part that is the problem throttled (RN-237)".
+- **Rejected**: the sampler's steps taken out with it: what would be limited in their place is not measured.
+- **Reopens**: a shortage that no one action explains.

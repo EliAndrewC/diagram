@@ -6,6 +6,7 @@
   663 of 5,801 tracked files were over the bar that day, 588 of them in `specs/`, outside that feature's scope, and the bar would have
   waited for them. Leaving them out: they would have gone on growing.
 - **Taken**: `bar_refused`, `baseline_shrinks` and `appender_rolls`. The check was armed on 2026-12-08 with 619 rows (484 T08).
+  Answers RN-011 with `bar_refused`. Answers RN-190 with `appender_rolls`.
 - **Reopens**: the GM's word on the figure.
 
 ## A merge's overflow (2026-12-08, 484 T40; 2026-12-22, 500 T45)
@@ -35,7 +36,7 @@
   `backfill.md`, whose growth had refused every filing of its sessions (487 T08). The request and the tasks had stopped batches too (RN-190).
 - **Taken**: the file kept to half the bar after a roll-over (`KEEP`) and a part packed to half (`FILL`), 10,000 bytes each. Both are
   GUESSes (477 T238's plan section), and no other size is recorded as weighed. A request's parts, packed to the bar, came first (477
-  T294).
+  T294). Answers RN-052 with `units_moved_whole`. Answers RN-190 with `units_moved_whole`.
 - **Reopens**: a file read back from its parts that differs from the file as it stood; or, for the two sizes, a part that a filled section
   takes past the bar again and again (set here, no source giving a trigger).
 
@@ -43,7 +44,8 @@
 
 - **Weighed**: each tree rolling the files it appends to, as 477 T328 and T330 had it, against one writer after the merge.
 - **Rejected**: each tree: 12 of the 27 merges that stopped on 2026-12-15 were roll-overs and archive moves made on both sides (477 T577).
-- **Taken**: `one_writer_rolls`, for the plan and the tasks alone (477 T588's plan section).
+- **Taken**: `one_writer_rolls`, for the plan and the tasks alone (477 T588's plan section). Answers RN-052 with `one_writer_rolls`.
+  Answers RN-190 with `one_writer_rolls`.
 - **Reopens**: two sides' parts of one number met again in a merge.
 
 ## An ident of its own (2026-12-24, 524 T26)
@@ -69,6 +71,7 @@
   and the tasks have it, against one by topic. An index past the bar had taken 477 T151 out of batch lane-382 (477 T423).
 - **Rejected**: by age: it scatters a topic's rows across parts that no "load this file when" line can name (477 T423's plan section).
 - **Taken**: `row_index_rolled_by_topic`, at the hand-in (477 T423) and at the filing (477 T463).
+  Answers RN-190 with `row_index_rolled_by_topic`.
 - **Reopens**: an index or a part that no move brings within the bar.
 
 ## The ledger's overflow moved at the merge after all (2026-12-22, 500 T97)

@@ -7,7 +7,7 @@
     },
     {
       "file": "docs/process/rust-code.md",
-      "citation": "5. **Does a unit test start a program?** <!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
+      "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
     },
     {
       "file": "docs/process/rust-code.md",
@@ -16,6 +16,10 @@
     {
       "file": "docs/process/rust-code.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten -->"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "citation": "checks. <!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->"
     },
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",
@@ -51,6 +55,7 @@
     }
   ],
   "named_by": [
+    "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
@@ -117,11 +122,23 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "501 T12"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "501 T24"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "503 T66"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "528 T46"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "530 T13"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -1632,6 +1649,10 @@
     {
       "file": "docs/process/process-decisions/part-10.md",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "docs/process/rust-code.md",
+      "rule": "TESTS_DECIDE_ON_VALUES.heavy_test_one_off"
     },
     {
       "file": "docs/process/rust-code.md",

@@ -58,7 +58,10 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/why.md",
     "docs/process/MEMORY_BOUGHT_WITH_TIME/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/why.md",
     "docs/process/audits/builder-memory-cap.md",
     "rust/gate/crates/measure_sampler/src/measure/sampler/over.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/pss.rs",
@@ -328,6 +331,14 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/why.md",
+      "rule": "BUILDER_MEMORY_WARNED.warned_at_next_call"
+    },
     {
       "file": "docs/process/audits/builder-memory-cap.md",
       "rule": "BUILDER_MEMORY_WARNED.cap_is_a_setting"

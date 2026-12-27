@@ -9,7 +9,7 @@
 
 - **Weighed**: declined options left in a transcript, against an entry like an adopted one's, which a push asks for.
 - **Taken**: `declined_recorded`, `same_landing` and `measurement_named`. The GM asked that it be made sure of:
-  `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`.
+  `specs/503-top-level-tidy/rulings-2026-11-26/part-2.md`. Answers RN-013 with `declined_recorded`.
 - **Reopens**: `measurement_named` escaped in more than 5 of the last 50 landed tasks (a GUESS).
 
 ## Two rules in two documents, or a decision (2026-12-23, 503 T43)
@@ -59,3 +59,14 @@
   altered by its condition alone left its decision behind the code unasked.
 - **Rejected**: the comment alone: it would leave the gap and only say so.
 - **Reopens**: a shell refusal found altered by a condition the check did not see, an earlier line that leaves by `exit 0` among them.
+
+## An agreed rule carried to every place, in planned work too (2026-12-27, 530 T13)
+
+- **Weighed**: a further attempt after two of 2026-12-24 on RN-259, the checklist for hand fixes and `WORK_COMPARED_WITH_DEVELOP`, not
+  enough because the rule was too loose: one covered hand fixes alone, the other one agreed rule. The exception told to the GM for hand
+  fixes, as `HAND_EDIT_CHECKLIST_ANSWERED.kept_exception_told_to_gm` has it, or for all work, with the list of the places a rule reaches.
+- **Taken**: `agreed_rule_carried_through`, asked by question 4 of the list for rule text, and `escalation-check` lets such an exception
+  through. Answers RN-259 with `agreed_rule_carried_through`. The GM's words are in `F526/request.md`, "2026-12-24: a rule agreed on is
+  carried through everywhere, and an exception to it goes to the GM (RN-259)".
+- **Rejected**: a check that refuses a new place breaking a rule: each rule would need its own, so it is weighed rule by rule.
+- **Reopens**: an exception to an agreed rule found in a comment and in no message to the GM.

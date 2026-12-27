@@ -2,9 +2,10 @@
   "label": "RULED",
   "summary": "An urgent fix goes ahead of the queue on its own tests, onto `main` or, where promotion is red by chance, `develop`",
   "triggers": [
+    {"kind": "looks", "task": "F530.T13", "rule": "broken_gate_gone_round", "figures": {"works": {"by_hand": "the session: hours that promotion or main stood still after the cause was known, its fix waiting behind it, by the lane's log; 2.5 on 2026-12-01, above 1 is a miss (a GUESS)", "ongoing": true}, "unbroken": {"by_hand": "the session: pushes with EXPEDITE_OK that the GM had not named and that mended no gate or promotion; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: direct lines of l7r-lane/lane.jsonl with pushed true since the task landed; below 1 at the third look is a miss"}}},
     {
       "kind": "event",
-      "case": "the next change the GM calls an expedite, or EXPEDITE_OK used without his naming one"
+      "case": "the next change the GM calls an expedite, or EXPEDITE_OK used without his naming one and for no gate that its own fix could not pass"
     }
   ],
   "enforcement": [

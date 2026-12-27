@@ -9,6 +9,9 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
 - `limit_raised_quickly`: a limit on how much runs at once is raised by several at once where the machine has carried more before, then
   watched, and lowered at once where the load slows the work. One never reached while tasks wait is too low, and one reached all the
   time is too high. A crash or a stall now and then is no reason to raise it slowly. Kept by hand, by whoever sets the value.
+- `action_throttled_not_workers`: as much as possible runs at once. Where the machine is short of something, the one action measured to use it
+  up is limited, never the workers that sometimes take that action; a count of builders or sessions is lowered last. The limit goes once
+  its cause is mended. Kept by hand, by whoever sets the value.
 - `unsure_keeps_higher`: a trial of a value is judged by `make how-sure`, given beforehand the smallest difference that would matter. Its
   word is BETTER, WORSE, THE SAME or CANNOT TELL. CANNOT TELL is never written as no difference, and of a limit on how much runs at once
   the higher value then stays. The command says both; no tool refuses a verdict given without it.

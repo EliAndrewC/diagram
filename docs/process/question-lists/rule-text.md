@@ -46,7 +46,7 @@ will get it. Nobody is asked both.
 - **What happened**: a remark of his about test coverage was taken as a new requirement. It undid his own standing rule and took 22%
   of the builders' building and testing time for 18 hours.
 - **It would have caught**: that reading, before it became an instruction. His standing rule was on record.
-- **From**: RN-001, RN-026, RN-063, RN-096, RN-206, RN-211.
+- **From**: RN-001, RN-026, RN-063, RN-096, RN-206, RN-211. Answers RN-206. Answers RN-211.
 
 ## 2. What goes wrong without these words?
 
@@ -58,7 +58,7 @@ will get it. Nobody is asked both.
 - **What happened**: the session filed a task for a rule that would flag large features. The GM had it withdrawn, as nobody knew
   that they were a problem. In reviews, small points of wording led to dozens or hundreds more.
 - **It would have caught**: the task for certain, and the wording points that changed nothing a reader would do.
-- **From**: RN-001, RN-005, RN-009, RN-013, RN-140, RN-179, RN-181, RN-212.
+- **From**: RN-001, RN-005, RN-009, RN-013, RN-140, RN-179, RN-181, RN-212. Answers RN-140.
 
 ## 3. Does one place own it, under a name that will last?
 
@@ -70,22 +70,25 @@ will get it. Nobody is asked both.
 - **What happened**: the same reasons were being told again in many comments. The GM's example of a bad name is "the limit is 5": the
   name should say how the limit is set.
 - **It would have caught**: the copies, as each was written.
-- **From**: RN-014, RN-095, RN-096, RN-185.
+- **From**: RN-014, RN-095, RN-096, RN-185. Answers RN-095.
 
+<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through -->
 ## 4. Does any other page still say something else?
 
 This is asked both ways: of the pages when a rule changes, and of the rule when the way we work changes.
 
 - **SETTLED BY**: two searches with `git grep`, for the old words and for the commands, paths and settings the rule names, and what they
   found: each place mended here, filed, or left with the reason. Finished features, dated records and the GM's own words are left as they
-  are. And one line on whether the tool does what the words now say, naming the code or test looked at.
+  are. And one line on whether the tool does what the words now say, naming the code or test looked at. For a rule agreed with the GM, the
+  places are those that must now follow it: each changed, filed, or kept as an exception that he is told of, with its reason and its cost.
 - **DEEPER WHEN**: two pages disagree about the rule itself, or the tool and the words do. Between two pages, his latest words win, then
   the decision that owns the rule (`docs/process/DISAGREEING_DOCUMENTS_SETTLED/`). Between the words and the tool, find out which was
   decided, and mend or file the other. Never write down what the tool does as the rule only because it does it.
 - **What happened**: in ten decisions, 64 changes made in the code were missing from the record. One missing line took a builder 13.64
   minutes. A search by name alone also missed places that follow a rule without naming it.
-- **It would have caught**: most of the 64, if asked each time the code was changed.
-- **From**: RN-053, RN-204; conversion 7, conversion 9, conversion 15.
+  And the rule that tools are compiled in one place, for develop, was agreed while the coordinating session went on building its own.
+- **It would have caught**: most of the 64, if asked each time the code was changed; and the session's own builds.
+- **From**: RN-053, RN-204; conversion 7, conversion 9, conversion 15. Answers RN-259.
 
 ## 5. Is each reason and figure taken from its source?
 
@@ -98,6 +101,7 @@ This is asked both ways: of the pages when a rule changes, and of the rule when 
   from memory. "10,000 to 20,000 lines" for a code package was written from memory into a task, as its goal.
 - **It would have caught**: the reason and the 10,000 to 20,000 lines.
 - **From**: RN-002, RN-011, RN-017, RN-061, RN-088, RN-125, RN-126, RN-207; conversion 6, conversion 10, conversion 18, verdict 4.
+  Answers RN-126. Answers RN-207.
 
 ## 6. Can its reader do what it says, and see where it stops?
 
@@ -121,7 +125,7 @@ This is asked both ways: of the pages when a rule changes, and of the rule when 
 - **What happened**: the session was asked not to push to main while a batch was landing, and did it again. On 2026-11-26, 254 of the
   267 things in force had no record of whether they worked.
 - **It would have caught**: the second push, probably: the rule had only the session's memory to hold it.
-- **From**: RN-002, RN-013, RN-015, RN-020, RN-028, RN-029, RN-053, RN-058, RN-086, RN-098, RN-130, RN-136, RN-155.
+- **From**: RN-002, RN-013, RN-015, RN-020, RN-028, RN-029, RN-053, RN-058, RN-086, RN-098, RN-130, RN-136, RN-155. Answers RN-130.
 
 ## 8. Is it written down what was chosen, and what was turned down?
 
@@ -132,7 +136,7 @@ This is asked both ways: of the pages when a rule changes, and of the rule when 
 - **What happened**: three ideas had been measured and dropped with no record until the GM asked. 54 findings in ten decisions were for
   this question, most of them a record that a check had been run.
 - **It would have caught**: all three ideas, and the 54.
-- **From**: RN-012, RN-013, RN-136; conversion 11.
+- **From**: RN-012, RN-013, RN-136; conversion 11. Answers RN-012. Answers RN-136.
 
 ## 9. Who reads it, how often, and is it worth its length?
 
@@ -144,7 +148,7 @@ This is asked both ways: of the pages when a rule changes, and of the rule when 
 - **What happened**: one hook message appeared about 550 times in a session, and one feature's records added about 50,000 characters to
   each builder's reading. But shorter replies would have touched only 8% of the day's output, and were not taken up.
 - **It would have caught**: the message and the records. It would also have shown that the shorter replies were not worth it.
-- **From**: RN-018, RN-052, RN-092, RN-107, RN-134, RN-146; declined: terse-output-style.
+- **From**: RN-018, RN-052, RN-092, RN-107, RN-134, RN-146; declined: terse-output-style. Answers RN-018. Answers RN-134.
 
 # Tried on six past cases
 

@@ -148,6 +148,7 @@
     "docs/generated/make-targets.html",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/history.md",
     "docs/process/BUILDER_ACCOUNT_BY_KNOB/refs.json",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_MEMORY_WARNED/history.md",
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -188,6 +189,7 @@
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/CLAUDE.md",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/refs.json",
     "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",
@@ -398,6 +400,10 @@
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
       "name": "529 T10"
+    },
+    {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/history.md",
+      "name": "530 T13"
     },
     {
       "file": "docs/process/MEASURED_MAX_BUILDERS/history/01.md",
@@ -1256,6 +1262,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "rule": "MEASURED_MAX_BUILDERS.raised_quickly"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/why.md",
+      "rule": "MEASURED_MAX_BUILDERS.stepped_by_sampler"
     },
     {
       "file": "docs/process/STATUS_LINE_SAYS_EACH_ONCE/why.md",

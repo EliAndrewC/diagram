@@ -1814,6 +1814,10 @@
       "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
     },
     {
+      "file": "docs/process/MEASURED_MAX_BUILDERS/why.md",
+      "rule": "BUILDER_TREES_FROM_POOL.shed_past_count"
+    },
+    {
       "file": "docs/process/claims-index.json",
       "rule": "BUILDER_TREES_FROM_POOL.made_by_pool"
     },
