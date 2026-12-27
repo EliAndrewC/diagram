@@ -118,7 +118,7 @@ pub(super) fn listed(root: &Path, code: &[String]) -> Vec<Listed> {
 
 // The baseline's rows for `ident`: each file's admitted count.
 fn baseline(root: &Path, ident: &str) -> BTreeMap<String, u64> {
-    std::fs::read_to_string(root.join(BASELINE))
+    std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE))
         .unwrap_or_default()
         .lines()
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())

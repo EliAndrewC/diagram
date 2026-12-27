@@ -13,4 +13,4 @@ Paths are under `src/`.
 | `record/agent_census.rs` | `record agent-census`: what each check agent has cost |
 | `measure/work_budget.rs` | `make work-budget`: the hamlet's stages counted |
 | `measure/work_budget_bundle.rs`, `work_budget_bundle/` | `l7r-gate work-budget-bundle`: what the `work-budget` agent reads; a derivation's refusals are `derivation.rs` |
-| `measure/budget_change.rs`, `budget_change/` | `l7r-gate budget-change`, behind `make budget-set` and its kin: the one writer of `docs/settings/work-budget.json`; its rules are `rules.rs` |
+| `measure/budget_change.rs`, `budget_change/` | `l7r-gate budget-change`, behind `make budget-set` and its kin: the one writer of `rust/gate/crates/trials/work-budget.json`; its rules are `rules.rs` |

@@ -54,5 +54,5 @@ until you see `CACHED`, and do so before every trial. Three wrong conclusions in
 
 ## Its counted work
 
-The `pipeline` stage of the work budget (`docs/settings/work-budget.json`) is what a run counts when every map is current, taken by
+The `pipeline` stage of the work budget (`rust/gate/crates/trials/work-budget.json`) is what a run counts when every map is current, taken by
 `l7r-pool counts <tree>` on the second of two runs back to back, and held at the push by `make work-budget-review`.

@@ -25,6 +25,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "503 T71", "rule": "owed_unchecked_stops", "figures": {"works": {"by_hand": "the session: keys of docs/generated/claims-index.json that name a .py unit; 0 of 3,706 on 2026-12-27, above 0 is a miss"}, "unbroken": {"by_hand": "the session: rows of docs/generated/claims-index.json that hold `ported`; 18 on 2026-12-27, falling only as each is checked, so a row gone with no recorded check of it is a miss", "ongoing": true}, "used": {"by_hand": "the session: files in .settings/ that are no setting, by specs/open/features/503-top-level-tidy/sorting/settings.md; 12 before, 5 on 2026-12-27, above 0 once S2187 is done is a miss"}}},
     {
       "kind": "event",
       "case": "1 or more of the last 50 landed tasks whose landing ran its gate and then stopped on a claims refusal that stood before it (a GUESS; none of the lane's logged landings of 2026-12-02 to 2026-12-22)"

@@ -30,7 +30,7 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
     let Some(root) = path.ancestors().skip(1).find(|d| d.join(".git").exists()) else {
         return Ok(());
     };
-    let at = root.join(BASELINE);
+    let at = l7r_text::settings_dir::at(root, BASELINE);
     let Ok(text) = std::fs::read_to_string(&at) else {
         return Ok(());
     };
@@ -47,7 +47,8 @@ pub(super) fn remove(path: &Path) -> Result<(), String> {
 // # Errors
 // A baseline that cannot be written or staged.
 pub fn moved(root: &Path, from: &str, to: &str) -> Result<(), String> {
-    let text = std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default();
+    let text =
+        std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
     let under = format!("{from}/");
     let now: String = text
         .split_inclusive('\n')
@@ -67,7 +68,7 @@ fn written(root: &Path, text: &str, now: &str) -> Result<(), String> {
     if now == text {
         return Ok(());
     }
-    let at = root.join(BASELINE);
+    let at = l7r_text::settings_dir::at(root, BASELINE);
     io(&at, std::fs::write(&at, now))?;
     let tracked = l7r_text::settings_dir::tracked(root, BASELINE);
     super::stage_paths(root, &[&tracked])

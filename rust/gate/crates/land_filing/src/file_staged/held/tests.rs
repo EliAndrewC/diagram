@@ -5,7 +5,7 @@ use l7r_gate_core::ci::fixtures::{commit, git, put, scratch, settings_moved};
 use crate::held::bare as repo;
 
 use l7r_records::features::archive::size_row::BASELINE;
-use l7r_text::settings_dir::other;
+use l7r_text::settings_dir::others;
 
 use super::super::super::unfinished::asked;
 use super::{held, stood_at, without, write_at, written_before, Held};
@@ -178,7 +178,7 @@ fn a_held_directory_keeps_the_size_rows_of_the_files_it_keeps() {
 
 fn held_size_rows(tag: &str, moved: bool) {
     let dir = repo(tag);
-    let new = other(BASELINE).unwrap();
+    let new = others(BASELINE).swap_remove(0);
     let at = if moved { new.as_str() } else { BASELINE };
     if moved {
         settings_moved(&dir);

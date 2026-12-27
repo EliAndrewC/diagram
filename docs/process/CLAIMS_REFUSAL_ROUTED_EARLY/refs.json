@@ -63,10 +63,6 @@
     },
     {
       "file": "rust/gate/crates/land_run/src/claims_wait.rs",
-      "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
     },
     {
@@ -212,7 +208,19 @@
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "503 T71"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
+      "name": "503 T103"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/history.md",
       "name": "528 T61"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "docs/generated/claims-index.json"
     },
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
@@ -279,6 +287,18 @@
       "name": "rust/gate/crates/lane_snapshot/src/run/snapshot/tests.rs"
     },
     {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "specs/open/features/503-top-level-tidy/sorting/settings.md"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "S2187"
+    },
+    {
+      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/ident.json",
+      "name": "503 T71"
+    },
+    {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/measurements/results/2026-12-25T07-38-00Z/told.tsv",
       "name": "503 T15"
     },
@@ -305,10 +325,6 @@
     {
       "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
       "name": "docs/process/RESEARCH_CLAIMS_CHECKED"
-    },
-    {
-      "file": "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/why.md",
-      "name": "docs/settings/claims-ports.json"
     }
   ],
   "rules": [
@@ -438,10 +454,6 @@
     },
     {
       "file": "rust/gate/crates/land_run/src/claims_wait.rs",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/claims_wait.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.wait_ends_at_once"
     },
     {
@@ -463,10 +475,6 @@
     {
       "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.stopped_before_gate"
-    },
-    {
-      "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.unported_stops"
     },
     {
       "file": "rust/gate/crates/land_run/src/claims_wait/tests.rs",

@@ -1,6 +1,6 @@
 // PROCESS: TARGET_TIME_RATCHETED
 //
-// Runtime ratchets: a target that gets slower fails, instead of getting slower quietly. The table is `docs/settings/ratchets.json`, one
+// Runtime ratchets: a target that gets slower fails, instead of getting slower quietly. The table is `rust/gate/crates/tree/ratchets.json`, one
 // row for each target. Four properties matter:
 //
 // - A ceiling stated in the table (`hard_ceiling`) is the bar whatever the baseline, so a baseline moved up never raises it. A row that
@@ -21,7 +21,7 @@ use serde_json::Value;
 use super::reply;
 
 const USAGE_LOG_TOOL: &str = "ratchet"; // the name its runs are recorded under in the usage log (`usage_log`)
-const TABLE: &str = "docs/settings/ratchets.json";
+const TABLE: &str = "rust/gate/crates/tree/ratchets.json";
 // PROCESS: TARGET_TIME_RATCHETED.quick_net_of_load
 // A slowdown under the least, 2.43, of seven runs of one unchanged `make quick` that came to 3.7 to 36 s net, two of them over the ceiling
 // (S1435). Two runs of feature 440 were still put right at 2.74 and 3.00, so the number is a cautious one.
@@ -63,8 +63,10 @@ fn row(v: &Value) -> Ratchet {
 // PROCESS: TARGET_TIME_RATCHETED.target_is_a_row
 // The row for `target`, if the table holds one.
 pub fn find(root: &Path, target: &str) -> Option<Ratchet> {
-    let data: Value =
-        serde_json::from_str(&std::fs::read_to_string(root.join(TABLE)).ok()?).ok()?;
+    let data: Value = serde_json::from_str(
+        &std::fs::read_to_string(l7r_text::settings_dir::at(root, TABLE)).ok()?,
+    )
+    .ok()?;
     data.get(target).map(row)
 }
 
@@ -172,7 +174,7 @@ fn over(
     };
     let base = r.baseline;
     format!(
-        "\n\x1b[1m{target} is at {measured}s{net}, at or over its {ceiling}s ceiling.\x1b[0m\nMeasured on {what}, against a pinned baseline of {base}s.\nSTOP and find out what got slower - that is the point of this failing rather than you\nnoticing in three days' time. `make audit` shows the history; `make test-times CRATE=<dir>`\ntimes a crate's tests one by one.\nIf the new time is legitimate and permanent, move the pinned baseline in docs/settings/ratchets.json\nWITH a written reason - that is the only way it ever moves (feature 171, FR-003/FR-010).\n"
+        "\n\x1b[1m{target} is at {measured}s{net}, at or over its {ceiling}s ceiling.\x1b[0m\nMeasured on {what}, against a pinned baseline of {base}s.\nSTOP and find out what got slower - that is the point of this failing rather than you\nnoticing in three days' time. `make audit` shows the history; `make test-times CRATE=<dir>`\ntimes a crate's tests one by one.\nIf the new time is legitimate and permanent, move the pinned baseline in rust/gate/crates/tree/ratchets.json\nWITH a written reason - that is the only way it ever moves (feature 171, FR-003/FR-010).\n"
     )
 }
 

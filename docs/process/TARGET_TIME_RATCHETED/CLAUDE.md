@@ -11,7 +11,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   it is not judged.
 - `ceiling_derived`: where no ceiling of the GM's is in force, the ceiling is the larger of the baseline + 4 s and the baseline x 1.3,
   never above his number for that target.
-- `baseline_pinned`: a baseline is a committed number in `docs/settings/ratchets.json`. It moves, up or down, only by an edit that
+- `baseline_pinned`: a baseline is a committed number in `rust/gate/crates/tree/ratchets.json`. It moves, up or down, only by an edit that
   writes the reason beside it. A test fails on a baseline whose written reason is under 5 words. Nothing refuses a number moved
   while its old reason stays: the edit's review holds that. A change that replaces what a judged target runs measures its baseline
   again, or files the task that does. No tool refuses that either: the line at the target's recipe asks it, and the drift check reads
@@ -21,7 +21,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   the correction is not trusted.
 - `short_for_many`: `make done` is kept short enough that several sessions working at once can each rely on it. A change proposed to
   the tooling is argued with its measured effect on that time. No number is set for it and nothing refuses: judge by the measurement.
-- `target_is_a_row`: a new target is a row of `docs/settings/ratchets.json`. A target with no row, or a row not armed, is not
+- `target_is_a_row`: a new target is a row of `rust/gate/crates/tree/ratchets.json`. A target with no row, or a row not armed, is not
   judged; `test-full` is not armed.
 - `finished_tasks_looked_at`: every four hours the lane's runner holds what the tasks finished since the last look took against what each
   one's change needed, by the logs they left, building nothing. A library first compiled over a text new to every tree is due, and told apart. The limits, `docs/settings/pace.json`, come from what the work should take.

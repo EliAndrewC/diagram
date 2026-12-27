@@ -58,7 +58,7 @@ fn shown(root: &Path, rev: &str, path: &str) -> Option<String> {
 }
 
 // Each object's text (`<rev>:<path>`), all by one git process, since one a file would be slow; a missing one is empty. Those missing
-// that are files of a folder that moved are asked for once more, by their other name, as [`git_show`] asks.
+// that are files of a folder that moved are asked for once more, by their other names, as [`git_show`] asks.
 #[must_use]
 pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
     let mut read = blobs(root, objects);
@@ -66,14 +66,17 @@ pub fn cat_blobs(root: &Path, objects: &[String]) -> Vec<String> {
         .iter()
         .enumerate()
         .filter(|(i, _)| read[*i].is_none())
-        .filter_map(|(i, object)| {
-            let (rev, path) = object.split_once(':')?;
-            let other = map_data::other(path).or_else(|| settings_dir::other(path))?;
-            Some((i, format!("{rev}:{other}")))
+        .flat_map(|(i, object)| {
+            let (rev, path) = object.split_once(':').unwrap_or_default();
+            let others =
+                map_data::other(path).map_or_else(|| settings_dir::others(path), |o| vec![o]);
+            others
+                .into_iter()
+                .map(move |other| (i, format!("{rev}:{other}")))
         })
         .unzip();
     for (i, text) in at.into_iter().zip(blobs(root, &again)) {
-        read[i] = text;
+        read[i] = read[i].take().or(text);
     }
     read.into_iter().map(Option::unwrap_or_default).collect()
 }

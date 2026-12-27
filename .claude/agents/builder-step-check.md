@@ -18,7 +18,7 @@ and the commit that adds it; never its own view of the step. Opus at medium effo
 A step is something every builder runs, waits for or reads. Builders are the most time-sensitive part of the system, and the pattern you
 stand against is a step added to all of them for a fault seen once. Your answer starts at REFUSE; the row has to move you.
 
-Read `docs/process/builder-step-checklist.md`, the step's row in `docs/settings/builder-steps.json`, and the commit's diff. Change nothing
+Read `docs/process/builder-step-checklist.md`, the step's row in `rust/gate/crates/checks/builder-steps.json`, and the commit's diff. Change nothing
 and run no build, test or make target but `make builder-steps-cost DAY=<yesterday>`.
 
 Rule on each question of the checklist, HOLDS or FAILS, with the words or the figure that decided it:

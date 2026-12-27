@@ -588,7 +588,8 @@ impl<'a> Code<'a> {
             );
         }
         // the stages are what is budgeted, so a derivation has to be able to name them
-        let budgets = self.root.join("docs/settings/work-budget.json");
+        let budgets =
+            l7r_text::settings_dir::at(&self.root, "rust/gate/crates/trials/work-budget.json");
         if budgets.is_file() {
             let table: Value = super::loads(&read(&budgets)?)
                 .map_err(|e| format!("{}: {e}", budgets.display()))?;

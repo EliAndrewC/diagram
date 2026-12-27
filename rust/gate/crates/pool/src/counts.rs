@@ -1,5 +1,5 @@
 // The counted work of the walk, the index and the cache, by tree and kind, for the `pipeline` stage of the work budget
-// (`docs/settings/work-budget.json`).
+// (`rust/gate/crates/trials/work-budget.json`).
 //
 // The counting is compiled out by default: [`Counts::add`] counts only in a build with the crate's `counters` feature, so every other
 // build does no work for it and its [`Counts`] holds nothing. The walk's and the index's counts are charged to the tree they were done

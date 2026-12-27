@@ -84,7 +84,7 @@ fn a_pool_sheet_pin_takes_no_hamlet_argument_and_no_hamlet_stage() {
     let exp = run(&d, &["set", "placer", "", "1.0", D, V]);
     assert!(exp.stderr.contains("so `EXPONENT`"), "{exp:?}");
     let hamlet = run(&d, &["set", "seat", "", "", D, V]);
-    assert_eq!(hamlet.stderr, "budget-set: `seat` is a hamlet stage of docs/settings/work-budget.json, sized by households - its derivation cannot size pool sheets\n");
+    assert_eq!(hamlet.stderr, "budget-set: `seat` is a hamlet stage of rust/gate/crates/trials/work-budget.json, sized by households - its derivation cannot size pool sheets\n");
     // a form of a roll's stage is the roll's
     assert!(run(&d, &["set", "seat.wide", "", "", D, V])
         .stderr
@@ -101,7 +101,7 @@ fn a_pool_sheet_pin_takes_no_hamlet_argument_and_no_hamlet_stage() {
     t["sheet_stages"] = serde_json::json!([]);
     put(
         &d,
-        "docs/settings/work-budget.json",
+        "rust/gate/crates/trials/work-budget.json",
         t.to_string().as_bytes(),
     );
     assert_eq!(set(&d, &[]).code, 1);
@@ -112,7 +112,7 @@ fn counts_are_compared_per_sheet() {
     let d = pool_tree("bc-sheets-compare");
     assert_eq!(
         run(&d, &["sheets", "placer", "alpha-sheet=1"]).stderr,
-        "budget-sheets: no pool-sheet stage `placer` in docs/settings/work-budget.json - set it first: make budget-set PHASE=placer DERIVATION=<its derivation> VERDICT=<its SOUND verdict>\n"
+        "budget-sheets: no pool-sheet stage `placer` in rust/gate/crates/trials/work-budget.json - set it first: make budget-set PHASE=placer DERIVATION=<its derivation> VERDICT=<its SOUND verdict>\n"
     );
     assert_eq!(set(&d, &[]).code, 0);
     let got = run(&d, &["sheets", "placer", "alpha-sheet=2400 beta-sheet=480"]);
@@ -139,7 +139,7 @@ fn counts_are_compared_per_sheet() {
     t["sheet_stages"]["placer"]["sheets"]["beta-sheet"]["budget"] = serde_json::json!(0);
     put(
         &d,
-        "docs/settings/work-budget.json",
+        "rust/gate/crates/trials/work-budget.json",
         t.to_string().as_bytes(),
     );
     assert!(run(&d, &["sheets", "placer", "beta-sheet=1"])
@@ -148,7 +148,7 @@ fn counts_are_compared_per_sheet() {
     t["sheet_stages"]["placer"]["sheets"] = serde_json::json!([]);
     put(
         &d,
-        "docs/settings/work-budget.json",
+        "rust/gate/crates/trials/work-budget.json",
         t.to_string().as_bytes(),
     );
     assert_eq!(run(&d, &["sheets", "placer", "beta-sheet=1"]).code, 1);
@@ -488,7 +488,7 @@ fn accepts_only_what_it_can_take(d: &std::path::Path) {
     t["sheet_stages"]["placer"]["status"] = serde_json::json!("unbudgeted");
     put(
         d,
-        "docs/settings/work-budget.json",
+        "rust/gate/crates/trials/work-budget.json",
         t.to_string().as_bytes(),
     );
     let none = run(d, &["accept", "placer", audit, "--counts", counts]);

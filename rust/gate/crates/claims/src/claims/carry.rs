@@ -513,8 +513,6 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
         Some(&root.join("research").join("questions")),
         Some(&store),
     )?;
-    // a rebuilt file's old claims wait on what is owed under its `as` paths
-    let owed_keys: Vec<String> = due.iter().map(|(k, _)| k.clone()).collect();
     // at a hand-in, the base it names: a finding on another task's staged code below it is not the work's
     let hand_in = l7r_gate_core::delta_base::named(root);
     let mut mb = hand_in
@@ -545,24 +543,8 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
             .iter()
             .map(|(u, _)| (u.uid(), u.core.clone()))
             .collect();
-        let texts: HashMap<String, String> = pairs
-            .iter()
-            .flat_map(|(u, _)| u.claims.iter().map(|c| (u.key(c), c.normalized())))
-            .collect();
-        let uids: HashSet<String> = cores.keys().cloned().collect();
-        // the base index's rows of `.py` units are of units no longer read: none is in `uids`, so `unported` never asks whether
-        // one is gone
-        let before = super::ports::Before {
-            index: &base_index,
-            uids: &uids,
-            texts: &texts,
-            owed: &owed_keys,
-        };
-        let map = super::ports::load(root)?;
-        let unported =
-            super::ports::unported(&at.cur, &at.index, &before, &map, &mut every_unit_gone);
         let answered = super::index::answered(&at.cur, &at.index, root)?;
-        let deferred = load_deferred(&root.join(super::index::DEFERRED))?;
+        let deferred = load_deferred(&l7r_text::settings_dir::at(root, super::index::DEFERRED))?;
         let qdir = tmp.join("research").join("questions");
         // ...and at a hand-in an owed claim the work leaves as the base held it is the landing's to ask
         let due = if hand_in.is_some() && !due.is_empty() {
@@ -587,9 +569,9 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
                 answered: &answered,
             },
         )?;
-        Ok((judged, unported, due))
+        Ok((judged, due))
     })();
-    let ((intro, mut pre, carried), unported, (due, left)) = judged?;
+    let ((intro, mut pre, carried), (due, left)) = judged?;
     let mut refuse: Vec<String> = due
         .into_iter()
         .map(|(k, why)| format!("owed ({why}): {k}"))
@@ -598,7 +580,6 @@ pub fn classified(root: &Path, at: &Reading) -> Result<Classified, Fail> {
     pre.extend(left.into_iter().map(|(k, why)| {
         format!("owed below the hand-in base, the landing's to ask (461 T40; {why}): {k}")
     }));
-    refuse.extend(unported);
     Ok((refuse, intro, pre, carried))
 }
 
@@ -607,7 +588,7 @@ pub fn open_lines(root: &Path, at: &Reading) -> Result<Vec<(String, String)>, Fa
     let rows = live_rows(&at.cur, &at.index);
     // a finding its relabel answered is not open
     let answered = super::index::answered(&at.cur, &at.index, root)?;
-    Ok(open_findings(&rows, &load_deferred(&root.join(super::index::DEFERRED))?)?
+    Ok(open_findings(&rows, &load_deferred(&l7r_text::settings_dir::at(root, super::index::DEFERRED))?)?
         .into_iter()
         .filter(|(_, k, _)| !answered.contains(k))
         .map(|(v, k, note)| {
@@ -618,7 +599,7 @@ pub fn open_lines(root: &Path, at: &Reading) -> Result<Vec<(String, String)>, Fa
         .collect())
 }
 
-// (refusals, warnings) for the push. Owed and unported claims are always refused. Introduced findings, carried ones not yet filed
+// (refusals, warnings) for the push. Owed claims are always refused. Introduced findings, carried ones not yet filed
 // and unrecorded known drifts are warned of with the claims switch at `report` and refused at `clean`, where every other open
 // finding is refused too.
 // PROCESS: RESEARCH_CLAIMS_CHECKED.owed_refused
@@ -723,11 +704,6 @@ pub fn record_known(root: &Path, at: &Reading) -> Result<Vec<String>, Fail> {
 #[cfg(test)]
 mod more;
 mod staged;
-// Whether a unit the base held is gone from the tree: always, since `unported` asks it of a `.py` unit alone and no `.py` unit is
-// read at the base.
-fn every_unit_gone(_: &str) -> bool {
-    true
-}
 
 #[cfg(test)]
 mod tests;

@@ -131,10 +131,10 @@ fn world(tag: &str, body: &str) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch(tag);
     std::fs::create_dir_all(root.join("scripts/gates")).unwrap();
     std::fs::create_dir_all(root.join(".tooling/logs/work-budget")).unwrap();
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
+    std::fs::create_dir_all(root.join("rust/gate/crates/trials")).unwrap();
     crate::write_executable(&root.join("scripts/gates/l7r-gate.sh"), body);
     std::fs::write(
-        root.join("docs/settings/work-budget.json"),
+        root.join("rust/gate/crates/trials/work-budget.json"),
         json!({"stages": budgets()}).to_string(),
     )
     .unwrap();
@@ -212,8 +212,8 @@ fn write_replaces_the_record_and_files_the_run() {
     assert!(got.stdout.contains("written"));
     std::fs::remove_dir_all(root.join(".tooling/logs/work-budget")).unwrap();
     assert_eq!(cli(&["--write".to_owned()], &root).code, 1);
-    std::fs::remove_dir_all(root.join("docs/settings")).unwrap();
-    std::fs::create_dir(root.join("docs/settings")).unwrap();
+    std::fs::remove_dir_all(root.join("rust/gate/crates/trials")).unwrap();
+    std::fs::create_dir(root.join("rust/gate/crates/trials")).unwrap();
     assert!(cli(&[], &root).stderr.contains("does not read"));
 }
 

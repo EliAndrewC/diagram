@@ -78,6 +78,20 @@ For T70: `hand-in-base` stands in 133 files under rust/, tests/, scripts/ and th
 
 `.gitattributes` has no line for `docs/settings/`. "Beside its tool" means the crate's folder, not `scripts/`: the GM keeps that name for scripts alone.
 
+Added since, judged at T71's start (2026-12-27):
+
+| file | read by | written by | verdict |
+|---|---|---|---|
+| knobs.json | `lane_facts/knobs/list.rs`, for every reader of a knob; `lane_dispatch/review/setting.rs` | hand | stays in `.settings/`: it says what can be set, what each takes, its default and why, so it is about the settings and no exception list |
+| pace.json | `pace/limits.rs`, `lane_facts/figure.rs` | hand | setting, stays: limits chosen for our work, each with its reason |
+| sheets/ | `lane_facts` (a knob's `place`), `trials/setting_trials/` | hand; `trials.jsonl` by `make trials` | stays: the figures by which a setting's value is judged; `trials.jsonl`, a log, goes to the trials crate with S2187 |
+| status-line.jinja | `lane/segment/format.rs` | hand | setting, stays (T70) |
+| builder-steps.json | `checks/builder_steps.rs` | hand, `make builder-step-judged` | wanted; to the checks crate |
+| ledger-readers.jsonl | `checks/ledger_readers.rs` | hand | wanted; to the checks crate |
+
+The switches it lacked, `builders-light` (15, default 2), `compiler-places` (10, 8), `research-trees` (9, 3) and `other-cpu-cores` (4, 2): each live, each
+differs from its default, its reason beside it in `.settings/switches.toml`.
+
 ## Elsewhere (FR-024)
 
 | file | read by | verdict |

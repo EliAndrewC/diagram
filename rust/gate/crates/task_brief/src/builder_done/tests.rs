@@ -114,7 +114,7 @@ fn a_guard_file_is_told_by_its_path() {
         ".claude/settings.json",
         "tests/rolls.py",
         "docs/settings/switches.json",
-        "docs/settings/work-budget.json",
+        "rust/gate/crates/trials/work-budget.json",
         "rust/guard/src/guards/a.rs",
         "rust/guard/shared/src/lib.rs",
         "rust/guard/Cargo.toml",

@@ -47,7 +47,7 @@ fn a_reader_added_is_refused_with_its_line_until_it_is_listed() {
     let dir = world("ledger-readers-added");
     put(&dir, "rust/b.rs", "use l7r_records::ledger::folder;\n");
     let got = refused(&dir);
-    assert_eq!(got, ["rust/b.rs: reads the review ledger and is not listed - add to docs/settings/ledger-readers.jsonl: {\"file\": \"rust/b.rs\", \"reads\": \"<what it reads the rows for>\"}"]);
+    assert_eq!(got, ["rust/b.rs: reads the review ledger and is not listed - add to rust/gate/crates/checks/ledger-readers.jsonl: {\"file\": \"rust/b.rs\", \"reads\": \"<what it reads the rows for>\"}"]);
     put(&dir, LIST, &[line("rust/a.rs"), line("rust/b.rs")].concat());
     assert_eq!(refused(&dir), Vec::<String>::new());
 }
@@ -70,7 +70,7 @@ fn a_comment_or_a_test_that_names_the_ledger_is_no_reader() {
 #[test]
 fn a_listed_reader_gone_or_reading_no_longer_is_refused() {
     let dir = world("ledger-readers-gone");
-    let want = ["rust/a.rs: listed, and reads the review ledger no longer - drop its line from docs/settings/ledger-readers.jsonl"];
+    let want = ["rust/a.rs: listed, and reads the review ledger no longer - drop its line from rust/gate/crates/checks/ledger-readers.jsonl"];
     put(&dir, "rust/a.rs", "// review-ledger\n");
     assert_eq!(refused(&dir), want);
     std::fs::remove_file(dir.join("rust/a.rs")).unwrap();
@@ -103,10 +103,10 @@ fn a_changed_list_has_each_line_judged() {
     );
     let got = refused(&dir);
     assert_eq!(got.len(), 3, "{got:?}");
-    assert!(
-        got[0].starts_with("docs/settings/ledger-readers.jsonl:3: not a reader with its reason")
-    );
-    assert!(got[1].starts_with("docs/settings/ledger-readers.jsonl:4: "));
+    assert!(got[0].starts_with(
+        "rust/gate/crates/checks/ledger-readers.jsonl:3: not a reader with its reason"
+    ));
+    assert!(got[1].starts_with("rust/gate/crates/checks/ledger-readers.jsonl:4: "));
     assert!(got[2].starts_with("rust/none.rs: listed, and reads"));
 }
 

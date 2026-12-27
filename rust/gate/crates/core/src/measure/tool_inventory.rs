@@ -250,13 +250,13 @@ pub fn check_paths(root: &Path) -> Result<BTreeSet<PathBuf>, String> {
     Ok(out)
 }
 
-// `scripts/tool-registry.json`'s `tools`: none where the file is missing.
+// `rust/gate/crates/checks/tool-registry.json`'s `tools`: none where the file is missing.
 //
 // # Errors
 //
 // The file cannot be read, is not JSON, or its `tools` is no object.
 pub fn registry(root: &Path) -> Result<Map<String, Value>, String> {
-    let path = root.join("scripts/tool-registry.json");
+    let path = root.join("rust/gate/crates/checks/tool-registry.json");
     if !path.is_file() {
         return Ok(Map::new());
     }

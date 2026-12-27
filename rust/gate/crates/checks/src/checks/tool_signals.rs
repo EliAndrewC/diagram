@@ -61,7 +61,7 @@ fn unrecorded(root: &Path) -> Result<Vec<String>, String> {
         .map(|p| {
             let rel = p.strip_prefix(root).unwrap_or(p).display();
             let stem = p.file_stem().unwrap_or_default().to_string_lossy();
-            format!("{rel}: records none of its runs. Record its exit with `l7r-gate.sh log usage --tool {stem} --kind check --outcome <passed|refused>` (a check), call `guard_log` (a hook), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in scripts/tool-registry.json")
+            format!("{rel}: records none of its runs. Record its exit with `l7r-gate.sh log usage --tool {stem} --kind check --outcome <passed|refused>` (a check), call `guard_log` (a hook), or add `# TOOL_RECORD: <where its runs are seen>` near its top, and register a usage-log name in rust/gate/crates/checks/tool-registry.json")
         })
         .collect())
 }
@@ -122,13 +122,13 @@ fn called(root: &Path) -> BTreeMap<String, String> {
 fn mismatched(root: &Path) -> Result<Vec<String>, String> {
     let registry = registry(root)?;
     let calls = called(root);
-    let lacks = calls.iter().filter(|(name, _)| !registry.contains_key(*name)).map(|(name, at)| format!("{at}: records `{name}`, which scripts/tool-registry.json lacks - add it with its kind and what it does"));
+    let lacks = calls.iter().filter(|(name, _)| !registry.contains_key(*name)).map(|(name, at)| format!("{at}: records `{name}`, which rust/gate/crates/checks/tool-registry.json lacks - add it with its kind and what it does"));
     let mut names: Vec<&String> = registry
         .keys()
         .filter(|n| !calls.contains_key(*n))
         .collect();
     names.sort();
-    let extra = names.into_iter().map(|n| format!("scripts/tool-registry.json: `{n}` is registered but no code records it - remove the entry, or record its runs"));
+    let extra = names.into_iter().map(|n| format!("rust/gate/crates/checks/tool-registry.json: `{n}` is registered but no code records it - remove the entry, or record its runs"));
     Ok(lacks.chain(extra).collect())
 }
 

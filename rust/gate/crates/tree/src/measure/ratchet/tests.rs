@@ -124,7 +124,7 @@ fn done_uses_the_median_until_its_baseline_reaches_thirty_five() {
 #[test]
 fn every_pinned_baseline_carries_its_own_written_reason_and_the_aws_row_is_off() {
     let data: Value = serde_json::from_str(
-        &std::fs::read_to_string(repository().join("docs/settings/ratchets.json")).unwrap(),
+        &std::fs::read_to_string(repository().join("rust/gate/crates/tree/ratchets.json")).unwrap(),
     )
     .unwrap();
     for name in data.as_object().unwrap().keys() {
@@ -182,8 +182,12 @@ fn under_five_runs_a_reference_run_is_judged_by_itself_and_a_full_one_is_not_jud
 
 fn tree(table: &Value) -> l7r_os::tempdir::TempDir {
     let root = crate::checks::scratch("ratchet-cli");
-    std::fs::create_dir_all(root.join("docs/settings")).unwrap();
-    std::fs::write(root.join("docs/settings/ratchets.json"), table.to_string()).unwrap();
+    std::fs::create_dir_all(root.join("rust/gate/crates/tree")).unwrap();
+    std::fs::write(
+        root.join("rust/gate/crates/tree/ratchets.json"),
+        table.to_string(),
+    )
+    .unwrap();
     root
 }
 

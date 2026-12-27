@@ -436,11 +436,11 @@ fn hold_sheets(sheets: &Value, counted: &str, held: &mut Held) {
                     ));
                 }
                 _ if by.source == Source::Tree => held.refused.push(format!(
-                    "{stage} on {sheet}: no count - no pool tree is named {sheet} (the trees are {}; its budget in docs/settings/work-budget.json names it)",
+                    "{stage} on {sheet}: no count - no pool tree is named {sheet} (the trees are {}; its budget in rust/gate/crates/trials/work-budget.json names it)",
                     TREES.join(" and ")
                 )),
                 _ => held.refused.push(format!(
-                    "{stage} on {sheet}: no count - the pool holds no {sheet}.compound.json or {sheet}.svg to count it from (a sheet renamed? its budget in docs/settings/work-budget.json names it)"
+                    "{stage} on {sheet}: no count - the pool holds no {sheet}.compound.json or {sheet}.svg to count it from (a sheet renamed? its budget in rust/gate/crates/trials/work-budget.json names it)"
                 )),
             }
         }
@@ -485,7 +485,7 @@ fn ratio(ops: i64, budget: f64) -> String {
 }
 
 fn review(route: &str, root: &Path) -> Result<(i32, String), String> {
-    let file = root.join("docs/settings/work-budget.json");
+    let file = l7r_text::settings_dir::at(root, "rust/gate/crates/trials/work-budget.json");
     let table: Value = std::fs::read_to_string(&file)
         .ok()
         .and_then(|t| serde_json::from_str(&t).ok())

@@ -49,7 +49,7 @@ pub fn repo(r: &Path) {
     put(r, ".claude/agents/silent.md", "");
     put(
         r,
-        "scripts/tool-registry.json",
+        "rust/gate/crates/checks/tool-registry.json",
         r#"{"tools":{"stepper":{"kind":"step","what":"scripts/step.py does it"},"hooky":{"kind":"hook"},"plain":{}}}"#,
     );
     put(
@@ -150,7 +150,11 @@ fn a_change_maps_to_its_tools() {
     .map(|(a, b)| ((*a).to_owned(), (*b).to_owned()))
     .collect();
     assert_eq!(got, want);
-    put(&r, "scripts/tool-registry.json", r#"{"tools":{"bad":[]}}"#);
+    put(
+        &r,
+        "rust/gate/crates/checks/tool-registry.json",
+        r#"{"tools":{"bad":[]}}"#,
+    );
     assert!(tools_of(&r, &files, "").is_err());
     std::fs::remove_file(r.join("Makefile")).unwrap();
     assert!(tools_of(&r, &files, "").is_err());
@@ -194,11 +198,15 @@ fn every_tool_is_counted_and_reported() {
     ));
     put(&r, ".git/l7r-records/bypass-log/d/f.json", "[1]");
     assert!(collect(&r, &r.join("guard-log")).is_err());
-    put(&r, "scripts/tool-registry.json", r#"{"tools":{"bad":[]}}"#);
+    put(
+        &r,
+        "rust/gate/crates/checks/tool-registry.json",
+        r#"{"tools":{"bad":[]}}"#,
+    );
     assert!(collect(&r, &r.join("guard-log")).is_err());
     put(&r, "Makefile", "");
     std::fs::write(r.join(".tooling/logs/review-ledger/2026-10.md"), b"\xff").unwrap();
-    put(&r, "scripts/tool-registry.json", "{}");
+    put(&r, "rust/gate/crates/checks/tool-registry.json", "{}");
     assert!(collect(&r, &r.join("guard-log")).is_err());
 }
 

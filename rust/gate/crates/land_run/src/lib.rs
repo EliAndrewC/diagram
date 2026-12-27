@@ -94,7 +94,7 @@ impl Clock for RealClock {
 }
 // `sync-with-main.sh done`'s exit when it PUSHED but the pull merged other sessions' edits into the files the push touched.
 const MERGED: i32 = 3;
-// The name a run is recorded under in the usage log (`usage_log`), which `scripts/tool-registry.json` registers.
+// The name a run is recorded under in the usage log (`usage_log`), which `rust/gate/crates/checks/tool-registry.json` registers.
 const USAGE_LOG_TOOL: &str = "land";
 const USAGE: &str =
     "usage: land.py <feature> \"<T1 [T2 ...]>\" (commas or spaces)   (make land F=405 T=T12 NOTE=\"what was verified\")";

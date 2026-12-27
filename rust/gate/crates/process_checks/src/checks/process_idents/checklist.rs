@@ -75,7 +75,9 @@ pub(super) fn judge(root: &Path, problems: &mut Vec<String>) -> Checklists {
     let specs = ["docs", ".tooling", "*self-assessment.md"];
     let mut paths = l7r_base::untracked::with_tracked(root, &specs).unwrap_or_default();
     paths.retain(|p| is_checklist(p) && !root.join(p).is_symlink());
-    let listed = rows(&std::fs::read_to_string(root.join(BASELINE)).unwrap_or_default());
+    let listed = rows(
+        &std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default(),
+    );
     let mut out = Checklists {
         cited: Vec::new(),
         found: 0,

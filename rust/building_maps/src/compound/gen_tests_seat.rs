@@ -719,7 +719,7 @@ fn bare_corners(
     bare
 }
 
-// The generator's counted work on each pool sheet is within twice its budget (`docs/settings/work-budget.json`'s `compound` stage), twice
+// The generator's counted work on each pool sheet is within twice its budget (`rust/gate/crates/trials/work-budget.json`'s `compound` stage), twice
 // being the leeway every stage is given. Only the counting build counts, so only it runs this. `L7R_COMPOUND_COUNTS_OUT=<file>` writes
 // each sheet's counts there, the figures `make budget-sheets PHASE=compound COUNTS=...` reads.
 #[cfg(feature = "counters")]
@@ -727,7 +727,11 @@ fn bare_corners(
 fn the_pool_sheets_count_within_twice_their_budget() {
     let tree = tree();
     let budget: serde_json::Value = serde_json::from_str(
-        &std::fs::read_to_string(tree.join("docs/settings/work-budget.json")).unwrap(),
+        &std::fs::read_to_string(l7r_text::settings_dir::at(
+            tree,
+            "rust/gate/crates/trials/work-budget.json",
+        ))
+        .unwrap(),
     )
     .unwrap();
     let mut out = serde_json::Map::new();

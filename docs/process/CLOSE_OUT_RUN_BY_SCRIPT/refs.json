@@ -1441,10 +1441,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
-      "name": "scripts/tool-registry.json"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-20/citation-trials/SPEC_LINTED_BEFORE_REVIEW.md",
       "name": "377 T04"
     },
     {
@@ -2265,10 +2261,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
-      "name": "scripts/tool-registry.json"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/GUARD_CRATE_NOT_DEPENDED_ON.md",
       "name": "522 T10"
     },
     {
@@ -2429,10 +2421,6 @@
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
-      "name": "scripts/tool-registry.json"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/IDLE_SESSION_RUNS_TESTS.md",
       "name": "522 T71"
     },
     {
@@ -2502,10 +2490,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MEASURED_MAX_BUILDERS.md",
       "name": "523 T94"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
-      "name": "scripts/tool-registry.json"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
@@ -3146,10 +3130,6 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STATIC_RUNS_PER_TASK.md",
       "name": "526 T50"
-    },
-    {
-      "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TARGET_TIME_RATCHETED.md",
-      "name": "docs/settings/ratchets.json"
     },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TARGET_TIME_RATCHETED.md",
