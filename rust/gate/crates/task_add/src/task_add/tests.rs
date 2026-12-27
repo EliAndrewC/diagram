@@ -69,12 +69,13 @@ fn answered<'a>(title: &'a str, env: crate::tick::Env<'a>) -> impl Fn(&str) -> O
     }
 }
 
-// The test's files committed and `origin/main` moved to them, so that `main` and `origin/main`, which the next id is read from too, hold the ids its
-// tree does.
+// The test's files committed, and `origin/main` and `develop` moved to them: the next id is read from both and from `main` too, and one left
+// at the fixture's first commit would still hold the fixture's own ids.
 pub(super) fn landed(root: &std::path::Path) {
     crate::git(root, &["add", "-A"]);
     crate::git(root, &["commit", "-qm", "the test's files"]);
     published(root);
+    crate::git(root, &["update-ref", "refs/heads/develop", "HEAD"]);
 }
 
 pub(super) fn words(a: &[&str]) -> Vec<String> {

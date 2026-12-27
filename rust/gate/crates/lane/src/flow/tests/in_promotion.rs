@@ -216,7 +216,10 @@ fn a_designated_task_too_large_for_a_brief_is_said_once_by_the_sweeps() {
     git(at, &["add", "-A"]);
     git(at, &["commit", "-qm", "900: a task too large"]);
     let to = git(at, &["rev-parse", "HEAD"]);
-    git(&p.w.root, &["update-ref", STAGING, &to]);
+    // on `develop` as well: a task it lacks is passed over for that, before its size is asked
+    for branch in [STAGING, "refs/heads/develop"] {
+        git(&p.w.root, &["update-ref", branch, &to]);
+    }
     let d = Designated {
         names: vec!["900 T03".to_owned()],
         ..Designated::default()
