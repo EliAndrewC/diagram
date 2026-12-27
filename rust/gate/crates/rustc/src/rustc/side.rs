@@ -9,6 +9,13 @@
 // (`docs/process/TOOL_BUILD_SHARED_BY_CONTENT/measurements/2026-12-23/516-t51-promotion-tools/results.md`). So a family is built and its crates asked, and its tests
 // then run while the next family builds. A crate's ask holds the tree's target lock, so all of a family's come before the next build.
 // The builds stay one after another, so no more compile places or tokens are asked, and one set of workers runs every family's tests.
+//
+// WHAT STANDS BUILT IS TESTED BESIDE THE FIRST BUILD (525 T03). A crate with nothing to compile waited all the same for its family's build,
+// or for the one before: a wrong table its tests read was told minutes after its snapshot, with its program there from the start. So the
+// crates told nothing to compile are asked before any build, whatever their family, and their tests start then. Those asks hold the
+// first build back by their own time, 1.3 s a run at the median and over half a minute in 1 of 93
+// (`specs/open/features/525-faster-promotions/measurements/2026-12-27/t03-standing-programs/results.md`). A red there stops no build.
+// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first
 
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
@@ -94,8 +101,8 @@ pub(super) fn beside<T>(
     (went, done)
 }
 
-// A critical `test` run over two families or more: each family built, asked and its tests started before the next is built, `compiled`
-// made with the last. The asks stand in `tests`' order; none for any other run, which builds first.
+// A critical `test` run: the crates with nothing to compile asked and their tests started, then each family of the rest built, asked and
+// its tests started before the next is built, `compiled` made with the last. None for any other run, which builds first.
 pub(super) fn family_by_family<'a>(
     world: &World,
     tests: Part<'a, '_>,
@@ -104,22 +111,24 @@ pub(super) fn family_by_family<'a>(
     if tests.cmd != "test" || world.critical.count == 0 {
         return None;
     }
+    let (stand, mut owed) = once::parted(world, tests);
+    let rest: Vec<PathBuf> = owed.iter().map(|(m, ..)| m.to_path_buf()).collect();
     // `crates` lists a family's crates together; a caller's own list out of that order costs a joined build more, never a crate
-    let families = tests.found.chunk_by(|a, b| family(a) == family(b));
+    let families = rest.chunk_by(|a, b| family(a) == family(b));
     let mut families: Vec<&[PathBuf]> = families.collect();
-    let last = families.pop().filter(|_| !families.is_empty())?;
-    let ((mut all, beside), ran) = tests_beside(world, tests.found.len(), |start| {
-        let mut all = Built::default();
+    let last = families.pop().unwrap_or_default();
+    let ((all, beside), ran) = tests_beside(world, tests.found.len(), |start| {
+        let part = |found| Part { found, ..tests };
+        let first = once::standing(world, part(&stand));
+        start(&first.asked);
+        let mut all = vec![first];
         let mut family_of = |found, compiled| {
-            let parts: Vec<Part> = std::iter::once(Part { found, ..tests })
-                .chain(compiled)
-                .collect();
-            let mut each = once::built(world, &parts).into_iter();
+            let parts: Vec<Part> = std::iter::once(part(found)).chain(compiled).collect();
+            let told = owed.drain(..parts[0].found.len()).collect();
+            let mut each = once::built(world, &parts, Some(told)).into_iter();
             let built = each.next().unwrap_or_default();
             start(&built.asked);
-            all.asked.extend(built.asked);
-            all.across.extend(built.across);
-            all.done.extend(built.done);
+            all.push(built);
             each.next()
         };
         for found in families {
@@ -128,8 +137,26 @@ pub(super) fn family_by_family<'a>(
         let beside = family_of(last, compiled);
         (all, beside)
     });
+    let mut all = placed(tests.found, all);
     all.done.extend(ran);
+    let beside = compiled
+        .zip(beside)
+        .map(|(part, built)| placed(part.found, vec![built]));
     Some((all, beside))
+}
+
+// The crates of `found` asked in several goes, put together in its order.
+fn placed<'a>(found: &'a [PathBuf], goes: Vec<Built<'_>>) -> Built<'a> {
+    let mut all = Built::default();
+    let mut asked = BTreeMap::new();
+    for go in goes {
+        asked.extend(go.asked);
+        all.across.extend(go.across);
+        all.done.extend(go.done);
+    }
+    let of = |m: &'a PathBuf| Some((m, asked.remove(m)?));
+    all.asked = found.iter().filter_map(of).collect();
+    all
 }
 
 // One crate's built test binaries run as `cargo test` runs them - from the crate's directory, with cargo's variables and the run's own

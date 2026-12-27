@@ -74,6 +74,10 @@
       "citation": "// PROCESS: `GATE_PREFLIGHT_FIRST`"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/side.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.write_held_while_gated"
     },
@@ -156,6 +160,8 @@
     "rust/gate/crates/lane_tier/src/snapshot/tests/order.rs",
     "rust/gate/crates/measure/src/preflight.rs",
     "rust/gate/crates/measure/src/preflight/tests.rs",
+    "rust/gate/crates/rustc/src/rustc/side.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests/shell.rs",
@@ -168,6 +174,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/CLAUDE.md",
       "name": "rust/gate/crates/measure/src/preflight.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "specs/open/features/525-faster-promotions/measurements/2026-12-27/t03-standing-programs/results.md"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -275,7 +285,15 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "516 T55"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "525 T02"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "525 T03"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
@@ -328,6 +346,14 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "rust/gate/crates/measure/src/preflight/tests.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/side.rs"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "rust/gate/crates/rustc/src/rustc/tests/side.rs"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -594,6 +620,14 @@
     {
       "file": "rust/gate/crates/measure/src/preflight/tests.rs",
       "rule": "GATE_PREFLIGHT_FIRST.unseen_changes"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/side.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {
       "file": "rust/guard/command_rules/src/guards/gate_write_hooks.rs",

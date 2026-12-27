@@ -25,7 +25,8 @@ something only of the tree it ran on.
 - **`promotion_cheap_first`: promotion compiled for minutes before it asked what takes a second.** `builder-steps` takes 0.01 minutes, and was
   told a median 6.8 minutes after its run began, 37.0 in check-3923: every hand-in behind the batch waited for a word that was there to be had
   at the start. The order is read from the log and from what each check calls, so that a new check needs nobody to place it. `develop` is asked
-  at once because a fault it has itself is no change's, and the rest of the batch's results are then still wanted.
+  at once because a fault it has itself is no change's, and the rest of the batch's results are then still wanted. A test whose program
+  stands built waits for no compiler either: one that reads a wrong table was told minutes late for want of being asked first.
 - **`verified_skips`: a tree already verified runs no test.** The gate's reuse path, for a tree nothing the gate exercises has
   changed on since its last green, starts nothing, and the preflight would start `make quick`. Its limit: a stale derived file
   is invisible to the reuse key, so this path does not catch it; `derived_in_quick` catches it at a builder's

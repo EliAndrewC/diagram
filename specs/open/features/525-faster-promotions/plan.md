@@ -29,16 +29,7 @@ Historical grounding, the GM's setting, placed right and never repaired: N/A - n
 
 ## Decisions
 
-<!-- plan-archive: T01 to T02 moved to plan-done.md, 2026-12-26 (feature 375 FR-044) -->
-### D5 Programs that stand built run while the rest compiles (T03; FR-009)
-
-- `side.rs`, `family_by_family`: before the first group's build, every crate that `once.rs` is told has nothing to compile
-  (`kept/joined.rs`, `owed`, leaves it out) is asked, and its tests start. Then the groups are built as now. A run of one group goes
-  this way too.
-- Asking a crate takes the build directory's lock, so these asks hold the first build back by their own time; today they are made after it.
-  T03 times them; at more than half a minute in all (GUESS) they go between two builds instead.
-- D2's line tells a failure at once, so T03 waits on T01.
-
+<!-- plan-archive: T01 to T03 moved to plan-done.md, 2026-12-27 (feature 375 FR-044) -->
 ### D6 A batch that fails only where `develop` does is promoted (T04; FR-010)
 
 - `lane_tier/src/snapshot/red.rs`, `red`: `develop` is asked first of all, before `on_top::take`, `beyond::stands` and the charge. The batch goes on to

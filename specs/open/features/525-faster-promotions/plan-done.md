@@ -92,3 +92,13 @@
 - **What runs `builder-steps` with nothing built**: `develop`'s kept tools, by `UNBUILT` in its recipe. So since a209f79190, at a
   median 0.01 minutes (observed 2026-12-25, method: `checks[].minutes` of the lane's log).
 
+<!-- plan-archive: archived 2026-12-27 -->
+### D5 Programs that stand built run while the rest compiles (T03; FR-009)
+
+- `side.rs`, `family_by_family`: before the first group's build, every crate that `once.rs` is told has nothing to compile
+  (`kept/joined.rs`, `owed`, leaves it out) is asked, and its tests start. Then the groups are built as now. A run of one group goes
+  this way too.
+- Asking a crate takes the build directory's lock, so these asks hold the first build back by their own time; today they are made after it.
+  T03 times them; at more than half a minute in all (GUESS) they go between two builds instead.
+- D2's line tells a failure at once, so T03 waits on T01.
+

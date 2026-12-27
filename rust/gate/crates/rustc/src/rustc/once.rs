@@ -56,15 +56,21 @@ pub(super) fn few_short(alone: &[bool]) -> bool {
     alone.len() <= SHORT && alone.iter().all(|a| *a)
 }
 
-// Each of `parts` asked, its builds made.
-pub(super) fn built<'a>(world: &World, parts: &[Part<'a, '_>]) -> Vec<Built<'a>> {
+// Each of `parts` asked, its builds made. `told` is what the first owes, where [`parted`] has told it already.
+pub(super) fn built<'a>(
+    world: &World,
+    parts: &[Part<'a, '_>],
+    mut told: Option<Vec<Owed<'_>>>,
+) -> Vec<Built<'a>> {
     let place = world.stay.open();
     let only_one = parts.iter().map(|p| p.found.len()).sum::<usize>() == 1;
     let owed: Vec<Vec<Owed<'_>>> = parts
         .iter()
         .map(|part| {
+            let told = told.take().filter(|_| !only_one);
             let inputs = part.inputs.filter(|_| joined::joins(part.cmd) && !only_one);
-            inputs.map_or_else(Vec::new, |k| joined::owed(world, part.cmd, part.found, k))
+            let owed = |k| joined::owed(world, part.cmd, part.found, k);
+            told.unwrap_or_else(|| inputs.map_or_else(Vec::new, owed))
         })
         .collect();
     let alone: Vec<bool> = owed.iter().flatten().map(|(.., t)| t.alone()).collect();
@@ -93,18 +99,41 @@ pub(super) fn built<'a>(world: &World, parts: &[Part<'a, '_>]) -> Vec<Built<'a>>
         .iter()
         .enumerate()
         .map(|(i, part)| {
-            let mut built = Built::default();
-            for manifest in part.found {
-                let (ask, line, done) = early
+            gathered(part, |manifest| {
+                early
                     .remove(&(i, manifest.clone()))
-                    .unwrap_or_else(|| asked(world, part, manifest, false));
-                built.asked.push((manifest, ask));
-                built.across.extend(line.map(|l| (manifest.clone(), l)));
-                built.done.extend(done.map(|d| (manifest.clone(), d)));
-            }
-            built
+                    .unwrap_or_else(|| asked(world, part, manifest, false))
+            })
         })
         .collect()
+}
+
+// A part's crates in their order, each as `one` gives it.
+fn gathered<'a>(part: &Part<'a, '_>, mut one: impl FnMut(&PathBuf) -> One) -> Built<'a> {
+    let mut built = Built::default();
+    for manifest in part.found {
+        let (ask, line, done) = one(manifest);
+        built.asked.push((manifest, ask));
+        built.across.extend(line.map(|l| (manifest.clone(), l)));
+        built.done.extend(done.map(|d| (manifest.clone(), d)));
+    }
+    built
+}
+
+// A part's crates parted: those with nothing to compile, whose result stands or whose test program does, and what the rest owe.
+// A run that keeps no key tells nothing and its asks build nothing, so all of its crates are of the first.
+pub(super) fn parted<'a>(world: &World, part: Part<'a, '_>) -> (Vec<PathBuf>, Vec<Owed<'a>>) {
+    let owed = part
+        .inputs
+        .map_or_else(Vec::new, |k| joined::owed(world, part.cmd, part.found, k));
+    let owes = |m: &&PathBuf| owed.iter().any(|(o, ..)| *o == m.as_path());
+    let stand = part.found.iter().filter(|m| !owes(m)).cloned().collect();
+    (stand, owed)
+}
+
+// The crates [`parted`] says have nothing to compile, asked: no place is taken and none kept.
+pub(super) fn standing<'a>(world: &World, part: Part<'a, '_>) -> Built<'a> {
+    gathered(&part, |manifest| asked(world, &part, manifest, false))
 }
 
 // A crate's kept result asked, its test binary built where only that can say. One that stands across a fix-up's attempts is marked as

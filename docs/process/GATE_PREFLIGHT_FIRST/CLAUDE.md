@@ -11,6 +11,7 @@ checks crate's `derived_quick.rs`.
 - `promotion_cheap_first`: promotion asks the runner's own questions of a batch, then its checks that compile nothing, then the rest, each
   kind the shortest first by its last 20 runs (GUESS), an order nobody lists. A check that can compile, or that cannot be read, is never a quick one.
   A question that finds something ends the run. A quick check that fails is asked of `develop` at once, and ends the run unless `develop` fails alike.
+  Of its tests, those of a crate with nothing to compile start before the first build. One that fails stops no build.
 - `verified_skips`: where `state verified-done` holds and `FULL` is unset, the preflight stands aside and the gate reuses.
 - `derived_in_quick`: each file `cheap_first` regenerates has its check line in `make quick` and its row in `CHECKED`.
 - `quick_engine_last`: `make quick` runs its text, size and ident checks first and the engine build (`building-maps`) last.

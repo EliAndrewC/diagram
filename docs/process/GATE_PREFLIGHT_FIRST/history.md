@@ -181,3 +181,15 @@
   task-add whose TITLE named the gate had a write refused in its tree, no gate running there (509 T29). `write_held_while_gated` keeps its words.
 - **Rejected**: leaving out only the values that hold the gate's words: a value may name any goal, and `own-make` is asked for any.
 - **Reopens**: a write refused where no make has the goal `done`, or let through where one has.
+
+## A program that stands built tested before the first build (2026-12-27, 525 T03)
+
+- **Weighed**: a further attempt after 516 T55, not enough because other: it set one group's tests beside the next group's builds, and left a
+  program that stood built waiting for its own group. The crates with nothing to compile asked before the first build, or between two
+  builds; and a listed set of table tests.
+- **Taken**: before the first build, `promotion_cheap_first` widened to it (525 FR-009, plan D5). In 93 runs of three days the first such test
+  began a median 1.7 minutes after the first compile did, and the asks that must come first took a median 1.3 s
+  (`specs/open/features/525-faster-promotions/measurements/2026-12-27/t03-standing-programs/results.md`).
+- **Rejected**: between two builds: the asks were over half a minute in 1 of the 93, and the first build is the long one.
+- **Rejected**: a listed set: the run asks this of each crate already, and a list wants keeping.
+- **Reopens**: the asks over half a minute in more than one run in ten (GUESS), or a test that fails only beside a build.

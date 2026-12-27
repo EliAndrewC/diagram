@@ -89,6 +89,7 @@
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/reaching.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/readers.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/side.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/built_first.rs", "why": "which crates' tests a promotion runs first; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/test_only.rs", "why": "which crates' tests a run picks and what a test run says; no coverage is asked"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alive.rs", "why": "the time bound on a run that hangs, its record, and the phase and timing lines"},
     {"tests": "rust/gate/crates/rustc/src/rustc/tests/alive/e2e.rs", "why": "the time bound on a run that hangs, its record, and the phase and timing lines"},

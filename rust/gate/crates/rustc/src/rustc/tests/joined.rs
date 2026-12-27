@@ -10,7 +10,7 @@ use super::*;
 use crate::Reply;
 
 // A fake cargo: a joined build (`-p`) says it compiled, a crate's own names its library's test binary. A word in the file `red` fails each
-// call that holds it; with a file `held`, a build of the guard's waits until a gate crate's test has run.
+// call that holds it; with a file `held`, a build that holds its first word waits until the test binary its second names has run.
 // What the file `also-joined` or `also-own` holds is named by such a build too.
 // The token pool each call joined is a line of `joins` beside it.
 fn cargo(c: &fakes::Call) -> Ran {
@@ -18,12 +18,15 @@ fn cargo(c: &fakes::Call) -> Ran {
         fakes::noted(c.beside, "joins", c.var("CARGO_MAKEFLAGS"));
     }
     let words = c.words.join(" ");
-    if c.told("held") && words.contains("guard") {
-        let calls = c.beside.join("calls");
-        let ran = || std::fs::read_to_string(&calls).is_ok_and(|t| t.contains("\nexe land-lib"));
+    let held = std::fs::read_to_string(c.beside.join("held")).unwrap_or_default();
+    if let Some((_, test)) = held.split_once(' ').filter(|(b, _)| words.contains(b)) {
+        let (calls, exe) = (c.beside.join("calls"), format!("exe {test}"));
+        let ran = || {
+            std::fs::read_to_string(&calls).is_ok_and(|t| t.lines().any(|l| l.starts_with(&exe)))
+        };
         let (most, look) = (Duration::from_secs(10), Duration::from_millis(1));
         if !l7r_base::poll::until(most, look, ran) {
-            return fakes::errs(101, "the gate tests wait for this build\n");
+            return fakes::errs(101, "the tests wait for this build\n");
         }
     }
     if std::fs::read_to_string(c.beside.join("red")).is_ok_and(|red| words.contains(&red)) {
@@ -120,7 +123,7 @@ fn each_of(
 }
 
 // The command line `args` over a world `fresh` or not, `critical` slots its own.
-fn run_as(
+pub(super) fn run_as(
     root: &Path,
     world: &World,
     (fresh, critical): (bool, usize),
@@ -335,7 +338,7 @@ pub(super) fn all_four() -> Vec<String> {
 #[test]
 fn a_promotion_s_first_family_is_tested_while_the_second_builds() {
     let (root, world) = two_families();
-    std::fs::write(world.target.join("held"), "").unwrap();
+    std::fs::write(world.target.join("held"), "guard land-lib").unwrap();
     let (done, builds, exes) = promoted(&root, &world);
     assert_eq!(done.code, 0, "{}{}", done.stdout, done.stderr);
     let joined = ["pkg-land+pkg-lane", "land", "lane"];

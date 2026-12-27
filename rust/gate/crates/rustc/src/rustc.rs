@@ -601,7 +601,7 @@ fn answer_wide(
     let (mut built, compiles_built) = side::family_by_family(world, tests, compiled)
         .unwrap_or_else(|| {
             let parts: Vec<Part> = std::iter::once(tests).chain(compiled).collect();
-            let mut each = once::built(world, &parts).into_iter();
+            let mut each = once::built(world, &parts, None).into_iter();
             let mut built = each.next().unwrap_or_default();
             let ran = owed_together(world, cmd, &built.asked, (inputs, wide));
             built.done.extend(ran);

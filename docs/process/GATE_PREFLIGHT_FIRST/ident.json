@@ -3,17 +3,19 @@
   "summary": "The gate and a builder's checks begin with what costs seconds, and no gate is green on a tree that moved while it ran",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "F525.T03", "rule": "promotion_cheap_first", "figures": {"works": {"by_hand": "the session: standing.py of 525's t03-standing-programs over the promotions since: the median minutes from a run's first compile to the first test of a crate that stood built; above 0.2 is a miss"}, "unbroken": {"by_hand": "the session: promotions of the week in which a test failed beside a build and passed when run again alone, its crate one that stood built; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: promotions of the week that compiled and tested a crate that stood built, by the same script; below 5 is a miss"}}},
     {"kind": "looks", "task": "S1218", "rule": "write_held_while_gated", "figures": {"works": {"by_hand": "the session: gate-write refusals of the week (make guard-log GUARD=gate-write) in a tree where no make had the goal done; above 0 is a miss"}, "unbroken": {"by_hand": "the session: gates of the week whose tree check failed on a write the guard let through; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the readers of a running gate that ask running_goals, of the guard, own-make and the lock; below 3 is a miss"}}},
     {"kind": "event", "case": "the tree check or a `PREFLIGHT_OK` escape (make guard-log EVENT=escaped) in the span of more than 10% of the last 50 landed tasks, a bound from above (each tree-check fail or escape in the span taken as a task of its own), or the preflight above 25% of the green gates' time over the last 50 landed tasks (GUESS)"}],
   "enforcement": [
     {"kind": "tool", "what": "the Makefile's builder-checks recipe cites it: the checks that compile nothing run first and a red ends the run (tests/hooks/test-makefile-layout.sh, case 9)"},
     {"kind": "tool", "what": "rust/gate/crates/measure/src/preflight.rs cites it: make done's preflight phase, its tree snapshot and tree check"},
-    {"kind": "tool", "what": "rust/gate/crates/lane_tier/src/snapshot/order.rs and early.rs cite it: promotion's checks that compile nothing run first, and a failure of one ends the run unless develop fails alike"},
+    {"kind": "tool", "what": "rust/gate/crates/lane_tier/src/snapshot/order.rs and early.rs, and rust/gate/crates/rustc/src/rustc/side.rs (tests of what stands built before the first build), cite it: promotion's checks that compile nothing run first, and a failure of one ends the run unless develop fails alike"},
     {"kind": "tool", "what": "rust/gate/crates/checks/src/checks/documents/derived_quick.rs cites it: make quick checks each derived file and runs its engine build last"},
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/gate_write_hooks.rs refuses a write into a tree while that tree's make done runs"}
   ],
   "self_assessment": [{"kind": "tool", "what": "make done's run records (jq over the run log) count the tree check's fails and the preflight's seconds, and make guard-log EVENT=escaped the `PREFLIGHT_OK` escapes, recorded under measurements/results/"}],
   "untested_by_design": [
-    {"tests": "rust/gate/crates/measure/src/preflight/tests.rs::flags_are_read", "why": "a parser's corner: the command's flags"}
+    {"tests": "rust/gate/crates/measure/src/preflight/tests.rs::flags_are_read", "why": "a parser's corner: the command's flags"},
+    {"tests": "rust/gate/crates/rustc/src/rustc/tests/side.rs", "why": "how a crate's built test binaries are run and in what order within it, not which crates' run first"}
   ]
 }
