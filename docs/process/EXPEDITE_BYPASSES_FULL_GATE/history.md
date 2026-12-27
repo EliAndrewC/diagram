@@ -63,4 +63,6 @@
   itself where that route is stopped too is read from the GM's question there, why it had not gone by the bypass the first time; it
   narrows his earlier `named_expedite`. Answers RN-066 with `broken_gate_gone_round`.
 - **Rejected**: his word asked each time: the wait he objected to would be longer by it.
+- **Put right the same day by the coordinating session**: the push itself waits for the GM's yes, as `named_expedite` has it. A question of
+  theirs is not a leave, so whether the session may push unasked has been put to them; their answer settles this.
 - **Reopens**: a fix sent round a gate that could have passed it, or one that broke `main`.
