@@ -1,6 +1,7 @@
 // `l7r-gate reviews note-marks` (`make note-marks`): where the notes stand. It prints the count and the list of each state, which add up
-// to the ledger's notes, a note with no mark counted as not begun; the rulings on the marks as they stand; and each half of a mark and
-// its pointer that lacks the other. `--note RN-233` prints one note's marks and rulings, oldest first.
+// to the ledger's notes, a note with no mark counted as not begun; the rulings on the marks as they stand; each half of a mark and
+// its pointer that lacks the other; and each note that waits on work which is closed. `--note RN-233` prints one note's marks and
+// rulings, oldest first.
 //
 // A pointer is the words `Answers RN-233 with <rule>` in a decision's `history.md`, the rule in backticks, or `Answers RN-233` in a
 // question list. An `RN-` number in any other words only mentions the note, and is not read. A history's oldest entries are rolled over
@@ -11,6 +12,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::quoted::flat;
+use l7r_records::features::lookup::{self, At, Folder};
 use serde_json::Value;
 
 use super::super::{gitdir, reply};
@@ -136,6 +138,44 @@ fn unmatched(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String
     out
 }
 
+// Where the work that `on` names stands closed, as a path from the root; none where it is open, or where `on` is the reviewer or a
+// question for the GM. A feature's requirement is closed with its feature.
+//
+// # Errors
+// The lookup's sentence, where the work is found nowhere or twice: a wait on it would never end either.
+fn closed(root: &Path, on: &str) -> Result<Option<String>, String> {
+    if on == "reviewer" || on.starts_with("GM: ") {
+        return Ok(None);
+    }
+    let at = At::Tree(root);
+    let (path, open) = if let Some((feature, _)) = on.split_once(" FR-") {
+        let f = lookup::feature(at, feature).map_err(|m| m.to_string())?;
+        (f.path, f.folder == Folder::Open)
+    } else {
+        let t = lookup::task(at, on).map_err(|m| m.to_string())?;
+        (t.path, t.open)
+    };
+    Ok((!open).then_some(path))
+}
+
+// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note
+// Each note whose mark waits on a task or a feature that is closed, or that is not there: its mark is to be set again.
+fn waited_out(root: &Path, notes: &BTreeSet<String>, store: &Store) -> Vec<String> {
+    let waits = notes
+        .iter()
+        .filter_map(|n| store.last(n).map(|m| (n, m)))
+        .filter(|(_, m)| text(m, "state") == "waits");
+    let one = |(note, mark): (&String, &Value)| {
+        let on = text(mark, "on");
+        match closed(root, on) {
+            Ok(None) => None,
+            Ok(Some(path)) => Some(format!("{note} waits on {on}, which is closed: {path}")),
+            Err(why) => Some(format!("{note} waits on {on}, which is not found: {why}")),
+        }
+    };
+    waits.filter_map(one).collect()
+}
+
 // The rulings on the marks that say a note is addressed whole.
 fn ruled(notes: &BTreeSet<String>, store: &Store) -> String {
     let marks: Vec<&Value> = notes
@@ -161,7 +201,7 @@ fn ruled(notes: &BTreeSet<String>, store: &Store) -> String {
     )
 }
 
-// The counts, the lists, the rulings and what does not match.
+// The counts, the lists, the rulings, what does not match and what waits on closed work.
 fn overview(root: &Path, notes: &BTreeSet<String>, store: &Store) -> String {
     let state = |n: &String| store.last(n).map_or("not-begun", |m| text(m, "state"));
     let mut out = format!("note-marks: {} notes\n", notes.len());
@@ -183,14 +223,21 @@ fn overview(root: &Path, notes: &BTreeSet<String>, store: &Store) -> String {
         }
     }
     let _ = write!(out, "\n{}", ruled(notes, store));
-    let wrong = unmatched(root, notes, store);
-    let _ = writeln!(
-        out,
-        "\nmarks and pointers with one half missing: {}",
-        wrong.len()
-    );
-    for w in wrong {
-        let _ = writeln!(out, "  {w}");
+    let faults = [
+        (
+            "marks and pointers with one half missing",
+            unmatched(root, notes, store),
+        ),
+        (
+            "waits on closed work, to be marked again by make note-mark",
+            waited_out(root, notes, store),
+        ),
+    ];
+    for (what, found) in faults {
+        let _ = writeln!(out, "\n{what}: {}", found.len());
+        for f in found {
+            let _ = writeln!(out, "  {f}");
+        }
     }
     if store.unread > 0 {
         let _ = writeln!(

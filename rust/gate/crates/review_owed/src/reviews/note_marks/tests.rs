@@ -476,6 +476,53 @@ fn the_counts_add_up_and_each_missing_half_is_named() {
         .contains("RN-001 (full) rests on what is gone: SOME_RULE.the_rule"));
 }
 
+// It would catch a note left waiting on finished work, which 13 did on 2026-12-27: a task or a feature closed is named with its file, one
+// that is not there with why, and an open one, the reviewer and a question for the GM are not named; nor is a mark that no longer counts.
+// Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.
+#[test]
+fn a_wait_on_closed_work_is_named_and_one_on_open_work_is_not() {
+    let d = world("marks-waits");
+    let open = "specs/open/features/8-open/tasks";
+    for file in [
+        "specs/open/standalone-tasks/S1.md".to_owned(),
+        "specs/closed/standalone-tasks/S2.md".to_owned(),
+        "specs/open/features/8-open/spec.md".to_owned(),
+        format!("{open}/F8.T1.md"),
+        format!("{open}/closed/F8.T2.md"),
+        "specs/closed/features/9-done/spec.md".to_owned(),
+    ] {
+        put(&d, &file, "# a file\n");
+    }
+    let said = |on: &str| {
+        let set = mark(&d, &format!("--note|RN-001|--state|waits|--on|{on}|--by|t"));
+        assert_eq!(set.code, 0, "{set:?}");
+        let got = marks(&d, "").stdout;
+        let (_, after) = got.split_once("\nwaits on closed work").unwrap();
+        after.split_once(": ").unwrap().1.to_owned()
+    };
+    for on in ["reviewer", "GM: is it kept?", "S1", "F8.T1", "F8 FR-001"] {
+        assert_eq!(said(on), "0\n", "{on}");
+    }
+    let closed = [
+        ("S2", "specs/closed/standalone-tasks/S2.md"),
+        ("F8.T2", "specs/open/features/8-open/tasks/closed/F8.T2.md"),
+        ("F9 FR-012", "specs/closed/features/9-done"),
+    ];
+    for (on, path) in closed {
+        let want = format!("1\n  RN-001 waits on {on}, which is closed: {path}\n");
+        assert_eq!(said(on), want);
+    }
+    for on in ["S3", "F8.T3", "F7 FR-001"] {
+        let got = said(on);
+        let want = format!("1\n  RN-001 waits on {on}, which is not found: no ");
+        assert!(got.starts_with(&want), "{got}");
+    }
+    // marked again, it waits no more
+    let again = "--note|RN-001|--state|partly|--evidence|checks.md#5|--left|half|--by|t";
+    assert_eq!(mark(&d, again).code, 0);
+    assert!(marks(&d, "").stdout.contains("by make note-mark: 0\n"));
+}
+
 // It would catch a pointer lost to the list once its entry is rolled over: a mark whose decision points back from a part of its
 // history lacks no half, a part's pointer that no mark matches is named by the part's own path, and only the `.md` parts count.
 // Asserts REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note.

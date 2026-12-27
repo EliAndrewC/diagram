@@ -178,3 +178,14 @@
   two of the changes of 530 said the same thing, one is taken out and its pointer moved.
 - **Rejected**: a check that names a `waits` whose task is closed, built here: this work holds no code. It is S2171.
 - **Reopens**: a note marked as waiting on work that has landed.
+
+## The command names a wait whose work is closed (2026-12-27, S2171)
+
+- **Weighed**: a further attempt after 530 T21, not enough because nothing enforced the rule: it marked again by hand the 13 notes of 53 that
+  waited on finished work, and the next task to close would have left its notes waiting as before.
+- **Taken**: `make note-marks` lists each note that waits on a task or a feature which is closed, and each whose work is not found, serving
+  `pointer_names_the_note`. A feature's requirement counts as closed with its feature. On the marks as they stood before 530 T21 it names
+  the same 13, and on those of the day none.
+- **Rejected**: marking such a note again by itself: whether the finished work answers the note wants reading, and all 13 were answered only in
+  part.
+- **Reopens**: a note found waiting on finished work that the list does not name, or that it named at two looks running.

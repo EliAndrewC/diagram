@@ -114,6 +114,10 @@
       "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
     },
     {
+      "file": "rust/gate/crates/review_owed/src/reviews/note_marks/show.rs",
+      "citation": "// PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note"
+    },
+    {
       "file": "scripts/make/reviews.mk",
       "citation": "# PROCESS: REVIEWER_NOTE_NEVER_LOST.coverage_judged_when_asked"
     },
@@ -307,6 +311,10 @@
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
       "name": "S1197"
+    },
+    {
+      "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/ident.json",
+      "name": "S2171"
     },
     {
       "file": "docs/process/REVIEWER_NOTE_NEVER_LOST/measurements/looks.jsonl",
