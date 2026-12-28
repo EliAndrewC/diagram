@@ -13,7 +13,6 @@ pub const RED_EXIT: &str = "Red: what failed recorded and the task set down, a c
 // things a plan review asks for. `{T}` is the id.
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.deferral_formed`
 // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.class_fix_shown`
-// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.left_out_said`
 pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement that files it>)
 
 - **Approach**: <what changes, where, and how it was measured - each figure dated with its method>.
@@ -35,8 +34,6 @@ pub const TEMPLATE: &str = concat!(r#"### {T} (<why: the finding or measurement 
 10. **Before moving a constant.** <n/a, or the claim it moves>
 11. **Before fitting things into room.** <n/a, or the room given first>
 12. **Before any fix.** <what a reader of the map would see differently, or the finding or check it breaks; nothing: not a defect, restate the claim (docs/process/feature-work/part-2.md)>
-
-**Left as it is?** <none - or each case left out or exempted: why it cannot be covered, or its open task>
 
 **Found and left?** <none - or a `- ` item each, with its visible effect or the research finding it breaks (an item with neither is not a defect and is not filed), fixed in this task by default and saying `fixed here`; a deferral says `Not fixed here: <why>. Filed as T<n>; lands before T<m>.`, both open tasks of tasks.md (`make task-add`); a fix of a class of defect (every writer, every form) carries `observed <YYYY-MM-DD>, method: <how every instance was found>` (451 T17, D15)>
 
@@ -81,11 +78,6 @@ fn tooling_template() -> String {
 // know.
 const RULE: &str = "(docs/process/feature-work/part-2.md)>";
 const RULE_WAS: &str = "(constitution XIV)>";
-
-// The line of [`TEMPLATE`] that asks, before the review does, for what the work leaves out. It stands apart since the stubs filed before S131
-// lack it, and [`stubs`] must still know them.
-// PROCESS: `PLAN_LINTED_BEFORE_REVIEW.left_out_said`
-const LEFT_OUT: &str = "**Left as it is?** <none - or each case left out or exempted: why it cannot be covered, or its open task>\n\n";
 
 // The line of [`TEMPLATE`] that asks of every task what a speed-up is asked last (`speed-ups.md`), so that a tooling or process change a measurement decided records
 // the decision as a `[perf]` task does. It stands apart since older stubs lack it, and [`stubs`] must still know them.
@@ -156,24 +148,23 @@ const QUESTION_7: &str = "7. **What was decided, and where is it recorded?** <ad
 // The unfilled section `make task-add` writes for `task`: a tooling task's and any other's ([`section_for`]). After them each older wording the
 // plans still hold, twice, with the performance checklist (`PERF=1`), the longer and so the first, and without: with [`LISTED_WAS`] and
 // [`NAMED_WAS`], then also with [`RULE_WAS`], then also without [`DECIDED`] and [`QUESTION_7`], then also with [`FASTER_WAS`]; last a tooling
-// task's two with the first of these, and the two of today with [`SAVED_WAS`] and without [`LEFT_OUT`], as every older one is; after those the eight that are neither a tooling
-// task's nor today's, with [`PATHS_WAS`]; and the two of today without [`LEFT_OUT`] alone. A stub is matched byte for byte, so a template changed without its old wording kept here would orphan
+// task's two with the first of these, and the two of today with [`SAVED_WAS`] alone, which every older one holds too; and after those the eight that are neither a tooling
+// task's nor today's, with [`PATHS_WAS`]. A stub is matched byte for byte, so a template changed without its old wording kept here would orphan
 // every stub filed before the change.
 //
 // THE ONE STUB TEST: `make task-withdraw` removes a section only where it is one of these byte for byte, and the plan gate owes nothing for
 // a withdrawn task's removed block only where it was a block of one ([`stub_block`]) - a section somebody filled in is a decision, whatever
 // form its task's box takes.
 #[must_use]
-pub fn stubs(task: &str) -> [String; 24] {
+pub fn stubs(task: &str) -> [String; 22] {
     // the wordings are made once a process: a gate reading a plan asks for them at every section in it
-    static WORDINGS: LazyLock<[String; 24]> = LazyLock::new(wordings);
+    static WORDINGS: LazyLock<[String; 22]> = LazyLock::new(wordings);
     WORDINGS.each_ref().map(|t| t.replace("{T}", task))
 }
 
 // [`stubs`] of no task yet, `{T}` standing for its id.
-fn wordings() -> [String; 24] {
-    let unasked = |text: &str| text.replace(LEFT_OUT, "");
-    let saved = |text: &str| unasked(text).replace(SAVED, SAVED_WAS);
+fn wordings() -> [String; 22] {
+    let saved = |text: &str| text.replace(SAVED, SAVED_WAS);
     let seven = |text: &str| {
         saved(text)
             .replace(LISTED, LISTED_WAS)
@@ -187,7 +178,6 @@ fn wordings() -> [String; 24] {
     let checklist_before = PERFORMANCE_WAS.replace(QUESTION_7, "");
     let was = before.replace(FASTER, FASTER_WAS);
     let (tooling_saved, plain_saved) = (saved(&tooling), saved(TEMPLATE));
-    let (tooling_unasked, plain_unasked) = (unasked(&tooling), unasked(TEMPLATE));
     let older = [
         format!("{listed}{PERFORMANCE_WAS}"),
         listed,
@@ -227,8 +217,6 @@ fn wordings() -> [String; 24] {
         n,
         o,
         p,
-        tooling_unasked,
-        plain_unasked,
     ]
 }
 
@@ -365,7 +353,7 @@ mod tests {
         let held = stubs("T07").map(|s| s.len());
         let pinned = [
             3777, 2468, 3758, 2449, 3126, 2103, 3051, 2028, 3276, 1967, 1977, 2478, 3709, 2434,
-            3690, 2415, 3110, 2095, 3035, 2020, 2013, 2514,
+            3690, 2415, 3110, 2095, 3035, 2020,
         ];
         assert_eq!(held[2..], pinned);
     }
@@ -507,24 +495,6 @@ mod tests {
         assert!(filed.contains(faster));
         assert_eq!(without_stub(filed, "T07"), Ok(Some(String::new())));
         assert!(all[14..].iter().any(|s| s.contains(first)));
-    }
-
-    // Would catch a section filed with no question on what the work leaves out, and a stub filed before the question taken for a section
-    // somebody wrote.
-    // Asserts PLAN_LINTED_BEFORE_REVIEW.left_out_said.
-    // Asserts PLAN_REVIEWED_BEFORE_TICK.blocks_judged.
-    #[test]
-    fn a_section_asks_what_the_work_leaves_out_and_a_stub_without_the_question_is_one_still() {
-        let all = stubs("T07");
-        for line in ["[kind: fix/tooling] a check", "[kind: local/map] a well"] {
-            let now = super::section_for(&format!("- [ ] T07 {line}")).replace("{T}", "T07");
-            assert_eq!(now.matches(super::LEFT_OUT).count(), 1);
-            assert!(super::unfilled_line(super::LEFT_OUT.trim_end()));
-            let was = now.replace(super::LEFT_OUT, "");
-            assert!(all[22..].contains(&was));
-            assert_eq!(without_stub(&was, "T07"), Ok(Some(String::new())));
-        }
-        assert!(all[2..].iter().all(|s| !s.contains("**Left as it is?**")));
     }
 
     // A tooling task is asked four questions and a map or untagged one all twelve, nothing else of the section differing, and both are

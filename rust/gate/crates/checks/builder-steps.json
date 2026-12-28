@@ -1539,26 +1539,6 @@
       }
     },
     {
-      "step": "read: the plan stub's line on what the work leaves as it is",
-      "does": "one line of the section make task-add writes, answered before the plan review: each case, form or part the work leaves out or exempts, with why it cannot be covered or the open task that holds it",
-      "catches": "a plan sent to its review with a case left out and nothing said of it, which blocks it and costs a second round",
-      "seen": "30 of 40 blocked plan reviews, drawn at random from 212 and read by hand (specs/closed/features/494-lane-builder-followups-5/measurements/2026-12-25/494-t14-review-worth/results.md); 173 of 1,240 first rounds were blocked in 13 days, so at most about 130 for this. How many the line would have saved is not known. On 2026-12-28 most blocks refused written answers alone (PLAN_REVIEWED_BEFORE_TICK, measurements/2026-12-28/s2583-reviews-by-type/results.md)",
-      "minutes_day": 4,
-      "gb_min_day": 0,
-      "waited": "blocking",
-      "measured": "GUESS: 95 first-round plan reviews a day (1,240 in 13 days), times 2.5 s to write one line, a tenth of the 26 s a section took (7.6 h over 1,063 builders, 494 T14). Reading its 105 bytes is 0.03 s. A small change replaces the section and answers nothing. No command, lock or build. Against it: after a block the next review came a median 428 s later, so 10 blocks a day for this are at most 71 minutes",
-      "later": "The review itself is what finds it now, and a block after the code is written means rework. Promotion and validation compare no work with what was asked: of the 40 blocks, 39 would have been caught by no later stage.",
-      "approved": "nobody yet: filed by 494 T14 with the condition that builder-step-check judges it first (S131)",
-      "logged": [],
-      "logged_only": true,
-      "judged": {
-        "verdict": "refuse",
-        "by": "builder-step-check-2026-12-28T182323Z",
-        "on": "2026-12-28",
-        "key": "716f876821410147"
-      }
-    },
-    {
       "step": "make decide",
       "does": "bundles a plan section for its review",
       "catches": "a plan section reviewed with parts of its form missing",

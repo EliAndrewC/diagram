@@ -35,8 +35,6 @@ A plan section reaches its review only once what a script can find in it has bee
 
 - `open_decision_sketched`: a decision left open says in two or three lines what the next session would do: where the change lands, what
   holds it, and what is left out on purpose. Question 16 of `docs/process/map-work-checklist.md` asks it.
-- `left_out_said`: a section that a plan review reads says of each case, form or part of its task it leaves as it is why that cannot be
-  covered, or which open task holds it. The line `**Left as it is?**` of the section `make task-add` writes asks it.
 
 **Escape**: `DEFER_FORM_OK="<reason>"` on either command, for `deferral_formed`, `deferral_open` and `class_fix_shown`; the
 other rules have none.

@@ -63,9 +63,6 @@ judgment.
 - **`open_decision_sketched`: whoever leaves a decision open has all three in mind**, and the next session has to work them out again. One
   such follow-up spent its longest turn, 75 seconds, on what the one before it already knew. It is a question, since no script can
   tell a decision left open from one not thought of.
-- **`left_out_said`: the author knows what they left out, and the reviewer has to find it.** 30 of 40 blocked reviews read by hand were
-  for a case, form or part left out, or an exemption drawn too wide (history.md). It is a question, since no script can tell
-  what a section fails to cover. `**Found and left?**` is about defects met on the way, and does not ask it.
 - **`deferral_open`: deferring to a finished task defers nothing.** It is asked once, as the section is decided, and not at
   `make plan-delta` (history.md). Instead: file an open task and order it before one. A builder's stop asks it again, and honors no
   escape: `BUILDER_STOPS_READY_TO_LAND` (`docs/process/BUILDER_STOPS_READY_TO_LAND/`).
