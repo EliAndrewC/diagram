@@ -88,3 +88,11 @@
 - **Taken**: `one_document` as it stands: part 3 says in its limits what the product is good for, a compile, and what it is not, waits on memory.
 - **Rejected**: a correction built into every report here: a report cannot tell how much of a step waited on memory. S2306 tries it on real steps.
 - **Reopens**: S2306 finding that real steps scatter no less with the speed than without it.
+
+## Four targets that landed without a line (2026-12-28, S2018)
+
+- **Weighed**: a further attempt after S162 and S72, not enough because nothing enforced the rule: each cleared the targets of its day,
+  and the hand-in does not ask the check. S1493 is to ask it there. `call-cost`, `past-cases`, `speed-aims` and `test-starts` came since.
+- **Taken**: `report_named` as it stands: the first three entered in `NAMED`, and all four given a line in part 4.
+- **Rejected**: any of them ruled out: each reports a figure of the project's work by its help line.
+- **Reopens**: S1493 landed and a target still reaching `develop` unnamed.

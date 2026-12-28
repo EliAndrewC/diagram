@@ -98,7 +98,15 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S162"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
       "name": "S1435"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
+      "name": "S1493"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
@@ -154,6 +162,10 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": ".tooling/logs/measurement-ruled-out.jsonl"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "docs/process/measurement"
     },
     {
@@ -182,7 +194,15 @@
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
       "name": "S72"
+    },
+    {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",
+      "name": "S2018"
     },
     {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/ident.json",

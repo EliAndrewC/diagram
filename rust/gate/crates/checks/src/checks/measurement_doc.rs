@@ -89,6 +89,12 @@ pub(super) const NAMED: &[Entry] = &[
     Entry::Name("process-looks"),
     // a setting's trial judged by its figures, its recipe running the gate from a shell variable
     Entry::Name("trial-look"),
+    // what the shipped guard spends on one tool call, its two scripts run from a shell variable
+    Entry::Name("call-cost"),
+    // whether the changes to a rule count their past cases, the recipe's flag chosen by `COUNT=`
+    Entry::Name("past-cases"),
+    // whether the sums of the speed-ups hold
+    Entry::Subcommand("plan speed-aims"),
     // a gate tool's total instructions at a commit
     Entry::Script("scripts/gates/callgrind.sh"),
 ];
