@@ -41,6 +41,10 @@ const LIST: &str = "rust/gate/crates/checks/builder-steps.json";
 pub const LISTED: &str = "the list of builders' steps (rust/gate/crates/checks/builder-steps.json)";
 // The commands whose steps have lines of their own; any other is a step as a whole.
 const MAKES: [&str; 2] = ["builder-checks", "builder-done"];
+// The `src` of the lines that tell how a carry-over went (`rust/gate/crates/land_carry/src/carry/overlap.rs`): records of an apply, no step of
+// a builder, though they stand under its command and with a step's name.
+// PROCESS: BUILDER_STEP_WEIGHED.should_stated
+const RECORDS: &str = "overlap";
 // How long the compiler cache's server lived, no step: it runs beside the others, and would hide the time none names.
 const SERVER: &str = "builder-checks:shared-build";
 
@@ -147,7 +151,7 @@ fn took(read: &[Value], of: &Walked<'_>) -> BTreeMap<String, Took> {
         let Some(span) = span.filter(|s| within(*s)) else {
             continue;
         };
-        if MAKES.contains(&text(v, "make")) {
+        if MAKES.contains(&text(v, "make")) && v["src"] != RECORDS {
             let step = format!("{}:{}", text(v, "make"), text(v, "step"));
             let run = v["run"].to_string();
             out.entry(step)

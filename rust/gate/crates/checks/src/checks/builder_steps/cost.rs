@@ -16,6 +16,10 @@ use super::list::{commands, memory_stated, minutes, name, waited};
 
 // The commands whose steps are a builder's.
 pub(in crate::checks) const MAKES: [&str; 2] = ["builder-checks", "builder-done"];
+// The `src` of the lines that tell how a carry-over went (`rust/gate/crates/land_carry/src/carry/overlap.rs`): records of an apply, no step of
+// a builder, though they stand under its command and with a step's name.
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
+const RECORDS: &str = "overlap";
 // A step is told of past this many times its stated minutes a day.
 // PROCESS: BUILDER_STEP_WEIGHED.day_told
 const PAST: f64 = 2.0;
@@ -121,7 +125,7 @@ fn whole(s: f64) -> i64 {
 }
 
 // Each step's time in `day` over every builder: a `Phase` line of the two commands keyed `<make target>:<step>`, a call of another
-// command of `told` keyed `make <target>`. A span ending in the day is the day's.
+// command of `told` keyed `make <target>`. A line of [`RECORDS`] is none. A span ending in the day is the day's.
 pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap<String, Took> {
     let held = memory(common, day);
     let ends = [format!("\"t1\":\"{day}"), format!("\"t\":\"{day}")];
@@ -141,7 +145,7 @@ pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap
     let mut out: BTreeMap<String, Took> = BTreeMap::new();
     let mut trees: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
     for (file, v) in &read {
-        if v["ev"] != "Phase" || !MAKES.contains(&text(v, "make")) {
+        if v["ev"] != "Phase" || !MAKES.contains(&text(v, "make")) || v["src"] == RECORDS {
             continue;
         }
         let tree = format!(

@@ -162,3 +162,13 @@
 - **Rejected**: leaving `takes` out where only the clock is known. The row says which it is.
 - **Reopens**: a walk that finds a sum wrong, or the processor seconds of the hand-in's steps, which their lines hold since S2298.
 - **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2311-should/results.md`.
+
+## 2026-12-28: the record of an apply is no carry (S2341)
+
+- **Weighed**: a further attempt after S2311, not enough because a plain bug: it found that an apply writes a record under the name of the step `carry`, and
+  left the two readers, `make builder-steps-cost` and the look's walk, to this task. Both knew a line by its command and step alone.
+- **Taken**: both leave out the lines whose `src` is `overlap`; `should_stated` and `day_told` are unchanged. The row of `builder-done: carry` had been stated from the
+  same count: 26.3 min and 6.8 GB-min over 304 runs on 2026-12-22, where it said 56.6 and 13.7 (`make builder-steps-cost`, before and after).
+- **Rejected**: another step name for the record. The lines written so far would still be counted, and `where_time` reads them by that name.
+- **Rejected**: only the lines whose `src` is `hand-in`. The steps of `make builder-checks` are written under other names, and a new one would go unseen.
+- **Reopens**: another record written under a builder's command with the name of a step.

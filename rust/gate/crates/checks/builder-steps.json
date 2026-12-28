@@ -1037,10 +1037,10 @@
       "does": "puts the commit onto a tip that moved meanwhile",
       "catches": "a hand-in begun over",
       "seen": "not counted: the step stood before this list",
-      "minutes_day": 56.6,
-      "gb_min_day": 13.7,
+      "minutes_day": 26.3,
+      "gb_min_day": 6.8,
       "waited": "blocking",
-      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22)",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), 304 runs; the 56.6 and 13.7 that stood here counted the record of each apply too (S2341)",
       "later": "It runs only after a lost swap, when staging has moved. Without it the builder starts the hand-in over, and a conflict is best resolved by the one who wrote the work.",
       "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [

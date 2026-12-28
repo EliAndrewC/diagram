@@ -156,6 +156,22 @@ fn the_median_task_s_every_step_is_set_beside_what_it_should_take() {
     assert!(report.contains(said), "{report}");
 }
 
+// A hand-in's every apply writes a record under the step's own name, and so nearly every hand-in seemed to carry.
+// Asserts TARGET_TIME_RATCHETED.steps_walked
+#[test]
+fn the_record_of_an_apply_is_no_carry_of_the_task() {
+    let w = world("walk-overlap");
+    let carry = |at, src: &str, run: u32| {
+        let more = json!({"src": src, "run": run});
+        step(&w, "S2", ("builder-done", "carry"), at, &more);
+    };
+    carry((200, 207), "overlap", 5);
+    carry((210, 212), "hand-in", 6);
+    let look = w.look(T0);
+    let carry = of(&look, "builder-done:carry");
+    assert_eq!((&carry["runs"], &carry["clock"]), (&json!(1), &json!(2.0)));
+}
+
 // Asked again while its task is open, a step would be filed at every look.
 // Asserts TARGET_TIME_RATCHETED.steps_walked
 #[test]

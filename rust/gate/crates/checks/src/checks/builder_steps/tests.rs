@@ -667,6 +667,23 @@ fn phase(day: &str, make: &str, step: &str, mins: u32) -> String {
     json!({"ev": "Phase", "step": step, "make": make, "task": "T07", "t0": format!("{day}T10:{from:02}:00.000Z"), "t1": format!("{day}T10:30:00.000Z")}).to_string()
 }
 
+// A hand-in's every apply writes a record under the step's own name, and so nearly every hand-in seemed to carry.
+// Asserts BUILDER_STEP_WEIGHED.day_told
+#[test]
+fn the_record_of_an_apply_is_no_carry_of_the_day() {
+    let w = World::new("steps-overlap");
+    let day = "2026-12-22";
+    let of = |src: &str, mins| {
+        let line = phase(day, "builder-done", "carry", mins);
+        line.replacen('{', &format!("{{\"src\":\"{src}\","), 1)
+    };
+    let log = [of("overlap", 7), of("hand-in", 2)];
+    w.put(".git/l7r-events/516-x.jsonl", &log.join("\n"));
+    let took = cost::day(&w.root().join(".git"), day, &BTreeSet::new());
+    let carry = &took["builder-done:carry"];
+    assert_eq!((carry.times, carry.min), (1, 2.0));
+}
+
 // Asserts BUILDER_STEP_WEIGHED.day_told
 #[test]
 fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() {
