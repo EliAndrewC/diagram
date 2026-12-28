@@ -126,7 +126,6 @@ impl Land {
 //   ref moved;
 // - `carry`: a lost swap's commit applied onto the tip that stands, before its `settle` or `commit` again;
 // - `keep`: the commit kept, the tree released, the next dispatch printed;
-// - `usage`: the tasks' line of the usage log written, past the `end`, where the hand-in ended 0;
 // - `lane-start`: the lane's runner started, written by the binary;
 // - `end`: the hand-in whole, its exit code.
 //

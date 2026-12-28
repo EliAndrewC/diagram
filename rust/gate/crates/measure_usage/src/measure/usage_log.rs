@@ -3,9 +3,8 @@
 // tokens - and one without a task each time the percentage moves, so that hours with no hand-in, and work that is no task, show in the
 // log too. Never committed.
 //
-// WRITTEN BY `make builder-done` at a hand-in that ended 0 ([`finished`]; `land`'s `hand_in/used.rs`), without what the task took, since
-// a builder waits on it; by the memory sampler after a sample ([`moved`]) and, every few minutes, that line whole and the work it misses
-// ([`after::sweep`]); and by `make usage-fill` for the tasks with no line ([`after::fill`]). READ BY `make task-time-turns-and-tokens` ([`report`]). No write can fail its caller: a line that
+// WRITTEN BY the memory sampler after a sample, for each hand-in the pool's log says ended ([`handed::Looks`]) and where the percentage
+// moved ([`moved`]), and, every few minutes, a hand-in's line whole and the work it misses ([`after::sweep`]); and by `make usage-fill` for the tasks with no line ([`after::fill`]). READ BY `make task-time-turns-and-tokens` ([`report`]). No write can fail its caller: a line that
 // cannot be written is lost.
 //
 // A LINE: `utc`; `feature` and `tasks` (a task's alone; a bundle is one line, its tokens not told apart); `percent`, the account's 7-day
@@ -33,6 +32,7 @@
 
 mod activity;
 pub mod after;
+pub mod handed;
 mod parts;
 mod phases;
 pub mod price;
@@ -87,8 +87,8 @@ impl Homes {
     }
 }
 
-// A finished task's line: `tasks` of `feature` (its number, or `main` for a lane repair) as its hand-in ended, at `now`. No transcript is
-// read here, where a builder waits: the sampler adds what the task took ([`after::sweep`]).
+// A finished task's line: `tasks` of `feature` (its number, or `main` for a lane repair) as its hand-in ended, at `now`. What the task
+// took is added once its transcripts stand still ([`after::sweep`]).
 // PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
 pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Homes, now: u64) {
     let mut row = own(common, homes, now);

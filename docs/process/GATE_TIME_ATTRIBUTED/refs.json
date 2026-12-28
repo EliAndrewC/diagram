@@ -30,10 +30,6 @@
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
-      "citation": "// PROCESS: GATE_TIME_ATTRIBUTED.parts_with_total"
-    },
-    {
       "file": "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
       "citation": "// PROCESS: `GATE_TIME_ATTRIBUTED.clock_read`"
     },
@@ -140,7 +136,6 @@
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
     "rust/gate/crates/core/src/measure/time_kind.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
     "rust/gate/crates/measure/src/measure.rs",
     "rust/gate/crates/measure_session/src/measure/event_log/phase/tests.rs",
     "rust/gate/crates/measure_time/src/measure/spent/of_task.rs",
@@ -542,10 +537,6 @@
     {
       "file": "rust/gate/crates/core/src/measure/time_kind.rs",
       "rule": "GATE_TIME_ATTRIBUTED.blocking_told_apart"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
-      "rule": "GATE_TIME_ATTRIBUTED.parts_with_total"
     },
     {
       "file": "rust/gate/crates/measure/src/measure.rs",

@@ -337,6 +337,18 @@ impl World {
         !still && l7r_records::features::tasks::archived(&self.tasks_at(rev), task)
     }
 
+    // What the hand-ins ended, by the rows of the pool's log that the sampler reads (`usage_log/handed.rs`).
+    pub fn ended(&self) -> Vec<String> {
+        let log = std::fs::read_to_string(self.common.join(l7r_text::names::POOL_LOG));
+        let log = log.unwrap_or_default();
+        let rows = log.lines().map(|l| serde_json::from_str(l).unwrap());
+        rows.filter(|r: &serde_json::Value| {
+            ["done", "withdrawn"].contains(&r["event"].as_str().unwrap_or_default())
+        })
+        .map(|r| r["detail"].as_str().unwrap_or_default().to_owned())
+        .collect()
+    }
+
     // The paths commit `rev` changes against its first parent.
     pub fn changed(&self, rev: &str) -> Vec<String> {
         let names = git(

@@ -44,7 +44,7 @@ Each ask holds up every builder, so it has a row in `checks/builder-steps.json`;
 - `generated.rs`, `page.rs`: `refs.json`, the claims' moved rows, the make-targets page. `own_check.rs`: whose
   program writes them. `kept_times.rs`: file times kept, so nothing is built twice. `rows.rs`: the review ledger's rows.
 
-**What it only says**: `claims_owed.rs`, `copied.rs`, `unreviewed.rs`, `unclosed.rs` (a feature left with no task and not closed). `used.rs` logs the task's usage.
+**What it only says**: `claims_owed.rs`, `copied.rs`, `unreviewed.rs`, `unclosed.rs` (a feature left with no task and not closed).
 
 **The other ends**
 

@@ -1,5 +1,5 @@
-# The log of each finished task's tokens and its report (501 T56, split from `l7r_gate_measure_time`): the hand-in writes it, and reads
-# neither the task times nor the sampler.
+# The log of each finished task's tokens and its report (501 T56, split from `l7r_gate_measure_time`): the sampler writes it, and it
+# reads neither the task times nor the sampler.
 [package]
 name = "l7r_gate_measure_usage"
 version = "0.1.0"

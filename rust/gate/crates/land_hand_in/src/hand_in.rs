@@ -119,9 +119,7 @@ pub fn cli_held(
         moot: &|r: &str, why: &str| hold.moot(r, why),
         report: &|t: &Path, f: &str| super::closing_report::write(t, f, &home),
     };
-    let done = cli_with(args, cwd, var, &close);
-    used::logged(args, cwd, var, &done);
-    done
+    cli_with(args, cwd, var, &close)
 }
 
 // [`cli`] reading its variables from `var` (a test's own, never the process's), `close` what closes an already-built task.
@@ -970,7 +968,6 @@ mod staging;
 mod trial;
 mod unclosed;
 mod unreviewed;
-mod used;
 mod waiting;
 mod waived;
 

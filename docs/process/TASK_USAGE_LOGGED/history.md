@@ -94,3 +94,14 @@
   reviews are 15.7% of the day. S2544 to S2556, eight tasks, take the gaps: `measurements/2026-12-28/s2536-tokens/results.md`.
 - **Rejected**: a 5-minute cache for builders. It saves 51.7 M of price on writes and loses 51.0 M in their long waits.
 - **Reopens**: a new price list, or builders' waits of over 270 s down by half (a GUESS).
+
+## 2026-12-28: a finished task's line is written by the sampler, from the pool's log (S2537)
+
+- **Weighed**: a further attempt after S2351, not enough because other: it took the transcripts out of the hand-in and left the short line there,
+  where a builder still waited on a record. The reader of the builders' steps refused it (builder-step-check-2026-12-28T163327Z).
+- **Taken**: `logged_as_task_finishes`, changed in who writes: the sampler reads the pool's log at each sample and writes the line of every `done` and
+  `withdrawn` row. Of the 1,537 lines from 2026-12-25 on, 1,531 have such a row within 120 s.
+- **Taken**: the line's time is the row's, a few seconds before the hand-in's end. A turn made in between is in the `after` line.
+- **Taken**: the move of the percentage is logged before the tasks' lines. A hand-in's line that said the new figure first kept that move out of the log.
+- **Rejected**: the event log's `end` line as the source. It names the first task alone, and an already-built task writes none.
+- **Reopens**: the trigger's case, over 1 in 100 hand-ins with no line; or a sampler down so long that its lines say `unknown` more than now and then.

@@ -7,7 +7,7 @@
 // the same task, feature and session inside that span. A part's line (`pass:<name>` in `first-pass`, any `<step>:<part>` in the
 // step it names) nests in its step's span, so it is left out when the time no step covers is worked out. That row is the
 // hand-in less its top-level steps, so the time of a step that writes no line shows there.
-// A step past the `end` (`usage`, `lane-start`) is the hand-in's by its `run`, the process that wrote both: it has its row, and no part
+// A step past the `end` (`lane-start`; `usage` in the logs before S2537) is the hand-in's by its `run`, the process that wrote both: it has its row, and no part
 // of the hand-in whole.
 
 use std::collections::HashMap;

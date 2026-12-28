@@ -890,7 +890,12 @@ fn the_sampler_logs_the_work_after_a_hand_in() {
     };
     wrote(1);
     let common = env.common.clone();
-    usage_log::finished(&common, ("494", &["T1".to_owned()]), &env.usage, NOW);
+    // the hand-in as the pool's log says it, whose line the sampler writes too
+    let done = json!({"utc": l7r_os::iso::utc(NOW), "event": "done", "detail": "494 T1"});
+    put(
+        &common.join(l7r_text::names::POOL_LOG),
+        &format!("{done}\n"),
+    );
     let pid = env.common.join(PID);
     let after = || {
         logged(&common)
@@ -908,6 +913,7 @@ fn the_sampler_logs_the_work_after_a_hand_in() {
         }
     });
     assert_eq!(seen, [1, 1, 1]);
+    assert_eq!(logged(&common)[0]["tasks"], json!(["T1"]));
 }
 
 // What a sample freed is given back before the wait.

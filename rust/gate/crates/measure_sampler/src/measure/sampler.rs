@@ -42,7 +42,7 @@ use serde_json::{json, Value};
 use super::shared::processor;
 use super::shared::samples::rotated;
 pub use super::shared::samples::{files, DIR, FILE};
-use super::usage_log::after;
+use super::usage_log::{after, handed};
 use crate::Reply;
 
 pub mod adjust;
@@ -580,6 +580,7 @@ pub fn work(
         ),
     );
     let mut swept = 0;
+    let mut looks = handed::Looks::default();
     let mut last = others::Last::new();
     let mut over = over::Over::default();
     let mut adjuster = {
@@ -630,6 +631,8 @@ pub fn work(
         }
         // the weekly percentage, where it moved since the usage log's last line
         super::usage_log::moved(&env.common, &env.usage, at);
+        // each task a hand-in ended since, after the move, which its line would else hide
+        looks.look(&env.common, &env.usage, at);
         // and the work done since each task's hand-in
         if at.saturating_sub(swept) >= after::EVERY_S {
             after::sweep(&env.common, &env.usage, at);

@@ -5,7 +5,7 @@
 // task's transcripts have stood still for [`QUIET_S`], so a report of three turns is one line. A repair and a fix round are tasks
 // of their own, each with its own hand-in line, its `for` naming the tasks it was for ([`mended`]).
 //
-// THE HAND-IN'S OWN LINE says when, the percentage and the account, and no `parts`: a builder waits on it, so it reads no transcript. The
+// THE HAND-IN'S OWN LINE says when, the percentage and the account, and no `parts`: it is written as the hand-in ends. The
 // sweep writes it whole, a `filled` line, [`QUIET_S`] after it, from one reading that gives the `after` line too. Its `whole` says when
 // that was: a reader of the hours since its last look counts the task by it (`pace`'s `finished.rs`).
 //
@@ -42,15 +42,15 @@ pub const EVERY_S: u64 = 300;
 
 type Row = Map<String, Value>;
 // A task as a line names it: its feature's number and its tasks, joined.
-type Key = (String, String);
+pub(super) type Key = (String, String);
 
-fn key_of(row: &Row) -> Option<Key> {
+pub(super) fn key_of(row: &Row) -> Option<Key> {
     let tasks = row.get("tasks")?.as_array()?.iter().map(Value::as_str);
     let tasks = tasks.collect::<Option<Vec<_>>>()?.join(",");
     Some((row.get("feature")?.as_str()?.to_owned(), tasks))
 }
 
-fn time_of(row: &Row) -> Option<f64> {
+pub(super) fn time_of(row: &Row) -> Option<f64> {
     ts(row.get("utc")?.as_str()?).ok()
 }
 

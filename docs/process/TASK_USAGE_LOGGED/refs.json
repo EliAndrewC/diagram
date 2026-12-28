@@ -14,10 +14,6 @@
       "citation": "<!-- PROCESS: TASK_USAGE_LOGGED.spend_by_rule -->"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
-      "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
-    },
-    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.account_never_email"
     },
@@ -70,6 +66,14 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
     },
@@ -102,6 +106,8 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2546-second-builders/why.py",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
+    "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history.md",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
@@ -119,12 +125,13 @@
     "docs/process/audits/usage-log-sweep.md",
     "docs/process/measurement/part-2.md",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
     "rust/gate/crates/measure_sampler/src/measure/sampler/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/activity.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
@@ -171,6 +178,10 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2537"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2544"
     },
     {
@@ -204,6 +215,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
@@ -480,6 +495,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
       "file": "docs/process/GATE_TIME_ATTRIBUTED/history.md",
       "rule": "TASK_USAGE_LOGGED.reported_from_log_alone"
     },
@@ -493,10 +512,6 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/tests/already_built.rs",
-      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/used.rs",
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
     {
@@ -550,6 +565,22 @@
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
       "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.unread_is_unknown"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",

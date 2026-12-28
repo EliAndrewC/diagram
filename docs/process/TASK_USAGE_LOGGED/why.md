@@ -4,9 +4,10 @@ for and what spent the tokens could not be read back later. The log keeps it, an
 
 - `logged_as_task_finishes`: a hand-in that ended 0 spent its tokens and ended, whatever it handed in, so a fix-up, a lane repair and
   a task found already built have their lines too; a refused one goes on. One that only brings work onto `staging` (`ONTO_STAGING=1`)
-  finishes nothing: its builder still holds the tree. The line is written after the reply is made, so it can refuse nothing. A
-  builder waits on it, so it holds what is known at once alone; the sampler, which reads the task's transcripts for the work after the
-  hand-in anyway, takes both from one reading. The whole line holds
+  finishes nothing: its builder still holds the tree. The line catches no fault, so no builder
+  waits on it: the hand-in's row of the pool's log says all of it but the percentage, which the sampler reads within some 10 s. It says
+  `unknown` for a hand-in over 60 s old, `OWN_S`, a GUESS, since the figure has moved on. The sampler, which reads the task's transcripts for the
+  work after the hand-in anyway, takes that and the whole line from one reading. The whole line holds
   the task's whole up to the hand-in's second, so of two hand-in lines of one task the last holds the first. A bundle is one line, since its
   turns name no one task.
   - The code falls short here: a few hand-ins of the log's second and third days left no line, and why is not known. A fill writes them.

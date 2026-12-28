@@ -562,14 +562,14 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
     assert!(held(&root));
 }
 
-// A hand-in that ended 0 writes its tasks' line of the usage log, one found already built too, and says that step's time; one refused
-// writes neither. Would catch that time lost again between the hand-in's `end` and its `lane-start`.
+// A hand-in that ended leaves the row of the pool's log by which the sampler writes its tasks' line of the usage log
+// (`usage_log/handed.rs`), one found already built too, and one refused leaves none; the hand-in itself writes no such line. Would catch
+// a finished task with no line, and the write back in a builder's wait.
 // Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
 #[test]
-fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
+fn a_hand_in_that_ended_is_named_in_the_pool_s_log_and_writes_no_usage_line() {
     let (_dir, root, tree) = world("built-used");
     let common = root.join(".git");
-    let log = common.join(l7r_gate_measure_usage::measure::usage_log::FILE);
     let args = ["T01".to_owned(), "9001".to_owned()];
     let var = |n: &str| {
         if n == "ALREADY_BUILT" {
@@ -579,21 +579,23 @@ fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
         }
     };
     let ran = || crate::hand_in::cli_held(&args, &tree, &var, &crate::NoHold);
+    let ended = || {
+        let log = std::fs::read_to_string(common.join(l7r_text::names::POOL_LOG));
+        let log = log.unwrap_or_default();
+        let rows = log.lines().map(|l| serde_json::from_str(l).unwrap());
+        let ended = rows.filter(|r: &serde_json::Value| r["event"] == "withdrawn");
+        ended.map(|r| r["detail"].clone()).collect::<Vec<_>>()
+    };
     // no staging: the withdrawal has nowhere to go
     let was = tip(&root);
     git(&root, &["update-ref", "-d", STAGING]);
     assert_eq!(ran().code, 2);
-    assert!(!log.exists());
-    let timed = || super::phases::steps(&root).contains(&("usage".to_owned(), 0));
-    assert!(!timed());
+    assert!(ended().is_empty());
     git(&root, &["update-ref", STAGING, &was]);
     let said = ran();
     assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(timed());
-    let text = std::fs::read_to_string(&log).unwrap();
-    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
-    assert_eq!(line["feature"], "9001");
-    assert_eq!(line["tasks"], serde_json::json!(["T01"]));
+    assert_eq!(ended(), ["9001 T01"]);
+    assert!(!common.join("l7r-events/usage").exists());
 }
 
 // A tree a stopped hand-in left at staging's tip: the commits since its start that staging holds are no change of its own.

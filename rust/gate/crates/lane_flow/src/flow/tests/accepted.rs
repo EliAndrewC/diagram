@@ -136,21 +136,9 @@ fn full_pool(w: &World) -> std::path::PathBuf {
     spare
 }
 
-// `make builder-done T=T01,901:T03 F=900`, its home holding its builder's transcript.
+// `make builder-done T=T01,901:T03 F=900`.
 fn hand_in(w: &World) -> Reply {
     let home = w.common.join("home");
-    let row = |kind: &str, message: serde_json::Value| {
-        serde_json::json!({"type": kind, "timestamp": "2026-12-19T10:00:00Z", "message": message})
-            .to_string()
-    };
-    let brief = "BUILDER-BRIEF 900 T01,901:T03 KIND=fix JOBS=1 TREE=/t";
-    let usage = serde_json::json!({"input_tokens": 2, "output_tokens": 3});
-    let turn = serde_json::json!({"id": "m", "model": "opus", "content": [], "usage": usage});
-    let said = [
-        row("user", serde_json::json!({"content": brief})),
-        row("assistant", turn),
-    ];
-    put(&home, ".claude/projects/-diagram/s.jsonl", &said.join("\n"));
     let var = |n: &str| match n {
         "MSG" => "900 T01, 901 T03: the repair\n\nDecisions: none".to_owned(),
         "GUARD" => "the flow's target added to the Makefile".to_owned(),
@@ -208,7 +196,7 @@ fn a_hand_in_puts_all_it_carries_on_staging_in_one_commit_and_its_landing_adds_n
     both_boxes_ticked(&w, &tip);
     its_records_beside_it(&w, &tip);
     a_part_removed_and_a_list_as_staging_has_it(&w, &tip);
-    its_usage_line(&w);
+    its_row_for_the_usage_log(&w);
     the_free_tree_dropped(&w, &spare, &said);
     the_landing_adds_nothing(&w, &tip);
 }
@@ -252,15 +240,10 @@ fn a_part_removed_and_a_list_as_staging_has_it(w: &World, tip: &str) {
     assert_eq!(now, list_now().trim_end());
 }
 
-// The usage log's one line names the task and says nothing of what it took, though its builder's transcript stands under the hand-in's
-// home: the builder waits here, and the sampler reads it.
-fn its_usage_line(w: &World) {
-    let text = std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl")).unwrap();
-    let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
-    assert_eq!(line["feature"], "900");
-    for key in ["turns", "tokens", "parts", "activity", "minutes"] {
-        assert!(line.get(key).is_none(), "{line}");
-    }
+// The hand-in's row of the pool's log names its tasks, by which the sampler writes their line of the usage log; the hand-in writes none.
+fn its_row_for_the_usage_log(w: &World) {
+    assert_eq!(w.ended(), ["900 T01,901:T03"]);
+    assert!(!w.common.join("l7r-events/usage/usage.jsonl").exists());
 }
 
 // The release drops the free clean tree past the builder count, whose build caches hold the disk the next gate's floor asks for; the

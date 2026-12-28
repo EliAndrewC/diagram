@@ -9,6 +9,16 @@
 - **Rejected**: the step taken out, the test run parsing the changed files in its place. The lead could be cut, and 68 runs a day end there before they wait for a slot.
 - **Reopens**: the format's whole above 0.6 s at the median over a day, or its row refused again.
 
+## 2026-12-28: a hand-in writes no line of the usage log (S2537)
+
+- **Weighed**: a further attempt after S2530, not enough because other: it gave the step its row and left the step where it was, and the reader refused it.
+  It is a record, and catches no fault. **The cause**: the hand-in was the only place that knew a task had ended when the log was made, and a record put there
+  is waited on by every builder.
+- **Taken**: by `row_judged`, unchanged: the step is `out`. The memory sampler writes the line from the hand-in's row of the pool's log
+  (`TASK_USAGE_LOGGED.logged_as_task_finishes`).
+- **Rejected**: the row argued again with a count. No fault stands behind it to be counted.
+- **Reopens**: a finished task with no line in the usage log, over 1 in 100 in a week.
+
 ## 2026-12-28: a program weighs a step's figures, and a reader's refusal holds nobody (S2625)
 
 - **Weighed**: a further attempt after S2460, not enough because the rule was too loose: a refusal still held promotion, on one reading that does not

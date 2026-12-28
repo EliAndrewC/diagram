@@ -260,9 +260,8 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
         .join(l7r_gate_core::ci::fixtures::task_file(SPEC, "T01"))
         .is_file());
     assert_eq!(std::fs::read_to_string(w.tree.join(refs)).unwrap(), base);
-    // a refused hand-in logs no line of the usage log
-    let usage = || std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl"));
-    assert!(usage().is_err());
+    // a refused hand-in leaves no row by which its tasks would have a line of the usage log
+    assert!(w.ended().is_empty());
     // the review recorded, but the host's Approach names no T02: refused still, for T02 alone
     l7r_records::features::testkit::review(
         &w.tree.join(SPEC),
@@ -286,10 +285,7 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     // T02's process rule is asked for by its host's `make decide`, which prints it
     waits_for_rule(&w, "T02", &was);
     handed(&w.hand_in());
-    // its own line, unknown where no home is set, the hand-in standing all the same
-    let line: serde_json::Value = serde_json::from_str(usage().unwrap().trim()).unwrap();
-    assert_eq!(line["tasks"], serde_json::json!(["T01"]));
-    assert_eq!(line["percent"], "unknown");
+    assert_eq!(w.ended(), ["900 T01"]);
     let tip = w.tip(STAGING);
     let changed = w.changed(&tip);
     assert!(changed.contains(&"docs/named.md".to_owned()), "{changed:?}");

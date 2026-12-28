@@ -96,8 +96,8 @@ fn a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_
     let check = "make builder-checks CRATE=\"rust/x\"";
     assert!(said.stdout.contains(check), "{}", said.stdout);
     assert!(said.stdout.contains("nothing handed in"));
-    // work only brought onto `staging` logs no line of the usage log
-    assert!(!w.common.join("l7r-events/usage/usage.jsonl").exists());
+    // work only brought onto `staging` ends no task, so it has no line of the usage log
+    assert!(w.ended().is_empty());
     // the registry and the task branch stand at the tip, so the hand-in's `base_at` is the tip
     let now = builder_pool::started(&w.common, &w.tree).unwrap();
     assert_eq!((now.start.as_str(), now.base.as_str()), ("staging", &*tip));
