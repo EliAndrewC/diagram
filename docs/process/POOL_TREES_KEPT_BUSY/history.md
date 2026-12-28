@@ -1,3 +1,10 @@
+## The designation's listing read plans it never used (2026-12-28, S2698, `designated_only`)
+
+- **Weighed**: a first attempt at the listing's time (3.7 to 5.0 s on a release build); S2672 mended its lock and filed this.
+- **Rejected**: the set kept between commands: the logs and `staging` it reads move within minutes.
+- **Taken**: `set_over` reads each feature's open boxes alone: its own time went from a median 5.2 s to 3.7 s at load 22 to 26. The rest is S2711.
+- **Reopens**: a `make designate` of over 5 s at a load under 35.
+
 ## Trees left empty on purpose are no run list running dry (2026-12-27, 531 T02, `dry_list_said`)
 
 - **Weighed**: a further attempt after 489 T73, not enough because too loose: it takes every empty tree under a list as trouble, where the

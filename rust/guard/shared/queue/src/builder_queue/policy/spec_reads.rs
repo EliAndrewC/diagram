@@ -19,16 +19,25 @@ pub(super) fn boxes(dir: &Path, reads: &super::super::Reads) -> (Vec<(String, St
     boxes_by(&|n| reads.spec(dir, n))
 }
 
-// [`boxes`] read by `read` (a file's name to its text): a ranking's shared reads, or [`super::super::facts::spec_text`] alone.
-pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>, String) {
-    let open: Vec<(String, String)> = read(l7r_records::features::tasks::OPEN)
+// The open boxes of [`boxes`] alone, the plan not read.
+pub(super) fn open_boxes(dir: &Path, reads: &super::super::Reads) -> Vec<(String, String)> {
+    open_by(&|n| reads.spec(dir, n))
+}
+
+fn open_by(read: &dyn Fn(&str) -> String) -> Vec<(String, String)> {
+    read(l7r_records::features::tasks::OPEN)
         .lines()
         .filter_map(|l| l.trim_start().strip_prefix("- [ ] "))
         .filter_map(|l| {
             let (id, rest) = l.split_once(' ').unwrap_or((l, ""));
             l7r_text::py_text::is_task(id).then(|| (id.to_owned(), rest.to_owned()))
         })
-        .collect();
+        .collect()
+}
+
+// [`boxes`] read by `read` (a file's name to its text): a ranking's shared reads, or [`super::super::facts::spec_text`] alone.
+pub(super) fn boxes_by(read: &dyn Fn(&str) -> String) -> (Vec<(String, String)>, String) {
+    let open = open_by(read);
     // the whole plan where `read` reads it, its rolled-over parts too, a part without its sections of open tasks: `read` gives plan.md
     // with their files' text
     let ids: Vec<&str> = open.iter().map(|(id, _)| id.as_str()).collect();

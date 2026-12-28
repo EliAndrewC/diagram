@@ -97,7 +97,7 @@ pub use passed::{Passed, Unsized};
 mod spec_reads;
 #[cfg(test)]
 use spec_reads::LISTED;
-use spec_reads::{boxes, boxes_by, dir_of};
+use spec_reads::{boxes, boxes_by, dir_of, open_boxes};
 mod blocked;
 mod half;
 mod ranked;

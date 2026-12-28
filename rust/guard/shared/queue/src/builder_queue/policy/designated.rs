@@ -27,7 +27,7 @@ use l7r_text::py_text::{is_standalone, is_task};
 use super::ahead::Lines;
 use super::awaits::{awaits, Awaits};
 use super::on_main::{self, Left};
-use super::{blocked, boxes, early, queued, run, Ground};
+use super::{blocked, early, open_boxes, queued, run, Ground};
 use crate::builder_queue::repairs::Aside;
 use crate::builder_queue::{common_of, memo, Reads};
 
@@ -192,7 +192,7 @@ pub fn set(f: &From, d: &Designated) -> Set {
     let From {
         clone, reads, left, ..
     } = *f;
-    let load = |key: &str| run::feature_dir(clone, key).map(|dir| boxes(&dir, reads).0);
+    let load = |key: &str| run::feature_dir(clone, key).map(|dir| open_boxes(&dir, reads));
     #[expect(clippy::cast_precision_loss, reason = "epoch seconds")]
     let now = crate::builder_queue::readings::now() as f64;
     let early = early::standing(&reads.common, clone, now).into_iter();
@@ -281,17 +281,22 @@ pub fn cut_off(clone: &Path, was: &Designated, now: &Designated) -> Vec<String> 
 fn set_over(clone: &Path, d: &Designated) -> Set {
     let common = common_of(clone);
     let reads = Reads::of(clone, &common);
-    // each hand-in's feature is asked below: read in one git call, not one and more apiece
+    // each hand-in's feature is asked below, for its open boxes alone: read in one git call, not one and more apiece
     let asked = reads.hand_in_keys().into_iter();
-    reads.preload(
+    reads.preload_open(
         &asked
             .filter_map(|k| run::feature_dir(clone, k))
             .collect::<Vec<_>>(),
     );
     let open_of = |k: &str| -> Vec<String> {
         let dir = run::feature_dir(clone, k);
-        dir.map(|d| boxes(&d, &reads).0.into_iter().map(|(id, _)| id).collect())
-            .unwrap_or_default()
+        dir.map(|d| {
+            open_boxes(&d, &reads)
+                .into_iter()
+                .map(|(id, _)| id)
+                .collect()
+        })
+        .unwrap_or_default()
     };
     let (owed, left) =
         on_main::read_from(clone, reads.fix_ups(), reads.pool(), reads.lane(), &open_of);

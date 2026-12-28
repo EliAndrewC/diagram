@@ -282,3 +282,27 @@ fn a_feature_read_alone_shares_the_commands_reading() {
     assert!(std::sync::Arc::ptr_eq(&reads.lane, &shared.0));
     assert!(std::sync::Arc::ptr_eq(&reads.pool, &shared.1));
 }
+
+// Would catch: the designated set's preload reading the plans and archived tasks it never asks for again - the larger part of its
+// read - or leaving out an open task that is a file of its own, which would drop it from the set.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn preload_open_reads_each_feature_s_open_tasks_alone() {
+    let tmp = TempDir::new("queue-reads-open");
+    let clone = tmp.join("clone");
+    std::fs::create_dir_all(&clone).unwrap();
+    git(&clone, &["init", "-q"]);
+    let a = clone.join("specs/open/features/1-a");
+    l7r_os::testkit::tasks::put(&a, "- [ ] T2 two\n");
+    put(&a.join("plan.md"), "# Plan\n");
+    put(&a.join("tasks-done.md"), "- [x] T1 one\n");
+    git(&clone, &["add", "-A"]);
+    git(&clone, &["commit", "-q", "-m", "one"]);
+    git(&clone, &["branch", "staging"]);
+    let reads = Reads::of(&clone, &clone.join(".git"));
+    reads.preload_open(std::slice::from_ref(&a));
+    let whole = spec_text(&a, "tasks.md");
+    let texts = reads.into_texts();
+    assert_eq!(texts.keys().collect::<Vec<_>>(), [&a.join("tasks.md")]);
+    assert!(texts[&a.join("tasks.md")] == whole && whole.contains("T2"));
+}

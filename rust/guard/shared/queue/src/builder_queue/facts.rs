@@ -131,6 +131,17 @@ impl Reads {
     // later [`Reads::spec`] or [`Reads::done`] of them starts no git. Elsewhere nothing: the clone's own files are read as asked, no
     // git started.
     pub fn preload(&self, dirs: &[std::path::PathBuf]) {
+        self.preload_of(dirs, true);
+    }
+
+    // [`Reads::preload`] of each directory's `tasks.md` alone, its task files with it: for a reader of the open boxes, which asks for no
+    // plan and no archived task. Those are the larger part of what [`Reads::preload`] reads; one asked after all is read then.
+    pub(super) fn preload_open(&self, dirs: &[std::path::PathBuf]) {
+        self.preload_of(dirs, false);
+    }
+
+    // [`Reads::preload`] where `whole`, else [`Reads::preload_open`].
+    fn preload_of(&self, dirs: &[std::path::PathBuf], whole: bool) {
         let Some(first) = dirs.first() else {
             return;
         };
@@ -141,7 +152,12 @@ impl Reads {
         let mut asked: Vec<(std::path::PathBuf, String)> = Vec::new();
         for d in dirs {
             let feature = d.file_name().unwrap_or_default().to_string_lossy();
-            for name in ["tasks.md", "plan.md"] {
+            let names: &[&str] = if whole {
+                &["tasks.md", "plan.md"]
+            } else {
+                &["tasks.md"]
+            };
+            for name in names {
                 let at = d.join(name);
                 if !self.texts.borrow().contains_key(&at) && !asked.iter().any(|(a, _)| *a == at) {
                     asked.push((at, format!("{feature}/{name}")));
@@ -155,7 +171,10 @@ impl Reads {
         let mut archived: Vec<(std::path::PathBuf, String)> = Vec::new();
         for d in dirs {
             let at = d.join(done);
-            if !self.texts.borrow().contains_key(&at) && !archived.iter().any(|(a, _)| *a == at) {
+            if whole
+                && !self.texts.borrow().contains_key(&at)
+                && !archived.iter().any(|(a, _)| *a == at)
+            {
                 let feature = d.file_name().unwrap_or_default().to_string_lossy();
                 archived.push((at, feature.into_owned()));
             }
@@ -212,7 +231,9 @@ impl Reads {
             texts.insert(at.clone(), text);
         }
         drop((texts, read, more));
-        self.preload_parts(clone, dirs);
+        if whole {
+            self.preload_parts(clone, dirs);
+        }
     }
 
     // The parts of each of `dirs`' rolled-over `plan.md` ([`l7r_records::features::archive::plan_parts`]) not yet read, read at

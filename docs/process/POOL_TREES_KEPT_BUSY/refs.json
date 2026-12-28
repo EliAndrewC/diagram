@@ -637,6 +637,7 @@
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
     "rust/guard/shared/queue/src/builder_queue.rs",
+    "rust/guard/shared/queue/src/builder_queue/facts/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/hold_on/tests.rs",
     "rust/guard/shared/queue/src/builder_queue/idle.rs",
     "rust/guard/shared/queue/src/builder_queue/policy/designated.rs",
@@ -762,6 +763,18 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S2446"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2672"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2698"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2711"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1982,6 +1995,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S2672"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2698"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -3704,6 +3721,10 @@
     {
       "file": "rust/guard/shared/queue/src/builder_queue.rs",
       "rule": "POOL_TREES_KEPT_BUSY.ready_entry"
+    },
+    {
+      "file": "rust/guard/shared/queue/src/builder_queue/facts/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.designated_only"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/hold_on/tests.rs",
