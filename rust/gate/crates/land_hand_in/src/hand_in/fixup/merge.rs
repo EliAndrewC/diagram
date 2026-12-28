@@ -4,7 +4,7 @@
 // the fix.
 //
 // The batch never waits on it: the batch's ref is moved and the fix-up's `done` line written first, whatever the merge comes to,
-// and main is still taken after the landing. It is asked only where the hand-in's base is `staging`.
+// and main is still taken after the landing.
 //
 // 1. Merged ([`first`]) by the taking's own rules (`take_main::merge_as`), a lost swap merged again, [`TAKE_TRIES`] merges at most:
 //    exit 0, the tree freed.

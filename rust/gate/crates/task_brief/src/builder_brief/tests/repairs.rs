@@ -343,7 +343,7 @@ fn the_other_staged_repairs_are_lined_and_taken_as_filed() {
         super::super::take(&ask_of("T01"), "9001", Some(&with), true),
         words(&["take", "T01", "9001", "conflict-kept"])
     );
-    // a red repair's ejected changes are picked onto staging at `staged`, and built on at the start elsewhere
+    // a red repair's ejected changes are picked onto `staging` where the clone has it, and built on at the start elsewhere
     let fix = Repair {
         kind: "fix".to_owned(),
         why: "red".to_owned(),

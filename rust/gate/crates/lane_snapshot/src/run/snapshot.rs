@@ -42,8 +42,8 @@
 // only filings (`make file-staged` commits, takings of main, session entries) is fast-forwarded with no gate and no review
 // ([`filings`]). One that holds engine code or an integrate repair is a batch of its own, reviewed and gated ([`alone`]).
 //
-// Hand-ins made at `origin` come first: one whose `done` line names a base other than `staged`, or none, is landed by the `origin`
-// setting's batch, which the step forms before any snapshot ([`at_origin`]). An older build half's (`start`, kept off
+// Hand-ins off `staging` come first: one whose `done` line names a base other than `staged`, or none, is landed by an `origin`
+// batch, which the step forms before any snapshot ([`at_origin`]). An older build half's (`start`, kept off
 // `staging`) is landed by neither, as its closing half's hand-in supersedes it.
 //
 // A fix-up already spent whose own commit the review finds at fault ([`spent`]) ends the batch, nothing landed or ejected: the

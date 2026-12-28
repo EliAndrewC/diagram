@@ -1,4 +1,4 @@
-// The tier's runner started again after its death: only at `staged`, only past its wait, only with memory in use under the line,
+// The tier's runner started again after its death: only past its wait, only with memory in use under the line,
 // and with one line in the lane's log for each outcome of a death.
 
 use std::cell::{Cell, RefCell};
@@ -277,7 +277,7 @@ fn the_live_step_runs_its_step_and_looks_first() {
     let w = world("revive-with");
     w.tier("start", 41);
     let steps = Cell::new(0);
-    // A scratch directory with no switch record does not read as the `staged` base, so the look starts nothing.
+    // The looks come moments after the death is first seen, inside [`GRACE_S`], so they start nothing.
     let mut step = with(&w.common, || {
         steps.set(steps.get() + 1);
         Ok(true)

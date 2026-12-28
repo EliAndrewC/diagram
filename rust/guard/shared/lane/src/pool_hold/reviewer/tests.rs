@@ -1,4 +1,4 @@
-// The process reviewer's holds: a note's clause read, and the notes read from the clone or, at `staged`, from `staging`.
+// The process reviewer's holds: a note's clause read, and the notes read from the clone or, where it has `staging`, from there.
 
 use super::*;
 use l7r_os::tempdir::TempDir;
@@ -54,7 +54,7 @@ mod e2e {
         assert!(o.status.success(), "{}", String::from_utf8_lossy(&o.stderr));
     }
 
-    // The clone's own notes, in name order; at `staged`, `staging`'s alone; no notes, nothing.
+    // The clone's own notes, in name order; where it has `staging`, `staging`'s alone; no notes, nothing.
     #[test]
     fn the_notes_are_read_where_the_queue_reads_its_tasks() {
         let tmp = TempDir::new("reviewer-holds");

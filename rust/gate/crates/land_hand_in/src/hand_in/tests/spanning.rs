@@ -30,7 +30,7 @@ fn world(tag: &str, tasks: &[&str]) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     (dir, root, t01, t02)
 }
 
-// `make builder-done T=<tasks> F=9001` at `staged`.
+// `make builder-done T=<tasks> F=9001`.
 fn hand(tree: &Path, tasks: &str) -> Reply {
     let args = [tasks.to_owned(), "9001".to_owned()];
     let msg = ("9001 T01, 9002 T02: the repair", "", "");

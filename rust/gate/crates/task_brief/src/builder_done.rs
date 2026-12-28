@@ -518,8 +518,8 @@ impl Found {
         }
     }
 
-    // A hand-in stopped on a conflict the builder must resolve: one `hand-in-conflict` line on the pool's log. It is written under
-    // every setting of the hand-in base, so that `make tier-counts` can compare the conflicts met at hand-in with those returned later.
+    // A hand-in stopped on a conflict the builder must resolve: one `hand-in-conflict` line on the pool's log. It is written
+    // so that `make tier-counts` can compare the conflicts met at hand-in with those returned later.
     pub fn conflicted(&self, paths: &[String]) {
         let line = json!({"utc": (self.doors.env)().now, "event": "hand-in-conflict", "tree": self.tree, "detail": self.holder(), "tasks": self.tasks, "paths": paths});
         builder_tree::log_line(&self.p, &line);

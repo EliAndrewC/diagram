@@ -15,7 +15,7 @@
 //
 // THE ONE READER: the tag and the file are read by `l7r_records::procedure`, as `make task-add` and `make quick` read them, so a
 // tag not written as a name, a name with neither a file nor a place among its listed kinds, and a file `make quick` refuses are
-// refused here too. The file is read at the tree's base (`staging`'s at `staged`), so by [`procedure::parse`] over that text rather
+// refused here too. The file is read at the tree's base (`staging`'s where the repository has it), so by [`procedure::parse`] over that text rather
 // than [`procedure::find`], which reads the clone's own.
 
 use std::fmt::Write as _;

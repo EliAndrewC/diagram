@@ -1,6 +1,6 @@
 // The run of a batch. The step that forms or resumes a batch and drives this run is in `rust/gate/crates/lane_snapshot/src/run.rs`;
 // so is the snapshot batch, `develop`'s frozen tip landed whole and not change by change, whose parts read here are
-// [`snapshot_base`]. A batch of changes handed in at `origin` runs as follows:
+// [`snapshot_base`]. An `origin` batch, of hand-ins whose `done` lines name no `staged` base, runs as follows:
 //
 // 1. The lane's tree is brought to `origin/main` and its tool built there ([`bring`]). The changes main already holds are dropped,
 //    as when a killed runner's set was already pushed. So are those whose every task main ticks: they are read as landed

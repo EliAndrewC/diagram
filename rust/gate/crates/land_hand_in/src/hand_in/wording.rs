@@ -3,8 +3,7 @@
 // change no code. Each is refused where its work changed any other file. The check is the tick's (`l7r_gate_task_tick::wording`), with the tree's changed paths against the base in place of the task's
 // commits.
 //
-// It is asked at `staged` alone. There no first pass is asked, so only the lane's tick would refuse the work, once it is on `staging`.
-// At the other bases the first pass asks the tick's own refusal.
+// A hand-in is not asked the landing's first pass, so without this only the lane's tick would refuse the work, once it is on `staging`.
 
 use l7r_os::plan_text::task_sections;
 use l7r_records::features::archive::plan_parts;

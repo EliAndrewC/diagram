@@ -1,4 +1,4 @@
-// At `staged` a task whose plan section declares `**Wording only.**` is asked the tick's wording check at its hand-in, with the tree's
+// A task whose plan section declares `**Wording only.**` is asked the tick's wording check at its hand-in, with the tree's
 // changed paths in place of the commits since its start, so no start is asked. A change in what runs refuses it with nothing committed;
 // otherwise only the lane's tick would refuse it, once the work is on `staging`.
 
@@ -17,14 +17,14 @@ const STAGING: &str = "refs/heads/staging";
 const PLAN: &str =
     "# Plan\n\n## T1 the words\n\n#### T1 Decisions\n\n**Wording only.** the words\n";
 
-// `make builder-done T=T1 F=449` at `staged`, the real first pass over the fixture's landing.
+// `make builder-done T=T1 F=449`, the real first pass over the fixture's landing.
 fn at(fx: &super::Fx, tree: &Path) -> Reply {
     let args = ["T1".to_owned(), "449".to_owned()];
     let msg = "449 T1: the words\n\nDecisions: none";
     run(&args, tree, (msg, "", ""), &|a| super::pass(&fx.land, a))
 }
 
-// The fixture's tree held for 449 T1 at `staged`, its section wording only.
+// The fixture's tree held for 449 T1, `staging` at its HEAD, its section wording only.
 fn wording_only(tag: &str) -> (super::Fx, std::path::PathBuf) {
     let (fx, tree) = super::at_hand_in(tag);
     git(&fx.root, &["update-ref", STAGING, "HEAD"]);

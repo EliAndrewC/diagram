@@ -55,7 +55,7 @@ mod host_red;
 mod keyed;
 mod knob;
 mod process_change;
-// promotion's runner starts the pool's builders at `staged`
+// promotion's runner starts the pool's builders
 mod in_promotion;
 mod kept;
 mod last_check;

@@ -24,7 +24,7 @@ fn done_line(root: &Path) -> Value {
         .unwrap()
 }
 
-// 9001 T01's hand-in at `base`, MSG `msg`.
+// 9001 T01's hand-in, MSG `msg`.
 fn handed(tree: &Path, msg: &str) -> l7r_gate_core::Reply {
     let args = ["T01".to_owned(), "9001".to_owned()];
     run(&args, tree, (msg, "", ""), &clear)

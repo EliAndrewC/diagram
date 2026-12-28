@@ -1,4 +1,4 @@
-// The handout's one decision: the clone's own commits and the count, as `make builder-tree` and the walks that offer a pick read them,
+// The handout's one decision: the clone's own refusal and the count, as `make builder-tree` and the walks that offer a pick read them,
 // and neither the memory nor main's tip.
 
 use std::path::Path;
@@ -97,7 +97,7 @@ fn the_decision_asks_the_clone_then_the_count_and_never_the_memory_or_main() {
         &format!("{{\"develop\": \"{d}\", \"main\": \"{m}\", \"said\": \"stops\"}}"),
     );
     assert_eq!(refusal(&pool, &plain), None);
-    // the take's standing refusal for the clone's own commits, asked first: a repair is refused too
+    // the take's standing refusal for the clone itself, asked first: a repair is refused too
     l7r_lane::clone_refused::record(&common, "builder-tree: refused - file them\n").unwrap();
     let clone = refusal(&pool, &pick(&["T9"], true)).unwrap();
     assert!(matches!(clone, Refusal::Clone(_)));

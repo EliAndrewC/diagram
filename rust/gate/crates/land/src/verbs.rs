@@ -62,7 +62,7 @@ fn arm(args: &[String]) -> Option<Arm> {
             |a, cwd, _| file_staged::cli(&a[0], &root(cwd))
         }
         // PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
-        // `make tick`: at `staged` in the coordinator's tree, the tick is committed and filed onto `staging`
+        // `make tick`: in the coordinator's tree the tick is committed and filed onto `staging`
         Some("--tick") => |a, cwd, _| file_staged::tick::cli(&a[1..], cwd),
         // a tree's own commits filed onto `staging` from that tree
         Some("--file-onto-staging") if n == 2 => {

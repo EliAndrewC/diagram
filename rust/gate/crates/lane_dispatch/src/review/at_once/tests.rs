@@ -1,4 +1,4 @@
-// A coordinator's kept filing at `staged`, its box and plan stub, is committed alone on the tree's HEAD, beside another writer's
+// A coordinator's kept filing, its box and plan stub, is committed alone on the tree's HEAD, beside another writer's
 // uncommitted draft of the same plan.md, and filed onto `staging` by `land --file-staged` with `COMMITTED=1`. Filed later, the
 // box would reach `staging` first and its stub only after its builder's section, beside it.
 

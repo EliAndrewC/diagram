@@ -33,7 +33,7 @@ pub fn dispatch(args: &[String]) -> Option<Reply> {
 pub fn dispatch_with(args: &[String], lane: &dyn LaneSteps, cwd: &Path) -> Option<Reply> {
     let land = |words: &[String]| l7r_gate_land::lane_door::land_or_hand_in(words, cwd, lane);
     Some(match args.first()?.as_str() {
-        // every form of the tick goes through the land crate's door, which at `staged` files one made in the coordinator's tree
+        // every form of the tick goes through the land crate's door, which files one made in the coordinator's tree
         // onto `staging`
         "tick" => land(&[vec!["--tick".to_owned()], args[1..].to_vec()].concat()),
         "land" => land(&args[1..]),
@@ -90,7 +90,7 @@ impl LaneSteps for Remote {
         staged: bool,
         cwd: &Path,
     ) -> Reply {
-        // only a hand-in, a filing or a tick that passed at `staged` starts the correctness tier's runner
+        // only a hand-in, a filing or a tick that passed and put a commit on `staging` starts the correctness tier's runner
         // (`l7r_gate_lane_runner::runner::on_hand_in_check_tier`)
         let verb = args.first().map(String::as_str);
         let filed = matches!(

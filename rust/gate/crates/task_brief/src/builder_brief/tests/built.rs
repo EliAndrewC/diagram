@@ -90,7 +90,7 @@ fn evidence_that_does_not_stand_refuses_nothing_and_built_ok_briefs_it_anyway() 
 }
 
 // The readings the briefs above leave unreached: a fix-up's qualified detail naming the task itself, a detail with no tasks, a done
-// line with no commit, and the record read at `staging` where the tier is `staged`.
+// line with no commit, and the record read at `staging` where the clone has it.
 // Asserts BUILDER_BRIEF_FROM_TOOLING.built_already_refused.
 #[test]
 fn a_repair_s_own_task_and_a_line_with_no_commit_are_no_evidence_and_staged_reads_staging() {

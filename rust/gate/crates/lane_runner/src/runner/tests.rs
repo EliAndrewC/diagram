@@ -544,7 +544,7 @@ fn the_work_command_holds_the_lock_reads_its_knobs_and_a_second_runner_leaves_qu
 
 #[test]
 fn a_staged_hand_in_starts_the_correctness_tier_s_runner_and_nothing_else_does() {
-    // Only a verb that succeeded at the `staged` base asks for the tier's start.
+    // Only a verb that succeeded and put a commit on `staging` asks for the tier's start.
     let dir = repo("lane-hand-in-check");
     let exe = fake_exe(dir.path());
     let hand_in = ["--hand-in".to_owned(), "T01".to_owned()];

@@ -18,7 +18,7 @@
 // a repair may read it. One that main lacks only in the ejected changes' files, or that mends nothing else, is kept for their
 // repair, and no carry is owed. Any other that is not carried is kept at `refs/l7r/fixup-ended/<id>` ([`KEPT`]) and named in the
 // `owed` line with the reason: a run of the batch dropped it, for a red of its own or a carry of it that stopped, and carrying it
-// would bring that back; the setting is not `staged`; there is no `staging`; the merge stops in conflict, its paths named; the
+// would bring that back; there is no `staging`; the merge stops in conflict, its paths named; the
 // merged tree does not compile; or the swaps were all lost. Where a carry was tried and stopped, its delta is also filed as an
 // integrate repair for a builder ([`kept_or_filed`]).
 //

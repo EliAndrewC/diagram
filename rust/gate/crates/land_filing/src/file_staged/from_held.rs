@@ -19,7 +19,7 @@ use super::{filed, kept_ref, must, refused, said};
 // clone's place beside the new tip is kept by ref, and a tree that filed its own HEAD is moved there by a plain checkout
 // ([`kept_ref::beside`]).
 //
-// Refused (2), nothing done: off `staged`, in a tree not clean, with no `staging`, or with `sha` naming no commit. A replay the rules
+// Refused (2), nothing done: in a tree not clean, with no `staging`, or with `sha` naming no commit. A replay the rules
 // cannot finish stops (1), `staging` unmoved, naming `make file-staged`. A clone whose own commits `staging` already holds files
 // nothing.
 #[must_use]

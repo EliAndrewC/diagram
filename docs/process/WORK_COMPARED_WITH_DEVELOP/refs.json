@@ -258,6 +258,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "S2258"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
       "name": "461 T34"
     },
     {
@@ -322,6 +326,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "rust/gate/crates/checks/src/checks/main_refs.rs"
     },
     {
@@ -351,6 +359,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "rust/gate/crates/task_tree/src/builder_tree/tests/develop.rs"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "rust/guard"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
@@ -391,6 +403,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S2158"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S2258"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",

@@ -2,7 +2,7 @@
 // rulings, no `done` or `declined` row of `make arbiter-fix-done` since (`reviews`' `open_fixes_in`) - is briefed to hand
 // it in with `make builder-done ... ARBITER_FIX=`. Without that on its hand-in line the builder records no fix, and the landing
 // refuses the feature's ticks over the open one and ejects the batch's work behind it. Any feature's record is read, not the
-// brief's own alone, since a ruling can stand in another feature's. It is read where the task lines are: `staging` at `staged`
+// brief's own alone, since a ruling can stand in another feature's. It is read where the task lines are: `staging` where the repository has it
 // ([`super::spec_of`]), else the clone's files.
 
 use std::path::Path;

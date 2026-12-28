@@ -1,5 +1,5 @@
-// The rule in a scratch develop branch layout, standing in the coordinator's tree: at `staged` each route to main refused, naming
-// `make file-staged`; at `origin`, outside a repository, with no place to read and on the escape, passed; the lane's own branches and a
+// The rule in a scratch develop branch layout, standing in the coordinator's tree: each route to main refused, naming
+// `make file-staged`; outside the layout, outside a repository, with no place to read and on the escape, passed; the lane's own branches and a
 // backup branch never this rule's.
 
 use std::path::{Path, PathBuf};

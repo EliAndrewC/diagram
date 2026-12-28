@@ -203,7 +203,7 @@ fn refs(common: &Path) -> Option<String> {
     Some(String::from_utf8_lossy(&out.stdout).into_owned())
 }
 
-// GUARD_EDIT_OK: feature 511 T23 - the correctness tier's supervisor added, its runner starting the builders at `staged`
+// GUARD_EDIT_OK: feature 511 T23 - the correctness tier's supervisor added, its runner starting the builders
 // Whether the lane's runner, the correctness tier's and the supervisor of each hold their locks: a runner its supervisor restarts is
 // read as one living (`l7r_lane::lane_wake::dispatcher_lives`).
 fn locks(common: &Path) -> [bool; 4] {

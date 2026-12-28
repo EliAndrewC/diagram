@@ -17,8 +17,7 @@
 // finish.
 // PROCESS: `LANE_HOLD_RELEASED.wind_down_parks`
 //
-// THE RELEASE STARTS THE RUNNER where work waits for one, an open batch or a waiting hand-in, and the hand-in base is one at which the lane
-// serves hand-ins. The hand-ins made under the hold started no runner, so without this they would lie unserved until the next hand-in, and
+// THE RELEASE STARTS THE RUNNER where work waits for one, an open batch or a waiting hand-in. The hand-ins made under the hold started no runner, so without this they would lie unserved until the next hand-in, and
 // `make lane-wait` would soon call it a fault. A hold left standing over waiting work wakes `make lane-wait` once at `LANE_HOLD_STALE_S`
 // (`wake::held_stale`).
 // PROCESS: `LANE_HOLD_RELEASED.release_starts_runner`

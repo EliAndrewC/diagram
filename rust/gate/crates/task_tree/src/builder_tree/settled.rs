@@ -1,5 +1,5 @@
 // What a take (`make builder-tree`) answers before any tree is touched: the tree the tasks already hold, or why none is handed
-// out yet - commits of the clone's own that a builder's base would lack, or the task's own done commit not yet carried.
+// out yet - a `staging` that cannot be read, or the task's own done commit not yet carried.
 
 use l7r_base::diff::{rows, Row};
 use l7r_gate_core::Reply;

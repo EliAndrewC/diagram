@@ -3,8 +3,8 @@
 // crate's `builder_tree/count.rs`), and so do `make builder-next` and the lane's offer, so none of them names a pick that no take would
 // serve.
 //
-// - THE CLONE'S OWN COMMITS ([`refusal`]), asked first, as the take asks it first: while `make builder-tree` stands refused for commits
-//   the clone holds and its hand-in's base lacks (`l7r_lane::clone_refused`), every pick is refused, a lane repair's too.
+// - THE CLONE'S OWN REFUSAL ([`refusal`]), asked first, as the take asks it first: while `make builder-tree` stands refused for a clone
+//   whose `staging` cannot be read (`l7r_lane::clone_refused`), every pick is refused, a lane repair's too.
 // - THE COUNT ([`counted`]): the builders' trees held at or past the builder count refuse every handout but an owed repair's own, and
 //   that of the task building its feature's open tooling fix ([`passes`]). The handout itself also lets by a brief of the lane's runner
 //   and a close-out's fix round.
@@ -121,7 +121,7 @@ pub enum Refusal {
     Count { held: usize, builders: usize },
     // The light builders' own count, `lights`, reached by the light trees `held`.
     Light { held: usize, lights: usize },
-    // Every take refused for the clone's own commits.
+    // Every take refused for the clone itself.
     Clone(clone_refused::Refused),
 }
 
@@ -163,7 +163,7 @@ pub fn sched_ok(command: &str, passed: &[&str]) -> String {
     format!("{command} SCHED_OK=\"{ground}\"")
 }
 
-// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the clone's own commits, then the count; none
+// THE HANDOUT'S DECISION over a warm tree for `pick` in `pool`, in the handout's order: the clone's own refusal, then the count; none
 // where it would hand the tree out.
 #[must_use]
 pub fn refusal(pool: &Pool, pick: &Pick) -> Option<Refusal> {

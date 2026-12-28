@@ -342,7 +342,7 @@ fn a_pick_held_back_lets_the_next_be_taken() {
     assert_eq!(p.moved(REFUSED), ["900 T01"]);
 }
 
-// Validation's runner at `staged`: no builder of the pool's, whatever is free, while its own batch's fix-up is still looked after.
+// Validation's runner: no builder of the pool's, whatever is free, while its own batch's fix-up is still looked after.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
 fn at_staged_validation_s_runner_starts_none_and_still_restarts_its_fix_up() {

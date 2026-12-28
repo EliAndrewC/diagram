@@ -155,7 +155,7 @@ fn ticked(clone: &std::path::Path, reads: &super::super::Reads, name: &str) -> b
     let Some(dir) = super::dir_of(clone, key) else {
         return false;
     };
-    // tasks-done.md is read where tasks.md is (staging's at `staged`), as [`facts_in`] reads them
+    // tasks-done.md is read where tasks.md is (`staging`'s where the clone has it), as [`facts_in`] reads them
     let open = reads.spec(&dir, l7r_records::features::tasks::OPEN);
     let text = open + "\n" + &reads.done(&dir);
     text.lines().map(str::trim_start).any(|l| {

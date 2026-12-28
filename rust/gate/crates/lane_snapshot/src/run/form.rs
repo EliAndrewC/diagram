@@ -67,7 +67,7 @@ fn form_by(l: &Lane, asked: &mut Asked, refs: &Refs) -> Result<bool, String> {
         // not where a tree stands on the ref or holds its tasks at that moment; the next step asks again
         let _ = l7r_lane::task_refs::delete(l.common, name, sha);
     }
-    // hand-ins made at `origin` that still wait are landed first, as batches of their own; once none is
+    // waiting hand-ins whose `done` lines name no `staged` base are landed first, as batches of their own; once none is
     // left, the batch is `develop`'s snapshot ([`snapshot`])
     let at_origin = snapshot::at_origin(&hand_ins, &snapshot::bases(l.common));
     // a change put off by a hold ([`held`]) is taken again only once origin/main moves or its recheck is due

@@ -68,7 +68,7 @@ pub fn base(tree: &std::path::Path) -> Result<Result<String, Reply>, String> {
     }))
 }
 
-// One `hand-in-conflict` line where an apply stopped in a conflict no rule resolves (every setting; a resume still stopped on the
+// One `hand-in-conflict` line where an apply stopped in a conflict no rule resolves (a resume still stopped on the
 // same conflict writes none).
 pub fn stopped(f: &Found, applied: &Result<Applied, String>) {
     if let Ok(Applied::Conflict(stops)) = applied {
@@ -136,7 +136,7 @@ pub fn carried(hand: &mut Hand, sha: &str, tip: String, first: FirstPass) -> Res
     }
 }
 
-// What the kept line adds at `staged`: `staging` moved, and how many lost swaps were carried first.
+// What the kept line adds: `staging` moved, and how many lost swaps were carried first.
 pub(super) fn said_moved(tries: usize) -> String {
     match tries {
         0 => format!(", {STAGING} moved to it"),

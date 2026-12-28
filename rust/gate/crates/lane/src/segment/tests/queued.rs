@@ -113,7 +113,7 @@ fn a_hand_in_is_queued_for_one_stage_at_a_time() {
     assert_eq!(waiting(root), "1 waiting (1 for validation)");
 }
 
-// Hand-ins that pass no `staging` (the hand-in base `origin`) have one queue, validation's, whatever a `develop` left behind holds.
+// Hand-ins in a repository with no `staging` have one queue, validation's, whatever a `develop` left behind holds.
 // Asserts STATUS_LINE_SAYS_EACH_ONCE.one_stage_at_a_time.
 #[test]
 fn with_no_staging_every_waiting_hand_in_is_queued_for_validation() {

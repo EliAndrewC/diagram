@@ -96,7 +96,7 @@ fn held_in(tree: &Path, d: &Path, home: &str, task: &str) -> String {
     }
 }
 
-// Why `task` has no line to brief from: at `staged`, a task that the clone's own tasks.md holds, or that of the tree the brief was asked
+// Why `task` has no line to brief from: where the clone has `staging`, a task that the clone's own tasks.md holds, or that of the tree the brief was asked
 // in (`cwd`), is not yet filed onto `staging`; else it is not filed at all.
 pub(super) fn unlined(
     (cwd, clone): (&Path, &Path),

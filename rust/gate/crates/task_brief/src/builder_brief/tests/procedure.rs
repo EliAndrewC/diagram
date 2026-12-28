@@ -184,7 +184,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     drop(dir);
 }
 
-// At `staged` the procedure, the decision's directory and the cited files are read where the task's line is, on `staging`.
+// Where the clone has `staging` the procedure, the decision's directory and the cited files are read where the task's line is, on `staging`.
 // Asserts PROCEDURE_BY_TASK_KIND.one_decision_in_scope.
 #[test]
 fn at_staged_the_procedure_and_its_scope_are_read_on_staging() {

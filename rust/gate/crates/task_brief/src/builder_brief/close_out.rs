@@ -89,7 +89,7 @@ pub fn asked(
 // THE CLOSE-OUT'S OWN COMMITS FILED FIRST. The close-out briefs its round from its own tree `cwd`, where verdict-apply committed
 // the findings it applied. Where that tree is not the clone (a pool tree the session holds for the close-out), no handout files
 // it - `builder_tree/base.rs` files the clone's HEAD alone - so the round's tree would start from a `staging` lacking those
-// commits, its builder would redo the findings, and its hand-in would conflict when the close-out took it in. So at `staged` such a
+// commits, its builder would redo the findings, and its hand-in would conflict when the close-out took it in. So such a
 // tree's HEAD, where `staging` lacks it, is filed onto `staging` by the held tree's door (`land --file-onto-staging HEAD`) before
 // the tree is taken, and the round's tree starts at `staging`'s tip (`builder_tree/start.rs`'s `CLOSE_OUT_START`). Returned: what
 // the door said, or the refusal where it could not file, no tree being taken then.

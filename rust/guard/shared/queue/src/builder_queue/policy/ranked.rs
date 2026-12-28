@@ -31,7 +31,7 @@ pub fn ranked_in(clone: &Path, prefer: &str, logs: &l7r_lane::lane_wake::Reading
     // the logs, the done refs and the ancestry it asks, read once a ranking
     let reads = super::super::Reads::over(clone, logs);
     let read = read(clone);
-    // the spec files the record's features and the held trees ask, read in one git call at `staged`
+    // the spec files the record's features and the held trees ask, read in one git call at `staging`
     reads.preload(&spec_reads::first(clone, &read.policy, &held, &reads));
     // the caller's feature's directory, which the active walk counts active whether started or not, as `unlisted` does
     let prefer_dir = dir_of(clone, prefer)

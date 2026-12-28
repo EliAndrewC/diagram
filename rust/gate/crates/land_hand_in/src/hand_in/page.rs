@@ -1,6 +1,6 @@
 // The make-targets page is written again at the hand-in: one whose staged delta changes the Makefile writes
 // `docs/generated/make-targets.html` where it is stale, before the first pass, so the commit holds the page beside the Makefile.
-// Nothing later would: no first pass is asked at `staged`, and the carry writes the page only where it conflicts, so main would
+// Nothing later would: a hand-in is not asked the landing's first pass, and the carry writes the page only where it conflicts, so main would
 // hold a stale page and every session's `make quick` be red until one ran `make docs`. A delta that leaves the Makefile alone
 // leaves the page alone: a stale page on the base is mended by the change that made it stale, never by an unrelated task's.
 

@@ -1,4 +1,4 @@
-// At `staged` the clone files onto `staging` and not main. A clone ahead of `origin/main` by filings that `staging` holds is no
+// The clone files onto `staging` and not main. A clone ahead of `origin/main` by filings that `staging` holds is no
 // refusal, and one holding commits `staging` lacks is handed a tree all the same. A `staging` the clone cannot read is refused, naming `make tiers-init`.
 
 use l7r_gate_core::ci::fixtures::{commit, git};

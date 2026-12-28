@@ -8,7 +8,7 @@
 // ranking, under a stand-in for a list (`l7r_lane::pool_hold::run::dispatching`), save a research task, whose session is started in a
 // pages tree (`crate::research::start`). "The run list" below is either.
 //
-// WHICH RUNNER: promotion's at the `staged` base, validation's elsewhere ([`with_beside_as`], `l7r_lane::lane_wake::in_promotion`).
+// WHICH RUNNER: promotion's ([`with_beside_as`]).
 // Validation can be held or switched off for days, and starting builders is no part of putting work on main.
 //
 // NONE WITHOUT ROOM IN MEMORY ([`room`]): asked before each start, for it and every start under way beside it, whose builders the

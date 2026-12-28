@@ -15,7 +15,7 @@ pub(super) fn key_of(dir: &Path) -> String {
 }
 
 // THE READS A WHOLE RANKING SHARES: the pool's log, the lane's log, the hand-ins, the done refs and each feature's files, read once a
-// ranking. The logs run to megabytes and at `staged` each file is a git start, so readers that read for themselves are slow.
+// ranking. The logs run to megabytes and each file read at `staging` is a git start, so readers that read for themselves are slow.
 pub struct Reads {
     // the logs as the pool-idle Stop's one reading parsed them ([`l7r_lane::lane_wake::Reading::logs`]), shared
     pool: std::sync::Arc<l7r_lane::lane_log::tail::Rows>,
@@ -26,7 +26,7 @@ pub struct Reads {
     // read that failed, none.
     pub refs: BTreeSet<String>,
     // Each spec file read ([`Reads::spec`]), by its path in the clone: a ranking asks for one feature's `tasks.md` and `plan.md`
-    // several times, and at `staged` each read is a git start.
+    // several times, and each read at `staging` is a git start.
     texts: std::cell::RefCell<BTreeMap<std::path::PathBuf, String>>,
     // The git common directory.
     pub(super) common: std::path::PathBuf,
@@ -316,7 +316,7 @@ fn held_as_told(
 pub fn facts_in(dir: &Path, reads: &Reads) -> Facts {
     let key = key_of(dir);
     // a ticked box is in `tasks.md` until the tick archives it to `tasks-done.md`, where nearly every landed task is; tasks.md read
-    // once, since at `staged` each read is a git start
+    // once, since each read at `staging` is a git start
     let open_md = reads.spec(dir, l7r_records::features::tasks::OPEN);
     // tasks-done.md read from where tasks.md is: staging's tasks.md beside the clone's lagging tasks-done.md loses a box
     let tasks = open_md.clone() + "\n" + &reads.done(dir);
@@ -387,7 +387,7 @@ pub fn task_files(dir: &Path) -> Vec<l7r_records::features::task_file::Listed> {
 }
 
 // THE QUEUE'S READING OF A FEATURE'S ARCHIVED TASKS: `tasks-done.md` of `dir`, its parts too, from where [`spec_text`] reads
-// `tasks.md` - at `staged` as [`STAGING`] holds it, else the clone's own ([`l7r_records::features::tasks::done_text`]). WHY THE SAME
+// `tasks.md` - as [`STAGING`] holds it where the clone has that branch, else the clone's own ([`l7r_records::features::tasks::done_text`]). WHY THE SAME
 // PLACE: between a landing's tick on `staging` and the coordinator's tree taking it, a ticked box read from `staging`'s tasks.md and
 // the clone's tasks-done.md stands in neither, and a wait on it reads as a task with no box.
 #[must_use]

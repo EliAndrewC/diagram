@@ -45,9 +45,8 @@ const POLL_MIN_S: f64 = 0.1;
 // [`with_beside`] with its environment `env` given (a test's knobs and stand-in programs). The ends have a thread of their own
 // because a sweep's briefs take a minute or more, and an end read on the same thread would wait for them all.
 //
-// The ends and the handouts are made by the one runner that starts the pool's builders, read at each sweep, since the hand-in base
-// can be set while a runner lives. The lane's runner makes beside them, at every base, what follows its batch's fix-up builder
-// (`moves::fixups`) and the coordinating session's restart onto an update.
+// The ends and the handouts are made by the one runner that starts the pool's builders, promotion's. The lane's runner makes what
+// follows its batch's fix-up builder (`moves::fixups`) and the coordinating session's restart onto an update.
 pub fn with_beside_as<T>(
     common: &Path,
     which: Which,

@@ -13,7 +13,7 @@ pub trait LaneSteps {
     // Before `make builder-next`: closes each owed repair whose change origin/main already holds, so that it is never named. Whether it
     // closed one, which writes to the logs, or may have: a reading of them made before is then stale.
     fn before_next(&self, cwd: &Path) -> bool;
-    // `make task-add`: a filing in the coordinator's tree at `staged` is committed alone and filed onto `staging` at once.
+    // `make task-add`: a filing in the coordinator's tree is committed alone and filed onto `staging` at once.
     fn task_add(&self, args: &[String], cwd: &Path) -> Reply;
     // After the verb answered `done`: a run list set at `run-dispatch=runner` starts the lane's runner where none lives, as a hand-in
     // does; in every other case `done` comes back as it was.

@@ -1,7 +1,7 @@
 // The correctness tier's runner: a second instance of the lane's, `l7r-gate lane --work --tier check <common>`, one for each clone,
 // which moves `develop` to what it finds green on `staging`. It has a lock of its own, `l7r-lane/check.lock`, read by the lane's
 // rule: the lock tells whether the runner lives, and the pid in the file is believed only of the process that holds it. `make
-// lane-start` and `make lane-stop` start and stop it beside the lane's runner, and at the `staged` base whatever puts a commit on
+// lane-start` and `make lane-stop` start and stop it beside the lane's runner, and whatever puts a commit on
 // `staging` starts it too ([`super::on_hand_in_check_tier`]). It is spawned as the lane's runner is, through the same program
 // ([`super::runner_exe`]).
 //

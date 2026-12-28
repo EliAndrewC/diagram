@@ -14,8 +14,7 @@ use crate::runner;
 // lane's runner sweeps the run list, a hand-in starts it, and it ends by itself when idle ([`crate::locks::LANE_IDLE_S`]).
 // Without this, a run list set while no runner is alive would start nothing until someone briefed a task by hand.
 //
-// The runner is started as a hand-in starts it, and only where a run list stands, the `run-dispatch` knob is `runner` and the
-// lane serves hand-ins (under the hand-in base `clone` the coordinator lands by hand). What the start says follows the verb's
+// The runner is started as a hand-in starts it, and only where a run list stands and the `run-dispatch` knob is `runner`. What the start says follows the verb's
 // own words, and its failure does not change the verb's exit. `make builder-done ALREADY_BUILT=` needs nothing here:
 // it is `l7r-gate land --hand-in`, whose success starts the runner already (the binary's `land_or_hand_in`). PROCESS: `POOL_TREES_KEPT_BUSY`
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`

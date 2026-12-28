@@ -1,4 +1,4 @@
-// AT `staged` THE BRIEF READS `staging`: a task's line is read where the coordinator files it. A task the clone holds that `staging` does
+// THE BRIEF READS `staging`: a task's line is read where the coordinator files it. A task the clone holds that `staging` does
 // not is refused as not yet filed, naming `make file-staged`; one `staging` holds and `develop`, where its tree would start, does not
 // waits for its promotion.
 

@@ -26,8 +26,8 @@ pub(super) const WHY: &str = "file-head";
 // The verb of `builder-tree` that files it.
 pub(super) const VERB: &str = "file-head";
 
-// The clone's HEAD filed onto `staging` beside a handout, where `staging` lacks it: what was said. Only at a `staged` hand-in base: at
-// `clone` the HEAD is routinely past `staging` and the door refuses. With no program known to file it apart it is filed in this process.
+// The clone's HEAD filed onto `staging` beside a handout, where `staging` lacks it: what was said. Only in a repository
+// that has `staging`. With no program known to file it apart it is filed in this process.
 // Never a refused handout.
 // PROCESS: `POOL_TREES_KEPT_BUSY.unfiled_commits_hold_no_tree`
 pub(super) fn beside(p: &Pool, env: &Env) -> String {

@@ -1,5 +1,5 @@
 // THE RANKING'S SPEC READS: a feature's open boxes and plan read through the ranking's shared [`super::super::Reads`], and the
-// feature directories a ranking will ask, preloaded in one git call a set at `staged`, where a `git show` a file would start
+// feature directories a ranking will ask, preloaded in one git call a set at `staging`, where a `git show` a file would start
 // dozens of processes a ranking.
 
 use std::collections::BTreeSet;

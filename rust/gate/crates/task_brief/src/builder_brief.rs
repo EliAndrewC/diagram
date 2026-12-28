@@ -507,7 +507,7 @@ pub fn cli(args: &[String], cwd: &Path) -> Reply {
     hinted(args, cwd, &Env::live(), &ok, sweep)
 }
 
-// The tree's start at `staged`. A task's line is not read here but at [`STAGING`], where the coordinator files it (`make
+// The tree's start. A task's line is not read here but at [`STAGING`], where the coordinator files it (`make
 // file-staged`), so a filing can be briefed at once; read here, it would wait for the correctness tier's promotion, and longer
 // while `develop` stands red. `staging` holds `develop` (the tier moves `develop` only to a snapshot of it) and an ejection's
 // revert keeps `specs/`, so it holds every line `develop` does.

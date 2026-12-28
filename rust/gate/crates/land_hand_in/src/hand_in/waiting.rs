@@ -2,8 +2,8 @@
 // the task's own file and frees the tree. A builder may write only its own tree, so without this it would hold a tree it can do nothing in
 // until the session wrote the wait and released it by hand.
 //
-// 1. Refused, nothing done: a lane repair's tree, which no task's file is for; a hand-in base off `staging`, whose task files the ranking reads; a path still unmerged or a cherry-pick or merge under way, whose work cannot be kept
-//    whole; and a wait that cannot be written (`Found::waits_on`).
+// 1. Refused, nothing done: a lane repair's tree, which no task's file is for; a path still unmerged or a cherry-pick or merge under way, whose work cannot be
+//    kept whole; no `staging` to write the wait on; and a wait that cannot be written (`Found::waits_on`).
 // 2. The wait is committed on `staging`'s tip with git's plumbing, on an index of its own, and `staging` moved to it by the swap. The tree,
 //    its index and its HEAD are not touched, so every refusal and every lost swap leaves the work as it stood. A lost swap writes the
 //    wait again on the tip that stands, at most [`HAND_IN_TRIES`] times. No first pass is asked: only a task's file changes.

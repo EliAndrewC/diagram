@@ -19,8 +19,8 @@ use l7r_gate_task_add::task_add::wrote::Wrote;
 
 use super::own;
 
-// `l7r-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then at `staged` in the
-// coordinator's tree its commit and filing ([`filed`]).
+// `l7r-gate task-add <args>` (`make task-add`), its title `TASK_TITLE`: the task crate's filing, then in the
+// coordinator's tree, where the repository has `staging`, its commit and filing ([`filed`]).
 #[must_use]
 pub fn task_add(args: &[String], cwd: &Path) -> Reply {
     let title = std::env::var("TASK_TITLE").unwrap_or_default();
@@ -33,7 +33,7 @@ pub fn task_add(args: &[String], cwd: &Path) -> Reply {
 }
 
 // A filing's reply and what it wrote, committed alone on `root`'s HEAD and filed onto `staging` through the gate binary `gate`
-// where it was kept and `staged` (the coordinator's or a paperwork tree at `staged`); else the reply as it stands.
+// where it was kept and `staged` (the coordinator's or a paperwork tree, in a repository with `staging`); else the reply as it stands.
 // PROCESS: COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once
 #[must_use]
 pub fn filed(root: &Path, (mut said, wrote): (Reply, Wrote), staged: bool, gate: &Path) -> Reply {

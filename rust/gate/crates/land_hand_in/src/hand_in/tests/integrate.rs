@@ -1,4 +1,4 @@
-// An integrate repair handed in at `staged`. A taking's conflict becomes a merge commit onto `staging` (its parents `staging`'s tip and
+// An integrate repair handed in. A taking's conflict becomes a merge commit onto `staging` (its parents `staging`'s tip and
 // the entry's tip of main); a red merge's and a revert's repair become one plain commit there. A lost swap is carried onto the tip that
 // stands, cleanly, or stopped for the builder and resumed. No done ref and no `handed_in` are kept, and a revert's hand-in is not
 // refused for the failing change's uncarried done ref. Each way it refuses leaves nothing done.
@@ -93,7 +93,7 @@ fn hold(root: &Path, tree: &Path, feature: &str, task: &str, repair: &str) {
     std::fs::write(&log, had + &brief).unwrap();
 }
 
-// The hand-in of `task` `feature` at `staged`, its message `msg`.
+// The hand-in of `task` `feature`, its message `msg`.
 fn said_as(tree: &Path, task: &str, feature: &str, msg: &str) -> Reply {
     let args = [task.to_owned(), feature.to_owned()];
     run(&args, tree, (msg, "", ""), &clear)

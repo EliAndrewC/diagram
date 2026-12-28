@@ -43,7 +43,7 @@ pub(crate) fn two(tag: &str) -> (TempDir, PathBuf, PathBuf, PathBuf) {
     (dir, root, t01, t02)
 }
 
-// T02's hand-in at `staged`.
+// T02's hand-in.
 pub(crate) fn second(t02: &Path) -> Reply {
     let args = ["T02".to_owned(), "9001".to_owned()];
     run(&args, t02, ("9001 T02: b", "", ""), &clear)
@@ -393,8 +393,8 @@ fn lost_swaps_past_the_bound_stop_and_the_next_run_lands() {
     assert_eq!(tip(&root), git(&root, &["rev-parse", DONE]));
 }
 
-// At `staged` the hand-in asks no first pass: neither a plan gate that refuses nor the push table is asked, and the work lands on
-// `staging`. At `clone` (as at `origin`, the same arm) the same refusal stops it, nothing committed.
+// The hand-in is not asked the landing's first pass: neither a plan gate that refuses nor the push table is asked, and the work lands
+// on `staging`.
 // Asserts CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told.
 #[test]
 fn at_staged_the_hand_in_asks_no_first_pass_and_at_clone_it_still_does() {

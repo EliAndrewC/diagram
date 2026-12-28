@@ -36,7 +36,7 @@ fn a_free_tree_the_runner_is_refused_wakes_no_one_until_its_bound() {
     builder_pool::write(&w.common, &trees).unwrap();
     let lane = l7r_text::names::lane_dir(&w.common);
     std::fs::create_dir_all(&lane).unwrap();
-    // promotion's runner, which starts the builders at `staged`, alive
+    // promotion's runner, which starts the builders, alive
     let lock = l7r_os::tool::flock_within(&lane.join(CHECK_LOCK), 1.0);
     let lock = lock.unwrap().unwrap();
     let env = |k: &str| (k == PROGRAM).then(|| "/no/such/claude".to_owned());

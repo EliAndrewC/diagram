@@ -19,7 +19,7 @@ use crate::testkit::git;
 
 // `held_by` answers as `git merge-base --is-ancestor` answers each commit - an ancestor and the rev itself held, a commit past the
 // rev, an unknown name and an empty one not, a rev git cannot read holding none - each as it was asked, an abbreviated name too; and
-// `spec_texts` reads each spec as `spec_text` does, at `staged` and otherwise, in the dirs' order.
+// `spec_texts` reads each spec as `spec_text` does, with a `staging` and without, in the dirs' order.
 #[test]
 fn held_by_answers_each_commit_as_is_ancestor_does_and_spec_texts_as_spec_text_does() {
     let tmp = TempDir::new("queue-held-by");
@@ -111,7 +111,7 @@ fn a_read_git_fails_holds_no_commit() {
     assert_eq!(held("--no-walk"), vec![set(&[]), set(&[])]);
 }
 
-// A ranking's `Reads::spec` answers as `spec_text` does - at `staged` from `staging` and elsewhere the clone's file - and, once read
+// A ranking's `Reads::spec` answers as `spec_text` does - from `staging` where the clone has it, else the clone's file - and, once read
 // or preloaded, from its first read: a later move of `staging` is not seen within the ranking.
 #[test]
 fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
@@ -171,7 +171,7 @@ fn reads_spec_answers_as_spec_text_and_once_a_ranking() {
     );
 }
 
-// A ranking's preload reads each feature's archived tasks at `staged` with its tasks.md and plan.md - the flat file and the archive's
+// A ranking's preload reads each feature's archived tasks at `staging` with its tasks.md and plan.md - the flat file and the archive's
 // index in the same `git cat-file --batch`, the parts the indexes name in one more - so `Reads::done` starts no git after it and
 // answers as `done_text` does. WHY: `done_text_at` starts git twice a feature, which was half of the pool-idle Stop's git starts.
 #[test]
@@ -216,8 +216,8 @@ fn preload_reads_the_archived_tasks_so_done_starts_no_git() {
     assert_eq!(asked(), preloaded);
 }
 
-// 498 T07: the run list reads a feature's task files as lines of its tasks.md and sections of its plan.md - the clone's, and at `staged`
-// `staging`'s - one asked alone, many at once or preloaded; and a finished file on `develop` meets a wait on its task. Catches a task
+// 498 T07: the run list reads a feature's task files as lines of its tasks.md and sections of its plan.md - the clone's, and where it has
+// `staging`, `staging`'s - one asked alone, many at once or preloaded; and a finished file on `develop` meets a wait on its task. Catches a task
 // filed as a file that no queue offers.
 #[test]
 fn a_task_that_is_a_file_is_read_with_its_feature_s_lists() {

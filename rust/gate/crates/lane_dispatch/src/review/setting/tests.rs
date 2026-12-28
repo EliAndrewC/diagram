@@ -1,4 +1,4 @@
-// A setting's record committed alone and filed onto `staging` by the command that made it, or committed alone off `staged`; each way it
+// A setting's record committed alone and filed onto `staging` by the command that made it, or committed alone where it is not to be filed; each way it
 // can stop, with the command that finishes it.
 
 use std::path::PathBuf;
@@ -77,7 +77,7 @@ fn a_filing_that_stops_says_the_setting_is_in_force_here_and_how_it_is_filed() {
     assert!(said.stderr.contains(": make file-staged COMMITTED=1"));
 }
 
-// No subject, a record that holds nothing new, at `staged` and off it, and no record at all: nothing committed, exit 1.
+// No subject, a record that holds nothing new, to be filed or not, and no record at all: nothing committed, exit 1.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
 #[test]
 fn a_setting_that_cannot_be_committed_is_said_with_the_command_that_does_it() {

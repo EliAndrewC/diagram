@@ -1,5 +1,5 @@
 // `make tick` (`land --tick`) in the coordinator's tree commits its tick and files that commit onto
-// `staging` by ref; refused in a pool tree, naming the hand-in; the tick alone at any other base and for its other forms.
+// `staging` by ref; refused in a pool tree, naming the hand-in; the tick alone for its other forms.
 
 use std::path::Path;
 

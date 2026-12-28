@@ -1,6 +1,5 @@
-// The hand-in reads the layout through `l7r_text::layout`. At `staged` the launcher its re-run line names is the coordinator's tree's,
-// by the registry's entry, and never the common directory's parent, which is the main checkout where work stands on a develop branch.
-// The knob's base is read from the coordinator's switch record there.
+// The hand-in reads the layout through `l7r_text::layout`. The launcher its re-run line names is the coordinator's tree's, by the
+// registry's entry, and never the common directory's parent, which is the main checkout where work stands on a develop branch.
 
 use std::path::Path;
 

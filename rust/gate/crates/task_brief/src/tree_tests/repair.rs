@@ -1,4 +1,4 @@
-// A repair's handout at `staged`: the lane ejected a change `develop` holds committed and `staging`, the hand-in base, holds reverted.
+// A repair's handout: the lane ejected a change `develop` holds committed and `staging`, the hand-in base, holds reverted.
 // Handed out at `develop`'s tip, the tree would hold the change committed, and the hand-in would carry only the fix onto `staging`,
 // where it does not build. So the tree stands at `staging`'s tip, the ejected change applied there uncommitted, as the brief's REPAIR
 // line says, and the hand-in carries the whole change and its fix.

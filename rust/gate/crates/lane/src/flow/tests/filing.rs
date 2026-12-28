@@ -1,4 +1,4 @@
-// THE COORDINATOR'S FILING, THEN `make file-staged`. `make task-add` in the coordinator's tree at `staged` first rolls over a plan.md the
+// THE COORDINATOR'S FILING, THEN `make file-staged`. `make task-add` in the coordinator's tree first rolls over a plan.md the
 // stub would carry past the md-size bar (`plan_parts::write_room`, which stages plan.md and its parts), then writes its box and stub, and
 // commits them alone (`review::at_once::filed`). The next `make file-staged COMMITTED=1` files clean: were the rolled plan.md left staged
 // without the stub, the filing door would refuse it as unfinished work in the clone.

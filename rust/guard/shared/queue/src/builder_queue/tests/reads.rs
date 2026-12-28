@@ -1,4 +1,4 @@
-// The queue read from a clone: an open performance task, `staging`'s tasks at `staged`, the develop layout's pool, what is held or passed
+// The queue read from a clone: an open performance task, `staging`'s tasks where the clone has it, the develop layout's pool, what is held or passed
 // over, and the walk to the first pick the handout serves.
 
 use super::*;

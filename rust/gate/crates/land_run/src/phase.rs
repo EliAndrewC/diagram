@@ -110,9 +110,7 @@ impl Land {
 // - `found`: the pool tree found and its refusals asked;
 // - `ready`: the tree's start read, its scratch ref looked for and today's refusals asked (`Found::unready`); for a fix-up or an
 //   integrate repair its entry, its HEAD and `Found::unfit`;
-// - `fetch`: `git fetch origin`, at the base `origin` alone. At `staged` the base is `staging`'s tip, and at `clone` or a build
-//   half's `start` it is the tree's HEAD, so none of those writes one;
-// - `base`: at `staged`, `staging`'s tip read;
+// - `base`: `staging`'s tip read;
 // - `resume`: a standing hand-in's stop read again - its base file, the paths still unmerged resolved by their rules, its end
 //   verified;
 // - `apply`: the scratch commit, the tree detached at the base, the work applied there;
@@ -120,21 +118,21 @@ impl Land {
 //   integrate repair its Decisions list, its code the refusal's;
 // - `write`: what the hand-in writes into its tree before its checks - the plan's roll-over, the generated lists, the ledger's rows. None
 //   where a write failed;
-// - `first-pass`: the hand-in's checks before its commit, its code 1 where they refused - at `staged` a few of its own, for a
-//   fix-up which rule of a process decision it changes, at another base the landing's first pass whole;
+// - `first-pass`: the hand-in's checks before its commit, its code 1 where they refused - a few of its own, for a fix-up
+//   which rule of a process decision it changes, never the landing's first pass;
 // - `tick`: the hand-in's own tick, its code 1 where it refused;
 // - `commit`: the work staged and committed on the base;
-// - `swap`: at `staged`, `staging` moved to the commit, its code 1 where another hand-in moved it first; for a fix-up its batch
+// - `swap`: `staging` moved to the commit, its code 1 where another hand-in moved it first; for a fix-up its batch
 //   ref moved;
 // - `carry`: a lost swap's commit applied onto the tip that stands, before its `settle` or `commit` again;
 // - `keep`: the commit kept, the tree released, the next dispatch printed;
 // - `lane-start`: the lane's runner started, written by the binary;
 // - `end`: the hand-in whole, its exit code.
 //
-// Where `first-pass` is the landing's first pass whole, there is one line a check inside its span, `pass:<name>`
+// A landing's own first pass has one line a check inside its span, `pass:<name>`
 // ([`Land::pass_step`]): `history`, `task-rows`, `records`, `ledger`, `others`, each gate by its script's
 // name, and `push-checks`. The parts of `records` have a line each inside its span: `records:rows`, `records:carries` and
-// `records:known`. A landing's own first pass writes the same lines under `land` (above).
+// `records:known`. They are written under `land` (above).
 //
 // Inside some steps' spans there is one line a part, `<step>:<part>`, each code 0 (`Found::part`), written just before its
 // step's. The time of these steps does not follow the size of the work, so their own line could not say which part ran long:

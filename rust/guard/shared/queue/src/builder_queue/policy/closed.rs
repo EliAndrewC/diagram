@@ -92,7 +92,7 @@ pub fn passed(clone: &Path, r: &Ranking) -> Vec<Passed> {
 // open boxes is named, since no close dates it and hiding a box is the worse mistake. ONE `git log` over every feature's spec,
 // then a few git reads a feature (its tasks.md, its task files); asked only where an open box is left to name.
 //
-// KEPT BY GENERATION: at `staged` each feature's boxes at its close are kept in [`KEPT`] under its directory's tree id at
+// KEPT BY GENERATION: where the clone has `staging` each feature's boxes at its close are kept in [`KEPT`] under its directory's tree id at
 // `staging` (the task index's generation, [`super::super::task_index`]), and the log walks only the features whose generation
 // moved, because a walk over every commit takes seconds whatever the features asked. A commit that changes the Status changes the
 // directory, so a generation kept is a close unchanged.

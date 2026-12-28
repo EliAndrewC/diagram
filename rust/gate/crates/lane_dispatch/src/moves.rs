@@ -19,8 +19,8 @@
 //   each logged. The correctness tier's repair builder is ended the same way once its hand-in has answered every task its brief named
 //   (`dispatch/builder/tier.rs`'s `reap`).
 //
-// Made on a runner's own threads beside the step, so that none waits for a gate. The runner that starts the pool's builders, promotion's
-// at the `staged` base (`l7r_lane::lane_wake::in_promotion`), makes these:
+// Made on a runner's own threads beside the step, so that none waits for a gate. The runner that starts the pool's builders, promotion's,
+// makes these:
 // - what follows a builder's end ([`ended`]): a builder silent past its bound is ended, and the end of a red promotion's repair builder
 //   is acted on, its `owed` line written unmoved (`woke`). Any builder whose final message stands is ended too
 //   (`crate::dispatch::finished`).

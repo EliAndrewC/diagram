@@ -7,7 +7,7 @@ use super::{onto_staging, Hand};
 // The re-run a stop prints: `make builder-done`'s own form, but the gate script's wherever the tree's Makefile, or a piece of it, holds a
 // conflict's markers. make cannot parse it then (`missing separator`), so neither `make builder-done` nor `make guard-edit` runs until it is
 // resolved; and the Makefile is a guard file whose edit wants a permit, so make guard-edit's own form is named beside it. The
-// script is the one the recipe picks: the coordinator's, stale allowed, at `staged`, the tree's own elsewhere.
+// script is the one the recipe picks: the coordinator's, stale allowed.
 pub(super) fn rerun(hand: &Hand) -> String {
     let marked = l7r_text::makefile::files(&hand.tree)
         .iter()

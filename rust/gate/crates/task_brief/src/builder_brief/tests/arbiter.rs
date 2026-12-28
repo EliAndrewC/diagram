@@ -57,7 +57,7 @@ fn a_line_citing_an_open_ask_is_briefed_to_hand_its_fix_in() {
     }
 }
 
-// At `staged` the record is read where the lines are, on `staging`: the clone's own files lack the ruling's rows.
+// Where the clone has `staging` the record is read where the lines are, on `staging`: the clone's own files lack the ruling's rows.
 #[test]
 fn at_staged_the_open_fix_is_read_on_staging() {
     let (dir, root) = world("brief-arbiter-staged");

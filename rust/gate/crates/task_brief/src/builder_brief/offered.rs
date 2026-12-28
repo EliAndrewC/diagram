@@ -19,7 +19,7 @@ use l7r_queue::builder_queue::staging_start::task_lines;
 
 // The ranking's work in order less what a brief would not take, and a line for each piece passed over (`passed over: <name> -
 // <why>`): `runner` true for the lane's runner's own brief, which passes none of its run list's picks over; `staged` whether the
-// clone hands in at `staged`, where a task line is read as `staging` holds it.
+// clone has `staging`, where a task line is read as `staging` holds it.
 pub(crate) fn offered<'a>(
     clone: &Path,
     common: &Path,

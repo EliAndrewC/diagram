@@ -177,3 +177,13 @@
 - **Taken**: `staging_start` stands as it is; the pool's log keeps each start's reason, `staging-start` with `why`. S2226 narrows the rule by a day of it.
 - **Measurements**: `docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2215-fill-short/results.md`.
 - **Reopens**: a day of those lines, by S2226.
+
+## The code's comments stop naming the setting (2026-12-27, S2258)
+
+- **Weighed**: a further attempt after S1776 and S2148, not enough because S1776 took the setting's readers and left the comments beside them, and
+  S2148 mended the pages alone. Each comment saying the condition its code tests, against the words deleted everywhere.
+- **Rejected**: deleted everywhere: code that asks `l7r_os::work_base::tiered` still does one thing with a `staging` and another without, and a
+  reader needs to know which.
+- **Taken**: `starts_at_develop`, its words unchanged. A comment says "where the repository has `staging`" where the code tests it, and nothing where it
+  does not. "The hand-in's base", the commit a hand-in is laid on, stays, and so do the words for a base that an old log line names.
+- **Reopens**: as the start itself does (2026-11-28, above).
