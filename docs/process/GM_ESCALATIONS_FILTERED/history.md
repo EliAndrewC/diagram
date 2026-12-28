@@ -229,3 +229,18 @@
 - **Rejected**: a fourth question: `**Aims.**` paragraphs, the tools and their tests count three, for one more line of the same thought.
 - **Rejected**: the lists that ask for his rulings: ten copies, and a small change answers none of them.
 - **Reopens**: a ruling of his applied to a case that he says it did not cover, in work whose Aim list was answered.
+
+## What the session tells the GM, sampled for what it rests on (2026-12-27, S2164)
+
+- **Weighed**: for each of five faults, a rule, a hook or neither: a figure with no source and no guess label (RN-060); a cause stated unchecked
+  (RN-060); a verdict before its measurement (RN-046); "it is running" said without a look (RN-135); a builder left waiting on a ruling that only the
+  session can give (RN-262).
+- **Taken**: work for one of them. A cause, or how a tool works, told from memory is 17 of the 35 things the session took back, and no rule asks for
+  a look first: S2176 is to try a reader for it, as `lapse_mended` was tried, and make it live only where most of its holds are right.
+- **Rejected**: a hook on figures: 17 messages of 50 held, 2 rightly. One on verdicts: none of the 50 gave one early, and `complaint_proved` refuses
+  the word "done" where it did most harm. One on "it is running": 25 of 27 had looked or just started it, and
+  `COORDINATOR_KEPT_AWAKE.under_way_said_held` holds the session's own work said to go on with nothing running. A tool for the rulings: four waits in ten
+  days, 3 to 12 minutes, the report's own line having woken the session each time.
+- **Reopens**: the GM meeting a figure, a verdict or a state of the work that proves unlooked at; or a builder's wait on a ruling past 20 minutes (a GUESS).
+- **Measurements**:
+  - `measurements/results/2026-12-27T23-30-00Z/results.md`: 599 messages, 50 read whole, 35 corrections; four waits on a ruling.

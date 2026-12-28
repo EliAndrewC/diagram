@@ -17,3 +17,5 @@
   large model's reading of 231 of the GM's messages for a complaint and whether they had said it before.
 - `results/2026-12-26T23-03-00Z/` - the first 100 turns the GM did not start under the display hook, and the 70 after them: the words shown, every
   held text read for news, and the verdicts on a wake.
+- `results/2026-12-27T23-30-00Z/` - 50 of 599 messages to the GM read for figures, causes, verdicts and states of the work with nothing looked at
+  behind them, the 35 the session took back, and how long builders waited on a ruling.
