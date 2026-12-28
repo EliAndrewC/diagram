@@ -14,6 +14,7 @@ covers: rust/guard/session/src/guards/builder_brief_hooks.rs
 covers: MEASURES_MAX
 covers: JOBS_MAX
 covers: rule of docs/instructions/builder-brief.md: the standing part of a brief made by make builder-brief and pasted at its head, the task's own text after it
+covers: FILING_S
 ---
 
 451 T334 (`rust/gate/crates/task_brief/src/builder_brief.rs`, `rust/guard/shared/lane_facts/src/builder_brief.rs`,
@@ -38,3 +39,6 @@ share a crate, three a builder, would have saved 1.6 to 6.4 h of 285 h, with mor
 than the saving is sure to return. `JOBS_MAX` stays 3 and nothing is changed. The handout's own bundle (461 T225) did worse in the
 replay and is retired (494 T43): the handout names one task. It is asked again where a small task's fixed steps pass 17 min or half the small
 tasks have an open partner, both GUESSes (`docs/process/BUILDER_SCHEDULING_POLICY/measurements/2026-12-18/489-t93-fixed-cost/results.md`).
+
+`FILING_S`, 1800 s, a GUESS (`rust/gate/crates/task_tree/src/builder_tree/env.rs`, S2255): how long the filing of the coordinator's HEAD, which runs beside a
+start since S1550, may take before it is ended. The slowest seen took 279 s (that file's comment). Too short where a filing still at work is ended.

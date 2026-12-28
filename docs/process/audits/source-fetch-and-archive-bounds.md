@@ -24,6 +24,11 @@ covers: RETRY_WAIT
 covers: PENDING_DAYS
 covers: SHELL_CHARS
 covers: N
+covers: ERROR_MAX
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/research/src/{pages,source_pages}.rs, research/src/verbatim/fetch.rs, research/src/record/archive.rs, rust/gate/crates/archive/src/{manifest,ops,backfill,client}.rs, rust/gate/crates/uncited/src/{lib,random}.rs, rust/gate/crates/semantic/src/search.rs.
+
+`ERROR_MAX`, 700 characters, a GUESS (`rust/gate/crates/archive/src/fetch.rs`, S2255): the longest text read as a site's error page. It stands above the
+longest error page met, 108, and far below the shortest real page that opens with such a number, 18,770 (that file's comment, 2026-12-26). A real page
+refused as an error page meets the falsifier above.

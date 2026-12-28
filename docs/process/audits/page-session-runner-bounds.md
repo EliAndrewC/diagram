@@ -18,6 +18,10 @@ covers: STALL_AFTER
 covers: STALL_CHECK
 covers: STALL_RESUMES
 covers: MAX
+covers: STOP_LOOK_S
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/pages/src/runner.rs, runner/{retry,watch}.rs, coord.rs. Research has been open since 2026-11-26, so the first audit waits on nothing but its thirty days.
+
+`STOP_LOOK_S`, 2 s, a GUESS (`runner/work.rs`, S2255): how often a wait looks for a stop, short beside the minute that
+`make page-session STOP=` waits. Too long where a stop is said to have failed though the runner then ended.

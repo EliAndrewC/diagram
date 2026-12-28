@@ -15,6 +15,8 @@ covers: REF_LOCK_WAIT_MS
 covers: WAITED_MS
 covers: INDEX_LOCK_TRIES
 covers: INDEX_LOCK_PAUSE_MS
+covers: TRIES_IN_TESTS
+covers: WAITED_IN_TESTS_MS
 ---
 The one function that moves either ref (`rust/gate/crates/land_base/src/branches.rs`, `advance`) gives its `git update-ref` this
 wait as `core.filesRefLockTimeout`, git's own bounded retry, 0.1 s where unset. `REF_LOCK_WAIT_MS` = 10,000 is a GUESS: a ref's
@@ -25,3 +27,6 @@ The lock of a tree's index (`index.lock`) is waited for too, since S1964. Git ha
 (`rust/gate/crates/land_base/src/index_lock.rs`) starts the command again, `INDEX_LOCK_TRIES` = 100 times `INDEX_LOCK_PAUSE_MS` = 100
 apart, about the same ten seconds (a GUESS). On 2026-12-26 one such lock, met in the middle of an ejection, stopped the promotion runner
 (the `stop` line of 14:55:13Z in `lane.jsonl`).
+
+`TRIES_IN_TESTS` = 3 and `WAITED_IN_TESTS_MS` = 2,000 stand in for the two waits above in tests alone (S2255), where a lock held for good is waited
+out. They bound nothing in use. Too short where a test that lets its lock go is red under load; the lane's flow test holds one about 0.5 s.

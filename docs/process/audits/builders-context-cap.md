@@ -16,6 +16,7 @@ covers: rust/guard/command_rules/src/guards/context_cap_hooks.rs
 covers: WRAP_UP_CEILING_TOKENS
 covers: CEILING_TOKENS
 covers: rust/guard/command_rules/src/guards/context_cap_hooks/band.rs
+covers: UNEDITED_TOKENS
 ---
 
 451 T12's guard stops a builder at `CAP_TOKENS` (300,000, a GUESS knob in spec FR-006) and has it write a handoff under
@@ -60,3 +61,7 @@ those 108 took in, own words 22%. T20's bar judges each file alone, and many sma
 opus-5-5 sessions passed the cap and 11 of 70 on opus-5-6 (491's fixes left out), an association, the tasks differing. Filed: 501 T84 (the
 bar counts a call's reads together) and T85 (a notice at 200,000 tokens with nothing edited). The cap itself is left where it is; of 54
 stops whose remaining work is known, 6 would fit in 340,000 tokens and 20 in 400,000.
+
+`UNEDITED_TOKENS` = 200,000 (`context_cap_hooks/unedited.rs`, 501 T85): the context past which a builder with nothing edited is told so. Of the
+builders at that size or more at their first edit 77% passed the cap, against 33% of those from 150,000 (that file's comment).
+Too low where most of those told would have ended under the cap.

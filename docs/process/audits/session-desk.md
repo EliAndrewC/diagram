@@ -12,6 +12,8 @@ last-audited: 2026-12-27
 cadence-days: 3
 covers: .claude/agents/desk-read.md
 covers: .claude/agents/session-desk.md
+covers: BOUND_S
+covers: STANDING_S
 ---
 
 `COORDINATOR_KEPT_AWAKE.desk_answers_first` (S1844).
@@ -54,3 +56,9 @@ transcript, and the 28 `desk` lines of `watchdog.jsonl` by the opening of each r
 - **What the day cannot say**: it was no usual one. The watchdog was off until 14:38Z and from 15:00 to 15:32Z, the machine slept from 19:40 to
   20:27Z, and only a named set of tasks ran, near the weekly cap. Over the 9.0 hours watched, the 13 are 1.4 an hour. A day with the whole
   queue at work may well stand higher.
+
+## Its bounds (S2255)
+
+`BOUND_S`, 1800 s: a helper that takes longer is ended and the session woken with its asks. `STANDING_S`, 1800 s: how often the half-hourly check is laid
+on the desk. Both are GUESSES (`watchdog/desk.rs`). The first is too short where helpers are ended at work that needed the time, the second where
+its asks bring nothing at look after look.

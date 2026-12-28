@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": "docs/process/audits/setting-trials.md",
+      "citation": "<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant -->"
+    },
+    {
       "file": "docs/process/process-decisions/part-1.md",
       "citation": "<!-- PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing -->"
     },
@@ -151,6 +155,7 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/history.md",
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/audits/citation-trials/523-T09.md",
+    "docs/process/audits/setting-trials.md",
     "docs/process/claims-index.json",
     "docs/process/process-decisions/part-1.md",
     "rust/gate/crates/checks/src/checks/audit_register.rs",
@@ -204,7 +209,15 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "S852"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
       "name": "S1748"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "S2255"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -229,6 +242,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
       "name": "464 T146"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
+      "name": "474 T04"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
@@ -288,6 +305,10 @@
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "docs/process/audits"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/checks/src/checks/audit_register.rs"
     },
     {
@@ -329,6 +350,10 @@
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
       "name": "rust/gate/crates/lane_tier/src/snapshot/tests/direct.rs"
+    },
+    {
+      "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/ident.json",
+      "name": "S2255"
     },
     {
       "file": "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/measurements/CLAUDE.md",
@@ -384,6 +409,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "docs/process/audits/setting-trials.md",
+      "rule": "MECHANISM_ARRIVES_WITH_AUDIT.threshold_constant"
+    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "MECHANISM_ARRIVES_WITH_AUDIT.adder_named_last"

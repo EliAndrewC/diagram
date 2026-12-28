@@ -23,6 +23,7 @@ covers: YIELD
 covers: QUIET
 covers: START
 covers: LOOK
+covers: STALL_PCT
 ---
 
 The count of 1 is the GM's (`F501/request.md`, "2026-12-22: several research sessions at once, the archive search one at a time").
@@ -39,3 +40,7 @@ WHAT RESEARCH COST IN BLOCKING, 2026-12-25 (S1602; `specs/open/standalone-tasks/
 not known. `make task-time` books 0.0 blocking minutes to research both on 2026-11-24, in the build's own tree, and on 2026-12-23, in 11
 trees of its own, but by default: no page session's brief said what it blocks. The session stood idle beside a page session alone for 0
 and 40.2 minutes. The trees stay as they are; S1720 makes each brief say it.
+
+`STALL_PCT`, 10% (`rust/embed/src/room.rs`, S2255), a GUESS: past this share of the last minute with every process stalled on memory no model is loaded. It
+repeats `START_STALL_PCT`, a builder's start (`builder-count-auto.md`), since that crate is built from its own sources alone. Too high where the server is
+killed for memory just after a load, too low where searches wait while memory stands free.

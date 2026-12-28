@@ -101,6 +101,7 @@
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TESTS_WRITTEN_WITH_CODE/refs.json",
     "docs/process/audits/citation-trials/522-T66.md",
+    "docs/process/audits/suite-reach-floors.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/guard/guide/04-writing-a-guard.md",
@@ -302,6 +303,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/why.md",
       "rule": "HOOK_SUITES_RUN_BY_CHANGE.own_hook_at_tier"
+    },
+    {
+      "file": "docs/process/audits/suite-reach-floors.md",
+      "rule": "HOOK_SUITES_RUN_BY_CHANGE.derivation_tested"
     },
     {
       "file": "docs/process/claims-index.json",

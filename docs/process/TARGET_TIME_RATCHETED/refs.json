@@ -226,6 +226,7 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/audits/citation-trials/526-T51.md",
+    "docs/process/audits/pace-look.md",
     "docs/process/claims-index.json",
     "docs/process/efficiency-tooling.md",
     "docs/process/feature-work/part-1.md",
@@ -719,6 +720,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "docs/process/audits/pace-look.md",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

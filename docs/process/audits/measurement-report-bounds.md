@@ -24,6 +24,14 @@ covers: SAY_EVERY
 covers: KEPT
 covers: KEPT_COVER
 covers: SUBJECT_CHARS
+covers: DEFAULT_SECS
+covers: LEAD_SECS
+covers: SHARED_MAX
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/gate/crates/measure/src/measure/{sampler,census,runstats,tool_yield,fresh_tally,check_changes}.rs, trials/src/measure/subagent_cache.rs, cohort/src/{open_features/report.rs,cohort/seeds.rs}, checks/src/checks/run_plausible.rs, rustc/src/rustc/runlock.rs, core/src/record/units.rs, rust/guard/upkeep/src/guards/scratch_sweep_hooks/sweep/cargo.rs. The run lock's CEILING_S, which the plan review named, is already the build slot's entry (build-slot.md).
+
+S2255, 2026-12-28. `DEFAULT_SECS` is the window a report takes where none is given: three days in `check_changes.rs`, two in `holders.rs`
+and `pool_count.rs`. `LEAD_SECS`, one day (`pool_count.rs`), is how far before the window its replay starts, so that the trees held as it opens are
+in it; a tree held longer is missed. `SHARED_MAX`, 80 characters (`measure_where/src/measure/events/packed.rs`), is the longest text of a log line kept once for all
+the lines that repeat it; it changes the memory a report takes and no figure. None is measured.

@@ -166,3 +166,15 @@
   (2026-11-29, `F462/request.md`), and a step so removed returns only on his word (`BUILDER_STEP_WEIGHED`). The landing still refuses
   the entry, since there it is the batch's own.
 - **Reopens**: a malformed entry reaches main, or one told of stands unmended for a week (a GUESS).
+
+## 2026-12-28: the mechanisms that no landing had asked about yet (standalone S2255)
+
+- **Weighed**: a further attempt after 474 T04, 474 T40 and 494 T50, not enough because nothing enforced the rule between landings: the first filled
+  the register once, the second's question at the hand-in was taken out by 516 T01, and the third asks a filing alone. 46 mechanisms stood with no entry
+  (`make audits`), 40 of them new since main's last landing on 2026-12-21, so the next landing would have been refused.
+- **Taken**: `threshold_constant`, `agent_file` and `landing_step` served as they stand: a `covers:` line in the entry each belongs to, and five entries
+  for families that had none (`pace-look`, `setting-trials`, `gm-questions-said-again`, `failed-test-again`, `suite-reach-floors`). A name that several
+  constants share stands in the entry of each. Two older lines named nothing: `KEPT_S, UNHEARD_S`, two names on one line, and `UTC_OFFSET_HOURS`, renamed since.
+- **Rejected**: one entry for all 46: nobody could look at it, since what would show one of them wrong says nothing of the next.
+- **Rejected**: mending the cause here, that a mechanism is asked for its entry only at a landing: S852, open, holds that question.
+- **Reopens**: BACKFILL over 20 again before a landing (a GUESS).

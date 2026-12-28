@@ -18,6 +18,16 @@ covers: rust/guard/run_state/src/guards/finished_run_hooks.rs
 covers: rust/guard/shared/set_down/src/guards/set_down_hooks.rs
 covers: rust/guard/builders/src/guards/builder_stop_hooks.rs
 covers: rust/guard/upkeep/src/guards/idle_tests_hooks.rs
+covers: KEPT_S
+covers: RECORD_SLACK
+covers: RUNS_NAMED
+covers: SETTLED_SECS
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. A polled wait costs a model turn a check; a missed stall cost hours (a check session sat two and a half hours done, stall-watchdog's header). FIRST AUDIT OWED: no-poll (66%) is past the threshold, 1,328 of its escapes POLL_OK (one standing user is the detached page-session queue the harness cannot track, rust/gate/crates/pages/src/runner.rs WAIT); idle-tests is dormant and the audit asks whether it should be retired.
+
+S2255, 2026-12-28, each a GUESS. A finished run's report (`finished_run_hooks/background.rs`): `KEPT_S`, 7 days, is how long a note waits for its session,
+past the longest break one is taken up after; `RECORD_SLACK`, 5 s, how long after a gate's last word its record may be stamped and still be its own;
+`RUNS_NAMED`, 20 (`rust/gate/crates/core/src/logs.rs`), how many of a tree's runs are named for it. One of them is wrong where a finished run is
+never told, or told as another's. `SETTLED_SECS`, 7200 s (`agent_stall_hooks.rs`), is how long a transcript that waits for nothing stands still before
+its agent is taken as settled: the two hours at which the harness stops a background run. It is too short where an agent at work is passed over as settled.

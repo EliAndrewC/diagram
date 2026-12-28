@@ -10,7 +10,8 @@ threshold: 350 s of slow rows over a like window, or one lost reply (GUESS, both
 cost: a hook call's own milliseconds, in make task-time's hook rows; a history reader parses the log of ended checks beside the state
 last-audited: never
 cadence-days: 30
-covers: KEPT_S, UNHEARD_S
+covers: KEPT_S
+covers: UNHEARD_S
 ---
 
 502 T44: every call of every tree under a plan review took one lock on one file, and a call that saved wrote all of it again. Now the

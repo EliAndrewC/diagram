@@ -10,6 +10,7 @@ threshold: 1 in 10 (GUESS)
 cost: at a filing, one field; at a start, one short file read where a rule is named; at make decide, six answers for work that names a rule, and one file more for the reviewer of work that changes a rule; at each plan review of a tooling task, a search of about a minute (GUESS), and a review of the rule alone for work that skips the plan review and can change our process, 5 to 20 a day (measured 2026-12-26)
 last-audited: 2026-12-27
 cadence-days: 14
+covers: BOUND_S
 ---
 
 `PROCESS_CHANGE_NAMES_ITS_RULE` (529 T01). Begun with the first part alone: the rule named at the filing, confirmed at the start, and its
@@ -39,3 +40,6 @@ none asked for other code, and each cost about 1.4M tokens and 4.5 minutes. **Th
 still blocks and must still be named, but where naming it asks nothing of the work, the builder adds it and lands with no second review.
 Keep question 6, whose answer the looks read, and hold the mark to it (F529.T18). Nothing is changed until he says so. The same is read
 again at a hundred changes with a cost, by the `figure` trigger in the decision's `ident.json`.
+
+`BOUND_S`, 1800 s, a GUESS (`watchdog/looks/asked.rs`, S2255): how long 529 T07's agents may work before one is ended. Too short where a look is
+left unjudged because its agent was ended at work.

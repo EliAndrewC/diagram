@@ -33,6 +33,11 @@ covers: BEHIND_S
 covers: BUILDS_N
 covers: BUILDS_S
 covers: TAIL
+covers: BACK_S
+covers: LATE_S
+covers: LAG_S
+covers: JOIN_S
+covers: CLIMB_MIN
 ---
 `rust/gate/crates/lane_watch/src/watchdog.rs` (477 T398, RN-188, the GM's third wake layer) asks the Stop hooks' conditions every
 `LANE_WATCHDOG_S` (60 s, a GUESS; the GM asked for every minute) and exits - waking the session - only where one holds and the session's
@@ -103,3 +108,10 @@ tools an hour built for a source tree nobody owns are said (`stray-builds`), rea
 builder they were written for stood in a tree three days back and made 6 to 21 binaries an hour (counted 2026-12-24 in
 `~/.cache/l7r-tools/store/asks.log`). A low share for `launcher-behind` says a tree's owner is not being recognized, and that reading,
 not the hours, is mended.
+
+The bounds of three later conditions, all GUESSES but `LAG_S` (S2255). A slow hook (`watchdog/hooks.rs`): `BACK_S` = 3600 s is how far back a check reads, and
+`LATE_S` = 60 s how long after a guard's row the harness may write that hook's time. A stall of the machine (`hooks/stall.rs`): `LAG_S` =
+10 s is about the time between two samples of the memory, and `JOIN_S` = 30 s joins slow runs to one stall. A crate compiled twice
+(`twice/live.rs`): its own `BACK_S` is 4 hours, and a longer run is counted short. A usual time that climbs (`progress/climb.rs`):
+`CLIMB_MIN` = 2 minutes is the least a median must have grown by, most of promotion's runs taking under one. A low share for `slow-hook` or a
+stall told as several says the first four are wrong; a climb the session finds by hand, under two minutes, says the last one is.

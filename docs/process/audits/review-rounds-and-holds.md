@@ -26,6 +26,10 @@ covers: BATCHES_FRESH_S
 covers: SAME_MESSAGE_S
 covers: IDLE_S
 covers: GLYPH_HOUR_S
+covers: SAID_MAX
 ---
 
 474 T04 (451 T260, 462 T260), the register's backfill, written 2026-12-02. Files: rust/guard/session/src/guards/review_round_hooks.rs, rust/guard/shared/check_rounds/src/checks/{rounds,budget,arbiter,planhold,handle}.rs, rust/guard/session/src/guards/agent_prefix_hooks.rs, rust/gate/crates/plan/src/plan/sections.rs, rust/gate/crates/reviews/src/reviews/{checkpoint,glyph}.rs, rust/gate/crates/measure_session/src/measure/wave_report.rs. This is agenda item 13's "mandatory review checks' rounds" source: the caps are the rounds, and docs/process/reviews.md's occasions say when a round is owed at all.
+
+`SAID_MAX`, 200 characters (`review_round_hooks/stale.rs`, S2255): how much of the gate's own words a notice on a failed ask shows. It is a display
+width and decides nothing; too short where the cut takes the reason of the failure.

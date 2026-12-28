@@ -14,6 +14,7 @@ covers: rust/guard/src/bounded.rs
 covers: rust/guard/shared/text/src/room.rs
 covers: rust/guard/shared/text/src/braces.rs
 covers: rust/guard/shared/event_log/src/guards/event_log_hooks/read.rs
+covers: BYTES
 ---
 
 S1833. The rule is `HOOK_AND_GUARD_BRANCH.over_bound_passes`, which says why the call goes through and why no second copy is asked. The
@@ -27,3 +28,6 @@ in reading its long heredoc, which was not the cause. At a `make decide`,
 That guard and the two other readings like it now go through `pick_jsonl`, which holds one line at a time and the rows asked. The bound did
 its work: the entries named a reading at fault, and the calls were let through. Until S1870 is promoted a
 `make decide` can add more of the same; an entry logged after that is a new reading to mend.
+
+`BYTES`, 1 MiB, a GUESS (`braces.rs`, S2255): the most written while one word's braces are spread. Too low where a real command's word is left
+unspread, so that a guard misses a path in it.

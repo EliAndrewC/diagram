@@ -14,6 +14,7 @@ cadence-days: 14
 covers: .claude/workflows/close-out.js
 covers: .claude/agents/close-out-runner.md
 covers: standing orders of .claude/workflows/close-out.js: the task taken in first; process-format under its stopping rule, each fix round the verdict-apply step, its set-aside findings completed from the code by the fix-reader and applied once more, what that leaves a filed builder's (490 T68); the third run's findings sorted new ground or old, old to the round arbiter; no decision quiz; the triage and process-drift, their first pass read beside the first format run and run again after the format runs where a fix was applied, the claims whose fix is code filed as one task a source file and settled for the close, its task named in history.md by a runner step, one an open task holds by the fix-reader's answer settled by that task and not filed (500 T87), one whose fix is the text applied by verdict-apply and the fix-reader, a builder taking only what they leave and a MISLABELED citation, then the arbiter, a finding of effect none listed and starting no second run (490 T80, T91); a filing refused at the task cap or as Closed made again in the successor the refusal names, each id kept with its feature (494 T62); each judge sent its bundle by path, a reply that judged nothing asked for once more and then a stop; a card's size alone owed no builder; a fix round filed once, its brief the step a resume reruns, and handed in with its builder's guard reason; a resume given each stopped step (490 T77); make procedure-close and the tick, the ledger rows by SUBJECT=, the figures, beside the record in a held tree; mechanical steps with no judgment between them one runner's call, each rerun by its name; the ident alone checked between the rounds and the whole tree once, a red that is neither the ident's nor in a changed file passed over, then the one make file-staged COMMITTED=1 (500 T46); a one-line return
+covers: HELD_S
 ---
 
 485 T133. The GM, 2026-12-16 (`F485/request.md`, "2026-12-16, the GM (on the close-out cost
@@ -42,3 +43,6 @@ that has not fallen by 4 minutes over the next 20 close-outs (a GUESS).
 Known limits: the per-dispatch guards a hand dispatch meets (bundle, owed, freeze, round caps) do not see the script's calls - its
 stopping rule and caps are its own conditions; a builder's brief built mid-run passes the brief guard unread, as any interpolated
 prompt does; a second run on the same task while one runs is not refused (485 T63's limit, kept).
+
+`HELD_S`, one day, a GUESS (`rust/gate/crates/task_add/src/task_add/close_out.rs`, S2255): how long a fix round waits for its close-out's brief before the
+ranking offers it. Too short where a round is handed out while its close-out is still at work, too long where one whose close-out died stands that day.

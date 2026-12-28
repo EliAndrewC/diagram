@@ -13,7 +13,7 @@ last-audited: never
 cadence-days: 14
 covers: HOLD_MINUTES
 covers: WAIT_MINUTES
-covers: UTC_OFFSET_HOURS
+covers: GM_UTC_OFFSET_HOURS
 ---
 The Stop hook cannot know that an owed item's trigger has come ("after the landing", "once r9 lands"), so it holds a Stop over an
 open item only when the item was written, or last named by a held Stop, `HOLD_MINUTES` (60, a GUESS; `L7R_OWED_HOLD_MINUTES`
@@ -28,7 +28,7 @@ not return. Measured 2026-11-28 over the session's 76 escalation-check runs, eac
 guard-log GUARD=promise`) on a check that then returned. Weighed: no limit (the build half's first form: a lost check passed every
 Stop for ever).
 
-`UTC_OFFSET_HOURS` (-5, a CONVENTION: the GM's standard time, America/New_York; `L7R_OWED_UTC_OFFSET_HOURS` overrides) is the clock
+`GM_UTC_OFFSET_HOURS` (-5, a CONVENTION: the GM's standard time, America/New_York; `L7R_OWED_UTC_OFFSET_HOURS` overrides) is the clock
 a date-only `when` is read on (468 T142): item #140's `2026-12-04` held a Stop at 2026-12-04T04:08:25Z, 23:08 on the 3rd by the
 GM's clock, five hours before his day began. Standard time all year, so under daylight time an item comes due an hour late, never
 early. Falsifier: an `owed-open` hold the GM calls early or late by his own date (`make guard-log GUARD=owed`). Weighed: UTC (the
