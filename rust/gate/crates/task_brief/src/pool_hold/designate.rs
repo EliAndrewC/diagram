@@ -4,6 +4,11 @@
 // While it stands the scheduling policy offers only the set worked out from it (`l7r_queue::builder_queue::policy::designated`), and it
 // ends by itself as the account's week resets.
 //
+// `GOAL="<words>"` names what the work is for: every open task that serves it is printed (`policy::goal`), and stands in the listing until it
+// is taken (`ADD=`) or left out with a reason (`LEAVE="<tasks>: <why>"`, several between `;`). `GOAL=none` ends the goal alone, and with
+// nothing designated `GOAL=` prints and sets nothing. The runner names a later one to the session once, and says when the designated tasks that
+// can start are fewer than the builders (`dispatch/run/short.rs`).
+//
 // It lifts no pause: the GM designates first and has the scheduler turned on after. A hold is lifted with `GM="<his words>"` alone, that
 // of each task he named by itself, since the command cannot tell whose choice a name is. It never stands beside a run list
 // (`make pool-run`): each refuses while the other stands.
@@ -13,7 +18,8 @@ use std::path::Path;
 
 use l7r_gate_core::Reply;
 use l7r_lane::pool_hold::{self, designated};
-use l7r_queue::builder_queue::policy::designated::{names, standing, Set};
+use l7r_queue::builder_queue::policy::designated::{cut_off, names, standing, Set};
+use l7r_queue::builder_queue::policy::goal;
 use l7r_queue::builder_queue::policy::queued::holds;
 use l7r_queue::builder_queue::policy::run::{feature, mark, Mark};
 use l7r_queue::builder_queue::{policy, readings};
@@ -32,9 +38,13 @@ pub struct Words {
     // The GM's words that name the work, which lift the hold of each task named.
     pub gm: String,
     pub clear: bool,
+    // What the work is for, and the tasks that serve it left out, each with why.
+    pub goal: String,
+    pub leave: String,
 }
 
-// `l7r-gate designate` from `cwd`, its words read from `DESIGNATE_WORK`, `_ADD`, `_DROP`, `_LAST`, `_GM` and `_CLEAR`.
+// `l7r-gate designate` from `cwd`, its words read from `DESIGNATE_WORK`, `_ADD`, `_DROP`, `_LAST`, `_GM`, `_CLEAR`, `_GOAL` and
+// `_LEAVE`.
 #[must_use]
 pub fn cli(cwd: &Path) -> Reply {
     let env = |k: &str| std::env::var(k).ok();
@@ -46,6 +56,8 @@ pub fn cli(cwd: &Path) -> Reply {
         last: var("LAST"),
         gm: var("GM"),
         clear: !var("CLEAR").is_empty(),
+        goal: var("GOAL"),
+        leave: var("LEAVE"),
     };
     run(cwd, &w, &env, &l7r_gate_core::record::repo::utc_now())
 }
@@ -56,7 +68,14 @@ struct Named {
     add: Vec<String>,
     drop: Vec<String>,
     last: Vec<String>,
+    // `GOAL=`'s words, trimmed.
+    goal: String,
+    // `LEAVE=`'s tasks, each with why.
+    leave: Vec<(String, String)>,
 }
+
+// `GOAL=`'s word that ends the goal.
+const NO_GOAL: &str = "none";
 
 // The verb over the clone of `cwd` at `utc`, the usage reading's directory by `env`.
 #[must_use]
@@ -80,19 +99,44 @@ pub fn run(cwd: &Path, w: &Words, env: &dyn Fn(&str) -> Option<String>, utc: &st
     if [&named.work, &named.add, &named.drop, &named.last]
         .iter()
         .all(|n| n.is_empty())
+        && named.goal.is_empty()
+        && named.leave.is_empty()
     {
         return reply(out + &listed(&p), String::new(), 0);
     }
     let was = designated::read(&p.common);
+    let sets = !named.work.is_empty() || !named.last.is_empty();
+    if was.is_none() && !sets && !named.goal.is_empty() && named.goal != NO_GOAL {
+        let _ = writeln!(out, "designate: nothing is designated, so nothing set; the open tasks that serve \"{}\", for WORK=\"...\" beside the same GOAL= to take:", named.goal);
+        for s in goal::serving(&p.clone, &ranking(&p), &named.goal) {
+            let _ = writeln!(out, "designate:   {}", s.said());
+        }
+        out.push_str(&found_by(&named.goal));
+        return reply(out, String::new(), 0);
+    }
     if was.is_none() && pool_hold::run::list(&p.common).is_some() {
         return refused("designate: a run list stands (make pool-run): end it first with make pool-run CLEAR=1; nothing set\n".to_owned());
     }
     if was.is_none() && named.work.is_empty() && named.last.is_empty() {
         return refused("designate: nothing is designated to change: make designate WORK=\"<feature or task> ...\" sets it\n".to_owned());
     }
+    let has_goal = was.as_ref().is_some_and(|d| d.goal.is_some());
+    if !named.leave.is_empty() && !has_goal && named.goal.is_empty() {
+        return refused("designate: LEAVE= leaves out a task that serves the goal, and none is named: GOAL=\"<words>\" beside it names one; nothing set\n".to_owned());
+    }
     let reset = reset(env);
-    if let Err(e) = designated::change(&p.common, |d| turned(d, &named, reset, utc)) {
-        return reply(out, format!("designate: not written - {e}\n"), 1);
+    let finish = |d: &mut Option<designated::Designated>| {
+        let before = d.clone();
+        turned(d, &named, reset, utc);
+        finishing(&p, before.as_ref(), d.as_mut(), &named)
+    };
+    let kept = match designated::change(&p.common, finish) {
+        Ok(kept) => kept,
+        Err(e) => return reply(out, format!("designate: not written - {e}\n"), 1),
+    };
+    if !kept.is_empty() {
+        let names = kept.join(" ");
+        let _ = writeln!(out, "designate: {} under way, so in until done, started again where its builder stops short - make designate DROP=\"{names}\" once more takes it off too", kept.join(", "));
     }
     let all = [named.work, named.add, named.last].concat();
     logged(&p.common, utc, "set", &all);
@@ -132,7 +176,71 @@ fn read(p: &Pool, w: &Words) -> Result<Named, String> {
         add: there(&w.add)?,
         drop: names(&w.drop)?,
         last: there(&w.last)?,
+        goal: goal_of(&w.goal)?,
+        leave: left_out(&w.leave)?,
     })
+}
+
+// `GOAL=`'s words.
+//
+// # Errors
+// They find nothing.
+fn goal_of(text: &str) -> Result<String, String> {
+    let text = text.trim();
+    if !text.is_empty() && goal::words(text).is_empty() {
+        return Err(format!(
+            "GOAL=\"{text}\" holds no word a task could be found by"
+        ));
+    }
+    Ok(text.to_owned())
+}
+
+// `LEAVE="S131 S141: <why>; S7: <why>"` as each task with why.
+//
+// # Errors
+// A part with no reason, or a word that names no task.
+fn left_out(text: &str) -> Result<Vec<(String, String)>, String> {
+    let mut out = Vec::new();
+    for part in text.split(';').map(str::trim).filter(|p| !p.is_empty()) {
+        let (tasks, why) = part.split_once(':').unwrap_or((part, ""));
+        if why.trim().is_empty() {
+            return Err(format!(
+                "LEAVE=\"{part}\" gives no reason: \"<task> ...: <why>\", several between `;`"
+            ));
+        }
+        for n in names(tasks)? {
+            if !n.contains(' ') {
+                return Err(format!("LEAVE= names tasks, and {n} is a feature"));
+            }
+            out.push((n, why.trim().to_owned()));
+        }
+    }
+    Ok(out)
+}
+
+// The tasks a builder is at that the change from `before` to `d` takes off, kept in until they are done; none that `DROP=` names while it
+// was finishing already.
+fn finishing(
+    p: &Pool,
+    before: Option<&designated::Designated>,
+    d: Option<&mut designated::Designated>,
+    named: &Named,
+) -> Vec<String> {
+    let (Some(before), Some(d)) = (before, d) else {
+        return Vec::new();
+    };
+    let twice = |n: &String| before.finishing.contains(n) && named.drop.contains(n);
+    d.finishing.retain(|n| !twice(n));
+    let mut cut = cut_off(&p.clone, before, d);
+    cut.retain(|n| !twice(n));
+    d.finishing.extend(cut.iter().cloned());
+    cut
+}
+
+// The ranking the runner hands out by.
+fn ranking(p: &Pool) -> policy::Ranking {
+    let read = l7r_lane::lane_wake::Reading::new(p.common.clone());
+    policy::kept::ranked(&p.clone, &read)
 }
 
 // The designation `d` changed by `named` at `utc`: set anew by `WORK=`, what came of its work and the marks kept, since a new showstopper
@@ -163,6 +271,20 @@ fn turned(d: &mut Option<designated::Designated>, named: &Named, reset: Option<u
         }
     }
     d.reset = d.reset.or(reset);
+    if named.goal == NO_GOAL {
+        d.goal = None;
+    } else if !named.goal.is_empty() && d.goal.as_ref().is_none_or(|g| g.words != named.goal) {
+        d.goal = Some(designated::Goal {
+            words: named.goal.clone(),
+            ..designated::Goal::default()
+        });
+    }
+    if let Some(g) = &mut d.goal {
+        // taken after all, it is left out no more
+        g.left
+            .retain(|n, _| !d.names.contains(n) && !d.last.contains(n));
+        g.left.extend(named.leave.iter().cloned());
+    }
     // what was only dropped from is no new work, whose end is said again
     if d.changed.is_empty()
         || !(named.work.is_empty() && named.add.is_empty() && named.last.is_empty())
@@ -248,7 +370,44 @@ fn listed(p: &Pool) -> String {
         let _ = writeln!(out, "designate: a run list since {} stands under it, set by an older tree, and is not worked (make pool-run CLEAR=1 ends it)", r.utc);
     }
     members(p, &set, &mut out);
+    if let Some(g) = &d.goal {
+        served(p, &set, g, &mut out);
+    }
     out
+}
+
+// What the listing cannot see: five of the ten tasks missed on 2026-12-28 say nothing of tokens where it reads.
+fn found_by(goal: &str) -> String {
+    format!(
+        "designate: found by {} in a task's type, title or token line; one that serves it and says none of these is not named - more words find more\n",
+        goal::words(goal).join(", ")
+    )
+}
+
+// The open tasks that serve the goal `g`: how many are in `set`, each neither taken nor left yet, and each left out with why. They are named to
+// the session by this, so the runner names none of them again.
+fn served(p: &Pool, set: &Set, g: &designated::Goal, out: &mut String) {
+    let all = goal::serving(&p.clone, &ranking(p), &g.words);
+    let names: Vec<String> = all.iter().map(|s| s.name.clone()).collect();
+    let taken = names.iter().filter(|n| set.takes(n, &[])).count();
+    let _ = writeln!(
+        out,
+        "designate: the goal \"{}\": {} open tasks serve it, {taken} of them in",
+        g.words,
+        names.len()
+    );
+    out.push_str(&found_by(&g.words));
+    let open = goal::open_to(all, set, g);
+    if !open.is_empty() {
+        let _ = writeln!(out, "designate: {} neither taken nor left - ADD=\"<task> ...\" takes, LEAVE=\"<task> ...: <why>\" leaves:", open.len());
+    }
+    for s in open {
+        let _ = writeln!(out, "designate:   {}", s.said());
+    }
+    for (n, why) in g.left.iter().filter(|(n, _)| names.contains(n)) {
+        let _ = writeln!(out, "designate: left out, {n}: {why}");
+    }
+    let _ = designated::said_of_goal(&p.common, &names);
 }
 
 // The lines of the members of `set`, and of the showstoppers outside it.

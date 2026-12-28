@@ -284,3 +284,30 @@ fn a_wait_on_a_whole_id_is_read() {
     let on: Vec<String> = said.iter().map(|(k, t, _)| format!("{k} {t}")).collect();
     assert_eq!(on, ["480 T3", "500 T5", "490 T4"]);
 }
+
+// Would catch: a task under way dropped with its feature, one nobody is at kept in, and what comes of a finishing one taken in.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_task_under_way_as_its_work_is_taken_off_finishes() {
+    use crate::builder_queue::policy::designated::{cut_off, FINISHING};
+    let (_dir, clone) = world("designated-finishing", "");
+    tasks(&clone, "470-dep", "- [ ] T1 comes of it\n- [ ] T2 other\n");
+    let of = |names: &[&str]| Designated {
+        names: names.iter().map(|n| (*n).to_owned()).collect(),
+        ..Designated::default()
+    };
+    // b0 holds 461 T76
+    let (was, mut now) = (of(&["461", "470 T2"]), of(&["470 T2"]));
+    assert_eq!(cut_off(&clone, &was, &now), ["461 T76"]);
+    assert!(cut_off(&clone, &was, &was).is_empty());
+    now.finishing = vec!["461 T76".to_owned()];
+    now.parents
+        .insert("470 T1".to_owned(), vec!["461 T76".to_owned()]);
+    change(&clone.join(".git"), |d| *d = Some(now)).unwrap();
+    let set = standing(&clone).unwrap();
+    assert_eq!(set.member("461 T76").unwrap().why, FINISHING);
+    assert!(set.member("461 T81").is_none() && set.member("470 T1").is_none());
+    assert!(!set.takes("470 T9", &["461 T76".to_owned()]));
+    std::fs::remove_file(clone.join(".git/builder-pool.json")).unwrap();
+    assert!(cut_off(&clone, &was, &of(&[])).is_empty());
+}

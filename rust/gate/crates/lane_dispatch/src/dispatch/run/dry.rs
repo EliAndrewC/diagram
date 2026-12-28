@@ -4,7 +4,7 @@
 // nobody told that the list has nothing left for them. The line also says how many open tasks could take a free tree but for the
 // GM's hold (`make pool-hold`). Only he lifts a hold, so the line wakes the session at once, while he may still be there to ask.
 //
-// Under `make designate` it says nothing, since the trees the designated work leaves empty are meant to be.
+// Under `make designate` it says nothing: `super::short` says there when the work that can start runs short.
 //
 // It is read after the sweep's briefs (`super::handouts`), so a tree still free then is one the list had nothing for. A startable
 // task is one the ranking offers with a builder's brief. One that waits, overlaps a held tree or is held does not count; a lane
@@ -45,13 +45,7 @@ pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> 
         return Vec::new();
     }
     let r = policy::kept::ranked(&clone, &read);
-    let light = Lights::at(&clone, common, lights);
-    let startable = r
-        .work
-        .iter()
-        .filter(|w| w.work.command.starts_with("make builder-brief "))
-        .filter(|w| !light.takes(&w.work.key, &w.work.tasks))
-        .count();
+    let startable = startable(&r, &clone, common, lights);
     if startable >= free {
         return Vec::new();
     }
@@ -65,6 +59,16 @@ pub fn said(common: &Path, now: &str, lights: usize, keyed: bool) -> Vec<Value> 
     let owed = json!({"why": WHY, "line": line});
     let mv = json!({"move": DRY, "run": run.utc, "startable": startable, "free": free, "left": left, "held": held});
     super::said(common, now, &owed, &mv)
+}
+
+// How many pieces of work the ranking `r` offers with a builder's brief, light tasks left out at a light count of `lights`.
+pub(super) fn startable(r: &policy::Ranking, clone: &Path, common: &Path, lights: usize) -> usize {
+    let light = Lights::at(clone, common, lights);
+    r.work
+        .iter()
+        .filter(|w| w.work.command.starts_with("make builder-brief "))
+        .filter(|w| !light.takes(&w.work.key, &w.work.tasks))
+        .count()
 }
 
 // The Rust trees free on disk that the builder count `builders` still lets be taken, over the pool `read` reads. The runner's own

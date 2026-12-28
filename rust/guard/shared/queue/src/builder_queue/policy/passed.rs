@@ -236,7 +236,7 @@ pub(super) fn unlisted_aside(work: &mut Vec<super::Work>) -> Vec<Unsized> {
 // The sizing refusal an unlisted task's `command` earns of its `KIND=` and `MEASURES=` (its brief names no `JOBS=`); none where the
 // brief takes it, or it is no brief (a tick-only task's `make tick`).
 // PROCESS: BUILDER_BRIEF_FROM_TOOLING.sized_first
-fn command_refusal(command: &str) -> Option<String> {
+pub(super) fn command_refusal(command: &str) -> Option<String> {
     let words = command.strip_prefix("make builder-brief ")?;
     let of = |name: &str| {
         words

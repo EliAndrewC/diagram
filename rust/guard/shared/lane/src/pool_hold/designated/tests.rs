@@ -1,7 +1,9 @@
 // The designation's record: kept from a tree that knows no designation, two filings at once, a moved task, and its end by the clock.
 
 use super::super::{hold_filed, pause, paused, run, set};
-use super::{change, filed, read, recorded, turned, Designated, FILE, SHOWSTOPPER};
+use super::{
+    change, filed, read, recorded, said_of_goal, turned, Designated, Goal, FILE, SHOWSTOPPER,
+};
 use l7r_os::tempdir::TempDir;
 
 const UTC: &str = "2026-12-27T15:00:00Z";
@@ -75,8 +77,25 @@ fn a_moved_task_keeps_its_place_and_the_reset_ends_it() {
     turned(c, &to).unwrap();
     designated(c, &["530 T1", "503"], None);
     filed(c, "530 T1", &["530 T1".to_owned()], Some(SHOWSTOPPER)).unwrap();
+    said_of_goal(c, &["530 T1".to_owned()]).unwrap();
+    assert!(read(c).unwrap().goal.is_none());
+    change(c, |d| {
+        let d = d.as_mut().unwrap();
+        d.finishing = vec!["530 T1".to_owned()];
+        let left = [("530 T1".to_owned(), "small".to_owned())].into();
+        d.goal = Some(Goal {
+            words: "tokens".to_owned(),
+            left,
+            ..Goal::default()
+        });
+    })
+    .unwrap();
+    said_of_goal(c, &["530 T1".to_owned()]).unwrap();
     turned(c, &to).unwrap();
     let d = read(c).unwrap();
+    let g = d.goal.unwrap();
+    assert_eq!(d.finishing, ["531 T7"]);
+    assert!(g.left.contains_key("531 T7") && g.said.contains("531 T7"));
     assert_eq!(d.names, ["531 T7", "503"]);
     assert_eq!(d.parents["531 T7"], ["531 T7"]);
     assert!(d.marks.contains_key("531 T7"));

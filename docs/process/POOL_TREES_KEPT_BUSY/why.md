@@ -76,6 +76,8 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   "putting everything ELSE on hold" (2026-12-27), each hold to be lifted again by hand. The set follows waits and follow-ups because a named
   task cannot land without them, and ends at the reset because the shortage does. `GM=` is asked for a hold since the command cannot tell whose
   choice a name is.
+- **`designated_for_a_goal`, `designated_short_said`: named from titles, a set missed ten tasks that served its goal, and empty places went
+  unsaid** (2026-12-28). A task too many is left out with a word; one missed is never seen. Said once a set: a wake costs the usage being saved.
 - **`run_list`: a chosen set is worked in the GM's order without pausing the pool and briefing each task by hand.** A listed
   task is named whatever the ranking puts first. An owed lane repair goes first, its task listed or not: it is the lane's own work, never the
   list's to confine. Setting a list lifts a standing pause, kept with the run for `make pool-run CLEAR=1` to put back. The session's own

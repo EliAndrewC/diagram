@@ -230,6 +230,25 @@ fn a_designated_task_too_large_for_a_brief_is_said_once_by_the_sweeps() {
     assert!(p.moved(DISPATCHED).is_empty());
 }
 
+// Catches designated work with fewer tasks to start than builders passed over by the sweeps with nobody told, or said again at the next.
+// Asserts POOL_TREES_KEPT_BUSY.designated_short_said.
+#[test]
+fn designated_work_running_short_is_said_once_by_the_sweeps() {
+    use l7r_lane::pool_hold::designated::{change, Designated};
+    let p = Promoting::new("flow-promo-designated-short");
+    p.knob(BUILDER_COUNT, "2");
+    let d = Designated {
+        names: vec!["900 T02".to_owned()],
+        ..Designated::default()
+    };
+    change(&p.w.common, |was| *was = Some(d)).unwrap();
+    p.handouts();
+    p.handouts();
+    let moves = log::read(&p.w.common);
+    let short = moves.iter().filter(|l| l["move"] == "run-short");
+    assert_eq!(short.count(), 1);
+}
+
 // Catches a slow brief holding the start behind it: T01's block waits for T02's brief to begin, which it does once T01 holds its tree.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]

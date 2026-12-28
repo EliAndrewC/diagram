@@ -408,3 +408,38 @@ fn a_builder_outside_the_designated_work_that_stops_short_is_not_started_again()
     assert!(woke(&h.common).iter().all(|l| !l.contains("477 T16")));
     assert_eq!(l7r_text::builder_pool::read(&h.common)[0].tasks, ["T16"]);
 }
+
+// Would catch: a builder under way as its work was taken off left in its tree when it stops at its context cap, as 532 T04's was on
+// 2026-12-28.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_builder_whose_work_was_taken_off_under_it_is_started_again_when_it_stops_short() {
+    use crate::dispatch::stand::git;
+    use l7r_lane::pool_hold::designated::{change, Designated};
+    let h = held("s2605-finishing", "477 T16; NOT met: its context cap");
+    // its line, which the set asks whether it is open
+    l7r_gate_core::ci::fixtures::tasks(
+        h.t.path(),
+        "specs/open/features/477-x",
+        &["T16 its work", "T99 other work"],
+    );
+    git(h.t.path(), &["add", "-A"]);
+    git(h.t.path(), &["commit", "-qm", "tasks"]);
+    git(h.t.path(), &["branch", "-f", "staging"]);
+    let d = Designated {
+        names: vec!["477 T99".to_owned()],
+        finishing: vec!["477 T16".to_owned()],
+        ..Designated::default()
+    };
+    change(&h.common, |was| *was = Some(d)).unwrap();
+    // started from the ranking, as a designated task is
+    let lane = log::path(&h.common);
+    let text = std::fs::read_to_string(&lane).unwrap();
+    let run = l7r_lane::pool_hold::run::read(&h.common).unwrap().utc;
+    std::fs::write(&lane, text.replace(RUN, &run)).unwrap();
+    let _ = swept(&h);
+    let ends = moves_named(&h.common, ENDED);
+    assert_eq!(ends.len(), 1, "{ends:?}");
+    assert!(ends[0][l7r_queue::handout::idle::stopped::PUT_OFF].is_null());
+    assert_eq!(moves_named(&h.common, DISPATCHED).len(), 2);
+}

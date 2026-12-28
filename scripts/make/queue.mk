@@ -56,7 +56,9 @@ designate: export DESIGNATE_DROP = $(DROP)
 designate: export DESIGNATE_LAST = $(LAST)
 designate: export DESIGNATE_GM = $(GM)
 designate: export DESIGNATE_CLEAR = $(CLEAR)
-designate:      ## [project] ONLY THE DESIGNATED WORK IS HANDED OUT, while usage is short (531): the tasks and whole features named, what they wait on, every repair, every new [blocking] filing and the follow-ups of these; everything else is passed over, no hold written. LAST= names work for the end, ADD= and DROP= change the set, GM="<his words>" lifts the hold of each task named by itself, CLEAR=1 ends it, and the week's usage reset does; no argument lists it, each member with why. Lifts no pause; refused beside a run list (make pool-run)   [WORK="530 503 S2117"] [ADD=] [LAST=] [DROP=] [GM=] [CLEAR=1]
+designate: export DESIGNATE_GOAL = $(GOAL)
+designate: export DESIGNATE_LEAVE = $(LEAVE)
+designate:      ## [project] ONLY THE DESIGNATED WORK IS HANDED OUT, while usage is short (531): the tasks and whole features named, what they wait on, every repair, every new [blocking] filing and the follow-ups of these; everything else is passed over, no hold written. LAST= names work for the end, ADD= and DROP= change the set (a task under way finishes; DROP= of it once more takes it off), GOAL="token savings" prints every open task whose type, title or token line serves it, with whether it can start, to take (ADD=) or leave with why (LEAVE="S1 S2: <why>; S3: <why>"), a later one named to the session once, GOAL=none ends it, GM="<his words>" lifts the hold of each task named by itself, CLEAR=1 ends it, and the week's usage reset does; no argument lists it, each member with why. Lifts no pause; refused beside a run list (make pool-run)   [WORK="530 503 S2117"] [ADD=] [LAST=] [DROP=] [GOAL=] [LEAVE=] [GM=] [CLEAR=1]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" designate
 prioritize: export PRIORITIZE_T = $(T)
 prioritize: export PRIORITIZE_F = $(or $(F),$(SPECIFY_FEATURE))

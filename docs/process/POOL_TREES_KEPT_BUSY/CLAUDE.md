@@ -30,10 +30,16 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
 - `designated_only`: while `make designate` stands, the only picks are the work it names (tasks, whole features), what that waits on or needs
   (`make task-add OF=`), every repair, each new showstopper and the follow-ups of these. No other work is held, only passed over; its
   stopped builder is not started again, and its tree keeps no member waiting. `LAST=` waits for the rest; the week's usage reset or `CLEAR=1` ends it.
+  A task under way as its work is taken off finishes, started again where it stops short, until `DROP=` names it once more.
+- `designated_for_a_goal`: `make designate GOAL=` prints every open task whose type, title or token line serves the goal, with whether it can
+  start. Each is taken (`ADD=`) or left with a reason (`LEAVE=`), and what is neither stays in the listing. One filed later is named to the
+  session once.
+- `designated_short_said`: where fewer designated tasks can start than there are builders, the session is woken once a set of names, with the
+  tasks that serve the goal and are not taken. A task done, or come in by itself, makes no new set.
 - `refused_task_carried`: a run list set over another takes onto its end each open task whose brief the runner was refused under the old
   one, and says so; set again without the task, it drops it.
 - `dry_list_said`: a run list with fewer tasks the runner can start than free trees wakes the session once, with the count the GM's
-  hold keeps back; the trees that `make designate` leaves empty are not said.
+  hold keeps back; under `make designate`, `designated_short_said` says it.
 - `too_early_held_off`: a task whose builder stopped before building is passed over until the time or landings its report names (each on
   `develop`), or 4 hours (a GUESS) where it names none, or until its own line or file changes, a later builder of it is briefed or
   `make pool-hold CLEAR=1` lifts it; never a lane repair. `make prioritize` lifts none and says each it leaves standing. So is built work whose report says

@@ -765,6 +765,7 @@ mod benefit;
 mod bugfix_rank;
 mod closed;
 mod designated;
+mod goal;
 mod half;
 mod held;
 mod layout;

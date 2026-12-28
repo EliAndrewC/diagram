@@ -110,6 +110,7 @@ pub mod awaits;
 pub mod count;
 pub mod designated;
 pub mod forms;
+pub mod goal;
 pub mod kept;
 pub mod queued;
 pub mod run;

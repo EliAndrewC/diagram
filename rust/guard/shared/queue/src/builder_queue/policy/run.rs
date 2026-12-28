@@ -148,9 +148,11 @@ fn confined(out: &mut Vec<Work>, g: &Ground, passed: &mut Vec<Passed>, all: Set)
         let Some(why) = all.passed(&names).filter(|_| !repair) else {
             return true;
         };
+        // one no brief would take could not start were it taken in
+        let large = super::passed::command_refusal(&w.command).filter(|_| why == designated::OFF);
         passed.push(Passed {
             name: w.name(),
-            why: why.to_owned(),
+            why: large.map_or_else(|| why.to_owned(), |r| format!("too large for a brief, {r}")),
         });
         false
     });

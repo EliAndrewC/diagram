@@ -240,3 +240,89 @@ fn a_word_that_names_nothing_is_refused_and_a_failed_write_is_said() {
         assert!(r.stderr.contains("designate: not written - "));
     }
 }
+
+// Would catch: a goal that sets work by itself, a task that serves it not shown, one left out with no reason, or shown as open once it was
+// taken or left.
+// Asserts POOL_TREES_KEPT_BUSY.designated_for_a_goal.
+#[test]
+fn a_goal_prints_what_serves_it_to_take_or_leave() {
+    let (_dir, root) = world("designate-goal");
+    let common = common_of(&root);
+    task_files(
+        &root.join("specs/open/features/9002-y"),
+        "- [ ] T1 fewer tokens\n- [ ] T2 tokens again\n- [ ] T3 token three\n- [ ] T4 none of it\n",
+    );
+    let goal = |goal: &str, w: Words| Words {
+        goal: goal.to_owned(),
+        ..w
+    };
+    let leave = |leave: &str| Words {
+        leave: leave.to_owned(),
+        ..Words::default()
+    };
+    let shown = ask(&root, &goal("token savings", Words::default()));
+    assert!(shown.contains("so nothing set") && shown.contains("  9002 T1 ("));
+    assert!(!shown.contains("9002 T4"), "{shown}");
+    assert!(shown.contains("found by token, saving in a task's type"));
+    assert!(designated::read(&common).is_none());
+    ask(&root, &work("9002 T1"));
+    assert!(no(&root, &leave("9002 T2: small")).contains("none is named: GOAL="));
+    let set = ask(&root, &goal("token savings", work("9002 T1")));
+    assert!(set.contains("\"token savings\": 3 open tasks serve it, 1 of them in"));
+    assert!(set.contains("2 neither taken nor left"), "{set}");
+    assert!(set.contains("found by token, saving in"));
+    assert!(!set.contains("  9002 T1 (can"), "{set}");
+    let g = || designated::read(&common).unwrap().goal;
+    assert_eq!(g().unwrap().said.len(), 3);
+    for (bad, why) in [
+        ("9002 T2", "gives no reason"),
+        ("9002: small", "9002 is a feature"),
+        ("x: small", "x is no task"),
+    ] {
+        assert!(no(&root, &leave(bad)).contains(why), "{bad}");
+    }
+    let small = goal("for the", Words::default());
+    assert!(no(&root, &small).contains("holds no word"));
+    let left = ask(&root, &leave("9002 T2: small; 9002 T3: later"));
+    assert!(left.contains("left out, 9002 T2: small"), "{left}");
+    assert!(!left.contains("neither taken"), "{left}");
+    // the same goal keeps what was left, and one taken after all is left no more
+    let add = Words {
+        add: "9002 T2".to_owned(),
+        ..Words::default()
+    };
+    let taken = ask(&root, &goal("token savings", add));
+    assert!(taken.contains("left out, 9002 T3") && !taken.contains("left out, 9002 T2"));
+    ask(&root, &goal("none", Words::default()));
+    assert!(g().is_none());
+}
+
+// Would catch: a task under way lost with its feature taken off, or one that no DROP= takes off.
+// Asserts POOL_TREES_KEPT_BUSY.designated_only.
+#[test]
+fn a_task_under_way_finishes_until_it_is_dropped_by_name() {
+    let (_dir, root) = world("designate-finishing");
+    let common = common_of(&root);
+    ask(&root, &work("9001"));
+    let b1 = l7r_text::builder_pool::Tree {
+        tree: root.join("b1"),
+        feature: "9001".to_owned(),
+        tasks: vec!["T05".to_owned()],
+        since: UTC.to_owned(),
+    };
+    // beside the coordinator's own entry, by which the clone is found
+    let mut trees = l7r_text::builder_pool::read_all(&common);
+    trees.push(b1);
+    l7r_text::builder_pool::write(&common, &trees).unwrap();
+    let drop = |names: &str| Words {
+        drop: names.to_owned(),
+        ..Words::default()
+    };
+    let off = ask(&root, &drop("9001"));
+    assert!(off.contains("9001 T05 under way, so in until done"));
+    assert!(off.contains("  9001 T05 (under way as its work was taken off, it finishes)"));
+    assert!(!off.contains("  9001 T06"), "{off}");
+    let gone = ask(&root, &drop("9001 T05"));
+    assert!(!gone.contains("T05 (under way"), "{gone}");
+    assert!(designated::read(&common).unwrap().finishing.is_empty());
+}

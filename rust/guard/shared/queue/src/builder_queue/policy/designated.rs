@@ -7,6 +7,9 @@
 // whatever an open member waits on ([`Walk::on`]); and each task the record says came of a member, open or done. An owed repair is work
 // of the ranking's own and always offered. A task met twice is walked once, so a ring of waits ends.
 //
+// A TASK UNDER WAY AS ITS WORK IS TAKEN OFF ([`cut_off`]) stays in until it is done ([`FINISHING`]), so that its builder is started again
+// where it stops short. What it waits on is in with it, and what comes of it is not.
+//
 // THE LAST ONES: what `LAST=` named is walked after all the rest, so what only that walk finds is last. It is handed out once no other
 // member is left but those that are held and those that wait on a held one ([`super::queued::going`]).
 
@@ -39,6 +42,9 @@ pub const OUTSIDE: &str = "outside";
 // What a brief of an owed repair is marked with.
 pub const REPAIR: &str = "an owed repair";
 
+// Why a task is in that a builder was at when its work was taken off.
+pub const FINISHING: &str = "under way as its work was taken off, it finishes";
+
 // An open task in the set.
 #[derive(Debug, Clone, PartialEq, Eq, Default, serde::Serialize, serde::Deserialize)]
 pub struct Member {
@@ -61,6 +67,9 @@ pub struct Set {
     pub inside: BTreeSet<String>,
     // The features in it whole.
     pub whole: BTreeSet<String>,
+    // Those in as [`FINISHING`] alone: what comes of one is not in.
+    #[serde(default)]
+    pub finishing: BTreeSet<String>,
 }
 
 impl Set {
@@ -86,7 +95,9 @@ impl Set {
         let key = name.split(' ').next().unwrap_or_default();
         self.whole.contains(key)
             || self.inside.contains(name)
-            || parents.iter().any(|p| self.inside.contains(p))
+            || parents
+                .iter()
+                .any(|p| self.inside.contains(p) && !self.finishing.contains(p))
     }
 
     // Whether the task `name` standing still is worth saying: it is in, open or done, and no last one that waits for the rest.
@@ -203,6 +214,10 @@ pub fn set(f: &From, d: &Designated) -> Set {
         w.put(name, why);
     }
     w.walked();
+    for name in &d.finishing {
+        w.put(name, FINISHING);
+    }
+    w.walked();
     w.last = true;
     w.named(&d.last);
     w.walked();
@@ -210,6 +225,11 @@ pub fn set(f: &From, d: &Designated) -> Set {
     let mut out = Set {
         inside: inside.keys().cloned().collect(),
         whole: std::mem::take(&mut w.whole),
+        finishing: inside
+            .iter()
+            .filter(|(_, (why, _))| why == FINISHING)
+            .map(|(n, _)| n.clone())
+            .collect(),
         ..Set::default()
     };
     for (name, (why, last)) in inside {
@@ -235,26 +255,48 @@ pub fn standing(clone: &Path) -> Option<Set> {
     let common = common_of(clone);
     let d = l7r_lane::pool_hold::designated::read(&common)?;
     let _memo = memo::Scope::begin();
-    Some(memo::kept("designated", clone, || {
-        let reads = Reads::of(clone, &common);
-        let open_of = |k: &str| -> Vec<String> {
-            let dir = run::feature_dir(clone, k);
-            dir.map(|d| boxes(&d, &reads).0.into_iter().map(|(id, _)| id).collect())
-                .unwrap_or_default()
-        };
-        let (owed, left) =
-            on_main::read_from(clone, reads.fix_ups(), reads.pool(), reads.lane(), &open_of);
-        let held = l7r_text::builder_pool::read(&common).into_iter();
-        let from = From {
-            clone,
-            reads: &reads,
-            held: &held.filter(|t| !t.free()).collect::<Vec<_>>(),
-            on_main: &owed.iter().map(on_main::Owed::name).collect(),
-            uncarried: &(&reads.refs - &super::half::kept(reads.hand_ins())),
-            left: &left.into_iter().map(|l| (l.name(), l)).collect(),
-        };
-        set(&from, &d)
-    }))
+    Some(memo::kept("designated", clone, || set_over(clone, &d)))
+}
+
+// The tasks of the trees held under `clone` that the record `was` has in and `now` has not: a builder is at each, or its work stands in
+// its tree.
+#[must_use]
+pub fn cut_off(clone: &Path, was: &Designated, now: &Designated) -> Vec<String> {
+    let trees = l7r_text::builder_pool::read(&common_of(clone));
+    let at: BTreeSet<String> = trees
+        .iter()
+        .flat_map(|t| t.tasks.iter().map(|x| whole(&t.feature, x)))
+        .collect();
+    if at.is_empty() {
+        return Vec::new();
+    }
+    let (was, now) = (set_over(clone, was), set_over(clone, now));
+    at.into_iter()
+        .filter(|n| was.member(n).is_some() && now.member(n).is_none())
+        .collect()
+}
+
+// [`set`] of the record `d` over the clone `clone`, its files and logs read here.
+fn set_over(clone: &Path, d: &Designated) -> Set {
+    let common = common_of(clone);
+    let reads = Reads::of(clone, &common);
+    let open_of = |k: &str| -> Vec<String> {
+        let dir = run::feature_dir(clone, k);
+        dir.map(|d| boxes(&d, &reads).0.into_iter().map(|(id, _)| id).collect())
+            .unwrap_or_default()
+    };
+    let (owed, left) =
+        on_main::read_from(clone, reads.fix_ups(), reads.pool(), reads.lane(), &open_of);
+    let held = l7r_text::builder_pool::read(&common).into_iter();
+    let from = From {
+        clone,
+        reads: &reads,
+        held: &held.filter(|t| !t.free()).collect::<Vec<_>>(),
+        on_main: &owed.iter().map(on_main::Owed::name).collect(),
+        uncarried: &(&reads.refs - &super::half::kept(reads.hand_ins())),
+        left: &left.into_iter().map(|l| (l.name(), l)).collect(),
+    };
+    set(&from, d)
 }
 
 // [`set`] over the ground `g`, read once a ranking; none where nothing is designated.
@@ -374,6 +416,13 @@ impl Walk<'_> {
             } else {
                 self.feature(&on, &why);
             }
+        }
+        if self
+            .inside
+            .get(name)
+            .is_some_and(|(why, _)| why == FINISHING)
+        {
+            return;
         }
         for (child, of) in &self.d.parents {
             if of.iter().any(|p| p == name) {

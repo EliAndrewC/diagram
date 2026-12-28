@@ -917,6 +917,8 @@ pub fn handouts_until(
         l7r_lane::tiers::lights(common),
         keyed,
     ));
+    let lights = l7r_lane::tiers::lights(common);
+    made.extend(short::said(common, now, (lights, keyed), !made.is_empty()));
     // a listed or designated task the ranking sets aside for its size, which no brief of the runner's reaches
     made.extend(sized::said(common, now, !made.is_empty()));
     // and the places still empty, with why the sweep began no more
@@ -991,6 +993,8 @@ pub use beside::{with_beside, with_beside_as, Env};
 pub mod built;
 // the list running dry, said once
 pub mod dry;
+// the designated work running short, and a later task that serves its goal
+pub mod short;
 // a builder that stopped before building, its task held off
 pub mod early;
 // the builders' places a sweep left empty, and why

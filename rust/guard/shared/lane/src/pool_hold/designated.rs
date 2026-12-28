@@ -8,7 +8,7 @@
 //
 // It ends by the clock: every reader takes a record past its week's reset as none ([`read`]), so it ends with no runner alive.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde::{Deserialize, Serialize};
@@ -19,6 +19,18 @@ pub const FILE: &str = "pool-designated.json";
 // Why a task is in on a mark's account.
 pub const OF_REPAIR: &str = "come of a repair";
 pub const SHOWSTOPPER: &str = "a new showstopper";
+
+// What the work is designated for, in words (`make designate GOAL=`), and what the session made of the open tasks that serve it.
+#[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
+pub struct Goal {
+    pub words: String,
+    // Each task that serves it and was left out, with the session's reason.
+    #[serde(default)]
+    pub left: BTreeMap<String, String>,
+    // Each task that serves it and was named to the session.
+    #[serde(default)]
+    pub said: BTreeSet<String>,
+}
 
 // The designated work as recorded.
 #[derive(Debug, Clone, PartialEq, Eq, Default, Serialize, Deserialize)]
@@ -41,6 +53,11 @@ pub struct Designated {
     // The tasks in by a mark made as they were filed or tagged ([`OF_REPAIR`], [`SHOWSTOPPER`]).
     #[serde(default)]
     pub marks: BTreeMap<String, String>,
+    // The tasks a builder was at when what had them in was taken off: they finish.
+    #[serde(default)]
+    pub finishing: Vec<String>,
+    #[serde(default)]
+    pub goal: Option<Goal>,
 }
 
 // The record under `common` as written, one past its reset too.
@@ -137,6 +154,18 @@ pub fn filed(
     })
 }
 
+// The tasks `names`, which serve the goal, written down as named to the session.
+//
+// # Errors
+// [`change`]'s.
+pub fn said_of_goal(common: &Path, names: &[String]) -> Result<(), String> {
+    change(common, |d| {
+        if let Some(g) = d.as_mut().and_then(|d| d.goal.as_mut()) {
+            g.said.extend(names.iter().cloned());
+        }
+    })
+}
+
 // Each task the record names turned by `turn`, as [`super::run::turned`] turns the priority's: a moved task keeps its place.
 //
 // # Errors
@@ -150,6 +179,12 @@ pub fn turned(common: &Path, turn: &dyn Fn(&str) -> Option<String>) -> Result<()
         for d in d.iter_mut() {
             d.names = d.names.iter().map(now).collect();
             d.last = d.last.iter().map(now).collect();
+            d.finishing = d.finishing.iter().map(now).collect();
+            if let Some(g) = &mut d.goal {
+                let left = std::mem::take(&mut g.left).into_iter();
+                g.left = left.map(|(n, why)| (now(&n), why)).collect();
+                g.said = g.said.iter().map(now).collect();
+            }
             let parents = std::mem::take(&mut d.parents).into_iter();
             d.parents = parents
                 .map(|(n, of)| (now(&n), of.iter().map(now).collect()))
