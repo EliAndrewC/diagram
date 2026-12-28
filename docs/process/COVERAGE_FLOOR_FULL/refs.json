@@ -765,6 +765,10 @@
     },
     {
       "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
+      "name": "docs/process/efficiency-tooling/part-1.md"
+    },
+    {
+      "file": "docs/process/COVERAGE_FLOOR_FULL/measurements/looks.jsonl",
       "name": "specs/open"
     },
     {
