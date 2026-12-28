@@ -604,6 +604,27 @@ mod tests {
         );
     }
 
+    // A log a writing program only opens to read is no file it writes. Catches an `open` with `errors=` read as a write, a name's use taken from
+    // an f-string's prefix (S2621), and a mode after such an argument unread.
+    // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.
+    #[test]
+    fn a_log_opened_with_its_errors_replaced_is_read() {
+        let dir = TempDir::new("written-errors-replaced");
+        let d = dir.path().to_string_lossy().into_owned();
+        std::fs::write(dir.path().join("a.log"), "x").unwrap();
+        let named = |body: &str| written(&format!("python3 - <<'EOF'\n{body}\nEOF"), &d, "");
+        let end = "open(q, 'w').write('x')";
+        let log = format!("{d}/a.log");
+        for read in [
+            format!("for l in open('{log}',errors='replace'): pass\n{end}"),
+            format!("f='{log}'\nfor l in open(f, encoding='utf8', errors='replace'): pass\np=f'b/{{q}}'\n{end}"),
+        ] {
+            assert!(named(&read).is_empty(), "{read}");
+        }
+        let write = format!("open('{log}',errors='replace',mode='w')\n{end}");
+        assert_eq!(named(&write), [log]);
+    }
+
     // A stdin `-` behind a flag taking its own word (`-W x -`), and a one-line `-c` program binding its root after `;`, read the root from
     // the program's argument as the plain forms do.
     // Asserts COORDINATOR_ONLY_ORCHESTRATES.other_writes.

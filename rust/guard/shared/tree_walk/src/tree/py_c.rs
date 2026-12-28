@@ -37,12 +37,13 @@ fn re(pattern: &str) -> Regex {
 // (`|_| true`) where a match needs none.
 // A call or module that can write, read as a substring, so a near miss (`.copy()`, `list.remove`) is a write. It holds no word boundary:
 // with one the whole alternation is tried at every byte of the program by backtracking, and without one it is a single pass. The names
-// that need a boundary are `WRITES_WORD`'s.
+// that need a boundary are `WRITES_WORD`'s. It is sought in the program's code (`untold`), so each call that runs or names code from a
+// string is here.
 static WRITES: Lazy = Lazy::new(
     |_| true,
     || {
         re(
-            r"write|\.touch\(|mkdir|makedirs|unlink|remove|rmdir|rmtree|rename|shutil|subprocess|system\(|popen|spawn|exec|__import__|importlib|runpy|\.dump\(|tofile|chmod|chown|symlink|link_to|hardlink|truncate|os\.open|fdopen|sqlite3|dbm|shelve|tarfile|zipfile|tempfile|copy|move|sys\.path|setattr|getattr\(|vars\(|globals\(|__builtins__|__dict__|urlretrieve|FileIO|GzipFile|fileinput|utime|mknod|mkfifo|ctypes",
+            r"methodcaller|attrgetter|__getattribute__|timeit|cProfile|write|\.touch\(|mkdir|makedirs|unlink|remove|rmdir|rmtree|rename|shutil|subprocess|system\(|popen|spawn|exec|__import__|importlib|runpy|\.dump\(|tofile|chmod|chown|symlink|link_to|hardlink|truncate|os\.open|fdopen|sqlite3|dbm|shelve|tarfile|zipfile|tempfile|copy|move|sys\.path|setattr|getattr\(|vars\(|globals\(|__builtins__|__dict__|urlretrieve|FileIO|GzipFile|fileinput|utime|mknod|mkfifo|ctypes",
         )
     },
 );
@@ -461,15 +462,73 @@ pub(super) fn reads(body: &str, quote: char, dir: Option<&str>) -> bool {
     received(body, quote).is_some_and(|program| only_reads(&program, dir))
 }
 
+// The program with its comments and the text of its strings blanked, since a word there writes nothing (`r['move']`, `# how they write`,
+// S2621). An f-string stays as it is, its placeholders being code. Where a string's end is in doubt - one left open at its line's end, an
+// f-string with a `{` left open, whose quote may be a string inside the placeholder - the whole program stays as it is.
+fn untold(program: &str) -> Cow<'_, str> {
+    let (mut out, mut rest) = (String::with_capacity(program.len()), program);
+    while let Some(i) = rest.find(['#', '"', '\'']) {
+        let (before, from) = rest.split_at(i);
+        out.push_str(before);
+        if from.starts_with('#') {
+            rest = &from[from.find('\n').unwrap_or(from.len())..];
+            continue;
+        }
+        let q = QUOTES
+            .into_iter()
+            .find(|q| from.starts_with(q))
+            .unwrap_or("'");
+        let Some(end) = string_end(from, q) else {
+            return Cow::Borrowed(program);
+        };
+        let text = &from[q.len()..end];
+        let letters = before.len() - before.trim_end_matches(char::is_alphabetic).len();
+        if before[before.len() - letters..].contains(['f', 'F']) {
+            if text.matches('{').count() != text.matches('}').count() {
+                return Cow::Borrowed(program);
+            }
+            out.push_str(&from[..end + q.len()]);
+        } else {
+            out.push_str("''");
+        }
+        rest = &from[end + q.len()..];
+    }
+    out.push_str(rest);
+    Cow::Owned(out)
+}
+
+// Where the string that `from` opens with the delimiter `q` closes, or None where it does not (a one-line one by its line's end).
+fn string_end(from: &str, q: &str) -> Option<usize> {
+    let mut escaped = false;
+    for (i, c) in from.char_indices().skip(q.len()) {
+        if escaped {
+            escaped = false;
+        } else if from[i..].starts_with(q) {
+            return Some(i);
+        } else if c == '\n' && q.len() == 1 {
+            return None;
+        } else {
+            escaped = c == '\\';
+        }
+    }
+    None
+}
+
 // Whether the program Python receives, run in `dir`, only reads.
 pub(super) fn only_reads(program: &str, dir: Option<&str>) -> bool {
     // `replace(` writes only as `os.replace` or a `Path`'s (`str.replace`, the common read, cannot reach either without these
     // names); a literal, sought without a pattern
     let compiled = RE_COMPILE.replace_all(program, "re.pattern(");
-    let masked = subprocess_masked(&compiled);
+    // `__import__('os')` is the module `os`, whose uses are judged as any other's; Python has loaded these two before the program runs, so
+    // the directory it runs in answers neither
+    let compiled = ["os", "sys"].iter().fold(compiled, |text, m| {
+        text.replace(&format!("__import__('{m}')"), m).into()
+    });
+    let told = subprocess_masked(&compiled);
+    let masked = untold(&told);
     if found(&WRITES, &masked)
         || found(&WRITES_WORD, &masked)
-        || (program.contains("replace(") && found(&PATHS, program))
+        || (masked.contains("replace(") && found(&PATHS, &masked))
     {
         return false;
     }

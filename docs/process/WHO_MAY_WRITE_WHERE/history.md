@@ -178,3 +178,20 @@
 - **Weighed**: `paperwork_own_tree`'s own floor of two words, a GUESS, against `GUARD_ESCAPE_STATES_REASON.reason_floor`.
 - **Taken**: `reason_floor`: the drop loses unfiled work, and no source gives a basis for asking less.
 - **Reopens**: a true reason to drop a tree refused for want of eight characters, once.
+
+## 2026-12-28: what sent builders into the outside-tree refusal is taken away, and the rest has a budget (S2621)
+
+- **Weighed**: a further attempt after 497 T81 and S1827, not enough because of a plain bug each time: a place was opened and what goes
+  with it was not. S1827 opened the large scratch, and the `mkdir` of its folder and the removal of a copy's build folder were refused. A first
+  look at this rule as one over 10 refusals a day (`GUARD_FIRINGS_LOGGED.refusals_budgeted`). The cause: the guard judged words and not
+  what the command does. Taking it away; taking the rule out; or a budget.
+- **Taken**: both the first and the last. No longer refused: the folder of the large scratch made; a copy's build folder; a `cd` to a
+  directory that stands read as one that may fail; a Python program that only reads, read as a writer for a word in its strings or
+  comments, for `errors='replace'` or for `__import__('os').path`; the task's own scratch name before a `.`; a write after a `cd` that may
+  fail where the shell stood in no tree, a removal apart. Of the 199 refusals from 2026-12-22 to 12-28 that could be replayed, 126 pass now;
+  of 12-28's 46, 31. Of the 73 left, 45 were needed, 9 touch the builder's own tree's tool state, and 19 were correct work: 10 a `cd` that
+  `|| exit 1` makes sure, 9 filed as S2632. For the rest a budget: at most 0.1 a builder (a GUESS), 0.14 that day before and 0.04 after.
+- **Rejected**: 10 a day kept, since a count a day grows with the builders at work, 340 on 12-28; the rule taken out, since a write to the
+  lane's state or a shared `/tmp/x` harms another's work; a directory the same command makes read as standing, since that `mkdir` can fail.
+- **Reopens**: over 0.1 a builder; or a write outside the tree that one of these readings let through.
+- **Measurements**: `measurements/2026-12-28/s2621-outside-tree-refusals/results.md`.

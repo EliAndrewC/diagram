@@ -19,8 +19,9 @@ use l7r_tree_walk::tree::written::git_args;
 // What `cmd`, run where `dir` stands, writes beyond the files `written` names, in two lists, each entry once.
 //
 // The first holds absolute places: each git write's place where git runs, each directory a file tool names (`rm -r rust`), and, for every
-// write after a `cd`, the place it would land if that `cd` failed; there a word read only in part stands as its start. Left out, where it
-// is a directory, is the place a make or a Python program runs in, which is no file it names, and a redirect's target, which bash refuses.
+// write after a `cd`, the place it would land if that `cd` failed, where a git tree holds that place or the command removes; there a word read only in part stands as its start. Left out, where it
+// is a directory, is the place a make or a Python program runs in, which is no file it names, a redirect's target, which bash refuses, and
+// a directory `mkdir` is given, which stands already and is left as it is.
 //
 // The second holds, as `<start>...`, the start of each file a write names by a word the walk reads only in part.
 pub(super) fn stray(cmd: &str, dir: &str, home: &str) -> (Vec<String>, Vec<String>) {
@@ -29,7 +30,7 @@ pub(super) fn stray(cmd: &str, dir: &str, home: &str) -> (Vec<String>, Vec<Strin
     for t in walk.targets.into_iter().filter(|t| t.how != "read") {
         let git = !t.redirect && git_args(&t.head).is_some();
         let runs = t.program.is_some() || program_of(&t.head) == "make";
-        let names_dirs = git || !(t.redirect || runs);
+        let names_dirs = git || !(t.redirect || runs || program_of(&t.head) == "mkdir");
         // a start keeps its `...`, so that `<tree>$n`, which may be another tree, is not taken for a path in `<tree>`; the place a make or
         // a Python program runs in is no file it names
         let start = t.begun.filter(|_| t.redirect || !runs);
@@ -39,7 +40,12 @@ pub(super) fn stray(cmd: &str, dir: &str, home: &str) -> (Vec<String>, Vec<Strin
             .path
             .into_iter()
             .filter(|p| names_dirs && (git || is_dir(p)));
-        let others = t.elsewhere.into_iter().filter(|p| names_dirs || !is_dir(p));
+        // a failed `cd` harms a tree, or what a removal finds where the shell stood; a file left in `/tmp` by a `mkdir` that failed is neither
+        let removes = matches!(program_of(&t.head), "rm" | "rmdir" | "mv");
+        let others = t
+            .elsewhere
+            .into_iter()
+            .filter(|p| (removes || in_tree(p)) && (names_dirs || !is_dir(p)));
         for p in own.chain(others).filter(|p| p.starts_with('/')) {
             if !out.contains(&p) {
                 out.push(p);
@@ -47,4 +53,9 @@ pub(super) fn stray(cmd: &str, dir: &str, home: &str) -> (Vec<String>, Vec<Strin
         }
     }
     (out, begun)
+}
+
+// Whether a git tree holds `path`.
+fn in_tree(path: &str) -> bool {
+    Path::new(path).ancestors().any(|a| a.join(".git").exists())
 }

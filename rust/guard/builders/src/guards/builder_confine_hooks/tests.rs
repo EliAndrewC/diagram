@@ -157,7 +157,11 @@ fn its_tree_the_open_places_and_its_handoff_and_report_pass() {
 #[test]
 fn its_own_tasks_scratch_in_tmp_passes_and_another_s_is_refused_naming_its_own() {
     let w = world("own-scratch", &["T06"], "");
-    for own in ["/tmp/470-t06-notes.txt", "/tmp/470-t06-exp/a/b.rs"] {
+    for own in [
+        "/tmp/470-t06-notes.txt",
+        "/tmp/470-t06-exp/a/b.rs",
+        "/tmp/470-t06.pl",
+    ] {
         assert!(w.write(Path::new(own)).is_empty(), "{own}");
         assert!(w.bash(&format!("make x > {own} 2>&1")).is_empty(), "{own}");
     }
@@ -196,6 +200,26 @@ fn its_own_tasks_large_scratch_on_the_repository_s_disk_passes_and_another_s_is_
         let said = w.write(&kept.join(other).join("a.txt"));
         let text = refusal(&said).expect(other);
         assert!(text.contains("/l7r-tmp-kept/builders/470-t06-*`"), "{text}");
+    }
+}
+
+// The folder its large scratch stands in is made beside the copy, and a copy's build folder is its own. Catches either refused (S2621), and
+// that folder or another task's build removed.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn the_large_scratch_s_folder_is_made_and_its_copies_builds_are_its_own() {
+    let w = world("copies", &["T06"], "");
+    let kept = w.clone.join(".git/l7r-tmp-kept/builders");
+    let make = format!("mkdir -p {}", kept.display());
+    assert!(w.bash(&make).is_empty());
+    std::fs::create_dir_all(&kept).unwrap();
+    assert!(w.bash(&make).is_empty());
+    assert!(refusal(&w.bash(&format!("rm -r {}", kept.display()))).is_some());
+    let builds = "/home/x/.cache/l7r-cargo-target";
+    assert!(w.bash(&format!("rm -rf {builds}/470-t06-clone")).is_empty());
+    for other in ["470-t07-clone", "b2", ""] {
+        let said = w.bash(&format!("rm -rf {builds}/{other}"));
+        assert!(refusal(&said).is_some(), "{other}");
     }
 }
 
@@ -258,7 +282,7 @@ fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not(
     for cmd in [
         "rm -r rust".to_owned(),
         format!("cp {tree}/x.rs {}", named.display()),
-        format!("cd {tree}; rm -r rust"),
+        format!("true; cd {tree}; rm -r rust"),
     ] {
         let said = w.bash(&cmd);
         let names = refusal(&said).is_some_and(|t| t.contains(&named.display().to_string()));
@@ -266,6 +290,8 @@ fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not(
     }
     for cmd in [
         format!("cd {tree} && rm -r rust"),
+        // a `cd` to a directory that stands cannot fail
+        format!("cd {tree}; rm -r rust"),
         // the directory a make or a Python program runs in is no file it names
         format!("cd {tree}; make plan-section T=T06"),
         "make -C rust x".to_owned(),
@@ -314,7 +340,7 @@ fn a_write_whose_path_is_known_in_part_is_judged_by_its_start() {
         assert!(!text.contains("For git, `git -C"), "{text}");
     }
     // after a `cd` that may fail a relative one is judged where the shell stood too, as a plain one is
-    let said = w.bash(&format!("cd {tree}; echo x > notes-$1.md"));
+    let said = w.bash(&format!("cd {tree}/none; echo x > notes-$1.md"));
     let stray = format!("{clone}/notes-...");
     let text = refusal(&said).expect("refused");
     assert!(text.contains(&stray), "{text}");
@@ -729,6 +755,26 @@ fn a_git_write_in_its_tree_or_scratch_and_a_cd_that_cannot_go_on_failed_pass() {
     assert!(w
         .bash(&format!("cd {exp} && git init -q r && cd r && git add -A"))
         .is_empty());
+}
+
+// Catches a builder refused its own scratch directory, made and entered in one command, for a `cd` whose failure could touch no tree (S2621);
+// and a removal, or a write in a tree, let through with it.
+// Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
+#[test]
+fn a_cd_that_may_fail_where_no_tree_stands_is_doubted_for_a_removal_alone() {
+    let w = world("cd-scratch", &["T06"], "");
+    let own = w.base.join("scratch/g").display().to_string();
+    let from = |place: &Path, then: &str| {
+        let cmd = format!(
+            "cd {}; mkdir {own}; rm -f {own}/x; cd {own}; {then}",
+            place.display()
+        );
+        refusal(&w.bash(&cmd)).map(str::to_owned)
+    };
+    let none = w.base.join("s");
+    assert_eq!(from(&none, "echo a > a; git add a"), None);
+    assert!(from(&none, "rm -rf out").is_some_and(|t| t.contains("/s/out")));
+    assert!(from(&w.clone, "echo a > a").is_some());
 }
 
 mod light;

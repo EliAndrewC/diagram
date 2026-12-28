@@ -18,8 +18,9 @@
 // the walk can read only in part. The places it may write:
 // - its tree;
 // - Claude's scratch (`/tmp/claude-<uid>/...`, the scratchpad), `/tmp/l7r-check` and `/dev` (`/dev/null`);
-// - its own tasks' scratch files, `/tmp/<feature>-t<n>-*`, which its brief names, and no other task's;
+// - its own tasks' scratch files, `/tmp/<feature>-t<n>-*`, which its brief names, `/tmp/<feature>-t<n>.*` too, and no other task's;
 // - their large scratch, by the same name on the repository's own disk, `<common git directory>/l7r-tmp-kept/builders/<feature>-t<n>-*`;
+// - the build folder of a copy of the tree it made there, `~/.cache/l7r-cargo-target/<feature>-t<n>-*`, named for the copy;
 // - a directory `mktemp` makes, where no git tree holds it;
 // - its handoff and report directories in the common git directory (`l7r-handoffs/`, `l7r-reports/`), which its brief names.
 // The rest of the common git directory is written by the tooling's own commands (`make task-add`, `make builder-done`). A make recipe
@@ -169,7 +170,7 @@ fn caller(input: &Value) -> Option<Builder> {
 
 impl Builder {
     // Whether the builder may write `path` (absolute).
-    fn may(&self, path: &str, open: &[String]) -> bool {
+    fn may(&self, path: &str, open: &[String], home: &str) -> bool {
         let real = realpath(Path::new(path));
         let shown = real.to_string_lossy();
         self.tree.as_ref().is_some_and(|t| real.starts_with(t))
@@ -180,10 +181,13 @@ impl Builder {
                 .iter()
                 .any(|d| real.starts_with(self.common.join(d)))
             || fresh_mktemp(&real)
+            // the folder of the large scratch, made where the sweep left none; one that stands holds other tasks' too
+            || (real == builder_brief::large_scratch_home(&self.common) && !real.exists())
             || self
                 .scratch()
                 .chain(self.large_scratch())
-                .any(|own| shown.starts_with(&own))
+                .chain(self.scratch_builds(home))
+                .any(|own| names_task(&shown, &own))
     }
 
     // The places of its tasks' scratch files. `may` compares the real path with them, so a link there that leads into a tree counts as that
@@ -199,6 +203,13 @@ impl Builder {
         self.task
             .split(',')
             .map(|t| builder_brief::large_scratch(&self.common, &self.feature, t))
+    }
+
+    // The build folders of the copies of its tree, under the account's `home`.
+    fn scratch_builds<'a>(&'a self, home: &'a str) -> impl Iterator<Item = String> + 'a {
+        self.task
+            .split(',')
+            .map(move |t| builder_brief::scratch_build(home, &self.feature, t))
     }
 
     // The same file in its own tree, where `path` lies in another git tree (the session's clone, another pool tree).
@@ -266,6 +277,13 @@ impl Builder {
         );
         text
     }
+}
+
+// Whether `path` opens with the scratch name `own` (`/tmp/497-t81-`), or with another mark in place of its last hyphen (`/tmp/497-t81.pl`),
+// which the landing's sweep takes for the task's as well; a letter or a digit there is another name.
+fn names_task(path: &str, own: &str) -> bool {
+    path.strip_prefix(own.trim_end_matches('-'))
+        .is_some_and(|rest| !rest.starts_with(char::is_alphanumeric))
 }
 
 // Whether `real` lies in a place `mktemp` makes fresh, with no git tree above it. The walk places `$(mktemp -d)` at its template,
@@ -456,14 +474,17 @@ fn confine(event: &Event, session: &Session, open: &[String], home: &str) -> Vec
         (vec![file.to_owned()], (Vec::new(), Vec::new()))
     };
     // a git write's place, and for every write after a `cd`, the place it would land if that `cd` failed
-    let strayed = strays.iter().any(|p| !b.may(p, open));
+    let strayed = strays.iter().any(|p| !b.may(p, open, home));
     // and a write whose path is known only in part, by its start
     for p in strays.into_iter().chain(begun) {
         if !paths.contains(&p) {
             paths.push(p);
         }
     }
-    let outside: Vec<String> = paths.into_iter().filter(|p| !b.may(p, open)).collect();
+    let outside: Vec<String> = paths
+        .into_iter()
+        .filter(|p| !b.may(p, open, home))
+        .collect();
     if outside.is_empty() {
         return Vec::new();
     }

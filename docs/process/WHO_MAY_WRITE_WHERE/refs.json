@@ -94,6 +94,10 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
@@ -166,6 +170,8 @@
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/history.md",
+    "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOUSE_STYLE_CORRECTED/history.md",
     "docs/process/HOUSE_STYLE_CORRECTED/ident.json",
     "docs/process/HOUSE_STYLE_CORRECTED/refs.json",
@@ -255,6 +261,14 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "S1827"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "S2621"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "S2632"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -519,6 +533,22 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-25/standalone-s894-paperwork-trees/trees.py",
       "name": "S894"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2621-outside-tree-refusals/replay.rs.txt",
+      "name": "rust/guard/builders/src/guards/builder_confine_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2621-outside-tree-refusals/results.md",
+      "name": "S2246"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2621-outside-tree-refusals/results.md",
+      "name": "S2621"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2621-outside-tree-refusals/results.md",
+      "name": "S2632"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",

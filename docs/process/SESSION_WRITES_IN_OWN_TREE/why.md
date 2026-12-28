@@ -48,7 +48,8 @@ is where the write lands.
   quotes is walked as a command outside quotes is. A refusal shows such a word as an empty pair of quotes, the text the guards that
   read a segment were built on.
 - **`program_judged`: an interpreter can write anywhere, so its write counts where the shell stands unless the program is seen only
-  to read.** It is judged by a list of known writers, so a writer the list lacks passes; one it cannot tell is a write. A program
+  to read.** It is judged by a list of known writers, so a writer the list lacks passes; one it cannot tell is a write. The list is
+  sought in the program's code: a word in a comment or a plain string (a log's field `move`) writes nothing. A program
   that writes only through `sys.argv[N]`, or a name bound once to it and only opened, writes that word of the command. It does so
   only where each word before the N-th is surely one word: an unquoted `$f` over a file name with a blank would shift them. Any
   other program that writes keeps the shell's place. A script file's program is not read here, and no source says why.

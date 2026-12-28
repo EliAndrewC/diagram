@@ -14,7 +14,10 @@ guard holding it there. The three pointer rules name the narrower decisions that
   and report directories its brief names. Its scratch files are `/tmp/<feature>-t<n>-*` for each task of its brief, the place the
   brief prints: the name says whose a file is, so another task's is refused and the landing of its own task sweeps it. Large scratch
   has a second place, `l7r-tmp-kept/builders/` in the common git directory, because `/tmp` is on the smaller disk; it is that folder
-  because the hourly sweep already empties it (`DISK_SWEPT_BY_AGE.scratch_moved`); no landing sweeps it. A scratch file is
+  because the hourly sweep already empties it (`DISK_SWEPT_BY_AGE.scratch_moved`); no landing sweeps it. A copy of the tree made there builds in `~/.cache/l7r-cargo-target/` under
+  the copy's own name, so that folder is the builder's to remove; making the folder the large scratch stands in is no write of
+  anyone's. The budget is counted a builder because a count a day grows with the builders at work: what is left to refuse is a file in
+  `/tmp` whose name says no task, which two builders may share and no landing sweeps, and state that is the lane's or another's. A scratch file is
   judged where the path truly leads, so a link there into a tree is a write in that tree. The scratchpad is opened by its prefix, `/tmp/claude-`, so every session's scratchpad is open, not the
   builder's alone; why it is not narrowed to the builder's own is unexplained. A place the command makes by `mktemp`, known by
   its template's closing `XXX`, is open where no git tree lies above it, since a fixture made there dirties no tree; one made
@@ -34,7 +37,9 @@ directory, which the shell refuses; a directory a file tool names (`rm -r`, a `c
   git write is placed where it changes the repository, and every write after a `cd` whose failure the command does not stop is
   placed in the coordinator's tree as well. A command stops a failure by an `exit` or `return` the failure reaches: `cd X || exit 1`,
   or the `{ ...; exit 1; }` group after the `||`, unless a branch or a loop in the group may skip it; one in a `( ... )` leaves
-  that subshell alone and stops nothing. It reads no `if`, loop or `case` as a whole, so a write in one after `cd X &&`, or
+  that subshell alone and stops nothing. A `cd` to a directory that stands, with no command
+  before it that could have taken the directory away, cannot fail and leaves no doubt.
+  Where the shell stood in no tree, only a removal is doubted: such a `cd` hardly ever fails, and the file it would leave lies in no tree. It reads no `if`, loop or `case` as a whole, so a write in one after `cd X &&`, or
   after `if ! cd X; then exit 1; fi`, is placed in the coordinator's tree too though the command stops there: the safe write
   is refused, a gap filed to be closed, and the sure `cd` below passes. A git write here is one of these subcommands
   (`rust/guard/shared/tree_walk/src/tree/git.rs`, `GIT_WRITES`): `commit`, `add`, `merge`, `rebase`, `reset`, `checkout`, `restore`,

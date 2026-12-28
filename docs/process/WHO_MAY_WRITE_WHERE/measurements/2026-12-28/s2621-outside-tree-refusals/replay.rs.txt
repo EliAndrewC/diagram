@@ -1,0 +1,37 @@
+// Put at the end of rust/guard/builders/src/guards/builder_confine_hooks/tests.rs and run once; taken out again, since it reads the live disk.
+#[test]
+fn zz_replay() {
+    let rows: Vec<Value> = serde_json::from_str(
+        &std::fs::read_to_string("/tmp/standalone-s2621-replay.json").unwrap(),
+    )
+    .unwrap();
+    let open: Vec<String> = super::OPEN.iter().map(|p| (*p).to_owned()).collect();
+    let mut out = Vec::new();
+    for r in &rows {
+        let g = |k: &str| r[k].as_str().unwrap_or("").to_owned();
+        let (feature, task) = (g("feature"), g("task"));
+        let b = super::Builder {
+            feature,
+            task,
+            tree: Some(g("tree").into()),
+            common: "/diagram/.git".into(),
+            granted: None,
+            plan_granted: None,
+            whole_granted: None,
+            brief: String::new(),
+            home: g("tree").into(),
+            own: PathBuf::new(),
+        };
+        let (cmd, dir, home) = (g("command"), g("cwd"), "/home/agent");
+        let mut p = super::written(&cmd, &dir, home);
+        let (s, begun) = super::stray::stray(&cmd, &dir, home);
+        p.extend(s.into_iter().chain(begun));
+        p.retain(|p| !b.may(p, &open, home));
+        out.push(json!({"utc": r["utc"], "rule": r["rule"], "outside": p}));
+    }
+    std::fs::write(
+        "/tmp/standalone-s2621-replayed.json",
+        json!(out).to_string(),
+    )
+    .unwrap();
+}

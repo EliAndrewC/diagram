@@ -1,6 +1,6 @@
 // Where a builder's scratch files go, in the one form that the brief prints and the guard opens.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 // How the path of a builder's scratch files opens for its task `task` of `feature` (`/tmp/497-t81-`): the brief prints it, the builder
 // confinement opens it and the landing's sweep removes what it names. It names the feature too, so that builders of two features' T01 never
@@ -25,7 +25,23 @@ pub fn scratch(feature: &str, task: &str) -> String {
 pub fn large_scratch(common: &Path, feature: &str, task: &str) -> String {
     let own = scratch(feature, task);
     let name = own.trim_start_matches("/tmp/");
-    format!("{}/l7r-tmp-kept/builders/{name}", common.display())
+    format!("{}/{name}", large_scratch_home(common).display())
+}
+
+// The folder the large scratch of every builder stands in.
+#[must_use]
+pub fn large_scratch_home(common: &Path) -> PathBuf {
+    common.join("l7r-tmp-kept/builders")
+}
+
+// How the path of a build folder of its own opens: a tree is built in `~/.cache/l7r-cargo-target/<the tree's name>`, so a copy made in
+// its large scratch builds under that copy's name.
+// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
+#[must_use]
+pub fn scratch_build(home: &str, feature: &str, task: &str) -> String {
+    let own = scratch(feature, task);
+    let name = own.trim_start_matches("/tmp/");
+    format!("{home}/.cache/l7r-cargo-target/{name}")
 }
 
 #[cfg(test)]

@@ -261,7 +261,11 @@ fn absolute_part(body: &str, at: usize, lit: &str) -> bool {
 static OPEN_BEFORE: Lazy = Lazy::new(|t| t.trim_end().ends_with("open("), || re(r"\bopen\(\s*$"));
 static OPEN_AFTER: Lazy = Lazy::new(
     |t| t.trim_start().starts_with([')', ',']),
-    || re(r#"^\s*(?:\)|,\s*(?:mode\s*=\s*)?['"]r[bt]?['"]\s*[,)])"#),
+    || {
+        re(
+            r#"^\s*(?:,\s*(?:errors|encoding|newline)\s*=\s*['"][\w-]*['"]\s*)*(?:\)|,\s*(?:mode\s*=\s*)?['"]r[bt]?['"]\s*[,)])"#,
+        )
+    },
 );
 static PATH_BEFORE: Lazy = Lazy::new(|t| t.trim_end().ends_with("Path("), || re(r"\bPath\(\s*$"));
 static PATH_AFTER: Lazy = Lazy::new(

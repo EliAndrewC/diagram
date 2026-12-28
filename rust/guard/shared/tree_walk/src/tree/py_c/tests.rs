@@ -79,6 +79,16 @@ fn a_program_that_only_reads_is_a_read() {
             "import re; R = re.compile(r'x'); print(R.findall(open('a').read()))",
             '\'',
         ),
+        // a word in a string or a comment writes nothing
+        (
+            "import json\n# how they write\nfor l in open('/x'):\n  r=json.loads(l); print(r['move'], \"removed\", '''a\ncopy''', f'{r[\"id\"]}')",
+            '\'',
+        ),
+        ("import os; print(os.sep, 'a.replace(b)', 'it\\'s copied')", '\''),
+        (
+            "print(open('/x').read() if __import__('os').path.exists('/x') else '')",
+            '"',
+        ),
         // an unquoted heredoc's body (`'h'`): `$X` inside a literal, `\"` two characters there
         ("print(\"a\\\"$X\")", 'h'),
         ("print('$HOME')", 'h'),
@@ -139,6 +149,20 @@ fn a_program_that_can_write_is_a_write() {
         ("a.tofile('o')", '"'),
         ("import os; getattr(os, 'rem' + 'ove')('f')", '"'),
         ("import os; os.link('a', 'b')", '"'),
+        ("__import__('os').remove('f')", '"'),
+        ("__import__('shutil')", '"'),
+        // code in an f-string's placeholder, code named or run by a string, and a string whose end is in doubt
+        ("import os; print(f\"{os.remove('f')}\")", '\''),
+        ("import os; print(f'{d[' ']}{os.remove(' ')}')", '\''),
+        ("import os; x = 'a\nos.remove(p)", '\''),
+        (
+            "import os,operator as o; o.methodcaller('remove', 'f')(os)",
+            '\'',
+        ),
+        (
+            "import timeit; timeit.timeit('import os; os.remove(1)')",
+            '\'',
+        ),
         ("vars(__builtins__)['op' + 'en']('o', 'w')", '"'),
     ];
     // every program misjudged named at once, not the first alone

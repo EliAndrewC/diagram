@@ -10,11 +10,19 @@
 // or `return` (`cd X || exit 1`, `mkdir -p X && cd X || exit 1`), one inside a `{ ...; exit 1; }` group too, whose separators are the
 // group's own, unless a branch or a loop in the group may skip it.
 //
+// A `cd` to a directory that stands cannot fail, so it leaves no doubt (S2621): it is asked of the disk, where the shell stands in one known
+// place and no command before the `cd` could have taken the directory away (`KEEPS`).
+//
 // Two shapes are given a doubt they do not have: an `if`, loop or `case` after `cd X &&`, whose own separators are read as the list's,
 // and `if ! cd X; then exit 1; fi`, whose exit is not read as a failure path's.
 
+use std::path::Path;
+
 use super::split::{Piece, Sep};
 use super::Target;
+
+// The commands that take no directory away: after any other, a directory that stands now may be gone when the `cd` runs.
+const KEEPS: [&str; 7] = ["cd", "pushd", "popd", "mkdir", "export", "echo", "ls"];
 
 // Where the shell may stand once a command ended: in success, and in failure.
 #[derive(Debug, Clone, Default)]
@@ -35,6 +43,8 @@ struct Open {
 enum Step<'a> {
     // a `cd`, `pushd` or `popd` to a place, None where the walk cannot tell it
     Moves(Option<&'a str>),
+    // a `cd` that cannot fail
+    Stands(Option<&'a str>),
     Leaves,
     Other,
 }
@@ -48,6 +58,8 @@ pub(super) struct Unsure {
     // once the command now running ends, taken up at its separator: a pipe's later commands run where its first did
     next: Option<Ends>,
     groups: Vec<Open>,
+    // whether a command so far may have taken a directory away
+    taken: bool,
 }
 
 // `places` with each of `more` it lacks.
@@ -72,6 +84,7 @@ impl Unsure {
             sep: Sep::List,
             next: None,
             groups: Vec::new(),
+            taken: false,
         }
     }
 
@@ -97,8 +110,14 @@ impl Unsure {
 
     // A subshell opens: the doubt inside it from here on, the doubt outside given back for its end.
     pub(super) fn enter(&mut self) -> Self {
-        let inside = Self::standing(self.here());
-        std::mem::replace(self, inside)
+        let inside = Self {
+            taken: self.taken,
+            ..Self::standing(self.here())
+        };
+        let mut outside = std::mem::replace(self, inside);
+        // what ran inside is not known out there
+        outside.taken = true;
+        outside
     }
 
     // The command now running ended, or was skipped by the `&&` or `||` it stands after.
@@ -121,6 +140,10 @@ impl Unsure {
                 ok: to.map(str::to_owned).into_iter().collect(),
                 failed: here,
             },
+            Step::Stands(to) => Ends {
+                ok: to.map(str::to_owned).into_iter().collect(),
+                failed: Vec::new(),
+            },
             Step::Leaves => Ends::default(),
             Step::Other => Ends {
                 ok: here.clone(),
@@ -128,6 +151,14 @@ impl Unsure {
             },
         };
         self.ended(&ends);
+    }
+
+    // Whether the `cd` of words `toks` to `eff` cannot fail: `eff` stands, whatever place the shell is in, and nothing before took it away.
+    fn sure(&self, toks: &[&str], eff: Option<&str>) -> bool {
+        !self.taken
+            && toks.len() == 2
+            && self.here().len() <= 1
+            && eff.is_some_and(|p| Path::new(p).is_dir())
     }
 
     // A subshell ended: it moved the shell nowhere, and an `exit` in it left the subshell alone.
@@ -149,11 +180,17 @@ impl Unsure {
                 .groups
                 .last()
                 .is_some_and(|g| g.sep != Sep::List && !g.branches);
+        let sure = self.sure(toks, eff);
+        self.taken |= toks
+            .iter()
+            .find(|t| !t.contains('='))
+            .is_some_and(|t| !KEEPS.contains(t));
         let step = match toks.first() {
             // a pipe runs each of its commands in a subshell
             _ if piped => Step::Other,
             // a group's own redirects, after its close
             _ if self.next.is_some() => return,
+            Some(&"cd") if sure => Step::Stands(eff),
             Some(&("cd" | "pushd" | "popd")) => Step::Moves(eff),
             Some(&("exit" | "return")) if on_path => Step::Leaves,
             _ => Step::Other,
@@ -273,6 +310,39 @@ mod tests {
         );
         // an `exit` that is no failure path's settles nothing
         assert_eq!(lands("cd /a && exit 1; touch g"), [at("/a/g", &["/s/g"])]);
+    }
+
+    // Catches a builder's `cd <its tree>/src; sed -i .. ../plan.rs` refused as a write beside its tree, and a doubt dropped where the
+    // directory may be gone or missing when the `cd` runs.
+    // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
+    #[test]
+    fn a_cd_to_a_directory_that_stands_is_sure_until_a_command_may_have_taken_it() {
+        let dir = l7r_os::tempdir::TempDir::new("guard-cd-stands");
+        let d = dir.path().canonicalize().unwrap();
+        std::fs::create_dir_all(d.join("a/b")).unwrap();
+        let d = d.display();
+        let last = |cmd: &str| lands(cmd).pop().unwrap();
+        for sure in [
+            format!("cd {d}/a; touch g"),
+            format!("cd {d}; cd a; touch g"),
+            format!("X=1; mkdir -p {d}/a/c; cd {d}/a\ntouch g"),
+            format!("(cd {d}/a; touch g)"),
+        ] {
+            assert_eq!(last(&sure), at(&format!("{d}/a/g"), &[]), "{sure}");
+        }
+        for unsure in [
+            format!("rm -r {d}/a; cd {d}/a; touch g"),
+            format!("X=$(rm -r {d}/a); cd {d}/a; touch g"),
+            format!("(rm -r {d}/a); cd {d}/a; touch g"),
+            format!("X=1 mv {d}/a {d}/z; cd {d}/a; touch g"),
+            format!("cd {d}/a x; touch g"),
+        ] {
+            assert!(last(&unsure).1.contains(&"/s/g".to_owned()), "{unsure}");
+        }
+        // from one of two places, a relative `cd` may find no directory
+        assert!(!last(&format!("cd /none; cd {d}/a/b; cd ..; touch g"))
+            .1
+            .is_empty());
     }
 
     // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.

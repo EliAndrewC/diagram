@@ -3,12 +3,14 @@ Who may write where: a builder or document agent in its own tree, a spec agent i
 **Refused** by `rust/guard/builders/src/guards/builder_confine_hooks.rs`, naming the same path in the builder's tree and the `cd` its
 reset shell needs:
 
+<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->
 - `builder_confined`: a pool builder's Edit, Write, `NotebookEdit` or shell write outside the tree the pool's registry holds for
   its task, any path opening `/tmp/claude-`, its own tasks' scratch `/tmp/<feature>-t<n>-*`, the large
-  kept by the same name in the common git directory's `l7r-tmp-kept/builders/`, `/tmp/l7r-check`, `/dev`, a fresh
-  `mktemp` place in no git tree and the common git directory's `l7r-handoffs/` and `l7r-reports/`;
+  kept by the same name in the common git directory's `l7r-tmp-kept/builders/` (a copy's build folder, `~/.cache/l7r-cargo-target/<that name>`, too), `/tmp/l7r-check`, `/dev`, a fresh
+  `mktemp` place in no git tree and the common git directory's `l7r-handoffs/` and `l7r-reports/`. Its refusals and those of the next rule have a budget of their
+  own, not the 10 a day of `GUARD_FIRINGS_LOGGED.refusals_budgeted`: at most 0.1 a builder at work (a GUESS);
 - `git_writes_placed`: a builder's git write judged where git runs, and a write after a `cd` the command does not stop on
-  failure judged in the coordinator's tree too.
+  failure judged where the shell stood too: in a tree, or anywhere for a removal, unless the directory stands, so that the `cd` cannot fail.
 
 **Refused** by `rust/guard/tree_rules/src/guards/spec_commit_hooks.rs`, naming the commit limited to the agent's own paths and the unstage:
 

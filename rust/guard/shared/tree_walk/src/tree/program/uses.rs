@@ -286,11 +286,12 @@ pub(super) fn chain_read(
 // The functions whose first argument is a subprocess's argv: `ARGV_BEFORE`'s.
 const RUNS: [&str; 5] = ["run", "call", "check_call", "check_output", "Popen"];
 
-// Each place the name `n` stands in the mask as a whole name: no name character, or a `.`, before it; no name character after.
+// Each place the name `n` stands in the mask as a whole name: no name character, or a `.`, before it; no name character after, nor a
+// quote, which makes it a string's prefix (`f'..'`).
 fn uses<'m>(mask: &'m str, n: &'m str) -> impl Iterator<Item = usize> + 'm {
     mask.match_indices(n).map(|(i, _)| i).filter(move |&i| {
         !mask[..i].ends_with(|c: char| word(c) || c == '.')
-            && !mask[i + n.len()..].starts_with(word)
+            && !mask[i + n.len()..].starts_with(|c: char| word(c) || matches!(c, '\'' | '"'))
     })
 }
 

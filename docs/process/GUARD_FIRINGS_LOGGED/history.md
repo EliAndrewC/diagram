@@ -174,3 +174,11 @@
 - **Rejected**: the whole guard taken out of the count, which would hide its other rules: `outside-tree` refused 46 calls on 2026-12-28.
 - **Reopens**: a guard whose budgeted rules hold most of its refusals and whose sessions still complain of it.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-28/s2246-read-bar-refusals/results.md`.
+
+## A second rule with a budget of its own (2026-12-28, S2621)
+
+- **Weighed**: a further attempt after S2246, not enough because it looked at one rule of `builder-confine` and left the next,
+  `outside-tree`, over 10 a day: 46 refusals on 2026-12-28.
+- **Taken**: under `refusals_budgeted`, what sent builders into it is taken away, and `WHO_MAY_WRITE_WHERE` states a budget for the rest, 0.1 a
+  builder (a GUESS). What was weighed and measured stands in that decision's `history.md`, "what sent builders into the outside-tree refusal".
+- **Reopens**: the rule over its budget.
