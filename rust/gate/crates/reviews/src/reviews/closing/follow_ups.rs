@@ -32,7 +32,6 @@ use l7r_records::features::{moved, task_file};
 // The refs whose files' ids are taken beside the tree's own: `main` and `origin/main` as last fetched, and the lane's `staging` and
 // `develop`, which hold ids that builders handed in and the filing tree has not merged yet. Each is read where the clone has it.
 // PROCESS: TASK_ID_FROM_ONE_WRITER.id_past_every_branch
-// NAMES MAIN: reads main beside staging or develop
 pub const REFS: [&str; 4] = [
     "main",
     "origin/main",

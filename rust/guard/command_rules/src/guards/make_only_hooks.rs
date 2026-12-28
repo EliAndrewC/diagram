@@ -153,7 +153,6 @@ lazy!(
     format!(r"{POS}(?:make([^\w\n;|&][^\n;|&]*)|\$\(MAKE\)(\w[^\n;|&]*))")
 );
 lazy!(ASSIGN, r"(?<!\S)([A-Za-z_][A-Za-z0-9_]*)=");
-// ESCAPE OWES NO RECORD: GATE_OK - a command that spells it as a make variable is told how to write it
 lazy!(OVERRIDE, r"\b(?:REF_WHY|REF_OK|GATE_OK)=");
 lazy!(AT_MAKE, format!(r"{POS}make(?:\W|$)"));
 lazy!(AT_OVERRIDE, format!(r"{POS}(?:REF_WHY|REF_OK|GATE_OK)="));
@@ -538,7 +537,6 @@ fn own_build_refused(
     }
     match escape_or_refuse(cmd, own_build::ESCAPE) {
         Escape::Escaped(_) => {
-            // ESCAPE RECORDED HERE: OWN_BUILD_OK
             fire("escaped", "own-build");
             None
         }

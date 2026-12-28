@@ -504,7 +504,6 @@ impl Land {
     // read as taken.
     // PROCESS: FEATURE_CLOSES_WITH_REPORT.push_escape
     fn short_close_ok(&self) -> Option<String> {
-        // ESCAPE RECORDED ELSEWHERE: CLOSE_OK
         let given = self.root.var("CLOSE_OK");
         let short = !given.is_empty() && !l7r_base::escape::enough(strip(&given));
         short.then(|| "CLOSE_OK needs a REASON, not just a value: two words and eight characters, saying why this feature closes without what closing owes".to_owned())

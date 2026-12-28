@@ -27,7 +27,6 @@ pub(super) fn refusal(
         .filter(|(i, _)| skipped.get(*i) != Some(&true))
         .map(|(_, block)| block)
         .collect();
-    // ESCAPE RECORDED ELSEWHERE: FREEZE_OK as write
     let reason = root.opt("FREEZE_OK").unwrap_or_default();
     let why = l7r_check_rounds::checks::handle::write_refusal(
         root.path(),

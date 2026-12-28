@@ -28,7 +28,6 @@ use l7r_text::py_text::is_standalone;
 // The branch a task's line is filed onto.
 pub const DEVELOP: &str = "develop";
 // The ref a hand-in lands on, as the lane reads it (`lane_wake`'s heartbeat).
-// NAMES MAIN: its `landed:` form waits for main itself
 pub const MAIN: &str = "origin/main";
 
 // PROCESS: `NO_POLLING`

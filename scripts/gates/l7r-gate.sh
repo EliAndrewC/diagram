@@ -271,7 +271,6 @@ fi
 # told its programs are another code's and stamps nothing. OWN_BUILD_OK="<reason>" goes past it.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 SPARE=  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
-# ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
 if [ "$TOOLS_WHICH" = builder ] && [ -n "${L7R_GATE_OWN_BUILD:-}${L7R_GATE_PRINT_FRESH:-}" ] \
   && [ -z "${OWN_BUILD_OK:-}" ] && tools_spare_build "$TREE" "$SHARED"; then
   SPARE=1  # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built

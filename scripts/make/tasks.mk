@@ -65,7 +65,6 @@ found-by:       ## [project] the open tasks that may hold a code fault of a conv
 # PROCESS: PLAN_REVIEWED_BEFORE_TICK.escape_when_held
 # PROCESS: TASK_TICK_BRANCH.tick_filed_to_staging
 tick: export TICK_NOTE = $(NOTE)
-# ESCAPE RECORDED ELSEWHERE: PLAN_REVIEW_OK as tick, PLAN_REVIEW_OK as procedure
 tick: export PLAN_REVIEW_OK := $(PLAN_REVIEW_OK)
 tick:           ## [project] tick a task: F=188 T=T03 NOTE="what was verified" [BOXES=1 ticks the research boxes]; in the coordinator's tree, the tick and its archive move committed and filed onto staging by make file-staged's by-ref door (l7r-gate tick is l7r-gate land --tick), main and develop unmoved; refused in a builder's pool tree, naming make builder-done (486 T03)
 ##  F=<feature>  the feature number or slug - e.g. `188`
@@ -81,7 +80,6 @@ check-closed:   ## [project] close the checks in flight on a page or pop-up whos
 	@cd "$$(git rev-parse --show-toplevel)" && scripts/gates/l7r-gate.sh checks-close "$$SUBJECT" "$$REASON" $(if $(AGENT),"$(AGENT)",)
 
 # PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused
-# ESCAPE RECORDED ELSEWHERE: SCHED_OK as start
 task-start: export SCHED_OK := $(SCHED_OK)
 task-start:     ## [project] name the task you are starting, so its checks wait for its decisions' verdict; a phase task's old code is held from reading until it is ticked (features 375, 444); refused while the scheduling policy's class pick (.settings/builder-policy.toml: open performance or [bugfix] work of any feature, 461 T104) ranks above the task, naming it, escape SCHED_OK="<F> T<n> past <the pick>: <why it cannot run now>" (or its older name PERF_LATER_OK), recorded by the tool; T=a,b,c starts a bundle under its first task (451 T141)   F=375 T=T13 (or T=T13,T14,T15)
 	@if [ -z "$(F)" ] || [ -z "$(T)" ]; then printf 'make task-start: F=<feature> and T=<task id> are required\n' >&2; exit 2; fi

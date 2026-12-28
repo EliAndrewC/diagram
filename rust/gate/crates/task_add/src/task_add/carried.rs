@@ -128,7 +128,6 @@ pub(super) fn refusal(root: &Path, title: &str, env: Env) -> Option<Reply> {
         .map(|w| w.trim().to_owned())
         .unwrap_or_default();
     if enough(&escape) {
-        // ESCAPE RECORDED HERE: DUPLICATE_OK
         super::record("escaped", &escape, "DUPLICATE_OK");
         return None;
     }

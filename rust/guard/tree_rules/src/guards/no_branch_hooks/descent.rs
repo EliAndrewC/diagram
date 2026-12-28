@@ -29,7 +29,6 @@ use l7r_text::spelled;
 use l7r_tree_walk::tree;
 
 // The escape for a move that drops the tip on purpose.
-// ESCAPE RECORDED ELSEWHERE: NO_BRANCH_REWIND_OK
 pub const TOKEN: &str = "NO_BRANCH_REWIND_OK";
 
 // A hand move of `staging` or `develop` the guard refuses: how it drops the tip, or why it cannot tell.

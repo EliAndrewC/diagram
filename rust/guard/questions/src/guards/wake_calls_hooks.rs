@@ -234,7 +234,6 @@ pub(crate) fn judge(
     }
     if let Some(said) = by_hand::judged(&common_git_dir(clone), &event.input) {
         let (did, detail, answers) = match said {
-            // ESCAPE RECORDED HERE: BY_HAND_OK
             by_hand::Said::Escaped(why) => ("escaped", why, Vec::new()),
             by_hand::Said::Refused(text, n) => (
                 "blocked",

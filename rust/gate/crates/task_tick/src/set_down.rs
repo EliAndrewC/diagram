@@ -362,7 +362,6 @@ fn cli_with(args: &[String], cwd: &Path, env: Env) -> Reply {
     };
     let hit = &hit;
     let parked = parked_stop(&root, hit);
-    // ESCAPE RECORDED ELSEWHERE: SET_DOWN_OK
     if !parked && strip(&env("SET_DOWN_OK").unwrap_or_default()).is_empty() {
         let why_not = match unruled(&root, hit) {
             Ok(None) => under_cap(&root, hit, env),

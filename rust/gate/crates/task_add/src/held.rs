@@ -4,7 +4,6 @@
 //
 // A check line with no description panics with its words, so that none passes unseen. `task_add/tests/e2e.rs` files on the real programs
 // and holds [`LISTED`] and [`described`] to what they answer.
-// NAMES MAIN: a test's own repository
 
 use std::cell::RefCell;
 use std::collections::BTreeMap;

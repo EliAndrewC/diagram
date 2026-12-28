@@ -18,7 +18,6 @@ use l7r_tree_walk::tree::{normpath, GitRun};
 use super::named;
 
 // The branches that integrate the project's work, here and as each remote has them.
-// NAMES MAIN: reads main beside staging or develop
 const INTEGRATION: [&str; 6] = [
     "refs/heads/main",
     "refs/heads/develop",

@@ -506,7 +506,6 @@ elif stale || failed_builder; then
       tools_cargo; tools_at "$TOOLS_REAL"; tools_clone_of "$TREE"
       ! tools_spare_build "$TREE" l7r-guard || spare=1
       was=$asks
-      # ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
       [ -z "$spare" ] || [ -n "${OWN_BUILD_OK:-}" ] || asks=spare
       TOOLS_BESIDE_WHY=
       case "$asks:$EVENT" in

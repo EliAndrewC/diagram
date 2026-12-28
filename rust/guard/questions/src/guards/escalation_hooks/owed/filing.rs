@@ -55,7 +55,6 @@ pub(super) fn refused(text: &str, when: &str, why: &str) -> Option<String> {
         return None;
     }
     if enough(why) {
-        // ESCAPE RECORDED HERE: FILING_WAITS_OK
         record("owed", "escaped", why, TOKEN);
         return None;
     }

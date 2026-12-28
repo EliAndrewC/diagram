@@ -70,7 +70,6 @@ fn class(tree: &str, brief: Option<&Value>) -> &'static str {
         None => "no brief",
         Some(b) if truthy(&b["repair"]) => REPAIR,
         Some(b) if b["kind"] == "measurement" => "measurement",
-        // ESCAPE OWES NO RECORD: SCHED_OK - counts past starts
         Some(b) if truthy(&b["sched_ok"]) => "SCHED_OK",
         Some(_) => "ordinary",
     }

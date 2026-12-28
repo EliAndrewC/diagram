@@ -49,7 +49,6 @@ record_bypass() {  # $1 the escape's name, $2 its reason
     printf 'It ships with the push and is what a later audit reads: say what moved and why no check is owed.\n' >&2
     return 1
   fi
-  # ESCAPE RECORDED HERE: ENTRY_DRIFT_OK, RECORD_CHECKS_OK
   guard_log entry-gate escaped "$2" "$(printf '%s' "$1" | tr 'A-Z_' 'a-z-')"
   # AND to the bypass records (<common .git>/l7r-records, 462 T595), which is what `make audit` reads and what the spec promises a later reader
   # (SC-013). The guard log is per-host and gitignored; the bypass records are the clone's and go to the private

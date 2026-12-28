@@ -112,7 +112,6 @@ pub(super) fn hold(
         if !enough(reason) {
             return Err("apply-edits: RERUN_OK needs a reason of two words or more - it is logged in the bypass records for `make audit`".to_owned());
         }
-        // ESCAPE RECORDED HERE: RERUN_OK
         owed::answers::bypass_log(
             root,
             "apply-edits",

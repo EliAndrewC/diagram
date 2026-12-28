@@ -276,7 +276,6 @@ pub(crate) fn rule(
         });
     }
     let mine: Vec<&Hit> = hits.iter().collect();
-    // ESCAPE RECORDED ELSEWHERE: DEFER_OK
     match gate("defer", "DEFER_OK", &mine, event, session, clone) {
         Gate::Pass => return None,
         Gate::Refuse(text) => return Some(text),

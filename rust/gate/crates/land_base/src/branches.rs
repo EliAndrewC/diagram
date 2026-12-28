@@ -23,7 +23,6 @@ pub const STAGING: &str = "refs/heads/staging";
 // What the correctness tier ran green, and the filings that change documents alone.
 pub const DEVELOP: &str = "refs/heads/develop";
 // Main as last fetched.
-// NAMES MAIN: the name validation and tiers-init read
 pub const MAIN: &str = "origin/main";
 // The old value that makes `git update-ref` a creation: it fails where the ref exists.
 const NONE: &str = "0000000000000000000000000000000000000000";

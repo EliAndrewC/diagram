@@ -753,7 +753,6 @@ pub(crate) fn judge(event: &Event, session: &Session, ctx: &Ctx) -> Vec<Answer> 
         "ESCAPED" | "MARKED" | "ESCAPED MARKED" => {
             if got.starts_with("ESCAPED") {
                 let why = sound_reason(&script_of(event, ctx), GP_ESCAPE).unwrap_or_default();
-                // ESCAPE RECORDED HERE: GP_OK
                 log::fire("workflow", "escaped", &why, "escape", &event.input, session);
             }
             if got.ends_with("MARKED") {

@@ -287,7 +287,6 @@ fn balanced(text: &str) -> bool {
 // PROCESS: GATE_RUNS_WHOLE_SUITE.reasoned_escape
 #[must_use]
 pub fn combine(cmd: &str) -> Option<String> {
-    // ESCAPE OWES NO RECORD: GATE_OK - asks only whether a command needs its words read
     if used(cmd, "GATE_OK")
         || cmd.contains("<<")
         || LONE_AMP.is_match(cmd)

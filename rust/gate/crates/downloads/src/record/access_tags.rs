@@ -478,7 +478,6 @@ fn set_state(root: &Path, key: &str, state: &str, date: &str, reason: &str) -> R
             py_repr(&date.into())
         ));
     }
-    // FLOOR OF NO ESCAPE: what a source's recorded state rests on
     if words(reason).len() < 2 {
         return Err("REASON= says what the state rests on, in two words or more - the line or page that shows it".to_owned());
     }

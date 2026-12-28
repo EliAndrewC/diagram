@@ -209,7 +209,6 @@ fn stands(block: &str) -> &str {
 // the same: another rule, or a block it does not list, is the move's own. What is held at `from` already is refused there whatever
 // this move does, and the move may be part of its cure. At a review tier past `builder` the gate's procedure close-outs alone, as [`super::super::procedure::push_rows`] keeps.
 // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.push_held`
-// NAMES MAIN: asks at a promotion what validation will ask
 #[must_use]
 pub fn newly_held(root: &Path, from: &str, to: &str) -> Vec<(String, String)> {
     let builder = l7r_lane_facts::knobs::review_tier_at(root).at_builder();

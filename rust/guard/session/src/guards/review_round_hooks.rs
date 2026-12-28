@@ -815,7 +815,6 @@ fn later_round(
     answer.push(kept(feature_dir, state, round_no, Some(turn.pass_no)));
     Outcome {
         answer,
-        // ESCAPE RECORDED HERE: STALE_TERMS_OK
         ..outcome(
             "rewrote",
             rule,
@@ -831,7 +830,6 @@ fn plan_gate_outcome(prompt: &str, root: &Path, here: Option<&Path>, ctx: &Ctx) 
     }
     let why = reason(prompt, ARBITER_TOKEN);
     if enough(&why) {
-        // ESCAPE RECORDED HERE: ARBITER_OK
         return Some(outcome("escaped", "plan-round-cap", why));
     }
     let first = first_chars(held.lines().next().unwrap_or(""), 200);

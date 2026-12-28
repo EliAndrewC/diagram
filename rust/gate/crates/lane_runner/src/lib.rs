@@ -1,6 +1,5 @@
 // The runners' processes: the lane's runner ([`runner`]), the correctness tier's (`runner::check`) and the supervisor each runs
 // under (`runner::supervise`).
-// NAMES MAIN: the validation tier, which lands develop on main
 
 pub mod runner;
 

@@ -46,7 +46,6 @@ use l7r_text::names::STAGING;
 const DEVELOP: &str = "refs/heads/develop";
 // Where the clone last fetched main: a `hold` entry whose held change is on it has landed. A clone without it reads the change as not
 // landed.
-// NAMES MAIN: whether a change a validation held landed
 const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
 // The `closes` value of the entry the lane files for a stalled taking of main (`snapshot/stalled.rs`). Its ends are `snapshot` and
 // `main` as an unmerged snapshot's are, but `staging` holds both already when it is filed, so it is closed once `develop` holds that main.

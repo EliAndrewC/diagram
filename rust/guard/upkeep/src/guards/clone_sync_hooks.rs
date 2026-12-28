@@ -186,7 +186,6 @@ pub(crate) fn judge(cx: &Ctx) -> Vec<Answer> {
 }
 
 // One line of context for a dirty clone's test run behind main, or None.
-// NAMES MAIN: main only where the tiers are off
 fn behind_main(cx: &Ctx, clone: &Path) -> Option<String> {
     let cmd = cx.tool_input("command");
     // in the layout the coordinator's tree takes no main at its sync, so it is told nothing of main
@@ -356,7 +355,6 @@ const SYNC_BOUND_S: u64 = 25;
 // The base is `develop` for the coordinator's tree because the tools are built from it and builders start on it, so a tree without its
 // tip edits a stale `tasks.md`. A clone's sync-in takes main alone, and so a clone is judged by main alone.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.stale_base_synced_first
-// NAMES MAIN: main only where the tiers are off
 fn behind(cx: &Ctx, clone: &Path, base: Option<(&'static str, String)>) -> Vec<Answer> {
     let Some((b, tip)) = base else {
         return Vec::new();
@@ -428,7 +426,6 @@ stale, re-read the file and retry."
 // would hit conflicts that the integrate step's repair already resolves, for a second person to resolve by hand. A tree refused for a
 // main its sync never takes would be refused at every edit, so the guard and the sync must answer this question alike.
 // PROCESS: SYNC_IN_LOCK_BOUNDED.staged_tree_takes_develop
-// NAMES MAIN: main only where the tiers are off
 fn stale(cx: &Ctx, clone: &Path, registry: bool) -> Option<(&'static str, String)> {
     // `--verify -q`: on a branch with no commit a bare `rev-parse HEAD` prints `HEAD` itself, and the check below would never fire
     let holds = |tip: &str| git(clone, &["merge-base", "--is-ancestor", tip, "HEAD"]).ok();

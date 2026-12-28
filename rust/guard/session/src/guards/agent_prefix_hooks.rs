@@ -274,7 +274,6 @@ pub(crate) fn judge(
         Said::Pass => Vec::new(),
         // PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
         Said::Escaped(why) => {
-            // ESCAPE RECORDED HERE: AGENT_PREFIX_OK
             fire("escaped", &why, "escape");
             Vec::new()
         }

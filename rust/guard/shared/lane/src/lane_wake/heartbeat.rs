@@ -50,7 +50,6 @@ pub const WHY: &str = "heartbeat";
 // The field of an `owed` line a reader passes over: written `true` where the Stop rule's block already showed the line.
 pub const SHOWN: &str = "shown";
 // The remote-tracking ref the landing tier moves: its stand is a report line ([`main_report`]), no stall.
-// NAMES MAIN: says where main itself stands
 pub(crate) const MAIN: &str = "refs/remotes/origin/main";
 // The branch the correctness tier moves: the lane's work reaching it is the lane's progress.
 pub(crate) const DEVELOP: &str = "refs/heads/develop";

@@ -388,7 +388,6 @@ pub(crate) fn judge(
         .collect();
     match escape_or_refuse(cmd, "PHASE_SOURCE_OK") {
         Escape::Escaped(why) => {
-            // ESCAPE RECORDED HERE: PHASE_SOURCE_OK
             log::fire(
                 "phase-source",
                 "escaped",

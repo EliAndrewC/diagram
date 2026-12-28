@@ -15,7 +15,6 @@ use l7r_os::session::Session;
 const LOOK: Look = Look {
     name: "readme",
     places: &[],
-    // ESCAPE RECORDED ELSEWHERE: README_OK
     token: Some("README_OK"),
 };
 

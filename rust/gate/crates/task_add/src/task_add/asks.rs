@@ -64,11 +64,8 @@ pub(super) const FIELDS: &[(&str, &str, &str)] = &[
     ("PROCEDURE", "TASK_PROCEDURE", ""),
     ("FOLD_INTO", "TASK_FOLD_INTO", ""),
     ("CLOSE_OUT", "TASK_CLOSE_OUT", ""),
-    // ESCAPE RECORDED ELSEWHERE: BENEFIT_OK
     ("BENEFIT_OK", "BENEFIT_OK", ""),
-    // ESCAPE RECORDED ELSEWHERE: QUICK_OK
     ("QUICK_OK", "QUICK_OK", ""),
-    // ESCAPE RECORDED ELSEWHERE: DUPLICATE_OK
     ("DUPLICATE_OK", "DUPLICATE_OK", ""),
     (super::trivial::ESCAPE, super::trivial::ESCAPE, ""),
 ];

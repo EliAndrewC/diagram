@@ -112,7 +112,6 @@ fn moved_on_develop(root: &Path, subject: &str, from: &str, to: &str) -> bool {
 // and counts where it changed a file of the subject. Where the reflog does not reach back to `from` (expired, or no remote tracking log),
 // any change of the subject between the two batches counts, whoever made it. A `from` git cannot read moves nothing, so the cap holds and
 // the round arbiter rules.
-// NAMES MAIN: main's reflog, where there is no develop
 fn moved_on_main(root: &Path, subject: &str, from: &str, to: &str) -> bool {
     let common = git_stdout(root, &["rev-parse", "--git-common-dir"]);
     let log = root

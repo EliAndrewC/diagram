@@ -50,7 +50,6 @@ pub(super) fn refusal(title: &str, env: Env) -> Option<Reply> {
     let word = class(title)?;
     let escape = env(ESCAPE).map(|w| w.trim().to_owned()).unwrap_or_default();
     if enough(&escape) {
-        // ESCAPE RECORDED HERE: TRIVIAL_TASK_OK
         super::record("escaped", &escape, ESCAPE);
         return None;
     }

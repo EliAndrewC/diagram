@@ -213,7 +213,6 @@ struct Row(
     &'static str,
 );
 
-// NAMES MAIN: the push's own stamp row: what lands on main
 const CHECKS: &[Row] = &[
     Row("file-scale selftest", Tool::Gate, &["check", "file-scale", "--selftest"], "check-file-scale selftest failed - the guard itself is broken; fix rust/gate/crates/checks/src/checks/ before pushing", true, ""),
     // PROCESS: FILE_LINE_CAP.over_bar_refused

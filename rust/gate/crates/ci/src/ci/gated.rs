@@ -109,7 +109,6 @@ fn feature_complete(f: &FeatureStatus) -> Condition {
 }
 
 // What the merge with main would write, or git's reason it conflicts.
-// NAMES MAIN: lands on main
 fn would_be_tree(root: &Path) -> Result<String, String> {
     let done = l7r_os::spawn::output(Command::new("git").arg("-C").arg(root).args([
         "merge-tree",
@@ -140,7 +139,6 @@ fn verdict_of(conditions: &[Condition]) -> String {
 
 // PROCESS: PAID_CI_RUN_CONDITIONS.all_conditions_shown
 // The whole picture: the text, and the verdict (`PUSH`, or `REFUSE(<the first failing condition>)`).
-// NAMES MAIN: lands on main
 fn picture(root: &Path, specify: Option<&str>) -> Result<(String, String), String> {
     let delta_now = delta::compute_delta(root, "origin/main")?;
     let st = state::read(root)?;
@@ -210,7 +208,6 @@ fn reply(stdout: String, stderr: String, code: i32) -> crate::Reply {
 }
 
 // `l7r-gate ci status [--route] | gated-check`.
-// NAMES MAIN: lands on main
 fn cli(args: &[String], root: &Path, specify: Option<&str>) -> crate::Reply {
     let words: Vec<&str> = args.iter().map(String::as_str).collect();
     let answer = match words.as_slice() {

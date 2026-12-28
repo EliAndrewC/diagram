@@ -209,7 +209,6 @@ fn findings(root: &Path) -> Vec<String> {
 }
 
 // The whole thing over a real git tree: a word this change wrote fires, a pre-existing line and a copied line do not.
-// NAMES MAIN: a test's own repository
 fn selftest() -> Outcome {
     let root = super::scratch("house-style");
     let git = |args: &[&str]| {

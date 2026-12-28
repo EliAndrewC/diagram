@@ -9,8 +9,8 @@ Work starts from `develop` and is compared with it, with `staging` once handed i
 - `landing_from_main`: what lands on main is judged against main, everything it lacks: the landing hands `L7R_DELTA_BASE` empty. Unset
   is no landing.
 - `main_name_refused`: `check tree-scans` (`make static`) refuses a source under `rust/gate`, `rust/guard` or `scripts` that names main
-  to git. Instead: ask the helper. Code that must read main says why in a comment line directly above it, `NAMES MAIN: <why>`, its one
-  escape, or in the comment that opens the file or the crate for all of it; a mark over nothing that names main is refused too. Comments, prose and tests pass.
+  to git. Instead: ask the helper. A file that must read main takes a row with its reason in `LISTED` (`main_refs.rs`), its one
+  escape; a row whose file names main no more is refused too. Comments, prose and tests pass.
 - `starts_at_develop`: a builder's tree starts at `develop`'s tip and asks nothing of main, and the hand-in goes onto
   `staging`; no setting changes either.
 - `staging_start`: the tree starts at `staging`'s tip instead where the task needs what `staging` alone holds: its line is

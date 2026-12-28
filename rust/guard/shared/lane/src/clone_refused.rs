@@ -24,7 +24,6 @@ pub const FILE: &str = "pool-clone-refused.json";
 pub const STAGING: &str = "refs/heads/staging";
 
 // `origin/main`'s ref.
-// NAMES MAIN: reads main beside staging or develop
 pub const MAIN: &str = "refs/remotes/origin/main";
 
 // A refusal recorded: the tips it was read against (empty where a ref is missing), and what the take said.

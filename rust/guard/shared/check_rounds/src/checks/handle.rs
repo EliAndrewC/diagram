@@ -88,7 +88,6 @@ fn cleared(token: &str, reason: &str) -> bool {
     let shown: String = reason.chars().take(200).collect();
     let _ = log::write(&log::Entry {
         guard: "checks",
-        // ESCAPE RECORDED HERE: ARBITER_OK, BATCH_OK, FREEZE_OK
         event: "escaped",
         detail: &shown,
         rule: &token.to_lowercase().replace('_', "-"),

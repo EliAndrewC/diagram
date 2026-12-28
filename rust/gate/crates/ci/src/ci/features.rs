@@ -105,7 +105,6 @@ pub fn active_feature(root: &Path, from_env: Option<&str>) -> Option<String> {
 
 // The named feature's directory, verdict and the open tasks that hold the landing; an unreadable `tasks.md` reads as a feature that
 // is not there.
-// NAMES MAIN: lands on main
 #[must_use]
 pub fn feature_status(root: &Path, name: Option<&str>) -> FeatureStatus {
     let Some(name) = name else {

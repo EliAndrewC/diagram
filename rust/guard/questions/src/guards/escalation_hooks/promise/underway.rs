@@ -170,7 +170,6 @@ pub(crate) fn rule(
         })
         .collect();
     let mine: Vec<&Hit> = hits.iter().collect();
-    // ESCAPE RECORDED ELSEWHERE: UNDERWAY_OK
     match gate("underway", "UNDERWAY_OK", &mine, event, session, clone) {
         Gate::Pass => return None,
         Gate::Refuse(text) => return Some(text),

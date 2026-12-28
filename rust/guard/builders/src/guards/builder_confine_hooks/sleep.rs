@@ -15,7 +15,6 @@ use l7r_text::shape::shlex;
 use l7r_tree_walk::tree::commands;
 
 // The escape's token, in a Bash command.
-// ESCAPE RECORDED ELSEWHERE: REVIEW_SLEEP_OK
 pub(crate) const TOKEN: &str = "REVIEW_SLEEP_OK";
 
 // The programs that only stand beside a sleep, doing no work worth the call.

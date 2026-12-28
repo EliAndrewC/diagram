@@ -77,7 +77,6 @@ static OPENS: LazyLock<Regex> = LazyLock::new(|| {
 });
 // The escape on a line of its own, its reason captured.
 static ESCAPE: LazyLock<Regex> =
-    // ESCAPE RECORDED ELSEWHERE: COVERAGE_ASK_OK
     LazyLock::new(|| re(r"(?m)^[ \t]*COVERAGE_ASK_OK[ \t]*[=:][ \t]*(.*)$"));
 // The line of a block that may run coverage: a REPAIR line naming a coverage red, or a CHECKS line that opens with `make crate-checks`.
 static REPAIRS: LazyLock<Regex> = LazyLock::new(|| {

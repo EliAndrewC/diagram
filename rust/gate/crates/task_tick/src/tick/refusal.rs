@@ -94,7 +94,6 @@ impl<'a> Ask<'a> {
             dir,
             task,
             note,
-            // ESCAPE RECORDED ELSEWHERE: PLAN_REVIEW_OK as tick, PLAN_REVIEW_OK as procedure
             escaped: env("PLAN_REVIEW_OK"),
             landing: Vec::new(),
             batch: Vec::new(),

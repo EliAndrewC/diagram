@@ -173,7 +173,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     };
     match &lane {
         Lane::Quiet => {}
-        // ESCAPE RECORDED HERE: LANE_WAIT_OK
         Lane::Escaped(why) => log("escaped", why, LANE_TOKEN),
         Lane::NoReason => log(
             "blocked",

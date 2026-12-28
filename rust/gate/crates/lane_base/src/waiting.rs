@@ -7,7 +7,6 @@ use crate::log::{self, HandIn};
 
 // The hand-ins on the lane of `common` that wait, read as `make lane` reads them. `origin/main` is asked only of those the logs
 // and refs already read as waiting, so a poll with nothing waiting walks no history.
-// NAMES MAIN: the validation tier, which lands develop on main
 #[must_use]
 pub fn waiting_on(common: &Path) -> Vec<HandIn> {
     // the Stop's own reading, which keeps the hand-ins folded and parses only the lane's lines that its rules read: the wait asks this

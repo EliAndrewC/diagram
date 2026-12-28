@@ -86,7 +86,6 @@ pub const LISTED: &str = "run-listed";
 // The `why` of the `owed` lines this module writes.
 pub const WHY: &str = "run";
 // The branches the run list's landing is said on, in order.
-// NAMES MAIN: reads main beside staging or develop
 pub const BRANCHES: [&str; 2] = ["develop", "origin/main"];
 // GUESS knob (`LANE_RUN_RETRY_S`): how long a refused run-list task is held back before its brief is tried again, where [`heads`]
 // have not moved. A minute runs a refused `make builder-brief` once in twelve polls and not at every one, and still asks a

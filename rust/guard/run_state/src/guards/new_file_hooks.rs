@@ -281,7 +281,6 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .collect();
     match escape_or_refuse(cmd, "RESERVE_OK") {
         Escape::Escaped(why) => {
-            // ESCAPE RECORDED HERE: RESERVE_OK
             log::fire(
                 "new-file",
                 "escaped",

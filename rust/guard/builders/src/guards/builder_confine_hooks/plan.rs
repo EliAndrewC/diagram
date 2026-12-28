@@ -46,7 +46,6 @@ use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{commands, glob_is, shown};
 
 // The escape's token, in a Bash command or opening a line of the brief.
-// ESCAPE RECORDED ELSEWHERE: PLAN_READ_OK
 pub(crate) const TOKEN: &str = "PLAN_READ_OK";
 
 // Whether `path` names a plan file, a rolled-over part of the open plan (`specs/open/features/<feature>/plan/*.md`) among them, or is a glob whose last

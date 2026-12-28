@@ -202,7 +202,6 @@ impl Cycle<'_> {
         let open = self.open.take();
         let said = self.amend(&format!("{name}-stale"), &say, &fresh)?;
         self.open = self.open.take().or(open);
-        // ESCAPE RECORDED ELSEWHERE: STALE_TERMS_OK
         let why = open_item(&said, "STALE_TERMS_OK:");
         Ok(why.map_or_else(String::new, |w| {
             format!(" STALE_TERMS_OK=\"{}\"", w.replace('"', "'"))

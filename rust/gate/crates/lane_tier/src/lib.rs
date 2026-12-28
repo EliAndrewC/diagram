@@ -1,6 +1,5 @@
 // The correctness tier: a snapshot of `staging` checked and `develop` moved to it ([`snapshot`]), a commit carried past on a
 // ruling ([`tier_carry`]), a fix put onto `develop` at once ([`develop_fix`]), and the settings of the three branches with the switch between them ([`tiers`]).
-// NAMES MAIN: the validation tier, which lands develop on main
 
 pub mod develop_fix;
 pub mod mend;

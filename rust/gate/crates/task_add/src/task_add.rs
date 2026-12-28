@@ -164,7 +164,6 @@ fn benefit(title: &str, performance: bool, env: Env) -> Result<String, Reply> {
         record("blocked", &unknown, "BENEFIT_OK-no-reason");
         return refuse("BENEFIT_OK needs a REASON, not just a value - two words and eight characters: why the benefit is unknown (461 T220)".to_owned());
     }
-    // ESCAPE RECORDED HERE: BENEFIT_OK
     record("escaped", &unknown, "BENEFIT_OK");
     Ok(tagged(title, UNKNOWN))
 }
@@ -262,7 +261,6 @@ fn flags(words: &[String], title: &str) -> (bool, bool, Vec<String>, String, Str
 
 // `QUICK_OK`'s reason, "" where none is given; a value too short to be a reason is refused.
 fn quick_reason(env: Env) -> Result<String, Reply> {
-    // ESCAPE RECORDED ELSEWHERE: QUICK_OK
     let quick_ok = env("QUICK_OK")
         .map(|w| strip(&w).to_owned())
         .unwrap_or_default();

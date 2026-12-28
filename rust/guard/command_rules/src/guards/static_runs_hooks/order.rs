@@ -54,7 +54,6 @@ use l7r_event_log::guards::event_log_hooks::read::pick_jsonl;
 
 // The foreground rule's escape: its own token, not the run count's `STATIC_OK`.
 // PROCESS: STATIC_RUNS_PER_TASK.foreground_closing_refused
-// ESCAPE RECORDED ELSEWHERE: FOREGROUND_OK
 pub(super) const TOKEN: &str = "FOREGROUND_OK";
 
 // What the guard says of a call.

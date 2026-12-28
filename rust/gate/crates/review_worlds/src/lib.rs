@@ -1,6 +1,5 @@
 // The reviews' shared fixtures: a scratch git repository with the tools the reviews ask by command stubbed (the gate wrapper, the
 // finished-run probe, the engine key), its maps, sheets, features and event log; and the branch layout of a test world (`layout`).
-// NAMES MAIN: a test's own repository
 
 mod layout;
 

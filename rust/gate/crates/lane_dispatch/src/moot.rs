@@ -70,12 +70,10 @@ use l7r_queue::builder_queue::repairs::{self, staged, Repair};
 use serde_json::{json, Value};
 
 // Where the repository last fetched main.
-// NAMES MAIN: reads main beside staging or develop
 const MAIN: &str = "refs/remotes/origin/main";
 // Where the staged setting's hand-ins land: a change put back there is on its way to main.
 const STAGING: &str = l7r_gate_land_base::branches::STAGING;
 // The two bases as a reader names them, in a refusal and a moot line's `on`.
-// NAMES MAIN: reads main beside staging or develop
 const ON_MAIN: &str = "origin/main";
 const ON_STAGING: &str = "staging";
 // PROCESS: REPAIR_CLOSED_WITHOUT_BUILD.change_stands

@@ -228,7 +228,6 @@ pub fn owed_for_key(
     }
     for (name, value) in [
         ("NEW", if whole { new } else { "" }),
-        // ESCAPE RECORDED ELSEWHERE: NOT_OWED_OK
         ("NOT_OWED_OK", not_owed_ok),
     ] {
         if !value.is_empty() {

@@ -35,7 +35,6 @@ use crate::git;
 // The guard messages' record, relative to the clone's top (`make guard-messages`).
 const MESSAGES: &str = l7r_text::logs_dir::GUARD_MESSAGES;
 // The branches a repair's done commit is looked for on, in order, as the ranking places a hand-in (`policy::on_main`).
-// NAMES MAIN: reads main beside staging or develop
 const BRANCHES: [(&str, &str); 3] = [
     ("refs/heads/staging", "staging"),
     ("refs/heads/develop", "develop"),

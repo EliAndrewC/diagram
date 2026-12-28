@@ -131,20 +131,15 @@ impl Env {
             limit: vec!["timeout".to_owned(), FILING_S.to_string()],
             staged: staged(cwd),
             knobs,
-            // ESCAPE RECORDED ELSEWHERE: SCHED_OK as brief
             sched: var("SCHED_OK"),
-            // ESCAPE RECORDED ELSEWHERE: BUILT_OK
             built: var("BUILT_OK"),
             waits: var("WAITS"),
-            // ESCAPE RECORDED ELSEWHERE: REPAIR_HAND_OK
             repair_hand: var("REPAIR_HAND_OK"),
             lane_agent: l7r_lane_facts::agent::started_by(Some(&var(l7r_lane_facts::agent::ENV))),
             session: var("CLAUDE_CODE_SESSION_ID"),
             config: PathBuf::from(or("CLAUDE_CONFIG_DIR", &format!("{}/.claude", var("HOME")))),
-            // ESCAPE RECORDED ELSEWHERE: HOLDER_OK
             holder_ok: var("HOLDER_OK"),
             close_out: false,
-            // ESCAPE RECORDED ELSEWHERE: RELEASE_OK
             release_ok: var("RELEASE_OK"),
             cgroup: PathBuf::from("/sys/fs/cgroup"),
             proc: PathBuf::from("/proc"),

@@ -6,8 +6,8 @@
 //
 // A landing alone is judged against main. A gate's check asks `l7r_gate_core::delta_base`, which knows a landing by the empty base it is
 // handed and asks here otherwise. The hold of a started task is the exception: at a landing too it asks
-// here (`l7r_records::features::touch::delta_of` says why). Code that must name main itself says why in a comment directly above it, `// NAMES MAIN: <why>`,
-// which the gate's scan `rust/gate/crates/checks/src/checks/main_refs.rs` asks for.
+// here (`l7r_records::features::touch::delta_of` says why). The files that may name main themselves are listed, each with its reason, in the gate's scan
+// `rust/gate/crates/checks/src/checks/main_refs.rs`.
 
 use std::path::Path;
 
@@ -17,7 +17,6 @@ use l7r_text::names::STAGING;
 // What the correctness tier has passed: what every tree starts from.
 pub const DEVELOP: &str = "refs/heads/develop";
 // Main as last fetched.
-// NAMES MAIN: the helper
 pub const MAIN: &str = "origin/main";
 
 // `git <args>`'s one line in the repository `dir` is in, or its git common directory; empty where it failed.
