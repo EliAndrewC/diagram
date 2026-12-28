@@ -379,7 +379,7 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md{}{}. Scratch: `{}*`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md{}. Scratch: `{}*`.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         named.held,
@@ -394,7 +394,6 @@ fn block(
         // would then read. Its words are kept few: the closing half's block is near its 2,000 characters.
         a.kind,
         // what only some builders need stands in a page only their brief names
-        if a.kind == "fix" && fixing.is_some() { ", repair.md" } else { "" },
         if builder_pool::is_light(tree) { ", light.md" } else { "" },
         scratch,
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure;

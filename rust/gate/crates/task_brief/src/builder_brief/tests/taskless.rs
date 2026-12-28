@@ -179,10 +179,10 @@ fn f_main_without_repair_is_briefed_for_the_entry_its_task_names() {
 #[test]
 fn a_develop_red_s_repair_stands_at_staging_with_no_merge_of_main_onto_develop() {
     for (why, line) in [
-        ("develop", "REPAIR r1 (batch check-1313, integrate: develop's own red): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1313.log\n"),
-        ("spent", "REPAIR r1 (batch check-1313, integrate: a spent fix-up's findings): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Read first: the tier review's findings in /l/check-1313.log: rust/gate/crates/task test\n"),
+        ("develop", "REPAIR r1 (batch check-1313, integrate: develop's own red): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Mend small things its output names in these files too, with tests; file only what one pass cannot. Read first: the gate's output /l/check-1313.log\n"),
+        ("spent", "REPAIR r1 (batch check-1313, integrate: a spent fix-up's findings): your tree stands at staging's tip, which holds develop - fix it on top, green; your hand-in is ONE commit there. Mend small things its output names in these files too, with tests; file only what one pass cannot. Read first: the tier review's findings in /l/check-1313.log: rust/gate/crates/task test\n"),
         // the hand-ins' red a red merge of main left behind, its code on staging alone
-        ("hand-ins", "REPAIR r1 (batch check-1313, integrate: the hand-ins' red behind a red merge of main): your tree stands at staging's tip, which holds the hand-ins - fix it on top, green; your hand-in is ONE commit there. Read first: the gate's output /l/check-1313.log\n"),
+        ("hand-ins", "REPAIR r1 (batch check-1313, integrate: the hand-ins' red behind a red merge of main): your tree stands at staging's tip, which holds the hand-ins - fix it on top, green; your hand-in is ONE commit there. Mend small things its output names in these files too, with tests; file only what one pass cannot. Read first: the gate's output /l/check-1313.log\n"),
     ] {
         let (dir, root) = world("brief-develop-red");
         git(&root, &["update-ref", "refs/heads/develop", "HEAD"]);

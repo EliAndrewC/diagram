@@ -96,6 +96,10 @@ fn decide_refuses_a_bundle_whose_members_do_not_share_its_section() {
         "{}",
         none.stderr
     );
+    // Catches a ticked task's repair told nothing of where its section goes, which no page tells its builder.
+    let own =
+        "writes a section of its own, `### T09 repair r<m> (<why>)`, never in the archived one";
+    assert!(none.stderr.contains(own), "{}", none.stderr);
 }
 
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_scope.

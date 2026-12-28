@@ -1421,28 +1421,15 @@
       "step": "read: docs/instructions/builder/repair.md",
       "does": "read by each builder that mends a repair, with the commands it names",
       "catches": "a repair that writes in an archived plan section, or files what it could mend in one pass",
-      "seen": "15 of the 572 fix briefs of 2026-12-26 were repairs, and 16 repairs were opened that day (l7r-lane/repairs.jsonl); how often one wrote in an archived section was never counted",
-      "minutes_day": 0.1,
+      "seen": "never counted: 15 of the 572 fix briefs of 2026-12-26 were repairs, and how often one did either is in no record",
+      "minutes_day": 0,
       "gb_min_day": 0,
-      "waited": "blocking",
-      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.4 s, times 15 briefs of 2026-12-26 (builder-pool.log); no wait in it",
-      "later": "A repair's builder needs them before it writes its section. No new words: the passages stood in fix.md, read by every fix builder, and only a repair's brief names this page (S2279).",
-      "approved": "nobody yet: its words stood in a page every builder read before this list",
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "make decide says where a ticked task's repair writes its section when it finds none in the open plan; the brief's REPAIR line says what a correctness-tier repair mends beside its red, and its CHECKS line names make crate-checks for a coverage red",
+      "approved": "taken out by S2534 on the refusal of the reader builder-step-check-2026-12-28T162403Z (2026-12-28)",
       "logged": [],
-      "commands": [
-        "builder-checks",
-        "crate-checks",
-        "decide",
-        "plan-delta",
-        "task-add"
-      ],
-      "bytes": 1369,
-      "judged": {
-        "verdict": "refuse",
-        "by": "builder-step-check-2026-12-28T162403Z",
-        "on": "2026-12-28",
-        "key": "9ea0f1d0d0f66779"
-      }
+      "state": "out"
     },
     {
       "step": "read: docs/instructions/builder/light.md",

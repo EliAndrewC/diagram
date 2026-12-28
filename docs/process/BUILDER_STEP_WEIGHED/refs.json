@@ -218,6 +218,10 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
     },
@@ -319,6 +323,7 @@
     "rust/gate/crates/pace/src/pace/refused.rs",
     "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
     "rust/guard/shared/lane_facts/src/call_time.rs",
     "rust/guard/shared/lane_facts/src/call_time/tests.rs",
@@ -513,6 +518,14 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2530"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2534"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "468 T91"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -849,6 +862,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2530"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2534"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1562,6 +1579,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/repair_lines.rs",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {

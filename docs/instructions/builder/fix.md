@@ -1,7 +1,6 @@
 # The fix builder's own rules
 
-Load this file when: your brief's marker says `KIND=fix`; read `common.md` beside it, and
-`repair.md` where the brief names it.
+Load this file when: your brief's marker says `KIND=fix`; read `common.md` beside it.
 
 `fix` - its own plan section and review first, the work with its tests beside them. It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->

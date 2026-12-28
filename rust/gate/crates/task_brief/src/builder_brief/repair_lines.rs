@@ -6,6 +6,19 @@ use std::path::{Path, PathBuf};
 
 use l7r_queue::builder_queue::repairs::{self, staged, Repair};
 
+// A correctness-tier repair (`staging` to `develop`, a `check-<n>` batch) mends the small things its red names as a fix-up does, since a
+// task for each costs more than mending it (468 T91, the GM 2026-12-03: "Should that also apply for the staging -> develop promotion
+// too?"). Any other repair's line says nothing of it, nor one of develop's own red, whose builder
+// leaves the ejected changes' code alone. It stands here, for its own builder, and in no page.
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
+fn small_beside(r: &Repair) -> &'static str {
+    if r.batch.starts_with("check-") && !(r.kind == "fix" && r.why == DEVELOP_RED) {
+        " Mend small things its output names in these files too, with tests; file only what one pass cannot."
+    } else {
+        ""
+    }
+}
+
 // A staged integrate repair's line: where the tree stands and what stands in it, or none where `r` is no such entry.
 fn staged_line(r: &Repair) -> Option<String> {
     let short = |s: &str| s.get(..10).unwrap_or(s).to_owned();
@@ -77,9 +90,10 @@ fn staged_line(r: &Repair) -> Option<String> {
         _ => return None,
     };
     Some(format!(
-        "REPAIR {} (batch {}, integrate: {what}): your tree stands at {stands} - {todo}. Read first: {}",
+        "REPAIR {} (batch {}, integrate: {what}): your tree stands at {stands} - {todo}.{} Read first: {}",
         r.id,
         r.batch,
+        small_beside(r),
         r.read()
     ))
 }
@@ -159,10 +173,11 @@ pub(super) fn line_over(r: &Repair, rest: &dyn Fn() -> Option<PathBuf>) -> Strin
         " in order, one over the other, handed in as ONE commit"
     };
     format!(
-        "REPAIR {} (batch {}, {what}): the lane ejected {}, applied in your tree uncommitted{one} - {todo}. Read first: {}",
+        "REPAIR {} (batch {}, {what}): the lane ejected {}, applied in your tree uncommitted{one} - {todo}.{} Read first: {}",
         r.id,
         r.batch,
         shas.join(" "),
+        small_beside(r),
         r.read()
     )
 }

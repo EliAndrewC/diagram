@@ -142,3 +142,12 @@
 - **Taken**: `usage` has a row, which waits for its reader.
 - **Rejected**: rows for the parts of `tick` and `keep` that are timed through a closure or a loop: the rows of `tick` and `keep` hold their lines.
 - **Reopens**: a listed step called idle whose lines the day's log holds, or a step of the hand-in that only the day's telling names.
+
+## 2026-12-28: the repair's page goes, its three rules said where a repair's builder meets them (S2534)
+
+- **Weighed**: a further attempt after S2279, not enough because other: it gave the repair's rules a page of their own, and its row had no count of a fault. A reader
+  refused it (builder-step-check-2026-12-28T162403Z). **The cause**: a rule is written in a page when the command that could say it does not.
+- **Taken**: by `row_judged`, unchanged: the page is `out`. `make decide` says where a ticked task's repair writes its section, and the brief's `REPAIR` line that a
+  correctness-tier repair mends small things too (468 T91, the GM 2026-12-03). The `CHECKS` line named `make crate-checks` for a coverage red already.
+- **Rejected**: a count of either fault, to have the page adopted. The lines cost less than the page and reach the builder at the moment they apply.
+- **Reopens**: a repair's builder that writes in an archived section, or files a small thing its red named, twice in a week.

@@ -665,7 +665,7 @@ fn a_joined_tier_repair_s_line_hands_in_each_task_on_its_own() {
         ..Repair::default()
     };
     let said = super::repair_line(&r, std::path::Path::new("/nowhere"));
-    let line = format!("REPAIR r661 (batch check-3400, red): the lane ejected {} {}, applied in your tree uncommitted in order, one over the other, each task handed in on its own, `make builder-done T=<that task>` (468 T202) - fix it on top. Read first: the gate's output /l/check-3400.log", "a".repeat(10), "b".repeat(10));
+    let line = format!("REPAIR r661 (batch check-3400, red): the lane ejected {} {}, applied in your tree uncommitted in order, one over the other, each task handed in on its own, `make builder-done T=<that task>` (468 T202) - fix it on top. Mend small things its output names in these files too, with tests; file only what one pass cannot. Read first: the gate's output /l/check-3400.log", "a".repeat(10), "b".repeat(10));
     assert_eq!(said, line);
     // a single task's two changes, and a landing batch's two tasks, are one commit
     let one_task = Repair {

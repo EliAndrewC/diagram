@@ -288,7 +288,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         if verb == "decide" && !tier.at_builder() {
             return said(format!("decide: review-tier is {} - {named} owes no plan section and no make decide; commit with a Decisions: list (each choice the task line did not dictate, with its why), which the {} tier's review reads\n", tier.word(), tier.word()));
         }
-        return fail(format!("{verb}: no plan section names {named} in feature {} - put the task's decisions under a heading that names it\n", words[1]), 2);
+        return fail(format!("{verb}: no plan section names {named} in feature {} - put the task's decisions under a heading that names it; a ticked task's repair writes a section of its own, `### {named} repair r<m> (<why>)`, never in the archived one\n", words[1]), 2);
     };
     if let Some(why) = bundle_refusal(&members, &section, &sections, &words[1]) {
         return fail(format!("{verb}: refused - {why}\n"), 2);
