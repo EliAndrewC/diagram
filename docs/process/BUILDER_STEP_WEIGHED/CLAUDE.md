@@ -42,7 +42,8 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   the day's runs together are over by more than `OVER_MIN` minutes or `OVER_GB_MIN` gigabyte-minutes, with whether the step is waited on or
   parallel. A step no dearer a run that ran more often, over its day by `OFTEN_MIN` minutes, is told once, and again only at `PAST` times
   that. So is each step in the log that no row names, every day; a command its row calls one of its `readings`, which few builders run, is
-  not. What the machine slept of a step is left out. A refused step's memory is held against `gb_min_measured` where its row has it. The session makes each one cheap, moves
+  not. What the machine slept of a step is left out. A call
+  is a command's only as far as that command ran, by the lines its run wrote, and a run followed over several calls counts once. A refused step's memory is held against `gb_min_measured` where its row has it. The session makes each one cheap, moves
   it to promotion or validation, or takes it out; one with no row that is to stay gets a row, judged as `row_judged` asks.
 
 **Escape**: none; a step that must go in at once goes in with its row judged.

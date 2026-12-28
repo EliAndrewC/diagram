@@ -98,3 +98,14 @@
 - **Taken**: one part of `completes` moved into the tick: a `Leaves open:` line whose rest is no open task. Nothing later could tell it.
 - **Rejected**: `completes` narrowed to measurements, which would be a new row to judge for what their question 10 asks.
 - **Reopens**: a task ticked with its rest unbuilt, or a repair landed under a review that did not fit it.
+
+## 2026-12-28: a command is given the time it ran, not the whole call that named it first (S2425)
+
+- **Weighed**: a further attempt after S2084, not enough because a plain bug: it divided a day by the calls, and a call is no run. After S2416 too, which
+  mended the same in the four-hourly look's walk alone. **The cause**: two programs each read the calls in their own way, so a mend of one left the other.
+- **Taken**: one reading for both, `rust/guard/shared/lane_facts/src/call_time.rs`, by `day_told` and `should_stated`. On 2026-12-28 from 07:09Z to 15:45Z `make decide` goes
+  from 186.2 minutes to 118.1, 97.0 of them inside its runs' own lines, and `make rust-test` from 593 calls to 445 runs, 155 s each and not 116.
+- **Taken**: `takes` of the five rows read from whole calls is read again, from calls that name no other command: `measurements/2026-12-28/s2425-shared-calls/`.
+- **Rejected**: those five by the runs' own lines. The lines began on 2026-12-28 at 07:08Z, and no call since has ended at a load under 22.
+- **Weighed**: `minutes_day` and `runs_day` are whole calls of 2026-12-26 still. No whole day has the lines yet, and none of these commands is past `PAST` times its row by it. S2509 does it.
+- **Reopens**: a reader of the event logs that gives a call to one command by a way of its own, or a command that `last-run.sh` holds and that writes no lines.

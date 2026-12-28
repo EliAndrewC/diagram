@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
+use l7r_lane_facts::call_time::{builders_calls, no_step, span, step, text, Runs, MAKES};
 use l7r_lane_facts::machine_load;
 use l7r_os::iso::{parse, utc};
 use l7r_text::names::LANE_DIR;
@@ -14,17 +15,6 @@ use serde_json::{json, Value};
 
 use super::list::{commands, memory_stated, minutes, name, runs, waited, words};
 
-// The commands whose steps are a builder's.
-pub(in crate::checks) const MAKES: [&str; 2] = ["builder-checks", "builder-done"];
-// The `src` of the lines that tell how a carry-over went (`rust/gate/crates/land_carry/src/carry/overlap.rs`): records of an apply, no step of
-// a builder, though they stand under its command and with a step's name.
-// PROCESS: BUILDER_STEP_WEIGHED.day_told
-const RECORDS: &str = "overlap";
-// How long the compiler cache's server lived, no step: it runs beside the others. And the checks a hand-in runs, each inside the step that
-// asked for it, whose time holds it already. The walk of the four-hourly look leaves out the same two (`rust/gate/crates/pace/src/pace/walk.rs`).
-// PROCESS: BUILDER_STEP_WEIGHED.day_told
-const SERVER: &str = "builder-checks:shared-build";
-const INSIDE: &str = "builder-done:check:";
 // A step is told of past this many times what its row states a run.
 // PROCESS: BUILDER_STEP_WEIGHED.day_told
 const PAST: f64 = 2.0;
@@ -172,8 +162,9 @@ fn awake(slept: &[(f64, f64)], from: f64, to: f64) -> f64 {
 }
 
 // Each step's time in `day` over every builder: a `Phase` line of the two commands keyed `<make target>:<step>`, a call of another
-// command of `told` keyed `make <target>`. A line of [`RECORDS`], [`SERVER`] or [`INSIDE`] is none. A span ending in the day is the day's,
-// without what the machine slept of it.
+// command of `told` keyed `make <target>`, by the part of the call in which it ran, a run followed over several calls counted once. A line
+// that is of [`no_step`] is none. A span ending in the day is the day's, without what the machine slept of it.
+// PROCESS: BUILDER_STEP_WEIGHED.day_told
 pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap<String, Took> {
     let held = memory(common, day);
     let ends = [format!("\"t1\":\"{day}"), format!("\"t\":\"{day}")];
@@ -195,12 +186,14 @@ pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap
     let slept = slept(&held, &ended);
     let mut out: BTreeMap<String, Took> = BTreeMap::new();
     let mut trees: BTreeMap<&str, BTreeSet<String>> = BTreeMap::new();
-    for (file, v) in &read {
-        if v["ev"] != "Phase" || !MAKES.contains(&text(v, "make")) || v["src"] == RECORDS {
-            continue;
-        }
-        let step = format!("{}:{}", text(v, "make"), text(v, "step"));
-        if step == SERVER || step.starts_with(INSIDE) {
+    let phases = read
+        .iter()
+        .filter(|(_, v)| v["ev"] == "Phase" && !no_step(v));
+    let mut spans = Vec::new();
+    for (file, v) in phases {
+        let Some((from, to)) = span(v) else { continue };
+        spans.push((v, (from, to)));
+        if !MAKES.contains(&text(v, "make")) {
             continue;
         }
         let tree = format!(
@@ -208,29 +201,33 @@ pub(super) fn day(common: &Path, day: &str, told: &BTreeSet<String>) -> BTreeMap
             file.split('-').next().unwrap_or_default(),
             text(v, "task")
         );
-        let (from, to) = (at(text(v, "t0")), at(text(v, "t1")));
         let asleep = v["asleep"].as_f64().unwrap_or_default();
-        out.entry(step)
+        out.entry(step(v))
             .or_default()
             .add(to - from - asleep, held_by(&held, &tree, from, to));
         trees.entry(text(v, "sid")).or_default().insert(tree);
     }
-    let calls: Vec<&Value> = read.iter().map(|(_, v)| v).collect();
-    for (target, sid, from, to) in called(&calls, told) {
+    let runs = Runs::of(&spans);
+    let mut counted = BTreeSet::new();
+    for (v, whole) in builders_calls(read.iter().map(|(_, v)| v)) {
+        let sid = text(v, "sid");
         // a session that held several trees names none of them for a call
         let tree = trees.get(sid).filter(|t| t.len() == 1);
-        let gb = tree
-            .and_then(BTreeSet::first)
-            .map_or(0.0, |t| held_by(&held, t, from, to));
-        out.entry(format!("make {target}"))
-            .or_default()
-            .add(awake(&slept, from, to), gb);
+        let tree = tree.and_then(BTreeSet::first);
+        for (make, (from, to), run) in runs.shared(v, whole) {
+            if !told.contains(make) {
+                continue;
+            }
+            let gb = tree.map_or(0.0, |t| held_by(&held, t, from, to));
+            let took = out.entry(format!("make {make}")).or_default();
+            took.add(awake(&slept, from, to), gb);
+            // another part of a run counted before is no run more
+            if !counted.insert((make, sid, run)) {
+                took.times -= 1;
+            }
+        }
     }
     out
-}
-
-fn text<'a>(v: &'a Value, field: &str) -> &'a str {
-    v[field].as_str().unwrap_or_default()
 }
 
 // The gigabyte-minutes `tree` held from `from` to `to`.
@@ -238,37 +235,6 @@ fn held_by(held: &BTreeMap<i64, Value>, tree: &str, from: f64, to: f64) -> f64 {
     let span = held.range(whole(from)..=whole(to).max(whole(from)));
     let bytes: f64 = span.filter_map(|(_, trees)| trees[tree].as_f64()).sum();
     bytes / 1e9 * SAMPLED_S / 60.0
-}
-
-// The builders' calls of the commands `told`: each its target, its session and when it began and ended. A builder is known by having
-// called one of `MAKES`; a call moved to the background ends when its own end was written, not when it was moved.
-fn called<'a>(lines: &[&'a Value], told: &BTreeSet<String>) -> Vec<(&'a str, &'a str, f64, f64)> {
-    let calls = || {
-        lines
-            .iter()
-            .filter(|v| text(v, "ev").starts_with("PostToolUse"))
-    };
-    let who = |v: &'a Value| (text(v, "sid"), text(v, "by"));
-    let builders: BTreeSet<_> = calls()
-        .filter(|v| MAKES.contains(&text(v, "make")))
-        .map(|v| who(v))
-        .collect();
-    let moved: BTreeMap<&str, &Value> = lines
-        .iter()
-        .filter(|v| v["ev"] == "BgEnd")
-        .map(|v| (text(v, "id"), *v))
-        .collect();
-    calls()
-        .filter(|v| told.contains(text(v, "make")) && builders.contains(&who(v)))
-        .map(|v| {
-            let to = at(text(v, "t"));
-            let from = to - v["ms"].as_f64().unwrap_or_default() / 1000.0;
-            let (from, to) = moved
-                .get(text(v, "id"))
-                .map_or((from, to), |b| (at(text(b, "t0")), at(text(b, "t"))));
-            (text(v, "make"), text(v, "sid"), from, to)
-        })
-        .collect()
 }
 
 // The log's names for a row's step.

@@ -93,7 +93,7 @@ pub(super) fn words(row: &Value, field: &str) -> BTreeSet<String> {
 // The commands the files a builder follows name, but for the two whose own steps are listed.
 pub(super) fn commands(rows: &[Value]) -> BTreeSet<String> {
     let all = rows.iter().flat_map(|r| words(r, "commands"));
-    all.filter(|c| !super::cost::MAKES.contains(&c.as_str()))
+    all.filter(|c| !l7r_lane_facts::call_time::MAKES.contains(&c.as_str()))
         .collect()
 }
 

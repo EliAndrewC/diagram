@@ -60,7 +60,7 @@ fn blank_matches(pattern: &fancy_regex::Regex, text: &str) -> String {
 // the machine was. A check asked by anything else writes none.
 fn timed(root: &Path, name: &str, (began, cpu): (std::time::SystemTime, Option<f64>), code: i32) {
     let goal = l7r_base::make::outermost_goal(Path::new("/proc"), std::process::id());
-    if let Some(make) = goal.filter(|g| builder_steps::cost::MAKES.contains(&g.as_str())) {
+    if let Some(make) = goal.filter(|g| l7r_lane_facts::call_time::MAKES.contains(&g.as_str())) {
         line(
             &l7r_text::env::Rooted::process(root),
             (&make, name),

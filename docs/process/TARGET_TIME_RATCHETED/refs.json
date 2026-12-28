@@ -186,6 +186,10 @@
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.target_is_a_row"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/call_time.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told, TARGET_TIME_RATCHETED.steps_walked"
+    },
+    {
       "file": "rust/guard/shared/lane_facts/src/figure.rs",
       "citation": "// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -297,6 +301,8 @@
     "rust/gate/crates/task_add/src/task_add/tests/figure.rs",
     "rust/gate/crates/tree/src/measure/ratchet.rs",
     "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
+    "rust/guard/shared/lane_facts/src/call_time.rs",
+    "rust/guard/shared/lane_facts/src/call_time/tests.rs",
     "rust/guard/shared/lane_facts/src/figure.rs",
     "scripts/make/gate.mk",
     "scripts/make/measure.mk",
@@ -918,6 +924,10 @@
       "rule": "TARGET_TIME_RATCHETED.steps_walked"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+      "rule": "TARGET_TIME_RATCHETED.steps_walked"
+    },
+    {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
@@ -1204,6 +1214,14 @@
     {
       "file": "rust/gate/crates/tree/src/measure/ratchet/tests.rs",
       "rule": "TARGET_TIME_RATCHETED.target_is_a_row"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/call_time.rs",
+      "rule": "TARGET_TIME_RATCHETED.steps_walked"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/call_time/tests.rs",
+      "rule": "TARGET_TIME_RATCHETED.steps_walked"
     },
     {
       "file": "rust/guard/shared/lane_facts/src/figure.rs",

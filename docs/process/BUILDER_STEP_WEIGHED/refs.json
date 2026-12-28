@@ -94,10 +94,6 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
     },
     {
-      "file": "rust/gate/crates/checks/src/checks/builder_steps/cost.rs",
-      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told"
-    },
-    {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/list.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.asked_at_promotion"
     },
@@ -202,16 +198,20 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next"
     },
     {
-      "file": "rust/gate/crates/pace/src/pace/walk.rs",
-      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.should_stated"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/call_time.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.day_told, TARGET_TIME_RATCHETED.steps_walked"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/call_time.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.should_stated"
     },
     {
       "file": "scripts/make/CLAUDE.md",
@@ -286,6 +286,7 @@
     "rust/gate/crates/checks/src/checks/builder_steps/readers/tests.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/should.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
+    "rust/gate/crates/checks/src/checks/builder_steps/tests/day.rs",
     "rust/gate/crates/checks/src/checks/builder_steps/tests/reader_out.rs",
     "rust/gate/crates/land_filing/src/step_judged.rs",
     "rust/gate/crates/land_filing/src/step_judged/removal.rs",
@@ -300,9 +301,10 @@
     "rust/gate/crates/lane_tier/src/snapshot/ruled.rs",
     "rust/gate/crates/pace/src/pace/refused.rs",
     "rust/gate/crates/pace/src/pace/tests/walk_tests.rs",
-    "rust/gate/crates/pace/src/pace/walk.rs",
     "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
+    "rust/guard/shared/lane_facts/src/call_time.rs",
+    "rust/guard/shared/lane_facts/src/call_time/tests.rs",
     "scripts/make/CLAUDE.md",
     "scripts/make/builder-checks.mk",
     "scripts/make/builders.mk",
@@ -326,6 +328,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "docs/generated/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "rust/guard/shared/lane_facts/src/call_time.rs"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -417,6 +423,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2416"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2417"
     },
     {
@@ -433,6 +443,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2425"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2454"
     },
     {
@@ -442,6 +456,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2474"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2509"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -734,6 +752,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2417"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2425"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1172,6 +1194,10 @@
       "name": "S2341"
     },
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2425-shared-calls/results.md",
+      "name": "S2425"
+    },
+    {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "rust/gate/crates/checks/builder-steps.json"
     },
@@ -1270,6 +1296,10 @@
       "rule": "BUILDER_STEP_WEIGHED.asked_at_promotion"
     },
     {
+      "file": "docs/process/TARGET_TIME_RATCHETED/refs.json",
+      "rule": "BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
       "file": "docs/process/builder-step-checklist.md",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
@@ -1339,10 +1369,6 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
-      "rule": "BUILDER_STEP_WEIGHED.day_told"
-    },
-    {
-      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.own_page_told"
     },
     {
@@ -1360,6 +1386,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/tests.rs",
       "rule": "BUILDER_STEP_WEIGHED.waits_apart"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests/day.rs",
+      "rule": "BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/builder_steps/tests/day.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/builder_steps/tests/reader_out.rs",
@@ -1438,16 +1472,24 @@
       "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
     },
     {
-      "file": "rust/gate/crates/pace/src/pace/walk.rs",
-      "rule": "BUILDER_STEP_WEIGHED.should_stated"
-    },
-    {
       "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "rule": "BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/call_time.rs",
+      "rule": "BUILDER_STEP_WEIGHED.day_told"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/call_time.rs",
+      "rule": "BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/call_time/tests.rs",
+      "rule": "BUILDER_STEP_WEIGHED.day_told"
     },
     {
       "file": "scripts/make/CLAUDE.md",
