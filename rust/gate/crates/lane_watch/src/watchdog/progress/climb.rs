@@ -15,7 +15,7 @@ use super::{firsts, mid, Finding, Tier, CHECK, LAND};
 pub const CLIMB: &str = "slow-climb";
 
 // PROCESS: NONE - the seconds of a day
-const DAY_S: f64 = 86_400.0;
+pub(super) const DAY_S: f64 = 86_400.0;
 // GUESS: how many times its figure of a week before a stage's median, and its minutes a change, must stand at to be said. Over the lane's log of
 // 2026-11-28 to 2026-12-27, asked every hour, it is said four times, each of validation as it slowed, and never of promotion.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.slow_climb_told`
@@ -79,6 +79,12 @@ fn runs(lines: &[Value], tier: &Tier) -> Vec<(f64, f64, f64)> {
         .collect()
 }
 
+// The days a climb at `now` is held against, and the day it is said of.
+pub(super) fn spans(now: f64) -> ((f64, f64), (f64, f64)) {
+    let ago = |days: f64| now - days * DAY_S;
+    ((ago(BEFORE_D.0), ago(BEFORE_D.1)), (ago(1.0), now))
+}
+
 // Whether the watchdog's log `log` said a climb of `tier` in the [`QUIET_S`] before `now`, at a median `median` is not far past.
 fn told(log: &[Value], tier: &Tier, now: f64, median: f64) -> bool {
     log.iter()
@@ -96,8 +102,9 @@ fn told(log: &[Value], tier: &Tier, now: f64, median: f64) -> bool {
 #[must_use]
 pub fn climb(lines: &[Value], log: &[Value], tier: &Tier, now: f64) -> Option<Finding> {
     let runs = runs(lines, tier);
-    let last = usual(&runs, now - DAY_S, now)?;
-    let before = usual(&runs, now - BEFORE_D.0 * DAY_S, now - BEFORE_D.1 * DAY_S)?;
+    let (was, day) = spans(now);
+    let last = usual(&runs, day.0, day.1)?;
+    let before = usual(&runs, was.0, was.1)?;
     let grown = last.median >= before.median * CLIMB_X
         && last.median - before.median >= CLIMB_MIN
         && last.a_change >= before.a_change * CLIMB_X;

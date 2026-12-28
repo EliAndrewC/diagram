@@ -9,6 +9,7 @@
 
 use std::fmt::Write as _;
 
+use l7r_lane_facts::machine_load;
 use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
@@ -153,6 +154,13 @@ fn taken(w: &World, v: &mut Value) -> Result<String, String> {
     ))
 }
 
+// Whether the load may stand as the reason why the figure `f` was not judged: it did move, and a miss would be no damage that goes on, as for a
+// figure a tool reads (`clock.rs`).
+// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load
+fn excusable(f: &Value) -> bool {
+    f["ongoing"] != true && machine_load::moved(f["load"]["times"].as_f64()).is_some()
+}
+
 // The figure `name` of the look `r` as the answer `a` has it, filed where it is past its line or could not be read.
 fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String> {
     let (n, how) = (count(r, "look"), words(a, "how"));
@@ -164,6 +172,7 @@ fn settled(w: &World, r: &Value, name: &str, a: &Value) -> Result<Value, String>
         "missed" | "far" => "missed",
         // no later look would ask again
         "early" if n < 3 => "early",
+        "cannottell" if n < 3 && excusable(&f) => "cannottell",
         _ => "unread",
     };
     f["value"] = a["value"].clone();
@@ -263,6 +272,8 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 - `missed`: past its line. `how` then names a case or two.
 - `far`: at twice its line or more, at half of it or less where it must stay above, or past a line of 0.
 - `early`: the time its words name is not over yet. `how` says when it will be.
+- `cannottell`: a time whose load stands beside it below, where that load moved and could alone have put it on this side of its line. Not
+  for one far past its line, nor one marked as ongoing damage.
 - `unread`: it could not be measured. `how` says why. `value` is null.
 
 ## The figures
@@ -278,7 +289,17 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
             words(r, "start")
         );
         for name in FIGURES.into_iter().filter(|n| unread(r, n)) {
-            let _ = writeln!(out, "- `{name}`: {}", words(&r["figures"][name], "by_hand"));
+            let f = &r["figures"][name];
+            let mark = if f["ongoing"] == true {
+                " (ongoing damage)"
+            } else {
+                ""
+            };
+            let _ = writeln!(out, "- `{name}`{mark}: {}", words(f, "by_hand"));
+            let load = words(&f["load"], "said");
+            if !load.is_empty() {
+                let _ = writeln!(out, "  - Its load: {load}");
+            }
         }
     }
     out

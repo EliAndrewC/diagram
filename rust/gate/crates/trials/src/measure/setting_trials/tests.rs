@@ -378,6 +378,9 @@ fn the_look_judges_by_kind_names_what_else_moved_and_tells_a_squeeze_nobody_aske
         (&json!("goes-on"), &json!("the sheet: nobody answered"))
     );
     assert_eq!(line["steps"][0]["setting"], "builders-auto");
+    let load = line["load"].as_str().unwrap();
+    let told = line["tell"].as_str().unwrap();
+    assert!(load.starts_with("The machine before: ") && told.ends_with(load));
     let both = "make both A=2026-12-20T08:00:00Z..2026-12-20T12:00:00Z B=2026-12-20T12:30:00Z..2026-12-20T16:00:00Z";
     assert_eq!(line["lacks"], json!([both]));
     // the trial that put documentation first has the same squeeze, and it is not told

@@ -10,6 +10,7 @@ use serde_json::Value;
 use l7r_text::regex;
 
 pub mod asking;
+pub mod clock;
 pub mod kept;
 mod reads;
 pub mod take;
@@ -65,6 +66,9 @@ pub fn form(t: &Value, alone: bool) -> Option<String> {
         let read = !words(f, "target").is_empty()
             && regex::build(words(f, "figure")).is_ok_and(|r| r.captures_len() > 1)
             && (f["above"].is_number() != f["below"].is_number());
+        if !f["clock"].is_null() && !f["clock"].is_boolean() {
+            return Some(format!("figures.{name}: clock true, where it is a clock time, or false"));
+        }
         let by = name != USED || f["by"].is_null() || matches!(f["by"].as_u64(), Some(1..=3));
         (!by || (!read && words(f, "by_hand").is_empty())).then(|| format!("figures.{name}: target (a make target and its words), figure (a pattern whose first group is the number) and one of above or below, the line it crosses; or by_hand: who reads it and how, with no_command: why no command prints it; `used` may say by: 1, 2 or 3, the look that judges it"))
     })
@@ -96,6 +100,8 @@ pub enum Stands {
     Good,
     // The use count before the look that judges it, or a figure a person reads.
     Unjudged,
+    // A clock time on a side of its line that the machine's load alone could have put it on (`clock.rs`).
+    CannotTell,
     // Its command gave no number.
     Unread,
     Missed,

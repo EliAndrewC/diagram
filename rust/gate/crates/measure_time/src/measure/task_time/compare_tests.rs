@@ -2,10 +2,11 @@
 
 use super::super::events::ts;
 use super::book::Cell;
-use super::compare::{cli, render, window_of, Figures};
+use super::compare::{cli, render, tokens, window_of, Figures};
 use super::cross::Cross;
 use super::tests::{args, world};
 use super::Sides;
+use l7r_lane_facts::machine_load::Load;
 
 fn cell(min: f64, block: f64) -> Cell {
     Cell {
@@ -39,6 +40,38 @@ fn a_window_is_two_ends_each_as_task_time_reads_it() {
     assert!(window_of("6h..yh", now).is_err());
 }
 
+fn busy(cpu: f64) -> Load {
+    Load {
+        cpu,
+        ..Load::default()
+    }
+}
+
+// Would catch a task's earlier hand-in counted beside its last, work after a hand-in left out, and a line of no task or no window counted.
+#[test]
+fn a_task_s_tokens_are_its_last_line_and_what_came_after() {
+    let d = l7r_os::testkit::dir("compare-tokens");
+    let line = |at: &str, task: &str, total: u64, more: &str| {
+        format!("{{\"utc\":\"2026-12-28T{at}:00Z\",\"feature\":\"standalone\",\"tasks\":[\"{task}\"],\"tokens\":{{\"total\":{total}}}{more}}}\n")
+    };
+    let after = ",\"after\":\"2026-12-28T02:00:00Z\"";
+    let text = line("01:00", "S1", 100, "")
+        + &line("02:00", "S1", 300, "")
+        + &line("02:30", "S1", 50, after)
+        + &line("02:30", "S9", 70, after)
+        + &line("02:40", "S2", 150, "")
+        + &line("09:00", "S3", 999, "")
+        + "{\"utc\":\"2026-12-28T02:00:00Z\",\"percent\":7}\ncut \"tasks\"\n";
+    let at = d.join("l7r-events/usage");
+    std::fs::create_dir_all(&at).unwrap();
+    std::fs::write(at.join("usage.jsonl"), text).unwrap();
+    let t = |s: &str| ts(s).unwrap();
+    let morning = (t("2026-12-28T00:00:00Z"), t("2026-12-28T04:00:00Z"));
+    assert_eq!(tokens(&d, morning), Some(250.0));
+    assert_eq!(tokens(&d, (0.0, 1.0)), None);
+    assert_eq!(tokens(&d.join("none"), morning), None);
+}
+
 #[test]
 fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
     let a = Figures {
@@ -63,6 +96,8 @@ fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
             ran: vec![(4, true, 7200.0)],
             ..Cross::default()
         },
+        load: Some(busy(0.0)),
+        tokens: Some(4e6),
     };
     let b = Figures {
         window: (7200.0, 10800.0),
@@ -72,6 +107,7 @@ fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
             ..Sides::default()
         },
         tasks: vec![("tests".to_owned(), cell(600.0, 600.0))],
+        load: Some(busy(12.0)),
         ..Figures::default()
     };
     let out = render(&a, &b);
@@ -89,6 +125,9 @@ fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
         "| - of it a handout refused uncarried | 1.0 | 0.0 | -1.0 |",
         "| the landings' side: blocking minutes | 5.0 | 0.0 | -5.0 |",
         "| waiting on the GM or the soft cap: blocking minutes | 1.0 | 0.0 | -1.0 |",
+        "| tokens a task finished in the window (usage log, every feature), millions | 4.00 | - | - |",
+        "| the machine: % of the time work waited for the processor | 0.0 | 12.0 | +12.0 |",
+        "takes 2.00 times as long now",
         "Builder places: A 4 for 120.0 min; B none read.",
         // B's tests are the whole of its side: the largest share leads, its change in points signed
         "| tests | 10.0 | 50.0% | 10.0 | 100.0% | +50.0 |\n| a task waited on a landing (cross-blocking) | 5.0 | 25.0% | 0.0 | 0.0% | -25.0 |\n| plan review: agents | 5.0 | 25.0% | 0.0 | 0.0% | -25.0 |",
@@ -103,6 +142,7 @@ fn the_table_sets_each_figure_beside_the_other_and_each_share_of_its_side() {
         .count();
     assert_eq!(empty, 2, "{none}");
     assert!(none.contains("| tasks landed | 0 | 0 | 0 |"), "{none}");
+    assert!(none.contains("The machine before: not on record"), "{none}");
     // a change that rounds to nothing carries no sign, either way
     let near = |x: f64| Figures {
         window: (0.0, x),

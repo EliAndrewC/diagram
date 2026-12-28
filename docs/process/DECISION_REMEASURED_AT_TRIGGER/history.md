@@ -123,3 +123,29 @@
   transcripts. The refusal alone: many figures have no command, and it would leave the 260 changes already looked at unread.
 - **Rejected**: every first look read: an hour after a landing most of these figures have nothing to count, and it adds half as many runs again.
 - **Reopens**: most misses it files found on a second reading to be none, or `UNREAD` of `make process-looks COUNT=1` above 20 (GUESS).
+
+## A time is judged with the machine's load beside it (2026-12-28, S2292, `time_judged_with_load`)
+
+- **Weighed**: a further attempt after 440, S1435, not enough because the rule was too loose: both put right the time of one target,
+  `make quick`, and every other time went on being judged bare. What to set beside a time: the processor time of each step, a step nobody
+  changed as the yardstick, or the sampler's lines over the same minutes. Which decision takes it: this one, whose looks judge a change by
+  such times; `GATE_TIME_ATTRIBUTED`, which books a time to its task; `TARGET_TIME_RATCHETED`, whose ceilings are of runs of a target.
+- **Rejected**: processor time: 440 found that it doubles under load too, so a figure in processor seconds gets the load beside it as well.
+- **Rejected**: a yardstick step timed at each look: the sampler's stall tells the same, as the four steps show, and costs no run.
+- **Rejected**: the two other decisions: neither is about what a change is judged by, and neither would be weighed again with this.
+- **Rejected**: a miss let off wherever the load had moved: one far past its line would go unfiled (the plan review). S1435's bound of 2.24
+  is kept, past which a time put right came to anything from 3.7 to 36 s.
+- **Rejected**: the load written into each Phase line, as S2204 has it for sleep: a sleep is one step's own, and a load is asked of any two
+  spans, those before this landing too.
+- **Rejected**: `make pace` holding each build against builds at a like load: a crate has few builds by others in a day, fewer at a like load.
+- **Rejected**: a load counted as moved from 1.25 times on, as first built: it caught 7 of 24 false misses of steps nobody changed. From 1.1 on it
+  caught 18, and excused 8 of 110 slowdowns of 2 (`past-cases.txt`).
+- **Taken**: `time_judged_with_load`. A look judges by it, and so does the agent that reads the figures left to a person. Beside their own times say it `make pace`, `make task-time`, `make
+  measure-compare`, `make how-sure`, `make builder-steps-cost`, the look at a setting's trial and the watchdog's slow run and climb. Every
+  other report of `REPORTS` (`core`'s `measure/time_kind.rs`) says above it that `make sampler-report` prints the load. A trial and a climb
+  are not judged by it: the load that a setting or a fuller promotion brings is part of what they show.
+  `make measure-compare` also sets tokens a finished task beside each window (S1637). Answers RN-159 with `time_judged_with_load`.
+- **Reopens**: a change called good or bad by a time that the load had moved, or three looks in a row that cannot tell.
+- **Measurements**:
+  - `measurements/2026-12-28/time-beside-load/` - of the 427 looks since 2026-12-26, 81 figures of a time; 5 of the 15 a tool judged come out
+    as cannot tell, and 52 of the 66 read by hand stood under a load that had moved as far; and four steps' times by the load

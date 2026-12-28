@@ -98,6 +98,7 @@ fn one_table_across_features_each_landed_task_its_own() {
     let out = r.stdout;
     for want in [
         "# The task time breakdown, 2026-11-25T10:00:00Z to 2026-11-25T10:06:50Z UTC (2 tasks landed)",
+        "The machine in the window: not on record. ",
         "## 451-x T1 (landed 10:06; no start recorded",
         "## 449-z T1 (landed 10:02; no start recorded",
         "| cargo, called directly | 0.5 | ",

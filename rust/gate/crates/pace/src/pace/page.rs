@@ -209,6 +209,9 @@ pub fn text(
         word("utc"),
         word("since")
     );
+    if let Some(load) = row["load"].as_str() {
+        let _ = writeln!(out, "\nBefore a time here is laid to a task: {load} (\"before\" is the day before these hours.)");
+    }
     for l in limits.iter().filter(|l| !row["past"][&l.name].is_null()) {
         out += &figure(common, (row, spent), l, before);
     }

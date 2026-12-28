@@ -617,6 +617,9 @@ fn a_day_s_steps_past_twice_their_stated_minutes_are_told_once_to_the_session() 
     let listed = first.contains("20.0 min") && first.ends_with("builder-checks: rust format");
     assert!(listed, "{table}");
     assert!(table.contains("unlisted"), "{table}");
+    // a day's minutes stand under the machine's load of that day, which this one's samples do not hold
+    let load = "The machine before: not on record; now: not on record";
+    assert!(table.contains(load), "{table}");
 
     let now = "2026-12-23T09:00:00Z";
     let told = daily(w.root(), now);

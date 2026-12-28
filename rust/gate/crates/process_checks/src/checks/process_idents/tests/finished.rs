@@ -224,6 +224,9 @@ fn a_figure_called_ongoing_damage_is_marked_in_its_trigger() {
     };
     assert!(marks("false").contains(wants));
     assert_eq!(marks("true"), "");
+    // a time that is not said to be one is asked, whatever question 6 answers
+    let timed = marks("true, \"target\": \"t\", \"figure\": \"([0-9]+) seconds\"");
+    assert!(timed.contains("lacks: in its trigger in docs/process/NEW_RULE/ident.json, on its figure `unbroken`, which reads as a clock time, `\"clock\": true`"), "{timed}");
 }
 
 // Would catch a figure left to a person where a command could print it, which an agent must then read at each look, or one with its reason held.

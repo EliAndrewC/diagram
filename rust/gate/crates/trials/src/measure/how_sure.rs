@@ -13,6 +13,7 @@ use std::path::Path;
 
 use l7r_gate_core::record::args::{parse_with, Parsed, Spec};
 use l7r_gate_core::record::repo::git_out;
+use l7r_lane_facts::machine_load;
 use l7r_os::iso::{epoch, utc};
 use l7r_text::layout::common_git_dir;
 
@@ -281,8 +282,10 @@ fn beside(root: &Path, before: &[Period], after: &[Period], all: &[HandIn]) -> S
     let moved = Some(settings_moved(root, span, "- %cI %s"))
         .filter(|m| !m.is_empty())
         .unwrap_or_else(|| "- none\n".to_owned());
+    let load = |of: &[Period]| machine_load::over(&common_git_dir(root), of);
+    let busy = machine_load::compared(load(before).as_ref(), load(after).as_ref());
     format!(
-        "\n## Say beside it: was the work alike, and what else changed\n\n{}{}\n\
+        "\n## Say beside it: was the work alike, and what else changed\n\n{}{}\n{busy}\n\n\
          Settings committed from the first start to the last end (say of each whether it bears on the figure, and the same of the code that landed):\n\n{moved}\n\
          Where the sides are not alike, or something else changed, try the two values by turns.\n",
         alike("before", before, all),

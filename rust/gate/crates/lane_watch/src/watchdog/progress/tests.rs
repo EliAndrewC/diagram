@@ -5,6 +5,7 @@
 use serde_json::{json, Value};
 
 use super::super::twice::Count;
+use super::{climb, with_load, Finding};
 use super::{
     found, green, median, running, slow, spent, split, token_split, unmoved, Bounds, Branch, Reads,
     Seen, Taker, Whole, CHECK, DEVELOP, LAND, MAIN, SLOW, SPLIT,
@@ -457,4 +458,39 @@ fn any_other_cause_denies_a_one_off() {
     ] {
         assert!(!ok(&w, s), "{w:?} {s:?}");
     }
+}
+
+// Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
+// Would catch a slow run told without the load it ran under, the load of other hours told, and a finding that judges no time given one.
+#[test]
+fn a_finding_that_judges_a_time_says_the_load_of_both_its_spans() {
+    let common = l7r_os::testkit::dir("progress-load");
+    let dir = common.join("l7r-events/samples");
+    std::fs::create_dir_all(&dir).unwrap();
+    let line = |utc: &str, cpu: u32| {
+        format!("{{\"utc\":\"{utc}\",\"own\":{{\"cpu_some\":[0,{cpu},0]}}}}\n")
+    };
+    let text = line("2026-12-14T12:00:00Z", 10)
+        + &line("2026-12-20T12:00:00Z", 20)
+        + &line("2026-12-21T06:30:00Z", 40);
+    std::fs::write(dir.join("mem-samples.jsonl"), text).unwrap();
+    let of = |kind, evidence| Finding {
+        kind,
+        line: "x".to_owned(),
+        evidence,
+    };
+    let found = vec![
+        of(SLOW, json!({"since": "2026-12-21T06:00:00Z"})),
+        of(climb::CLIMB, json!({})),
+        of(SPLIT, json!({})),
+    ];
+    let said = with_load(&common, found, at("2026-12-21T07:00:00Z"));
+    let waits = |n: u32| format!("work waited for a processor {n}.0% of the time");
+    let run = &said[0].line;
+    assert!(run.starts_with(&format!("x - The machine before: {}", waits(20))));
+    assert!(run.contains(&format!("now: {}", waits(40))));
+    // the last day holds both of its samples
+    let climbed = &said[1].line;
+    assert!(climbed.contains(&waits(10)) && climbed.contains(&waits(30)));
+    assert_eq!(said[2].line, "x");
 }

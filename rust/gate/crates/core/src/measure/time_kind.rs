@@ -280,6 +280,10 @@ pub fn legend(report: &str) -> String {
     out + "\n"
 }
 
+// What stands above a report of times that does not say how busy the machine was.
+const LOAD: &str = "How busy the machine was is not on this page, and the same step takes several times as long on a busy one: before a time here is held \
+     against another's, make sampler-report SINCE= UNTIL= over both (its cpu stall and load).\n\n";
+
 // `reply`, headed by the legend of the report `words` ask (`task-time ...`, `sampler report ...`): on stderr where `parsed`, or the
 // report is JSON, so that what reads it still can. A failed or empty reply is left as it is.
 #[must_use]
@@ -292,6 +296,9 @@ pub fn headed(words: &[String], parsed: bool, mut reply: Reply) -> Reply {
     let said = pair
         .filter(|l| !l.is_empty())
         .unwrap_or_else(|| legend(first));
+    // a time moves with the machine's load too, so a report that states none of it says what prints it
+    let bare = !said.is_empty() && first != "sampler" && !reply.stdout.contains("The machine");
+    let said = if bare { said + LOAD } else { said };
     if parsed || reply.stdout.starts_with(['{', '[']) {
         reply.stderr.insert_str(0, &said);
     } else {
@@ -334,8 +341,13 @@ mod tests {
         let (out, err) = asked(&["where-time", "451"], false, ("| task |\n", 0));
         let want = "Which minutes block (never add one kind to another):\n\
             - the work waits on it: the first table (the sessions' own clock) and the critical path\n\
-            - runs beside the work, or overlaps: agent minutes, and the runs table's minutes and background\n\n| task |\n";
-        assert_eq!((out.as_str(), err.as_str()), (want, "e"));
+            - runs beside the work, or overlaps: agent minutes, and the runs table's minutes and background\n\n";
+        let want = &(want.to_owned() + LOAD + "| task |\n");
+        assert_eq!((out.as_str(), err.as_str()), (want.as_str(), "e"));
+        // a page that says it, or that is the load itself, is not told to
+        let has = asked(&["compare"], false, ("The machine before: x", 0)).0;
+        let is = asked(&["sampler", "report"], false, ("x", 0)).0;
+        assert!(!has.contains(LOAD) && !is.contains(LOAD));
         // a report of two words, and the same first word asking something else
         let two = asked(&["sampler", "report"], false, ("x", 0)).0;
         assert!(two.contains("- not measured whether the work waits: every figure"));

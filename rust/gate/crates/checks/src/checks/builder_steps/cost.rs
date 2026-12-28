@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
+use l7r_lane_facts::machine_load;
 use l7r_os::iso::{parse, utc};
 use l7r_text::names::LANE_DIR;
 use serde_json::{json, Value};
@@ -278,6 +279,12 @@ memory_stated(r),
     each.into_iter().map(|(_, l)| l).collect()
 }
 
+// How busy the machine was on `day` beside the day before, for minutes that a busier one makes longer.
+pub(super) fn busy(common: &Path, day: &str) -> String {
+    let from = at(&format!("{day}T00:00:00Z"));
+    machine_load::beside(common, (from - 86_400.0, from), (from, from + 86_400.0))
+}
+
 // What the coordinating session is told of a day; None where no step cost far more than its row says and the log holds no step without a
 // row that is worth naming.
 fn said(rows: &[Value], took: &BTreeMap<String, Took>, day: &str) -> Option<String> {
@@ -334,6 +341,8 @@ pub(super) fn tell(root: &Path, rows: &[Value], now: &str) -> Result<String, Str
     }
     let took = day(&common, before, &commands(rows));
     let line = said(rows, &took, before);
+    // read only where something is told: two days' samples take a second
+    let line = line.map(|l| format!("{l}. {}", busy(&common, before)));
     if let Some(line) = &line {
         l7r_lane::lane_log::write::append(
             &common,

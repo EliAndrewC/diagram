@@ -338,7 +338,7 @@ fn lane_stalls(
     ));
     let seen = progress::live::read(common, &real::proc(), progress::live::pool(env));
     found.extend(compiled_twice(common, &seen.lines, &log, at, progressed));
-    found.extend(progress::found(
+    let slow = progress::found(
         &seen,
         &log,
         at,
@@ -348,7 +348,8 @@ fn lane_stalls(
             built: &|tier, since| progress::live::built(common, env, tier, since),
             whole: &|tier, id, since| whole(common, &seen.lines, tier, id, since),
         },
-    ));
+    );
+    found.extend(progress::with_load(common, slow, at));
     found
 }
 

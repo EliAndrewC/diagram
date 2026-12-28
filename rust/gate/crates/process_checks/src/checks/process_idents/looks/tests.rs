@@ -61,7 +61,7 @@ pub(super) fn world(tag: &str, all: &[Value]) -> TempDir {
 }
 
 // The looks taken at `hours` past the start, `works` printing `n` and the use count 1.
-fn at(dir: &Path, hours: f64, n: &str) -> Result<String, String> {
+pub(super) fn at(dir: &Path, hours: f64, n: &str) -> Result<String, String> {
     let filed = |sha: &str| {
         git(dir, &["update-ref", STAGING, sha]);
         Ok(())

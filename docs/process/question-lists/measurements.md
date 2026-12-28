@@ -107,8 +107,8 @@ counted, and is the number measured or a guess?
 
 ## 6. Are the two things compared alike?
 
-- **SETTLED BY**: one line for each side: what its minutes hold up, the size of the work, how much else was running, and which
-  model did it. One line on what else changed between the two (`make how-sure` lists the settings that moved).
+- **SETTLED BY**: one line for each side: what its minutes hold up, the size of the work, how much else was running, which model did
+  it, and, for a time, the processor and disk load it was taken under (`make measure-compare` and `make how-sure` print both). One line on what else changed between the two (`make how-sure` lists the settings that moved).
 - **DEEPER WHEN**: the two lines differ. Then compare only the cases that are alike, or try both ways by turns or at random. If neither can be
   done, say so, and do not rest the decision on it. Only where the decision would be costly to undo, one other agent is asked:
   what else could explain this difference?

@@ -5,6 +5,7 @@ use std::fmt::Write as _;
 use std::io::{BufRead as _, BufReader};
 use std::path::{Path, PathBuf};
 
+use l7r_lane_facts::machine_load;
 use l7r_text::names::lane_dir;
 use serde_json::{json, Map, Value};
 
@@ -248,10 +249,13 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
         lacks = kept(place, &sheet, set, &Side::Before(before))?;
     }
     lacks.extend(kept(place, &sheet, set, &Side::After(before, after))?);
+    // said and not judged by: the load a setting brings is part of what its trial is to show
+    let load = machine_load::beside(&place.common, before, after);
+    let tell = tell.map(|t| format!("{t} {load}"));
     Ok(json!({
         "trial": set["trial"], "setting": set["setting"], "from": set["from"], "to": set["to"], "set": set["utc"], "looked": stamp(now),
         "why_set": set["why"], "first": first, "others": set["others"], "before": hours(before), "after": hours(after),
-        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "lacks": lacks, "word": word, "why": why, "tell": tell,
+        "figures": shown(&figures), "changes": changes, "steps": steps(&place.common, (before.0, after.1)), "lacks": lacks, "load": load, "word": word, "why": why, "tell": tell,
     }))
 }
 

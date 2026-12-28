@@ -9,11 +9,13 @@
 // A window is `<from>[..<to>]`, each end as task-time's `SINCE=` takes it: `<N>h` hours before now, or an ISO UTC time. With
 // `<to>` left out the window runs to its last line, as task-time's does with no `UNTIL=`.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_lane_facts::machine_load::{self, Load};
+use serde_json::Value;
 
 use super::super::events::fixed;
 use super::super::reply;
@@ -39,6 +41,38 @@ pub struct Figures {
     pub landings: Vec<(String, Cell)>,
     // A task's wait on a landing, with the pool trees held (tree-seconds).
     pub cross: Cross,
+    // How busy the machine was, where the sampler has it.
+    pub load: Option<Load>,
+    // The tokens of a task that the usage log holds as finished in the window, of every feature; none where it holds none.
+    pub tokens: Option<f64>,
+}
+
+// The tokens a task, of the tasks whose last line in the usage log falls in `window`. A line holds its task's tokens up to then, so the last
+// one holds the ones before it; what came after a hand-in is lines of its own (`after`), added where its task is counted.
+#[must_use]
+pub fn tokens(common: &Path, window: (f64, f64)) -> Option<f64> {
+    let text = std::fs::read_to_string(common.join("l7r-events/usage/usage.jsonl")).ok()?;
+    let mut tasks: BTreeMap<String, f64> = BTreeMap::new();
+    let lines = text.lines().filter(|l| l.contains("\"tasks\""));
+    for v in lines.filter_map(|l| serde_json::from_str::<Value>(l).ok()) {
+        let at = v["utc"].as_str().and_then(l7r_os::iso::parse);
+        let in_window = at.is_some_and(|t| window.0 <= t && t < window.1);
+        let Some(total) = v["tokens"]["total"].as_f64().filter(|_| in_window) else {
+            continue;
+        };
+        let task = format!("{} {}", v["feature"], v["tasks"]);
+        if v["after"].is_null() {
+            tasks.insert(task, total);
+        } else if let Some(had) = tasks.get_mut(&task) {
+            *had += total;
+        }
+    }
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "a count of tasks, far under 2^52"
+    )]
+    let n = tasks.len() as f64;
+    (n > 0.0).then(|| tasks.values().sum::<f64>() / n)
 }
 
 impl Figures {
@@ -258,6 +292,25 @@ pub fn render(a: &Figures, b: &Figures) -> String {
         both(&|f| min(f.gm_block)),
         1,
     );
+    let million = |f: &Figures| f.tokens.map(|t| t / 1e6);
+    row(
+        &mut out,
+        "tokens a task finished in the window (usage log, every feature), millions",
+        (million(a), million(b)),
+        2,
+    );
+    let load = |f: &Figures, of: fn(&Load) -> f64| f.load.as_ref().map(of);
+    let stalls: [(&str, fn(&Load) -> f64); 3] = [
+        ("processor", |l| l.cpu),
+        ("disk", |l| l.disk),
+        ("memory", |l| l.memory),
+    ];
+    for (of, read) in stalls {
+        let name = format!("the machine: % of the time work waited for the {of}");
+        row(&mut out, &name, (load(a, read), load(b, read)), 1);
+    }
+    let compared = machine_load::compared(a.load.as_ref(), b.load.as_ref());
+    let _ = writeln!(out, "\n{compared} (A is \"before\", B \"now\".)");
     let _ = writeln!(
         out,
         "\nBuilder places: A {}; B {}.",

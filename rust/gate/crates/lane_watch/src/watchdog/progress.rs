@@ -562,6 +562,23 @@ pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) ->
     out
 }
 
+// `found`, the findings that hold a run's time to that of earlier runs, each with the machine's load over the two: the run's own hours beside
+// the day before it, and a climb's last day beside the week it is held against.
+#[must_use]
+pub fn with_load(common: &std::path::Path, mut found: Vec<Finding>, now: f64) -> Vec<Finding> {
+    for f in &mut found {
+        let since = f.evidence["since"].as_str().and_then(l7r_os::iso::parse);
+        let (before, last) = match (f.kind, since) {
+            (SLOW, Some(at)) => ((at - climb::DAY_S, at), (at, now)),
+            (climb::CLIMB, _) => climb::spans(now),
+            _ => continue,
+        };
+        f.line += " - ";
+        f.line += &l7r_lane_facts::machine_load::beside(common, before, last);
+    }
+    found
+}
+
 pub mod climb;
 pub mod live;
 

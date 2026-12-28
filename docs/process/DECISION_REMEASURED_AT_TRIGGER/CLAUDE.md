@@ -30,6 +30,13 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
     marked `ongoing`: 8 changes at a time (GUESS), one agent after the other. What it finds is written into the look's record, and a miss is
     a miss as above. Those that nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the reason why
     no command could print it: instead, name the command.
+- `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines: how much
+  of the time work waited for a processor, the disk and memory. A figure of a `looks` trigger that is a clock time says `"clock": true`;
+  one that only reads like one says `false`, and a hand-in with neither is refused. A look compares the load since the change with that of
+  as long before it. Where an unchanged step would take 1.1 times as long, or as short, a miss that a busier machine could
+  have made, or a pass that a quieter one could, is recorded as `cannottell` and files nothing. One too far from its line for that stands,
+  up to a slowdown of 2.24, past which no time put right is trusted. The last look's miss and ongoing damage are filed all the same. A
+  report of times that shows no load says above it what prints it.
 - `unmeasured_asked_daily`: once a UTC day at most, one agent (`spec-fidelity`) is given the changes looked at since the last time, with
   their rules and figures, and names at most one thing a change that nobody thought to measure, with a command that would show it. It
   measures nothing itself. `make process-looks` runs the command, one that only reads, and files a task only where the number is past its line.

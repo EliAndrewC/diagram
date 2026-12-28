@@ -70,8 +70,20 @@
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
@@ -96,6 +108,22 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/owed.rs",
       "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed, DECISION_REMEASURED_AT_TRIGGER.owed_not_refused"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "citation": "// PROCESS: DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     }
   ],
   "named_by": [
@@ -104,6 +132,7 @@
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
+    "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
@@ -118,6 +147,7 @@
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/VALIDATION_STOPS_APART/refs.json",
@@ -140,6 +170,8 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock.rs",
+    "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/reads.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/looks/take.rs",
@@ -148,6 +180,8 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
+    "rust/guard/shared/lane_facts/src/machine_load.rs",
+    "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
     "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
@@ -161,7 +195,15 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S1435"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S1572"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S1637"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -182,6 +224,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2174"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2204"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -210,6 +256,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2256"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2292"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -265,11 +315,19 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests.rs"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/landings.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "rust/guard/shared/lane_facts/src/machine_load.rs"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
@@ -317,11 +375,59 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "529 T06"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "529 T07"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past-looks.txt",
+      "name": "S1836"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past-looks.txt",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past-looks.txt",
+      "name": "S2036"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past-looks.txt",
+      "name": "S2038"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past-looks.txt",
+      "name": "S2120"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past-looks.txt",
+      "name": "S2209"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past-looks.txt",
+      "name": "529 T06"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past_cases.py",
+      "name": "S2292"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past_looks.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past_looks.py",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock.rs"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/2026-12-28/time-beside-load/past_looks.py",
+      "name": "S2292"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
@@ -590,8 +696,16 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/by_hand/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/page.rs",
@@ -600,6 +714,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/asking/tests.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.unmeasured_asked_daily"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/clock/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/looks/kept.rs",
@@ -672,6 +794,14 @@
     {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/tests/looks.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.trigger_says_when_owed"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/machine_load/tests.rs",
+      "rule": "DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",

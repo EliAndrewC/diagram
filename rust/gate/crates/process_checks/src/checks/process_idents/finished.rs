@@ -144,6 +144,7 @@ fn look_owed(root: &Path, rule: &Named, id: &str, answers: &Answers) -> Vec<Stri
     let said = answers.damage.as_ref().filter(|_| !marked(&look));
     out.extend(said.map(|said| format!("`\"ongoing\": true` in its trigger in {at}, on the figure whose miss question 6 answers is damage that goes on (\"{said}\"); if none is, open that answer with `None`")));
     out.extend(share(&look));
+    out.extend(looks::clock::owed(&look).map(|o| format!("in its trigger in {at}, {o}")));
     out
 }
 

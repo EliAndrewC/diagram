@@ -56,7 +56,7 @@ fn a_figure_left_to_a_person_is_read_and_its_miss_is_filed() {
     let page = read_page(&c);
     for part in [
         "### T1, `SOME_RULE.one`, look 2",
-        "- `works`: the session: count works",
+        "- `works` (ongoing damage): the session: count works",
         "since 2026-12-01T00:00:00Z",
     ] {
         assert!(page.contains(part), "{part}\n{page}");
@@ -191,4 +191,44 @@ fn agents_that_answer_nothing_are_filed_and_end_for_the_day() {
     assert_eq!(c.pass(76.0, &pass).unwrap(), "");
     assert!(c.pass(97.0, &pass).unwrap().contains("1 change(s)"));
     assert_eq!(kept::read(&c.common(), READ)["failures"], 3);
+}
+
+// Would catch an agent that judges a time without the load it was taken under, a miss of the load's filed as the change's, one excused where
+// the load had not moved, and one put off past the last look.
+// Asserts DECISION_REMEASURED_AT_TRIGGER.time_judged_with_load.
+#[test]
+fn a_time_left_to_a_person_is_read_with_its_load() {
+    let mut t = by_hand("T1", false);
+    t["figures"]["works"]["clock"] = json!(true);
+    let mut c = Clone::new("by-hand-load");
+    c.dir = world("by-hand-load", &[t]);
+    let at = c.common().join("l7r-events/samples");
+    std::fs::create_dir_all(&at).unwrap();
+    let line = |(utc, cpu): (&str, u32)| {
+        format!("{{\"utc\":\"{utc}\",\"own\":{{\"cpu_some\":[0,{cpu},0]}}}}\n")
+    };
+    let samples = [("2026-11-30T12:00:00Z", 6), ("2026-12-01T12:00:00Z", 36)];
+    let samples: String = samples.into_iter().map(line).collect();
+    std::fs::write(at.join("mem-samples.jsonl"), samples).unwrap();
+    let read = |hours: f64| {
+        c.pass(hours, &take).unwrap();
+        c.pass(hours + 0.1, &pass).unwrap();
+        let page = read_page(&c);
+        let said = ["works", "unbroken"].map(|n| answer("T1", n, "cannottell", &json!(9)));
+        c.end(READ, hours + 0.2, &said.join("\n"));
+        c.pass(hours + 0.3, &pass).unwrap();
+        (page, stands(records(&c.dir).last().unwrap()))
+    };
+    let (page, judged) = read(72.0);
+    let load = "- `works`: the session: count works\n  - Its load: The machine before: work waited for a processor 6.0% of the time";
+    assert!(page.contains(load), "{page}");
+    assert_eq!(page.matches("Its load").count(), 1);
+    assert_eq!(judged, ["cannottell", "unread", "unjudged"]);
+    assert_eq!(left(&c.common()).len(), 1);
+    let mut f = records(&c.dir)[0]["figures"]["works"].clone();
+    assert!(excusable(&f));
+    f["ongoing"] = json!(true);
+    assert!(!excusable(&f));
+    // no look comes after the third to tell
+    assert_eq!(read(3.0 * 168.0).1[0], "unread");
 }

@@ -21,6 +21,8 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_lane_facts::machine_load;
+use l7r_text::layout::common_git_dir;
 use serde_json::Value;
 
 use super::events::{fixed, get, hhmm, is, load_cut, names, or_s, s, t_of, ts, Event, Raised};
@@ -599,6 +601,7 @@ pub fn render(
         m(d.landings.min),
         m(d.landings.block)
     );
+    let _ = writeln!(out, "The machine in the window: {}. A minute here is a clock minute: held against another window's, it wants that window's load beside it (make measure-compare).\n", machine_load::words(more.load.as_ref()));
     beside(&mut out, l);
     top::window_table(&mut out, l, &d, cross);
     top::task_lines(&mut out, whole, landed, batches);
@@ -750,6 +753,8 @@ pub fn figures(
         tasks: top::folded(&l, &|k, c| !landing_side(k, c) && !is_gm(c)),
         landings: top::folded(&l, &|k, c| landing_side(k, c)),
         cross,
+        load: machine_load::over(&common_git_dir(root), &[g.window]),
+        tokens: compare::tokens(&common_git_dir(root), g.window),
     })
 }
 
@@ -790,6 +795,7 @@ pub fn run(
     x.reuse = reuse::of(&g.pools, &landed, &x.turns);
     x.moves = book::lane::moves_of(&bases(root));
     x.wakes = wakes::of(&got.aside, window)?;
+    x.load = machine_load::over(&common_git_dir(root), &[window]);
     got.stream.whole()?;
     let mut text = render(
         (&l, &whole),
@@ -844,6 +850,7 @@ fn extra(
         reuse: reuse::Reuse::default(),
         moves: Vec::new(),
         wakes: Vec::new(),
+        load: None,
     }
 }
 

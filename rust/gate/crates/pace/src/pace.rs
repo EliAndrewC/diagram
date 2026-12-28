@@ -21,6 +21,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use l7r_gate_core::Reply;
+use l7r_lane_facts::machine_load;
 use l7r_lane_facts::watch_filing::Filing;
 use l7r_text::names::lane_dir;
 use serde_json::{json, Value};
@@ -232,6 +233,9 @@ fn look(
     let lacks = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n);
     let lacks: Vec<&str> = lacks.chain(gone).collect();
     let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "lacks": lacks});
+    // the day whose builds tell what is usual of a crate (`usual.rs`)
+    let day = (since - lines::BACK_S, since);
+    row["load"] = json!(machine_load::beside(&place.common, day, (since, now)));
     row["past"] = json!(past_in(&row, limits));
     Ok((row, spent))
 }

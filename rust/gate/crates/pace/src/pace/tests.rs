@@ -921,6 +921,9 @@ fn the_report_says_the_last_looks_and_an_unknown_word_the_usage() {
     let before = rows(&w.place.common).len();
     let (said, code) = w.cli(&["look", "2026-12-26T04:00:00Z", T0]);
     assert!(code == 0 && said.contains("# The look of 2026-12-26T08:00:00Z"));
+    // the page says how busy the machine was before it lays a time to a task
+    let load = "Before a time here is laid to a task: The machine before: not on record";
+    assert!(said.contains(load), "{said}");
     assert_eq!(
         (rows(&w.place.common).len(), w.cli(&["look", "x", T0]).1),
         (before, 1)

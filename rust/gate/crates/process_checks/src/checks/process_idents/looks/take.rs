@@ -13,11 +13,14 @@ use std::io::Write as _;
 use std::path::Path;
 use std::process::{Command, Stdio};
 
+use l7r_lane_facts::machine_load;
 use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
 
 use super::super::landed::{args, landed};
-use super::{asking, earliest, line, next, stands, without, words, Stands, FIGURES, KIND, PAST};
+use super::{
+    asking, clock, earliest, line, next, stands, without, words, Stands, FIGURES, KIND, PAST,
+};
 use crate::checks::{git_text, Outcome};
 
 // The seconds a figure's command may take.
@@ -227,6 +230,18 @@ impl World<'_> {
     ) -> Result<Value, String> {
         let (start, tip) = one.start.clone().unwrap_or_default();
         let (from, now) = (utc(start), utc(self.now));
+        let clocked = |name: &str| clock::clocked(name, &one.trigger["figures"][name]);
+        // the load since the change landed, and over as long before it
+        let load = |from, to| machine_load::over(self.common, &[(from, to)]);
+        let (before, since) = if FIGURES.into_iter().any(clocked) {
+            (
+                load(start - (self.now - start), start),
+                load(start, self.now),
+            )
+        } else {
+            (None, None)
+        };
+        let times = machine_load::times(before.as_ref(), since.as_ref());
         let mut figures = json!({});
         for name in FIGURES {
             let f = &one.trigger["figures"][name];
@@ -237,8 +252,14 @@ impl World<'_> {
                 .then(|| (self.run)(&command))
                 .flatten();
             let x = printed.and_then(|out| number(&out, words(f, "figure")));
-            let how = stands(name, f, n, x);
+            let mut how = stands(name, f, n, x);
             let mut row = f.clone();
+            if clocked(name) {
+                how = clock::weighed(how, f, n, times, x.unwrap_or_default());
+                row["clock"] = json!(true);
+                row["load"] = json!({"before": before.map(|l| l.kept()), "now": since.map(|l| l.kept()), "times": times.map(|t| (t * 100.0).round() / 100.0),
+                    "said": machine_load::compared(before.as_ref(), since.as_ref())});
+            }
             row["ran"] = json!(command);
             row["value"] = json!(x);
             row["stands"] = json!(format!("{how:?}").to_lowercase());
@@ -311,8 +332,12 @@ impl World<'_> {
             "" => String::new(),
             p => format!("; of past cases it was to have {p}"),
         };
+        let load = match words(&row["load"], "said") {
+            "" => String::new(),
+            load => format!(". {}", load.trim_end_matches('.')),
+        };
         let note = format!(
-            "look {n} at {task}: its figure `{name}` {said} ({from}){before}{past}{beside}"
+            "look {n} at {task}: its figure `{name}` {said} ({from}){before}{past}{beside}{load}"
         )
         .replace('\n', " ");
         let mark = format!("look {task} {rule} {name}");
@@ -547,13 +572,23 @@ pub fn counted(root: &Path) -> Outcome {
         .iter()
         .filter(|r| r["late_s"].as_f64().is_some_and(|s| s > 3_600.0))
         .count();
+    // the clock times looked at since a look sets the load beside them, those that it could not tell, and those whose load was not on record
+    let timed: Vec<&Value> = all
+        .iter()
+        .flat_map(|r| FIGURES.into_iter().map(move |n| &r["figures"][n]))
+        .filter(|f| f["load"].is_object())
+        .collect();
+    let of = |is: &dyn Fn(&Value) -> bool| timed.iter().filter(|f| is(f)).count();
+    let untold = of(&|f| f["stands"] == "cannottell");
+    let bare = of(&|f| f["load"]["times"].is_null());
     let slowest = all
         .iter()
         .filter_map(|r| r["run_s"].as_f64())
         .fold(0.0, f64::max);
     Outcome::out(format!(
-        "TAKEN {} LATE {late} SLOWEST {slowest} {}\n",
+        "TAKEN {} LATE {late} SLOWEST {slowest} CLOCKED {} UNTOLD {untold} LOADLESS {bare} {}\n",
         all.len(),
+        timed.len(),
         asking::counted(root)
     ))
 }

@@ -29,6 +29,11 @@ the measurement old lets a tool say so, where before someone had to remember.
   change was not enough, not that the state before it was better. The watchdog starts the looks because it runs on a quiet day too.
   - An agent reads what is left to a person because nobody else did: 388 of the first 425 looks held a `works` figure so named, and not
     one was read. It takes a few changes at a time, since one that is ended for its time loses all its answers.
+- `time_judged_with_load`: the check process-idents took 1.6 s at the median in one hour and 23.4 s in the next, for much the same work, so
+  a time alone says how busy the machine was. The GM, 2026-12-28: "as long as we're making an attempt to do it and can't just forget about
+  it, then that's good." So the tool does it, and nobody has to remember. The wait for a processor is what it judges by: four steps nobody
+  changed each took an idle machine's time once more for every 11.5 to 13.4 per cent of it.
+  - The last look's miss is filed because no look comes after it that could tell.
 - `unmeasured_asked_daily`: a figure shows only what it counts, and its author chose it. One count left out the very turns that failed, and
   the GM found them by eye. One run a day keeps the cost small, and a tool takes the number, so that nobody judges a figure of their own.
 - `standing_things_looked_at`: the question lists are asked of new work, so what was built before them is asked nothing. The first look
