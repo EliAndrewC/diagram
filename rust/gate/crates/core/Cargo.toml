@@ -25,7 +25,7 @@ serde_json = { workspace = true }
 [dev-dependencies]
 l7r_gate_core = { path = ".", features = ["testkit"] }
 
-# the make files, which name the operations' targets
+# the make files, which name the operations' targets and run the gate's commands (`src/make_files.rs`)
 [package.metadata.l7r]
 reads = ["scripts/make/"]
 

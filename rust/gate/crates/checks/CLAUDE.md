@@ -13,6 +13,7 @@ What is not told by a file's name:
 | `spec_paths.rs` | a new reference to a feature or a task by its path refused at the push: what it reads, and what is left as written |
 | `md_size.rs` | a `.md` refused as too long: a file's own cap is a row of `rust/gate/crates/checks/md-size-baseline.jsonl`, a file that rolls into parts one of `rust/gate/crates/checks/md-rolling.jsonl` |
 | `measurement_doc.rs` | a new make target refused: it must be named in `docs/process/measurement.md`, or ruled out in `.tooling/logs/measurement-ruled-out.jsonl` |
+| `make_lists.rs` | a new make target or recipe command refused for having no line in its list |
 | `gm_attributions.rs` | a line that names a ruling of the GM's and does not point at the record of his words |
 | `audit_register.rs`, `audit_register/` | a new mechanism or measurement refused for having no audit entry or decision |
 | `builder_steps.rs`, `builder_steps/` | a promotion refused for a step every builder pays for, or the day's costs of those steps |

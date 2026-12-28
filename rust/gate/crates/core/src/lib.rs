@@ -12,6 +12,7 @@ pub mod cohort;
 pub mod delta_base;
 pub mod difflib;
 pub mod logs;
+pub mod make_files;
 pub mod measure;
 pub mod own_tool;
 pub mod page_queue;

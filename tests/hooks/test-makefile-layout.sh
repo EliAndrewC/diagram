@@ -295,6 +295,16 @@ ok "a base that changed the list since the build that ran: the same (S1971)" '[ 
 g -C "$Q" rev-parse HEAD > "$T/kept/commit"; steps code '1 check feature-sets'; rm "$T/ran"
 ok "...and counted where that build holds the change" '[ "$RC" != 0 ] && stops && ! unasked'
 g -C "$Q" reset -q --hard
+# S862: a make file's additions are held to their lists only where one moved, new to git or not
+# Asserts CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder.
+listed() { case ",$ASKED," in *",check make-lists,"*) true ;; *) false ;; esac; }
+steps code ''
+ok "no make file moved: its lists are not asked" '[ "$RC" = 0 ] && ! listed'
+echo "zz: ; true" > "$Q/scripts/make/zz-new.mk"; steps code '1 check make-lists'
+ok "a new make file: they are, and a red stops the run" '[ "$RC" != 0 ] && listed && stops'
+steps code '2 check make-lists'
+ok "...a usage exit of an older binary is skipped" '[ "$RC" = 0 ] && listed && ! stops'
+rm "$Q/scripts/make/zz-new.mk"
 steps code '1 rust test' BUILDER_LINT=1
 ok "a test's red: the step after it still runs" '[ "$RC" != 0 ] && [ "$ASKED" = "$QUICK,$BUILT,rust lint" ] && ! stops'
 steps comments ''

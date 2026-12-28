@@ -141,8 +141,8 @@ pub fn refusal(procs: &dyn Procs, repo: &Path, operation: &str, target: &str) ->
 // target that runs it. Each compiles or
 // tests the tree, or writes the project's own state, and only make recipes start it. A command that the hooks, the scripts, the
 // lane's runner or an agent's contract starts with no make above it is not here (`docs/process/EVERYTHING_RUNS_THROUGH_MAKE/why.md`);
-// `rust/gate/src/tests/operations.rs` names each verb left out, and each form of a verb that is here in part, so that a new one is put
-// on one side or the other; `rustc/tests/operations.rs` does so for the Rust checks' commands.
+// `rust/gate/src/tests/operations.rs` names each verb left out, and `make-forms.json` of this crate each form of a verb that is here in
+// part, so that a new one is put on one side or the other; `rustc/tests/operations.rs` does so for the Rust checks' commands.
 pub const OPERATIONS: &[(&str, &str)] = &[
     ("rust test", "rust-test"),
     ("rust test-counters", "counters-inert"),

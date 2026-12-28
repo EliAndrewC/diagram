@@ -13,6 +13,10 @@ The stages: the builder's own checks, the hand-in to `staging`, promotion of `st
   on: a red there takes the change that altered it back out. In doubt before the hand-in: `make rust-test CRATE=<dir> ONLY=<module>`.
 - `dependents_at_validation`: any other crate only built on a changed one is neither compiled nor tested before validation, which runs
   every crate but those `MAP_CHECKS_WAIT_ON_SWITCH.map_crates_left_out` leaves out.
+- `make_lists_in_builder`: where the work changes a make file under `scripts/make/`, `make builder-checks` also refuses a target it adds with
+  no row in `scripts/make/CLAUDE.md`, and a gate command a recipe newly runs that stands on neither list of those that ask for make and
+  those that need not (`rust/gate/crates/core/make-forms.json`). It compiles nothing and reads only the added lines; promotion holds every
+  line. Instead: add the line the refusal names. No escape. A test of any other declared read is met at promotion.
 - `lint_at_validation`: only validation lints, and the batch's one fix-up mends the red. A builder sent to repair a lint red lints, with
   `BUILDER_LINT=1`.
 - `comments_compile_nothing`: where a builder's whole change is comments, documents or records, `make builder-checks` runs only the format

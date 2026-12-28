@@ -193,3 +193,21 @@
 - **Taken**: the third, in `green_confirmed_at_hand_in`. Of 1,461 hand-ins in 4.5 days 2 went in over a check that had ended red
   (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-27/s1808-red-hand-ins/results.md`).
 - **Reopens**: a promotion red for a document edited between a hand-in's stop and its going on, with no check run between.
+
+## A make file's new target or command, held to its lists in the builder (2026-12-28, S862)
+
+- **Weighed**: a further attempt after S1747 and S1577, not enough because the rule was too loose: they weighed documents, settings and
+  faults seen once, and left the make files out; two tests of those have since turned four promotions red in three days. Testing every crate
+  that declares a moved read; those on a test program that stands; the two tests alone, in a small crate built for each change of a make
+  file; what they ask as a check that compiles nothing; and the tests of the `make builder-checks` recipe, for a change to it.
+- **Rejected**: the first: 4,437 crate runs in five days, for at least 12 faults in 30, some 20 by the rate of the repairs whose log is left.
+- **Rejected**: the second: such a program stands for about one crate in 25 in a builder's tree.
+- **Rejected**: the third, built and taken out: `builder-step-check` (aff47536994414386) refused 11 to 64 minutes a day of builds to compare
+  text with text, where 17 of 77 such changes add a target or a command.
+- **Rejected**: the fifth, as a step: 9 minutes a day for two reds in 30 days (r626, r718). The recipe's own comment names the tests
+  instead.
+- **Taken**: the fourth, `make_lists_in_builder`, as that agent proposed: it names all four faults and stops none of 87 sound changes; the
+  lists are read from the tree, so an older build answers right
+  (`docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md`).
+- **Reopens**: a third red of the recipe's tests, counted from 2026-12-28; or another test of a declared read, the agent files' apart
+  (S1777), red at two promotions in 30 days from then for work that did not name its crate (both GUESSES).

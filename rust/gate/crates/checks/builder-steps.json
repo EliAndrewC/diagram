@@ -244,6 +244,27 @@
       }
     },
     {
+      "step": "builder-checks: check make-lists",
+      "does": "where the work changes a make file under scripts/make/, reads the lines it adds there and refuses a target or a gate command with no line in its list; anywhere else, two git questions and no program",
+      "catches": "a new make target with no row in scripts/make/CLAUDE.md, or a target that two rows match, or a new recipe command on neither OPERATIONS (core's via_make.rs) nor make-forms.json",
+      "seen": "4 changes turned promotions red with it in 3 days (r735, r737, r750, r752), five red runs of 18 to 55 changes; two of the runs, 22.8 and 26.9 minutes, were red for this alone (docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md)",
+      "minutes_day": 5,
+      "gb_min_day": 0.1,
+      "waited": "not measured",
+      "measured": "the check: about 38 commits a day change a make file (77 in two days), at 4 runs each (a GUESS) and the 0.4 s median, 1.0 s at the 90th percentile, of check feature-sets in 448 runs since 2026-12-26: 1 to 3 minutes. The two git questions: 0.09 s times about 650 to 2,200 runs a day, 1 to 5 minutes by the load. No lock, line, build slot or tool built first: one more word of a program the runs beside it start already, among the checks that run while the test run reads the tree",
+      "later": "Promotion met all four, and stopped for everyone while it looked for the change: 14 changes waited up to 52 minutes behind check-4441 and 4442, and r750 put out a change that was not at fault. The mend is one line, and which list a new command belongs on is known to the builder who added it. It is asked only of the lines a change adds; core's tests hold the rest at promotion",
+      "approved": "builder-step-check proposed it in refusing a costlier one (S862); its verdict on this row is below",
+      "logged": [
+        "builder-checks:check:make-lists"
+      ],
+      "judged": {
+        "verdict": "adopt",
+        "by": "a424a6bbe7a54a8da",
+        "on": "2026-12-28",
+        "key": "9a367dcb30de353e"
+      }
+    },
+    {
       "step": "builder-checks: rust test --reaching",
       "does": "builds and runs the changed crates' tests that reach the change",
       "catches": "a change that fails its own tests",

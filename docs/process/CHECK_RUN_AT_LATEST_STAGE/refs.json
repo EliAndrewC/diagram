@@ -34,6 +34,14 @@
       "citation": "<!-- PROCESS: CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/make_lists.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/core/src/make_files.rs",
+      "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
       "citation": "// PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
@@ -84,6 +92,10 @@
     {
       "file": "scripts/make/builder-checks.mk",
       "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     }
   ],
   "named_by": [
@@ -130,6 +142,10 @@
     "docs/process/audits/hand-in-tries.md",
     "docs/process/audits/land-tier-checks.md",
     "docs/process/question-lists/checks.md",
+    "rust/gate/crates/checks/builder-steps.json",
+    "rust/gate/crates/checks/src/checks/make_lists.rs",
+    "rust/gate/crates/core/src/make_files.rs",
+    "rust/gate/crates/core/src/make_files/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
@@ -152,6 +168,18 @@
   ],
   "names": [
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "name": "rust/gate/crates/core/make-forms.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
+      "name": "scripts/make/CLAUDE.md"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/process/audits/builder-checks-comment-skip.md"
     },
@@ -170,6 +198,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
       "name": "docs/process/audits/declined-repository-questions-at-hand-in.md"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
+      "name": "S862"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/history.md",
@@ -269,6 +301,10 @@
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "rust/gate/crates/core/src/make_files/tests.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs"
     },
     {
@@ -302,6 +338,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
       "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
+      "name": "S862"
     },
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/ident.json",
@@ -696,6 +736,90 @@
       "name": "S2230"
     },
     {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/builds.py",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/builds.py",
+      "name": "rust/gate/crates/cohort"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/core.py",
+      "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/past.py",
+      "name": "rust/gate/crates/core/make-forms.json"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/past.py",
+      "name": "rust/gate/crates/core/src/via_make.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/past.py",
+      "name": "rust/gate/src/tests/operations.rs"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/past.py",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/recount.py",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "rust/gate"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "rust/gate/crates/checks"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "scripts/make"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "scripts/make/builder-checks.mk"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "S862"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "S1641"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "S1777"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "S1852"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "S1877"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "S2303"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "491 T30"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "529 T03"
+    },
+    {
+      "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-28/s862-declared-readers/results.md",
+      "name": "529 T15"
+    },
+    {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "name": "specs/open/standalone-tasks"
     },
@@ -788,6 +912,18 @@
     {
       "file": "docs/process/audits/land-tier-checks.md",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.correctness_at_promotion"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/make_lists.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/core/src/make_files.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
+      "file": "rust/gate/crates/core/src/make_files/tests.rs",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/confirmed.rs",
@@ -898,12 +1034,20 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.lint_at_validation"
     },
     {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
+    },
+    {
       "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.documents_moved_keep_green"
     },
     {
       "file": "tests/hooks/test-makefile-layout.sh",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.make_lists_in_builder"
     }
   ]
 }

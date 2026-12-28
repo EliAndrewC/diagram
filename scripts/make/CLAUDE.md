@@ -5,8 +5,8 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 
 - A variable that two files use stands in the root `Makefile`, as do the free-text names (`FREE_TEXT`); one that a single file uses
   stands in it.
-- A new target goes into its subject's file and that file's row here, unless a `*` covers it (no other row's `*` may match it); the test
-  `rust/gate/crates/cohort/src/make_docs/tests.rs` names one no row holds. A new file is a row here and an `include $(MAKE_PARTS)` line.
+- A new target goes into its subject's file and that file's row here, unless a `*` covers it (no other row's `*` may match it);
+  `make builder-checks` names one no row holds. A new file is a row here and an `include $(MAKE_PARTS)` line.
 - Each file is a guard file: `make guard-edit FILE=scripts/make/<file> WHY="<why>"` comes before its edit. A target's `##` line
   changed: `make docs`.
 
