@@ -318,15 +318,17 @@ fn block(
     // section, `make decide` or plan review, the tier's batched review reading the list instead
     let tier = l7r_lane_facts::knobs::review_tier_at(tree);
     let listed = format!("a `Decisions:` list in MSG's body (the shape chosen first, then each choice the task line and plan left open, with its why). No plan section, `make decide`, plan review or claims step (review-tier {}).", tier.word());
-    let closes = if tier.at_builder() {
-        format!(
-            "{}. No claims step: the promotion asks it. Review tier: builder.",
-            a.plan.unwrap_or(
-                "the plan section, `make decide`, the plan review it dispatches (it gives `make plan-delta`'s answer too)"
-            )
-        )
-    } else {
-        listed.clone()
+    // At review-tier builder the plan review is named before the work: named after it, the review was sent last and the builder had
+    // nothing left to do but wait for it.
+    let plan = a.plan.unwrap_or(
+        "the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`)",
+    );
+    let beside = |work: &str| {
+        if tier.at_builder() {
+            format!("the approach known, {plan}; beside it, {work}. Small change: fix.md. No claims step. Review tier: builder.")
+        } else {
+            format!("{work} - then {listed}")
+        }
     };
     let kind = (a.kind, builder_pool::is_light(tree));
     let (first_tier, wait) = checks_line::first_tier(kind, tier.at_builder(), fixing, crates);
@@ -347,7 +349,7 @@ fn block(
             first_tier,
         ),
         "closing-half" => (
-            format!("STOP POINT (closing half): read {} first. Then the tests it lists as owed, {closes}", handoff.display()),
+            format!("STOP POINT (closing half): read {} first. Then {}", handoff.display(), beside("the tests it lists as owed")),
             first_tier,
         ),
         // crate-checks' own order - `make lint-fix`'s step, then the tests, then coverage, ending at the first red - said in few
@@ -365,8 +367,8 @@ fn block(
             match a.procedure.filter(|p| p.replaces) {
                 Some(p) => p.stop(),
                 // a repair's block has no SHAPE line: its REPAIR line says the work, and `common.md` when a test runs first
-                None if fixing.is_some() => format!("STOP POINT (fix): the REPAIR line's work, its tests with it - then {closes}"),
-                None => format!("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then {closes}"),
+                None if fixing.is_some() => format!("STOP POINT (fix): {}", beside("the REPAIR line's work, its tests with it")),
+                None => format!("STOP POINT (fix): {}", beside("the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen")),
             },
             first_tier,
         ),

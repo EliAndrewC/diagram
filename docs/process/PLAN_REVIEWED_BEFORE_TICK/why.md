@@ -151,6 +151,5 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   above are not sorted that way); work is thrown away only where the finding makes it wrong, and
   where it says the task should not be done the builder stops and reports that. The hand-in still asks a CLEAR. It covers
   the two kinds that write a plan section and then change source, at review-tier `builder`, the one tier that asks a section.
-  `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it, and one place
-  falls short: the STOP POINT line `make builder-brief` prints still puts the section after the work, and `fix.md` says its
-  own order holds over it.
+  `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it: the brief's STOP POINT
+  line, `common.md` and `fix.md` say the same order. The wait comes once, before the hand-in, since only the hand-in needs the verdict.

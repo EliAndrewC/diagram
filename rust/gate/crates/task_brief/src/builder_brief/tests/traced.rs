@@ -57,7 +57,7 @@ fn an_alone_repair_names_the_feature_its_reds_trace_to() {
         "rust/gate/crates/x lint",
     );
     assert!(!stop.contains("F=main"), "{stop}");
-    assert!(stop.contains("`### T05 repair r1 (<why>)` and its `### T05 Approach (checklist part A)` in specs/open/features/9001-x's open plan, `make decide F=9001 T=T05`, the plan review it dispatches (it gives `make plan-delta`'s answer too)"), "{stop}");
+    assert!(stop.contains("`### T05 repair r1 (<why>)` and its `### T05 Approach (checklist part A)` in specs/open/features/9001-x's open plan, `make decide F=9001 T=T05`, the plan review it dispatches (no `make plan-delta`)"), "{stop}");
     // the hand-in stays the entry's, under `main`
     assert!(out.contains("`make builder-done T=r1 F=main MSG="), "{out}");
     assert!(out.len() <= 2_000, "{}", out.len());
@@ -83,5 +83,5 @@ fn a_commit_off_the_red_crates_still_traces_where_none_is_on_them() {
         "docs/x.md",
         "rust/gate/crates/x lint",
     );
-    assert!(stop.contains("in feature 9002's open plan, `make decide F=9002 T=T01`, the plan review it dispatches (it gives `make plan-delta`'s answer too)"), "{stop}");
+    assert!(stop.contains("in feature 9002's open plan, `make decide F=9002 T=T01`, the plan review it dispatches (no `make plan-delta`)"), "{stop}");
 }

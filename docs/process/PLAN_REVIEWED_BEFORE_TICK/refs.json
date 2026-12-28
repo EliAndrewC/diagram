@@ -543,6 +543,7 @@
     "rust/gate/crates/plan_procedure/src/procedure/close/tests/waivers.rs",
     "rust/gate/crates/task_add/src/task_add/checklist.rs",
     "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/gate/crates/task_tick/src/tick/briefed.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
@@ -630,7 +631,15 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2260"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2278"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -683,6 +692,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "503 T70"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "516 T28"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1207,6 +1220,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2101"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S2278"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -2885,6 +2902,14 @@
       "name": "S2262"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2278-review-waits/results.md",
+      "name": "S2278"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": "S1227"
     },
@@ -3761,6 +3786,10 @@
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/checklist.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewed_beside_work"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/briefed.rs",

@@ -130,10 +130,10 @@ kind that changes source stops at the FIRST TIER's checks.
   nothing over - a green is asked once more for what reads them - and any other edit does. THE HAND-IN IS WAITED ON THE SAME WAY (497 T14): `timeout 170 make
   builder-done ...`, the very same words (an exported `MSG` too) while it prints `the hand-in goes on`; no edit stops it, so make none
   till it ends, and other words are refused while it runs. Any other make stopped so is lost: wait on it with `timeout 170 tail
-  --pid=<pid> -f /dev/null`, repeated until it ends (its pid from `fuser <its output file>`). THE PLAN REVIEW (477 T407), always asynchronous, is waited on by its
-  reply: `make wait-reply FORM=plan-review OUTPUT=<the launch's output_file> REPLY=<a scratch file>`, repeated on exit 3, ends the
-  moment its `CLEAR` or `BLOCKED` lands (read every 2 s; 160 s a call its backstop) - never a fixed sleep (`timeout 170 tail -f
-  /dev/null`, `sleep 150`, `tail --pid=$$`). HELD BY A GUARD (468 T263, `builder_confine_hooks/background.rs`): a background `make
+  --pid=<pid> -f /dev/null`, repeated until it ends (its pid from `fuser <its output file>`). THE PLAN REVIEW is sent with
+  `run_in_background: true` (false holds you) and worked beside. WAIT FOR IT ONCE, only the hand-in left: `make wait-reply
+  FORM=plan-review OUTPUT=<the launch's output_file> REPLY=<a scratch file>`, again on exit 3, ends as its `CLEAR` or `BLOCKED`
+  lands - never a fixed sleep. A look before then is the same command under `timeout 5`. HELD BY A GUARD (468 T263, `builder_confine_hooks/background.rs`): a background `make
   crate-checks`, `lint-fix`, `builder-checks` or `rust-test` is rewritten to the foreground at 600000 ms at every review tier,
   because a background call gives no turn-long wait and is stopped at 10 minutes. A background run stands only for
   the closing run (`static`, `hooks-test`) beside a plan section, at review-tier `builder`; past it a builder

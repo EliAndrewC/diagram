@@ -5,7 +5,7 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `start_not_held`: once its spec is ruled FAITHFUL, a new feature's first task may be built while its plan review runs, the code
   changed to fit the verdict. The spec's own review still comes before any code.
 - `reviewed_beside_work`: a `fix` or `closing-half` builder sends its plan section to review as soon as it knows the approach and
-  builds on without waiting; a decision changed in the section owes that block again.
+  builds on without waiting; it waits once, with nothing left but the hand-in. A decision changed in the section owes that block again.
 
 **Refused:**
 

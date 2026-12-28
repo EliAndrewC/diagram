@@ -87,7 +87,7 @@ fn a_conversion_s_brief_carries_its_procedure_and_a_default_task_s_is_unchanged(
         out.contains("Read plan sections by `make plan-section T=T01` only"),
         "{out}"
     );
-    assert!(out.contains("STOP POINT (fix): the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen - then the plan section, `make decide`, the plan review it dispatches (it gives `make plan-delta`'s answer too). No claims step"), "{out}");
+    assert!(out.contains("STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`); beside it, the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen. Small change: fix.md. No claims step"), "{out}");
     assert!(out.contains(HAND_IN), "{out}");
     // (the fixture's own path names "procedure")
     assert!(
@@ -177,7 +177,7 @@ fn a_tag_with_no_file_runs_the_default_and_a_mixed_bundle_or_another_kind_is_ref
     assert!(kept.stdout.contains("Read plan sections by `make plan-section T=T25` only, never grep, sed or Read plan.md or plan-done.md.\nPROCEDURE research (docs/process/procedures/research.md, read it whole first): it keeps the plan review as its opening check; its Working checklist (2 steps) is yours; its Close-out (1 step) is the session's.\n"), "{}", kept.stdout);
     assert!(
         kept.stdout
-            .contains("then the plan section, `make decide`, the plan review"),
+            .contains("the approach known, the plan section, `make decide`, the plan review"),
         "{}",
         kept.stdout
     );

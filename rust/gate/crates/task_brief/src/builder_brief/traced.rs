@@ -19,13 +19,13 @@ use serde_json::Value;
 pub(super) fn plan_steps(r: &Repair, clone: &Path, common: &Path) -> String {
     let id = &r.id;
     let Some((key, task)) = traced(r, clone, common) else {
-        return format!("the plan section in the open plan of the feature whose task's commit the reds trace to (`git log -1 --format=%s -- <path>` names it): `### T<n> repair {id} (<why>)` and its `### T<n> Approach (checklist part A)`, `make decide F=<it> T=T<n>`, the plan review it dispatches (it gives `make plan-delta`'s answer too)");
+        return format!("the plan section in the open plan of the feature whose task's commit the reds trace to (`git log -1 --format=%s -- <path>` names it): `### T<n> repair {id} (<why>)` and its `### T<n> Approach (checklist part A)`, `make decide F=<it> T=T<n>`, the plan review it dispatches (no `make plan-delta`)");
     };
     let dir = super::feature_dir(clone, &key).map_or_else(
         || format!("feature {key}"),
         |d| l7r_records::features::lookup::place_of(&d).1,
     );
-    format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in {dir}'s open plan, `make decide F={key} T={task}`, the plan review it dispatches (it gives `make plan-delta`'s answer too)")
+    format!("the plan section `### {task} repair {id} (<why>)` and its `### {task} Approach (checklist part A)` in {dir}'s open plan, `make decide F={key} T={task}`, the plan review it dispatches (no `make plan-delta`)")
 }
 
 // The feature key and task the repair `r`'s commits trace to, by the rule in this file's opening; none where no subject names one.

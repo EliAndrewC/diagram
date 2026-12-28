@@ -51,11 +51,12 @@ pub(super) fn first_tier(
         " Long runs: repeat `timeout 170 tail --pid=<pid> -f /dev/null`, not ending your turn.";
     // PROCESS: `NO_POLLING.review_waited_by_reply`
     // Where a plan review stands (a fix or closing half at review-tier builder), its reply is waited on by `make wait-reply
-    // FORM=plan-review`, which ends as the reply lands, where a fixed sleep often outlasts it by a minute or more. The line is
+    // FORM=plan-review`, which ends as the reply lands, where a fixed sleep often outlasts it by a minute or more. It is waited on
+    // once, with nothing left but the hand-in: the work goes on beside the review till then. The line is
     // short for the block's cap; common.md says it whole.
     let reviewed = at_builder && matches!(kind, "fix" | "closing-half");
     let first_wait = if reviewed {
-        " Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review`; no sleep, no turn end."
+        " Long runs, repeat till done: `timeout 170 make ...`; review: `make wait-reply FORM=plan-review` once, last; no sleep, no turn end."
     } else {
         CHECK_WAIT
     };

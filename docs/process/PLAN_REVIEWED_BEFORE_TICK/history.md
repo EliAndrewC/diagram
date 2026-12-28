@@ -114,3 +114,15 @@
 - **Taken**: `build_half_later` holds at the stop too: S1138 had the builder held for the section after its hand-in. The rule's words
   stand; what was weighed is in `docs/process/BUILDER_STOPS_READY_TO_LAND/history.md`.
 - **Reopens**: a build half's builder held at its stop, its half handed in.
+
+## The wait for a plan review: told at the wait, or by when the review is sent (2026-12-28, S2278)
+
+- **Weighed**: a further attempt after 516 T28, not enough because other: two texts said the opposite of `fix.md`. The brief's STOP POINT line
+  named the review after the work, and `common.md` said to repeat the wait until the reply lands. A rule on the wait alone, against that and
+  the review named first in the brief.
+- **Rejected**: the wait alone: of 127 waits that ended CLEAR on 2026-12-26 and 27, 83 had no work left beside them, the review having been
+  sent last (`measurements/2026-12-28/s2278-review-waits/results.md`).
+- **Rejected**: no look before the hand-in, as S2256's reader proposed: a BLOCKED would be learned after more was built on the plan. A look is
+  the same command under `timeout 5`.
+- **Taken**: both, in `reviewed_beside_work`: the brief names the review first, and it is waited on once, with nothing left but the hand-in.
+- **Reopens**: `plan-review-min` no lower a week on, the briefs saying this.
