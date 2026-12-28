@@ -150,6 +150,17 @@ fn of_tasks((row, spent): (&Value, &Spent), name: &str) -> String {
             }
         );
     }
+    if name == minutes::BETWEEN {
+        let held = |t: &Value| t["figures"][minutes::HELD_OFF].as_f64().unwrap_or_default();
+        for t in all.iter().filter(|t| held(t) > 0.0) {
+            let task = t["task"].as_str().unwrap_or_default();
+            let _ = writeln!(
+                out,
+                "- left out of it: {task} was held off for {:.1}",
+                held(t)
+            );
+        }
+    }
     if minutes::sized(name) {
         let of_size = |t: &&Value| t["figures"][name].is_number();
         out += &minutes::went_to(&all.iter().filter(of_size).collect::<Vec<_>>());

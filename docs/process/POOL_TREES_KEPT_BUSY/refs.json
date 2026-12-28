@@ -130,6 +130,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.wake_elsewhere`"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/held_off.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
+    },
+    {
       "file": "rust/gate/crates/pages/src/taken.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.research_claimed`"
     },
@@ -574,6 +578,7 @@
     "rust/gate/crates/lane_runner/src/runner/parked_tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog.rs",
     "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
+    "rust/gate/crates/pace/src/pace/held_off.rs",
     "rust/gate/crates/pages/src/taken.rs",
     "rust/gate/crates/pages/src/taken/tests.rs",
     "rust/gate/crates/pages/src/trees/tests/claims.rs",
@@ -727,6 +732,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S1917"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1929"
     },
     {
@@ -740,6 +749,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1999"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2031"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -780,6 +793,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S2711"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2717"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -844,6 +861,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "503 T80"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "529 T16"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -3442,6 +3463,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.wake_elsewhere"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/held_off.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {
       "file": "rust/gate/crates/pages/src/taken.rs",

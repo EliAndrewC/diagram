@@ -31,16 +31,18 @@ const NOT_MET: &str = "not met";
 // PROCESS: NONE
 const WHY_CHARS: usize = 240;
 
-// Logs the hold that report `text` makes of task `name`, under `common` at `now`; whether there was one.
+// Logs the hold that report `text` makes of task `name`, under `common`; whether there was one. It bears the time it is written, never its
+// pass's start: a pass that began before its builder's own brief would date the hold before that brief, which then ends it (S2031, S1929).
 #[must_use]
-pub fn held(common: &Path, now: &str, name: &str, text: Option<&str>) -> bool {
+pub fn held(common: &Path, name: &str, text: Option<&str>) -> bool {
     let Some(mut mv) = of(name, text) else {
         return false;
     };
     if let Some(r) = reads(&l7r_lane_facts::knobs::clone_of(common), name) {
         mv[READS] = json!(r);
     }
-    log::append(common, now, moves::MOVE, &mv).is_ok()
+    let written = l7r_gate_core::record::repo::utc_now();
+    log::append(common, &written, moves::MOVE, &mv).is_ok()
 }
 
 // The [`EARLY`] move report `text` makes of task `name`, none where its STATE does not say it stopped before building or built and

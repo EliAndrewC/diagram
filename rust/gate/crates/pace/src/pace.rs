@@ -34,6 +34,7 @@ pub mod before;
 pub mod crates;
 pub mod figures;
 pub mod finished;
+pub mod held_off;
 pub mod limits;
 pub mod lines;
 pub mod mends;
@@ -156,7 +157,7 @@ fn past_in(row: &Value, limits: &[Limit]) -> BTreeMap<String, usize> {
 fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
     let mut out = serde_json::Map::new();
     let limited = limits.iter().map(|l| l.name.as_str());
-    let told = [figures::NEW_TEXT, figures::COMPILED]
+    let told = [figures::NEW_TEXT, figures::COMPILED, minutes::HELD_OFF]
         .into_iter()
         .chain(minutes::TOLD)
         .chain(small::PARTS);
@@ -179,7 +180,8 @@ fn look(
     (since, now): (f64, f64),
 ) -> Result<(Value, figures::Spent), String> {
     let from = (utc(since), utc(now));
-    let done = finished::between(&place.common, (&from.0, &from.1));
+    let mut done = finished::between(&place.common, (&from.0, &from.1));
+    held_off::leave_out(&place.common, &mut done, now);
     let rev = finished::branch(&place.common);
     let on = (rev.as_str(), &*utc(since - lines::BACK_S));
     let closings = finished::closings(&place.common, on)?;

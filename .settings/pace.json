@@ -179,7 +179,7 @@
   },
   {
     "name": "between-builders-min",
-    "says": "Minutes in which nobody worked on the task, one builder's work having ended and the next one's not begun. A builder's own sleep between two wakes is not in it",
+    "says": "Minutes in which nobody worked on the task, one builder's work having ended and the next one's not begun. A builder's own sleep between two wakes is not in it, nor is time in which the task was held off (held-off-min)",
     "needs": "none",
     "limit": 10,
     "reason": "a task taken up again needs a tree and a brief, which take a minute or two; the rest is a wait in a queue (a GUESS)"

@@ -123,3 +123,12 @@
 - **Taken**: `too_early_held_off` as it now reads, and a builder told never to wait out a landing.
 - **Reopens**: a task briefed again before what its hold names, after a change that was a note alone, or a hold a filed note should have lifted.
 
+
+## A hold dated before its own builder's brief (2026-12-28, S2717, `too_early_held_off`)
+
+- **Weighed**: a further attempt after S1955, S1805 and S2446, not enough because of a plain bug: S1805 ends a hold by any later brief, and the runner
+  dated a hold by its pass's start, so 4 of 89 holds stood before the brief of the builder that made them (S1917, S1929, S2031, 529 T16; measured
+  2026-12-28, the lane's and the pool's logs joined). All four were of 2026-12-26, before S1805; from then on such a hold would have held nothing.
+- **Taken**: `held` in `lane_dispatch`'s `dispatch/run/early.rs` dates a hold when it writes it.
+- **Rejected**: the brief that made the hold told apart by the reader. The queue and `make pace` both read holds, and one task can have two briefs a minute apart.
+- **Reopens**: a `run-early` move dated before the `builder-ended` line of the builder whose report made it.

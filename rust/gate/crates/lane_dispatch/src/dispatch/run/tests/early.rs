@@ -41,6 +41,9 @@ fn a_builder_that_stopped_too_early_leaves_its_task_held_off() {
     // no box of it is read here, so nothing is kept to tell a change by
     assert!(early[0]["reads"].is_null());
     assert_eq!(early[0]["until"], json!("2999-01-01T00:00:00Z"));
+    // its own builder was briefed after the pass that read its end had begun: that brief ends no hold
+    let brief = json!({"utc": "2026-12-21T02:12:01Z", "event": "brief", "detail": "499 T63"});
+    std::fs::write(common.join("builder-pool.log"), format!("{brief}\n")).unwrap();
     let held = standing(&common, t.path(), l7r_os::iso::now());
     assert_eq!(held.len(), 1);
     assert_eq!(held[0].why, "its run-list builder stopped before building (too early, not before 2999-01-01T00:00Z): held off not before 2999-01-01T00:00:00Z");

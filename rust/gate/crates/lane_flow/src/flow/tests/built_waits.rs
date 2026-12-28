@@ -64,12 +64,7 @@ fn a_built_task_that_waits_is_held_in_its_tree_and_briefed_again_once_the_others
     };
     // a runner cut off once the hold was written and before the end was: the next one's sweep reads the end again
     let text = std::fs::read_to_string(&report).unwrap();
-    assert!(early::held(
-        &w.common,
-        "2026-12-22T01:30:00Z",
-        "900 T01",
-        Some(&text)
-    ));
+    assert!(early::held(&w.common, "900 T01", Some(&text)));
     assert_eq!(sent(), Vec::<serde_json::Value>::new());
     let ended = || {
         log::read(&w.common)

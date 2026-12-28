@@ -26,6 +26,8 @@ pub const CHECK_RUNS: &str = "check-runs";
 pub const REFUSED: &str = "hand-ins-refused";
 pub const REVIEW: &str = "plan-review-min";
 pub const BETWEEN: &str = "between-builders-min";
+// What [`BETWEEN`] leaves out: the minutes in which the task was held off (`held_off.rs`). Told in every look and held to no limit.
+pub const HELD_OFF: &str = "held-off-min";
 
 // The category of the usage log that holds [`BETWEEN`], as `measure_usage`'s `parts.rs` names it.
 const BETWEEN_CAT: &str = "idle: between two builders";
@@ -75,6 +77,8 @@ const MEASURED: &str = "measurements";
 pub struct Clock {
     pub work: f64,
     pub between: f64,
+    // the minutes held off, no longer in `between`
+    pub held_off: f64,
     // by part, every one of them
     pub parts: BTreeMap<&'static str, f64>,
 }
@@ -100,6 +104,7 @@ impl Clock {
         Some(Self {
             work: m["wall"].as_f64()? - idle,
             between,
+            held_off: 0.0,
             parts,
         })
     }
@@ -114,11 +119,17 @@ impl Clock {
         self
     }
 
+    // `min` of the minutes between its builders told as held off, as far as there are so many.
+    pub fn put_aside(&mut self, min: f64) {
+        self.held_off = min.min(self.between);
+        self.between -= self.held_off;
+    }
+
     // Its figures, for a change of the size `lines` ([`Lines::size`]). A change of no code and no test has no size, and its minutes at work are held to nothing.
     #[must_use]
     pub fn figures(&self, lines: usize) -> BTreeMap<&'static str, f64> {
         let mut of = self.parts.clone();
-        of.insert(BETWEEN, self.between);
+        of.extend([(BETWEEN, self.between), (HELD_OFF, self.held_off)]);
         let size = AT_WORK.iter().find(|(_, most)| lines <= *most);
         of.extend(
             size.filter(|_| lines > 0)

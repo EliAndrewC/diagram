@@ -69,19 +69,14 @@ fn a_built_or_already_built_task_is_not_held() {
 #[test]
 fn the_hold_is_logged_on_the_lane_s_log() {
     let (_t, common) = crate::dispatch::stand::repo("t73-held");
-    assert!(!held(&common, "2026-12-21T02:12:00Z", "1 T1", None));
+    assert!(!held(&common, "1 T1", None));
     let text = state("1 T1; stopped before building: too early, until 1 T2 lands");
-    assert!(held(&common, "2026-12-21T02:12:00Z", "1 T1", Some(&text)));
+    assert!(held(&common, "1 T1", Some(&text)));
     let lines = log::read(&common);
     let last = lines.last().unwrap();
     assert_eq!(
-        (&last["move"], &last["task"], &last["after"], &last["utc"]),
-        (
-            &json!(EARLY),
-            &json!("1 T1"),
-            &json!("1 T2"),
-            &json!("2026-12-21T02:12:00Z")
-        )
+        (&last["move"], &last["task"], &last["after"]),
+        (&json!(EARLY), &json!("1 T1"), &json!("1 T2"))
     );
 }
 

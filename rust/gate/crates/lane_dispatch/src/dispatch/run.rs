@@ -588,7 +588,7 @@ fn ended_until(
         }
         let empty = empty.filter(|_| !turned);
         // held off, not briefed again at once; one now a Rust builder's is offered at once
-        let early = !turned && early::held(common, now, name, text.as_deref());
+        let early = !turned && early::held(common, name, text.as_deref());
         // one held off that asks nothing is left to its hold: its end wakes no one
         owed = owed.filter(|_| !(early && text.as_deref().is_some_and(asks::nothing_asked)));
         let again = match owed {

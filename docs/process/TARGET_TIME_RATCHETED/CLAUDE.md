@@ -27,7 +27,7 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   one's change needed, by the logs they left, building nothing. Only the look the runner starts (`make pace KEEP=1`) is kept, by the limits and the steps' list of `develop`; any other call prints its figures and keeps nothing. A library first compiled over a text new to every tree is due, and told apart. Which crates stand on which is told by the manifests and by the dependencies cargo named as it built. The limits, `.settings/pace.json`, come from what the work should take.
   So are its minutes at work, by the size of its change (its code lines, and its test lines too where it took out more of them than it changed
   code, or changed no code), and where they went beside the compiler: checks, refused hand-ins, plan review and the
-  time between two builders. What they went to in all is told by part, held to no limit, and what no part names is told too, as is what of
+  time between two builders, less what of it the task stood held off, which is told beside it. What they went to in all is told by part, held to no limit, and what no part names is told too, as is what of
   a run of checks no step names. So is what the
   builds of a change of 1 to 10 code lines compiled, by why: its own crates' tests, those crates, the crates above them, those the base moved, and libraries nothing used. So is, of the day before, how long `develop` took no code while a change waited, over an hour each time, and what the snapshots were red in. The reader asks of each figure whether it still measures the right thing.
   Promotion is held in the same look by the changes it carried, never by the length of a run: its compile minutes a change with Rust in it, and

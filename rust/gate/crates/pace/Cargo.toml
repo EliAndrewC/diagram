@@ -7,12 +7,13 @@ edition = "2021"
 publish = false
 
 [package.metadata.l7r]
-reads = [".settings/"]
+reads = [".settings/", "rust/guard/shared/queue/src/builder_queue/policy/early.rs"]
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_os = { path = "../../../guard/shared/os" }
+l7r_records = { path = "../../../guard/shared/records" }
 l7r_text = { path = "../../../guard/shared/text" }
 serde = { workspace = true }
 serde_json = { workspace = true }

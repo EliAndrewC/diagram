@@ -4,6 +4,7 @@
 use std::collections::BTreeMap;
 use std::path::Path;
 
+use l7r_text::names::STANDALONE;
 use serde_json::Value;
 
 use super::git;
@@ -118,6 +119,16 @@ fn of_builders(r: &Value) -> Option<(f64, f64)> {
     Some(sum)
 }
 
+// The file of the task `id` of the feature `key`.
+#[must_use]
+pub fn file(key: &str, id: &str) -> String {
+    if key == STANDALONE {
+        format!("{id}.md")
+    } else {
+        format!("F{key}.{id}.md")
+    }
+}
+
 // Whether `word` stands in `text` as a word of its own.
 fn holds(text: &str, word: &str) -> bool {
     text.split(|c: char| !c.is_ascii_alphanumeric())
@@ -130,25 +141,24 @@ impl Done {
         format!("{} {}", self.feature, self.tasks.join(","))
     }
 
+    // The files of its tasks.
+    #[must_use]
+    pub fn files(&self) -> Vec<String> {
+        let number = self.feature.split('-').next().unwrap_or_default();
+        self.tasks.iter().map(|t| file(number, t)).collect()
+    }
+
     // Whether the commit `hash` of the subject `subject` is its own: it closed each of its tasks, or the words before the first colon name each,
     // and its feature where it is one of a feature's.
     fn owns(&self, hash: &str, subject: &str, closings: &Closings) -> bool {
         let number = self.feature.split('-').next().unwrap_or_default();
-        let alone = number == "standalone";
+        let alone = number == STANDALONE;
         let head = subject.split(':').next().unwrap_or_default();
         let named = (alone || holds(head, number)) && self.tasks.iter().all(|t| holds(head, t));
         // the hash may be a short one
         let closed = closings.range(hash.to_owned()..).next();
         let closed = closed.filter(|(whole, _)| whole.starts_with(hash));
-        let file = |t: &String| {
-            if alone {
-                format!("{t}.md")
-            } else {
-                format!("F{number}.{t}.md")
-            }
-        };
-        named
-            || closed.is_some_and(|(_, names)| self.tasks.iter().all(|t| names.contains(&file(t))))
+        named || closed.is_some_and(|(_, names)| self.files().iter().all(|f| names.contains(f)))
     }
 
     // The lines of its commits, by `lines` of each.
