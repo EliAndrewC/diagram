@@ -110,6 +110,11 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
         Some("tool-signals") => (tool_signals::USAGE_LOG_TOOL, tool_signals::cli(rest, root)),
         Some("feature-sets") => (guard_deps::feature_sets::USAGE_LOG_TOOL, guard_deps::feature_sets::cli(rest)),
         Some("make-lists") => (make_lists::USAGE_LOG_TOOL, make_lists::cli(rest)),
+        // the factory's ties to the project it works on that a change adds, by the code that counts them (F532)
+        Some("split-ties") => {
+            let said = l7r_gate_split::added::cli(rest);
+            ("check-split-ties", Outcome { stdout: said.stdout, stderr: said.stderr, code: said.code })
+        }
         Some("tree-scans") => (tree_scans::USAGE_LOG_TOOL, tree_scans::cli(rest, root)),
         Some("pipe-race") => (pipe_race::USAGE_LOG_TOOL, pipe_race::cli(rest, root)),
         Some("partial-citations") => (partial_citations::USAGE_LOG_TOOL, partial_citations::cli(rest)),
@@ -138,7 +143,7 @@ pub fn cli(args: &[String], root: &Path) -> crate::Reply {
             let code = needs(rest.first().map_or("", String::as_str), root);
             return crate::Reply { stdout: String::new(), stderr: String::new(), code };
         }
-        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | feature-sets | make-lists | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | spec-paths | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | tree-scans | agent-models | claims-rekey [args]\n".to_owned(), code: 2 },
+        _ => return crate::Reply { stdout: String::new(), stderr: "usage: l7r-gate check file-scale | stale-dirs | question-size | md-size | rust-tooling | guard-deps | feature-sets | make-lists | split-ties | coverage-marks | audit-register | research-pointers | house-style-delta | comment-form | ledger-readers | spec-paths | gm-attributions | process-coverage | process-idents | process-self-assessment | decision-quiz | procedures | builder-steps | measurement-doc | pipe-race | tree-scans | agent-models | claims-rekey [args]\n".to_owned(), code: 2 },
     };
     timed(
         root,

@@ -20,6 +20,9 @@ research tools too.
   Under `own names` are `l7r` and `diagram`, the names of this repository: every crate bears the one, so they are no ties, and `TIES=names` tells
   them apart. Under `root` is the folder it stands in, `/diagram`: any path written out from there is a tie of the kind `paths`.
 
+`make builder-checks` refuses a tie of the kinds `dependencies`, `paths` and `words` that a change adds, and a new code file on no side (`check split-ties`), by
+these lists as the tree has them. It has no escape: take the name from the project's settings, or put a wrong side or word right here, with its reason, in the same change.
+
 What a file is built on needs no word: `TIES=dependencies` and `TIES=needs` follow each path in the Rust code to the file that defines what it
 names, so a map module inside one of the factory's crates shows at each line that uses it. A line built on another crate of the other side
 is told by the `Cargo.toml` alone, where that of its own crate names it.

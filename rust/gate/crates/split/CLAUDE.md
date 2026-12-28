@@ -11,3 +11,5 @@
 | `ties/code.rs`, `ties/modules.rs` | what a Rust file declares, brings in and names; which file each path in the code leads to, through re-exports |
 | `ties/place.rs` | whether a tie stands in code, a comment, a test or a record of work done |
 | `count.rs`, `count/tied.rs` | what `make split-count` counts and prints; its table of ties |
+| `added.rs` | `check split-ties`, the step of `make builder-checks`: which ties and unplaced files a change adds, and which stood before |
+| `source.rs` | the files read from a work tree or from a commit |

@@ -78,3 +78,18 @@
 - **Measurements**: factory code built on the map project's, outside tests: 28 lines before, 112 after, 84 of them Rust code in 35 files built on 28 modules, by
   `make split-count TIES=dependencies`, 2026-12-28; the marked files listed went from 43 to 48.
 - **Reopens**: a module of the other side used by code and not listed, found by hand.
+
+## A new tie of the factory's code to the map project refused (2026-12-28, F532.T06)
+
+- **Weighed**: a first attempt: no step refused such a tie before. Of the like, `check make-lists` (S862) was adopted for lists its builder alone can fill at once.
+- **Weighed**: which decision owns the refusal: this one, `BUILDER_STEP_WEIGHED`, or an ident of its own.
+- **Rejected**: `BUILDER_STEP_WEIGHED`: it says how a step's worth is judged, whatever the step refuses. The step has its row there, by `row_judged`.
+- **Rejected**: an ident of its own: the mark and the refusal both serve the move of the tooling, so dropping the move would weigh both again.
+- **Taken**: `new_tie_refused`, here, weighed together with `marked_stay_behind`: `check split-ties`, asked only where a file of code changed. 171 ties
+  came in a day with nothing to refuse them. It has no escape: a wrong side or word is put right in `.settings/split/`.
+- **Taken**: a tie that a removed line held lets one of its name stand on an added line, wherever in the factory's files, so that a line may move, be edited or be wrapped anew.
+- **Taken**: what lands past the step is filed by the four-hourly look as one task, first in the queue, each tie with its commit.
+- **Rejected**: the check at `make quick` or at the push: no builder runs the one, and the other's checks are off. At promotion: one name would turn back a batch.
+- **Taken**: `glossary` added to `.settings/split/words.json`: 8 of the 37 new ties found by a search apart from the check said it, and the check passed them.
+- **Measurements**: `docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/`, beside the step's row. Over that day it caught 29 of 37, and stopped wrongly 8 of 1805 sound files.
+- **Reopens**: over 5 new ties at a look, or the step above 0.5 s a run in a day's log.

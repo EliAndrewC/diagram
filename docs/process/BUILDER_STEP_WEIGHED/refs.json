@@ -332,6 +332,7 @@
     "docs/process/CONFLICT_MARKERS_NEVER_STAGED/refs.json",
     "docs/process/DEAD_RUNNER_RESTARTS_ITSELF/refs.json",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
+    "docs/process/DOORS_SHOW_THE_WAY_IN/refs.json",
     "docs/process/EXPEDITE_BYPASSES_FULL_GATE/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
     "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
@@ -341,6 +342,8 @@
     "docs/process/GUARD_MESSAGE_TERSE/refs.json",
     "docs/process/GUARD_MESSAGE_TERSE/why.md",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
@@ -564,6 +567,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "468 T91"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "532 T06"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history/01.md",
@@ -1080,6 +1087,478 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "529 T01"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/results.md",
+      "name": "rust/gate/crates/split"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/results.md",
+      "name": "rust/phases"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/results.md",
+      "name": "scripts/gates/l7r-gate.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/results.md",
+      "name": "532 T06"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "docs/process/DOORS_SHOW_THE_WAY_IN/why.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "docs/process/approach-checklist.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "map-data/CLAUDE.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "map-data/interactive/modals.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "research/questions"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/building_maps/src/diagnostics/image/pil.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/building_maps/src/page/held/python.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/archive/src/mimetypes.tsv"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/checks/builder-steps.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/checks/src/checks/documents/constant_tiers/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/checks/src/checks/documents/task_readers.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/checks/src/checks/measurement_doc/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/claims/claims-deferred.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/claims/src/claims/carry.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/claims/src/claims/process/cite.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/core/src/make_files/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/land_carry/src/carry/keyed/tests/tree.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/moved.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/land_hand_in/src/hand_in/tests/wording/e2e.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/land_run/src/inproc.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_base/src/attribute/failed/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_batch/src/run/fixup/head/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_batch/src/tests/unowned.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_flow/Cargo.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_flow/src/flow/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/filing.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/hand_in.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/memory/src/mem_limit.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/plan/src/plan/filed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/plan/src/plan/hand_fix/unanswered/small/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/plan/src/plan/second/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/plan/src/plan/task/tests/push.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/process_checks/src/checks/process_idents/tests/foretold.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/record/src/record/html5_entities.tsv"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/registry"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/research"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/research/src/citations/expected.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/research/src/glossary/source/expected.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/research/src/lib.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/research/src/pyre/casefold.tsv"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/research/src/record/money/expected.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/research/src/verbatim/codecs.tsv"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/semantic/src/npz/sample.npz"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/semantic/src/search/measure/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/Cargo.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/count.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/count/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/lib.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/sides.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/sides/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/tasks.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/tasks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/ties.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/ties/modules.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/ties/modules/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/ties/paths.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/ties/paths/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/ties/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/split/src/ties/words.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_add/src/task_add/priority.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_brief/src/builder_brief.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/research.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/research/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/develop.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_brief/src/builder_brief/tests/light.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_tick/src/tick/refusal/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_tick/src/tick/tests/late.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_tick/src/wording/tests/e2e.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/task_tree/src/builder_tree/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/trials/src/measure/how_sure/known.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/trials/src/measure/how_sure/pool.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/trials/src/measure/how_sure/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/trials/src/measure/model_trial/fair.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/trials/src/measure/model_trial/tests/fair.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/trials/src/measure/setting_trials/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/trials/work-budget.json"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/filed.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/gate/crates/wait_reply/src/wait_reply/tests/workflow.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks/after/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/command_rules/src/guards/guard_file_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/command_rules/src/guards/make_only_hooks/tests/guard_writes.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks/by_tree/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/command_rules/src/guards/shell_check_hooks/disk_walk/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/run_state/src/guards/new_file_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/run_state/src/guards/phase_source_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/session/src/guards/review_round_hooks/unsearched_tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/shared/check_rounds/src/checks/handle/verb_tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/shared/queue/src/builder_queue/facts/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/shared/queue/src/handout/idle/turned_back.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/shared/queue/src/handout/idle/turned_back/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/shared/tree_walk/src/parked/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/shared/tree_walk/src/tree/verdict.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/tree_rules/src/guards/check_bundle_hooks/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/tree_rules/src/guards/discard_hooks/desk/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/guard/tree_rules/src/guards/source_block_hooks/by_dir/tests.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/parked/src/homesteads.rs"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/phases/known-seeds.txt"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/phases/rust-toolchain.toml"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "rust/phases/src"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "scripts/gates/builder-green.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "scripts/gates/entry-gate.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "scripts/make/measure.mk"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "tests/hooks/test-context-cap-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "tests/hooks/test-guard-file-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "tests/hooks/test-make-only-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "tests/hooks/test-makefile-layout.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "tests/hooks/test-review-gate.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/ties.txt",
+      "name": "tests/hooks/test-review-tree.sh"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2208-promotion-reds/replay.py",

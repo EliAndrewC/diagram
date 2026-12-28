@@ -2,6 +2,7 @@ use l7r_os::tempdir::TempDir;
 
 use super::{below, Modules};
 use crate::sides::Lists;
+use crate::source::Source;
 
 const LISTS: &str = r#"{
   "factory": ["tools/"],
@@ -17,11 +18,11 @@ fn ties(files: &[(&str, &str)]) -> Vec<String> {
         std::fs::write(at, text).unwrap();
     }
     let tracked: Vec<String> = files.iter().map(|f| f.0.to_owned()).collect();
-    let modules = Modules::of(tree.path(), &tracked);
+    let mut modules = Modules::of(Source::Tree(tree.path().to_owned()), &tracked);
     let lists = Lists::of(LISTS, "[]").unwrap();
     let mut out = Vec::new();
     for path in &tracked {
-        for (line, built) in modules.ties(path, &lists) {
+        for (line, built) in modules.ties(path, &lists, None, &|_| true) {
             let on = built.on.iter();
             out.extend(on.map(|(to, _)| format!("{path}:{line} {to}")));
         }

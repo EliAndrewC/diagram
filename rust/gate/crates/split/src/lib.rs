@@ -1,7 +1,13 @@
 // The factory's tooling told apart from the map project: which side each tracked file is on ([`sides`]), a task by what its header says
-// ([`tasks`]), what ties the two together ([`ties`]), and `make split-count` ([`count`]).
+// ([`tasks`]), what ties the two together ([`ties`]), `make split-count` ([`count`]), and the check of the ties a
+// change adds ([`added`]).
 
+pub mod added;
 pub mod count;
 pub mod sides;
+pub mod source;
 pub mod tasks;
 pub mod ties;
+
+#[cfg(test)]
+use l7r_held_git as _;

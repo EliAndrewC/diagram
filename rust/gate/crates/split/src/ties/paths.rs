@@ -13,8 +13,10 @@ pub struct Paths<'t> {
     lists: &'t Lists,
     // the folders and files at the root, each with those right below it
     roots: BTreeMap<&'t str, BTreeSet<&'t str>>,
-    // the files that have a side, by each part of their path
-    by_part: HashMap<&'t str, Vec<(&'t str, Option<Side>)>>,
+    // the files, by each part of their path
+    by_part: HashMap<&'t str, Vec<&'t str>>,
+    // the sides of the files asked for so far, since a check of a few lines asks for few
+    sides: HashMap<&'t str, Option<Side>>,
     asked: HashMap<String, Option<Side>>,
 }
 
@@ -22,20 +24,16 @@ impl<'t> Paths<'t> {
     #[must_use]
     pub fn of(tracked: &'t [String], lists: &'t Lists) -> Self {
         let mut roots: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
-        let mut by_part: HashMap<&str, Vec<_>> = HashMap::new();
         for path in tracked {
             let mut parts = path.split('/');
             let root = roots.entry(parts.next().unwrap_or(path)).or_default();
             root.extend(parts.next());
-            let side = lists.side(path);
-            for part in path.split('/').collect::<BTreeSet<_>>() {
-                by_part.entry(part).or_default().push((path.as_str(), side));
-            }
         }
         Self {
             lists,
             roots,
-            by_part,
+            by_part: by_part(tracked),
+            sides: HashMap::new(),
             asked: HashMap::new(),
         }
     }
@@ -50,7 +48,7 @@ impl<'t> Paths<'t> {
         side
     }
 
-    fn look(&self, name: &str) -> Option<Side> {
+    fn look(&mut self, name: &str) -> Option<Side> {
         let mut name = name;
         while let Some(rest) = ["./", "../", "/"].iter().find_map(|p| name.strip_prefix(p)) {
             name = rest;
@@ -88,16 +86,33 @@ impl<'t> Paths<'t> {
     }
 
     // The one side of every file whose path holds `name`; none where there is no such file, `Some(None)` where they differ.
-    fn anywhere(&self, name: &str) -> Option<Option<Side>> {
+    fn anywhere(&mut self, name: &str) -> Option<Option<Side>> {
         let holding = self.by_part.get(name.rsplit('/').next()?)?;
-        let mut sides = holding.iter().filter(|f| holds(f.0, name)).map(|f| f.1);
+        let (lists, known) = (self.lists, &mut self.sides);
+        let mut side = |f: &'t str| *known.entry(f).or_insert_with(|| lists.side(f));
+        let mut sides = holding.iter().filter(|f| holds(f, name)).map(|f| side(f));
         let first = sides.next()?;
         Some(first.filter(|_| sides.all(|s| s == first)))
     }
 }
 
+// The files, by each part of their path.
+fn by_part(tracked: &[String]) -> HashMap<&str, Vec<&str>> {
+    let mut out: HashMap<&str, Vec<&str>> = HashMap::new();
+    for path in tracked {
+        for part in path.split('/') {
+            let files = out.entry(part).or_default();
+            // a path can have two parts of one name
+            if files.last() != Some(&path.as_str()) {
+                files.push(path);
+            }
+        }
+    }
+    out
+}
+
 // Whether `name` is whole parts of `path`, one after the other. It is asked for tens of thousands of names, of up to thousands of files each.
-fn holds(path: &str, name: &str) -> bool {
+pub(crate) fn holds(path: &str, name: &str) -> bool {
     let mut at = path.match_indices(name);
     at.any(|(from, _)| {
         let (before, after) = (&path[..from], &path[from + name.len()..]);

@@ -57,7 +57,7 @@
 # PROCESS: MECHANISM_ARRIVES_WITH_AUDIT.asked_at_landing
 # PROCESS: CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in
 # THE HAND-IN'S DELTA CHECKS ARE ASKED HERE ALONE (516 T01; the GM, 2026-12-23: "why any testing is happening at hand-in at all"):
-# md-size, feature-sets and process-idents, which writes the refs.json lists the tree moved; audit-register is the landing
+# md-size, feature-sets, split-ties and process-idents, which writes the refs.json lists the tree moved; audit-register is the landing
 # tier's (462 T592). The green is kept for exactly the files it read (scripts/gates/builder-green.sh), and make builder-done confirms it and
 # runs none. With no CRATE= they run alone and compile nothing: documents, a plan section written since the crates' green.
 # THEY RUN BESIDE THE TEST RUN'S OWN READING: it is started with them, reads the tree and picks its tests, then waits on fd 4 for their
@@ -105,6 +105,13 @@ CHECKS_HELD = rust/gate/crates/checks rust/gate/crates/process_checks ':(exclude
 # the program that picks and runs the tests, for the same question of it
 RUNNER_HELD = rust/gate/crates/rustc rust/gate/crates/comments ':(exclude,glob)**/tests/**'
 FEATURE_SETS =rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs
+# A NEW TIE OF THE FACTORY'S CODE TO THE PROJECT IT WORKS ON IS REFUSED (F532): code built on the project's, or naming its folders, files or
+# words, and a new code file that .settings/split/ puts on no side. Asked only where a file of code changed, in a repository that has those
+# lists: the file is in its builder's hands, and the name can go to the project's settings there and then. A tie that met no builder's checks
+# is filed by the four-hourly look (rust/gate/crates/pace/src/pace/new_ties.rs).
+# PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused
+SPLIT_CODE = . ':(exclude)docs' ':(exclude)specs' ':(exclude)*.md'
+SPLIT_HELD = rust/gate/crates/split ':(exclude,glob)**/tests/**' ':(exclude,glob)**/tests.rs'
 # WHICH BUILD ANSWERS IS ASKED ONCE (`there`) and handed to each check (`q`): nine starts of the launcher in one run each walked the
 # tree's sources for one answer. THE TIME BETWEEN THE CHECKS IS LOGGED: each start of the launcher (`tool-start`), builder-green.sh's
 # reading of the tree (`green-tree`) and the ask of staging (`meets-staging`) adds its span to one file, told to the event log in one
@@ -134,7 +141,9 @@ builder-checks:  ## [static] the FIRST TIER, a builder's checks in its own tree 
 	elif [ $$c -ne 0 ]; then rc=1; fi; \
 	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'rust/*Cargo.toml')" ] || q check feature-sets --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: feature-sets --delta skipped - this tree'"'"'s l7r-gate predates it (S1648)\n'; } \
 	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(FEATURE_SETS) && printf 'builder-checks: feature-sets (above) does not count here - this tree or its base changed that check'"'"'s own list, and the build that ran may lack the change; make static asks it of a fresh build (S164)\n' >&2; } || rc=1; \
-	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk')" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s l7r-gate predates it (S862)\n'; } || rc=1; }; \
+	[ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- 'scripts/make/*.mk')" ] || q check make-lists --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: make-lists --delta skipped - this tree'"'"'s l7r-gate predates it (S862)\n'; } || rc=1; \
+	[ ! -f "$$top/.settings/split/sides.json" ] || [ -z "$$(git -C "$$top" diff --name-only "$${b:-HEAD}" $$held -- $(SPLIT_CODE))" ] || q check split-ties --delta "$$top" || { [ $$? -eq 2 ] && printf 'builder-checks: split-ties --delta skipped - this tree'"'"'s l7r-gate predates it (F532)\n'; } \
+	  || { ! git -C "$$top" diff --quiet "$$(ran "$$h")" -- $(SPLIT_HELD) && printf 'builder-checks: split-ties (above) does not count here - this tree or its base changed that check, and the build that ran may lack the change; the four-hourly look asks it of what landed (F532)\n' >&2; } || rc=1; }; \
 	told() { [ $$rc -eq 0 ] || { printf 'builder-checks: stopped before compiling - no test has run; mend every red above, then run this again (497 T36)\n' >&2; exit 1; }; }; \
 	case '$(if $(strip $(CRATE)),tests,none)' in none) quick; told; printf 'builder-checks: no CRATE= named, so nothing was compiled or tested - each changed crate needs its own green: make builder-checks CRATE="<crate dir> ..."\n' ;; \
 	*) exec 3>&1; $(if $(filter 1,$(BUILDER_COVER)),quick; told;) for step in $(if $(filter 1,$(BUILDER_COVER)),"test --cover-next","test --reaching") $(if $(filter 1,$(BUILDER_LINT)),lint,); do case "$$step" in \

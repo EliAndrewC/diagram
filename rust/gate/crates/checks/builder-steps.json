@@ -279,6 +279,39 @@
       }
     },
     {
+      "step": "builder-checks: check split-ties",
+      "does": "where the work changes a file of code, reads the lines it adds and refuses a new tie of the factory's code to the project it works on, and a new code file on no side; anywhere else, one git question and no program",
+      "catches": "factory code that is newly built on the project's code or names its folders, files or words, which would have to be taken out again before the factory can stand in a repository of its own",
+      "seen": "171 new ties came onto develop in the 24 hours to 2026-12-28 18:25 ET with nothing to refuse them, 78 more in the crate that tells the sides apart left out",
+      "faults": {
+        "what": "a tie of the factory's code to the project, added by a change and standing on develop at the day's end",
+        "count": 171,
+        "days": 1,
+        "when": "without",
+        "min_each": 0.5,
+        "from": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties/results.md"
+      },
+      "minutes_day": 5.5,
+      "gb_min_day": 0.1,
+      "runs_day": 1103,
+      "waited": "not measured",
+      "measured": "ESTIMATE, 2026-12-28: 0.3 s a run with its launcher, from the unoptimized build's time and what the two builds take of another check; the runs are those of md-size on that day, an upper bound, since a change of documents alone starts no program. min_each is a GUESS: no tie was taken out yet",
+      "later": "The four-hourly look finds what lands past the step and files it. Left to that alone, some 28 ties a look would be a task of files their authors have let go of, each moved, tested and landed again; while the line is being written its author can take the name from the settings instead. Promotion would turn 20 changes back for one name",
+      "approved": "the GM approved a check that refuses new factory code that names the project, 2026-12-28 (F532, its request's stage 2); where it stands is the plan's D6, and its reader is asked as the row lands",
+      "logged": [
+        "builder-checks:check:split-ties"
+      ],
+      "should": 0.1,
+      "should_sum": {
+        "the launcher and the program started, 2 starts": 0.04,
+        "two git diffs of trees that git holds, a few files' lines": 0.02,
+        "git's list of 46,000 files read": 0.02,
+        "those paths put in order by their parts, 7 each": 0.015,
+        "three lists of 55 KB, 98 manifests and the few files changed read": 0.005
+      },
+      "takes": 0.15
+    },
+    {
       "step": "builder-checks: rust test --reaching",
       "does": "builds and runs the changed crates' tests that reach the change",
       "catches": "a change that fails its own tests",

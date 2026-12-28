@@ -5,6 +5,7 @@ use l7r_os::tempdir::TempDir;
 use super::place::Place;
 use super::{Kind, Reader, HELD};
 use crate::sides::{Lists, DIR};
+use crate::source::Source;
 
 const LISTS: &str = r#"{
   "factory": ["tools/", "docs/process/", "Makefile"],
@@ -55,7 +56,7 @@ fn ties(path: &str, text: &str) -> Vec<(usize, Kind, String, Place)> {
     let tree = tree();
     let lists = Lists::of(LISTS, BY_HAND).unwrap();
     let tracked: Vec<String> = FILES.iter().map(|f| (*f).to_owned()).collect();
-    let mut reader = Reader::of(tree.path(), &tracked, &lists).unwrap();
+    let mut reader = Reader::of(&Source::Tree(tree.path().to_owned()), &tracked, &lists).unwrap();
     let ties = reader.ties(path, text);
     ties.into_iter()
         .map(|t| (t.line, t.kind, t.name, t.place))
@@ -165,14 +166,18 @@ fn a_file_of_the_map_project_that_names_the_factory_is_a_candidate_until_it_is_m
 fn the_map_words_of_a_text_are_counted_a_line_each() {
     let tree = tree();
     let lists = Lists::of(LISTS, "[]").unwrap();
-    let reader = Reader::of(tree.path(), &[], &lists).unwrap();
+    let reader = Reader::of(&Source::Tree(tree.path().to_owned()), &[], &lists).unwrap();
     assert_eq!(reader.map_words("icing, icing\ncakes/ icing\nbakery\n"), 2);
 }
 
 #[test]
 fn a_tree_without_the_words_is_refused() {
     let lists = Lists::of(LISTS, "[]").unwrap();
-    let refused = |root: &Path| Reader::of(root, &[], &lists).err().unwrap();
+    let refused = |root: &Path| {
+        Reader::of(&Source::Tree(root.to_owned()), &[], &lists)
+            .err()
+            .unwrap()
+    };
     let tree = tree();
     let at = tree.path().join(DIR).join("words.json");
     std::fs::write(&at, "[]").unwrap();

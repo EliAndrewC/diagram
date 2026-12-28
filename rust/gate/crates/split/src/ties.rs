@@ -13,9 +13,9 @@ pub mod place;
 pub mod words;
 
 use std::collections::BTreeSet;
-use std::path::Path;
 
 use crate::sides::{Lists, Matter, Side, DECISIONS, DIR};
+use crate::source::Source;
 use modules::Modules;
 use paths::Paths;
 use place::{Line, Place, Places};
@@ -112,6 +112,13 @@ pub struct Tie {
 // What a file marked `held` is shown by where it names nothing of the factory's: general code that the factory calls, or a rule in plain words.
 const HELD: &str = "held, and names nothing of the factory's";
 
+// Which text of a file is read: the one that stands in the tree, or one it had before.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Text {
+    Stands,
+    Gone,
+}
+
 pub struct Reader<'t> {
     lists: &'t Lists,
     words: Words,
@@ -123,30 +130,35 @@ pub struct Reader<'t> {
 }
 
 impl<'t> Reader<'t> {
-    // The reader of `root`, whose tracked files are `tracked` and whose sides are `lists`.
+    // The reader of `source`, whose tracked files are `tracked` and whose sides are `lists`.
     //
     // # Errors
     // The list of words could not be read, or is not of its form.
-    pub fn of(root: &Path, tracked: &'t [String], lists: &'t Lists) -> Result<Self, String> {
-        let at = root.join(DIR).join(words::FILE);
-        let text = std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))?;
-        let factory = |path: &&String| lists.side(path) == Some(Side::Factory);
-        let make = tracked
-            .iter()
+    pub fn of(source: &Source, tracked: &'t [String], lists: &'t Lists) -> Result<Self, String> {
+        let at = format!("{DIR}/{}", words::FILE);
+        let text = source.text(&at);
+        let text = text.ok_or_else(|| format!("{}: it could not be read", source.named(&at)))?;
+        let factory = |path: &str| lists.side(path) == Some(Side::Factory);
+        let make = tracked.iter().map(String::as_str);
+        let make: Vec<&str> = make
             .filter(|p| p.ends_with(".mk") || *p == "Makefile")
-            .filter(factory)
-            .filter_map(|p| std::fs::read_to_string(root.join(p)).ok());
-        let decisions = tracked.iter().filter(factory).filter_map(|p| {
+            .filter(|p| factory(p))
+            .collect();
+        let decisions = tracked.iter().filter_map(|p| {
             let name = p.strip_prefix(DECISIONS)?.strip_prefix('/')?;
-            name.strip_suffix("/ident.json")
+            name.strip_suffix("/ident.json").filter(|_| factory(p))
         });
         Ok(Self {
             lists,
             words: Words::of(&text)?,
             paths: Paths::of(tracked, lists),
-            modules: Modules::of(root, tracked),
+            modules: Modules::of(source.clone(), tracked),
             decisions: decisions.collect(),
-            targets: make.flat_map(|text| targets(&text)).collect(),
+            targets: source
+                .texts(&make)
+                .iter()
+                .flat_map(|t| targets(t))
+                .collect(),
         })
     }
 
@@ -164,8 +176,19 @@ impl<'t> Reader<'t> {
     }
 
     // The ties of the file at `path`, whose text is `text`, in the order of its lines. A file that is on neither side ties nothing.
-    // What its Rust code is built on is read from the tree, not from `text`.
+    // What its Rust code is built on is read from the tree's own text of it, not from `text`.
     pub fn ties(&mut self, path: &str, text: &str) -> Vec<Tie> {
+        self.ties_on(path, text, Text::Stands, &|_| true)
+    }
+
+    // [`Reader::ties`] on the lines that `wanted` takes alone.
+    pub fn ties_on(
+        &mut self,
+        path: &str,
+        text: &str,
+        which: Text,
+        wanted: &dyn Fn(usize) -> bool,
+    ) -> Vec<Tie> {
         let side = self.lists.side(path);
         let (depends, names) = match side {
             Some(Side::Factory) if place::document(path) => (Kind::Dependencies, Kind::Documents),
@@ -179,14 +202,19 @@ impl<'t> Reader<'t> {
             .matter(path)
             .filter(|_| names == Kind::Candidates);
         let read = matter != Some(Matter::Used);
-        let mut built = self.modules.ties(path, self.lists);
+        let gone = (which == Text::Gone).then_some(text);
+        let mut built = self.modules.ties(path, self.lists, gone, wanted);
         let mut places = Places::of(path, text);
         let mut manifest = path.ends_with("Cargo.toml").then(Manifest::default);
         let mut out = Vec::new();
         for (n, line) in (1..).zip(text.lines()) {
             let at = places.next(line);
+            let package = manifest.as_mut().and_then(|m| m.package(path, line));
+            if !wanted(n) {
+                continue;
+            }
             let built = built.remove(&n).unwrap_or_default();
-            let mut found = match manifest.as_mut().and_then(|m| m.package(path, line)) {
+            let mut found = match package {
                 Some((package, place)) => {
                     let other = self.lists.side(&format!("{package}/Cargo.toml"));
                     let tied = other.is_some() && other != side;

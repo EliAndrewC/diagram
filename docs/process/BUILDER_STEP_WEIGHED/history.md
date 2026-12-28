@@ -1,3 +1,10 @@
+## 2026-12-28: the check of new ties to the map project has its row (F532.T06)
+
+- **Weighed**: a first attempt: no step refused such a tie before. What it refuses and why is `MAP_DECISIONS_MARKED_APART.new_tie_refused`, with its figures.
+- **Taken**: by `row_judged`, unchanged: the row of `check split-ties`, for 171 ties in a day (`measurements/2026-12-28/f532-split-ties/`), asked only where a
+  file of code changed. Its minutes a tie are a guess and its time an estimate, both said so in the row; `builder-step-check` judges it as it lands.
+- **Reopens**: the step above 0.5 s a run in a day's log.
+
 ## 2026-12-28: the format reads the tree only where it writes a file, and has one line a run (S2501)
 
 - **Weighed**: a further attempt after S2274, not enough because other: its row counted from the first file's line, and its reader found 2.0 s a run before it. After

@@ -870,6 +870,7 @@ dependencies = [
  "l7r_gate_registry",
  "l7r_gate_research",
  "l7r_gate_rustc_base",
+ "l7r_gate_split",
  "l7r_gate_tree",
  "l7r_held_git",
  "l7r_hooks",
@@ -1665,7 +1666,9 @@ dependencies = [
 name = "l7r_gate_pace"
 version = "0.1.0"
 dependencies = [
+ "l7r_base",
  "l7r_gate_core",
+ "l7r_gate_split",
  "l7r_held_git",
  "l7r_lane_facts",
  "l7r_os",
@@ -2101,9 +2104,11 @@ name = "l7r_gate_split"
 version = "0.1.0"
 dependencies = [
  "fancy-regex",
+ "l7r_base",
  "l7r_gate_comments",
  "l7r_gate_core",
  "l7r_gate_tree",
+ "l7r_held_git",
  "l7r_os",
  "l7r_records",
  "l7r_text",

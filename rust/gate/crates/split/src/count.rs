@@ -14,6 +14,7 @@ use l7r_gate_core::Reply;
 use l7r_gate_tree::checks::git_z;
 
 use crate::sides::{Lists, Side, DECISIONS};
+use crate::source::Source;
 use crate::tasks;
 use crate::ties::{Kind, Reader};
 
@@ -72,7 +73,7 @@ fn printed(wanted: Wanted, root: &Path, paths: &[String]) -> Result<String, Stri
     if let Wanted::Files(side) = wanted {
         return Ok(listed(&lists, paths, side));
     }
-    let mut reader = Reader::of(root, paths, &lists)?;
+    let mut reader = Reader::of(&Source::Tree(root.to_owned()), paths, &lists)?;
     Ok(match wanted {
         Wanted::Unplaced => unplaced(&reader, &lists, paths, root),
         Wanted::Ties(kind) => Ties::of(&mut reader, root, paths, &lists, Some(kind)).lines(kind),

@@ -15,3 +15,52 @@ An even split, or nothing to go by, is unplaced. Turned down: placing by how man
 would put the most entangled factory files on the wrong side. An unplaced item's word count is printed beside it as a help to whoever
 places it.
 
+<!-- plan-archive: archived 2026-12-28 -->
+### D1 One reader for the count and the check (T01, T03, T06; FR-006, FR-009, FR-011)
+
+A crate under `rust/gate/crates/` holds the placing and the tie reading, and both `make split-count` and the check call it. Two readers would
+come to disagree about what a tie is. Turned down: a one-off script for stage 1, since stage 3 reads its progress from the same count
+(FR-007).
+
+### D2 The lists are data, read from the tree judged (T01, T03, T04, T06; FR-004, FR-011, FR-013)
+
+The folder `.settings/split/` holds the path patterns with their side, the hand placings, each with its reason, and the words. A wrong side
+or word is corrected there, with its reason. All are read when the program runs, never compiled in, so an older build of the tool still
+judges a tree by that tree's own lists. The folder is on the project settings' side, so the map words in it are not ties.
+
+<!-- plan-archive: T01 to T04 moved to plan-done.md, 2026-12-28 (feature 375 FR-044) -->
+<!-- plan-archive: archived 2026-12-28 -->
+### D4 What counts as a tie (T03, T06; FR-006, FR-010)
+
+- Built on: a dependency in a `Cargo.toml` across the line, in either direction, one used for tests alone among them. The research tools'
+  packages are on the map project's side, so a gate package that builds on one is a tie.
+- A folder or file: a path, or part of one, that the sort puts on the map project's side.
+- Any other name: a whole word or phrase of the word list, with names in code split at their underscores and capitals. Words that programs
+  use in their own sense, `map` above all, are listed only in phrases that can mean nothing else, so `.map(` and `HashMap` never match.
+- Factory rules or code in an item on the map project's side: the program lists as candidates those that name factory decisions, tools or
+  folders, and a session marks in the hand placings which of them hold factory matter and which only use the factory. A program cannot tell
+  the two apart: a guide that says to run `make map` is no tie, and the workflow rules in the root `CLAUDE.md` are one.
+
+Comments and tests count, shown apart in the totals because they are cheaper to mend. The check judges added lines alone. A line that
+only moved passes where it came from a file already on the factory's side, since its tie stood before the change (FR-010). One moved in from
+any other file is a new tie, and is refused.
+
+<!-- plan-archive: archived 2026-12-28 -->
+### D5 The check's tests use a made-up project (T06; FR-014)
+
+The planted ties stand in a small made-up tree with its own lists, whose words are none of the map project's, so the check does not
+refuse its own tests. Reading the lists from the tree judged (D2) makes this possible.
+
+<!-- plan-archive: archived 2026-12-28 -->
+### D6 The check is a step of `make builder-checks` (T06; FR-009, FR-012)
+
+That is what every builder runs before handing in; `make quick` they do not run, and the push's checks are switched off now, so in either
+place nothing would enforce FR-009. It reads the change's added lines in code files alone; a `Cargo.toml` is a code file here, since a
+dependency is a tie (D4). It has its row in `rust/gate/crates/checks/builder-steps.json`, which says a run should take under 0.1 processor
+seconds (GUESS), and `builder-step-check` judges that row before the step goes in (`BUILDER_STEP_WEIGHED.row_judged`). It never turns a
+promotion red, so no promotion waits on it.
+
+A change that no builder hands in does not meet that step. A tie it adds is mended at a named point: the lane runner's four-hourly look
+(`make pace`) runs the count and files one task, first in the queue, naming each tie of the first three kinds added since the last look and
+the commit that added it. Such a tie is so caught within one look. SC-003 is read from the same looks.
+

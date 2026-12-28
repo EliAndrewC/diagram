@@ -32,6 +32,8 @@ l7r_gate_process_checks = { path = "../process_checks" }
 l7r_gate_registry = { path = "../registry" }
 l7r_gate_research = { path = "../research" }
 l7r_gate_rustc_base = { path = "../rustc_base" }
+# the ties a change adds between the factory and the project it works on (F532)
+l7r_gate_split = { path = "../split" }
 l7r_gate_tree = { path = "../tree" }
 l7r_text = { path = "../../../guard/shared/text" }
 l7r_os = { path = "../../../guard/shared/os" }

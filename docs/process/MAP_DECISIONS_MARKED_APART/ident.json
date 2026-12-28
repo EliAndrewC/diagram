@@ -1,6 +1,6 @@
 {
   "label": "RULED",
-  "summary": "A process decision about the maps or the research behind them carries a mark that sets it apart from the tooling's",
+  "summary": "A mark tells the decisions about maps or their research from the tooling's, which takes on no new tie to the maps",
   "values": [],
   "triggers": [
     {
@@ -90,12 +90,37 @@
           "below": 106
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T06",
+      "rule": "new_tie_refused",
+      "past_cases": "caught 29 of 37, stopped 8 of 1805",
+      "figures": {
+        "works": {
+          "target": "pace-report",
+          "figure": "(?s).*new-ties ([0-9]+)",
+          "above": 5
+        },
+        "unbroken": {
+          "by_hand": "the look's reader: reports in /diagram/.git/l7r-reports/ since F532.T06 reached develop that say check split-ties refused a line that ties nothing or a tie that stood; 0 on 2026-12-28, above 2 is a miss",
+          "no_command": "whether a refusal was right is read from the line it named"
+        },
+        "used": {
+          "by_hand": "the look's reader: lines of the step check:split-ties under make builder-checks in the event logs (/diagram/.git/l7r-events/) of the last whole day; 0 on 2026-12-28, the step being new, under 20 is a miss",
+          "no_command": "make builder-steps-cost prints a step's minutes and not its runs' answers"
+        }
+      }
     }
   ],
   "enforcement": [
     {
       "kind": "tool",
       "what": "make split-count reads the mark as the decision's side, and refuses a row of .settings/split/ that places a decision's folder and a mark of another word (rust/gate/crates/split/src/sides.rs); a mark left out is told by docs/process/process-idents.md alone"
+    },
+    {
+      "kind": "tool",
+      "what": "make builder-checks refuses a tie that a change adds from the factory's files to the map project, and a new code file on no side (l7r-gate check split-ties, rust/gate/crates/split/src/added.rs); make pace files what landed past it (rust/gate/crates/pace/src/pace/new_ties.rs)"
     }
   ],
   "self_assessment": [

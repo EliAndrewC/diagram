@@ -7,6 +7,7 @@
 // and the crates' manifests ([`crates`]), the build lines ([`lines`]) and the session's turns ([`turns`]). Each task's figures ([`figures`])
 // are held to the limits of `.settings/pace.json` ([`limits`]), and so are the turns, promotion's two ([`promotion`])
 // the crates whose tests grew slow ([`slower`]) and the refused steps that still run ([`refused`]), which are of no task but of the whole look ([`whole`]).
+// The factory's ties to the project it works on that came onto `develop` since are filed as they are found ([`new_ties`]).
 //
 // A look that the lane's runner started (`make pace KEEP=1`) is a row of `l7r-lane/pace.jsonl`, held to the settings of `develop`; any other call
 // prints its figures and keeps nothing ([`settings`]): a builder's own once cut a look short and set it against its tree's old list of steps.
@@ -39,6 +40,7 @@ pub mod limits;
 pub mod lines;
 pub mod mends;
 pub mod minutes;
+pub mod new_ties;
 pub mod page;
 pub mod promotion;
 pub mod refused;
@@ -251,8 +253,11 @@ fn look(
         ),
     ];
     let lacks = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n);
-    let lacks: Vec<&str> = lacks.chain(gone).chain(unlisted).collect();
-    let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "lacks": lacks});
+    let ties = new_ties::read(&place.common, looks, &from.0);
+    let untied = ties.is_err().then_some(new_ties::INPUT);
+    let lacks = lacks.chain(gone).chain(unlisted).chain(untied);
+    let lacks: Vec<&str> = lacks.collect();
+    let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "lacks": lacks, "ties": ties.unwrap_or_default()});
     // the day whose builds tell what is usual of a crate (`usual.rs`)
     let day = (since - lines::BACK_S, since);
     row["load"] = json!(machine_load::beside(&place.common, day, (since, now)));
@@ -327,6 +332,7 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
         std::fs::write(&file, text).map_err(|e| format!("{}: {e}", file.display()))?;
     }
     lacking(&place.common, &row, &before)?;
+    new_ties::file(&place.common, &row)?;
     row["cpu"] = json!(used());
     // last, since the runner reads the page as soon as the row says that there is one
     keep(&place.common, &row)?;
@@ -395,6 +401,9 @@ fn line(row: &Value) -> String {
         let _ = write!(out, "  {said}");
     }
     if let Some(said) = refused::line(row) {
+        let _ = write!(out, "  {said}");
+    }
+    if let Some(said) = new_ties::line(row) {
         let _ = write!(out, "  {said}");
     }
     if let Some(said) = walk::line(row) {

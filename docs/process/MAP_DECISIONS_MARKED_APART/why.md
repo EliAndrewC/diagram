@@ -15,4 +15,6 @@ stand in one folder, so something has to tell them apart by then.
   not been tried. A wrong one would send a decision to the wrong repository, and would show only then.
 - `mark_alone_places`: for one morning the side of a decision stood twice, in its mark and in a list of `.settings/split/`, and the two
   disagreed on 26 of 297. A mark stands in the decision itself, where whoever writes it sees it.
-
+- `new_tie_refused`: the GM approved "a check that refuses new factory code that names the map project" on 2026-12-28 (`F532/request.md`). Each
+  tie has to be taken out before the tooling can stand alone, and 171 came in one day, so taking them out would never have ended. The name of the
+  tie decides, not its line: a line that moves or is edited holds what it held.

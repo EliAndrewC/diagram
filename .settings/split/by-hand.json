@@ -2,6 +2,7 @@
   {"path": "specs/*/standalone-tasks/S1066.md", "side": "factory", "reason": "it changes the coverage step of the crate rustc; the map programs it names are what that step passes over"},
   {"path": "specs/*/standalone-tasks/S1290.md", "side": "factory", "reason": "it changes the check of coverage marks; the map project's files it names are its examples"},
   {"path": "specs/*/standalone-tasks/S2510.md", "side": "factory", "reason": "it adds a look and a trial to the lane; the settings file it names is one of its places"},
+  {"path": "specs/*/standalone-tasks/S2698a.md", "side": "factory", "reason": "it times two commands of the lane; it names no file"},
   {"path": "LICENSE", "side": "map project", "reason": "the license of this repository, which stays the map project's"},
   {"path": ".gitignore", "side": "map project", "reason": "what this repository leaves out, the maps' renders and the record's pages first"},
   {"path": ".gitattributes", "side": "map project", "reason": "how this repository merges its own files; the factory's logs in it are ties"},

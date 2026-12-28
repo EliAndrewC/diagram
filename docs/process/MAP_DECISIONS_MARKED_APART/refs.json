@@ -10,17 +10,31 @@
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->"
     },
     {
+      "file": "rust/gate/crates/pace/src/pace/new_ties.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/gate/crates/split/src/added.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
       "file": "rust/gate/crates/split/src/count.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
     {
       "file": "rust/gate/crates/split/src/sides.rs",
       "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "citation": "# PROCESS: MAP_DECISIONS_MARKED_APART.new_tie_refused"
     }
   ],
   "named_by": [
     ".settings/split/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/BUILDER_STEP_WEIGHED/history.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
     "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
@@ -48,14 +62,24 @@
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/process-idents.md",
     "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/pace/src/pace/new_ties.rs",
+    "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
+    "rust/gate/crates/split/src/added.rs",
+    "rust/gate/crates/split/src/added/tests.rs",
     "rust/gate/crates/split/src/count.rs",
     "rust/gate/crates/split/src/count/tests.rs",
     "rust/gate/crates/split/src/sides.rs",
-    "rust/gate/crates/split/src/sides/tests.rs"
+    "rust/gate/crates/split/src/sides/tests.rs",
+    "scripts/make/builder-checks.mk",
+    "tests/hooks/test-makefile-layout.sh"
   ],
   "names": [
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
+      "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": ".settings/split"
     },
     {
@@ -72,7 +96,15 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/f532-split-ties"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "S862"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
@@ -100,6 +132,10 @@
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T06"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "532 T07"
     },
     {
@@ -117,6 +153,14 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "rust/gate/crates/core"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/pace/src/pace/new_ties.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/split/src/added.rs"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -149,6 +193,10 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "532 T03"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T06"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -205,6 +253,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
       "file": "docs/process/process-idents.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
     },
@@ -223,6 +275,22 @@
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/new_ties.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/gate/crates/pace/src/pace/tests/ties_tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/gate/crates/split/src/added.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "rust/gate/crates/split/src/added/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     },
     {
       "file": "rust/gate/crates/split/src/count.rs",
@@ -255,6 +323,14 @@
     {
       "file": "rust/gate/crates/split/src/sides/tests.rs",
       "rule": "MAP_DECISIONS_MARKED_APART.unmarked_is_tooling"
+    },
+    {
+      "file": "scripts/make/builder-checks.mk",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
+    },
+    {
+      "file": "tests/hooks/test-makefile-layout.sh",
+      "rule": "MAP_DECISIONS_MARKED_APART.new_tie_refused"
     }
   ]
 }

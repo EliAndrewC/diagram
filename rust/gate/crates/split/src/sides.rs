@@ -17,6 +17,8 @@ use std::path::Path;
 
 use serde_json::Value;
 
+use crate::source::Source;
+
 // The lists' folder in a tree.
 pub const DIR: &str = ".settings/split";
 // Where the process decisions stand, a folder each, which holds its `ident.json`.
@@ -95,17 +97,26 @@ pub struct Lists {
 }
 
 impl Lists {
-    // The lists as `tree` has them.
+    // The lists as the work tree `tree` has them.
+    //
+    // # Errors
+    // [`Lists::from`]'s.
+    pub fn read(tree: &Path) -> Result<Self, String> {
+        Self::from(&Source::Tree(tree.to_owned()))
+    }
+
+    // The lists as `source` has them.
     //
     // # Errors
     // A list could not be read or [`Lists::of`] refuses it, or a decision's side is refused by [`Lists::take_marks`].
-    pub fn read(tree: &Path) -> Result<Self, String> {
+    pub fn from(source: &Source) -> Result<Self, String> {
         let text = |name: &str| {
-            let at = tree.join(DIR).join(name);
-            std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))
+            let at = format!("{DIR}/{name}");
+            let said = source.text(&at);
+            said.ok_or_else(|| format!("{}: it could not be read", source.named(&at)))
         };
         let mut lists = Self::of(&text("sides.json")?, &text("by-hand.json")?)?;
-        lists.take_marks(&idents(tree))?;
+        lists.take_marks(&idents(source))?;
         Ok(lists)
     }
 
@@ -179,18 +190,13 @@ impl Lists {
     }
 }
 
-// Every process decision of `tree`, by name, with the text of its `ident.json`; none where the tree keeps no decisions.
-fn idents(tree: &Path) -> Vec<(String, String)> {
-    let folders = std::fs::read_dir(tree.join(DECISIONS))
-        .into_iter()
-        .flatten();
-    let ident = |folder: std::fs::DirEntry| {
-        let text = std::fs::read_to_string(folder.path().join("ident.json")).ok()?;
-        Some((folder.file_name().to_string_lossy().into_owned(), text))
-    };
-    let mut out: Vec<(String, String)> = folders.flatten().filter_map(ident).collect();
-    out.sort();
-    out
+// Every process decision of `source`, by name, with the text of its `ident.json`; none where it keeps no decisions.
+fn idents(source: &Source) -> Vec<(String, String)> {
+    let paths = source.idents(DECISIONS);
+    let asked: Vec<&str> = paths.iter().map(String::as_str).collect();
+    let name = |path: &str| path.rsplit('/').nth(1).unwrap_or_default().to_owned();
+    let names = asked.iter().map(|p| name(p));
+    names.zip(source.texts(&asked)).collect()
 }
 
 impl<T: Copy + PartialEq> Patterns<T> {

@@ -113,6 +113,10 @@
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/make_lists.rs (`l7r-gate check make-lists --delta`, a step of make builder-checks where a make file under scripts/make/ changed, S862) - a refusing check: a target or a gate command the change adds to a make file with no line in the list it belongs to; each run recorded passed or refused"
     },
+    "check-split-ties": {
+      "kind": "check",
+      "what": "rust/gate/crates/split/src/added.rs (`l7r-gate check split-ties --delta`, a step of make builder-checks where a file of code changed, F532) - a refusing check: a tie the change adds from the factory's code to the project it works on, or a new code file on no side; each run recorded passed or refused"
+    },
     "check-tree-scans": {
       "kind": "check",
       "what": "rust/gate/crates/checks/src/checks/tree_scans.rs (`l7r-gate check tree-scans`, a step of make static, 491 T30) - a refusing check: every rule about the repository that only a read of the whole of it can ask, its scans side by side; each run recorded passed or refused"

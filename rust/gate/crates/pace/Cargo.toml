@@ -11,6 +11,8 @@ reads = [".settings/", "rust/guard/shared/queue/src/builder_queue/policy/early.r
 
 [dependencies]
 l7r_gate_core = { path = "../core" }
+l7r_gate_split = { path = "../split" }
+l7r_base = { path = "../../../guard/shared/base" }
 l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_records = { path = "../../../guard/shared/records" }

@@ -7,7 +7,7 @@
   ],
   "research": [
     "claims bundle", "claims check", "claims gate", "claims index", "claims owed", "claims round", "claims sheet", "claims triage", "claims triaged",
-    "footnote", "impl drift", "intro check", "owed claim", "page queue", "page session", "quote check", "quote verbatim", "record check", "record edit",
+    "footnote", "glossary", "impl drift", "intro check", "owed claim", "page queue", "page session", "quote check", "quote verbatim", "record check", "record edit",
     "record format", "record gate", "record owed", "record style", "research", "size audit", "source applicability", "source filter", "source reader",
     "source tag", "translation check", "uncited"
   ],
