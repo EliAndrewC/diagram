@@ -118,7 +118,7 @@
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
-    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
+    "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",

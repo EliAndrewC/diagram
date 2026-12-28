@@ -23,6 +23,7 @@ each file cites as `PROCESS:`; a file's head comment says how it works and why. 
 | `task.rs`, `task/pushed.rs` | the active task, the plan's archive, and what a push asks |
 | `show.rs` | `make plan-section` |
 | `split.rs` | `make archive-split`, `plan-split`, `request-split` |
+| `questions/answers/should.rs`, `speed_aims.rs` | a speed-up's sum asked for and told to its judge; `make speed-aims`, whether the sums hold |
 | `engine_edit.rs` | whether an edit touches the engine |
 
 A task whose procedure replaces the plan review: `procedure.rs` judges it on its close-out. The verbs that write that close-out are the

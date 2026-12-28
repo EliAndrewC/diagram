@@ -42,7 +42,8 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
 - **SETTLED BY**: the whole it is part of (a task, a landing, a turn), how long that takes, and this step's share of it, from a report
   or a log you name. Then one sentence on what would go wrong if the step were not done at all, and one on another way to the same
   outcome: one that does without the slow tool altogether (no git call, no new process, no whole file read), or that asks once for all
-  and not once for each file.
+  and not once for each file. Where the whole is a run or a task, list its every step first, the time no step names as one of them, each
+  with whether it is needed and what it should take. The step to work on is the one furthest above, in minutes, not the one you were sent to.
 - **DEEPER WHEN**: another step takes more of the same whole, nothing would go wrong without this one, or there is such another way.
   Then say why this step comes first, make the task its removal, or take the other way or say what rules it out.
 - **What happened**: the session named the fixed cost of a task as the main problem. It was 11 to 16% of the time.
@@ -181,15 +182,18 @@ another step, at another time, or under another name.
 
 ## 12. What should the work take, and how far from that is it?
 
-- **SETTLED BY**: before, the time, the memory and the processor time it should take, each with its arithmetic, from what the task must
-  read, keep and print, and never from the old figure. After, for each, `<n> times above` (what it takes now, divided by what it should),
+- **SETTLED BY**: before, the processor seconds it should take, as a sum: each thing it must read, start, compute or write, with its size or
+  count beside it and its rate; its memory likewise. It is no answer where a thing has no size, where the figure is another's (a title's, the
+  GM's, another task's) without its sum, or where it is what the work takes now. After, for each, `<n> times above` (what it takes now, divided by what it should),
   and what accounts for the rest. A rest nobody can explain is written `not accounted for`.
-  A small change counted and not timed (question 8) gives both from its count: the pieces done now, divided by those needed.
+  A small change writes it in one line of its section: `**Should take.** <each thing, with its size or count and its rate, and the sum in
+  processor seconds>; <n> times above`. One counted and not timed (question 8) gives both from its count: the pieces done now, divided by those needed.
 - **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. Then it is not finished. Go on, or hand it in as a
   part and write `goes on in <id>`, the task that takes the rest, filed before the hand-in. The hand-in refuses it with neither.
 - **What happened**: a check whose git command takes 0.012 seconds was to come under 2 (RN-258). And a report's memory was to come
-  under 300 MB, a guess, where about 40 should do (S128, S1543).
-- **It would have caught**: both aims, before the work.
+  under 300 MB, a guess, where about 40 should do (S128, S1543). And S2202 wrote "about 1 s" with no size, and its reviewer passed it; the
+  sum gives 0.4.
+- **It would have caught**: the three aims, before the work.
 - **From**: RN-258; the hand-edit checklist's first question. Answers RN-258.
 
 # Two more, for map work alone
@@ -211,17 +215,9 @@ was map work, so nobody else is asked them.
 # What became of the performance checklist
 
 This list took the place of the seven questions of [performance-checklist.md](../performance-checklist.md) on 2026-12-25 (S1528). A task
-filed before that day with the seven answers those, and not this list as well: nobody is asked both.
+filed before that day answers those alone.
 
-| The checklist's question | Here |
-|---|---|
-| 1. Where does the time go, and does anything wait on it? | 1, 2, 3 |
-| 2. Does the change remove work, or only move it? | 6 |
-| 3. What do you expect it to save, and why? | 5 |
-| 4. How does the work grow with the settlement? | 10 |
-| 5. What did the before and after show, and under what conditions? | 8 |
-| 6. Did any map move, and does it still keep the research? | 11 |
-| 7. What was decided, and where is it recorded? | 9 |
+Its question 1 is 1, 2 and 3 here; its 2 is 6; its 3 is 5; its 4 is 10; its 5 is 8; its 6 is 11; its 7 is 9.
 
 The rest of that page is no list of questions, and stayed: how time and counted work are weighed, the shapes of slow code to look for,
 and the commands.
@@ -245,8 +241,4 @@ What the trial shows:
   in mind.
 - **The trial does not show** whether someone in a hurry would answer honestly, or how long nine answers take. That needs real use.
 
-# What was left out, and where it went
-
-The two collections hold 11 questions under Speed-up, and all are in the list, joined where two ask nearly the same thing. So are the
-five under Check and Measurement that name Speed-up as well. Of those asked of every type, the ones that would stop or change a
-speed-up are in questions 1, 4, 5, 7 and 9.
+All 11 questions of the two collections under Speed-up are in the list, joined where two ask nearly the same.

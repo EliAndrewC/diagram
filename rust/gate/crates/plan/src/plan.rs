@@ -44,6 +44,7 @@ mod request;
 mod sections;
 mod show;
 mod small;
+pub mod speed_aims;
 pub use show::{decision, decision_in, heading, headings_in, task_section};
 mod split;
 mod status;
@@ -330,12 +331,17 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     } else {
         questions::aims_refusal
     };
-    checklist.extend(members.iter().filter_map(|t| ask(&dir, t, None, false)));
+    let ask = |t: &str, host: Option<&str>| {
+        let why = ask(&dir, t, host, false)?;
+        speed_aims::note_stop(&top, &dir, t, host, &why);
+        Some(why)
+    };
+    checklist.extend(members.iter().filter_map(|t| ask(t, None)));
     checklist.extend(
         inside::named(&section)
             .iter()
             .filter(|(_, t, _)| !members.contains(t))
-            .filter_map(|(_, t, _)| ask(&dir, t, Some(&lead), false)),
+            .filter_map(|(_, t, _)| ask(t, Some(&lead))),
     );
     // its process rule and the questions on a process change (`questions/answers/change.rs`)
     let change = |t: &str, host: Option<&str>| questions::change_refusal(&top, &dir, t, host);
@@ -836,7 +842,9 @@ fn answer(
             let lines = lines.concat();
             reply(lines, String::new(), i32::from(!found.is_empty()))
         }
-        _ => hand_fix::cli(words, root, out_root).unwrap_or_else(|| fail(USAGE, 2)),
+        _ => hand_fix::cli(words, root, out_root)
+            .or_else(|| speed_aims::cli(words, root))
+            .unwrap_or_else(|| fail(USAGE, 2)),
     }
 }
 

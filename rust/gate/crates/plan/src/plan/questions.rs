@@ -27,6 +27,7 @@ use l7r_records::features::task_file::listed;
 
 mod answers;
 mod change;
+pub use answers::should;
 pub use answers::{aims_refusal, change_note, change_refusal, damage_named, refusal, six_answered};
 pub(super) use answers::{measured, with_later};
 pub use change::{noted_wanted, CHANGE};
@@ -209,6 +210,12 @@ fn fewer(root: &Path, most: usize, counted: &dyn Fn(&str) -> bool) -> bool {
 // Does `types`, a task's types parted by commas, name `of`?
 fn has(types: &str, of: &str) -> bool {
     types.split(',').any(|t| t.trim().eq_ignore_ascii_case(of))
+}
+
+// Is a task of the types `types` a speed-up?
+#[must_use]
+pub fn is_speed_up(types: &str) -> bool {
+    has(types, SPEED)
 }
 
 // The attached lists of `types`, a task's types parted by commas: the aim's, then each type's; none where no type has one.

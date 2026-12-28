@@ -1,56 +1,3 @@
-## How a question is answered, and how much care it gets (2026-12-22, 495 T43; carried out by 502 T03)
-
-- **Weighed**: whether a question should carry directions for how it is settled, and which: a cheap test, a further question, an agent's
-  check, a written justification. The GM raised it, unsure himself, in 495's request, under 2026-12-21 (RN-231).
-- **Taken**: `cheap_look_first`, `deeper_for_a_listed_reason`, `agent_only_where_asked`, `answer_can_be_looked_up` and
-  `unsettled_is_said`: two lines on every question and four rules for whoever answers, signed off in the same request under 2026-12-22,
-  round 4. Answers RN-231 with `cheap_look_first`. Answers RN-231 with `deeper_for_a_listed_reason`.
-  Answers RN-231 with `answer_can_be_looked_up`.
-- **Taken**: `small_work_asked_less`, on which the draft had made no suggestion: the session took the lighter way, and the GM, asked,
-  left the points he had not answered to it (the same section).
-- **Reopens**: the trial of the first twenty tasks that carry a list (502 T07) finding a question settled one way in all of them that
-  changes nothing, or one that goes deeper and finds nothing in at least 5 of them (the 20 and the 5 both GUESSES).
-
-## The questions of a whole feature (2026-12-22, 495 T43; drafted by 500 T37, T54 and T63)
-
-- **Weighed**: whether the overhaul is a type of task or of feature, and which other shapes a feature has.
-- **Rejected**: a sweep, an incident and an experiment as shapes: the first two are done as standalone tasks, and no recent feature was
-  the third.
-- **Rejected**: trials in batches of five as the general rule: the GM asked for them of the process decisions' overhaul alone (500's
-  request, under 2026-12-22), and the list he signed later that day keeps one at a time; no further reason is recorded.
-- **Taken**: `shape_asked_once_a_phase`, for the overhaul and the changeover, and `overhaul_proven_before_rollout`, whose phases are the
-  GM's own account in 500's request, under 2026-12-21 (RN-227). Its stopping rule set beforehand comes of the trials' own record
-  (`docs/process/question-lists/overhaul.md`, question 2). The 14 trials are RN-227's (`docs/process/reviewer-notes/part-18.md`); the
-  script is 495 T87's, its three faults and 35 minutes in question 4 of the same list. Answers RN-227 with `overhaul_proven_before_rollout`.
-  Answers RN-227 with `shape_asked_once_a_phase`.
-- **Reopens**: a second overhaul, the first these questions would be tried on that they were not written from.
-
-## An ident of its own (2026-12-25, 528 T82)
-
-- **Weighed**: which decision owns these rules: `TASK_APPROACH_ANSWERED`, `HAND_EDIT_CHECKLIST_ANSWERED`, `BUILDER_STEP_WEIGHED`, the
-  procedures by kind of task (528 T35), or an ident of its own; and whether the overhaul's phases need a second one.
-- **Rejected**: `TASK_APPROACH_ANSWERED` and `HAND_EDIT_CHECKLIST_ANSWERED`: each says which checklist is owed and when, and refuses work
-  without it; neither says how much care an answer gets, and either could change without these rules.
-- **Rejected**: `BUILDER_STEP_WEIGHED`: it weighs what a step costs every builder, not what an answer costs whoever gives it.
-- **Rejected**: the procedures by kind of task: a procedure is the steps of work already known, a list what must be considered.
-- **Rejected**: a second ident for the overhaul: its phases are the gates its questions are asked at, so neither changes without the other.
-- **Taken**: this ident. No behavior changed.
-- **Measurements**: the first run of its self-assessment.
-  - `measurements/results/2026-12-25T06-56-00Z/` - all 40 questions of the four lists hold both lines; no file of the tooling
-    names the lists; the four tasks that would attach, check and try them are open.
-- **Reopens**: a rule on answering a list found in the tree that this card does not hold.
-
-## The lighter way of every list (2026-12-25, S1525)
-
-- **Weighed**: what `small_work_asked_less` says of the lists written after the sign-off (S1094 to
-  S1102), all nine pages read. One of them, `checks.md`, gives small work a lighter way; `maps.md` says it has none; the other seven
-  name none.
-- **Taken**: the card names the lighter way of `checks.md` as that page wrote it (S1098), still a GUESS, and says that no other list has
-  one.
-- **Rejected**: a lighter way made up here for the other eight: most of them already ask less of their smaller kinds of work, by a
-  column of their own, and no task has yet answered one of them.
-- **Reopens**: the trial of the first lists (S1092) finding that small work answers questions that change nothing.
-
 ## The questions go into the task as it is filed (2026-12-25, S1089)
 
 - **Weighed**: how a tool learns which column of a list's table a task falls under, and where the questions stand.
@@ -223,3 +170,10 @@
   that add no refusal are watched by two logs. None: his words say always.
 - **Rejected**: the whole list for a new guard: with no reviewer to read ten answers, S1912's reason holds for the other eight.
 - **Reopens**: a small change that added no refusal and made its guard slow or impossible to answer.
+
+## A small speed-up is asked for its sum (2026-12-28, S2303)
+
+- **Weighed**: a small change asked none but its aims, or a speed-up among them its sum as well.
+- **Taken**: `small_change_asked_none` lets one line more be asked, of a speed-up alone: 80 of 159 had said nothing of what the work should take.
+- **Rejected**: the whole Speed-up list: nobody would read it (S1912).
+- **Reopens**: the percent of speed-ups refused for the line more than once above 10 (`make speed-aims COUNT=1`).

@@ -25,6 +25,7 @@ use super::{
 };
 
 mod change;
+pub mod should;
 mod unfinished;
 pub use change::{change_note, change_refusal, damage_named, six_answered};
 
@@ -315,16 +316,18 @@ fn filed_with(dir: &Path, task: &str) -> String {
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked
 #[must_use]
 pub fn refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> Option<String> {
+    let sum = should::owed(dir, task, host, done, true);
     let whys = unanswered(dir, task, host, done, None);
     if whys.is_empty() {
-        return None;
+        return sum;
     }
+    let sum = sum.map_or_else(String::new, |s| format!("; {s}"));
     let when = if done { "" } else { " due before the work" };
     let bound = super::super::small::UNDER;
-    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its three aims alone: make it first, then ask again", whys.join("; "), an_answer()))
+    Some(format!("{task}'s questions{when} are not all answered - {}. {}. A change under {bound} code lines owes none of them, and one under the setting `small-change-lines` whose section says small change its three aims alone: make it first, then ask again{sum}", whys.join("; "), an_answer()))
 }
 
-// What a small change (`small.rs`) still owes of `task`'s questions, or None. Where its section says small change no plan review rules on
+// What a small change (`small.rs`) still owes of `task`'s questions, or None: its aims, and a speed-up's sum (`should.rs`). Where its section says small change no plan review rules on
 // its three aims, so the builder answers them, in one `**Aims.**` paragraph or in the list; no other list is asked, since nobody would read
 // it. A task built inside another's section answers in its own list there, the paragraph being of the host's.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed
@@ -336,10 +339,12 @@ pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> O
         Some(said) => aims_faults(said),
         None => unanswered(dir, task, host, done, Some(AIM.of)),
     };
+    let sum = should::owed(dir, task, host, done, false);
     if whys.is_empty() {
-        return None;
+        return sum;
     }
-    Some(format!("{task}'s section says small change, so no plan review rules on its three aims and its builder answers them - {}. One paragraph does, `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`, in place of every question list. {}", whys.join("; "), an_answer()))
+    let sum = sum.map_or_else(String::new, |s| format!("; {s}"));
+    Some(format!("{task}'s section says small change, so no plan review rules on its three aims and its builder answers them - {}. One paragraph does, `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`, in place of every question list. {}{sum}", whys.join("; "), an_answer()))
 }
 
 // The `**Aims.**` paragraph of `section`, or None.

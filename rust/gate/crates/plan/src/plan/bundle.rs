@@ -15,6 +15,7 @@ use fancy_regex::{Captures, Regex};
 use serde_json::{json, Map, Value};
 
 use super::history::History;
+use super::questions::should;
 use super::rule_first::{self, alone::Alone};
 use super::sections::{block_digest, blocks, digest, re, task_sections};
 use super::status::{reviewed_blocks, text_of, REMOVED};
@@ -631,6 +632,8 @@ fn build_for(
         }
         None => format!("{AIMED}{}", if but.is_empty() { "" } else { ANSWERS }),
     };
+    let summed = rule_alone.is_none() && bodies.iter().any(|b| should::holds_sum(b));
+    let answers = answers + if summed { should::JUDGED } else { "" };
     let figures =
         super::lint::lines_elsewhere(&super::once::read(spec_dir).unwrap_or_default(), &bodies);
     let manifest = out.join("MANIFEST.md");

@@ -591,7 +591,9 @@ pub fn refusal(ask: &Ask, landed: bool, boxes: bool) -> Raise<(String, String)> 
             use l7r_gate_plan::plan::questions::{aims_refusal, refusal};
             let inside = host.as_ref().map(|h| h.task.as_str());
             let of = if small { aims_refusal } else { refusal };
-            of(dir, task, inside, true).unwrap_or_default()
+            let why = of(dir, task, inside, true).unwrap_or_default();
+            l7r_gate_plan::plan::speed_aims::note_stop(root, dir, task, inside, &why);
+            why
         },
         match &host {
             Some(h) => inside_refusal(ask, h, &text, &plan_text)?,

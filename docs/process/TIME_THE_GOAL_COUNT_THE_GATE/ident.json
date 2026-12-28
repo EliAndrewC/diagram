@@ -2,6 +2,8 @@
   "label": "RULED",
   "summary": "A speed change aims at time, and the count of work is what refuses",
   "triggers": [
+    {"kind": "looks", "task": "S2303", "rule": "sum_judged_by_another", "figures": {"works": {"target": "speed-aims COUNT=1", "figure": "UNJUDGED ([0-9]+)", "above": 10}, "unbroken": {"target": "speed-aims COUNT=1", "figure": "STOPPED ([0-9]+)", "above": 10}, "used": {"target": "speed-aims COUNT=1", "figure": "(?m)^JUDGED ([0-9]+)", "below": 10}}},
+    {"kind": "event", "case": "more than 2 of ten passed sums refused by a second reader, by make speed-aims DO=second and then the UNSOUND line of COUNT=1"},
     {
       "kind": "date",
       "due": "2027-01-08"
@@ -20,6 +22,7 @@
     }
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/gate/crates/plan/src/plan/questions/answers/should.rs refuses a speed-up with no sum at make decide and the hand-in, and tells the reviewer the three reasons; hand_fix/unanswered/small.rs keeps a landed small one's sum for the daily run"},
     {
       "kind": "tool",
       "what": "make work-budget-review refuses a push past a stage's accepted count"

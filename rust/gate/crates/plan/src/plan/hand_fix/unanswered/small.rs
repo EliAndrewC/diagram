@@ -12,6 +12,7 @@ use l7r_records::features::task_file;
 use serde_json::json;
 
 use super::super::super::checklist::{judged_landed, says_small_change};
+use super::super::super::questions::{is_speed_up, should::sum_of};
 use super::super::super::rule_first::{alone::changes_process, split};
 use super::{all, answers_for, commits, kept_at, put, Commit};
 
@@ -27,9 +28,19 @@ fn closed_at(path: &str) -> Option<Vec<String>> {
     (stage == "closed").then(|| vec![path.to_owned()])
 }
 
-// The rule and the answers of the task whose file is `path`, where `c` closed it as a change to our process that no reviewer read first, and
-// whether it was a filing checklist that let it off.
-fn closed_by(root: &Path, c: &Commit, path: &str) -> Option<(String, String, bool)> {
+// What is judged of a task that a commit closed with no reviewer.
+struct Closed {
+    // its process rule and the answers on it, both "" where it is no change to our process
+    rule: String,
+    answers: String,
+    // whether it was a filing checklist that let it off
+    listed: bool,
+    // a speed-up's sum with its task's id, "" for any other
+    sum: String,
+}
+
+// What is judged of the task whose file is `path`, where `c` closed it and no reviewer read it first: its process rule, a speed-up's sum.
+fn closed_by(root: &Path, c: &Commit, path: &str) -> Option<Closed> {
     let places = closed_at(path)?;
     let text = git_line(root, &["show", &format!("{}:{path}", c.id)]);
     let was = |p: &String| git_line(root, &["show", &format!("{}^:{p}", c.id)]);
@@ -37,14 +48,34 @@ fn closed_by(root: &Path, c: &Commit, path: &str) -> Option<(String, String, boo
     let closed = judged_landed(&text) && places.iter().all(|p| was(p).is_empty());
     let header = task_file::split(&text).ok()?.0;
     let field = |key: &str| header.iter().find(|(k, _)| *k == key).map(|(_, v)| *v);
-    let rule = field("rule")?;
-    let ours = changes_process(&format!("[rule: {rule}]"), &text, &c.files);
-    let listed = !says_small_change(&text);
-    (closed && ours && !field("kind")?.contains("/map"))
-        .then(|| (rule.to_owned(), split(&text).1, listed))
+    let rule = field("rule").unwrap_or_default();
+    let mapped = field("kind").is_none_or(|k| k.contains("/map"));
+    let ours =
+        !mapped && !rule.is_empty() && changes_process(&format!("[rule: {rule}]"), &text, &c.files);
+    let sum = if field("type").is_some_and(is_speed_up) {
+        let said = sum_of(&text);
+        format!(
+            "{}: {}",
+            field("id")?,
+            if said.is_empty() { "none given" } else { said }
+        )
+    } else {
+        String::new()
+    };
+    let (rule, answers) = if ours {
+        (rule.to_owned(), split(&text).1)
+    } else {
+        Default::default()
+    };
+    (closed && (ours || !sum.is_empty())).then(|| Closed {
+        rule,
+        answers,
+        listed: !says_small_change(&text),
+        sum,
+    })
 }
 
-// Keep the answers of each such process change that the commits `from..to` handed in, to be judged as a hand fix's are. One kept already
+// Keep the answers of each such process change, and the sum of each such speed-up, that the commits `from..to` handed in, to be judged as a hand fix's are. One kept already
 // stays, with its verdict.
 //
 // # Errors
@@ -56,19 +87,22 @@ pub fn keep_landed(root: &Path, common: &Path, from: &str, to: &str) -> Result<(
         if !c.handed_in || had.iter().any(|row| answers_for(row, &c)) {
             continue;
         }
-        let closed = c.files.iter().filter_map(|p| closed_by(root, &c, p));
-        let (mut rules, mut answers, mut checklist) = (Vec::new(), Vec::new(), false);
-        for (rule, said, listed) in closed {
-            rules.push(rule);
-            answers.push(said);
-            checklist |= listed;
+        let closed: Vec<Closed> = (c.files.iter())
+            .filter_map(|p| closed_by(root, &c, p))
+            .collect();
+        if closed.is_empty() {
+            continue;
         }
-        let rule = rules.join("; ");
+        let of = |part: fn(&Closed) -> &str, by: &str| {
+            let said = closed.iter().map(part).filter(|s| !s.is_empty());
+            said.collect::<Vec<_>>().join(by)
+        };
+        let rule = of(|c| &c.rule, "; ");
+        let answers = of(|c| &c.answers, "\n");
+        let checklist = closed.iter().any(|c| c.listed);
         let row = json!({"commit": c.id, "subject": c.subject, "authored": c.authored, "kept": super::super::super::now_utc(),
-            "rule": rule, "answers": format!("The rule: {rule}\n\n{}", answers.join("\n")), "small": true, "checklist": checklist});
-        if !rules.is_empty() {
-            put(&kept_at(root, &c.id), &row).map_err(|_| format!("{} was not kept", c.id))?;
-        }
+            "rule": rule, "answers": format!("The rule: {rule}\n\n{answers}"), "small": true, "checklist": checklist, "sum": of(|c| &c.sum, "\n\n")});
+        put(&kept_at(root, &c.id), &row).map_err(|_| format!("{} was not kept", c.id))?;
     }
     Ok(())
 }

@@ -17,7 +17,7 @@
 
 - **Weighed**: which questions `checklist_answered` names, now that S1100 has written a list for every speed-up and S1089 a tool that
   attaches one: the seven, the list, or both.
-- **Taken**: the list, for `PERF=1` whatever the task's type and for `TYPE="Speed-up"`. Its page has a table of where each of the seven went.
+- **Taken**: the list, for `PERF=1` whatever the task's type and for `TYPE="Speed-up"`. Its page says where each of the seven went.
 - **Taken**: `PERF=1` tags the task `[perf]`: the heading over the seven had been its only mark to the scheduler.
 - **Rejected**: both: the list asks all that the seven asked, so one of the two would be answered twice.
 - **Rejected**: the seven kept for engine work alone: the list has its own two questions for the maps.
@@ -78,3 +78,15 @@
 - **Taken**: beside it, a sentence after the order in question 8 of `speed-ups.md`: `shortfall_told_apart` stands as it was.
 - **Rejected**: first in the order: the order is the GM's, of 2026-12-26.
 - **Reopens**: a shortfall explained by the order, and its figure later found to have counted the wrong thing.
+
+## A speed-up's sum is judged by another than its author (2026-12-28, S2303)
+
+- **Weighed**: a further attempt after S1546, not enough because nothing enforced the rule: 80 of the 159 speed-ups closed 2026-12-25 to
+  12-28 held no answer to question 12, a small change being asked none, and 26 of the other 79 were unsound by one reading.
+- **Taken**: `sum_judged_by_another`, with one line for a change that owes no list, and three reasons its judge may refuse it for.
+- **Taken**: the words "beside each thing". The first words let 7 of 8 guesses pass. One reader, S2303's builder, refused 23 of the 26 with
+  the new ones, 7 of the 8 guesses and S2202 among them, and 5 of the 53 held sound.
+- **Taken**: it is asked at the working and not at the filing, where nothing has been traced yet.
+- **Rejected**: the sum judged by the tool: it counts figures, and cannot tell a size from a copied time.
+- **Rejected**: a review before the hand-in for a small change: its builder would wait on it.
+- **Reopens**: `make speed-aims COUNT=1` past a line of its `looks`, or a speed-up whose judged sum was later found to be no sum.

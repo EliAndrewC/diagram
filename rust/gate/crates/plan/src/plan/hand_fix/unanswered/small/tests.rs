@@ -91,3 +91,56 @@ fn a_feature_s_checklist_is_kept_when_done_and_not_when_its_feature_closes() {
     assert_eq!(told, [("900 T7", true), ("900 T8", false)]);
     assert!(rows.iter().all(|r| r["rule"] == "changes A.one"));
 }
+
+// Would catch: a small speed-up that changes no process landing with its sum judged by nobody, one with no sum passed over, a verdict that
+// says nothing of the sum taken, and its judge asked for a process rule.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_small_speed_up_is_kept_for_the_judge_of_its_sum() {
+    let (root, _dir) = world();
+    let common = root.join(".git");
+    let from = git_line(&root, &["rev-parse", "HEAD"]);
+    let closed = root.join("specs/closed/standalone-tasks");
+    for (id, line) in [
+        ("S7", "**Should take.** 3 reads of 1 MB, 0.03 s"),
+        ("S8", ""),
+    ] {
+        let text = format!("---\nid: {id}\ntype: Speed-up\nkind: speed/map\nrule: none: a map\n---\n\n**Small change.** x.\n\n{line}\n");
+        write(&closed, &format!("{id}.md"), &text);
+    }
+    git(&root, &["add", "-A"]);
+    git(
+        &root,
+        &[
+            "commit",
+            "-qm",
+            "S7 S8: faster\n\nLedger-rows: by the hand-in",
+        ],
+    );
+    keep_landed(&root, &common, &from, "HEAD").unwrap();
+    let row = || all(&common).remove(0);
+    assert_eq!(
+        row()["sum"],
+        "S7: 3 reads of 1 MB, 0.03 s\n\nS8: none given"
+    );
+    assert_eq!(row()["rule"], "");
+    let run = |words: &[&str]| super::super::super::super::tests::run(&root, words);
+    let prompt = run(&["hand-fix", "bundle", "HEAD"]).stdout;
+    let manifest = prompt.split("read ").nth(1).unwrap();
+    let manifest = std::fs::read_to_string(manifest.split(" and the").next().unwrap()).unwrap();
+    assert!(manifest.contains("Judge the sum of its speed-up and nothing else"));
+    assert!(manifest.contains("sum.md") && !manifest.contains("THE PROCESS RULE"));
+    let record = |id: &str| {
+        let v = json!({"decisions": [{"id": id, "summary": "s", "class": "within"}]});
+        std::fs::write(root.join("v.json"), v.to_string()).unwrap();
+        let file = root.join("v.json").display().to_string();
+        run(&["hand-fix", "record", "HEAD", &file, "--as", "spec-fidelity"])
+    };
+    assert!(record("Aim 1").stderr.contains("no decision `Should take`"));
+    let done = record("Should take S7");
+    assert!(
+        done.stdout.starts_with("plan-verdict: CLEAR"),
+        "{}",
+        done.stderr
+    );
+}

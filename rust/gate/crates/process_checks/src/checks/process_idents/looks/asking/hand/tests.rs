@@ -151,3 +151,36 @@ fn a_late_block_is_filed_only_where_it_asks_more_of_the_work() {
         .iter()
         .all(|m| m == "small changes whose process rule did not hold"));
 }
+
+// Would catch: a landed speed-up whose sum was refused filed nowhere, filed twice, or filed as a process rule that did not hold.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
+#[test]
+fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
+    let c = Clone::new("asking-sum");
+    let left = |n: &str, more: Option<bool>| {
+        let mut ruled = vec![
+            json!({"id": "Should take", "summary": "a bare time", "ruling": "NOT LEGITIMATE", "why": "no size"}),
+        ];
+        ruled.extend(more.map(|m| json!({"id": "Attempts", "summary": "left out", "ruling": "NOT LEGITIMATE", "why": "it fits",
+            "left_out": [{"attempt": "S1", "asks_more": m}]})));
+        let verdict = json!({"verdict": "BLOCKED", "process_rule": [{"rule": "SOME_RULE.two"}], "decisions": ruled});
+        c.fix(&n.repeat(40), &verdict);
+        let at = (c.common()).join(format!("l7r-hand-fixes/{}.json", n.repeat(40)));
+        let text = std::fs::read_to_string(&at).unwrap();
+        let with = "{\"small\": true, \"sum\": \"S9: about 1 s\", ";
+        std::fs::write(at, text.replacen('{', with, 1)).unwrap();
+    };
+    left("a", None);
+    left("b", Some(false));
+    left("c", Some(true));
+    c.step(0.1).unwrap();
+    c.step(0.2).unwrap();
+    let filed = c.filed();
+    let sums: Vec<_> = (filed.iter())
+        .filter(|f| f.title.starts_with("S9's speed-up goes on"))
+        .collect();
+    assert_eq!((sums.len(), filed.len()), (3, 4));
+    assert!(sums[0]
+        .note
+        .contains("a bare time: no size. Its sum: S9: about 1 s"));
+}

@@ -4,6 +4,7 @@
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look
 
 use l7r_gate_plan::plan::hand_fix;
+use l7r_gate_plan::plan::questions::should;
 use l7r_gate_plan::plan::rule::split;
 use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Value};
@@ -144,6 +145,32 @@ pub fn pass(w: &World) -> Result<String, String> {
     })
 }
 
+// What the decisions `all` of a verdict say, in one line.
+fn against(all: &[&Value]) -> String {
+    let said = all
+        .iter()
+        .map(|d| format!("{}: {}", words(d, "summary"), words(d, "why")));
+    said.collect::<Vec<_>>().join("; ").replace('\n', " ")
+}
+
+// The task that goes on with the landed speed-up of the kept `row`, whose sum was refused for `why`.
+fn goes_on(row: &Value, id: &Value, why: &str) -> Filing {
+    let sum = words(row, hand_fix::SUM).replace('\n', " ");
+    let task = sum.split(": ").next().unwrap_or_default();
+    let commit: String = words(row, "commit").chars().take(12).collect();
+    let note =
+        format!("{task} ({commit}) landed with a sum its judge refused: {why}. Its sum: {sum}");
+    Filing {
+        key: format!("speed-up's sum {id}"),
+        mark: format!("speed-up {commit} whose sum did not hold"),
+        title: format!("{task}'s speed-up goes on, from what its work should take: {note}"),
+        note,
+        asks: "The speed-up has landed and stands. Work out what its work should take, by question 12 of docs/process/question-lists/speed-ups.md: each thing it must read, start, compute or write, with its size or count and its rate. Then say how many times above that it stands today, and close the gap where it is ten or more.".to_owned(),
+        rule: should::SERVES.to_owned(),
+        ..Filing::default()
+    }
+}
+
 // A task for each fix ruled BLOCKED for more than a name that has none, and one for all the small changes so ruled, noted in `v`.
 fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
     let mut had: Vec<Value> = v["filed"].as_array().cloned().unwrap_or_default();
@@ -152,19 +179,29 @@ fn file_blocked(w: &World, v: &mut Value) -> Result<(), String> {
         let verdict = &row["verdict"];
         // answers kept anew are a new asking of the same commit
         let id = json!(format!("{} {}", words(&row, "commit"), words(&row, "kept")));
-        // a name left out asks nothing of work that has landed (S2117)
-        let stands = verdict["verdict"] != "BLOCKED" || hand_fix::names_alone(verdict);
-        if stands || had.contains(&id) {
+        if verdict["verdict"] != "BLOCKED" || had.contains(&id) {
             continue;
         }
         let ruled = verdict["decisions"].as_array().into_iter().flatten();
-        let against: Vec<String> = ruled
-            .filter(|d| d["ruling"] == "NOT LEGITIMATE")
-            .map(|d| format!("{}: {}", words(d, "summary"), words(d, "why")))
-            .collect();
+        let blocked = ruled.filter(|d| d["ruling"] == "NOT LEGITIMATE");
+        let (sums, rest): (Vec<&Value>, Vec<&Value>) =
+            blocked.partition(|d| hand_fix::rules_on_sum(d));
+        if !sums.is_empty() {
+            keep(w, &goes_on(&row, &id, &against(&sums)))?;
+        }
+        // a name left out asks nothing of work that has landed (S2117)
+        let mut of_rule = verdict.clone();
+        of_rule["decisions"] = json!(rest);
+        if rest.is_empty() || hand_fix::names_alone(&of_rule) {
+            if !sums.is_empty() {
+                had.push(id);
+            }
+            continue;
+        }
+        let against = against(&rest);
         let found = words(&verdict["process_rule"][0], "rule");
         let commit: String = words(&row, "commit").chars().take(12).collect();
-        let note = format!("{commit} ({}), unreviewed, answered `{}` for its rule; the reviewer found `{found}`: {}", words(&row, "subject"), words(&row, "rule"), against.join("; ")).replace('\n', " ");
+        let note = format!("{commit} ({}), unreviewed, answered `{}` for its rule; the reviewer found `{found}`: {}", words(&row, "subject"), words(&row, "rule"), against).replace('\n', " ");
         // the small changes share one open task, so that one builder mends what several left
         let mark = if row["small"] == true {
             "small changes whose process rule did not hold".to_owned()

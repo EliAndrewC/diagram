@@ -13,7 +13,8 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   change to a check answers 1 and 5 of `checks.md` and those it touches, and names them (a GUESS); a quick count, one figure with
   nothing compared and no tool made or changed, answers 1, 3, 4 and 10 of `measurements.md`, and 11 where it reports a cost; each answers `aim.md` too; a figure told to the GM in a message is
   asked question 3 of that list alone. No other list has a lighter way: small work there answers all the list asks of its kind.
-- `small_change_asked_none`: a small change owes no answer to any list, but the aim's where no review runs (next rule), and the six
+- `small_change_asked_none`: a small change owes no answer to any list, but the aim's where no review runs (next rule), a speed-up's
+  sum in one line (`TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another`), and the six
   questions on a process change where its task names a rule (`PROCESS_CHANGE_NAMES_ITS_RULE.block_asked`). Small is one to nine
   code lines (a GUESS), tests, comments and blank lines apart, or any number under the setting `small-change-lines` where the section says
   `**Small change.**` (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`),

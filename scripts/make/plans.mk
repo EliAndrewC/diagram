@@ -14,6 +14,11 @@ hand-fix:       ## [project] keep the answers of a fix made by hand to docs/proc
 	@if [ -z "$(COMMIT)" ] || [ -z "$(ANSWERS)$(DO)" ]; then printf 'make hand-fix: COMMIT=<commit> and ANSWERS=<file>, or COMMIT=<commit> DO=bundle\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan hand-fix $(if $(DO),"$(DO)" "$(COMMIT)",keep "$(COMMIT)" "$(abspath $(ANSWERS))")
 
+.PHONY: speed-aims
+speed-aims:     ## [performance] whether the sums of the speed-ups hold (S2303): COUNT=1 prints UNJUDGED, the percent of finished speed-ups whose sum nobody but its author judged, UNSOUND, how many passed ones a second reader refused, STOPPED, the percent refused for the line more than once, and JUDGED; DO=second prints what that reader is asked; SOUND="<ids>" UNSOUND="<ids>" keeps the answer
+	@if [ -z "$(COUNT)$(DO)$(SOUND)$(UNSOUND)" ]; then printf 'make speed-aims: COUNT=1, DO=second, or SOUND="<ids>" UNSOUND="<ids>"\n' >&2; exit 2; fi
+	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan speed-aims $(if $(COUNT),count,$(if $(DO),"$(DO)",keep "$(SOUND)" "$(UNSOUND)"))
+
 plan-delta:     ## [project] the review a plan owes since amendment 11: only its blocks changed since their CLEAR verdict, on a lean bundle (feature 375 FR-043); a found-and-left deferral without its form refused, escape DEFER_FORM_OK="<reason>" (451 T17); the push's spec lint over the feature's every changed file beside it (451 T527)   F=<feature>
 	@if [ -z "$(F)" ]; then printf 'make plan-delta: F=<feature> is required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" plan delta "$(F)"

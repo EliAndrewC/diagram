@@ -50,6 +50,18 @@
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/should.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/should.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/should.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
     },
@@ -64,6 +76,10 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
       "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/speed_aims.rs",
+      "citation": "// PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
     }
   ],
   "named_by": [
@@ -94,8 +110,12 @@
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
     "map-data/CLAUDE.md",
+    "rust/gate/crates/plan/src/plan/questions/answers/should.rs",
+    "rust/gate/crates/plan/src/plan/questions/answers/should/tests.rs",
     "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
-    "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs"
+    "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs",
+    "rust/gate/crates/plan/src/plan/speed_aims.rs",
+    "rust/gate/crates/plan/src/plan/speed_aims/tests.rs"
   ],
   "names": [
     {
@@ -176,6 +196,14 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2202"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2303"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "427 T03"
     },
     {
@@ -188,7 +216,15 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/questions/answers/should.rs"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "specs/closed"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S2303"
     }
   ],
   "rules": [
@@ -203,6 +239,10 @@
     {
       "file": "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
@@ -285,6 +325,14 @@
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.timing_two_sided"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/should.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/questions/answers/should/tests.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished.rs",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
     },
@@ -295,6 +343,14 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/unfinished/tests.rs",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.unfinished_names_next"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/speed_aims.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/speed_aims/tests.rs",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another"
     }
   ]
 }

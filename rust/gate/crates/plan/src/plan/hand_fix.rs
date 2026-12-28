@@ -15,6 +15,7 @@ use l7r_gate_core::plan::{git_line, pretty};
 use serde_json::{json, Value};
 
 pub use super::checklist::lands_code;
+use super::questions::should;
 use super::record::{Stop, REVIEWER};
 use super::rule::{self, Said, Way};
 pub use super::rule_first::alone::named::names_alone;
@@ -163,6 +164,19 @@ pub fn all(common: &Path) -> Vec<Value> {
         .collect()
 }
 
+// The key of a kept row under which a speed-up's sum stands, by its task's id.
+pub const SUM: &str = "sum";
+
+fn said_of<'v>(row: &'v Value, key: &str) -> &'v str {
+    row[key].as_str().unwrap_or_default()
+}
+
+// Whether the decision `d` of a verdict rules on a speed-up's sum.
+#[must_use]
+pub fn rules_on_sum(d: &Value) -> bool {
+    said_of(d, "id").starts_with(should::DECISION)
+}
+
 // The fix as the bundle's writers read a task: its short id, and a line that carries its rule.
 fn as_task(row: &Value) -> (String, String) {
     let of = |key: &str| row[key].as_str().unwrap_or_default();
@@ -198,10 +212,33 @@ fn bundle(root: &Path, out_root: &Path, commit: &str) -> Result<String, Stop> {
         later: false,
         own: Own::of_commit(root, &id),
     };
-    let order = write(&out, &subject);
+    // a landed speed-up that changes no process has its sum judged and no rule
+    let (ruled, summed) = (!said_of(&row, "rule").is_empty(), said_of(&row, SUM));
+    let mut order = if ruled {
+        write(&out, &subject)
+    } else {
+        String::new()
+    };
+    if !summed.is_empty() {
+        let _ = std::fs::write(out.join("sum.md"), format!("{summed}\n"));
+        order += &format!(
+            "{}It stands in `sum.md`, by task; `none given` is refused.\n\n",
+            should::JUDGED
+        );
+    }
+    let what = match (ruled, summed.is_empty()) {
+        (true, true) => "its process rule",
+        (true, false) => "its process rule and the sum of its speed-up",
+        _ => "the sum of its speed-up",
+    };
+    let form = if ruled {
+        format!("{{\"decisions\": [...], \"{FOUND}\": [...]}}")
+    } else {
+        "{\"decisions\": [...]}".to_owned()
+    };
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# The process rule of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge its process rule and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository but what step 2 opens.\n\n{order}Record it: the JSON is `{{\"decisions\": [...], \"{FOUND}\": [...]}}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={REVIEWER}`.\n", tree.display()));
-    Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand or a small change, commit {id} (its process rule alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository but the process rules' histories, as its MANIFEST says.\n", manifest.display()))
+    let _ = std::fs::write(&manifest, format!("# What is judged of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge {what} and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository but what step 2 opens.\n\n{order}Record it: the JSON is `{form}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={REVIEWER}`.\n", tree.display()));
+    Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand or a small change, commit {id} ({what} alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository but the process rules' histories, as its MANIFEST says.\n", manifest.display()))
 }
 
 // The verdict `review` on the fix `commit`, kept beside its answers.
@@ -209,7 +246,20 @@ fn record(root: &Path, commit: &str, review: &Value, declared: &str) -> Result<S
     let (decisions, verdict) = ruled(review, declared)?;
     let id = whole(root, commit)?;
     let mut row = kept(root, &id)?;
-    let found = findings(root, &format!("{id}^"), review, &[as_task(&row)])?;
+    let on_sum = decisions
+        .as_array()
+        .is_some_and(|d| d.iter().any(rules_on_sum));
+    if !said_of(&row, SUM).is_empty() && !on_sum {
+        return refused(format!(
+            "no decision `{}` rules on the sum in sum.md",
+            should::DECISION
+        ));
+    }
+    let found = if said_of(&row, "rule").is_empty() {
+        Value::Null
+    } else {
+        json!(findings(root, &format!("{id}^"), review, &[as_task(&row)])?)
+    };
     row["verdict"] = json!({"reviewed": super::today(), "verdict": verdict, FOUND: found, "decisions": decisions});
     put(&kept_at(root, &id), &row)?;
     Ok(format!(

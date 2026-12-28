@@ -20,6 +20,22 @@ fn put_page(root: &Path) {
     std::fs::copy(page, to).unwrap();
 }
 
+// Would catch: a speed-up's reviewer not told what refuses its sum, and one of other work told of a sum it does not hold.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges.
+#[test]
+fn the_reviewer_of_a_speed_up_is_told_what_refuses_its_sum() {
+    let root = repo();
+    let line = "**Should take.** 3 git starts at 15 ms, 0.045 processor seconds (GUESS)\n\n";
+    for (more, told) in [(line, true), ("", false)] {
+        feature_at(&root, Some(&format!("{HEAD}{more}")), None, "375-x");
+        let said = run(&root, &["decide", "375", "T05"]);
+        let at = said.stdout.split_once("read ").expect(&said.stderr).1;
+        let at = at.split_once("MANIFEST.md").unwrap().0;
+        let manifest = std::fs::read_to_string(Path::new(at).join("MANIFEST.md")).unwrap();
+        assert_eq!(manifest.contains("(1) a time with no size"), told);
+    }
+}
+
 // Would catch: a section sent to its review with a question open that is due before the work, its own or that of a task built inside it;
 // and a bundle whose reviewer is not told to judge the answers, or not shown what settles them.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked, QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges.
