@@ -79,3 +79,10 @@
 - **Rejected**: the agents as rows of `knobs.json`, whose values every tree reads from the coordinator's tree: Claude Code reads an agent's
   file in the tree the session stands in, so the two could never be held alike.
 - **Reopens**: a way to give Claude Code an agent's model from outside its file, which would leave one place.
+
+## Every builder at low effort, before the trial's end (2026-12-28, the GM)
+
+- **Weighed**: the trial by turns to some 340 finished tasks an arm, about three days, against low for all at 23 finished tasks.
+- **Taken**: low for all but a builder that mends a red (`builder-effort`), the GM: "not obviously a disaster ... and might be a really huge
+  savings". Low's typical price was a third less, a range that still held no saving, with fewer second builders. S2560 holds the figures.
+- **Reopens**: S2560's looks at 40 and 150 tasks: work plainly worse, or a kind of work, by its type, crate or size, that needs medium.
