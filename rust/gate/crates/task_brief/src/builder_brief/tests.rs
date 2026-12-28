@@ -228,8 +228,9 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     r
 }
 
-// The hand-in line: the builder that has the context answers a refusal.
-const HAND_IN: &str = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.\n";
+// The hand-in line: the builder that has the context answers a refusal. Would catch a claims refusal named again, which no hand-in
+// makes.
+const HAND_IN: &str = "HAND IN last, review CLEAR, your one commit: `make builder-done T=T01 F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"]. A conflict: resolve, `git add`, rerun; a refusal: answer, rerun.\n";
 
 // Asserts BUILDER_BRIEF_FROM_TOOLING.block_short.
 #[test]

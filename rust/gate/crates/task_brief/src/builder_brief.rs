@@ -452,6 +452,8 @@ fn block(
     // fix and a closing half once their review is CLEAR; a build half once its handoff is written (its section's asks are put off
     // at its hand-in: `land/hand_in.rs`'s `section_of`, the kind read from this brief's line of the pool's log); a measurement once
     // its record is written and its section's filing checklist answered.
+    // No refusal of claims is named: a hand-in, a fix-up's too, asks no claims gate, and an owed claim is told in a notice
+    // (`land_hand_in/src/hand_in/claims_owed.rs`).
     let after = match (a.kind, tier.at_builder()) {
         _ if replaced => "the checks clean",
         ("build-half", _) => "the handoff written",
@@ -462,7 +464,7 @@ fn block(
     };
     if let Some(r) = fixing.filter(|r| r.kind == repairs::FIXUP) {
         // the hand-in makes the ONE commit on the batch's base and moves the ref onto it (`land/hand_in/fixup.rs`)
-        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {} onto it. A refusal: answer, rerun; an owed claim's or declaration's, report verbatim.", named.hand_in, r.at);
+        let _ = writeln!(out, "HAND IN last, every check clean: `make builder-done T={} F={key} MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {} onto it. A refusal: answer, rerun.", named.hand_in, r.at);
     } else {
         // a measurement's landing ticks every task of T=, so its MSG accounts for each (`land/hand_in/completes.rs`)
         let account = if a.kind == "measurement" {
@@ -479,7 +481,7 @@ fn block(
                 asks.join(" ")
             )
         };
-        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"{fix}` [GUARD=\"<why>\"].{account} A conflict: resolve, `git add`, rerun; a refusal: answer, rerun, or report a claims one verbatim.", named.hand_in);
+        let _ = writeln!(out, "HAND IN last, {after}, your one commit: `make builder-done T={} F={key} MSG=\"<subject>\"{fix}` [GUARD=\"<why>\"].{account} A conflict: resolve, `git add`, rerun; a refusal: answer, rerun.", named.hand_in);
     }
     // a fix-up files nothing (its STOP POINT)
     if a.kind != repairs::FIXUP {
