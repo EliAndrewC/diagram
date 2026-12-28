@@ -162,12 +162,12 @@
 - **Weighed**: a further attempt after S2209, not enough because of a plain bug: `measure_usage` booked all of a check's run that was not compiling,
   testing or waiting as tests, so `tests-min` told mostly of other things, and `checks-other-min` left out the gaps between a run's steps.
 - **Taken**: `finished_tasks_looked_at` tells `checks-min`, the named steps of the checks, and `no-step-min`, what no step names, apart from `tests-min`.
-  A run is known by its lines in the event log, so a check that a script started is told as one. Written again from their transcripts, 111 of the
-  116 rows of 03:45Z to 08:30Z have 1.1 min of tests a task, 2.7 of named steps and 4.7 of no step; S2289 has 1.1, 10.7 and 14.1 where it had 25.8 of tests
+  A run is known by its lines in the event log, so a check that a script started is told as one. Written again from their transcripts, 111
+  rows of 03:45Z to 08:30Z have 1.1 min of tests a task, 2.7 of named steps and 4.7 of no step; S2289 has 1.1, 10.7 and 14.1 where it had 25.8 of tests
   (measured 2026-12-28, `make usage-fill` on a copy of the log). Each row still adds up to its wall time.
-- **Taken**: `checks-other-min` goes from a run's first step to its last, 3.4 a task where it was 2.5 (measured 2026-12-28, `make pace` over 03:45Z to
+- **Taken**: `checks-other-min` goes from a run's first step to its last, 3.3 a task where it was 2.5 (measured 2026-12-28, `make pace` over 03:45Z to
   07:30Z, 90 tasks). Its limit stays: what a check should take did not change.
 - **Taken**: the step `check`, the compile of the crates above a change, is told as compiling. It was named a check's own step: 20 min in 30 lines
-  (measured 2026-12-28, the event log's last 1,694 runs). The figures above were taken before this.
+  (measured 2026-12-28, the event log's last 1,694 runs). The rows above were written before this, the 3.3 after it.
 - **Rejected**: the older rows of the usage log written again. A look over hours before this landing has the old lump in `tests-min`.
 - **Reopens**: a look whose reader finds in `tests-min` time that ran no test, or `no-step-min` the largest part of three looks running (a GUESS).
