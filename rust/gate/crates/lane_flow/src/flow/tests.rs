@@ -67,6 +67,7 @@ mod lock_wait;
 mod look;
 mod looks;
 mod measured;
+mod mend;
 mod merge_back;
 mod misses;
 mod moved;

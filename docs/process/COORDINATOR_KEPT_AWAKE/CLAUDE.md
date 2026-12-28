@@ -46,9 +46,16 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   nor a `make lane-hold` silences. Builders past a count lowered while they worked are a fault only once none has finished for an hour (GUESS). While `make designate` stands, a tree or a priority of work outside it is no finding, nor is a `LAST=` one that waits. A priority that waits for a reason on record is no finding; one owed only its tick is said as that. Each
   10 minutes (GUESS) a listed priority takes its task's new id, or comes off if closed or found nowhere twice; a GM's mark so lost wakes the session once. `make watchdog-stop REASON=` stops it; no escape.
 - `progress_judged`: the watchdog also says a promotion check or validation batch that has run 3 times (GUESS) the median of its
-  tier's last ten (GUESS) green runs and at least 30 minutes (GUESS), a flag under `slow_run_answered`; and, then hourly, `develop` or
-  `main` taking none of the work queued for it for an hour (GUESS), a filing put straight onto `develop` not counted; and live builds that would use different counts of compiler places, one that
+  tier's last ten (GUESS) green runs and at least 30 minutes (GUESS), a flag under `slow_run_answered`; and, then hourly,
+  `main` taking none of the work queued for it for an hour (GUESS); and live builds that would use different counts of compiler places, one that
   sets none using the default. No escape.
+- `standstill_owned`: `develop` that takes none of the work waiting for it for 30 minutes (GUESS), a filing put straight onto it not
+  counted, is given to one helper. From then on a red found standing, or one whose search begins, starts no other; a line that asks an act
+  of its own still does. Still so 30 minutes (GUESS) later, it wakes the session, at work or not, then hourly, and the GM is told once. A
+  cause found or a mend waiting ends neither, only `develop` taking the work. No escape.
+- `mend_owed_till_passed`: a mend of a red promotion, whoever makes it, answers four questions in writing (`make promotion-mend`,
+  `docs/process/question-lists/promotion-red.md`) and stands on the owed list, not fixed, until promotion's runner sees a batch that holds it
+  pass, or it is ejected. `make hand-fix` says so while promotion stands red. Nothing refuses a mend called fixed in words. No escape.
 - `slow_climb_told`: the watchdog also says when promotion's or validation's usual time has climbed: the median and the minutes a change
   carried, over the last day's green runs, both 1.5 times those of the week around a week before, and the median 2 minutes up (each a GUESS).
   Fuller runs alone are no climb. Said once in 7 days (GUESS), sooner where it climbs as far again. No escape.
@@ -60,7 +67,8 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   are due to be read at the tenth flag (GUESS). No escape: a wrong flag is answered too.
 - `lane_stall_said`: the watchdog also says, then hourly, a promotion check red for 20 minutes with nothing ejected and no repair filed; a
   hand-in an hour short of `develop`; and hand-ins queued with no batch open and the lane's work unmoved for 30 minutes (each a GUESS).
-  A red that a later snapshot has replaced, or that an open task or a recorded ruling of the arbiter's names, is not said.
+  A red that a later snapshot has replaced, or that an open task or a recorded ruling of the arbiter's names, is not said, nor one of a
+  standstill that a helper has (`standstill_owned`).
 - `still_command_said`: the watchdog also says, then hourly, a command of any session's or agent's Bash tool whose whole process
   tree has for 20 minutes (GUESS) spent no CPU, written nothing and started or ended no process, with the kill to run. It kills
   nothing. No hold silences it; no escape.
@@ -79,7 +87,9 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   line waits on the owed list (`GM_ESCALATIONS_FILTERED.gm_news_kept`). An ask no helper
   answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood. With three helpers at work (GUESS) an ask waits for
   one, 10 minutes at most (GUESS), then wakes it. An ask that judges the desk goes to a reader that did none of its work (`desk-read`).
-  A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of the GM's not put to them, a lost priority of theirs and news for them that has waited its time and the watchdog's own waiter gone an hour skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
+  A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of
+  the GM's not put to them, a lost priority of theirs, a standstill past its helper's time, news for them that has waited its time and the
+  watchdog's own waiter gone an hour skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
   each 30 minutes. No escape: `run-dispatch` at `session` turns it off.
 - `asks_nothing_kept`: a process change's damage, whose task is filed already, and the watchdog's own waiter gone, which the next turn's end
   starts again, are logged as `kept` and wake nobody; the waiter still gone an hour on (GUESS) wakes the session. News for the GM wakes the session once, all of it together, 4 hours (GUESS) after the

@@ -36,6 +36,9 @@ use crate::repair_type::{FIXUP, INTEGRATE, WHY_DEVELOP};
 pub const WAITS: &str = "waits";
 // The `why` of the tier's `owed` line on a red snapshot (`rust/gate/crates/lane_tier/src/snapshot.rs`, whose `RED` this is).
 pub const RED: &str = "check-red";
+// The words of such a line where no change is named and the search begins (`lane_tier/src/snapshot/red/unnamed.rs` writes them). The
+// coordinator's watchdog knows the line by them, and keeps it from a second helper while one has the standstill.
+pub const UNNAMED: &str = "and its output names no change";
 
 // The entry of the repair that `tree`'s builder holds, none once answered moot. The repair is the one the newest brief of the tree's
 // present hold names, so it is none once the tree is released or handed out again.

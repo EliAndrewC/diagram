@@ -5,6 +5,8 @@
 // ([`super::direct`]), one `promoted` line is written where the move's first-parent chain `from`..`to` holds a hand-in that owns
 // a task id and that `origin/main` does not already hold (`held::held_by`). It holds `id` and `develop`, the tip it stands at. A
 // superseded or ejected hand-in does not count (`direct::on_chain`), and a lane repair's (`main r<n>`) owns no task id.
+//
+// Before it, each owed mend of a red promotion that the move holds is closed ([`crate::mend::passed`]).
 // PROCESS: TASK_TICK_BRANCH.promotion_ticks_nothing
 
 use std::path::Path;
@@ -47,6 +49,13 @@ pub(super) fn said(
     id: &str,
     (from, to): (&str, &str),
 ) -> Result<(), String> {
+    crate::mend::passed(
+        t.common,
+        tree,
+        id,
+        to,
+        l7r_lane::owed_due::news::secs((t.now)()),
+    )?;
     if !promoted(t, tree, (from, to))? {
         return Ok(());
     }

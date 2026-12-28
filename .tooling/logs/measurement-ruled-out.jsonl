@@ -270,6 +270,7 @@
 {"target": "doc-checks", "reason": "make quick without its engine build: checks of the tree, green or red, no figure (500 T35)"}
 {"target": "word-origin", "reason": "names the commit that brought a word in, a lookup in the history and no figure of work"}
 {"target":"develop-fix","reason":"puts a fix standing on staging onto develop at once (526 T42), acting on the branches; no figure"}
+{"target":"promotion-mend","reason":"keeps a mend of a red promotion on the owed list (S2497), acting on that list; no figure"}
 {"target":"stop-pass","reason":"passes the Stop hold standing now and records its reason, an act and no figure of work"}
 {"target":"feature-rank","reason":"sets, lists or takes away which feature ranks over the others (498 T08), acting on the pool; no figure"}
 {"target":"found-by","reason":"lists the open tasks that may hold a code fault of a conversion, for its close-out (498 T43): a lookup of tasks, no figure"}

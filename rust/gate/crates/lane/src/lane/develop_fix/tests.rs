@@ -20,6 +20,15 @@ fn the_verb_with_no_words_says_its_usage_and_an_unreadable_knob_is_said() {
     assert!(r.stderr.starts_with("develop-fix: "), "{}", r.stderr);
 }
 
+// Asserts COORDINATOR_KEPT_AWAKE.mend_owed_till_passed.
+#[test]
+fn a_mend_s_words_are_read_from_the_environment() {
+    let dir = repo("lane-promotion-mend");
+    let r = ask(&["promotion-mend"], dir.path());
+    assert_eq!(r.code, 2, "{}", r.stderr);
+    assert!(r.stderr.contains("make promotion-mend C="));
+}
+
 #[test]
 fn promotion_s_runner_is_ended_at_once_and_whether_one_ran_is_told() {
     let dir = repo("lane-develop-fix-pause");

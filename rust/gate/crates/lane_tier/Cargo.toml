@@ -7,9 +7,10 @@ publish = false
 
 # What the tests read of the tree at run time: `tiers`' test runs the Makefile's own `check-tier` recipe (464 T101)
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/make/"]
+reads = ["Makefile", "scripts/make/", "docs/process/question-lists/promotion-red.md"]
 # the tests that read it, run alone where only that moved (477 T246, `rustc/kept/readers.rs`)
 readers = [
+  "mend::tests::the_questions_say_whether_the_mend_acts_in_the_tools_that_judge",
   "tiers::tests::the_correctness_tier_s_default_is_the_changed_crates_tests_and_the_changed_hooks_suites",
   "tiers::tests::the_first_tier_s_recipes_leave_the_whole_run_only_where_their_coverage_follows",
 ]

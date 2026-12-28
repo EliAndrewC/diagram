@@ -389,3 +389,18 @@ fn news_for_the_gm_is_on_the_owed_list_before_the_session_is_woken() {
     let _ = w.step(4.0, Vec::new());
     assert_eq!(owed(), first);
 }
+
+// The wake over a standstill of `develop` skips the desk, and its news for the GM stands on the owed list before the session is woken.
+// Asserts COORDINATOR_KEPT_AWAKE.standstill_owned.
+#[test]
+fn a_standstill_past_its_helper_s_time_wakes_the_session_and_keeps_the_gm_s_news() {
+    let w = World::new("desk-stuck");
+    let stuck = Finding {
+        evidence: json!({"gm": "work waits"}),
+        ..finding(crate::watchdog::progress::stuck::STUCK, "develop stands")
+    };
+    assert_eq!(w.step(60.0, vec![stuck]), ["develop stands"]);
+    assert!(w.prompts.borrow().is_empty());
+    let news = l7r_lane::owed_due::news::untold(w.dir.path());
+    assert_eq!((news.len(), &news[0].1["gm"]), (1, &json!("work waits")));
+}

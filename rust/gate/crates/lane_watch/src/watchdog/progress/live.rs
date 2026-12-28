@@ -182,6 +182,7 @@ pub fn read(common: &Path, proc: &Path, pool: usize) -> Seen {
         lines,
         develop,
         main,
+        mends: l7r_lane::owed_due::mend::open_lines(common),
         takers: takers(proc),
         pool,
     }

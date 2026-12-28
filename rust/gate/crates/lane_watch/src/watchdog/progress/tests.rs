@@ -36,6 +36,8 @@ fn bounds() -> Bounds {
         slow_x: 3.0,
         slow_s: 0.0,
         unmoved_s: 3600.0,
+        develop_s: 3600.0,
+        stuck_s: 1e9,
         again_s: 3600.0,
         twice_s: 300.0,
     }
@@ -242,24 +244,24 @@ fn a_batch_runs_until_landed_and_not_while_it_awaits_its_fix_up() {
 // Asserts COORDINATOR_KEPT_AWAKE.progress_judged.
 #[test]
 fn a_branch_unmoved_with_work_ahead_is_said_once_a_period() {
-    let develop = Branch {
-        kind: DEVELOP,
-        name: "develop",
-        over: "staging",
+    let main = Branch {
+        kind: MAIN,
+        name: "origin/main",
+        over: "develop",
         moved: Some(at("2026-12-21T14:00:18Z")),
         behind: 231,
     };
     let now = at("2026-12-21T18:13:00Z");
-    let f = unmoved(&develop, &[], now, &bounds()).unwrap();
-    let (line, want) = (&f.line, "develop has taken no waiting work for 252 minutes (since 2026-12-21T14:00:18Z) while staging stands 231 commit(s)");
+    let f = unmoved(&main, &[], now, &bounds()).unwrap();
+    let (line, want) = (&f.line, "origin/main has taken no waiting work for 252 minutes (since 2026-12-21T14:00:18Z) while develop stands 231 commit(s)");
     assert!(line.contains(want), "{line}");
-    assert!(unmoved(&develop, &woke(&f), now, &bounds()).is_none());
+    assert!(unmoved(&main, &woke(&f), now, &bounds()).is_none());
     let none = Branch {
         behind: 0,
-        ..develop.clone()
+        ..main.clone()
     };
     assert!(unmoved(&none, &[], now, &bounds()).is_none());
-    assert!(unmoved(&develop, &[], at("2026-12-21T14:30:00Z"), &bounds()).is_none());
+    assert!(unmoved(&main, &[], at("2026-12-21T14:30:00Z"), &bounds()).is_none());
 }
 
 fn taker(pid: u32, comm: &str, tokens: Option<usize>) -> Taker {
@@ -322,6 +324,7 @@ fn found_says_each_in_order_and_the_knobs_read() {
             moved,
             behind: 255,
         }),
+        mends: Vec::new(),
         takers: vec![taker(1, "make", Some(12)), taker(2, "make", None)],
         pool: 8,
     };
@@ -343,6 +346,8 @@ fn found_says_each_in_order_and_the_knobs_read() {
             slow_x: 4.0,
             slow_s: super::SLOW_S,
             unmoved_s: super::UNMOVED_S,
+            develop_s: super::stuck::DEVELOP_S,
+            stuck_s: super::stuck::STUCK_S,
             again_s: 60.0,
             twice_s: 300.0,
         })

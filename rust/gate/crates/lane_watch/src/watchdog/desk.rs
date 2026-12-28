@@ -28,6 +28,7 @@ use l7r_lane_facts::agent::lives;
 use l7r_os::signal::{send, Target, SIGTERM};
 use serde_json::{json, Value};
 
+use super::progress::stuck;
 use super::{record, reply, stamp, Finding};
 use crate::dispatch;
 use crate::dispatch::run::restart::{agent_command, At};
@@ -46,14 +47,15 @@ pub const BOUND_S: f64 = 1800.0;
 // PROCESS: GUESS
 pub const STANDING_S: f64 = 1800.0;
 // The findings that wake the session at once: an agent's start that it alone can make, an urgent question of the GM's not yet put
-// to them, a priority of theirs that is lost, news for them that has waited its time, and the watchdog's guard gone
-// an hour ([`super::kept`]), which the end of the session's own turn alone starts again.
+// to them, a priority of theirs that is lost, a standstill of `develop` its helper did not end, news for them that has
+// waited its time, and the watchdog's guard gone an hour ([`super::kept`]), which the end of the session's own turn alone starts again.
 // PROCESS: COORDINATOR_KEPT_AWAKE.desk_answers_first
 pub const AT_ONCE: &[&str] = &[
     "dispatch",
     "gm-urgent",
     "priority-gone",
     super::kept::NEWS,
+    stuck::STUCK,
     super::guard::KIND,
 ];
 // How many helpers may work together: each holds a session's memory, and a day's wakes came three at a time only in its busiest minutes.
@@ -182,12 +184,7 @@ fn ended(common: &Path, now: f64, r: &Value, over: bool) -> Result<(), String> {
     if said.trim().is_empty() {
         lines.push(unanswered(asks, &format!("{why}; its output {log}")));
     }
-    #[allow(
-        clippy::cast_possible_truncation,
-        clippy::cast_sign_loss,
-        reason = "a clock's seconds, never negative"
-    )]
-    let at = now as u64;
+    let at = owed_due::news::secs(now);
     let mut waits = Vec::new();
     // on the list before the wake: a runner that ends between the two reads the report again
     // PROCESS: `GM_ESCALATIONS_FILTERED.gm_news_kept`
@@ -339,6 +336,10 @@ fn laid(log: &[Value], now: f64, f: &Finding) -> bool {
 pub fn step(d: &Desk, now: f64, found: Vec<Finding>) -> Result<Vec<Finding>, String> {
     let (mut out, mut asks): (Vec<_>, Vec<_>) =
         found.into_iter().partition(|f| AT_ONCE.contains(&f.kind));
+    // on the list before the wake, which names the news too: one who thinks it can wait would else be the only one to know
+    for news in out.iter().filter_map(|f| f.evidence[stuck::GM].as_str()) {
+        owed_due::news::keep(d.common, owed_due::news::secs(now), news, true)?;
+    }
     if !asks.is_empty() {
         let log = state::since(d.common, now - super::stall::AGAIN_S);
         asks.retain(|f| !laid(&log, now, f));

@@ -22,6 +22,8 @@ covers: STILL_S
 covers: FREE_S
 covers: SLOW_X
 covers: UNMOVED_S
+covers: DEVELOP_S
+covers: STUCK_S
 covers: MEDIAN_N
 covers: MEDIAN_MIN
 covers: DOWN_S
@@ -62,6 +64,11 @@ validation batch running past three times the median of its tier's last ten gree
 bisection re-runs inflating it, so three times it would not have said check-3485's 75 minutes; its green first runs' median was
 5.35 minutes (measured 2026-12-21 (the lane's log read by python)). Judged by condition with the rest: a low share for `slow-run`
 says the multiple is too tight for the tier's spread, and the multiple, not the median's form, is moved first.
+
+`DEVELOP_S` = 1800 s and `STUCK_S` = 1800 s (`LANE_WATCHDOG_DEVELOP_S`, `LANE_WATCHDOG_STUCK_S`; GUESSES; S2497,
+`watchdog/progress/stuck.rs`): `develop` no longer has the hour of `UNMOVED_S`, which is `origin/main`'s alone. A standstill of it goes to one
+helper at the first and wakes the session (`develop-stuck`) the second later. Judged by the `looks` trigger S2497 of
+`docs/process/COORDINATOR_KEPT_AWAKE/ident.json`: wakes soon followed by a move say that `STUCK_S` is short.
 
 `STILL_S` = 1200 s (`LANE_WATCHDOG_STILL_S`, a GUESS; 489 T78, `watchdog/still.rs`): a command of any session's Bash tool under the
 checkout whose process tree has spent no CPU, written no output and started or ended no process this long is the `still` condition,

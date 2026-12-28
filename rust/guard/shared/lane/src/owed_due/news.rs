@@ -14,6 +14,17 @@ use l7r_base::state::field;
 
 use super::{locked, open, stamp, FILE, GM_NEWS};
 
+// The clock `now` in whole seconds, as the list keeps them.
+#[allow(
+    clippy::cast_possible_truncation,
+    clippy::cast_sign_loss,
+    reason = "a clock's seconds, never negative"
+)]
+#[must_use]
+pub fn secs(now: f64) -> u64 {
+    now as u64
+}
+
 // How long news may wait for the GM's next message before the session is woken to tell it: two hours short of [`LATE_S`].
 // PROCESS: GUESS
 pub const TELL_S: u64 = 4 * 3600;

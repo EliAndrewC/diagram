@@ -2,6 +2,7 @@
 // ruling ([`tier_carry`]), a fix put onto `develop` at once ([`develop_fix`]), and the settings of the three branches with the switch between them ([`tiers`]).
 
 pub mod develop_fix;
+pub mod mend;
 pub mod snapshot;
 pub mod tier_carry;
 pub mod tiers;

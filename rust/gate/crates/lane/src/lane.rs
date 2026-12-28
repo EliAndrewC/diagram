@@ -24,13 +24,14 @@ use crate::dispatch::run::stop as run_stop;
 use crate::git::common_dir;
 use crate::hold;
 use crate::log::{self, HandInState, World};
+use crate::mend;
 use crate::quiet_job;
 use crate::runner;
 use crate::supervised::Which;
 use crate::wake;
 use crate::watchdog::apart;
 
-const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|passed-over|slow-run]|hold|release|end|eject|develop-fix|quiet-job|desk|builders-start|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
+const USAGE: &str = "usage: l7r-gate lane status|start [--tier lane|check]|stop [--now] [--tier lane|check]|wait|watchdog [stop|restart|report|turns|screen-turns|screen-drawn|passed-over|slow-run]|hold|release|end|eject|develop-fix|promotion-mend|quiet-job|desk|builders-start|run-stop|restart-override|restart-reviews|segment|tiers [set <knob>=<value> --why <reason>]|review <verb> <batch> ... (make lane, make lane-start [TIER=lane|check], make lane-stop [NOW=1] [TIER=lane|check], make lane-wait, make watchdog, make watchdog-stop REASON= [FOR=], make watchdog-restart, make watchdog-report, make slow-run [RUN=], make session-turns [DAYS=], make lane-hold REASON=, make lane-release, make lane-end BATCH= REASON=, make lane-eject BATCH= C= REASON=, make develop-fix C= BATCH= CRATE= REASON=, make promotion-mend C= [BATCH=] [ANSWERS=], make quiet-job SCRIPT= WHAT=, make desk ASK=|EVERY=, make restart-override T= F= REASON=, make restart-reviews, make tiers [SET=<knob>=<value> REASON=], make tier-review, make status-line [DRAFT=<file>], scripts/statusline-segment)\n";
 
 // The coordinator watchdog's verbs: the watch itself, one read of its own that it asks of a child of its program, its stop with the
 // session's reason, its restart, the share of its wakes acted on, and the session's turns a day.
@@ -173,6 +174,16 @@ pub(crate) fn cli_in(
         }),
         // a fix of what stops promotion put onto develop at once, `make develop-fix C= CRATE= REASON= [BATCH=] [SKIP_CHECK=]`
         ["develop-fix"] => in_clone(&|c| develop_fix::cli(c, cwd, exe, env, (start_s, stop_s))),
+        // a mend of a red promotion answered for and owed, `make promotion-mend C= [BATCH=] [ANSWERS=]`
+        ["promotion-mend"] => in_clone(&|c| {
+            let word = |name: &str| env(name).unwrap_or_default();
+            let ask = mend::Ask {
+                change: word("C"),
+                batches: word("BATCH"),
+                answers: word("ANSWERS"),
+            };
+            mend::cli(c, cwd, &ask, l7r_lane::owed_due::news::secs(hold::now()))
+        }),
         // an ask for the session's helper, `make desk ASK= | EVERY=`
         ["desk"] => in_clone(&|c| {
             let asked = [env("ASK"), env("EVERY")];

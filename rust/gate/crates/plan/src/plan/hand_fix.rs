@@ -12,6 +12,7 @@ use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::plan::{git_line, pretty};
+use l7r_lane::owed_due::mend;
 use serde_json::{json, Value};
 
 pub use super::checklist::lands_code;
@@ -146,10 +147,22 @@ fn keep(root: &Path, commit: &str, text: &str) -> Result<String, Stop> {
     let authored = git_line(root, &["show", "-s", "--format=%at", &id]);
     let row = json!({"commit": id, "subject": subject, "authored": authored, "kept": super::now_utc(), "rule": rule, "answers": text});
     put(&kept_at(root, &id), &row)?;
+    let owed = owed_mend(root, &id);
     Ok(format!(
-        "hand-fix: the answers of {} are kept, its rule `{rule}`\n",
+        "hand-fix: the answers of {} are kept, its rule `{rule}`\n{owed}",
         &id[..12]
     ))
+}
+
+// What a fix `id` kept while promotion stands red is told: filed is not fixed, and how its mend is owed; empty where promotion is not red.
+// PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed
+fn owed_mend(root: &Path, id: &str) -> String {
+    let common = l7r_text::layout::common_dir(root).unwrap_or_else(|| root.to_path_buf());
+    let log = l7r_text::names::lane_dir(&common).join(l7r_text::names::LANE_LOG);
+    let red = mend::red_now(&l7r_lane::lane_log::lines_with(&log, &["\"check\""]));
+    red.map_or_else(String::new, |batch| {
+        format!("hand-fix: promotion stands red ({batch}). If this fix mends it, it is not fixed yet: once it is filed, make promotion-mend C={} BATCH={batch}, which keeps it owed until a batch that holds it has passed; say it is fixed only then\n", &id[..12])
+    })
 }
 
 // Every fix whose answers are kept under the git common directory `common`, by its commit; one that does not read is passed over.

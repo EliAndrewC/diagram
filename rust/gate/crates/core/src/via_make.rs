@@ -223,6 +223,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("lane moot", "repair-moot"),
     ("lane tier-carry", "tier-carry"),
     ("lane develop-fix", "develop-fix"),
+    ("lane promotion-mend", "promotion-mend"),
     ("record apply-edits", "apply-edits"),
     ("record fragment-move", "fragment-move"),
     ("record reserve", "reserve"),

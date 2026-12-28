@@ -82,7 +82,7 @@ fn tier_of(f: &Finding) -> Option<Tier> {
         progress::SLOW | CLIMB | progress::MAIN | stall::HAND_IN | stall::QUEUED => {
             Some(Tier::Validation)
         }
-        progress::DEVELOP | stall::TIER_RED => Some(Tier::Promotion),
+        progress::DEVELOP | progress::stuck::STUCK | stall::TIER_RED => Some(Tier::Promotion),
         _ => None,
     }
 }

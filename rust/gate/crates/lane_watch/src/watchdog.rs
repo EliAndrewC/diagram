@@ -176,8 +176,8 @@ fn said(found: &[Finding]) -> Vec<Value> {
 // - a restart was ([`restart`]), its line then [`restart::TAKEN`];
 // - the wait's step wakes, its lines given at once ([`find::LANE`]), or the desk does with what its helper reports ([`desk`]);
 // - a session's own watchdog asks the stand-in for its lock; or
-// - a finding holds and the session has been inactive for `idle_s`. The stand-in hands such a finding on ([`hand_on`]) and
-//   watches on.
+// - a finding holds and the session has been inactive for `idle_s`, or the finding is a standstill of `develop`, idle or not. The
+//   stand-in hands such a finding on ([`hand_on`]) and watches on.
 //
 // # Errors
 // A line of the log, or of the lane's log by the wait's step, cannot be written.
@@ -206,6 +206,7 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
         let idle = || (w.active)().map(|t| (now - t).max(0.0));
         // a runner's stop that only says again what a wake already said wakes no one
         let lines = unsaid(w.common, (w.lane)()?.unwrap_or_default());
+        let lines = unowned(w.common, now, lines)?;
         let owed = (!lines.is_empty()).then(|| Finding {
             kind: find::LANE,
             line: lines.join("\n"),
@@ -230,9 +231,13 @@ pub fn watch(w: &Watch) -> Result<Vec<String>, String> {
             record(w.common, &line)?;
         }
         let found = filing::left(w.common, now, (w.find)())?;
-        let found = kept::left(w.common, now, found)?;
+        let mut found = kept::left(w.common, now, found)?;
         let idle = idle();
-        if found.is_empty() || idle.is_some_and(|i| i < w.idle_s) {
+        // a standstill waits for no quiet moment: a session at work an hour would else never be told of it
+        if idle.is_some_and(|i| i < w.idle_s) {
+            found.retain(|f| [progress::DEVELOP, progress::stuck::STUCK].contains(&f.kind));
+        }
+        if found.is_empty() {
             continue;
         }
         if w.unattended {
@@ -340,6 +345,9 @@ fn lane_stalls(
         &disk::filling::Bounds::of(env),
     ));
     let seen = progress::live::read(common, &real::proc(), progress::live::pool(env));
+    // a standstill once given is one helper's, who has its reds: none of them starts another
+    // PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned
+    found.retain(|f| f.kind != stall::TIER_RED || !progress::stuck::given(common));
     found.extend(compiled_twice(common, &seen.lines, &log, at, progressed));
     let slow = progress::found(
         &seen,
@@ -354,6 +362,27 @@ fn lane_stalls(
     );
     found.extend(progress::with_load(common, slow, at));
     found
+}
+
+// The lines `got` of the wait's step, without those of a red whose search has begun while a helper has the standstill it belongs to: they are
+// logged as kept, and the standstill's next wake names the batch. Every other line of a red asks an act of its own, and is said.
+//
+// # Errors
+// The watchdog's log could not be written.
+// PROCESS: COORDINATOR_KEPT_AWAKE.standstill_owned
+fn unowned(common: &Path, now: f64, got: Vec<String>) -> Result<Vec<String>, String> {
+    let red = |l: &String| l.contains(l7r_lane::lane_log::promotion::UNNAMED);
+    if !got.iter().any(red) || !progress::stuck::given(common) {
+        return Ok(got);
+    }
+    let (reds, rest): (Vec<String>, Vec<String>) = got.into_iter().partition(red);
+    let of = |line: String| Finding {
+        kind: find::LANE,
+        line,
+        evidence: json!({}),
+    };
+    kept::log(common, now, &reds.into_iter().map(of).collect::<Vec<_>>())?;
+    Ok(rest)
 }
 
 // The runs that compiled crates twice ([`twice`]) and the flags still open ([`flag`]) at `at`, by the lane's `lines` and the watchdog's

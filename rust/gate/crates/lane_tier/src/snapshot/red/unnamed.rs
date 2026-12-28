@@ -3,6 +3,7 @@
 // bisection starts, marked `unnamed`; the bisection goes on, and its ejection is owed as any other. A snapshot of one change says
 // nothing here: no prefix is run, and the ejection's line follows at once.
 
+use l7r_lane::lane_log::promotion::UNNAMED;
 use serde_json::json;
 
 use super::{line, short, tip, Snap, Tier, RED};
@@ -19,7 +20,7 @@ pub(super) fn said(t: &Tier, snap: &Snap) -> Result<(), String> {
         "ends the wait sooner only where its subject names the snapshot, since no short run answers this red; one that touches the files of the change at fault is tried with it before it is ejected"
     };
     let text = format!(
-        "lane: the correctness tier's snapshot {} ({}) is red in {} and its output names no change - bisecting its {} changes now, a prefix at a time, develop held at {} until then; where its output {} shows the cause, its fix handed in on staging {}",
+        "lane: the correctness tier's snapshot {} ({}) is red in {} {UNNAMED} - bisecting its {} changes now, a prefix at a time, develop held at {} until then; where its output {} shows the cause, its fix handed in on staging {}",
         snap.id,
         short(snap.s),
         snap.red.join(", "),

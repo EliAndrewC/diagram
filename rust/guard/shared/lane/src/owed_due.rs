@@ -12,6 +12,7 @@ use l7r_os::iso::gm_utc_offset_hours;
 use l7r_os::log::civil;
 use l7r_os::os_lock;
 
+pub mod mend;
 pub mod news;
 
 // The owed list's file, in the git common directory.
@@ -182,11 +183,15 @@ fn open(common: &Path) -> Vec<(usize, Value)> {
 }
 
 // The open items that may wake the session or go to its helper: all but news for the GM, which waits for their next message ([`news`]) and
-// which a helper could only hand back.
+// which a helper could only hand back, and a mend, which promotion's runner closes ([`mend`]).
 fn waking(common: &Path) -> Vec<(usize, Value)> {
     let mut out = open(common);
-    out.retain(|(_, r)| field(r, GM_NEWS).is_empty());
+    out.retain(|(_, r)| field(r, GM_NEWS).is_empty() && !is_mend(r));
     out
+}
+
+fn is_mend(r: &Value) -> bool {
+    !field(r, mend::MEND).is_empty()
 }
 
 // An item as its line.
@@ -232,12 +237,13 @@ pub fn held_open(
 }
 
 // The ids (line numbers) of every open item of the owed list under `common`, due or not, for the pool-idle Stop: an item that waits
-// on an event needs the session woken when the event comes. None where the list cannot be read. A line that does not parse keeps
+// on an event needs the session woken when the event comes; but no mend ([`mend`]). None where the list cannot be read. A line that does not parse keeps
 // its number.
 #[must_use]
 // PROCESS: `COORDINATOR_KEPT_AWAKE.unwoken_stop`
 pub fn open_ids(common: &Path) -> Vec<usize> {
-    open(common).into_iter().map(|(id, _)| id).collect()
+    let all = open(common).into_iter();
+    all.filter(|(_, r)| !is_mend(r)).map(|(id, _)| id).collect()
 }
 
 #[cfg(test)]

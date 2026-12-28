@@ -6,13 +6,13 @@
 //   `batch` line with no `landed` since, and not awaiting its fix-up) that has run past [`Bounds::slow_x`] times the median of
 //   the tier's last [`MEDIAN_N`] green first runs ([`median`]), and no less than [`Bounds::slow_s`]. The line names what its attempt log spent the time on ([`spent`])
 //   and the command that clears it.
-// - A branch that takes nothing of the work waiting for it ([`DEVELOP`], [`MAIN`]) for [`Bounds::unmoved_s`]: `develop` while `staging`
-//   stands ahead of it, by promotion's moves alone, since each filing moves it too; or `origin/main` while `develop` does. The second is not asked while the switch `validation` is off.
+// - A branch that takes nothing of the work waiting for it: `develop` while `staging` stands ahead of it ([`stuck`]), by promotion's moves
+//   alone, since each filing moves it too; or `origin/main` while `develop` does ([`MAIN`]), for [`Bounds::unmoved_s`]. The second is not asked while the switch `validation` is off.
 // - The token pool split ([`SPLIT`]): the processes that take compiler tokens (`make`, `cargo`, `rustc`, `l7r-gate*` but the
 //   memory sampler) would use different counts of the pool ([`split`]), so that those counting more starve the others.
 // - A stage whose usual time has grown over days ([`climb`]), which the median above cannot tell, since it grows with the runs.
 //
-// Each but the last is said once and then hourly, and none of a tier that a lane hold holds (`super::find`). A slow run is a flag (`super::flag`): it
+// Each but the last and `develop`'s is said once and then hourly, and none of a tier that a lane hold holds (`super::find`). A slow run is a flag (`super::flag`): it
 // stays open until it is answered, and one its change explains ([`Whole::one_off`]) is said once, as a one-off.
 
 use std::collections::{BTreeMap, HashSet};
@@ -34,8 +34,8 @@ pub const SLOW_KNOB: &str = "LANE_WATCHDOG_SLOW_X";
 // PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const SLOW_S: f64 = 30.0 * 60.0;
 pub const SLOW_S_KNOB: &str = "LANE_WATCHDOG_SLOW_S";
-// GUESS knob (`LANE_WATCHDOG_UNMOVED_S`): how long `develop` or `origin/main` may stand unmoved with work queued for it. An hour
-// is at least four of promotion's usual checks of 9 to 14 minutes.
+// GUESS knob (`LANE_WATCHDOG_UNMOVED_S`): how long `origin/main` may stand unmoved with work queued for it; `develop` has
+// bounds of its own ([`stuck`]).
 // PROCESS: `COORDINATOR_KEPT_AWAKE.progress_judged`
 pub const UNMOVED_S: f64 = 60.0 * 60.0;
 pub const UNMOVED_KNOB: &str = "LANE_WATCHDOG_UNMOVED_S";
@@ -60,6 +60,9 @@ pub struct Bounds {
     pub slow_x: f64,
     pub slow_s: f64,
     pub unmoved_s: f64,
+    // How long `develop` may stand before a helper is asked, and how long after that before the session is woken ([`stuck`]).
+    pub develop_s: f64,
+    pub stuck_s: f64,
     pub again_s: f64,
     // The seconds of second compiles that flag a run ([`super::twice`]).
     pub twice_s: f64,
@@ -75,6 +78,8 @@ impl Bounds {
             slow_x: crate::locks::knob(env, SLOW_KNOB, SLOW_X)?,
             slow_s: crate::locks::knob(env, SLOW_S_KNOB, SLOW_S)?,
             unmoved_s: crate::locks::knob(env, UNMOVED_KNOB, UNMOVED_S)?,
+            develop_s: crate::locks::knob(env, stuck::DEVELOP_KNOB, stuck::DEVELOP_S)?,
+            stuck_s: crate::locks::knob(env, stuck::STUCK_KNOB, stuck::STUCK_S)?,
             again_s,
             twice_s: crate::locks::knob(env, twice::TWICE_KNOB, twice::TWICE_S)?,
         })
@@ -540,6 +545,8 @@ pub struct Seen {
     pub lines: Vec<Value>,
     pub develop: Option<Branch>,
     pub main: Option<Branch>,
+    // The mends of a red promotion recorded and not yet proved by a batch, each as its owed line.
+    pub mends: Vec<String>,
     pub takers: Vec<Taker>,
     // The compiler tokens a process that sets no count uses.
     pub pool: usize,
@@ -554,9 +561,10 @@ pub fn found(seen: &Seen, log: &[Value], now: f64, b: &Bounds, reads: &Reads) ->
         .iter()
         .filter_map(|t| slow((&seen.lines, log), t, now, b, reads))
         .collect();
-    for br in [&seen.develop, &seen.main].into_iter().flatten() {
-        out.extend(unmoved(br, log, now, b));
+    if let Some(br) = &seen.develop {
+        out.extend(stuck::found(br, &seen.lines, log, now, b, &seen.mends));
     }
+    out.extend(seen.main.iter().filter_map(|br| unmoved(br, log, now, b)));
     out.extend(token_split((&seen.takers, seen.pool), log, now, b));
     out.extend(climb::found(&seen.lines, log, now));
     out
@@ -581,6 +589,7 @@ pub fn with_load(common: &std::path::Path, mut found: Vec<Finding>, now: f64) ->
 
 pub mod climb;
 pub mod live;
+pub mod stuck;
 
 #[cfg(test)]
 mod tests;

@@ -236,7 +236,7 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/STALE_TERMS_SEARCHED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TARGET_TIME_RATCHETED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
-    "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+    "docs/process/COORDINATOR_KEPT_AWAKE/history/11.md",
     "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
@@ -930,7 +930,7 @@
       "rule": "TARGET_TIME_RATCHETED.steps_walked"
     },
     {
-      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history/11.md",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

@@ -37,6 +37,8 @@ their place. The GM asked for it on 2026-12-24
 <!-- PROCESS: HAND_EDIT_CHECKLIST_ANSWERED.seen_working_live -->
 9. **How will it be seen working?** The figure or the record looked at once it is live, and when. "Filed" is not "fixed": the early
    conflict check was called live for 13 hours in which it gave up on 131 of its asks.
+   <!-- PROCESS: COORDINATOR_KEPT_AWAKE.mend_owed_till_passed -->
+   A mend of a red promotion is owed besides, by `make promotion-mend`, until a batch that holds it has passed.
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_asked_too -->
 10. **Which rule does it serve, change or add, and what was tried before?** Answer the six questions on a process change of
     [tooling-checklist.md](tooling-checklist.md), a sentence each: the rule, the earlier attempts, why they were not enough and what mends that, the

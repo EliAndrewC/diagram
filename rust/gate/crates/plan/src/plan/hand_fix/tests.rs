@@ -90,6 +90,15 @@ fn the_answers_are_kept_by_the_commit_and_judged_there() {
         "{}",
         kept.stderr
     );
+    // while promotion stands red it says besides that the fix is owed, not fixed
+    // Asserts COORDINATOR_KEPT_AWAKE.mend_owed_till_passed.
+    let lane = root.join(".git").join("l7r-lane");
+    std::fs::create_dir_all(&lane).unwrap();
+    let red = "{\"tier\":\"check\",\"event\":\"run\",\"id\":\"check-7\",\"code\":2}\n";
+    std::fs::write(lane.join("lane.jsonl"), red).unwrap();
+    let kept = door(&["hand-fix", "keep", "HEAD", &good]).stdout;
+    assert!(kept.contains("promotion stands red (check-7)") && kept.contains("not fixed yet"));
+    std::fs::remove_dir_all(&lane).unwrap();
     let id = l7r_gate_core::plan::git_line(&root, &["rev-parse", "HEAD"]);
     let row = || {
         let text =
