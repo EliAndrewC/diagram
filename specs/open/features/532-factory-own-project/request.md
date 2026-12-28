@@ -76,3 +76,9 @@ To the session's answer in the section before this one, and its offer to write t
 > Yeah, that sounds good. And I'm okay with only working on one project at a time, unless we are counting karo itself as a project, because I do think that we probably want to be able to be making karo fixes while we are also working on one other project. You know what I mean?
 
 So the first step is Karo and one other project at once, the other one chosen by a setting; two or more other projects at once come later.
+
+## 2026-12-28, later that evening ET: each project at its own path in the container, and the second drive (the GM's leaning, asked as a question)
+
+> we will probably want to destroy and recreate our container, where we will kind of assume that maybe /karo is how things are. Or maybe we want to volume things in separately. Like, actually, we could make it so that when karo works with a different project, then the diagram project is volumed in at /diagram, and karo is volumed in at /karo or something. I don't know. I mean, that just seems sensible to me. Right? And that means that all of our mapping stuff can just continue to assume /diagram. And our other projects, which have already been implemented to assume their own paths, will be easier to convert because gm-assistant will still be /gm-assistant etc. So does that feel like a good solution to you?
+
+The session's answer: yes, with every project mounted from the start, since a mount cannot be added to a container that runs, and the setting choosing which one is worked. The factory's own code still names no project's path; the maps' code may go on naming /diagram. The GM has a second drive, just arrived; how it is used is to be planned with Host.
