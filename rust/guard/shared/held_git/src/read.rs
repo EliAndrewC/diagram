@@ -8,6 +8,7 @@ use std::hash::{DefaultHasher, Hash, Hasher as _};
 use std::path::Path;
 
 use super::list::formatted;
+use super::names::{in_status, printed, quoted};
 use super::runs::{runs, Run};
 use super::state::{changes, limited, under, Change, Commit, Repo, Tree, Words};
 use super::{fails, refused, said};
@@ -171,15 +172,18 @@ fn turned(c: &Change, a: &Tree, b: &Tree) -> (usize, usize) {
 }
 
 // A change's row in `--numstat`.
-pub(super) fn counted(c: &Change, a: &Tree, b: &Tree) -> String {
+pub(super) fn counted(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
     let (came, left) = turned(c, a, b);
-    format!("{came}\t{left}\t{}", c.path)
+    format!("{came}\t{left}\t{}", printed(w, &c.path))
 }
 
 // `--stat` of the changes `found`: a row a file, then their sum. A change too long for git's 80 columns, which it draws to scale, is not
 // known here.
 fn stat(found: &[Change], a: &Tree, b: &Tree) -> String {
-    let rows: Vec<_> = found.iter().map(|c| (&c.path, turned(c, a, b))).collect();
+    let rows: Vec<_> = found
+        .iter()
+        .map(|c| (quoted(&c.path), turned(c, a, b)))
+        .collect();
     let name = rows.iter().map(|(p, _)| p.len()).max().unwrap_or(0);
     let most = rows.iter().map(|(_, (came, left))| came + left).max();
     let most = most.unwrap_or(0);
@@ -221,12 +225,16 @@ fn summed(found: &[Change], a: &Tree, b: &Tree) -> String {
 pub(super) fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
     let named = |side: &str, path: &str, there: bool| {
         if there {
-            format!("{side}/{path}")
+            quoted(&format!("{side}/{path}")).into_owned()
         } else {
             "/dev/null".to_owned()
         }
     };
-    let head = format!("diff --git a/{} b/{}\n", c.old, c.path);
+    let head = format!(
+        "diff --git {} {}\n",
+        named("a", &c.old, true),
+        named("b", &c.path, true)
+    );
     if c.how == 'R' {
         return head;
     }
@@ -237,10 +245,18 @@ pub(super) fn patch(c: &Change, a: &Tree, b: &Tree, around: usize) -> String {
         (_, None) => "deleted file mode 100644\n",
         _ => "",
     };
+    // git ends a name that holds a space with a tab there
+    let ended = |name: String| {
+        if name.contains(' ') {
+            name + "\t"
+        } else {
+            name
+        }
+    };
     format!(
         "{head}{mode}--- {}\n+++ {}\n{}",
-        named("a", &c.old, was.is_some()),
-        named("b", &c.path, now.is_some()),
+        ended(named("a", &c.old, was.is_some())),
+        ended(named("b", &c.path, now.is_some())),
         hunks(&text(was), &text(now), around)
     )
 }
@@ -417,16 +433,15 @@ impl Repo {
         if w.has("--stat") {
             return said(stat(&found, &a, &b));
         }
-        let gap = if w.has("-z") { '\0' } else { '\t' };
         let each: Vec<String> = found
             .iter()
-            .map(|c| match c.how {
-                _ if w.has("--name-only") => c.path.clone(),
-                _ if w.has("--numstat") => counted(c, &a, &b),
-                'R' if w.has("--name-status") => format!("R100{gap}{}{gap}{}", c.old, c.path),
-                how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
-                _ if w.has("--raw") => super::list::row(c, w, &a, &b),
-                _ => patch(c, &a, &b, about(w)),
+            .map(|c| {
+                let listed = ["--name-only", "--numstat", "--name-status", "--raw"];
+                if listed.iter().any(|l| w.has(l)) {
+                    super::list::row(c, w, &a, &b)
+                } else {
+                    patch(c, &a, &b, about(w))
+                }
             })
             .collect();
         listed(w, &each)
@@ -489,6 +504,7 @@ impl Repo {
             let mut each = Vec::new();
             for (path, stages) in self.stages.iter().filter(|(p, _)| under(&specs, p)) {
                 let path = relative(from, path);
+                let path = printed(w, &path);
                 let held = stages.iter().zip(1..);
                 each.extend(held.filter_map(|(text, n)| {
                     Some(format!("100644 {} {n}\t{path}", blob_id(text.as_ref()?)))
@@ -531,12 +547,13 @@ impl Repo {
         let code = i32::from(w.has("--error-unmatch") && specs.iter().any(unmatched));
         let named = |p: &String| {
             let name = relative(from, p);
+            let name = printed(w, &name);
             if w.has("-s") {
                 format!("100644 {} 0\t{name}", blob_id(&self.index[p]))
             } else if w.has("-v") {
                 format!("{} {name}", self.marked.get(p).unwrap_or(&'H'))
             } else {
-                name
+                name.into_owned()
             }
         };
         let each: Vec<_> = each.iter().map(named).collect();
@@ -618,6 +635,7 @@ impl Repo {
         }
         let mut each = Vec::new();
         for (path, (staged, disk, old)) in rows {
+            let (path, old) = (in_status(w, &path), in_status(w, &old));
             // with -z the name it had follows as a word of its own
             each.push(match staged {
                 'R' if w.has("-z") => format!("R{disk} {path}\0{old}"),
@@ -634,7 +652,7 @@ impl Repo {
             let mut bare: Vec<String> = bare.iter().map(|p| format!("{p}/")).collect();
             bare.retain(|p| !new.iter().any(|n| n.ends_with('/') && p.starts_with(n)));
             new.extend(bare);
-            each.extend(new.iter().map(|path| format!("?? {path}")));
+            each.extend(new.iter().map(|path| format!("?? {}", in_status(w, path))));
         }
         listed(w, &each)
     }
@@ -804,7 +822,7 @@ impl Repo {
                 None => format!("040000 tree {}\t", dir_id(&tree, name).unwrap()),
                 Some(text) => format!("100644 blob {}\t", blob_id(text)),
             };
-            all += &relative(from, name);
+            all += &printed(w, &relative(from, name));
             all.push(end);
         }
         said(all)

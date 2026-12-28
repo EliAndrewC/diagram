@@ -71,6 +71,7 @@ ok "~/.gitconfig includes ~/.claude/gitconfig" 'grep -F "path = ~/.claude/gitcon
 ok "merge.directoryRenames is set in the scratch home's global config" '[ "$(git config --global --get merge.directoryRenames)" = true ]'
 ok "the main checkout's core.hooksPath is the relative scripts/git-hooks" '[ "$(cfg "$M" core.hooksPath)" = scripts/git-hooks ]'
 ok "the coordinator's tree reads it from the common config" '[ "$(git -C "$C" config --get core.hooksPath)" = scripts/git-hooks ]'
+ok "the main checkout prints a file's name that is not ASCII as it is" '[ "$(cfg "$M" core.quotePath)" = false ]'
 # red before 494 T93: the driver was set by each run of sync-with-main.sh, never here
 # Asserts PLAN_MERGED_BY_SECTION.set_for_every_tree.
 ok "the main checkout's plan.md merge driver is set, git's own merge behind it" \
@@ -93,6 +94,7 @@ ok "one include line" '[ "$(grep -cF "path = ~/.claude/gitconfig" "$HOME/.gitcon
 ok "receive.denyCurrentBranch not set again" '! grep -F "set receive.denyCurrentBranch" "$T/out" >/dev/null'
 ok "the merge driver not set again" '! grep -F "set the plan-review.json" "$T/out" >/dev/null'
 ok "core.hooksPath not set again" '! grep -F "set core.hooksPath" "$T/out" >/dev/null'
+ok "core.quotePath not set again" '! grep -F "set core.quotePath" "$T/out" >/dev/null'
 
 echo "case 3: no resolver answer (no binary: exit 1) from the coordinator's tree - its repo-local config is the main checkout's"
 setup; answer "" 1; shared_identity; run

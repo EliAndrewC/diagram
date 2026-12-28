@@ -43,6 +43,7 @@ mod trees;
 mod walk;
 mod write;
 
+pub use names::set_by;
 use state::Repo;
 
 type Repos = Arc<Mutex<Vec<Repo>>>;
@@ -303,6 +304,7 @@ fn told(repos: &mut Vec<Repo>, at: &Path, options: &[&str], words: &[&str]) -> S
     let ours = ours.filter(|(common, ..)| *common == repo.common);
     repo.trees = ours.map(|(_, top, head)| (top, head)).collect();
     let from = from_top(repo, at);
+    names::told_by(options, &repo.config);
     repo.failing = options
         .iter()
         .filter_map(|o| o.strip_prefix("merge.")?.strip_suffix(".driver=false"))
@@ -388,7 +390,7 @@ pub fn output(cmd: &Command, input: &str) -> Option<Output> {
     let dir = cmd.get_current_dir().unwrap_or(Path::new("."));
     let when = date_of(cmd).or(GIVEN.get());
     let index = cmd.get_envs().find(|(name, _)| *name == "GIT_INDEX_FILE");
-    let told = || given(dir, &words, input);
+    let told = || set_by(cmd, || given(dir, &words, input));
     dated(when, || match index.and_then(|(_, at)| at) {
         Some(at) => index::on_index(dir, &words, Path::new(at), told),
         None => told(),

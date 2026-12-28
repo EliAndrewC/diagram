@@ -6,7 +6,8 @@
     {
       "kind": "event",
       "case": "over 5 e2e modules past the cap of 5 tests (a GUESS; 2 on 2026-12-25), or a census of the tests' times that finds a tenth of them at 100 ms or more (a GUESS)"
-    }
+    },
+    {"kind": "looks", "task": "S2283", "rule": "unknown_git_stops_test", "figures": {"works": {"by_hand": "the session: tasks filed since the landing over a tool that read a file name git had quoted, by git grep -nE 'quotePath|not ASCII' over specs/ on develop, each read, and git starts in rust/ outside l7r_os, tests left out, that ask for names without -z or the setting; 0 of each on 2026-12-28 after the change, above 0 is a miss"}, "unbroken": {"by_hand": "the session: logs of <git common dir>/l7r-lane/attempts/ since the landing that hold 'GIT_CONFIG_PARAMETERS' or 'unable to parse command-line config', git's words where it cannot read the setting; 0 of 6,690 on 2026-12-28, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: calls of unquoted in rust/guard/shared/os/src/ and rust/gate/crates/land_run/src/lib.rs, tests left out, by git grep -n 'unquoted(&mut\\|unquoted(cmd)'; 5 on 2026-12-28 (spawn, started, piped, command, land_run's run), fewer is a miss"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/guard/shared/held_git/src/state.rs stops a test that asks the git in memory an option it does not know"},

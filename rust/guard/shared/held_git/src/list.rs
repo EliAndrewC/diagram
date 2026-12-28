@@ -6,6 +6,7 @@ use std::fmt::Write as _;
 
 use fancy_regex::Regex;
 
+use super::names::printed;
 use super::read::{about, blob_id, counted, listed, patch, relative};
 use super::state::{changes, limited, Change, Commit, Repo, Tree, Words};
 use super::write::valued;
@@ -94,21 +95,22 @@ pub(super) fn row(c: &Change, w: &Words, a: &Tree, b: &Tree) -> String {
     let id = |text: Option<&String>| text.map_or_else(|| "0".repeat(40), |t| blob_id(t));
     let mode = |text: Option<&String>| if text.is_some() { "100644" } else { "000000" };
     let gap = if w.has("-z") { '\0' } else { '\t' };
+    let (old, path) = (printed(w, &c.old), printed(w, &c.path));
     match c.how {
-        _ if w.has("--name-only") => c.path.clone(),
-        _ if w.has("--numstat") => counted(c, a, b),
+        _ if w.has("--name-only") => path.into_owned(),
+        _ if w.has("--numstat") => counted(c, w, a, b),
         _ if w.has("-p") => patch(c, a, b, about(w)).trim_end_matches('\n').to_owned(),
         'R' => {
             assert!(w.has("--name-status"), "a renamed file's raw row");
-            format!("R100{gap}{}{gap}{}", c.old, c.path)
+            format!("R100{gap}{old}{gap}{path}")
         }
-        how if w.has("--name-status") => format!("{how}{gap}{}", c.path),
+        how if w.has("--name-status") => format!("{how}{gap}{path}"),
         how => {
             assert!(w.has("--no-abbrev"), "an id shortened");
             let (was, now) = (a.get(&c.old), b.get(&c.path));
             let (modes, ids) = ([mode(was), mode(now)], [id(was), id(now)]);
             let (modes, ids) = (modes.join(" "), ids.join(" "));
-            format!(":{modes} {ids} {how}{gap}{}", c.path)
+            format!(":{modes} {ids} {how}{gap}{path}")
         }
     }
 }
@@ -344,7 +346,8 @@ impl Repo {
         let combined = w.has("-c");
         assert!(!combined || (w.has("--name-only") && !picks && !first));
         if combined && c.parents.len() > 1 {
-            return Some(self.resolved(c, specs));
+            let names = self.resolved(c, specs);
+            return Some(names.iter().map(|n| printed(w, n).into_owned()).collect());
         }
         if (c.parents.len() > 1 && !first) || !(lists || picks) {
             return (!picks).then(Vec::new);
@@ -569,6 +572,7 @@ impl Repo {
                 continue;
             }
             let path = relative(from, path);
+            let path = printed(&w, &path);
             if count {
                 let n = lines.count();
                 out.push(format!("{before}{path}:{n}"));
@@ -678,7 +682,8 @@ impl Repo {
         };
         let driver = self.driver(&named);
         said(format!(
-            "{path}: merge: {}",
+            "{}: merge: {}",
+            printed(w, path),
             driver.as_deref().unwrap_or("unspecified")
         ))
     }

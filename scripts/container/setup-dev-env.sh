@@ -73,6 +73,13 @@ main_git_config() {
         echo "    set committer identity from main's tip author (no ~/.claude/gitconfig): $(git -C "$MAIN" config user.name) <$(git -C "$MAIN" config user.email)>"
     fi
 
+    # A FILE'S NAME PRINTED AS IT IS (S2283): git otherwise quotes one that is not ASCII, as 40 glossary entries' are, and a script that
+    # takes the quoted text as a path finds no such file. The Rust tools set the same where they start git (`l7r_os::spawn::unquoted`);
+    # this reaches the shell scripts, which start their own.
+    if [ "$(git -C "$MAIN" config --get core.quotePath || true)" != false ]; then
+        git -C "$MAIN" config core.quotePath false && echo "    set core.quotePath=false (a name that is not ASCII is not quoted)"
+    fi
+
     # PROCESS: RUST_FORMATTED_ON_COMMIT.set_in_every_tree
     # THE PRE-COMMIT FORMAT (477 T665): the hooks are the tree's own scripts/git-hooks/, a path git
     # reads against each worktree's top, so in the common config it reaches every tree, each running its own checkout's hook;

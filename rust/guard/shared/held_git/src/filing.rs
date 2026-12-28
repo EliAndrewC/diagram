@@ -3,6 +3,7 @@
 
 use std::fmt::Write as _;
 
+use super::names::printed;
 use super::read::blob_id;
 use super::state::{indexed, under, Repo, Tree, Words};
 use super::{fails, refused, said};
@@ -103,8 +104,8 @@ impl Repo {
     }
 
     // `show --format= --name-only <rev>`: the files a commit changed, a merge's those it changed from each of its parents.
-    pub fn names_of(&self, rev: &str) -> Said {
-        let Some(c) = self.commit_of(rev) else {
+    pub fn names_of(&self, w: &Words) -> Said {
+        let Some(c) = self.commit_of(w.free[0]) else {
             return refused(128, "fatal: bad revision");
         };
         let first = c.parents.first().and_then(|p| self.commit_of(p));
@@ -113,7 +114,8 @@ impl Repo {
             let held = self.between(self.commit_of(other), c, &[]);
             names.retain(|n| held.contains(n));
         }
-        said(names.join("\n"))
+        let names = names.iter().map(|n| printed(w, n));
+        said(names.collect::<Vec<_>>().join("\n"))
     }
 
     // `diff-tree --stdin -r -z --root --always --name-only`: for each line of `asks`, a commit and the parent it is compared with, its id and

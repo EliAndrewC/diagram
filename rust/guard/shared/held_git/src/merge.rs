@@ -5,6 +5,7 @@ use std::borrow::Cow;
 use std::path::Path;
 
 use super::lines::{Style, BASES};
+use super::names::printed;
 use super::pick::favoring;
 use super::read::blob_id;
 use super::state::{under, Commit, Repo, Tree, Words};
@@ -226,7 +227,8 @@ impl Repo {
             };
             let held = stages.iter().zip(1..);
             let held = held.filter_map(|(text, n)| Some((text.as_ref()?, n)));
-            rows.extend(held.map(|(t, n)| format!("100644 {} {n}\t{path}\n", blob_id(t))));
+            let name = printed(w, &path);
+            rows.extend(held.map(|(t, n)| format!("100644 {} {n}\t{name}\n", blob_id(t))));
             tree.insert(path, on_disk);
         }
         let id = self.kept(tree).out;

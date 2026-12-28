@@ -8,7 +8,9 @@
 // rest are the command's own and are returned at once. [`SPAWN_TRIES`] bounds the starts, [`SPAWN_PAUSE_MS`] the pause between
 // them; both are GUESSes (`docs/process/audits/spawn-tries.md`).
 
+use std::ffi::OsStr;
 use std::io::{self, Write as _};
+use std::path::Path;
 use std::process::{Child, Command, Output, Stdio};
 use std::time::Duration;
 
@@ -59,12 +61,43 @@ pub fn retried<T>(
     }
 }
 
+// Where git reads settings a parent gives it as `-c` would, and the one given here.
+const SETTINGS: &str = "GIT_CONFIG_PARAMETERS";
+const UNQUOTED: &str = "'core.quotepath'='false'";
+
+// `cmd`, where it runs git, itself or through a program such as `timeout`, told to print a file name as it is. Git otherwise prints one
+// that is not ASCII, such as a glossary entry's, in quotes with its bytes as octal, and a reader that takes the text as a path finds no
+// such file. Set here because every git a tool asks starts here or in `crate::tool`, so no asker need remember it. A name that holds a
+// quote, a backslash or a control character is quoted all the same: only `-z` prints that one plain. Another program is left alone, so a
+// test run started here does not carry the setting into git calls that pass another way.
+// PROCESS: NONE (how a tool's text is read, no rule's behavior)
+pub fn unquoted(cmd: &mut Command) -> &mut Command {
+    let program = Path::new(cmd.get_program()).file_name();
+    let git = OsStr::new("git");
+    if program != Some(git) && !cmd.get_args().any(|a| a == git) {
+        return cmd;
+    }
+    let own = cmd.get_envs().find(|(k, _)| *k == SETTINGS);
+    let own = own.map(|(_, v)| v.map(OsStr::to_owned));
+    let mut set = own
+        .unwrap_or_else(|| std::env::var_os(SETTINGS))
+        .unwrap_or_default();
+    if !set.to_string_lossy().contains(UNQUOTED) {
+        if !set.is_empty() {
+            set.push(" ");
+        }
+        set.push(UNQUOTED);
+    }
+    cmd.env(SETTINGS, set)
+}
+
 // `cmd` started, a start that failed for a passing reason made again ([`SPAWN_TRIES`], [`SPAWN_PAUSE_MS`]).
 //
 // # Errors
 //
 // [`retried`]'s.
 pub fn spawn(cmd: &mut Command) -> io::Result<Child> {
+    unquoted(cmd);
     SPAWNED.with(|n| n.set(n.get() + 1));
     // the caller waits on the child next, some callers for minutes, so what this process has freed is given back first
     crate::arena::settle_often();
@@ -108,6 +141,7 @@ impl Started {
 //
 // The start's ([`retried`]).
 pub fn started(cmd: &mut Command) -> io::Result<Started> {
+    unquoted(cmd);
     if let Some(given) = given(cmd, "") {
         return Ok(Started::Given(given));
     }
@@ -137,6 +171,7 @@ pub fn fed_bytes(cmd: &mut Command, input: Vec<u8>) -> io::Result<Output> {
 }
 
 fn piped(cmd: &mut Command, input: Vec<u8>, stderr: Stdio) -> io::Result<Output> {
+    unquoted(cmd);
     if let Some(given) = given(cmd, &String::from_utf8_lossy(&input)) {
         return Ok(given);
     }

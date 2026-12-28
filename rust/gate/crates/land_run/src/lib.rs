@@ -294,6 +294,7 @@ impl Land {
     pub fn run(&self, cmd: &[&str], env: &[(&str, &str)]) -> Result<(i32, String), String> {
         let mut c = self.command(cmd);
         c.envs(env.iter().copied());
+        l7r_os::spawn::unquoted(&mut c);
         // git reads nothing here from the caller's stdin, which a command of another program may
         let out = match (cmd[0], l7r_os::spawn::answered(&c, "")) {
             (_, Some(given)) => Ok(given),

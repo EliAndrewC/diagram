@@ -58,10 +58,13 @@ pub fn hook_query(bash: &mut Command) {
 // whatever the variable says, where a file's stat data is stale and its content unchanged; and `git add --dry-run`, which takes the lock
 // on every call and dies where it is held. The guards' direct `Command::new("git")` calls refresh no index (`rev-parse`, `for-each-ref`,
 // a tree-to-tree diff).
+//
+// Git is told to print a file name as it is ([`crate::spawn::unquoted`]).
 #[must_use]
 pub fn command(program: &str) -> Command {
     let mut asked = Command::new(program);
     asked.env("GIT_OPTIONAL_LOCKS", "0");
+    crate::spawn::unquoted(&mut asked);
     asked
 }
 
@@ -250,7 +253,7 @@ fn account_home() -> Option<std::path::PathBuf> {
 pub fn in_memory(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
     let name = program.get_program().to_str()?;
     let known = match name {
-        "git" => crate::testkit::git::answer(dir, args),
+        "git" => crate::testkit::git::answer(program, dir, args),
         "bash" => crate::testkit::launched(args),
         _ => None,
     };

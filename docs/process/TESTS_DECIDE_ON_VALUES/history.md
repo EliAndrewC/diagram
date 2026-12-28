@@ -58,3 +58,14 @@
   gigabytes; heavy integration tests are one-offs (RN-225)".
 - **Rejected**: a bar in megabytes: no test's memory has been measured, so any figure would be a GUESS.
 - **Reopens**: a census of the tests' memory, which could set the bar.
+
+## The git in memory quotes a name as git does (2026-12-28, S2283)
+
+- **Weighed**: a further attempt after S1433 and S1131, each not enough because of a plain bug: each mended the one reader it met. The
+  cause, git's quoting of a name that is not ASCII, stood for every other reader, and the git in memory hid it by printing names plain.
+- **Taken**: `unknown_git_stops_test`, whose answers are held to the real git: the git in memory quotes names unless the command, its
+  environment or its repository turns that off. The tools turn it off where they start git (`l7r_os::spawn::unquoted`), the shell
+  scripts by `make git-settings`.
+- **Rejected**: the setting given to every program started, make among them: the test runs would carry it, and hide a reader that
+  starts git another way. Also `-c` before the caller's words, which tests and stand-ins match.
+- **Reopens**: a tool that takes a quoted name as a path again.

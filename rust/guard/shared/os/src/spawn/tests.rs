@@ -1,7 +1,7 @@
 use std::io;
 use std::time::Duration;
 
-use super::{answering, fed, fed_bytes, output, passing, retried, spawn};
+use super::{answering, fed, fed_bytes, output, passing, retried, spawn, unquoted};
 
 fn os(code: i32) -> io::Error {
     io::Error::from_raw_os_error(code)
@@ -130,4 +130,52 @@ fn a_child_s_output_is_given_as_a_value_on_the_thread_that_gives_it() {
     git.arg("--version");
     let o = output(&mut git).unwrap();
     assert!(o.stdout.starts_with(b"git version"));
+}
+
+// The setting `cmd` gives git: none where it sets nothing.
+fn told(cmd: &std::process::Command) -> Option<String> {
+    let mut set = cmd.get_envs().filter(|(k, _)| *k == super::SETTINGS);
+    set.next()?.1.map(|v| v.to_string_lossy().into_owned())
+}
+
+// Catches a git started with its names quoted, a caller's own settings lost to this one, one added twice, and a program that runs no git
+// given it.
+#[test]
+fn git_is_told_to_print_a_name_as_it_is_and_no_other_program_is() {
+    let made = |program: &str, args: &[&str], own: Option<&str>| {
+        let mut cmd = std::process::Command::new(program);
+        cmd.args(args).env_remove(super::SETTINGS);
+        if let Some(own) = own {
+            cmd.env(super::SETTINGS, own);
+        }
+        unquoted(&mut cmd);
+        told(unquoted(&mut cmd))
+    };
+    let off = Some(super::UNQUOTED.to_owned());
+    assert_eq!(made("git", &["status"], None), off);
+    assert_eq!(made("/usr/bin/git", &[], None), off);
+    assert_eq!(made("timeout", &["5", "git", "status"], None), off);
+    let both = format!("'a.b'='c' {}", super::UNQUOTED);
+    assert_eq!(made("git", &[], Some("'a.b'='c'")), Some(both));
+    assert_eq!(made("make", &["land"], None), None);
+    // with nothing set on the command, what this process was given is kept
+    let mut cmd = std::process::Command::new("git");
+    assert!(told(unquoted(&mut cmd)).unwrap().contains(super::UNQUOTED));
+}
+
+// The real git, started here and in `crate::tool`, prints a glossary entry's name as it stands on disk.
+#[test]
+fn a_name_that_is_not_ascii_comes_back_as_it_stands() {
+    let dir = crate::tempdir::TempDir::new("spawn-unquoted");
+    let git = |words: &[&str]| {
+        let mut cmd = std::process::Command::new("git");
+        let done = output(cmd.arg("-C").arg(dir.path()).args(words)).unwrap();
+        String::from_utf8(done.stdout).unwrap()
+    };
+    git(&["init", "-q"]);
+    std::fs::write(dir.path().join("gō.json"), "{}").unwrap();
+    git(&["add", "-A"]);
+    assert_eq!(git(&["ls-files"]), "gō.json\n");
+    let said = crate::tool::ask(dir.path(), "git", &["status", "--porcelain"], "");
+    assert_eq!(said.out, "A  gō.json");
 }

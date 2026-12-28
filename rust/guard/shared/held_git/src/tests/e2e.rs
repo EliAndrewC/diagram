@@ -15,6 +15,7 @@ mod filing;
 mod forms;
 mod logs;
 mod marks;
+mod names;
 mod own_index;
 mod picks;
 mod pool;

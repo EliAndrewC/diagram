@@ -354,3 +354,24 @@ fn an_ejected_task_passes_for_its_own_repair_s_hand_in_and_names_the_repair_s_ki
     let brief = "make builder-brief T=T01 F=9001 KIND=integrate REPAIR=r3";
     assert!(other.contains(brief), "{other}");
 }
+
+// Catches git's quoted form of a name taken as a path: the file was then compared under a name no branch holds, so a landed file was
+// refused as not landed.
+#[test]
+fn a_landed_file_whose_name_is_not_ascii_is_found_landed() {
+    let dir = held_repo("landed-name");
+    let root = root_of(&dir);
+    let landed = || landed_refusal(&root, "9001-x", "T01", "landed").unwrap();
+    put(&root, "map-data/gō.json", "{}\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "9001 T01: an entry"]);
+    assert!(landed().contains(" but map-data/gō.json is committed"));
+    // the branch holds the same file by another commit
+    git(&root, &["checkout", "-q", "-b", "other", "origin/main"]);
+    put(&root, "map-data/gō.json", "{}\n");
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "tooling landed"]);
+    git(&root, &["push", "-q", "origin", "HEAD:refs/heads/main"]);
+    git(&root, &["checkout", "-q", "main"]);
+    assert_eq!(landed(), "");
+}

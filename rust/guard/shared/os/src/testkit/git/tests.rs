@@ -32,15 +32,18 @@ fn the_askers_read_it_while_it_stands() {
     assert_eq!(asked(), 2);
     assert_eq!(ask_within(root, "git", &args, limit).out, "?? n.md");
     assert_eq!(ask_git_private(root, &held, &args[2..]).out, "?? n.md");
-    assert_eq!(answer(root, &["status"]).unwrap().code, 128);
+    let git = std::process::Command::new("git");
+    assert_eq!(answer(&git, root, &["status"]).unwrap().code, 128);
     assert_eq!(
-        answer(Path::new("/no/such"), &["status"]).unwrap().code,
+        answer(&git, Path::new("/no/such"), &["status"])
+            .unwrap()
+            .code,
         128
     );
     // another program is started as ever
     assert_eq!(ask(root, "echo", &["hi"], "").out, "hi");
     drop(held);
-    assert!(answer(root, &["status"]).is_none());
+    assert!(answer(&git, root, &["status"]).is_none());
 }
 
 // A launcher a thread stands in for answers its words; another script is run.

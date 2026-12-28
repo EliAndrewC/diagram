@@ -665,7 +665,7 @@ impl Repo {
             "status" => self.status(from, &w),
             "show" if w.free.first().is_some_and(|r| r.contains(':')) => self.show(w.free[0]),
             "show" if w.has("--name-only") && w.has("--format=") && !w.has("-m") => {
-                self.names_of(w.free[0])
+                self.names_of(w)
             }
             // with its files' counts, each commit named is listed as any log lists it
             "log" if w.has("--no-walk=unsorted") && w.has("--numstat") => self.log(from, args),

@@ -45,9 +45,10 @@ fn told(said: l7r_held_git::Said) -> Said {
 }
 
 // `git <args>` in `dir` as this thread's repositories answer it, its last newlines off as `tool::ask` leaves them; None where the thread
-// holds none, and the real git is asked.
-pub(crate) fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
-    counted(l7r_held_git::answer(dir, args)).map(told)
+// holds none, and the real git is asked. `program` is the command as made, whose environment may set what git prints.
+pub(crate) fn answer(program: &Command, dir: &Path, args: &[&str]) -> Option<Said> {
+    let said = l7r_held_git::set_by(program, || l7r_held_git::answer(dir, args));
+    counted(said).map(told)
 }
 
 // A fixture's own `git -C <repo> <args>`: `init` makes the repository, and the rest is asked of it.

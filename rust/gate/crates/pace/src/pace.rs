@@ -72,7 +72,7 @@ fn utc(t: f64) -> String {
 // # Errors
 // Git's own words.
 pub fn git(dir: &Path, words: &[&str]) -> Result<String, String> {
-    let out = Command::new("git").arg("-C").arg(dir).args(words).output();
+    let out = l7r_os::spawn::output(Command::new("git").arg("-C").arg(dir).args(words));
     let out = out.map_err(|e| format!("git: {e}"))?;
     if out.status.success() {
         return Ok(String::from_utf8_lossy(&out.stdout).into_owned());
