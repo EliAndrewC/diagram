@@ -169,3 +169,18 @@
   1.0, longest 7.58 (observed 2026-12-27, method: `minutes` of the lane's `probe` rows).
 - **Reopens**: a batch promoted so after which `develop` fails a test it had passed; or `after` above ten minutes, or no answer, in more than one of
   20 `asked-develop` rows: then the second tree is built after each promotion.
+
+## The tip asked beside the search (2026-12-27, 525 T07)
+
+- **Weighed**: a further attempt after 497 T44, 519 T29, S1788, S120 and S2081, not enough because other: they say when `staging`'s tip is asked and which prefixes
+  need no run, and the search stood still while it was asked. The whole crate or its failed tests; and before the search, between its prefixes, or beside them.
+- **Rejected**: the whole crate: a test that failed twice failed alone, so its name is enough. What it gives up is a second failure of
+  that crate which the first hid: the next snapshot runs every changed crate whole, so none reaches `develop` by it.
+- **Rejected**: the search kept waiting: a tip still red, 33 of the 50 answers, cost 40.9 minutes that changed nothing.
+- **Rejected**: the prefix under way stopped as the tip passes: a green one moves `develop`, and half a build is lost.
+- **Rejected**: a repair or an open task asked by name too: a green closes those, so their crates are run whole still.
+- **Taken**: `mended_red_ends_search`, its tests asked by name in the second tree beside the search. A change is put out only after the answer.
+  50 such questions took 84.9 minutes from 2026-12-24 to 2026-12-27 (observed 2026-12-27, method: `minutes` of the lane's `recheck` rows with no
+  repair and no task).
+- **Reopens**: a change put out though the tip passed its failed tests; or searches that a pass ends later than they would have ended waiting, more often than a
+  red answer spares them the wait.

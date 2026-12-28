@@ -591,15 +591,15 @@ fn searched(
         return Ok(bisect::Ended::unmoved(f.of));
     }
     // nor where the mend names nothing and the red's tests pass on `staging`'s tip: asked before the session is told of a bisection
-    if let Some(f) = tip::mends(t, snap)? {
-        fixed::said(t, snap, &f)?;
-        return Ok(bisect::Ended::unmoved(f.of));
-    }
-    // a red that names no change wakes the session as its bisection starts
-    if unplaced {
-        unnamed::said(t, snap)?;
-    }
-    bisect::bisect(t, snap, lane, hand_ins, repairs, units)
+    tip::question::asking(t, snap, unplaced, |asker| {
+        if let Some(f) = asker.look()? {
+            fixed::said(t, snap, &f)?;
+            return Ok(bisect::Ended::unmoved(f.of));
+        }
+        // a red that names no change wakes the session as its bisection starts, or once the tip is known to be red
+        asker.told(false)?;
+        bisect::bisect(t, snap, lane, hand_ins, repairs, (units, asker))
+    })
 }
 
 // The units placed on each change, by its index in the chain.
@@ -634,8 +634,27 @@ fn charge(
     t: &Tier,
     snap: &Snap,
     ctx: (&[Value], &[log::HandIn], &[Repair]),
-    (reds, held): (&[Red], &[(String, String)]),
+    of: (&[Red], &[(String, String)]),
     placed: Placed,
+) -> Result<(bool, Placed, usize), String> {
+    tip::question::asking(t, snap, false, |asker| {
+        let left = charged(t, snap, ctx, of, (placed, asker))?;
+        // units were spared with the question still open: its green ends their search too
+        if let Some(f) = asker.waited()? {
+            fixed::said(t, snap, &f)?;
+            return Ok((left.0, Vec::new(), 0));
+        }
+        Ok(left)
+    })
+}
+
+// [`charge`], `staging`'s tip asked by `asker` beside the prefixes that are run before a change is charged.
+fn charged(
+    t: &Tier,
+    snap: &Snap,
+    ctx: (&[Value], &[log::HandIn], &[Repair]),
+    (reds, held): (&[Red], &[(String, String)]),
+    (placed, asker): (Placed, &tip::question::Asker),
 ) -> Result<(bool, Placed, usize), String> {
     let mut moved = false;
     let mut from = usize::MAX;
@@ -644,6 +663,9 @@ fn charge(
     let charged = placed.into_iter();
     let mut charged = charged.filter(|(i, units)| !units.is_empty() && !waits(i));
     while let Some((i, mut units)) = charged.next() {
+        if !moved {
+            asker.start();
+        }
         let around = match bisect::ahead::around(t, snap, ctx, reds, (i, &units))? {
             Ok(around) => around,
             // what the hand-in does not name is searched for
@@ -680,7 +702,7 @@ fn charge(
             spared.push((green, around.gone));
         }
         if !units.is_empty() {
-            if let Some(f) = (!moved).then(|| tip::mends(t, snap)).transpose()?.flatten() {
+            if let Some(f) = (!moved).then(|| asker.settled()).transpose()?.flatten() {
                 fixed::said(t, snap, &f)?;
                 return Ok((false, Vec::new(), 0));
             }

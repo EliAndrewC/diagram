@@ -104,6 +104,7 @@ mod stray;
 mod third_run;
 mod tick;
 mod tick_lookup;
+mod tip_beside;
 mod too_early;
 mod unnamed_stop;
 mod waits;
@@ -260,6 +261,16 @@ impl World {
         checks: &[String],
         code: &dyn Fn(&Path, &str) -> (i32, String),
     ) -> bool {
+        self.promote_with(checks, code, None)
+    }
+
+    // [`World::promote_checks`] with the tier's `second` tree.
+    pub fn promote_with(
+        &self,
+        checks: &[String],
+        code: &dyn Fn(&Path, &str) -> (i32, String),
+        second: Option<snapshot::Second>,
+    ) -> bool {
         let tree = |c: &str| snapshot::tree(&self.common, c);
         let make = |tree: &Path, target: &str, attempt: &Path| {
             let text = std::fs::read_to_string(attempt).unwrap_or_default();
@@ -278,7 +289,7 @@ impl World {
             mirror: &|_: &Path| Ok(()),
             refresh: &|_: &Path| {},
             env: &|_: &str| None,
-            second: None,
+            second,
         };
         let stepped = snapshot::step(&tier, &mut None).unwrap();
         // the seams the promotion leaves unasked answer as the flow has them: no push to main, a mirror that holds, no knob set

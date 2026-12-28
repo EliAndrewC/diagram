@@ -107,6 +107,7 @@
     }
   ],
   "untested_by_design": [
+    {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/question.rs", "why": "staging's tip asked beside a search, RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search, asserted there; never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/asked.rs", "why": "a failed test asked of develop beside the run and once more of the batch, RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop, asserted there; never a tick"},
     {"tests": "rust/gate/crates/lane_tier/src/snapshot/tests/skipped.rs", "why": "the check a fix went onto develop without, EXPEDITE_BYPASSES_FULL_GATE's rules; no tick"},
     {"tests": "rust/guard/shared/queue/src/builder_queue/policy/tests/designated.rs", "why": "what is handed out under make designate, POOL_TREES_KEPT_BUSY.designated_only, asserted there; never a tick"},

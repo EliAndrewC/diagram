@@ -40,6 +40,9 @@
 // [`left`] tells which runs of the red a search did not answer, [`asked`] asks those on the tip before they are searched for, and [`known`]
 // those an open task is filed for (`filed.rs`): red, the task is their repair, and they hold the snapshots as `develop`'s own red does.
 //
+// A search and a charge do not wait while they can go on: `tip/question.rs` asks [`mends`]'s question beside them, in the second tree. What is
+// asked for a search is the red's failed tests by name; a repair's and a task's own runs are whole crates, since a green closes them.
+//
 // The repair's turn (`one_path`) is held from the first look to the moot, so that the run list starts no builder on it meanwhile.
 
 use std::path::Path;
@@ -51,7 +54,7 @@ use serde_json::{json, Value};
 
 use super::fixed::Fixed;
 use super::{events, filed, git, hand_ins, held, line, named, shared, Snap, Tier, REPORTED_STEPS};
-use crate::attribute::afresh::Afresh;
+use crate::attribute::afresh::{probe, Afresh};
 use crate::attribute::{self, Red};
 use crate::dispatch::builder::tier;
 use crate::dispatch::run::one_path;
@@ -162,7 +165,7 @@ fn answered(
 
 // Repair `repair` answered moot where `runs` pass on `staging`'s tip: what was found, in words; its turn is the caller's.
 fn closed(t: &Tier, asked: &Asked, runs: &Runs, repair: &str) -> Result<Option<String>, String> {
-    let Some((_, green)) = passes(t, asked, runs, For::Repair(repair))? else {
+    let Some((_, green)) = passes(t, asked, (runs, &Vec::new()), For::Repair(repair))? else {
         return Ok(None);
     };
     let now = l7r_gate_core::record::repo::utc_now();
@@ -209,7 +212,7 @@ pub(in crate::snapshot) fn reasked(t: &Tier, tree: &Path, chain: &[String]) -> R
         let asked = Asked::again(last);
         // its builder answers the repair: only whether the snapshots may go on is asked
         if holds && !free && last["code"] != 0 {
-            passes(t, &asked, &runs, For::Repair(&repair))?;
+            passes(t, &asked, (&runs, &Vec::new()), For::Repair(&repair))?;
         }
         let close = || closed(t, &asked, &runs, &repair);
         if let Some(said) = free.then(close).transpose()?.flatten() {
@@ -227,7 +230,7 @@ pub(in crate::snapshot) fn reasked(t: &Tier, tree: &Path, chain: &[String]) -> R
             continue;
         }
         let asked = Asked::again(last);
-        if let Some((_, green)) = passes(t, &asked, &runs, For::Task(&task))? {
+        if let Some((_, green)) = passes(t, &asked, (&runs, &Vec::new()), For::Task(&task))? {
             let words = format!(
                 "lane: the red of {} that task {task} is filed for is mended on staging - {green}",
                 asked.id
@@ -376,9 +379,17 @@ fn runs_of(line: &Value) -> Runs {
 // A line that could not be written.
 // PROCESS: RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search
 pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
-    let Some(tip) = git(snap.tree, &["rev-parse", "-q", "--verify", STAGING]) else {
+    let Some((_, runs)) = wanted(t, snap) else {
         return Ok(None);
     };
+    let tests = question::tests(t, snap, &runs);
+    let green = passes(t, &Asked::of(snap), (&runs, &tests), For::Search)?;
+    Ok(green.map(Fixed::on_tip))
+}
+
+// The tip of `staging` that [`mends`] is to ask and the runs that answer the red; none where it was tried, or has not moved in them.
+fn wanted(t: &Tier, snap: &Snap) -> Option<(String, Runs)> {
+    let tip = git(snap.tree, &["rev-parse", "-q", "--verify", STAGING])?;
     let lane = crate::log::read(t.common);
     let tried = lane
         .iter()
@@ -390,22 +401,11 @@ pub(super) fn mends(t: &Tier, snap: &Snap) -> Result<Option<Fixed>, String> {
     let since = ["diff", "--no-renames", "--name-only", tried, tip.trim()];
     let moved = git(snap.tree, &since).unwrap_or_default();
     if moved.is_empty() {
-        return Ok(None);
+        return None;
     }
-    let Some(runs) = answering(t, snap, snap.red) else {
-        return Ok(None);
-    };
-    if !moved.lines().any(|p| runs.touched_by(p)) {
-        return Ok(None);
-    }
-    Ok(
-        passes(t, &Asked::of(snap), &runs, For::Search)?.map(|(tip, green)| Fixed {
-            commit: tip,
-            how: format!("on staging, {green}"),
-            repair: None,
-            of: Answered::All,
-        }),
-    )
+    let runs = answering(t, snap, snap.red)?;
+    let touched = moved.lines().any(|p| runs.touched_by(p));
+    touched.then(|| (tip.trim().to_owned(), runs))
 }
 
 // What an end of a search answered of its red: the whole of it, what the runs answer, or its units.
@@ -471,13 +471,9 @@ pub(super) fn asked(t: &Tier, snap: &Snap, runs: &Runs) -> Result<Option<Fixed>,
     if git(snap.tree, &["rev-parse", STAGING]).is_none_or(|tip| tip.trim() == snap.s) {
         return Ok(None);
     }
-    let green = passes(t, &Asked::of(snap), runs, For::Search)?;
-    Ok(green.map(|(tip, green)| Fixed {
-        commit: tip,
-        how: format!("on staging, {green}"),
-        repair: None,
-        of: Answered::All,
-    }))
+    let tests = question::tests(t, snap, runs);
+    let green = passes(t, &Asked::of(snap), (runs, &tests), For::Search)?;
+    Ok(green.map(Fixed::on_tip))
 }
 
 // The `runs` of the part `snap` of a red that open tasks are filed for (`filed.rs`), each asked on `staging`'s tip: a pass answers them, and red
@@ -496,7 +492,7 @@ pub(super) fn known(t: &Tier, snap: &Snap, runs: &Runs) -> Result<Runs, String> 
         }
         let name = &task.name;
         let what = own.targets().join(", ");
-        let ended = match passes(t, &Asked::of(snap), &own, For::Task(name))? {
+        let ended = match passes(t, &Asked::of(snap), (&own, &Vec::new()), For::Task(name))? {
             Some((_, green)) => format!("mended since on staging, {green}"),
             None => format!("task {name} is its repair: no snapshot is run while it stands on staging's tip, where it is run again each time staging moves, until it passes or {name} is closed"),
         };
@@ -582,8 +578,9 @@ pub(super) fn beside(
     if known {
         return Ok(None);
     }
+    let tests = question::tests(t, snap, &runs);
     Ok(
-        passes(t, &asked, &runs, For::Search)?.map(|(tip, green)| Fixed {
+        passes(t, &asked, (&runs, &tests), For::Search)?.map(|(tip, green)| Fixed {
             commit: tip,
             of: if whole {
                 Answered::All
@@ -660,7 +657,26 @@ enum For<'a> {
     Task(&'a str),
 }
 
+impl<'a> For<'a> {
+    // The repair or the task it is for.
+    fn name(self) -> Option<&'a str> {
+        match self {
+            Self::Search => None,
+            Self::Repair(n) | Self::Task(n) => Some(n),
+        }
+    }
+}
+
 impl<'a> Asked<'a> {
+    // The file its runs on the tip `tip` write to, for the repair or the task `name` where there is one.
+    fn attempt(&self, name: Option<&str>, tip: &str) -> std::path::PathBuf {
+        self.beside.with_file_name(format!(
+            "{}-{}-tip.log",
+            self.id,
+            name.unwrap_or(&short(tip)).replace(' ', "-")
+        ))
+    }
+
     fn of(snap: &'a Snap<'a>) -> Self {
         Self {
             id: snap.id,
@@ -684,65 +700,66 @@ impl<'a> Asked<'a> {
     }
 }
 
-// `runs` made on `staging`'s tip in the tier's tree, their `recheck` line written: the tip and what was found, in words, where every
-// one is green. None at the first red one, or where the tree cannot be brought.
+// `runs` made on `staging`'s tip in the tier's tree, `tests` by name (`tip/question.rs`), their `recheck` line written: the tip and what was
+// found, in words, where every one is green. None at the first red one, or where the tree cannot be brought.
 fn passes(
     t: &Tier,
     asked: &Asked,
-    runs: &Runs,
+    (runs, tests): (&Runs, &question::Tests),
     whose: For,
 ) -> Result<Option<(String, String)>, String> {
-    let (repair, task) = match whose {
-        For::Search => (None, None),
-        For::Repair(r) => (Some(r), None),
-        For::Task(n) => (None, Some(n)),
-    };
-    let targets = runs.targets();
     let Some((tree, tip)) = (t.tree)("")
         .ok()
         .and_then(|p| git(&p, &["rev-parse", "HEAD"]).map(|tip| (p, tip.trim().to_owned())))
     else {
         return Ok(None);
     };
-    let attempt = asked.beside.with_file_name(format!(
-        "{}-{}-tip.log",
-        asked.id,
-        repair.or(task).unwrap_or(&short(&tip)).replace(' ', "-")
-    ));
+    let attempt = asked.attempt(whose.name(), &tip);
     let began = (t.now)();
-    let (mut code, mut left) = (0, false);
-    let mut ran = Vec::new();
-    for target in &targets {
-        let read = || std::fs::read_to_string(&attempt).unwrap_or_default();
-        let before = read().len();
-        let (c, said) = crate::snapshot::timed(t, &tree, target, &attempt);
-        // red in `develop`'s part alone, which has its repair
-        let other = |p: &Snap| !p.shown(read().get(before..).unwrap_or_default());
-        let c = if asked.part.is_some_and(other) { 0 } else { c };
-        // tests left in promotion are no pass: the repair stays open
-        left |= !said[untested::UNTESTED].is_null();
-        ran.push(said);
-        code = c;
-        if code != 0 {
-            break;
-        }
-    }
+    let made = question::made(&tree, (runs, tests, asked.part), &attempt, &|target| {
+        crate::snapshot::waited(t, &tree, target, &attempt)
+    });
+    let took = (attempt.as_path(), began, false);
+    noted(t, asked, (runs, tests, &tip), whose, (&made, took))
+}
+
+// The `recheck` line of what `runs` came to on the tip `tip`, begun at `began` and `beside` a search or not: the tip and what was found, in
+// words, where every one is green.
+fn noted(
+    t: &Tier,
+    asked: &Asked,
+    (runs, tests, tip): (&Runs, &question::Tests, &str),
+    whose: For,
+    (made, (attempt, began, beside)): (&question::Made, (&Path, f64, bool)),
+) -> Result<Option<(String, String)>, String> {
+    let (repair, task) = match whose {
+        For::Search => (None, None),
+        For::Repair(r) => (Some(r), None),
+        For::Task(n) => (None, Some(n)),
+    };
     line(
         t.common,
         crate::moot::RECHECK,
-        &json!({"id": asked.id, "snapshot": asked.s, "repair": repair, "task": task, "narrowed": asked.narrowed, "staging": tip, "whole": runs.checks, "crates": runs.afresh.crates, "suites": runs.afresh.suites, "checks": ran, "code": code, "part": asked.part.is_some(),
-                "minutes": crate::snapshot::minutes_since(t, began), "attempt": attempt.to_string_lossy()}),
+        &json!({"id": asked.id, "snapshot": asked.s, "repair": repair, "task": task, "narrowed": asked.narrowed, "staging": tip, "whole": runs.checks, "crates": runs.afresh.crates, "suites": runs.afresh.suites, "checks": made.ran, "code": made.code, "part": asked.part.is_some(),
+                "beside": beside, "minutes": crate::snapshot::minutes_since(t, began), "attempt": attempt.to_string_lossy()}),
     )?;
-    if code != 0 || left {
+    if made.code != 0 || made.left {
         return Ok(None);
     }
+    let targets = runs.targets().into_iter().map(|target| {
+        let of = |(dir, _): &&(String, Vec<String>)| probe(dir) == target;
+        match tests.iter().find(of) {
+            Some((dir, names)) => format!("{} of {dir}", names.join(", ")),
+            None => target,
+        }
+    });
     let green = format!(
         "its red tests, run afresh, pass on staging's tip {} ({}; {})",
-        short(&tip),
-        targets.join(", "),
+        short(tip),
+        targets.collect::<Vec<_>>().join(", "),
         attempt.display()
     );
-    Ok(Some((tip, green)))
+    Ok(Some((tip.to_owned(), green)))
 }
 
 // The runs that answer every red of `units`: the quick checks among them whole, and what [`afresh`] finds for the others. None where it finds none.
@@ -792,5 +809,6 @@ fn afresh(common: &Path, snap: &Snap, units: &[String], quick: &[String]) -> Opt
     afresh.whole.then_some(afresh)
 }
 
+pub(super) mod question;
 #[cfg(test)]
 mod tests;

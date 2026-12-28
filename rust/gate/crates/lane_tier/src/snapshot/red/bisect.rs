@@ -1,7 +1,7 @@
 // The bisection of a red snapshot (`red.rs`'s doc, steps 2 to 2c): the prefixes run, `develop` moved on each green one outside a
 // span, and the first red change charged. Two things end the search early. One is a hand-in on `staging` that mends the red
 // (`fixed.rs`), asked for before each check of a prefix and once more before the charge: then nothing is ejected. A fix that names
-// nothing is asked for before each prefix and before the charge, by its green (`tip.rs`'s `mends`). The other is a
+// nothing is asked for beside the prefixes and before the charge, by its green (`tip/question.rs`). The other is a
 // prefix red on another case of the snapshot's hook suite (`stray.rs`): then the snapshot's red checks are run once more.
 //
 // A prefix red only in other tests is not red for the search (`lane_base`'s `attribute/another.rs`). Where none of the tests it
@@ -29,6 +29,7 @@ use super::fixed::{self, Fixed};
 use super::known::{Known, Runs};
 use super::named;
 use super::stray::{self, Stray};
+use super::tip::question::Asker;
 use super::tip::Answered;
 use super::{
     ejectable, files_of, git, hand_ins, inside, is_merge, one, owe_develop, spans, stands, stuck,
@@ -111,7 +112,7 @@ pub(super) fn bisect(
     lane: &[Value],
     hand_ins: &[log::HandIn],
     repairs: &[Repair],
-    units: &[String],
+    (units, asker): (&[String], &Asker),
 ) -> Result<Ended, String> {
     let all = |()| Ended::unmoved(Answered::All);
     let spans = spans(snap.chain, lane);
@@ -131,7 +132,14 @@ pub(super) fn bisect(
         tip: snap.d.to_owned(),
         base: snap.d.to_owned(),
     };
-    let (found, instead) = match search(t, snap, &with, &mut develop) {
+    let mut found = search(t, snap, &with, (&mut develop, asker));
+    // an end that charges no change is reached with the tip's answer still to come
+    if let Ok(Found::Stray(_) | Found::Develops(_)) = found {
+        if let Some(f) = asker.waited()? {
+            found = Err(End::Fixed(f));
+        }
+    }
+    let (found, instead) = match found {
         Ok(Found::Red(found, instead)) => (found, instead),
         // the snapshot's checks run again would be red in `develop`'s part
         Ok(Found::Stray(_)) if snap.part.is_some() => {
@@ -197,7 +205,12 @@ fn shown_at(snap: &Snap, k: usize, units: &[String]) -> Answered {
 }
 
 // What the search found (steps 2b and 2a; [`Found`]).
-fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<Found, End> {
+fn search(
+    t: &Tier,
+    snap: &Snap,
+    with: &With,
+    (develop, asker): (&mut Develop, &Asker),
+) -> Result<Found, End> {
     // the repairs each prefix ran with, by its length: the first red one's read below (step 2b)
     let mut repaired_at: HashMap<usize, Vec<String>> = HashMap::new();
     let mut mended = None;
@@ -209,11 +222,12 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     }
     let likely = likely(snap);
     let found = crate::bisect::first_red_from(snap.from, snap.chain.len(), &likely, &mut |k| {
-        // asked between prefixes, since it takes the tier's tree
-        if let Some(f) = tip::mends(t, snap)? {
+        // the answer read between prefixes, and a tip that came since asked beside the next one
+        if let Some(f) = asker.look()? {
             mended = Some(f);
             return Err(String::new());
         }
+        asker.told(!repaired_at.is_empty())?;
         let ((ran, tree, repaired, at), judged) = match asked(t, snap, with, k) {
             Ok(ran) => ran,
             Err(End::Failed(e)) => return Err(e),
@@ -255,7 +269,7 @@ fn search(t: &Tier, snap: &Snap, with: &With, develop: &mut Develop) -> Result<F
     if let Some(f) = fixed::on_staging(t.common, snap, with.units) {
         return Err(End::Fixed(f));
     }
-    if let Some(f) = tip::mends(t, snap)? {
+    if let Some(f) = asker.settled()? {
         return Err(End::Fixed(f));
     }
     if let Some(own) = base::under(t, snap, with, found)? {

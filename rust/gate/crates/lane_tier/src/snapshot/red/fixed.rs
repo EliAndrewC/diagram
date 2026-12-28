@@ -37,6 +37,18 @@ pub(super) struct Fixed {
     pub of: Answered,
 }
 
+impl Fixed {
+    // A whole red that `staging`'s tip passes, `green` the words for its runs.
+    pub(super) fn on_tip((tip, green): (String, String)) -> Self {
+        Self {
+            commit: tip,
+            how: format!("on staging, {green}"),
+            repair: None,
+            of: Answered::All,
+        }
+    }
+}
+
 // Whether `text` holds `word` whole: no letter or digit against either end of it (`check-337` is no word of `check-3370's`).
 fn says(text: &str, word: &str) -> bool {
     let part = |c: Option<char>| c.is_some_and(char::is_alphanumeric);

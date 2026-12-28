@@ -515,10 +515,23 @@ fn moved_to(
 // commands were `left` to validation, with the `rust test` command among them (`untested.rs`). Every check is timed, a green one too, so that a rise in the promotion's time can be placed on
 // a check.
 pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32, Value) {
-    let began = (t.now)();
+    let (exit, said, _) = timed_by(target, attempt, &|| {
+        let began = (t.now)();
+        let exit = waited(t, tree, target, attempt);
+        (exit, minutes_since(t, began))
+    });
+    (exit, said)
+}
+
+// [`timed`] over `run`, which makes `target` and gives its exit and its minutes: the exit, the entry, and what the run wrote to `attempt`.
+pub(crate) fn timed_by(
+    target: &str,
+    attempt: &Path,
+    run: &dyn Fn() -> (i32, f64),
+) -> (i32, Value, String) {
     let before = std::fs::metadata(attempt).map_or(0, |m| m.len());
-    let exit = waited(t, tree, target, attempt);
-    let mut said = json!({"target": target, "code": exit, "minutes": minutes_since(t, began)});
+    let (exit, minutes) = run();
+    let mut said = json!({"target": target, "code": exit, "minutes": minutes});
     let output = untested::output(attempt, usize::try_from(before).unwrap_or(0));
     let left = output.lines().filter(|l| l.contains(untested::LEFT));
     let left = left.count();
@@ -528,7 +541,7 @@ pub(crate) fn timed(t: &Tier, tree: &Path, target: &str, attempt: &Path) -> (i32
     if let Some(command) = untested::command(&output) {
         said[untested::UNTESTED] = json!(command);
     }
-    (exit, said)
+    (exit, said, output)
 }
 
 // `target` run by the tier's `make`, the runner's memory given back first: it waits minutes here and, unlike the lane's runner, has

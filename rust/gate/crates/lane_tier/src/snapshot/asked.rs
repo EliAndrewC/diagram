@@ -92,7 +92,7 @@ fn by_name(dir: &str, names: &[String]) -> String {
     format!("rust-test CRATE={dir} AGAIN={} {FRESH}", names.join(","))
 }
 
-fn minutes(began: Instant) -> f64 {
+pub(super) fn minutes(began: Instant) -> f64 {
     (began.elapsed().as_secs_f64() / 0.6).round() / 100.0
 }
 

@@ -43,7 +43,8 @@ set by running prefixes of it.
 - `refused_changes_ejected_together`: every change that validation's refusals name is put out in the one attempt, and what is left is asked
   the same checks again, but for the review gate, until they name none.
 - `mended_red_ends_search`: promotion's search ends, with nothing put out, once `staging` holds a hand-in naming the red or passes the red's
-  own tests or quick checks. Both are asked before the search begins too.
+  own failed tests or quick checks. Both are asked from the search's start, the tests by name and beside it in the second tree, and nothing
+  is put out before `staging`'s tip has answered.
 - `mend_tried_before_ejection`: before promotion puts out the change at fault, a later commit on `staging` that touches its files is tried
   with it, over the change's own red. Where that passes, both stay.
 - `mended_red_starts_no_builder`: before a red costs a builder, its tests are run on `staging`'s tip, where such a run can answer it; where
