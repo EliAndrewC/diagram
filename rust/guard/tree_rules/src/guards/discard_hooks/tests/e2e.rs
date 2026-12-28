@@ -55,6 +55,24 @@ fn a_side_is_chosen_for_a_file_in_conflict_alone() {
     assert!(run("git checkout --ours .", &at).is_empty());
 }
 
+// Catches a side refused where no merge is under way, as after a cherry-pick or a patch applied over a moved file, and a side taken
+// that git no longer holds: the guard lets it by because the index keeps both until the file is added.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes.
+#[test]
+fn a_side_is_chosen_after_a_cherry_pick_and_git_keeps_the_other() {
+    let at = merging("picked");
+    assert!(git(&at, &["checkout", "-q", "-f", "HEAD", "--", "."]));
+    assert!(git(&at, &["reset", "-q", "--hard"]));
+    assert!(!git(&at, &["cherry-pick", "-n", "side"]));
+    assert!(!Path::new(&at).join(".git/MERGE_HEAD").exists());
+    assert!(run("git checkout --ours -- f.txt", &at).is_empty());
+    assert!(refused(&run("git checkout HEAD -- f.txt", &at), "f.txt"));
+    assert!(git(&at, &["checkout", "--ours", "--", "f.txt"]));
+    assert!(git(&at, &["checkout", "--theirs", "--", "f.txt"]));
+    let text = std::fs::read_to_string(Path::new(&at).join("f.txt")).unwrap();
+    assert_eq!(text, "theirs\n");
+}
+
 // Asserts UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused.
 #[test]
 fn the_git_directory_and_work_tree_a_command_names_are_the_ones_asked() {

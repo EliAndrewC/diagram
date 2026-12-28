@@ -13,13 +13,19 @@ was not a careless one: a session writes a command partly as prose, and the shel
     command is judged where the call itself runs, since a `cd` that fails leaves the shell there.
 - **`lossless_passes`: a refusal is worth its turn only where work would be lost.** Branch creation has a guard of its own
   (`docs/process/NO_LOCAL_BRANCHES/`).
-- **`merge_side_passes`: in a merge the two flags choose a side of a conflict.** That is the normal way to settle one, and a conflicted
-  file's text is not the session's own edit, which is what the rule protects. The pass covers a merge in progress alone, which
-  git marks by `MERGE_HEAD`.
-  - A rebase, a cherry-pick or a `git stash pop` can leave a conflict with no such mark, and there the two flags are refused as
-    anywhere else outside a merge. Only a merge was weighed (`history.md`), and no source says why the line stops there.
+  - A file only deleted has no text of its own, and git holds the text that comes back. A staged edit under a deletion still counts,
+    where the staged copy is written over too.
+- **`merge_side_passes`: on a file in conflict the two flags choose a side.** That is the normal way to settle one, and a conflicted
+  file's text is not the session's own edit, which is what the rule protects.
+  - What git says of the file decides, not whether a merge is under way: git's index holds both sides until the file is added, whichever
+    command left the conflict, so the side not taken can still be had.
+  - A checkout from a commit (`git checkout HEAD -- <file>`) stays refused: it clears both sides from the index too, and after a patch
+    applied over a moved file the builder's side may stand nowhere else.
   - A changed file not in conflict stays protected: git does not skip it, but writes the staged copy over it, on its own path or
     under `.`, and the unstaged edit is gone.
+- **`generated_list_passes`: nobody writes a `refs.json`.** `make builder-checks` and the hand-in write it from the tree, so an old one
+  put back costs nothing. No other generated file is named, since none was seen refused often (`history.md`). A worktree's removal does
+  not ask this.
 - **`tree_removal_refused`: a forced removal deletes the files with the tree.**
   - Untracked files count here, though a checkout leaves them alone, because a new file in the tree goes with it.
   - Ignored files do not count, an option weighed and rejected in `history.md`.

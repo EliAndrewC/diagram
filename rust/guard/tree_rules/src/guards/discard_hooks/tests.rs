@@ -509,3 +509,45 @@ fn a_side_chosen_loses_nothing_of_a_file_in_conflict() {
     }
     assert!(super::loses(" M a", false, true));
 }
+
+// Catches a deletion held as lost text, and a staged edit lost with it, or an edit beside it, passed.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes.
+#[test]
+fn a_deletion_holds_no_text_to_lose_and_the_staged_edit_under_it_does() {
+    // the line, whether it loses with the staged copy kept, and with that written over too
+    for (line, kept, over) in [
+        (" D a", false, false),
+        ("D  a", false, false),
+        ("MD a", false, true),
+        ("AD a", false, true),
+        (" M a", true, true),
+        ("M  a", false, true),
+    ] {
+        let lost = [false, true].map(|staged_too| super::loses(line, staged_too, false));
+        assert_eq!(lost, [kept, over], "{line}");
+    }
+    let at = repo("deleted");
+    std::fs::remove_file(format!("{at}/clean.py")).unwrap();
+    assert!(run("git checkout -- clean.py", &at).is_empty());
+    assert!(run("git checkout HEAD -- clean.py", &at).is_empty());
+    assert_eq!(dirty("git checkout -- .", &at), ["dirty.py"]);
+}
+
+// Catches a decision's generated list refused, and a file only named like one, or beside one, passed.
+// Asserts UNCOMMITTED_WORK_NOT_DISCARDED.generated_list_passes.
+#[test]
+fn a_decision_s_generated_list_is_no_work() {
+    for code in [" M", "UU", "M "] {
+        let line = format!("{code} docs/process/ANY_RULE/refs.json");
+        assert!(!super::loses(&line, true, false), "{line}");
+    }
+    for path in [
+        "refs.json",
+        "docs/process/refs.json",
+        "docs/process/ANY_RULE/ident.json",
+        "docs/process/ANY_RULE/measurements/refs.json",
+        "other/docs/process/ANY_RULE/refs.json",
+    ] {
+        assert!(super::loses(&format!(" M {path}"), false, false), "{path}");
+    }
+}

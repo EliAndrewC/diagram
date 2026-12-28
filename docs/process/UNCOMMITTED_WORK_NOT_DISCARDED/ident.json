@@ -3,7 +3,8 @@
   "label": "RULED",
   "values": [],
   "triggers": [
-    {"kind": "event", "case": "uncommitted work is lost to a git command the guard let through, or the guard refuses a command that would have lost nothing"}
+    {"kind": "event", "case": "uncommitted work is lost to a git command the guard let through, or the guard refuses a command that would have lost nothing"},
+    {"kind": "looks", "task": "S141", "rule": "merge_side_passes", "past_cases": "caught 28 of 37, stopped 0 of 310", "figures": {"works": {"by_hand": "the session: refusals since the landing (make guard-log GUARD=discard EVENT=blocked) of a command choosing --ours or --theirs for a file its transcript shows in conflict, as docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/measurements/2026-12-28/s141-escapes/conflicts.py finds them; 28 from 2026-11-28 to 12-28, above 0 is a miss", "no_command": "whether the file was in conflict is read in the transcript"}, "unbroken": {"by_hand": "the session: text a session says it lost to a checkout or restore the guard let by, of a side, a refs.json or a deleted file, since the landing; 0 known on 2026-12-28, above 0 is a miss", "no_command": "a loss is known only from what a session says of it", "ongoing": true}, "used": {"by_hand": "the session: commands since the landing that chose --ours or --theirs with no DISCARD_OK and ran, read in the transcripts; below 1 at the third look is a miss", "no_command": "the guard logs no pass"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "the hook discard-hooks (rust/guard/tree_rules/src/guards/discard_hooks.rs) refuses the command before it runs"},

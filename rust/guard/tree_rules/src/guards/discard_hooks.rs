@@ -3,7 +3,8 @@
 // `discard-hooks`: A GIT COMMAND THAT WOULD DISCARD UNCOMMITTED WORK DOES NOT RUN UNANNOUNCED. A `git checkout -- <file>` typed into a
 // command as a note is run by the shell all the same, and the file's uncommitted changes are gone. Judged are a checkout or restore of
 // a PATH, and only one git says is actually modified, and a forced branch switch; a clean file, a plain branch switch and a
-// `--staged`-only restore pass. While `MERGE_HEAD` exists `--ours`/`--theirs` on a file in conflict is resolution, not a discard. A
+// `--staged`-only restore pass. `--ours`/`--theirs` on a file in conflict is resolution, not a discard, whatever left the conflict; a
+// file only deleted has no text to lose, and a decision's `refs.json` is written again by the checks. A
 // `git worktree remove` of a tree holding modified or untracked files is refused too, forced or not; a clean tree, or one holding
 // only ignored files, passes. `DISCARD_OK` with a reason is the escape. A helper of the coordinating session's desk is refused every
 // deletion besides, with no escape (`desk`).
@@ -34,16 +35,6 @@ pub const GUARD: Guard = Guard {
 fn asked(call: &GitCall, args: &[&str]) -> Said {
     let all = [&["-C", call.repo.as_str()], &call.places[..], args].concat();
     ask_within(Path::new("."), "git", &all, Duration::from_secs(5))
-}
-
-// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes
-fn in_merge(call: &GitCall) -> bool {
-    let gitdir = asked(call, &["rev-parse", "--git-dir"]).out;
-    !gitdir.is_empty()
-        && Path::new(&call.repo)
-            .join(gitdir)
-            .join("MERGE_HEAD")
-            .exists()
 }
 
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.any_spelling_read
@@ -244,7 +235,7 @@ fn overwritten(call: &GitCall) -> Vec<String> {
     let Some(over) = over else {
         return Vec::new();
     };
-    let side = words.has(&["--ours", "--theirs", "-2", "-3"]) && in_merge(call);
+    let side = words.has(&["--ours", "--theirs", "-2", "-3"]);
     let mut out = Vec::new();
     for path in over.paths {
         let args = ["status", "--porcelain", "--untracked-files=no", "--", path];
@@ -258,11 +249,27 @@ fn overwritten(call: &GitCall) -> Vec<String> {
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes
 // Whether the file of this line of `git status --porcelain` loses changes: those of its working copy, and its staged ones where the
-// staged copy is written over too. With `side`, a merge's side being chosen, a file in conflict loses nothing.
+// staged copy is written over too. A deletion holds no text to lose. With `side`, a conflict's side being chosen, a file in conflict
+// loses nothing: git holds both sides in its index until the file is added.
 fn loses(line: &str, staged_too: bool, side: bool) -> bool {
     let code = line.get(..2).unwrap_or("  ");
-    let unmerged = code.contains('U') || code == "AA" || code == "DD";
-    !(side && unmerged) && (!code.ends_with(' ') || (staged_too && !code.starts_with(' ')))
+    if line.get(3..).is_some_and(generated) {
+        return false;
+    }
+    if code.contains('U') || code == "AA" || code == "DD" {
+        return !side;
+    }
+    let holds = |c: &str| !matches!(c, " " | "D");
+    holds(&code[1..]) || (staged_too && holds(&code[..1]))
+}
+
+// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.generated_list_passes
+// Whether the file at `path` of the repository is a process decision's list of what cites it, which `make builder-checks` and the hand-in
+// write again from the tree and nobody edits.
+fn generated(path: &str) -> bool {
+    path.strip_prefix("docs/process/")
+        .and_then(|p| p.split_once('/'))
+        .is_some_and(|(_, file)| file == "refs.json")
 }
 
 // The modified files the command's checkouts and restores would discard. Test-only: the guard itself reads `discards` whole, so outside

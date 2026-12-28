@@ -35,7 +35,7 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
-      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.generated_list_passes"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
@@ -51,7 +51,7 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
-      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.merge_side_passes"
+      "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
@@ -119,6 +119,14 @@
     "tests/hooks/test-discard-hooks.sh"
   ],
   "names": [
+    {
+      "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/CLAUDE.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
+      "name": "S141"
+    },
     {
       "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/history.md",
       "name": "133 T31"
@@ -196,6 +204,14 @@
       "name": "tests/hooks/test-discard-hooks.sh"
     },
     {
+      "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/ident.json",
+      "name": "S141"
+    },
+    {
+      "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/measurements/2026-12-28/s141-escapes/results.md",
+      "name": "S141"
+    },
+    {
       "file": "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/measurements/CLAUDE.md",
       "name": "483 T68"
     },
@@ -247,6 +263,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.generated_list_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks.rs",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
     },
     {
@@ -271,6 +291,10 @@
     },
     {
       "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.generated_list_passes"
+    },
+    {
+      "file": "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.lossless_passes"
     },
     {
@@ -296,6 +320,10 @@
     {
       "file": "tests/hooks/test-discard-hooks.sh",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
+    },
+    {
+      "file": "tests/hooks/test-discard-hooks.sh",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.generated_list_passes"
     },
     {
       "file": "tests/hooks/test-discard-hooks.sh",

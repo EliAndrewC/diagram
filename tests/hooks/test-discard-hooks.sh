@@ -64,6 +64,11 @@ mblock 'git checkout --ours .'
 mblock 'git restore --theirs mine.txt'
 # ...while a plain discard of the session own work is refused, merge or no merge
 mblock 'git checkout -- mine.txt'
+# ...and a cherry-pick's conflict, which leaves no MERGE_HEAD, is settled the same way (S141)
+git -C "$MRG" reset -q --hard; git -C "$MRG" cherry-pick -n side >/dev/null 2>&1 || true
+[ ! -f "$MRG/.git/MERGE_HEAD" ] || { echo "FAIL: the cherry-pick fixture is a merge"; fail=$((fail+1)); }
+mallow 'git checkout --ours -- f.txt'
+mblock 'git checkout HEAD -- f.txt'
 rm -rf "$MRG"
 
 # --- blocked: every spelling that discards a MODIFIED file
@@ -112,6 +117,16 @@ printf 'staged\n' >> "$TMP/clean.py"; git -C "$TMP" add clean.py
 expect_allow 'git checkout -- clean.py'
 expect_block 'git checkout HEAD -- clean.py'
 git -C "$TMP" reset -q clean.py; git -C "$TMP" checkout -q -- clean.py
+rm "$TMP/clean.py"
+expect_allow 'git checkout -- clean.py'
+git -C "$TMP" checkout -q -- clean.py
+# Asserts UNCOMMITTED_WORK_NOT_DISCARDED.generated_list_passes.
+mkdir -p "$TMP/docs/process/ANY_RULE"
+for f in refs.json ident.json; do printf '{}\n' > "$TMP/docs/process/ANY_RULE/$f"; done
+git -C "$TMP" add docs; git -C "$TMP" -c user.email=t@t -c user.name=t commit -q -m rule docs
+for f in refs.json ident.json; do printf '[]\n' > "$TMP/docs/process/ANY_RULE/$f"; done
+expect_allow 'git checkout -- docs/process/ANY_RULE/refs.json'
+expect_block 'git checkout -- docs/process/ANY_RULE/ident.json'
 expect_allow 'git checkout -- dirty.py   # DISCARD_OK reverting the experiment on purpose'
 
 # --- 467 T05: a worktree removal deletes the tree's modified AND untracked files (found 2026-11-21: a forced removal of

@@ -94,3 +94,19 @@
 - **Rejected**: `UNLANDED_WORK_BACKED_UP`: it copies commits to GitHub, and this work is no commit yet.
 - **Rejected**: `CHECK_OUTLIVES_ITS_CALL`: it keeps a hand-in running past its call, whatever becomes of the work.
 - **Reopens**: hand-ins that no longer start from uncommitted work.
+
+## Which refusals were always answered by an escape (S141, 2026-12-28)
+
+- **Weighed**: a further attempt after 165 T02, not enough because other: it weighed one refusal, in a merge, and no other conflict. Every
+  kind of reason given in 634 escapes and 406 refusals from 2026-11-28 to 2026-12-28, for one that a guard can check
+  and that was never wrong: a side of a conflict, a decision's `refs.json`, a file only deleted, a scratch tree, work kept elsewhere, the
+  session's own edit.
+- **Taken**: the first three, in `merge_side_passes`, `generated_list_passes` and `lossless_passes`. A command choosing a side was 74 of
+  the 406 refusals; the reasons read name a hand-in's conflict, where git marks no merge under way; one naming `refs.json` alone and no side was 12.
+  A file only deleted is rare (2 escapes), and passes because nothing of it is lost.
+- **Taken**: the first choice of 165 T02, a merge in progress alone, is widened to any conflict. It had seen one such refusal.
+- **Rejected**: a scratch tree under `/tmp` (10 refusals): one held a helper's only edit, compared with its patch before the tree went.
+- **Rejected**: work said to be kept in a patch or a commit: the guard cannot tell that the copy holds the whole of it.
+- **Rejected**: the session's own edit, the commonest reason: that is the work the rule protects.
+- **Reopens**: work lost to one of the three passes, once.
+- **Measurements**: `measurements/2026-12-28/s141-escapes/results.md`.
