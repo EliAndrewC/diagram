@@ -139,6 +139,42 @@ fn a_moved_directory_s_files_are_each_found_by_the_lines_they_kept() {
     assert!(told(false).iter().all(|(how, ..)| *how != 'R'));
 }
 
+// Would catch: a tree's own top taken to stand once it is gone, or a question asked by a link's path answered from outside.
+#[test]
+fn a_question_is_placed_where_the_disk_has_its_directory() {
+    let held = top("placed");
+    let at = held.as_str();
+    run(at, &["init", "-q"]);
+    run(at, &["commit", "-q", "--allow-empty", "-m", "one"]);
+    run(at, &["worktree", "add", "-q", "--detach", "w"]);
+    let (tree, link) = (format!("{at}/w"), format!("{at}/link"));
+    std::os::unix::fs::symlink(&tree, &link).unwrap();
+    let asked = |dir: &str| run(dir, &["rev-parse", "--show-toplevel"]);
+    assert_eq!(
+        (asked(&tree).out, asked(&link).out),
+        (tree.clone(), tree.clone())
+    );
+    std::fs::remove_dir_all(&tree).unwrap();
+    assert!(asked(&tree).err.contains("cannot change to"));
+    assert_eq!(asked(at).out, at);
+}
+
+// Would catch: a file written with no directory made for it, or a refusal of the disk's passed over.
+#[test]
+fn a_file_is_written_with_its_directory_and_read_whole() {
+    let held = top("put");
+    let at = Path::new(&*held).join("a/b/f");
+    for text in ["one", "two"] {
+        super::put(&at, text).unwrap();
+        assert_eq!(super::state::bytes(&at).unwrap(), text.as_bytes());
+    }
+    assert!(super::put(&at.join("g"), "x").is_err());
+    assert!(super::put(at.parent().unwrap(), "x").is_err());
+    super::put(&at, &"x".repeat(9000)).unwrap();
+    assert_eq!(super::state::bytes(&at).unwrap().len(), 9000);
+    assert!(super::state::bytes(Path::new("/no/such")).is_none());
+}
+
 // A commit made under a date bears it, one made after it is made now, and a date inside another ends at its own.
 #[test]
 fn a_dated_commit_bears_its_date() {

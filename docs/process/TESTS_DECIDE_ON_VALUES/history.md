@@ -188,3 +188,22 @@
 - **Rejected**: a file on disk read again only where its times moved, in the git in memory: two writes in one tick of the clock look alike.
 - **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its third part. S2412 takes the other modules.
 - **Reopens**: a roll that works alone and is lost in a hand-in, or the crate's tests above 25 s in the mean of promotion.
+
+## What a described world spends its time on (2026-12-28, S2348)
+
+- **Weighed**: a further attempt after 491 D1, 491 T24, 491 T58 with T37, S2301, S2324, S2345 and S2370. Those of 491 were not enough because nothing
+  enforced the rule for a program other than git. S2301 and S2324 were not enough because each counted git alone, so 1,990 `make` a run went by
+  unseen. S2345 and S2370 mended an answer worked out again and again, this trouble's other half, and started from no count of programs. The cause: a described world
+  started any program it did not know, in silence, where the git in memory stops the test.
+- **Taken**: `no_process_started`: a described world stops the test at a program that it neither answers nor names. It names `date`, `sh` and
+  `timeout`, and a program given by its whole path. It answers `false`, and a `make` asked where no Makefile stands, in make's own words, which
+  a test holds to the real one. A `make` where a Makefile stands is started as before.
+- **Taken**: `slow_test_rewritten`: the git in memory makes a file's directory only where there is none. S2345 and S2370 landed three more parts of this while it was
+  built, which stand in their form: a log's dates, a tree's top and a text's id, each worked out once.
+- **Rejected**: the git in memory at opt-level 2: a third less processor time for these tests, and more than that lost in compiling it
+  (`RUST_BUILD_SETTINGS.own_crates_unoptimized` stands).
+- **Rejected**: a count of the programs started, as for git: a stop needs no number to keep, and names the program to whoever writes the test.
+- **Measurements**: `measurements/2026-12-28/lane-tier-in-memory/results.md`; the time by turns CANNOT TELL, the counts fall. The tests stand some
+  13 times above what they need, which goes on in S2421.
+- **Reopens**: the git in memory compiled from nothing under once in five whole runs of `lane_tier`'s tests (112 to 171 before S2363), or a
+  described world whose `make` a test needed answered otherwise.

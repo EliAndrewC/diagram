@@ -49,7 +49,7 @@ impl Repo {
     // Whether the tree's index file is a test's own spoiled one, which git cannot read: neither one written here nor a real git's, which a
     // fixture's kept files hold and which is read past.
     pub fn index_corrupt(&self) -> bool {
-        let Ok(held) = std::fs::read(self.own.join("index")) else {
+        let Some(held) = super::state::bytes(&self.own.join("index")) else {
             return false;
         };
         let id = held.len() == 40 && held.iter().all(u8::is_ascii_hexdigit);

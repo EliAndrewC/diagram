@@ -2,6 +2,7 @@
 // `restore --staged`, `symbolic-ref`, `commit-tree`, `write-tree`.
 
 use std::borrow::Cow;
+use std::io::ErrorKind;
 use std::path::Path;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Arc;
@@ -446,12 +447,10 @@ impl Repo {
     // The files of `tree` written to disk. A link to a directory is left as it stands: its text is where it leads, no file's.
     pub fn write(&self, tree: &Tree) {
         for (path, text) in tree {
-            let at = self.top.join(path);
-            if at.is_dir() {
-                continue;
+            match super::put(&self.top.join(path), text) {
+                Err(e) if e.kind() == ErrorKind::IsADirectory => {}
+                wrote => wrote.unwrap(),
             }
-            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-            std::fs::write(at, text).unwrap();
         }
     }
 

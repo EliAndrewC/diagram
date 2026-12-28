@@ -41,7 +41,7 @@ const PLACES: [&str; 23] = [
     "at", "ae", "an", "B", "b", "s", LEDGER,
 ];
 
-// What the placeholder `name`, one of [`PLACES`], says of `c`: that one alone is worked out.
+// What the placeholder `name`, one of [`PLACES`], says of `c`: that one alone is worked out, since the dates were most of a log's time.
 fn placed(name: &str, c: &Commit, who: &str) -> String {
     match name {
         "n" => "\n".to_owned(),

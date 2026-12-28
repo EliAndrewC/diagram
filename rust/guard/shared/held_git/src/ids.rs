@@ -1,5 +1,6 @@
 // The ids of the texts this thread has asked for, each worked out once: SHA-1 is built unoptimized in a test, and a repository's few texts
-// are named again by nearly every command. A text's id never changes, so nothing kept here can go stale.
+// are named again by nearly every command: a file looked for by its id has every file held asked for its own, a third of the instructions of
+// a test of the tier while each was worked out again (S2348). A text's id never changes, so nothing kept here can go stale.
 // PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
 
 use std::cell::RefCell;

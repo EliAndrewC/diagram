@@ -3,9 +3,9 @@
 // or the pool's holds then starts no `git`, where the real fixture would start one many times over.
 //
 // The files stand on disk as `git` leaves them (a tree's own, its `.git`, the refs), since the code under test reads those itself.
-// This module answers what is not git: a `flock`, the land program's doors, and a pick the test has refused. A question the git in memory
-// has no answer for panics with its words, so that none is answered wrongly in silence and none starts the real one;
-// `told/tests.rs` asks real `git` the same questions of the same repository and compares every answer.
+// This module answers what is not git: a `flock`, a `make` where no Makefile stands, the land program's doors, and a pick the test has
+// refused. A question the git in memory has no answer for panics with its words, and so does a program nothing here knows, so that none is
+// answered wrongly in silence and none is started unseen; `told/tests.rs` asks real `git` the same questions of the same repository and compares every answer.
 
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
@@ -100,6 +100,37 @@ fn flocked(asides: &Mutex<Asides>, cmd: &Command) -> Option<Output> {
     Some(said(""))
 }
 
+// What `make` says of a goal asked in a directory that holds no Makefile, as most described worlds do: it knows no rule for it. Any other
+// `make` is started. The tier asks `make -n` of each check it orders, so its tests started one some 2,000 times a run (S2348).
+// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
+fn unmade(cmd: &Command) -> Option<Output> {
+    let dir = cmd.get_current_dir()?;
+    let words = cmd.get_args().map(|a| a.to_string_lossy());
+    let words: Vec<_> = words.collect();
+    // an option may name another place or file, but for the two the tier gives
+    let known = |w: &str| !w.starts_with('-') || ["-n", "--no-print-directory"].contains(&w);
+    let goal = words
+        .iter()
+        .find(|w| !w.starts_with('-') && !w.contains('='))?;
+    let held = ["GNUmakefile", "makefile", "Makefile"].map(|f| dir.join(f).exists());
+    let none = dir.is_dir() && !held.contains(&true) && words.iter().all(|w| known(w));
+    let why = format!("make: *** No rule to make target '{goal}'.  Stop.");
+    none.then(|| ended(2, "", &why))
+}
+
+// The programs started as they are in a described world: `date`, which the code asks a zone or a day of; `sh`, a test's own stand-in for a
+// check or a door; `timeout`, which holds the gate's own program to its time.
+const LET_THROUGH: [&str; 3] = ["date", "sh", "timeout"];
+
+// Stops the test at a program that no answer here knows and [`LET_THROUGH`] does not name, so that none is started unseen, as 1,990
+// `make` a run were (S2348). One named by its whole path is the test's own script or program.
+// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started
+fn let_through(cmd: &Command) {
+    let program = cmd.get_program().to_string_lossy();
+    let known = program.starts_with('/') || LET_THROUGH.contains(&program.as_ref());
+    assert!(known, "a described world does not know {cmd:?}: answer it in told.rs, or name the program in its LET_THROUGH");
+}
+
 // The answers of this thread's repositories and of `asides`, for the thread that gives them.
 fn answers(asides: &Arc<Mutex<Asides>>) -> Rc<Answers> {
     let asides = Arc::clone(asides);
@@ -107,15 +138,23 @@ fn answers(asides: &Arc<Mutex<Asides>>) -> Rc<Answers> {
         if cmd.get_program() == "flock" {
             return flocked(&asides, cmd);
         }
-        (cmd.get_program() == "git").then(|| {
-            let words = cmd.get_args().map(|a| a.to_string_lossy());
-            let words: Vec<_> = words.collect();
-            let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
-            let cwd = cmd.get_current_dir().unwrap_or(Path::new("."));
-            let said = asked(&mut held(&asides), cwd, &words);
-            // git's own answer, by the index and the date its environment names
-            said.unwrap_or_else(|| answered(l7r_git_seam::output(cmd, input), &words))
-        })
+        if cmd.get_program() == "make" {
+            return unmade(cmd);
+        }
+        if cmd.get_program() == "false" {
+            return Some(ended(1, "", ""));
+        }
+        if cmd.get_program() != "git" {
+            let_through(cmd);
+            return None;
+        }
+        let words = cmd.get_args().map(|a| a.to_string_lossy());
+        let words: Vec<_> = words.collect();
+        let words: Vec<&str> = words.iter().map(AsRef::as_ref).collect();
+        let cwd = cmd.get_current_dir().unwrap_or(Path::new("."));
+        let said = asked(&mut held(&asides), cwd, &words);
+        // git's own answer, by the index and the date its environment names
+        Some(said.unwrap_or_else(|| answered(l7r_git_seam::output(cmd, input), &words)))
     })
 }
 

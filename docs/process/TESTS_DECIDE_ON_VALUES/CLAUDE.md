@@ -2,7 +2,8 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
 
 - `no_process_started`: a unit test starts no `git`, `make` or other program. The code reads the repository, the files and the clock in
   one place and decides on what was read, and the test hands those values in. Where the code asks git as it goes, the test's git is
-  held in memory (`rust/guard/shared/held_git/`), and a launcher or another program is answered by a stand-in.
+  held in memory (`rust/guard/shared/held_git/`), and a launcher or another program is answered by a stand-in. A described world
+  (`rust/gate/crates/task_tree/src/told.rs`) stops the test at a program that it neither answers nor names, `make` on a real Makefile apart.
 - `unknown_git_stops_test`: the git in memory stops the test at an option it does not know, never answers by guess. What it does
   answer is held to the real git by scripts run on both. Instead: teach it the command, with its step in those scripts.
 - `real_git_tests_kept_few`: a test that only a real program can answer stands in its module's own `e2e` test module, at most 5 a module
@@ -16,4 +17,4 @@ A unit test of the Rust tooling hands its code values and starts no process, so 
 - `shell_suite_real`: a guard's shell suite, unlike a unit test, runs the real `make`, git and shell in a scratch directory, not a mock of
   them, and only when what it tests changed (`HOOK_SUITES_RUN_BY_CHANGE`).
 
-No check holds the first rule, or those from the fourth on; whoever writes or reviews the test does. No escape for any rule.
+No check holds the first rule outside a described world, or those from the fourth on; whoever writes or reviews the test does. No escape for any rule.

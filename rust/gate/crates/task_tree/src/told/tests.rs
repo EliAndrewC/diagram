@@ -867,6 +867,7 @@ fn changes(root: &Path) -> Vec<(String, String)> {
 // Stands on real `git`: the tests that say the description answers as `git` does, for every test built on it.
 mod e2e {
     // Would catch: a commit's change, a rename, a line's file or a tree's removal described otherwise than git has it.
+    // Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
     #[test]
     fn the_described_changes_and_removals_answer_as_git_does() {
         let (dir, root) = crate::world::layout_world("told-changes-real");
@@ -880,6 +881,7 @@ mod e2e {
     }
 
     // Would catch: an answer of `told.rs` in another form than git's, or naming another commit, file, line or tree.
+    // Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
     #[test]
     fn the_described_repository_answers_as_git_does() {
         let real = {
@@ -909,9 +911,54 @@ mod e2e {
         let differ: Vec<_> = told.iter().zip(&real).filter(|(t, r)| t != r).collect();
         assert!(differ.is_empty(), "{differ:#?}");
     }
+
+    // Would catch: a `make` answered otherwise than the real one, or one answered here that a Makefile or an option of its own could answer.
+    // The real `make` is asked, since its exit and its words are what the answer is held to: nothing can stand in for it.
+    // Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
+    #[test]
+    fn a_make_where_no_makefile_stands_is_told_as_make_says_it() {
+        let dir = l7r_os::tempdir::TempDir::new("told-make");
+        let make = |at: &std::path::Path, words: &[&str]| {
+            let mut cmd = std::process::Command::new("make");
+            // a make inside another opens its words with its level
+            cmd.args(words).current_dir(at).env_remove("MAKELEVEL");
+            cmd.env_remove("MAKEFLAGS").env("LC_ALL", "C");
+            cmd
+        };
+        let words = ["--no-print-directory", "check-tier", "lint", "A=b", "-n"];
+        let told = super::super::unmade(&make(dir.path(), &words)).unwrap();
+        let real = l7r_os::spawn::output(&mut make(dir.path(), &words)).unwrap();
+        assert_eq!(told, real);
+        // no goal, no such directory, an option that names a file: the real one's to answer
+        assert!(super::super::unmade(&make(dir.path(), &["-n"])).is_none());
+        assert!(super::super::unmade(&make(&dir.join("gone"), &words)).is_none());
+        assert!(super::super::unmade(&make(dir.path(), &["-f", "x.mk", "lint"])).is_none());
+        assert!(super::super::unmade(&std::process::Command::new("make")).is_none());
+        std::fs::write(dir.join("makefile"), "lint:\n").unwrap();
+        assert!(super::super::unmade(&make(dir.path(), &words)).is_none());
+    }
+}
+
+// Would catch: a program that the described world does not know started unseen, or one it does know refused.
+// Asserts TESTS_DECIDE_ON_VALUES.no_process_started.
+#[test]
+fn a_program_the_described_world_does_not_know_stops_the_test() {
+    let _told = super::dir("told-programs");
+    let ran = |program: &str, words: &[&str]| {
+        let out = l7r_os::spawn::output(Command::new(program).args(words)).unwrap();
+        (out.status.code(), out.stdout)
+    };
+    let no = std::panic::catch_unwind(|| ran("cat", &["f"])).unwrap_err();
+    let why = no.downcast_ref::<String>().unwrap();
+    assert!(why.contains("does not know \"cat\" \"f\""), "{why}");
+    assert_eq!(ran("false", &["x"]), (Some(1), Vec::new()));
+    // one it names, and a script or a program of the test's own by its path: neither is stopped, and neither is started here
+    super::let_through(&Command::new("sh"));
+    super::let_through(&Command::new("/a/test/s/own"));
 }
 
 // Would catch: an unknown question answered with silence, the thread's git left described after the test, or a thread given nothing.
+// Asserts TESTS_DECIDE_ON_VALUES.unknown_git_stops_test.
 #[test]
 fn an_undescribed_question_is_refused_and_git_is_started_again_after() {
     let (told, root) = layout_world("told-unknown");

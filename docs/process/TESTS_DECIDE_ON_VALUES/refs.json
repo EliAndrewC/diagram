@@ -58,6 +58,14 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
+      "file": "rust/gate/crates/task_tree/src/told.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/told.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
     },
@@ -114,6 +122,7 @@
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/CLAUDE.md",
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/history.md",
     "docs/process/OUTSIDE_SERVICE_TESTED_ON_RESPONSES/refs.json",
+    "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/TEST_COST_EARNED/CLAUDE.md",
     "docs/process/TEST_COST_EARNED/history.md",
     "docs/process/TEST_COST_EARNED/refs.json",
@@ -131,6 +140,8 @@
     "rust/gate/crates/rustc/src/rustc/git_starts.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts/tests.rs",
     "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
+    "rust/gate/crates/task_tree/src/told.rs",
+    "rust/gate/crates/task_tree/src/told/tests.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/held_git/src/ids.rs",
     "rust/guard/shared/held_git/src/lib.rs",
@@ -162,6 +173,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
       "name": "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
+      "name": "rust/gate/crates/task_tree/src/told.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/CLAUDE.md",
@@ -237,11 +252,19 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2363"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2370"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2412"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2421"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -377,6 +400,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/task_tree/src/told.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/guide/04-writing-a-guard.md"
     },
     {
@@ -442,6 +469,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2347"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2348"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -2264,6 +2295,38 @@
       "name": "S2347"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/results.md",
+      "name": "S2301"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/results.md",
+      "name": "S2324"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/results.md",
+      "name": "S2345"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/results.md",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/results.md",
+      "name": "S2370"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/results.md",
+      "name": "S2421"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/turns-on-staging.txt",
+      "name": "S2348"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-tier-in-memory/walls.sh",
+      "name": "rust/gate/crates/lane_tier"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
       "name": "S2314"
     },
@@ -2764,6 +2827,18 @@
     {
       "file": "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt",
       "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/told.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/told/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/task_tree/src/told/tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.unknown_git_stops_test"
     },
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",

@@ -36,7 +36,7 @@ pub(super) fn found(repos: &mut [Repo], at: &Path) {
 impl Repo {
     // Whether it is a checkout whose git directory stands away from its files, which git then finds by that directory alone.
     pub fn apart(&self) -> bool {
-        self.own == self.common && !self.own.starts_with(&self.top)
+        self.own == self.common && super::within(&self.own, &self.top).is_none()
     }
 
     // Whether it is a linked tree whose `.git` file names another place than its own directory.

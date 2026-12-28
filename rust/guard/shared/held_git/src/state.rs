@@ -969,9 +969,7 @@ impl Repo {
             let _ = std::fs::remove_file(self.common.join(name));
         }
         for (name, id) in self.refs.iter().filter(|(n, id)| refs.get(*n) != Some(id)) {
-            let at = self.common.join(name);
-            std::fs::create_dir_all(at.parent().unwrap()).unwrap();
-            std::fs::write(at, format!("{id}\n")).unwrap();
+            super::put(&self.common.join(name), &format!("{id}\n")).unwrap();
         }
         if self.head != head {
             let on = if self.head.starts_with("refs/") {

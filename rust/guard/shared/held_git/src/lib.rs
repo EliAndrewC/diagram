@@ -15,6 +15,7 @@
 use std::cell::{Cell, RefCell};
 use std::collections::BTreeMap;
 use std::ffi::OsStr;
+use std::io::ErrorKind;
 use std::os::unix::ffi::OsStrExt as _;
 use std::os::unix::process::ExitStatusExt as _;
 use std::path::{Path, PathBuf};
@@ -179,6 +180,25 @@ pub fn answer(dir: &Path, args: &[&str]) -> Option<Said> {
     Some(said)
 }
 
+// `text` written to the file `at`, its directory made where there is none: asked only then, since most files written have theirs.
+fn put(at: &Path, text: &str) -> std::io::Result<()> {
+    match std::fs::write(at, text) {
+        Err(e) if e.kind() == ErrorKind::NotFound => {
+            std::fs::create_dir_all(at.parent().unwrap())?;
+            std::fs::write(at, text)
+        }
+        wrote => wrote,
+    }
+}
+
+// How long `dir` is, where `at` is it or lies in it: by their bytes, both being real paths, since a walk of each one's parts took much of a
+// test's time.
+fn within(at: &Path, dir: &Path) -> Option<usize> {
+    let dir = dir.as_os_str().as_bytes();
+    let below = at.as_os_str().as_bytes().strip_prefix(dir)?;
+    (below.is_empty() || below[0] == b'/').then_some(dir.len())
+}
+
 // Whether any of `repos` still stands: None where none does, else whether the git directory of one has left its place. One whose directory
 // is gone is let go, so a later test of the same thread meets nothing of it.
 fn standing(repos: &mut Vec<Repo>) -> Option<bool> {
@@ -188,7 +208,7 @@ fn standing(repos: &mut Vec<Repo>) -> Option<bool> {
     // one inside another's files may only have had its git directory moved ([`moved::found`])
     let inside = |r: &Repo| {
         let mut others = repos.iter().filter(|o| o.top != r.top && o.own.exists());
-        others.any(|o| r.top.starts_with(&o.top))
+        others.any(|o| within(&r.top, &o.top).is_some())
     };
     let gone = away.into_iter().filter(|r| !inside(r));
     let gone: Vec<PathBuf> = gone.map(|r| r.common.clone()).collect();
@@ -196,7 +216,7 @@ fn standing(repos: &mut Vec<Repo>) -> Option<bool> {
         repos.retain(|r| !gone.contains(&r.common));
     }
     // and a tree made by hand, whose directory no list of the repository names
-    repos.retain(|r| r.own.starts_with(&r.common) || r.own.exists());
+    repos.retain(|r| within(&r.own, &r.common).is_some() || r.own.exists());
     (!repos.is_empty()).then_some(left)
 }
 
@@ -258,9 +278,13 @@ fn between(words: &[&str]) -> bool {
 // Where `at` lies under `repo`'s top. Asked in the git directory, or by it, a path is read from the top itself, but not in a tree that
 // stands in that directory, as a filing's own does.
 fn from_top(repo: &Repo, at: &Path) -> String {
-    let from = at.strip_prefix(&repo.top).ok();
-    let from = from.filter(|_| repo.top.starts_with(&repo.common) || !at.starts_with(&repo.common));
-    from.map_or(String::new(), |f| f.to_string_lossy().into_owned())
+    let from = within(at, &repo.top);
+    let common = |of: &Path| within(of, &repo.common).is_some();
+    let from = from.filter(|_| common(&repo.top) || !common(at));
+    let below = from.map_or(&b""[..], |cut| &at.as_os_str().as_bytes()[cut..]);
+    String::from_utf8_lossy(below)
+        .trim_start_matches('/')
+        .to_owned()
 }
 
 // The answer of `repos` to `words` asked in `at`, git's own `options` before them.
@@ -367,16 +391,9 @@ fn shared(repos: &mut [Repo], at: &Path) {
 
 // The repository `at` stands in, the innermost: a linked tree may stand inside its checkout, and a git directory apart from its files.
 fn innermost<'a>(repos: &'a mut [Repo], at: &Path) -> Option<&'a mut Repo> {
-    // by their bytes, both being real paths: a walk of each one's parts took much of a test's time
-    let at = at.as_os_str().as_bytes();
-    let within = |dir: &Path| {
-        let dir = dir.as_os_str().as_bytes();
-        let below = at.strip_prefix(dir)?;
-        (below.is_empty() || below[0] == b'/').then_some(dir.len())
-    };
     let holds = repos.iter_mut().filter_map(|r| {
-        let top = within(&r.top).filter(|_| !r.apart());
-        Some((top.max(within(&r.own))?, r))
+        let top = within(at, &r.top).filter(|_| !r.apart());
+        Some((top.max(within(at, &r.own))?, r))
     });
     holds.max_by_key(|(deep, _)| *deep).map(|(_, r)| r)
 }
