@@ -1707,6 +1707,14 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "docs/process/audits/plan-index-stamp.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
       "name": "S1572"
     },
     {
@@ -1736,6 +1744,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
       "name": "S2215"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/looks.jsonl",
+      "name": "S2217"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/results/2026-12-25T05-15-27Z/commands.txt",
