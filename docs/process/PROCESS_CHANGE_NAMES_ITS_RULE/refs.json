@@ -665,7 +665,15 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2561"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "name": "S2565"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "name": "S2568"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
@@ -1790,6 +1798,66 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2565-blocks/saved.py",
       "name": "S2544"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/compare.py",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2536"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2544"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2555"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2561"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2565"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2568"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2587"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2592"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "S2601"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/results.md",
+      "name": "532 T03"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/runs.py",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/runs.py",
+      "name": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2568-after/runs.py",
+      "name": "S2536"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/2026-12-28/s2586-settled/count.py",

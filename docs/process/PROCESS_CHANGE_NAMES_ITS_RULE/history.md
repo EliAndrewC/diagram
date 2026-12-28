@@ -1,3 +1,16 @@
+## The entries printed whole save no price that shows (2026-12-28, S2568, `reviewer_finds_the_rule_first`, `judged_without_a_plan_review`)
+
+- **Weighed**: what S2544's bundle saves, by the 12 plan reviews and the 24 runs of `rule-check` that had it. On Opus a plan review's middle price is
+  270 k against 256 k, 1.06 times (0.80 to 1.21): no saving shows, and a halving is ruled out. First verdicts find attempts left out as before, 11 of 21
+  against 55 of 98. 31 of the 36 still opened a history, so S2544's `Reopens` case has come.
+- **Taken**: the bundle stays: it prints a plan's reviewer a fifth of the history it read, and loses nothing that shows.
+- **Taken**: S2561's question tells the lot's saving anew. Since S2592 the rule is judged on Sonnet at 107 k, so before the hand-in the lot saves 9 to
+  12 M a day (GUESS) and not 20.
+- **Rejected**: waiting for 30 plan reviews: since S2592 a plan review judges no process rule, so no more will come.
+- **Measurements**:
+  - `2026-12-28/s2568-after/results.md`: both forms by price, calls and histories opened, the first verdicts, and why `saved.py` of S2565 tells the forms apart wrongly.
+- **Reopens**: `rule-check` put back on Opus, which makes the lot's saving what S2565 told.
+
 ## A moved task keeps the verdicts on its rule (2026-12-28, S2617, `rule_judged_apart`)
 
 - **Weighed**: a further attempt after S2054 and S2639, not enough because a plain bug: they kept a CLEAR whose task got a new neighbor, or which
