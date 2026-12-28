@@ -115,6 +115,7 @@
     "docs/process/SPEC_VERDICT_READ_ONCE/CLAUDE.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/ident.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
+    "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
@@ -722,6 +723,10 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
+      "name": "specs/closed/standalone-tasks"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
       "name": "specs/open/features"
     },
     {
@@ -731,6 +736,30 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
       "name": "S2236"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
+      "name": "S2261"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
+      "name": "S2329"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
+      "name": "S2349"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
+      "name": "S2373"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
+      "name": "S2391"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
+      "name": "S2403"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/results/2026-12-21T12-30-40Z/commands.txt",
