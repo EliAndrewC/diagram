@@ -168,6 +168,8 @@
     "docs/process/PUSH_NEEDS_GREEN_GATE/ident.json",
     "docs/process/PUSH_NEEDS_GREEN_GATE/refs.json",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",
     "docs/process/RUST_LINTED_BY_ONE_TOOL/history.md",
     "docs/process/RUST_LINTED_BY_ONE_TOOL/refs.json",

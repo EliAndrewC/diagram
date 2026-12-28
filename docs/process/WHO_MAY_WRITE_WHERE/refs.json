@@ -180,6 +180,8 @@
     "docs/process/PLAN_READ_BY_SECTION/history.md",
     "docs/process/PLAN_READ_BY_SECTION/refs.json",
     "docs/process/REVIEWER_CALIBRATION/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/claims-blocks.json",

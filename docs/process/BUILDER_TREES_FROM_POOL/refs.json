@@ -188,6 +188,8 @@
     "docs/process/REPAIR_CLOSED_WITHOUT_BUILD/refs.json",
     "docs/process/REPAIR_TREE_AT_ITS_REF/history.md",
     "docs/process/REPAIR_TREE_AT_ITS_REF/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/RUST_BUILD_SETTINGS/history.md",
     "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-26/standalone-s2067-kept-state/results.md",
     "docs/process/RUST_BUILD_SETTINGS/refs.json",

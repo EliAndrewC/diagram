@@ -167,6 +167,8 @@
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/ident.json",
     "docs/process/GM_MESSAGE_ACKNOWLEDGED/refs.json",
     "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/audits/citation-trials/519-T53.md",
     "docs/process/audits/coordinator-wake-calls.md",
     "docs/process/claims-index.json",

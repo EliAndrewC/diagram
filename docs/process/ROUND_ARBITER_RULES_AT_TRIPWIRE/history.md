@@ -120,3 +120,12 @@
 - **Taken**: `round_capped` with `PLAN_ROUND_CAP` 4, so the arbiter rules at the fifth round, or sooner where a section's text comes back to
   one already judged after another between them, by the digest S1854 keeps with each round.
 - **Reopens**: more than half of the plans that reach a third round reaching a fifth.
+
+## Which rulings a script could give (2026-12-28, S2613)
+
+- **Weighed**: a script ruling from the bundle's marks, or accepting a spec-fidelity cap whose last round was CLEAR, against the agent.
+- **Rejected**: the marks: a script following them agreed with 28 of 80 ruled runs. The CLEAR case: 39 of 42, but 136 of the 142 plan runs
+  were at round 3, which S132 no longer sends here.
+- **Taken**: the agent stays; no rule changes.
+- **Reopens**: more than 10 runs in a week on a plan cap of 4 whose last round was CLEAR, or marks that say whether a finding is material.
+- **Measurements**: `measurements/2026-12-28/s2613-marks/results.md`, with `marks.py`, `tally.py` and `rows.jsonl`.

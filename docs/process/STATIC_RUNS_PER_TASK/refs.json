@@ -88,6 +88,8 @@
     "docs/process/EXPENSIVE_RUN_NOT_REPEATED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/HOOK_EVENTS_LOGGED/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/audits/citation-trials/526-T50.md",
     "docs/process/claims-index.json",
     "docs/process/feature-work/part-3.md",

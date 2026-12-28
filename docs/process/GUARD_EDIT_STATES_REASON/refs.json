@@ -172,6 +172,8 @@
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/ident.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/refs.json",
     "docs/process/RECIPE_COMMENT_NEVER_RUNS/why.md",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
     "docs/process/audits/citation-trials/519-T55.md",

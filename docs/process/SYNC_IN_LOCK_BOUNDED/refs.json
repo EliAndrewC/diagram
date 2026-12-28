@@ -194,6 +194,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/history.md",
     "docs/process/COMMITS_TAKE_TURNS_IN_A_TREE/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/SPEC_VERDICT_READ_ONCE/history.md",
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/STALE_TERMS_SEARCHED/history.md",
