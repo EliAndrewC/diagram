@@ -9,9 +9,8 @@ How the project measures its own work is described in one document, and a check 
 
 - `report_named`: a measurement make target the document does not name as `make <target>`. A target is one where its recipe runs the gate's
   `measure`, or where the check's own list, `NAMED`, finds it. Instead: give it a line in section 6.
-- `module_named`: a source file directly in `src/measure/` of `rust/gate/crates/measure`, or of a crate split off it (the check's
-  list, `MODULES`: `measure_lane`, `_sampler`, `_session`, `_time`, `_usage`, `_where`), whose path the document does not hold. Instead: name it in the
-  reference table or in its report's line.
+- `module_named`: a source file directly in the `src/measure/` of any crate under `rust/gate/crates/`, found by the check and kept in no
+  list, whose path the document does not hold. Instead: name it in the reference table or in its report's line.
 - `others_ruled_out`: any other make target with no line in `.tooling/logs/measurement-ruled-out.jsonl` saying why it reports no figure.
   A target reports one where its help line says its purpose is a figure of the project's or the engine's work, not where it prints one
   beside its own. Instead: write that line, or, where it does report one, enter it in `NAMED` and in section 6.

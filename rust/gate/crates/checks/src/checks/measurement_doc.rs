@@ -9,7 +9,8 @@
 // rule 1's, a target with a recipe line holding `l7r-gate.sh" measure `, and rule 2's, the targets [`NAMED`]'s
 // entries find - a gate subcommand or a script (every target with a recipe line running it) or a target's name - each entry stale, and
 // refused, where it finds none. Every other target is on the ruled-out list, whose entries are refused with an empty reason, naming a
-// measurement target or naming no target. The modules are the `.rs` files directly under each of [`MODULES`], their submodules not asked.
+// measurement target or naming no target. The modules are the `.rs` files directly in the `src/measure/` of any crate of the gate, found by
+// [`modules`] and kept in no list, their submodules not asked.
 // "Named" is the document's text - its head and each `.md` part under `docs/process/measurement/` - holding `make <target>`, or the
 // module's repository path, as a whole word.
 //
@@ -39,18 +40,9 @@ const RULED_OUT: &str = l7r_text::logs_dir::RULED_OUT;
 // PROCESS: MEASURING_DESCRIBED_ONCE.measured_tree_only
 // The measure crate: a tree without it is not the measured tree, and the check stands down.
 const CRATE: &str = "rust/gate/crates/measure";
-// PROCESS: MEASURING_DESCRIBED_ONCE.module_named
-// The measure crates' modules, each `.rs` file directly in one of these: `measure` and the crates split off it, their modules kept under
-// `src/measure/`.
-const MODULES: &[&str] = &[
-    "rust/gate/crates/measure/src/measure",
-    "rust/gate/crates/measure_lane/src/measure",
-    "rust/gate/crates/measure_sampler/src/measure",
-    "rust/gate/crates/measure_session/src/measure",
-    "rust/gate/crates/measure_time/src/measure",
-    "rust/gate/crates/measure_usage/src/measure",
-    "rust/gate/crates/measure_where/src/measure",
-];
+// The gate's crates, any of which may hold measurement modules in its [`MODULES`].
+const CRATES: &str = "rust/gate/crates";
+const MODULES: &str = "src/measure";
 const HERE: &str = "rust/gate/crates/checks/src/checks/measurement_doc.rs";
 // PROCESS: MEASURING_DESCRIBED_ONCE.report_named
 // Rule 1's recipe pattern.
@@ -244,6 +236,28 @@ fn with_parts(root: &Path, mut doc: String) -> String {
     doc
 }
 
+// PROCESS: MEASURING_DESCRIBED_ONCE.module_named
+// Every measurement module's repository path, in order. WHY the crates are read and not listed: a list by hand missed three crates that
+// held such modules, and nothing said so (S72).
+fn modules(root: &Path) -> Vec<String> {
+    let names = |dir: &str| -> Vec<String> {
+        std::fs::read_dir(root.join(dir))
+            .into_iter()
+            .flatten()
+            .flatten()
+            .map(|e| e.file_name().to_string_lossy().into_owned())
+            .collect()
+    };
+    let mut found: Vec<String> = names(CRATES)
+        .into_iter()
+        .map(|krate| format!("{CRATES}/{krate}/{MODULES}"))
+        .flat_map(|dir| names(&dir).into_iter().map(move |n| format!("{dir}/{n}")))
+        .filter(|m| Path::new(m).extension().is_some_and(|x| x == "rs") && root.join(m).is_file())
+        .collect();
+    found.sort();
+    found
+}
+
 // The check over the tree at `root`, rule 2 by `named`.
 pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
     let read = |p: &str| std::fs::read_to_string(root.join(p)).ok();
@@ -291,24 +305,10 @@ pub(super) fn judge(root: &Path, named: &[Entry]) -> Verdict {
             ));
         }
     }
-    let mut modules: Vec<String> = MODULES
-        .iter()
-        .flat_map(|dir| {
-            std::fs::read_dir(root.join(dir))
-                .into_iter()
-                .flatten()
-                .flatten()
-                .filter(|e| e.path().is_file())
-                .map(|e| e.file_name().to_string_lossy().into_owned())
-                .filter(|n| Path::new(n).extension().is_some_and(|x| x == "rs"))
-                .map(move |n| format!("{dir}/{n}"))
-        })
-        .collect();
-    modules.sort();
+    let modules = modules(root);
     if modules.is_empty() {
         problems.push(format!(
-            "{} hold no module - re-point MODULES in {HERE}",
-            MODULES.join(" and ")
+            "no crate under {CRATES} holds a module in its {MODULES} - re-point MODULES in {HERE}"
         ));
     }
     for m in modules.iter().filter(|m| !whole(&doc, m)) {

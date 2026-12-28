@@ -3,6 +3,7 @@
   "summary": "How the project measures its own work is described in one document, and a check refuses a measurement it does not name",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S72", "rule": "module_named", "figures": {"works": {"by_hand": "the session: for f in rust/gate/crates/*/src/measure/*.rs; do grep -rqF $f docs/process/measurement.md docs/process/measurement || echo $f; done | wc -l, on develop; 8 on 2026-12-28 before the work, above 0 is a miss"}, "unbroken": {"by_hand": "the session: the files check measurement-doc named since the landing that measure nothing and help no measurement; 0 on 2026-12-28, above 0 is a miss"}, "used": {"by_hand": "the session: the modules named that l7r-gate check measurement-doc counts on its clean line; 66 on 2026-12-28, below the number of .rs files directly in rust/gate/crates/*/src/measure is a miss"}}},
     {
       "kind": "event",
       "case": "the process reviewer built; the measure crate renamed; or a run of the check past 2 s, or one wrong refusal by it (each figure a GUESS)"

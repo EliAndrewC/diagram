@@ -16,6 +16,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make spent` | a pass's spent tokens, checked against its token budget: its transcripts' assistant records folded by message id, input, cache creation, cache read and output summed, one JSON line; `TASK="<feature> T<n>"` finds a conversion's own and prints its tables | `rust/gate/crates/measure_time/src/measure/spent.rs` |
 | `make prompt-head` | a transcript's path and its task's first two lines, past the workflow harness's frame (495 T51) | `rust/gate/crates/measure_time/src/measure/prompt_head.rs` |
 | `make reads` | the bytes builders' tool calls return from named files, by day; with `RANK=1`, every transcript's reads of every `.md` file ranked by token cost | `rust/gate/crates/measure_session/src/measure/reads.rs` |
+| `make builder-turns` | where a fix builder's turns go, at the mean, small tasks beside all: before the first edit, to the first `make decide`, to the last hand-in and after it, and the calls our own tools refused | `rust/gate/crates/measure_session/src/measure/builder_turns.rs` |
 | `make standard-change` | the standard 4-line change built by real builders (`RUNS=<n>` starts them): each step's seconds from the tree's taking to `staging`, each run, the middle one and the spread; `TASKS=` the same of any finished standalone tasks | `rust/gate/crates/measure_session/src/measure/standard_change.rs` |
 | `make tool-yield` | every tool of the project (guard, check, target, review, step): how often it runs, how often it changed something, its likely misfires | `rust/gate/crates/measure_session/src/measure/tool_yield.rs` |
 | `make guard-log` | the guard firings, listed and filtered | `rust/gate/crates/measure_session/src/measure/guard_log.rs` |
@@ -39,6 +40,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 | `make pre-review-figures` | the builder pre-review trial's five figures over a window: follow-up tasks filed and tier-review findings a landed change, changes reaching main an hour, builder wall minutes and tokens a task | `rust/gate/crates/measure_session/src/measure/pre_review.rs` |
 | `make fix-yield` | is each tooling fix doing anything: its tools' uses, interventions and likely misfires since the fix was made, read as too new to say, doing something, no outcome record, record too new, or doing nothing | `rust/gate/crates/measure_session/src/measure/fix_yield.rs` |
 | `make process-looks` | did a process change do what it was for: each look's figures run when it is due and recorded in its decision's `measurements/looks.jsonl`; `COUNT=1` prints the looks on record (529 T06) | `rust/gate/crates/process_checks/src/checks/process_idents/looks.rs` |
+| `make process-changes` | how the changes to our process went: how many answered the six questions, how many were tried again and why, what the questions cost, and what the plan reviewer's blocks on the rule were worth (529 T15) | `rust/gate/crates/measure/src/measure/process_changes.rs` |
 | `make trials`, `make trial-figures`, `make trial-look` | did a setting's new value do what it was set for: its figures of the hours before and after, judged by the setting's sheet (529 T11) | `rust/gate/crates/trials/src/measure/setting_trials.rs` |
 | `make complaints` | the GM's complaints, each with the numbers it is judged by and what makes it up (S1842) | `rust/guard/questions/src/guards/escalation_hooks/complaint.rs` |
 | `make filing-labels` | how rightly new tasks are typed: a sample typed again by a reader who sees no label, and the shares that differ (S1711) | `rust/gate/crates/measure_where/src/measure/filing_labels.rs`; the looks kept, `rust/gate/crates/measure_where/src/measure/filing_look.rs` |
@@ -66,7 +68,7 @@ Part 4 of [measurement.md](../measurement.md), which lists every part; the end o
 |---|---|---|
 | `make work-budget` | the counted work of the reference hamlet per stage against its budget at 10, 20, 40 and 80 households | `rust/gate/crates/trials/src/measure/work_budget.rs` |
 | `make work-budget-review` | the push's ratchet: every accepted stage held to its accepted figure and to twice its budget | `rust/gate/crates/measure/src/measure/work_budget_review.rs` |
-| `make budget-sheets` | a building-plan stage's counted operations against its per-sheet budget, and those past twice it | `rust/gate/crates/trials/src/measure/budget_change/` |
+| `make budget-sheets` | a building-plan stage's counted operations against its per-sheet budget, and those past twice it | `rust/gate/crates/trials/src/measure/budget_change.rs`, its `sheets` |
 | `make fresh-tally` | seeds nobody has used: the failed share, by settlement form and by cause | `rust/gate/crates/measure_session/src/measure/fresh_tally.rs` |
 | `make maps-moved` | which live maps' drawings moved against HEAD's, else NOT COMPARED with why | `rust/gate/crates/measure/src/measure/maps_moved.rs` |
 
@@ -113,6 +115,18 @@ features' ported measurement scripts, `rust/gate/crates/measure/src/measure/spec
 `make step-back` writes the round arbiter's step-back bundle, the hour's time, dispatches, refusals and fix yields
 (`rust/gate/crates/measure_session/src/measure/stepback_bundle.rs`).
 
+`make work-budget-bundle` writes what the `work-budget` agent judges a stage's budget from
+(`rust/gate/crates/trials/src/measure/work_budget_bundle.rs`).
+
+**Measurements no target runs**, each asked as `l7r-gate measure <name>`, all of what a review check costs:
+
+- `model-trial`: a review check run again on another model against a recorded run, its reply and its cost beside the old one's
+  (`rust/gate/crates/trials/src/measure/model_trial.rs`).
+- `popup-rounds`: how many rounds a clone's pop-up checks took, from its dispatch records
+  (`rust/gate/crates/trials/src/measure/popup_rounds.rs`).
+- `depiction-replay`: how many past pop-up edits owed the `modal-depiction` check under its present rule and the one before
+  (`rust/gate/crates/trials/src/measure/depiction_replay.rs`).
+
 **Helpers the reports share** (no command of their own): `rust/gate/crates/measure_where/src/measure/events.rs` (the event log for
 a feature, the one log in the git common directory that every tree writes to, and any transcript, deduplicated and in time
 order), `rust/gate/crates/measure_where/src/measure/lean.rs` (reads a few fields of a JSON line without building the whole value, for
@@ -121,3 +135,5 @@ tool calls from its subagents', for `make feature-report` and `make where-time`)
 `rust/gate/crates/measure_where/src/measure/regressions.rs` (the regression rate: tasks filed with `REGRESSES=` per task landed, for
 `make task-time` and `make feature-report`). `rust/gate/crates/measure_where/src/measure/shared.rs` holds what the task times share with
 the other reports: the categories, the pool's holds, the ticks, the `SINCE=last` marker and the samples' files.
+`rust/gate/crates/core/src/measure/tool_inventory.rs` lists the project's tools from the code (guards, checks, targets, steps), for
+`make tool-yield` and `make fix-yield`.

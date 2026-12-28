@@ -69,3 +69,13 @@
   part 2 names the readers of each log. Answers RN-214 with `one_document`. Answers RN-050 with `one_document`.
 - **Rejected**: the 1,022 `perf-log` files that nobody reads taken out now: `LOG_ENTRY_IN_ITS_OWN_FILE.never_edited` keeps each record.
 - **Reopens**: a change judged by its tokens where it cost time, on this document's word.
+
+## Every crate's modules, by no list (2026-12-28, S72)
+
+- **Weighed**: a further attempt after 479 T33, 477 T703, 494 T35 and 501 T56, not enough because the rule was too loose: it asked for
+  the crates on a list kept by hand. `core`, `tree` and `trials`, older than the check, were never on it: 13 modules, 6 of them named nowhere.
+- **Rejected**: the three added to the list: the next crate would be missed as these were, with nothing to say so.
+- **Rejected**: the three recorded as left out: the document already named 7 of the 13 as the code of its reports.
+- **Taken**: `module_named` over the `src/measure/` of every crate of the gate, read from the tree, and the 6 modules named. No list is left to forget.
+- **Weighed**: `make note-marks` (S2018), which counts the notes in each state: ruled out, since it lists what is to be worked on.
+- **Reopens**: a module in such a directory that measures nothing and helps no measurement.

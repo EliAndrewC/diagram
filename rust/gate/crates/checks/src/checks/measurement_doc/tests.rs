@@ -99,21 +99,30 @@ fn a_module_missing_from_the_document_fails_and_a_submodule_is_not_asked() {
     assert_eq!(problems(&dir, &SIX), ["rust/gate/crates/measure/src/measure/two.rs is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - name it by that path in the reference table, or in its report's line"]);
 }
 
-// The measure crate's time half is a crate of its own (`measure_time`), its modules still measurement modules, so one of them missing
-// from the document fails as one of `measure`'s does.
+// A measurement module may stand in any crate of the gate, whatever its name (`core`, `tree` and `trials` hold some), so one the
+// document misses fails wherever it is. A `measure` directory elsewhere in a crate holds none.
 // Asserts MEASURING_DESCRIBED_ONCE.module_named.
 #[test]
-fn a_module_of_the_time_half_missing_from_the_document_fails() {
-    let dir = fixture("time-half");
-    let time = "rust/gate/crates/measure_time/src/measure/three.rs";
-    put(&dir, time, "");
-    assert_eq!(problems(&dir, &SIX), [format!("{time} is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - name it by that path in the reference table, or in its report's line")]);
+fn a_module_of_any_crate_missing_from_the_document_fails() {
+    let dir = fixture("any-crate");
     put(
         &dir,
-        "docs/process/measurement.md",
-        &format!("{DOC}`{time}`\n"),
+        "rust/gate/crates/semantic/src/search/measure/tests.rs",
+        "",
     );
-    assert_eq!(problems(&dir, &SIX), Vec::<String>::new());
+    for krate in ["measure_time", "core", "unheard_of"] {
+        let module = format!("rust/gate/crates/{krate}/src/measure/three.rs");
+        put(&dir, &module, "");
+        assert_eq!(problems(&dir, &SIX), [format!("{module} is not named in docs/process/measurement.md or its parts under docs/process/measurement/ - name it by that path in the reference table, or in its report's line")]);
+        put(
+            &dir,
+            "docs/process/measurement.md",
+            &format!("{DOC}`{module}`\n"),
+        );
+        assert_eq!(problems(&dir, &SIX), Vec::<String>::new());
+        std::fs::remove_file(dir.join(&module)).unwrap();
+        put(&dir, "docs/process/measurement.md", DOC);
+    }
 }
 
 // The document is split into a head and its parts (`docs/process/measurement/part-N.md`), so a target or a module named in a part alone is
@@ -284,7 +293,7 @@ fn a_missing_file_or_directory_is_named() {
     assert_eq!(problems(&dir, &[]), [
         "Makefile cannot be read - the check reads its targets there",
         "docs/process/measurement.md cannot be read - the measurement document the check holds the targets and modules to",
-        "rust/gate/crates/measure/src/measure and rust/gate/crates/measure_lane/src/measure and rust/gate/crates/measure_sampler/src/measure and rust/gate/crates/measure_session/src/measure and rust/gate/crates/measure_time/src/measure and rust/gate/crates/measure_usage/src/measure and rust/gate/crates/measure_where/src/measure hold no module - re-point MODULES in rust/gate/crates/checks/src/checks/measurement_doc.rs",
+        "no crate under rust/gate/crates holds a module in its src/measure - re-point MODULES in rust/gate/crates/checks/src/checks/measurement_doc.rs",
     ]);
 }
 
