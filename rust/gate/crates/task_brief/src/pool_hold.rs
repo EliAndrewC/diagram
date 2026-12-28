@@ -1,5 +1,5 @@
 // `l7r-gate pool-hold`: the picks the session holds for the GM's go. `make pool-hold TASKS="<F> T<n> [T<n> ...] [<F> T<n> ...]"
-// REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `ON="GM:<question id> lane:<id> F<n> session"` in place of `UNTIL=` ends it once each is met ([`on`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
+// REASON="<why>" [UNTIL=<UTC time>]` sets a hold, which lifts itself at that time where one is given; `ON="GM:<question id> lane:<id> tools:<commit> F<n> session"` in place of `UNTIL=` ends it once each is met ([`on`]); `make pool-hold CLEAR=1 [TASKS=...]` lifts it and a bare `make pool-hold` lists it.
 //
 // A hold is recorded once, in the git common directory (`l7r_lane::pool_hold`), so that the pool-idle Stop does not ask about the same
 // waiting task at every freed tree. The scheduling policy passes a held task over, for `make builder-next` and the pool-idle Stop
@@ -45,7 +45,7 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
     let (word, on) = (var("UNTIL"), var("ON"));
     if !on.trim().is_empty() {
         if clear || tasks.trim().is_empty() || !word.trim().is_empty() {
-            return refused("pool-hold: ON= goes with the tasks it holds, and with no UNTIL= - make pool-hold TASKS=\"<F> [T<n> ...]\" ON=\"<GM:<f>#<row> lane:<id> F<n> session>\" REASON=\"<why>\"\n".to_owned());
+            return refused("pool-hold: ON= goes with the tasks it holds, and with no UNTIL= - make pool-hold TASKS=\"<F> [T<n> ...]\" ON=\"<GM:<f>#<row> lane:<id> tools:<commit> F<n> session>\" REASON=\"<why>\"\n".to_owned());
         }
         return on::cli(cwd, (&tasks, &on, &reason), &utc);
     }
@@ -66,7 +66,7 @@ fn cli_with(cwd: &Path, var: &dyn Fn(&str) -> String) -> Reply {
 }
 
 // The words that end a hold, as the refusals of a hold with neither give them.
-const ENDS: &str = "ON=\"<GM:<f>#<row> lane:<batch|repair> F<n> run pause filings>\" lifts it once each is over (F<n>: that feature closed), UNTIL=2026-12-25T00:00Z at that time, ON=session by make pool-hold CLEAR=1 alone";
+const ENDS: &str = "ON=\"<GM:<f>#<row> lane:<batch|repair> tools:<commit> F<n> run pause filings>\" lifts it once each is over (tools: the shared tools built with it; F<n>: that feature closed), UNTIL=2026-12-25T00:00Z at that time, ON=session by make pool-hold CLEAR=1 alone";
 
 // What ends a hold a command is given: the time of `until` or the conditions of `on`, one of the two, in the clone at `clone` with the
 // git common directory `common`, at `utc`.

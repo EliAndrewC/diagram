@@ -3,6 +3,14 @@
   "citations": [
     {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.answered_waits"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "citation": "// PROCESS: STATUS_SEGMENT_KEPT.answered_waits"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
       "citation": "// PROCESS: STATUS_SEGMENT_KEPT.asking_not_empty"
     },
     {
@@ -46,6 +54,14 @@
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
       "name": "S1248"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S1911"
+    },
+    {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
+      "name": "S1930"
     },
     {
       "file": "docs/process/STATUS_SEGMENT_KEPT/history.md",
@@ -100,6 +116,10 @@
       "name": "S1248"
     },
     {
+      "file": "docs/process/STATUS_SEGMENT_KEPT/ident.json",
+      "name": "S1930"
+    },
+    {
       "file": "docs/process/STATUS_SEGMENT_KEPT/measurements/looks.jsonl",
       "name": "S1248"
     },
@@ -113,6 +133,10 @@
     }
   ],
   "rules": [
+    {
+      "file": "rust/gate/crates/lane/src/segment/active.rs",
+      "rule": "STATUS_SEGMENT_KEPT.answered_waits"
+    },
     {
       "file": "rust/gate/crates/lane/src/segment/active.rs",
       "rule": "STATUS_SEGMENT_KEPT.asking_not_empty"
@@ -136,6 +160,10 @@
     {
       "file": "rust/gate/crates/lane/src/segment/kept.rs",
       "rule": "STATUS_SEGMENT_KEPT.waits_when_empty"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/tests/active.rs",
+      "rule": "STATUS_SEGMENT_KEPT.answered_waits"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/tests/active.rs",

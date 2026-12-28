@@ -12,6 +12,7 @@ fn put(p: &Path, text: &str) {
 const ASKED: &str =
     "{\"kind\": \"question\", \"status\": \"kept\", \"question\": \"Shall T1 go on?\"}\n";
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feature_closed() {
     let dir = l7r_os::tempdir::TempDir::new("hold-on");
@@ -62,6 +63,7 @@ fn a_condition_holds_until_its_question_is_answered_its_batch_landed_or_its_feat
     assert!(stands(clone, &common, &h));
 }
 
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
 #[test]
 fn a_lane_condition_names_its_batch_until_that_batch_lands() {
     let dir = l7r_os::tempdir::TempDir::new("hold-on");
@@ -75,4 +77,34 @@ fn a_lane_condition_names_its_batch_until_that_batch_lands() {
     let landed = "{\"event\": \"landed\", \"batch\": \"lane-9\", \"landed\": []}\n";
     put(&log, &format!("{open}{landed}"));
     assert_eq!(unmet(clone, &common, "lane:lane-9"), None);
+}
+
+// Would catch: a task that waits for the shared tools to be built with a commit offered before they are, or never.
+// Asserts POOL_TREES_KEPT_BUSY.decision_clears.
+#[test]
+fn a_tools_condition_holds_until_the_shared_tools_are_built_with_its_commit() {
+    use crate::testkit::git;
+    let dir = l7r_os::tempdir::TempDir::new("hold-on");
+    let clone = dir.join("c");
+    let common = clone.join(".git");
+    std::fs::create_dir_all(&clone).unwrap();
+    l7r_text::env::set("L7R_TOOLS_DIR", dir.join("tools"));
+    git(&clone, &["init", "-q"]);
+    let commit = |n: &str| {
+        put(&clone.join("a"), n);
+        git(&clone, &["add", "-A"]);
+        git(&clone, &["commit", "-q", "-m", n]);
+        git(&clone, &["rev-parse", "HEAD"]).trim().to_owned()
+    };
+    let (old, new) = (commit("one"), commit("two"));
+    let on = |sha: &str| unmet(&clone, &common, &format!("tools:{sha}"));
+    let built = dir.join("tools/good/commit");
+    put(&built, &old);
+    let want = format!("the shared tools (built without {new} yet)");
+    assert_eq!(on(&new), Some(want));
+    assert_eq!(on(&old), None);
+    // no such commit: it names nothing
+    assert_eq!(on("0123456789"), None);
+    put(&built, &new);
+    assert_eq!(on(&new), None);
 }

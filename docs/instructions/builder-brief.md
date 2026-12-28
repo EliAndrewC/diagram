@@ -119,7 +119,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.decision_clears -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.one_ranking -->
 <!-- PROCESS: BUILDER_SCHEDULING_POLICY.departure_refused -->
-- THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297), from the open tasks themselves: no file lists them (S1872). What a task waits on is `waits-on` in its own file; a wait on the GM, the lane, the session or a feature's close is a hold outside git, `make pool-hold TASKS= ON="GM:<f>#<row> lane:<batch|repair> F<n> run pause filings session"`, which ends once each is met (498 T08). `make queue` lists all the work
+- THE TOOLING NAMES THE NEXT TASK (451 T313, T395, T297), from the open tasks themselves: no file lists them (S1872). What a task waits on is `waits-on` in its own file; a wait on the GM, the lane, the session or a feature's close is a hold outside git, `make pool-hold TASKS= ON="GM:<f>#<row> lane:<batch|repair> tools:<commit> F<n> run pause filings session"`, which ends once each is met (498 T08). `make queue` lists all the work
   free to hand out, in order; `make builder-next`, and `make builder-done`'s first step, print the next (the scheduling policy's pick, `.settings/builder-policy.toml`, 461 T82, FR-011: `make builder-brief` refuses a departure from it) whose crates and
   files overlap no task holding a tree, with its exact `make builder-brief` command; paste that command whole. A
   mechanism's closing half is offered from the pool's log once its build half is in. No Stop is held over a free pool tree and a ready task (477 T633 retired that

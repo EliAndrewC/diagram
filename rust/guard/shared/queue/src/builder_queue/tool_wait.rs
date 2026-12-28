@@ -49,6 +49,14 @@ fn built(clone: &Path) -> String {
         .map_or_else(|| DEVELOP.to_owned(), |sha| sha.trim().to_owned())
 }
 
+// Whether the build of the tools lacks commit `sha`, which `clone` holds; not where git finds no such commit.
+#[must_use]
+pub fn lacks(clone: &Path, sha: &str) -> bool {
+    let at = format!("{sha}^{{commit}}");
+    git_ok(clone, &["rev-parse", "-q", "--verify", &at]).is_some()
+        && git_ok(clone, &["merge-base", "--is-ancestor", &at, &built(clone)]).is_none()
+}
+
 // A task whose hand-in changed the tools and is not yet in their build: its feature and id as they stand now, and the hand-in's commit.
 struct Handed {
     feature: String,

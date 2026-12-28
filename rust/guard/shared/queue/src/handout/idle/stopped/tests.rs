@@ -439,3 +439,50 @@ fn a_run_list_builder_that_waited_is_named_once_its_wait_is_over() {
     hold("2026-12-22T01:02:30Z", "2026-12-22T01:02:40Z");
     assert!(w.names().is_empty());
 }
+
+// Would catch: S1911 of 2026-12-26, its refused hand-in answered, left in its tree until someone put it on the list again; and one briefed
+// while the answer is still being written, or over a hold or its report's own wait.
+// Asserts POOL_TREES_KEPT_BUSY.answered_taken_up.
+#[test]
+fn a_refused_hand_in_the_session_answered_is_named_once_nothing_holds_it() {
+    let mut w = World::new("answered");
+    w.hold("b1", "T35", "2026-12-22T01:00:00Z");
+    // past the limit of failed tries, by a builder of the run list
+    for m in 1..=3 {
+        let utc = format!("2026-12-22T01:0{m}:00Z");
+        w.line(json!({"event": "brief", "kind": "fix"}), "b1", &utc);
+    }
+    w.start("b1", "2026-12-22T01:03:02Z", "a.log");
+    let lane = l7r_text::names::lane_dir(w.common()).join(l7r_text::names::LANE_LOG);
+    let run = json!({"utc": "2026-12-22T01:03:01Z", "event": "move", "move": "run-dispatch", "task": "491 T35", "builder": w.tree("b1"), "agent_log": "a.log"});
+    let end = json!({"utc": "2026-12-22T02:00:00Z", "event": "move", "move": "run-ended", "task": "491 T35", "agent_log": "a.log"});
+    let log = |more: &str| std::fs::write(&lane, format!("{run}\n{end}\n{more}")).unwrap();
+    log("");
+    let put = |rel: &str, text: &str, utc: &str| {
+        let p = w.common().join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(&p, text).unwrap();
+        let f = std::fs::File::options().write(true).open(p).unwrap();
+        f.set_modified(UNIX_EPOCH + Duration::from_secs_f64(secs(utc)))
+            .unwrap();
+    };
+    let state = "STATE: NOT met: the hand-in is refused\n";
+    put("l7r-reports/491-T35.md", state, "2026-12-22T01:59:00Z");
+    assert!(w.names().is_empty(), "nobody answered");
+    let notes = "l7r-handoffs/491-T35-notes.md";
+    put(notes, "clear it", "2026-12-22T03:57:00Z");
+    assert!(w.names().is_empty(), "it may still be being written");
+    put(notes, "clear it", "2026-12-22T03:00:00Z");
+    let found = w.at(NOW);
+    assert_eq!(w.names(), ["491 T35"]);
+    assert!(!found[0].over());
+    // its report's own wait, then a hold, stand before the answer
+    let m = json!({"utc": "2026-12-22T02:00:00Z", "event": "move", "move": early::EARLY, "task": "491 T35", "until": "2999-01-01T00:00:00Z"});
+    log(&format!("{m}\n"));
+    assert!(w.names().is_empty());
+    log("");
+    let on = ["tools:b5cd556fc4".to_owned()];
+    let name = ["491 T35".to_owned()];
+    l7r_lane::pool_hold::set_as(w.common(), &name, ("its tools", NOW), (None, &on)).unwrap();
+    assert!(w.names().is_empty());
+}

@@ -1,3 +1,12 @@
+## An answered question taken up by hand (2026-12-28, S1930)
+
+- **Weighed**: a further attempt after S1916, not enough because it settled which refused hand-ins are the session's and not what follows its
+  answer: the session briefing an answered task by hand, against the runner taking it up from the answer.
+- **Rejected**: by hand: on 2026-12-26 S1900 and S1911 waited for the shared tools to be built with 503 T67, an event no hold could name, so
+  a script written for the day watched for it and put them on the list.
+- **Taken**: `answered_taken_up`, and `tools:<commit>` as a condition of `make pool-hold ON=` (`decision_clears`).
+- **Reopens**: a builder started on an answer that told it to wait, or an answered tree that stood with no hold.
+
 ## A place empty with every tree held (2026-12-26, S1815)
 
 - **Weighed**: room for a new tree only where a repair's or an idle hold's tree stood outside the count, against wherever the trees are fewer

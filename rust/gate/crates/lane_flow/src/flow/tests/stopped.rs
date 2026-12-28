@@ -317,3 +317,55 @@ fn a_repair_whose_builder_died_at_once_is_briefed_again_in_its_tree_and_handed_i
     handed(&hand_in_as(&w, "T01", FEATURE));
     assert!(w.ticked_at(STAGING, "T01"));
 }
+
+// T01'S HAND-IN WAS REFUSED AND THE SESSION ANSWERED (S1930; S1911 on 2026-12-26): the refusal is the session's, so nothing is offered until
+// its answer stands in a handoff of the task; then the sweep offers it, the brief is made in the held tree, and the next hand-in ticks T01.
+// Asserts POOL_TREES_KEPT_BUSY.answered_taken_up.
+#[test]
+fn a_task_whose_refused_hand_in_was_answered_is_briefed_again_in_its_tree_and_handed_in() {
+    let w = World::new("flow-answered");
+    let since = "2026-12-16T16:28:30Z";
+    let mut trees = builder_pool::read_all(&w.common);
+    for t in trees.iter_mut().filter(|t| t.tree == w.tree) {
+        since.clone_into(&mut t.since);
+    }
+    builder_pool::write(&w.common, &trees).unwrap();
+    let gone = w.root.join("gone.jsonl");
+    let brief = json!({"utc": since, "event": "brief", "tree": w.tree, "detail": "900 T01", "kind": "fix", "hand": true});
+    let end = json!({"utc": "2026-12-16T16:32:00Z", "event": "builder-ended", "tree": w.tree, "started": "2026-12-16T16:28:40Z", "transcript": gone});
+    let log = w.common.join(l7r_text::names::POOL_LOG);
+    let before = std::fs::read_to_string(&log).unwrap_or_default();
+    std::fs::write(&log, format!("{before}{brief}\n{end}\n")).unwrap();
+    let time = |utc: &str| {
+        let at = l7r_os::iso::parse(utc).unwrap();
+        std::time::UNIX_EPOCH + std::time::Duration::from_secs_f64(at)
+    };
+    let write = |rel: &str, text: &str, utc: &str| {
+        put(&w.common, rel, text);
+        let f = std::fs::File::options()
+            .write(true)
+            .open(w.common.join(rel));
+        f.unwrap().set_modified(time(utc)).unwrap();
+    };
+    let state =
+        "STATE: 900 T01; NOT met: the hand-in is refused\nFOR THE SESSION: clear the ref?\n";
+    write("l7r-reports/900-T01.md", state, "2026-12-16T16:31:00Z");
+    let mut env = l7r_gate_task_tree::world::staged(w.root.parent().unwrap());
+    "2026-12-16T16:40:00Z".clone_into(&mut env.now);
+    let at = time(&env.now);
+    let offered = || l7r_queue::handout::idle::stopped::stopped(&w.common, &env.proc, at);
+    assert!(offered().is_empty());
+    let notes = "l7r-handoffs/900-T01-notes.md";
+    write(notes, "it is cleared: hand in", "2026-12-16T16:34:00Z");
+    let found = offered();
+    assert_eq!(found.len(), 1);
+    assert_eq!(
+        found[0].command(),
+        "make builder-brief T=T01 F=900 KIND=fix"
+    );
+    let ask = ["T01", FEATURE, "fix"].map(str::to_owned);
+    let briefed = l7r_gate_task_brief::builder_brief::hinted(&ask, &w.tree, &env, "", false);
+    assert_eq!(briefed.code, 0, "{}", briefed.stderr);
+    handed(&hand_in_as(&w, "T01", FEATURE));
+    assert!(w.ticked_at(STAGING, "T01"));
+}

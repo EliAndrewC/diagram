@@ -24,6 +24,9 @@ that work, so that the session need not know of it. Nobody answers you: decide e
    - A task to file: look first for an open one that holds it (`make task-files`), and add a note there. With none, `make task-add`.
    - A filing or a quiet job that failed: read its output, mend what it was given, and make it again.
    - Something for a builder at work: its handoff notes, `/diagram/.git/l7r-handoffs/<feature>-<task>-notes.md`, or `SendMessage`.
+   - A stopped builder's question, or its refused hand-in: write the answer to that same notes file. The status line then stops asking, and five
+     minutes later the runner starts a builder there. Where it must wait for something first, set the hold before you write:
+     `make pool-hold TASKS="<F> <task>" REASON="<why>" ON="tools:<commit>"` (the shared tools built with it), another `ON=` or `UNTIL=`.
    - An owed item done: `make owed-done ID=<n> NOTE="<what was done>"`. One whose time has come but whose condition has not: `make owe` again.
    - A review to run: the agent it names, by `Agent`, waited for. You are ended after 30 minutes, so a whole spec or plan cycle is a `SESSION:` line.
    - A slow or stuck thing: find the cause, and mend it or file it. A cause named is the answer, not that you looked.

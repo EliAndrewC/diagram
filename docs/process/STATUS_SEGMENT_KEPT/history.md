@@ -57,3 +57,12 @@
   - `2026-12-28T03-46-26Z`: 3 timeouts in 16.8 hours, 2.0 of them at a load of 20 or more, against 153 on 2026-12-25 with 17.2 such
     hours. Two fell at load 57 and 36, and nothing shows the kept line as too old then. The third followed a line 2,808 s old, which
     the patch would not mend
+
+## An answer given, or a named event waited for (2026-12-28, S1930)
+
+- **Weighed**: a further attempt after `asking_not_empty` (2026-12-24), not enough because it read a question as open until the next brief:
+  that, against a question ended by the session's answer.
+- **Rejected**: by a new brief alone: on 2026-12-26 b12 (S1911) had its answer at 8:11 AM ET and stood as `waiting for an answer` at 8:25,
+  when the GM asked why; the work waited for the shared tools to be built.
+- **Taken**: `answered_waits`. A report held off with no time or landing named still asks, since nothing it waits for would come.
+- **Reopens**: a tree named as waiting that nothing takes up.

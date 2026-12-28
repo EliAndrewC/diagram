@@ -14,6 +14,11 @@
 // hand-in was refused (that is the session's to answer, by the reading `resume` takes too, [`turned_back`]) or the task is held
 // (`make pool-hold`).
 //
+// ONCE THE SESSION HAS ANSWERED ([`super::answered`]) such a task is briefed again too, a run-list one as well: the answer stands in a
+// handoff that the next builder is sent to read. The answer must have stood for [`GRACE_S`], so that one still being written, or a hold about
+// to be set beside it, is waited for; and it starts nothing while a hold stands, by `make pool-hold` or by the report's own wait
+// (`policy::early`), so an answer that names what the task waits for is acted on once that has come.
+//
 // THE LIMIT is the restart review's: after [`RESUMES`] briefs again in one hold no more is offered, and it is said as the session's
 // ([`Stopped::over`]), but one that only waited is no failed try; one the runner took meanwhile goes on to its reviewer, these briefs counted.
 
@@ -48,7 +53,7 @@ pub struct Stopped {
     pub briefs: usize,
     // When its builder's end was recorded; none for one that died without a stop.
     pub ended: Option<String>,
-    // Whether its builder stopped to wait, and what it waited for has come.
+    // Whether its builder stopped to wait, and what it waited for has come; the session's answer to a refused hand-in is such a thing.
     pub waited: bool,
     // For a repair that a later ejection joined since that brief: its open entry, whose tasks are no longer those the tree is held for.
     pub joined: Option<Repair>,
@@ -140,7 +145,15 @@ pub fn stopped(common: &Path, proc: &Path, now: SystemTime) -> Vec<Stopped> {
         let since = at(&s.brief).unwrap_or(f64::MAX);
         s.waited = early::waited(common, &s.tree.holder(), since);
     }
-    out.retain(|s| {
+    let secs = now.duration_since(SystemTime::UNIX_EPOCH);
+    let secs = secs.unwrap_or_default().as_secs_f64();
+    out.retain_mut(|s| {
+        // PROCESS: `POOL_TREES_KEPT_BUSY.answered_taken_up`
+        if answered(common, secs, s) {
+            // a refused hand-in was no failed try once what refused it is answered
+            s.waited |= refused(common, s);
+            return true;
+        }
         (marked(&s.brief) || s.waited || !launched(common, s) || put_off(common, s))
             && !refused(common, s)
     });
@@ -254,6 +267,21 @@ fn put_off(common: &Path, s: &Stopped) -> bool {
     let ends = l7r_lane::lane_log::lines_with(&log, &["\"outside\""]);
     ends.iter()
         .any(|l| l[PUT_OFF] == true && l["task"] == s.name().as_str() && at(l) >= at(&s.brief))
+}
+
+// Whether the session's answer to `s`'s builder has stood for [`GRACE_S`] at `now` (epoch seconds), and no wait of the task's own report
+// stands (one `make pool-hold` keeps is out already, [`standing`]).
+fn answered(common: &Path, now: f64, s: &Stopped) -> bool {
+    let ended = s.ended.as_deref().and_then(l7r_os::iso::parse);
+    let said = ended.and_then(|e| super::answered::answered(common, &s.tree, e));
+    if said.is_none_or(|a| now - a < GRACE_S) {
+        return false;
+    }
+    let clone = l7r_lane_facts::knobs::clone_of(common);
+    let holder = s.tree.holder();
+    !early::standing(common, &clone, now)
+        .iter()
+        .any(|e| e.name == holder)
 }
 
 // How many briefs of the hold `t` the pool's log under `common` has.

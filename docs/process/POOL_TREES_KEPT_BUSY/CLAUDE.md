@@ -37,6 +37,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   (a GUESS) where it names none, or until its own line or file changes, a later builder of it is briefed or `make pool-hold CLEAR=1`
   lifts it; never a lane repair. `make prioritize` lifts none and says each it leaves standing. So is built work whose report says
   `NOT met` and names one; it keeps its tree, and is briefed there first once the hold ends.
+- `answered_taken_up`: a stopped builder's task whose question, or refused hand-in, the session answered in a handoff of the task is briefed
+  again in its tree, once the answer has stood 5 minutes (a GUESS) and no hold or named wait stands. An answered refusal is no failed try.
 - `oversized_set_aside`: a task whose own brief the sizing rule refuses is no pick, so the next one is briefed; a listed one is said once
   a list, with what mends it, and a designated one once a designation, waking the session. One refused as built
   already is no pick either, and is said the same way, a listed one waking too.

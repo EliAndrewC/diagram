@@ -9,5 +9,7 @@ The status line never drops out, and calls a held tree empty only where nothing 
 - `asking_not_empty`: a held tree whose builder ended with a question for the session is never shown as empty. Once the question has
   stood unanswered for `STATUS_ASKING_S` (15 minutes, a GUESS) the line names the tree as `waiting for an answer`; until then it
   leaves it out. `empty` is a tree that could work and that nothing fills or holds.
+- `answered_waits`: a tree reads as `waiting for an answer` only while one is owed. Once a handoff of its task is written after its builder
+  ended, or where the builder's report names the time or the landing it waits for, it reads as `waiting`.
 
 Nothing is refused, so there is no escape.

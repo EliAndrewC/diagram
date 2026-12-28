@@ -4,6 +4,7 @@
 // ```text
 // GM:Q<n>   until the GM answers that question (make gm-question prints its row)
 // lane:<id>      until that lane batch, or that repair's batch, lands
+// tools:<commit> until the shared tools are built with that commit (one `staging` or `develop` holds)
 // F<n>           until feature <n> closes
 // run            until no run list stands (make pool-run)
 // pause          until the pool's pause is over (make pool-pause), one a standing run list lifted counting as not over yet
@@ -28,6 +29,8 @@ pub enum Cond {
     Gm(String),
     // A lane batch or repair.
     Lane(String),
+    // The shared tools built with a commit, by its hash.
+    Tools(String),
     // A feature, by its number.
     Feature(String),
     Run,
@@ -62,6 +65,11 @@ pub fn read(word: &str) -> Option<Cond> {
     if let Some(id) = word.strip_prefix("lane:") {
         return (!id.is_empty()).then(|| Cond::Lane(id.to_owned()));
     }
+    if let Some(sha) = word.strip_prefix("tools:") {
+        // a word that is no hash would be read as a branch, which moves
+        let hash = sha.len() >= 7 && sha.bytes().all(|b| b.is_ascii_hexdigit());
+        return hash.then(|| Cond::Tools(sha.to_owned()));
+    }
     feature(word.strip_prefix('F')?).map(Cond::Feature)
 }
 
@@ -73,7 +81,7 @@ pub fn parse(words: &str) -> Result<Vec<String>, String> {
     let mut out: Vec<String> = Vec::new();
     for w in words.split([' ', ',']).filter(|w| !w.is_empty()) {
         if read(w).is_none() {
-            return Err(format!("ON={w} is no condition - give GM:Q<n>, lane:<batch|repair>, F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
+            return Err(format!("ON={w} is no condition - give GM:Q<n>, lane:<batch|repair>, tools:<commit> (until the shared tools are built with it), F<n> (until that feature closes), run, pause or filings (until the run list, the pause or FILINGS=on ends) or session"));
         }
         if !out.iter().any(|o| o == w) {
             out.push(w.to_owned());

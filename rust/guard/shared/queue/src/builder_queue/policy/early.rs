@@ -52,6 +52,8 @@ pub struct Early {
     pub name: String,
     // The reason and what lifts it.
     pub why: String,
+    // Whether it names what it waits for, a time or a landing, and is not held for the bound alone.
+    pub named: bool,
 }
 
 // The [`EARLY`] moves among the lane log's `lines`, the last of each task.
@@ -194,7 +196,8 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
         let s = if a.contains(AND) { "" } else { "s" };
         lifts.push(format!("until {a} land{s}"));
     }
-    if lifts.is_empty() {
+    let named = !lifts.is_empty();
+    if !named {
         let end = l7r_os::iso::parse(text("utc")?)? + EARLY_S;
         stands = now < end;
         lapses = Some(end);
@@ -220,6 +223,7 @@ fn held(m: &Value, now: f64, landed: &dyn Fn(&str) -> bool) -> Option<(Early, Op
             text("why").unwrap_or("no reason given"),
             lifts.join(" and ")
         ),
+        named,
     };
     stands.then_some((early, lapses))
 }

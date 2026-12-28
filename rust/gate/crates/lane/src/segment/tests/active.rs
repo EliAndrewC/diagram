@@ -227,6 +227,53 @@ fn a_held_tree_whose_builder_asked_the_session_is_not_empty() {
     assert_eq!(a.empty, ["b2", "b3"]);
 }
 
+// Would catch: b12's tree of 2026-12-26, answered at 8:11, named as waiting for an answer at 8:25; and one whose builder named the landing
+// it waits for, shown as empty or as asking. One held off with nothing named still asks.
+// Asserts STATUS_SEGMENT_KEPT.answered_waits.
+#[test]
+fn a_held_tree_answered_or_waiting_on_a_named_event_is_waiting() {
+    let dir = repo("lane-segment-active-answered");
+    let root = dir.path();
+    let tree = |name: &str| format!("{}/{name}", root.display());
+    let held = |name: &str, task: &str| json!({"tree": tree(name), "feature": "standalone", "tasks": [task], "since": stamp(9000)});
+    let registry = json!({"trees": [held("b12", "S1911"), held("b1", "S1900"), held("b2", "S1"), held("b3", "S2")]});
+    put(root, ".git/builder-pool.json", &format!("{registry:#}"));
+    let gone = root.join("gone.jsonl");
+    let log: String = ["b12", "b1", "b2", "b3"]
+        .iter()
+        .map(|b| json!({"utc": stamp(2000), "event": "builder-ended", "tree": tree(b), "started": stamp(8000), "transcript": gone}).to_string() + "\n")
+        .collect();
+    put(root, ".git/builder-pool.log", &log);
+    let write = |rel: &str, text: &str, secs: u64| {
+        put(root, rel, text);
+        let f = std::fs::File::options()
+            .write(true)
+            .open(root.join(rel))
+            .unwrap();
+        f.set_modified(SystemTime::now() - Duration::from_secs(secs))
+            .unwrap();
+    };
+    for task in ["S1911", "S1900", "S1", "S2"] {
+        let rel = format!(".git/l7r-reports/standalone-{task}.md");
+        let text = "STATE: stopped\nFOR THE SESSION: clear the ref?\n";
+        write(&rel, text, 2100);
+        // its builder's own
+        let rel = format!(".git/l7r-handoffs/standalone-{task}-build.md");
+        write(&rel, "where it stands", 2050);
+    }
+    assert_eq!(read(root).asking, ["b12", "b1", "b2", "b3"]);
+    let notes = ".git/l7r-handoffs/standalone-S1911-notes.md";
+    write(notes, "clear it", 60);
+    let early = |task: &str, until: Option<&str>| json!({"utc": stamp(1900), "event": "move", "move": "run-early", "task": format!("standalone {task}"), "until": until});
+    let lane = [early("S1", Some("2999-01-01T00:00:00Z")), early("S2", None)];
+    let lane: String = lane.iter().map(|l| format!("{l}\n")).collect();
+    put(root, ".git/l7r-lane/lane.jsonl", &lane);
+    let a = read(root);
+    assert_eq!(a.waiting, ["b2", "b12"]);
+    assert_eq!(a.asking, ["b1", "b3"]);
+    assert!(a.empty.is_empty());
+}
+
 // Asserts STATUS_SEGMENT_KEPT.asking_not_empty.
 #[test]
 fn the_knob_moves_how_long_a_question_stands_before_it_is_named() {

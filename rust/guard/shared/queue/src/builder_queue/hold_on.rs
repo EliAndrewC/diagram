@@ -1,5 +1,5 @@
 // WHETHER A HOLD'S CONDITIONS STILL HOLD IT: each word of a hold's `"on"` (`l7r_lane::pool_hold::on`) judged from the record it names -
-// the GM's question by `l7r_records::gm_questions`, the lane's batch by [`super::lane`], a feature by whether it is open. A word that names nothing
+// the GM's question by `l7r_records::gm_questions`, the lane's batch by [`super::lane`], the tools' build by [`super::tool_wait`], a feature by whether it is open. A word that names nothing
 // holds nothing: `make pool-hold` refuses one when it is given, and one gone since costs one more naming.
 
 use std::path::Path;
@@ -33,6 +33,8 @@ pub fn unmet(clone: &Path, common: &Path, word: &str) -> Option<String> {
             let (b, s) = lane::resolve(&id, read.batches(), &lane_log::write::repairs(common))?;
             (s != BatchState::Landed).then(|| format!("the lane (batch {b} {s})"))
         }
+        Cond::Tools(sha) => super::tool_wait::lacks(clone, &sha)
+            .then(|| format!("the shared tools (built without {sha} yet)")),
         Cond::Feature(n) => features(At::Tree(clone), Which::Open)
             .unwrap_or_default()
             .iter()
