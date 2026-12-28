@@ -139,3 +139,16 @@
 - **Taken**: for `run_followed_not_restarted`, a shell's name or a `.` counts only where it opens its command, a comment names no script, and
   the paths found are a set. A file without `.sh` that `xargs bash` is given is no longer read.
 - **Reopens**: a run of `last-run-hooks` over 5 s outside a stall of the machine, or a held check lost from a script it no longer reads.
+
+## A green that already holds the moved documents is not asked again (2026-12-28, S2397, `unread_edit_stops_no_run`)
+
+- **Weighed**: a further attempt after S1831, 494 T95 and S2309. 494 T95 had a followed green asked once more for what reads the moved
+  documents; S1831 then had `make builder-checks` ask that itself before it ends. Not enough, because a plain bug: the two were never
+  joined, so the whole command ran a second time over files its own green already held. S2309 lowered the refused runs, another cause.
+- **Taken**: `unread_edit_stops_no_run` asks `builder-green.sh stands`, as the hand-in does, before it asks a `builder-checks` again.
+- **Rejected**: the second run left out of the count of runs: it ran, at a median of 9.7 s.
+- **Rejected**: a guard that names a missing rule as a test is written: S2312's count, taken again over 12:30Z to 21:40Z, has it spare 15 runs
+  of 26 s.
+- **Reopens**: a promotion red for a document that moved while a builder's check ran, in work whose green was given so.
+- **Measurements**: what the runs of `make builder-checks` ended as.
+  - `measurements/2026-12-28/s2397-check-runs/` - 41 of 807 runs, in 38 of 174 tasks, were the tool's own second ask.

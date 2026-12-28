@@ -134,11 +134,27 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S1831"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "S1937"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
       "name": "S2325"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
+      "name": "S2397"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/history.md",
@@ -253,6 +269,10 @@
       "name": "S2325"
     },
     {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "S2397"
+    },
+    {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
       "name": "scripts/gates/last-run.sh"
     },
@@ -271,6 +291,26 @@
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-23/502-t47-cut-waits/results.md",
       "name": "511 T81"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-28/s2397-check-runs/results.md",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-28/s2397-check-runs/results.md",
+      "name": "S2397"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-28/s2397-check-runs/results.md",
+      "name": "S2501"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-28/s2397-check-runs/results.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/2026-12-28/s2397-check-runs/second_asks.py",
+      "name": "S2501"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/measurements/looks.jsonl",

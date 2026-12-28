@@ -22,7 +22,8 @@
 # but those set BESIDE it: specs/, docs/ but its settings, the crates' own notes, and each crate the check neither names nor builds
 # ([apart]); a file placed nowhere is code. A file beside it moved stops no run. Some of a check may read one all the same (spec-lint,
 # process-idents, the line bars, a test that reads the tree), so no answer stands over it unsaid: a followed GREEN is asked once more,
-# where make's own kept greens answer all that did not read it, and a followed RED is given as it ended, with a line saying so.
+# where make's own kept greens answer all that did not read it, but for a `builder-checks` whose own green already holds what moved
+# ([answered]); and a followed RED is given as it ended, with a line saying so.
 # So is a run that ended before the next ask, where no call had read it.
 # THE BASE A CHECK READS ITS CHANGE FROM STANDS BESIDE THE CODE TOO (497 T15; 494 T41's check, 15 min in, was started over when develop
 # took in the commit its tree stood on, no file changed): the merge base with develop, and with the revision RUST_OWN= names.
@@ -453,6 +454,10 @@ pick() {
   if [ -z "$again" ] && [ -f "$1/rc" ] && [ ! -e "$1/given" ] && ! unread "$1"; then as=over; elif ! lives "$1"; then echo new; return; fi
   if stands "$1" "$2"; then echo "$as"; elif followed "$1"; then echo left; else echo stop; fi
 }
+# Whether a green `builder-checks` holds for the files as they stand now, moved or not. It asks its own checks of the documents again where they
+# moved while it ran (`DOCS_AGAIN` in builder-checks.mk) and keeps that green, so a second run over the same files answered nothing: 41 of
+# them in nine hours of 2026-12-28 (S2397). The hand-in asks the same script the same question.
+answered() { [ "${goals:-}" = builder-checks ] && [ "$(bash scripts/gates/builder-green.sh stands 2> /dev/null)" = stands ]; }
 # How a run another call began is told once it ended with exit $2: `unread`, its code not known; `green` or `red` over files beside the
 # code that moved since; `whole`, as it stands.
 told_as() {
@@ -460,6 +465,7 @@ told_as() {
   line_of "$1/beside"
   if unread "$1"; then echo unread
   elif [ "$(side)" = "$line" ]; then echo whole
+  elif [ "$2" -eq 0 ] && answered; then echo whole
   elif [ "$2" -eq 0 ]; then echo green
   else echo red; fi
 }

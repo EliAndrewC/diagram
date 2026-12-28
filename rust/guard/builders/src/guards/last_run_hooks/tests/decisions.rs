@@ -402,6 +402,27 @@ fn a_followed_end_is_told_by_what_moved_beside_its_code() {
     );
 }
 
+// Catches a green `builder-checks` that already asked the moved documents again run a second time over the same files, as 38 of 174 tasks
+// met it on 2026-12-28; and the same word taken for a red, for another goal's green, or from a script that says no green stands.
+// Asserts CHECK_OUTLIVES_ITS_CALL.unread_edit_stops_no_run.
+#[test]
+fn a_followed_green_kept_for_the_files_as_they_stand_is_not_asked_again() {
+    check(
+        "answered",
+        r#"
+        mkdir -p run scripts/gates; echo code > run/state; echo text > run/beside
+        side() { echo other; }
+        says() { echo "[ \"\$1\" = stands ] && echo '$1'" > scripts/gates/builder-green.sh; }
+        goals=builder-checks
+        told_as run 0
+        says stands; told_as run 0; told_as run 2
+        goals=rust-test; told_as run 0
+        goals=builder-checks; says 0a1b2c; told_as run 0
+        "#,
+        &["green", "whole", "red", "green", "green"],
+    );
+}
+
 // A run cut, or one whose tree moved under it, must answer no later ask.
 // Asserts EXPENSIVE_RUN_NOT_REPEATED.last_output_answers.
 #[test]
