@@ -11,6 +11,10 @@
     },
     {
       "file": "docs/process/performance-checklist.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal -->"
     },
     {
@@ -46,8 +50,16 @@
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart, TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out -->"
     },
     {
+      "file": "docs/process/question-lists/speed-ups.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->"
+    },
+    {
       "file": "docs/process/question-lists/task-handling.md",
       "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->"
+    },
+    {
+      "file": "docs/process/quiet-times.md",
+      "citation": "<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->"
     },
     {
       "file": "rust/gate/crates/pace/src/pace/crates.rs",
@@ -96,6 +108,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_PLACES_SHARED/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/history/01.md",
@@ -105,6 +118,7 @@
     "docs/process/HAND_EDIT_CHECKLIST_ANSWERED/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
+    "docs/process/MEASURED_MAX_BUILDERS/refs.json",
     "docs/process/PERF_BOOKENDS_REQUIRED/CLAUDE.md",
     "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
     "docs/process/PERF_CALL_COUNTS_GATED/CLAUDE.md",
@@ -126,6 +140,7 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/speed-ups.md",
     "docs/process/question-lists/task-handling.md",
+    "docs/process/quiet-times.md",
     "map-data/CLAUDE.md",
     "rust/gate/crates/lane_flow/src/flow/tests/speed_sum.rs",
     "rust/gate/crates/pace/src/pace/crates.rs",
@@ -151,12 +166,20 @@
       "name": "docs/process/question-lists/speed-ups.md"
     },
     {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/CLAUDE.md",
+      "name": "docs/process/quiet-times.md"
+    },
+    {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/2026-12-25/s1831-small-change/results.md"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "docs/process/question-lists/speed-ups-tried.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "docs/process/quiet-times.md"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
@@ -332,6 +355,14 @@
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2551"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+      "name": "S2557"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
       "name": "427 T03"
     },
     {
@@ -341,6 +372,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "docs/process/question-lists/speed-ups.md"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "docs/process/quiet-times.md"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
@@ -389,6 +424,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
       "name": "S2453"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/ident.json",
+      "name": "S2557"
     },
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/day.txt",
@@ -1665,6 +1704,10 @@
     {
       "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/looks.jsonl",
       "name": "S2365"
+    },
+    {
+      "file": "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/why.md",
+      "name": "docs/process/question-lists/speed-ups-tried.md"
     }
   ],
   "rules": [
@@ -1706,6 +1749,10 @@
     },
     {
       "file": "docs/process/performance-checklist.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed"
+    },
+    {
+      "file": "docs/process/performance-checklist.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.time_is_the_goal"
     },
     {
@@ -1737,6 +1784,10 @@
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
     },
     {
+      "file": "docs/process/question-lists/measurements.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed"
+    },
+    {
       "file": "docs/process/question-lists/speed-ups.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.checklist_answered"
     },
@@ -1754,11 +1805,19 @@
     },
     {
       "file": "docs/process/question-lists/speed-ups.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed"
+    },
+    {
+      "file": "docs/process/question-lists/speed-ups.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out"
     },
     {
       "file": "docs/process/question-lists/task-handling.md",
       "rule": "TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out"
+    },
+    {
+      "file": "docs/process/quiet-times.md",
+      "rule": "TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed"
     },
     {
       "file": "map-data/CLAUDE.md",

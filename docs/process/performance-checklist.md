@@ -4,7 +4,8 @@ Load this file when: you plan, build or review a change whose goal is speed - an
 
 **The questions a speed task answers are in [question-lists/speed-ups.md](question-lists/speed-ups.md)**, which `make task-add ... PERF=1`
 or `TYPE="Speed-up"` writes into the task (S1528). The seven that stood on this page are gone; it keeps what they rest on: how time and
-counted work are weighed, the shapes of slow code, and the commands.
+counted work are weighed, the shapes of slow code, and the commands. A task filed before 2026-12-25 answers those seven alone. Where each
+went in the list: 1 is 1, 2 and 3 there; 2 is 6; 3 is 5; 4 is 10; 5 is 8; 6 is 11; 7 is 9.
 
 **The tools this page first named counted and timed the Python engine and are gone** (`make perf`, `perf-profile`,
 `perf-fanout`, `phase-calls`, `perf-ab`; feature 444 T39, the names left the Makefile with feature 449 T223). The
@@ -29,6 +30,9 @@ any before-and-after wall time, read with the host's load beside it. The Tools t
   try next. It is never a failed check, and a single run proves nothing either way. A change under ten lines of code whose count shows
   whole pieces of work gone owes no such comparison (`TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted`; question 8 of
   [speed-ups.md](question-lists/speed-ups.md)).
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->
+- **A step has three times: on the busy machine, on a quiet one, and what it should take.** Busy less quiet is the load's, quiet less
+  should is the step's own, and what a task is said to save names which of the two it draws on ([quiet-times.md](quiet-times.md)).
 - **The GM's words**: better timings are the goal of every performance ticket and never a gate (2026-10-27, `F435/request.md`,
   "Feature 435 - the GM's request, verbatim"); timings are still recorded, and the call counts are what is gated (2026-10-26,
   `F427/request.md`, "4. Decisions on the session's suggestions (2026-10-26)"); no perf review at a landing on main, a slowdown

@@ -186,7 +186,8 @@ transcripts.
 
 - **SETTLED BY**: before, what it should take, with the arithmetic, from what the work must read, keep and print, and never from an old
   figure. After, what it does take, how many times above that it stands, and what accounts for the rest. Where the figure is no cost and
-  the tool reads no logs, one line naming what is reported or read instead.
+  the tool reads no logs, one line naming what is reported or read instead. For a time, also what it takes on a quiet machine
+  ([quiet-times.md](../quiet-times.md)): above that is the load, below it the step (`TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed`).
 - **DEEPER WHEN**: it stands ten times or more above, or a rest is not accounted for. A tool made here is then mended before it lands, or
   the task that goes on is named; for work only measured, that gap is one of the findings.
 - **What happened**: a report on the tasks' time kept about a million lines in memory to print totals (S1543).

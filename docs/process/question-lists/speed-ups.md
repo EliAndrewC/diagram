@@ -98,11 +98,17 @@ whose types name both Map and Speed-up is map work, and answers two more, 10 and
   over a recent ordinary day, and what the work costs to build and keep. Each says measured or guess. Where it will be timed, also the
   smallest saving that would matter, and how many runs show it against the times' known scatter (`make how-sure`).
   Where the GM said how it is to work, also his words, quoted and laid out as parts, each with the count that will show that part at work.
-- **DEEPER WHEN**: it would apply to fewer than one case in ten (GUESS) or save under a second each time (GUESS), or the count comes
+  <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.three_times_weighed -->
+  And three times: busy, quiet ([quiet-times.md](../quiet-times.md)) and what it should take (12), of the part changed, not of the whole
+  step. Say which gap the saving draws on, for it is no larger: **busy less quiet**, saved by less load, or **quiet less should**, by a better
+  step (on a busy day, times busy over quiet).
+- **DEEPER WHEN**: no quiet time: see that page. Or it would apply to fewer than one case in ten (GUESS)
+  or save under a second each time (GUESS), or the count comes
   from a quiet day. Then count a busy day as well. A small saving is not turned down for its size alone: weigh it against its cost,
   and if it is not taken, list it with its figure (question 9).
-- **What happened**: one idea would have helped 3 more of 258 cases. Five others saved under a second a run.
-- **It would have caught**: all six.
+- **What happened**: one idea would have helped 3 more of 258 cases. Five others saved under a second a run. And 7.0 s at a
+  load of 48 fell to 2.2 at 20, where the old build fell by a third (S1768).
+- **It would have caught**: all seven.
 - **From**: RN-021, RN-046, RN-179, RN-181, RN-216; declined: pool-idle-ranking-parts, test-run-levers, staging-commit-fold; the
   performance checklist's third question. Answers RN-216.
 
@@ -221,13 +227,3 @@ was map work, so nobody else is asked them.
 - **SETTLED BY**: which maps moved, and the checks of the rules and the research claims, green on them. A map may move; it is held to
   the rules and the research, never to identical output.
 - **DEEPER WHEN**: a check is red, or a moved map has no check for what moved. Then that is mended before any time is claimed.
-
-# What became of the performance checklist
-
-This list took the place of the seven questions of [performance-checklist.md](../performance-checklist.md) on 2026-12-25 (S1528). A task
-filed before that day answers those alone.
-
-Its question 1 is 1, 2 and 3 here; its 2 is 6; its 3 is 5; its 4 is 10; its 5 is 8; its 6 is 11; its 7 is 9.
-
-The rest of that page is no list of questions, and stayed: how time and counted work are weighed, the shapes of slow code to look for,
-and the commands.

@@ -173,3 +173,17 @@
 - **Rejected**: the manifest compared with git's: the calls tell it, with no program started.
 - **Measurements**: `measurements/2026-12-28/s2449-task-minutes/results.md`.
 - **Reopens**: a builder found past 10 minutes on a build for a trial made another way (an environment setting, a second copy of the tree), or a refusal of a test run that was no trial.
+
+## Two times of a step, or three (2026-12-28, S2557)
+
+- **Weighed**: a further attempt after S1546, not enough because a question was missing: it set what a step should take beside what it takes, on
+  whatever load there was. The GM's words of that day, 11:50 AM ET, ask for the quiet time in the lists and decisions.
+- **Taken**: `three_times_weighed`, here: this decision says what a speed change is judged by, and changing either rule means weighing the other.
+- **Taken**: a better step's saving on a busy day is its quiet gap times busy over quiet. The task's line had the bare gap; S2551's own limits show
+  that too small, by three times for a compile.
+- **Taken**: the gap of the part changed, not of the whole step: with the whole step it caught 1 of 5 past cases, with the part 2, and 3 in part.
+- **Taken**: one table, `docs/process/quiet-times.md`, marked by whoever changes a step.
+- **Rejected**: an ident of its own: the same rule's other half. `BUILDER_STEP_WEIGHED`: it judges whether a step is added. `MEASURED_MAX_BUILDERS`: how many run.
+- **Rejected**: `make settled` calling a time owed once its step's files moved: a day on, each step's crate had 9 to 46 commits, so all would be owed.
+- **Rejected**: a refusal in the tooling: which gap a saving draws on is a judgment.
+- **Reopens**: a speed-up whose estimate named its gap and still took load for the step's, or a quiet time relied on after its step had changed.

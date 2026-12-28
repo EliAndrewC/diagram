@@ -17,6 +17,13 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `F435/req
     both times, and no source says why the first ruling stands for a target all the same.
 - **`should_take_worked_out`: a gain over the old figure hides work that is still broken.** A naive first version makes any improvement look
   large, so the measure is the work itself. Ten times is the GM's "orders of magnitude" read as one; no measurement set it.
+- **`three_times_weighed`: with two times, the gap that load makes is taken for the step's, or the other way.** At twelve builders 27 to 29 of a
+  compiled task's 46.6 minutes were the busy machine's, and about 2 the steps' own where a better time is stated. So most of what a slow step seems
+  to offer is no step's to give. A better step does save more on a busy machine, since its work is slowed like any other: hence the times
+  busy over quiet. The GM, 2026-12-28, of the quiet baseline: "that probably, I guess, just becomes like a general part of how we do things
+  more broadly when doing performance measurements and tweaking". The gap is of the part changed, since the rest of a
+  step does not shrink with it. Of five past speed-ups that fell short it shows two estimates too large, and three in part (`docs/process/question-lists/speed-ups-tried.md`).
+  - A quiet time goes stale with its step's code and not with the machine's load, so it is marked by whoever changes the step.
 - **`unfinished_names_next`: a part may land, since a partial gain is worth having at once**, and the id keeps the rest from being
   forgotten. No time is a gate by it: the figure is the author's
   own, no load of the machine can turn it red, and any figure lands once the next task is named. A measurement is asked and not refused: it

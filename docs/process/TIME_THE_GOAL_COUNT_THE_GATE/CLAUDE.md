@@ -44,6 +44,13 @@ A speed change aims at time, and the count of work is what refuses
 - `should_take_worked_out`: whoever makes something faster, reports a cost, or makes a tool that reads logs or transcripts works out first
   what the work should take in time, memory and processor time, from what it must read, keep and print, never from the old figure. Done, they say how
   many times above that it stands and what accounts for the rest. Ten times or more above, or a rest nobody can account for, is not finished.
+- `three_times_weighed`: whoever weighs speed work sets three times of the step side by side: on the busy machine, on a quiet one, and what it
+  should take. Busy less quiet is the most that less load saves; quiet less should is the most that a better step saves on a quiet machine, and on
+  a busy one that times busy over quiet. An estimate of what a task saves names which of the two it draws on and is no larger,
+  read of the part the change touches and not of the whole step; the two are never both claimed for one step's same seconds. A step beside
+  a slower one saves the task nothing (`speed-ups.md`, question 2).
+  The quiet times are kept by step in `docs/process/quiet-times.md`, each with its day and commit. Whoever changes what a step does takes its own again,
+  or marks it owed. None is waited for: with no quiet hour the estimate says `no quiet time` and is a guess.
 - `shortfall_told_apart`: a speed-up that brings less than was expected is not accepted until whoever looks has asked, in this order, whether each
   part of what was asked for was built, whether each part's own count shows it at work, and only then whether the estimate was wrong, which
   is accepted in writing. The parts and their counts are laid out before the work (`speed-ups.md`, questions 5 and 8).

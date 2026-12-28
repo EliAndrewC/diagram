@@ -313,6 +313,8 @@
     "docs/process/RUST_FORMATTED_ON_COMMIT/refs.json",
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/history.md",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/audits/builder-steps.md",
     "docs/process/builder-step-checklist.md",
     "rust/gate/crates/checks/builder-steps.json",
