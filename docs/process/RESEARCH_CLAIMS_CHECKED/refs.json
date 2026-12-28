@@ -205,7 +205,6 @@
   "named_by": [
     ".claude/agents/claims-triage.md",
     ".claude/agents/impl-drift.md",
-    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-121.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-149.md",

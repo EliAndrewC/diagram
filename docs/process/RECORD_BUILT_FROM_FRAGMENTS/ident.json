@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "The research record is written one file to an entry; the pages a reader opens are built from them, never committed",
   "triggers": [
     {

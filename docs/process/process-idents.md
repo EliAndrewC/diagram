@@ -9,9 +9,10 @@ what the history was, which is the research record's.
 Each such decision has a stable name, its IDENT, and a directory of files with predictable names. Code cites the name; a checker
 says when a citation is dangling, a directory incomplete, or a decision due to be measured again.
 
-<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.marked_stay_behind -->
-**Decisions about maps.** A decision about how maps are drawn carries `"about": "maps"` in its `ident.json` (503 FR-019); one
-without the field is about the tooling. When the tooling moves to a repository of its own, the marked ones stay behind with the maps.
+<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.marked_stay_behind, MAP_DECISIONS_MARKED_APART.mark_alone_places -->
+**Decisions about maps.** A decision about the maps, the research record or the checks of either carries `"about": "maps"` in its
+`ident.json` (503 FR-019, F532.T01); one without the field is about the tooling. When the tooling moves to a repository of its own, the
+marked ones stay behind with the maps, and `make split-count` reads a decision's side from the mark alone.
 
 <!-- PROCESS: RULES_KEPT_WITHOUT_CONSTITUTION.no_constitution_file -->
 <!-- PROCESS: DISAGREEING_DOCUMENTS_SETTLED.gm_words_first, DISAGREEING_DOCUMENTS_SETTLED.owning_decision_next, DISAGREEING_DOCUMENTS_SETTLED.wrong_one_corrected -->

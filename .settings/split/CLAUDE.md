@@ -8,6 +8,9 @@ research tools too.
   characters inside one name. The longest pattern that fits a file places it; two as long that disagree leave it unplaced.
 - `by-hand.json` - what no pattern should place, rows of `path` (a pattern too), `side` and `reason`. These come before the patterns.
 
+A process decision is in neither list: the mark `"about": "maps"` in its own `ident.json` puts its folder on the map project's side, and one
+without it is the factory's (`MAP_DECISIONS_MARKED_APART`). A row that places a decision's folder is refused.
+
 Place a file by its main use, never by how many words of the other side it holds. A file that nobody has judged stays unplaced: give it no
 side by a guess. A feature's folder is placed where the tags of its spec's `**Affects**:` line are all of one side:
 an open one as `specs/*/features/<name>/`, so that it keeps its side when it closes.

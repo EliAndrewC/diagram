@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A source is judged fit for the setting before its numbers are used, and its entry says what it is and its limits",
   "triggers": [
     {

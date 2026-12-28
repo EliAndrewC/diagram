@@ -16,7 +16,6 @@
   ],
   "named_by": [
     ".claude/agents/escalation-check.md",
-    ".settings/split/sides.json",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/history.md",
     "docs/process/DRAWN_AS_THE_RECORD_SUPPORTS/refs.json",
     "docs/process/GM_ESCALATIONS_FILTERED/refs.json",

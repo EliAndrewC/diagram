@@ -22,3 +22,26 @@
   - `measurements/results/2026-12-25T07-29-31Z/` - of 180 decisions 23 carry the mark and 157 do not, none with another value; 3 unmarked
     ones name a map in their summary, and each is about a check or a review.
 - **Reopens**: a decision found on the wrong side.
+
+## The mark is read, and covers the research record and the checks (2026-12-28, F532.T01)
+
+- **Weighed**: a further attempt after 477 T651 and 503 T28 and T44, not enough because nothing enforced the rule: T651 sorted the crates and checks once,
+  by hand, and the mark of 503 was read by no tool. The first count of F532 then listed the map project's decisions again, in
+  `.settings/split/sides.json`, and the two disagreed on 26 of 297: `DOORS_SHOW_THE_WAY_IN`, marked and not listed, and 25 listed and not
+  marked, about the research record or the checks of maps. T01's plan review found it. Nine more both had missed, found by reading the
+  titles of all 207 left unmarked and the cards that name maps or the record: `HEADLESS_SESSION_RESUMED`, about the runner of the research page
+  sessions; `PORT_DEFERRED_REVIEWS_RECORDED`, `REVIEWED_TREE_FROZEN`, `REVIEW_ONE_UNIT_PER_DISPATCH` and `REVIEW_ON_GREEN_GATE`, whose reviews
+  are all of maps and sheets; `TEST_COST_EARNED`, on when a test draws a map; and three retired with the Python map engine,
+  `PERF_AB_QUICK_FIRST`, `PERF_BOOKENDS_REQUIRED` and `PYTHON_TYPECHECK_ONE_SHOT`.
+- **Rejected**: both records kept, with a check that they agree: two places to set for each new decision, and nothing the second one adds.
+- **Rejected**: the list alone and the marks taken out: whoever writes a decision has its `ident.json` open, not that list.
+- **Rejected**: the research record's decisions left unmarked, as tooling: the proposal the GM approved that day keeps the research tools with
+  the maps, "since they serve the research record".
+- **Taken**: `mark_alone_places`; and `about_maps_marked` and `unmarked_is_tooling` reworded, so that a decision about the record, or about checking
+  maps, is marked by its main use. The 34 are marked: 98 of 297. Left unmarked, since their rules hold for any work though their
+  examples are maps or the record: `DEFECT_IS_WRONG_OUTCOME`, `NO_KNOWN_REGRESSION_LANDS`, `CHEAPER_CHECK_PROVED`, `LARGE_FILE_EDITED_BY_TOOL`,
+  `TIME_THE_GOAL_COUNT_THE_GATE`, `SETTING_CHANGED_WITHOUT_TASK`, `GM_SOURCE_BLOCKS_UNEDITABLE` and `PAID_CI_RUN_CONDITIONS`; and
+  `CLAIMS_REFUSAL_ROUTED_EARLY`, on when a landing is stopped or waits, whatever the claims are of.
+- **Measurements**: of the 25, 19 have files that cite them, and for 13 of those more than half of the citing files are the map project's; the other
+  six and the six cited by none were judged by their cards. By `refs.json` against `make split-count LIST="map project"`, 2026-12-28.
+- **Reopens**: a decision found on the wrong side, or one of use to both projects.

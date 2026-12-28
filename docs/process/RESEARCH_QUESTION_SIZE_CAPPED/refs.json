@@ -20,7 +20,6 @@
   ],
   "named_by": [
     ".claude/agents/size-exception.md",
-    ".settings/split/sides.json",
     "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
     "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/question-lists/research.md",

@@ -18,7 +18,6 @@
     ".claude/agents/building-review.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
-    ".settings/split/sides.json",
     ".tooling/logs/claims-section-words.jsonl",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",

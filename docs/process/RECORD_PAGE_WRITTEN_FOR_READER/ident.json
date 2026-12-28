@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A page of the research record is written for a casual reader; a note to a session goes in an HTML comment",
   "triggers": [
     {

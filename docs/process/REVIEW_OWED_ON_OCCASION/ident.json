@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A map or sheet review is owed only when what it judges is new or changed, and the push refuses while it is owed",
   "values": [],
   "triggers": [

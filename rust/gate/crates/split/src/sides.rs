@@ -3,7 +3,9 @@
 // that tree's own lists:
 //
 // - `sides.json`: under each side's name, its path patterns;
-// - `by-hand.json`: what no pattern places rightly, a row a placing, each with its reason. These come first.
+// - `by-hand.json`: what no pattern places rightly, a row a placing, each with its reason. These come first;
+// - the mark `"about": "maps"` in a process decision's own `ident.json`, which alone says that the decision is the map project's: its folder
+//   is taken as a pattern, and neither list may place one.
 //
 // A pattern that ends in `/` fits everything below that folder, any other the one file, and a `*` stands for any run of characters inside
 // one folder's or file's name. Of the patterns that fit a file the longest places it. A file that none fits, or that two of one length put
@@ -16,6 +18,10 @@ use serde_json::Value;
 
 // The lists' folder in a tree.
 pub const DIR: &str = ".settings/split";
+// Where the process decisions stand, a folder each, which holds its `ident.json`.
+const DECISIONS: &str = "docs/process";
+// What the field `about` of a decision of the map project says.
+const MARK: &str = "maps";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Side {
@@ -61,13 +67,42 @@ impl Lists {
     // The lists as `tree` has them.
     //
     // # Errors
-    // A list could not be read, or [`Lists::of`] refuses it.
+    // A list could not be read or [`Lists::of`] refuses it, or a decision's side is refused by [`Lists::take_marks`].
     pub fn read(tree: &Path) -> Result<Self, String> {
         let text = |name: &str| {
             let at = tree.join(DIR).join(name);
             std::fs::read_to_string(&at).map_err(|e| format!("{}: {e}", at.display()))
         };
-        Self::of(&text("sides.json")?, &text("by-hand.json")?)
+        let mut lists = Self::of(&text("sides.json")?, &text("by-hand.json")?)?;
+        lists.take_marks(&idents(tree))?;
+        Ok(lists)
+    }
+
+    // Each decision of `idents`, its name and its `ident.json`, placed by its mark.
+    // PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.mark_alone_places
+    //
+    // # Errors
+    // A list places the decision's folder, its `ident.json` is no JSON, or its mark is none there is.
+    fn take_marks(&mut self, idents: &[(String, String)]) -> Result<(), String> {
+        for (name, text) in idents {
+            let folder = format!("{DECISIONS}/{name}/");
+            if self.patterns.names(&folder) || self.by_hand.names(&folder) {
+                return Err(format!("{DIR}: a row places `{folder}`, a decision, whose own mark alone says its side: take the row out, and give its ident.json `\"about\": \"{MARK}\"` where it is the map project's"));
+            }
+            let v: Value =
+                serde_json::from_str(text).map_err(|e| format!("{folder}ident.json: {e}"))?;
+            match v.get("about") {
+                None => continue,
+                Some(about) if about == MARK => {}
+                Some(other) => {
+                    return Err(format!(
+                        "{folder}ident.json: `about` is {other}; it is \"{MARK}\" or left out"
+                    ))
+                }
+            }
+            self.patterns.plain.insert(folder, Side::MapProject);
+        }
+        Ok(())
     }
 
     // The lists of these two texts.
@@ -106,7 +141,25 @@ impl Lists {
     }
 }
 
+// Every process decision of `tree`, by name, with the text of its `ident.json`; none where the tree keeps no decisions.
+fn idents(tree: &Path) -> Vec<(String, String)> {
+    let folders = std::fs::read_dir(tree.join(DECISIONS))
+        .into_iter()
+        .flatten();
+    let ident = |folder: std::fs::DirEntry| {
+        let text = std::fs::read_to_string(folder.path().join("ident.json")).ok()?;
+        Some((folder.file_name().to_string_lossy().into_owned(), text))
+    };
+    let mut out: Vec<(String, String)> = folders.flatten().filter_map(ident).collect();
+    out.sort();
+    out
+}
+
 impl Patterns {
+    fn names(&self, pattern: &str) -> bool {
+        self.plain.contains_key(pattern) || self.starred.contains_key(pattern)
+    }
+
     // A pattern added; refused where `file` lists it already.
     fn add(&mut self, file: &str, pattern: &str, side: Side) -> Result<(), String> {
         let list = if pattern.contains('*') {

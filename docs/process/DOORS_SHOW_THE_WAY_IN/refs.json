@@ -3,9 +3,12 @@
   "citations": [],
   "named_by": [
     ".tooling/logs/claims-section-words.jsonl",
+    "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+    "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
     "map-data/buildings/checklist.md",
     "map-data/buildings/drawing/part-5.md",
-    "map-data/buildings/programs/magistracies/part-3.md"
+    "map-data/buildings/programs/magistracies/part-3.md",
+    "rust/gate/crates/split/src/sides/tests.rs"
   ],
   "names": [
     {

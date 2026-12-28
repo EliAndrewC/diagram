@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "While the map work is on hold, the checks of the process work neither build, test nor run the code that only draws maps",
   "values": [],
   "triggers": [

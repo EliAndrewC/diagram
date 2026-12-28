@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "One review unit to an agent, the owed ones sent together, a dispatch naming more refused",
   "values": [
     {"name": "PARALLEL_SPAN_S", "value": 60, "date": "2026-09-14", "measurement": null, "at": "rust/guard/run_state/src/guards/pair_hooks/state.rs:PARALLEL_SPAN_S"}

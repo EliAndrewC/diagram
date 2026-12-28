@@ -1,20 +1,58 @@
 {
   "label": "RULED",
-  "summary": "A process decision about how maps are drawn carries a mark that sets it apart from those about the tooling",
+  "summary": "A process decision about the maps or the research behind them carries a mark that sets it apart from the tooling's",
   "values": [],
   "triggers": [
     {
       "kind": "event",
       "case": "the move of the tooling to a repository of its own is begun; or a decision is found whose mark says the wrong side"
+    },
+    {
+      "kind": "looks",
+      "task": "F532.T01",
+      "rule": "about_maps_marked",
+      "past_cases": "caught 89 of 98, stopped 0 of 199",
+      "figures": {
+        "works": {
+          "by_hand": "the session: unmarked decisions that a reading finds to be mainly about the maps, the research record or the checks of either: jq prints the summary of each docs/process/*/ident.json with no about, all of them read (199 on 2026-12-28), and the card of each that names a map, sheet, hamlet, seed, glyph, engine, page or research, whatever files cite it; and marked ones that are not; 35 on the wrong side before (34 without the mark, 1 with it that no tool read), 0 on 2026-12-28, above 0 is a miss, minor",
+          "no_command": "what a decision is mainly about is settled by reading it"
+        },
+        "unbroken": {
+          "target": "split-count",
+          "figure": "([0-9]+)  files git tracks",
+          "below": 1
+        },
+        "used": {
+          "by_hand": "the session: jq -r .about docs/process/*/ident.json, the lines that say maps counted; 64 before, 98 on 2026-12-28, fewer than 98 less those retired or merged since is a miss, minor",
+          "no_command": "a make target for the one count would be longer than the change; jq prints it"
+        }
+      }
     }
   ],
-  "enforcement": {
-    "none": "no tool reads the mark: whoever writes a decision sets it, told by docs/process/process-idents.md"
-  },
+  "enforcement": [
+    {
+      "kind": "tool",
+      "what": "make split-count reads the mark as the decision's side, and refuses a row of .settings/split/ that places a decision's folder and a mark of another word (rust/gate/crates/split/src/sides.rs); a mark left out is told by docs/process/process-idents.md alone"
+    }
+  ],
   "self_assessment": [
     {
       "kind": "tool",
       "what": "every docs/process/*/ident.json read by jq for the mark, and the unmarked ones whose summary names a map read by hand, by the commands of a run's commands.txt, recorded under measurements/results/"
+    }
+  ],
+  "untested_by_design": [
+    {
+      "tests": "rust/gate/crates/split/src/sides/tests.rs::a_file_is_on_the_side_of_the_longest_pattern_that_fits_it",
+      "why": "how a list places a file, beside the mark that places a decision"
+    },
+    {
+      "tests": "rust/gate/crates/split/src/sides/tests.rs::a_pattern_that_fits_no_file_is_named",
+      "why": "a row that outlived its files, which no decision is"
+    },
+    {
+      "tests": "rust/gate/crates/split/src/sides/tests.rs::a_list_of_the_wrong_form_is_refused_with_what_is_wrong",
+      "why": "the form of the two lists, beside the mark"
     }
   ]
 }

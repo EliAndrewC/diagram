@@ -1,5 +1,6 @@
 {
   "label": "CONVENTION",
+  "about": "maps",
   "summary": "A page-session queue files its own tree onto `staging` when its last session ends, and nobody files that tree under it",
   "values": [
     {"name": "WHY_CHARS", "value": 200, "date": "2026-12-23", "measurement": null, "at": "rust/gate/crates/pages/src/runner/work.rs:WHY_CHARS"},

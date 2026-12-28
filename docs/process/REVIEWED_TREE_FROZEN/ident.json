@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "No engine edit lands in a tree that a running map review reads, or that a roll is running in",
   "values": [],
   "triggers": [

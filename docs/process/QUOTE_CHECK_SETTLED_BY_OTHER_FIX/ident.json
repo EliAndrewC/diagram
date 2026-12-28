@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A footnote is not quote-checked again after another check's fix that left its link, quoted passages and claim unchanged",
   "values": [],
   "triggers": [

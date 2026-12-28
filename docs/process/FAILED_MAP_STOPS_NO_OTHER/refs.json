@@ -11,7 +11,6 @@
     }
   ],
   "named_by": [
-    ".settings/split/sides.json",
     "rust/gate/crates/pool/cache.md",
     "rust/gate/crates/pool/src/map.rs",
     "rust/gate/crates/pool/src/map/tests.rs",

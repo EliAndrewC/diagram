@@ -1,4 +1,5 @@
 {
+  "about": "maps",
   "summary": "The GM's copy of the download list is written only by its sync, and a session adds to the canonical list, at its end",
   "label": "RULED",
   "values": [],

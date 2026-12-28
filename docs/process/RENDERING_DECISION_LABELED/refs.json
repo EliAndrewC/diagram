@@ -7,7 +7,6 @@
     }
   ],
   "named_by": [
-    ".settings/split/sides.json",
     ".tooling/templates/spec-template.md",
     "docs/process/DECISION_RECORDED_WHERE_MADE/refs.json",
     "docs/process/MAPS_DRAWN_TRUE_SIZE/refs.json",

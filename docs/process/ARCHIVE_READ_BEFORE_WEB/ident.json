@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "The record and its source archive are read before the web; the live page only when it is wanted",
   "values": [],
   "triggers": [

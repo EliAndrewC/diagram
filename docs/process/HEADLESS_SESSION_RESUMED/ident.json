@@ -1,5 +1,6 @@
 {
   "label": "CONVENTION",
+  "about": "maps",
   "summary": "A headless session gone quiet or failed is resumed by its runner",
   "values": [
     {

@@ -1,5 +1,6 @@
 {
   "label": "GUESS",
+  "about": "maps",
   "summary": "A research session takes a few questions and ends, and the next starts fresh from a written brief",
   "triggers": [
     {

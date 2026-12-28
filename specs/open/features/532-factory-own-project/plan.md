@@ -33,7 +33,8 @@ judges a tree by that tree's own lists. The folder is on the project settings' s
 A hand placing comes first; then:
 
 - a file: the longest path pattern that fits it. The research tools' patterns say map project (FR-003).
-- a process decision: the side of most of the files that cite it, from its `refs.json`.
+- a process decision: its own mark, `"about": "maps"` in its `ident.json`, which puts it on the map project's side; one without it is the factory's
+  (`MAP_DECISIONS_MARKED_APART`, whose mark was made for this move). The files that cite it, from its `refs.json`, only help to find a wrong mark.
 - an open task: the side of most of the files it names, else its header's `kind`, whose second half says `tooling` or `map`. The files come
   first because a research tool's task is `tooling` by its kind and the map project's by its files.
 

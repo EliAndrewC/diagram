@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A diagnostic reads the engine's own answer and never works the rule out again beside it",
   "triggers": [
     {

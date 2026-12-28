@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A review check starts only on a green gate for the content it reviews, once what it will read and be told is verified",
   "values": [],
   "triggers": [

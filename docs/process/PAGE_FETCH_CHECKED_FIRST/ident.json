@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A page is checked before it is fetched: a blocked site is never read, and what the page was tried for before is told",
   "values": [],
   "triggers": [

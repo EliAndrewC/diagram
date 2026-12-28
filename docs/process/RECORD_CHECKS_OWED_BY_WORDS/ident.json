@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A research-record check runs only where the words it reads changed, and the push refuses one left unanswered",
   "values": [],
   "triggers": [

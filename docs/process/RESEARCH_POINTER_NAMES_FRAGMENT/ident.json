@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A pointer to the research names the file it is kept in, never a page built from it, and every pointer resolves",
   "values": [],
   "triggers": [

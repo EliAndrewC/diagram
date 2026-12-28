@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A question of the research record holds at most 20,000 bytes of prose, and one that outgrows that is split by topic",
   "triggers": [
     {

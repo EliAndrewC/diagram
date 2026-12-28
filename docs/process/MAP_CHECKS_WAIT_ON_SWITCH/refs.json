@@ -43,7 +43,6 @@
     }
   ],
   "named_by": [
-    ".settings/split/sides.json",
     ".tooling/logs/review-ledger/2026-12-146.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/CLAUDE.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",

@@ -23,7 +23,6 @@
     }
   ],
   "named_by": [
-    ".settings/split/sides.json",
     ".tooling/templates/plan-template.md",
     "docs/process/DEFECTS_FIXED_WHERE_FOUND/refs.json",
     "docs/process/PLACE_COMPUTED_FROM_WHAT_IT_FOLLOWS/history.md",

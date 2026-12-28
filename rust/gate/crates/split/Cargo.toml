@@ -6,9 +6,10 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 
-# What the tests read of the tree at run time: the committed lists
+# What the tests read of the tree at run time: the committed lists, and the marks of the process decisions
 [package.metadata.l7r]
-reads = [".settings/split/"]
+reads = [".settings/split/", "docs/process/"]
+readers = ["sides::tests::the_committed_lists_are_read"]
 
 [dependencies]
 l7r_gate_core = { path = "../core" }

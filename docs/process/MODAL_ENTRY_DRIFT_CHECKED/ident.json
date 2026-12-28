@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A map pop-up (modal) whose research moved is checked before the push, and its `Entry:` must lead somewhere",
   "values": [],
   "triggers": [

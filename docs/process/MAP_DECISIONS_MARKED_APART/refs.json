@@ -3,33 +3,82 @@
   "citations": [
     {
       "file": "docs/process/process-idents.md",
-      "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.marked_stay_behind -->"
+      "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.marked_stay_behind, MAP_DECISIONS_MARKED_APART.mark_alone_places -->"
     },
     {
       "file": "docs/process/process-idents/part-1.md",
       "citation": "<!-- PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked -->"
+    },
+    {
+      "file": "rust/gate/crates/split/src/sides.rs",
+      "citation": "// PROCESS: MAP_DECISIONS_MARKED_APART.about_maps_marked, MAP_DECISIONS_MARKED_APART.unmarked_is_tooling, MAP_DECISIONS_MARKED_APART.mark_alone_places"
     }
   ],
   "named_by": [
+    ".settings/split/CLAUDE.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
+    "docs/process/CHEAPER_CHECK_PROVED/refs.json",
+    "docs/process/CLAIMS_REFUSAL_ROUTED_EARLY/refs.json",
     "docs/process/CONCERN_FITS_EXISTING_IDENT/refs.json",
     "docs/process/CONCERN_NEEDS_OWN_IDENT/refs.json",
     "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
+    "docs/process/DEFECT_IS_WRONG_OUTCOME/refs.json",
+    "docs/process/DOORS_SHOW_THE_WAY_IN/refs.json",
+    "docs/process/GM_SOURCE_BLOCKS_UNEDITABLE/refs.json",
+    "docs/process/HEADLESS_SESSION_RESUMED/refs.json",
+    "docs/process/LARGE_FILE_EDITED_BY_TOOL/refs.json",
     "docs/process/MAPS_DRAWN_TRUE_SIZE/refs.json",
     "docs/process/MODAL_ENTRY_DRIFT_CHECKED/refs.json",
+    "docs/process/NO_KNOWN_REGRESSION_LANDS/refs.json",
+    "docs/process/PAID_CI_RUN_CONDITIONS/refs.json",
+    "docs/process/PERF_AB_QUICK_FIRST/refs.json",
+    "docs/process/PERF_BOOKENDS_REQUIRED/refs.json",
+    "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/refs.json",
+    "docs/process/PYTHON_TYPECHECK_ONE_SHOT/refs.json",
     "docs/process/REVIEWED_TREE_FROZEN/refs.json",
+    "docs/process/REVIEW_ONE_UNIT_PER_DISPATCH/refs.json",
+    "docs/process/REVIEW_ON_GREEN_GATE/refs.json",
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
+    "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
+    "docs/process/TEST_COST_EARNED/refs.json",
+    "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/process-idents.md",
-    "docs/process/process-idents/part-1.md"
+    "docs/process/process-idents/part-1.md",
+    "rust/gate/crates/split/src/sides.rs",
+    "rust/gate/crates/split/src/sides/tests.rs"
   ],
   "names": [
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/CLAUDE.md",
+      "name": ".settings/split"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": ".settings/split/sides.json"
+    },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "docs/process/process-idents.md"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "477 T651"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "503 T28"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
       "name": "528 T86"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
+      "name": "532 T01"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": ".settings/split"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
@@ -38,6 +87,18 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
       "name": "docs/process/process-idents.md"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/split/src/sides.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "rust/gate/crates/split/src/sides/tests.rs"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/ident.json",
+      "name": "532 T01"
     },
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/commands.txt",
@@ -50,12 +111,20 @@
     {
       "file": "docs/process/MAP_DECISIONS_MARKED_APART/measurements/results/2026-12-25T07-29-31Z/commands.txt",
       "name": "rust/gate/crates/process_checks"
+    },
+    {
+      "file": "docs/process/MAP_DECISIONS_MARKED_APART/why.md",
+      "name": ".settings/split"
     }
   ],
   "rules": [
     {
       "file": "docs/process/process-idents.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "docs/process/process-idents.md",
+      "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
     },
     {
       "file": "docs/process/process-idents.md",
@@ -68,6 +137,30 @@
     {
       "file": "docs/process/process-idents/part-1.md",
       "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "rust/gate/crates/split/src/sides.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "rust/gate/crates/split/src/sides.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
+      "file": "rust/gate/crates/split/src/sides.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.unmarked_is_tooling"
+    },
+    {
+      "file": "rust/gate/crates/split/src/sides/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.about_maps_marked"
+    },
+    {
+      "file": "rust/gate/crates/split/src/sides/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.mark_alone_places"
+    },
+    {
+      "file": "rust/gate/crates/split/src/sides/tests.rs",
+      "rule": "MAP_DECISIONS_MARKED_APART.unmarked_is_tooling"
     }
   ]
 }

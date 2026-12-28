@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "A citation in the research record quotes the passage it rests on, from a page a reader can open",
   "triggers": [
     {

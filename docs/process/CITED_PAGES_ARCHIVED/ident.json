@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "The record keeps its own private copy of every page it cites, since a page can change or vanish under its quotation",
   "triggers": [
     {

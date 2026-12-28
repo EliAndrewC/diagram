@@ -1,5 +1,6 @@
 {
   "label": "RULED",
+  "about": "maps",
   "summary": "An owed glyph check waits for the feature's hour, then every owed one goes out together",
   "values": [
     {"name": "GLYPH_HOUR_S", "value": 3600, "date": "2026-10-12", "measurement": null, "at": "rust/gate/crates/review_owed/src/reviews/glyph.rs:GLYPH_HOUR_S"},

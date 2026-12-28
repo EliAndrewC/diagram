@@ -80,8 +80,9 @@ fn a_list_of_the_wrong_form_is_refused_with_what_is_wrong() {
     }
 }
 
+// Asserts MAP_DECISIONS_MARKED_APART.about_maps_marked: the committed marks are read.
 // The lists as committed can be read, and hold what the feature settles in words: the settings, these lists among them, and the research
-// tools on the map project's side.
+// tools on the map project's side; and the decisions' marks are read beside them.
 #[test]
 fn the_committed_lists_are_read() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
@@ -90,8 +91,61 @@ fn the_committed_lists_are_read() {
         (".settings/split/sides.json", Side::Settings),
         ("rust/gate/crates/research/src/lib.rs", Side::MapProject),
         ("rust/gate/crates/split/src/lib.rs", Side::Factory),
+        (
+            "docs/process/DOORS_SHOW_THE_WAY_IN/why.md",
+            Side::MapProject,
+        ),
+        (
+            "docs/process/MAP_DECISIONS_MARKED_APART/why.md",
+            Side::Factory,
+        ),
     ];
     for (path, side) in cases {
         assert_eq!(lists.side(path), Some(side), "{path}");
+    }
+}
+
+fn decision(name: &str, ident: &str) -> (String, String) {
+    (name.to_owned(), ident.to_owned())
+}
+
+// Would catch a mark passed over, which sends a decision to the wrong repository, and an unmarked one taken for the map project's.
+// Asserts MAP_DECISIONS_MARKED_APART.about_maps_marked. Asserts MAP_DECISIONS_MARKED_APART.unmarked_is_tooling.
+#[test]
+fn a_decision_is_on_the_side_its_own_mark_gives() {
+    let mut lists = Lists::of(r#"{"factory": ["docs/process/"]}"#, "[]").unwrap();
+    let decisions = [
+        decision("DOORS_DRAWN", r#"{"about": "maps"}"#),
+        decision("TREES_HELD", "{}"),
+    ];
+    lists.take_marks(&decisions).unwrap();
+    let of = |file: &str| lists.side(&format!("docs/process/{file}"));
+    assert_eq!(of("DOORS_DRAWN/why.md"), Some(Side::MapProject));
+    assert_eq!(of("TREES_HELD/why.md"), Some(Side::Factory));
+    assert_eq!(of("checklist.md"), Some(Side::Factory));
+}
+
+// Would catch a second home for a decision's side, which once disagreed with the marks on 26 of 297, and a misspelled mark read as none.
+// Asserts MAP_DECISIONS_MARKED_APART.mark_alone_places.
+#[test]
+fn a_decision_placed_by_a_list_or_marked_with_another_word_is_refused() {
+    let row = r#"{"map project": ["docs/process/DOORS_DRAWN/"]}"#;
+    let hand = r#"[{"path": "docs/process/DOORS_DRAWN/", "side": "factory", "reason": "r"}]"#;
+    let cases = [
+        (row, "[]", r#"{"about": "maps"}"#, "whose own mark alone"),
+        ("{}", hand, "{}", "whose own mark alone"),
+        (
+            "{}",
+            "[]",
+            r#"{"about": "map"}"#,
+            "`about` is \"map\"; it is \"maps\" or left out",
+        ),
+        ("{}", "[]", "{", "docs/process/DOORS_DRAWN/ident.json: EOF"),
+    ];
+    for (sides, by_hand, ident, says) in cases {
+        let mut lists = Lists::of(sides, by_hand).unwrap();
+        let refused = lists.take_marks(&[decision("DOORS_DRAWN", ident)]);
+        let refused = refused.unwrap_err();
+        assert!(refused.contains(says), "{refused}");
     }
 }
