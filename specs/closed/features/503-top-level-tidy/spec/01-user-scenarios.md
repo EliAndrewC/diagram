@@ -69,14 +69,14 @@ start (`rust/guard/shared/lane/src/switches.rs`); the plan says which behavior i
 
 ### User Story 5 - The quick part is done at once (Priority: P1)
 
-He sees documents and comments put right on `staging` soon after the feature is filed, while the rest waits behind real fixes (FR-001,
-FR-002, FR-004).
+He sees documents and comments put right on `staging` soon after the feature is filed, while the rest waits behind real fixes until his
+word of 2026-12-25, 9:27 PM Eastern (FR-001, FR-002, FR-004).
 
 **Why this priority**: "I would like for us to figure out what can be done soon so that we can knock out, like, some of this right away"
 (11:10).
 
-**Independent Test**: the lane's record: no phase 1 task held a tree that compiles, and no phase 2 task went ahead of a waiting fix but
-the folder moves FR-001 excepts.
+**Independent Test**: the lane's record: no phase 1 task held a tree that compiles, and no phase 2 task handed out before 2026-12-25,
+9:27 PM Eastern, went ahead of a waiting fix but the folder moves FR-001 excepts, with what must come before each.
 
 **Acceptance Scenarios**:
 

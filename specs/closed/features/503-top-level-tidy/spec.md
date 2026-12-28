@@ -13,7 +13,7 @@
 **Form**: an overhaul ("This is an overhaul feature, I guess"), so it carries adversarial checks of its own (FR-016, FR-021).
 
 **Input**: `request.md` and its two `request/` parts: every section of 2026-12-22, 9:49 AM to 11:15 AM Eastern, cited here by their
-times, and those of 2026-12-25, about 5:34 and 5:41 PM and 9:42 PM, cited with their date. Quoted words are his, dictated. What stands
+times, and those of 2026-12-25, about 5:34 and 5:41 PM, 9:27 PM and 9:42 PM, cited with their date. Quoted words are his, dictated. What stands
 outside quotation marks there is the session's note, and is cited here as such. His 11:10 words close the list and lift the hold ("I'm done with
 the things that I would like to see touched"), so the line "NOT TO BE WORKED YET" that opens `request.md` is out of date.
 
@@ -74,9 +74,12 @@ Each is under the 20,000-byte bar; a reader of the whole spec reads them in orde
 - **SC-008**: no document or code comment uses "Mode A" or "Mode B" but in a quotation, a record of the past, or beside the code name
   where that name must be given; once the rename lands, no crate, command or string does (FR-004, FR-017).
 - **SC-009**: the builder pool's log (`builder-pool.log` in the git common directory: each task handed out, its tree and the time) shows
-  each task that was phase 1 when handed out given a documentation tree first; and it shows no phase 2 task handed out while a real fix
-  stood ready, the whole-folder moves and what must come before each left out. "Ready" is read as filed, not yet handed out, waiting on no
-  open task and not held (a choice), by the task files and the queue as they stood at that time (FR-001).
+  each task that was phase 1 when handed out given a documentation tree first; and it shows no phase 2 task handed out before 2026-12-25,
+  9:27 PM Eastern, while a real fix stood ready, the whole-folder moves and what must come before each left out. "Ready" is read as filed,
+  not yet handed out, waiting on no open task and not held (a choice), by the task files and the queue as they stood at that time. A phase 2
+  task handed out from that time on is not judged by this, on a reading of what the GM wrote then (FR-001).
+  - **Not met, 2026-12-27**: three phase 2 tasks went out on 2026-12-25 before he wrote, while fixes stood ready: T51 at 5:36 PM Eastern, T72
+    at 5:40 PM and T60 at 6:10 PM ([`readings/criteria.md`](readings/criteria.md)).
 - **SC-010**: user story 5's second and third scenarios hold, each by a test of the hand-in; and each deletion of code this feature handed in
   from a documentation tree has its `Deletion safe:` line in the landed message, and was confirmed by promotion or, where promotion
   ejected it, was repaired (FR-002).
@@ -98,6 +101,7 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - **The link in place of a moved folder is checked in** (FR-027), where he asked for links "not checked into source control": the session's
   change to his words, for his aim, and the coordinating session tells him so.
 - The whole-folder moves are taken out of phase 2's low priority (FR-001), on his asking on 2026-12-25 whether they could go now.
+- His word of 2026-12-25, 9:27 PM, is read as ending phase 2's low priority from then on (FR-001).
 - The names left to the plan: the `mode_a` crate's new one, the home of the live logs, and the folder the scripts' Markdown goes to.
 
 ## Review history
@@ -123,3 +127,6 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
   settled by T72; closed tasks listed as startable; S1767 missing from FR-013), applied, with the aside.
 - 2026-12-25, round 2: FAITHFUL.
 - 2026-12-25, the Makefile's split moved out to S1813, round 1: FAITHFUL.
+- 2026-12-27, the order-of-work amendment (SC-009, FR-001), round 1: CHANGES REQUIRED, 2 items (user story 5 kept old order; the plan's
+  low priority without end), applied, with the aside.
+- 2026-12-27, round 2: FAITHFUL.
