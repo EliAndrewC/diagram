@@ -398,10 +398,11 @@ fn the_hand_over_and_a_busy_day_s_task_are_filed_at_the_first_try() {
     let (said, _) = file(&root, &[], title, &rest);
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(text(&root, "S2").contains("### S2 Questions: Lane, changed ("));
+    assert!(text(&root, "S2").contains("\ntype: Lane, Token-efficiency\n"));
 }
 
 // Would catch a filing of the watchdog's that `make task-add` refuses, which would then wake the session for the very command it was to spare.
-// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing, TASK_IS_ITS_OWN_FILE.tokens_asked, COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
 #[test]
 fn what_the_watchdog_leaves_is_filed_as_it_stands() {
     let (_dir, root) = laid("questions-watchdog");
@@ -422,9 +423,23 @@ fn what_the_watchdog_leaves_is_filed_as_it_stands() {
         title: "a builder built a tool its task had not changed: what took it past the kept build is found and mended".to_owned(),
         ..hook.clone()
     };
+    // a missed look whose command and measured words speak of tokens, and quote a kind tag (S1997)
+    let look = l7r_lane_facts::watch_filing::Filing {
+        mark: "look S1 A.one works".to_owned(),
+        title: "S1 did not do all it was for: `make task-time-turns-and-tokens` is 35.7, builders at the context cap, a [kind: huge/x] tag among them".to_owned(),
+        ..build.clone()
+    };
+    let step = l7r_lane_facts::watch_filing::Filing {
+        mark: "a builders' step no reader adopted: brief".to_owned(),
+        title: "the builders' step \"brief\": take it out of the builders".to_owned(),
+        saves_tokens: true,
+        ..build.clone()
+    };
     for (n, (one, questions)) in [
         (&hook, "Questions: Speed-up"),
         (&build, "Questions: Lane, mended"),
+        (&look, "\ntype: Lane\n"),
+        (&step, "Questions: Token-efficiency"),
     ]
     .into_iter()
     .enumerate()

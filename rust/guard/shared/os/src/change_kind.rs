@@ -175,6 +175,23 @@ pub fn tagged(title: &str, tag: &Tag) -> String {
 // (`l7r_records::procedure::tagged`).
 #[must_use]
 pub fn placed(title: &str, tag: &str) -> String {
+    let (head, rest) = leading(title);
+    [head, tag, rest]
+        .into_iter()
+        .filter(|p| !p.is_empty())
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+// Whether `title` carries a kind tag of its own, among its leading tags; one that its words quote further on is none.
+#[must_use]
+pub fn carried(title: &str) -> bool {
+    let (head, rest) = leading(title);
+    head.contains(OPEN) || rest.starts_with(OPEN)
+}
+
+// `title` as its leading bracketed tags and what follows them.
+fn leading(title: &str) -> (&str, &str) {
     let mut rest = title;
     while let Some(after) = rest
         .strip_prefix('[')
@@ -186,12 +203,7 @@ pub fn placed(title: &str, tag: &str) -> String {
         }
         rest = after.trim_start_matches(' ');
     }
-    let head = title[..title.len() - rest.len()].trim_end();
-    [head, tag, rest]
-        .into_iter()
-        .filter(|p| !p.is_empty())
-        .collect::<Vec<_>>()
-        .join(" ")
+    (title[..title.len() - rest.len()].trim_end(), rest)
 }
 
 #[cfg(test)]

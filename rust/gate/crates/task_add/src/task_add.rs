@@ -307,7 +307,7 @@ fn marked(title: &str, root: &Path, performance: bool, asks: &mut Asks) -> (Stri
     let (env, need_kind) = asks.who();
     let m = asks.or(regresses(title, env), &[], || title.to_owned());
     // a title that carries a kind tag, malformed, is mended there
-    let own = m.contains(l7r_gate_core::change_kind::OPEN);
+    let own = l7r_os::change_kind::carried(&m);
     let fields: &[&str] = if own { &[] } else { &["KIND"] };
     let kinded = kind::written(&m, env, need_kind);
     let known = kinded.is_ok();

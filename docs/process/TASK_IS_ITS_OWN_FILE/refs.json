@@ -98,6 +98,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
+      "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
@@ -205,11 +209,14 @@
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/step_readers.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/look.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/watched.rs",
     "rust/gate/crates/lane_tier/src/snapshot/look.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/look.rs",
+    "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
     "rust/gate/crates/measure_where/src/measure/filing_labels.rs",
     "rust/gate/crates/measure_where/src/measure/filing_labels/tests.rs",
     "rust/gate/crates/measure_where/src/measure/filing_look.rs",
@@ -233,6 +240,8 @@
     "rust/gate/crates/task_add/src/task_withdraw/tests.rs",
     "rust/gate/crates/task_base/src/open_tasks.rs",
     "rust/gate/crates/task_base/src/open_tasks/tests.rs",
+    "rust/guard/shared/lane_facts/src/watch_filing.rs",
+    "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
     "rust/guard/shared/os/src/testkit/tasks.rs",
     "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",
     "rust/guard/shared/queue/src/builder_queue/readings/marked/tests.rs",
@@ -302,11 +311,19 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1816"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1850"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S1950"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S1997"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -335,6 +352,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "S2111"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "S2638"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
@@ -570,6 +591,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S1997"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2014"
     },
     {
@@ -587,6 +612,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2111"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2638"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -2531,6 +2560,10 @@
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/step_readers.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
@@ -2543,12 +2576,20 @@
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/watched.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/look.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/tests/look.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_tier/src/snapshot/tests/ruled.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
     },
     {
       "file": "rust/gate/crates/measure_where/src/measure/filing_labels.rs",
@@ -2668,6 +2709,10 @@
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
+      "file": "rust/gate/crates/task_add/src/task_add/tests/questions.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.type_owed"
     },
     {
@@ -2701,6 +2746,14 @@
     {
       "file": "rust/gate/crates/task_base/src/open_tasks/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.line_not_read"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/watch_filing.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
+    },
+    {
+      "file": "rust/guard/shared/lane_facts/src/watch_filing/tests.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.tokens_asked"
     },
     {
       "file": "rust/guard/shared/queue/src/builder_queue/readings/marked.rs",

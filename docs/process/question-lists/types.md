@@ -180,7 +180,7 @@ none.
 
 The outcome stays as it was; a session or an agent spends fewer tokens on it, because it reads less, writes less, takes fewer turns or is
 not started at all. Work that saves time as well has both types. A measurement of tokens spent has it where the figure is there to bring
-them down. A task that only names a number of tokens, as a limit's or a fault's, is none, and neither is one on a guard's escape token or a
+them down. A step or a wait taken off a builder or an agent is fewer turns, so its task has the type too. A task that only names a number of tokens, as a limit's or a fault's, is none, and neither is one on a guard's escape token or a
 place at the compiler.
 
 - **Signs**: "token efficiency", "fewer tokens", "less tokens", "weighted tokens", tokens counted in thousands or millions (`641k tokens`),
@@ -188,6 +188,7 @@ place at the compiler.
 - **Examples**:
   - S1813: the Makefile split, so that one target is changed without reading the rest (also Move).
   - S137: the fifteen costliest hook messages reworded shorter (also Hook).
+  - S2502: a step of `make builder-checks` taken out (also Lane).
   - S132: a third plan review goes to the reviewer and not to the round arbiter, which costs twice as much (also Review).
 
 ### Move

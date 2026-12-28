@@ -14,8 +14,10 @@ A new task is a file of its own, named by its id alone, with a header that tools
 - `speed_up_asked`: a filing whose title or benefit speaks of seconds, minutes, slow, faster, processor, memory, MB or GB, and whose types
   lack Speed-up, is refused until it says which it is: the type added to `TYPE=`, or `SPEEDUP=no:"<why>"`. A
   `FOLD_INTO=` note and a tier review's finding are not asked.
-- `tokens_asked`: the same of one whose title or benefit speaks of tokens, context or the prompt cache, and whose types lack
-  Token-efficiency: the type added, or `TOKENS=no:"<why>"`. A place at the compiler and a guard's escape, named so, are no such tokens.
+- `tokens_asked`: the same of one whose title or benefit speaks of tokens, context or the prompt cache, or of a builder's step, the wait of a
+  builder or an agent, or a turn, a wake or an agent spent for nothing, and whose types lack Token-efficiency: the type added, or
+  `TOKENS=no:"<why>"`. A place at the compiler and a guard's escape, named so, are no such tokens. A program's filing is not asked: one
+  that takes a step off the builders carries the type.
 - `subject_asked`: a filing whose types are Speed-up, Token-efficiency or Move alone, which say what is done and not on what, is refused until it names what
   the work is on too. Measurement alone stands. A tier review's finding is not asked.
 - `labels_looked_at`: how rightly new tasks are typed is looked at from time to time. Once `filing-look-every` (1,000, a GUESS) tasks are

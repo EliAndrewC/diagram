@@ -86,16 +86,20 @@ fn a_filing_may_name_its_rule_and_go_first() {
     let own = Filing {
         rule: "changes A.one".to_owned(),
         first: true,
+        saves_tokens: true,
+        hook: String::new(),
         ..one("k", "n")
     };
     assert_eq!(Filing::of(&own.json()), Some(own.clone()));
     let said = own.answers();
     assert!(said.contains(&("TASK_RULE", "changes A.one".to_owned())));
     assert!(said.contains(&("TASK_PRIORITY", "first".to_owned())));
+    // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
+    assert!(said.contains(&("TASK_TYPE", "Lane, Token-efficiency".to_owned())));
     let mut old = one("k", "n").json();
     old.as_object_mut()
         .unwrap()
-        .retain(|k, _| k != "rule" && k != "first");
+        .retain(|k, _| !["rule", "first", "saves_tokens"].contains(&k.as_str()));
     assert_eq!(Filing::of(&old), Some(one("k", "n")));
     assert_eq!(one("k", "n").place(), "no");
 }

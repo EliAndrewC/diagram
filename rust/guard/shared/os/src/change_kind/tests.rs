@@ -87,3 +87,18 @@ fn a_task_s_kind_sets_its_follow_limits_and_no_kind_takes_the_default() {
         assert!(a.follow_depth > 0 && a.follow_cap > 0);
     }
 }
+
+// Would catch a kind tag that a title only quotes taken for its own, by which a filing was refused, and a title's own passed over.
+#[test]
+fn a_title_s_own_tag_stands_among_its_leading_ones() {
+    for own in [
+        "[bugfix] [kind: local/map] x",
+        "[kind: no end",
+        "[kind: a/b]x",
+    ] {
+        assert!(super::carried(own), "{own}");
+    }
+    for none in ["x [kind: local/map] y", "[bugfix] a [kind: no end", "x"] {
+        assert!(!super::carried(none), "{none}");
+    }
+}

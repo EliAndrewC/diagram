@@ -62,6 +62,8 @@ fn a_builders_step_with_no_verdict_is_promoted_with_all_beside_it_and_filed_once
     }
     let task = git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
     assert!(task.contains("\nwatch: builders-step brief\n"), "{task}");
+    // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
+    assert!(task.contains("\ntype: Lane, Token-efficiency\n"), "{task}");
     assert!(!task.contains("folded in:"), "{task}");
     assert_eq!(waiting(&w.common), Vec::new());
 }

@@ -6,10 +6,12 @@
 // Asked of a task's own file, where its title or its benefit holds one of an ask's words and its types lack that ask's. Not asked: a line of
 // tasks.md or a note under another task, which have no type; and a program's filing with no one to ask, a tier review's carry.
 //
+// A step, a wait or a turn that a builder or an agent no longer has saves tokens and seldom says so, so the words of those ask of tokens too.
+//
 // Each is a row of the guard log (`make guard-log GUARD=task-add`), by which the question itself is judged: `speed-up:asked` for a filing
 // refused with it, and, once a task whose words show it is filed, `speed-up:no` or `speed-up:yes`; `tokens:` opens the other's. Each holds the task's title without its
 // tags, which an answer may change, so that a task asked is joined to its answer: a type or a no given before anyone asked
-// is told apart by having no `speed-up:asked` of its title. The no of the close-out workflow or of promotion's runner is
+// is told apart by having no `speed-up:asked` of its title. The no of the close-out workflow, of promotion's runner or of the watchdog is
 // `speed-up:program`.
 
 use std::sync::LazyLock;
@@ -56,7 +58,7 @@ pub(super) static TOKENS: Ask = Ask {
     field: "TOKENS",
     var: "TASK_TOKENS",
     log: "tokens",
-    asks: "is it there so that a session or an agent spends fewer tokens?",
+    asks: "is it there so that a session or an agent spends fewer tokens (one step, wait or turn less is that)?",
     not: "it saves no tokens",
     with: "",
     example: "making its message shorter is both Hook and Token-efficiency",
@@ -75,10 +77,16 @@ static TIME: LazyLock<Regex> = LazyLock::new(|| {
 
 // The words that speak of what a model reads. A place at the compiler and a guard's escape are called tokens too, and `--inter-hunk-context`
 // is a flag; one worded in some other way is asked about, and answered no.
+//
+// Then a builder's step, the wait of one who works, and a turn, a wake or an agent spent for nothing. `wait` and `step` alone are mostly of
+// tests, locks and tasks: read on 2026-12-28 over 2,033 titles, the words below ask 52 that say nothing of tokens, where `wait` alone would ask 274.
 static READ: LazyLock<Regex> = LazyLock::new(|| {
-    re(
+    re(concat!(
         r"(?i)(?<!compiler )(?<!compiler-)(?<!escape )(?<!build )\btokens?\b|(?<![\w-])context\b(?!-)|\bprompt[ -]cach",
-    )
+        r"|\bbuilders?['’]?s? steps?\b|\bsteps? of (?:make builder|a builder|the builders?)\b|\bsteps? off\b",
+        r"|\b(?:builders?|agents?|reviewers?|sessions?|coordinators?) (?:[\w']+ ){0,3}wait(?:s|ed|ing)?\b|\bwait(?:s|ed|ing)? for it\b",
+        r"|\b(?:agents?|builders?|helpers?|reviews?|sessions?) (?:\w+ ){0,2}for nothing\b|\bfewer (?:turns|wakes|agents|rounds)\b|\bwakes nobody\b",
+    ))
 });
 
 // The answer that each filing of the close-out workflow (`.claude/workflows/close-out.js`) carries, there being nobody to ask. It has a rule
@@ -88,6 +96,10 @@ pub(super) const CLOSE_OUT: &str = "no: a close-out's own filing";
 // That of promotion's runner, for a test that failed and passed when run again (`rust/gate/crates/lane_tier/src/snapshot/again.rs`): the
 // test's name may speak of time or memory.
 pub(super) const FAILED_TEST: &str = "no: a failed test's own filing";
+
+// That of the watchdog's filings (`rust/guard/shared/lane_facts/src/watch_filing.rs`), which answers both asks and no other question: they
+// name their rule and their figure themselves.
+pub(super) const WATCHDOG: &str = "no: the watchdog's own filing";
 
 // What a filing answered, or was not asked.
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
@@ -119,8 +131,13 @@ impl Answer {
 
 // Is the filing a program's own, told by the no it carries ([`CLOSE_OUT`], [`FAILED_TEST`])?
 pub(super) fn by_program(env: Env) -> bool {
+    speaks(env, &[CLOSE_OUT, FAILED_TEST])
+}
+
+// Is the filing's word on time one of `noes`?
+fn speaks(env: Env, noes: &[&str]) -> bool {
     let given = env(SPOKEN).unwrap_or_default();
-    [CLOSE_OUT, FAILED_TEST].contains(&one_line(&given).trim())
+    noes.contains(&one_line(&given).trim())
 }
 
 // Does an ask's field say no, with a reason?
@@ -153,7 +170,7 @@ pub(super) fn asked(
     {
         return Ok(Answer::Yes);
     }
-    if by_program(env) {
+    if by_program(env) || speaks(env, &[WATCHDOG]) {
         return Ok(Answer::Program);
     }
     let given = one_line(&env(ask.var).unwrap_or_default()).into_owned();

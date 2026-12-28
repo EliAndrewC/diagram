@@ -29,8 +29,11 @@ pub(super) fn file(c: &Path, gate: &Path, words: &[&str]) -> Reply {
     } else {
         let at = words.iter().position(|w| *w == "--section").unwrap();
         let text = std::fs::read_to_string(words[at + 1]).unwrap();
-        let head = "---\nid: S5\ntitle: a test\nkind: local/tooling\nresearch: rendering\n";
-        let text = text.replacen("---\n", head, 1).replace("{T}", "S5");
+        let types = told("TASK_TYPE=").unwrap_or("Check");
+        let head = format!(
+            "---\nid: S5\ntitle: a test\ntype: {types}\nkind: local/tooling\nresearch: rendering\n"
+        );
+        let text = text.replacen("---\n", &head, 1).replace("{T}", "S5");
         (text, format!("S5 filed in {TASK}"))
     };
     put(c, TASK, &text);

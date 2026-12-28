@@ -4,6 +4,7 @@
 // the tier review's carry (`cli_wrote`), whose finding names the change it came from and counts under that change's kind.
 
 use l7r_gate_core::change_kind::{of, parse, tagged, FORM, OPEN};
+use l7r_os::change_kind::carried;
 use l7r_text::py_text::strip;
 
 use crate::tick::Env;
@@ -24,13 +25,13 @@ pub(super) fn written(title: &str, env: Env, need: bool) -> Result<String, Reply
         .unwrap_or_default();
     if given.is_empty() {
         let folded = env("TASK_FOLD_INTO").is_some_and(|w| !strip(&w).is_empty());
-        return match of(title) {
+        return match of(title).filter(|_| carried(title)) {
             Some(Err(why)) => refuse(format!("the title's kind tag: {why}")),
             None if need && !folded => refuse(format!("a task carries the kind of change it makes, which make pre-review-figures counts the follow-ups it shakes out by (477 T343, the GM 2026-12-10): give {FORM}")),
             _ => Ok(title.to_owned()),
         };
     }
-    if title.contains(OPEN) {
+    if carried(title) {
         return refuse(format!(
             "KIND= given, and the title carries its own {OPEN}...]: give one"
         ));
@@ -44,7 +45,7 @@ pub(super) fn written(title: &str, env: Env, need: bool) -> Result<String, Reply
 // `title` as a `local` task's where its kind is not given, the kind that is asked the most, so that what a kind is asked is told with it.
 pub(super) fn stand_in(title: &str) -> String {
     match parse("local/tooling") {
-        Ok(tag) if !title.contains(OPEN) => tagged(title, &tag),
+        Ok(tag) if !carried(title) => tagged(title, &tag),
         _ => title.to_owned(),
     }
 }

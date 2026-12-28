@@ -1,7 +1,9 @@
 // `make task-add` asks of a task whose words speak of time, processor time or memory whether it is a speed-up, and of one whose words speak
 // of tokens whether it saves them; it writes nothing until it is told, and counts what it asked and what was answered.
 
-use super::super::speed_up::{asked, Answer, Ask, CLOSE_OUT, FAILED_TEST, SPEED_UP, TOKENS};
+use super::super::speed_up::{
+    asked, Answer, Ask, CLOSE_OUT, FAILED_TEST, SPEED_UP, TOKENS, WATCHDOG,
+};
 use super::own_file::{changed, file, put_lists, refused, world, KIND};
 use crate::tests::env_of;
 
@@ -28,7 +30,7 @@ fn the_words_of_tokens_are_asked_about_and_the_compiler_s_and_an_escape_s_are_no
         "one Token more",
     ] {
         let why = told(&TOKENS, line, "Hook", none).unwrap_err();
-        let yes = "spends fewer tokens? Yes: TYPE=\"Hook, Token-efficiency\". No: TOKENS=no:\"<why it saves no tokens>\". ";
+        let yes = "spends fewer tokens (one step, wait or turn less is that)? Yes: TYPE=\"Hook, Token-efficiency\". No: TOKENS=no:\"<why it saves no tokens>\". ";
         assert!(why.contains(yes), "{why}");
         let both = "Hook, token-efficiency";
         assert_eq!(told(&TOKENS, line, both, none), Ok(Answer::Yes), "{line}");
@@ -52,8 +54,37 @@ fn the_words_of_tokens_are_asked_about_and_the_compiler_s_and_an_escape_s_are_no
     assert!(bare.contains("(TOKENS=\"no\" is not that: no, a colon,"));
     // a filer's word on time says nothing of tokens, a program's says both
     assert!(no("TASK_SPEEDUP", why).is_err());
-    for program in [CLOSE_OUT, FAILED_TEST] {
+    for program in [CLOSE_OUT, FAILED_TEST, WATCHDOG] {
         assert_eq!(no("TASK_SPEEDUP", program), Ok(Answer::Program));
+    }
+}
+
+// Would catch a filing that takes a step, a wait or a turn off builders or agents not asked whether it saves tokens, as those of S2501, S2502,
+// S2522 and S2531 were not, and one asked for the step of a test or the wait of a lock.
+// Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
+#[test]
+fn a_step_a_wait_or_a_turn_less_is_asked_about_and_the_step_of_a_test_is_not() {
+    let none = ("TASK_TOKENS", "");
+    for line in [
+        "the format step of make builder-checks spends 2.0 s",
+        "the builders' step \"read: a.md\": take it out",
+        "each took a step off",
+        "its new tool, waiting for it and reading it",
+        "the builder then waits on all of it",
+        "a helper was started for nothing",
+        "fewer turns a task",
+        "the runner files it and wakes nobody",
+    ] {
+        let why = told(&TOKENS, line, "Lane", none).unwrap_err();
+        assert!(why.contains("(one step, wait or turn less is that)"));
+    }
+    for line in [
+        "the second step of the wizard",
+        "a test waits for the lock",
+        "a landing that waits on S118",
+    ] {
+        let said = told(&TOKENS, line, "Lane", none);
+        assert_eq!(said, Ok(Answer::NotAsked), "{line}");
     }
 }
 

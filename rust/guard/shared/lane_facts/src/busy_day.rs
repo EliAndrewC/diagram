@@ -44,7 +44,8 @@ pub fn answers(day: &str, said: &str) -> Vec<(&'static str, String)> {
         ("TASK_PRIORITY", "no"),
         ("TASK_BLOCKING", "0"),
         ("TASK_RESEARCH", "rendering"),
-        ("TASK_TYPE", "Lane"),
+        // its aim is fewer wakes and turns
+        ("TASK_TYPE", "Lane, Token-efficiency"),
         ("TASK_SORT", "changed"),
         ("TASK_SPEEDUP", "no: a count of wakes and commands"),
         (

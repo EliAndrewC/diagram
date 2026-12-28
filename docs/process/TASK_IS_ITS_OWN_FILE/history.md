@@ -110,3 +110,16 @@
   was no template and 9 of those held what they were filed with, as 86 of 114 open ones do: a finding the runner wrote, not work.
 - **Rejected**: the plan stage dropped for a feature with no `plan.md`: that the feature owes one is still said at a tick (`once::plan_bytes`).
 - **Reopens**: a task said to have no section, or withdrawn, while its file holds a filled one.
+
+## A filing that takes a step or a wait off a builder is asked about tokens (2026-12-28, S2638, `tokens_asked`)
+
+- **Weighed**: a further attempt after S1816, not enough because the rule was too loose: it asked only of the words token, context and prompt
+  cache, and work that ends a turn seldom says one. Of ten open tasks that save tokens, five said nothing of them where a program looks.
+- **Weighed**: a program's own filing asked too, or given the type where it is made. It has nobody to ask, and the watchdog's was refused for
+  want of the answer four times from 2026-12-26 to 28 (S1997).
+- **Taken**: `tokens_asked` as it now reads, and the type on nine open tasks. The watchdog's word answers for itself, and its filing of a step
+  to take out, and that of a busy day, carry the type.
+- **Rejected**: `wait` or `step` alone: 274 and 230 of the 2,033 titles read by script on 2026-12-28 hold them, mostly of tests, locks and
+  tasks that wait on others. The words taken ask 52 beside the 88 asked before; of the 16 of those that are open, 9 save tokens.
+- **Reopens**: of the filings asked by the new words and answered, fewer than 1 in 10 given the type (a GUESS); or an open task found that takes a step or a wait
+  off builders or agents and neither has the type nor was asked.

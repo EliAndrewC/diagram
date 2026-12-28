@@ -130,6 +130,9 @@ fn a_step_refused_after_develop_took_it_is_filed_as_a_task_once() {
     let made = w.at("2026-12-28T13:06:00Z");
     assert_eq!((made.len(), &made[0]["move"]), (1, &json!(SETTLED)));
     assert_eq!(w.filings(), 1);
+    // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
+    let filed = l7r_lane_facts::watch_filing::waiting(&w.common);
+    assert!(filed[0].saves_tokens);
     assert!(w.at("2026-12-28T13:07:00Z").is_empty());
 }
 

@@ -203,6 +203,7 @@ fn task(step: &str, key: &str, refused: bool) -> Filing {
         ),
         asks: asks.to_owned(),
         rule: "serves BUILDER_STEP_WEIGHED.row_judged".to_owned(),
+        saves_tokens: refused,
         // every builder pays for it until this is done
         first: true,
         ..Filing::default()

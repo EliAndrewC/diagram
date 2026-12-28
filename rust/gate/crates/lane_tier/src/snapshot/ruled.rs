@@ -95,6 +95,7 @@ fn step(step: &str, id: &str, records: &[Value]) -> Filing {
         note: format!("in {id}: {}", what.join("; ")),
         asks: "Every builder pays for the step until this is done. First ask whether it need be a builder's at all (docs/process/builder-step-checklist.md): cut it, or take it out. What stays stands in its row, adopted by builder-step-check (make builder-step-judged). It is done when `make builder-steps` names it no more and its row holds that verdict.".to_owned(),
         rule: "serves BUILDER_STEP_WEIGHED.row_judged".to_owned(),
+        saves_tokens: true,
         first: true,
         ..Filing::default()
     }

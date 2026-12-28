@@ -34,6 +34,9 @@ fn a_step_its_list_does_not_cover_is_one_task_and_its_batch_is_promoted() {
     assert_eq!((filer.count(), waiting(&w.common)), (1, Vec::new()));
     let title = filer.told(0, "TASK_TITLE").unwrap();
     assert!(title.contains("\"read: a.md\" is cut back"), "{title}");
+    // Asserts TASK_IS_ITS_OWN_FILE.tokens_asked.
+    let types = filer.told(0, "TASK_TYPE").unwrap();
+    assert_eq!(types, "Lane, Token-efficiency");
     let task = git(&w.root, &["show", &format!("{STAGING}:{TASK}")]);
     assert!(
         task.contains("\nwatch: builders-step read: a.md\n"),

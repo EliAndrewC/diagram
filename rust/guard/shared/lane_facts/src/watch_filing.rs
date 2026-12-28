@@ -24,6 +24,8 @@ pub struct Filing {
     pub benefit: String,
     // The process rule its task serves or changes, as `make task-add RULE=` takes it; "" where none is named.
     pub rule: String,
+    // Whether its task is there so that a session or an agent spends fewer tokens: a step taken off the builders.
+    pub saves_tokens: bool,
     // Whether its task is put first in the queue.
     pub first: bool,
 }
@@ -51,7 +53,7 @@ impl Filing {
 
     #[must_use]
     pub fn json(&self) -> Value {
-        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit, "rule": self.rule, "first": self.first})
+        json!({"key": self.key, "mark": self.mark, "hook": self.hook, "title": self.title, "note": self.note, "asks": self.asks, "benefit": self.benefit, "rule": self.rule, "saves_tokens": self.saves_tokens, "first": self.first})
     }
 
     // The filing that `v` holds; none where a field is missing.
@@ -66,8 +68,9 @@ impl Filing {
             note: text("note")?,
             asks: text("asks")?,
             benefit: text("benefit")?,
-            // one kept before these were asked names neither
+            // one kept before these were asked names none of them
             rule: text("rule").unwrap_or_default(),
+            saves_tokens: v["saves_tokens"] == true,
             first: v["first"] == true,
         })
     }
@@ -92,10 +95,16 @@ impl Filing {
     // The answers `make task-add` is given for a task of its own, as its recipe hands them on.
     #[must_use]
     pub fn answers(&self) -> Vec<(&'static str, String)> {
+        // PROCESS: TASK_IS_ITS_OWN_FILE.tokens_asked
+        let lane = if self.saves_tokens {
+            "Lane, Token-efficiency"
+        } else {
+            "Lane"
+        };
         let own = if self.hook.is_empty() {
             [
                 ("TASK_KIND", "local/tooling"),
-                ("TASK_TYPE", "Lane"),
+                ("TASK_TYPE", lane),
                 ("TASK_SORT", "mended"),
                 (
                     "TASK_LANDS_CODE",
