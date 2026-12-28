@@ -129,3 +129,4 @@ Each is named where it is made; the ones a reader is likeliest to take for his:
 - 2026-12-25, the Makefile's split moved out to S1813, round 1: FAITHFUL.
 - 2026-12-27, the order-of-work amendment (SC-009, FR-001), round 1: CHANGES REQUIRED, 2 items (user story 5 kept old order; the plan's
   low priority without end), applied, with the aside.
+- 2026-12-27, round 2: FAITHFUL.
