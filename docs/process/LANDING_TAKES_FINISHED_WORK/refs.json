@@ -26,6 +26,10 @@
       "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/trial.rs",
+      "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.trial_code_kept_off"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/groups.rs",
       "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside"
     },
@@ -56,6 +60,10 @@
     {
       "file": "rust/guard/shared/records/src/features.rs",
       "citation": "// PROCESS: LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: LANDING_TAKES_FINISHED_WORK.trial_code_kept_off"
     },
     {
       "file": "scripts/sync-with-main.sh",
@@ -111,6 +119,7 @@
     "docs/process/SPEC_VERDICT_READ_ONCE/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/UNLANDED_WORK_BACKED_UP/history.md",
     "docs/process/UNLANDED_WORK_BACKED_UP/refs.json",
     "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
@@ -132,16 +141,19 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/held_withdrawn.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/trial.rs",
     "rust/gate/crates/land_run/src/groups.rs",
     "rust/gate/crates/land_run/src/inproc.rs",
     "rust/gate/crates/land_run/src/ready.rs",
     "rust/gate/crates/land_run/src/ready/tests.rs",
     "rust/gate/crates/land_run/src/ticks.rs",
     "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+    "rust/gate/crates/lane/src/flow/tests/trial.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
     "rust/guard/shared/records/src/features.rs",
     "rust/guard/shared/records/src/features/tests.rs",
+    "scripts/make/measure.mk",
     "scripts/sync-with-main.sh",
     "tests/hooks/sync-with-main-cases.land.sh"
   ],
@@ -156,6 +168,10 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "S1927"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "S1950"
     },
     {
@@ -165,6 +181,10 @@
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
       "name": "S2162"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
+      "name": "S2236"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/history.md",
@@ -315,6 +335,10 @@
       "name": "S2162"
     },
     {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
+      "name": "S2236"
+    },
+    {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-24/498-t38-lane-hold/replay.txt",
       "name": "docs/process/audits/coordinator-handover.md"
     },
@@ -447,6 +471,26 @@
       "name": "498 T38"
     },
     {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-27/s2236-standard-change/results.md",
+      "name": "S2219"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-27/s2236-standard-change/results.md",
+      "name": "S2220"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-27/s2236-standard-change/results.md",
+      "name": "S2225"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-27/s2236-standard-change/results.md",
+      "name": "S2229"
+    },
+    {
+      "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/2026-12-27/s2236-standard-change/results.md",
+      "name": "S2236"
+    },
+    {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/measurements/looks.jsonl",
       "name": "specs/open/features"
     },
@@ -569,6 +613,10 @@
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/trial.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.trial_code_kept_off"
+    },
+    {
       "file": "rust/gate/crates/land_run/src/groups.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
     },
@@ -591,6 +639,10 @@
     {
       "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/flow/tests/trial.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.trial_code_kept_off"
     },
     {
       "file": "rust/gate/crates/task_tick/src/tick/refusal.rs",
@@ -623,6 +675,10 @@
     {
       "file": "rust/guard/shared/records/src/features/tests.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.ready_beside"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "rule": "LANDING_TAKES_FINISHED_WORK.trial_code_kept_off"
     },
     {
       "file": "scripts/sync-with-main.sh",

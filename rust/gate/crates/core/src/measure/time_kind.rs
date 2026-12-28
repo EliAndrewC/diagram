@@ -227,6 +227,7 @@ pub const REPORTS: &[Report] = &[
 // PROCESS: `GATE_TIME_ATTRIBUTED.blocking_told_apart`
 pub const NO_TIME: &[&str] = &[
     "builder-turns",
+    "standard-change",
     "trials",
     "how-sure",
     "tasks-landed",

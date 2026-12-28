@@ -165,3 +165,19 @@
   no `tasks.md` of `develop`, `staging` or `main` held an open box under a ticked task line on 2026-12-27, so nothing could reach it.
 - **Taken**: `active_task_holds` through a started task's own open line alone.
 - **Reopens**: a task's line that is ticked while its work goes on.
+
+## 2026-12-27: a timed trial's code kept off `staging` (S2236)
+
+- **Weighed**: a further attempt after S1927, not enough because other: S1927 turned the standard change down on the GM's words of 2026-12-26,
+  "really heavy" and "we might overfit to that same 4-line change", of one repeated every few hours for good. On 2026-12-27 he gave the word
+  for it (Q9, 10:44 PM ET, "yes please actually just start now"), as a few runs started by hand. The overfitting is met outside it: what a
+  speed-up gained is judged by `make pace` on the real tasks. So: how the change can be built by real builders as far as `staging` and
+  never reach `develop`, which takes what stands on `staging` within seconds: the change handed in and taken back out; promotion held for the length of the runs; a second copy of
+  the repository with branches of its own; the hand-in stopped before its swap; or `staging` moved to the closed task alone.
+- **Rejected**: handed in and reverted: it reaches `develop` before the revert.
+- **Rejected**: promotion held: every other builder's work would wait for the trial.
+- **Rejected**: a second copy: its build caches are cold and it shares no load with the others, so its times are not a builder's.
+- **Rejected**: a stop before the swap: the swap is not timed, and the task stays open for the runner to start again.
+- **Rejected**: `UNFINISHED_CARRY_LANDS_NOTHING` as the rule's decision: it keeps a carry whole, where this leaves the code out by design.
+- **Taken**: `trial_code_kept_off`. The builder is timed to a real move of `staging`, and its task ends as any other's.
+- **Reopens**: a trial's code found on `staging`, or a task that is no trial handed in with its code set aside.

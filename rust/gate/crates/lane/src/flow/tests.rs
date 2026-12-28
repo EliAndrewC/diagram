@@ -107,6 +107,7 @@ mod tick;
 mod tick_lookup;
 mod tip_beside;
 mod too_early;
+mod trial;
 mod unnamed_stop;
 mod waits;
 mod watched;

@@ -16,6 +16,20 @@ tool-yield:     ## [project] every tool measured: how often it runs, how often i
 builder-turns:  ## [project] where the turns of the fix builders started since a time went, at the mean, the small tasks (1-10 code lines) beside all: reading before the first edit, to the first make decide, to the last hand-in, after it; and the calls refused by the read bar, for a guard file written from the shell and by any guard (S2220)   SINCE=<ISO UTC>
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure builder-turns "$$(git rev-parse --show-toplevel)" $(if $(SINCE),"$(SINCE)")
 
+# PROCESS: LANDING_TAKES_FINISHED_WORK.trial_code_kept_off
+# The runs are filed by the coordinating session alone, which alone starts builders by name: a builder is refused before anything is filed.
+.PHONY: standard-change
+standard-change: ## [project] the standard 4-line change, built by real builders and timed step by step from the taking of a tree to staging (S2236; the GM's aim: about 3 minutes): RUNS=<n> files it n times and starts a builder on each at once, whose code no branch takes (its hand-in keeps it at refs/l7r/trial/<task>); alone, the report: each step's seconds a run, the middle run and the spread, of the runs begun since SINCE= or of any finished standalone tasks TASKS= names   [RUNS=<n>] | [SINCE=<ISO UTC>] [TASKS="S1 S2"]
+	@gate="$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh"; \
+	if [ -z "$(RUNS)" ]; then exec "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure standard-change "$$(git rev-parse --show-toplevel)" "$(SINCE)" "$(TASKS)"; fi; \
+	if [ -n "$$L7R_LANE_AGENT" ]; then echo "standard-change: the coordinating session alone starts the runs; the report runs anywhere: make standard-change" >&2; exit 2; fi; \
+	text="$$(mktemp)" && "$$gate" measure standard-change task > "$$text" || exit 1; ids=; \
+	for i in $$(seq "$(RUNS)"); do \
+	  said="$$($(MAKE) -s --no-print-directory task-add F= RUNS= TASKS= FORM=file KIND=local/tooling PRIORITY=no BLOCKING=0 TYPE=Check SORT=changed RESEARCH=rendering LANDS_CODE="one function and its test" DOCS_MINUTES=0 RULE="none: a run of the standard change, whose code never lands" TITLE="the standard 4-line change, run $$i of $(RUNS): how make standard-change writes a long time" SECTION="$$text")" || { printf '%s\n' "$$said" >&2; exit 1; }; \
+	  ids="$$ids $$(printf '%s\n' "$$said" | sed -n 's/^task-add: \(S[0-9]*\) filed in .*/\1/p')"; \
+	done; rm -f "$$text"; \
+	$(MAKE) -s --no-print-directory builders-start RUNS= TASKS="standalone$$ids" REASON="the standard change timed: $(RUNS) runs at once"
+
 reads:          ## [project] the bytes builders' tool calls return from named files, whole-output and line-matched (the lines found in those files now and in their history), by UTC day (472 T24; the method: F472/measurements/2026-12-01/472-t05-plan-reads/results.md); RANK=1: every transcript's reads of every .md file - sessions and every agent type, nested_memory attachments - ranked by token cost, streamed (477 T113)   NAME=<path regex> DAY=<YYYY-MM-DD[,...]> [ALSO=<command regex>] [BEFORE=<ISO>] [SKIP="<feature> T<n>"] [TOP=10] | RANK=1 SINCE=<ISO UTC> UNTIL=<ISO UTC> [OVER=20480] [TOP=60]
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" measure reads --root "$$(git rev-parse --show-toplevel)" $(if $(RANK),--rank --since "$(SINCE)" --until "$(UNTIL)" $(if $(OVER),--over "$$OVER",),) $(if $(NAME),--name "$$NAME",) $(if $(DAY),--day "$(DAY)",) $(if $(ALSO),--also "$$ALSO",) $(if $(BEFORE),--before "$(BEFORE)",) $(if $(SKIP),--skip "$(SKIP)",) $(if $(TOP),--top "$(TOP)",)
 

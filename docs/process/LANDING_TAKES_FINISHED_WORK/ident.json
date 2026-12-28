@@ -3,6 +3,7 @@
   "label": "CONVENTION",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2236", "rule": "trial_code_kept_off", "figures": {"works": {"by_hand": "the session: for each refs/l7r/trial/<task>, the files its commit on staging changes besides the task's own, by git show --name-only; 0 of 0 trials on 2026-12-27, above 0 is a miss", "ongoing": true}, "unbroken": {"by_hand": "the session: refs under refs/l7r/trial/ whose task's file on staging has no trial field, a real task's code set aside; 0 on 2026-12-27, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: the finished runs make standard-change counts; 0 on 2026-12-27, below 3 at the third look is a miss"}}},
     {
       "kind": "looks",
       "task": "S2162",

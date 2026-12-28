@@ -14,6 +14,10 @@ A push lands only a feature's finished work, and a filing puts on `staging` only
   another landed group's as `<feature>:<task>`); every other feature's hold stands.
 - `waits_on_holds_ticks`: `make tick` refuses a task of a feature whose spec says `**Waits on**: NNN` while NNN is open. No
   escape: take its tasks once NNN closes.
+- `trial_code_kept_off`: the hand-in of a standalone task filed with the field `trial` in its header (`make standard-change RUNS=`, a change
+  built only to be timed) runs every step of a hand-in, but moves `staging` to a commit of the task's own file, closed, and nothing else.
+  Its code is kept at `refs/l7r/trial/<task>` and no branch takes it. The field is read as `staging` holds it: one a builder writes into
+  its own task's file sets nothing aside. A trial handed in with a task that is none is refused, with no escape: hand the other in alone.
 - `filing_holds_back`: `make file-staged` puts on `staging` no feature directory the landing's first pass would refuse: no spec.md, a spec
   owing its FAITHFUL verdict, an Affects problem, a closing that still owes what `FEATURE_CLOSES_WITH_REPORT` asks, or, brought by the
   filing itself, a refusal of the plan gate, spec-lint, the research pointers or the conflict markers, or a GM question owed

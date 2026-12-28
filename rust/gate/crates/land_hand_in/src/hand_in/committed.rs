@@ -12,8 +12,8 @@ use l7r_text::logs_dir;
 use super::super::unfinished::lines;
 use super::{
     claims_owed, copied, decisions, direct, generated, late, must, others, own_tick, page,
-    past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped, unclosed,
-    unreviewed, Asked, FirstPass, Hand,
+    past_filing, plan, relocated, rerun, rows, said, settled, staged, staging, stepped, trial,
+    unclosed, unreviewed, Asked, FirstPass, Hand,
 };
 
 // The tree as the hand-in shows it in its lines, and the base's short sha.
@@ -51,6 +51,9 @@ pub(super) fn committed(
     first: FirstPass,
     began: SystemTime,
 ) -> Result<Reply, String> {
+    if let Some(refused) = trial::mixed(hand)? {
+        return Ok(refused);
+    }
     let staged = match unmarked(hand, began)? {
         Ok(staged) => staged,
         Err(refused) => return Ok(refused),
@@ -63,6 +66,10 @@ pub(super) fn committed(
         Ok(made) => made,
         Err(refused) => return Ok(refused),
     };
+    let trial = trial::aside(hand, &made.sha)?;
+    if let Some(closed) = &trial {
+        made.sha.clone_from(closed);
+    }
     loop {
         let began = SystemTime::now();
         let swap = staged::moved(hand, &made.sha);
@@ -84,6 +91,9 @@ pub(super) fn committed(
     let said = track.unwrap_or_else(Track::Waits).said();
     let said = said.replace("file-staged: ", "hand-in: ");
     reply.stdout.insert_str(0, &said);
+    if trial.is_some() {
+        reply.stdout.insert_str(0, &trial::line(hand));
+    }
     Ok(reply)
 }
 
