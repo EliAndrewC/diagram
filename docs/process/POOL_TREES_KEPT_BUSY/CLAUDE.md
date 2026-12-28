@@ -47,6 +47,9 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   has room and several at once, promotion's red repairs, stopped tasks (looked for at each pick; one whose brief's runner was killed waits out
   no grace), then the run list, else the ranking, and starts a session in each free research place, unfiled work
   first, then a reply to an issue. A brief refused for its task alone (closed, or refused whatever the time) stops no other start; any other refusal ends the pass.
+- `named_started_together`: `make builders-start TASKS= REASON=` starts builders on the tasks the session names, the runner's own way, with no
+  gap between two starts and as many under way as memory has room for; one refused is said and stops no other. The runner then ends and resumes them.
+  Each line of the pool's log is written whole, in one call.
 - `empty_place_logged`: a pass that leaves a Rust builder's place empty writes a `run-places` line on the lane's log, how many and why (no
   task to start, no tree, no memory, the refusal, a pause, a wind-down), once each time either changes; it wakes no one.
 - `research_claimed`: every `make page-session` names its tasks in `TASKS=`, claimed for its tree, or `none: <reason>`; one a tree at work

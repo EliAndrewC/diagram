@@ -478,7 +478,7 @@ fn a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key() {
     l7r_text::makefile::copy(&ours, &w.root);
     let gate = w.root.join("scripts/gates/l7r-gate.sh");
     std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
-    let script = "#!/bin/sh\nprintf '%s\\n' \"$2\" \"T=$T\" \"F=$F\" \"REASON=$REASON\"\n";
+    let script = "#!/bin/sh\nprintf '%s\\n' \"$2\" \"T=$T\" \"F=$F\" \"REASON=$REASON\" \"TASKS=$TASKS\" \"KIND=$KIND\"\n";
     l7r_gate_core::write_executable(&gate, script);
     let verdict = serde_json::json!({"move": "restart-verdict", "task": "standalone S128", "verdict": "STOP", "why": "nothing moved"});
     crate::log::append(&w.common, "2026-12-25T19:11:08Z", "move", &verdict).unwrap();
@@ -512,6 +512,9 @@ fn a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key() {
         assert_eq!(r.code, 1, "{}", r.stderr);
         assert!(r.stderr.contains("standalone S128 not stopped"));
     }
+    // a start by name hands on the tasks it names
+    let r = answered("builders-start", &["TASKS=standalone S128", "KIND=all"]);
+    assert!(r.stderr.contains("KIND=all"), "{}", r.stderr);
     // a feature's task keeps the feature given
     let r = answered("run-stop", &["T=T01", "F=900"]);
     assert!(r.stderr.contains("900 T01 not stopped"), "{}", r.stderr);

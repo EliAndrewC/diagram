@@ -32,22 +32,6 @@
 - **Reopens**: starts refused for room with under 7 GB in use, or memguard acting after a start, on more than 5 of the last 50 landed tasks
   (each figure a GUESS).
 
-## A held or stopped builder: a hold alone, a kill by hand, or a command (2026-12-19, 494 T49)
-
-- **Weighed**: a task's builder stopped by `make pool-hold` and a kill by hand, against by one command the runner reads as the session's.
-- **Rejected**: by hand: 496 T21, held at 01:43:01Z on 2026-12-19 and its builder killed, read as ended with no report and was briefed again
-  at 01:47:13Z, twelve seconds before its tree was freed by hand, so a builder worked in a tree the registry read as free.
-- **Taken**: `make run-stop`, a held task never resumed, and one lock for a task's release, resume, hold and stop, in `runner_dispatches`.
-- **Reopens**: a stopped task briefed again, or a tree freed with a builder in it.
-
-## The next pick named to every builder, or not to the runner's (2026-12-24, in no task; commit cbd12ca11a)
-
-- **Weighed**: `make builder-done` naming the pick to every builder, against to none the runner started where the runner briefs.
-- **Rejected**: to every one: the runner ranks the pick again for its own brief, and the hand-in waited 13.2 s on the mean for it, 8 to 26
-  (the commit's figures).
-- **Taken**: `next_named`'s exception.
-- **Reopens**: a tree such a builder freed left empty since neither it nor the runner named its next task.
-
 ## A research session started by hand: its tasks claimed, or not (2026-12-25, 527 T17)
 
 - **Weighed**: a claim left to the session, as the general brief asks, against one `make page-session` writes for every start.
@@ -221,3 +205,17 @@
 - **Taken**: one reading, `idle::stopped::left`, says a held tree has no builder both where it is offered and where it is refused. A repair a
   later ejection joined is offered by its open entry, since its tree's tasks are no longer the entry's.
 - **Reopens**: a stopped repair's brief refused for its own runner's hold or for its tasks, or two builders at work in one repair's tree.
+
+## Twelve builders started: spaced by a script, by a setting, or not at all (2026-12-27, S2203, `named_started_together`)
+
+- **Weighed**: a gap between two starts as the session's script had it (30 s, on no measurement), a setting for one, or none; and the tasks
+  the session names started by its scripts, by a run list, or by a target; and four of them under way at once, as in a sweep, or all.
+- **Rejected**: a gap, and so a setting: twelve briefs made at once were all done 45 s after the first began, where twelve 30 s apart
+  need 330 s to begin the last. No start was refused (`measurements/2026-12-27/start-gap/results.md`).
+- **Rejected**: the scripts: they waited, refused, resumed and chose the account beside the runner, which does each already.
+- **Rejected**: a run list: it stops every other pick while it stands, and gives its builders no account of their own.
+- **Rejected**: four at once: a GUESS of S1550's, while the trial's twelve were none refused.
+- **Taken**: `make builders-start`, a further attempt after S1550, S1751 and 477 T344, not enough because they left the session's own named
+  starts with no tool; on the runner's own way of starting. A line of the pool's log is written in one call: close starts had
+  run 11 of its lines into each other.
+- **Reopens**: a start refused or failed because another was under way, or a broken line in the pool's log; either once (a GUESS).

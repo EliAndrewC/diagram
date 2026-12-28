@@ -431,9 +431,11 @@ fn started(
         }
     };
     let report = report_of(common, &block).map(|p| p.to_string_lossy().into_owned());
-    Ok(
-        json!({"move": DISPATCHED, "task": name, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), FIELD: tree.to_string_lossy(), "marker": mark, "report": report, "cmd": cmd}),
-    )
+    let mut mv = json!({"move": DISPATCHED, "task": name, "pid": sent.pid, "agent_log": sent.log.to_string_lossy(), FIELD: tree.to_string_lossy(), "marker": mark, "report": report, "cmd": cmd});
+    if let Some(one) = env(super::account::ONE) {
+        mv[super::account::FIELD] = json!(one);
+    }
+    Ok(mv)
 }
 
 // The [`DISPATCHED`] move `mv` under the run list set at `run` written at `now`; the line written.
@@ -947,6 +949,9 @@ pub fn unread(common: &Path) -> Vec<String> {
 
 // several starts of one sweep under way at once
 pub mod several;
+
+// `make builders-start`: the tasks the session names, started together.
+pub mod named;
 pub use several::{dispatch_all, Picker};
 // the sweeps' threads beside a runner's loop
 pub mod beside;

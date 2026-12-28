@@ -37,7 +37,7 @@ use serde_json::{json, Value};
 
 use super::{dispatched, launch, one_path, restart, started, RESUMES};
 use crate::dispatch::builder::FIELD;
-use crate::dispatch::finished;
+use crate::dispatch::{account, finished};
 
 // the last check its tree keeps
 mod last_check;
@@ -195,7 +195,16 @@ pub(super) fn brief(
     let pool = l7r_text::builder_pool::read(common);
     let taken = pool.iter().find(|t| t.tree == tree);
     line.push_str(&taken.map_or_else(String::new, |t| last_check::line(tree, &t.since, open)));
-    match started(common, env, program, (name, cmd), &line) {
+    // on the account its first start was given, where it was given one
+    let one = d[account::FIELD].as_str().map(str::to_owned);
+    let env = |k: &str| {
+        if k == account::ONE {
+            one.clone()
+        } else {
+            env(k)
+        }
+    };
+    match started(common, &env, program, (name, cmd), &line) {
         Ok(mut mv) => {
             mv["resumes"] = d["agent_log"].clone();
             mv[KEPT] = json!(kept);

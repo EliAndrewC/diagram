@@ -567,7 +567,7 @@ pub(crate) fn append(common: &Path, line: &Value) -> Result<std::path::PathBuf, 
         .create(true)
         .append(true)
         .open(&file)
-        .and_then(|mut f| writeln!(f, "{line}"))
+        .and_then(|mut f| f.write_all(format!("{line}\n").as_bytes()))
         .map_err(|e| format!("repair-moot: {}: {e}\n", file.display()))?;
     Ok(file)
 }

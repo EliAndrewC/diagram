@@ -14,7 +14,8 @@ The next builder task is the scheduling policy's pick, and a brief or a start th
 - `stopped_bugfix_blocking`: a `[bugfix]` line naming a stopped lane, runner or landing ranks `[blocking]`.
 - `departure_refused`: `make builder-brief` by hand refuses work below the pick, `make task-start` below the class pick, light
   work held to the first light work and Rust work to the first Rust work; a start of the task its own pool tree is held for passes. Each
-  refusal names the pick's command and `make prioritize`, the one way to put a task first.
+  refusal names the pick's command and `make prioritize`, the one way to put a task first. `make builders-start` is not ranked: its
+  `REASON=` is required and logged.
 - `wait_never_passed`: `make builder-brief` refuses, before a tree is taken, a task whose line's `(waits: ...)` names a task of its
   feature still open and outside the brief, or a time still ahead; no escape passes it, `SCHED_OK` neither. A lane repair is not asked.
 - `category_held`: every open task of a category on hold is passed over, one filed later too: the map's while `map-work` is off,

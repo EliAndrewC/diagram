@@ -347,7 +347,7 @@ fn pool_line(common: &Path, line: &Value) -> Result<(), String> {
         .create(true)
         .append(true)
         .open(&path)
-        .and_then(|mut f| writeln!(f, "{line}"))
+        .and_then(|mut f| f.write_all(format!("{line}\n").as_bytes()))
         .map_err(|e| format!("lane: {}: {e}", path.display()))
 }
 

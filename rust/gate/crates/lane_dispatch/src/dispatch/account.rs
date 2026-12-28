@@ -35,6 +35,12 @@ pub const OAUTH_VAR: &str = "CLAUDE_CODE_OAUTH_TOKEN";
 // The dollars kept back where the file names no `L7R_MARGIN`, for builders still running when a start is decided.
 // PROCESS: `BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over`
 pub const MARGIN: f64 = 30.0;
+// PROCESS: `BUILDER_ACCOUNT_BY_KNOB.named_start_own_account`
+// The account of one start, in place of the knob's: set by `make builders-start ACCOUNT=` and by the resume of a builder it
+// started, inside this program alone.
+pub const ONE: &str = "L7R_START_ACCOUNT";
+// The dispatch line's field that keeps it for a resume.
+pub const FIELD: &str = "account";
 
 // The account a builder is started on: its name and, for a key account, the environment it is given. `Debug` is written by hand
 // below, because a derived one would print the key.
@@ -191,7 +197,8 @@ pub fn choose(
     env: &dyn Fn(&str) -> Option<String>,
     spent: &dyn Fn(&str) -> f64,
 ) -> Result<Chosen, String> {
-    let named = l7r_lane::tiers::builder_account(common);
+    let one = env(ONE).filter(|a| !a.is_empty());
+    let named = one.unwrap_or_else(|| l7r_lane::tiers::builder_account(common));
     if named == l7r_lane::tiers::INHERIT {
         return Ok(Chosen::inherit());
     }

@@ -215,3 +215,12 @@
 - **Taken**: left out: `policy_record` holds what differs from the default, a table a class. His words for each class, and for ranking
   `perf` by its benefit, are in `F503/rulings-2026-12-27.md`; the order is unchanged.
 - **Reopens**: his word for another order, which names every class in the file.
+
+## Tasks the session starts by name: held to the pick, or to a reason (2026-12-27, S2203, `departure_refused`)
+
+- **Weighed**: each task of `make builders-start` ranked, with a `SCHED_OK` for each, or one `REASON=` for the ask.
+- **Rejected**: ranked: the pick moves with each start, so the session's script read each refusal and wrote the pick it named into the
+  next try, a ground no one had thought about.
+- **Taken**: a further attempt after 511 T23, not enough because its escape is written for one start, and a set of twelve was answered by a
+  script: one reason for the ask, kept with its tasks in the lane's log as a `run-named` move.
+- **Reopens**: work the GM named critical left waiting while tasks so started ran; once (a GUESS).

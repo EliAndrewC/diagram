@@ -18,6 +18,10 @@
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.category_held"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named.rs",
+      "citation": "// PROCESS: `BUILDER_SCHEDULING_POLICY.departure_refused`"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/slot/first.rs",
       "citation": "// PROCESS: BUILDER_SCHEDULING_POLICY.first_at_every_wait"
     },
@@ -296,6 +300,9 @@
     "rust/gate/crates/lane/src/flow/tests/halves.rs",
     "rust/gate/crates/lane/src/segment.rs",
     "rust/gate/crates/lane/src/segment/tests/queued.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/named.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
@@ -425,6 +432,10 @@
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
       "name": "S1810"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
+      "name": "S2203"
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/history.md",
@@ -3391,6 +3402,18 @@
     {
       "file": "rust/gate/crates/lane/src/segment/tests/queued.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.category_held"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",

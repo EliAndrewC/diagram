@@ -153,13 +153,15 @@ pub fn log_line(p: &Pool, line: &serde_json::Value) {
     log_in(&p.common, line);
 }
 
+// Written whole in one call: `writeln!` of a JSON value writes it piece by piece, and the lines of briefs made at the same moment
+// ran into each other (11 lines of the log to 2026-12-27; S2203).
 pub fn log_in(common: &Path, line: &serde_json::Value) {
     if let Ok(mut f) = std::fs::OpenOptions::new()
         .create(true)
         .append(true)
         .open(common.join(LOG))
     {
-        let _ = writeln!(f, "{line}");
+        let _ = f.write_all(format!("{line}\n").as_bytes());
     }
 }
 

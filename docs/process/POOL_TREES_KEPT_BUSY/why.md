@@ -121,6 +121,8 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   briefed first; one restarted for a joined ejection asks none, taking the place of the builder just stopped (`history.md`, 2026-12-23).
   Several starts of a sweep go on at once, up to `LANE_RUN_STARTS` (4, a GUESS), so a slow one holds no other tree empty; the next pick
   waits till the last holds its tree, so the count and the overlaps are read with it in.
+- **`named_started_together`: no gap serves a start.** Twelve briefs at once each took a median 39 s where one alone took 11 s, and all were
+  done in 45 s; 30 s apart, the last would begin at 330 s (2026-12-27, `measurements/2026-12-27/start-gap/results.md`).
   With the knob `run-dispatch` at `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree
   frees, and the run's lane repairs too, a refused repair held back by its own name, never its task's; the session's own walk passes those
   picks over while the runner lives, but a pick the runner gave back after a refusal under this list, which is the session's to brief, and

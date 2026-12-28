@@ -26,7 +26,7 @@ its recipe there (`grep -n -A12 '^<target>:' scripts/make/<file>`), never the wh
 | `plans.mk` | The plan sections and their review, the round arbiter, the procedures. | arbiter-* archive-split decide hand-fix plan-* procedure-* request-split |
 | `lane.mk` | The landing lane: its runner, watchdog, holds, repairs, and the landing. | land land-batch land-stop lane-* repair-moot status-line watchdog watchdog-* |
 | `trees.mk` | The builder trees: taken, released, moved. | builder-tree builder-tree-* builder-trees layout-* paperwork-* |
-| `builders.mk` | A builder's brief, hand-in, steps and restarts. | builder-brief builder-done builder-step-judged builder-steps builder-steps-cost restart-* run-stop |
+| `builders.mk` | A builder's brief, hand-in, steps and restarts. | builder-brief builder-done builder-step-judged builder-steps builder-steps-cost builders-start restart-* run-stop |
 | `queue.mk` | The builder queue and pool: order, holds, pauses, the next builder. | builder-next designate feature-rank lane open-tasks pool-hold pool-pause pool-resume pool-run prioritize queue |
 | `tiers.mk` | The tiers between staging and main: checks, reviews, carries, filings. | carry carry-stacked check-tier develop-fix file-* tier-carry tier-findings tier-review tiers-init |
 | `reviews.mk` | The reviewers' bundles, verdicts, waits and costs. | check-bundle coverage-* dispatch-dropped ledger-owed modal-* note-mark note-marks review-accept review-census review-cost review-discharge review-fixed review-paired-gate review-verdict reviewer-calibration wait-reply |

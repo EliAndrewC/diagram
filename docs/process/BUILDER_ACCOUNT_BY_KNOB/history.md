@@ -41,3 +41,13 @@
   - `measurements/results/2026-12-25T05-08-25Z/` - 1,046 launches from 2026-12-15 to 2026-12-25, none recorded on a key, so the runner
     has yet to use a rule about keys; one pause of the runner's at the soft cap, on 2026-12-25 at 90%, the setting at `inherit`.
 - **Reopens**: a rule of the account found in the code that this card does not hold.
+
+## Named tasks on a key while the rest stay on the setting's account (2026-12-27, S2203, `named_start_own_account`)
+
+- **Weighed**: the setting moved and moved back around such a start, a program that gives every builder one key, or the account as a word of
+  the start.
+- **Rejected**: the setting moved: every repair and resume begun meanwhile would go to the key too.
+- **Rejected**: the program, the session's `eli-claude.sh`: it asked no budget, and a resume by the runner left the key.
+- **Taken**: a further attempt after 499 T26, not enough because its one setting moves every builder's account together, so a launcher made by
+  hand came back: `ACCOUNT=` on `make builders-start`, kept on the dispatch line for the resumes.
+- **Reopens**: a builder so started, or its resume, on another account while the named key had budget left; once (a GUESS).
