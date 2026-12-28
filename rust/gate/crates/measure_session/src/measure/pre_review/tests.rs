@@ -437,6 +437,8 @@ fn a_standalone_task_s_change_is_named_and_its_filing_counted() {
         ("S4", "standalone S2,S5: a fix", Some("standalone S2,S5")),
         ("S5", "a fix (standalone S2)", Some("standalone S2")),
         ("S6", "S3 storage", None),
+        ("S7", "S2a: a late note", Some("standalone S2a")),
+        ("S8", "a fix (standalone S2a)", Some("standalone S2a")),
     ] {
         let sha = change(root, &file(id), &text(id), subject);
         let got = super::subject_and_boxes(root, &sha);

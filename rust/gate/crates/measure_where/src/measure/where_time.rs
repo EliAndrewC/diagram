@@ -171,7 +171,7 @@ pub fn named_pattern(feature_no: &str) -> Regex {
         format!(r"\b{feature_no} |")
     };
     super::events::re(&format!(
-        r"(?:\bT=|\bTASK=|\btask |{lead}(?<=[a-z])-(?=[ST]\d)|#{{2,3}} )(T\d{{2,}}[a-z]?|S\d+)\b"
+        r"(?:\bT=|\bTASK=|\btask |{lead}(?<=[a-z])-(?=[ST]\d)|#{{2,3}} )(T\d{{2,}}[a-z]?|S\d+[a-z]?)\b"
     ))
 }
 

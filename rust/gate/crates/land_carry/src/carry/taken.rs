@@ -35,9 +35,7 @@ fn task(line: &str) -> Option<(&str, &str)> {
         .iter()
         .find_map(|b| line.strip_prefix(b))?;
     let (id, words) = rest.split_once(' ').unwrap_or((rest, ""));
-    let digits = id.strip_prefix(['T', 'S'])?;
-    (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit()))
-        .then_some((id, words.trim_end()))
+    l7r_text::py_text::is_task(id).then_some((id, words.trim_end()))
 }
 
 // Each id's boxes in `text`: their words.
@@ -280,10 +278,7 @@ pub fn stale_stubs(merged: &str, sides: &[(&str, &str)]) -> (String, Vec<String>
         .lines()
         .filter(|l| l.starts_with("##"))
         .flat_map(|l| l.split(|c: char| !c.is_ascii_alphanumeric()))
-        .filter(|w| {
-            w.strip_prefix(['T', 'S'])
-                .is_some_and(|d| !d.is_empty() && d.bytes().all(|b| b.is_ascii_digit()))
-        })
+        .filter(|w| l7r_text::py_text::is_task(w))
         .collect();
     let (mut out, mut ids) = (merged.to_owned(), Vec::new());
     // a stub already dropped is no longer in `out`, so the other side's pass does not count it again

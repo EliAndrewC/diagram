@@ -36,7 +36,7 @@ fn re(pattern: &str) -> Regex {
 // A task id, and the feature number before it where one stands there (`449 T265`, `F449.T265`); or a standalone task's id, with the word
 // `standalone` or `task` before it, since a page session's own steps are named `S1` too.
 static NAMED: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?:\bF?(\d{3})(?:\s+|\.))?\b(T\d+[a-z]?)\b|\b(?:standalone|task)\s+(S\d+)\b")
+    re(r"(?:\bF?(\d{3})(?:\s+|\.))?\b(T\d+[a-z]?)\b|\b(?:standalone|task)\s+(S\d+[a-z]?)\b")
 });
 
 // What a check that names no task is told.

@@ -50,12 +50,12 @@ fn re(pattern: &str) -> Regex {
 
 // Tasks as a page names them: `529 T04`, `483 T46, T47`, `S2005`.
 static TASKS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\b(\d{3}) (T\d+[a-z]?(?:, T\d+[a-z]?)*)|\bS\d+\b"));
+    LazyLock::new(|| re(r"\b(\d{3}) (T\d+[a-z]?(?:, T\d+[a-z]?)*)|\bS\d+[a-z]?\b"));
 static CITED: LazyLock<Regex> = LazyLock::new(|| re(r"\b[A-Z][A-Z0-9_]*\.[a-z][a-z0-9_]*"));
 static REPEAT: LazyLock<Regex> =
     LazyLock::new(|| re(r"a further attempt after (.+?),? not enough because (.{1,60})"));
 static UNCALLED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(\d{3} T\d+[a-z]?|\bS\d+) was a further attempt after"));
+    LazyLock::new(|| re(r"(\d{3} T\d+[a-z]?|\bS\d+[a-z]?) was a further attempt after"));
 static WALL: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+(?:\.\d+)?) s$"));
 static TOKENS: LazyLock<Regex> = LazyLock::new(|| re(r"([\d.]+)k in .*/ ([\d.]+)k out"));
 static JUDGED: LazyLock<Regex> =

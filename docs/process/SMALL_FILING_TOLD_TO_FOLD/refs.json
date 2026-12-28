@@ -44,6 +44,10 @@
   "names": [
     {
       "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
+      "name": "S1878"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/history.md",
       "name": "477 T25"
     },
     {
@@ -93,6 +97,10 @@
     {
       "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
       "name": "rust/gate/crates/task_tick/src/tick/late.rs"
+    },
+    {
+      "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/ident.json",
+      "name": "S1878"
     },
     {
       "file": "docs/process/SMALL_FILING_TOLD_TO_FOLD/measurements/results/2026-12-25T07-30-00Z/commands.txt",

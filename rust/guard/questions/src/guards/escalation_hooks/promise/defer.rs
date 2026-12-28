@@ -62,12 +62,12 @@ fn could_defer(text: &str) -> bool {
 // work in hand, which the lane-wait rules hold).
 static DEFERS: Lazy = Lazy::new(could_defer, || {
     re(
-        r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:F?\d{3}(?:\s+|[.:]))?[ST]\d+(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
+        r"(?i)\b(?:(?:should|will|ought to)\s+(?:be\s+)?(?:fixed|mended|land(?:ed)?|resolved)\s+(?:soon|shortly|later)|until\s+(?:F?\d{3}(?:\s+|[.:]))?[ST]\d+[a-z]?(?:'s\s+\w+)?\s+(?:lands|is\s+(?:fixed|landed|mended))|(?:is|are)\s+still\s+open|(?:remains?|stays?)\s+open\b|(?:left|leave|leaves|leaving)\s+(?:\S+\s+){0,4}?(?:to|for)\s+the\s+queue|waits?\s+(?:for|on)\s+the\s+queue)",
     )
 });
 // A task named: `464 T58`, `F464.T58`, a bare `T58`, or a standalone `S58`.
 static TASK: Lazy = Lazy::new(words::task, || {
-    re(r"\b(?:F?(\d{3})(?:\s+|[.:]))?([ST]\d+)\b")
+    re(r"\b(?:F?(\d{3})(?:\s+|[.:]))?([ST]\d+[a-z]?)\b")
 });
 
 // Does `text` hold words that put a defect off?

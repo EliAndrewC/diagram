@@ -82,8 +82,11 @@ fn read_dir(d: &Path) -> Vec<Listed> {
 fn in_order(mut files: Vec<Listed>) -> Vec<Listed> {
     files.sort_by_key(|f| {
         let name = f.path.rsplit('/').next().unwrap_or_default();
-        let number = name.trim_start_matches('S').trim_end_matches(".md");
-        number.parse::<u64>().unwrap_or(u64::MAX)
+        let id = name.trim_start_matches('S').trim_end_matches(".md");
+        // a late note's `S12a` stands after `S12`
+        let number = id.trim_end_matches(|c: char| c.is_ascii_lowercase());
+        let letter = id[number.len()..].to_owned();
+        (number.parse::<u64>().unwrap_or(u64::MAX), letter)
     });
     files
 }

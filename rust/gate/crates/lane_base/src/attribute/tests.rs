@@ -292,14 +292,14 @@ fn a_red_no_unit_or_no_single_change_places_is_unplaced() {
         &[],
         SPAN,
         &at("/lane"),
-        "Every refusal:\n  T: x\n  T1x: y\n",
+        "Every refusal:\n  T: x\n  T1xy: y\n",
     );
     assert_eq!(
         attribute(&tx[..1], &[change(&["a"], &["T"])]),
         Verdict::Unplaced
     );
     assert_eq!(
-        attribute(&tx[1..], &[change(&["a"], &["T1x"])]),
+        attribute(&tx[1..], &[change(&["a"], &["T1xy"])]),
         Verdict::Unplaced
     );
 }
@@ -381,6 +381,10 @@ fn a_row_naming_a_task_with_its_feature_names_that_feature_s_change_alone() {
     let out = "land: refused before anything ran - nothing landed, nothing ticked. Every refusal:\n  462:T1: tick: refused - its plan section is a stub\n";
     let r = reds(&[], SPAN, &at("/lane"), out);
     assert!(matches!(refusal(&r, &batch), Refusal::Named(n) if n.len() == 1 && n[0].0 == 1));
+    // a late note's lettered task is named as any is
+    let lettered = [change(&["a.rs"], &["T1"]), change(&["b.rs"], &["S1a"])];
+    let r = reds(&[], SPAN, &at("/lane"), &out.replace("462:T1", "S1a"));
+    assert!(matches!(refusal(&r, &lettered), Refusal::Named(n) if n.len() == 1 && n[0].0 == 1));
     let out = out.replace("462:T1: tick", "gate:T1: tick");
     let r = reds(&[], SPAN, &at("/lane"), &out);
     let named_gate = [change(&["a.rs"], &["gate:T1"])];

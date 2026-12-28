@@ -23,7 +23,7 @@ use super::{format, refs, review, DIR};
 
 // A feature and its task ids, `481 T10, T20` - a bare id after a comma continuing the feature before it - or a standalone task's, `S12`.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
-    l7r_text::regex::build(r"\b(\d{3}) (T\d+(?:, T\d+)*)\b|\b(S\d+)\b")
+    l7r_text::regex::build(r"\b(\d{3}) (T\d+[a-z]?(?:, T\d+[a-z]?)*)\b|\b(S\d+[a-z]?)\b")
         .unwrap_or_else(|e| unreachable!("{e}"))
 });
 
@@ -56,8 +56,18 @@ fn marked(line: &str) -> Vec<(String, String)> {
     out
 }
 
+// A task's number and its letter: a late note's task, `S12a`, is another than its host's `S12`.
+pub(super) type Number = (u32, Option<char>);
+
+// The number of the task id `id`, `T06` or `S12a`; none for any other word.
+pub(super) fn number(id: &str) -> Option<Number> {
+    let own = id.get(1..).filter(|_| l7r_text::py_text::is_task(id))?;
+    let digits = own.trim_end_matches(|c: char| c.is_ascii_lowercase());
+    Some((digits.parse().ok()?, own[digits.len()..].chars().next()))
+}
+
 // One id `ids` reads: the feature, the number and the id as written.
-type HistoryRow = (String, u32, String);
+type HistoryRow = (String, Number, String);
 
 // What `IDS` found, as the feature and its list of ids: a standalone task's feature is the word `standalone`.
 fn found<'t>(c: &fancy_regex::Captures<'t>) -> (&'t str, &'t str) {
@@ -75,7 +85,7 @@ pub(super) fn ids(text: &str) -> Vec<HistoryRow> {
     for c in IDS.captures_iter(text).map_while(Result::ok) {
         let (feature, list) = found(&c);
         for t in list.split(", ") {
-            let n = t.get(1..).and_then(|d| d.parse().ok()).unwrap_or(0);
+            let n = number(t).unwrap_or_default();
             if !out.iter().any(|(f, m, _)| f == feature && *m == n) {
                 out.push((feature.to_owned(), n, format!("{feature} {t}")));
             }
@@ -92,7 +102,7 @@ pub(super) fn last_id(text: &str) -> Option<(&str, &str)> {
 }
 
 // The task number of a task box `- [ ] T<n> ...`, or a standalone task's `S<n>`, whether it is ticked, and its id as written.
-fn task_box(line: &str) -> Option<(u32, bool, String)> {
+fn task_box(line: &str) -> Option<(Number, bool, String)> {
     let rest = line.strip_prefix("- [")?;
     let mut chars = rest.chars();
     let ticked = match chars.next()? {
@@ -101,13 +111,8 @@ fn task_box(line: &str) -> Option<(u32, bool, String)> {
         _ => return None,
     };
     let id = chars.as_str().strip_prefix("] ")?;
-    let digits = id.strip_prefix(['S', 'T'])?;
-    let n: String = digits.chars().take_while(char::is_ascii_digit).collect();
-    let after = digits[n.len()..].chars().next();
-    if n.is_empty() || after.is_some_and(|c| c.is_ascii_alphanumeric()) {
-        return None;
-    }
-    Some((n.parse().ok()?, ticked, id[..=n.len()].to_owned()))
+    let own = id.split(|c: char| !c.is_ascii_alphanumeric()).next()?;
+    Some((number(own)?, ticked, own.to_owned()))
 }
 
 // Every feature directory, open or closed, sorted, with its feature number: its path from `root`; the standalone tasks'
@@ -237,7 +242,7 @@ pub(super) fn task_line(
     root: &Path,
     dirs: &[(String, String)],
     feature: &str,
-    n: u32,
+    n: Number,
 ) -> Option<(String, String)> {
     for (_, dir) in dirs.iter().filter(|(f, _)| f == feature) {
         for (file, text) in task_files(root, dir) {

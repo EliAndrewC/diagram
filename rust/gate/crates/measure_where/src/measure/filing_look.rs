@@ -6,6 +6,7 @@ use std::collections::HashSet;
 use std::path::Path;
 
 use l7r_lane_facts::knobs;
+use l7r_text::py_text::{is_feature_task, is_standalone};
 use serde_json::Value;
 
 // One line of JSON a look, the oldest first; `base` is the commit it read up to.
@@ -46,9 +47,9 @@ pub struct Added {
 fn id_at(path: &str) -> Option<&str> {
     let name = path.rsplit('/').next()?.strip_suffix(".md")?;
     let number = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let own = name.strip_prefix('S').is_some_and(number);
-    let feature = name.strip_prefix('F').and_then(|r| r.split_once(".T"));
-    (own || feature.is_some_and(|(f, t)| number(f) && number(t))).then_some(name)
+    let feature = name.strip_prefix('F').and_then(|r| r.split_once('.'));
+    let own = is_standalone(name);
+    (own || feature.is_some_and(|(f, t)| number(f) && is_feature_task(t))).then_some(name)
 }
 
 // The task files added after `since` up to `to`, each at its first commit. A file moved to the closed folder was there before and is none.
@@ -140,7 +141,7 @@ mod tests {
                 "specs/open/standalone-tasks/S1.md\nspecs/x/spec.md\n"
             } else {
                 assert!(args.contains(&"aa..staging"));
-                "@@c1 S2 filed\n\nspecs/open/standalone-tasks/S2.md\nspecs/open/features/9-x/tasks/F9.T3.md\n@@c2 done\n\nspecs/closed/standalone-tasks/S1.md\nspecs/closed/standalone-tasks/S2.md\nspecs/x/Sx.md\nspecs/x/F9.md\n"
+                "@@c1 S2 filed\n\nspecs/open/standalone-tasks/S2.md\nspecs/open/standalone-tasks/S2a.md\nspecs/open/features/9-x/tasks/F9.T3.md\n@@c2 done\n\nspecs/closed/standalone-tasks/S1.md\nspecs/closed/standalone-tasks/S2.md\nspecs/x/Sx.md\nspecs/x/F9.md\n"
             };
             Some(said.to_owned())
         };
@@ -149,7 +150,7 @@ mod tests {
             .iter()
             .map(|a| (a.id.as_str(), a.commit.as_str()))
             .collect();
-        assert_eq!(ids, [("S2", "c1"), ("F9.T3", "c1")]);
+        assert_eq!(ids, [("S2", "c1"), ("S2a", "c1"), ("F9.T3", "c1")]);
         assert_eq!(all[0].subject, "S2 filed");
         assert_eq!(added(&|_| None, "aa", "staging"), []);
     }

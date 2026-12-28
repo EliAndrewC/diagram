@@ -318,10 +318,18 @@ fn each_state_asks_what_it_needs_and_passes_with_it() {
     for m in &good {
         assert_eq!(wrong(m), "", "{m}");
     }
-    for on in ["reviewer", "GM: which?", "F529 FR-007", "F528.T12", "S123"] {
+    for on in [
+        "reviewer",
+        "GM: which?",
+        "F529 FR-007",
+        "F528.T12",
+        "F528.T12a",
+        "S123",
+        "S123a",
+    ] {
         assert_eq!(wrong(&of("waits", &json!({"on": on}))), "", "{on}");
     }
-    for on in ["later", "GM: ", "F529", "F529 T07", "F.T1", "S", "S1x"] {
+    for on in ["later", "GM: ", "F529", "F529 T07", "F.T1", "S", "S1xy"] {
         let got = wrong(&of("waits", &json!({"on": on})));
         assert!(got.contains("names nothing to wait on"), "{on}: {got}");
     }

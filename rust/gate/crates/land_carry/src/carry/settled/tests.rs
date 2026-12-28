@@ -1,6 +1,7 @@
 // The tick's rule over a tasks.md hunk both sides changed, through the carry's own `keep_both`.
 
 use super::super::{keep_both, Kind};
+use super::id;
 
 // A merged tasks.md holding one diff3 conflict.
 fn hunk(ours: &str, base: &str, theirs: &str) -> String {
@@ -152,4 +153,11 @@ fn a_note_folded_under_a_box_the_other_side_removed_or_ticked_stops() {
         tasks(OPEN, OPEN, &folded),
         Ok(format!("top\n{folded}end\n"))
     );
+}
+
+// Would catch a lettered task's box read as no box, so that a hunk of it stops the carry.
+#[test]
+fn a_lettered_task_s_block_has_its_id() {
+    assert_eq!(id("- [ ] S12a late\n      x\n"), Some("S12a"));
+    assert_eq!(id("- [ ] Sx late\n"), None);
 }

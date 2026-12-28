@@ -240,22 +240,24 @@ pub fn is_task(word: &str) -> bool {
     is_standalone(word) || is_feature_task(word)
 }
 
-// Whether `word` is a standalone task's id, `S123`: a number of its own, no feature's.
+// Whether `word` is a standalone task's id, `S123` or a late note's `S123a`: a number of its own, no feature's.
 #[must_use]
 pub fn is_standalone(word: &str) -> bool {
-    word.strip_prefix('S')
-        .is_some_and(|n| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()))
+    word.strip_prefix('S').is_some_and(is_numbered)
 }
 
 // Whether `word` is a task's id within its feature, `T7` or `T12a`.
 #[must_use]
 pub fn is_feature_task(word: &str) -> bool {
-    word.strip_prefix('T').is_some_and(|n| {
-        let digits = n
-            .strip_suffix(|c: char| c.is_ascii_lowercase())
-            .unwrap_or(n);
-        !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
-    })
+    word.strip_prefix('T').is_some_and(is_numbered)
+}
+
+// Whether `n` is what follows an id's `T` or `S`: digits, with at most one lowercase letter after them.
+fn is_numbered(n: &str) -> bool {
+    let digits = n
+        .strip_suffix(|c: char| c.is_ascii_lowercase())
+        .unwrap_or(n);
+    !digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())
 }
 
 // `str.splitlines()`: a line ends at any of Python's line boundaries, not only a newline, so a raw `\u{2028}` in a transcript's
@@ -322,8 +324,8 @@ fn split_rare<'a>(line: &'a str, out: &mut Vec<&'a str>) -> &'a str {
 #[cfg(test)]
 mod tests {
     use super::{
-        collapse, fmt_g, is_space, is_task, lines_kept, py_float_of, py_float_text, py_lines, repr,
-        split, strip,
+        collapse, fmt_g, is_feature_task, is_space, is_standalone, is_task, lines_kept,
+        py_float_of, py_float_text, py_lines, repr, split, strip,
     };
 
     // `lines_kept` ends a line where Python does, each line with its own ending and the last without one
@@ -410,6 +412,18 @@ mod tests {
             '\u{f0000}',
         ] {
             assert!(repr(&c.to_string()).starts_with("'\\"));
+        }
+    }
+
+    // Would catch a late note's own task, `S12a`, read as no task by every tool that asks here.
+    #[test]
+    fn a_task_id_is_digits_with_at_most_one_letter_after_them() {
+        for id in ["S12", "S12a"] {
+            assert!(is_standalone(id) && is_task(id) && !is_feature_task(id));
+        }
+        assert!(is_feature_task("T07a") && !is_standalone("T07a"));
+        for no in ["S", "Sa", "S12ab", "S12A", "S1a2", "12a", "s12"] {
+            assert!(!is_task(no), "{no}");
         }
     }
 

@@ -58,10 +58,11 @@ pub const LAST: usize = 60;
 const KINDS: [&str; 5] = ["fix", "measurement", "build-half", "closing-half", "fixup"];
 
 // The tasks a subject opens with, `477 T1,T2` or `standalone S2`; a standalone task's id alone, `S2: `, names it too.
-static OPENS: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^(?:[0-9]{3} T|standalone S)[0-9]+(?:[,-][ST]?[0-9]+)*|^S[0-9]+(?=:)"));
+static OPENS: LazyLock<Regex> = LazyLock::new(|| {
+    re(r"^(?:[0-9]{3} T|standalone S)[0-9]+[a-z]?(?:[,-][ST]?[0-9]+[a-z]?)*|^S[0-9]+[a-z]?(?=:)")
+});
 static CLOSES: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\(((?:[0-9]{3} T|standalone S)[0-9]+(?:[,-][ST]?[0-9]+)*)"));
+    LazyLock::new(|| re(r"\(((?:[0-9]{3} T|standalone S)[0-9]+[a-z]?(?:[,-][ST]?[0-9]+[a-z]?)*)"));
 static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"^\+- \[ \] [ST][0-9]+"));
 
 const USAGE: &str = "usage: l7r-gate measure pre-review --common <git common dir> [--until <ISO UTC>|now] [--hours 168] [--last 60] [--start <ISO UTC>] [--out <dir>]\n";

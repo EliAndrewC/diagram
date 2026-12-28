@@ -50,17 +50,18 @@ fn is_utc(s: &str) -> bool {
 fn is_wait(on: &str) -> bool {
     let number = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_digit());
     let feature = |s: &str| s.strip_prefix('F').is_some_and(number);
-    let task = |sep: char, kind: &str| {
-        on.split_once(sep)
-            .is_some_and(|(f, t)| feature(f) && t.strip_prefix(kind).is_some_and(number))
-    };
+    let requirement = on
+        .split_once(" FR-")
+        .is_some_and(|(f, n)| feature(f) && number(n));
     on == "reviewer"
         || on
             .strip_prefix("GM: ")
             .is_some_and(|q| !q.trim().is_empty())
-        || on.strip_prefix('S').is_some_and(number)
-        || task(' ', "FR-")
-        || task('.', "T")
+        || l7r_text::py_text::is_standalone(on)
+        || requirement
+        || on
+            .split_once('.')
+            .is_some_and(|(f, t)| feature(f) && l7r_text::py_text::is_feature_task(t))
 }
 
 // What a mark is judged against: the ledger's ids, the time now, and a finder for its evidence and for a file.

@@ -104,6 +104,8 @@ fn work_takes_on_the_item_it_names() {
         ("(#5801) and ID=5801", 580, "the figures", false, false),
         ("build 503 T54", 576, note, false, false),
         ("503 T541 then owed-done", 576, note, false, false),
+        ("S9a, owed-done", 576, "S9a: look", true, false),
+        ("S9a, owed-done", 576, "S9: look", false, false),
         (
             "owed-done ID=9, the figures",
             580,

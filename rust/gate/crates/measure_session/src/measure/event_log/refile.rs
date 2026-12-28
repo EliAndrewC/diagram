@@ -186,7 +186,7 @@ impl Facts {
             since: ts(WRITER_SINCE).unwrap_or_else(|e| unreachable!("a fixed time: {e:?}")),
             task_box: re(r"^- \[[ xX]\] ([ST]\d+[a-z]?)\b"),
             // a standalone task's `S2` only after the word that says so: a brief uses the form for other things
-            task_named: re(r"\b(T\d+[a-z]?|(?<=standalone )S\d+|(?<=task )S\d+)\b"),
+            task_named: re(r"\b(T\d+[a-z]?|(?<=standalone )S\d+[a-z]?|(?<=task )S\d+[a-z]?)\b"),
         }
     }
 

@@ -27,7 +27,7 @@ use l7r_records::features::task_view;
 use l7r_records::features::tasks::line_id;
 use l7r_text::builder_pool;
 use l7r_text::layout::common_dir;
-use l7r_text::py_text::strip;
+use l7r_text::py_text::{is_standalone, strip};
 
 use super::super::checked::{checked, Put};
 use super::super::wrote::{Moved, Wrote};
@@ -46,11 +46,6 @@ fn refused(why: &str) -> Reply {
 // Whether `FOLD_INTO=` names a standalone task.
 pub(in crate::task_add) fn standalone(env: Env) -> bool {
     env("TASK_FOLD_INTO").is_some_and(|w| is_standalone(strip(&w)))
-}
-
-fn is_standalone(id: &str) -> bool {
-    let number = id.strip_prefix('S').unwrap_or_default();
-    !number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())
 }
 
 // `FOLD_INTO=`'s task; refused where it is no task id or comes with words a note has no place for.

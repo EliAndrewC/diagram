@@ -28,6 +28,9 @@ fn a_task_s_file_gives_its_fields_and_the_text_under_them() {
     );
     assert_eq!(task.text, "The rest.\n---\nmore\n");
     // the least a file may say; an empty value is an absent one
+    // a late note's own task has a letter after its host's number
+    let late = "---\nid: S123a\ntitle: t\nwaits-on: S9a\n---\n";
+    assert_eq!(read("S123a.md", late).unwrap().id, "S123a");
     let least = read("S123.md", "---\nid: S123\ntitle: t\ntype:\n---").unwrap();
     assert_eq!((least.work_type, least.text), (None, String::new()));
     // what is written reads back, a field of no value left out

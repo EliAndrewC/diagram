@@ -586,11 +586,11 @@ fn a_command_s_paths_are_its_crates_what_they_build_on_and_the_workspace() {
 // Catches a standalone task's kept-build runs counted under no task.
 #[test]
 fn a_standalone_task_s_run_carries_its_task() {
-    let text = transcript().replace("BUILDER-BRIEF 499 T7", "BUILDER-BRIEF standalone S2,S3");
+    let text = transcript().replace("BUILDER-BRIEF 499 T7", "BUILDER-BRIEF standalone S2,S3a");
     let found = super::kept::runs("a", &text, (0.0, 1e12));
     let all = found
         .iter()
-        .all(|r| r.task.as_deref() == Some("standalone S2,S3"));
+        .all(|r| r.task.as_deref() == Some("standalone S2,S3a"));
     assert!(all && !found.is_empty(), "{found:?}");
 }
 

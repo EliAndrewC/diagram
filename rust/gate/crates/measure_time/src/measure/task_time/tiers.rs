@@ -29,7 +29,8 @@ use super::book::{ran, Attempt, Batch};
 
 static FROM: LazyLock<Regex> = LazyLock::new(|| re(r#"\bFROM=["']?([^\s"']+)"#));
 static COMMIT: LazyLock<Regex> = LazyLock::new(|| re(r#"\bCOMMIT=["']?([^\s"']+)"#));
-static DONE_REF: LazyLock<Regex> = LazyLock::new(|| re(r"(?:^|/)done/(\d+|standalone)-([ST]\d+)$"));
+static DONE_REF: LazyLock<Regex> =
+    LazyLock::new(|| re(r"(?:^|/)done/(\d+|standalone)-([ST]\d+[a-z]?)$"));
 static TASKS: LazyLock<Regex> =
     LazyLock::new(|| re(r#"\bland\b[^\n;&|]*?\sT=(?:"([^"]*)"|'([^']*)'|(\S+))"#));
 

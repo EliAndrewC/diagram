@@ -24,8 +24,8 @@ fn builder(n: usize, brief: &str) -> Vec<Value> {
             i,
             match i {
                 3 => "sed -i s/a/b/ x.rs",
-                5 => "make decide T=S1",
-                i if i + 3 == n => "timeout 170 make builder-done T=S1 MSG=\"$(cat <<E\nx\nE\n)\"",
+                5 => "make decide T=S1a",
+                i if i + 3 == n => "timeout 170 make builder-done T=S1a MSG=\"$(cat <<E\nx\nE\n)\"",
                 _ => "cat x.rs",
             },
         ));
@@ -42,7 +42,7 @@ fn builder(n: usize, brief: &str) -> Vec<Value> {
     out
 }
 
-const BRIEF: &str = "BUILDER-BRIEF standalone S1 KIND=fix JOBS=1";
+const BRIEF: &str = "BUILDER-BRIEF standalone S1a KIND=fix JOBS=1";
 
 // Catches a phase counted from the wrong turn, and a refusal taken for another or for the words of one.
 #[test]
@@ -56,7 +56,7 @@ fn a_builders_turns_are_told_by_phase_and_its_refusals_by_guard() {
     assert_eq!(
         got,
         (
-            "S1".to_owned(),
+            "S1a".to_owned(),
             [3.0, 2.0, 12.0, 3.0, 20.0, 1.0, 1.0, 1.0, 3.0]
         )
     );
@@ -83,9 +83,9 @@ fn only_a_fix_builder_of_the_window_with_turns_enough_is_counted() {
 // Catches tests, documents and a binary file counted as code, and a commit that names no task.
 #[test]
 fn a_tasks_size_is_its_code_lines_alone() {
-    let log = "@S1: a\n\n3\t5\trust/a.rs\n9\t0\trust/a/tests.rs\n9\t0\tdocs/a.json\n-\t-\tx.json\n@S1 repair r1: b\n2\t0\tMk/a.mk\n@none\n4\t0\tb.sh\n";
+    let log = "@S1a: a\n\n3\t5\trust/a.rs\n9\t0\trust/a/tests.rs\n9\t0\tdocs/a.json\n-\t-\tx.json\n@S1a repair r1: b\n2\t0\tMk/a.mk\n@none\n4\t0\tb.sh\n";
     let got = sizes(log);
-    assert_eq!((got["S1"], got.len()), (7, 2));
+    assert_eq!((got["S1a"], got.len()), (7, 2));
 }
 
 // Catches a small task left out of its column, and a transcript of the window not read.
@@ -95,7 +95,7 @@ fn the_table_holds_the_small_tasks_beside_all() {
     git(&d, &["init", "-q", "-b", "staging"]);
     std::fs::write(d.join("a.rs"), "a\nb\n").unwrap();
     git(&d, &["add", "a.rs"]);
-    git(&d, &["commit", "-qm", "S1: two lines"]);
+    git(&d, &["commit", "-qm", "S1a: two lines"]);
     let at = d.join("projects/-diagram-b1");
     std::fs::create_dir_all(&at).unwrap();
     for (name, n, brief) in [("a", 20, BRIEF), ("b", 30, "BUILDER-BRIEF 9 T2 KIND=fix")] {

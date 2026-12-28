@@ -7,6 +7,7 @@
 // own, before the GM's box, its research `rendering` as `make task-add` gives it. A plain note stays with T<n>. The new box is
 // `T<n><letter>`, a file of its own as T<n> is, the first letter that no id of the feature's tasks, archive or plan uses, and not the next free number: `make task-add`
 // reserves numbers across trees under its filing lock, which the tick does not hold, and it never hands out a lettered id.
+// Every reader of ids takes the letter, of a feature's task and a standalone one alike (`l7r_text::py_text::is_task`).
 //
 // A plain note filed after T<n>'s hand-in and before its tick is marked late here, because by then the lane's carry has deleted the task's
 // refs and `make task-add` finds no builder at work. It is known by T<n>'s last hand-in: a note that the commit does not hold was filed

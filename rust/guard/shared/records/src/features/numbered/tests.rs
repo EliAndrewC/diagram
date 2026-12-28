@@ -23,6 +23,7 @@ fn a_reference_by_path_is_its_number() {
             "F498.T06",
         ),
         ("specs/open/standalone-tasks/S123.md", "S123"),
+        ("specs/open/standalone-tasks/S123a.md", "S123a"),
         ("specs/196-x/spec.md", "196-x/spec.md"),
         (
             "[the spec](../../specs/498-a/spec.md#goal)",

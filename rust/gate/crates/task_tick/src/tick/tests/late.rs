@@ -2,7 +2,7 @@
 // filed after it.
 
 use l7r_gate_core::ci::fixtures::git;
-use l7r_gate_core::ci::fixtures::task_files;
+use l7r_gate_core::ci::fixtures::{put, task_files};
 
 use super::super::cli_with;
 use super::words;
@@ -89,4 +89,21 @@ fn a_note_the_hand_in_s_commit_does_not_hold_is_kept_open_at_the_tick() {
         rode.matches(FOLDED).count() == 1 && rode.contains(&format!("{FOLDED}a lint\n")),
         "{rode}"
     );
+}
+
+// Would catch a late note's own task that `make tick` cannot close, stopped for a tasks.md the standalone tasks do not have, as
+// S1994a's was.
+// Asserts SMALL_FILING_TOLD_TO_FOLD.late_note_kept_open.
+#[test]
+fn a_late_note_s_lettered_task_is_ticked_as_any_standalone_one() {
+    let dir = held_repo("tick-lettered");
+    let root = root_of(&dir);
+    std::fs::remove_file(root.join("docs/process/approach-checklist.md")).unwrap();
+    let text = "---\nid: S7a\ntitle: seven\ntype: Lane\n---\n\nWhy.\n";
+    put(&root, "specs/open/standalone-tasks/S7a.md", text);
+    let env = env_of(&[("PLAN_REVIEW_OK", REASON)]);
+    let said = cli_with(&words(&["standalone", "S7a", "seen to work"]), &root, &env);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    let closed = root.join("specs/closed/standalone-tasks/S7a.md");
+    assert!(closed.is_file() && !root.join("specs/open/standalone-tasks/S7a.md").exists());
 }

@@ -167,18 +167,17 @@ impl AtWork {
     }
 }
 
-// Whether `text` holds `name`, which ends in a number, and not as the start of a longer one.
+// Whether `text` holds `name`, which ends in a number or a task's letter, and not as the start of a longer one (`S9` in `S9a`).
 #[must_use]
 pub fn named(text: &str, name: &str) -> bool {
     text.match_indices(name)
-        .any(|(at, _)| !text[at + name.len()..].starts_with(|c: char| c.is_ascii_digit()))
+        .any(|(at, _)| !text[at + name.len()..].starts_with(|c: char| c.is_ascii_alphanumeric()))
 }
 
 // The task that `note` opens with, before its colon: `503 T54`, `standalone S9`.
 fn task_of(note: &str) -> Option<&str> {
     let task = note.split_once(':')?.0.trim();
-    let number = task.rsplit(' ').next()?.strip_prefix(['T', 'S'])?;
-    (!number.is_empty() && number.bytes().all(|b| b.is_ascii_digit())).then_some(task)
+    l7r_text::py_text::is_task(task.rsplit(' ').next()?).then_some(task)
 }
 
 // Leaves out of `items`, each an id and its row, those that running work takes on ([`AtWork`]), read only where there is one.

@@ -17,7 +17,7 @@ use std::path::Path;
 use l7r_text::names::STANDALONE;
 use serde_json::Value;
 
-use super::capture::{features, ids, task_line};
+use super::capture::{features, ids, task_line, Number};
 use super::refs::FILE;
 use super::{place, review, DIR};
 use crate::checks::Outcome;
@@ -110,11 +110,11 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
         read.extend(tests_of(root, file));
     }
     // each id once by feature and number, in first-named order, with the files naming it
-    let mut named: Vec<(String, u32, String)> = Vec::new();
-    let mut by: BTreeMap<(String, u32), Vec<String>> = BTreeMap::new();
+    let mut named: Vec<(String, Number, String)> = Vec::new();
+    let mut by: BTreeMap<(String, Number), Vec<String>> = BTreeMap::new();
     let dirs = features(root);
     // `S2` stands for other things in code, so it is a standalone task's id only where one is filed
-    let filed = |f: &str, n: u32| f != STANDALONE || task_line(root, &dirs, f, n).is_some();
+    let filed = |f: &str, n: Number| f != STANDALONE || task_line(root, &dirs, f, n).is_some();
     for file in &read {
         let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
         for (feature, n, id) in ids(&text).into_iter().filter(|(f, n, _)| filed(f, *n)) {
@@ -127,8 +127,8 @@ pub(super) fn run(root: &Path, name: &str) -> Outcome {
     }
     named.sort_by(|a, b| (&a.0, a.1).cmp(&(&b.0, b.1)));
     let history = ids(&super::history::text(&dir));
-    let in_history = |f: &str, n: u32| history.iter().any(|(hf, hn, _)| hf == f && *hn == n);
-    let gaps: Vec<&(String, u32, String)> = named
+    let in_history = |f: &str, n: Number| history.iter().any(|(hf, hn, _)| hf == f && *hn == n);
+    let gaps: Vec<&(String, Number, String)> = named
         .iter()
         .filter(|(f, n, _)| !in_history(f, *n))
         .collect();

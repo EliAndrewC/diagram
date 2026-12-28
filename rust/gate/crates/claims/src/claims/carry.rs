@@ -28,10 +28,10 @@ pub const KNOWN_KIND: &str = "known-drift";
 pub const ACCEPTED: &str = "a known drift accepted by the round arbiter";
 const BY_ARBITER: &str = "accepted by the round arbiter";
 
-static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x)\] ([ST]\d+)\b(.*)$"));
+static BOX: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^- \[( |x)\] ([ST]\d+[a-z]?)\b(.*)$"));
 // The task a claim's text names: a feature's, or a standalone one.
 static TASK_NAMED: LazyLock<Regex> =
-    LazyLock::new(|| re(r"feature (\d{3}) (T\d+)|\b(?:standalone|task) (S\d+)\b"));
+    LazyLock::new(|| re(r"feature (\d{3}) (T\d+[a-z]?)|\b(?:standalone|task) (S\d+[a-z]?)\b"));
 static KNOWN_LINE: LazyLock<Regex> = LazyLock::new(|| {
     re(r"\Aknown: (.*) - a known drift \((\d{3}|standalone) ([ST]\d+[a-z]?)\) to record")
 });
@@ -170,7 +170,10 @@ fn new_task(
     let top = BOX
         .captures_iter(all)
         .map_while(Result::ok)
-        .filter_map(|c| c[2][1..].parse::<u128>().ok())
+        .filter_map(|c| {
+            let number = c[2][1..].trim_end_matches(|l: char| l.is_ascii_lowercase());
+            number.parse::<u128>().ok()
+        })
         .chain(tasks::reserved(d))
         .max()
         .unwrap_or(0);

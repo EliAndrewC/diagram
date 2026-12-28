@@ -69,7 +69,7 @@ fn a_ticked_line_changing_a_rule_wants_its_task_in_the_ident_s_history() {
             "- [x] T21 a citation alone, NEW_RULE.the_rule, no marker\n",
             "- [x] T22 an old-layout ident, changes `OLD_RULE.the_rule`\n",
             "- [-] T23 no box, changes `NEW_RULE.the_rule`\n",
-            "- [x] T24a no task, changes `NEW_RULE.the_rule`\n",
+            "- [x] T24ab no task, changes `NEW_RULE.the_rule`\n",
             "- [x] T no number, changes `NEW_RULE.the_rule`\n",
         ),
     );
@@ -292,4 +292,17 @@ fn a_task_that_is_a_file_changing_a_rule_wants_its_entry_too() {
     assert_eq!(out.code, 0, "{}", out.stderr);
     let refs = std::fs::read_to_string(root.join(format!("{DIR}/NEW_RULE/refs.json"))).unwrap();
     assert!(refs.contains("\"S2\""), "{refs}");
+    // a late note's lettered task is one of its own: its host's entry is not its, and one that names it is
+    put(&root, &alone("closed", "S2a"), &text("S2a"));
+    refused(&run(&root, &[]), "standalone S2a changes NEW_RULE.the_rule");
+    put(
+        &root,
+        &file,
+        &was.replace("483 T11, T12", "483 T09, S2, S2a"),
+    );
+    assert_eq!(run(&root, &["--refs", "NEW_RULE"]).code, 0);
+    let out = run(&root, &[]);
+    assert_eq!(out.code, 0, "{}", out.stderr);
+    let refs = std::fs::read_to_string(root.join(format!("{DIR}/NEW_RULE/refs.json"))).unwrap();
+    assert!(refs.contains("\"S2a\""), "{refs}");
 }

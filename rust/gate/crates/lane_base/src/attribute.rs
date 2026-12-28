@@ -657,7 +657,6 @@ fn touches(red: &Red, change: &Change) -> bool {
             let by_task = !named.is_empty()
                 && named.iter().all(|t| {
                     // a task as the landing's `T=` wrote it: `T12`, or `461:T12` in a landing of several features
-                    let digits = |d: &str| !d.is_empty() && d.chars().all(|c| c.is_ascii_digit());
                     let id = t.split_once(':').map_or(*t, |(f, id)| {
                         if l7r_text::names::is_key(f) {
                             id
@@ -665,7 +664,7 @@ fn touches(red: &Red, change: &Change) -> bool {
                             ""
                         }
                     });
-                    id.strip_prefix(['T', 'S']).is_some_and(digits)
+                    l7r_text::py_text::is_task(id)
                 })
                 && named.iter().any(|t| change.tasks.iter().any(|c| c == t));
             let by_file = |refusal: &String| {

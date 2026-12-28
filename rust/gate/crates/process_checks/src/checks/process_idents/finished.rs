@@ -110,7 +110,7 @@ fn look_owed(root: &Path, rule: &Named, id: &str, damage: Option<&str>) -> Optio
 fn owing(
     root: &Path,
     named: &[Named],
-    (feature, n, id): (&str, u32, &str),
+    (feature, n, id): (&str, capture::Number, &str),
     kind: &str,
     damage: Option<&str>,
 ) -> Vec<String> {
@@ -170,7 +170,7 @@ pub fn owed(root: &Path, feature: &str, tasks: &[String], kind: &str) -> Vec<Str
     }
     let dirs = capture::features(root);
     let of = |task: &String| {
-        let n: u32 = task.get(1..)?.parse().ok()?;
+        let n = capture::number(task)?;
         let feature = if task.starts_with('S') {
             STANDALONE
         } else {

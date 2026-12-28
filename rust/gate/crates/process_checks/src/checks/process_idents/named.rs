@@ -36,7 +36,7 @@ static FORMS: LazyLock<Regex> = LazyLock::new(|| {
         r"(?:\b[Rr]esearch|\b\d{3}) (R\d+(?:(?:, and |, | and | to )R\d+)*)\b",
         r"|\b[Aa]mendments? (\d{1,2}\b(?:(?:, and |, | and | to )\d{1,2}\b)*)",
         r"|\b(D\d+[a-z]?)\b",
-        r"|\b([ST]\d+)'s (plan section|brief)\b",
+        r"|\b([ST]\d+[a-z]?)'s (plan section|brief)\b",
         r"|(\(its plan section)\b",
         r"|\b(RN-\d+)\b",
     ))

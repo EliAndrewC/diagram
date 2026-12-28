@@ -176,7 +176,8 @@ pub fn next_standalone(root: &Path, d: &Path) -> String {
     stand.extend(left(root, l7r_text::names::STANDALONE));
     let top = stand
         .iter()
-        .filter_map(|id| id[1..].parse::<u128>().ok())
+        .map(|id| id[1..].trim_end_matches(|c: char| c.is_ascii_lowercase()))
+        .filter_map(|n| n.parse::<u128>().ok())
         .chain(reserved(d))
         .max()
         .unwrap_or(0);

@@ -56,6 +56,9 @@ fn a_check_s_own_words_name_its_task_and_feature() {
     // the form the task files print
     let dotted = own_task(&input("F519.T99: look", "x", &none), &root);
     assert_eq!(dotted, Some(own("519", &["T99"])));
+    // a late note's lettered id is read whole
+    let lettered = own_task(&input("task S2a", "x", &none), &root);
+    assert_eq!(lettered, Some(own("standalone", &["S2a"])));
     // a standalone task's id after `task` or its key; a page session's step S1 is none
     for words in ["S2", "standalone S2", "feature standalone-tasks, task S2"] {
         let alone = own_task(&input(words, "x", &none), &root);

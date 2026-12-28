@@ -403,9 +403,9 @@ fn owe_all(
     format!("approach owed: {trigger} - {named} owe the checklist's {title}, answered before the next attempt: add ONE section `{head}` {place} - it answers for all {}, since a red gate's record names its failing steps, never their files, so no task's share can be told (451 T472), and a task built inside another's section is left out of it (451 T307 part 2); `make tick` refuses each until it is there", tasks.len())
 }
 
-static TASK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### ([ST]\d+)"));
+static TASK_HEAD: LazyLock<Regex> = LazyLock::new(|| re(r"^### ([ST]\d+[a-z]?)\b"));
 static PART_B_HEAD: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^### ([ST]\d+)(?:,\s*[ST]\d+)*\s+part B\b"));
+    LazyLock::new(|| re(r"^### ([ST]\d+[a-z]?)(?:,\s*[ST]\d+[a-z]?)*\s+part B\b"));
 
 // Why `make decide` refuses `tasks`: a part B section of theirs stands apart from its task's other sections ([`PLACE`]), the `### T<n>`
 // heading before it naming another task or there being none (a bundle's part B is its first task's). None where none does.

@@ -23,8 +23,7 @@ pub(super) fn id(block: &str) -> Option<&str> {
         .strip_prefix("- [ ] ")
         .or_else(|| line.strip_prefix("- [x] "))?;
     let word = rest.split_whitespace().next()?;
-    let digits = word.strip_prefix(['T', 'S'])?;
-    (!digits.is_empty() && digits.bytes().all(|b| b.is_ascii_digit())).then_some(word)
+    l7r_text::py_text::is_task(word).then_some(word)
 }
 
 // One side read against the base: for each base block the side's block that stands for it (none: removed), and the side's added

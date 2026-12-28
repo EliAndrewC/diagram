@@ -31,12 +31,12 @@ const ROWS: [&str; 9] = [
 ];
 
 static BRIEF: LazyLock<Regex> =
-    LazyLock::new(|| re(r"BUILDER-BRIEF \S+ ([ST][0-9]+)\S* KIND=fix\b"));
+    LazyLock::new(|| re(r"BUILDER-BRIEF \S+ ([ST][0-9]+[a-z]?)\S* KIND=fix\b"));
 static EDITS: LazyLock<Regex> =
     LazyLock::new(|| re(r"make (?:builder-checks|rust-test|crate-checks)|<<|sed -i"));
 static CODE: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?!docs/|specs/)(?!.*tests).*\.(?:rs|sh|mk|js|json)$"));
-static SUBJECT: LazyLock<Regex> = LazyLock::new(|| re(r"\b[ST][0-9]+\b"));
+static SUBJECT: LazyLock<Regex> = LazyLock::new(|| re(r"\b[ST][0-9]+[a-z]?\b"));
 
 fn hit(pattern: &Regex, text: &str) -> bool {
     pattern.is_match(text).unwrap_or(false)

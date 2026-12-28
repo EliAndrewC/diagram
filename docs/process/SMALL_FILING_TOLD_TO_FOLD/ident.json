@@ -8,7 +8,8 @@
     {
       "kind": "event",
       "case": "the process review's answer on when folding is required or the default (RN-094), or a folded note archived unbuilt"
-    }
+    },
+    {"kind": "looks", "task": "S1878", "rule": "late_note_kept_open", "figures": {"works": {"by_hand": "the session: make task-files | grep MALFORMED | grep -cE '^S[0-9]+[a-z]', the late notes' own tasks no tool can read; 7 on 2026-12-27, above 0 is a miss"}, "unbroken": {"by_hand": "the session: files specs/open/standalone-tasks/S<n><letter>.md first committed over 7 days before the look; 0 on 2026-12-27, above 0 is a miss: such a note waits with no builder", "ongoing": true}, "used": {"by_hand": "the session: files specs/closed/standalone-tasks/S<n><letter>.md whose verify field opens DONE., so closed by a hand-in or a tick; below 1 at the third look is a miss, minor"}}}
   ],
   "enforcement": [
     {

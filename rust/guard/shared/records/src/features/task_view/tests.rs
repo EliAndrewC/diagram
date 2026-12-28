@@ -154,7 +154,12 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
     let own = |id: &str| {
         format!("---\nid: {id}\ntitle: own\ntype: Lane\ntouches: rust/a\nwaits-on: F498.T06\n---\n\nWhy.\n")
     };
-    for (at, id) in [("open", "S2"), ("open", "S10"), ("closed", "S1")] {
+    for (at, id) in [
+        ("open", "S2"),
+        ("open", "S2a"),
+        ("open", "S10"),
+        ("closed", "S1"),
+    ] {
         let p = t
             .path()
             .join(format!("specs/{at}/standalone-tasks/{id}.md"));
@@ -175,7 +180,7 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
         lines.lines().filter_map(id).collect()
     };
     let files = of_dir(&d);
-    assert_eq!(ids(&files, true), ["S2", "S10"]);
+    assert_eq!(ids(&files, true), ["S2", "S2a", "S10"]);
     assert_eq!(ids(&files, false), ["S1"]);
     let line = lines(&files, true);
     let want = "- [ ] S2 [touches: rust/a] [waits-on: F498.T06] own";
@@ -183,7 +188,7 @@ fn the_standalone_tasks_are_read_from_their_home_and_closed_out_of_it() {
     let homes = ["open/features/498-x", "open/standalone-tasks"];
     let at = of_revision(t.path(), "HEAD", &homes);
     assert_eq!(ids(&at[0], true), ["T06", "T09", "T10"]);
-    assert_eq!(ids(&at[1], true), ["S2", "S10"]);
+    assert_eq!(ids(&at[1], true), ["S2", "S2a", "S10"]);
 
     let file = holding(&files, "S2").unwrap();
     close(&d, file, &[(VERIFY, "DONE. seen")]).unwrap();

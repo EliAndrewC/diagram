@@ -59,3 +59,13 @@
   section).
 - **Taken**: `note_adds_no_task`, the note in the task's file.
 - **Reopens**: nothing foreseen.
+
+## A late note's own task read by every tool (2026-12-27, S1878)
+
+- **Weighed**: a further attempt after 477 T37 and 477 T42, not enough because a standalone task's lettered id was read by no tool: that id
+  read as a feature's is, or the kept note given the next free number.
+- **Rejected**: the next free number: the tick does not hold the lock under which numbers are given, and one note ticked in two trees would
+  become two tasks.
+- **Taken**: `late_note_kept_open`, unchanged. The tick had named the task `S1870a` and every tool that asks for a standalone id took digits
+  alone, so `make task-files` called it malformed and `make tick` could not close it.
+- **Reopens**: a tool found that reads `S<n>` and not `S<n><letter>`.

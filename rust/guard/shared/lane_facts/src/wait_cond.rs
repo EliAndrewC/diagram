@@ -44,12 +44,9 @@ pub fn parse(text: &str) -> Option<Result<Cond, String>> {
     let bad = || Err(format!("`{text}` is no condition: {FORMS}"));
     let tasks = |words: &[&str]| -> Option<(String, Vec<String>)> {
         let (feature, ids) = words.split_first()?;
-        let digits = |w: &str| !w.is_empty() && w.bytes().all(|b| b.is_ascii_digit());
         let ok = l7r_text::names::is_key(feature)
             && !ids.is_empty()
-            && ids
-                .iter()
-                .all(|t| t.strip_prefix(['T', 'S']).is_some_and(digits));
+            && ids.iter().all(|t| l7r_text::py_text::is_task(t));
         ok.then(|| {
             (
                 (*feature).to_owned(),

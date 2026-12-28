@@ -65,7 +65,7 @@ static NEXT_TOP: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,4} "));
 static HEADING: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^#{1,6} "));
 static NEXT_TWO: LazyLock<Regex> = LazyLock::new(|| re(r"(?m)^##"));
 static MKEY: LazyLock<Regex> = LazyLock::new(|| re(r"\bm:([a-z0-9][a-z0-9-]*)"));
-static BLOCK_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^#+ ([ST]\d+)\b"));
+static BLOCK_TASK: LazyLock<Regex> = LazyLock::new(|| re(r"^#+ ([ST]\d+[a-z]?)\b"));
 
 const TOO_LONG: usize = 40;
 

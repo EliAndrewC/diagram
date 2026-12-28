@@ -24,7 +24,7 @@ fn could(text: &str) -> bool {
 // A path to a feature, a file in one or a standalone task, with whatever stands before its spec root in the same word.
 static PATH: Lazy = Lazy::new(could, || {
     re(
-        r"(?<![\w./~${}-])(?:[\w.~-]*/)*(specs/(?:(?:open|closed)/(?:features|standalone-tasks)/)?(?:\d{3}-[\w*.-]+|S\d+\.md)(?:/[\w*.-]+)*/?)",
+        r"(?<![\w./~${}-])(?:[\w.~-]*/)*(specs/(?:(?:open|closed)/(?:features|standalone-tasks)/)?(?:\d{3}-[\w*.-]+|S\d+[a-z]?\.md)(?:/[\w*.-]+)*/?)",
     )
 });
 // A Markdown link to such a path: its words, and the path.

@@ -31,14 +31,10 @@ pub(super) fn claimed(message: &str) -> Vec<String> {
     out
 }
 
-// The task id `word` opens with (`T36` of `T36's`), where it is one: `T`, digits, then no letter or digit.
+// The task id `word` opens with (`T36` of `T36's`), where it is one, its letter with it (`T36a`).
 fn task(word: &str) -> Option<&str> {
-    let digits = word.strip_prefix(['T', 'S'])?;
-    let n = digits
-        .find(|c: char| !c.is_ascii_digit())
-        .unwrap_or(digits.len());
-    let rest = &digits[n..];
-    (n > 0 && !rest.starts_with(|c: char| c.is_ascii_alphanumeric())).then(|| &word[..=n])
+    let id = word.split(|c: char| !c.is_ascii_alphanumeric()).next()?;
+    l7r_text::py_text::is_task(id).then_some(id)
 }
 
 // The refusal of a fix-up whose `message` claims a task closed, its re-run `again`; none where it claims none.

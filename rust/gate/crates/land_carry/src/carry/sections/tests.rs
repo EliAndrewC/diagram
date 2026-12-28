@@ -1,7 +1,7 @@
 // A text both sides hold, judged by [`super::chosen`] alone. The three-sided fixtures reach this case only through a whole carry: the
 // clone changed a section's words while the builder changed its archive markers alone, and the clone's is kept.
 
-use super::{chosen, merged, split};
+use super::{chosen, merged, rank, split};
 
 const MARK: &str =
     "<!-- plan-archive: T9 to T9 moved to plan-done.md, 2026-11-28 (feature 375 FR-044) -->\n";
@@ -66,4 +66,15 @@ fn a_repeated_section_s_new_marker_goes_to_the_text_before_it_and_one_held_alrea
 fn a_heading_over_two_different_texts_is_still_named() {
     let text = format!("{STUB}{}", STUB.replace("a goal", "another goal"));
     assert_eq!(split(&text), Err("### T44 Approach".to_owned()));
+}
+
+// Would catch a late note's lettered task whose sections are left out of the order its host's keep.
+#[test]
+fn a_lettered_task_s_heading_ranks_as_any_task_s() {
+    for kind in ["Approach", "part B (a)", "(why)"] {
+        let of = |ids: &str| rank(&format!("### {ids} {kind}"));
+        assert_eq!(of("S12a"), of("S12"), "{kind}");
+        assert_eq!(of("T1a, T2"), of("T1, T2"), "{kind}");
+    }
+    assert!(rank("### S12a Approach").is_some());
 }

@@ -98,7 +98,12 @@ fn rank(head: &str) -> Option<(bool, u32, u8)> {
         let digits = after
             .find(|c: char| !c.is_ascii_digit())
             .unwrap_or(after.len());
-        rest = after[digits..].trim_start_matches(',').trim_start();
+        let after = &after[digits..];
+        // a late note's id has a letter after its number, `S12a`
+        let after = after
+            .strip_prefix(|c: char| c.is_ascii_lowercase())
+            .unwrap_or(after);
+        rest = after.trim_start_matches(',').trim_start();
     }
     if rest.starts_with("part B") {
         return Some((true, 0, 0));

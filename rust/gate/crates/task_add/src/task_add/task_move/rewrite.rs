@@ -31,7 +31,7 @@ static ID: LazyLock<Regex> = LazyLock::new(|| re(r"(?<![\w:#])T\d+[a-z]?\b(?!-D\
 
 // A standalone task's id, which is the project's own wherever it stands: not in a word or a longer reference, nor a file's name.
 static ALONE: LazyLock<Regex> =
-    LazyLock::new(|| re(r"(?<![\w:#./-])(?:standalone )?(S\d+)\b(?!-D\d|\.md)"));
+    LazyLock::new(|| re(r"(?<![\w:#./-])(?:standalone )?(S\d+[a-z]?)\b(?!-D\d|\.md)"));
 
 // `text`, a standalone task's, with each standalone task it names that moved by its new reference; any other stays, its id the project's.
 fn alone(text: &str, moved: &Moved) -> String {

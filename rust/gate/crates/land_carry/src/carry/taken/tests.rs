@@ -11,10 +11,12 @@ fn a_box_s_id_and_words_are_read_and_anything_else_is_no_box() {
     assert_eq!(task("- [ ] T126 a task\n"), Some(("T126", "a task")));
     assert_eq!(task("- [X] T7 done"), Some(("T7", "done")));
     assert_eq!(task("- [ ] T12"), Some(("T12", "")));
+    assert_eq!(task("- [ ] S12a late"), Some(("S12a", "late")));
     for no in [
         "- none: T5 - tooling only",
         "- [ ] Tx words",
         "- [ ] T words",
+        "- [ ] T12ab words",
         "      research: rendering",
     ] {
         assert_eq!(task(no), None, "{no}");

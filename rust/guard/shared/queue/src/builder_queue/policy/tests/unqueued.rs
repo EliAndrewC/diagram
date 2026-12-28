@@ -244,6 +244,8 @@ fn a_standalone_task_is_ranked_by_its_header_with_no_spec_of_its_own() {
     task("open", "S2", "touches: rust/a\n");
     task("open", "S3", "bugfix: yes\n");
     task("open", "S4", "waits-on: F9101.T3\n");
+    // a late note kept open at S2's tick
+    task("open", "S2a", "");
     task("open", "S10", "");
     let r = ranked(&clone, "");
     let own: Vec<_> = r
@@ -257,6 +259,7 @@ fn a_standalone_task_is_ranked_by_its_header_with_no_spec_of_its_own() {
         [
             ("standalone S3".to_owned(), Some(Class::Bugfix)),
             ("standalone S2".to_owned(), None),
+            ("standalone S2a".to_owned(), None),
             ("standalone S10".to_owned(), None),
         ]
     );
