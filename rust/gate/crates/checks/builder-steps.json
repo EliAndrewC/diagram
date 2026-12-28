@@ -337,14 +337,13 @@
       "step": "builder-checks: rust test --reaching",
       "does": "builds and runs the changed crates' tests that reach the change",
       "catches": "a change that fails its own tests",
-      "seen": "277 red test lines in 98 tasks on 2026-12-26 (the event log, S2084's reader)",
-      "minutes_day": 3246.2,
-      "gb_min_day": 1127.1,
-      "runs_day": 3858,
+      "seen": "not counted: the step stood before this list",
+      "minutes_day": 3950.7,
+      "gb_min_day": 1044.9,
       "waited": "not measured",
-      "measured": "2026-12-26, 3858 runs of every builder together, from the event log (make builder-steps-cost DAY=2026-12-26) (S2084), the runs being those of the tests; the compile of a crate none of whose tests reach the change is in it",
+      "measured": "2026-12-22, every builder together, from the event log's Phase lines (make builder-steps-cost DAY=2026-12-22), the dependents' tests and every test build among them",
       "later": "A fault here breaks `develop` for all who start from it. Left to promotion, the reds builders now mend themselves would reach it: 147 tasks in two days, against 166 promotions. Each would turn a shared batch red and need a repair.",
-      "approved": "it stood before this list, and S2256's reader adopted it; the verdict below refuses the sum's 4.5 for want of a size and a rate and would keep the step, which S2424 acts on (S2417)",
+      "approved": "it stood before this list; the verdict below is its first (S2256)",
       "logged": [
         "builder-checks:test",
         "builder-checks:build",
@@ -357,13 +356,13 @@
         "builder-checks:unwired"
       ],
       "should": 4.5,
-      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart). Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.28 and take 0.55 since S2373, 3.1 before. A row of their own was refused by its reader twice (aa4eff7b62364b290, ae44aca17cb1a3a7a, 2026-12-28), the second time for its counts, and S2409 acts on it. No size or rate was measured behind the 3.5 or the 1, and S2424 acts on it. builder-checks:check is the compile of a changed crate none of whose tests reach the change, some 10 s by the clock of a busy machine where the libraries under it stand compiled: the mean crate's 481 KB at 9.9 s a MB for its library and 11.6 for its tests (cargo check's units of 2026-12-28; its processor seconds are not known). What it takes above that is other crates and waiting: its 15 lines of 2026-12-28 to 13:14Z are 1,743 s by the clock, 56 s at the median and 355 at the most once the build slot's wait is taken out; that wait is 332 s of them, in 4 lines, and is logged under waits and builds as well. They compiled 23 units at the median, 90 at the most, for the 2 of the crate itself; of the 88 s of S2388's 11 units, 30 were the crate and its tests and 58 the libraries under it. S2226 counts such compiles in trees that start at staging; how many of the 15 those were is not known, and no other task is open for the rest. builder-checks:unwired, the search for files no mod line names (S2354), should take 0.04 for three crates, 1.4 MB in 150 files, blanked and walked at 100 MB/s (GUESS), and took 0.09 for two. A row of its own was refused by its reader (a2ae208ea734f2d25, 2026-12-28), since promotion asks it too and it walks crates that did not change, and S2423 acts on it",
+      "should_sum": "one build of a crate's tests 3.5, the tests that reach the change 1 (GUESS from measured parts, S2311, 2026-12-28; takes: S2227 taken apart). Not in the sum: the run's two ends (shared-began, shared-back, times-back, times-kept, cache-stop), which should take 0.21 and take 3.1. A row of their own was refused by its reader (aa4eff7b62364b290, 2026-12-28), and S2373 acts on it",
       "takes": 30,
       "judged": {
-        "verdict": "refuse",
-        "by": "aa9edf439eb096b01",
+        "verdict": "adopt",
+        "by": "a2b0e2c5c4d0cbd24",
         "on": "2026-12-28",
-        "key": "aa162f9890727dd0"
+        "key": "7d2ed17057e855d1"
       }
     },
     {
