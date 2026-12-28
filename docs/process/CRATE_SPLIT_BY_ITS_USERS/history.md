@@ -92,3 +92,22 @@
   for a kind the sweep would not know. `saving_outweighs_cut` stands as it was.
 - **Rejected**: a list of its own: a split of code is a move, and question 6 asked most of it already.
 - **Reopens**: a cut whose cost outside the replay is found only after it is built.
+
+## A crate's tests are a user of it too (2026-12-27, S2237)
+
+- **Weighed**: a further attempt after 501 T90 and S1594, not enough because the first looked only at crates over 25,000 lines, and priced a cut
+  by a crate's modules and not by which of its tests use what, and the second mended the cost of one crate by its optimization. Now:
+  which crate's own test program costs builders most, S2213 having found it the largest part of a small change, and whether a cut pays.
+- **Taken**: the lane's flow test out of `l7r_gate_lane` into `l7r_gate_lane_flow`, by `users_not_lines`: it alone used 12 of the crates
+  the lane's tests were built with. Of the 171 minutes that test program took builders in 54 hours, 127 followed an edit of flow cases
+  alone. Replayed on the moved tree by `saving_outweighs_cut`: 70 minutes spared, 1.02% of the
+  builders' compile minutes; by a timed trial about 51, 0.75%. Either is over the 0.45% of the least cut built before.
+  It gives up one thing: a builder who edits the lane's command line alone runs no flow case, which validation then does, as for the lane's other
+  crates. 53 of 411 commits to the crate since 2026-12-18 changed its code and no flow case.
+- **Rejected**: a cut of `l7r_gate_plan` or `l7r_gate_rustc`, the two that cost changes of 1 to 10 code lines most: each is a knot, and the
+  best cut spares 1.2 of 13.9 minutes and 0.5 of 12.5.
+- **Rejected**: cutting in this task `l7r_guard_command_rules` (S2263) and `l7r_guard_run_state` (S2264), where a cut would pay by the replay, but
+  the same crates use all of it: each is weighed in a task of its own.
+- **Measurements**: `measurements/2026-12-27/standalone-s2237-test-programs/results.md`.
+- **Reopens**: a red of the flow test at validation, brought in by an edit of `rust/gate/crates/lane` whose builder ran no flow case, more
+  than once in a week (a GUESS).

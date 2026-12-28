@@ -22,7 +22,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/lane/src/flow/tests/",
+      "tests": "rust/gate/crates/lane_flow/src/flow/tests/",
       "why": "each case asserts what a step of the lane does, another decision's rule; that the steps are the real ones is how the cases are built, and that a change adds one is asked of its builder"
     }
   ]

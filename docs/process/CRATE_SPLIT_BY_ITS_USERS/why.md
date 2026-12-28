@@ -4,6 +4,8 @@ who uses which part, not on how long the crate is.
 - `users_not_lines`: where every crate above uses every part, each of them is still recompiled after a cut, with one crate more to
   build. Where the users are apart, an edit of one part leaves the other part's users alone, even in a small crate.
   - Lines still tell what a recompile costs, so a replay counts them.
+  - A crate's own tests are a user too. A group of them that alone needs many other crates is compiled again with every edit of the rest,
+    and the rest with every edit of it (`l7r_gate_lane_flow`).
   - Modules that all call one another are one knot, and cannot be parted until the calls that close the circle are moved down.
   - The rule holds for the map engine's crates as for the tools', since the reason is the same. The GM had them left out of the last
     round of cuts because nobody was working on the engine then, and this decision reads that as no bar to cutting one later.

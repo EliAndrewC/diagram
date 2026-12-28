@@ -413,13 +413,13 @@
     "docs/process/reviewer-notes/part-21.md",
     "docs/process/reviews/escalation-check-promise.md",
     "docs/process/tooling-checklist.md",
-    "rust/gate/crates/lane/src/flow/tests/complaints.rs",
-    "rust/gate/crates/lane/src/flow/tests/desk.rs",
-    "rust/gate/crates/lane/src/flow/tests/misses.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/misses.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/complaints.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/misses.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/complaints.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/desk.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/misses.rs",
     "rust/gate/crates/lane_watch/src/turns/screen/tests.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk.rs",
     "rust/gate/crates/lane_watch/src/watchdog/desk/tests.rs",
@@ -1080,18 +1080,6 @@
       "rule": "GM_ESCALATIONS_FILTERED.unasked_turn_quiet"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/complaints.rs",
-      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/desk.rs",
-      "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/misses.rs",
-      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/complaints.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
@@ -1105,6 +1093,18 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/misses.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/complaints.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/desk.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.gm_news_kept"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/misses.rs",
       "rule": "GM_ESCALATIONS_FILTERED.correction_names_question"
     },
     {

@@ -1,7 +1,7 @@
 # `land_hand_in`: the hand-in, `make builder-done`
 
 <!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
-A file's head comment says how it works and why. A changed hand-in extends the flow test's cases in `lane/src/flow/tests/`.
+A file's head comment says how it works and why. A changed hand-in extends the flow test's cases in `lane_flow/src/flow/tests/`.
 
 `src/hand_in.rs` holds the steps in order and calls the rest. A feature's
 report, written when its last tasks close, is `task_add`'s `closing_report.rs`.

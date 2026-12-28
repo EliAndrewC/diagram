@@ -5,8 +5,7 @@
 use l7r_gate_lane_base::log;
 use serde_json::json;
 
-use super::{handed, World};
-use crate::lane::tests::ask_git as ask;
+use super::{ask, handed, World};
 
 #[test]
 fn make_lane_names_the_holder_of_the_lock_a_runner_waits_on_until_it_has_it() {

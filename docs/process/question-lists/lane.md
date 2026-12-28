@@ -27,7 +27,7 @@ naming what you saw, and go on. **DEEPER WHEN** says what sends you further, and
 | 10 | What will show whether it works, and when do we look? | yes | yes | no | yes |
 
 The lane's log is `lane.jsonl`, and its list of repairs `repairs.jsonl`, both in `l7r-lane/` under the repository's shared git directory.
-The lane's own tests, which run its real steps on a small made-up repository, are in `rust/gate/crates/lane/src/flow/tests/`; the
+The lane's own tests, which run its real steps on a small made-up repository, are in `rust/gate/crates/lane_flow/src/flow/tests/`; the
 `CLAUDE.md` one folder up says which file tests which step.
 
 <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->

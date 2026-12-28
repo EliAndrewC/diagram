@@ -83,9 +83,9 @@
     "rust/gate/crates/land_filing/src/fast_track/tests/moves.rs",
     "rust/gate/crates/land_filing/src/fast_track/tests/refs.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/develop.rs",
-    "rust/gate/crates/lane/src/flow/tests/new_files.rs",
-    "rust/gate/crates/lane/src/flow/tests/promotion.rs",
-    "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/new_files.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
     "rust/gate/crates/lane_tier/src/snapshot/kept.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/edges.rs"
   ],
@@ -188,11 +188,11 @@
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/promotion.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs"
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/shelved.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs"
     },
     {
       "file": "docs/process/FILING_STRAIGHT_TO_DEVELOP/ident.json",
@@ -297,27 +297,27 @@
       "rule": "FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/new_files.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/new_files.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/new_files.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.own_change_alone"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/new_files.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/new_files.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.specs_alone_laid_at_once"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.green_promoted_over_filings"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
       "rule": "FILING_STRAIGHT_TO_DEVELOP.move_laid_whole"
     },
     {

@@ -233,9 +233,9 @@
     "docs/process/performance-checklist.md",
     "rust/gate/crates/checks/src/checks/gm_attributions.rs",
     "rust/gate/crates/checks/src/checks/gm_attributions/tests.rs",
-    "rust/gate/crates/lane/src/flow/tests/pace.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/pace.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/pace.rs",
     "rust/gate/crates/measure/src/measure/gatecost.rs",
     "rust/gate/crates/measure/src/measure/gatecost/tests.rs",
     "rust/gate/crates/pace/src/pace.rs",
@@ -787,15 +787,15 @@
       "rule": "TARGET_TIME_RATCHETED.quick_on_the_run"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/pace.rs",
-      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/pace.rs",
+      "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/pace.rs",
       "rule": "TARGET_TIME_RATCHETED.finished_tasks_looked_at"
     },
     {

@@ -190,9 +190,9 @@
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
     "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
-    "rust/gate/crates/lane/src/flow/tests/look.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/look.rs",
     "rust/gate/crates/lane_tier/src/snapshot/look.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/look.rs",
     "rust/gate/crates/measure_where/src/measure/filing_labels.rs",
@@ -1970,16 +1970,16 @@
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/look.rs",
-      "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.compiler_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/look.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.labels_looked_at"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/look.rs",

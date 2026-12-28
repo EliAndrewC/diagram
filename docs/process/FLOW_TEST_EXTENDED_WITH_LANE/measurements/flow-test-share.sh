@@ -9,7 +9,7 @@ git log "${3:-develop}" --no-merges --since="$1" --until="$2" --date=format-loca
   | awk -v list="${LIST:-}" '
     function done_one() { if (c != "" && code) { n[m]++; if (flow) w[m]++; else if (list) print "without\t" c "\t" s } }
     /^@@C / { done_one(); c=$2; m=$3; code=0; flow=0; s=$0; sub(/^@@C [^ ]+ [^ ]+ /,"",s); if (s !~ /^[0-9][0-9][0-9] T[0-9]/) c=""; next }
-    /^diff --git / { f=$NF; isflow=(f ~ /\/lane\/src\/flow\//); test=(f ~ /\/tests?\// || f ~ /tests\.rs$/ || f !~ /\.rs$/); if (isflow && f ~ /\.rs$/) flow=1; next }
+    /^diff --git / { f=$NF; isflow=(f ~ /\/lane(_flow)?\/src\/flow\//); test=(f ~ /\/tests?\// || f ~ /tests\.rs$/ || f !~ /\.rs$/); if (isflow && f ~ /\.rs$/) flow=1; next }
     /^(\+\+\+|---)/ { next }
     /^[+-]/ { if (!isflow && !test) { l=substr($0,2); gsub(/^[ \t]+/,"",l); if (l != "" && l !~ /^\/\//) code=1 } }
     END { done_one(); for (k in n) print k "\t" n[k] "\t" w[k]+0 }' | sort

@@ -112,7 +112,7 @@
     "rust/gate/crates/land_run/src/claims_wait/tests.rs",
     "rust/gate/crates/land_run/src/lib.rs",
     "rust/gate/crates/land_run/src/tests.rs",
-    "rust/gate/crates/lane/src/flow/tests/claims_owed.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/claims_owed.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/claims_owed/tests.rs"
@@ -497,11 +497,11 @@
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/claims_owed.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/claims_owed.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.owing_change_held_out"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/claims_owed.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/claims_owed.rs",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
     },
     {

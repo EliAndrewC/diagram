@@ -207,7 +207,7 @@
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/built_times.rs",
     "rust/gate/crates/land_run/src/parity.rs",
-    "rust/gate/crates/lane/src/flow/tests/built_times.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/built_times.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal.rs",
     "rust/gate/crates/lane_watch/src/watchdog/heal/tests.rs",
     "rust/gate/crates/process_checks/tested-behaviors-baseline.jsonl",
@@ -1851,7 +1851,7 @@
       "rule": "BUILDER_TREES_FROM_POOL.removed_by_pool"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/built_times.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/built_times.rs",
       "rule": "BUILDER_TREES_FROM_POOL.built_times_kept"
     },
     {

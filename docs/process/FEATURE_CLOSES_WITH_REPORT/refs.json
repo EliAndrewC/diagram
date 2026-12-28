@@ -216,10 +216,10 @@
     "rust/gate/crates/land_hand_in/src/hand_in/unclosed/tests.rs",
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests.rs",
-    "rust/gate/crates/lane/src/flow/tests/promotion.rs",
-    "rust/gate/crates/lane/src/flow/tests/shelved.rs",
-    "rust/gate/crates/lane/src/flow/tests/tick_lookup.rs",
-    "rust/gate/crates/lane/src/flow/tests/withdrawn_unbuilt.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/tick_lookup.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/withdrawn_unbuilt.rs",
     "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/closes.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
@@ -419,11 +419,11 @@
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/promotion.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/shelved.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
@@ -712,31 +712,31 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.push_escape"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/promotion.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/promotion.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.unclosed_said"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/tick_lookup.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/tick_lookup.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/withdrawn_unbuilt.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/withdrawn_unbuilt.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt"
     },
     {

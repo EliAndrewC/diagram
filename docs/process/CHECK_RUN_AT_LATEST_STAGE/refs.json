@@ -134,7 +134,8 @@
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/confirmed/tests/e2e.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
-    "rust/gate/crates/lane/src/flow/tests/hand_in_red.rs",
+    "rust/gate/crates/lane_flow/CLAUDE.md",
+    "rust/gate/crates/lane_flow/src/flow/tests/hand_in_red.rs",
     "rust/gate/crates/lane_tier/src/snapshot.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/base_lint.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/reported.rs",
@@ -793,7 +794,11 @@
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/hand_in_red.rs",
+      "file": "rust/gate/crates/lane_flow/CLAUDE.md",
+      "rule": "CHECK_RUN_AT_LATEST_STAGE.dependents_at_validation"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/hand_in_red.rs",
       "rule": "CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in"
     },
     {

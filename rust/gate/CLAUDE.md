@@ -70,7 +70,8 @@ Each has its own `CLAUDE.md`, which says which of its files to open. What a crat
 
 | crate | open it for |
 |---|---|
-| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`'s command line, the status segment, a hold, the flow test (`src/flow/`) |
+| [`lane`](crates/lane/CLAUDE.md) | `l7r-gate lane`'s command line, the status segment, a hold |
+| [`lane_flow`](crates/lane_flow/CLAUDE.md) | the flow test: the lane's real steps on a scratch repository |
 | [`lane_base`](crates/lane_base/CLAUDE.md) | what the six below read: the log, the locks, a red's attribution |
 | [`lane_dispatch`](crates/lane_dispatch/CLAUDE.md) | the agents the lane starts, the run list's picks, the tier review's bundle |
 | [`lane_watch`](crates/lane_watch/CLAUDE.md) | `make lane-wait` and the coordinator's watchdog |

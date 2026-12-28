@@ -60,8 +60,8 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
-    "rust/gate/crates/lane/src/flow/tests/hand_moved.rs",
     "rust/gate/crates/lane_batch/src/run/declines.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/hand_moved.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot.rs",
@@ -171,12 +171,12 @@
       "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/hand_moved.rs",
-      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
-    },
-    {
       "file": "rust/gate/crates/lane_batch/src/run/declines.rs",
       "rule": "LANE_CARRIED_PAST_A_STICK.stalled_main_owned"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/hand_moved.rs",
+      "rule": "LANE_CARRIED_PAST_A_STICK.cut_carried_through_repair"
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/stalled.rs",

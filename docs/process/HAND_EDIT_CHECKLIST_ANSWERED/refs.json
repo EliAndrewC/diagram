@@ -60,7 +60,7 @@
     "docs/process/hand-edit-checklist.md",
     "rust/gate/crates/land_filing/src/file_staged/hand_answers.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/hand_answers.rs",
-    "rust/gate/crates/lane/src/flow/tests/hand_fix_filed.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/hand_fix_filed.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/unanswered.rs",
     "rust/gate/crates/plan/src/plan/hand_fix/unanswered/tests.rs"
   ],
@@ -172,7 +172,7 @@
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/hand_fix_filed.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/hand_fix_filed.rs",
       "rule": "HAND_EDIT_CHECKLIST_ANSWERED.answered_before_edit"
     },
     {

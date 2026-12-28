@@ -137,8 +137,8 @@
     "rust/gate/crates/claims/src/claims/backlog.rs",
     "rust/gate/crates/claims/src/claims/backlog/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/own_tick.rs",
-    "rust/gate/crates/lane/src/flow/tests/shelved.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
     "rust/gate/crates/pages/src/runner/work.rs",
     "rust/gate/crates/pages/src/runner/work/tests.rs",
     "rust/gate/crates/task_add/src/task_add/research.rs",
@@ -280,11 +280,11 @@
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/shelved.rs"
+      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
-      "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs"
     },
     {
       "file": "docs/process/RESEARCH_WAITS_ON_SWITCH/ident.json",
@@ -445,12 +445,12 @@
       "rule": "RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/shelved.rs",
-      "rule": "RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/held.rs",
       "rule": "RESEARCH_WAITS_ON_SWITCH.work_ends_at_its_page"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/shelved.rs",
+      "rule": "RESEARCH_WAITS_ON_SWITCH.follow_up_filed"
     },
     {
       "file": "rust/gate/crates/pages/src/runner/work.rs",

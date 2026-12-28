@@ -1,6 +1,6 @@
 // `make run-stop`: the runner's builder of a task is ended with every process of its, its task held, its tree freed only where
 // clean, and its end read as the session's stop; each refusal writes nothing. The whole path is in the lane's flow test
-// (`rust/gate/crates/lane/src/flow/tests/run_stop.rs`).
+// (`rust/gate/crates/lane_flow/src/flow/tests/run_stop.rs`).
 
 use l7r_gate_core::Reply;
 use l7r_gate_task_base::run_held::briefing_path;

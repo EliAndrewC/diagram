@@ -1,13 +1,13 @@
 # `rust/gate/crates/lane/` - the lane's command line
 
-`l7r-gate lane <verb>`, the status line's segment, the verbs that hold or end, and the flow test. The lane itself is in the crates below,
+`l7r-gate lane <verb>`, the status line's segment, and the verbs that hold or end. The lane itself is in the crates below,
 lowest first: `lane_base` (the log, the locks, a red's attribution), `lane_dispatch` (the agents it starts), `lane_watch` (what wakes the
 session) and `lane_tier` (promotion: `staging` to `develop`), `lane_batch` and `lane_snapshot` (validation: `develop` to `main`),
-`lane_runner` (the two processes). None names one above it. The log's states are read in the guard's `rust/guard/shared/lane`.
+`lane_runner` (the two processes). Above it stands its flow test alone (`lane_flow`). None names one above it. The log's states are read in the guard's `rust/guard/shared/lane`.
 
 | crate | look here when | builds on |
 |---|---|---|
-| `lane` | a `make lane...` verb, the status line, the flow test | `Cargo.toml` |
+| `lane` | a `make lane...` verb, the status line | `Cargo.toml` |
 |  | `lane.rs`: every verb's dispatch, and what `make lane` prints; `lane/ticked_ejected.rs` its line of ticked tasks whose work is ejected |  |
 |  | `lane/stop.rs`: `make lane-stop`, one runner or both |  |
 |  | `lane/develop_fix.rs`: `make develop-fix`'s words read, and promotion's runner stopped and started around it |  |
@@ -21,4 +21,3 @@ session) and `lane_tier` (promotion: `staging` to `develop`), `lane_batch` and `
 |  | `segment/active.rs`: the builders counted; `entered.rs` the `since` times; `stuck.rs` and `waits.rs` why promotion is held; `rebuild.rs` and `tree_hold.rs` a rebuild; `in_flight.rs` what a stop would lose |  |
 |  | `segment/recent.rs`: how much of the lane's log the line reads, from its end |  |
 |  | `segment/kept.rs`: the line kept in a file for the redraw, and why a redraw was blank (`l7r-lane/segment-blank.log`) |  |
-|  | `flow/`: THE FLOW TEST, the lane's real steps run on a scratch repository; which case to extend is in [`src/flow/CLAUDE.md`](src/flow/CLAUDE.md) |  |

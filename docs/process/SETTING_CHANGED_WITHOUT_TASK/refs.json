@@ -151,11 +151,11 @@
     "docs/process/audits/setting-trials.md",
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/task-handling.md",
-    "rust/gate/crates/lane/src/flow/tests/knob.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/knob.rs",
     "rust/gate/crates/lane_tier/src/tiers.rs",
     "rust/gate/crates/lane_tier/src/tiers/off_staging/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
@@ -566,10 +566,6 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.action_throttled_not_workers"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/knob.rs",
-      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
@@ -588,6 +584,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/setting/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/knob.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/tiers.rs",

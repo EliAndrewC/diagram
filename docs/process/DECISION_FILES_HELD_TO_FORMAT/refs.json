@@ -131,8 +131,8 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/refs.rs",
     "rust/gate/crates/land_filing/src/process_refs.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
-    "rust/gate/crates/lane/src/flow/tests/eject_lists.rs",
-    "rust/gate/crates/lane/src/flow/tests/hand_in_green.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/eject_lists.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/hand_in_green.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/later.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/own_rules.rs",
@@ -500,11 +500,11 @@
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/eject_lists.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/eject_lists.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/hand_in_green.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/hand_in_green.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {

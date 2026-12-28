@@ -253,7 +253,7 @@
     "docs/process/question-lists/shapes.md",
     "rust/gate/crates/land_hand_in/src/hand_in/procedure.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/procedure.rs",
-    "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/bundle.rs",
     "rust/gate/crates/plan/src/plan/questions.rs",
@@ -478,7 +478,7 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/standalone.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
@@ -759,19 +759,19 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aim_asked_first"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
     },
     {

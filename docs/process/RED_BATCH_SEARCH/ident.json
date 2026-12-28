@@ -28,7 +28,7 @@
   ],
   "untested_by_design": [
     {
-      "tests": "rust/gate/crates/lane/src/flow/tests/bisect.rs",
+      "tests": "rust/gate/crates/lane_flow/src/flow/tests/bisect.rs",
       "why": "a fix-up's file where a part lacks its directory; no rule of this card"
     },
     {

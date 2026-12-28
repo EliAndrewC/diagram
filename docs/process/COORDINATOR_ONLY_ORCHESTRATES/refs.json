@@ -457,9 +457,9 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/withdrawn.rs",
-    "rust/gate/crates/lane/src/flow/tests/busy_day.rs",
     "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
     "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/busy_day.rs",
     "rust/gate/crates/lane_tier/src/snapshot/busy_day.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/busy_day.rs",
     "rust/gate/crates/lane_watch/src/turns.rs",
@@ -1763,16 +1763,16 @@
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.filings_own_files"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/busy_day.rs",
-      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/review/at_once.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/at_once/tests.rs",
       "rule": "COORDINATOR_ONLY_ORCHESTRATES.task_filed_at_once"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/busy_day.rs",
+      "rule": "COORDINATOR_ONLY_ORCHESTRATES.busy_day_filed"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/busy_day.rs",

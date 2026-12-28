@@ -1,6 +1,6 @@
 // A fix's state read from its tracked rows: a pending row is done where its task is ticked in the tree read, the hold on a tick lets
 // pass a fix pending on a task it ticks and names one pending elsewhere, and the feature directories the coordinator's tree alone
-// holds. The whole flow, from the hand-in's done row to the eject that reopens it, is the `lane` crate's flow case `flow/tests/fix.rs`.
+// holds. The whole flow, from the hand-in's done row to the eject that reopens it, is the lane's flow case `flow/tests/fix.rs`.
 
 use l7r_gate_core::ci::fixtures::task_files;
 use std::path::{Path, PathBuf};

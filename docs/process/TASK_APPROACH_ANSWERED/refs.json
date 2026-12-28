@@ -294,9 +294,9 @@
     "rust/gate/crates/cohort/src/cohort/tests.rs",
     "rust/gate/crates/core/src/change_kind.rs",
     "rust/gate/crates/core/src/change_kind/tests.rs",
-    "rust/gate/crates/lane/src/flow/tests/domain.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/domain.rs",
     "rust/gate/crates/plan/src/plan.rs",
     "rust/gate/crates/plan/src/plan/approach.rs",
     "rust/gate/crates/plan/src/plan/approach/tests.rs",
@@ -711,16 +711,16 @@
       "rule": "TASK_APPROACH_ANSWERED.finding_takes_domain"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/domain.rs",
-      "rule": "TASK_APPROACH_ANSWERED.no_domain_refused"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "rule": "TASK_APPROACH_ANSWERED.finding_takes_domain"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
       "rule": "TASK_APPROACH_ANSWERED.finding_takes_domain"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/domain.rs",
+      "rule": "TASK_APPROACH_ANSWERED.no_domain_refused"
     },
     {
       "file": "rust/gate/crates/plan/src/plan.rs",

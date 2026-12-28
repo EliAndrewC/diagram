@@ -220,15 +220,6 @@
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/audits/failed-test-again.md",
-    "rust/gate/crates/lane/src/flow/tests/again.rs",
-    "rust/gate/crates/lane/src/flow/tests/later_red.rs",
-    "rust/gate/crates/lane/src/flow/tests/own_red.rs",
-    "rust/gate/crates/lane/src/flow/tests/refused.rs",
-    "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
-    "rust/gate/crates/lane/src/flow/tests/shared_red.rs",
-    "rust/gate/crates/lane/src/flow/tests/stood_before.rs",
-    "rust/gate/crates/lane/src/flow/tests/third_run.rs",
-    "rust/gate/crates/lane/src/flow/tests/tip_beside.rs",
     "rust/gate/crates/lane_base/src/attribute/afresh.rs",
     "rust/gate/crates/lane_base/src/attribute/another.rs",
     "rust/gate/crates/lane_base/src/attribute/another/tests.rs",
@@ -240,6 +231,15 @@
     "rust/gate/crates/lane_batch/src/eject_ask/tests.rs",
     "rust/gate/crates/lane_batch/src/run/last_wrote.rs",
     "rust/gate/crates/lane_batch/src/run/last_wrote/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/again.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/later_red.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/own_red.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/refused.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/rows_again.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/shared_red.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/stood_before.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/third_run.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/tip_beside.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/asked.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/recheck/step/tests.rs",
@@ -799,46 +799,6 @@
       "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/again.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/later_red.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/own_red.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/own_red.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/refused.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/rows_again.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/shared_red.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/stood_before.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/third_run.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/tip_beside.rs",
-      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
-    },
-    {
       "file": "rust/gate/crates/lane_base/src/attribute/afresh.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_afresh"
     },
@@ -885,6 +845,46 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/last_wrote/tests.rs",
       "rule": "RED_CHARGED_TO_ITS_CAUSE.failing_line_names_change"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/again.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.failed_test_run_again_alone"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/later_red.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/own_red.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_asked_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/own_red.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.known_red_not_run_again"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/refused.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.unrun_check_is_no_red"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/rows_again.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.refused_changes_ejected_together"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/shared_red.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.develop_red_promoted"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/stood_before.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.prefix_before_asked"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/third_run.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.asked_again_after_develop"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/tip_beside.rs",
+      "rule": "RED_CHARGED_TO_ITS_CAUSE.mended_red_ends_search"
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/asked.rs",

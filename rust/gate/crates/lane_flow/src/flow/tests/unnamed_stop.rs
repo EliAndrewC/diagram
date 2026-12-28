@@ -1,7 +1,6 @@
 // `make lane-stop` met by a runner of promotion that has just taken its lock.
 
-use super::World;
-use crate::lane::tests::ask_git as ask;
+use super::{ask, World};
 
 // STOPPED WHILE IT STARTS: promotion's lock is held and no pid written yet. `make lane-stop` leaves that runner alive, and both its own
 // line and the closing line say that the lock is held, neither that there is no runner.

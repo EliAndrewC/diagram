@@ -1,4 +1,4 @@
-# `lane/src/flow/` - the flow test
+# `lane_flow/src/flow/` - the flow test
 
 <!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
 The real hand-in, filing, promotion, landing, ejection and tick, run on a scratch repository. A change to one of those steps extends its

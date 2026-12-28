@@ -13,13 +13,13 @@ use l7r_queue::builder_queue::repairs::runner_held;
 use l7r_text::builder_pool::{self, Tree};
 use serde_json::json;
 
-use super::World;
+use super::{ask, World};
 use crate::dispatch::builder::{tier, SHELL};
 use crate::dispatch::PROGRAM;
 
 // The builders active, as the status line's head says them.
 fn head(w: &World) -> String {
-    let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
+    let line = ask(&["segment"], &w.root).stdout;
     line.split_once(" / ").unwrap().0.to_owned()
 }
 

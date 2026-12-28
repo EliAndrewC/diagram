@@ -151,7 +151,7 @@
     "rust/gate/crates/land_filing/src/guides/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
-    "rust/gate/crates/lane/src/flow/tests/ledger_rows.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/ledger_rows.rs",
     "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
     "rust/gate/crates/pages/src/coord/handoff.rs",
@@ -500,7 +500,7 @@
       "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/ledger_rows.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/ledger_rows.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
     },
     {

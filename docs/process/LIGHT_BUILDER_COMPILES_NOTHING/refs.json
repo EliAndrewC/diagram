@@ -96,9 +96,9 @@
     "rust/gate/crates/comments/src/comment_form/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/light.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/light.rs",
-    "rust/gate/crates/lane/src/flow/tests/light.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/light.rs",
     "rust/gate/crates/rustc/src/rustc/light.rs",
     "rust/gate/crates/rustc/src/rustc/tests/light.rs",
     "rust/gate/crates/task_tree/src/builder_tree/back.rs",
@@ -216,7 +216,7 @@
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/light.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/light.rs"
     },
     {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/ident.json",
@@ -345,15 +345,15 @@
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.conversion_not_turned_back"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/light.rs",
-      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/builder/tier/to_rust/tests.rs",
+      "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/light.rs",
       "rule": "LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back"
     },
     {

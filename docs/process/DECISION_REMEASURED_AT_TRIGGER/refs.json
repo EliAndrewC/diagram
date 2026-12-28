@@ -114,7 +114,7 @@
     "docs/process/process-idents/part-2.md",
     "docs/process/question-lists/CLAUDE.md",
     "docs/process/tooling-checklist.md",
-    "rust/gate/crates/lane/src/flow/tests/looks.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/looks.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
@@ -471,7 +471,7 @@
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/looks.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/looks.rs",
       "rule": "DECISION_REMEASURED_AT_TRIGGER.process_change_looked_at"
     },
     {

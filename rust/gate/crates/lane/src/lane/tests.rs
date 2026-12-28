@@ -4,7 +4,7 @@
 use crate::asks::tests::{checkout, commit, openable, point, repo, tip, Told};
 use serde_json::json;
 
-pub(crate) use super::stop::tests::fake;
+pub(crate) use l7r_gate_lane_batch::run::bare::fake;
 
 use super::cli;
 use crate::log;

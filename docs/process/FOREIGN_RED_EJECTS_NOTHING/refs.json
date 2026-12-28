@@ -99,7 +99,6 @@
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/CLAUDE.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/history.md",
     "docs/process/RED_CHARGED_TO_ITS_CAUSE/refs.json",
-    "rust/gate/crates/lane/src/flow/tests/fixup_owner.rs",
     "rust/gate/crates/lane_base/src/attribute.rs",
     "rust/gate/crates/lane_base/src/attribute/tests.rs",
     "rust/gate/crates/lane_base/src/attribute/tests/md_size.rs",
@@ -120,6 +119,7 @@
     "rust/gate/crates/lane_batch/src/run/unowned/past/tests.rs",
     "rust/gate/crates/lane_batch/src/run/unowned/tests.rs",
     "rust/gate/crates/lane_batch/src/tests/e2e.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/fixup_owner.rs",
     "rust/gate/crates/lane_snapshot/src/run/resumed.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/review/gate/tests.rs"
   ],
@@ -237,10 +237,6 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/why.md",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/fixup_owner.rs",
-      "rule": "FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch"
     },
     {
       "file": "rust/gate/crates/lane_base/src/attribute.rs",
@@ -393,6 +389,10 @@
     {
       "file": "rust/gate/crates/lane_batch/src/tests/e2e.rs",
       "rule": "FOREIGN_RED_EJECTS_NOTHING.whole_red_reforms"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/fixup_owner.rs",
+      "rule": "FOREIGN_RED_EJECTS_NOTHING.named_file_ends_batch"
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/resumed.rs",

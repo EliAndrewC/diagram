@@ -214,10 +214,10 @@
     "rust/gate/crates/land_hand_in/src/hand_in/waived.rs",
     "rust/gate/crates/land_run/src/lib.rs",
     "rust/gate/crates/land_run/src/tests/unfinished.rs",
-    "rust/gate/crates/lane/src/flow/tests/keyed.rs",
-    "rust/gate/crates/lane/src/flow/tests/onto_staging.rs",
-    "rust/gate/crates/lane/src/flow/tests/others_files.rs",
-    "rust/gate/crates/lane/src/flow/tests/prose.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/keyed.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/onto_staging.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/others_files.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/prose.rs",
     "scripts/container/setup-dev-env.sh",
     "scripts/land-tooling.sh",
     "scripts/make/tiers.mk",
@@ -545,7 +545,7 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/onto_staging.rs"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
@@ -1626,23 +1626,23 @@
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.asked_first"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/keyed.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/keyed.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/onto_staging.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.dropped_change_named"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/others_files.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/others_files.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.others_files_said"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/others_files.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/others_files.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.task_file_by_id"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/prose.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/prose.rs",
       "rule": "UNFINISHED_CARRY_LANDS_NOTHING.conflict_ruled_or_stopped"
     },
     {

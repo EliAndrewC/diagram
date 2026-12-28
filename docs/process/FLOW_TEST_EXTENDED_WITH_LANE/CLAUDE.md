@@ -1,6 +1,6 @@
 A change to a step of the lane extends the flow test, which runs the real steps on a scratch repository
 
-The flow test is `rust/gate/crates/lane/src/flow/`, run with the `lane` crate's own tests. Which case shows which step is the table of that
+The flow test is `rust/gate/crates/lane_flow/src/flow/`, a crate of tests alone, above the lane's. Which case shows which step is the table of that
 folder's `CLAUDE.md`.
 
 **Asked, not refused**, so there is no escape:

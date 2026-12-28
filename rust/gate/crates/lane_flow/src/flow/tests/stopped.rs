@@ -8,7 +8,7 @@ use l7r_text::builder_pool;
 use serde_json::json;
 
 use super::repair::{ejected, hand_in_as, held_as};
-use super::{handed, World, FEATURE, STAGING};
+use super::{ask, handed, World, FEATURE, STAGING};
 use crate::dispatch::builder::SHELL;
 use crate::dispatch::run::{handouts, in_flight, stopped::BEFORE, DISPATCHED};
 use crate::dispatch::PROGRAM;
@@ -38,7 +38,7 @@ fn a_stopped_builder_s_task_is_named_first_and_briefed_again_in_its_tree() {
     let log = format!(".git/{}", l7r_text::names::POOL_LOG);
     put(&w.root, &log, &lines.map(|l| format!("{l}\n")).concat());
     let name = w.tree.file_name().unwrap().to_string_lossy().into_owned();
-    let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
+    let line = ask(&["segment"], &w.root).stdout;
     assert!(line.contains(&format!("(empty: {name})")), "{line}");
     let args = ["900".to_owned()];
     let next = || l7r_gate_task_brief::builder_queue::run("builder-next", &args, &w.root, 3).stdout;

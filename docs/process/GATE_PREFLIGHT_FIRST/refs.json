@@ -155,9 +155,9 @@
     "docs/process/procedures/process-decision-conversion.md",
     "docs/process/question-lists/checks.md",
     "rust/gate/crates/checks/src/checks/documents/derived_quick.rs",
-    "rust/gate/crates/lane/src/flow/tests/order.rs",
     "rust/gate/crates/lane_base/src/attribute/alike.rs",
     "rust/gate/crates/lane_base/src/attribute/alike/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/order.rs",
     "rust/gate/crates/lane_tier/src/snapshot/early.rs",
     "rust/gate/crates/lane_tier/src/snapshot/order.rs",
     "rust/gate/crates/lane_tier/src/snapshot/questions.rs",
@@ -602,15 +602,15 @@
       "rule": "GATE_PREFLIGHT_FIRST.quick_engine_last"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/order.rs",
-      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
-    },
-    {
       "file": "rust/gate/crates/lane_base/src/attribute/alike.rs",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {
       "file": "rust/gate/crates/lane_base/src/attribute/alike/tests.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/order.rs",
       "rule": "GATE_PREFLIGHT_FIRST.promotion_cheap_first"
     },
     {

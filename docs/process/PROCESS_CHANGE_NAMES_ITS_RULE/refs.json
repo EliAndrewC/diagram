@@ -30,7 +30,7 @@
       "citation": "<!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice -->"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/rule_alone.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
     },
     {
@@ -295,10 +295,10 @@
     "docs/process/feature-work/part-1.md",
     "docs/process/hand-edit-checklist.md",
     "docs/process/tooling-checklist.md",
-    "rust/gate/crates/lane/src/flow/tests/domain.rs",
-    "rust/gate/crates/lane/src/flow/tests/hand_fix.rs",
-    "rust/gate/crates/lane/src/flow/tests/process_change.rs",
-    "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/domain.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/hand_fix.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/process_change.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/rule_alone.rs",
     "rust/gate/crates/lane_watch/src/watchdog/looks/asked/tests.rs",
     "rust/gate/crates/measure/src/measure/process_changes.rs",
     "rust/gate/crates/measure/src/measure/process_changes/tests.rs",
@@ -1800,27 +1800,27 @@
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.example_shown_twice"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/domain.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/domain.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.block_asked"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/hand_fix.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/hand_fix.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/process_change.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/process_change.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/rule_alone.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.changes_counted"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/rule_alone.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/rule_alone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/rule_alone.rs",
       "rule": "PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look"
     },
     {

@@ -115,6 +115,12 @@ mod watched;
 mod withdrawn;
 mod withdrawn_unbuilt;
 
+// `make lane <args>` as asked from `cwd`, through the command's own door, with no knobs and no binary to start.
+fn ask(args: &[&str], cwd: &Path) -> Reply {
+    let words: Vec<String> = args.iter().map(|a| (*a).to_owned()).collect();
+    crate::lane::cli(&words, cwd, Path::new("/no/such/l7r-gate"), &|_| None)
+}
+
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";
 

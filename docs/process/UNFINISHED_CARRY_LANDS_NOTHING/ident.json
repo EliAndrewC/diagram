@@ -104,7 +104,7 @@
       "why": "how a refs.json is written again on each branch, which this decision does not rule"
     },
     {
-      "tests": "rust/gate/crates/lane/src/flow/tests/onto_staging.rs::a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_until_its_own_hand_in",
+      "tests": "rust/gate/crates/lane_flow/src/flow/tests/onto_staging.rs::a_held_tree_is_brought_onto_staging_past_a_conflict_and_nothing_is_handed_in_until_its_own_hand_in",
       "why": "the form of the hand-in that brings a tree onto staging and hands nothing in"
     }
   ]

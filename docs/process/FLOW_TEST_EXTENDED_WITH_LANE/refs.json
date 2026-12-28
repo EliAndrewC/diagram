@@ -18,19 +18,19 @@
       "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow.rs",
       "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow.rs",
       "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.red_case_names_its_fix"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/CLAUDE.md",
+      "file": "rust/gate/crates/lane_flow/src/flow/CLAUDE.md",
       "citation": "<!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests.rs",
       "citation": "// PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real"
     }
   ],
@@ -46,9 +46,9 @@
     "rust/gate/crates/land_filing/CLAUDE.md",
     "rust/gate/crates/land_hand_in/CLAUDE.md",
     "rust/gate/crates/land_run/CLAUDE.md",
-    "rust/gate/crates/lane/src/flow.rs",
-    "rust/gate/crates/lane/src/flow/CLAUDE.md",
-    "rust/gate/crates/lane/src/flow/tests.rs"
+    "rust/gate/crates/lane_flow/src/flow.rs",
+    "rust/gate/crates/lane_flow/src/flow/CLAUDE.md",
+    "rust/gate/crates/lane_flow/src/flow/tests.rs"
   ],
   "names": [
     {
@@ -57,7 +57,7 @@
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/CLAUDE.md",
-      "name": "rust/gate/crates/lane/src/flow"
+      "name": "rust/gate/crates/lane_flow/src/flow"
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
@@ -93,7 +93,7 @@
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests"
     },
     {
       "file": "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/measurements/flow-test-share.sh",
@@ -126,19 +126,19 @@
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow.rs",
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow.rs",
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.red_case_names_its_fix"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/CLAUDE.md",
+      "file": "rust/gate/crates/lane_flow/src/flow/CLAUDE.md",
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests.rs",
       "rule": "FLOW_TEST_EXTENDED_WITH_LANE.steps_run_for_real"
     }
   ]

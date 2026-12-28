@@ -176,10 +176,6 @@
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/commands.txt",
-      "name": "rust/gate/crates/lane/src/flow/tests/hand_in.rs"
-    },
-    {
-      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/commands.txt",
       "name": "477 T665"
     },
     {
@@ -189,10 +185,6 @@
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/replay.sh",
       "name": "scripts/git-hooks/pre-commit"
-    },
-    {
-      "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/replay.txt",
-      "name": "rust/gate/crates/lane/src/flow/tests/hand_in.rs"
     },
     {
       "file": "docs/process/RUST_FORMATTED_ON_COMMIT/measurements/results/2026-12-20T01-43-29Z/skipped-said.txt",

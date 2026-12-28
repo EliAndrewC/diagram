@@ -76,7 +76,7 @@ file runs the default. A fix-up's `PROCEDURE <name>: <tasks>.` line names the ba
 
 <!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
 THE FLOW TEST (486 T17, plan D1; spec US3 scenario 7): a change to the lane, the hand-in, the filing, the promotion, the
-landing, the ejection or the tick extends `rust/gate/crates/lane/src/flow/tests/` with the case it changes or adds, in its own commit.
+landing, the ejection or the tick extends `rust/gate/crates/lane_flow/src/flow/tests/` with the case it changes or adds, in its commit.
 
 <!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.nothing_compiles_there -->
 <!-- PROCESS: LIGHT_BUILDER_COMPILES_NOTHING.code_turned_back -->

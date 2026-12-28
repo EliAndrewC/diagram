@@ -147,8 +147,8 @@
     "rust/gate/crates/land_run/src/ready.rs",
     "rust/gate/crates/land_run/src/ready/tests.rs",
     "rust/gate/crates/land_run/src/ticks.rs",
-    "rust/gate/crates/lane/src/flow/tests/standalone.rs",
-    "rust/gate/crates/lane/src/flow/tests/trial.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/trial.rs",
     "rust/gate/crates/task_tick/src/tick/refusal.rs",
     "rust/gate/crates/task_tick/src/tick/refusal/tests.rs",
     "rust/guard/shared/records/src/features.rs",
@@ -304,7 +304,7 @@
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/standalone.rs"
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs"
     },
     {
       "file": "docs/process/LANDING_TAKES_FINISHED_WORK/ident.json",
@@ -637,11 +637,11 @@
       "rule": "LANDING_TAKES_FINISHED_WORK.landing_own_tasks"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/standalone.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/standalone.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.active_task_holds"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/trial.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/trial.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.trial_code_kept_off"
     },
     {

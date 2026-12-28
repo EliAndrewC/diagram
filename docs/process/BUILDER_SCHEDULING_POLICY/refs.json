@@ -296,13 +296,13 @@
     "docs/process/reviewer-notes/part-16.md",
     "rust/gate/crates/ci/src/ci/switches.rs",
     "rust/gate/crates/comments/src/comment_form/only/tests.rs",
-    "rust/gate/crates/lane/src/flow/tests/category.rs",
-    "rust/gate/crates/lane/src/flow/tests/halves.rs",
     "rust/gate/crates/lane/src/segment.rs",
     "rust/gate/crates/lane/src/segment/tests/queued.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/named.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/category.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/halves.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
     "rust/gate/crates/rustc/src/rustc/slot/first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/comments.rs",
@@ -3388,14 +3388,6 @@
       "rule": "BUILDER_SCHEDULING_POLICY.category_held"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/category.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.category_held"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/halves.rs",
-      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
-    },
-    {
       "file": "rust/gate/crates/lane/src/segment.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.category_held"
     },
@@ -3414,6 +3406,14 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/named/tests/account.rs",
       "rule": "BUILDER_SCHEDULING_POLICY.departure_refused"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/category.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.category_held"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/halves.rs",
+      "rule": "BUILDER_SCHEDULING_POLICY.one_ranking"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",

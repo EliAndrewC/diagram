@@ -16,9 +16,6 @@ pub mod validation;
 
 pub use lane::cli;
 
-#[cfg(test)]
-mod flow;
-
 use l7r_gate_lane_base::{
     batch_ref, git, lines, locks, log, repairs, ruling, supervised, tier, tree_lock, waiting,
 };

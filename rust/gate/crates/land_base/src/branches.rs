@@ -34,7 +34,7 @@ const NONE: &str = "0000000000000000000000000000000000000000";
 pub const REF_LOCK_WAIT_MS: u32 = 10_000;
 // The wait [`advance`] runs under. A test that holds the lock for good waits it out, so tests take a short one; yet it is longer than
 // the lane's flow test needs, which lets its lock go about 0.5 s after the hand-in commits
-// (`rust/gate/crates/lane/src/flow/tests/hand_in.rs`) and builds this crate with `testkit` on.
+// (`rust/gate/crates/lane_flow/src/flow/tests/hand_in.rs`) and builds this crate with `testkit` on.
 // PROCESS: NONE
 const WAITED_IN_TESTS_MS: u32 = 2_000;
 

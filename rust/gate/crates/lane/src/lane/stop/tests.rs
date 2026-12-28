@@ -8,33 +8,8 @@ use l7r_gate_lane_base::check_lock;
 use serde_json::json;
 
 use super::{last_stop, outcome};
-use crate::lane::tests::ask;
+use crate::lane::tests::{ask, fake};
 use crate::{log, runner};
-
-// A stand-in runner of either tier on `common`, detached in a session of its own: its lock taken, its pid written, then asleep.
-pub(crate) fn fake(common: &Path, lock: &str) {
-    let script = common.join(format!("fake-{lock}"));
-    l7r_gate_core::write_executable(
-        &script,
-        &format!(
-            "#!/bin/sh\nexec 9<>\"{d}/l7r-lane/{lock}\"\nflock -w 1 9 || exit 0\necho $$ > \"{d}/l7r-lane/{lock}\"\nexec sleep 30\n",
-            d = common.display()
-        ),
-    );
-    std::fs::create_dir_all(common.join(log::DIR)).unwrap();
-    std::process::Command::new("setsid")
-        .arg("-f")
-        .arg(&script)
-        .stdin(std::process::Stdio::null())
-        .stdout(std::process::Stdio::null())
-        .stderr(std::process::Stdio::null())
-        .status()
-        .unwrap();
-    let path = common.join(log::DIR).join(lock);
-    assert!(crate::locks::within(5.0, || {
-        l7r_lane_facts::runner::holder_at(&path).is_some()
-    }));
-}
 
 fn last_line(s: &str) -> &str {
     s.lines().last().unwrap_or("")

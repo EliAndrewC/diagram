@@ -177,7 +177,7 @@
     "rust/gate/crates/land_run/src/cheap.rs",
     "rust/gate/crates/land_run/src/cheap/tests/hand_in.rs",
     "rust/gate/crates/land_run/src/cheap/tests/push_parity.rs",
-    "rust/gate/crates/lane/src/flow/tests/owed_pass.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/owed_pass.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left.rs",
     "rust/gate/crates/review_ledger/src/reviews/ledger_passes/left/hand_in.rs",
@@ -701,7 +701,7 @@
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.row_from_reply"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/owed_pass.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/owed_pass.rs",
       "rule": "CHECK_PASS_OWES_LEDGER_ROW.push_refuses"
     },
     {

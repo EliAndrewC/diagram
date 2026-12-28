@@ -135,8 +135,8 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/uncommitted.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/verified/e2e.rs",
-    "rust/gate/crates/lane/src/flow/tests/held_place.rs",
-    "rust/gate/crates/lane/src/flow/tests/replay.rs"
+    "rust/gate/crates/lane_flow/src/flow/tests/held_place.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/replay.rs"
   ],
   "names": [
     {
@@ -478,23 +478,23 @@
       "rule": "FILING_REPLAYED_NEVER_MERGED.end_verified"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/held_place.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/held_place.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.held_place_by_ref"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/replay.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/replay.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.held_commit_skipped"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/replay.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/replay.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.moved_by_one_checkout"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/replay.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/replay.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.own_commits_replayed"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/replay.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/replay.rs",
       "rule": "FILING_REPLAYED_NEVER_MERGED.own_merge_taken"
     }
   ]

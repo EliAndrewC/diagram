@@ -58,7 +58,7 @@
     "docs/process/question-lists/lane.md",
     "rust/gate/crates/ci/src/ci/gated.rs",
     "rust/gate/crates/ci/src/ci/gated/tests.rs",
-    "rust/gate/crates/lane/src/flow/tests/develop_fix.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/develop_fix.rs",
     "rust/gate/crates/lane_tier/src/develop_fix.rs",
     "rust/gate/crates/lane_tier/src/develop_fix/tests.rs",
     "rust/gate/crates/lane_tier/src/snapshot/skipped.rs",
@@ -156,11 +156,11 @@
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.gate_excused"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/develop_fix.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/develop_fix.rs",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.mends_what_stops_it"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/develop_fix.rs",
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/develop_fix.rs",
       "rule": "EXPEDITE_BYPASSES_FULL_GATE.skipped_check_run_after"
     },
     {

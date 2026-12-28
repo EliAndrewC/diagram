@@ -131,9 +131,9 @@
     "rust/gate/crates/core/src/delta_base.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/staged.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/staged.rs",
-    "rust/gate/crates/lane/src/flow/tests/old_base_row.rs",
     "rust/gate/crates/lane_base/src/ask.rs",
     "rust/gate/crates/lane_base/src/ask/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/old_base_row.rs",
     "rust/gate/crates/task_add/src/task_add/quick.rs",
     "rust/gate/crates/task_add/src/task_add/quick/tests/e2e.rs",
     "rust/gate/crates/task_tree/src/builder_tree/base.rs",
@@ -575,16 +575,16 @@
       "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/old_base_row.rs",
-      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
-    },
-    {
       "file": "rust/gate/crates/lane_base/src/ask.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
     },
     {
       "file": "rust/gate/crates/lane_base/src/ask/tests.rs",
       "rule": "WORK_COMPARED_WITH_DEVELOP.landing_from_main"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/old_base_row.rs",
+      "rule": "WORK_COMPARED_WITH_DEVELOP.starts_at_develop"
     },
     {
       "file": "rust/gate/crates/task_add/src/task_add/quick.rs",

@@ -2,7 +2,7 @@
 
 <!-- PROCESS: FLOW_TEST_EXTENDED_WITH_LANE.lane_change_extends_flow -->
 What the coordinating session and the page sessions put on the branches; a builder's work goes by `land_hand_in`. A file's head comment
-says how it works and why. A changed filing extends the flow test's cases in `lane/src/flow/tests/`. Under `src/`:
+says how it works and why. A changed filing extends the flow test's cases in `lane_flow/src/flow/tests/`. Under `src/`:
 
 | open | for |
 |---|---|

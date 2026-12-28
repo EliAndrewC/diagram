@@ -98,11 +98,11 @@
     "docs/process/WHO_MAY_WRITE_WHERE/refs.json",
     "docs/process/audits/build-slot.md",
     "docs/process/audits/last-run-output.md",
-    "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
-    "rust/gate/crates/lane/src/flow/tests/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_check.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/cut_call.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/last_check.rs",
     "rust/gate/crates/rustc/src/rustc/own_writes.rs",
     "rust/gate/crates/rustc/src/rustc/tests/own_writes.rs",
     "rust/gate/crates/rustc/src/rustc/tests/own_writes/e2e.rs",
@@ -203,15 +203,15 @@
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/cut_call.rs"
-    },
-    {
-      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs"
+    },
+    {
+      "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/cut_call.rs"
     },
     {
       "file": "docs/process/CHECK_OUTLIVES_ITS_CALL/ident.json",
@@ -284,14 +284,6 @@
       "rule": "CHECK_OUTLIVES_ITS_CALL.long_make_foreground"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/cut_call.rs",
-      "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/last_check.rs",
-      "rule": "CHECK_OUTLIVES_ITS_CALL.resumed_builder_told"
-    },
-    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/resume/last_check.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.resumed_builder_told"
     },
@@ -301,6 +293,14 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/last_words.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.resumed_builder_told"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/cut_call.rs",
+      "rule": "CHECK_OUTLIVES_ITS_CALL.hand_in_followed"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/last_check.rs",
       "rule": "CHECK_OUTLIVES_ITS_CALL.resumed_builder_told"
     },
     {

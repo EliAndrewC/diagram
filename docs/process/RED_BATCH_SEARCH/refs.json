@@ -52,10 +52,10 @@
     "docs/process/STALLED_SESSION_MARKED/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
-    "rust/gate/crates/lane/src/flow/tests/bisect.rs",
     "rust/gate/crates/lane_batch/src/run/red.rs",
     "rust/gate/crates/lane_batch/src/run/red/tests.rs",
     "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/bisect.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/red/bisect/chains/tests.rs",
@@ -142,10 +142,6 @@
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
-      "name": "rust/gate/crates/lane/src/flow/tests/bisect.rs"
-    },
-    {
-      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/red.rs"
     },
     {
@@ -155,6 +151,10 @@
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
       "name": "rust/gate/crates/lane_batch/src/run/sets/tests.rs"
+    },
+    {
+      "file": "docs/process/RED_BATCH_SEARCH/ident.json",
+      "name": "rust/gate/crates/lane_flow/src/flow/tests/bisect.rs"
     },
     {
       "file": "docs/process/RED_BATCH_SEARCH/ident.json",
@@ -375,14 +375,6 @@
       "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/bisect.rs",
-      "rule": "RED_BATCH_SEARCH.chain_red_read_on_repair"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/bisect.rs",
-      "rule": "RED_BATCH_SEARCH.cut_at_chain_ends"
-    },
-    {
       "file": "rust/gate/crates/lane_batch/src/run/red.rs",
       "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
     },
@@ -393,6 +385,14 @@
     {
       "file": "rust/gate/crates/lane_batch/src/run/sets/tests.rs",
       "rule": "RED_BATCH_SEARCH.unnamed_red_not_split"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/bisect.rs",
+      "rule": "RED_BATCH_SEARCH.chain_red_read_on_repair"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/bisect.rs",
+      "rule": "RED_BATCH_SEARCH.cut_at_chain_ends"
     },
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/red.rs",

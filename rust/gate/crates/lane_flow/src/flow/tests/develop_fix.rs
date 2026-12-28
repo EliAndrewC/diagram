@@ -8,7 +8,7 @@ use l7r_gate_core::ci::fixtures::{git, put};
 use serde_json::json;
 
 use super::{handed, World, DEVELOP, STAGING, WORK};
-use crate::lane::tests::fake;
+use crate::run::bare::fake;
 
 // Each check of the promotion a stand-in that passes and says its name.
 const MAKEFILE: &str = "Makefile: ;\n%:\n\t@echo ran $@\n";

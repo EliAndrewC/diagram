@@ -6,8 +6,8 @@ use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::git;
 
-use super::{handed, World, DEVELOP, SPEC, STAGING};
-use crate::lane::tests::{ask_git as ask, fake};
+use super::{ask, handed, World, DEVELOP, SPEC, STAGING};
+use crate::run::bare::fake;
 
 // The file of 901's blocking task, finished.
 const BLOCKING: &str = "specs/open/features/901-b/tasks/closed/F901.T01.md";
@@ -739,7 +739,7 @@ fn a_held_red_change_that_nothing_reverted_reads_as_stuck_on_the_arbiter() {
     assert!(w.promote_by(&red_unfixed));
     assert_eq!(w.tip(STAGING), tip);
     assert!(l7r_lane::lane_log::write::repairs(&w.common).is_empty());
-    let line = crate::segment::line(&w.common, &w.root, &crate::asks::Programs(&w.root));
+    let line = ask(&["segment"], &w.root).stdout;
     assert!(
         line.contains("stuck - red left on staging: arbiter asked"),
         "{line}"

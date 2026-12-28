@@ -10,16 +10,10 @@ publish = false
 # `segment`'s script tests run `scripts/statusline-segment` as checked in (470 T163; declared by 477 T246 - undeclared, a change there
 # reran nothing), and `segment::format`'s test reads the tracked `.settings/status-line.jinja` (499 T44)
 [package.metadata.l7r]
-reads = ["Makefile", "scripts/make/", "scripts/statusline-segment", "scripts/gates/last-run.sh", "scripts/gates/builder-green.sh", ".settings/status-line.jinja", "docs/process/question-lists/"]
+reads = ["Makefile", "scripts/make/", "scripts/statusline-segment", ".settings/status-line.jinja"]
 # The tests that read it (477 T246, `rustc/kept/readers.rs`): where the test binary passed whole and only those moved, these alone run. A
 # test that names the tree (CARGO_MANIFEST_DIR, top(), toplevel()) outside them is refused by `make rust-test` until it is named here.
 readers = [
-  "flow::tests::cut_call::",
-  "flow::tests::hand_in::a_task_filed_in_a_builder_s_tree_is_a_file_its_hand_in_carries",
-  "flow::tests::hand_in_green::",
-  "flow::tests::hand_in_red::",
-  "flow::tests::last_check::",
-  "flow::tests::standalone::a_standalone_task_s_restart_and_stop_reach_the_lane_with_its_key",
   "segment::tests::script::",
   "segment::format::tests::tracked::",
   "lane::tests::e2e::make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line",
@@ -51,32 +45,15 @@ l7r_gate_land_run = { path = "../land_run" }
 l7r_gate_task_base = { path = "../task_base" }
 
 [dev-dependencies]
-l7r_gate_task_add = { path = "../task_add" }
-l7r_gate_review_ledger = { path = "../review_ledger" }
 # `testkit` as `l7r_gate_lane_snapshot`'s tests build it (499 T99; one feature set a library, 451 T325)
 l7r_gate_lane_batch = { path = "../lane_batch", features = ["testkit"] }
-l7r_event_log = { path = "../../../guard/shared/event_log" }
-# the process decisions' reviewer criteria a change cites, fed in the tier review's bundle (479 T11, plan D17)
-l7r_gate_process_checks = { path = "../process_checks" }
-# the claims round recorded in process by the flow test's owed-claims case (497 T59)
-l7r_gate_claims = { path = "../claims" }
-# the close check the gate's programs hand the state rule, handed in by the flow test's world (S1537)
-l7r_gate_cohort = { path = "../cohort" }
 l7r_gate_core = { path = "../core", features = ["testkit"] }
-# the push's plan gate (`plan push`) asked in process by the flow test's moved-task case (489 T36)
-l7r_gate_plan = { path = "../plan" }
 l7r_gate_registry = { path = "../registry", features = ["testkit"] }
 l7r_gate_research = { path = "../research", features = ["testkit"] }
 l7r_gate_task_base = { path = "../task_base", features = ["testkit"] }
 l7r_gate_task_tree = { path = "../task_tree", features = ["testkit"] }
 l7r_gate_land_base = { path = "../land_base", features = ["testkit"] }
 l7r_gate_land_run = { path = "../land_run", features = ["testkit"] }
-# the batch step and the hold-out the flow test drives, out of `l7r_gate_lane_batch` (499 T99)
-l7r_gate_lane_snapshot = { path = "../lane_snapshot" }
-l7r_gate_land_carry = { path = "../land_carry" }
-l7r_gate_land_filing = { path = "../land_filing" }
-l7r_gate_task_brief = { path = "../task_brief" }
-l7r_gate_task_tick = { path = "../task_tick" }
 
 [lints]
 workspace = true

@@ -1,5 +1,5 @@
 // What a revert accounts for: the code the work changes, never other lines of its file, and never a commit that only takes lines
-// out. The whole way through is the lane crate's flow test, `flow/tests/onto_staging.rs`.
+// out. The whole way through is the lane's flow test, `flow/tests/onto_staging.rs`.
 
 use l7r_gate_core::ci::fixtures::git;
 

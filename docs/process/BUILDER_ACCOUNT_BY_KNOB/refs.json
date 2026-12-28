@@ -76,7 +76,6 @@
     "docs/process/SECRET_NEVER_COMMITTED/history.md",
     "docs/process/SECRET_NEVER_COMMITTED/refs.json",
     "docs/process/audits/builder-account.md",
-    "rust/gate/crates/lane/src/flow/tests/soft_cap.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account/spend.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/account/tests.rs",
@@ -86,6 +85,7 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/account.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/resume/account.rs",
     "rust/gate/crates/lane_dispatch/src/offer.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs"
   ],
@@ -159,10 +159,6 @@
     {
       "file": "docs/process/audits/builder-account.md",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.spent_key_passed_over"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/soft_cap.rs",
-      "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/account.rs",
@@ -242,6 +238,10 @@
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/offer.rs",
+      "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/soft_cap.rs",
       "rule": "BUILDER_ACCOUNT_BY_KNOB.soft_cap_not_for_keys"
     },
     {

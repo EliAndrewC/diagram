@@ -875,8 +875,6 @@
     "docs/process/process-decisions/part-6.md",
     "docs/process/question-lists/slow-run.md",
     "docs/process/tooling-checklist.md",
-    "rust/gate/crates/lane/src/flow/tests/desk.rs",
-    "rust/gate/crates/lane/src/flow/tests/watched.rs",
     "rust/gate/crates/lane/src/quiet_job.rs",
     "rust/gate/crates/lane/src/quiet_job/tests.rs",
     "rust/gate/crates/lane_batch/src/run/declines.rs",
@@ -890,6 +888,8 @@
     "rust/gate/crates/lane_dispatch/src/dispatch/run/steps/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/owed.rs",
     "rust/gate/crates/lane_dispatch/src/research/tests.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/desk.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/watched.rs",
     "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/beside.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/watched.rs",
@@ -2306,14 +2306,6 @@
       "rule": "COORDINATOR_KEPT_AWAKE.woken_only_to_act"
     },
     {
-      "file": "rust/gate/crates/lane/src/flow/tests/desk.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
-    },
-    {
-      "file": "rust/gate/crates/lane/src/flow/tests/watched.rs",
-      "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
-    },
-    {
       "file": "rust/gate/crates/lane/src/quiet_job.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
     },
@@ -2364,6 +2356,14 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/research/tests.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.research_idle"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/desk.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
+    },
+    {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/watched.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
     },
     {
       "file": "rust/gate/crates/lane_tier/src/snapshot/beside.rs",
