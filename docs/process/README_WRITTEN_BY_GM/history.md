@@ -134,3 +134,16 @@
 - **Rejected**: two readers: they disagreed, and the guard's took the `t` of `install -ostaff` for the option. The copying tools alone:
   the plan review found `mkdir -m 755`, `touch --date` and `truncate --size` misread the same way.
 - **Reopens**: a command judged by a word that is an option's value, or a README of the tree written by a file tool the guard passed.
+
+## A README among files no word of the call names (S2075)
+
+- **Weighed**: a further attempt after S1466, not enough because it judged a copy by the names in the call and read no `find` or `rsync --delete`. For
+  `readme_refused`, the patterns of `find` and `rsync` read by the guard, or the tool asked itself in a form that changes nothing; and
+  each copy of a directory into the tree refused, or the source read for a README.
+- **Taken**: the tool asked, and the source read. `rsync -n` names what it would send and delete. `find` runs with each deletion put down
+  to a print and every other action left out, and only where git lists a README below the place it starts from. A README git ignores
+  where it lands passes, as one git ignores does in a removal.
+- **Rejected**: the patterns read by the guard: `find`'s expressions and `rsync`'s filters are each a language of their own, and a part
+  misread is a README lost or good work refused. Each copied directory refused: sessions copy directories daily, and hardly any holds a README.
+  A merge, a patch, a stash and an unpacked archive mended here too: each is asked in its own way, filed as S2405.
+- **Reopens**: a README of the tree lost by a call the guard passed, or a call held for seconds by the search or the dry run.

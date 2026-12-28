@@ -27,7 +27,7 @@ pub fn steps(cmd: &str) -> Vec<Step> {
     let carried = uncommented(&carry_heredocs(cmd, &mut bodies));
     let (mut text, mut from) = (String::with_capacity(carried.len()), 0);
     for (open, close) in nested_spans(&carried) {
-        text.push_str(&carried[from..open]);
+        text.push_str(&unescaped(&carried[from..open]));
         let quote = if carried[open..].starts_with('"') {
             '"'
         } else {
@@ -36,7 +36,7 @@ pub fn steps(cmd: &str) -> Vec<Step> {
         text.push_str(&held(quote, &carried[open + 1..close], &mut Vec::new()));
         from = close + 1;
     }
-    text.push_str(&carried[from..]);
+    text.push_str(&unescaped(&carried[from..]));
     let mut pipe = Pipe::default();
     let mut out = Vec::new();
     for piece in segments(&joined(&text), &mut Vec::new()) {
@@ -71,6 +71,25 @@ pub fn steps(cmd: &str) -> Vec<Step> {
                     text,
                     fed: Some(fed),
                 }));
+            }
+        }
+    }
+    out
+}
+
+// Unquoted text with each shell character that a backslash makes a plain one (`\;`, `\(`, the words of a `find`) put down as a quoted
+// one, which parts no command and opens no subshell.
+fn unescaped(text: &str) -> String {
+    let (mut out, mut chars) = (String::with_capacity(text.len()), text.chars());
+    while let Some(c) = chars.next() {
+        let next = if c == '\\' { chars.next() } else { None };
+        match next {
+            Some(n) if ";()|&".contains(n) => {
+                out.push_str(&held('\'', &n.to_string(), &mut Vec::new()));
+            }
+            _ => {
+                out.push(c);
+                out.extend(next);
             }
         }
     }

@@ -230,6 +230,14 @@ fn a_command_is_read_as_the_steps_a_shell_takes() {
         steps("# don't\na x#y '# z' # it's\nb # end"),
         [run("a x#y '# z'", None), run("b", None)]
     );
+    // a character a backslash makes plain parts no command (S2075)
+    assert_eq!(
+        steps("find . \\( -name 'a b' \\) -exec rm {} \\; -print; ls \\n"),
+        [
+            run("find . '(' -name 'a b' ')' -exec rm {} ';' -print", None),
+            run("ls \\n", None),
+        ]
+    );
     // a heredoc is the stdin of its own command and of the one its output is piped into, and of no other
     let fed: Vec<Option<String>> = steps("cat <<'E' | bash; sh\ngit add -A\nE\necho x | sh")
         .into_iter()

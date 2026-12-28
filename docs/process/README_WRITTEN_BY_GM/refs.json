@@ -78,6 +78,10 @@
       "citation": "// PROCESS: README_WRITTEN_BY_GM.unresolved_refused"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/options.rs",
       "citation": "// PROCESS: README_WRITTEN_BY_GM.destination_judged, SESSION_WRITES_IN_OWN_TREE.landing_judged"
     }
@@ -102,6 +106,8 @@
     "rust/guard/command_rules/src/guards/readme_hooks/by_dir.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_dir/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/by_tree/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/moves.rs",
     "rust/guard/shared/tree_walk/src/tree/options.rs",
@@ -123,6 +129,14 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "name": "S2074"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2075"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2405"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
@@ -179,6 +193,10 @@
     {
       "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
       "name": "S2074"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "S2075"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
@@ -285,6 +303,14 @@
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_tree.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/by_tree/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.readme_refused"
     },
     {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs",

@@ -14,20 +14,31 @@ use l7r_tree_walk::tree::{glob_is, normpath, operands, GitRun, Target};
 use super::named;
 
 // The files git tracks with those it neither tracks nor ignores; and the second alone.
-const KEPT: [&str; 2] = ["-co", "--exclude-standard"];
+pub(super) const KEPT: [&str; 2] = ["-co", "--exclude-standard"];
 const UNTRACKED: [&str; 2] = ["--others", "--exclude-standard"];
-const GLOB: [char; 3] = ['*', '?', '['];
+pub(super) const GLOB: [char; 3] = ['*', '?', '['];
 
-// The first README in the tree among the files of `at` that `git ls-files <which> -- <specs>` lists, or None, as where `at` is in no
-// work tree.
-fn listed(at: &str, which: &[&str], specs: &[&str], tree: &dyn Fn(&str) -> bool) -> Option<String> {
+// The READMEs in the tree among the files of `at` that `git ls-files <which> -- <specs>` lists: none where `at` is in no work tree.
+pub(super) fn listed(
+    at: &str,
+    which: &[&str],
+    specs: &[&str],
+    tree: &dyn Fn(&str) -> bool,
+) -> Vec<String> {
     let args = [&["ls-files", "-z"], which, &["--"], specs].concat();
     let said = l7r_os::tool::ask(Path::new(at), "git", &args, "");
     said.out
         .split('\0')
         .filter(|f| named(f))
         .map(|f| normpath(&format!("{at}/{f}")))
-        .find(|f| tree(f))
+        .filter(|f| tree(f))
+        .collect()
+}
+
+// Whether an option of a tool that removes or copies has it take directories (`-r`, `-Rf`, `-a`, `--recursive`).
+pub(super) fn recursive(w: &String) -> bool {
+    ["--recursive", "--archive"].contains(&w.as_str())
+        || (w.starts_with('-') && !w.starts_with("--") && w.contains(['r', 'R', 'a']))
 }
 
 // The README of the tree that a removal or a move of `path` takes with it, or None. `deep` says whether it takes directories.
@@ -41,13 +52,15 @@ fn taken(path: &str, deep: bool, main: &str, tree: &dyn Fn(&str) -> bool) -> Opt
         let files = format!(":(glob){}", rest.trim_start_matches('/'));
         let under = format!("{files}/**");
         let specs = [files.as_str(), under.as_str()];
-        return listed(at, &KEPT, &specs[..1 + usize::from(deep)], tree);
+        let found = listed(at, &KEPT, &specs[..1 + usize::from(deep)], tree);
+        return found.into_iter().next();
     }
     let dir = Path::new(path);
     // a link to a directory is removed or moved alone, and a whole checkout but the main one passes
     let whole = path != main && dir.join(".git").exists();
     let holds = deep && dir.is_dir() && !dir.is_symlink() && !whole;
-    holds.then(|| listed(path, &KEPT, &[], tree)).flatten()
+    let found = holds.then(|| listed(path, &KEPT, &[], tree));
+    found?.into_iter().next()
 }
 
 // The README of the tree that a copy or a move by `tool` puts into a directory, or None: `words` are its own, `to` where the walk
@@ -84,9 +97,6 @@ pub(super) fn hit(
         .position(|w| ["rm", "mv", "cp", "install", "ln", "rsync"].contains(&name_of(w)))?;
     let (tool, words) = (name_of(&words[k]), &words[k + 1..]);
     let path = t.path.as_deref();
-    let recursive = |w: &String| {
-        w == "--recursive" || (w.starts_with('-') && !w.starts_with("--") && w.contains(['r', 'R']))
-    };
     let deep = tool == "mv" || words.iter().any(recursive);
     if tool == "rm" || (tool == "mv" && !t.into) {
         if let Some(found) = path.and_then(|p| taken(p, deep, main, tree)) {
@@ -151,7 +161,8 @@ pub(super) fn by_git(run: &GitRun, files: &[&str], tree: &dyn Fn(&str) -> bool) 
         let name = f.strip_prefix(at).unwrap_or(f).trim_start_matches('/');
         run.sub == "clean" && spares(&run.args, name)
     };
-    listed(at, which, specs, &|f| tree(f) && !spared(f))
+    let found = listed(at, which, specs, &|f| tree(f) && !spared(f));
+    found.into_iter().next()
 }
 
 #[cfg(test)]

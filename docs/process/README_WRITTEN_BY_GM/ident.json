@@ -42,6 +42,26 @@
           "no_command": "the log keeps the command whole, not which of its words the walk judged"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "S2075",
+      "rule": "readme_refused",
+      "figures": {
+        "works": {
+          "by_hand": "the session: READMEs of the tree that a commit since the last look removed, moved or added with no README_OK row in the guard log (git log --diff-filter=ADR over README names, beside make guard-log GUARD=readme); 0 on 2026-12-28, when no README is tracked, above 0 is a miss",
+          "no_command": "no target joins the commits to the guard log's escapes",
+          "ongoing": true
+        },
+        "unbroken": {
+          "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked of a cp, mv, rsync or find that brings or takes no README of the tree; above 0 since S2075 landed is a miss",
+          "no_command": "make guard-log prints a refusal with no README it was for, so each call is read"
+        },
+        "used": {
+          "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked of a cp, mv, rsync or find whose words name no README; 0 on 2026-12-28, and 0 is no miss while the tree tracks no README",
+          "no_command": "make guard-log prints a refusal with no README it was for, so each call is read"
+        }
+      }
     }
   ],
   "enforcement": [

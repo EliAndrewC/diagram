@@ -13,8 +13,14 @@ people, so changing one is not a session's to do.
   `git mv docs old`, `git clean -fd`), and one put into a directory (`cp /tmp/README.md docs/`). Git is asked what the directory holds,
   so a README it ignores (a build's, a package's) is none of the project's, and a whole checkout but the main one may be removed or
   moved, the project keeping the text.
-- It falls short in two places. A README that a copied directory brings, or that `find -delete` or `rsync --delete` removes, passes: a
-  fault of the guard. So does one that a merge, a patch or a stash brings. The rule holds there too.
+- So is one that comes or goes with files no word of the call names: in a directory copied or moved into the tree (`cp -r /tmp/x docs/`),
+  by what `rsync` writes, deletes (`--delete`) or takes away (`--remove-source-files`), or by a `find` that deletes (`-delete`, `-exec rm`, `| xargs rm`). `rsync` is asked
+  by its own dry run and `find` by a search that only prints, so what their patterns leave out passes. One that git ignores where it
+  lands passes, and so does a copy that leaves the text as it stood. A search is given 10 s (a GUESS), and past it the call is judged by
+  what it said so far, since all the guards of a call share one time limit.
+- It falls short in one place. A README that a merge, a patch, a stash or an unpacked archive brings passes: a fault of the
+  guard. The rule holds there too, and so it does where nothing on the disk tells before the call runs: a README that an `rsync`
+  from another host writes, which could only be asked over the network, and one in a directory that the same command makes first.
 
 `knowledge_home`: those are the two places a session does read, and the refusal names both. It covers what a session needs in order to
 act; what is meant for people is the GM's to put in a README or leave out. No guard asks where such knowledge went.

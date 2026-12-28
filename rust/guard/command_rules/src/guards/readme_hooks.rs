@@ -14,6 +14,7 @@
 mod after;
 mod by_dir;
 mod by_git;
+mod by_tree;
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -50,6 +51,11 @@ static TAKES: Lazy = Lazy::new(
         words.iter().any(|w| t.contains(w))
     },
     || re(r"\b(?:rm|mv|clean|checkout|restore)\b"),
+);
+// A command that can bring a directory's files with it, or delete those it finds (`by_tree`).
+static BRINGS: Lazy = Lazy::new(
+    |t| ["cp", "mv", "rsync", "find"].iter().any(|w| t.contains(w)),
+    || re(r"\b(?:cp|mv|rsync|find)\b"),
 );
 // The places in a command where a README would be written (a redirect, `sed -i`, `tee`, a copy's or move's second word), a variable's
 // characters allowed in the path: what judges a destination the walk cannot resolve.
@@ -301,8 +307,10 @@ fn tool_file(input: &serde_json::Value) -> &str {
 pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let input = event.input.get("tool_input")?;
     // a README is named in the input, or lies in a directory that a command takes; with neither there the walk is spared
-    let takes = || TAKES.is_match(field(input, "command"));
-    if !input.to_string().to_ascii_lowercase().contains("readme") && !takes() {
+    let walked = input.to_string().to_ascii_lowercase().contains("readme")
+        || TAKES.is_match(field(input, "command"));
+    let brings = BRINGS.is_match(field(input, "command"));
+    if !walked && !brings {
         return None;
     }
     if ["Write", "Edit", "NotebookEdit"].contains(&event.tool()) {
@@ -327,7 +335,9 @@ pub(crate) fn hit(event: &Event, main: &str, home: &str) -> Option<String> {
     let made = made_all(&cmd, standing, main, home);
     let tree =
         |p: &str| in_tree(p, main) || made.as_ref().is_none_or(|m| m.iter().any(|d| under(p, d)));
-    command_hit(&cmd, standing, &tree, main, home)
+    let named = walked.then(|| command_hit(&cmd, standing, &tree, main, home));
+    let brought = || by_tree::hit(&cmd, standing, main, &tree);
+    named.flatten().or_else(|| brings.then(brought).flatten())
 }
 
 // Whether a path is a directory or lies under it, component by component (`/scratch/wt-notes` is not under `/scratch/wt`).
