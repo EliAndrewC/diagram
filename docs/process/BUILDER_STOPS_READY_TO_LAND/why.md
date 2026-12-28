@@ -24,8 +24,10 @@ running check costs twice more: the stop wakes the session for nothing, and the 
   A hand-in ticks its task in its own commit, but the box is read in the session's tree, which may stand behind that commit and
   still hold the task open with its unfilled stub. So a hand-in on record at or after the task's latest start is read as the tick,
   and the stop passes, recorded; a later start, a repair's, is work that hand-in never judged, and is held again. A hand-in that
-  left the task open, by a `Leaves open:` line or as a build half, ticked nothing, and its builder is held. Its commit's message
-  says which, read as the tick reads it; where git cannot read the commit, the log's line decides, a build half's never the tick.
+  left the task open by a `Leaves open:` line ticked nothing, and its builder is held. Its commit's message says which, read as the
+  tick reads it; where git cannot read the commit, the log's line decides. A build half's hand-in ticks nothing either, but its section
+  is its closing half's to write, so the builder that made it stops. That builder is known by its launch, which came before the
+  hand-in: the closing half's came after it, and is held though no new start is on record.
 - **What neither hold reaches.** `background_held` and `not_ready_held` hold a `SubagentStop`. A headless builder, a
   `claude -p` process of its own, ends by its session's `Stop`, which is recorded and never held; no source says why.
 - **`builder_tier_only`: past that tier nothing is owed.** The builder writes no plan section and runs no `make decide` there, its

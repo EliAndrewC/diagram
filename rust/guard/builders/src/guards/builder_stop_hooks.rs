@@ -20,7 +20,7 @@
 // WHAT PASSES, each recorded, in this order:
 // - `STOP_OK="<reason>"` in the builder's final message (`last_assistant_message`);
 // - a builder past the setting `builder-context-cap`, whose every call but its handoff is refused;
-// - a task completed by a hand-in since its latest start ([`handed_in`]);
+// - a task completed by a hand-in since its latest start, or whose build half this builder handed in ([`handed_in`]);
 // - a spec-fidelity review the builder launched whose notification has not come: that notification wakes the builder, and its next stop is
 //   judged again;
 // - a gate that cannot answer within [`ASK_LIMIT`].
@@ -334,8 +334,9 @@ fn not_ready(
         return Said::Quiet;
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
-    // a task completed by a hand-in since its start passes: that hand-in's tick has judged its section
-    if let Some(commit) = handed_in(tree, &feature, &task, &since) {
+    // a task completed by a hand-in since its start passes: that hand-in's tick has judged its section. So does a build half's builder once
+    // its half is handed in: the section is its closing half's
+    if let Some(commit) = handed_in(tree, own, (&feature, &task), &since) {
         return Said::Passed("handed-in", format!("{feature} {task}: {commit}"));
     }
     // PROCESS: BUILDER_STOPS_READY_TO_LAND.review_awaited
@@ -416,13 +417,22 @@ fn started_and_open(tree: &Path, dir: &Path, task: &str) -> Option<String> {
 }
 
 // PROCESS: BUILDER_STOPS_READY_TO_LAND.not_ready_held
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later
 // The commit of a hand-in of `feature` (`make builder-done`'s `done` line in the pool's log, `handed_in`) made at or after `since`, the
-// latest start of `task`, that completed `task`; None where there is none. Such a hand-in ran the tick's plan gate on the section the
-// builder wrote, so its stop owes nothing more. The gate asked after it would be wrong: the clone may stand behind `staging`, where the
+// latest start of `task`, that completed `task`, or that is a build half's made since the builder whose transcript is `own` was launched;
+// None where there is none. One that completed it ran the tick's plan gate on the section the builder wrote, so its stop owes nothing more. The gate asked after it would be wrong: the clone may stand behind `staging`, where the
 // task is still open with its unfilled stub, and a builder whose work is done would be held for a review. A hand-in that left the task
-// open ([`completed`]) ticked nothing, so the task is held as any open one.
-fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<String> {
+// open ([`completed`]) ticked nothing, so the task is held as any open one - but not for the builder of a build half, which owes no
+// section. The closing half's builder, launched after that hand-in and often with no new start on record, is held.
+fn handed_in(
+    tree: &Path,
+    own: &Path,
+    (feature, task): (&str, &str),
+    since: &str,
+) -> Option<String> {
     let common = layout::common_dir(tree)?;
+    let first = l7r_lane_facts::builder_brief::live::first(own);
+    let launched = first["timestamp"].as_str().unwrap_or_default();
     let lines = l7r_lane::lane_log::kept::hand_in_lines(&common);
     l7r_lane::lane_log::hand_ins(&lines)
         .into_iter()
@@ -431,7 +441,7 @@ fn handed_in(tree: &Path, feature: &str, task: &str, since: &str) -> Option<Stri
             h.feature == feature
                 && h.tasks.iter().any(|t| t == task)
                 && h.at.as_str() >= since
-                && completed(&common, h, task)
+                && ((h.build_half && h.at.as_str() >= launched) || completed(&common, h, task))
         })
         .map(|h| h.commit)
 }

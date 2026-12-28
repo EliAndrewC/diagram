@@ -102,3 +102,14 @@
   unreadable, where the log does not have it as a build half's; `cap_passes` passes a builder alone;
   `escapes_apart`: `BACKGROUND_STOP_OK` leaves `not_ready_held` to be asked. No rule's text changed.
 - **Reopens**: a hand-in read as completing a task its tick left open, or the other way.
+
+## A build half's builder, its half handed in (2026-12-28, S2016)
+
+- **Weighed**: a further attempt after S1138, whose reading of a completed task took in the build half's too: a plain bug, foreseen by
+  502 T66's **Reopens** and found by reading the code, no such hold seen. The builder told from its closing half's by the brief's kind, by
+  a later brief in the pool's log, or by its launch.
+- **Rejected**: the brief's kind: it passes a second build half's builder on the first one's hand-in. A later brief: the closing half's was
+  written 31 s after S2326's hand-in, when the first builder may not have stopped yet.
+- **Taken**: `not_ready_held` passes a build half's hand-in made since the stopping builder's launch, as
+  `PLAN_REVIEWED_BEFORE_TICK.build_half_later` leaves the section to the closing half. A `Leaves open:` hand-in of any other kind is held.
+- **Reopens**: a closing half's builder that stops, its section unreviewed, on its build half's hand-in.

@@ -5,7 +5,8 @@ Judged at an agent's `SubagentStop`; a held agent keeps working.
 - `background_held`: any agent is held, at every review tier and before the other hold, while a background shell it launched
   still runs. Instead: the foreground wait the refusal names, or, for a run that will never end, its `kill`.
 - `not_ready_held`: a builder briefed for a started, open task is held while its plan section has no current CLEAR verdict, or
-  a found-and-left deferral in it names no filed open task. Instead: `make decide F= T=`, the review it prints, `make task-add`.
+  a found-and-left deferral in it names no filed open task. A build half's builder is not, once its half is handed in
+  (`PLAN_REVIEWED_BEFORE_TICK.build_half_later`). Instead: `make decide F= T=`, the review it prints, `make task-add`.
 
 **`not_ready_held` stands aside**:
 

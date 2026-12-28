@@ -351,6 +351,10 @@
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.other_holds`"
     },
     {
@@ -413,6 +417,7 @@
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
+    "docs/process/BUILDER_STOPS_READY_TO_LAND/CLAUDE.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
@@ -547,6 +552,7 @@
     "rust/gate/crates/task_tick/src/wording/tests/e2e.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks.rs",
     "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
+    "rust/guard/builders/src/guards/builder_stop_hooks/tests/handed_in.rs",
     "rust/guard/shared/records/src/procedure.rs",
     "scripts/gates/plan-gate.sh",
     "scripts/make/plans.mk",
@@ -557,6 +563,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": ".claude/agents/spec-fidelity.md"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -573,6 +583,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S1104"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S1138"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -601,6 +615,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2011"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2016"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1173,6 +1191,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2011"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S2016"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
@@ -3217,6 +3239,14 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/CLAUDE.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "docs/process/BUILDER_STOPS_READY_TO_LAND/history.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-15/citation-trials/TASK_TICK_BRANCH.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.tick_held"
     },
@@ -3758,11 +3788,19 @@
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.other_holds"
     },
     {
       "file": "rust/guard/builders/src/guards/builder_stop_hooks/tests.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.builder_tier"
+    },
+    {
+      "file": "rust/guard/builders/src/guards/builder_stop_hooks/tests/handed_in.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.build_half_later"
     },
     {
       "file": "rust/guard/shared/records/src/procedure.rs",

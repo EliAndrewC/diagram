@@ -108,3 +108,9 @@
   moved paths and corrected records.
 - **Taken**: `push_scope` as it stands, now true of a section on its way to the archive; the refusal says how to put it right.
 - **Reopens**: a decision changed in text the archive already held, which reached `develop` unread.
+
+## A build half's builder at its stop (2026-12-28, S2016)
+
+- **Taken**: `build_half_later` holds at the stop too: S1138 had the builder held for the section after its hand-in. The rule's words
+  stand; what was weighed is in `docs/process/BUILDER_STOPS_READY_TO_LAND/history.md`.
+- **Reopens**: a build half's builder held at its stop, its half handed in.
