@@ -14,6 +14,11 @@
 //   last write, a turn at work being no outage, and from [`super::DOWN_S`] past the wake at the latest.
 // - Its own log ([`LOG`]) holds each line it said, so the next guard says it again only [`AGAIN_S`] later.
 //
+// THE HARNESS ENDS EACH HOOK AT ITS ENTRY'S `timeout`, 24 hours, and says nothing: on 2026-12-26 the one guard went so, each Stop's own
+// having found its lock held and ended. So none is let reach it. Past [`HAND_S`] a guard gives its lock to a Stop's, which finds its age
+// in the lock's file and waits for it under a lock of its own ([`NEXT`], [`take`]); it does so only while the watchdog runs, so an outage
+// it is counting is not begun again. Where no turn ended by [`LAST_S`], it wakes its session, whose turn's end starts the next.
+//
 // The two watch each other: the watchdog says where this one's lock ([`LOCK`]) stands free (`lane_watch`'s `watchdog/guard.rs`).
 
 use std::io::Write as _;
@@ -25,10 +30,13 @@ use super::{newest, seen, tail, unattended, UNATTENDED};
 use crate::lane_wake::WATCHDOG_LOCK;
 use l7r_lane_facts::runner::lock_held;
 use l7r_os::iso;
+use l7r_os::tool::{flock_within, Held};
 use l7r_text::names::lane_dir;
 
 // The guard's lock, in the lane's directory: one guard a clone.
 pub const LOCK: &str = "watchdog-guard.lock";
+// The lock of the one that waits to take the guard's over: held, an old guard gives way.
+pub const NEXT: &str = "watchdog-guard-next.lock";
 // What it said, one line each, beside the watchdog's log.
 pub const LOG: &str = "watchdog-guard.jsonl";
 
@@ -44,18 +52,31 @@ pub const DOWN_KNOB: &str = "L7R_WATCHDOG_GUARD_S";
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
 pub const AGAIN_S: f64 = 600.0;
 pub const AGAIN_KNOB: &str = "L7R_WATCHDOG_GUARD_AGAIN_S";
+// The age from which a guard gives way to a Stop's: a quarter of its entry's `timeout`, so a turn's end in any of the 17 hours left
+// replaces it.
+// PROCESS: GUESS
+pub const HAND_S: f64 = 6.0 * 3600.0;
+pub const HAND_KNOB: &str = "L7R_WATCHDOG_GUARD_HAND_S";
+// The age at which it wakes its session to be replaced: an hour short of that `timeout`.
+// PROCESS: GUESS
+pub const LAST_S: f64 = 23.0 * 3600.0;
+pub const LAST_KNOB: &str = "L7R_WATCHDOG_GUARD_LAST_S";
+// PROCESS: NONE - What one that takes the lock over waits past the running guard's own look, in seconds: its waking and ending.
+const HANDOVER_S: f64 = 5.0;
 // The minutes a stop is quiet where it names none, and the most it may name.
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
 pub const QUIET_MIN: f64 = 10.0;
 // PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_guarded`
 pub const QUIET_MOST_MIN: f64 = 120.0;
 
-// The three bounds, in seconds.
+// The bounds, in seconds.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Bounds {
     pub poll_s: f64,
     pub down_s: f64,
     pub again_s: f64,
+    pub hand_s: f64,
+    pub last_s: f64,
 }
 
 impl Bounds {
@@ -72,8 +93,38 @@ impl Bounds {
             poll_s: knob(POLL_KNOB, POLL_S),
             down_s: knob(DOWN_KNOB, DOWN_S),
             again_s: knob(AGAIN_KNOB, AGAIN_S),
+            hand_s: knob(HAND_KNOB, HAND_S),
+            last_s: knob(LAST_KNOB, LAST_S),
         }
     }
+}
+
+// The guard's lock for one begun at `now`, that time left in its file; none where another runs that keeps it. A session's start
+// (`start`) waits past one look of the running guard, whose session may just have ended; a Stop's does so only where that guard is past
+// [`Bounds::hand_s`], and one at a time.
+#[must_use]
+pub fn take(common: &Path, b: &Bounds, start: bool, now: f64) -> Option<Held> {
+    let lock = lane_dir(common).join(LOCK);
+    let got = |wait: f64| {
+        let held = flock_within(&lock, wait).ok().flatten().map(Held)?;
+        // unwritten, it reads as a young guard's: that one still speaks at its last hour
+        let _ = std::fs::write(&lock, now.to_string());
+        Some(held)
+    };
+    if let Some(held) = got(0.0) {
+        return Some(held);
+    }
+    let began = std::fs::read_to_string(&lock).unwrap_or_default();
+    let old = began.trim().parse().is_ok_and(|t: f64| now - t >= b.hand_s);
+    if !start && !old {
+        return None;
+    }
+    let asks = flock_within(&lane_dir(common).join(NEXT), 0.0);
+    let asks = asks.ok().flatten().map(Held);
+    if !start && asks.is_none() {
+        return None;
+    }
+    got(b.poll_s + HANDOVER_S)
 }
 
 // Why no watchdog of the session's runs, as its log's last start, wake or stop says.
@@ -229,7 +280,29 @@ pub struct Guard<'a> {
     pub live: &'a dyn Fn() -> bool,
 }
 
-// The guard's wait: the line to wake the session with once the watchdog is down past its bound; none where the session has ended.
+// Keeps the line `line` said at `now` in the guard's log, `more` beside it. One that cannot be written is still said, and said again
+// sooner than its period.
+fn keep(common: &Path, now: f64, line: &str, more: (&str, Value)) {
+    let mut kept = json!({"utc": iso::utc(whole(now)), "t": now, "line": line});
+    kept[more.0] = more.1;
+    let _ = std::fs::OpenOptions::new()
+        .create(true)
+        .append(true)
+        .open(lane_dir(common).join(LOG))
+        .and_then(|mut f| f.write_all(format!("{kept}\n").as_bytes()));
+}
+
+// The line of a guard that has run `age` seconds with no turn's end to replace it.
+fn aged(age: f64) -> String {
+    format!(
+        "watchdog-guard: this guard of the watchdog has run {} hours, its hook is ended at 24, and no turn has ended to replace it. End \
+         this turn: that starts the next. It asks nothing else.",
+        whole(age) / 3600
+    )
+}
+
+// The guard's wait: the line to wake the session with once the watchdog is down past its bound, or the guard itself is at its last hour;
+// none where the session has ended, or another guard takes over.
 #[must_use]
 pub fn watch(g: &Guard) -> Option<String> {
     let began = (g.now)();
@@ -242,6 +315,15 @@ pub fn watch(g: &Guard) -> Option<String> {
         }
         let now = (g.now)();
         let (runs, stand_in) = sight.look(g.common);
+        let age = now - began;
+        if runs && age >= g.bounds.hand_s && lock_held(g.common, NEXT) {
+            return None;
+        }
+        if age >= g.bounds.last_s {
+            let line = aged(age);
+            keep(g.common, now, &line, ("aged", json!(age)));
+            return Some(line);
+        }
         if runs {
             up = Some(now);
             continue;
@@ -257,13 +339,7 @@ pub fn watch(g: &Guard) -> Option<String> {
             continue;
         }
         let line = line(&why, since, now, stand_in, &g.bounds);
-        let kept = json!({"utc": iso::utc(whole(now)), "t": now, "since": since, "line": line});
-        // one that cannot be written is still said, and said again sooner than its period
-        let _ = std::fs::OpenOptions::new()
-            .create(true)
-            .append(true)
-            .open(lane_dir(g.common).join(LOG))
-            .and_then(|mut f| f.write_all(format!("{kept}\n").as_bytes()));
+        keep(g.common, now, &line, ("since", json!(since)));
         return Some(line);
     }
 }

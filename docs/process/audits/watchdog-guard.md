@@ -15,6 +15,8 @@ covers: DOWN_S
 covers: AGAIN_S
 covers: QUIET_MIN
 covers: QUIET_MOST_MIN
+covers: HAND_S
+covers: LAST_S
 covers: WAIT_S
 ---
 `rust/guard/shared/lane/src/lane_wake/watchdog/guard.rs`. `DOWN_S` = 180 s (`L7R_WATCHDOG_GUARD_S`), `AGAIN_S` = 600 s
@@ -22,4 +24,6 @@ covers: WAIT_S
 session's figures for the GM's ask, and `POLL_S` = 60 s (`L7R_WATCHDOG_GUARD_POLL_S`) is the watchdog's own step: all GUESSES. `WAIT_S` =
 90 s (a GUESS, `lane_watch`'s `watchdog/restart.rs`) is how long `make watchdog-restart` waits for the new watchdog: a step of 5 s, a
 check it may be in the middle of, and the launcher's look at the kept tools. Restarts reported as failed that came up later say it is
-too short. The watchdog's `guard-gone` wakes ask no act that `make watchdog-report` can see, so its share for them is a floor.
+too short. `HAND_S` = 6 h (`L7R_WATCHDOG_GUARD_HAND_S`), the age from which a guard gives way to a Stop's, and `LAST_S` = 23 h
+(`L7R_WATCHDOG_GUARD_LAST_S`), at which it wakes the session to be replaced, are GUESSES (S1993) that stand under the hook entry's
+`timeout` of 24 h; a line of the log with `aged` is one such wake. The watchdog's `guard-gone` wakes ask no act that `make watchdog-report` can see, so its share for them is a floor.

@@ -148,3 +148,15 @@
 - **Taken**: `desk_deletes_nothing` as it now reads. The number is the time of the start, never given twice, as a count would be once a folder is
   gone. A helper started with no folder, by a watchdog that runs older code, may delete any scratch of the desk's written out in full.
 - **Reopens**: a helper that deleted another's scratch, or one refused its own.
+
+## The watchdog's own waiter ended by its hook's time limit (2026-12-28, S1993)
+
+- **Measurements**: the lock taken at 2026-12-25T16:57:22Z was last seen held at 2026-12-26T16:57:19Z, the 24 hours of the entry's `timeout`. The
+  finding (16:59:34Z) went to the desk, and at 17:02Z the lock stood free. The watchdog's longest run on its log is 5.8 hours.
+- **Weighed**: a first attempt: the waiter replaced at every Stop, or only once old.
+- **Rejected**: at every Stop: each new one counts its 3 minutes from its own start, so turns that end close together would hide an outage.
+- **Weighed**: an old waiter that ends by itself, or only once another waits for its lock.
+- **Rejected**: by itself: nothing would watch till the next turn's end.
+- **Rejected**: a longer `timeout`: it moves the hour and mends nothing.
+- **Taken**: `watchdog_guarded` as it now reads, and `desk_answers_first`: a waiter gone all the same wakes the session, whose turn's end starts one.
+- **Reopens**: a `guard-gone` finding with no kill of the session's processes behind it, or more than one `aged` line a day.

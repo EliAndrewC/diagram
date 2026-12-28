@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use serde_json::{json, Value};
 
 use super::{cli, written};
-use l7r_lane::lane_wake::watchdog::guard::{AGAIN_KNOB, DOWN_KNOB, LOCK, LOG, POLL_KNOB};
+use l7r_lane::lane_wake::watchdog::guard::{AGAIN_KNOB, DOWN_KNOB, LAST_S, LOCK, LOG, POLL_KNOB};
 use l7r_lane_facts::agent::testkit;
 use l7r_os::session::PROC_ENV;
 use l7r_os::tempdir::TempDir;
@@ -102,6 +102,9 @@ fn a_session_s_start_and_each_stop_run_it_with_async_rewake() {
                     .as_str()
                     .is_some_and(|c| c.ends_with("l7r-hook WatchdogGuard"))
             });
-        assert!(ours.is_some_and(|h| h["asyncRewake"] == true), "{event}");
+        let ours = ours.unwrap();
+        assert_eq!(ours["asyncRewake"], true, "{event}");
+        // the guard's last hour comes before the harness ends it
+        assert!(ours["timeout"].as_f64().unwrap() >= LAST_S + 3600.0);
     }
 }

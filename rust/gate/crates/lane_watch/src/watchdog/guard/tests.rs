@@ -7,6 +7,7 @@ use l7r_os::tempdir::TempDir;
 use serde_json::json;
 
 use super::{gone, state, KIND};
+use crate::watchdog::desk::{step, Desk};
 
 // Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded.
 #[test]
@@ -35,4 +36,22 @@ fn a_guard_gone_past_its_bound_is_said_once_an_hour_and_never_where_none_ever_ra
     state::record(common, &wake).unwrap();
     assert_eq!(gone(common, &seen, 6000.0, None), None);
     assert!(gone(common, &seen, 6100.0, None).is_some());
+}
+
+// Would catch the finding of 2026-12-26 16:59:34Z, laid on the desk, whose helper ends no turn of the session's: the lock stood free.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_guarded, COORDINATOR_KEPT_AWAKE.desk_answers_first.
+#[test]
+fn a_guard_gone_wakes_the_session_itself_whose_turn_s_end_starts_another() {
+    let t = TempDir::new("lane-watchdog-guard-desk");
+    let lane = l7r_text::names::lane_dir(t.path());
+    std::fs::create_dir_all(&lane).unwrap();
+    std::fs::write(lane.join(LOCK), "").unwrap();
+    let found = gone(t.path(), &Cell::new(1000.0), 2000.0, None).unwrap();
+    let desk = Desk {
+        common: t.path(),
+        proc: t.path(),
+        start: &|_, _| panic!("no helper is asked"),
+    };
+    let woke = step(&desk, 2000.0, vec![found.clone()]).unwrap();
+    assert_eq!(woke, [found]);
 }

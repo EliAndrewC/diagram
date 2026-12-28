@@ -75,14 +75,15 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   till the GM is shown it (`GM_ESCALATIONS_FILTERED.gm_news_kept`). An ask no helper
   answered, for want of one, by its death or past 30 minutes (GUESS), wakes it as it stood. With three helpers at work (GUESS) an ask waits for
   one, 10 minutes at most (GUESS), then wakes it. An ask that judges the desk goes to a reader that did none of its work (`desk-read`).
-  A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of the GM's not put to them, a lost priority of theirs and a process change that goes on doing damage skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
+  A thing goes to one helper, and to another only if it still stands an hour later or its words change. An owed agent's start, a question of the GM's not put to them, a lost priority of theirs, a process change that goes on doing damage and the watchdog's own waiter gone skip the desk. `make desk ASK=` lays an ask, `EVERY=<file>` one
   each 30 minutes. No escape: `run-dispatch` at `session` turns it off.
 - `desk_deletes_nothing`: a helper's command that deletes what cannot be brought back is refused: a file, folder, branch, stash or worktree, or a disk
   sweep at ages it set. Its own scratch passes, a folder made for it at its start
   (`/tmp/desk-<number>`), by a path written out: a pattern, a variable or another helper's is refused. No escape: the helper says it in a `SESSION:` line.
 - `watchdog_guarded`: a second waiter of the coordinator's hooks, one by its lock, wakes the session once no watchdog has run for 3
   minutes, whatever the reason, then every 10, till one runs. A stop is quiet for its `FOR=<minutes>` alone: 10 by default (GUESS),
-  120 at most (GUESS). New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.
+  120 at most (GUESS). The harness ends a hook at 24 hours, so past 6 (GUESS) the waiter gives way to the next Stop's, and at 23 (GUESS)
+  wakes the session for a new one. New code is taken up by `make watchdog-restart`, never by a stop. No escape: a new stop names a new time.
 - `one_wake_up`: a `make lane-wait` is refused while one or the watchdog runs; the command's `LANE_WAIT_OK="<why>"` passes. A hand
   start of `make watchdog` while one runs is refused too, with no escape.
 - `pause_holds_wake`: the pool's pause silences none of this decision's Stop rules, nor the watchdog; a soft cap's pause

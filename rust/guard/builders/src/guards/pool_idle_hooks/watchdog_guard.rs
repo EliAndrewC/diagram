@@ -4,9 +4,8 @@
 // THE WATCHDOG'S GUARD, RUN BY THE SESSION'S HOOKS: `l7r-guard --watchdog-guard`, an `asyncRewake` entry of `.claude/settings.json` at
 // `SessionStart` and at each `Stop` (`l7r-hook WatchdogGuard`), beside the watchdog's own (`autostart.rs`) and for the same session
 // alone. It waits (`l7r_lane::lane_wake::watchdog::guard`) until no watchdog has run for its bound, and its exit 2 wakes the session
-// with the line. One runs for a clone, by its lock: each later Stop's finds it held and ends at once.
-//
-// A session's start waits for the lock past one look of a guard whose session has just ended, which holds it until that look.
+// with the line. One runs for a clone, by its lock: each later Stop's finds it held and ends at once, or takes it over from one that has
+// run for hours (`guard::take`), since the entry's `timeout` would end that one unseen.
 
 use std::path::Path;
 use std::time::Duration;
@@ -20,9 +19,6 @@ use l7r_hooks::protocol::Reply;
 use l7r_lane::lane_wake::watchdog::guard;
 use l7r_lane_facts::agent;
 use l7r_lane_facts::session_proc;
-
-// PROCESS: NONE - What a session's start waits past the running guard's own look, in seconds: its waking and ending.
-const HANDOVER_S: f64 = 5.0;
 
 // The last write of the file at `path`, epoch seconds.
 fn written(path: &str) -> Option<f64> {
@@ -41,13 +37,8 @@ pub fn cli(stdin: &str) -> Reply {
     };
     let common = common_of(&tree);
     let bounds = guard::Bounds::of(&l7r_text::env::opt);
-    let wait = if field(&input, "hook_event_name") == "SessionStart" {
-        bounds.poll_s + HANDOVER_S
-    } else {
-        0.0
-    };
-    let lock = l7r_text::names::lane_dir(&common).join(guard::LOCK);
-    let Ok(Some(_held)) = l7r_os::tool::flock_within(&lock, wait) else {
+    let start = field(&input, "hook_event_name") == "SessionStart";
+    let Some(_held) = guard::take(&common, &bounds, start, l7r_os::iso::now()) else {
         return answer(None, "");
     };
     let proc = l7r_text::env::opt(l7r_os::session::PROC_ENV).unwrap_or_else(|| "/proc".to_owned());

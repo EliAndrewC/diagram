@@ -1102,6 +1102,10 @@
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
+      "name": "S1993"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/history.md",
       "name": "S2047"
     },
     {
@@ -1735,6 +1739,10 @@
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
       "name": "S1959"
+    },
+    {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
+      "name": "S1993"
     },
     {
       "file": "docs/process/COORDINATOR_KEPT_AWAKE/ident.json",
@@ -2593,6 +2601,10 @@
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/guard.rs",
       "rule": "COORDINATOR_KEPT_AWAKE.watchdog_guarded"
+    },
+    {
+      "file": "rust/gate/crates/lane_watch/src/watchdog/guard/tests.rs",
+      "rule": "COORDINATOR_KEPT_AWAKE.desk_answers_first"
     },
     {
       "file": "rust/gate/crates/lane_watch/src/watchdog/guard/tests.rs",
