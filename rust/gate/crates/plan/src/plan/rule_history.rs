@@ -33,11 +33,12 @@ use super::rule::{card, card_path, cited, split, HOME};
 
 mod left_out;
 mod same_files;
+mod words;
 pub(super) use left_out::{left_out, Left};
 pub(super) use same_files::same_files;
 
 pub const USAGE: &str =
-    "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a review bundle's folder of the decisions its change wrote in>]\n";
+    "usage: make rule-history RULE=<IDENT>.<rule> [FILES=\"<the files the task names>\"] [HISTORIES=<a review bundle's folder of the decisions its change wrote in>]\n   or: make rule-history WORDS=\"<words>|<other words>\" [HISTORIES=<the same>]\n";
 
 static NOTE: LazyLock<Regex> =
     LazyLock::new(|| l7r_text::regex::build(r"\bRN-\d+\b").unwrap_or_else(|e| unreachable!("{e}")));
@@ -200,12 +201,19 @@ fn printed(e: &Entry, why: &str) -> String {
 
 // `--rule-history [--histories DIR] <IDENT>.<rule> ROOT [FILE ...]`: what it prints, None where the words are of no such form. The decisions
 // that stand under DIR, a review bundle's folder, are read there in place of the root's, the others at the commit it names; all else is the root's.
+// `--rule-history [--histories DIR] --words WORDS ROOT`: the entries and the rules that hold the words, read from the same places.
 #[must_use]
 pub fn cli(args: &[String]) -> Option<String> {
     let (from, args) = match args {
         [flag, dir, rest @ ..] if flag == "--histories" => (Some(Path::new(dir)), rest),
         _ => (None, args),
     };
+    if let [flag, asked, root] = args {
+        if flag == "--words" {
+            let root = Path::new(root);
+            return Some(words::search(root, from.unwrap_or(root), asked));
+        }
+    }
     let [cite, root, files @ ..] = args else {
         return None;
     };

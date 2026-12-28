@@ -263,13 +263,16 @@ fn the_bundle_shows_the_change_first_and_the_answers_last() {
         "THE PROCESS RULE COMES FIRST, for T01.",
         "FILES=\"src/a.rs src/b\"",
         &format!("HISTORIES={}", copy.display()),
-        // the decision it wrote in is passed over at the commit, and read in the bundle
-        &format!("grep -n -e <words> {commit} -- docs/process ':!docs/process/A'`"),
         &format!(
-            "grep -rn <words> {}`: two searches",
-            copy.join("docs/process").display()
+            "rule-history WORDS='<words>|<other words>' HISTORIES={}`",
+            copy.display()
         ),
-        &format!("show {commit}:<path>`, never in the tree itself"),
+        // an entry found is read at the commit, but one of the decision it wrote in, which is read in the bundle
+        &format!("show {commit}:<path> | sed -n '<from>,<to>p'`, never in the tree itself"),
+        &format!(
+            "from `{}/<path>` where that file stands, else by",
+            copy.display()
+        ),
         "\"process_rule\": [{\"task\": \"T01\"",
     ] {
         assert!(manifest.contains(held), "{held}: {manifest}");
@@ -330,11 +333,16 @@ fn what_the_builder_writes_while_the_review_runs_is_not_met() {
     assert!(said.contains("First try") && !said.contains("Mine"));
     let manifest = std::fs::read_to_string(bundle.path().join("MANIFEST.md")).unwrap();
     assert!(manifest.contains(&format!("HISTORIES={}`", place.display())));
-    let from = &manifest[manifest.find("by `git -C ").unwrap() + 8..];
-    let search = from[..from.find('`').unwrap()].replace("<words>", "one");
-    let words: Vec<&str> = search.split(' ').collect();
-    let found = l7r_gate_core::plan::git_line(&root, &words);
-    assert!(found.contains("a wake asks something") && !found.contains("ine"));
+    let said = super::super::rule_history::cli(&[
+        "--histories".to_owned(),
+        place.display().to_string(),
+        "--words".to_owned(),
+        "wake|mine|first try".to_owned(),
+        root.display().to_string(),
+    ])
+    .unwrap();
+    assert!(said.contains("- A.one: a wake asks something") && said.contains("First try"));
+    assert!(!said.contains(": mine") && !said.contains("Mine"), "{said}");
 }
 
 // Would catch the plan's reviewer handed the rule, its answers, those of a round before, the histories or the order to search them, and one not

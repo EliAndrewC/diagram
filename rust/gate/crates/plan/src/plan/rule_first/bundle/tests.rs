@@ -24,11 +24,7 @@ fn a_missing_criterion_or_card_is_said() {
         own: Own::default(),
     };
     let said = write(&out, &subject);
-    assert!(
-        said.contains("for T01, T02.")
-            && !said.contains("two searches")
-            && !said.contains("FILES="),
-    );
+    assert!(said.contains("for T01, T02.") && !said.contains("FILES="),);
     let read = |f: &str| std::fs::read_to_string(out.join(f)).unwrap();
     assert!(read("rule-check.md").starts_with("NOT READ: "));
     let last = read("open-last.md");

@@ -82,7 +82,7 @@
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
-    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/CLAUDE.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/measurements/looks.jsonl",
@@ -637,7 +637,7 @@
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {
-      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history/07.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {

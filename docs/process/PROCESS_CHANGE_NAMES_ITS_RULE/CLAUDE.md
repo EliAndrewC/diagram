@@ -55,7 +55,7 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `own_entry_left_out`: the cards and histories are searched at the commit the tree stood on when the bundle was built, never as they stand in
   the tree, where a builder may be writing its entry while the review runs. Where that commit itself holds words of the judged change, the
   bundle holds the decisions they stand in, with those left out and nothing else: its own entry, and each card as it stood before the change.
-  Those are searched in the bundle, by a second search, and `make rule-history HISTORIES=` reads both so. The card's
+  `make rule-history HISTORIES=`, by `RULE=` or by `WORDS=`, reads those in the bundle and the rest at the commit, in one search. The card's
   new words are in `open-last.md`. A rule that stood on a card before the change may be the one the reviewer found.
 - `small_change_judged_at_first_look`: a small process change (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`), or one of documents alone with its
   filing checklist answered, waits for no reviewer. Its hand-in asks that its rule is named and its questions are answered. One that changes or

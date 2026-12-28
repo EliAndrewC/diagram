@@ -110,18 +110,12 @@ fn again(ids: &str) -> String {
     format!("THE PROCESS RULE OF {ids} WAS JUDGED BEFORE, whatever `earlier.md` says: this round judges what was done about that verdict, and nothing else.\n1. Read `{CRITERION}`, its part on a later round above all, then `{LAST}`: it holds the answers as they stand, the verdict before and the section that verdict judged.\n2. For each point that verdict blocked on with a HARM: can that still happen? A point with no harm is mended and is not yours. The history entry a point or a new answer names is open to you, in the tree's `{HOME}/`. Search for nothing more.\n3. For each answer changed since: is it wrong by the criterion?\nThe search of the round before stands, so the verdict's JSON holds none.\n\n")
 }
 
-// How the cards and histories are searched: those of `tree` at the commit the folder `place` names, never as they stand, since the builder may
-// be writing the answer there; and in `place` the decisions the change wrote in, which the first search passes over.
+// How an entry found is read once the search is over: of `tree` at the commit the folder `place` names, never as it stands, since the builder
+// may be writing the answer there; and in `place` the decisions the change wrote in.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out
-fn searches(tree: &str, place: &Path) -> String {
-    let commit = histories::commit_of(place);
-    let held = histories::idents(place);
-    let without: String = held.iter().map(|i| format!(" ':!{HOME}/{i}'")).collect();
-    let mut md = format!("by `git -C {tree} grep -n -e <words> {commit} -- {HOME}{without}`");
-    if !held.is_empty() {
-        md += &format!(" and, for the decisions it passes over, in which this same change wrote, by `grep -rn <words> {}`: two searches, never one", place.join(HOME).display());
-    }
-    md + &format!(". Read a file it finds by `git -C {tree} show {commit}:<path>`, never in the tree itself, where the change's own words may be written while you read.")
+fn reads(tree: &str, place: &Path) -> String {
+    let (commit, place) = (histories::commit_of(place), place.display());
+    format!("from `{place}/<path>` where that file stands, else by `git -C {tree} show {commit}:<path> | sed -n '<from>,<to>p'`, never in the tree itself, where the change's own words may be written while you read")
 }
 
 // The words of the MANIFEST: the order of work, the one place outside the bundle that is open, and what the verdict must hold.
@@ -138,8 +132,8 @@ fn order(s: &Subject<'_>, place: &Path) -> String {
     } else {
         format!(" FILES=\"{}\"", files.join(" "))
     };
-    let search = searches(&tree.to_string(), place);
-    format!("THE PROCESS RULE COMES FIRST, for {}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside} HISTORIES={}` on it, and on each further rule you will ask the task to name, and search the cards and histories in your own words {search} Judge by the headings and the lines found, and open no entry yet: `{LAST}` holds whole those to read first. This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says, on every entry it prints under TO READ FIRST: each stands there whole, so open no history for it, only for one you found that is not there. Name all that blocks in this one verdict: the next round judges the answers to it alone.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {}\n\n", ids.join(", "), place.display(), form(s.tasks))
+    let read = reads(&tree.to_string(), place);
+    format!("THE PROCESS RULE COMES FIRST, for {1}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside} HISTORIES={0}` on it, and on each further rule you will ask the task to name. Search all cards and histories in your own words by `make -C {tree} rule-history WORDS='<words>|<other words>' HISTORIES={0}`, many words in one call, never by grep: it prints each entry found under its heading, with its task, its date and the lines it stands on, which is all that step 3 asks. Open no entry yet: `{LAST}` holds whole those to read first. This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says, on every entry it prints under TO READ FIRST: each stands there whole, so open no history for it, only for one you found that is not there, {read}. Name all that blocks in this one verdict: the next round judges the answers to it alone.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {2}\n\n", place.display(), ids.join(", "), form(s.tasks))
 }
 
 // Write the criterion and the file opened last into the bundle `out`, and return the MANIFEST's words on them.
