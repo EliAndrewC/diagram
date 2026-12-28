@@ -54,6 +54,7 @@ impl Trial {
         ];
         let mut cmd = vec![self.claude.clone(), "-p".to_owned()];
         if meta["as_subagent"].as_bool().unwrap_or(false) {
+            // no setting: this session only dispatches the check once, whose own model is its file's, so no one would move it
             cmd.extend(["--model".to_owned(), "sonnet".to_owned()]);
             cmd.extend(off.map(str::to_owned));
             cmd.push(

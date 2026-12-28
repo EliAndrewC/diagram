@@ -181,9 +181,58 @@
       "small-on-sonnet"
     ],
     "default": "small-by-turns",
-    "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session); Sonnet for a plain measurement (measurements-on-sonnet): first type Measurement, kind docs, sort one figure or a quick count; that and a trial (small-by-turns): of the tasks filed as small changes to tooling (kind local/tooling, their rule served or none, not blocking, no red to mend) one whose first id has a 1 for its second binary digit on Sonnet, any other on the session's; or all of those on Sonnet (small-on-sonnet). A Sonnet builder runs at medium effort. A builder that mends a red, a plain measurement two Sonnet builders stopped on and a small change one builder stopped on are always on the session's",
+    "sets": "the model the lane's runner starts a run-list builder on: the session's for all (session); Sonnet for a plain measurement (measurements-on-sonnet): first type Measurement, kind docs, sort one figure or a quick count; that and a trial (small-by-turns): of the tasks filed as small changes to tooling (kind local/tooling, their rule served or none, not blocking, no red to mend) one whose first id has a 1 for its second binary digit on Sonnet, any other on the session's; or all of those on Sonnet (small-on-sonnet). A Sonnet builder runs at the effort sonnet-builder-effort names. A builder that mends a red, a plain measurement two Sonnet builders stopped on and a small change one builder stopped on are always on the session's",
     "why": "Plain measurements moved ahead of their trial at the GM's word (S2591, `docs/process/audits/builder-model.md`); small changes are on trial from S2596 (`docs/process/audits/small-changes-on-sonnet.md`), Sonnet costing half as much a token. To end the trial at once: `measurements-on-sonnet`; all of it: `session`.",
     "place": "sheet: model-and-effort"
+  },
+  "sonnet-builder-effort": {
+    "takes": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+    ],
+    "default": "medium",
+    "sets": "the effort the lane's runner starts a Sonnet run-list builder at (builder-model), whatever builder-effort says",
+    "why": "The GM's for the trial of small changes on Sonnet and for the plain measurements, apart from builder-effort so that its trial tries the session's model alone.",
+    "place": "general"
+  },
+  "lapse-small-model": {
+    "takes": [
+      "haiku",
+      "sonnet",
+      "opus",
+      "fable"
+    ],
+    "default": "haiku",
+    "sets": "the small model that reads a session's message to the GM for a fault it states and does not mend (the idle check's lapse reading)",
+    "why": "The measured one (`docs/process/GM_ESCALATIONS_FILTERED`).",
+    "place": "never moved: a move is judged by that reading's trial on its recorded cases, not by the figures of a sheet"
+  },
+  "lapse-large-model": {
+    "takes": [
+      "haiku",
+      "sonnet",
+      "opus",
+      "fable"
+    ],
+    "default": "opus",
+    "sets": "the large model of the same readings: a tool's or a process's fault, a correction of the GM's and a complaint of the GM's",
+    "why": "The measured one: the small model held those wrongly (`docs/process/GM_ESCALATIONS_FILTERED`).",
+    "place": "never moved: a move is judged by those readings' trials on their recorded cases, not by the figures of a sheet"
+  },
+  "bug-reader-model": {
+    "takes": [
+      "haiku",
+      "sonnet",
+      "opus",
+      "fable"
+    ],
+    "default": "haiku",
+    "sets": "the model make bug-origins reads each fix with, to say whether it mended a bug and which commit brought it",
+    "why": "A short reading, so the cheapest model (S1635).",
+    "place": "never moved: it is read by one report alone, and a move is judged by reading that report's answers"
   },
   "embed-places": {
     "takes": "count",

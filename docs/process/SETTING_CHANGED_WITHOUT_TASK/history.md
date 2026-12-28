@@ -179,3 +179,13 @@
 - **Taken**: `sheet: <page>`. A page that no setting names is refused, which nothing did before.
 - **Taken**: a sheet with no tasks landed on it is judged by the price (`judged_by_kind`): the count of builders moves the tasks landed, not a model.
 - **Reopens**: a shared sheet on which the settings need different figures to judge.
+
+## Three more models and efforts made settings (2026-12-28, S2655)
+
+- **Weighed**: a further attempt after 499 T83 and S2635, not enough because nothing enforced the rule: the sweeps were read by hand, 499 T83's
+  for counts, S2635's for the agents' table, and the constants beside the readers stayed until a `git grep` found them. The check that would refuse one is S2662.
+- **Taken**: rows `sonnet-builder-effort`, `lapse-small-model`, `lapse-large-model` and `bug-reader-model`, each defaulting to the constant it
+  replaces.
+- **Taken**: two literals stay, each with a comment saying why no one would move it: the lapse readings' `--effort medium`, part of what was
+  measured with their prompts, and the model of the session in `model_trial/runs.rs` that only dispatches the check on trial.
+- **Reopens**: another choice found in the code by whoever wanted it moved.

@@ -330,3 +330,18 @@ fn neighboring_lines_are_one_range() {
     let wanted = [1, 2, 6, 11].into();
     assert_eq!(ranges(&wanted), [(1, 6), (11, 11)]);
 }
+
+// Catches a bug reader's model that does not follow its setting.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn the_bug_reader_s_model_is_its_setting() {
+    let tree = l7r_os::tempdir::TempDir::new("s2655-bugs");
+    let root = tree.path();
+    assert_eq!(super::read::model(root), "haiku");
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
+    let row = serde_json::json!({"takes": ["sonnet"], "default": "sonnet", "sets": "x"});
+    let rows = serde_json::json!({"bug-reader-model": row});
+    std::fs::write(root.join(".settings/knobs.json"), rows.to_string()).unwrap();
+    assert_eq!(super::read::model(root), "sonnet");
+}

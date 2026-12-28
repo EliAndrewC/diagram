@@ -4,6 +4,7 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::time::Duration;
 
+use l7r_lane_facts::knobs::{clone_of, value};
 use l7r_os::tool;
 use serde_json::Value;
 
@@ -11,6 +12,8 @@ use super::blame::{stood_before, Line};
 use super::fixes::{Commit, Task};
 
 const SYSTEM: &str = include_str!("reader.txt");
+// The setting of the model that reads, and its default.
+const KNOB: &str = "bug-reader-model";
 const MODEL: &str = "haiku";
 
 // The longest a read is waited for.
@@ -36,20 +39,28 @@ pub struct Said {
     pub why: String,
 }
 
-// One read by the small model, with no tool, setting, hook or server of the account's.
+// The model that reads in the clone holding `root` ([`KNOB`]); the default where the record does not read.
+#[must_use]
+pub fn model(root: &Path) -> String {
+    let common = l7r_text::layout::common_dir(root);
+    let set = common.and_then(|c| value(&clone_of(&c), KNOB).ok());
+    set.unwrap_or_else(|| MODEL.to_owned())
+}
+
+// One read by `model`, with no tool, setting, hook or server of the account's.
 // Its unchanging text is the whole system prompt and nothing of the account's is loaded, so the lane's flags would drop nothing more:
 // with `--disable-slash-commands` a read wrote the same tokens (S1635).
 #[must_use]
-pub fn small(prompt: &str) -> Option<String> {
-    asked("claude", prompt)
+pub fn small(model: &str, prompt: &str) -> Option<String> {
+    asked("claude", model, prompt)
 }
 
-fn asked(program: &str, prompt: &str) -> Option<String> {
+fn asked(program: &str, model: &str, prompt: &str) -> Option<String> {
     let args = [
         "-p",
         prompt,
         "--model",
-        MODEL,
+        model,
         "--tools",
         "",
         "--setting-sources",

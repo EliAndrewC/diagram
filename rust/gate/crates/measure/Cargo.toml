@@ -31,6 +31,8 @@ l7r_base = { path = "../../../guard/shared/base" }
 l7r_records = { path = "../../../guard/shared/records" }
 # a task's bugfix tag read, for `bug_origins`
 l7r_lane = { path = "../../../guard/shared/lane" }
+# the bug reader's model, a setting
+l7r_lane_facts = { path = "../../../guard/shared/lane_facts" }
 l7r_event_log = { path = "../../../guard/shared/event_log" }
 memchr = { workspace = true }
 serde_json = { workspace = true }

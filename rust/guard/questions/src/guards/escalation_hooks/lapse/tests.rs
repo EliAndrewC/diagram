@@ -7,8 +7,8 @@ use std::rc::Rc;
 use serde_json::{json, Value};
 
 use super::{
-    asked_by_gm, every, judge, marker, object, shown, unanswered, unmended, Reader, FAULT, FIRST,
-    LAPSE, SECOND, TOOLING,
+    asked_by_gm, every, judge, marker, model_of, object, shown, unanswered, unmended, Reader,
+    FAULT, FIRST, LAPSE, LARGE, SECOND, SMALL, TOOLING,
 };
 use l7r_os::tempdir::TempDir;
 use l7r_os::testkit;
@@ -368,4 +368,23 @@ fn a_marker_line_is_left_out() {
     assert!(marker("OWED_OK: why") && marker("- `UNFILED_OK`: why"));
     assert!(!marker("The OWED_OK line") && !marker("") && !marker("OK, done"));
     assert_eq!(shown("Done.\n\nOWED_OK: why\n"), "Done.");
+}
+
+// Catches a reader's model that does not follow its setting, and one size given the other's.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn each_size_of_reader_is_the_model_its_setting_names() {
+    let tree = l7r_os::tempdir::TempDir::new("s2655-lapse");
+    let root = tree.path();
+    let models = || (model_of(root, SMALL), model_of(root, LARGE));
+    let measured = ("haiku".to_owned(), "opus".to_owned());
+    // no git tree, then a record that lists neither
+    assert_eq!(models(), measured);
+    std::fs::create_dir_all(root.join(".git")).unwrap();
+    std::fs::create_dir_all(root.join(".settings")).unwrap();
+    assert_eq!(models(), measured);
+    let row = |model: &str| json!({"takes": [model], "default": model, "sets": "x"});
+    let rows = json!({"lapse-small-model": row("sonnet"), "lapse-large-model": row("fable")});
+    std::fs::write(root.join(".settings/knobs.json"), rows.to_string()).unwrap();
+    assert_eq!(models(), ("sonnet".to_owned(), "fable".to_owned()));
 }

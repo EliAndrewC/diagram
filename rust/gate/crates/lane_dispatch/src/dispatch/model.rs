@@ -11,7 +11,7 @@
 // A builder that mends a red (a repair on the run list; a batch's fix-up, which `super::builder` starts) is given none. A plain
 // measurement that [`STOPS`] Sonnet builders have worked on goes to the session's model, a small change after one builder. The dispatch
 // line keeps the model in its field [`FIELD`], and a trial task's arm in [`ARM`]: its file may read otherwise by the time the trial is read.
-// A Sonnet builder runs at [`EFFORT`], whatever `builder-effort` says.
+// A Sonnet builder runs at the knob [`EFFORT_KNOB`]'s effort, whatever `builder-effort` says.
 // PROCESS: CHECK_AGENT_PINS_ITS_TIER.session_tier_named
 
 use std::path::Path;
@@ -32,8 +32,10 @@ pub const KNOB: &str = "builder-model";
 pub const FIELD: &str = "model";
 // The cheaper model.
 pub const SONNET: &str = "sonnet";
-// The effort of every Sonnet builder: the GM's for the small changes' trial, and for the plain measurements so that the effort trial
-// tries the session's model alone.
+// The setting of every Sonnet builder's effort, apart from `builder-effort` so that the effort trial tries the session's model alone.
+// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task
+pub const EFFORT_KNOB: &str = "sonnet-builder-effort";
+// Its default: the GM's for the small changes' trial and the plain measurements.
 pub const EFFORT: &str = "medium";
 // The dispatch line's field that keeps the arm of a small change's first builder, [`SONNET`] or [`SESSION`].
 pub const ARM: &str = "small_trial";
@@ -48,6 +50,15 @@ const STOPS: usize = 2;
 pub struct Start {
     pub model: Option<&'static str>,
     pub arm: Option<&'static str>,
+}
+
+// The effort a Sonnet builder is started at in the clone whose git common directory is `common` ([`EFFORT_KNOB`]); the default where
+// the record does not read.
+#[must_use]
+pub fn effort(common: &Path) -> &'static str {
+    let set = value(&clone_of(common), EFFORT_KNOB).unwrap_or_default();
+    let words = ["low", "medium", "high", "xhigh", "max"];
+    words.into_iter().find(|w| *w == set).unwrap_or(EFFORT)
 }
 
 // What the builder of the run list's `name` (`standalone S12`, `499 T26,T27`) is started on in `tree`, which its brief took, in the

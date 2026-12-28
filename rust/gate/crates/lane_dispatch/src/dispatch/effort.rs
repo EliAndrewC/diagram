@@ -6,7 +6,7 @@
 //   id and not drawn at each start, so a task's second builder has its first one's arm, and a task's whole price belongs to one.
 //
 // A builder that mends a red (a repair on the run list; a batch's fix-up, which `super::builder` starts) is given none, since a
-// red may be what low effort cost. A builder started on Sonnet (`super::model`) runs at medium, whatever stands here. The dispatch line keeps the effort in its field [`FIELD`], which the trial's reader counts by.
+// red may be what low effort cost. A builder started on Sonnet (`super::model`) runs at the setting `sonnet-builder-effort`, whatever stands here. The dispatch line keeps the effort in its field [`FIELD`], which the trial's reader counts by.
 
 use std::path::Path;
 

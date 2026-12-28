@@ -46,6 +46,10 @@
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
       "citation": "// PROCESS: SETTING_CHANGED_WITHOUT_TASK.trial_looked_at"
     },
@@ -202,6 +206,8 @@
     "docs/process/question-lists/measurements.md",
     "docs/process/question-lists/task-handling.md",
     "rust/gate/crates/checks/src/checks/documents/agent_models/set.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+    "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/run/trials.rs",
     "rust/gate/crates/lane_dispatch/src/review/setting.rs",
@@ -210,6 +216,7 @@
     "rust/gate/crates/lane_tier/src/tiers.rs",
     "rust/gate/crates/lane_tier/src/tiers/off_staging/tests.rs",
     "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+    "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/price.rs",
     "rust/gate/crates/rustc/src/rustc/cache_servers.rs",
     "rust/gate/crates/rustc/src/rustc/slot/pool.rs",
@@ -226,6 +233,7 @@
     "rust/gate/crates/trials/src/measure/setting_trials/tests.rs",
     "rust/gate/crates/trials/src/measure/setting_trials/tests/settled.rs",
     "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
+    "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
     "rust/guard/shared/lane/src/compiler_places.rs",
     "rust/guard/shared/lane/src/tiers.rs",
     "rust/guard/shared/lane/src/tiers/tests.rs",
@@ -339,6 +347,14 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
       "name": "S2647"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2655"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
+      "name": "S2662"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
@@ -543,6 +559,10 @@
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
       "name": "S2626"
+    },
+    {
+      "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
+      "name": "S2655"
     },
     {
       "file": "docs/process/SETTING_CHANGED_WITHOUT_TASK/ident.json",
@@ -803,6 +823,14 @@
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/dispatch/model/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch/run/tests/trials.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.result_stands_while_near"
     },
@@ -840,6 +868,10 @@
     },
     {
       "file": "rust/gate/crates/lane_tier/src/tiers/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/bug_origins/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
@@ -933,6 +965,10 @@
     {
       "file": "rust/gate/crates/trials/src/measure/tasks_landed/tests.rs",
       "rule": "SETTING_CHANGED_WITHOUT_TASK.judged_by_kind"
+    },
+    {
+      "file": "rust/guard/questions/src/guards/escalation_hooks/lapse/tests.rs",
+      "rule": "SETTING_CHANGED_WITHOUT_TASK.set_without_a_task"
     },
     {
       "file": "rust/guard/shared/lane/src/compiler_places.rs",

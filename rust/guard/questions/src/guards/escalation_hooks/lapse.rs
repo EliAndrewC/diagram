@@ -10,7 +10,7 @@
 // or a process that nothing in the message answers: the small one held those wrongly. The first lists three problems
 // at most, so where it lists three it is asked again for them all, and the sentences that adds go to the large model alone, since the small
 // one's holds on them were mostly wrong. The prompts, `lapse/first.txt`,
-// `lapse/second.txt` and `lapse/tooling.txt`, and the model each is given to are the measured ones, so a change to any is measured again
+// `lapse/second.txt` and `lapse/tooling.txt`, and the model each is given to (the default of its setting) are the measured ones, so a change to any is measured again
 // the same way (`docs/process/GM_ESCALATIONS_FILTERED/measurements/results/`, 2026-12-24T20-55-00Z, 2026-12-25T10-30-00Z and
 // 2026-12-25T18-00-00Z).
 
@@ -21,6 +21,7 @@ use serde_json::Value;
 
 use super::{backward, complaint, message_key, miss, top_of};
 use l7r_base::state::field;
+use l7r_lane_facts::knobs::{clone_of, value};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool;
@@ -33,8 +34,9 @@ const TOOLING: &str = include_str!("lapse/tooling.txt");
 // PROCESS: GM_ESCALATIONS_FILTERED.lapse_mended
 const LISTED: usize = 3;
 
-const SMALL: &str = "haiku";
-pub(super) const LARGE: &str = "opus";
+// The two sizes of reader, which a [`Reader`] is asked for; [`model_of`] says which model each is.
+const SMALL: &str = "small";
+pub(super) const LARGE: &str = "large";
 
 // The rule a hold is logged under: a lapse of the session's own, or a tool's or a process's fault.
 const LAPSE: &str = "lapse-unmended";
@@ -53,7 +55,20 @@ const GM_CHARS: usize = 3_000;
 // PROCESS: GUESS
 const MESSAGE_CHARS: usize = 30_000;
 
-// A model's answer, by its name, to a system prompt and a prompt; None where the read failed.
+// The model that reads at `size`, by the settings `lapse-small-model` and `lapse-large-model` of the clone holding `tree`; the
+// measured model where the record does not read.
+fn model_of(tree: &Path, size: &str) -> String {
+    let (knob, measured) = if size == SMALL {
+        ("lapse-small-model", "haiku")
+    } else {
+        ("lapse-large-model", "opus")
+    };
+    let common = l7r_text::layout::common_dir(tree);
+    let set = common.and_then(|c| value(&clone_of(&c), knob).ok());
+    set.unwrap_or_else(|| measured.to_owned())
+}
+
+// A model's answer, by its size, to a system prompt and a prompt; None where the read failed.
 pub(super) type Reader<'a> = &'a dyn Fn(&str, &str, &str) -> Option<Value>;
 
 // The words of a record's content: a string, or its blocks of text.
@@ -134,6 +149,7 @@ fn claude(model: &str, system: &str, prompt: &str) -> Option<Value> {
         "--model",
         model,
         "--effort",
+        // no setting: the effort is the measured one of every reading here, with its prompts, and no one moves it alone
         "medium",
         "--tools",
         "",
@@ -266,8 +282,10 @@ pub fn unmended(input: &Value) -> Option<String> {
     let fire = |event, detail, rule| {
         log::fire("escalation", event, detail, rule, input, &session);
     };
+    let read =
+        |size: &str, system: &str, prompt: &str| claude(&model_of(&clone, size), system, prompt);
     let mut held = Vec::new();
-    if let Err(why) = judge(&gm, &message, &claude, &mut held) {
+    if let Err(why) = judge(&gm, &message, &read, &mut held) {
         fire("failed-open", why, LAPSE);
     }
     for (rule, _) in &held {
@@ -280,10 +298,10 @@ pub fn unmended(input: &Value) -> Option<String> {
         told.push(format!("NO FIX NAMED: your last message to the GM states this and says nothing that mends it:\n  {named}\nTell him now, in a line or two for each: the fix in hand, the task that holds it, or why nothing is owed.\nNo task yet: `make task-add F=<feature> KIND=<kind>/tooling PRIORITY=no TITLE=\"<what mends it>\"`.\nModels read the message. If they are wrong, do nothing and say nothing of this to him."));
     }
     // the GM's own words, read beside the session's: a row in a record, or in two, and no wake
-    if let Err(why) = miss::heard(&clone, &gm, &before, &claude) {
+    if let Err(why) = miss::heard(&clone, &gm, &before, &read) {
         fire("failed-open", why, UNNAMED);
     }
-    if let Err(why) = complaint::heard::heard(&clone, &wrote, &before, &claude) {
+    if let Err(why) = complaint::heard::heard(&clone, &wrote, &before, &read) {
         fire("failed-open", why, COMPLAINT);
     }
     (!told.is_empty()).then(|| told.join("\n\n"))

@@ -252,3 +252,21 @@ fn a_start_passes_the_model_and_its_dispatch_line_keeps_it() {
         assert_eq!(said.contains(" --model sonnet"), model.is_some(), "{said}");
     }
 }
+
+// Catches a Sonnet builder's effort that does not follow its setting, or a word no start takes passed on.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.set_without_a_task.
+#[test]
+fn a_sonnet_builder_s_effort_is_its_setting() {
+    let (t, common) = repo("s2655-effort");
+    assert_eq!(super::effort(&common), "medium");
+    let row = |state: &str| {
+        let knob = json!({"takes": ["low", "high", "none"], "default": state, "sets": "x"});
+        let rows = json!({super::EFFORT_KNOB: knob});
+        std::fs::create_dir_all(t.path().join(".settings")).unwrap();
+        std::fs::write(t.path().join(".settings/knobs.json"), rows.to_string()).unwrap();
+    };
+    for (set, want) in [("high", "high"), ("low", "low"), ("none", "medium")] {
+        row(set);
+        assert_eq!(super::effort(&common), want);
+    }
+}

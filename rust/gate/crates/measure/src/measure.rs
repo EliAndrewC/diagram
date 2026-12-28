@@ -111,7 +111,10 @@ fn report(args: &[String], root: &Path) -> crate::Reply {
         // every `docs/` path kept or deleted by its live citations
         Some("docs-audit") => docs_audit::cli(rest, root),
         // which commit brought each bug that was mended, caught up from its last run
-        Some("bug-origins") => bug_origins::cli(rest, root, &bug_origins::read::small),
+        Some("bug-origins") => {
+            let model = bug_origins::read::model(root);
+            bug_origins::cli(rest, root, &|p| bug_origins::read::small(&model, p))
+        }
         // where the fix builders' turns went
         Some("builder-turns") => builder_turns::cli(rest, &home().join(".claude/projects")),
         // the standard 4-line change, timed step by step

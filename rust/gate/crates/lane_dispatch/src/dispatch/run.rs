@@ -418,7 +418,7 @@ fn started(
     let on = model::of(common, &tree, &log::read(common), name);
     let effort = on
         .model
-        .map_or_else(|| effort::of(common, name), |_| Some(model::EFFORT));
+        .map_or_else(|| effort::of(common, name), |_| Some(model::effort(common)));
     argv.extend(
         effort
             .iter()
