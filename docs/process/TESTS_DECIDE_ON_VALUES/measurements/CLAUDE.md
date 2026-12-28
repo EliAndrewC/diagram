@@ -3,6 +3,7 @@
   `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/`; it needs a build of every crate. A test that starts a program outside an `e2e`
   module is not seen by the count.
 - The real `git` each test program starts, its processor seconds, and three crates before and after they were mended:
-  `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/`.
+  `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/`. Where the time of `lane`'s
+  tests goes, step by step, is its `lane-tests.md`.
 - The real `git` that `lane_batch`'s tests start, by group, before and after S2314:
   `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-batch-starts/`.

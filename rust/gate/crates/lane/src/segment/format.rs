@@ -20,6 +20,7 @@
 
 use std::collections::BTreeMap;
 use std::path::Path;
+use std::sync::LazyLock;
 
 use minijinja::{Environment, Template};
 
@@ -240,6 +241,23 @@ pub(super) fn fill(text: &str, fields: &Fields) -> Result<String, String> {
     compiled(text, |_, t| filled(t, fields))?
 }
 
+// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten
+// The built-in template, read once a process. A refresh of the status line draws one line, but a test program draws hundreds, and
+// reading the template was the dearest step of each (S2333). One that does not read leaves this empty, which the tests catch.
+static BUILT: LazyLock<Environment<'static>> = LazyLock::new(|| {
+    static SOURCE: LazyLock<String> = LazyLock::new(|| source(BUILT_IN));
+    let mut env = Environment::new();
+    let _ = env.add_template(NAME, &SOURCE);
+    env
+});
+
+// The built-in template's line of `fields`.
+fn built_in(fields: &Fields) -> String {
+    let template = BUILT.get_template(NAME).ok();
+    let line = template.and_then(|t| filled(&t, fields).ok());
+    line.unwrap_or_default()
+}
+
 // `said` as one line: each run of spaces and line ends one space, none before a `,`, `;` or `)` nor after a `(`.
 fn tidy(said: &str) -> String {
     let mut out = String::new();
@@ -255,9 +273,8 @@ fn tidy(said: &str) -> String {
 // The line of `fields` by the switch home `home`'s template, and the note that says another stands in for a file that does not read:
 // the last that did, kept under `common`, or the built-in one; the built-in one unsaid where there is no file.
 pub(super) fn line(home: &Path, common: &Path, fields: &Fields) -> (String, Option<String>) {
-    let built_in = || fill(BUILT_IN, fields).unwrap_or_default();
     let Ok(text) = std::fs::read_to_string(home.join(FILE)) else {
-        return (built_in(), None);
+        return (built_in(fields), None);
     };
     let kept = common.join(crate::log::DIR).join(KEPT);
     let before = std::fs::read_to_string(&kept).ok();
@@ -276,7 +293,7 @@ pub(super) fn line(home: &Path, common: &Path, fields: &Fields) -> (String, Opti
                 "the built-in one is used"
             };
             let note = format!("{FILE} does not read ({why}): {stands}");
-            (last.unwrap_or_else(built_in), Some(note))
+            (last.unwrap_or_else(|| built_in(fields)), Some(note))
         }
     }
 }

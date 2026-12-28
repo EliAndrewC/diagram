@@ -103,6 +103,11 @@ fn a_file_that_does_not_read_gives_way_to_the_last_that_did_saying_so() {
     put(&home, "{{ max }} slots\n");
     assert_eq!(line(&home, &common, &f), ("6 slots".to_owned(), None));
     f.count("max", 7);
+    // the built-in one, read once a process, is filled with the fields of each line
+    let bare = dir.path().join("bare");
+    let now = fill(BUILT_IN, &f).unwrap();
+    assert_ne!(now, built_in);
+    assert_eq!(line(&bare, &common, &f), (now, None));
     for broken in ["{{ max\n", "{{ promoting_state - 1 }}\n", "\n"] {
         put(&home, broken);
         let (now, note) = line(&home, &common, &f);

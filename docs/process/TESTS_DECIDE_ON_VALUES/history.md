@@ -129,3 +129,14 @@
 - **Rejected**: the build at a higher optimization for the git in memory, untried here: S2348 weighs it with the rest of what these tests take.
 - **Measurements**: `measurements/2026-12-28/git-starts/results.md`, "The third mended": 10,032 starts to 897; the time by turns CANNOT TELL.
 - **Reopens**: a fault in the tier that its tests let through because the git in memory answered otherwise than git.
+
+## The status line's template read once a process (2026-12-28, S2333)
+
+- **Weighed**: a first attempt at this trouble; S2301 mended the crate's git starts and left it aside, naming this task. `segment`'s 109 tests
+  start next to no process and took half of `lane`'s processor time. The template library built optimized, or the template kept once read.
+- **Taken**: `slow_test_rewritten`, unchanged: the built-in template is read once a process, where each of the 244 lines the tests draw read it
+  again, a third of `segment`'s time.
+- **Rejected**: the library optimized: 148 processor seconds to build against 30, in every target directory (502 T02).
+- **Measurements**: `measurements/2026-12-28/git-starts/lane-tests.md` - each step's share, and the 1.5 s of the crate's other tests: programs
+  they start.
+- **Reopens**: `segment`'s tests again the larger part of `lane`'s time, with one step of a line's drawing over a fifth of it.

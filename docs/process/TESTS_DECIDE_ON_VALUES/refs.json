@@ -26,6 +26,10 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
+      "file": "rust/gate/crates/lane/src/segment/format.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "rust/gate/crates/lane_batch/src/run/bare.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
@@ -104,6 +108,7 @@
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
     "rust/gate/crates/lane/src/asks/tests.rs",
+    "rust/gate/crates/lane/src/segment/format.rs",
     "rust/gate/crates/lane_batch/src/run/bare.rs",
     "rust/gate/crates/lane_batch/src/tests/held.rs",
     "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
@@ -181,6 +186,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2333"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2346"
     },
     {
@@ -217,6 +226,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "502 T02"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "503 T66"
     },
     {
@@ -242,6 +255,26 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/land_run/src/lib.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/format.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/format/tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/format/tests/tracked.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane/src/segment/tests/format.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -318,6 +351,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2324"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2333"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/assign.rules",
@@ -1394,6 +1431,22 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/land-hand-in.md",
       "name": "S2345"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/lane-tests.md",
+      "name": "S2301"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/lane-tests.md",
+      "name": "S2333"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/lane-tests.md",
+      "name": "S2347"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/lane-tests.md",
+      "name": "502 T02"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/git-starts/modules.txt",
@@ -2544,6 +2597,10 @@
     {
       "file": "rust/gate/crates/lane/src/asks/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/segment/format.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/lane_batch/src/run/bare.rs",
