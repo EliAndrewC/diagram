@@ -1,6 +1,7 @@
 // A program with each path it joins from pieces written as the one literal the pieces make, so that every reader of a literal judges
 // it as it judges a path spelled whole: `G = 'rust/guard/'` then `put(G + 'command_rules/src/a.rs')` names a guard file in neither of
-// its literals. The joins read are `+`, `/`, an f-string, `Path(a, b)` and `os.path.join(a, b)`, nested in each other and in parentheses.
+// its literals. The joins read are `+`, `/`, an f-string, `Path(a, b)`, `os.path.join(a, b)`, and a template filled by `%` or `.format`
+// (`template`), nested in each other and in parentheses.
 //
 // A piece is a literal, a root (`Program::roots`), or computed. A join with a computed piece is folded only where one of the program's
 // own literals in that place, or any name, makes a path the caller asks about (`for p in ['a.rs']: open(G + p, 'w')`), and only where it
@@ -14,6 +15,8 @@ use std::collections::BTreeSet;
 use super::parse::{closing, split, trimmed, word, Program};
 use super::root::scratch_rooted;
 use super::{in_literal, literals, resolve, UNREAD_WRITERS};
+
+mod template;
 
 // PROCESS: NONE
 // How deep a join inside a join is read, and how many times a root made of an earlier one is followed: a GUESS, past any program seen.
@@ -68,19 +71,34 @@ pub(super) fn folded(
         }
         text = next;
     }
+    // a template the program does not spell where it is filled may be any of several, read one a turn
+    let (mut turn, mut turns) = (0, 1);
+    while turn < turns {
+        (text, turns) = filled(&text, turn, dir, wanted);
+        turn += 1;
+    }
+    (text != body).then_some(text)
+}
+
+// The program with each join that holds a computed piece, or a template read in this turn, folded where it names an asked file and
+// reaches a write; and how many turns there are.
+fn filled(
+    text: &str,
+    turn: usize,
+    dir: Option<&str>,
+    wanted: &dyn Fn(&str) -> bool,
+) -> (String, usize) {
     let at = |path: &str| resolve(path, dir.unwrap_or("/"));
     // a literal that names an asked file by itself is judged there, and put in a join it would make any path look like one
-    let fills: BTreeSet<&str> = literals(&text)
+    let fills: BTreeSet<&str> = literals(text)
         .map(|(_, lit)| lit)
-        .filter(|lit| !lit.contains(['$', '{']) && !wanted(&at(lit)))
+        .filter(|lit| !lit.contains(['$', '{', '%']) && !wanted(&at(lit)))
         .collect();
-    let program = Program::new(&text);
+    let program = Program::new(text);
+    program.turn.set(Some((turn, 0)));
     // read only once a join is found that could name an asked file: most programs hold none
     let sinks = OnceCell::new();
     let computed = |span: (usize, usize), pieces: &[Piece]| {
-        if !pieces.contains(&Piece::Computed) {
-            return None;
-        }
         let asked = |fill: &str| {
             let path = made(pieces, fill);
             wanted(&at(&path)).then_some(path)
@@ -94,10 +112,19 @@ pub(super) fn folded(
             Piece::Slash => true,
             Piece::Computed => false,
         });
-        let fits = |fill: &&&str| !led || meets || fill.ends_with('/');
+        // `rust/guard/` put after `rust/gate/crates/` names a guard file that the program does not: it starts the path over
+        let open = pieces.iter().position(|x| *x == Piece::Computed);
+        let (before, rest) = pieces.split_at(open.unwrap_or(pieces.len()));
+        let before = made(before, "");
+        let over = |fill: &str| {
+            let first = fill.split('/').next().filter(|dir| !dir.is_empty());
+            first.is_some_and(|first| before.split('/').any(|dir| dir == first))
+                && wanted(&at(&made(rest, fill)))
+        };
+        let fits = |fill: &&&str| (!led || meets || fill.ends_with('/')) && !over(fill);
         let path = any.or_else(|| fills.iter().filter(fits).find_map(|fill| asked(fill)))?;
         let first = text[span.0..].find(['\'', '"']).map(|i| span.0 + i);
-        let scratch = led && first.is_some_and(|quote| scratch_rooted(&text, quote));
+        let scratch = led && first.is_some_and(|quote| scratch_rooted(text, quote));
         let reached = || {
             sinks
                 .get_or_init(|| Sinks::of(&program))
@@ -106,7 +133,7 @@ pub(super) fn folded(
         (!scratch && reached()).then_some(path)
     };
     let out = pass(&program, &computed);
-    (out != body).then_some(out)
+    (out, program.turn.get().map_or(0, |(_, turns)| turns))
 }
 
 // Where a program writes: the path of each write, and what it hands to a writer that is not followed or to a function of its own that
@@ -211,6 +238,15 @@ fn dotted(mask: &str, at: usize) -> usize {
         .map_or(mask.len(), |i| at + i)
 }
 
+// Where the dotted name at `at` ends, a `.format` it calls left for the template before it.
+fn before_format(mask: &str, at: usize) -> usize {
+    let end = dotted(mask, at);
+    mask[at..end]
+        .strip_suffix(".format")
+        .filter(|before| !before.is_empty() && mask[end..].starts_with('('))
+        .map_or(end, |before| at + before.len())
+}
+
 // Where the string whose quote is at `at` ends, past its closing quote.
 fn string_end(mask: &str, at: usize) -> Option<usize> {
     let quote = mask[at..].chars().next()?;
@@ -240,16 +276,26 @@ fn chain(p: &Program, at: usize, depth: usize) -> Option<(usize, Vec<Piece>)> {
     Some((end, pieces))
 }
 
-// One operand: what `base` reads, computed where a method, a call or an index follows it.
+// One operand: what `followed` reads, a template's places filled by the `%` after it.
 fn atom(p: &Program, at: usize, depth: usize) -> Option<(usize, Vec<Piece>)> {
+    let (end, pieces) = followed(p, at, depth)?;
+    template::percent(p, (at, end), &pieces, depth).or(Some((end, pieces)))
+}
+
+// What `base` reads, a template's places filled by its `.format`, computed where another method, a call or an index follows it.
+fn followed(p: &Program, at: usize, depth: usize) -> Option<(usize, Vec<Piece>)> {
     let (mut end, mut pieces) = base(p, at, depth)?;
     while let Some(c) = p.mask[end..]
         .chars()
         .next()
         .filter(|c| matches!(c, '.' | '(' | '['))
     {
+        if let Some(made) = template::formatted(p, (at, end), &pieces, depth) {
+            (end, pieces) = made;
+            continue;
+        }
         end = if c == '.' {
-            dotted(&p.mask, end)
+            before_format(&p.mask, end)
         } else {
             closing(&p.mask, end)? + 1
         };
@@ -277,7 +323,7 @@ fn base(p: &Program, at: usize, depth: usize) -> Option<(usize, Vec<Piece>)> {
     if !word(first) {
         return None;
     }
-    let end = dotted(&p.mask, at);
+    let end = before_format(&p.mask, at);
     let name = &p.text[at..end];
     if p.mask[end..].starts_with(['\'', '"']) {
         return string(p, at, end);

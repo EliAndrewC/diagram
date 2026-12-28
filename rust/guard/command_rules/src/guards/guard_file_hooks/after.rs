@@ -1,5 +1,5 @@
 // What a script changed, judged once it has run. The shell route reads a command's words and the text of a Python script, and either
-// can build a path it cannot follow (one read from a file, or made by `%` or `format`); a
+// can build a path it cannot follow (one read from a file, or kept in a list that a loop builds); a
 // shell, Perl or Node script file it does not read at all. So a command that starts a script leaves a mark before it runs, and git is
 // asked after it which guard files stand changed: one written or deleted since the mark, committed by the command or not, with no
 // reason in the command and no permit, is told.

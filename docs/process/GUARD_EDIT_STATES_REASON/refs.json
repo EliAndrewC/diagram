@@ -126,6 +126,10 @@
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/program/joins/template.rs",
+      "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/program/lands.rs",
       "citation": "// PROCESS: GUARD_EDIT_STATES_REASON.shell_route"
     },
@@ -176,6 +180,7 @@
     "rust/guard/shared/paths/src/guard_files.rs",
     "rust/guard/shared/paths/src/guard_files/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/program/joins.rs",
+    "rust/guard/shared/tree_walk/src/tree/program/joins/template.rs",
     "rust/guard/shared/tree_walk/src/tree/program/joins/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/program/lands.rs",
     "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
@@ -219,6 +224,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "docs/settings"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "rust/gate/crates"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -283,6 +292,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
       "name": "S2109"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
+      "name": "S2113"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/history.md",
@@ -519,6 +532,10 @@
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
       "name": "S2109"
+    },
+    {
+      "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
+      "name": "S2113"
     },
     {
       "file": "docs/process/GUARD_EDIT_STATES_REASON/ident.json",
@@ -780,6 +797,10 @@
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/program/joins.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program/joins/template.rs",
       "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {

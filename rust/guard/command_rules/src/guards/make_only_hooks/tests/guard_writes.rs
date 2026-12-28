@@ -509,6 +509,8 @@ fn a_guard_files_path_in_pieces_is_a_guard_write() {
         "for p in ['run_state/src/guards/measure_hooks.rs']: sub(G+p,[])",
         "for c in crates: sub(f'{G}{c}/src/lib.rs',[])",
         "sub('scripts/'+'make/gate.mk',[])",
+        "for p in ['run_state/src/guards/measure_hooks.rs']: sub('rust/guard/%s' % p,[])",
+        "for c in crates: sub('rust/guard/{}/src/lib.rs'.format(c),[])",
     ] {
         assert_eq!(py(&format!("{SUB}{call}")), "guard-write", "{call}");
     }
@@ -516,6 +518,10 @@ fn a_guard_files_path_in_pieces_is_a_guard_write() {
         "sub(G+'command_rules/src/guards/gate_hooks/tests.rs',[])",
         "print(open(G+'command_rules/src/guards/gate_hooks.rs').read()); sub('docs/a.md',[])",
         "sub('rust/gate/crates/'+'core/src/lib.rs',[])",
+        "for c in crates: print(open('rust/guard/%s/src/lib.rs' % c).read()); sub('docs/a.md',[])",
+        // the root this program holds is no value of another path's place, which would start that path over
+        "for c in crates: sub('rust/gate/crates/{}/src/lib.rs'.format(c),[])",
+        "for c in crates: sub(f'rust/gate/crates/{c}/src/lib.rs',[])",
     ] {
         assert_eq!(py(&format!("{SUB}{call}")), "ok", "{call}");
     }
@@ -578,6 +584,8 @@ fn a_reason_clears_the_refusal_of_a_path_in_pieces() {
         "f'{G}command_rules/src/lib.rs'",
         "Path(G) / 'command_rules/src/lib.rs'",
         "os.path.join(G, 'command_rules/src/lib.rs')",
+        "'%scommand_rules/src/lib.rs' % G",
+        "'{}command_rules/src/lib.rs'.format(G)",
     ] {
         let cmd = |text: &str| {
             format!("python3 -c \"G='rust/guard/'; open({path},'w').write('{text}')\"")

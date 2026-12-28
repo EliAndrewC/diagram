@@ -194,3 +194,18 @@
   3,552 commands of a week that run one of the three, none is newly refused, and no verdict changed.
 - **Rejected**: a reader for each: three more copies of one rule to keep alike. S1399's look alone: it tells of a write already made.
 - **Reopens**: a guard file written by such a program through a join that this reading let through; or a refusal of one that writes none.
+
+## 2026-12-28: a guard file's path made from a template (S2113)
+
+- **Weighed**: a further attempt after 449 T227, 451 T87, S1399, S2173 and S2099, not enough because the rule was too loose: S2099 read the joins
+  it had seen, and left aside a path made by `%` or `.format`, which passed with no reason given. The template read as an f-string's pieces, or
+  left to S1399's look after the command.
+- **Taken**: the first, `shell_route`: the template's texts, with the value put in each place, or a computed piece where the program does
+  not spell it. A template in a name, a parameter or a list is each one the program binds to that name, else each it holds. As for a
+  join, a computed piece counts only where it reaches a write. Of 4,362 program texts holding a `%` or a `.format` in a week of commands
+  (measured 2026-12-28) none is newly refused, and the 337 that named a guard file name one still.
+  One correct write that S2099's reading refused passes now: `f'rust/gate/crates/{c}/src/lib.rs'` in a program that holds `'rust/guard/'`,
+  which was tried in the open place though it starts the path over.
+- **Rejected**: the look alone: it tells of a write already made, and this rule stops one.
+- **Reopens**: a guard file written by a Python program through a template that this reading let through; or a program refused for a
+  template's path that it does not write.

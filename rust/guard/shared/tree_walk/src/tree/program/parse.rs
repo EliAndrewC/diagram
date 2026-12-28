@@ -1,6 +1,8 @@
 // The parse of a Python program on its mask: its statements, roots and functions, the places each function builds from its
 // parameter, and its writes and their receivers.
 
+use std::cell::Cell;
+
 use super::literal_at;
 
 // One piece of a path a function builds: the text of a literal, spelled there or bound to a root, or the parameter.
@@ -48,11 +50,12 @@ pub(super) struct Def<'a> {
 
 // A program read for its functions: its text (for most callers `without_text`'s copy), the same text with each string's content
 // `~` and each comment blank (`mask`), and its roots, each a top-level name bound once, to a literal or a `Path` of one, with
-// that literal.
+// that literal. `turn` is `joins`' own: which of the templates an operand may hold it reads, and the most that one may; None, none.
 pub(super) struct Program<'a> {
     pub(super) text: &'a str,
     pub(super) mask: String,
     pub(super) roots: Vec<(&'a str, &'a str)>,
+    pub(super) turn: Cell<Option<(usize, usize)>>,
 }
 
 // Whether `c` can be in a Python name.
@@ -160,6 +163,7 @@ impl<'a> Program<'a> {
             text,
             mask: mask(text),
             roots: Vec::new(),
+            turn: Cell::new(None),
         };
         for (s, e) in p.statements((0, text.len())) {
             let Some((n, rhs)) = p.assigned((s, e)).filter(|_| top_level(&p.mask, s)) else {

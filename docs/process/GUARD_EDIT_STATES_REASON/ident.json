@@ -42,7 +42,8 @@
     {
       "kind": "event",
       "case": "a guard found weakened by an edit no permit, marker or commit message gave a reason for"
-    }
+    },
+    {"kind": "looks", "task": "S2113", "rule": "shell_route", "figures": {"works": {"by_hand": "the session: Python programs in the transcripts' Bash calls since the landing that wrote a guard file through a path made by `%` or `.format`, with no reason given, and were not refused; 0 of 4,362 program texts holding one in the week to 2026-12-28, above 0 is a miss"}, "unbroken": {"by_hand": "the session: guard-write refusals (`make guard-log GUARD=make-only`, the commands read in the transcripts) of a program that only makes a guard file's path by `%` or `.format` and writes none; 0 on 2026-12-28, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: guard-write refusals in the same log of a program whose guard file's path a template makes; below 1 says only that the case has not come"}}}
   ],
   "enforcement": [
     {
