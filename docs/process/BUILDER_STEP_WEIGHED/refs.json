@@ -132,6 +132,7 @@
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/ident.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/refs.json",
@@ -677,6 +678,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
       "name": "S1913"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",
+      "name": "S1958"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/looks.jsonl",

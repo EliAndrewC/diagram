@@ -1047,6 +1047,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2289-rule-file/count.py"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "rust/gate/crates/cohort"
     },
     {
@@ -1152,6 +1156,18 @@
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
       "name": "S2228"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S2289"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S2302"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",
+      "name": "S2310"
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/measurements/looks.jsonl",

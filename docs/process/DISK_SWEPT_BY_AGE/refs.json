@@ -1027,6 +1027,10 @@
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/looks.jsonl",
       "name": "S1418"
+    },
+    {
+      "file": "docs/process/DISK_SWEPT_BY_AGE/measurements/looks.jsonl",
+      "name": "S2305"
     }
   ],
   "rules": [
