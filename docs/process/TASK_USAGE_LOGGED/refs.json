@@ -66,6 +66,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
     },
@@ -135,7 +139,19 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2321"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2326"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2344"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2351"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -172,6 +188,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "rust/gate/crates/measure_usage/src/measure/usage_log/tests.rs"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S2351"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/why.md",
@@ -236,12 +256,20 @@
       "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
       "rule": "TASK_USAGE_LOGGED.filled_and_marked"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
       "rule": "TASK_USAGE_LOGGED.later_work_its_own_line"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/after/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.logged_as_task_finishes"
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",

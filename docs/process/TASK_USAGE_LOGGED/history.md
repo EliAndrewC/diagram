@@ -75,3 +75,14 @@
   in the event log. A second in a call of another make target stays that target's.
 - **Rejected**: `make task-time`'s categories changed with it. It still books such a rest to tests, as its own columns say, and no look reads it.
 - **Reopens**: a row whose `tests` and whose `running tests` under `held` differ by over a minute with no background check in it (a GUESS).
+
+## 2026-12-28: a hand-in reads no transcript for its line (S2351)
+
+- **Weighed**: a first attempt here. S2321 made the hand-in's reading of the transcripts cheaper, and it was still a wait: 5.3 of a hand-in's 16.8
+  billion instructions before that, for figures the sampler reads again some 13 minutes later (2,134 of 2,147 lines since 2026-12-21, S2344).
+- **Taken**: `logged_as_task_finishes` in two steps. The hand-in writes the task, the time, the percentage and the account; the sampler's sweep
+  writes the line whole 600 s on, with the `after` line from the same reading where the work has ended. The whole line says when it was
+  written, and the four-hourly look at finished tasks counts a task by that, so none falls between two looks.
+- **Rejected**: the whole line held back until the transcripts stand still. A close-out can go on for hours, and the task would show no figure till then.
+- **Rejected**: a `Phase` line for what is left in the hand-in: a few small files read, and no transcript.
+- **Reopens**: over 1 in 100 hand-in lines still not whole two hours on.

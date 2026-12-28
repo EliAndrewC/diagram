@@ -3,8 +3,8 @@
 use l7r_os::tempdir::TempDir;
 use serde_json::{json, Value};
 
-use super::super::finished;
 use super::super::tests::{brief_at, homes, logged, put, tasks, turn_at, NOW};
+use super::super::{after::sweep, finished};
 
 // Would catch the cost of the six questions on a process change missed, a whole turn booked to them for a part of its calls or of what it
 // wrote, and a reviewer's search booked to the builder.
@@ -40,7 +40,8 @@ fn a_task_s_line_says_what_the_six_questions_took() {
     let review = turn("m5", &[("f", "Bash", history)]);
     put(&at("s1/subagents/agent-r.jsonl"), &review);
     finished(&common, ("529", &tasks(&["T86"])), &homes, NOW);
-    let line = &logged(&common)[0];
+    sweep(&common, &homes, NOW + 600);
+    let line = &logged(&common)[1];
     assert_eq!(line["turns"], 5);
     assert_eq!(line["rule_block"], json!({"turns": 3, "tokens": 200}));
 }

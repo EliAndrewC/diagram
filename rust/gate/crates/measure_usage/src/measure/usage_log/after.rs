@@ -5,7 +5,11 @@
 // task's transcripts have stood still for [`QUIET_S`], so a report of three turns is one line. A repair and a fix round are tasks
 // of their own, each with its own hand-in line, its `for` naming the tasks it was for ([`mended`]).
 //
-// A `filled` LINE was written later from the transcripts ([`fill`], `make usage-fill`): for a task that finished with no line, or
+// THE HAND-IN'S OWN LINE says when, the percentage and the account, and no `parts`: a builder waits on it, so it reads no transcript. The
+// sweep writes it whole, a `filled` line, [`QUIET_S`] after it, from one reading that gives the `after` line too. Its `whole` says when
+// that was: a reader of the hours since its last look counts the task by it (`pace`'s `finished.rs`).
+//
+// A `filled` LINE was written later from the transcripts (by the sweep, or [`fill`], `make usage-fill`): for a task that finished with no line, or
 // whose line came before its parts did, at that line's own `utc`, in place of it. Its percentage is that line's, else `unknown`.
 //
 // ONE WRITER AT A TIME, under a lock of their own: both look for what the log lacks, then add it.
@@ -19,7 +23,9 @@ use serde_json::{json, Map, Value};
 use super::super::events::{git, ts};
 use super::phases::{self, Phase};
 use super::read::{agents, number, written, Agent, Head, Index};
-use super::{append, fields, log, own, secs, sources, unknown_state, utc_of, Homes, FILE};
+use super::{
+    append, briefed, fields, log, own, secs, sources, unknown, unknown_state, utc_of, Homes, FILE,
+};
 use crate::Reply;
 
 // How long a task's transcripts stand still before what they hold is written. GUESS: a close-out's steps follow each other within
@@ -93,6 +99,9 @@ pub fn mended(
     out
 }
 
+// A line to write: its `utc`, what it says of the usage, and of the work.
+type Line = (String, Row, Row);
+
 // What a pass over the log reads and adds to.
 struct Pass<'a> {
     common: &'a Path,
@@ -110,7 +119,8 @@ impl Pass<'_> {
         let tasks: Vec<String> = key.1.split(',').map(str::to_owned).collect();
         let found = self.index.of(&key.0, &tasks);
         let from = (self.common, &self.index);
-        fields(from, (&tasks, &found), range, self.phases.as_deref())
+        let of = (&*tasks, &*found, &*agents(&found));
+        fields(from, of, range, self.phases.as_deref())
     }
 
     fn add(&mut self, key: &Key, utc: &str, with: Row, fields: Row) {
@@ -128,14 +138,23 @@ impl Pass<'_> {
     fn after(&mut self, key: &Key, last: f64, filled: bool) {
         let tasks: Vec<String> = key.1.split(',').map(str::to_owned).collect();
         let found = self.index.of(&key.0, &tasks);
-        let moved = found.iter().map(|(p, _)| written(p)).fold(0.0, f64::max);
-        let now = secs(self.now);
-        if moved <= last || now - moved < QUIET_S {
-            return;
-        }
-        let Some(fields) = self.fields(key, (last, f64::INFINITY)) else {
+        let Some(moved) = self.still(&found, last) else {
             return;
         };
+        let fields = self.fields(key, (last, f64::INFINITY));
+        if let Some((utc, with, fields)) = fields.map(|f| self.later((last, moved), filled, f)) {
+            self.add(key, &utc, with, fields);
+        }
+    }
+
+    // When `found` were last written, where that is past `last` and they have stood still since.
+    fn still(&self, found: &[&(PathBuf, Head)], last: f64) -> Option<f64> {
+        let moved = found.iter().map(|(p, _)| written(p)).fold(0.0, f64::max);
+        (moved > last && secs(self.now) - moved >= QUIET_S).then_some(moved)
+    }
+
+    // The `after` line of the work `fields` since `last`, whose transcripts were last written at `moved`.
+    fn later(&self, (last, moved): (f64, f64), filled: bool, fields: Row) -> Line {
         let mut with = if filled {
             unknown_state()
         } else {
@@ -146,29 +165,57 @@ impl Pass<'_> {
             with.insert("filled".to_owned(), true.into());
         }
         // a line filled in stands at its work's end, so a window takes it where it belongs
-        let utc = utc_of(if filled { moved.ceil() } else { now });
-        self.add(key, &utc, with, fields);
+        let at = if filled { moved.ceil() } else { secs(self.now) };
+        (utc_of(at), with, fields)
+    }
+
+    // The hand-in's line `old` of `key`, written at `at`, whole, and the `after` line where its work has ended: one reading gives both.
+    // Where no transcript is found it is `unknown`, and is not looked for again.
+    // PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
+    fn whole(&mut self, key: &Key, at: f64, old: &Row) {
+        let tasks: Vec<String> = key.1.split(',').map(str::to_owned).collect();
+        let found = self.index.of(&key.0, &tasks);
+        let agents = agents(&found);
+        let from = agents.iter().flat_map(|a| &a.turns).map(|t| t.from);
+        let phases = phases::load(self.common, from.fold(secs(self.now), f64::min));
+        let of = (&*tasks, &*found, &*agents);
+        let spent = |range| fields((self.common, &self.index), of, range, Some(&phases));
+        let took = spent((f64::MIN, at));
+        let moved = self.still(&found, at);
+        let since = moved.and_then(|m| Some((m, spent((at, f64::INFINITY))?)));
+        let since = since.map(|(moved, f)| self.later((at, moved), false, f));
+        let mut with = old.clone();
+        with.insert("filled".to_owned(), true.into());
+        with.insert("whole".to_owned(), utc_of(secs(self.now)).into());
+        let none = ["turns", "tokens", "parts", "activity", "minutes", "builds"];
+        self.add(
+            key,
+            &utc_of(at),
+            with,
+            took.unwrap_or_else(|| unknown(&none)),
+        );
+        if let Some((utc, with, fields)) = since {
+            self.add(key, &utc, with, fields);
+        }
     }
 }
 
-// Each task's last line since `floor`: when it was written. A task whose last line has no parts is left to [`fill`], which rewrites it.
-fn last_lines(rows: &[Row], floor: f64) -> BTreeMap<Key, f64> {
-    let mut out: BTreeMap<Key, (f64, bool)> = BTreeMap::new();
+// Each task's last line since `floor`, and when it was written.
+fn last_lines(rows: &[Row], floor: f64) -> BTreeMap<Key, (f64, &Row)> {
+    let mut out: BTreeMap<Key, (f64, &Row)> = BTreeMap::new();
     for row in rows {
         if let (Some(key), Some(at)) = (key_of(row), time_of(row)) {
-            let one = out.entry(key).or_insert((at, false));
+            let one = out.entry(key).or_insert((at, row));
             if at >= one.0 {
-                *one = (at, has_parts(row));
+                *one = (at, row);
             }
         }
     }
-    let whole = out
-        .into_iter()
-        .filter(|(_, (at, parts))| *parts && *at >= floor);
-    whole.map(|(k, (at, _))| (k, at)).collect()
+    out.retain(|_, (at, _)| *at >= floor);
+    out
 }
 
-// The lines of the finished hours and the `after` lines owed at `now`, written; nothing while another pass runs.
+// The lines of the finished hours, the hand-ins' lines whole and the `after` lines owed at `now`, written; nothing while another pass runs.
 // PROCESS: TASK_USAGE_LOGGED.later_work_its_own_line
 pub fn sweep(common: &Path, homes: &Homes, now: u64) {
     sweep_within(common, homes, now, SWEEP_LOCK_S);
@@ -182,20 +229,37 @@ fn sweep_within(common: &Path, homes: &Homes, now: u64, wait: f64) {
     };
     let rows = log(common);
     sources::write((common, projects), &rows, (secs(now) - SWEEP_S, now), false);
-    let last = last_lines(&rows, secs(now) - SWEEP_S);
-    let Some(since) = last.values().copied().reduce(f64::min) else {
+    let mut last = last_lines(&rows, secs(now) - SWEEP_S);
+    // a line whose transcripts were looked for and not found is left to [`fill`], one just written to a later sweep
+    let waits = |row: &Row| !row.contains_key("parts");
+    last.retain(|_, (at, row)| has_parts(row) || waits(row) && secs(now) - *at >= QUIET_S);
+    let mut since = last.values().map(|(at, _)| *at).fold(f64::MAX, f64::min);
+    if since >= f64::MAX {
         return;
-    };
+    }
+    if last.values().any(|(_, row)| waits(row)) {
+        // a whole line is read from the task's first brief on
+        let pool = std::fs::read(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
+        let pool = String::from_utf8_lossy(&pool);
+        for (key, _) in last.iter().filter(|(_, (_, row))| waits(row)) {
+            let tasks: Vec<String> = key.1.split(',').map(str::to_owned).collect();
+            since = since.min(briefed(&pool, &key.0, &tasks));
+        }
+    }
     let mut pass = Pass {
         common,
         homes,
-        index: Index::new(projects, since),
+        index: Index::with_flows(projects, since),
         phases: None,
         now,
         lines: 0,
     };
-    for (key, at) in last {
-        pass.after(&key, at, false);
+    for (key, (at, row)) in last {
+        if waits(row) {
+            pass.whole(&key, at, row);
+        } else {
+            pass.after(&key, at, false);
+        }
     }
 }
 
@@ -301,7 +365,7 @@ fn fill_within(
         lines: hours,
     };
     // a line without its parts, written again at its own time; the ones that have them, left
-    let whole: HashSet<(Key, String)> = rows
+    let mut whole: HashSet<(Key, String)> = rows
         .iter()
         .filter(|r| has_parts(r))
         .filter_map(|r| Some((key_of(r)?, r["utc"].as_str()?.to_owned())))
@@ -318,6 +382,7 @@ fn fill_within(
             let mut with = old.clone();
             with.insert("filled".to_owned(), true.into());
             pass.add(&key, &utc, with, fields);
+            whole.insert((key, utc));
         }
     }
     let known: HashSet<Key> = rows.iter().filter_map(key_of).collect();
@@ -343,8 +408,11 @@ fn fill_within(
             pass.add(&key, &utc_of(at), with, fields);
         }
     }
-    for (key, at) in last_lines(&log(common), 0.0) {
-        pass.after(&key, at, true);
+    for (key, (at, row)) in last_lines(&log(common), 0.0) {
+        // one without its parts has none to be found
+        if has_parts(row) {
+            pass.after(&key, at, true);
+        }
     }
     Ok((pass.lines, open))
 }

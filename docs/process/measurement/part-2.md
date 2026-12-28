@@ -82,7 +82,8 @@ for a history in one `git log`, never one git an object. 500 objects took 1.06 s
 **The usage log.** `<git common dir>/l7r-events/usage/usage.jsonl`, never committed. Its lines, written by rule and by no agent
 (`rust/gate/crates/measure_usage/src/measure/usage_log.rs`, whose header defines each field):
 
-- a line for each finished task, written by `make builder-done`: the weekly usage percentage, when its week resets, when it was
+- a line for each finished task, written by `make builder-done` with no more than the task, the time, the percentage and the account, and
+  ten minutes later by the sampler, whole (`filled`, its `whole` the time it did so): the weekly usage percentage, when its week resets, when it was
   read, the account (its name and 8 characters of its id), the task's whole turns and tokens, and what they went on - a part for
   each agent that worked on it, with its own turns by activity; the turns and tokens of them all by activity (the table below); and the minutes by `make task-time`'s
   categories, `idle: between two builders` among them, which with `unattributed` sum to the wall time;
@@ -94,7 +95,7 @@ for a history in one `git log`, never one git an object. 500 objects took 1.06 s
 - a line for each finished hour, from the sampler ten minutes past its end: its turns and tokens by kind, by model and by source -
   the coordinating session, the builders, the subagents, the close-outs, and `other`, a session that is none of them
   (`usage_log/sources.rs`). It is the one record of the coordinating session's tokens, which no task's line holds;
-- a `filled` line, written later by `make usage-fill` from the transcripts that still stand (Claude Code keeps them 10 days). It
+- any other `filled` line, written later by `make usage-fill` from the transcripts that still stand (Claude Code keeps them 10 days). It
   stands in place of the line with the same task and `utc`, where there is one.
 
 What could not be read is `unknown`. The minutes here are booked once each, where `make task-time`'s may overlap, so the two reports'

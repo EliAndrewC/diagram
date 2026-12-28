@@ -1,5 +1,5 @@
-// Writes a finished task's line of the usage log (`measure_time`'s `usage_log.rs`): the weekly percentage, its account and the task's
-// own turns and tokens, once its hand-in ended 0 - a commit handed in, a fix-up, a repair, a task found already built. Work only
+// Writes a finished task's line of the usage log (`measure_usage`'s `usage_log.rs`): the time, the weekly percentage and its account, what
+// the task took left to the sampler, since the builder waits here - once its hand-in ended 0 - a commit handed in, a fix-up, a repair, a task found already built. Work only
 // brought onto `staging` (`ONTO_STAGING=1`) finishes nothing. The line is written after the reply is made, so it can refuse no hand-in.
 
 use std::path::Path;

@@ -74,11 +74,16 @@ fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
     let rows = handed("T86", NOW);
     wrote(&path, &rows[..2], NOW - 500);
     finished(&w.common, ("494", &tasks(&["T86"])), &w.homes, NOW);
-    assert_eq!(logged(&w.common)[0]["turns"], 1);
-    // nothing since
-    assert_eq!(w.sweep(NOW + 700), Vec::<Value>::new());
+    // its line whole ten minutes on, nothing done since
+    assert_eq!(w.sweep(NOW + 599), Vec::<Value>::new());
+    let got = w.sweep(NOW + 600);
+    assert_eq!((got.len(), &got[0]["turns"]), (1, &json!(1)));
+    assert_eq!(
+        (&got[0]["utc"], &got[0]["percent"]),
+        (&json!(utc(NOW)), &json!(58))
+    );
     wrote(&path, &rows, NOW + 20);
-    assert_eq!(w.sweep(NOW + 300), Vec::<Value>::new());
+    assert_eq!(w.sweep(NOW + 610), Vec::<Value>::new());
     let got = w.sweep(NOW + 700);
     assert_eq!(got.len(), 1);
     let line = &got[0];
@@ -108,7 +113,7 @@ fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
         (1, &json!("close-out"))
     );
     finished(&w.common, ("494", &tasks(&["T90"])), &w.homes, NOW + 2700);
-    let round = logged(&w.common).pop().unwrap();
+    let round = w.sweep(NOW + 3300).pop().unwrap();
     assert_eq!(round["for"], json!(["494:T86"]));
     assert_eq!(round["parts"][0]["agent"], "fix round");
     // a row that is no model's turn moves the file and adds no line
@@ -129,6 +134,41 @@ fn the_work_after_a_hand_in_is_a_line_of_its_own_once_it_stands_still() {
     assert!(busy.contains("run it again"), "{busy}");
     drop(held);
     assert_eq!(w.sweep(NOW + 5000).len(), 1);
+}
+
+// Catches two readings of one task's transcripts where one gives both its lines, work after the hand-in counted in the task's own, and an
+// agent done before the hand-in left out.
+// Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
+#[test]
+fn one_sweep_writes_the_whole_line_and_the_work_after_it() {
+    let w = World::new("usage-whole");
+    let brief = json!({"utc": utc(NOW - 600), "event": "brief", "detail": "494 T86"});
+    put(
+        &w.common.join(l7r_text::names::POOL_LOG),
+        &brief.to_string(),
+    );
+    wrote(&w.transcript("s1.jsonl"), &handed("T86", NOW), NOW + 20);
+    let review = [turn_at((NOW - 300, "r"), ONE, &[])];
+    wrote(
+        &w.transcript("s1/subagents/agent-r.jsonl"),
+        &review,
+        NOW - 300,
+    );
+    finished(&w.common, ("494", &tasks(&["T86"])), &w.homes, NOW);
+    let got = w.sweep(NOW + 620);
+    let said: Vec<_> = got
+        .iter()
+        .map(|l| (&l["utc"], &l["turns"], l.get("after"), l.get("whole")))
+        .collect();
+    let (at, late) = (json!(utc(NOW)), json!(utc(NOW + 620)));
+    assert_eq!(
+        said,
+        [
+            (&at, &json!(2), None, Some(&late)),
+            (&late, &json!(1), Some(&at), None)
+        ]
+    );
+    assert_eq!(w.sweep(NOW + 1300), Vec::<Value>::new());
 }
 
 // Asserts TASK_USAGE_LOGGED.later_work_its_own_line.
@@ -152,7 +192,7 @@ fn a_repair_names_the_tasks_its_lane_entry_names() {
         wrote(&w.transcript(&format!("{id}.jsonl")), &rows, NOW - 50);
         finished(&w.common, ("main", &tasks(&[id])), &w.homes, NOW);
     }
-    let lines = logged(&w.common);
+    let lines = w.sweep(NOW + 700);
     assert_eq!(lines[0]["for"], json!(["494:T86", "495:T2"]));
     assert_eq!(lines[0]["parts"][0]["agent"], "repair");
     assert!(lines[1].get("for").is_none());
@@ -166,7 +206,14 @@ fn the_tasks_with_no_line_or_none_of_what_they_went_on_are_filled_in_once() {
     let old = json!({"utc": utc(NOW), "feature": "494", "tasks": ["T86"], "percent": 41, "account": {"name": "Eli C", "id": "10d9fc9e"},
         "turns": 1, "tokens": {"fresh": 2, "total": 2}});
     let gone = json!({"utc": utc(NOW), "feature": "494", "tasks": ["T7"], "percent": 41});
-    let rows = [old, gone, json!({"utc": utc(NOW), "percent": 41})].map(|r| r.to_string());
+    // a line written twice without them is filled in once
+    let rows = [
+        old.clone(),
+        old,
+        gone,
+        json!({"utc": utc(NOW), "percent": 41}),
+    ]
+    .map(|r| r.to_string());
     put(&w.common.join(FILE), &format!("{}\n", rows.join("\n")));
     wrote(&w.transcript("s1.jsonl"), &handed("T86", NOW), NOW + 20);
     wrote(
@@ -178,7 +225,7 @@ fn the_tasks_with_no_line_or_none_of_what_they_went_on_are_filled_in_once() {
     wrote(&w.transcript("s3.jsonl"), &open, NOW);
     let (n, named) = fill(&w.common, &w.homes, NOW + 900).unwrap();
     assert_eq!((n, named), (4, vec!["494 T51".to_owned()]));
-    let lines = logged(&w.common).split_off(3);
+    let lines = logged(&w.common).split_off(4);
     let said: Vec<_> = lines
         .iter()
         .map(|l| {
@@ -221,7 +268,7 @@ fn the_tasks_with_no_line_or_none_of_what_they_went_on_are_filled_in_once() {
     let file = w.common.join(FILE);
     let why = fill(&file, &w.homes, NOW).unwrap_err();
     assert!(!why.is_empty() && !why.contains("run it again"), "{why}");
-    assert_eq!(logged(&w.common).len(), 7);
+    assert_eq!(logged(&w.common).len(), 8);
 }
 
 // Asserts TASK_USAGE_LOGGED.filled_and_marked.

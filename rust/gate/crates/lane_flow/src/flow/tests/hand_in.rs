@@ -270,9 +270,7 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
     // its own line, unknown where no home is set, the hand-in standing all the same
     let line: serde_json::Value = serde_json::from_str(usage().unwrap().trim()).unwrap();
     assert_eq!(line["tasks"], serde_json::json!(["T01"]));
-    for key in ["percent", "turns", "tokens", "parts", "activity", "minutes"] {
-        assert_eq!(line[key], "unknown", "{key}");
-    }
+    assert_eq!(line["percent"], "unknown");
     let tip = w.tip(STAGING);
     let changed = w.changed(&tip);
     assert!(changed.contains(&"docs/named.md".to_owned()), "{changed:?}");

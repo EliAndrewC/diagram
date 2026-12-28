@@ -3,9 +3,10 @@ What each task took in time, turns and tokens is logged as it finishes, by rule,
 The log is `<git common dir>/l7r-events/usage/usage.jsonl`, one JSON line an entry, never committed. Its fields:
 `rust/gate/crates/measure_usage/src/measure/usage_log.rs`.
 
-- `logged_as_task_finishes`: a `make builder-done` that ends 0 adds one line naming its tasks, with the week's usage percentage and the
-  tasks' turns and tokens up to then. One refused, or run with `ONTO_STAGING=1`, adds none.
-- `spend_by_rule`: the line also says what they went on, by agent, activity and category of minutes, and what held the task up
+- `logged_as_task_finishes`: a `make builder-done` that ends 0 adds one line naming its tasks, with the time, the week's usage percentage and
+  its account, and reads no transcript. Ten minutes on, the memory sampler writes that line again, whole, with the tasks' turns and tokens
+  up to the hand-in. A hand-in refused, or run with `ONTO_STAGING=1`, adds none.
+- `spend_by_rule`: the whole line also says what they went on, by agent, activity and category of minutes, and what held the task up
   or ran beside it, read from the transcripts by
   fixed rules, never by an agent.
 - `later_work_its_own_line`: work after the hand-in is an `after` line holding that work alone, written by the memory sampler. A repair

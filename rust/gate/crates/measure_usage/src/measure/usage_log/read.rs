@@ -162,7 +162,7 @@ fn head_of(text: &str) -> Option<Head> {
 }
 
 // Whether a transcript's row, not yet parsed, may hold a head ([`head_of`]) or be the first answer, where the reading ends. The rest, long
-// rows of instructions among them, are passed over unparsed: a hand-in reads the opening of every transcript since its task began.
+// rows of instructions among them, are passed over unparsed: a sweep reads the opening of every transcript since its task began.
 fn may_tell(row: &str) -> bool {
     ["assistant", builder_brief::MARKER, CLOSE_OUT]
         .iter()
@@ -235,9 +235,9 @@ impl Index {
         }
     }
 
-    // The transcripts one task's line is read from, each last written at or after `since`, a time no transcript of the task is older
+    // The transcripts the tasks' lines are read from, each last written at or after `since`, a time no transcript of theirs is older
     // than. A builder's workflow is read whole whatever its times: whose fix round the builder is, an agent done before it may say.
-    pub fn of_task(projects: &Path, since: f64) -> Self {
+    pub fn with_flows(projects: &Path, since: f64) -> Self {
         let mut index = Self::new(projects, since);
         let builders = index
             .all

@@ -3,16 +3,17 @@
 // tokens - and one without a task each time the percentage moves, so that hours with no hand-in, and work that is no task, show in the
 // log too. Never committed.
 //
-// WRITTEN BY `make builder-done` at a hand-in that ended 0 ([`finished`]; `land`'s `hand_in/used.rs`); by the memory sampler after a
-// sample ([`moved`]) and, every few minutes, for the work a hand-in's line misses ([`after::sweep`]); and by `make usage-fill` for the
-// tasks with no line ([`after::fill`]). READ BY `make task-time-turns-and-tokens` ([`report`]). No write can fail its caller: a line that
+// WRITTEN BY `make builder-done` at a hand-in that ended 0 ([`finished`]; `land`'s `hand_in/used.rs`), without what the task took, since
+// a builder waits on it; by the memory sampler after a sample ([`moved`]) and, every few minutes, that line whole and the work it misses
+// ([`after::sweep`]); and by `make usage-fill` for the tasks with no line ([`after::fill`]). READ BY `make task-time-turns-and-tokens` ([`report`]). No write can fail its caller: a line that
 // cannot be written is lost.
 //
 // A LINE: `utc`; `feature` and `tasks` (a task's alone; a bundle is one line, its tokens not told apart); `percent`, the account's 7-day
 // figure; `resets`, when its week resets; `read`, when the figure was read; `account`, its `name` and the first 8 characters of its `id`,
 // never the email; `turns` and `tokens` (`fresh`, `cache_write`, `cache_read`, `output`, `total`); what they went on - `parts`,
 // `activity`, `minutes`, `held`, `builds` ([`parts`]); `for`, the tasks a repair or a fix round mended. What could not be read, and a figure of a
-// week since reset, is the word `unknown`. In an old line with no `cache_write`, `fresh` holds both.
+// week since reset, is the word `unknown`; a line with no `parts` at all waits for the sampler, whose own holds `whole`, when it was
+// written. In an old line with no `cache_write`, `fresh` holds both.
 //
 // AN HOUR'S LINE holds no task and no percentage: `hour` and `sources` ([`sources`]' doc).
 //
@@ -49,7 +50,7 @@ use l7r_os::iso;
 use serde_json::{json, Map, Value};
 
 use phases::Phase;
-use read::{Head, Index};
+use read::{Agent, Head, Index};
 
 // The log, under the git common directory.
 pub const FILE: &str = "l7r-events/usage/usage.jsonl";
@@ -85,31 +86,19 @@ impl Homes {
     }
 }
 
-// A finished task's line: `tasks` of `feature` (its number, or `main` for a lane repair) as its hand-in ended, at `now`.
+// A finished task's line: `tasks` of `feature` (its number, or `main` for a lane repair) as its hand-in ended, at `now`. No transcript is
+// read here, where a builder waits: the sampler adds what the task took ([`after::sweep`]).
 // PROCESS: TASK_USAGE_LOGGED.logged_as_task_finishes
 pub fn finished(common: &Path, (feature, tasks): (&str, &[String]), homes: &Homes, now: u64) {
     let mut row = own(common, homes, now);
     row.insert("feature".to_owned(), feature.into());
     row.insert("tasks".to_owned(), json!(tasks));
-    let spent = homes.projects.as_deref().and_then(|p| {
-        let index = Index::of_task(p, briefed(common, feature, tasks));
-        let found = index.of(feature, tasks);
-        // up to the line's own second: an `after` line takes what began past it
-        let range = (f64::MIN, secs(now));
-        fields((common, &index), (tasks, &found), range, None)
-    });
-    row.extend(spent.unwrap_or_else(|| {
-        let keys = ["turns", "tokens", "parts", "activity", "minutes", "builds"];
-        unknown(&keys)
-    }));
     append(&common.join(FILE), row);
 }
 
-// When the pool's log first names one of `tasks` of `feature` (epoch seconds), before which none of their transcripts was last
+// When the pool's log `log` first names one of `tasks` of `feature` (epoch seconds), before which none of their transcripts was last
 // written: a builder starts once its brief is logged, a close-out after its task. The start of time where one of them is not named.
-fn briefed(common: &Path, feature: &str, tasks: &[String]) -> f64 {
-    let log = std::fs::read(common.join(l7r_text::names::POOL_LOG)).unwrap_or_default();
-    let log = String::from_utf8_lossy(&log);
+fn briefed(log: &str, feature: &str, tasks: &[String]) -> f64 {
     let words = |t: &str| -> Vec<String> {
         let split = t.split(|c: char| !c.is_ascii_alphanumeric());
         split.filter(|w| !w.is_empty()).map(str::to_owned).collect()
@@ -134,15 +123,14 @@ fn briefed(common: &Path, feature: &str, tasks: &[String]) -> f64 {
     tasks.iter().map(first).reduce(f64::min).unwrap_or(0.0)
 }
 
-// What the transcripts `found` of `tasks` say inside `range` ([`parts::fields`]), with `for` where they mended another's; none where
+// What the transcripts `found` of `tasks`, read as `agents`, say inside `range` ([`parts::fields`]), with `for` where they mended another's; none where
 // no turn falls in it. `phases` are the event logs' where the caller has read them.
 fn fields(
     (common, index): (&Path, &Index),
-    (tasks, found): (&[String], &[&(PathBuf, Head)]),
+    (tasks, found, agents): (&[String], &[&(PathBuf, Head)], &[Agent]),
     range: (f64, f64),
     phases: Option<&[Phase]>,
 ) -> Option<Map<String, Value>> {
-    let agents = read::agents(found);
     let turns = agents.iter().flat_map(|a| &a.turns);
     let since = turns
         .filter(|t| t.at > range.0)
@@ -153,7 +141,7 @@ fn fields(
         None => phases::load(common, since),
     };
     let fix_round = found.iter().any(|(p, _)| index.fix_round_of(p).is_some());
-    let mut out = parts::fields(&agents, range, phases.unwrap_or(&own), fix_round)?;
+    let mut out = parts::fields(agents, range, phases.unwrap_or(&own), fix_round)?;
     let mended = after::mended(common, index, tasks, found);
     if !mended.is_empty() {
         out.insert("for".to_owned(), json!(mended));

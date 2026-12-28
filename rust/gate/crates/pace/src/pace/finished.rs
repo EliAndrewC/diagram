@@ -46,7 +46,8 @@ pub fn readable(common: &Path) -> bool {
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 // The tasks finished from `since` to `until` by the log of `common`, only those a builder worked. A task with several rows is one: its last
 // whole one, as a hand-in made again writes the whole again, and the `after` rows since, which hold later work alone. Such rows with no whole
-// one in these hours make no task: an earlier look counted it (S2196).
+// one in these hours make no task: an earlier look counted it (S2196). A line the sampler made whole is of the hours it did so in: at the look
+// before, the hand-in's own said nothing of a builder yet (S2351).
 #[must_use]
 pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
     // a byte that is no text spoils its own line and no other
@@ -55,14 +56,18 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
     let mut out: Vec<(Done, bool)> = Vec::new();
     // most of the log is older, and is told so by its text
     let day = since.get(..10).unwrap_or_default();
-    let late = |l: &&str| l.split_once("\"utc\":\"").is_some_and(|(_, at)| at >= day);
+    let late = |l: &&str| {
+        let said = |key| l.split_once(key).is_some_and(|(_, at)| at >= day);
+        said("\"utc\":\"") || said("\"whole\":\"")
+    };
     for r in text
         .lines()
         .filter(late)
         .filter_map(|l| serde_json::from_str::<Value>(l).ok())
     {
         let at = r["utc"].as_str().unwrap_or_default();
-        if !(since <= at && at < until) || !r["tasks"].is_array() {
+        let told = r["whole"].as_str().unwrap_or(at);
+        if !(since <= told && told < until) || !r["tasks"].is_array() {
             continue;
         }
         let ids = r["tasks"].as_array().into_iter().flatten();

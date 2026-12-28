@@ -611,6 +611,26 @@ fn a_task_s_commit_is_told_by_the_file_it_closed() {
     }
 }
 
+// Catches a task lost between two looks: finished just before the first, its line made whole after it, on the next day too.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn a_task_is_counted_in_the_look_its_line_was_made_whole_in() {
+    let w = World::new("pace-whole");
+    let short = json!({"utc": "2026-12-25T23:55:00Z", "feature": "standalone", "tasks": ["S1"]});
+    w.add("usage/usage.jsonl", &short);
+    let mut whole = short;
+    whole["whole"] = "2026-12-26T00:07:00Z".into();
+    whole["turns"] = 20.into();
+    whole["parts"] = json!([{"type": "builder", "activity": {}}]);
+    w.add("usage/usage.jsonl", &whole);
+    let between = |from, to| finished::between(&w.place.common, (from, to));
+    assert!(between("2026-12-25T20:00:00Z", "2026-12-26T00:00:00Z").is_empty());
+    let next = between("2026-12-26T00:00:00Z", "2026-12-26T04:00:00Z");
+    let said: Vec<_> = next.iter().map(|d| (d.name(), &*d.utc)).collect();
+    let want = ("standalone S1".to_owned(), "2026-12-25T23:55:00Z");
+    assert_eq!(said, [want]);
+}
+
 // Catches a count made up for a row that does not tell a builder's turns from a reviewer's, and one row of two taken for the whole.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]

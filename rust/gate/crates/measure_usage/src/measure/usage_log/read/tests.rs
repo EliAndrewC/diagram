@@ -70,10 +70,13 @@ fn a_close_out_s_agents_are_its_task_s_and_its_builder_a_fix_round() {
         file.unwrap().set_modified(now).unwrap();
     }
     assert_eq!(Index::new(&dir, since).fix_round_of(&flow("b")), None);
-    let of_task = Index::of_task(&dir, since);
-    assert_eq!(of_task.fix_round_of(&flow("b")), mended);
-    assert!(of_task.all.iter().all(|(p, _)| !p.ends_with("old.jsonl")));
-    assert!(of_task.all.is_sorted_by(|a, b| a.0 < b.0));
+    let with_flows = Index::with_flows(&dir, since);
+    assert_eq!(with_flows.fix_round_of(&flow("b")), mended);
+    assert!(with_flows
+        .all
+        .iter()
+        .all(|(p, _)| !p.ends_with("old.jsonl")));
+    assert!(with_flows.all.is_sorted_by(|a, b| a.0 < b.0));
     std::fs::remove_file(dir.join("-diagram/old.jsonl")).unwrap();
     std::fs::remove_file(dir.join("-diagram/new.jsonl")).unwrap();
     // none written since, and the oldest

@@ -7,7 +7,7 @@ use l7r_os::iso;
 use l7r_os::tempdir::TempDir;
 use serde_json::{json, Map, Value};
 
-use super::{briefed, finished, moved, Homes, FILE, TAIL};
+use super::{after, briefed, finished, moved, Homes, FILE, TAIL};
 
 // 2026-12-19T14:00:00Z, and the week's reset after it.
 pub const NOW: u64 = 1_797_688_800;
@@ -121,6 +121,7 @@ pub fn tasks(t: &[&str]) -> Vec<String> {
     t.iter().map(|t| (*t).to_owned()).collect()
 }
 
+// Catches a hand-in that reads its task's transcripts while a builder waits, and a sweep that leaves its line without them.
 // Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
 // Asserts TASK_USAGE_LOGGED.account_never_email.
 #[test]
@@ -168,10 +169,18 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
         put(&at(path), &text.join("\n"));
     }
     finished(&common, ("494", &tasks(&["T86"])), &homes, NOW);
+    let mut short = json!({
+        "utc": "2026-12-19T14:00:00Z", "feature": "494", "tasks": ["T86"], "percent": 58,
+        "resets": "2026-12-24T03:00:00Z", "read": "2026-12-19T13:59:50Z",
+        "account": {"name": "Eli C", "id": "10d9fc9e"}
+    });
+    assert_eq!(logged(&common), [short.clone()]);
+    after::sweep(&common, &homes, NOW + 600);
     let text = std::fs::read_to_string(common.join(FILE)).unwrap_or_default();
     assert!(!text.contains('@') && !text.contains("d792e885fba0"));
     let mut lines = logged(&common);
-    let line = lines[0].as_object_mut().unwrap();
+    assert_eq!(lines.len(), 2);
+    let line = lines[1].as_object_mut().unwrap();
     let went = [
         "parts",
         "activity",
@@ -189,15 +198,12 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
     assert_eq!(went[3], 0);
     assert_eq!(went[4], json!({"turns": 0, "tokens": 0}));
     assert_eq!(went[5], json!({}));
-    assert_eq!(
-        lines,
-        [json!({
-            "utc": "2026-12-19T14:00:00Z", "feature": "494", "tasks": ["T86"], "percent": 58,
-            "resets": "2026-12-24T03:00:00Z", "read": "2026-12-19T13:59:50Z",
-            "account": {"name": "Eli C", "id": "10d9fc9e"}, "turns": 5,
-            "tokens": {"fresh": 15, "cache_write": 10, "cache_read": 100, "output": 11, "total": 136}
-        })]
-    );
+    short["filled"] = true.into();
+    short["whole"] = "2026-12-19T14:10:00Z".into();
+    short["turns"] = 5.into();
+    short["tokens"] =
+        json!({"fresh": 15, "cache_write": 10, "cache_read": 100, "output": 11, "total": 136});
+    assert_eq!(lines[1], short);
 }
 
 // The transcripts are read from the first brief of the task on: a row naming another task, or the words outside its detail, dates none,
@@ -205,7 +211,6 @@ fn a_finished_task_logs_the_percentage_its_account_and_its_own_tokens_its_agents
 // Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
 #[test]
 fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
-    let dir = TempDir::new("usage-log-briefed");
     let row = |utc: &str, detail: &str| {
         json!({"utc": utc, "event": "brief", "tree": "/t/494-T86", "detail": detail}).to_string()
     };
@@ -216,8 +221,8 @@ fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
         row("2026-12-19T03:00:00Z", "494 T86,T87"),
         json!({"utc": "2026-12-19T04:00:00Z", "event": "done", "detail": "494 T89"}).to_string(),
     ];
-    put(&dir.join(l7r_text::names::POOL_LOG), &log.join("\n"));
-    let at = |t: &[&str]| briefed(&dir, "494", &tasks(t));
+    let log = log.join("\n");
+    let at = |t: &[&str]| briefed(&log, "494", &tasks(t));
     let hour = |h: &str| iso::parse(&format!("2026-12-19T{h}:00:00Z")).unwrap();
     for (asked, want) in [
         (&["T86"][..], hour("02")),
@@ -230,7 +235,7 @@ fn a_task_s_transcripts_are_read_from_its_first_brief_on() {
     ] {
         assert!((at(asked) - want).abs() < 0.5, "{asked:?}");
     }
-    assert!(briefed(&dir.join("none"), "494", &tasks(&["T86"])).abs() < 0.5);
+    assert!(briefed("", "494", &tasks(&["T86"])).abs() < 0.5);
 }
 
 // Asserts TASK_USAGE_LOGGED.unread_is_unknown.
@@ -242,9 +247,9 @@ fn a_reading_missing_or_of_another_week_is_unknown_and_the_line_is_written_all_t
         finished(&common, ("main", &tasks(&["r5"])), homes, NOW);
         logged(&common).pop().unwrap()
     };
-    let all = json!({
+    let mut all = json!({
         "utc": "2026-12-19T14:00:00Z", "feature": "main", "tasks": ["r5"], "percent": "unknown", "resets": "unknown",
-        "read": "unknown", "account": "unknown", "turns": "unknown", "tokens": "unknown", "parts": "unknown", "activity": "unknown", "minutes": "unknown", "builds": "unknown"
+        "read": "unknown", "account": "unknown"
     });
     // no home, no login, and a token the hook has not met: the account before it is never guessed
     assert_eq!(line(&Homes::default()), all);
@@ -252,6 +257,17 @@ fn a_reading_missing_or_of_another_week_is_unknown_and_the_line_is_written_all_t
     login(&dir, "unmet", "unmet-too");
     reading(&dir, 58, RESETS);
     assert_eq!(line(&homes), all);
+    // its transcripts looked for and not found: said once, and not looked for again
+    after::sweep(&common, &homes, NOW + 600);
+    all["filled"] = true.into();
+    all["whole"] = "2026-12-19T14:10:00Z".into();
+    for key in ["turns", "tokens", "parts", "activity", "minutes", "builds"] {
+        all[key] = "unknown".into();
+    }
+    let lines = logged(&common);
+    assert_eq!((lines.len(), lines.last()), (4, Some(&all)));
+    after::sweep(&common, &homes, NOW + 1200);
+    assert_eq!(logged(&common), lines);
     // the account known, its week reset since the reading
     login(&dir, "x", "eli-refresh");
     reading(&dir, 58, NOW - 1);

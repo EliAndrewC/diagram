@@ -252,15 +252,15 @@ fn a_part_removed_and_a_list_as_staging_has_it(w: &World, tip: &str) {
     assert_eq!(now, list_now().trim_end());
 }
 
-// The usage log's one line says what the task went on, read from its builder's transcript under the hand-in's home.
+// The usage log's one line names the task and says nothing of what it took, though its builder's transcript stands under the hand-in's
+// home: the builder waits here, and the sampler reads it.
 fn its_usage_line(w: &World) {
     let text = std::fs::read_to_string(w.common.join("l7r-events/usage/usage.jsonl")).unwrap();
     let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
     assert_eq!(line["feature"], "900");
-    assert_eq!(line["tokens"]["total"], 5, "{line}");
-    assert_eq!(line["parts"][0]["agent"], "builder");
-    assert_eq!(line["activity"]["words alone"]["turns"], 1);
-    assert_eq!(line["minutes"]["unattributed"], 0.0);
+    for key in ["turns", "tokens", "parts", "activity", "minutes"] {
+        assert!(line.get(key).is_none(), "{line}");
+    }
 }
 
 // The release drops the free clean tree past the builder count, whose build caches hold the disk the next gate's floor asks for; the

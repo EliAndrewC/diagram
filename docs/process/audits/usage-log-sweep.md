@@ -26,3 +26,6 @@ taken: an `after` line written by the next hand-in, which would leave the last t
 Since 494 T84 a sweep also writes the line of each finished hour it finds none for (`usage_log/sources.rs`), two days back: one read an
 hour of the transcripts written since that hour began. The first sweep after a stop reads every hour missed at once; its time was
 not measured. `make usage-fill` writes the hours before, and run first it leaves the sweep none to catch up on.
+
+Since S2351 a sweep also writes each hand-in's line whole, from the same reading as its `after` line, and lists the transcripts written since that
+task's first brief. The hand-in did that reading before, so the machine does less in all: one reading a task where there were two.
