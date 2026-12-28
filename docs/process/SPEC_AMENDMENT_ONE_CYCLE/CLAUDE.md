@@ -18,7 +18,8 @@ dispatches; an amendment reviewed by hand outside a cycle breaks `one_agent_runs
   rules each before its verdict. Only one no reviewer can rule, the GM's words silent or a genuine fork, stops the cycle (`NOT
   SETTLED:`, `NOT RULABLE`).
 - `plan_review_inside`: after FAITHFUL and before it closes, the cycle has the plan blocks owed a review judged by a fresh reviewer, and
-  commits a CLEAR. BLOCKED, a refusal or a block still owed ends it STOPPED.
+  commits a CLEAR. The drafter runs the plan's lint (`make plan-delta`) before it commits a plan, and a refusal after FAITHFUL goes back
+  to it once, to mend the wording alone. BLOCKED, a second refusal or a block still owed ends it STOPPED.
 - `draft_sized_to_ask`: a first spec is about 3 KB and 1 KB for each point the GM agreed, a first plan about 2 KB and 0.7 KB for each
   decision (GUESS), from the templates. The drafter reads for the words it writes, traces no design through the code and measures nothing
   new: how a task does its work is its builder's plan section.

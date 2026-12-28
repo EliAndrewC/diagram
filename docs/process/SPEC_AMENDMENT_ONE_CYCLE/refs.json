@@ -26,6 +26,10 @@
       "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review -->"
     },
     {
+      "file": ".claude/agents/spec-amend.md",
+      "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside -->"
+    },
+    {
       "file": ".claude/agents/spec-cycle.md",
       "citation": "<!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.earlier_reply_skipped -->"
     },
@@ -92,6 +96,10 @@
     {
       "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
       "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review"
+    },
+    {
+      "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+      "citation": "// PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside"
     },
     {
       "file": "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
@@ -175,6 +183,10 @@
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
+      "name": "S1694"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.md",
       "name": "S2603"
     },
     {
@@ -255,6 +267,10 @@
     },
     {
       "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
+      "name": "S1694"
+    },
+    {
+      "file": "docs/process/SPEC_AMENDMENT_ONE_CYCLE/ident.json",
       "name": "S2616"
     },
     {
@@ -298,6 +314,10 @@
     {
       "file": ".claude/agents/spec-amend.md",
       "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_drafted_beside_review"
+    },
+    {
+      "file": ".claude/agents/spec-amend.md",
+      "rule": "SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside"
     },
     {
       "file": ".claude/agents/spec-amend.md",

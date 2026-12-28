@@ -13,6 +13,7 @@
 use serde_json::Value;
 
 use l7r_check_rounds::checks::rounds::STALE;
+use l7r_gate_plan::plan::LINT_REFUSED;
 use l7r_gate_wait_reply::wait_reply::Form;
 
 pub mod ask;
@@ -328,6 +329,20 @@ impl Cycle<'_> {
         }
     }
 
+    // The plan lint's refusal, mended by the drafter in its own wording: the review that follows judges the blocks as mended. Its open items
+    // stay open where its report names none.
+    // PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside
+    fn plan_mended(&mut self, refusal: &str) -> Result<(), String> {
+        let (Ask { feature, .. }, tree, at) = (self.ask, self.tree, self.frozen());
+        let say = format!("make plan-delta F={feature} refused the plan after FAITHFUL. Mend what it names in the plan's wording alone (a figure's label, a deferral's form), changing no decision, requirement or figure; run it again until it refuses nothing, dispatch nothing it prints, commit and report. What cannot be mended so goes in NOT SETTLED.{at} The refusal, verbatim:\n{refusal}");
+        let fresh = format!("Feature {feature} in {tree}: {say}");
+        let open = self.open.take();
+        self.amend("plan-lint", &say, &fresh)
+            .map_err(|why| format!("{why}, after FAITHFUL"))?;
+        self.open = self.open.take().or(open);
+        Ok(())
+    }
+
     // The plan's blocks that the amendment changed, judged by a fresh reviewer: what the report says of them.
     // PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside
     fn plan_reviewed(&mut self) -> Result<&'static str, String> {
@@ -336,8 +351,14 @@ impl Cycle<'_> {
                 .make(&["plan-delta", &format!("F={}", of.ask.feature)])
         };
         let none = "plan is owed a review";
-        let (code, said) = delta(self);
-        if said.contains(none) {
+        let (mut code, mut said) = delta(self);
+        // once: a refusal that outlives its mending is the session's, as is one that is not the lint's
+        if said.contains(LINT_REFUSED) {
+            self.plan_mended(&said)?;
+            (code, said) = delta(self);
+        }
+        // a feature whose plan is not written yet has no block to judge
+        if said.contains(none) || said.contains("with a plan.md") {
             return Ok("none owed");
         }
         let at = said.find("MODE 4: PLAN REVIEW").filter(|_| code == 0);

@@ -23,8 +23,8 @@ a widened ask or a stop for a ruling nobody needed. The cycle holds the handover
   words leave open is not a reviewer's to decide. A hook's notice is no open item: the drafter acts on it.
 - `plan_review_inside`: FAITHFUL judges the amendment against the request and records nothing of the plan's blocks. The plan gate refuses
   a batch whose changed blocks have no CLEAR.
-  - Where the cycle falls short: the plan's wording is linted only here, after FAITHFUL, so an unlabeled figure the drafter could have
-    mended stops a finished cycle. A task is open on it.
+  - The lint's findings are of wording, which the drafter can mend with its context still at hand; a stop for one costs a fresh dispatch.
+    Once, because a refusal that outlives its mending is not one of wording.
 - `draft_sized_to_ask`: a long draft is slow because of what is read for it, not because of its writing: one first spec took 11.6 minutes,
   10.5 of them before a word was written. What was traced through the code is traced again by the task's builder, who opens the spec in
   about one run of four and their own plan section in nearly all.

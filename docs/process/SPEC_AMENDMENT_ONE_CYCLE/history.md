@@ -92,3 +92,15 @@
   drafter aligns the task line and judges the lines that may hold an old value, the one judgment the loop had (16 of 67 runs). The agent
   stands until two amendments have run so (S2631).
 - **Reopens**: over 1 in 4 of the first 20 cycles by the program ended by its own fault (a GUESS).
+
+## The plan's wording linted before the commit (2026-12-28, S1694)
+
+- **Weighed**: a further attempt after 477 T435, not enough because other: it put the review inside the cycle and left the lint's refusal to
+  end it. The lint run by the drafter alone, the refusal sent back alone, or both.
+- **Rejected**: the drafter alone: a check that only an agent's file asks for can be skipped, and the cycle would stop as before.
+- **Rejected**: the refusal sent back alone: the wording would change after the last round of every such amendment, where it can be right
+  before the first.
+- **Taken**: both, in `plan_review_inside`, by the program and by the agent `spec-cycle` while it stands. Only the lint's own refusal goes
+  back, since a build that fails is not the drafter's; and a feature with no `plan.md` yet owes no plan review, where it had stopped one
+  cycle. 8 of the 32 stops reported from 2026-12-14 to 2026-12-25 were this refusal (`measurements/results/2026-12-25T07-22-48Z/`).
+- **Reopens**: over 1 in 20 of the next 40 cycle reports a stop on `plan-delta refused` (a GUESS; 8 of 78 before).

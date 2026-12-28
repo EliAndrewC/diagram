@@ -522,6 +522,9 @@ fn settled_in(dir: &Path, text: &str, keys: &[String]) -> Result<String, String>
     Ok(out)
 }
 
+// What opens the plan lint's refusal, by which the spec cycle knows one its drafter can mend.
+pub const LINT_REFUSED: &str = "plan-delta: refused, no bundle written";
+
 fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply {
     let plan = dir.join("plan.md");
     let text = once::text(&plan);
@@ -569,10 +572,7 @@ fn plan_delta(dir: &Path, out_root: &Path, env: defer::Env<'_>) -> crate::Reply 
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.before_review`
     let why = lint::plan_refusal(dir, &text, &bodies, &excused, &decides);
     if !why.is_empty() {
-        return fail(
-            format!("plan-delta: refused, no bundle written - {why}\n"),
-            1,
-        );
+        return fail(format!("{LINT_REFUSED} - {why}\n"), 1);
     }
     // PROCESS: `PLAN_LINTED_BEFORE_REVIEW.escape_kept`
     if let (Some(reason), true) = (&taken, used.get()) {

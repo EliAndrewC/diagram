@@ -153,8 +153,11 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
 5. **The plan review (477 T435), after FAITHFUL and before the close.** FAITHFUL judges the amendment against the request; it
    records no plan block's verdict, and a plan block changed with no CLEAR recorded holds every batch carrying the
    feature's ticked tasks at the landing's plan gate. Run `cd <TREE> && make plan-delta F=<FEATURE>`:
-   - `plan-delta: no block of <feature>'s plan is owed a review` (a spec-only amendment, as a rule): nothing owed, on to step 6.
-   - A refusal (exit 1 or 2): the cycle ends (step 7) with `plan-delta refused: <its first line>`.
+   - `plan-delta: no block of <feature>'s plan is owed a review`, or no `plan.md` yet: nothing owed, on to step 6.
+   - `plan-delta: refused, no bundle written`, the first time: `SendMessage` the same `spec-amend`, waited on with `PRIOR=` as above: `make plan-delta
+     refused the plan after FAITHFUL: mend what it names in the plan's wording alone, no decision or figure changed, run it again,
+     commit, report. REQUEST_AT=<START>. The refusal, verbatim:` and the whole of it. Then run it again. Refused twice, or any other
+     refusal: the cycle ends (step 7) with `plan-delta refused: <its first line>`.
    <!-- PROCESS: WHO_MAY_WRITE_WHERE.spec_commits_own_feature -->
    - A prompt opening `MODE 4: PLAN REVIEW`: dispatch a FRESH `spec-fidelity` with that prompt verbatim, any OPEN ITEMS still
      standing (step 1) appended, and a `NOT RULABLE` line in its reply ending the cycle as in step 3 (the guard passes a
@@ -166,8 +169,8 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
      its first decision ruled NOT LEGITIMATE | the refusal, a clause | still owed: <the blocks>>`; the session asks the next
      amendment or the arbiter.
 
-   WHY: 485's plan amendment returned FAITHFUL on 2026-12-12 with its changed blocks unreviewed; lane-435 was refused at the
-   plan gate and halved, and the session ran `make plan-delta F=485` and a MODE 4 review by hand (CLEAR for 3 blocks).
+   WHY: 485's plan amendment returned FAITHFUL on 2026-12-12 with its changed blocks unreviewed, and a batch was refused at the
+   plan gate.
    <!-- PROCESS: SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside -->
 6. **Close.** In the tree, one command each:
      <!-- PROCESS: WHO_MAY_WRITE_WHERE.ledger_by_tool -->

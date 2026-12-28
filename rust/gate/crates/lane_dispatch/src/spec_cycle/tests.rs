@@ -291,9 +291,6 @@ fn a_changed_plan_block_is_judged_before_the_cycle_files() {
     assert!(with(&[owed], "NOT RULABLE 1: silent")
         .0
         .contains("NOT RULABLE 1: silent, after FAITHFUL"));
-    assert!(with(&[("plan-delta", 1, "\nlint red")], "")
-        .0
-        .contains("plan-delta refused: lint red"));
     let red = [
         ("file-staged", 1, "held"),
         ("ledger-owed", 1, "no such pass"),
@@ -303,6 +300,48 @@ fn a_changed_plan_block_is_judged_before_the_cycle_files() {
         line.contains("file-staged: held, after FAITHFUL")
             && line.contains("ledger NOT written: no such pass")
     );
+}
+
+// A plan the lint refuses goes back to the drafter whole, once, and the mended blocks are reviewed with the item it had left open. Would
+// catch a finished cycle stopped by an unlabeled figure, and one that sends a refusal back for ever.
+// Asserts SPEC_AMENDMENT_ONE_CYCLE.plan_review_inside.
+#[test]
+fn a_plan_the_lint_refuses_is_mended_once_by_the_drafter() {
+    let red = (
+        "plan-delta",
+        2,
+        "plan-delta: refused, no bundle written - \"12 s\" is unlabeled",
+    );
+    let owed = ("plan-delta", 0, "MODE 4: PLAN REVIEW of blocks");
+    let with = |makes: &[(&'static str, i32, &'static str)], mended| {
+        let recorded = "COMMIT: bbbbbbb2 x\nFOR REVIEW: 1. is it 12?";
+        let s = Script::of(&[D1, recorded, mended], &["FAITHFUL", "CLEAR"]);
+        *s.makes.lock().unwrap() = makes.to_vec();
+        let (line, done) = cycle(&s, &asked());
+        (line, done, s)
+    };
+    let (line, done, s) = with(&[red, owed], "COMMIT: ccccccc3 labeled");
+    assert!(done && line.contains("round 1, ccccccc3, filed; plan review CLEAR"));
+    let all = s.said();
+    assert!(all.contains("spec-amend d1: make plan-delta F=900 refused") && all.contains(red.2));
+    let review = all.rsplit("routed ").next().unwrap();
+    assert!(review.starts_with("MODE 4") && review.contains("The items: 1. is it 12?"));
+    let (line, done, s) = with(&[red, red], "COMMIT: ccccccc3 labeled");
+    assert!(
+        !done
+            && line
+                .contains("plan-delta refused: plan-delta: refused, no bundle written - \"12 s\"")
+    );
+    assert_eq!(s.count("spec-amend"), 3);
+    let (line, done, _) = with(&[red], "NOT SETTLED: no method is known");
+    assert!(!done && line.contains("NOT SETTLED: no method is known, after FAITHFUL"));
+    // what the drafter cannot mend is not sent to it: a build that fails, and a plan not written yet
+    let (line, done, s) = with(&[("plan-delta", 2, "error: no space left")], "");
+    assert!(!done && line.contains("plan-delta refused: error: no space left"));
+    assert_eq!(s.count("spec-amend"), 2);
+    let unwritten = "delta: no single feature 900 with a plan.md";
+    let (line, done, _) = with(&[("plan-delta", 2, unwritten)], "");
+    assert!(done && line.contains("plan review none owed"));
 }
 
 mod real;
