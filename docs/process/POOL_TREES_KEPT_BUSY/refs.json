@@ -733,6 +733,10 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
+      "name": "S2222"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "468 T140"
     },
     {
@@ -774,14 +778,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "497 T04"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "498 T01"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "498 T08"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -830,10 +826,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "527 T63"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "528 T51"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1421,6 +1413,14 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
+      "name": "498 T01"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
+      "name": "498 T08"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
       "name": "499 T10"
     },
     {
@@ -1462,6 +1462,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
       "name": "519 T20"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/05.md",
+      "name": "528 T51"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -1670,6 +1674,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S2203"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S2222"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -1946,6 +1954,14 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-27/start-gap/results.md",
       "name": "S2203"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-27/sweep-starts/results.md",
+      "name": "S1550"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-27/sweep-starts/results.md",
+      "name": "S2222"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/measurements/CLAUDE.md",

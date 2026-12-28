@@ -1,5 +1,5 @@
 // `make builders-start TASKS=`: the tasks the coordinating session names, started now by the way the runner starts its own picks
-// ([`several::fill`]), each pick made once the last one's brief holds its tree, but with no gap and no bound on how many are under
+// ([`several::fill`]), each pick made once the last one's brief holds its tree, with no gap and no bound on how many are under
 // way at once: twelve at once were measured (`docs/process/POOL_TREES_KEPT_BUSY/why.md`). Room in memory is asked for each.
 //
 // Each start writes the runner's own dispatch line, so the runner ends, resumes and reviews these builders as it does its own. A
@@ -26,8 +26,6 @@ pub const NAMED: &str = "run-named";
 
 const USAGE: &str = "lane: make builders-start TASKS=\"standalone S1 S2 531 T03\" REASON=\"<why these, now>\" [ACCOUNT=inherit|julie|eli] [KIND=fix|measurement|build-half|closing-half]\n";
 const KINDS: &[&str] = &["fix", "measurement", "build-half", "closing-half"];
-// The knob of how many starts go on at once ([`several::STARTS`]): here as many as are named.
-const STARTS: &str = "LANE_RUN_STARTS";
 // What a start reads of its caller's environment, read once before the starts: they run on threads, which the caller's own reader
 // may not cross. A knob missing here keeps its default.
 const READS: &[&str] = &[
@@ -75,7 +73,7 @@ pub fn cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Re
     let read: Vec<(&str, Option<String>)> = READS
         .iter()
         .map(|k| (*k, env(k)))
-        .chain([(ONE, one), (STARTS, Some(names.len().to_string()))])
+        .chain([(ONE, one)])
         .collect();
     let env = |k: &str| read.iter().find(|(r, _)| *r == k)?.1.clone();
     let (made, why) = start(common, &env, now, (&names, &kind));

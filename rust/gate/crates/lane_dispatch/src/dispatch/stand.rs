@@ -227,13 +227,13 @@ impl Stand {
         held(&self.table).dir.path().to_path_buf()
     }
 
-    // The same stand given to a thread the test starts, for that thread to call.
-    pub fn sharing(&self) -> impl FnOnce() + Send {
+    // The same stand given to the threads the test, or the code it runs, starts: for each of them to call.
+    pub fn sharing(&self) -> impl Fn() + Send + Sync {
         let table = Arc::clone(&self.table);
         let repository = self.told.sharing();
         move || {
             repository();
-            stood(table);
+            stood(Arc::clone(&table));
         }
     }
 }

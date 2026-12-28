@@ -78,11 +78,13 @@ fn a_sweep_s_fill_says_why_it_began_no_more() {
         };
         fill(&common, env, (NOW, 60.0), &pick, most).why
     };
-    // one start at a time, on this thread, whose described git the held-back heads are read from
-    let env = |k: &str| match k {
-        PROGRAM => Some("true".to_owned()),
-        "LANE_RUN_STARTS" => Some("1".to_owned()),
-        _ => None,
+    // a start asks for its program first, on its own thread, which then has the described git the held-back heads are read from
+    let share = t.sharing();
+    let env = |k: &str| {
+        (k == PROGRAM).then(|| {
+            share();
+            "true".to_owned()
+        })
     };
     // no list and no stand-in for one
     assert_eq!(why(&env, "exit 2", 1), NO_PICK);

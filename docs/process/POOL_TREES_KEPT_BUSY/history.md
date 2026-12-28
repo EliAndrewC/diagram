@@ -1,25 +1,3 @@
-## Eleven behaviors no rule named: this decision's, or others' (2026-12-25, 528 T51)
-
-- **Weighed**: `BUILDER_BRIEF_FROM_TOOLING`, `MEASURED_MAX_BUILDERS`, `BUILDER_SCHEDULING_POLICY`, `BUILDER_TREES_FROM_POOL`,
-  `BUILDER_ACCOUNT_BY_KNOB`, an ident for the runner's dispatch, or this one.
-- **Taken**: this one: each says when a free tree is filled and by what task, or when it is not, weighed with `run_list`, `ready_entry` and
-  `runner_dispatches`. The date a hold lifts at was weighed under `decision_clears` already and stays there.
-- **Rejected**: `BUILDER_BRIEF_FROM_TOOLING`: its `sized_first` refuses a brief and says nothing of the next pick. `MEASURED_MAX_BUILDERS`:
-  how many, never which. `BUILDER_SCHEDULING_POLICY`: the order of what is offered, never whether. `BUILDER_TREES_FROM_POOL`: where a tree
-  comes from. `BUILDER_ACCOUNT_BY_KNOB`: who pays, and only its exception to the soft cap.
-- **Rejected**: an ident for the runner's dispatch: `runner_dispatches` and the run list's rules would have to be weighed in both.
-- **Reopens**: this decision split under `IDENT_SPLIT_WHEN_OVERGROWN`.
-
-## A wait on the GM, the lane or the session kept outside git (2026-12-25, 498 T08)
-
-- **Weighed**: such a wait a word of the queue's line, or `ON HOLD` in a spec's Status, against a hold with conditions in `pool-hold.json`:
-  each was a commit to set and another to lift (498 T01's count).
-- **Taken**: the hold, `make pool-hold ON=`, ended by the ranking once every condition is met; a feature held whole by its number
-  (`decision_clears`). A wait on a task stays in the line, being what the task is (`queue_file`).
-- **Weighed**: a condition that names nothing later holding for good, against holding nothing.
-- **Taken**: nothing, as a queue line's word did; one that names nothing when set is refused.
-- **Reopens**: a task handed out while what its hold names was still open.
-
 ## A builder's start and the memory: a line at the handout, a room asked by the runner, or nothing (2026-12-16, 477 T631; 2026-12-23, 511 T23)
 
 - **Weighed**: the handout's memory line kept, with its yield to an owed repair and its measurement's share, against retired and the compiles
@@ -219,3 +197,13 @@
   starts with no tool; on the runner's own way of starting. A line of the pool's log is written in one call: close starts had
   run 11 of its lines into each other.
 - **Reopens**: a start refused or failed because another was under way, or a broken line in the pool's log; either once (a GUESS).
+
+## The starts of a sweep under way at once: four, a setting, or no number (2026-12-27, S2222, `runner_dispatches`)
+
+- **Weighed**: a further attempt after S1550, S1751 and S2203, not enough because the first's bound of four (`LANE_RUN_STARTS`) was a GUESS
+  nobody measured, the second left it and the third lifted it for the tasks the session names alone: kept, made a setting, or taken out.
+- **Rejected**: kept: in 522 sweeps of 749 starts no more than two were under way at once, so it held none back, and the memory asked for
+  each start refuses a fourth before it could (`measurements/2026-12-27/sweep-starts/results.md`).
+- **Rejected**: a setting: it would change nothing at any value above two, and `start-room-mib` already says how many may start.
+- **Taken**: no number. A start that has ended is taken in before the next pick, so that no room is asked for it.
+- **Reopens**: a start of a sweep refused or failed because others were under way beside it, once (a GUESS).

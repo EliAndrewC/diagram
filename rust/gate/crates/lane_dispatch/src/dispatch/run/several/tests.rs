@@ -13,13 +13,17 @@ use serde_json::{json, Value};
 
 use super::super::tests::{moves_named, run_list, BY};
 use super::super::{CGROUP, DISPATCHED, REFUSED};
-use super::{dispatch_all, holds};
+use super::{dispatch_all, holds, Under};
 use crate::dispatch::PROGRAM;
 
 const NOW: (&str, f64) = ("2026-12-25T05:00:00Z", 60.0);
 const REFUSES: &str = "echo 'builder-brief: refused - its opening check'; exit 2";
 
-// A scratch clone whose run list is T1, T2 and T3, a pool tree for each, and the names picked so far.
+// The trees of a scratch pool: more than the four starts a sweep once allowed.
+// PROCESS: NONE - a test's fixture
+const TREES: usize = 5;
+
+// A scratch clone whose run list is T1 to T5, a pool tree for each, and the names picked so far.
 struct Pool {
     dir: TempDir,
     common: PathBuf,
@@ -31,12 +35,9 @@ impl Pool {
         let dir = TempDir::new(tag);
         let common = dir.path().join(".git");
         std::fs::create_dir_all(&common).unwrap();
-        run_list(
-            &common,
-            &["477 T1", "477 T2", "477 T3"],
-            "2026-12-25T04:00:00Z",
-        );
-        for n in 1..=3 {
+        let listed = ["477 T1", "477 T2", "477 T3", "477 T4", "477 T5"];
+        run_list(&common, &listed, "2026-12-25T04:00:00Z");
+        for n in 1..=TREES {
             std::fs::create_dir_all(dir.path().join(format!("t{n}"))).unwrap();
         }
         let p = Self {
@@ -45,7 +46,7 @@ impl Pool {
             picked: Mutex::new(Vec::new()),
         };
         // `held-<n>` is the registry with the first `n` trees held, which the brief of T<n> puts in place
-        for n in (0..=3).rev() {
+        for n in (0..=TREES).rev() {
             p.hold(n);
             let was = p.common.join(builder_pool::FILE);
             std::fs::copy(was, p.dir.path().join(format!("held-{n}"))).unwrap();
@@ -54,7 +55,7 @@ impl Pool {
     }
 
     fn hold(&self, held: usize) {
-        let trees: Vec<Tree> = (1..=3)
+        let trees: Vec<Tree> = (1..=TREES)
             .map(|n| Tree {
                 tree: self.dir.path().join(format!("t{n}")),
                 feature: if n <= held { "477" } else { "" }.to_owned(),
@@ -140,30 +141,56 @@ fn two_briefs_are_under_way_at_once_the_second_picked_once_the_first_holds_its_t
     assert_eq!(moves_named(&p.common, DISPATCHED).len(), 2);
 }
 
-// Catches a knob that bounds nothing: with two places, the third is picked only once one of the first two has ended.
+// Catches a number that bounds the starts under way: each of the first four goes on only once the fifth has begun.
 // Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
 #[test]
-fn no_more_starts_are_under_way_than_the_knob_allows() {
-    let p = Pool::new("s1550-knob");
-    let briefs = [
-        format!("{}{}{}", p.takes(1), p.waits("second-begun"), p.block(1)),
-        format!("{}{}{}", p.makes("second-begun"), p.takes(2), p.block(2)),
-        format!("{}{}", p.takes(3), p.block(3)),
-    ];
-    let env = |k: &str| match k {
-        "LANE_RUN_STARTS" => Some("2".to_owned()),
-        k => Pool::env(k),
-    };
+fn every_free_tree_s_start_is_under_way_at_once() {
+    let p = Pool::new("s2222-all");
+    let briefs: Vec<String> = (1..=TREES)
+        .map(|n| {
+            let last = if n == TREES {
+                p.makes("last-begun")
+            } else {
+                String::new()
+            };
+            format!(
+                "{}{last}{}{}",
+                p.takes(n),
+                p.waits("last-begun"),
+                p.block(n)
+            )
+        })
+        .collect();
     let most = AtomicUsize::new(0);
     let pick = |back: &[String]| {
         most.fetch_max(back.len(), SeqCst);
         p.pick(&briefs, back)
     };
-    let made = dispatch_all(&p.common, &env, NOW, &pick, 5);
-    let mut named = tasks(&made);
-    named.sort_unstable();
-    assert_eq!(named, ["477 T1", "477 T2", "477 T3"]);
-    assert_eq!(most.load(SeqCst), 1);
+    let made = dispatch_all(&p.common, &Pool::env, NOW, &pick, TREES);
+    assert_eq!(made.len(), TREES, "{made:?}");
+    assert!(made.iter().all(|l| l["move"] == DISPATCHED), "{made:?}");
+    assert_eq!(most.load(SeqCst), TREES - 1);
+}
+
+// Catches a start that has ended still counted among those under way, for which the next pick's room in memory is asked.
+// Asserts POOL_TREES_KEPT_BUSY.runner_dispatches.
+#[test]
+fn the_starts_that_ended_are_no_longer_under_way_at_the_next_pick() {
+    let named = |n: &str| n.to_owned();
+    let mut under = Under {
+        names: vec![named("477 T1"), named("477 T2"), named("477 T3")],
+        made: Vec::new(),
+        refused: None,
+    };
+    let (ended, ends) = std::sync::mpsc::channel();
+    for name in ["477 T1", "477 T3"] {
+        let line = json!({"move": DISPATCHED, "task": name});
+        ended.send((named(name), Ok(vec![line]))).unwrap();
+    }
+    under.settle_ended(&ends);
+    assert_eq!(under.names, ["477 T2"]);
+    assert_eq!(tasks(&under.made), ["477 T1", "477 T3"]);
+    assert_eq!(under.refused, None);
 }
 
 // Catches a refusal of one task alone that uses up the pass, so that the tasks behind it wait for the next one (S1612: a withdrawn task's

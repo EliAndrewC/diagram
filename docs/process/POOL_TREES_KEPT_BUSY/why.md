@@ -119,8 +119,9 @@ tooling ranks the open tasks, and it, not the session's memory, says when a free
   within 2,560 MiB of the container's limit or past a 10% stall (GUESSes, the settings `start-room-mib` and `start-stall-pct`). An end that
   owes something is left unread till there is room, since it is read once, and a red promotion's repair waits as the runner's own and is
   briefed first; one restarted for a joined ejection asks none, taking the place of the builder just stopped (`history.md`, 2026-12-23).
-  Several starts of a sweep go on at once, up to `LANE_RUN_STARTS` (4, a GUESS), so a slow one holds no other tree empty; the next pick
-  waits till the last holds its tree, so the count and the overlaps are read with it in.
+  Several starts of a sweep go on at once, so a slow one holds no other tree empty; no number bounds them, the room asked for each does
+  (`measurements/2026-12-27/sweep-starts/results.md`). The next pick waits till the last holds its tree, so the count and the overlaps are
+  read with it in.
 - **`named_started_together`: no gap serves a start.** Twelve briefs at once each took a median 39 s where one alone took 11 s, and all were
   done in 45 s; 30 s apart, the last would begin at 330 s (2026-12-27, `measurements/2026-12-27/start-gap/results.md`).
   With the knob `run-dispatch` at `runner` (`make tiers SET=`, with its reason) the lane's runner briefs the run list's next task as a tree

@@ -266,8 +266,8 @@ impl Told {
         l7r_held_git::mirrored(root);
     }
 
-    // The same repository given to a thread the test starts, for that thread to call.
-    pub fn sharing(&self) -> impl FnOnce() + Send {
+    // The same repository given to the threads the test, or the code it runs, starts: for each of them to call.
+    pub fn sharing(&self) -> impl Fn() + Send + Sync {
         let asides = Arc::clone(&self.asides);
         let repository = l7r_held_git::sharing();
         move || {

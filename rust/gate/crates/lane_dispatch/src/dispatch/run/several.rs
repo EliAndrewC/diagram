@@ -5,7 +5,8 @@
 // The picks stay one at a time, on the sweep's own thread, and the next is made only once the last one's brief holds its tree or has
 // ended. So each pick is walked over a registry that shows every tree taken before it: the builders' count is not passed, and no task
 // starts beside one whose crates it overlaps, though the open tasks are ranked once for the sweep (`policy::sweep`). What a brief does past its take, and the launch, go on beside the next pick, each on a
-// thread of its own, at most [`STARTS`] at once.
+// thread of its own. No number bounds how many are under way: room in memory is asked for all of them at each pick ([`room_for`]), and
+// that stops a sweep first (S2222, `docs/process/POOL_TREES_KEPT_BUSY/measurements/2026-12-27/sweep-starts/results.md`).
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 
 use std::path::Path;
@@ -16,11 +17,6 @@ use serde_json::Value;
 
 use super::{heads, held_back, next, room_for, Env, DISPATCHED};
 use crate::log;
-
-// GUESS knob (`LANE_RUN_STARTS`): how many starts of a sweep may be under way at once; at 1 they go one after another, each
-// on the sweep's own thread.
-// PROCESS: GUESS
-pub const STARTS: f64 = 4.0;
 
 // How often the registry is read for the tree of the last start, as its brief runs.
 // PROCESS: NONE
@@ -51,11 +47,6 @@ struct Under {
 }
 
 impl Under {
-    // How many are under way, as the knob counts them.
-    fn count(&self) -> f64 {
-        u32::try_from(self.names.len()).map_or(f64::MAX, f64::from)
-    }
-
     // One start's end taken in. A panic goes on in the sweep, which says it (`beside`).
     fn settle(&mut self, (name, got): End) {
         self.names.retain(|n| *n != name);
@@ -69,6 +60,11 @@ impl Under {
             self.refused = Some(format!("{name} started no builder: {why}"));
         }
         self.made.extend(got);
+    }
+
+    // Takes in the ends that have come, waiting for none: a start that has ended asks no more room beside the next one's.
+    fn settle_ended(&mut self, ends: &Receiver<End>) {
+        ends.try_iter().for_each(|end| self.settle(end));
     }
 
     // Waits until the start of `name` holds its tree or has ended, taking in each end that comes meanwhile.
@@ -123,7 +119,6 @@ pub fn fill(
         return Filled { made, why };
     };
     let at = l7r_os::iso::parse(now).unwrap_or(0.0);
-    let starts = crate::locks::knob(env, "LANE_RUN_STARTS", STARTS).unwrap_or(STARTS);
     let mut under = Under {
         names: Vec::new(),
         made: Vec::new(),
@@ -134,10 +129,7 @@ pub fn fill(
     std::thread::scope(|s| {
         let (ended, ends) = channel::<End>();
         for _ in 0..most {
-            // a place among the starts under way
-            while !under.names.is_empty() && under.count() >= starts {
-                ends.iter().take(1).for_each(|end| under.settle(end));
-            }
+            under.settle_ended(&ends);
             if under.refused.is_some() {
                 break;
             }
@@ -151,11 +143,6 @@ pub fn fill(
                 why = NO_PICK;
                 break;
             };
-            if starts <= 1.0 {
-                let name = picked.0.clone();
-                under.settle((name, Ok(next(common, env, now, Some(picked)))));
-                continue;
-            }
             let name = picked.0.clone();
             under.names.push(name.clone());
             let ended = ended.clone();
