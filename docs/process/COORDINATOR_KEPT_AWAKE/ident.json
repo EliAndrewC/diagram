@@ -48,7 +48,8 @@
           "no_command": "make guard-log prints the rows, whose number is read by eye"
         }
       }
-    }
+    },
+    {"kind": "looks", "task": "S2199", "rule": "watchdog_idle_wake", "figures": {"works": {"by_hand": "the session: orphan wakes of l7r-lane/watchdog.jsonl over a tree whose last brief in builder-pool.log was a hand brief, where that brief or the builder-ended line of its hold is under 10 minutes older than the wake; 17 of 54 trees so woken from 2026-12-21 to 2026-12-28, above 0 after the landing is a miss", "no_command": "no make target joins the wakes of the watchdog to the lines of the pool log", "clock": false}, "unbroken": {"by_hand": "the session: hand-briefed trees found by hand held with no builder, or first said later than 20 minutes (GUESS) after their builder ended, none", "no_command": "a builder that nothing said is found by looking at the trees", "ongoing": true, "clock": false}, "used": {"by_hand": "the session: builder-ended lines of builder-pool.log after the landing whose tree had a hand brief last, one or more by the first look", "no_command": "no make target counts the pool log by the kind of brief"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "rust/gate/crates/lane_watch/src/watchdog/progress/stuck.rs: a standstill of develop said to one helper, then to the session, and to the GM once"},

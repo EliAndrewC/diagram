@@ -7,7 +7,7 @@ use l7r_os::tempdir::TempDir;
 use l7r_text::builder_pool::Tree;
 use serde_json::{json, Value};
 
-use super::{named, on_hold, orphaned, said, standing, unread};
+use super::{by_hand, named, on_hold, orphaned, said, standing, unread};
 
 fn held(tree: &str, since: &str) -> Tree {
     Tree {
@@ -231,4 +231,33 @@ fn an_end_the_runner_has_yet_to_read_is_told_by_its_builder_s_last_sign() {
     let ran = [sent[0].clone(), mv("2026-12-14T18:59:41Z", "run-ended")];
     assert!(!asked(&ran, "2026-12-14T19:00:00Z", &wrote));
     assert!(!asked(&[], late, &wrote));
+}
+
+// Catches a tree called abandoned seconds after its hand-briefed builder ended, or between a hand brief and its builder's start
+// (525 T05 in b1, 2026-12-28, the times below), and one left unsaid once the session has had its time.
+// Asserts COORDINATOR_KEPT_AWAKE.watchdog_idle_wake.
+#[test]
+fn a_hand_briefed_builder_s_tree_is_given_its_moment_after_a_brief_and_after_an_end() {
+    let secs = |s: &str| l7r_os::iso::parse(s).unwrap();
+    let held = held("/w/b1", "2026-12-28T00:02:29Z");
+    let brief = |utc: &str, hand: bool| json!({"utc": utc, "event": "brief", "tree": "/w/b1", "hand": hand});
+    let ended = json!({"utc": "2026-12-28T00:17:09Z", "event": "builder-ended", "tree": "/w/b1",
+        "started": "2026-12-28T00:02:42.918Z"});
+    let mut pool = vec![brief("2026-12-28T00:02:29Z", true), ended];
+    let asked = |pool: &[Value], at: &str| by_hand(pool, &held, (secs(at), 600.0));
+    assert!(asked(&pool, "2026-12-28T00:17:13Z"));
+    assert!(!asked(&pool, "2026-12-28T00:27:10Z"));
+    // briefed again, its builder not up yet
+    pool.push(brief("2026-12-28T00:17:17Z", true));
+    assert!(asked(&pool, "2026-12-28T00:17:18Z"));
+    assert!(!asked(&pool, "2026-12-28T00:27:18Z"));
+    // the run list's brief, no brief at all, and another tree's lines
+    pool.push(brief("2026-12-28T00:17:19Z", false));
+    assert!(!asked(&pool, "2026-12-28T00:17:20Z"));
+    assert!(!asked(&[], "2026-12-28T00:17:13Z"));
+    assert!(!by_hand(
+        &pool[..2],
+        &self::held("/w/b2", "2026-12-28T00:02:29Z"),
+        (secs("2026-12-28T00:17:13Z"), 600.0)
+    ));
 }

@@ -1,3 +1,13 @@
+## A hand-briefed builder's tree given its moment after its end (2026-12-28, S2199)
+
+- **Measurements**: 17 of the 54 trees said as orphans from 2026-12-21 to 2026-12-28 had a hand brief, or that builder's end, under 10 minutes
+  before the wake (`l7r-lane/watchdog.jsonl` joined to `builder-pool.log`); 525 T05's wake of 2026-12-28T00:17:13Z came 4 s after its end.
+- **Weighed**: a first attempt: 503 T101 gave the moment to run-list builders alone, whose end the lane's log holds.
+- **Weighed**: the clock run from the builder's end alone, or from the hand brief too.
+- **Rejected**: the end alone: a tree briefed again has no builder up for some seconds.
+- **Taken**: `watchdog_idle_wake` as it stands, its 10 minutes counted from the later of the hand brief and the builder's end.
+- **Reopens**: a hand-briefed tree left with no builder that was not said within 20 minutes of its end.
+
 ## Builders past a count lowered under them (2026-12-28, S1891)
 
 - **Measurements**: of the 6 wakes over the builder count to 2026-12-28, 3 followed the count being lowered with no

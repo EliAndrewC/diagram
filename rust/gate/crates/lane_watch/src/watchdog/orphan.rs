@@ -6,12 +6,14 @@
 // It is a finding because nothing else would tell of it: a tree still held reads as work under way, so whatever waits behind that
 // task or repair, promotion included, would stand with no one working it. It is said once for a hold and then hourly, from the
 // tree and `since` in the watchdog's own wake lines ([`said`]). A hold that `make pool-hold` keeps waiting ([`on_hold`]) is none: its
-// builder ended on purpose. Nor is one left by work outside the designated set ([`told`]), nor one whose builder has just ended, while a live runner has still to read its end ([`unread`]).
+// builder ended on purpose. Nor is one left by work outside the designated set ([`told`]), nor one whose run-list builder has just ended, while a
+// live runner has still to read its end ([`unread`]), nor one whose hand-briefed builder was just briefed or ended ([`by_hand`]).
 
 use std::path::Path;
 
 use l7r_lane::pool_hold::{holding, Held};
 use l7r_queue::builder_queue::policy::designated::Set;
+use l7r_queue::handout::idle::hand;
 use l7r_text::builder_pool::Tree;
 
 use super::heal::{at, is, sent};
@@ -112,6 +114,26 @@ pub fn unread(
         .filter_map(at)
         .chain(out.as_str().and_then(written))
         .any(|s| now - s < bound)
+}
+
+// Whether the builder the session last briefed by hand into `t` was briefed, or ended, within `bound` seconds of `now`, by the pool's
+// log `pool`. Its end is the session's to answer, which is told of it at once and may take a moment to brief the next, and a brief
+// comes some seconds before its builder is up. The hold's age cannot tell either, since it counts from the tree's taking. A run-list
+// builder's end is [`unread`]'s.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.watchdog_idle_wake`
+#[must_use]
+pub fn by_hand(pool: &[serde_json::Value], t: &Tree, (now, bound): (f64, f64)) -> bool {
+    let tree = t.tree.display().to_string();
+    let on: Vec<&serde_json::Value> = pool.iter().filter(|l| l["tree"] == tree.as_str()).collect();
+    let Some(brief) = on.iter().rfind(|l| l["event"] == "brief") else {
+        return false;
+    };
+    if brief["hand"] != true {
+        return false;
+    }
+    let ended = hand::ended(&on, t);
+    let young = |s: &str| l7r_os::iso::parse(s).is_some_and(|s| now - s < bound);
+    brief["utc"].as_str().is_some_and(young) || ended.as_deref().is_some_and(young)
 }
 
 // The two halves of the test for a live builder: a process standing in the tree, and a running agent's brief naming it. A release

@@ -370,6 +370,14 @@ fn the_live_orphan_reader_reads_the_pool_the_proc_and_the_session_s_briefs() {
     assert_eq!(designated(Some("478")), 0);
     assert_eq!(designated(Some("477")), 1);
     assert_eq!(designated(None), 1);
+    // nor one whose hand-briefed builder has just ended, by the pool's log
+    let at = tree.display().to_string();
+    let pool = common.join(l7r_text::names::POOL_LOG);
+    let brief = json!({"utc": "2026-12-13T13:57:00Z", "event": "brief", "tree": at, "hand": true});
+    let ended = json!({"utc": "2026-12-13T14:39:00Z", "event": "builder-ended", "tree": at, "started": "2026-12-13T13:58:00Z"});
+    std::fs::write(&pool, format!("{brief}\n{ended}\n")).unwrap();
+    assert!(live.orphans(late, 600.0, &proc).is_empty());
+    std::fs::remove_file(&pool).unwrap();
     // said once: a wake line naming the hold
     let wake = json!({"event": "wake", "found": [{"kind": "orphan", "evidence": {"trees": [
         {"tree": tree.display().to_string(), "since": "2026-12-13T13:57:00Z"}

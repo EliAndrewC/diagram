@@ -337,7 +337,8 @@ impl Live<'_> {
     // The builder trees held `ceiling` seconds or more at `now` whose builder is gone ([`super::orphan`]), less those said by a
     // wake line within the hour and those that the end of their run-list builder already told ([`super::heal::Heal::Said`]) and
     // those `make pool-hold` keeps waiting ([`super::orphan::on_hold`]) or `make designate` leaves ([`super::orphan::told`]). Nor is one whose builder's end a live runner has still to read
-    // ([`super::orphan::unread`]); with no runner alive it is said at once. None with no transcript, since a
+    // ([`super::orphan::unread`]); with no runner alive it is said at once. Nor is one whose hand-briefed builder was just
+    // briefed or ended ([`super::orphan::by_hand`]). None with no transcript, since a
     // builder the session briefed could not then be told from one that is gone.
     #[must_use]
     pub fn orphans(
@@ -363,6 +364,7 @@ impl Live<'_> {
         gone.into_iter()
             .filter(|t| !super::orphan::on_hold(&on_hold, &pool, t))
             .filter(|t| !(runner && super::orphan::unread(&lines, t, (now, ceiling), &written)))
+            .filter(|t| !super::orphan::by_hand(&pool, t, (now, ceiling)))
             .filter(|t| {
                 super::heal::heal((&lines, &pool), t, &super::heal::clean, &written)
                     != super::heal::Heal::Said
@@ -408,9 +410,12 @@ impl Live<'_> {
     }
 
     // The pool's log, whose `brief`, `done` and `moot` lines say whether a hold's repair is closed
-    // ([`super::heal::repair_closed`]).
+    // ([`super::heal::repair_closed`]), and the builders' ends ([`super::orphan::by_hand`]).
     fn pool(&self) -> Vec<Value> {
-        crate::log::pool_holding(self.common, &["\"brief\"", "\"repair_of\""])
+        crate::log::pool_holding(
+            self.common,
+            &["\"brief\"", "\"repair_of\"", "\"builder-ended\""],
+        )
     }
 
     // The trees held past `ceiling` at `now` with no live builder and not in `said` ([`super::orphan::orphaned`]); none with no
