@@ -65,5 +65,22 @@ bash_call /tmp "sed -i 's/a/b/' $G/setting/government.md  # GM_TREE_OK: the GM a
 check "GM_TREE_OK with a reason escapes a Bash write" 0 "$RC"
 [ -n "$(ls "$GUARD_LOG_DIR" 2>/dev/null)" ] && { echo "ok    firings are recorded"; PASS=$((PASS+1)); } || { echo "FAIL  no guard-log entry"; FAIL=$((FAIL+1)); }
 
+# --- A script's write is told after it (S2063): the tree is a scratch repository, by GM_TREE_ROOT.
+# Asserts GM_ASSISTANT_TREE_UNWRITTEN.script_judged_after.
+GT="$T/gm-assistant"; mkdir -p "$GT"; git -C "$GT" init -q; echo a >"$GT/a.md"; git -C "$GT" add -A
+git -C "$GT" -c user.email=t@t -c user.name=t commit -qm base
+ev() { jq -nc '{"session_id":"t","cwd":"/tmp","tool_name":"Bash","tool_use_id":$ARGS.positional[0],"tool_input":{"command":$ARGS.positional[1]}}' --args -- "$1" "$2"; }
+scripted() { # scripted <id> <command>: judged, run and judged again; RC 9 where it was refused before it ran
+  ev "$1" "$2" | GM_TREE_ROOT="$GT" "$HOOK" PreToolUse >/dev/null 2>&1 || { RC=9; return; }
+  sleep 0.05; (cd /tmp && bash -c "$2"); OUT=$(ev "$1" "$2" | GM_TREE_ROOT="$GT" "$HOOK" PostToolUse 2>&1); RC=$?
+}
+printf 'echo x >"%s/a.md"\n' "$GT" >"$T/one.sh"
+printf 'for n in 1 2 3 4 5 6 7 8 9; do echo x >"%s/a-new-file-of-the-main-tree-$n.md"; done\n' "$GT" >"$T/many.sh"
+scripted toolu_gt1 "bash $T/one.sh";                  check "a script's write in the main tree is told after it" 2 "$RC"
+says "the message names the file" "$GT/a.md"
+scripted toolu_gt2 "bash -c 'cat $GT/a.md >/dev/null'"; check "a script that only reads there is not told" 0 "$RC"
+scripted toolu_gt3 "bash $T/many.sh";                 check "a script that writes many files there is told" 2 "$RC"
+says "the rest are counted, with the command that lists them" "git -C $GT status --short"
+
 printf '\n%d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

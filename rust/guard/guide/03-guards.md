@@ -44,7 +44,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `scratch_sweep_hooks` (T103) - a prompt starts the day's detached sweep of finished sessions' scratch under `/tmp/claude-<uid>`, `sweep.rs` what it removes, `sweep/cargo.rs` the cargo target cache's share (T102), `sweep/tmp.rs` `/tmp`'s scratch and the task outputs' (451 T158; a session's first prompt sweeps too), `sweep/trees.rs` a clean idle scratch worktree whose HEAD a ref holds, removed, `disk.rs` the free-space floor of `make done` and `make land`, `make cache-clean` and the cache's size budget, the landed tasks' `/tmp/t<N>` and the scratch worktrees named at a landing (451 T158), `sweep/evict.rs` the budget held by live trees' idle profiles (a free pool tree's past the first trees its recorded count hands out of its registry too, never a held tree's or the lane's, 451 T526), `sweep/prune.rs` a crate's stale incremental directories inside every live profile (`L7R_CACHE_STALE_HOURS`, 451 T515), `sweep/dead.rs` the builds a tree's Cargo.lock proves dead (494 T97), `disk/low.rs` the low-disk trigger's eviction, `disk/audit.rs` `make disk-audit` (451 T245), `sweep/leftovers.rs` the clones' own leftovers - a landed task's `.git/t<N>` and handoff scratch, review snapshots, dead `.gencache` stores (451 T246), `sweep/hourly.rs` the sweep the lane's runners start each hour, which builds elsewhere do not hold up (`make disk-sweep`), `sweep/old.rs` its artifacts a later build replaced; |
 |  | `finished_run_hooks` (T017) - a finished run surfaced, a make detached in a foreground call too (`background.rs`, 526 T99), a turn not closed over a gate, test or check run (`runs::VERDICT_RUNS`) nothing will wake it for, `runs.rs` the `/proc` walks; |
 |  | `engine_freeze_hooks` (T018) - no engine edit in the tree a running review reads (its prompt's `Review tree:`, 451 T175), or under a roll in the clone; |
-|  | `gm_tree_hooks` (T019) - no write into gm-assistant's main tree; |
+|  | `gm_tree_hooks` (T019) - no write into gm-assistant's main tree; a script's is told after it (S2063); |
 |  | `batching_hooks` (T020) - a run of single bare reads refused; |
 |  | `no_branch_hooks` (T021) - no git branch created; |
 |  | `discard_hooks` (T022) - no checkout or restore that throws away uncommitted work; |
@@ -59,7 +59,7 @@ A path a row names bare is under `rust/guard/`, not under this `guide/` folder.
 |  | `ledger_hooks` (T027) - no commit of a ledger row short of a cell; |
 |  | `archive_first_hooks` (T030) - the archive before the web; |
 |  | `claims_file_hooks` (T031) - the claims sheet only through its tool; |
-|  | `readme_hooks` (T032) - no README; |
+|  | `readme_hooks` (T032) - no README; `after.rs` (S2063) tells one a script left changed; |
 |  | `download_copy_hooks` (T033) - not the GM's download copy (`reach.rs`, 522 T89: a shell command's writes by where the shared walk places them, with an inner shell's script, a glob or brace and a write that names the copy's folder); |
 |  | `phase_source_hooks` (T046) - a stage rebuilt from its derivation, not its old code, `search.rs` a search judged by the held files it reaches and the exclusions it names, `search/filter.rs` what each tool's flags leave out as measured, `search/tools.rs` each tool's words read (T204); |
 |  | `new_file_hooks` (T047) - a new prefixed file takes a reserved prefix; |

@@ -1,10 +1,14 @@
 // The decider on the suite's shapes; `tests/hooks/test-gm-tree-hooks.sh` drives the hook itself.
 
+use std::path::{Path, PathBuf};
+use std::time::{Duration, SystemTime};
+
 use serde_json::json;
 
 use super::{decide, judge, offending};
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
+use l7r_os::testkit::git;
 
 const G: &str = "/gm/gm-assistant";
 
@@ -212,4 +216,71 @@ fn a_write_in_a_tree_of_either_layout_is_no_main_tree_write() {
         &bash(&format!("echo x > {G}/setting/.worktrees")),
         "main working tree"
     ));
+}
+
+// A repository standing for gm-assistant's main tree.
+fn gm(tag: &str) -> l7r_os::tempdir::Held<PathBuf> {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new(&format!("gm-after-{tag}"));
+    let at = d.canonicalize().unwrap().join("gm-assistant");
+    std::fs::create_dir_all(at.join(".worktrees/b1")).unwrap();
+    std::fs::write(at.join("a.md"), "old\n").unwrap();
+    let s = at.to_string_lossy().into_owned();
+    git::run(&s, &["init", "-q"]);
+    git::run(&s, &["add", "-A"]);
+    git::run(&s, &["commit", "-q", "-m", "base"]);
+    d.hold(at)
+}
+
+// The whole call, started in `cwd`: judged before, its script writing `file` of the tree, judged after.
+fn call(tree: &Path, cwd: &Path, cmd: &str, file: &str) -> Vec<Answer> {
+    let home = tree.parent().unwrap().file_name().unwrap();
+    let mut e = event("Bash", &json!({ "command": cmd }), &cwd.to_string_lossy());
+    e.input["tool_use_id"] = json!(format!("toolu_{}", home.to_string_lossy()));
+    let ask = |e: &Event| {
+        let tree = tree.to_string_lossy();
+        judge(e, &Session::from_input(&e.input), &tree, "/h")
+    };
+    for a in ask(&e) {
+        let Answer::OnPass(w) = a else {
+            panic!("{a:?}")
+        };
+        (w.apply)(&w.with);
+    }
+    let at = tree.join(file);
+    std::fs::write(&at, "new\n").unwrap();
+    let f = std::fs::File::options().write(true).open(&at).unwrap();
+    f.set_modified(SystemTime::now() + Duration::from_secs(10))
+        .unwrap();
+    e.name = "PostToolUse".to_owned();
+    ask(&e)
+}
+
+// Catches the write of 2026-12-26 passed with no word: a program on standard input, started elsewhere, that opens a file of the tree.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.script_judged_after.
+#[test]
+fn a_file_a_script_wrote_in_the_tree_is_told_after_it() {
+    let (d, tmp) = (gm("told"), Path::new("/tmp"));
+    let t = d.to_string_lossy();
+    let stdin = format!("python3 - <<'E'\nopen('{t}/a.md','w').write('x')\nE");
+    let got = call(&d, tmp, &stdin, "a.md");
+    assert!(refused(&got, &format!("{t}/a.md")) && refused(&got, "GM_TREE_OK: undoes"));
+    assert!(refused(&call(&d, &d, "bash x.sh", "new.md"), "/new.md"));
+}
+
+// Catches a command told of what it could not have written, or what the GM asked for.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.script_judged_after.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only.
+// Asserts GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass.
+#[test]
+fn a_command_that_names_no_tree_or_has_a_reason_is_not_told() {
+    let (d, tmp) = (gm("free"), Path::new("/tmp"));
+    let t = d.to_string_lossy();
+    assert!(call(&d, tmp, "python3 no-such-s2063.py", "a.md").is_empty());
+    assert!(call(&d, &d, "git status", "a.md").is_empty());
+    let asked = format!("python3 e.py {t}  # GM_TREE_OK: the GM asked for this");
+    assert!(call(&d, tmp, &asked, "a.md").is_empty());
+    let d = gm("tree");
+    let named = format!("python3 e.py {}", d.display());
+    assert!(call(&d, tmp, &named, ".worktrees/b1/a.md").is_empty());
 }

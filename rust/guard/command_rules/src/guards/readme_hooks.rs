@@ -8,8 +8,10 @@
 // reaches through a directory (`by_dir`). A README written in
 // the tree (the mirror, a clone, or a copy of this project anywhere, `copy`) is refused wherever the call names it. A name the command
 // merely holds (a copy's source, a sed script, a heredoc's text, a Python string's text) is not, nor is a README outside the tree (a
-// scratch file, or a scratch repository of its own), by either route.
+// scratch file, or a scratch repository of its own), by either route. A README whose name or place a script builds is told after the
+// command (`after.rs`).
 
+mod after;
 mod by_dir;
 mod by_git;
 
@@ -31,7 +33,7 @@ use l7r_tree_walk::tree::{classify, git_valued, normpath, walk_judged, Target};
 
 pub const GUARD: Guard = Guard {
     name: "readme-hooks",
-    events: &["PreToolUse"],
+    events: &["PreToolUse", "PostToolUse", "PostToolUseFailure"],
     matcher: "Bash|Edit|Write|NotebookEdit",
     decide,
 };
@@ -641,6 +643,10 @@ fn shown(event: &Event) -> String {
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {
+    let main = session.main().to_string_lossy().into_owned();
+    if event.name != "PreToolUse" {
+        return after::told(event, session, &main);
+    }
     let cmd = event
         .input
         .get("tool_input")
@@ -672,8 +678,8 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         Escape::None => {}
     }
     let home = l7r_text::env::opt("HOME").unwrap_or_default();
-    let Some(found) = hit(event, &session.main().to_string_lossy(), &home) else {
-        return Vec::new();
+    let Some(found) = hit(event, &main, &home) else {
+        return after::marked(event, &main);
     };
     log::fire(
         "readme",

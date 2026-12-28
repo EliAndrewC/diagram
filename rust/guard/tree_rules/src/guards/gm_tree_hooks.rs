@@ -4,10 +4,14 @@
 // gm-assistant push be refused. Judged: the file a file tool names, and a Bash command's WRITE targets as the main-tree guard's interpreter
 // finds them, never a mention. A gm-assistant clone and the rest of `/host-l7r-repo` are not this guard's business, and git's own writes
 // there are repo-safety's; a file git's redirect or output option fills is judged here. `GM_TREE_OK: <reason>` escapes a Bash call, for the GM's explicit say-so; an edit has no escape, because the compliant
-// route is a clone.
+// route is a clone. What a script writes there no reading of the command sees, so it is told after the command (`told`).
 
-use l7r_base::escape::{escape_or_refuse, Escape};
+use std::path::{Path, PathBuf};
+
+use l7r_base::escape::{enough, escape_or_refuse, reasons_used, Escape};
+use l7r_base::listed::capped;
 use l7r_base::state::field;
+use l7r_hooks::after_script::{said, unread, Look};
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_os::log;
 use l7r_os::session::Session;
@@ -16,13 +20,20 @@ use l7r_tree_walk::tree::{classify, git_writes_a_file, normpath, walk_judged, Ta
 // The guard.
 pub const GUARD: Guard = Guard {
     name: "gm-tree-hooks",
-    events: &["PreToolUse"],
+    events: &["PreToolUse", "PostToolUse", "PostToolUseFailure"],
     matcher: "Bash|Edit|Write|NotebookEdit",
     decide,
 };
 
 // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write
 const TREE: &str = "/host-l7r-repo/gm-assistant";
+
+// The look after a script: the whole tree, and no commit, since git's own writes are repo-safety's.
+const LOOK: Look = Look {
+    name: "gm-tree",
+    places: &[],
+    token: None,
+};
 
 // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.other_places_pass
 // The first path the call would write inside the tree, its own trees' directories (`.clones/` and `.worktrees/`) not counted.
@@ -67,7 +78,84 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     )
 }
 
+// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.no_main_tree_write
 pub(crate) fn judge(event: &Event, session: &Session, tree: &str, home: &str) -> Vec<Answer> {
+    if event.name != "PreToolUse" {
+        return told(event, session, tree);
+    }
+    let refused = refusal(event, session, tree, home);
+    if refused.is_empty() {
+        return marked(event, tree);
+    }
+    refused
+}
+
+// The mark of a command that starts a script, or writes files it does not name, where it stands in the tree or it or its script names
+// gm-assistant: a tree that nothing names is not looked at, since another session's change there would be laid to this command.
+fn marked(event: &Event, tree: &str) -> Vec<Answer> {
+    let cmd = event
+        .input
+        .get("tool_input")
+        .map_or("", |t| field(t, "command"));
+    let cwd = Path::new(field(&event.input, "cwd"));
+    if !unread(cmd) || !(cwd.starts_with(tree) || said(cmd, cwd).contains("gm-assistant")) {
+        return Vec::new();
+    }
+    LOOK.before(event, &[PathBuf::from(tree)])
+}
+
+// PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.script_judged_after
+// What a command marked before it ran left changed in the main tree.
+fn told(event: &Event, session: &Session, tree: &str) -> Vec<Answer> {
+    let files: Vec<String> = LOOK
+        .after(event)
+        .into_iter()
+        .flat_map(|c| c.files)
+        .filter(|f| classify(Some(f), tree) == "main")
+        .collect();
+    if files.is_empty() {
+        return Vec::new();
+    }
+    let cmd = event
+        .input
+        .get("tool_input")
+        .map_or("", |t| field(t, "command"));
+    let shown = files.join(" ");
+    // PROCESS: GM_ASSISTANT_TREE_UNWRITTEN.escape_bash_only
+    if let Some(why) = reasons_used(cmd, "GM_TREE_OK").iter().find(|w| enough(w)) {
+        log::fire(
+            "gm-tree",
+            "escaped",
+            why,
+            "gm-tree-ok",
+            &event.input,
+            session,
+        );
+        return Vec::new();
+    }
+    log::fire(
+        "gm-tree",
+        "blocked",
+        &shown,
+        "script-write",
+        &event.input,
+        session,
+    );
+    let lines: Vec<String> = files.iter().map(|f| format!("  {f}")).collect();
+    let list = capped(&lines, "  ", &format!("git -C {tree} status --short -uall"));
+    vec![Answer::Refuse(format!(
+        "gm-assistant's main working tree was changed while this command ran:\n\n{list}\n\n\
+A dirty main tree refuses every gm-assistant push. Undo what this command wrote, and nothing it did not:\n  \
+- a file git holds: git -C {tree} show HEAD:<path> > {tree}/<path>  # GM_TREE_OK: undoes what the guard told of\n  \
+- a new file: rm <file>  # GM_TREE_OK: undoes what the guard told of\n\
+Then make the edit in a separate tree of gm-assistant's, or hand it over on an issue:\n\
+python3 ~/.claude/hooks/issue_watch.py open EliAndrewC/gm-assistant \"<title>\" < body.md\n\
+Where the GM told you to write here, leave it, and end the next such command with  # GM_TREE_OK: <their words, 2 or more>"
+    ))]
+}
+
+// The refusal of a call whose words, read before it runs, write in the tree.
+fn refusal(event: &Event, session: &Session, tree: &str, home: &str) -> Vec<Answer> {
     if !event.input.to_string().contains("gm-assistant") {
         return Vec::new();
     }

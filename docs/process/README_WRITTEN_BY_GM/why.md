@@ -59,6 +59,13 @@ GM's text is not changed on a guess.
 - A variable that nothing sets is empty, as the shell reads it, so its place is known and is judged by `tree_bounds`.
 - It has no escape of its own. Beside `readme_refused`, `README_OK` opens it for a delegated edit and no other.
 
+`script_judged_after`: a name or a place that a program builds is in no word of the command, and most programs that build one write no
+README, so refusing them beforehand would stop good work. Git is asked once the command has run which READMEs changed. The write is made by
+then, so the message is about undoing it; removing a new README takes the token, since `readme_refused` covers any removal.
+
+- The trees looked at are the project's that the command starts in, goes to, or spells a path of, itself or in its script. A README that
+  git ignores, or one in a tree nothing names, is not told.
+
 `gm_delegated_escape`: the GM may hand over one edit, and the reason carries his words so that the log shows whose authority it rests
 on. A token with no reason is refused, whatever the command does. The guard checks only that a reason is there (at least two words
 and eight characters, `docs/process/GUARD_ESCAPE_STATES_REASON/`); that it quotes him is the session's to keep. The guard looks for the token in a shell command alone, so a token in the text of a Write

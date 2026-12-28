@@ -21,9 +21,11 @@
           "by_hand": "the session: refusals by make guard-log GUARD=readme EVENT=blocked whose command names a directory and no README's own path; 0 on 2026-12-26, and 0 is no miss while the tree tracks no README"
         }
       }
-    }
+    },
+    {"kind": "looks", "task": "S2063", "rule": "script_judged_after", "figures": {"works": {"by_hand": "the session: READMEs of the tree that a script of the transcripts' Bash calls since the landing changed, with no README_OK, and that were not told, or told and not undone; 1 known on 2026-12-26 (its name built from variables), above 0 is a miss", "no_command": "whether a script wrote a file is read from its transcript", "ongoing": true}, "unbroken": {"by_hand": "the session: script-write firings (`make guard-log GUARD=readme`) that name a file the command did not write; above 0 is a miss", "no_command": "which command wrote a file is read from its transcript"}, "used": {"by_hand": "the session: Bash calls in the same transcripts that started a script, each of which the look marks; below 1 is a miss", "no_command": "no log counts the marks"}}}
   ],
   "enforcement": [
+    {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks/after.rs tells a README that a script left changed"},
     {"kind": "tool", "what": "rust/guard/command_rules/src/guards/readme_hooks.rs refuses a README written or removed in the tree, by a file tool or a Bash command"}
   ],
   "self_assessment": [

@@ -199,6 +199,23 @@ in_p "a file tool's README in the scratch repository"          ok "$(tool_ev Wri
 # 2026-10-10, the entry's whole command (its `command` field), in a scratchpad `git init` repository: not a copy
 in_p "the 2026-10-10 command, whole"                           ok "$(bash_at "d=$P/scratchpad/livetest && rm -rf \$d && mkdir -p \$d/specs/open/features/399-live-test && cd \$d && git init -q && printf 'x\\n' > README && git add README && git -c user.email=t@t -c user.name=t commit -qm base && printf '# 399\\n\\n**Status**: Filed\\n' > specs/open/features/399-live-test/spec.md && git add specs; echo \"exit \$?\"" "$LW_COORD")"
 
+# a README whose name a script builds is told after the command (S2063)
+# Asserts README_WRITTEN_BY_GM.script_judged_after.
+scripted() { # scripted <label> <expected> <id> <command>: judged, run in the builder's worktree and judged again
+  local e rc; e=$(jq -nc '{"session_id":"r","tool_name":"Bash","tool_use_id":$ARGS.positional[0],"cwd":$ARGS.positional[1],"tool_input":{"command":$ARGS.positional[2]}}' --args -- "$3" "$P/t58/wt" "$4")
+  printf '%s' "$e" | CLONE_MAIN="$LW_MAIN" "$HOOK" PreToolUse >/dev/null 2>"$HOOK_ERR" || { echo "  FAIL    $1: refused before it ran"; FAIL=$((FAIL+1)); return; }
+  sleep 0.05; (cd "$P/t58/wt" && bash -c "$4")
+  printf '%s' "$e" | CLONE_MAIN="$LW_MAIN" "$HOOK" PostToolUse >/dev/null 2>"$HOOK_ERR"; rc=$?
+  if { [ "$2" = ok ] && [ "$rc" -eq 0 ]; } || { [ "$2" = blocked ] && [ "$rc" -eq 2 ]; }; then echo "  ok      $1"; PASS=$((PASS+1))
+  else echo "  FAIL    $1 (expected $2, rc=$rc)"; FAIL=$((FAIL+1)); fi
+}
+printf 'a=READ; echo x >"${a}ME.md"\n' >"$P/build.sh"
+printf 'a=READ; for n in 1 2 3 4 5 6 7 8 9; do mkdir -p "a-directory-of-the-tree-$n"; echo x >"a-directory-of-the-tree-$n/${a}ME.md"; done\n' >"$P/many.sh"
+scripted "a README whose name a script builds, told after it"  blocked toolu_rm1 "bash $P/build.sh"
+grep -q "t58/wt/README.md" "$HOOK_ERR" && { echo "  ok      the message names it"; PASS=$((PASS+1)); } || { echo "  FAIL    the message names no file"; FAIL=$((FAIL+1)); }
+scripted "a script that writes another file"                   ok toolu_rm2 "bash -c 'echo x >notes.md'"
+scripted "a script that writes many of them"                   blocked toolu_rm3 "bash $P/many.sh"
+
 echo
 echo "passed $PASS, failed $FAIL"
 [ "$FAIL" -eq 0 ]

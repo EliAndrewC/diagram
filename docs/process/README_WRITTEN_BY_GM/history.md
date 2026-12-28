@@ -111,3 +111,13 @@
 - **Rejected**: the disk walked: a build directory is large, and each kind of package directory would have to be listed. A copy
   whose source is a variable (`cp $F docs/`) refused unseen: its name is not known before the call runs, and most such files are no README.
 - **Reopens**: a README of the tree lost by a call the guard passed, or a removal refused for a README that is not the GM's.
+
+## 2026-12-28: a script's README told after it (S2063)
+
+- **Weighed**: a further attempt after 451 T67, 524 T43, 524 T88 and S1466, not enough because each read the words of a command better, and a name built from variables
+  (`'READ' + 'ME'`) is in none of them. One more form read, or the look after the command that S1399 gave the guard files.
+- **Taken**: the second, `script_judged_after`, by one look the three guards share. What is read beforehand stays before it, since that
+  stops the write.
+- **Rejected**: one more form: a shell script file is not read at all, and the ways to build a name have no end. A look by a pathspec that finds
+  a README in any case: 0.79 processor seconds a time against 0.71 for the whole tree (measured 2026-12-28).
+- **Reopens**: a README of the tree changed by a script and not told; or one told of that the command did not write.

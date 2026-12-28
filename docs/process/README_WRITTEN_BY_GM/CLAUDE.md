@@ -12,7 +12,9 @@ A README is the GM's to write: a session writes none in the project's tree
 - `unresolved_refused`: where the place a command writes cannot be told before it runs, a README standing there in a write
   position (in a shell command: a redirect, `sed -i`, `tee`, the second word of a `cp` or `mv`; `why.md` has the rest) is refused.
   Name the place outright and run it again.
-- `gm_delegated_escape`: `README_OK`, only for an edit the GM handed over in his own words:
+- `script_judged_after`: a README of the tree that a command left changed, or committed, is told after it, where it started a script or
+  wrote files it does not name. Undo what the command wrote, by the commands the message gives.
+- `gm_delegated_escape`: `README_OK`, only for an edit the GM handed over in his own words, or to undo what `script_judged_after` told of:
   `<command>  # README_OK: <his words>`. A file tool has no place for it, so make that edit from the shell.
 
 Kept by hand, cited nowhere: `wrong_readme_reported`, by whoever finds the README wrong.

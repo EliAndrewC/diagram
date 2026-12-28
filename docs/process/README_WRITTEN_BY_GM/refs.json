@@ -62,6 +62,10 @@
       "citation": "// PROCESS: `README_WRITTEN_BY_GM`"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/after.rs",
+      "citation": "// PROCESS: README_WRITTEN_BY_GM.script_judged_after"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/by_dir.rs",
       "citation": "// PROCESS: README_WRITTEN_BY_GM.readme_refused"
     },
@@ -88,6 +92,8 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/guard/command_rules/src/guards/readme_hooks.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/after.rs",
+    "rust/guard/command_rules/src/guards/readme_hooks/after/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_dir.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_dir/tests.rs",
     "rust/guard/command_rules/src/guards/readme_hooks/by_git.rs",
@@ -97,7 +103,15 @@
   "names": [
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S1399"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
       "name": "S1466"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/history.md",
+      "name": "S2063"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/history.md",
@@ -133,11 +147,19 @@
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "rust/guard/command_rules/src/guards/readme_hooks/after.rs"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
       "name": "rust/guard/command_rules/src/guards/readme_hooks/tests.rs"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
       "name": "S1466"
+    },
+    {
+      "file": "docs/process/README_WRITTEN_BY_GM/ident.json",
+      "name": "S2063"
     },
     {
       "file": "docs/process/README_WRITTEN_BY_GM/measurements/looks.jsonl",
@@ -206,6 +228,22 @@
       "rule": "README_WRITTEN_BY_GM.unresolved_refused"
     },
     {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/after.rs",
+      "rule": "README_WRITTEN_BY_GM.script_judged_after"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/after/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.gm_delegated_escape"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/after/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.script_judged_after"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/readme_hooks/after/tests.rs",
+      "rule": "README_WRITTEN_BY_GM.tree_bounds"
+    },
+    {
       "file": "rust/guard/command_rules/src/guards/readme_hooks/by_dir.rs",
       "rule": "README_WRITTEN_BY_GM.readme_refused"
     },
@@ -260,6 +298,10 @@
     {
       "file": "tests/hooks/test-readme-hooks.sh",
       "rule": "README_WRITTEN_BY_GM.readme_refused"
+    },
+    {
+      "file": "tests/hooks/test-readme-hooks.sh",
+      "rule": "README_WRITTEN_BY_GM.script_judged_after"
     },
     {
       "file": "tests/hooks/test-readme-hooks.sh",

@@ -84,3 +84,13 @@
 - **Taken**: `other_places_pass` takes them in, as it did `.git/l7r-*`: no file of the checkout lies there.
 - **Rejected**: a reader of this guard's own, which would tell the same path two ways.
 - **Reopens**: a file of the checkout kept under such a path.
+
+## 2026-12-28: a script's write told after it (S2063)
+
+- **Weighed**: a further attempt after 451 T31, 451 T42 and 522 T75, not enough because the rule was too loose: the last read git's forms alone, and the first two read an inline program's code for whether
+  it writes, and take the place from where the shell stands, so a program started elsewhere that opened a file of the tree by its full path
+  passed. The paths a program spells read before it runs, or the look after the command that S1399 gave the guard files.
+- **Taken**: the second, `script_judged_after`, by one look the three guards share. It sees a write whatever language or path made it.
+- **Rejected**: the paths read beforehand: a script file is not read, and the ways to build a path have no end. The tree looked at after every
+  script, whether or not it is named: a gm-assistant session's change would be laid to it.
+- **Reopens**: a file of the main tree changed by a script and not told; or one told of that another session changed.

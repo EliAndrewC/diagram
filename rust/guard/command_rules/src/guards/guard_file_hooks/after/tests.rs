@@ -7,7 +7,7 @@ use serde_json::json;
 
 use super::super::judge;
 use super::super::tests::{p, refused, world};
-use super::{text, STARTS, UNNAMED};
+use super::text;
 use l7r_hooks::protocol::{Answer, Event};
 use l7r_os::session::Session;
 use l7r_os::testkit::git;
@@ -170,41 +170,6 @@ fn a_file_the_script_did_not_change_is_not_told() {
     assert!(judge(&read, &Session::from_input(&read.input), 1.0).is_empty());
 }
 
-// Catches a way of starting a script that leaves no mark, and a mark left for commands that start none.
-#[test]
-fn a_command_that_starts_a_script_is_known() {
-    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
-    for cmd in [
-        "python3 e.py",
-        "cd /x && /usr/bin/python3.12 - <<'E'\nx\nE",
-        "timeout 170 bash x.sh",
-        "bash -c 'x'",
-        "perl /tmp/x",
-        "node x.js",
-        "source x.env",
-        ". ./x",
-        ". env",
-        "x.sh",
-        "x.py; ls",
-        "./x",
-        "/tmp/x a",
-        "tools/x.sh",
-        "\"/a b/x\"; ruby x",
-    ] {
-        assert!(STARTS.is_match(cmd), "{cmd}");
-    }
-    for cmd in [
-        "make rust-test",
-        "git status",
-        "cat a.py",
-        "ls ./x",
-        "grep python3 x",
-        "echo x > /tmp/y.sh",
-    ] {
-        assert!(!STARTS.is_match(cmd), "{cmd}");
-    }
-}
-
 // The command of 503 T66, 2026-12-26T10:05Z, cut to its sweep: the shell route passes it, since the variable's files are a search's.
 const SWEEP: &str = "F=$(git grep -l 'docs/settings' -- rust scripts clippy.toml tests/hooks)\nsed -i 's#docs/settings#.settings#g' $F";
 
@@ -220,37 +185,6 @@ fn a_guard_file_a_sweep_rewrote_unnamed_is_told_after_it() {
     write(&d, "Makefile", "all:\n", 0);
     let reasoned = format!("{SWEEP}  # GUARD_EDIT_OK: the settings folder moved");
     assert!(call(&d, &reasoned, &[SOURCE]).is_empty());
-}
-
-// Catches a form of a write that names no file and leaves no mark, and a mark left for a command that names all it writes or writes none.
-#[test]
-fn a_command_that_writes_files_it_does_not_name_is_known() {
-    // Asserts GUARD_EDIT_STATES_REASON.script_judged_after.
-    for cmd in [
-        SWEEP,
-        "git grep -l a | xargs sed -i 's/a/b/'",
-        "sed 's|a;b|c|' -Ei.bak x",
-        "sed --in-place s/a/b/ x",
-        "find . -name x -exec sed -i s/a/b/ {} +",
-        "git grep -lz a | xargs -0 sh -c 'sed -i s/a/b/ \"$@\"' _",
-        "grep -rl a . | while read -r f; do mv t \"$f\"; done",
-        "rm `git grep -l a`",
-        "git ls-files x | xargs -I{} cp y {}",
-        "find x -type f -delete",
-        "for f in $(git grep -l a); do echo b >> \"$f\"; done",
-    ] {
-        assert!(UNNAMED.is_match(cmd), "{cmd}");
-    }
-    for cmd in [
-        "sed -n 1,5p x | grep -i a",
-        "git grep -l a | xargs grep b",
-        "rm x; echo $y",
-        "cp a b",
-        "echo $x > y",
-        "make rust-test 2>&1",
-    ] {
-        assert!(!UNNAMED.is_match(cmd), "{cmd}");
-    }
 }
 
 // Catches a message that lists every file of a long run, or leaves the rest unfindable.

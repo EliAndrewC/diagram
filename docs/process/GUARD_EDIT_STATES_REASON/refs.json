@@ -187,6 +187,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/base/src/escape/edit.rs",
+    "rust/guard/shared/hooks/src/after_script/tests.rs",
     "rust/guard/shared/paths/src/guard_files.rs",
     "rust/guard/shared/paths/src/guard_files/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/program/joins.rs",
@@ -946,6 +947,10 @@
     {
       "file": "rust/guard/shared/base/src/escape/edit.rs",
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "rust/guard/shared/hooks/src/after_script/tests.rs",
+      "rule": "GUARD_EDIT_STATES_REASON.script_judged_after"
     },
     {
       "file": "rust/guard/shared/paths/src/guard_files.rs",
