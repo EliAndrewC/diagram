@@ -99,6 +99,24 @@ fn a_first_pass_that_cannot_be_asked_refuses_never_clears() {
     );
 }
 
+// The first pass lists what changed in the tree once for all it asks. Would catch each question asking git for it again.
+#[test]
+fn the_first_pass_lists_the_tree_once() {
+    let (fx, tree) = at_hand_in("hand-in-pass-scans");
+    let asked = Asked {
+        tree: &tree,
+        base: "HEAD",
+        feature: "449",
+        tasks: &["T1".to_owned()],
+        note: "449 T1: the work",
+        message: "449 T1: the work",
+        kind: "",
+    };
+    let _ = l7r_base::untracked::scans();
+    let _ = pass(&fx.land, &asked);
+    assert_eq!(l7r_base::untracked::scans(), 1);
+}
+
 // The fixture's hand-in with T1's plan section the unfilled stub (`make task-add`'s), the approach checklist beside it and the
 // tree's builder briefed as `kind` on the pool's log (none where empty), as `make builder-brief` logs it.
 fn briefed_as(tag: &str, kind: &str) -> (Fx, PathBuf) {

@@ -161,6 +161,14 @@ fn head_of(text: &str) -> Option<Head> {
     ))
 }
 
+// Whether a transcript's row, not yet parsed, may hold a head ([`head_of`]) or be the first answer, where the reading ends. The rest, long
+// rows of instructions among them, are passed over unparsed: a hand-in reads the opening of every transcript since its task began.
+fn may_tell(row: &str) -> bool {
+    ["assistant", builder_brief::MARKER, CLOSE_OUT]
+        .iter()
+        .any(|word| row.contains(word))
+}
+
 // The head of the transcript at `path`, from its texts before the first answer.
 fn head(path: &Path) -> Head {
     let Ok(file) = std::fs::File::open(path) else {
@@ -170,6 +178,7 @@ fn head(path: &Path) -> Head {
         .lines()
         .take(OPENING)
         .map_while(Result::ok)
+        .filter(|l| may_tell(l))
         .filter_map(|l| serde_json::from_str::<Value>(&l).ok())
         .take_while(|r| r["type"] != "assistant")
         .find_map(|r| texts(&r["message"]).into_iter().find_map(head_of))

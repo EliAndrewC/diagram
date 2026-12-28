@@ -409,7 +409,7 @@ fn ruled(
 // - it is an ident's generated `refs.json` that the pick did not lose ([`generated::kept`]).
 //
 // The tree asked is HEAD, or in the no-commit form, where HEAD never moves, the working tree: there `before` is HEAD, and a file the
-// commit deletes is held where the working tree lacks it too.
+// commit deletes is held where the working tree lacks it too. That form is given the commit as [`relaid::onto`] laid it, which is not asked again.
 pub fn missing(
     root: &Path,
     sha: &str,
@@ -418,7 +418,10 @@ pub fn missing(
     form: Form,
 ) -> Result<(usize, Vec<String>), String> {
     // a commit cut before the features moved is asked as it was picked
-    let sha = &*relaid::onto(root, sha, before)?;
+    let sha = &*match form {
+        Form::Commit => relaid::onto(root, sha, before)?,
+        Form::NoCommit => sha.to_owned(),
+    };
     let names = lines(
         &git(
             root,

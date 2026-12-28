@@ -25,6 +25,8 @@ use super::{must, staging};
 pub(super) const WORK: &str = "refs/l7r/hand-in-work/";
 // The index the commit is written from, in the tree's own git directory.
 const INDEX: &str = "l7r-hand-in-work-index";
+// The index [`keep`] staged the whole work in, left there for [`staged`].
+const STAGED: &str = "l7r-hand-in-staged-index";
 
 fn refs(f: &Found) -> impl Iterator<Item = String> + '_ {
     let name = |t: &String| format!("{WORK}{}", ref_name(f.feature(), t));
@@ -35,12 +37,14 @@ fn refs(f: &Found) -> impl Iterator<Item = String> + '_ {
 // PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept
 pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
     let tree = f.tree();
-    if !must(tree, &["ls-files", "-u"])?.is_empty()
-        || must(tree, &["status", "--porcelain"])?.is_empty()
-    {
+    let index = git_dir(tree)?.join(STAGED);
+    // one a killed run left is of another work
+    let _ = std::fs::remove_file(&index);
+    // git is asked once what changed: whether there is work to keep, and what to stage of it
+    let Some(said) = staging::work(tree)? else {
         return Ok(None);
-    }
-    let files = snapshot(tree)?;
+    };
+    let files = filled(tree, &index, &|| staging::put(tree, Some(&index), &said))?;
     let sha = must(
         tree,
         &["commit-tree", &files, "-p", "HEAD", "-m", &f.message()],
@@ -49,6 +53,14 @@ pub(super) fn keep(f: &Found) -> Result<Option<String>, String> {
         must(tree, &["update-ref", &name, &sha])?;
     }
     Ok(Some(sha))
+}
+
+// The index [`keep`] staged the work in made `tree`'s own, so that the files are not read and written to git's store a second time. The
+// caller stages the tree after it, which takes what was edited since; so where there is no such index, only time is lost.
+pub(super) fn staged(tree: &Path) {
+    if let Ok(dir) = git_dir(tree) {
+        let _ = std::fs::rename(dir.join(STAGED), dir.join("index"));
+    }
 }
 
 // The git tree of the work `kept` ([`keep`]), else [`snapshot`]: what this run has just written is not staged and written again for each of
@@ -101,8 +113,19 @@ pub(super) fn snapshot_of(
     laid.or_else(|_| snapshot_by(tree, index))
 }
 
-// The git tree of `tree`'s own index once `staged` has put its work in the copy at `index`, removed after.
+// [`filled`], the copy at `index` removed after.
 fn written(
+    tree: &Path,
+    index: &Path,
+    staged: &dyn Fn() -> Result<(), String>,
+) -> Result<String, String> {
+    let written = filled(tree, index, staged);
+    let _ = std::fs::remove_file(index);
+    written
+}
+
+// The git tree of `tree`'s own index once `staged` has put its work in the copy at `index`.
+fn filled(
     tree: &Path,
     index: &Path,
     staged: &dyn Fn() -> Result<(), String>,
@@ -114,9 +137,7 @@ fn written(
         .and_then(|_| std::fs::metadata(&own)?.modified())
         .and_then(|at| File::options().write(true).open(index)?.set_modified(at))
         .map_err(|e| format!("{}: {e}", index.display()))?;
-    let written = staged().and_then(|()| by_index(tree, index, &["write-tree"]));
-    let _ = std::fs::remove_file(index);
-    written
+    staged().and_then(|()| by_index(tree, index, &["write-tree"]))
 }
 
 fn on_index(tree: &Path, index: &Path, args: &[&str]) -> Command {

@@ -8,7 +8,7 @@ use std::path::Path;
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_os::tempdir::TempDir;
 
-use super::super::{all, all_on, PATHS};
+use super::super::{all, all_on, work, PATHS};
 
 fn repo(tag: &str) -> TempDir {
     let t = TempDir::new(tag);
@@ -165,4 +165,41 @@ fn a_path_git_refuses_by_name_is_staged_by_the_walk() {
         put(t, "e/x.md", "a\n");
         symlink("e", t.join("d")).unwrap();
     });
+}
+
+// Work is kept only where something changed and nothing stands unmerged, whose markers a commit would hold. Would catch each way two
+// sides can differ over one path that is read as an ordinary change.
+#[test]
+fn a_tree_with_no_change_or_a_path_unmerged_has_no_work_to_keep() {
+    let t = repo("hand-in-staging-work");
+    assert_eq!(work(&t).unwrap(), None);
+    git(&t, &["checkout", "-q", "-b", "other"]);
+    put(&t, "both.md", "theirs\n");
+    put(&t, "edited.md", "theirs\n");
+    git(&t, &["rm", "-q", "gone.md"]);
+    git(&t, &["add", "-A"]);
+    git(&t, &["commit", "-qm", "theirs"]);
+    git(&t, &["checkout", "-q", "main"]);
+    put(&t, "both.md", "ours\n");
+    put(&t, "edited.md", "ours\n");
+    put(&t, "gone.md", "ours\n");
+    assert!(work(&t).unwrap().is_some());
+    git(&t, &["add", "-A"]);
+    git(&t, &["commit", "-qm", "ours"]);
+    let _ = std::process::Command::new("git")
+        .arg("-C")
+        .arg(&*t)
+        .args(["merge", "-q", "other"])
+        .output();
+    let left = ["both.md", "edited.md", "gone.md"];
+    for one in left {
+        // the two others resolved, so that this path alone is unmerged
+        let index = t.join(".git/index");
+        let whole = std::fs::read(&index).unwrap();
+        for rest in left.iter().filter(|r| **r != one) {
+            git(&t, &["add", "--", rest]);
+        }
+        assert_eq!(work(&t).unwrap(), None, "{one}");
+        std::fs::write(&index, whole).unwrap();
+    }
 }

@@ -20,6 +20,12 @@ pub(super) fn all(tree: &Path) -> Result<(), String> {
 
 // [`all`], in the index at `index` where one is given, the tree's own untouched.
 pub(super) fn all_on(tree: &Path, index: Option<&Path>) -> Result<(), String> {
+    let said = status(tree, index)?;
+    put(tree, index, &said)
+}
+
+// What `git status` says of `tree`, a row a changed path, asked of the index at `index` where one is given.
+fn status(tree: &Path, index: Option<&Path>) -> Result<Vec<u8>, String> {
     let status = [
         "status",
         "--porcelain",
@@ -27,7 +33,19 @@ pub(super) fn all_on(tree: &Path, index: Option<&Path>) -> Result<(), String> {
         "--no-renames",
         "--untracked-files=normal",
     ];
-    let said = ran(tree, index, &status.map(OsStr::new))?;
+    ran(tree, index, &status.map(OsStr::new))
+}
+
+// The rows of [`status`] of a tree whose work can be kept, for [`put`]; none where nothing changed, or a path stands unmerged.
+pub(super) fn work(tree: &Path) -> Result<Option<Vec<u8>>, String> {
+    let said = status(tree, None)?;
+    let unmerged = |r: &[u8]| matches!(&r[..2], b"AA" | b"DD") || r[..2].contains(&b'U');
+    let stands = said.split(|b| *b == 0).any(|r| r.len() > 3 && unmerged(r));
+    Ok((!said.is_empty() && !stands).then_some(said))
+}
+
+// The paths `said` ([`status`]) names staged in the index at `index`, or in the tree's own.
+pub(super) fn put(tree: &Path, index: Option<&Path>, said: &[u8]) -> Result<(), String> {
     let paths: Vec<&OsStr> = said.split(|b| *b == 0).filter_map(unstaged).collect();
     if paths.is_empty() {
         return Ok(());

@@ -274,7 +274,13 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     // (`own_tick.rs`). What stays here is what the commit itself must answer and `make builder-checks` cannot know: its message, its
     // tasks and its plan section.
     // First, a section that claims a change of wording alone, which the tick would refuse over the tree's changed paths.
-    let mut reasons = wording::refusals(asked, &d);
+    // nothing asked here writes in the tree, so git lists what changed once for them all
+    l7r_base::untracked::held(|| reasons_of(asked, &d))
+}
+
+// The reasons of [`pass`], the feature's directory `d` found.
+fn reasons_of(asked: &Asked, d: &Path) -> Vec<String> {
+    let mut reasons = wording::refusals(asked, d);
     // the questions of a procedure task, whose box waits for its close-out: no other tick would ask its builder
     reasons.extend(procedure::unanswered(
         asked.tree,
@@ -288,7 +294,7 @@ pub fn pass(land: &Land, asked: &Asked) -> Vec<String> {
     reasons.extend(completes::refusal(asked));
     // a repair's hand-in owes its review again where its section is the ejected change's, at the review tier its brief carried
     let at_builder = decisions::tier(asked).at_builder();
-    reasons.extend(review_again::refusal(asked, &d, at_builder));
+    reasons.extend(review_again::refusal(asked, d, at_builder));
     // past the builder's review tier the commit's Decisions list stands in place of the plan section and its review
     reasons.extend(decisions::refusal(asked));
     reasons
@@ -660,6 +666,7 @@ fn scratched(hand: &mut Hand, first: FirstPass) -> Result<Reply, String> {
     io(std::fs::create_dir_all(&hand.files))?;
     let message = hand.file("message");
     io(std::fs::write(&message, f.message()))?;
+    kept_work::staged(&hand.tree);
     staging::all(&hand.tree)?;
     hand.sha = match scratch_commit(&hand.tree, &message.to_string_lossy()) {
         Ok(sha) => sha,

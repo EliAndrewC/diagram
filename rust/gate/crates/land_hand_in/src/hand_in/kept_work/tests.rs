@@ -79,3 +79,5 @@ fn work_that_cannot_be_kept_is_refused_with_nothing_done() {
     assert!(said.stderr.starts_with("hand-in: refused - nothing done, the work not yet kept as a commit: git add -A failed in "), "{}", said.stderr);
     assert!(git(&tree, &["status", "--porcelain"]).contains("rust/new.rs"));
 }
+
+mod e2e;

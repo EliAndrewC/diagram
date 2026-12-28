@@ -273,3 +273,26 @@ fn a_session_resumed_into_a_new_transcript_counts_the_rows_it_copied_once() {
     assert_eq!(turns.iter().sum::<usize>(), 2);
     assert_eq!(got[0].sid, "s1");
 }
+
+// A transcript is known by its brief or its close-out wherever that stands before the first answer, and by nothing after it. Would catch
+// a row passed over unparsed that held the head, or the first answer passed over, so that a brief quoted later is taken for the agent's own.
+#[test]
+fn a_head_is_found_past_rows_that_tell_nothing_and_never_past_the_first_answer() {
+    let dir = TempDir::new("usage-read-opening");
+    let at = dir.join("a.jsonl");
+    let said = |who: &str, text: &str| {
+        json!({"type": who, "message": {"role": who, "content": text}}).to_string()
+    };
+    let of = |rows: &[String]| {
+        std::fs::write(&at, rows.join("\n")).unwrap();
+        head(&at)
+    };
+    let rules = said("user", "the rules every agent holds to");
+    let brief = said("user", "BUILDER-BRIEF 9001 T01 KIND=fix JOBS=1 TREE=/b9");
+    let close = said("user", "CLOSE-OUT 9001 T01 fix");
+    let answer = said("assistant", "read");
+    let found = of(&[rules.clone(), "{torn".to_owned(), brief.clone()]);
+    assert!(matches!(found, Head::Builder(m) if m.task == "T01"));
+    assert!(matches!(of(&[rules.clone(), close]), Head::CloseOut(..)));
+    assert_eq!(of(&[rules, answer, brief]), Head::Other);
+}

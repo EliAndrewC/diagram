@@ -115,6 +115,7 @@
     "docs/process/claims-index.json",
     "rust/gate/crates/land_hand_in/src/hand_in/kept_work.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/kept_work/tests.rs",
+    "rust/gate/crates/land_hand_in/src/hand_in/kept_work/tests/e2e.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests.rs",
     "rust/guard/tree_rules/src/guards/discard_hooks/tests/e2e.rs",
@@ -233,6 +234,10 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/kept_work/tests.rs",
+      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept"
+    },
+    {
+      "file": "rust/gate/crates/land_hand_in/src/hand_in/kept_work/tests/e2e.rs",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept"
     },
     {
