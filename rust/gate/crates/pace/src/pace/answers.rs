@@ -11,7 +11,7 @@ use std::path::Path;
 use l7r_lane_facts::watch_filing::Filing;
 use serde_json::{json, Map, Value};
 
-use super::{keep, mends, page_of, rows};
+use super::{keep, mends, page_of, rows, walk};
 
 // The answers there are, and whether each names a task: a note in an open task, a new task put first, a task that takes the landing out, chance
 // with its why, and a task that sets a wrong limit right.
@@ -70,6 +70,17 @@ fn filing(look: &Value, figure: &str, page: &Path) -> Filing {
             title: format!("{unmended}, and the look's reader gave no answer: find what still holds it up and mend it ({page})"),
             note: format!("{unmended}, unanswered: {page}"),
             asks: "Read the page as `.claude/agents/pace-look.md` says and do what the closed task was to. It is done when the figure has fallen.".to_owned(),
+            ..Filing::default()
+        };
+    }
+    if let Some(stands) = walk::said(look, figure) {
+        let of = look["walk"]["task"].as_str().unwrap_or_default();
+        return Filing {
+            key: format!("pace-{figure}-{utc}"),
+            mark: format!("the look at finished tasks, the step {figure}"),
+            title: format!("{figure} took {of} {stands}, and the look's reader gave no answer: find why, and make it take what it should ({page})"),
+            note: format!("{figure} took {of} {stands}, unanswered: {page}"),
+            asks: "Read the page as `.claude/agents/pace-look.md` says and mend the cause. It is done when a look after it no longer asks of the step.".to_owned(),
             ..Filing::default()
         };
     }

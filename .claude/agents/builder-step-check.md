@@ -31,6 +31,8 @@ Rule on each question of the checklist, HOLDS or FAILS, with the words or the fi
   time, tokens and what it catches. Never add the two kinds of minutes together.
 - `later`: does the fault truly break others before promotion or validation would find it? "Validation is slow" and "validation found
   it" both FAIL.
+- `should`: does its `should_sum` name each thing read, started, computed or written with its size and rate, and does it add up? A sum with no
+  sizes, another's figure, or what the step takes now FAILS. `takes` at ten times it or more needs an open `task` that would lower it.
 - Is anything done again that was already done on the same content? Could it be asked of fewer builders?
 - Is it, by another name, a step whose row says `out`? Then FAILS without the GM's own words, dated, in `returned`.
 

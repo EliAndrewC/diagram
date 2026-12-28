@@ -1,6 +1,6 @@
 // THE PAGE A LOOK'S READER JUDGES BY (`l7r-lane/pace-<utc>.md`): of each figure past its limit, the tasks past it, the crates its seconds went to
 // with cargo's own reasons, the looks before, and what was last answered; and of each closed speed task whose figure has not fallen, what the figure
-// was and is. Nothing else is on it.
+// was and is; and every step of one task ([`walk`]). Nothing else is on it.
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::fmt::Write as _;
@@ -12,7 +12,7 @@ use super::answers::is_id;
 use super::figures::{Of, Spent, EACH};
 use super::limits::Limit;
 use super::minutes;
-use super::{git, mends, promotion, slower, turns};
+use super::{git, mends, promotion, slower, turns, walk};
 
 // The tasks, and the crates, named under a figure, the most first; how many more there are is said.
 // PROCESS: GUESS
@@ -28,11 +28,22 @@ fn closed(common: &Path, said: &str) -> bool {
     let Some(id) = words.find(|w| is_id(w)) else {
         return false;
     };
+    is_closed(&closed_files(common), id)
+}
+
+// The files of `specs` on `develop`, a line each; none where git does not say.
+#[must_use]
+pub fn closed_files(common: &Path) -> String {
     let words = ["ls-tree", "-r", "--name-only", "develop", "--", "specs"];
-    let files = git(common, &words);
+    git(common, &words).unwrap_or_default()
+}
+
+// Whether the file of the task `id` stands in a `closed` folder among `files`.
+#[must_use]
+pub fn is_closed(files: &str, id: &str) -> bool {
     let file = format!("/{id}.md");
     let is = |l: &str| l.contains("/closed/") && l.ends_with(&file);
-    files.is_ok_and(|f| f.lines().any(is))
+    files.lines().any(is)
 }
 
 // A crate and the seconds it took, in how many of `unit`.
@@ -215,6 +226,7 @@ pub fn text(
     for l in limits.iter().filter(|l| !row["past"][&l.name].is_null()) {
         out += &figure(common, (row, spent), l, before);
     }
+    out += &walk::part(row);
     for (task, _) in row["mends"].as_object().into_iter().flatten() {
         let _ = writeln!(out, "\n## {task}\n\n{}.", mends::said(row, task));
     }

@@ -3,7 +3,7 @@
 
 use std::fs::File;
 use std::io::{BufRead as _, BufReader, Read as _, Seek as _, SeekFrom};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 
 use serde::Deserialize;
 use serde_json::Value;
@@ -33,6 +33,8 @@ pub struct Line {
     // the process that ran it
     pub run: Option<u64>,
     pub task: Option<String>,
+    // the session that ran it
+    pub sid: Option<String>,
     pub code: Option<i64>,
     pub rebuilt: Vec<String>,
     // why it was built: a tool's line holds one reason in words, a build's a list of them
@@ -280,12 +282,11 @@ fn one(at: &Path, (since, until): (f64, f64), out: &mut Vec<Line>) -> std::io::R
     Ok(())
 }
 
-// The lines of `common` that began from `since` to `until`, the oldest first. A log untouched since then is not opened, one touched is read
-// from [`start`] on, and a line of anything else is passed over by its text, unread: the logs hold over a gigabyte.
+// The logs of `common` written to since `since`.
 #[must_use]
-pub fn read(common: &Path, (since, until): (f64, f64)) -> Vec<Line> {
-    let mut out = Vec::new();
+pub fn logs(common: &Path, since: f64) -> Vec<PathBuf> {
     let dir = std::fs::read_dir(common.join("l7r-events"));
+    let mut out = Vec::new();
     for file in dir.into_iter().flatten().flatten() {
         let at = file.path();
         let moved = file.metadata().and_then(|m| m.modified()).ok();
@@ -296,9 +297,20 @@ pub fn read(common: &Path, (since, until): (f64, f64)) -> Vec<Line> {
                 < since
         });
         if !old && at.extension().is_some_and(|e| e == "jsonl") {
-            // a log that cannot be opened, or read on, gives what was read of it
-            let _ = one(&at, (since, until), &mut out);
+            out.push(at);
         }
+    }
+    out
+}
+
+// The lines of `common` that began from `since` to `until`, the oldest first. A log untouched since then is not opened, one touched is read
+// from [`start`] on, and a line of anything else is passed over by its text, unread: the logs hold over a gigabyte.
+#[must_use]
+pub fn read(common: &Path, (since, until): (f64, f64)) -> Vec<Line> {
+    let mut out = Vec::new();
+    for at in logs(common, since) {
+        // a log that cannot be opened, or read on, gives what was read of it
+        let _ = one(&at, (since, until), &mut out);
     }
     out.sort_by(|a, b| a.from.total_cmp(&b.from));
     out

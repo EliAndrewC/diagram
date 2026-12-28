@@ -31,6 +31,10 @@ The answers go in the step's row of `rust/gate/crates/checks/builder-steps.json`
 8. **Did the GM have it taken out before?** Look for a row whose `state` is `out`. Such a step returns only on his word, quoted and dated
    in the row's `returned`.
 9. **Who approved it?** The GM's words with their date, or the reader's verdict. (`approved`)
+10. **What should it take?** In processor seconds, for one run on a change of a few files, by a sum: each thing it must read, start, compute
+   or write, with its size or count and its rate. It is no answer where a thing has no size, or where the figure is what the step takes
+   now. Beside it, the processor seconds it takes; at ten times the sum or more, the open task that goes on with it.
+   (`should`, `should_sum`, `takes`, `task`) A page that builders read is asked none of the four.
 
 A step added in prose counts: a rule every builder must read or follow is paid for as a command is.
 

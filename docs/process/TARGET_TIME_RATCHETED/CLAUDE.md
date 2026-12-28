@@ -33,5 +33,9 @@ A make target that gets slower fails at its ceiling, and its baseline moves only
   are the crates whose tests take over twice their week's time, the machine's load taken out, by the logs of promotion's own runs. A
   figure past its limit goes to one reader, whose answer is a note in an open task, a new task put first, or a landing taken out by one. A Speed-up names the figure it is to lower as
   it is filed (`FIGURE=`, or `none:` and why); a day of looks after it closed, that reader is told where the figure has not fallen, and files it anew.
+- `steps_walked`: the same look takes one task, the median by its minutes at work, and sets its every step beside what the step should take, the
+  `should` of its row in the list of builders' steps. The time no step names is a step of its own. Its reader answers each that stands `TIMES`
+  times above or more, has no row or a row that says no `should`, or is over `SHARE` of the task and unnamed or a call that no list names, by a task, a note or a chance; not one that a task still open goes on with. A step whose log line holds no
+  processor seconds is held by the clock, and said so. No builder runs or waits for any of it.
 - `turns_counted_in_two`: in that look the session's needless wakes and its right ones are counted apart and held to one limit together,
   2 an hour. A right wake is mended in the fault behind it, never by holding it back, and the limit goes down and never up.

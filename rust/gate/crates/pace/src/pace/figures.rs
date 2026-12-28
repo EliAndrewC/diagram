@@ -86,7 +86,8 @@ fn run_of(l: &Line, place: usize) -> Run {
 
 impl Work<'_> {
     // Whether `l` is a line of this task: run in a tree of the pool, before its hand-in, in its feature's log.
-    fn has(&self, l: &Line) -> bool {
+    #[must_use]
+    pub fn has(&self, l: &Line) -> bool {
         let task = l.task.as_deref().unwrap_or_default();
         let number = self.done.feature.split('-').next().unwrap_or_default();
         self.done.tasks.iter().any(|t| t == task) && l.log.starts_with(number) && l.in_pool()

@@ -11,7 +11,7 @@
 // A look is a row of `l7r-lane/pace.jsonl`. Where a figure is past its limit the row names it, and a page for one reader is written ([`page`]);
 // the lane's runner (`lane_dispatch`'s `dispatch/run/pace.rs`) starts that reader, `.claude/agents/pace-look.md`, and hands its last message to
 // `make pace-answered` ([`answers`]). A closed speed task whose figure has not fallen is named beside them ([`mends`]). A look with nothing to name
-// starts nobody.
+// starts nobody. One task of each look, the median, has its every step held to what the step should take ([`walk`]).
 // PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 
 use std::collections::BTreeMap;
@@ -41,6 +41,7 @@ pub mod slower;
 pub mod small;
 pub mod turns;
 pub mod usual;
+pub mod walk;
 
 use limits::Limit;
 
@@ -163,7 +164,7 @@ fn totals(tasks: &[Value], limits: &[Limit]) -> Value {
 // The look at `now` over the tasks finished since `since`: its row, and where the time went, by figure.
 fn look(
     place: &Place,
-    limits: &[Limit],
+    (limits, looks): (&[Limit], &[Value]),
     (since, now): (f64, f64),
 ) -> Result<(Value, figures::Spent), String> {
     let from = (utc(since), utc(now));
@@ -181,6 +182,7 @@ fn look(
     let usual = usual::Usual::of(&read);
     let mut spent = figures::Spent::default();
     let mut tasks = Vec::new();
+    let mut walked = Vec::new();
     for d in &done {
         let (commit, files) = d.change(&commits, &closings);
         let own = tree.changed(&files);
@@ -195,6 +197,8 @@ fn look(
             beside: &beside,
         };
         let of = work.figures(&read, &mut spent);
+        let mine: Vec<_> = read.iter().chain(&beside).filter(|l| work.has(l)).collect();
+        walked.extend(walk::Walked::of(d, &mine));
         let code = files.iter().filter(|f| !f.starts_with("specs/")).count();
         let past: Vec<&str> = limits
             .iter()
@@ -209,6 +213,9 @@ fn look(
     let tests = slower::read(&place.common, (since, now));
     let totals = totals(&tasks, limits);
     let worked = read.iter().any(|l| l.from >= since && l.in_pool());
+    let walk = walk::read(place, walked, looks);
+    let unlisted = walk.is_err().then_some(walk::LISTED);
+    let walk = walk.unwrap_or_default();
     // each input is there, or quiet - read, with nothing in it for these hours -, or gone
     let lacks = [
         ("the session's turns (make screen-turns)", talk.is_null()),
@@ -231,12 +238,17 @@ fn look(
         ),
     ];
     let lacks = lacks.iter().filter(|(_, l)| *l).map(|(n, _)| *n);
-    let lacks: Vec<&str> = lacks.chain(gone).collect();
+    let lacks: Vec<&str> = lacks.chain(gone).chain(unlisted).collect();
     let mut row = json!({"utc": from.1, "since": from.0, "tasks": tasks, "totals": totals, "turns": talk, "promotion": promoted, "tests": tests, "lacks": lacks});
     // the day whose builds tell what is usual of a crate (`usual.rs`)
     let day = (since - lines::BACK_S, since);
     row["load"] = json!(machine_load::beside(&place.common, day, (since, now)));
     row["past"] = json!(past_in(&row, limits));
+    row["walk"] = walk;
+    let asked: Vec<String> = walk::asked(&row).map(str::to_owned).collect();
+    for step in asked {
+        row["past"][step] = json!(0);
+    }
     Ok((row, spent))
 }
 
@@ -268,6 +280,16 @@ fn lacking(common: &Path, row: &Value, before: &[Value]) -> Result<(), String> {
     Ok(())
 }
 
+// The processor seconds that this program and the ones it waited for have used, none where the system does not say. `/proc` counts them in
+// hundredths of a second.
+fn used() -> Option<f64> {
+    let said = std::fs::read_to_string("/proc/self/stat").ok()?;
+    // the name in brackets may hold a space; the four times are the twelfth to the fifteenth word after it
+    let words = said.rsplit_once(')')?.1.split_whitespace();
+    let ticks = words.skip(11).take(4).filter_map(|w| w.parse::<f64>().ok());
+    Some(ticks.sum::<f64>() / 100.0)
+}
+
 // `make pace`: one look at `now`, its row kept and its page written where something is past its limit.
 fn run(place: &Place, now: f64) -> Result<String, String> {
     let limits = limits::read(&place.tree)?;
@@ -277,7 +299,7 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
         .and_then(l7r_os::iso::parse)
         .unwrap_or(now - FIRST_S)
         .min(now);
-    let (mut row, spent) = look(place, &limits, (since, now))?;
+    let (mut row, spent) = look(place, (&limits, &before), (since, now))?;
     mends::judge(&place.common, &mut row, &limits, &before)?;
     let at = row["utc"].as_str().unwrap_or_default().to_owned();
     if row["past"].as_object().is_some_and(|p| !p.is_empty()) {
@@ -286,6 +308,7 @@ fn run(place: &Place, now: f64) -> Result<String, String> {
         std::fs::write(&file, text).map_err(|e| format!("{}: {e}", file.display()))?;
     }
     lacking(&place.common, &row, &before)?;
+    row["cpu"] = json!(used());
     // last, since the runner reads the page as soon as the row says that there is one
     keep(&place.common, &row)?;
     Ok(format!("{}\n", line(&row)))
@@ -297,7 +320,7 @@ fn past(place: &Place, from: &str, to: &str) -> Result<String, String> {
         l7r_os::iso::parse(t).ok_or_else(|| format!("{t:?} is no time, as 2026-12-26T05:00:00Z"))
     };
     let limits = limits::read(&place.tree)?;
-    let (row, spent) = look(place, &limits, (time(from)?, time(to)?))?;
+    let (row, spent) = look(place, (&limits, &[]), (time(from)?, time(to)?))?;
     let page = page::text(&place.common, (&row, &spent), &limits, &[]);
     Ok(format!("{}\n\n{page}", line(&row)))
 }
@@ -330,6 +353,12 @@ fn line(row: &Value) -> String {
     }
     if let Some(said) = promotion::said(row) {
         let _ = write!(out, "  {said}");
+    }
+    if let Some(said) = walk::line(row) {
+        let _ = write!(out, "  {said}");
+    }
+    if let Some(cpu) = row["cpu"].as_f64() {
+        let _ = write!(out, "  look-processor-s {cpu:.1}");
     }
     for task in row["mends"].as_object().into_iter().flatten() {
         let _ = write!(out, "  {}", mends::said(row, task.0));

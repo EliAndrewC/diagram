@@ -10,6 +10,10 @@ A step is what every builder runs, waits for or is told to read: `make builder-c
   A file the brief points a builder to is a step whether or not it names a command: a document the brief names, or a file it writes for
   the builder. It stands with its size in `points_to` of the brief's row, and is refused where it is missing there, or grown past it by
   `GROWN` bytes, a written one by `ASKED` letters of its source's words. A document that only a task's procedure names is not one.
+- `should_stated`: a new row, or one brought back, also says what one run should take in processor seconds (`should`), the sum that comes from
+  (`should_sum`) and what it takes (`takes`); at `TIMES` times the sum or more, `task` names an open task that goes on. A row that lacks one is
+  refused, and a `should` raised wants the reader's verdict again. A row that stood before is asked only once one of the four moves on it,
+  and a page builders read never.
 - `taken_out_stays_out`: a step whose row says `out` may not run again, nor its row be dropped or reopened, without the GM's words, dated,
   in the row's `returned`. A step run by a knob that is off by default does not count as running.
 - `asked_at_promotion`: the list is compared with the tree at each promotion of `staging` to `develop`, never in a builder but for the note of `own_page_told`. A red ejects

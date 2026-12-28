@@ -62,6 +62,22 @@ the task's file and its commit, then ask what the figure is made of now (`make p
 - No look can say whether it fell: look for what the task was to take away as it is now, by the commands its file names, and answer as above.
 - It is gone, and was too small a share of the figure to show: `CHANCE` and why.
 
+## The steps of one task, where the page has them
+
+<!-- PROCESS: TARGET_TIME_RATCHETED.steps_walked -->
+One finished task, the median by its minutes, with its every step beside what that step should take: its row's `should` in
+`rust/gate/crates/checks/builder-steps.json`, summed there in `should_sum`. Answer each marked ASKED, under its name as the page has it, by
+`TASK`, `NOTE` or `CHANCE`; the others need no line.
+
+- Ten times above or more: is the sum right, does it name what the step must do? Then what does the step do beyond it? By the clock a busy machine
+  makes a step longer: run nothing, but set it beside `check:md-size`'s clock in the same task. A chance is a step that only waited.
+- No `should` on its row: the task that was to give it is closed. Sum it yourself by question 10 of `docs/process/builder-step-checklist.md` and file
+  the task that writes it, with what the step takes above it.
+- No row: say what the step is, and file its row, or `NOTE` the task that names the time it stands for.
+- `unnamed time`: read the task's lines in `/diagram/.git/l7r-events/` for the longest stretches that no step covers, and say what ran there.
+- `calls that run no make`: the builder's reading, its edits and git, over a twentieth of the task. Name the longest, and what an index, a tool or a
+  shorter page would have spared; a call that did the task's own work is a chance.
+
 ## The session's turns, where the page has them
 
 They are counted in two, and each has a mend of its own. Read a sample of five in the session's transcript, by their times, since the split on the page is
@@ -89,10 +105,11 @@ You edit no file and run no make but `task-add`, `task-files`, `pace-report` and
 
 ## Your reply
 
-A line for each heading of the page, a figure or a task's id, and nothing else, its name as the page has it. A program reads them, and files each that has
+A line for each heading of the page, a figure or a task's id, and for each step marked ASKED, and nothing else, its name as the page has it. A program reads them, and files each that has
 no such line:
 
     moved-s: NOTE S1516 the base moved under 22 of 40 tasks, as at the look before
     optimized-s: OUT S2001 a1b2c3d set the guard crates to opt-level 2
     red-runs: CHANCE one task of 40, whose own test was wrong for an hour
     S1998: TASK S2002 the waits it was to end are still there
+    builder-checks:reach-pick: NOTE S2286 one pick a run is what it is to leave

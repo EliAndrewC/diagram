@@ -36,7 +36,8 @@
       "date": "2026-12-27",
       "measurement": null,
       "at": "rust/gate/crates/checks/src/checks/builder_steps/list.rs:ASKED"
-    }
+    },
+    {"name": "TIMES", "value": 10.0, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/checks/src/checks/builder_steps/should.rs:TIMES"}
   ],
   "triggers": [
     {"kind": "looks", "task": "S2256", "rule": "row_judged", "figures": {"works": {"by_hand": "the session: rows of rust/gate/crates/checks/builder-steps.json whose verdict is refuse and whose step builders still run, by make builder-steps-cost of the day; 26 on 2026-12-28, above 12 at the third look is a miss"}, "unbroken": {"by_hand": "the session: tasks ejected at promotion in a week for a fault that a step moved by S2274 to S2279 or S2289 used to catch, from .git/l7r-lane/repairs.jsonl; 0 on 2026-12-28, above 3 is a miss"}, "used": {"by_hand": "the session: rows of that list neither out nor judged; 0 on 2026-12-28, 58 before, above 0 is a miss"}}},

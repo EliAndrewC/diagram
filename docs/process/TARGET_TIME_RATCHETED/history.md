@@ -1,55 +1,3 @@
-## 2026-12-26: a program is the task's own where a crate below it is (S2038)
-
-- **Weighed**: a further attempt after S1992, not enough because of a plain bug: it knew a rebuilt program by its own crate alone. S90 changed the
-  `archive` crate, and the programs over it, due each time, counted 7. Counted again (measured 2026-12-26, `make pace SINCE= UNTIL=`, old build and
-  new): from 16:38Z to 20:39Z 0.2 a task to 0.0, with 4 of 97 tasks past the limit to none; from 12:38Z to 16:38Z 0.1, with S1961
-  (3 builds, all marked by the launcher) and S1933 (2) past it.
-- **Taken**: `finished_tasks_looked_at` asks of a rebuilt program whether it stands on a crate of the task's, at any depth, and reads the file its
-  build line gives as the reason. A build that the launcher marked `(tool unchanged)`, no reason given, is counted all the same: a changed shared
-  library alone is no cause to build a tool (`TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built`).
-- **Rejected**: the reason alone. It names one newer file and says "a listed source is gone" or "no record of a green build" where it names none.
-- **Rejected**: a program over a changed crate still counted where the base had moved. The task had changed the
-  tool's own code, which no kept build holds.
-- **Reopens**: a look whose reader finds a program named there that held the task's change.
-
-## 2026-12-26: a crate held against its own usual time (S2036)
-
-- **Weighed**: how the look tells slow compiling from a large crate. Seconds a crate named a task that tested one large crate once: at the look of
-  20:39Z 9 of 83 tasks were past 26 s, and 4 of those took under twice what the crate always takes (measured 2026-12-26, `make pace SINCE= UNTIL=`).
-- **Taken**: `finished_tasks_looked_at` sets each compiled crate against the median of others' builds of the same crate, kind and profile in the last
-  day, and a task's figure is its seconds over those. The limit stays at twice the usual. Over the same hours 15 of 83 tasks are past it, 1.6 a task.
-- **Rejected**: the limit raised, or a task with few crates left out: both would hide the slow ones among them.
-- **Rejected**: a table of usual times kept in the settings. It would need an edit whenever a crate grew. The price is what the entries of
-  2026-08-30 and S1927 turned down in a limit: a usual that follows recent runs rises with a slowdown spread over days, though the limit of 2
-  does not. That one is left to `compile-min-a-change`, promotion's builds of the same crates on the same machine, whose limit is in minutes.
-- **Reopens**: a look whose reader finds a task named there for the size of its crates, or a day of slow builds that no figure of the look named.
-
-## 2026-12-26: a crate whose tests grew slow is named by the look (S968)
-
-- **Weighed**: a further attempt after feature 171, not enough because other: it judges whole make targets against pinned numbers, and no crate's tests
-  had one. Where a crate's test time is held against its own past. The reviews crate took 487 s a run for 9 s before, for four days, with nobody
-  told. The logs of promotion's runs hold each crate's time, and the slowest tests of a program past 30 s, so nothing need be run or timed.
-- **Taken**: `finished_tasks_looked_at` counts the crates whose tests take over twice their median of the week before and 60 s or more. Answers RN-193
-  with `finished_tasks_looked_at` for the crates; the hook suites are the task's below.
-- **Taken**: the fastest run of the look's hours, over the look's load. Replayed over the 132 looks from 2026-12-02 to 2026-12-26 (measured 2026-12-26,
-  24,127 crate times in promotion's kept logs), it names reviews at 15 looks from the day it began and other crates at 3.
-- **Rejected**: the median run with no load taken out. It names reviews one look sooner and other crates at 30 looks, most of them hours of a busy machine.
-- **Rejected**: a pinned number a crate, as `baseline_pinned` has for a target: some 94 numbers, each edited whenever tests are added. The price is what
-  2026-08-30 and S1927 turned down in a limit: a median that follows recent runs rises with small steps, so a crate that slows by under double a week
-  is never named, and one left slow for days becomes its own usual. What this looks for is the jump.
-- **Rejected**: a red, or a line in the promotion itself. A time is no fault of the change that meets it, and a line in a log is read by nobody.
-- **Rejected**: the hook suites' own times counted here too. The gate keeps the last time of each alone, so there is no week to hold it against: a task of its own.
-- **Reopens**: a crate found slow by hand that no look named, or three looks in a row whose reader answers `CHANCE` to this figure.
-
-## 2026-12-26: the ceiling of `make quick` fixed at any baseline (S1436)
-
-- **Weighed**: a further attempt after feature 171, not enough because a plain bug: its spec fixes `make quick` at 15 s (FR-001), and the table made
-  that wait on a baseline of 11 s or less, as `make done`'s 45 s waits on 35 s. A baseline moved to 12 s gave 16 s. 526 T51 found it and filed it.
-- **Taken**: `ceiling_derived` and `quick_on_the_run` as they stand. The row of `make quick` names no baseline for its ceiling to wait for, and the
-  code reads such a ceiling as always in force. A test tries baselines of 5, 11, 12 and 40 s.
-- **Rejected**: the derived ceiling capped at the stated one for every row. `make done`, at a baseline of 400 s, would be held to 45 s and fail every run.
-- **Reopens**: the GM rules that a `make quick` over 15 s is to pass once its baseline is moved up for checks he wants.
-
 ## 2026-12-26: `make quick` judged again, and what a full `make done` is (S1435)
 
 - **Weighed**: a further attempt after 171, 174, 192, 440, 526 T51, not enough because nothing enforced the rule. `make quick`'s call had gone with its
@@ -181,3 +129,17 @@
 - **Taken**: S2213's two scripts out of the tree. S1516's and S1811's stay: their records rest on a split of every task's day.
 - **Rejected**: a limit for a part. A change needs some of most of them, and `moved-s` holds what none needs.
 - **Reopens**: a look whose reader finds a crate in the wrong part, or a week in which no answer or task names one of the six (a GUESS).
+
+## 2026-12-28: the look walks one task's every step (S2296)
+
+- **Weighed**: a further attempt after S2209, not enough because a question was missing: it told where the minutes go and not what each step should take. S2202 took one step it had chosen, and S2225 the next, while `check process-idents` stood three times a task. S2227 walked by hand
+  from the first step to the last had 10 of 17 steps at ten times what they should take or more, or above (measured 2026-12-28, S2227's log and processor
+  seconds by `/usr/bin/time`).
+- **Taken**: `steps_walked`. The program chooses the task and walks it, and the reader the look has already answers. A step held by an open task
+  is not asked of again.
+- **Taken**: the clock stands in where a log line holds no processor seconds, and the page says so. Most lines hold none yet (S2292, S2286).
+- **Taken**: a row with no `should` is asked of too, unless its `task` is open, and `steps-no-should` counts such rows on the look's line. S2311 holds the 51
+  that stood; were they passed over, the figure of steps far above would read 0 with nearly nothing judged.
+- **Rejected**: every finished task walked. The median shows what a task meets, and one page stays short enough to be answered.
+- **Rejected**: a session told to walk one by hand. It was remembered once.
+- **Reopens**: a step found far above need, by the GM or a session, that stood in the walked tasks and was asked of nobody.

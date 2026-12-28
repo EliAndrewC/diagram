@@ -29,7 +29,7 @@ fn git(root: &Path, args: &[&str]) {
 
 fn answered(step: &str, minutes: f64) -> Value {
     json!({"step": step, "does": "d", "catches": "c", "seen": "s", "minutes_day": minutes, "measured": "m", "later": "l", "approved": "a", "waited": "blocking", "gb_min_day": 0,
-           "logged": [], "commands": [], "bytes": 0})
+           "should": 0.5, "should_sum": "a git status", "takes": 0.6, "logged": [], "commands": [], "bytes": 0})
 }
 
 impl World {
@@ -176,6 +176,91 @@ fn a_step_with_no_row_is_refused_until_a_reader_adopts_its_row() {
     let mut rows = w.rows();
     rows.last_mut().unwrap()["minutes_day"] = json!(1);
     w.list(&rows);
+    w.refused(&["no reader has adopted"]);
+}
+
+// A step let in with no sum, or one far above it that nobody goes on with, would be paid by every builder unseen.
+// Asserts BUILDER_STEP_WEIGHED.should_stated
+#[test]
+fn a_new_step_says_what_it_should_take_and_one_far_above_names_an_open_task() {
+    let w = World::new("steps-should");
+    w.put(
+        "Makefile",
+        &MAKEFILE.replace("rust format", "rust format; \"$$g\" check extra ."),
+    );
+    let step = "builder-checks: check extra";
+    let had = w.rows();
+    let with = |set: &[(&str, Value)]| {
+        let mut row = answered(step, 3.0);
+        for (k, v) in set {
+            row[*k] = v.clone();
+        }
+        let rows: Vec<Value> = had.iter().cloned().chain([row]).collect();
+        w.list(&rows);
+        assert_eq!(w.ask(&["--judge", step, "adopt", "r1"]).code, 0);
+    };
+    for (field, none) in [
+        ("should", json!(0)),
+        ("should", json!("a second")),
+        ("should_sum", json!(" ")),
+        ("takes", Value::Null),
+    ] {
+        with(&[(field, none)]);
+        w.refused(&["does not say what it should take", "should_sum"]);
+    }
+    with(&[("takes", json!(4.9))]);
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    for (id, at) in [
+        ("S7", "open"),
+        ("S8", "closed"),
+        ("F9.T1", "open/9-a/closed"),
+    ] {
+        w.put(&format!("specs/{at}/standalone-tasks/{id}.md"), "a task\n");
+    }
+    git(w.root(), &["add", "specs"]);
+    for task in ["", "S8", "F9.T1", "*"] {
+        with(&[("takes", json!(5)), ("task", json!(task))]);
+        w.refused(&["10 times the 0.5 it should", "names no open task"]);
+    }
+    with(&[("takes", json!(5)), ("task", json!("S7"))]);
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    // a page is read by the model, and takes no processor
+    let mut rows = had.clone();
+    rows.push(answered("read: docs/more.md", 0.0));
+    rows.last_mut().unwrap()["should"] = Value::Null;
+    w.list(&rows);
+    assert!(!w.ask(&[]).stderr.contains("what it should take"));
+}
+
+// A row that stood before is asked nothing until its sum moves, and a sum raised is a limit raised.
+// Asserts BUILDER_STEP_WEIGHED.should_stated
+#[test]
+fn a_sum_raised_on_a_row_that_stood_wants_a_reader() {
+    let w = World::new("steps-raised");
+    let with = |should: f64, takes: f64| {
+        let mut rows = w.rows();
+        rows[0]["should"] = json!(should);
+        rows[0]["takes"] = json!(takes);
+        w.list(&rows);
+    };
+    // one with no sum yet names the task that is to give it, and is asked nothing
+    let whole = w.rows();
+    let mut bare = whole.clone();
+    for f in ["should", "should_sum", "takes"] {
+        bare[0][f] = Value::Null;
+    }
+    w.list(&bare);
+    git(w.root(), &["commit", "-qam", "no sum"]);
+    bare[0]["task"] = json!("S7");
+    w.list(&bare);
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    w.list(&whole);
+    git(w.root(), &["commit", "-qam", "a sum"]);
+    with(0.4, 0.6);
+    assert_eq!(w.ask(&[]).code, 0, "{}", w.ask(&[]).stderr);
+    with(0.4, 6.0);
+    w.refused(&["names no open task"]);
+    with(0.9, 0.6);
     w.refused(&["no reader has adopted"]);
 }
 

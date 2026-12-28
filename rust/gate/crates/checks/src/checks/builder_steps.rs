@@ -10,6 +10,7 @@
 //
 // - `ran.rs`: the steps the tree's own recipe, hand-in, brief and builder files hold.
 // - `list.rs`: the list read, and what is wrong with it.
+// - `should.rs`: what a step should take, stated on its row.
 // - `cost.rs`: what each step took in a day, against what its row states.
 
 use std::fmt::Write as _;
@@ -20,6 +21,7 @@ use super::Outcome;
 pub(super) mod cost;
 mod list;
 mod ran;
+mod should;
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-builder-steps";
 const USAGE: &str = "usage: l7r-gate check builder-steps ROOT [--daily | --cost YYYY-MM-DD | --judge STEP adopt|refuse BY]\n";

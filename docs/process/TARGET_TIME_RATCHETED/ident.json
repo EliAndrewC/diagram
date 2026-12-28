@@ -15,7 +15,9 @@
       "date": "2026-12-26",
       "measurement": null,
       "at": "rust/gate/crates/lane_dispatch/src/dispatch/run/pace.rs:EVERY_S"
-    }
+    },
+    {"name": "TIMES", "value": 10.0, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/pace/src/pace/walk.rs:TIMES"},
+    {"name": "SHARE", "value": 0.05, "date": "2026-12-28", "measurement": null, "at": "rust/gate/crates/pace/src/pace/walk.rs:SHARE"}
   ],
   "triggers": [
     {"kind": "looks", "task": "S2227", "rule": "finished_tasks_looked_at", "figures": {"works": {"by_hand": "the session: looks of make pace-report in which a task of 1 to 10 code lines compiled something and the line lacks small-own-tests-s, none"}, "unbroken": {"by_hand": "the session: processor seconds of make pace SINCE= UNTIL= over the last four hours by time, under 10, as S1961 left it"}, "used": {"by_hand": "the session: looks of make pace-report whose line has small-own-tests-s, one or more a day"}}},
@@ -40,7 +42,8 @@
     {
       "kind": "event",
       "case": "thirty days of looks (make pace-report) in which no figure fell after a task that a look had named landed"
-    }
+    },
+    {"kind": "looks", "task": "S2296", "rule": "steps_walked", "figures": {"works": {"target": "pace-report", "figure": "(?s).*steps-asked-no-task ([0-9]+)", "above": 0}, "unbroken": {"target": "pace-report", "figure": "(?s).*look-processor-s ([0-9.]+)", "above": 25, "clock": false}, "used": {"target": "pace-report", "figure": "(?s).*steps-walked ([0-9]+)", "below": 10}}, "past_cases": "caught 7 of 10, stopped 0 of 7"}
   ],
   "enforcement": [
     {

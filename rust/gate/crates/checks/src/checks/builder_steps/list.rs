@@ -52,7 +52,7 @@ pub(super) fn name(row: &Value) -> &str {
 }
 
 // A step the GM has had taken out.
-fn out(row: &Value) -> bool {
+pub(super) fn out(row: &Value) -> bool {
     row["state"] == "out"
 }
 
@@ -115,11 +115,12 @@ pub(super) fn idle(rows: &[Value], ran: &Ran) -> Vec<String> {
         .collect()
 }
 
-// The answers a verdict was given on: a changed answer is a verdict not given.
+// The answers a verdict was given on: a changed answer is a verdict not given. The task that goes on with a step is no answer.
 fn key(row: &Value) -> String {
     let mut asked = row.clone();
     if let Some(fields) = asked.as_object_mut() {
         fields.shift_remove("judged");
+        fields.shift_remove("task");
     }
     l7r_gate_core::record::units::digest(&[&asked.to_string()])
 }
@@ -268,6 +269,10 @@ pub(super) fn problems(root: &Path, rows: &[Value], ran: &Ran) -> Vec<String> {
                 .filter_map(|r| unjudged(r, row(&before, name(r)))),
         );
         found.extend(
+            rows.iter()
+                .filter_map(|r| super::should::problem(root, r, row(&before, name(r)))),
+        );
+        found.extend(
             before
                 .iter()
                 .filter(|b| out(b))
@@ -308,6 +313,7 @@ fn unjudged(r: &Value, before: Option<&Value>) -> Option<String> {
             || minutes(r) > minutes(b)
             || memory_stated(r) > memory_stated(b)
             || waited(r) != waited(b)
+            || super::should::raised(r, b)
     });
     if out(r) || !more {
         return None;

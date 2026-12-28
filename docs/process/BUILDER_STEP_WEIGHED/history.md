@@ -140,3 +140,15 @@
 - **Taken**: a confirmed change is not told again: `PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start`.
 - **Reopens**: a week in which no builder names another rule by the file, by S2289's look. Weigh first then telling of the named rule's own
   change alone, with FR-005 amended to match.
+
+## 2026-12-28: a new step says what it should take (S2296)
+
+- **Weighed**: a further attempt after S2256, not enough because a question was missing: the checklist asked what a step costs and never what it should cost, so a step could be adopted at any multiple of need.
+- **Taken**: `should_stated`, asked of rows added or moved. The four-hourly look holds finished tasks to the same figure
+  (`TARGET_TIME_RATCHETED.steps_walked`).
+- **Weighed**: 516 T08's `day_told` named `reach-pick` and `shared-build` as having no row, for each day from 2026-12-25 to 12-27 (the lane log's `builder-steps`
+  lines), and no row came: it wakes the session with a list, nothing files what is left undone, and its fault is `nothing enforced the rule`. The walk
+  asks of each by name and files the one with no answer. `day_told` stays: it sees the steps that no median task meets.
+- **Rejected**: every row refused until it has a sum. The rows that stood before have none but two, and promotion would stop for all of them.
+- **Rejected**: a closed `task` refused at promotion. It would turn a change red that touched no step; the look names it.
+- **Reopens**: a new row whose sum its reader passed and a walk then found wrong.

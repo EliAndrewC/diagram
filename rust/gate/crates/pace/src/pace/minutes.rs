@@ -38,20 +38,21 @@ const PARTS: [(&str, &str); 9] = [
     ("tests", "tests-min"),
     ("waiting on a build slot", "slot-min"),
     ("plan review", REVIEW),
-    ("builders:", "model-min"),
+    ("builders:", MODEL),
     ("shell reads", FILES),
     ("git", FILES),
     ("python3", FILES),
     ("Makefile", "make-other-min"),
 ];
 const FILES: &str = "files-min";
+pub const MODEL: &str = "model-min";
 pub const UNNAMED: &str = "unnamed-min";
 // The parts told without a limit; that of plan reviews has one.
 pub const TOLD: [&str; 7] = [
     "compile-min",
     "tests-min",
     "slot-min",
-    "model-min",
+    MODEL,
     FILES,
     "make-other-min",
     UNNAMED,
@@ -208,8 +209,9 @@ pub fn of_lines(built: &[&Line], rest: &[&Line]) -> BTreeMap<&'static str, f64> 
     if !runs.is_empty() {
         let spent = |run: &u64| {
             let mine = |l: &&&Line| l.in_checks() && l.run == Some(*run);
-            let busy = held(built.iter().filter(mine));
-            held(built.iter().chain(rest).filter(mine)) - busy
+            let spans = |l: &&Line| (l.from, l.to);
+            let busy = held(built.iter().filter(mine).map(spans).collect());
+            held(built.iter().chain(rest).filter(mine).map(spans).collect()) - busy
         };
         of.insert(CHECK_RUNS, count(runs.len()));
         of.insert(CHECKS_REST, runs.iter().map(spent).sum::<f64>() / 60.0);
@@ -217,9 +219,9 @@ pub fn of_lines(built: &[&Line], rest: &[&Line]) -> BTreeMap<&'static str, f64> 
     of
 }
 
-// The seconds in which one of `lines` or more ran.
-fn held<'a>(lines: impl Iterator<Item = &'a &'a Line>) -> f64 {
-    let mut spans: Vec<(f64, f64)> = lines.map(|l| (l.from, l.to)).collect();
+// The seconds in which one of `spans` or more ran.
+#[must_use]
+pub fn held(mut spans: Vec<(f64, f64)>) -> f64 {
     spans.sort_by(|a, b| a.0.total_cmp(&b.0));
     let mut end = f64::MIN;
     let mut sum = 0.0;
