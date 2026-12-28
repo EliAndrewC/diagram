@@ -28,10 +28,8 @@ is `narrowing`. Answers RN-206.
 Send the reads, greps and fetches you already know you need in ONE message, and do not spend a turn on a single
 lookup whose result does not decide the next one.
 
-**Finish your verdict in your own turn (468 T34).** Your final message is the verdict your dispatcher waits for, and your turn
-ends when you stop calling tools - never end it to wait on a background job of your own. On lane-71's fix-up check (2026-12-01) this
-reviewer ended its turn 306 s in on "I'll wait for the background task's completion notification.", an interim message with no
-verdict; the real verdict came later, after the dispatcher had gone, and woke the coordinating session instead. Run a check in the
+**Finish your verdict in your own turn (468 T34).** Your final message is the verdict, and your turn ends when you stop
+calling tools - never end it to wait on a background job of your own: a verdict that comes later finds the dispatcher gone. Run a check in the
 foreground; one that outlives a call (moved to the background at 180 s, or started with `run_in_background`) you wait on in your turn
 with `timeout 170 tail --pid=<its pid> -f /dev/null`, repeated until it ends (the builders' wait, 464 T86), then read its output and
 finish, the verdict in your last message.
@@ -146,7 +144,10 @@ You are given: the GM's `request.md` VERBATIM, the accepted `spec.md`, and `plan
    unlabeled, the failure this mode exists for.
 3. **Classify each** `within` (inside what was asked) or `narrowing` (narrows what was asked), where
    what was asked is the GM's request as written AND the accepted spec. A plan checked only against its
-   spec is checked for self-consistency, and a narrowing the spec already carries would pass.
+   spec is checked for self-consistency, and a narrowing the spec already carries would pass. A task's line is asked only where it
+   carries the GM's words: a remedy or a figure it adds is the session's, one more decision here. It is `narrowing` where the
+   section does not say what else was weighed.
+   <!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->
 4. **Rule on each narrowing decision** exactly as MODE 1 does, against `request.md` verbatim:
    `LEGITIMATE` or `NOT LEGITIMATE`. Exceptions are presumed wrong. A `within` decision carries no ruling.
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records -->

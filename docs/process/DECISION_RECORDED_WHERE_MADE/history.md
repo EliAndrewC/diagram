@@ -80,3 +80,15 @@
 - **Rejected**: a page of its own: its reader would have to know that it exists, and the entry is read already.
 - **Rejected**: `DECISION_FILES_HELD_TO_FORMAT` as its home: that holds how the files are written, and this is what must be recorded.
 - **Reopens**: a look made again within months of one that was on record, or a choice found resting on others' practice with no date.
+
+## A measurement that chooses a design looks at how others settle it (2026-12-27, S2170)
+
+- **Weighed**: a further attempt after 530 T17, not enough because a question was missing: a dated look was asked of a new way of working and of a speed-up, not of a
+  measurement. 477 T664 ranked the crates by memory and gave a number of splits, and nobody asked how others split a crate (RN-207).
+- **Taken**: question 2 of `docs/process/question-lists/measurements.md` asks for it, its source and its date, serving `outside_practice_dated`,
+  where the result is to choose a design, a size or a limit.
+- **Rejected**: the same of every measurement: most count something of our own, on which nobody else has a word. A quick count is not asked
+  question 2 at all.
+- **Rejected**: a new question for a structural task: question 6 of `docs/process/question-lists/moves.md` asks who uses each part, the
+  thing that the look of 2026-12-17 found to matter.
+- **Reopens**: a design, a size or a limit taken from a measurement and found to have a standard answer that nobody had looked for.

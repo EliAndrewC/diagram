@@ -21,8 +21,9 @@ can make the session ask in time where each constraint comes from, and whether i
   stands in the checklist's item on where each constraint comes from. No tool can tell whether it was asked, so nothing is refused.
 - **`mechanical_first`: hundreds of thousands of lines have been read for what a script could count.** It covers every kind of task, since
   the waste is in how a question is answered and not in what it is about.
-- **`line_remedy_weighed`: the plan's review takes the task's line as what was asked**, so a poor remedy written there is built unquestioned.
-  A line that names only the trouble needs nothing more.
+- **`line_remedy_weighed`: a line the session wrote looks like what was asked**, so a poor remedy written there would be built unquestioned.
+  A line that names only the trouble needs nothing more. It is asked of the plan and not of the filing, since the builder has read the code
+  by then, and most lines hold a remedy that nobody need stop over. A change that owes no plan review is not asked by a reviewer.
 - **`map_work_questioned`: these are rules of map work that nothing in the code can hold.** Asked while the plan is written, they are met
   before the drawing is built. They are sorted by occasion, so a task reads only its own, and stand apart from the approach checklist,
   whose items are asked of every map task. Each question cites the decision whose rule it asks, and that decision gives its reason.

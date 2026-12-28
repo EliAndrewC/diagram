@@ -60,14 +60,16 @@ counted, and is the number measured or a guess?
 
 ## 2. Can something already tell us, and is it worth what it ties up?
 
-- **SETTLED BY**: the tools and records looked at first, by name, and what each could not say. For anything that builds code, a
+- **SETTLED BY**: the tools and records looked at first, by name, and what each could not say. Where the result is to choose a design, a
+  size or a limit, also how the tool, the language or others settle it, with the source and its date. For anything that builds code, a
   guess at how long it will run and how many times.
+  <!-- PROCESS: DECISION_RECORDED_WHERE_MADE.outside_practice_dated -->
 - **DEEPER WHEN**: it would build code more than once, or run for more than half an hour (GUESS). Then do one run first, time it,
   and multiply before starting the rest.
 - **What happened**: one measurement was still building the whole project, over and over, more than an hour and a half after it began.
   It probably slowed the other builders too. Done the other way, 9,507 tests were timed from what the test tool already prints.
 - **It would have caught**: the repeated builds. The builder was told in the end to finish with one run of each kind.
-- **From**: RN-084, RN-143, RN-203. Answers RN-056. Answers RN-084. Answers RN-203.
+- **From**: RN-084, RN-143, RN-203, RN-207. Answers RN-056. Answers RN-084. Answers RN-203. Answers RN-207.
 
 ## 3. What exactly is being counted, and does the name say so?
 
@@ -177,8 +179,8 @@ counted, and is the number measured or a guess?
 
 ## 11. What should it take, and how far from that is it?
 
-This is asked where the figure is a cost, in time, memory or processor time, and of a tool that reads logs or transcripts. The first is
-asked it of the work measured, the second of the tool itself.
+This is asked of the work measured, where the figure is a cost in time, memory or processor time, and of a tool that reads logs or
+transcripts.
 
 - **SETTLED BY**: before, what it should take, with the arithmetic, from what the work must read, keep and print, and never from an old
   figure. After, what it does take, how many times above that it stands, and what accounts for the rest. Where the figure is no cost and

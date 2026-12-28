@@ -151,7 +151,7 @@ These hold for work on the tooling as well.
    <!-- PROCESS: TASK_APPROACH_ANSWERED.mechanical_first -->
    <!-- PROCESS: REVIEWER_NOTE_NEVER_LOST.pointer_names_the_note -->
 13. **A remedy written into a task's line is a design choice.** The line says what else was weighed and why this is better, or it names the
-   trouble and leaves the remedy open. The plan's review takes the line as what was asked, so it does not question it. (*A line had filings
+   trouble and leaves the remedy open. The plan's section says it where the line does not, and its reviewer asks for it. (*A line had filings
    wait while a spec was being worked on. The GM saw at once that they could be taken as a builder's work is, with no wait* - 477 T355.)
    Answers RN-186.
    <!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->

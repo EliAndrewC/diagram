@@ -2,6 +2,10 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
+    },
+    {
       "file": "docs/process/approach-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.answered_before_tick -->"
     },
@@ -48,6 +52,10 @@
     {
       "file": "docs/process/tooling-checklist.md",
       "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.checklist_by_domain -->"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "citation": "<!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->"
     },
     {
       "file": "rust/gate/crates/arbiter/src/arbiter/commands.rs",
@@ -247,6 +255,7 @@
     }
   ],
   "named_by": [
+    ".claude/agents/spec-fidelity.md",
     ".tooling/logs/review-ledger/2026-12-135.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
@@ -321,11 +330,19 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": ".claude/agents/spec-fidelity.md"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "docs/process/map-work-checklist.md"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "S1103"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
+      "name": "S1589"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -337,79 +354,7 @@
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "385 T02"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "385 T11"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "385 T27"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "385 T50"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "385 T54"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "444 T20"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "449 T196"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "451 T141"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "451 T307"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "451 T419"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "451 T442"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "451 T472"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "461 T44"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "461 T75"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "461 T84"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "461 T87"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "461 T171"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "461 T173"
-    },
-    {
-      "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
-      "name": "485 T04"
+      "name": "S2170"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
@@ -454,6 +399,86 @@
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/history.md",
       "name": "530 T17"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "385 T02"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "385 T11"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "385 T27"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "385 T50"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "385 T54"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "444 T20"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "449 T196"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "451 T141"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "451 T307"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "451 T419"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "451 T442"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "451 T472"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "461 T44"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "461 T75"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "461 T84"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "461 T87"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "461 T171"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "461 T173"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "485 T04"
+    },
+    {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/history/01.md",
+      "name": "527 T71"
     },
     {
       "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
@@ -532,11 +557,19 @@
       "name": "rust/gate/crates/task_tick/src/tick/tests/absorbed.rs"
     },
     {
+      "file": "docs/process/TASK_APPROACH_ANSWERED/ident.json",
+      "name": "S2170"
+    },
+    {
       "file": "docs/process/TASK_APPROACH_ANSWERED/measurements/results/2026-12-24T20-41-49Z/commands.txt",
       "name": "462 T22"
     }
   ],
   "rules": [
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
+    },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
@@ -648,6 +681,10 @@
     {
       "file": "docs/process/tooling-checklist.md",
       "rule": "TASK_APPROACH_ANSWERED.checklist_by_domain"
+    },
+    {
+      "file": "docs/process/tooling-checklist.md",
+      "rule": "TASK_APPROACH_ANSWERED.line_remedy_weighed"
     },
     {
       "file": "map-data/CLAUDE.md",

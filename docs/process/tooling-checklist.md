@@ -22,7 +22,9 @@ questions in the map checklist.
 3. **Where each comes from - checked, not remembered.** List each rule, threshold and limit the work is held to, and its source: **G**, a
    ruling of the GM's, quoted and dated; **R**, a page of the research record; **O**, ours: a measurement, or a convenience. Find it before
    answering. An **O** is a knob to move, never a target to defend. What only came of how the code was written is **O** too, and no reason
-   is thought up for it.
+   is thought up for it. **Ask it of the task's own line**: a remedy or a figure there that the GM's words do not hold is **O**. Say what else
+   was weighed, or take a better one. A figure there with no source or measurement is called a guess, and is not what shows the work done.
+   <!-- PROCESS: TASK_APPROACH_ANSWERED.line_remedy_weighed -->
 9. **Done, measured.** What shows it done: the test that is red now, or the figure, beside what it is today. One goal: a second one found
    on the way is a task of its own.
 12. **Before any fix.** What is actually wrong: the finding, the check or the tool this puts right? If nothing, it is not a defect

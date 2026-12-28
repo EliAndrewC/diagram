@@ -1,107 +1,3 @@
-## 2026-10-17: the approach is answered in the plan (385 T02, 385 FR-003, 385 FR-004)
-
-- **Weighed**: a checklist kept in the guidance, or one `make tick` asks for. The rule stood in the root `CLAUDE.md` already and was
-  asked too late (`specs/385-approach-checklist/request.md`).
-- **Taken**: `answered_before_tick`, `trigger_answered` and `trigger_owes`, in 385 D8 and 385 D9, for a plan that opted in.
-- **Rejected**: a part B for a seed that already failed, and the Approach answered again for a first review or a figure's label: each
-  would fire on correct work (385 D9).
-- **Reopens**: a task ticked on answers its landing shows were never asked in earnest.
-
-## 2026-10-18: a stamp is read to the minute, and never ahead of the clock (385 T27, 385 T50, 385 T54)
-
-- **Weighed**: comparing the stamp whole, or to the minute; and whether the clock bounds it.
-- **Taken**: the minute, in `trigger_answered`: the tick refused two tasks whose heading was the very one it had asked for (385 T27).
-  `stamp_not_ahead`: a part B stamped in the future is refused, the round arbiter's fix (385 T50, 385 D67).
-- **Taken**: in `every_task_in_flight`, the mark of a ticked task names no active task, so what is owed falls on one with work left
-  (385 T54).
-- **Reopens**: a heading written as asked and refused.
-
-## 2026-10-19: one checklist for every feature (385 T11)
-
-- **Weighed**: each plan opting in, a plan naming its own list, or one list for all.
-- **Taken**: `one_checklist` (385 D157), for `why.md`'s reasons.
-- **Rejected**: the opt-in line, and a line naming another file: 385 D157 and 385 T11 record the choice without a reason.
-- **Reopens**: a kind of task none of the questions fits.
-
-## 2026-10-21: every task in flight, and a set-down that waits (405 amendment 8)
-
-- **Weighed**: a set-down free while a part B is owed, or held until the round arbiter rules; and a trigger charged to the task
-  started last, or to every open task started since the feature's last tick.
-- **Taken**: `set_down_waits_ruling` and `every_task_in_flight`, both approved by the GM in 405 amendment 8.
-- **Rejected**: always adding space when something fails: farms would end a mile apart (405 amendment 8).
-- **Reopens**: a set-down the arbiter's ruling did not improve on.
-
-## 2026-10-31: `make decide` refuses too (444 T20)
-
-- **Weighed**: the refusal at the tick alone, or at `make decide` as well, before it prints the review it owes.
-- **Taken**: both, in `answered_before_tick` (444 T20).
-- **Rejected**: the tick alone: T19 took four landing rounds, one refusal each, part A's stamp and the plan review among them
-  (444 T20).
-- **Reopens**: a section reviewed, then refused at its tick for an Approach that was short when it was reviewed.
-
-## 2026-11-19: an item asked where written (449 T196)
-
-- **Weighed**: item 12 required of every section, or of those that write it.
-- **Taken**: `asked_where_written`, marked in the checklist and read there by the gate.
-- **Rejected**: requiring it: 58 open tasks had sections older than the item (449 T196's plan section).
-- **Reopens**: a section written after an item was added that leaves its line out.
-
-## 2026-11-22 and 11-26: where the answers are another section's (451 T141, 451 T307)
-
-- **Weighed**: an Approach of its own for each small task, against one for the section that holds them.
-- **Taken**: in `answered_before_tick`, one block for a bundle (451 T141).
-- **Rejected**: none for a task a `Built here:` line names. The code has it from 451 T307's builder (its plan section's part 2, D5), and
-  no ruling was found behind it, so `where_section_owed` stands as decided and the fault is filed as 527 T71.
-- **Reopens**: a task landed inside another's section whose own constraint nobody asked about.
-
-## 2026-11-26: a part B stands with its task (451 T419)
-
-- **Weighed**: the merge taught to join sections that stand apart, against the cause mended.
-- **Taken**: both; here `beside_its_task`, and the owing's words saying where the block goes. Two merges had stopped on part Bs
-  written at the plan's end.
-- **Reopens**: a merge stopped by a task's sections in two places.
-
-## 2026-11-27: owed wherever the task lands, once a red gate (451 T442, 451 T472)
-
-- **Weighed**: the record of what is owed kept a tree or for the repository; and a red gate's part B a task, for the tasks whose
-  files the red names, or one for the batch.
-- **Taken**: the repository's, in `trigger_answered`: the file stood in the tree's own git directory, and the
-  task was to decide between the tree's and the common one (451 T442).
-- **Taken**: `one_section_a_gate`, read from the archive too (451 T472).
-- **Rejected**: only the tasks whose files the red names: the run log holds none (451 T472's plan section).
-- **Reopens**: a gate's record that names the files of a failure.
-
-## 2026-11-27 and 11-28: a build half's hand-in puts the answers off (461 T44, 461 T75)
-
-- **Weighed**: whether a hand-in owes the section of a build half and of a measurement, neither written then.
-- **Taken**: in `where_section_owed`, put off for a build half, whose closing half writes it (461 T44).
-- **Rejected**: the same for a measurement: its landing asks the section all the same, so it writes one first (461 T75).
-- **Reopens**: a build half landed with no closing half.
-
-## 2026-11-28: a ruling charges its own landing (461 T84, 461 T87)
-
-- **Weighed**: whose tasks a red gate's ruling charges, when the tree points at another feature; and how a wrong charge is dropped.
-- **Taken**: the landing's, in `one_section_a_gate`: a waiting task of 462 had been charged for 461's gate (461 T84).
-- **Taken**: `misfiled_withdrawn` (461 T87), a recorded command.
-- **Rejected**: dropping the row by hand, which leaves no reason; and withdrawing one whose ruling stands (461 T87).
-- **Reopens**: misfiled charges withdrawn for more than 2 of the last 100 landed tasks (2%, a GUESS).
-
-## 2026-11-28: not asked where no section is written (461 T171, 461 T173)
-
-- **Weighed**: a plan section and its review from each builder, or the builder's list of decisions read by one batched review.
-- **Taken**: in `where_section_owed`, a task briefed past review-tier `builder` owes no section, so no Approach
-  (461 FR-012 as amended 2026-11-28, the GM).
-- **Rejected**: a part a trigger owes let go with it. The amendment says nothing of one, so `trigger_answered` holds at every tier; the
-  code does not ask it there, a fault filed as 527 T71.
-- **Reopens**: work past that tier that resists for hours with nobody asked where its constraints came from.
-
-## 2026-12-12: nor where a procedure stands in the plan review's place (485 T04)
-
-- **Weighed**: the default opening for every kind of task, or a procedure's own (`specs/485-task-procedures-by-kind/spec.md`).
-- **Taken**: in `where_section_owed`, such a task is held on its close-out row (485 spec US1 scenario 4 and 485 FR-004, the session's
-  design under the GM's approval).
-- **Reopens**: a procedure task whose close-out misses what an Approach would have asked.
-
 ## 2026-12-24: converted to the present format (526 T52)
 
 - **Weighed**: whether the hold on a set-down is this decision's. The old text gave it to the set-down guard's row, and neither
@@ -217,3 +113,20 @@
   `line_remedy_weighed`.
 - **Rejected**: part A: each item there is refused when left empty, a cost for every task, before either is known to go wrong often.
 - **Reopens**: a remedy from a task's line found poor after it was built, or a task that read at length what a count would have told.
+
+## A design choice or a guessed figure in a task's line (2026-12-27, S2170)
+
+- **Weighed**: a further attempt after 530 T17, not enough because nothing enforced the rule: it was a habit of whoever writes the line, and the plan's
+  review went on taking the line as what was asked. A review of each line at its filing; a question in the plan section with its reviewer
+  told that the line is the session's; or the habit left as it was.
+- **Weighed**: how common it is. Of 30 open tooling tasks drawn at random from 582 on 2026-12-27, their lines read by one reader, 16 held a
+  remedy of the session's own and none of those said what else was weighed; 2 more left the choice open. None had a guess as its target. Of
+  all 582 lines, the 13 that hold the word "guess" were read too: one, S1589, measures against a guessed figure, and calls it one.
+- **Taken**: `line_remedy_weighed`, asked by item 3 of the tooling checklist and by the plan's reviewer in `.claude/agents/spec-fidelity.md`.
+  Answers RN-186 with `line_remedy_weighed`.
+- **Rejected**: a review at the filing: about half of all filings would wait for one, before anybody has read the code, and most of those remedies
+  are small mends. A change under the setting `small-change-lines` keeps its freedom from a plan review, so there the builder alone is asked.
+- **Rejected**: a guessed figure barred from a task's target until a source or a measurement backs it (RN-207): one line in 582 would be
+  refused, and that one says it is a guess. An honest guess is a start; what the rule stops is its passing for proof that the work is done.
+- **Reopens**: a remedy from a task's line that the GM or a reviewer finds poor after it was built, its section having passed; or a task called
+  done because it met a figure that turns out to have been a guess.

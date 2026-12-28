@@ -15,7 +15,9 @@ A task's approach is answered in its plan before its tick, and again after a tri
   `docs/process/map-work-checklist.md` too, a line each. No tool asks them, so nothing is refused.
 - `mechanical_first`: before reading at length, any task asks whether a tool's output, a search or a script answers it, and reads what that
   leaves. Part C of `docs/process/approach-checklist.md`, which holds for all work; no tool asks it.
-- `line_remedy_weighed`: a remedy written into a task's line says what else was weighed, or the line leaves it open. Part C too, by hand.
+- `line_remedy_weighed`: a remedy or a figure in a task's line that the GM's words do not hold is the session's own. The line says what else
+  was weighed, or leaves it open; no tool asks it at the filing. Item 3 of the tooling checklist asks the plan section for it, and the plan's reviewer blocks a section
+  that does not say. A figure nobody measured or sourced may stand in the line, called a guess, and is not what shows the work done.
 - `where_section_owed`: every task answers them, but one briefed past review-tier `builder` and one whose procedure replaces the plan
   review. A task built inside another's section is answered for by that section's Approach, which names it.
 
