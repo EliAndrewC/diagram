@@ -110,6 +110,8 @@ pub mod tests {
         let dir = repo("inproc-home");
         let pass = serde_json::json!({"date": "2026-11-01", "check": "quote-check", "agent": "own-home", "subject": "s", "segment": 0, "wall": "5 s", "tokens": "1k in (0k cached) / 0.5k out"});
         put(&dir, ".git/check-passes.jsonl", &format!("{pass}\n"));
+        // a ledger with no row of the pass: where there is none, the run writes nothing
+        put(&dir, "ledger.md", "| a |\n");
         let at = "home/.claude/projects/p/s/subagents/agent-own-home.jsonl";
         put(&dir, at, "{\"timestamp\": \"2026-11-01T00:00:00Z\", \"message\": {\"role\": \"user\", \"content\": \"go\"}}\n{\"requestId\": \"r\", \"timestamp\": \"2026-11-01T00:00:42Z\", \"message\": {\"usage\": {\"input_tokens\": 1000, \"output_tokens\": 500}, \"content\": [{\"type\": \"text\", \"text\": \"ok\"}]}}\n");
         let real = Real {
