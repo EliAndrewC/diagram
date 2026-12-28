@@ -204,6 +204,7 @@ fn write(common: &Path, all: &[Category]) -> Result<(), String> {
 // # Errors
 // The file's path and the write's error.
 pub fn set(common: &Path, new: &[Category]) -> Result<(), String> {
+    let _lists = super::lock::taken(common)?;
     let mut all = recorded(common);
     all.retain(|c| !new.iter().any(|n| n.name == c.name));
     all.extend(new.iter().cloned());
@@ -215,6 +216,7 @@ pub fn set(common: &Path, new: &[Category]) -> Result<(), String> {
 // # Errors
 // The file's path and the write's error.
 pub fn clear(common: &Path, names: &[String]) -> Result<Vec<String>, String> {
+    let _lists = super::lock::taken(common)?;
     let (gone, kept): (Vec<_>, Vec<_>) = recorded(common)
         .into_iter()
         .partition(|c| names.contains(&c.name));

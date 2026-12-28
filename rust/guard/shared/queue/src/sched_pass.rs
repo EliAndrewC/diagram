@@ -206,6 +206,9 @@ pub fn record(
 // `names` ended, every pass where `names` is empty; the names ended, in the record's order. A write that fails ends none.
 #[must_use]
 pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
+    let Ok(_lists) = l7r_lane::pool_hold::lock::taken(common) else {
+        return Vec::new();
+    };
     let (gone, kept): (Vec<Pass>, Vec<Pass>) = read(common)
         .into_iter()
         .partition(|p| names.is_empty() || names.contains(&p.name));

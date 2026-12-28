@@ -377,6 +377,7 @@ pub fn run(root: &Path, d: &Path, to: &[PathBuf], s: &Settings) -> Result<String
     if let Some(common) = &s.common {
         // the run list and the holds, the priority's list and the GM's marks name their tasks alike
         use l7r_lane::pool_hold;
+        let _lists = pool_hold::lock::taken(common)?;
         for file in [
             pool_hold::FILE,
             pool_hold::run::PRIORITY_FILE,

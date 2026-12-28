@@ -18,6 +18,7 @@ pub const FILE: &str = "pool-hold-ended.jsonl";
 // # Errors
 // The file's path and the write's error, where one cannot be written.
 pub fn sweep(common: &Path, past: &[Held]) -> Result<(), String> {
+    let _lists = super::lock::taken(common)?;
     let (gone, kept): (Vec<Held>, Vec<Held>) = super::recorded(common)
         .into_iter()
         .partition(|h| past.contains(h));
@@ -47,6 +48,7 @@ fn end(h: &Held) -> String {
 #[must_use]
 pub fn take(common: &Path) -> Vec<(String, String)> {
     let p = common.join(FILE);
+    let _lists = super::lock::taken(common);
     let text = std::fs::read_to_string(&p).unwrap_or_default();
     let _ = std::fs::remove_file(&p);
     text.lines()

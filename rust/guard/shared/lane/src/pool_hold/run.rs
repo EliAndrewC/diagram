@@ -30,7 +30,7 @@
 // kept filled for the pool to be worked. The stand-in is never written, and only what starts a builder reads it; what says of a list
 // that it is set, done or running dry reads the list alone.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
 use serde_json::{json, Value};
@@ -267,6 +267,7 @@ pub fn set(
     (reason, utc): (&str, &str),
     (follow, depth, cap): (bool, u64, u64),
 ) -> Result<(), String> {
+    let _lists = super::lock::taken(common)?;
     let was = list(common).unwrap_or_default();
     let listed = |n: &&String| names.iter().any(|(m, _)| m == *n);
     let r = Run {
@@ -368,6 +369,7 @@ fn priority_file(common: &Path) -> (Vec<String>, Vec<String>) {
 // # Errors
 // The file's path and the write's error, where it cannot be written or removed.
 pub fn write_priority(common: &Path, names: &[String], utc: &str) -> Result<(), String> {
+    let _lists = super::lock::taken(common)?;
     let joined: Vec<String> = priority_file(common)
         .1
         .into_iter()
@@ -387,6 +389,7 @@ pub fn turned(
     turn: &dyn Fn(&str) -> Option<String>,
     utc: &str,
 ) -> Result<bool, String> {
+    let _lists = super::lock::taken(common)?;
     let each = |names: &[String]| {
         let mut out: Vec<String> = Vec::new();
         for n in names.iter().filter_map(|n| turn(n)) {
@@ -469,6 +472,7 @@ pub fn beside(
     parents: &[String],
     utc: &str,
 ) -> Result<Option<String>, String> {
+    let _lists = super::lock::taken(common)?;
     let (mut names, mut joined) = priority_file(common);
     let Some((mut at, parent)) = names
         .iter()
@@ -490,6 +494,40 @@ pub fn beside(
     Ok(Some(parent))
 }
 
+// `block` put at the head of the standing priority at `utc`, ahead of the names on it now but those `ticked`: the list as it now stands. The
+// list is read again here, so a name another put on it while the caller looked its block up is kept.
+//
+// # Errors
+// The file's path and the write's error, where it cannot be written.
+pub fn put_first(
+    common: &Path,
+    block: &[String],
+    ticked: &BTreeSet<String>,
+    utc: &str,
+) -> Result<Vec<String>, String> {
+    let _lists = super::lock::taken(common)?;
+    let rest = standing_priority(common)
+        .into_iter()
+        .filter(|n| !block.contains(n) && !ticked.contains(n));
+    let list: Vec<String> = block.iter().cloned().chain(rest).collect();
+    write_priority(common, &list, utc).map(|()| list)
+}
+
+// Whether `name` is on the priority as the files hold it now, the run list's own where one is worked, else the standing one; asked after a
+// write, since a tool built before the lists' lock ([`super::lock`]) may write over it.
+//
+// # Errors
+// That it is not.
+pub fn stands(common: &Path, name: &str) -> Result<(), String> {
+    let list = worked(common).map_or_else(|| standing_priority(common), |r| r.priority);
+    if list.iter().any(|n| n == name) {
+        return Ok(());
+    }
+    Err(format!(
+        "{name} is not on the priority's list read back after the write: another change took it off; run it again"
+    ))
+}
+
 // [`first`] on the run standing under `common`, written back: the run as it now stands, none where no run stands (nothing written).
 //
 // # Errors
@@ -499,6 +537,7 @@ pub fn prioritize(
     block: &[(String, u64)],
     kinds: &BTreeMap<String, String>,
 ) -> Result<Option<Run>, String> {
+    let _lists = super::lock::taken(common)?;
     let Some(mut r) = worked(common) else {
         return Ok(None);
     };
@@ -513,6 +552,7 @@ pub fn prioritize(
 // # Errors
 // The file's path and the write's error, where it cannot be written.
 pub fn last(common: &Path, name: &str, utc: &str) -> Result<usize, String> {
+    let _lists = super::lock::taken(common)?;
     let run = worked(common);
     let mut names = run
         .as_ref()
@@ -542,6 +582,7 @@ pub fn last(common: &Path, name: &str, utc: &str) -> Result<usize, String> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn lifted(common: &Path, z: &super::Pause) -> Result<(), String> {
+    let _lists = super::lock::taken(common)?;
     let Some(mut r) = worked(common) else {
         return Ok(());
     };
@@ -555,6 +596,7 @@ pub fn lifted(common: &Path, z: &super::Pause) -> Result<(), String> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn kinds(common: &Path, kinds: &BTreeMap<String, String>) -> Result<(), String> {
+    let _lists = super::lock::taken(common)?;
     let Some(mut r) = worked(common) else {
         return Ok(());
     };
@@ -567,6 +609,7 @@ pub fn kinds(common: &Path, kinds: &BTreeMap<String, String>) -> Result<(), Stri
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn clear(common: &Path) -> Result<Option<Run>, String> {
+    let _lists = super::lock::taken(common)?;
     let Some(r) = list(common) else {
         return Ok(None);
     };

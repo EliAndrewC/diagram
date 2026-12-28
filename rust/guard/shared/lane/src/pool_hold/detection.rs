@@ -42,6 +42,7 @@ pub fn detected(
     utc: &str,
     kind: Option<&str>,
 ) -> Result<String, String> {
+    let _lists = super::lock::taken(common)?;
     let mut all = filed(common);
     all.entry(name.to_owned()).or_insert_with(|| utc.to_owned());
     let p = common.join(FILE);

@@ -80,6 +80,7 @@ pub fn read(common: &Path) -> (BTreeMap<String, Form>, String) {
 // # Errors
 // The file's path and the write's error.
 pub fn set(common: &Path, key: &str, said: Option<(&str, &str)>) -> Result<bool, String> {
+    let _lists = l7r_lane::pool_hold::lock::taken(common)?;
     let old = lines(common);
     let own = |l: &String| l.split(' ').next() == Some(key);
     let mut new: Vec<String> = old.iter().filter(|l| !own(l)).cloned().collect();

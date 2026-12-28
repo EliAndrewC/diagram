@@ -44,6 +44,7 @@ pub fn read(common: &Path) -> Vec<Named> {
 // # Errors
 // The file's path and the write's error, where it cannot be written.
 pub fn set(common: &Path, name: &str, words: &str, utc: &str) -> Result<(), String> {
+    let _lists = super::lock::taken(common)?;
     let mut all = read(common);
     all.retain(|n| n.name != name);
     all.push(Named {
@@ -59,6 +60,7 @@ pub fn set(common: &Path, name: &str, words: &str, utc: &str) -> Result<(), Stri
 // # Errors
 // The file's path and the write's error, where it cannot be written.
 pub fn clear(common: &Path, name: &str) -> Result<bool, String> {
+    let _lists = super::lock::taken(common)?;
     let mut all = read(common);
     let before = all.len();
     all.retain(|n| n.name != name);
@@ -74,6 +76,7 @@ pub fn clear(common: &Path, name: &str) -> Result<bool, String> {
 // # Errors
 // The file's path and the write's error, where it cannot be written.
 pub fn turned(common: &Path, turn: &dyn Fn(&str) -> Option<String>) -> Result<bool, String> {
+    let _lists = super::lock::taken(common)?;
     let all = read(common);
     let mut new: Vec<Named> = Vec::new();
     for mark in &all {

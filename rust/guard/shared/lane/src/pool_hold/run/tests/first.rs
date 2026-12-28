@@ -167,3 +167,25 @@ fn a_name_put_last_goes_behind_the_prioritized_ones_and_one_listed_stays() {
     assert_eq!(last(&common, "477 T1", "u"), Ok(2));
     assert_eq!(standing_priority(&common), ["477 T2", "477 T1"]);
 }
+
+// Catches a name another writer put on the list while a block was looked up: it stays, behind the block, and only the ticked go. A name
+// is said to stand where the list that is worked holds it, the run list's own over the standing one.
+// Asserts POOL_TREES_KEPT_BUSY.run_list.
+#[test]
+fn a_block_put_first_keeps_a_name_added_meanwhile_and_the_list_read_back_says_who_stands() {
+    let (_d, common) = common("put-first");
+    let own = |names: &[&str]| -> Vec<String> { names.iter().map(|&n| n.to_owned()).collect() };
+    write_priority(&common, &own(&["477 T8", "477 T1", "477 T2"]), "u").unwrap();
+    let ticked = std::iter::once("477 T2".to_owned()).collect();
+    let list = put_first(&common, &own(&["477 T3", "477 T1"]), &ticked, "u").unwrap();
+    assert_eq!(list, ["477 T3", "477 T1", "477 T8"]);
+    assert_eq!(standing_priority(&common), list);
+    assert_eq!(stands(&common, "477 T3"), Ok(()));
+    let no = stands(&common, "477 T2").unwrap_err();
+    assert!(no.starts_with("477 T2 is not on"), "{no}");
+    let (_d, common) = five("put-first-run");
+    write_priority(&common, &own(&["477 T1"]), "u").unwrap();
+    assert!(stands(&common, "477 T1").is_err());
+    last(&common, "477 T1", "u").unwrap();
+    assert_eq!(stands(&common, "477 T1"), Ok(()));
+}

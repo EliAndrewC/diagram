@@ -193,7 +193,8 @@ pub fn filed(cwd: &Path, (key, task, line): (&str, &str, &str), last: bool, utc:
 
 // `name` put at the end of the list of `p`'s clone.
 fn at_end(p: &Pool, name: String, utc: &str) -> Reply {
-    match pool_hold::run::last(&p.common, &name, utc) {
+    let put = pool_hold::run::last(&p.common, &name, utc);
+    match put.and_then(|at| pool_hold::run::stands(&p.common, &name).map(|()| at)) {
         Ok(at) => {
             let mut out =
                 format!("prioritize: {name} stands at place {at} of the priority's list\n");
@@ -230,18 +231,16 @@ fn first(p: &Pool, key: &str, task: &str, load: Load<'_>, utc: &str) -> Reply {
     let pulled = ids.len() - 1;
     if standing.is_none() {
         // with no run standing the block goes ahead of any earlier priority still open
-        let list: Vec<String> = ids
-            .iter()
-            .cloned()
-            .chain(
-                earlier
-                    .into_iter()
-                    .filter(|n| !ids.contains(n) && mark(&p.clone, n) != Mark::Ticked),
-            )
+        // which of them are ticked is looked up before the list is locked, since git takes seconds under load
+        let ticked: BTreeSet<String> = earlier
+            .into_iter()
+            .filter(|n| !ids.contains(n) && mark(&p.clone, n) == Mark::Ticked)
             .collect();
-        if let Err(e) = pool_hold::run::write_priority(&p.common, &list, utc) {
-            return reply(String::new(), format!("prioritize: not written - {e}\n"), 1);
-        }
+        let put = pool_hold::run::put_first(&p.common, &ids, &ticked, utc);
+        let list = match put.and_then(|l| pool_hold::run::stands(&p.common, &name).map(|()| l)) {
+            Ok(l) => l,
+            Err(e) => return reply(String::new(), format!("prioritize: not written - {e}\n"), 1),
+        };
         let head = format!("prioritize: {name} put first in the scheduling policy's order, {pulled} pulled with it - {all}; no run list stands, so nothing is passed over: an owed repair first, then the priority ({}), then the policy's order (make builder-next names the pick); make prioritize CLEAR=1 ends it\n", list.join(", "));
         lift(p, &ids, &mut out);
         return reply(format!("{head}{out}"), String::new(), 0);
@@ -251,7 +250,8 @@ fn first(p: &Pool, key: &str, task: &str, load: Load<'_>, utc: &str) -> Reply {
         .into_iter()
         .map(|(n, d)| (n, d.unwrap_or(depth)))
         .collect();
-    if let Err(e) = pool_hold::run::prioritize(&p.common, &given, &kinds) {
+    let put = pool_hold::run::prioritize(&p.common, &given, &kinds);
+    if let Err(e) = put.and_then(|_| pool_hold::run::stands(&p.common, &name)) {
         return reply(String::new(), format!("prioritize: not written - {e}\n"), 1);
     }
     let head = format!(

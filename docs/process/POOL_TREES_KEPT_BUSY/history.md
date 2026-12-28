@@ -48,6 +48,17 @@
 - **Reopens**: a task briefed again after a change that left its reason standing, its builder stopping again, on more than 1 in 3 of the
   holds ended so (a GUESS).
 
+## A name put first and lost to another change of the list (2026-12-28, S2452, `run_list`)
+
+- **Weighed**: a further attempt after S1188, not enough because it gives a lost list back and kept no name from being lost: a lock for each
+  list's file, one for them all, or the read-back alone.
+- **Rejected**: a lock a file: a priority stands in two of them, and one change may write both. The read-back alone: it names a loss and
+  leaves the name to be put again. On 2026-12-28 five names (S2279, S2278, S2445, S2447, S2449) were dropped within 33
+  to 94 seconds by a filing or a `make prioritize` that had read the list before them.
+- **Taken**: `run_list` as it now reads: `pool-lists.lock` over each read and write, git asked before it is taken, and the read-back beside
+  it for a tool built before the lock.
+- **Reopens**: a name put first gone from the list with its task open and nobody having taken it off, or a change refused for the lock.
+
 ## The priority's list is logged before each change of it (2026-12-26, S1188)
 
 - **Weighed**: `make prioritize` alone writing the line, against each writer of a list: a landing, a filing, `make pool-run` and the

@@ -25,7 +25,8 @@ A free pool tree is not left idle while a task is ready: the lane's runner or th
   work, their resumes, repairs, fix-ups and batches go on.
 - `run_list`: under `make pool-run` only its tasks, in order (`BUILDER_SCHEDULING_POLICY.rank_order`), and any owed lane repair are picks. A filing is held until its end, a close-out's fix round
   too, since its own brief takes it; the session's other tooling or bug filings and `FOLLOW`'s joins go onto the list.
-  Each change of the priority's names first logs the list before it. It never stands beside `make designate`.
+  Each change of the priority's names first logs the list before it; every change of a pool list holds one lock from its read to its write;
+  and a task said to be put first is read back, refused where the list lacks it. It never stands beside `make designate`.
 - `designated_only`: while `make designate` stands, the only picks are the work it names (tasks, whole features), what that waits on or needs
   (`make task-add OF=`), every repair, each new showstopper and the follow-ups of these. No other work is held, only passed over; its
   stopped builder is not started again, and its tree keeps no member waiting. `LAST=` waits for the rest; the week's usage reset or `CLEAR=1` ends it.

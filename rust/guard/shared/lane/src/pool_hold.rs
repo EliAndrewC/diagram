@@ -377,6 +377,7 @@ pub fn set_as(
     (reason, utc): (&str, &str),
     (until, on): (Option<u64>, &[String]),
 ) -> Result<(), String> {
+    let _lists = lock::taken(common)?;
     let mut held = recorded(common);
     held.retain(|h| !names.contains(&h.name));
     held.extend(names.iter().map(|n| Held {
@@ -394,6 +395,9 @@ pub fn set_as(
 // none (an error is the caller's to say, read back as nothing lifted).
 #[must_use]
 pub fn clear(common: &Path, names: &[String]) -> Vec<String> {
+    let Ok(_lists) = lock::taken(common) else {
+        return Vec::new();
+    };
     let held = recorded(common);
     let (gone, kept): (Vec<Held>, Vec<Held>) = held
         .into_iter()
@@ -477,6 +481,7 @@ fn setting(common: &Path, key: &str) -> Option<Pause> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn lift_raised(common: &Path, caps: Option<&Path>) -> Result<Option<String>, String> {
+    let _lists = lock::taken(common)?;
     let Some(z) = stored(common) else {
         return Ok(None);
     };
@@ -508,6 +513,7 @@ pub fn pause(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn pause_as(common: &Path, z: &Pause) -> Result<(), String> {
+    let _lists = lock::taken(common)?;
     write_all(common, Some(z), filings(common).as_ref(), &recorded(common))
 }
 
@@ -516,6 +522,7 @@ pub fn pause_as(common: &Path, z: &Pause) -> Result<(), String> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn resume(common: &Path) -> Result<Option<Pause>, String> {
+    let _lists = lock::taken(common)?;
     let Some(z) = stored(common) else {
         return Ok(None);
     };
@@ -543,6 +550,7 @@ pub fn filings(common: &Path) -> Option<Pause> {
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> {
+    let _lists = lock::taken(common)?;
     let f = Pause {
         reason: reason.to_owned(),
         utc: utc.to_owned(),
@@ -556,6 +564,7 @@ pub fn filings_on(common: &Path, reason: &str, utc: &str) -> Result<(), String> 
 // # Errors
 // The hold file's path and the write's error, where it cannot be written.
 pub fn filings_off(common: &Path) -> Result<Option<Pause>, String> {
+    let _lists = lock::taken(common)?;
     let Some(f) = filings(common) else {
         return Ok(None);
     };
@@ -604,6 +613,17 @@ pub fn hold_filed_as(
 ) -> Result<Option<String>, String> {
     // under designated work what it came of is written down, a pause or none, and nothing is held for being outside it
     designated::filed(common, name, parents, None)?;
+    let _lists = lock::taken(common)?;
+    held_or_joined(common, name, utc, (parents, kind, domain))
+}
+
+// [`hold_filed_as`] past the designated work, the lists locked: the task held, or joined to the run list or the priority.
+fn held_or_joined(
+    common: &Path,
+    name: &str,
+    utc: &str,
+    (parents, kind, domain): (&[String], Option<&str>, Option<&str>),
+) -> Result<Option<String>, String> {
     if paused(common).is_none() {
         if let Some(mut r) = run::worked(common) {
             let follow = run::joined(&mut r, name, parents, kind);
@@ -698,6 +718,7 @@ pub mod designated;
 pub mod detection;
 pub mod ended;
 pub mod first;
+pub mod lock;
 pub mod named;
 pub mod on;
 pub mod run;
