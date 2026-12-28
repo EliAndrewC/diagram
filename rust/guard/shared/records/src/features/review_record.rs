@@ -29,6 +29,14 @@ pub const KEYED: &[(&str, &str)] = &[
 ];
 // The log of the verdicts on a process rule, a row a task and verdict: what a later verdict on the same answers would have replaced.
 pub const RULE_ROUNDS: &str = "rule_rounds";
+// Who writes a clear row of its own: the round arbiter, whose accept ends the rounds before it.
+pub const ARBITER: &str = "round-arbiter";
+// What a row of [`RULE_ROUNDS`] holds where the rule was judged alone, with no plan review.
+pub const ALONE: &str = "alone";
+// How the dispatch on a rule alone names itself, after its task: `make decide` writes it, and the review-round guard counts by it.
+pub const ALONE_ASKED: &str = "(its process rule alone";
+// What follows the task in the round trigger of such a review: `S1154-rule`.
+pub const RULE_SUBJECT: &str = "-rule";
 // The logs, each row kept.
 const LOGS: [&str; 2] = ["block_reviews", RULE_ROUNDS];
 // The fields of a round that say which review wrote it, by its agent's id, and which text it judged, one digest of its blocks.
@@ -58,6 +66,27 @@ pub fn text(dir: &Path) -> Option<String> {
 #[must_use]
 pub fn value(dir: &Path) -> Option<Value> {
     serde_json::from_str(&text(dir)?).ok()
+}
+
+// The rounds that `task`'s process rule, judged alone, has had in `record` since the round arbiter last accepted it, oldest first. One verdict
+// recorded twice stands as two rows alike but for the day, and is one round.
+#[must_use]
+pub fn alone_rounds<'v>(record: &'v Value, task: &str) -> Vec<&'v Value> {
+    let all = record.get(RULE_ROUNDS).and_then(Value::as_array);
+    let own = all.into_iter().flatten().filter(|r| r["task"] == task);
+    let mut out: Vec<&Value> = Vec::new();
+    for row in own {
+        let alike = |r: &&Value| {
+            let same = |key: &str| r[key] == row[key];
+            same("by") && same("answers_sha256") && same("blocked")
+        };
+        if row["by"] == ARBITER {
+            out.clear();
+        } else if row[ALONE] == true && !out.last().is_some_and(alike) {
+            out.push(row);
+        }
+    }
+    out
 }
 
 // What changed from `was`, the record as the caller read it, to `now`, written into the record as it stands.

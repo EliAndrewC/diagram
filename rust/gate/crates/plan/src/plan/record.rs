@@ -616,6 +616,20 @@ pub struct Accepted {
     pub whole: bool,
     // The named tasks whose section is still the `make task-add` template: no verdict is recorded for them.
     pub unwritten: Vec<String>,
+    // The tasks whose process rule, judged alone, it recorded CLEAR.
+    pub rules: Vec<String>,
+}
+
+impl Accepted {
+    // What is said of [`Accepted::rules`], or "".
+    #[must_use]
+    pub fn rules_said(&self) -> String {
+        if self.rules.is_empty() {
+            return String::new();
+        }
+        let tasks = self.rules.join(" and ");
+        format!("arbiter-ruled: the process rule of {tasks} recorded CLEAR, declared round-arbiter - the verdict the hand-in and the tick read; a change to the `rule` field or its answers owes a new one\n")
+    }
 }
 
 // The tasks a plan round's question names, read from its trigger alone, never from its prose, which may mention tasks it does not
@@ -808,11 +822,43 @@ fn split_unwritten(tasks: Vec<String>, text: &str) -> (Vec<String>, Vec<String>)
 // ([`accept_scope`]) clears every owed or BLOCKED block but those of unwritten sections, and one naming only archived sections
 // records nothing. Without the limit, an accept about one task's section would clear other tasks' changed blocks, which nobody
 // reviewed. Only a ruling that the feature records counts.
+//
+// A PROCESS RULE JUDGED ALONE has its verdict in a map of its own, which the hand-in reads, so the accept is written there too
+// ([`rule_first::alone::accept`]). A trigger of such a review (`#T01-rule@3`) asks of that alone, and clears nothing of the plan.
 pub(super) fn arbiter_accept(
     spec_dir: &Path,
     trigger: &str,
     when: Option<&str>,
 ) -> Result<Accepted, Stop> {
+    accept_stands(spec_dir, trigger)?;
+    let day = when.map_or_else(today, str::to_owned);
+    let (was, mut out) = starting_record(spec_dir);
+    let named = named_tasks(trigger);
+    let rules = rule_first::alone::accept(&mut out, spec_dir, &named, trigger, &day);
+    // a question on tasks with no section, whose rule was judged, is that rule's and never the whole plan's
+    let text = super::once::text(&spec_dir.join("plan.md"));
+    let rule_only = trigger
+        .rsplit_once('@')
+        .is_some_and(|(unit, _)| unit.ends_with(review_record::RULE_SUBJECT))
+        || !rules.is_empty()
+            && accept_scope(spec_dir, trigger, &text).is_some_and(|(_, whole)| whole);
+    let mut got = if rule_only {
+        Accepted::default()
+    } else {
+        accept_plan(&mut out, spec_dir, trigger, &day)
+    };
+    let mut rows = got.tasks.clone();
+    rows.extend(rules.iter().filter(|t| !got.tasks.contains(t)).cloned());
+    rule_first::rounds::accepted(&mut out, spec_dir, &rows, &day);
+    got.rules = rules;
+    if got.whole || !rows.is_empty() {
+        store(spec_dir, &was, &out)?;
+    }
+    Ok(got)
+}
+
+// Does the feature record an accept on `trigger`, a plan review's?
+fn accept_stands(spec_dir: &Path, trigger: &str) -> Result<(), Stop> {
     let lines = l7r_records::features::rulings::text(spec_dir);
     let rows: Vec<Value> = lines
         .lines()
@@ -835,23 +881,27 @@ pub(super) fn arbiter_accept(
     {
         return Err(Stop::Declined(format!("declined: {} holds no accept on {trigger} - only the round arbiter's ruling stands as a verdict", feature_name(spec_dir))));
     }
+    Ok(())
+}
+
+// The accept on `trigger` as the plan's own verdict, written in `out`: what it recorded.
+fn accept_plan(out: &mut Value, spec_dir: &Path, trigger: &str, day: &str) -> Accepted {
     let plan = spec_dir.join("plan.md");
     let text = super::once::text(&plan);
     let Some((tasks, whole)) = accept_scope(spec_dir, trigger, &text) else {
-        return Ok(Accepted::default());
+        return Accepted::default();
     };
     let (unwritten, tasks) = split_unwritten(tasks, &text);
     if tasks.is_empty() && !whole {
-        return Ok(Accepted {
+        return Accepted {
             unwritten,
             ..Accepted::default()
-        });
+        };
     }
     let spans: Vec<(usize, usize)> = tasks.iter().flat_map(|t| section_spans(&text, t)).collect();
     let asked =
         |at: usize, len: usize| whole || spans.iter().any(|(lo, hi)| *lo <= at && at + len <= *hi);
-    let (was, mut out) = starting_record(spec_dir);
-    let (owed_keys, blocked) = block_status(&out, &text, &BTreeSet::new(), None, "");
+    let (owed_keys, blocked) = block_status(out, &text, &BTreeSet::new(), None, "");
     let (owed_keys, blocked) = (
         written_only(owed_keys, &text, &BTreeSet::new()),
         written_only(blocked, &text, &BTreeSet::new()),
@@ -868,7 +918,6 @@ pub(super) fn arbiter_accept(
             .map(|(_, b)| (block_digest(b), b.clone()))
             .collect::<Vec<_>>(),
     );
-    let day = when.map_or_else(today, str::to_owned);
     let map = out
         .as_object_mut()
         .unwrap_or_else(|| unreachable!("a record is an object"));
@@ -906,15 +955,14 @@ pub(super) fn arbiter_accept(
         .as_array_mut()
         .unwrap_or_else(|| unreachable!("a list"))
         .push(row);
-    write_task_verdicts(map, &tasks, &text, &decision, &day);
-    rule_first::rounds::accepted(&mut out, spec_dir, &tasks, &day);
-    store(spec_dir, &was, &out)?;
-    Ok(Accepted {
+    write_task_verdicts(map, &tasks, &text, &decision, day);
+    Accepted {
         blocks: sorted,
         tasks,
         whole,
         unwritten,
-    })
+        rules: Vec::new(),
+    }
 }
 
 #[cfg(test)]

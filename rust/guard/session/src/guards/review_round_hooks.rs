@@ -24,6 +24,7 @@ use l7r_hooks::protocol::{Answer, Event, Guard, OnPass, Reply};
 use l7r_os::log::{self, civil};
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_gate};
+use l7r_records::features::review_record;
 use l7r_text::layout;
 use l7r_text::py_text::lines_kept;
 
@@ -548,10 +549,11 @@ fn plan_cap_refusal(root: &Path, here: Option<&Path>, prompt: &str, ctx: &Ctx) -
     if named.is_empty() {
         return String::new();
     }
-    let doc = block_reviews(&l7r_records::features::review_record::path(&dir));
+    let doc = block_reviews(&review_record::path(&dir));
+    let alone = prompt.contains(review_record::ALONE_ASKED);
     named
         .into_iter()
-        .map(|t| plan_cap_held(root, &dir, t, doc.as_ref()))
+        .map(|t| plan_cap_held(root, &dir, &rounds_of(&dir, t, doc.as_ref(), alone)))
         .find(|held| !held.is_empty())
         .unwrap_or_default()
 }
@@ -579,10 +581,36 @@ fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
     (PathBuf::from(dir), task.to_owned())
 }
 
-// Why `task`'s next plan round in the feature directory `d`, its review file read as `doc`, waits for the round arbiter, or "".
-fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> String {
+// The next round of a task's review: its subject as the round's trigger names it, which review it is of, and its number.
+struct Round {
+    subject: String,
+    of: String,
+    number: u64,
+}
+
+// The next round of `task` in the feature directory `d`, its review file read as `doc`: that of its plan review, or, with `alone`, of the
+// review that judges its process rule and nothing else. The two are counted apart, each under a trigger of its own.
+fn rounds_of(d: &Path, task: &str, doc: Option<&Value>, alone: bool) -> Round {
+    if alone {
+        let had = doc.map_or(0, |doc| review_record::alone_rounds(doc, task).len());
+        return Round {
+            subject: format!("{task}{}", review_record::RULE_SUBJECT),
+            of: format!("the review of {task}'s process rule"),
+            number: u64::try_from(had).unwrap_or(0) + 1,
+        };
+    }
     let repair = count::repair_of(d, task);
-    let round_no = rounds_in(doc, task, repair.as_deref()) + 1;
+    Round {
+        subject: checks::arbiter::plan_subject(task, repair.as_deref()),
+        of: format!("{task}'s plan review"),
+        number: rounds_in(doc, task, repair.as_deref()) + 1,
+    }
+}
+
+// Why `round` of a task of the feature directory `d` waits for the round arbiter, or "".
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+fn plan_cap_held(root: &Path, d: &Path, round: &Round) -> String {
+    let (round_no, of) = (round.number, &round.of);
     if round_no <= PLAN_ROUND_CAP {
         return String::new();
     }
@@ -591,10 +619,7 @@ fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> Stri
         .map(|n| n.to_string_lossy().into_owned())
         .unwrap_or_default();
     // The trigger names what was counted, so that a ruling on the task's rounds, or on an earlier repair's, lifts no later repair's cap.
-    let unit = format!(
-        "spec-fidelity|plan:{name}#{}",
-        checks::arbiter::plan_subject(task, repair.as_deref())
-    );
+    let unit = format!("spec-fidelity|plan:{name}#{}", round.subject);
     let prefix = format!("round:{unit}@");
     let lifted: u64 = checks::arbiter::continues(root, &prefix, 0);
     if round_no - PLAN_ROUND_CAP <= lifted {
@@ -606,14 +631,9 @@ fn plan_cap_held(root: &Path, d: &Path, task: &str, doc: Option<&Value>) -> Stri
     if checks::arbiter::ruled(root, &trigger) {
         return String::new();
     }
-    let refusal = arbiter_trip(
-        root,
-        &trigger,
-        &unit,
-        &format!("round {round_no} of {task}'s plan review"),
-    );
+    let refusal = arbiter_trip(root, &trigger, &unit, &format!("round {round_no} of {of}"));
     // The rule itself is the refusal's next line, so this one names the round alone.
-    format!("BLOCKED: round {round_no} of {task}'s plan review. Nothing was dispatched.\n{refusal}")
+    format!("BLOCKED: round {round_no} of {of}. Nothing was dispatched.\n{refusal}")
 }
 
 // One branch's record and answer.

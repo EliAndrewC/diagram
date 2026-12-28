@@ -322,3 +322,74 @@ fn waits_for_answers_alone(quick: &str) {
     lines("- [ ] T01 [kind: local/tooling] x\n");
     assert!(is_owed(&dir, &whole, &["scripts/x.mk"]).is_some());
 }
+
+// Would catch an arbiter's accept that the hand-in never reads, as on S1154 (2026-12-26), whichever way its trigger names the task; one that
+// clears the plan's blocks with it where the question was the rule's; one that stands for answers changed since; the reviewer's verdict or
+// its search lost under it; and one written for a task whose rule was never judged alone.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+#[test]
+fn the_arbiter_s_accept_is_the_verdict_the_hand_in_reads() {
+    for (trigger, plan_too) in [
+        ("round:spec-fidelity|plan:999-x#T01-rule@3", false),
+        ("ask:999-T01-attempts", true),
+    ] {
+        let (_root, dir) = small();
+        let rule = |ruling: &str| json!({"trigger": trigger, "ruling": ruling, "review": "plan"});
+        let accept = || super::super::super::record::arbiter_accept(&dir, trigger, None).unwrap();
+        std::fs::write(dir.join("arbiter.jsonl"), rule("accept").to_string()).unwrap();
+        assert!(accept().rules.is_empty() && accept().rules_said().is_empty());
+        let blocked = verdict(&dir, "NOT LEGITIMATE");
+        record(&dir, "T01", &blocked, "spec-fidelity").unwrap();
+        assert!(is_owed(&dir, SMALL, &[]).is_some());
+        let got = accept();
+        assert_eq!(got.rules, ["T01"]);
+        assert!(got
+            .rules_said()
+            .contains("the process rule of T01 recorded CLEAR"));
+        assert_eq!(!got.tasks.is_empty(), plan_too);
+        assert_eq!(is_owed(&dir, SMALL, &[]), None);
+        let kept = l7r_records::features::review_record::value(&dir).unwrap();
+        let now = &kept["process_rules"]["T01"];
+        assert_eq!(now["declared"], "round-arbiter");
+        assert_eq!(now["accepted_over"]["verdict"], "BLOCKED");
+        assert_eq!(now["process_rule"], row());
+        let rows = kept["rule_rounds"].as_array().unwrap();
+        let last = rows.last().unwrap();
+        assert_eq!(
+            (&last["by"], &last["task"]),
+            (&json!("round-arbiter"), &json!("T01"))
+        );
+        assert_eq!(
+            (
+                &rows[rows.len() - 2]["alone"],
+                &rows[rows.len() - 2]["verdict"]
+            ),
+            (&json!(true), &json!("BLOCKED"))
+        );
+        // CLEAR already on these answers: nothing to write
+        assert!(accept().rules.is_empty());
+        let changed = LINE.replace("changes A.one", "serves A.two");
+        task_files(&dir, &format!("# Tasks\n\n{changed}"));
+        assert!(is_owed(&dir, SMALL, &[]).is_some());
+    }
+}
+
+// Would catch the accept on the rule of a task with no section, whose procedure stands in its place, read as the whole plan's.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds.
+#[test]
+fn an_accept_on_the_rule_of_a_task_with_no_section_clears_no_other_block() {
+    let (_root, dir) = small();
+    plan_files(&dir, "# Plan\n\n## Shared\n\nx\n");
+    record(
+        &dir,
+        "T01",
+        &verdict(&dir, "NOT LEGITIMATE"),
+        "spec-fidelity",
+    )
+    .unwrap();
+    let trigger = "ask:999-T01-attempts";
+    let row = json!({"trigger": trigger, "ruling": "accept", "review": "plan"});
+    std::fs::write(dir.join("arbiter.jsonl"), row.to_string()).unwrap();
+    let got = super::super::super::record::arbiter_accept(&dir, trigger, None).unwrap();
+    assert!(got.rules == ["T01"] && got.blocks.is_empty() && !got.whole);
+}

@@ -18,7 +18,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::review_record::{self, RULES};
+use l7r_records::features::review_record::{self, ALONE, ARBITER, RULES};
 use serde_json::{json, Value};
 
 use super::super::lint::task_line::line_of;
@@ -248,9 +248,43 @@ pub(in crate::plan) fn record(
     let found = findings(&root, "HEAD", &review, &[(task.to_owned(), line)])?;
     let row = json!({"answers_sha256": sha, "reviewed": today(), "declared": declared, FOUND: found, "decisions": decisions, "verdict": verdict, "rule": field, "section": section});
     out[RULES][task] = row.clone();
-    rounds::keep(&mut out, spec_dir, &row, (declared, &today()));
+    let mut kept = row.clone();
+    kept[ALONE] = json!(true);
+    rounds::keep(&mut out, spec_dir, &kept, (declared, &today()));
     store(spec_dir, &was, &out)?;
     Ok(row)
+}
+
+// The round arbiter's accept as the verdict on the process rule of each of `tasks` that was judged alone, recorded in `out` CLEAR for the
+// answers as they stand: the verdict that [`owed`] reads. The one before is kept beside it, and its search with it, since a later round
+// searches nothing. Which tasks those are; one never judged alone, or CLEAR on these answers already, is none.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds
+pub(in crate::plan) fn accept(
+    out: &mut Value,
+    spec_dir: &Path,
+    tasks: &[String],
+    trigger: &str,
+    day: &str,
+) -> Vec<String> {
+    let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
+    let plan = super::super::once::text(&spec_dir.join("plan.md"));
+    let sections = super::super::sections::task_sections(&plan);
+    let mut done = Vec::new();
+    for task in tasks {
+        let Some(was) = last(out, task).cloned() else {
+            continue;
+        };
+        let line = line_of(&boxes, task).unwrap_or_default();
+        let section = sections.get(task).map_or("", String::as_str);
+        let sha = answers_sha(line, section);
+        if text_of(&was, "answers_sha256") == Some(&sha) && was["verdict"] == "CLEAR" {
+            continue;
+        }
+        let summary = format!("the round arbiter accepted {task}'s process rule as it stands");
+        out[RULES][task] = json!({"answers_sha256": sha, "reviewed": day, "declared": ARBITER, FOUND: was[FOUND], "decisions": [{"id": trigger, "class": "within", "summary": summary}], "verdict": "CLEAR", "rule": rule::of_line(line).unwrap_or_default(), "section": section, "accepted_over": was});
+        done.push(task.clone());
+    }
+    done
 }
 
 #[cfg(test)]

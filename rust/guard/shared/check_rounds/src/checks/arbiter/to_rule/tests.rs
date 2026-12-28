@@ -52,6 +52,7 @@ fn a_trigger_is_the_session_s_only_while_a_task_it_names_is_open_on_staging() {
         ("round:spec-fidelity|plan:500-next#T1-r640@3", round()),
         ("round:spec-fidelity|plan:500-next#T2@3", round()),
         ("round:spec-fidelity|plan:500-next#T2-r640@3", round()),
+        ("round:spec-fidelity|plan:500-next#T1-rule@3", round()),
         ("ask:500-T1-route", ask()),
         ("ask:t1-route", ask()),
         ("ask:500-T1-T2-order", ask()),

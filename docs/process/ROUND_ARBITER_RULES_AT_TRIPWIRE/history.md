@@ -232,3 +232,13 @@
 - **Taken**: `ruling_binds`, its words unchanged: the arbiter's file has it look those facts up in the settings, the branches and the
   commands, the one leave it has to read outside its bundle beside the hour's section.
 - **Reopens**: a ruling given since that a later one takes back over a fact a look would have shown.
+
+## A process rule judged alone: its cap and its accept (2026-12-28, S2017)
+
+- **Weighed**: a further attempt after 385 T16, not enough because it wired the cap and the accept to the plan review's record, and 529 T03 gave
+  a rule judged alone a record of its own with neither. S1154 went five BLOCKED rounds and an accept, and its hand-in asked a sixth.
+- **Rejected**: the plan review's trigger for both: a ruling on the one would lift the cap of the other, as S1029 found of repairs.
+- **Rejected**: its rounds added to the plan review's: two rounds on a rule would hold the first review of a section written after them.
+- **Taken**: `round_capped` counts its rounds since the last accept, under `#<task>-rule@<n>`; `ruling_binds` for it is a CLEAR verdict where the
+  hand-in reads one, for the answers as they stand.
+- **Reopens**: an accept that some hand-in does not read, or a third round of such a review with no ruling.

@@ -48,10 +48,10 @@ static PLAN_FEATURE: LazyLock<Regex> = LazyLock::new(|| re(r"\|(?:plan|spec):(\d
 // feature, so its readers read it there.
 static SPEC_ROUND: LazyLock<Regex> =
     LazyLock::new(|| re(r"^round:spec-fidelity\|(\d{3}|standalone)-"));
-// A plan review's round as the review-round guard writes it: its feature's directory name, then its task, a repair's id after it
+// A plan review's round as the review-round guard writes it: its feature's directory name, then its task, a repair's id or `-rule` after it
 // ([`plan_subject`]).
 static PLAN_ROUND: LazyLock<Regex> =
-    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#([ST]\d+[a-z]?)(?:-r\d+)?@"));
+    LazyLock::new(|| re(r"^round:spec-fidelity\|plan:([^#@]+)#([ST]\d+[a-z]?)(?:-r\d+|-rule)?@"));
 static TASK: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b([ST]\d+[a-z]?)\b"));
 static DISPATCHES: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+) check dispatches"));
 static ISO: LazyLock<Regex> = LazyLock::new(|| {
@@ -536,7 +536,7 @@ fn said(triggers: &[String], batch_root: Option<&Path>, list_root: Option<&Path>
         String::new()
     };
     format!(
-        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap together (a batch of pop-ups or pages)? `make arbiter-bundle BATCH=1` puts your feature's owed round triggers to ONE ruling. Escape (only if `round-arbiter` is missing from the agent list): ARBITER_OK=\"<reason: 2+ words, 8+ characters>\" on the gate or in the check's prompt - logged."
+        "a tripwire is owed its ruling first{list}: make arbiter-bundle TRIGGER=\"{t}\", dispatch `round-arbiter` on the MANIFEST it prints, then make arbiter-ruled TRIGGER=\"{t}\" FILE=<its JSON> AS=round-arbiter. Several units at their cap? `make arbiter-bundle BATCH=1` puts your feature's owed round triggers to ONE ruling. Escape (only if `round-arbiter` is missing from the agent list): ARBITER_OK=\"<reason: 2+ words, 8+ characters>\" on the gate or in the check's prompt - logged."
     )
 }
 

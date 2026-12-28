@@ -64,6 +64,15 @@ fn stands_in(d: &Path, trigger: &str) -> String {
 
 // What [`plan_accept`] says the accept recorded: its scope, each heading, the task verdict.
 fn accepted_line(got: &crate::plan::Accepted) -> String {
+    let ruled = got.rules_said();
+    if got.tasks.is_empty() && !got.whole && !ruled.is_empty() {
+        return ruled;
+    }
+    plan_line(got) + &ruled
+}
+
+// [`accepted_line`]'s words on the plan's own verdict.
+fn plan_line(got: &crate::plan::Accepted) -> String {
     let heads: Vec<String> = got
         .blocks
         .iter()

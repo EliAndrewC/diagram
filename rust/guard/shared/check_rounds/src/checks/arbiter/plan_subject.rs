@@ -1,4 +1,5 @@
-// The subject of a plan review's round, as its trigger names it after the `#`: a task (`T40`), or one repair of it (`T40-r640`). A repair's
+// The subject of a plan review's round, as its trigger names it after the `#`: a task (`T40`), or one repair of it (`T40-r640`), or the review of
+// its process rule alone (`T40-rule`, `features::review_record::RULE_SUBJECT`), which is of the task and of no repair. A repair's
 // rounds are counted from its own heading, so its trigger carries its id: a ruling on the task's rounds, or on another repair's, says
 // nothing of them.
 
@@ -7,7 +8,8 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 static HEADING: LazyLock<Regex> = LazyLock::new(|| super::re(r"^([ST]\d+[a-z]?) repair (r\d+)$"));
-static SUBJECT: LazyLock<Regex> = LazyLock::new(|| super::re(r"^([ST]\d+[a-z]?)(?:-(r\d+))?$"));
+static SUBJECT: LazyLock<Regex> =
+    LazyLock::new(|| super::re(r"^([ST]\d+[a-z]?)(?:-(r\d+)|-rule)?$"));
 
 // The subject of `task`'s plan rounds, those of its repair whose section's heading opens with `repair` (`T40 repair r640`) where given.
 #[must_use]
@@ -39,7 +41,8 @@ mod tests {
         let repair = Some(("T40".to_owned(), Some(heading.to_owned())));
         assert_eq!(subject_parts(&subject), repair);
         assert_eq!(subject_parts("S12a"), Some(("S12a".to_owned(), None)));
-        for bad in ["", "T40-", "T40-x1", "T40-r640-r641", "r640"] {
+        assert_eq!(subject_parts("T40-rule"), Some(("T40".to_owned(), None)));
+        for bad in ["", "T40-", "T40-rules", "T40-x1", "T40-r640-r641", "r640"] {
             assert_eq!(subject_parts(bad), None, "{bad}");
         }
     }

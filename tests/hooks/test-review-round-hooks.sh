@@ -341,6 +341,12 @@ sagent "$DELTA"
 [ "$(rc)" -eq 2 ] && grep -q 'plan:386-y#T14@3' "$T/err" && ok "...and a block review of its blocks, keyed by the feature and tasks its bundle names" || no "the block review's round followed the active task" "(rc=$(rc)) $(head -2 "$T/err")"
 printf '%s\n' '{"trigger": "round:spec-fidelity|plan:386-y#T14@3", "kind": "round", "ruling": "continue", "why": "converging", "utc": "t"}' > "$SC/specs/open/features/386-y/arbiter.jsonl"
 sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "the arbiter's continue releases round 3" || no "the ruling did not release it" "(rc=$(rc)) $(head -2 "$T/err")"
+# the review of a process rule alone is held by its own rounds, under a trigger that the ruling above does not lift (S2017)
+# Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+RREC="$SC/.git/l7r-plan-reviews/386-y.json"
+jq -c '.rule_rounds = [("a", "b") | {"task": "T14", "by": "spec-fidelity", "answers_sha256": ., "blocked": ["Reasons"], "alone": true}]' "$RREC" > "$T/rrec" && cp "$T/rrec" "$RREC"
+sagent "${SECTION/a decision preflight, feature 375 FR-003a/its process rule alone, 529 FR-010}"
+[ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 3 of the review of T14's process rule" "$T/err" && grep -q 'plan:386-y#T14-rule@3' "$T/err" && ok "the third review of a rule alone is refused, under its own trigger" || no "the third review of a rule alone was not held" "(rc=$(rc)) $(head -2 "$T/err")"
 
 echo
 echo "test-review-round-hooks: $PASS passed, $FAIL failed"

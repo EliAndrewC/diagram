@@ -45,10 +45,14 @@ fn object(path: &Path) -> Map<String, Value> {
 }
 
 // The rounds that the plan section of `subject` - a task, or a repair of it - has had in feature directory `d`
-// ([`crate::plan::rounds_of`]). A repair's are those from the first that names its heading, as the review-round guard counts them.
+// ([`crate::plan::rounds_of`]), or those of its process rule judged alone. A repair's are those from the first that names its heading, as the review-round guard counts them.
 pub fn task_rounds(d: &Path, subject: &str) -> Vec<Value> {
     let (task, repair) = subject_parts(subject).unwrap_or_else(|| (subject.to_owned(), None));
     let review = Value::Object(object(&review_record::path(d)));
+    if subject.ends_with(review_record::RULE_SUBJECT) {
+        let rounds = review_record::alone_rounds(&review, &task);
+        return rounds.into_iter().cloned().collect();
+    }
     let rounds = crate::plan::rounds_of(&review, &task);
     let from = repair.map_or(0, |r| {
         let opens = pyre(&format!(r"^#{{2,4}}\s+{r}\b"));

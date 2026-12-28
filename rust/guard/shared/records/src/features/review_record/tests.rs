@@ -164,3 +164,27 @@ fn a_round_its_review_records_again_on_the_same_text_replaces_the_one_before() {
         assert_eq!(value(&dir).unwrap()["block_reviews"], json!(want));
     }
 }
+
+// Would catch a round of a plan review, or of another task's rule, counted against the review of a rule alone; a verdict recorded twice
+// counted twice; and the rounds before the arbiter's accept counted on.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+#[test]
+fn the_rounds_of_a_rule_judged_alone_count_from_the_arbiter_s_accept() {
+    let row = |task: &str, sha: &str, day: &str| json!({"task": task, "by": "spec-fidelity", "answers_sha256": sha, "reviewed": day, "blocked": ["Attempts"], ALONE: true});
+    let planned =
+        json!({"task": "T1", "by": "spec-fidelity", "answers_sha256": "c", "blocked": []});
+    let mut rows = vec![
+        row("T1", "a", "1"),
+        row("T1", "a", "2"),
+        row("T2", "a", "2"),
+        planned,
+        row("T1", "b", "2"),
+    ];
+    let count = |rows: &[Value]| alone_rounds(&json!({RULE_ROUNDS: rows}), "T1").len();
+    assert_eq!(count(&rows), 2);
+    rows.push(json!({"task": "T1", "by": ARBITER}));
+    assert_eq!(count(&rows), 0);
+    rows.push(row("T1", "b", "3"));
+    assert_eq!(count(&rows), 1);
+    assert!(alone_rounds(&json!({}), "T1").is_empty());
+}

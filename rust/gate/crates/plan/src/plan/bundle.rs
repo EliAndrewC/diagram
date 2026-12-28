@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
+use l7r_records::features::review_record::ALONE_ASKED;
 use serde_json::{json, Map, Value};
 
 use super::history::History;
@@ -761,11 +762,11 @@ pub(super) fn prompt_of(
     rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let what = if alone.is_some() {
-        "its process rule alone, 529 FR-010"
+        format!("{ALONE_ASKED}, 529 FR-010")
     } else {
-        "a decision preflight, feature 375 FR-003a"
+        "(a decision preflight, feature 375 FR-003a".to_owned()
     };
-    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} ({what}), on its bundle: read {} and the files beside it, and nothing in the repository{}.", manifest.display(), but_named(&[&section], &judged(spec_dir, &under))))
+    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} {what}), on its bundle: read {} and the files beside it, and nothing in the repository{}.", manifest.display(), but_named(&[&section], &judged(spec_dir, &under))))
 }
 
 // `make plan-delta`'s dispatch on the bundle of the plan's changed blocks.

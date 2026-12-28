@@ -9,6 +9,7 @@ key	verdict	chars	guard	kind	by	over	head
 0453ec8159f8a027	PASS	281	review-round-hooks	notice	message-check a308014f23027bd2f		review-round: feature N-history already records a review round, but there is no
 0467e8d64c6e10dd	BASELINE	552	escalation-hooks	refuse	unreviewed - escalation, its refusals reworded by S96 alone, a family of 12 keys: 203 shown in its busiest 7 days, 119,161 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		WORK SAID TO BE UNDER WAY, NOTHING RUNNING: your final message says
 04f9dfb9174528b4	BASELINE	575	discard-hooks	refuse	unreviewed - discard, its refusals reworded by S96 alone, a family of 3 keys: 146 shown in its busiest 7 days, 87,016 characters at most, under 3 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified
+06d7afc5a30f1ee2	PASS	955	checks-hooks	refuse	message-check a13ef4e8c01d34f76		a tripwire is owed its ruling first (reversal:<path>, reversal:<path>, and N more:
 071e82ae71d555f4	PASS	391	pool-idle-hooks	refuse	aacda70385e8a3155		pool-idle: feature N already has a spec-cycle running (agent aN, "N amendment:
 07604efc29b6c702	BASELINE	417	house-style-hooks	notice	unreviewed - house-style's edit notice, a family of 6 keys: 10 shown a session, 4,220 characters, under 6 x 31,680 - under T177's break-even of 31,680 a key (the coordinator's session and its 1,743 builders', 2026-11-17 to 23; 451 T174, measured 2026-11-23)		House style was applied to this edit for you (en-dash -> hyphen).
 0779542c62879ecf	PASS	384	make-only-hooks	refuse	a60527a8eaf0bd4f0		BLOCKED: LNR_GATE_OWN_BUILD compiles this tree's own tool, and this task has not
@@ -58,6 +59,7 @@ key	verdict	chars	guard	kind	by	over	head
 13fdd5fc0815fae1	PASS	394	repo-safety-hooks	refuse	a08cee32e510c28de		BLOCKED (repo-safety): `git add` writes in <path>: the GM does all git
 148a016bbf6544b8	PASS	445	discard-hooks	refuse	ace1afc5bc6430da1		BLOCKED (discard): this command would throw away UNCOMMITTED work in: dirty.py A
 148c728bc8a43222	PASS	581	discard-hooks	refuse	message-check a151966b4e92f6eb5		BLOCKED (discard): this worktree removal would delete UNCOMMITTED work (unrecoverable) - modified
+14b99ef6a481d259	PASS	596	review-round-hooks	refuse	message-check a3eb1951142f8ff78		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 1567121f8d002d40	BASELINE	545	no-branch-hooks	refuse	unreviewed - no-branch, its refusals reworded by S96 alone, a family of 13 keys: 80 shown in its busiest 7 days, 54,400 characters at most, under 13 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (no-branch): the guard cannot read a repository at <path>$CLONE, so cannot
 15b1c6db2f6cf3c7	PASS	479	guard-file-hooks	refuse	ad09236f2dad77e71		BLOCKED: this edit puts a COMMAND SUBSTITUTION inside a recipe comment of
 15f213efa891c8f5	PASS	424	builder-confine-hooks	refuse	message-check afdb36f81a22e88ee		BLOCKED (builder-confine): a builder reads a file over N bytes by its
@@ -101,6 +103,7 @@ key	verdict	chars	guard	kind	by	over	head
 20b8790b521b178b	BASELINE	1777	measure-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: that is the second EXPENSIVE measurement in a row with no
 216b351a82af90c6	PASS	1199	pair-hooks	refuse	ae5329252c169f895		BLOCKED: this glyph-check would spend its round on work that has not
 219b08d1a7c3bac7	PASS	389	make-only-hooks	refuse	a60527a8eaf0bd4f0		BLOCKED: LNR_GUARD_OWN_BUILD compiles this tree's own tool, and this task has not
+21bdd11a6b42d240	PASS	697	review-round-hooks	refuse	message-check a3eb1951142f8ff78		BLOCKED: round N of feature N-fixture's spec review - past the five-round
 21bfd051af88e144	BASELINE	911	main-tree-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: this command names a path inside the mirror and writes to
 21f2aada7df0f325	PASS	255	finished-run-hooks	notice	message-check a0becd45cb2e2b724		finished-run: `make test-full` finished Ns ago and it is failed (Ns) -
 21fe24978038f6f7	BASELINE	605	no-branch-hooks	refuse	unreviewed - no-branch, its refusals reworded by S96 alone, a family of 13 keys: 80 shown in its busiest 7 days, 54,400 characters at most, under 13 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (no-branch): the guard cannot read `$NEW` as a commit in <path>,
@@ -229,6 +232,7 @@ key	verdict	chars	guard	kind	by	over	head
 47c26ae7d154a674	BASELINE	285	gate-write-hooks	refuse	unreviewed - gate-write, its refusals reworded by S96 alone, a family of 12 keys: 7 shown in its busiest 7 days, 2,688 characters at most, under 12 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (gate-write): an Edit of a.md while this tree's `make done` runs.
 481afa9fd36f3e92	BASELINE	475	no-branch-hooks	refuse	unreviewed - no-branch, its refusals reworded by S96 alone, a family of 13 keys: 80 shown in its busiest 7 days, 54,400 characters at most, under 13 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (no-branch): `git -C <path> update-ref --stdin` writes `staging`. staging and develop
 481e96b41c5a90d4	PASS	495	check-bundle-hooks	refuse	ac5c34ad93aacce62		BLOCKED: this `record-style` dispatch points the agent at files IN the repository.
+4841db53cd7b20a8	PASS	493	check-bundle-hooks	refuse	message-check a3eb1951142f8ff78		BLOCKED: a tripwire is owed its ruling first: make arbiter-bundle TRIGGER="reversal:<path>", dispatch
 488c06f2a162633f	PASS	985	context-cap-hooks	refuse	abde8c175b2761729		BLOCKED: this builder's context is N tokens, past the cap of N:
 48b78ea5504e1615	PASS	901	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a newline inside a -m message. Use the heredoc form, whose
 48fca3e12a239881	PASS	828	context-cap-hooks	refuse	ab68d9b26b82fb555		BLOCKED: resuming builder N: its task TN has landed or is ticked.
@@ -591,6 +595,7 @@ ae054c001bf80df8	PASS	1113	builder-confine-hooks	refuse	a0afbcb1887179f28		BLOCK
 ae27b83d178d9b2b	PASS	394	pool-idle-hooks	refuse	a7434519940796cab		pool-idle: batch N-N's tier review is already dispatched: the lane's runner started
 ae433de48343ce91	PASS	489	finished-run-hooks	refuse	message-check a22b8a318149086fa		A MAKE RUN THIS SESSION STARTED IS STILL RUNNING; NOTHING WILL WAKE
 ae78e238a84f7399	BASELINE	592	agent-prefix-hooks	refuse	unreviewed - agent-prefix, its refusals reworded by S96 alone, a family of 5 keys: 71 shown in its busiest 7 days, 57,723 characters at most, under 5 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED: N characters of this prompt repeat an earlier `record-format` dispatch's, from
+aec21b9e66d01f8b	PASS	596	review-round-hooks	refuse	message-check a3eb1951142f8ff78		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 aecd39e48567acde	PASS	964	context-cap-hooks	refuse	a684634a2d2af270f		BLOCKED: this builder's context is N tokens, past the cap of N:
 aee0adbd9594765a	PASS	629	review-round-hooks	refuse	a936d3cdfdda0ad26		BLOCKED: round N of TN's plan review. Nothing was dispatched. a tripwire
 aefdf4b196ae9518	PASS	379	make-only-hooks	refuse	a60527a8eaf0bd4f0		BLOCKED: an engine entry point run outside make - no make target
@@ -776,6 +781,7 @@ e45b80f7141037b2	PASS	228	repo-safety-hooks	refuse	a17679c056be5657b		BLOCKED (r
 e487340301ce6fb6	PASS	378	workflow-hooks	refuse	a6418ff26764dc897		BLOCKED: an agent() call with no agentType: agent('summarize the file', {label: 'a',
 e4aef2ff0fed1567	PASS	1001	shell-check-hooks	refuse	af2a3c05966af4e2f		BLOCKED: a backtick span that bash will EXECUTE: `make done`. Inside double
 e57f48295dae5f44	PASS	422	pool-idle-hooks	block	a5dbeb83c6361b90c		pool-idle: hand-in N TN (N) waiting on the lane, and no watchdog
+e5f8863b39056dbc	PASS	621	review-round-hooks	refuse	message-check a3eb1951142f8ff78		BLOCKED: round N of the review of TN's process rule. Nothing was
 e60b7cb543b9e9aa	PASS	531	no-poll-hooks	refuse	a4ed291362791fe3a		BLOCKED (no-poll): a make or cargo job is disowned: it leaves the
 e683b508f5ea6ebb	BASELINE	305	wakeup-hooks	refuse	unreviewed - stood before 451 T170		BLOCKED: ScheduleWakeup, and this guard could not establish that the session is
 e698513d05da8006	BASELINE	888	static-runs-hooks	refuse	unreviewed - static-runs, its refusals reworded by S96 alone, a family of 5 keys: 30 shown in its busiest 7 days, 26,640 characters at most, under 5 x 31,680 (make guard-log EVENT=blocked, 2026-11-26 to 12-26, every rule of the guard counted)		BLOCKED (static-runs, the closing step's order - feature N TN): `make closing-checks`

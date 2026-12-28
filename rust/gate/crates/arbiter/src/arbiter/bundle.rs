@@ -10,7 +10,7 @@ use l7r_check_rounds::checks::arbiter as core;
 use l7r_check_rounds::checks::reply;
 use l7r_check_rounds::checks::rounds::subject_of_path;
 use l7r_check_rounds::checks::{load, state_path, store::load_all};
-use l7r_records::features::task_view;
+use l7r_records::features::{review_record, task_view};
 use l7r_text::env::Rooted;
 use l7r_text::py_text::split;
 use serde_json::{Map, Value};
@@ -270,7 +270,8 @@ fn with_plan(
     if !files.is_empty() {
         return;
     }
-    if let Some((own, _)) = task.and_then(|t| task_view::file_of(d, t)) {
+    let of = task.map(|t| t.strip_suffix(review_record::RULE_SUBJECT).unwrap_or(t));
+    if let Some((own, _)) = of.and_then(|t| task_view::file_of(d, t)) {
         // the plan of a task that is a file of its own is that file, open or finished
         files.push(relative(&own, root));
     } else if plan.is_file() {

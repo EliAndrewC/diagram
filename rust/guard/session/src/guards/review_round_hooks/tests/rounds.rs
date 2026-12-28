@@ -445,3 +445,39 @@ fn a_full_reading_is_searched_for_old_values_first() {
         .detail
         .contains("STALE_TERMS_OK: it describes the proposal"));
 }
+
+// Would catch the review of a process rule alone sent for a third round with no ruling, as S1154's was for a sixth on 2026-12-26; its rounds
+// counted against the plan review of the same task, or that review's against it; and a ruling on the one lifting the cap of the other.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+#[test]
+fn a_rule_judged_alone_is_held_at_the_cap_by_its_own_rounds() {
+    let d = world("rule-alone");
+    let c = plain(&d);
+    let dir = d.join("specs/open/features/301-x");
+    let rule = |sha: &str| json!({"task": "T14", "by": "spec-fidelity", "answers_sha256": sha, "blocked": ["Attempts"], "alone": true, "decisions": [{"id": "x"}]});
+    let plan = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
+    let keep = |plans: &[&Value], rules: &[Value]| {
+        let doc = json!({"block_reviews": plans, "rule_rounds": rules, "tasks": {}});
+        l7r_records::features::testkit::review(&dir, doc.to_string());
+    };
+    let asked = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T14";
+    let alone = format!("{asked} (its process rule alone, 529 FR-010), on its bundle");
+    let whole = format!("{asked} (a decision preflight, feature 375 FR-003a), on its bundle");
+    keep(&[&plan, &plan], &[rule("a")]);
+    assert_eq!(spec(&alone, &d, &c).rule, "other-mode");
+    assert_eq!(spec(&whole, &d, &c).rule, "plan-round-cap");
+    keep(&[&plan], &[rule("a"), rule("b")]);
+    let held = spec(&alone, &d, &c);
+    assert_eq!(held.rule, "plan-round-cap");
+    assert!(refused(
+        &held,
+        "BLOCKED: round 3 of the review of T14's process rule. Nothing was dispatched."
+    ));
+    let trigger = "round:spec-fidelity|plan:301-x#T14-rule@3";
+    assert!(refused(&held, trigger));
+    assert_eq!(spec(&whole, &d, &c).rule, "other-mode");
+    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@3:continue"]);
+    assert_eq!(spec(&alone, &d, &c).rule, "plan-round-cap");
+    ruled(&d, &[&format!("{trigger}:continue")]);
+    assert_eq!(spec(&alone, &d, &c).rule, "other-mode");
+}

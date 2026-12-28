@@ -9,16 +9,26 @@ use serde_json::{json, Value};
 
 use super::{hit, re};
 use l7r_base::state::field;
+use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS};
 
 // A block key's task list: that of a heading (`### T05, T06 Approach`), or of a removed block's heading behind its marker
 // (`(removed) ### T24 (...)`).
 static LISTED: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:[ST]\d+[a-z]?,\s*)*[ST]\d+[a-z]?)\b"));
-// What the row of an arbiter's accept is declared as (`plan::record::arbiter_accept` writes it).
-const ARBITER: &str = "round-arbiter";
+// The fields of a row that a count reads: of a block review, then of a verdict on a process rule.
+const READ: [&str; 8] = [
+    "blocks",
+    "verdict",
+    "declared",
+    "task",
+    "by",
+    "answers_sha256",
+    "blocked",
+    ALONE,
+];
 
-// A plan review's record as the round count reads it, `{"block_reviews": [{blocks, verdict, declared}, ...]}`. The file grows to
-// megabytes, most of it decisions and tasks that no count needs, so every other key and field is skipped and never made a value.
+// A plan review's record as the round count reads it: the rows of `block_reviews` and of [`RULE_ROUNDS`], each with its fields of [`READ`]
+// alone. The file grows to megabytes, most of it decisions and tasks that no count needs, so every other key and field is skipped and never made a value.
 // The whole file is still read and checked as JSON. A file of another shape than its writer's is parsed whole, so that every
 // count stays what the whole parse would give.
 pub(super) fn block_reviews(path: &Path) -> Option<Value> {
@@ -26,7 +36,7 @@ pub(super) fn block_reviews(path: &Path) -> Option<Value> {
     READS.with(|n| n.set(n.get() + 1));
     let text = std::fs::read_to_string(path).ok()?;
     serde_json::from_str::<SlimDoc>(&text)
-        .map(|s| json!({ "block_reviews": s.0 }))
+        .map(|s| json!({ "block_reviews": s.reviews, RULE_ROUNDS: s.rules }))
         .or_else(|_| serde_json::from_str::<Value>(&text))
         .ok()
 }
@@ -37,10 +47,14 @@ thread_local! {
     pub(crate) static READS: std::cell::Cell<usize> = const { std::cell::Cell::new(0) };
 }
 
-// The block reviews of [`block_reviews`], each `{blocks, verdict, declared}` as the file has them.
-struct SlimDoc(Vec<Value>);
+// The rows of [`block_reviews`], as the file has them.
+#[derive(Default)]
+struct SlimDoc {
+    reviews: Vec<Value>,
+    rules: Vec<Value>,
+}
 
-// One block review's `blocks`, `verdict` and `declared`, its other fields skipped.
+// One row's fields of [`READ`], its others skipped.
 struct SlimReview(Value);
 
 // Which of the two a map is read as.
@@ -52,28 +66,32 @@ impl<'de> serde::de::Visitor<'de> for Slim<SlimDoc> {
         f.write_str("a plan review file")
     }
     fn visit_map<A: serde::de::MapAccess<'de>>(self, mut m: A) -> Result<SlimDoc, A::Error> {
-        let mut reviews = Vec::new();
+        let mut out = SlimDoc::default();
         while let Some(k) = m.next_key::<String>()? {
-            if k == "block_reviews" {
-                let kept: Vec<SlimReview> = m.next_value()?;
-                reviews = kept.into_iter().map(|r| r.0).collect();
-            } else {
-                m.next_value::<serde::de::IgnoredAny>()?;
-            }
+            let rows = match k.as_str() {
+                "block_reviews" => &mut out.reviews,
+                RULE_ROUNDS => &mut out.rules,
+                _ => {
+                    m.next_value::<serde::de::IgnoredAny>()?;
+                    continue;
+                }
+            };
+            let kept: Vec<SlimReview> = m.next_value()?;
+            *rows = kept.into_iter().map(|r| r.0).collect();
         }
-        Ok(SlimDoc(reviews))
+        Ok(out)
     }
 }
 
 impl<'de> serde::de::Visitor<'de> for Slim<SlimReview> {
     type Value = SlimReview;
     fn expecting(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-        f.write_str("a block review")
+        f.write_str("a row of a review")
     }
     fn visit_map<A: serde::de::MapAccess<'de>>(self, mut m: A) -> Result<SlimReview, A::Error> {
         let mut kept = serde_json::Map::new();
         while let Some(k) = m.next_key::<String>()? {
-            if k == "blocks" || k == "verdict" || k == "declared" {
+            if READ.contains(&k.as_str()) {
                 kept.insert(k, m.next_value()?);
             } else {
                 m.next_value::<serde::de::IgnoredAny>()?;

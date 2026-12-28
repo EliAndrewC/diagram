@@ -7,12 +7,15 @@
 // A row that blocked on `Attempts` says of each whether it asked more of the work (`left_out`), and a clear row by `make decide` ends a block
 // settled by naming them, with no review (`alone/named.rs`).
 //
+// A verdict on a rule judged alone is marked so (`alone`) and holds its decisions: those rows are counted against the round cap, and the round
+// arbiter reads them (`review_record::alone_rounds`).
+//
 // A section's verdict may be recorded twice, by its task and by its blocks: the same row twice, which the reader takes for one.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_verdicts_kept
 
 use std::path::Path;
 
-use l7r_records::features::review_record::RULE_ROUNDS;
+use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS};
 use serde_json::{json, Value};
 
 use super::super::lint::task_line::line_of;
@@ -24,8 +27,6 @@ use super::FOUND;
 
 // The ids of the criterion (`PROCESS_CHANGE_NAMES_ITS_RULE/criteria.md`), one a way in which the rule can be wrong.
 const IDS: [&str; 4] = ["Process rule", "Attempts", "Reasons", "No rule"];
-// Who overrules a reviewer.
-const ARBITER: &str = "round-arbiter";
 
 // Which of [`IDS`] the `decisions` of a verdict block on.
 fn blocked(decisions: &Value) -> Vec<&'static str> {
@@ -77,6 +78,11 @@ pub(in crate::plan) fn keep(
         let mut row = row(spec_dir, task, by, day, &blocked);
         if !left.is_empty() {
             row[LEFT_OUT] = json!(left);
+        }
+        if review[ALONE] == true {
+            row[ALONE] = json!(true);
+            row["verdict"] = review["verdict"].clone();
+            row["decisions"] = review["decisions"].clone();
         }
         push(out, row);
     }

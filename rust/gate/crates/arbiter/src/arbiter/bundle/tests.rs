@@ -607,7 +607,9 @@ fn a_plan_review_shows_the_edits_of_its_tasks_own_file() {
         with_plan(&root, &root.join(d), task, &mut Vec::new(), &mut files);
         files
     };
-    assert_eq!(shown(home, Some("S7"), &[]), [format!("{home}/S7.md")]);
+    for subject in ["S7", "S7-rule"] {
+        assert_eq!(shown(home, Some(subject), &[]), [format!("{home}/S7.md")]);
+    }
     assert_eq!(shown(feature, Some("T02"), &[]), [done]);
     // a task that is a section of the plan, and files the session named itself
     let plan = [format!("{feature}/plan.md")];

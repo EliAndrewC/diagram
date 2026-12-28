@@ -757,10 +757,11 @@ fn answer(
             Err(r) => r,
             Ok(dir) => match record::arbiter_accept(&dir, &words[2], None) {
                 Ok(named) => said(format!(
-                    "arbiter-accept: {} block(s) of {}'s plan recorded CLEAR on {}\n",
+                    "arbiter-accept: {} block(s) of {}'s plan recorded CLEAR on {}\n{}",
                     named.blocks.len(),
                     dir.file_name().unwrap_or_default().to_string_lossy(),
-                    words[2]
+                    words[2],
+                    named.rules_said()
                 )),
                 Err(stop) => stop_reply("arbiter-accept", stop),
             },
