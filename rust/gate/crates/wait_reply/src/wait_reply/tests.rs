@@ -534,10 +534,12 @@ fn the_close_out_cycle_waits_on_the_verdict_apply_step_by_its_report_line() {
     assert_eq!(final_reply(&interim, form), None);
     let musing = "I will reply with the verdict-apply: line once the edits are made.";
     assert_eq!(final_reply(&transcript(musing), form), None);
-    assert!(Form::NAMES.ends_with("|verdict-apply"));
+    assert!(Form::NAMES.contains("|verdict-apply|"));
     assert!(agent("verdict-apply.md").contains("`verdict-apply: <IDENT> - "));
     // the saved workflow dispatches the apply step as a typed stage of its own
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../..");
     let script = std::fs::read_to_string(root.join(".claude/workflows/close-out.js")).unwrap();
     assert!(script.contains("agentType: 'verdict-apply'"));
 }
+
+mod workflow;

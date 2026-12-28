@@ -24,6 +24,11 @@ A wait the harness tracks is not polled: a sleeping loop is refused, a file wait
 - `make_waits_scoped`: a process wait on a make run becomes `l7r-gate.sh own-make <target>`, with no escape; another
   tree's run gets no wait.
 
+**Asked, not refused:**
+
+- `workflow_waited_in_turn`: a headless session, which no notice wakes once its turn has ended, waits on a workflow it launched
+  with `make wait-reply FORM=workflow`, run again on exit 3; no loop and no escape.
+
 **Escapes**: `DETACH_OK` for `untracked_runs` and `leaking_waits`, `CRON_OK` for `periodic_reports`, `SLOW_POLL_OK` for
 `slow_waits`, `REVIEW_SLEEP_OK` for `review_waited_by_reply`, `POLL_OK` for `busy_waits`, `disguised_sleeps` and `file_waits`'
 backgrounding. A reason under two words or eight characters, or none, is refused.

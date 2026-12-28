@@ -70,6 +70,12 @@ polled: the work is put in the background, and the turn goes to the next thing.
     `tail --pid=<n>` on a numbered pid: that waits on a process, such as a check the harness moved to the background. It holds
     a pool builder and its plan review alone, the wait that was measured.
   - `REVIEW_SLEEP_OK="<reason>"` is for a sleep that waits on something else while the review is out, such as a lock held elsewhere.
+- **`workflow_waited_in_turn`: the notice comes too late for a headless session.** Its first final message ends it, so it cannot
+  put the workflow down and be woken, as the main session can: it has to wait inside its turn. The close-out procedure told it to
+  loop there under `POLL_OK`, and that one line made 1,001 of the 1,897 `POLL_OK` escapes of 2026-12-21 to 2026-12-28, an escape
+  prescribed to every builder of a kind. `make wait-reply` is the same wait as one command, up to 160 s a call. A command such a
+  session needs the end of is run in the foreground, `timeout 170 make ...` where it is followed (`CHECK_OUTLIVES_ITS_CALL`), so
+  a workflow, which has no foreground, is the one case left. The guard does not refuse the loop.
 - **`slow_waits`: the main session's wait is on an agent, and an agent gone idle is found only at the next check.** A sleep of
   minutes between checks leaves it unseen that long; `POLL_CHECK_S`, 60 s, a GUESS to be retuned from the main session's
   recorded waits, bounds the longest `sleep` in the loop; a `sleep $N` whose value the command sets is read at that value,

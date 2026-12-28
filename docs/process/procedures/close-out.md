@@ -30,8 +30,10 @@ Run by `make builder-brief` before the tree is taken; a refusal names what stand
   It runs the format rounds, the claims triage and drift, `make procedure-close`, the ledger rows and the figures, staging each
   and committing none (`process-decision-conversion.md`'s Close-out says what each step asks).
   - Pitfall: your dispatches are the workflow's alone; start no agent yourself.
-- Wait for it inside your turn: a Bash `until` loop on the workflow's output file, with
-  `POLL_OK="headless close-out waits on its own workflow"`, repeated until its result is there.
+<!-- PROCESS: NO_POLLING.workflow_waited_in_turn -->
+- Wait for it inside your turn: `make wait-reply FORM=workflow OUTPUT=<TASKS>/<its Task ID>.output REPLY=<a scratch file>`, again on
+  exit 3; REPLY then holds the result. TASKS is `/tmp/claude-<uid>/<slug>/<session id>/tasks`: take the slug and the session id from
+  the `Transcript dir` the launch prints, `.../projects/<slug>/<session id>/subagents/...`.
   - Pitfall: a headless session ends at its first final message, so a turn ended to wait for a notice never gets one.
 - Read the result. `STOPPED at step <n>`: mend what it names in this tree, then run it again with the args it prints.
   - Pitfall: a stop on `the held tree lacks <n> commit(s)` is mended by the `make builder-done ... ONTO_STAGING=1` it names,

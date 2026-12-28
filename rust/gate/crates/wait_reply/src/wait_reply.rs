@@ -57,11 +57,15 @@ pub enum Form {
     Builder,
     // The verdict-apply step's (`.claude/agents/verdict-apply.md`): its one reply line, opening `verdict-apply: `.
     VerdictApply,
+    // A workflow's result, awaited by the headless session that launched it. Its output file is no transcript: it stands empty while the
+    // workflow runs, and the harness writes the whole result into it at the end, so any text in it is the reply.
+    // PROCESS: NO_POLLING.workflow_waited_in_turn
+    Workflow,
 }
 
 impl Form {
     // Every form's command-line name, as the usage line gives them.
-    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder|verdict-apply";
+    pub const NAMES: &'static str = "verdict|spec-fidelity|spec-amend|plan-review|process-format|process-drift|claims-triage|round-arbiter|decision-quiz|builder|verdict-apply|workflow";
 
     // The form a command line names, None for an unknown one.
     #[must_use]
@@ -78,6 +82,7 @@ impl Form {
             "decision-quiz" => Some(Self::DecisionQuiz),
             "builder" => Some(Self::Builder),
             "verdict-apply" => Some(Self::VerdictApply),
+            "workflow" => Some(Self::Workflow),
             _ => None,
         }
     }
@@ -105,6 +110,7 @@ impl Form {
             Self::DecisionQuiz => bare.starts_with("decision-quiz: "),
             Self::Builder => bare.starts_with("STATE:"),
             Self::VerdictApply => bare.starts_with("verdict-apply: "),
+            Self::Workflow => !bare.is_empty(),
         }
     }
 }
@@ -187,6 +193,11 @@ fn records(transcript: &str) -> Vec<(Option<String>, Vec<String>)> {
 // are joined by a blank line.
 #[must_use]
 pub fn final_reply(transcript: &str, form: Form) -> Option<String> {
+    if form == Form::Workflow {
+        return form
+            .closes(transcript)
+            .then(|| transcript.trim().to_owned());
+    }
     let records = records(transcript);
     let at = records.iter().rposition(|(_, t)| !t.is_empty())?;
     let reply = match &records[at].0 {
@@ -297,6 +308,16 @@ pub fn await_new_reply(
                     text.len() + 1
                 ),
                 0,
+            ));
+        }
+        if start.elapsed() >= wait && form == Form::Workflow {
+            return Ok((
+                format!(
+                    "wait-reply: the workflow has not ended: {} holds no result yet - run the same command again; it waits up to {} s a call. Never end your turn on it: no notice wakes a headless session. A notice in this turn that it failed or was stopped ends the wait\n",
+                    out.display(),
+                    WAIT.as_secs()
+                ),
+                3,
             ));
         }
         if start.elapsed() >= wait {

@@ -2,8 +2,7 @@
 <!-- PROCESS: NO_POLLING -->
 
 - [ ] The escapes are the exception, not the routine
-  evidence: the escapes logged in the span of the last 50 landed tasks, over 50, at most 10%, the landed tasks counted on the branch
-  they land on now
+  evidence: of the last 50 landed tasks, those whose builder took an escape, at most 5, both counted as ident.json's event trigger says
   origin: ident.json's trigger; 211 `poll-ok` escapes in the 15 days to 2026-12-12 (measurements/results/2026-12-12T13-33-55Z)
 - [ ] An escaped wait is on something the harness does not track
   evidence: of the last seven days' `poll-ok` escapes, the number whose loop reads a harness task's own output file (a path holding
