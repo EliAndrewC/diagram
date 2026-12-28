@@ -353,6 +353,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "docs/process/feature-work/part-1.md"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "rust/guard/shared/lane_facts/src/call_time.rs"
     },
     {
@@ -518,6 +522,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2530"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2532"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -865,6 +873,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2532"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2534"
     },
     {
@@ -1082,10 +1094,6 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
       "name": "docs/instructions/builder/closing-half.md"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
-      "name": "docs/instructions/builder/common-end.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",

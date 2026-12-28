@@ -6,10 +6,6 @@
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through -->"
     },
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
-    },
-    {
       "file": "docs/process/process-format.md",
       "citation": "<!-- PROCESS: DECISION_RECORDED_WHERE_MADE.changed_exit_cites_rule, DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in -->"
     },
@@ -57,7 +53,6 @@
   "named_by": [
     ".claude/agents/escalation-check.md",
     ".tooling/logs/review-ledger/2026-12-147.md",
-    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-hand-in.md",
     "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/MECHANISM_ARRIVES_WITH_AUDIT.md",
@@ -774,10 +769,6 @@
     {
       "file": ".claude/agents/escalation-check.md",
       "rule": "DECISION_RECORDED_WHERE_MADE.agreed_rule_carried_through"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "DECISION_RECORDED_WHERE_MADE.changed_rule_in_same_hand_in"
     },
     {
       "file": "docs/process/DOCS_IN_ONE_TREE_BY_KIND/CLAUDE.md",

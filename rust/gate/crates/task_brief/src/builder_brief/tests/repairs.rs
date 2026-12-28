@@ -71,7 +71,9 @@ fn a_batch_s_fix_up_is_briefed_at_its_ref_and_kept_with_no_done_ref() {
     ));
     let hand = format!("\nHAND IN last, every check clean: `make builder-done T={tasks} F=9001 MSG=\"<subject>\"` [GUARD=\"<why>\"] makes your ONE commit and moves {at} onto it. A refusal: answer, rerun.\n");
     assert!(r.stdout.contains(&hand), "{}", r.stdout);
-    assert!(r.stdout.contains("Read first: docs/instructions/builder/common.md, common-end.md, fixup.md. Scratch: `/tmp/9001-t01-*`."));
+    assert!(r.stdout.contains(
+        "Read first: docs/instructions/builder/common.md, fixup.md. Scratch: `/tmp/9001-t01-*`."
+    ));
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
     assert!(r.stdout.contains("\nMake no advisor call.\n"));
     assert!(!r.stdout.contains("as if coverage ran"));
@@ -235,7 +237,7 @@ fn a_staged_integrate_repair_is_briefed_at_staging_with_its_conflict_kept() {
     assert!(r.stdout.contains(&line), "{}", r.stdout);
     assert!(!r.stdout.contains("SPECIFY_FEATURE"), "{}", r.stdout);
     // a repair has no page of its own: its lines and `make decide` say what only it needs
-    assert!(r.stdout.contains("common-end.md, fix.md. Scratch:"));
+    assert!(r.stdout.contains("common.md, fix.md. Scratch:"));
     assert!(!r.stdout.contains("plan-section"), "{}", r.stdout);
     assert!(
         r.stdout.contains("`make builder-done T=r1 F=main MSG="),

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: BUILDER_PRE_REVIEW.kind_tagged -->"
-    },
-    {
       "file": "rust/gate/crates/core/src/change_kind.rs",
       "citation": "// PROCESS: BUILDER_PRE_REVIEW.follow_ups_by_kind"
     },
@@ -54,7 +50,6 @@
     ".settings/switches.toml",
     ".tooling/logs/review-ledger/2026-12-34.md",
     "docs/generated/make-targets.html",
-    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/history/01.md",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -8056,10 +8051,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "BUILDER_PRE_REVIEW.kind_tagged"
-    },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "BUILDER_PRE_REVIEW.follow_ups_by_kind"

@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too, CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told -->"
-    },
-    {
       "file": "rust/gate/crates/claims/src/claims/flight.rs",
       "citation": "// PROCESS: CLAIMS_REFUSAL_ROUTED_EARLY.in_flight_waits"
     },
@@ -82,7 +78,6 @@
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-61.md",
     ".tooling/logs/review-ledger/2026-12-62.md",
-    "docs/instructions/builder/common-end.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-23/citation-trials/CLAIMS_REFUSAL_ROUTED_EARLY.md",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/FOREIGN_RED_EJECTS_NOTHING/history.md",
@@ -338,14 +333,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.hand_in_asks_too"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"
-    },
     {
       "file": "docs/process/RESEARCH_CLAIMS_CHECKED/why.md",
       "rule": "CLAIMS_REFUSAL_ROUTED_EARLY.staged_hand_in_told"

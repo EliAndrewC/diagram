@@ -1299,26 +1299,14 @@
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a hand-in, a report or a filing in a form that is refused or that wakes the session for nothing",
       "seen": "160 hand-ins of 2026-12-26 ended in a conflict its builder had to resolve (from builder-pool.log, hand-in-conflict); 325 of 580 runs of make task-add over 2026-12-26 and 27 were refused for their form (S2256's reader, from transcripts)",
-      "minutes_day": 18.9,
+      "minutes_day": 0,
       "gb_min_day": 0,
-      "waited": "blocking",
-      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 1.9 s, times 594 briefs of 2026-12-26 (builder-pool.log); no wait in it",
-      "later": "The builder ends here and nobody after it can hand in or report for it. S2279 took out the arbiter's fix, which the brief prints filled in, the fields that make task-add names itself, and the history; 8,357 bytes before.",
-      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "make builder-done and make task-add each print the form they want as they refuse, and the brief prints both commands; the report written in the hand-in's own command stands in builder-report-format.md",
+      "approved": "taken out by S2532 on the refusal of the reader builder-step-check-2026-12-28T162403Z",
       "logged": [],
-      "commands": [
-        "builder-checks",
-        "builder-done",
-        "repair-moot",
-        "task-add"
-      ],
-      "bytes": 6527,
-      "judged": {
-        "verdict": "refuse",
-        "by": "builder-step-check-2026-12-28T162403Z",
-        "on": "2026-12-28",
-        "key": "3d18d663d3f6d5c8"
-      }
+      "state": "out"
     },
     {
       "step": "read: docs/instructions/builder/fix.md",

@@ -3,10 +3,11 @@
 Load this file when: you are a builder at your stop point, about to write your report file and final message; or you are changing what a builder reports.
 
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only, BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in -->
-THE REPORT IS A FILE, THE FINAL MESSAGE ITS HEADLINE (464 T104). The report is WRITTEN to the file your block's
+THE REPORT IS A FILE, THE FINAL MESSAGE ITS HEADLINE. The report is WRITTEN to the file your block's
 REPORT line names: `<git common dir>/l7r-reports/<feature>-<task>.md` (a bundle's first task, a lane repair's id after it, `486-T12-r526.md`, 477 T543; the common dir is
-`git -C <tree> rev-parse --path-format=absolute --git-common-dir`, `/diagram`'s `.git` that every worktree shares, beside
-`l7r-handoffs/`; the context cap's exit and its wrap-up band let a Write of it through as they do the handoff's). The hand-in's command writes it (`common-end.md`); STATE says `handed in: task/<feature>-<task>`, the last message the commit.
+`git -C <tree> rev-parse --path-format=absolute --git-common-dir`, `/diagram`'s `.git`).
+Write it in the hand-in's own command, never before: `cat > <scratch file> <<'E'`, then below its `E`, `timeout 170 make builder-done ... &&
+cp <scratch file> <that path>`; to ask again, run that last line alone. STATE says `handed in: task/<feature>-<task>`, the last message the commit.
 Your FINAL MESSAGE is then these three lines and nothing else:
 
     STATE: <the task>; STOP POINT met | NOT met: <what is open> | stopped before building: <why>; handed in: <the done ref> <its commit> | refused: <first reason> | conflict: <paths> | nothing staged or committed
@@ -21,15 +22,14 @@ names the handoff.
 
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.small_change_three_lines -->
 A SMALL CHANGE, under ten code lines, is reported in THREE LINES, the file holding these and nothing else (S1839), each field as it is described
-below: `STATE:`, `NOT BUILT:` (with what you found and filed, by id) and `FOR THE SESSION:`. The final message is the headline
-above. Nothing below this paragraph but those three fields is for you.
+below: `STATE:`, `NOT BUILT:` (with what you found and filed, by id) and `FOR THE SESSION:`. Nothing below this paragraph but those three fields is for you.
 
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.fields_fixed -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.caps_held -->
 <!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unbuilt_named -->
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
 The file of any other work, in this FIXED FORMAT - these fields, this order, a field with nothing to say written `none`:
- STATE: one line - the task and what it now does; `STOP POINT met` | `NOT met: <what is open>` | `stopped before building: <why>`; the tree; a `stopped before building` for any reason but `already built` holds the task off the run list (499 T73) until what this line names, `not before <YYYY-MM-DDTHH:MMZ>` or `until S128, 502 T26 and r673 land` (are on `develop`), else for four hours; so does built work that can only wait, as `NOT met: <what is open>, until ... land` or `, not before <time>` (S1610), its tree kept for a fresh builder, so leave a notes file (`common-end.md`); where less than a landing would do, give a time; any other `NOT met` is briefed again at once; the hand-in's outcome if your block says HAND IN (`handed in: <the done ref> <its commit>` | `refused: <each reason, verbatim>` | `conflict: <the paths>`), else "nothing staged or committed"; the handoff file's absolute path if you wrote one.
+ STATE: one line - the task and what it now does; `STOP POINT met` | `NOT met: <what is open>` | `stopped before building: <why>`; the tree; a `stopped before building` for any reason but `already built` holds the task off the run list (499 T73) until what this line names, `not before <YYYY-MM-DDTHH:MMZ>` or `until S128, 502 T26 and r673 land` (are on `develop`), else for four hours; so does built work that can only wait, as `NOT met: <what is open>, until ... land` or `, not before <time>` (S1610), its tree kept for a fresh builder, so leave `<git common dir>/l7r-handoffs/<feature>-<task>-notes.md`; where less than a landing would do, give a time; any other `NOT met` is briefed again at once; the hand-in's outcome if your block says HAND IN (`handed in: <the done ref> <its commit>` | `refused: <each reason, verbatim>` | `conflict: <the paths>`), else "nothing staged or committed"; the handoff file's absolute path if you wrote one.
  BUILT: at most 8 bullets of at most 400 characters - the cause as proved, the rule as built, each deviation from the brief with its reason, each defect fixed in passing. A figure the session will repeat to the GM is given; what the plan section says at length is not repeated.
  NOT BUILT: each part of the task line (its clauses, as the line splits them) this hand-in did not build, one line a part - `<the part>: filed as T<n>` (its own or another task's that holds it) or `<the part>: dropped - <why>` - or `none` where every part was built. A part explained in the plan section or a test file is still named here: the session reads the report, not those.
  MEASURED: each figure the brief asked for, one line, with its unit. Of the tables the brief asks for, the first whole (zero rows and repeated columns dropped); every other table, and any output over 40 lines, as its scratch file's path and its five largest rows.

@@ -151,3 +151,15 @@
   correctness-tier repair mends small things too (468 T91, the GM 2026-12-03). The `CHECKS` line named `make crate-checks` for a coverage red already.
 - **Rejected**: a count of either fault, to have the page adopted. The lines cost less than the page and reach the builder at the moment they apply.
 - **Reopens**: a repair's builder that writes in an archived section, or files a small thing its red named, twice in a week.
+
+## 2026-12-28: the page of every builder's end is taken out (S2532)
+
+- **Weighed**: a further attempt after S2279, not enough because other: it cut the page to 6,527 bytes and left on it what the commands say as they
+  refuse. Its reader refused it again: the faults its row counts are told by `make builder-done` and `make task-add` in the builder's own run. **The cause**: a
+  page kept whole for the few rules in it that no command prints. The page cut once more, or no page.
+- **Taken**: no page, by `row_judged`, unchanged. The report written in the hand-in's own command and the path of the notes file stand in
+  `builder-report-format.md`; a task built already on `staging` in `fix.md`; the `Built here:` line, `ALSO=` and when to file with
+  `DETECTION=1` in `common.md`. None of the three pages grew past its row.
+- **Rejected**: its passages on where a find is filed, `ONTO_STAGING=1`, a moot repair and `Rule unchanged:` moved to another page. The commands' own replies and
+  `make builder-checks` say them, or `docs/process/feature-work/part-1.md` does.
+- **Reopens**: builders that take a turn more for the hand-in and after it than on 2026-12-28, or a report that names a task built inside its own and left open.

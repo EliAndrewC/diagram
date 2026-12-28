@@ -2,14 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.built_here_stands -->"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.deferral_formed -->"
-    },
-    {
       "file": "docs/process/diff-run.md",
       "citation": "<!-- PROCESS: PLAN_LINTED_BEFORE_REVIEW.differential_cited -->"
     },
@@ -244,7 +236,6 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-46.md",
-    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
@@ -592,14 +583,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "PLAN_LINTED_BEFORE_REVIEW.built_here_stands"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "PLAN_LINTED_BEFORE_REVIEW.deferral_formed"
-    },
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-25/citation-trials/TASK_APPROACH_ANSWERED.md",
       "rule": "PLAN_LINTED_BEFORE_REVIEW.block_owed"

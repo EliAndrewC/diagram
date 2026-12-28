@@ -1,9 +1,8 @@
 # The rules every builder holds to, whatever its kind
 
 <!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
-Load this file when: you are a builder, sent here by your brief's `Read first` line, beside `common-end.md` (your end: the report, the
-hand-in, what you file) and each other file that line names. Every builder reads this file, so a rule that only some need goes in a
-file only their brief names, and what a command says when it refuses is left to that command (477 T112).
+Load this file when: you are a builder, sent here by your brief's `Read first` line. Every builder reads this file, so a rule that only some
+need goes in a file only their brief names, and what a command says when it refuses is left to that command (477 T112).
 
 THE PROJECT'S RULES: you launch without the root CLAUDE.md. What you need of the CLAUDE.md files is here:
 
@@ -104,7 +103,8 @@ kind that changes source stops at the FIRST TIER's checks.
 - A builder reads its plan sections by `make plan-section T=<task[,task]>` (a section it names by `T=<that id>`; a `### Step <n>`
   unit by `STEP=<n>`, any other heading by `HEADING="<its opening text>"`, 474 T22), never by grep, sed or a Read over plan.md or
   plan-done.md.
-- A link failure after a killed build (`undefined hidden symbol`) is healed once by `make rust-test` itself.
+- A task you build inside yours: `Built here: T<n> - <what>`, its own line of your plan section; once reviewed, `ALSO=T<n>` at the hand-in.
+- Filing a stall or deadlock you found and a tool missed: `DETECTION=1`.
 - Never `find /`: logs, state: `/diagram/.git/[bl]*`, tool and test builds: `~/.cache/l7r-cargo-target/<tree>/`.
 - Scratch files go at `/tmp/<feature>-t<n>-*`, as the brief says, or carry that prefix in a scratchpad. Builders share both; the
   confinement refuses another task's in `/tmp`, and a landing's sweep takes its own tasks' alone.

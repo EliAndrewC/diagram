@@ -2,7 +2,7 @@
 
 Load this file when: your brief's marker says `KIND=fix`; read `common.md` beside it.
 
-`fix` - its own plan section and review first, the work with its tests beside them. It stops at the FIRST TIER's checks and hands itself in (`common-end.md`).
+`fix` - its own plan section and review first, the work with its tests beside them. It stops at the FIRST TIER's checks and hands itself in.
 <!-- PROCESS: TESTS_WRITTEN_WITH_CODE.unseen_fault_shown_first -->
 A bug's fix holds a test that reproduces the bug, written and run with the fix. Where you have only read the fault in the
 code, not seen it in a log, a transcript or a run, show that test failing on the old code first (`common.md`, Code; 494 T94).
@@ -54,5 +54,5 @@ FIX THE CAUSE, NOT THE SYMPTOM (the GM, 2026-12-21, RN-229): before the fix, nam
 cause - why the case failed, not only which input - and (b) every other site sharing that cause (`git grep` the pattern, the sibling
 inputs, the other callers), and fix and test the class, not the one case. Where you fix only the case, say why in one line.
 
-Before any edit, check develop: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
-evidence>"`, the tree unchanged (`common-end.md`, A TASK FOUND ALREADY BUILT; 468 T104).
+Before any edit, check `develop` and `staging`: a task already built there ends at `make builder-done T= F= ALREADY_BUILT="<commit or
+evidence>"`, the tree unchanged (468 T104).

@@ -203,7 +203,7 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     assert!(n < 2000, "{n}");
     // a builder reads the rules every builder holds and its own kind's part, not the session's whole rules file
     let read = format!(
-        "\nRead first: docs/instructions/builder/common.md, common-end.md, {}.md",
+        "\nRead first: docs/instructions/builder/common.md, {}.md",
         a[2]
     );
     assert!(r.stdout.contains(&read), "{}", r.stdout);
@@ -262,7 +262,7 @@ fn each_kind_s_block_opens_with_its_marker_and_stays_short() {
     for words in [
         "\nBlocks: none\n".to_owned(),
         format!("Tree (held for T01): {t} - `cd` there each command, work ONLY there, make/remove no worktree. `export SPECIFY_FEATURE=9001-x SPECIFY_FEATURE_DIRECTORY=specs/open/features/9001-x`\n"),
-        "Read first: docs/instructions/builder/common.md, common-end.md, fix.md. Scratch: `/tmp/9001-t01-*`.\n".to_owned(),
+        "Read first: docs/instructions/builder/common.md, fix.md. Scratch: `/tmp/9001-t01-*`.\n".to_owned(),
         // the block names the plan read, so a builder takes it without opening the rules file
         "Read plan sections by `make plan-section T=T01` only, never grep, sed or Read plan.md or plan-done.md.\n".to_owned(),
         "STOP POINT (fix): the approach known, the plan section, `make decide`, the plan review it dispatches (no `make plan-delta`); beside it, the work as SHAPE says - its tests run with the code, first only for a bug you have not seen happen. Small change: fix.md. No claims step. Review tier: builder.\n".to_owned(),

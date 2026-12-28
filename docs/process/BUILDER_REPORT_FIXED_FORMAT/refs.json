@@ -24,15 +24,10 @@
     {
       "file": "docs/instructions/builder-report-format.md",
       "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.unused_left_out -->"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in -->"
     }
   ],
   "named_by": [
     "docs/instructions/builder-report-format.md",
-    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/TOOL_CALLS_BATCHED/history.md",
     "docs/process/TOOL_CALLS_BATCHED/refs.json",
@@ -49,10 +44,6 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "docs/instructions/builder-report-format.md"
-    },
-    {
-      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
-      "name": "docs/instructions/builder/common-end.md"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -302,10 +293,6 @@
     },
     {
       "file": "docs/instructions/builder-report-format.md",
-      "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
-    },
-    {
-      "file": "docs/instructions/builder/common-end.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
     },
     {

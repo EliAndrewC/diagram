@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/common-end.md",
-      "citation": "<!-- PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason -->"
-    },
-    {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/kept_work.rs",
       "citation": "// PROCESS: UNCOMMITTED_WORK_NOT_DISCARDED.hand_in_work_kept"
     },
@@ -90,7 +86,6 @@
     ".tooling/logs/review-ledger/2026-12-100.md",
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-99.md",
-    "docs/instructions/builder/common-end.md",
     "docs/process/BUILDER_TREES_FROM_POOL/history.md",
     "docs/process/BUILDER_TREES_FROM_POOL/refs.json",
     "docs/process/CHECK_OUTLIVES_ITS_CALL/refs.json",
@@ -208,10 +203,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/common-end.md",
-      "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.escape_with_reason"
-    },
     {
       "file": "docs/process/claims-index.json",
       "rule": "UNCOMMITTED_WORK_NOT_DISCARDED.discard_refused"

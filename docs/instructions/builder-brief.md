@@ -7,7 +7,6 @@ instead, as its brief's `Read` line names it (472 T22: on 2026-12-01 247 of 249 
 | file | holds |
 |---|---|
 | `builder/common.md` | what every builder holds to: the stop point, the two tiers of checks, foreground waits, guard messages, the plan read, scratch names |
-| `builder/common-end.md` | its second part (500 T12), every builder's end: the report file, the hand-in, a task already built, absorbing, filing |
 | `builder/fix.md` | the `fix` kind |
 | `builder/light.md` | beside the kind's file, for a brief that says `LIGHT TREE`: what may change there, and where the task goes when it needs code |
 | `builder/measurement.md` | the `measurement` kind: no source, the record, its hand-in's account and when it hands in |
@@ -97,8 +96,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
   (`docs/process/audits/builder-reuse.md`).
 - THE REPORT IS A FILE, THE FINAL MESSAGE THREE LINES (464 T104; `builder/common.md`): the coordinating session relays the
   headline and reads the file only where it flags a need - a refusal, an unmet stop point, something owed.
-- THE BUILDER HANDS IN ITSELF (461 T43; `make builder-done`, its conflicts and refusals, and when each kind hands in:
-  `builder/common.md` and the kind's file).
+- THE BUILDER HANDS IN ITSELF (461 T43; `make builder-done`, which prints its conflicts and refusals; when each kind hands in is in
+  the kind's file).
 <!-- PROCESS: LANDING_ONLY_IN_LANE.lane_tree_only -->
 - AT A BUILDER'S END, your steps in this order (451 T394): where the builder has not handed in (a builder stopped short), `make builder-done T=<task(s)> F=<feature> MSG="<the commit's subject>" [GUARD="<guard-edit reason>"]`,
   as `builder/common.md` says; THEN THE NEXT DISPATCH (`make builder-brief` for the queue's next task no tree holds, the one `make builder-done` printed,
@@ -114,7 +113,7 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - A TASK FOUND ALREADY BUILT IS ITS BUILDER'S TO CLOSE (468 T104): a brief's "check develop first" line names `make builder-done
   T= F= ALREADY_BUILT="<commit or evidence>"` - the builder withdraws it onto `staging` and frees its tree from that tree, so the
   session runs no `make builder-tree-release`, `make task-withdraw` or `make file-staged` for it. The standing block holds no room
-  for the line (its 2,000-character cap), so the brief's own prose carries it; `common.md` tells every builder.
+  for the line (its 2,000-character cap), so the brief's own prose carries it; `builder/fix.md` tells a fix's.
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.queue_file -->
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.next_named -->
 <!-- PROCESS: POOL_TREES_KEPT_BUSY.idle_pick -->
@@ -139,8 +138,8 @@ builders' context cap stays at 300k, builders stay, and briefs are sized"; audit
 - A builder that ABSORBS a filed task writes `Built here: T<n> - <what was built>` in its section (451 T307 part 2,
   `builder/common.md`), and its hand-in ticks T<n> `built inside` it (494 T79); one left open under its ticked host is a line of
   `make owed`, naming its `make tick`.
-- A builder FILES what it found, from its own tree (451 T289; `builder/common.md`, with the measurement). Do not write
-  "do not file tasks" into a brief. A builder reads its plan sections by `make plan-section` alone (451 T499, T501; the same file).
+- A builder FILES what it found, from its own tree (451 T289; the brief's `FILE` line). Do not write
+  "do not file tasks" into a brief. A builder reads its plan sections by `make plan-section` alone (451 T499, T501; `builder/common.md`).
 <!-- PROCESS: BUILDER_TREES_FROM_POOL.made_by_pool -->
 <!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->
 - A builder's tree comes from `make builder-tree T=<task> [F=<feature>]` and nothing else: it prints the tree's path for the brief, `make land` releases it, and a hand `git worktree add` is refused (451 T285).

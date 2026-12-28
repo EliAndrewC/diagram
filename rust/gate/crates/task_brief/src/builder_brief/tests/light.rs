@@ -15,7 +15,7 @@ fn a_light_tree_s_block_says_that_nothing_compiles_there() {
     assert!(light.stdout.contains(super::super::LIGHT_LINE));
     assert!(light
         .stdout
-        .contains("common-end.md, fix.md, light.md. Scratch:"));
+        .contains("common.md, fix.md, light.md. Scratch:"));
     // would catch the line sending a tree of documents alone to the hand-in, which takes them for the finished task (S1572): the two
     // ends are light.md's to tell, and it tells both
     assert!(super::super::LIGHT_LINE.ends_with("where code is needed: light.md.\n"));
