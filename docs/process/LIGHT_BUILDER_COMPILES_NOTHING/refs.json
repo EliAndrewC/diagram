@@ -263,6 +263,30 @@
       "name": "S1779"
     },
     {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
+      "name": "S2175"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
+      "name": "S2189"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
+      "name": "S2254"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
+      "name": "S2256"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
+      "name": "S2311"
+    },
+    {
+      "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/measurements/looks.jsonl",
+      "name": "S2583"
+    },
+    {
       "file": "docs/process/LIGHT_BUILDER_COMPILES_NOTHING/why.md",
       "name": "research/archive/gm-copies.json"
     },
