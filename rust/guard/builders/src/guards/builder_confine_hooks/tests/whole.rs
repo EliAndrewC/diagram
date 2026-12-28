@@ -181,6 +181,30 @@ fn the_escapes_and_a_bar_of_0_pass_the_read() {
 }
 
 // Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
+// Catches an early builder refused a read three times the knob's bar holds, and a later one let through it.
+#[test]
+fn a_builder_under_a_third_of_its_cap_reads_three_times_the_bar() {
+    let w = world("whole-early", &["T06"], "");
+    let within = format!("cat {}", file(&w, "src/within.rs", 240).display());
+    let past = format!("cat {}", file(&w, "src/past.rs", 241).display());
+    let at = |tokens: u64| {
+        let own = w.base.join("s/subagents/agent-a1.jsonl");
+        let row = json!({"type": "assistant", "message": {"usage": {"input_tokens": tokens}}});
+        let rows = std::fs::read_to_string(&own).unwrap();
+        std::fs::write(&own, format!("{}\n{row}\n", rows.trim_end())).unwrap();
+    };
+    at(99_999);
+    assert!(w.bash(&within).is_empty());
+    let said = w.bash(&past);
+    let text = refusal(&said).expect("past three times the bar");
+    assert!(text.contains("reads at most 24000 bytes"), "{text}");
+    at(100_000);
+    let said = w.bash(&within);
+    let text = refusal(&said).expect("a third of the cap reached");
+    assert!(text.contains("reads at most 8000 bytes"), "{text}");
+}
+
+// Asserts BUILDER_CONTEXT_CAP.call_reads_barred.
 #[test]
 fn one_calls_reads_are_counted_together() {
     let w = world("whole-sum", &["T06"], "Read first: rules.md");
