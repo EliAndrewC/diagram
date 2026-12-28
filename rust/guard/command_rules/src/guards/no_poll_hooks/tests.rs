@@ -89,6 +89,59 @@ fn a_busy_wait_and_a_disguised_sleep_are_refused() {
     assert!(disguised.starts_with(head) && why_cut, "{disguised}");
 }
 
+// A loop or a disguised `sleep` whose first word stands directly behind a quote, a parenthesis or a backtick, which the guard's patterns
+// once passed unread; and the same text in a string nothing runs, which is still a mention.
+// Asserts NO_POLLING.every_session.
+// Asserts NO_POLLING.busy_waits.
+// Asserts NO_POLLING.disguised_sleeps.
+#[test]
+fn a_wait_directly_behind_an_opening_is_judged() {
+    let loops = [
+        "bash -c \"until false; do sleep 5; done\"",
+        "bash -c 'until false; do sleep 5; done'",
+        "sh -ec 'while true; do sleep 5; done'",
+        "bash -c 'for i in 1 2; do sleep 5; done'",
+        "bash -c \"bash -c 'until false; do sleep 5; done'\"",
+        "bash -c '(until false; do sleep 5; done)'",
+        "(until false; do sleep 5; done)",
+        "x=$(until false; do sleep 5; done)",
+        "echo `until false; do sleep 5; done`",
+        "for i in 1 2; do bash -c 'sleep 5'; done",
+        "for i in 1 2; do x=`sleep 5`; done",
+    ];
+    let missed: Vec<&str> = loops
+        .into_iter()
+        .filter(|c| {
+            [false, true].map(|bg| refused(&run_with(c, bg)).contains("BLOCKED")) != [true; 2]
+        })
+        .collect();
+    assert_eq!(missed, Vec::<&str>::new());
+    for c in [
+        "bash -c 'command sleep 5'",
+        "bash -c \"/bin/sleep 5\"",
+        "x=`env sleep 5`",
+    ] {
+        assert!(refused(&run(c)).contains("evades the harness"), "{c}");
+    }
+    for c in [
+        "git commit -m 'until false; do sleep 5; done'",
+        "echo \"command sleep 5\"",
+        "grep -c 'until false; do sleep 5; done' x.log",
+        "bash -c 'sleep 5'",
+        "for p in 1 2; do echo $p; done; bash -c 'sleep 1'",
+    ] {
+        assert_eq!(run(c), Vec::new(), "{c}");
+    }
+    // the permitted wait there is made safe, as one in the open is
+    let (v, said) = rewritten(&run(
+        "bash -c 'until grep -q x /tmp/a.log; do sleep 5; done'",
+    ));
+    let made = v["command"].as_str().unwrap_or_default();
+    assert!(v["run_in_background"] == true && said.contains("CEILING"));
+    assert!(made.contains("writer-alive.sh") && made.contains("WAIT TIMED OUT"));
+    assert_eq!(run_with(made, true), Vec::new());
+}
+
 // Asserts NO_POLLING.file_waits.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.proof_of_life.
 // Asserts WAIT_BOUNDED_BY_PRODUCER.wait_ceiling.

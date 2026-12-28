@@ -57,18 +57,22 @@ fn sleeps(text: &str) -> bool {
     text.contains("sleep")
 }
 
+// The three patterns below read a word where a command can begin. Beside a separator or a blank, that is after a group's or a
+// substitution's opening, and after a quote mark: in the sanitized form a word directly behind one opens a string a shell runs from
+// its `-c`, since `strip_quotes` empties every other string.
+// PROCESS: `NO_POLLING.every_session`
 static LOOP_WORD: Lazy = Lazy::new(
     |t| ["while", "until", "for"].iter().any(|w| t.contains(w)),
-    || re(r"(^|[;&|[:space:]])(while|until|for)[[:space:]]"),
+    || re(r#"(^|[;&|(`"'[:space:]])(while|until|for)[[:space:]]"#),
 );
 static SLEEP_RE: Lazy = Lazy::new(sleeps, || {
     re(
-        r"(^|[;&|(]|[[:space:]]|\bdo\b|\bthen\b)[\\]?((command|env|busybox)[[:space:]]+)?(/(bin|usr/bin)/)?sleep[[:space:]]+[0-9.]",
+        r#"(^|[;&|(`"']|[[:space:]]|\bdo\b|\bthen\b)[\\]?((command|env|busybox)[[:space:]]+)?(/(bin|usr/bin)/)?sleep[[:space:]]+[0-9.]"#,
     )
 });
 static DISGUISED: Lazy = Lazy::new(sleeps, || {
     re(
-        r"(^|[;&|(]|[[:space:]])([\\]|(command|env|busybox)[[:space:]]+|/(bin|usr/bin)/)sleep[[:space:]]+[0-9.]",
+        r#"(^|[;&|(`"']|[[:space:]])([\\]|(command|env|busybox)[[:space:]]+|/(bin|usr/bin)/)sleep[[:space:]]+[0-9.]"#,
     )
 });
 

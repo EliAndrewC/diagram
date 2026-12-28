@@ -219,3 +219,16 @@
   && curl -s \"$B\"` through as a wait on a file.
 - **Taken**: the levels taken off, by the count `WAIT_BOUNDED_BY_PRODUCER.clause_escaped` makes already.
 - **Reopens**: a file wait in a quoted string refused, or a wait on something else in one that passes.
+
+## A wait directly behind an opening quote: the sanitized form changed, or the guard's patterns (2026-12-28, S2070)
+
+- **Weighed**: `every_session` says a string a shell runs from `-c` is judged, and `bash -c "until false; do sleep 5; done"` passed: the
+  patterns took a loop word or a `sleep` only at a line's start or after a separator or a blank. The mend could be in the patterns, or in
+  `strip_quotes`, turning a run string's quote marks into line ends.
+- **Rejected**: `strip_quotes`: nine files outside this guard read its form, and its own tests hold the quote marks kept.
+- **Taken**: the patterns, for the whole class: a quote mark, and a parenthesis or a backtick, which hid a loop the same way
+  (`(until ...)`, `$(until ...)`). No rule changed.
+- **Measurements**: 118,008 Bash calls in the transcripts of 2026-12-26 to 2026-12-28 held 214 with `sleep` and such an opening. Judged by the
+  guard before and after, 91 changed, each a real wait: 64 let through before are now file waits made safe, 25 are refused, and 2 once only
+  bracketed are refused. The other 123 were answered as before.
+- **Reopens**: a wait in a string a shell runs that passes unread, or a quoted mention refused.

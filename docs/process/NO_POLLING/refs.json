@@ -71,6 +71,10 @@
     },
     {
       "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
+      "citation": "// PROCESS: `NO_POLLING.every_session`"
+    },
+    {
+      "file": "rust/guard/command_rules/src/guards/no_poll_hooks.rs",
       "citation": "// PROCESS: `NO_POLLING.file_waits`"
     },
     {
@@ -350,6 +354,10 @@
     },
     {
       "file": "docs/process/NO_POLLING/history.md",
+      "name": "S2070"
+    },
+    {
+      "file": "docs/process/NO_POLLING/history.md",
       "name": "227 T09"
     },
     {
@@ -439,6 +447,10 @@
     {
       "file": "docs/process/NO_POLLING/ident.json",
       "name": "S2069"
+    },
+    {
+      "file": "docs/process/NO_POLLING/ident.json",
+      "name": "S2070"
     },
     {
       "file": "docs/process/NO_POLLING/ident.json",

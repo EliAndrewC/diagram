@@ -520,8 +520,13 @@ seen Q_OUT -q 'WAIT TIMED OUT' && bash -n <(printf '%s\n' "$Q_OUT") 2>/dev/null 
   && { echo "  ok      a wait inside bash -c \"...\" gains its ceiling and still parses"; PASS=$((PASS+1)); } \
   || { echo "  FAIL    the ceiling inside double quotes broke the command: $Q_OUT"; FAIL=$((FAIL+1)); }
 # ...and so does its proof of life, escaped for the double quotes: a unit test of `l7r_base::wait::proof_of_life` now
-# (`rust/guard/shared/base/src/wait/tests.rs`), since the case asked `hm_shape.py proof` by path, which feature 449 T129 deleted, and the
-# guard itself never reaches a loop inside `bash -c "..."` without an escape (its quoted body is not scanned)
+# (`rust/guard/shared/base/src/wait/tests.rs`), since the case asked `hm_shape.py proof` by path, which feature 449 T129 deleted
+# a string a shell runs from its `-c` is judged from its first word on, and a quoted mention is not (S2070)
+# Asserts NO_POLLING.every_session.
+check "a sleeping loop directly behind bash -c's opening quote" blocked 'bash -c "until false; do sleep 5; done"'
+check "...and in single quotes" blocked "bash -c 'until false; do sleep 5; done'"
+check "...and in a subshell" blocked '(until false; do sleep 5; done)'
+check "the same loop quoted in a commit message" ok "git commit -m 'until false; do sleep 5; done'"
 # its patterns are names, not the letters X and Y: `[X]` holds the X it matches, so one letter is refused (`wait/tests.rs`)
 check "the R7 command: a sleep before a for loop, none inside it" ok \
   'pkill -f cherryd ; sleep 1; cd /tmp; for p in $(pgrep -f resvg); do echo "$p"; done'

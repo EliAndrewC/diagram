@@ -108,9 +108,10 @@ pattern!(
 // until it lands; sleep 5` - as a loop head
 pub static LOOP_KW: LazyLock<Regex> = LazyLock::new(|| re(at_command!(r"\b(?:while|until|for)\s")));
 pattern!(DO_DONE, r"(?:^|[;\n&])\s*(do|done)(?=[\s;&|)]|$)");
+// A `sleep` where a command can begin, the opening quote of a string a shell runs from its `-c` too (`bash -c "sleep 5"`)
 pattern!(
     SLEEP_CALL,
-    r"(?:^|[;&|(\s])\\?(?:(?:command|env|busybox)\s+)?(?:/(?:usr/)?bin/)?sleep\s+[0-9.]"
+    r#"(?:^|[;&|(`"'\s])\\?(?:(?:command|env|busybox)\s+)?(?:/(?:usr/)?bin/)?sleep\s+[0-9.]"#
 );
 pattern!(
     PERIOD_WORDS,
