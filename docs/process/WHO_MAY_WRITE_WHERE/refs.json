@@ -586,6 +586,10 @@
       "name": "S2632"
     },
     {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/looks.jsonl",
+      "name": "S2632"
+    },
+    {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/why.md",
       "name": "rust/guard/shared/tree_walk/src/tree/git.rs"
     },
