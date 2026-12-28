@@ -208,3 +208,13 @@
 - **Measurements**: on 2026-12-26, over the session's transcript from 04:44Z, 40 texts held a verdict, 30 of them on the first line and 10
   under a mark; none stood elsewhere.
 - **Reopens**: a verdict that a reader finds and the count does not.
+
+## Row 7 mends question 1 of the Measurement list (2026-12-27, S2116)
+
+- **Weighed**: a choice that rested on today's costs while we were bringing them down: a question of its own, or words in one that is asked
+  already. A first attempt; S1784 and S1791 built the record that this row stands in.
+- **Taken**: `correction_names_question` served: question 1 asks it before the start, of a quick count too.
+- **Rejected**: a twelfth question: a quick count would not be asked it, and question 1 already asks which answer leads to which choice.
+- **Rejected**: question 6, which asks whether two sides are alike: both sides stood at today's cost there.
+- **Taken**: the page was full, so its trial on five past cases went to `docs/process/question-lists/measurements-tried.md`.
+- **Reopens**: a later row of `make question-misses` that names question 1 for a choice weighed at a cost we were bringing down.

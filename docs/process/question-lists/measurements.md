@@ -5,7 +5,8 @@ task-add` writes its questions into each new task of the type Measurement (S1089
 
 A measurement is work whose result is a figure someone will rely on, or a change to a tool that produces such figures
 ([types.md](types.md)). There are eleven questions. The first two are asked before the work starts, because the answer may be not to do
-it. The eleventh was added on 2026-12-25 (S1546), after the sign-off.
+it. The eleventh was added on 2026-12-25 (S1546), after the sign-off. How the list did on past cases:
+[measurements-tried.md](measurements-tried.md).
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. "Yes" or "no" alone is not an answer, and neither is a
@@ -34,6 +35,8 @@ counted, and is the number measured or a guess?
 
 # The questions
 
+<!-- PROCESS: GM_ESCALATIONS_FILTERED.correction_names_question -->
+
 ## 1. What will be decided from it?
 
 - **SETTLED BY**: one or two sentences, before the start: the decision, the one figure that will settle it, and which answer leads to
@@ -42,13 +45,18 @@ counted, and is the number measured or a guess?
   check**: cheap, soon seen and undone in one step, so the change is made and watched, and not measured first. **Measure twice, cut
   once**: it costs real time or tokens, harms what others share, or is dear to undo, so it is measured before. Where two things are
   compared, also the smallest difference that would matter, and how long a run must be to see it against the scatter there is anyway:
-  `make how-sure MATTERS=<it>`.
+  `make how-sure MATTERS=<it>`. And does the choice rest on a cost or a state that we are already working to change? If so: the task or
+  the goal that is changing it, the figure aimed for, and what the choice would be at that figure.
 - **DEEPER WHEN**: another figure could stop the work, as memory did below. Then give that figure its limit before the start as
   well. Or the run that is needed is longer than can be had: then try the two by turns, or say before the start that it will not settle it.
+  Or the choice would come out otherwise at the figure aimed for: then rest it on something that does not move with that cost, or make it
+  for now only, and say at what figure it is made again.
 - **What happened**: more builders at once were tried, and taken back over memory. Tasks finished, the thing we wanted more of, was not
   the figure that decided. And the builders were held at 6 for a measurement that nothing called for: going to 8 was one command to undo.
-- **It would have caught**: those trials, before they began; and the wait at 6.
-- **From**: RN-072; the filing checklist's third item. Answers RN-072. Answers RN-228.
+  And the size under which a change skips its review was to be set by weighing today's costs. The GM, 2026-12-26: "you're comparing current
+  costs which we know are excessive and we're trying to get down." It was set by how often a review finds something instead (S1836).
+- **It would have caught**: those trials, before they began; the wait at 6; and that weighing of costs.
+- **From**: RN-072; the filing checklist's third item; row 7 of `make question-misses` (S2116). Answers RN-072. Answers RN-228.
 
 ## 2. Can something already tell us, and is it worth what it ties up?
 
@@ -199,37 +207,6 @@ The GM signed this off on 2026-12-22. So:
   review is owed.
 - **For other work that changes no code**, such as a written rule, the checklist stays. Most of this list would make no sense there.
 - **A measurement that changes code**, as a new reporting tool does, keeps its plan review and answers this list as well.
-
-# Tried on five past cases
-
-This was done on paper, from the records. All five are figures that were wrong or said the wrong thing. The first two were named in the
-task, and question 3 was partly written from the second, which proves little. The other three were chosen because no question was
-written from them, and each went wrong in a different way.
-
-| Case | What went wrong | Caught by |
-|---|---|---|
-| **The "lint" row that was compiling** (2026-12-19) | The GM was told builders had spent 214 minutes on "Lint and format". He asked about lint in the builders. It was nearly all a check that other code still compiles. | **3**, but only if it is asked of the message to him |
-| **The "compiles" that were not all of them** (451 T522) | A report showed 19 compiles and 28 test runs for one task. Two kinds of compile were missing from the 19. | **3** |
-| **The reviewers who seemed too harsh** (479 T13) | Three reviewers looked much too harsh. Each time a dispute ended with the work accepted, it was counted as the reviewer being wrong. Of 8 read in full, 7 had said the reviewer was right. | **3** |
-| **The wait that was always there** (494 T89) | A report's largest wait was 5,760 minutes. That is 8 builders' trees waiting for every minute of 12 hours. It counted minutes when nothing was waiting. | **5** |
-| **The date that moved** (472 T24) | A tool's starting point was called exact, and its count came within 0.1% of an earlier one. The start was a date with no time, which was read as a different moment depending on when the tool was run. | **none** |
-
-What the trial shows:
-
-- **Four of the five were caught, but only two of the three that count.**
-- **The lint row went wrong after the measuring was over.** The agent that measured it had called the row "lint, format, cargo
-  check". The session shortened that when it passed the figure on. It was never a task, so a list attached to tasks would not have
-  been asked. So question 3 is now asked of such a message as well.
-- **The harsh reviewers** were found before anyone acted on them, by reading the 8. Question 3 asks for that reading when a result
-  is a surprise, as this one was.
-- **The moving date shows a gap.** Nothing here asks whether the tool itself is right, and close agreement looked like proof. It did
-  little harm: the count moved by about 0.1%. But the reviewer who found it had counted again his own way, and put the tool as much
-  as 11% out. That did not hold up either. Question 9 now asks for a small case whose answer is known, which might have caught it.
-- **The trial does not show** whether someone in a hurry would answer honestly, or how long ten answers take. That needs real use.
-
-**Does the cheap look still catch them?** Each case was gone through again on paper on 2026-12-21, with the two lines each question now
-has. The answer is the same four. The cheap look catches the lint row, if it is asked of the message, and the missing compiles. It also
-shows the wait at the very most it could be, which sends question 5 deeper. The harsh reviewers need the deeper reading of ten.
 
 # What was left out, and where it went
 
