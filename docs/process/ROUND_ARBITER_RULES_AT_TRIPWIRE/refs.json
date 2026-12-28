@@ -191,6 +191,10 @@
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held"
     },
     {
@@ -212,6 +216,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
     },
     {
       "file": "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
@@ -428,6 +436,7 @@
     "rust/guard/shared/check_rounds/src/checks/handle.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
+    "rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs",
     "rust/guard/shared/check_rounds/src/checks/rounds/tests/develop.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks.rs",
     "rust/guard/shared/event_log/src/guards/event_log_hooks/reversal.rs",
@@ -479,7 +488,11 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "449 T302"
+      "name": "S1677"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "375 T16"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -548,6 +561,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "477 T520"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "477 T566"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -660,6 +677,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
       "name": "432 T02"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
+      "name": "449 T302"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1004,6 +1025,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "S1643"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "S1677"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1446,6 +1471,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/cap.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/rounds/freeze.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/rounds/tests/develop.rs",

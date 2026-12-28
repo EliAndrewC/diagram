@@ -29,7 +29,7 @@ use part::Row;
 
 // Every check a dispatch is counted for: the page checks freeze their subject; `impl-drift` and the review checks count toward the
 // cascade alone.
-fn is_check_kind(check: &str) -> bool {
+pub fn is_check_kind(check: &str) -> bool {
     PAGE_CHECKS.contains(&check) || arbiter::REVIEW_CHECKS.contains(&check) || check == "impl-drift"
 }
 
@@ -148,6 +148,10 @@ pub fn handle(mode: &str, payload: &Value, at: Option<f64>) -> String {
     let tool = text(payload, "tool_name");
     match (mode, tool) {
         ("dispatch", "Agent") => dispatch_call(payload, &path, t),
+        ("passed", "Agent") => {
+            passed_call(payload, &path, t);
+            String::new()
+        }
         ("launched", "Agent" | "TaskStop") | ("returned", _) => {
             book_call(mode, tool, payload, &path, t);
             String::new()
@@ -400,8 +404,8 @@ fn keep_trips(path: &Path, state: &Value, now: f64) {
     }
 }
 
-// An Agent call before it runs: a check's dispatch counted, or its refusal. The state and its lock are for a counted check alone; the
-// cascade, which asks git of the whole tree, runs once the lock is given back.
+// An Agent call before it runs: a check's dispatch put in the state, or its refusal. The state and its lock are for a check alone. The
+// cascade counts it only once every guard has let it through ([`passed_call`]).
 fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     let ti = &tool_input(payload);
     let check = text(ti, "subagent_type").to_owned();
@@ -483,13 +487,27 @@ fn dispatch_call(payload: &Value, path: &Path, t: f64) -> String {
     switch_feature(&mut state, &feature);
     let out = count_dispatch(&mut state, &ask, &prompt, path);
     drop(held);
-    if let Some(r) = root.as_deref().filter(|_| out.is_empty()) {
-        // The lock is every tree's, so no work-tree diff runs under it: the diff can take many seconds, and every other tree's check
-        // dispatches, launches and returns would queue behind it. The cascade's question refuses nothing of this call (its trip holds the
-        // next dispatch), so it is asked once the lock is let go.
-        cascade_check(&|since| times(&state, path, r, since, t), r, t);
-    }
     out
+}
+
+// A check's dispatch that every guard let through: its row marked so, and the cascade asked. A call another guard refused never comes
+// here, so its row, which no launch will answer, is not counted.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
+fn passed_call(payload: &Value, path: &Path, t: f64) {
+    let held = locked(path);
+    let mut state = load(path);
+    let Some(row) = map_mut(&mut state, "dispatches").get_mut(text(payload, "tool_use_id")) else {
+        return;
+    };
+    row["passed"] = json!(true);
+    let _ = save_state(path, &mut state, t);
+    drop(held);
+    // The lock is every tree's, so no work-tree diff runs under it: the diff can take many seconds, and every other tree's check
+    // dispatches, launches and returns would queue behind it. The cascade's question refuses nothing of this call (its trip holds the
+    // next dispatch), so it is asked once the lock is let go.
+    if let Some(r) = clone_root(&cwd_of(payload)) {
+        cascade_check(&|since| times(&state, path, &r, since, t), &r, t);
+    }
 }
 
 // A counted check's dispatch put into the state and saved, its lock held by the caller; its refusal, or "".

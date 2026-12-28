@@ -467,14 +467,9 @@ fn a_cascade_and_a_reversal_owe_the_arbiter() {
         &json!({"feature": "999-x", "dispatches": many}),
     )
     .unwrap();
-    assert_eq!(
-        handle(
-            "dispatch",
-            &agent(&root, "quote-check", &prompt, "c9"),
-            Some(2000.0)
-        ),
-        ""
-    );
+    let call = agent(&root, "quote-check", &prompt, "c9");
+    assert_eq!(handle("dispatch", &call, Some(2000.0)), "");
+    handle("passed", &call, Some(2000.0));
     assert!(std::fs::read_to_string(root.join(".git/arbiter-owed.json"))
         .unwrap()
         .contains("cascade@1"));

@@ -841,6 +841,11 @@ fn the_cascade_counts_dispatches_and_changed_lines() {
     let state = json!({"dispatches": {"a": {"t": 10.0, "tree": here}, "b": {"t": 1.0, "tree": here},
         "c": {"t": 10.0, "tree": here, "prewrite": true}, "d": {"t": 10.0, "tree": "/other"}, "e": {"t": 10.0}}});
     assert_eq!(dispatches_since(&dispatch_times(&state, &root), 5.0), 1);
+    // would catch a dispatch another guard refused, its row left pending for good, counted all the same; and one let through left out
+    // while it runs in the foreground, pending until it returns
+    let state = json!({"dispatches": {"refused": {"t": 10.0, "tree": here, "state": "pending"},
+        "foreground": {"t": 20.0, "tree": here, "state": "pending", "passed": true}, "ran": {"t": 30.0, "tree": here, "state": "returned"}}});
+    assert_eq!(dispatch_times(&state, &root), [20.0, 30.0]);
     root = clone_at("no-commit");
     assert_eq!(changed_lines(&root, &window(&root).0), 0);
 }

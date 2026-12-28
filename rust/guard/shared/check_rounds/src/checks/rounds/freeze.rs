@@ -236,7 +236,9 @@ pub fn window(root: &Path) -> (String, f64) {
 }
 
 // When each check dispatch asked from the tree `root` was made, for [`dispatches_since`]: the state is every tree's, and the cascade
-// weighs these over that one tree's changed lines. A pre-write source-reader read is not counted, nor a row that names no tree.
+// weighs these over that one tree's changed lines. A pre-write source-reader read is not counted, nor a row that names no tree, nor one
+// still pending that no guard's pass was marked on (`passed`): its call was refused, by whichever guard, and never ran.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped
 #[must_use]
 pub fn dispatch_times(state: &Value, root: &Path) -> Vec<f64> {
     let tree = root.to_string_lossy();
@@ -244,6 +246,7 @@ pub fn dispatch_times(state: &Value, root: &Path) -> Vec<f64> {
         .into_iter()
         .filter(|d| text(d, "tree") == tree)
         .filter(|d| d.get("prewrite").is_none_or(|p| falsy(Some(p))))
+        .filter(|d| text(d, "state") != "pending" || !falsy(d.get("passed")))
         .map(t_of)
         .collect()
 }

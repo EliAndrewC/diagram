@@ -107,7 +107,8 @@ printf '{"trees": [{"tree": "%s", "feature": "", "tasks": ["coordinator"], "sinc
 mkdir -p "$C/.tooling" "$C/specs/open/features/449-x/briefs"
 printf '{"feature_directory": "specs/open/features/449-x"}\n' > "$C/.tooling/feature.json"
 printf -- '- [ ] T2 two\n- [ ] T3 one\n' > "$C/specs/open/features/449-x/tasks.md" && task_files "$C/specs/open/features/449-x"
-printf '# plan\n\n## T2 two\n\n- a decision\n' > "$C/specs/open/features/449-x/plan.md"
+printf '# plan\n' > "$C/specs/open/features/449-x/plan.md"
+printf '\n### T2 (two)\n\n- a decision\n' >> "$C/specs/open/features/449-x/tasks/F449.T2.md" # its section stands in its own file, the one place the gate reads
 printf '# Brief - feature 449 task T2, group G1: check and apply\n' > "$C/specs/open/features/449-x/briefs/t2-checks.md"
 mkdir -p "$N/.git/page-sessions"; printf 'sid-2 %s\n' "$C/specs/open/features/449-x/briefs/t2-checks.md" > "$N/.git/page-sessions/index.txt"
 own() { # own <description> <prompt> -> rc in $T/rc, stderr in $T/err, from the tree

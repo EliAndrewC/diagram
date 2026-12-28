@@ -42,15 +42,6 @@
 - **Taken**: `quote_fix_held`, one trigger for every footnote of the page flagged `HOLD_AT` rounds running.
 - **Reopens**: a page ruled twice in one round.
 
-## A put-back: held for everyone, or for its author (2026-11-22, the 449 arbiter fix)
-
-- **Weighed**: a reversal holding every check dispatch in the tree, against only those of the session or builder whose Edit
-  made it, after a put-back by 451's builder on `rust/guard/shared/src/speckit.rs` refused every check of 449 T302's builder,
-  which never touched the file (451's rulings on `reversal:<file>`).
-- **Taken**: `reversal_tripped` stamped with its author and holding only that author's dispatches, a row naming none holding
-  all; commit bce1e28014.
-- **Reopens**: a loop carried on by a second session over a file its first put back.
-
 ## A unit's round count: per feature, or following the unit (2026-11-25, 451 T227, T248)
 
 - **Weighed**: the count kept per active feature and restarted at any later batch, against following the unit and restarting
@@ -251,3 +242,12 @@
   that standing. A `continue` was refused 3 times on 2026-12-25.
 - **Taken**: the feature found by its directory's name, open or closed, by the reader and the writer of a ruling (`round_capped`).
 - **Reopens**: a round refused after its `continue`, whatever tree asked.
+
+## A refused dispatch in the cascade's count (2026-12-26, S1677)
+
+- **Weighed**: a further attempt after 375 T16 and S1471, not enough because they settled which checks count and never asked whether the
+  check ran: one refused at dispatch, by any guard, left a row pending for good, which the cascade counted until its next ruling.
+- **Rejected**: leaving out a row still pending past its wait: a guess by age, wrong of a long foreground check.
+- **Taken**: `cascade_tripped` counts a dispatch every guard let through, marked by a write kept until then, as 477 T566 did for a review's
+  round; the row itself is still written at the decision, under the lock a wave's checks share. A check's bundle is ruled on first.
+- **Reopens**: a loop of checks that ran and tripped no cascade because their rows were never marked.

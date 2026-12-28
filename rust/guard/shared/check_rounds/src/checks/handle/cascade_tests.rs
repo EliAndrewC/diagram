@@ -61,7 +61,12 @@ fn the_cascade_counts_the_asking_tree_s_own_checks_the_reviews_among_them() {
     let start = 1_767_225_600.0; // 2026-01-01T00:00:00Z
     let owed = root.join(".git/arbiter-owed.json");
     let ask = |check: &str, tid: &str, t: f64| {
-        handle("dispatch", &agent(&root, check, "x", tid), Some(t))
+        let call = agent(&root, check, "x", tid);
+        let said = handle("dispatch", &call, Some(t));
+        if said.is_empty() {
+            handle("passed", &call, Some(t));
+        }
+        said
     };
     let rows: serde_json::Map<String, Value> = (0..40)
         .map(|i| {
@@ -92,6 +97,17 @@ fn the_cascade_counts_the_asking_tree_s_own_checks_the_reviews_among_them() {
         assert_eq!(ask(check, &format!("r{i}"), start + day), "");
     }
     assert!(!owed.exists(), "nine of its own");
+    // would catch a check another guard refused, which no pass follows, counted as the tenth
+    let stopped = agent(&root, "impl-drift", "x", "stopped");
+    assert_eq!(handle("dispatch", &stopped, Some(start + day)), "");
+    assert!(!owed.exists(), "nine that ran");
+    // a pass of a call that has no row, a check of no kind the state counts, writes nothing
+    handle(
+        "passed",
+        &agent(&root, "Explore", "x", "none"),
+        Some(start + day),
+    );
+    assert!(!owed.exists(), "no row");
     assert_eq!(ask("impl-drift", "r9", start + day), "");
     let said = std::fs::read_to_string(&owed).unwrap();
     assert!(said.contains("10 check dispatches over 0 changed lines"));
@@ -138,6 +154,7 @@ fn a_wave_s_cascade_question_runs_one_diff_and_none_under_the_state_s_lock() {
     let dispatch = |tid: &str, prompt: &str| {
         let ask = agent(&root, "impl-drift", prompt, tid);
         assert_eq!(handle("dispatch", &ask, Some(later)), "");
+        handle("passed", &ask, Some(later));
         counted() - before
     };
     assert_eq!(dispatch("a", "x"), 1);

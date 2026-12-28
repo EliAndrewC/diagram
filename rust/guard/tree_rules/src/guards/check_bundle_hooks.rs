@@ -1,8 +1,8 @@
 // `check-bundle-hooks`: a record check reads a BUNDLE, not the repository, since reading a file of the repository attaches every
 // `CLAUDE.md` above that file, about 28,000 tokens a check. A dispatch of a record check whose prompt names a repository file and no
 // bundle is refused with the `make check-bundle` command for what it names; one whose bundle does not owe that check is refused too; and
-// each first waits on its task's decisions. Every Agent dispatch is also put to the check state, which counts the checks it knows and may
-// refuse one.
+// each first waits on its task's decisions. Every Agent dispatch let through is then put to the check state, which counts the checks it
+// knows and may refuse one.
 
 use std::path::Path;
 use std::sync::LazyLock;
@@ -14,7 +14,7 @@ use l7r_base::escape;
 use l7r_base::state::field;
 use l7r_check_rounds::checks::handle;
 use l7r_event_log::own;
-use l7r_hooks::protocol::{timing, Answer, Event, Guard};
+use l7r_hooks::protocol::{timing, Answer, Event, Guard, OnPass};
 use l7r_os::log;
 use l7r_os::session::Session;
 use l7r_os::tool::{ask, ask_gate};
@@ -334,8 +334,8 @@ fn bundle_verdict(event: &Event, session: &Session, atype: &str, prompt: &str) -
     repository_refusal(event, session, atype, &paths)
 }
 
-// A record check's two gates, decide first and its bundle, with the check state's own ruling between them: that one reads every dispatch,
-// counts those of the checks it knows, and may refuse one.
+// A record check's two gates, decide first and its bundle, then the check state's own ruling: that one reads every dispatch, counts those
+// of the checks it knows, and may refuse one. It comes last because it counts what it lets through, and a check refused here never ran.
 fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answer> {
     if event.tool() != "Agent" {
         return Vec::new();
@@ -348,6 +348,10 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
         let decided = || decide_first(event, session, atype, prompt, here, tree);
         if let Some(a) = timing::part("decided", decided) {
             return vec![a];
+        }
+        let ruled = bundle_verdict(event, session, atype, prompt);
+        if !ruled.is_empty() {
+            return ruled;
         }
     }
     let held = timing::part("state", || handle::handle("dispatch", &event.input, None));
@@ -363,10 +367,16 @@ fn judge(event: &Event, session: &Session, here: &Path, tree: &Path) -> Vec<Answ
         );
         return vec![Answer::Refuse(text)];
     }
-    if is_check {
-        return bundle_verdict(event, session, atype, prompt);
+    if !handle::is_check_kind(atype) {
+        return Vec::new();
     }
-    Vec::new()
+    // the cascade counts it only where every guard lets it through
+    vec![Answer::OnPass(OnPass {
+        apply: |input| {
+            handle::handle("passed", input, None);
+        },
+        with: event.input.clone(),
+    })]
 }
 
 fn decide(event: &Event, session: &Session) -> Vec<Answer> {

@@ -27,8 +27,11 @@ fn event(tool: &str, cwd: Option<&Path>, sub: &str, prompt: &str) -> Event {
     }
 }
 
+// What the guard says of the call, without the write it keeps for a check let through.
 fn call(e: &Event, here: &Path, tree: &Path) -> Vec<Answer> {
-    judge(e, &Session::from_input(&e.input), here, tree)
+    let mut said = judge(e, &Session::from_input(&e.input), here, tree);
+    said.retain(|a| !matches!(a, Answer::OnPass(_)));
+    said
 }
 
 fn refused(got: &[Answer], words: &str) -> bool {
@@ -355,4 +358,46 @@ fn a_call_with_no_directory_stands_where_the_hook_does() {
     let at = d.canonicalize().unwrap();
     assert!(run(&at.to_string_lossy(), &["init", "-q"]).ok());
     assert_eq!(super::git_root("", &at), at.to_string_lossy());
+}
+
+// Would catch a check refused for its bundle, or for a repository path, counted as a dispatch all the same: its row would freeze the
+// page's edits for two minutes and weigh in the cascade, for a check that never ran. One let through is counted.
+// Asserts RECORD_CHECKS_OWED_BY_WORDS.unowed_dispatch_refused.
+#[test]
+fn a_check_refused_for_its_bundle_is_not_counted() {
+    l7r_os::log::quiet();
+    let root = coordinator_at("uncounted");
+    gate(&root, |_| says(0, ""));
+    let manifest = root.join("a/MANIFEST.md");
+    std::fs::create_dir_all(manifest.parent().unwrap()).unwrap();
+    std::fs::write(&manifest, "owed-checks: record-format\n").unwrap();
+    let bundle = format!("Read {}", manifest.display());
+    let state = l7r_check_rounds::checks::state_path(&root.to_string_lossy()).unwrap();
+    let counted = || {
+        l7r_check_rounds::checks::load(&state)["dispatches"]
+            .as_object()
+            .map_or(0, serde_json::Map::len)
+    };
+    let send = |check: &str, prompt: &str| {
+        let e = event("Agent", Some(root.as_path()), check, prompt);
+        judge(&e, &Session::from_input(&e.input), &root, &root)
+    };
+    assert!(refused(&send("quote-check", &bundle), "is not owed"));
+    assert_eq!(counted(), 0);
+    let page = "Check research/questions/0087-road.html";
+    assert!(refused(
+        &send("quote-check", page),
+        "files IN the repository"
+    ));
+    assert_eq!(counted(), 0);
+    // one let through has its row, marked as passed only by the write kept until every guard has let the call through
+    let got = send("record-format", &bundle);
+    let [Answer::OnPass(write)] = got.as_slice() else {
+        panic!("{got:?}")
+    };
+    assert_eq!(counted(), 1);
+    let passed = || l7r_check_rounds::checks::load(&state)["dispatches"]["t1"]["passed"].clone();
+    assert!(passed().is_null());
+    (write.apply)(&write.with);
+    assert_eq!(passed(), serde_json::json!(true));
 }

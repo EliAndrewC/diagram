@@ -15,7 +15,8 @@ arbiter-ruled`.
 - `red_gate_held`: a second red `make done` in a row in one tree holds the next `make done` of every tree, and `make land` on an
   engine landing. The landing lane's own runs are outside it.
 - `cascade_tripped`: `CASCADE_MIN` (10) or more check dispatches of one tree since the last cascade ruling, more than `CASCADE_RATIO`
-  (1) for each line that tree changed, hold the active feature's check dispatches. The map and building reviews count.
+  (1) for each line that tree changed, hold the active feature's check dispatches. The map and building reviews count; a refused
+  dispatch, which never ran, does not.
 - `batch_bar_tripped`: a landing batch with `RUNS` (6, a GUESS) red attempts, or `MINUTES` (90, a GUESS) after the first began, runs
   no more until the ruling is acted on by `make lane-eject` or `make lane-end`.
 - `assessment_dispute_capped`: a self-assessment's author and assessor answer each other on one item for `DISPUTE_CAP` (2, a GUESS)
