@@ -70,4 +70,7 @@ Then S1896 takes out the `.clones/` line of `.gitignore` and the reading of the 
 
 ## What the runs printed
 
-Not yet run.
+Run by the coordinating session on 2026-12-27 from 8:30 PM Eastern (S2198), this section's own edit being the one that wrote the first claim
+to the new map. Part 1: its case is green, ten other cases of that suite red in its push and setup fixture (`main5`),
+which touches no claim; then `OK`. Part 2: `OK`, 2,872 entries. Part 3: the sheet read-only, dated 2026-12-02, and no other entry.
+Part 4: `OK: no writer and no holder`. Part 5: `OK: deleted`.
