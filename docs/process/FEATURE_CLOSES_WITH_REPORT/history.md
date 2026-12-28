@@ -160,3 +160,14 @@
   has since S1536: the tick of the box had nothing to tick, and `unclosed_said` looked for the box and so named no feature.
 - **Taken**: `last_task_moved_away` without the tick; `unclosed_said` as it stands, kept by asking for no open task.
 - **Reopens**: a finished feature left open that no hand-in named.
+
+## A feature withdrawn before any task owes only the GM's words (2026-12-27, S1814)
+
+- **Weighed**: every closed feature owing a report, as it was, against one that was withdrawn with no task ever filed owing none. 459 was held on
+  2026-12-26 for a report of where its time went, though nothing was built under it; the GM asked whether that was "just the original procedure and we
+  are applying it without thinking about whether it made sense here".
+- **Taken**: `withdrawn_unbuilt`: the GM's words in its `request.md` alone, whatever else a close asks. The line of `make file-staged` names only
+  what each held directory owes.
+- **Rejected**: the same for a feature `Superseded by` another, or one withdrawn after a task was filed: the first is not what the GM asked about,
+  and work may stand under the second.
+- **Reopens**: a feature let off that had work done under it, or a measurement carried to one and lost with it.

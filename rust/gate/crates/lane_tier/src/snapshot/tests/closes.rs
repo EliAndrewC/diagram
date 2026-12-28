@@ -8,7 +8,7 @@ use crate::tier::CLOSES;
 const SPEC: &str = "specs/open/features/448-y/spec.md";
 const REPORT: &str = "specs/open/features/448-y/report.md";
 const OPEN: &str = "# Y\n\n**Status**: Open\n";
-const SHUT: &str = "# Y\n\n**Status**: Withdrawn 2026-12-22 (449 T1)\n";
+const SHUT: &str = "# Y\n\n**Status**: Done 2026-12-22 (449 T1)\n";
 
 fn makes(codes: &[(&'static str, i32)]) -> Make {
     Make {

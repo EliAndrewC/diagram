@@ -664,7 +664,7 @@ fn a_hand_in_that_closes_another_feature_with_no_report_is_held_at_the_promotion
         "specs/open/features/901-shut/spec.md",
         "specs/closed/features/901-shut/report.md",
     );
-    let shut = "# Shut\n\n**Status**: Withdrawn 2026-12-22 (900 T01)\n\n**Affects**: tooling\n";
+    let shut = "# Shut\n\n**Status**: Done 2026-12-22 (900 T01)\n\n**Affects**: tooling\n";
     l7r_gate_core::ci::fixtures::put(&w.tree, spec, shut);
     handed(&w.hand_in());
     let hand_in = w.tip(STAGING);
