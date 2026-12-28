@@ -77,6 +77,7 @@ fn over_an_empty_repository_only_the_scans_with_nothing_to_find_are_green() {
             "md-links",
             "regex-scans",
             "stale-dirs",
+            "task-readers",
             "typed-costs"
         ]
     );

@@ -13,9 +13,9 @@ fn re(pattern: &str) -> Regex {
     l7r_text::regex::build(pattern).unwrap_or_else(|e| unreachable!("{e}"))
 }
 
-// A builder's brief opens with its feature number. Only the description of an agent that the session dispatched is asked
-// ([`builder_brief`]).
-static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*(\d{3})\b"));
+// A builder's brief opens with its feature number, `449 T271` or `F449.T271`. Only the description of an agent that the
+// session dispatched is asked ([`builder_brief`]).
+static BRIEF: LazyLock<Regex> = LazyLock::new(|| re(r"^\s*F?(\d{3})\b"));
 // A task id in a brief, or a range of them (`T289-T300`): the first id's number and letter, then the last's.
 static TASK_ID: LazyLock<Regex> =
     LazyLock::new(|| re(r"\b([ST])(\d+)([a-z]?)(?:-[ST](\d+)([a-z]?))?\b"));
@@ -49,8 +49,8 @@ pub fn builder_brief(dir: &Path, id: &str) -> Option<(String, Vec<String>)> {
     (!tasks.is_empty()).then_some((number, tasks))
 }
 
-// A task id, and the feature number before it where one stands there.
-static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"(?:\b(\d{3})\s+)?\b(T\d+[a-z]?)\b"));
+// A task id.
+static NAMED: LazyLock<Regex> = LazyLock::new(|| re(r"\bT\d+[a-z]?\b"));
 // A page-session brief's file name: `t197-g2-checks.md`.
 static BRIEF_FILE: LazyLock<Regex> = LazyLock::new(|| re(r"^t(\d+[a-z]?)-"));
 
@@ -83,10 +83,10 @@ pub fn page_session_brief(root: &Path, sid: &str) -> Option<(String, String)> {
     let first = std::fs::read_to_string(&brief).unwrap_or_default();
     let line = first.lines().next().unwrap_or_default();
     let task = NAMED
-        .captures(line)
+        .find(line)
         .ok()
         .flatten()
-        .map(|c| c[2].to_owned())
+        .map(|m| m.as_str().to_owned())
         .or_else(|| {
             let name = brief.file_name()?.to_string_lossy().into_owned();
             BRIEF_FILE

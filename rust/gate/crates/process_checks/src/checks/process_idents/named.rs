@@ -27,7 +27,7 @@ fn re(pattern: &str) -> Regex {
 // A feature's number, where what follows it is something a feature holds: `243 D1`, `375 plan amendment 1`, `379's amendment 2`,
 // `F477.T381`.
 static FEATURE: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"\bF?(\d{3})(?:'s)?(?= (?:[TDR]\d|FR-|SC-|[Aa]mendment|plan\b|spec\b|research\b)|\.T\d)")
+    re(r"\bF?(\d{3})(?:'s)?(?=\.T\d| (?:[TDR]\d|FR-|SC-|[Aa]mendment|plan\b|spec\b|research\b))")
 });
 
 // The forms read here, a group each: research sections, amendments, a decision, a task's plan section or brief, the plan section

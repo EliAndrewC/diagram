@@ -47,6 +47,7 @@ pub(super) const SCANS: &[Scan] = &[
     ("rust-readers", super::rust_tooling::scan),
     ("source-tags", documents::source_tags_file::scan),
     ("stale-dirs", super::stale_dirs::over),
+    ("task-readers", documents::task_readers::scan),
     ("typed-costs", documents::typed_costs::scan),
 ];
 

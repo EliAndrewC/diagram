@@ -38,21 +38,20 @@ const SETTLER: &str = "make decide";
 // The words that say of an entry that it is no earlier attempt at this trouble.
 const OTHER: &str = "another trouble";
 
-// A task or a reviewer's note as an answer names it, and a day.
+// A task, `529 T05` or `F529.T05`, or a reviewer's note as an answer names it, and a day.
 static NAME: LazyLock<Regex> =
-    LazyLock::new(|| re(r"\bS\d+[a-z]?\b|\b\d{3} T\d+[a-z]?\b|\bRN-\d+\b"));
+    LazyLock::new(|| re(r"\bS\d+[a-z]?\b|\bF?\d{3}[ .]T\d+[a-z]?\b|\bRN-\d+\b"));
 static DAY: LazyLock<Regex> = LazyLock::new(|| re(r"\b20\d\d-\d\d-\d\d\b"));
-// A feature's task as a task's file writes it, `F529.T05`, where an answer says `529 T05`.
-static DOTTED: LazyLock<Regex> = LazyLock::new(|| re(r"\bF(\d{3})\.(?=T\d)"));
 // The number that opens a question, and the words that open its answer.
 static ITEM: LazyLock<Regex> = LazyLock::new(|| re(r"^(\d+)\. "));
 const ANSWER: &str = "**Answer**";
 
-// All that `of` finds in `text`.
+// All that `of` finds in `text`, a task once, whichever way it is named.
 fn all(of: &Regex, text: &str) -> BTreeSet<String> {
-    let text = DOTTED.replace_all(text, "$1 ");
-    let found = of.find_iter(&text).map_while(Result::ok);
-    found.map(|m| m.as_str().to_owned()).collect()
+    let found = of.find_iter(text).map_while(Result::ok);
+    found
+        .map(|m| m.as_str().trim_start_matches('F').replace('.', " "))
+        .collect()
 }
 
 // The names by which `attempt` is known: its tasks and notes, or, where it has none, its day.

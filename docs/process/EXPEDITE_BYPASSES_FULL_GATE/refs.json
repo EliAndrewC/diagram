@@ -138,6 +138,10 @@
     {
       "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/looks.jsonl",
       "name": "S2197"
+    },
+    {
+      "file": "docs/process/EXPEDITE_BYPASSES_FULL_GATE/measurements/looks.jsonl",
+      "name": "530 T13"
     }
   ],
   "rules": [

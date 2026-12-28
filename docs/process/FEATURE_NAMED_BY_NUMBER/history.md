@@ -92,3 +92,14 @@
 - **Rejected**: the whole id rewritten to the spaced form before each reading, as S2095 did: a place in the text then moves.
 - **Taken**: `number_not_path` as it stands; each such pattern reads both forms, and `refs.json` lists a task once, as `498 T14`.
 - **Reopens**: a new reader that knows one form alone.
+
+## The next reader that knows one form alone is refused (2026-12-28, S2290)
+
+- **Weighed**: a further attempt after S1935, not enough because nothing enforced the rule: it mended the 26 patterns there were, and a
+  new one could be written the day after. One shared reader in their place, or a scan that refuses such a pattern.
+- **Rejected**: the shared reader: the patterns differ in what stands around the id (a run of ids, a decision's label, a clause), so each
+  would go on writing its own around it, and nothing would make a new tool ask it.
+- **Rejected**: the scan in a builder's first tier: a reader found at the landing has misread nothing yet, and one fix-up mends it.
+- **Taken**: `whole_id_read`. Three readers S1935 left were brought to it: a builder's brief that opens `F449.T271`, a page session's, and
+  the names of earlier attempts in a review's answers.
+- **Reopens**: a pattern refused that reads no feature's task, or a reader of the spaced form alone that the scan did not see.

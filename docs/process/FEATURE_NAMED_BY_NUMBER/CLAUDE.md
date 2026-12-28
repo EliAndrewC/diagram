@@ -3,6 +3,9 @@ A feature or a task is referred to by its number, never by its path, so that it 
 - `number_not_path`: in a text or in code a feature, a task or a file in a feature is written `F498`, `F498.T06`, `S123` or
   `F498/spec.md`. The push's `spec-paths` check refuses each new reference by path, a pattern that stands for any feature among them, and
   gives the words to write in its place. One fix-up of the batch mends it; no builder's own check asks it.
+- `whole_id_read`: a pattern under `rust/` that reads a feature's task takes `F498.T14` as it does `498 T14`. The landing's `check
+  tree-scans` (its `task-readers`) refuses one that knows the spaced form alone and gives the fragment to write; one fix-up mends it.
+  The marks our own tools write are left, each line named with its reason in `task_readers.rs`. A reader that uses no pattern is not seen.
 - `left_as_written`: historical records, review records, the GM's words and other quotations, a test's made-up files and the lookup's own
   code keep the paths they have. Records are `.tooling/logs/`, `docs/generated/`, a decision's `history.md`, any saved measurement, any
   `fixtures/` and `research/source-attempts.jsonl`; of a feature, its request, `plan-review`, `gm-review` and `arbiter` files. So does

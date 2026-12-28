@@ -26,6 +26,8 @@ fn every_task_id_before_the_colon_is_read_words_between_and_ranges_expanded() {
     let s = |v: &[&str]| v.iter().map(|t| (*t).to_owned()).collect::<Vec<_>>();
     let got = brief(&d, "449 bundle T259, T277: the two bundle follow-ups");
     assert_eq!(got, Some(("449".to_owned(), s(&["T259", "T277"]))));
+    let got = brief(&d, "F449.T259, T277: named by the whole id");
+    assert_eq!(got, Some(("449".to_owned(), s(&["T259", "T277"]))));
     let got = brief(&d, "449 T289-T300 bundle (fresh): twelve tasks");
     assert_eq!(got, Some(("449".to_owned(), ids("289", 300))));
     let mut list = s(&["T275", "T276"]);

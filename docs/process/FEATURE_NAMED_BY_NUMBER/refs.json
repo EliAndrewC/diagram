@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: FEATURE_NAMED_BY_NUMBER.number_not_path -->"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/task_readers.rs",
+      "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.whole_id_read"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/spec_paths.rs",
       "citation": "// PROCESS: FEATURE_NAMED_BY_NUMBER.left_as_written"
     },
@@ -51,6 +55,7 @@
     "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
     "docs/process/audits/spec-paths-check.md",
+    "rust/gate/crates/checks/src/checks/documents/task_readers.rs",
     "rust/gate/crates/checks/src/checks/spec_paths.rs",
     "rust/gate/crates/checks/src/checks/spec_paths/tests.rs",
     "rust/gate/crates/cohort/src/open_features.rs",
@@ -91,6 +96,10 @@
       "name": "498 T06"
     },
     {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/CLAUDE.md",
+      "name": "498 T14"
+    },
+    {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "docs/process/audits/spec-paths-check.md"
     },
@@ -117,6 +126,14 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
       "name": "S2117"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "S2290"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
+      "name": "449 T271"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/history.md",
@@ -156,6 +173,10 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/task_readers.rs"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "rust/gate/crates/checks/src/checks/spec_paths.rs"
     },
     {
@@ -189,6 +210,10 @@
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
       "name": "S1935"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
+      "name": "S2290"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/ident.json",
@@ -263,6 +288,10 @@
     {
       "file": "docs/process/audits/spec-paths-check.md",
       "rule": "FEATURE_NAMED_BY_NUMBER.number_not_path"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/task_readers.rs",
+      "rule": "FEATURE_NAMED_BY_NUMBER.whole_id_read"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_paths.rs",
