@@ -98,3 +98,12 @@
 - **Rejected**: made when wanted. The parts would conflict as before, a reader of an old revision would have no index, and a piece of a divided
   task does not say whose it is.
 - **Reopens**: a hand-in conflict that an index itself stops, or five in a week (a GUESS) that name one, by that directory's `count.sh`.
+
+## 2026-12-27: what a record costs over the calls after it (S2167)
+
+- **Weighed**: the bytes read, as counted before, or those tokens with every later call that reads them again (RN-018, RN-019).
+- **Taken**: the second as the measure; no rule changes. Feature and task records are 14.2% of all builders' input and 5.7% of the
+  coordinator's, read again 24 and 73 times over. They are not the main cause of builders reaching the cap: 12% of the context there, code 36%.
+- **Rejected**: the estimate of 2026-11-27, which had half the reading and three times the calls.
+- **Reopens**: the records' share of builders' input past 20% (a GUESS), by that folder's `carried.py`.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md`, section 4.

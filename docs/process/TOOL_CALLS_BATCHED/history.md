@@ -123,3 +123,13 @@
   `BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in`.
 - **Reopens**: its figures no longer agreeing with the transcripts read by hand.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md`.
+
+## 2026-12-27: the guard's effect on turns and tokens (S2167)
+
+- **Weighed**: what the guard's notice changes in the turns after it, no session without the guard being on record (RN-012).
+- **Taken**: `notice_first` and `run_refused` unchanged. After a notice the next turn sends several calls 66% of the time against 48% for like
+  turns; over all notices the calls a turn do not rise measurably, and at best 0.3% of turns are saved.
+  Answers RN-012 with `notice_first`.
+- **Rejected**: a stricter guard: single bare lookups are 3.7% of tool turns.
+- **Reopens**: a trial with the notice off for every other builder, the one way to its whole effect, which the transcripts kept cannot give.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md`, section 1.

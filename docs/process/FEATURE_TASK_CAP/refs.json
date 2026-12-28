@@ -76,6 +76,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-147.md",
+    "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
     "docs/process/FEATURE_CLOSES_WITH_REPORT/refs.json",
     "docs/process/FEATURE_FILED_WITH_GM_APPROVAL/refs.json",
@@ -117,6 +118,10 @@
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "docs/process/audits/feature-task-cap.md"
     },
     {
@@ -134,6 +139,10 @@
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",
       "name": "S1872"
+    },
+    {
+      "file": "docs/process/FEATURE_TASK_CAP/history.md",
+      "name": "S2167"
     },
     {
       "file": "docs/process/FEATURE_TASK_CAP/history.md",

@@ -152,6 +152,7 @@
     ".tooling/logs/review-ledger/2026-12-99.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/page-session-rules.md",
+    "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_REPORT_FIXED_FORMAT/refs.json",
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/TOOL_CALLS_BATCHED.md",
@@ -183,7 +184,15 @@
   "names": [
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
       "name": "docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md"
+    },
+    {
+      "file": "docs/process/TOOL_CALLS_BATCHED/history.md",
+      "name": "S2167"
     },
     {
       "file": "docs/process/TOOL_CALLS_BATCHED/history.md",

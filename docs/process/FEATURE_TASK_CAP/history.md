@@ -88,3 +88,13 @@
 - **Rejected**: the successor alone: six builders in one day could claim none, and left what they found unfiled.
 - **Taken**: `standalone_named`, for a full feature and a closed one alike, since both leave a builder nothing to run.
 - **Reopens**: work that belongs to a feature's goal filed as standalone tasks because the command stands ready.
+
+## 2026-12-27: what a task costs by its feature's size (S2167)
+
+- **Weighed**: tokens a task in features of 100 tasks or more against smaller ones, on the same days (RN-137, RN-176).
+- **Taken**: `task_cap` unchanged, its ruling still the process reviewer's. No effect of size is shown: 1.06 times the tokens, 0.83 to 1.33.
+  A feature handing in over five days or more costs 1.19 times a shorter one's (1.05 to 1.35), its cause not found.
+  Answers RN-137 with `task_cap`.
+- **Rejected**: reading the cap as proved or as needless: a third more is not ruled out, and only two features passed 100.
+- **Reopens**: as RN-199's ruling; these figures are for it.
+- **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2167-four-measurements/results.md`, section 3.
