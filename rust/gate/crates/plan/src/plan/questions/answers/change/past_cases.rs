@@ -26,8 +26,11 @@ pub const LOG: &str = "l7r-past-cases.jsonl";
 const NONE: &str = "none on record";
 const UNSETTLED: &str = "not settled";
 
+// A count may be written `2,017`. One that goes on in another way, `2,01` or `2.5`, is no count: it is never read as the digits before that.
 static COUNTS: LazyLock<Regex> = LazyLock::new(|| {
-    re(r"(?i)\bcaught (\d+) of (?:the )?(\d+)\b[\s\S]*?\bstopped (\d+) of (?:the )?(\d+)\b")
+    let n = r"(\d{1,3}(?:,\d{3})+|\d+)";
+    let of = format!(r"{n} of (?:the )?{n}\b(?![.,]\d)");
+    re(&format!(r"(?i)\bcaught {of}[\s\S]*?\bstopped {of}"))
 });
 
 // What an answer says of past cases.
@@ -64,7 +67,10 @@ fn past(said: Option<&str>) -> Past {
             told("gives no counts")
         };
     };
-    let n = |at: usize| c[at].parse::<usize>().unwrap_or(usize::MAX);
+    let n = |at: usize| {
+        let digits = c[at].replace(',', "");
+        digits.parse::<usize>().unwrap_or(usize::MAX)
+    };
     if n(1) > n(2) || n(3) > n(4) || n(2) == 0 {
         return told("counts more cases than there were, or none");
     }

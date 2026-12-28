@@ -2,7 +2,8 @@ use std::path::Path;
 
 use super::{past, refused, said_of, Past};
 
-// Would catch counts misread or impossible ones taken, an answer with neither counts nor `none on record` passed, or one with nothing to look up.
+// Would catch counts misread, one with a thousands comma cut short at it, or impossible ones taken, an answer with neither counts nor `none on record` passed, or
+// one with nothing to look up.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.past_cases_counted.
 #[test]
 fn an_answer_gives_counts_or_says_that_none_is_on_record() {
@@ -13,6 +14,10 @@ fn an_answer_gives_counts_or_says_that_none_is_on_record() {
     ] {
         assert_eq!(past(Some(said)), counted, "{said}");
     }
+    // `stopped 0 of 2,017` was read as 0 of 2 (S2353)
+    let long = "caught 1,193 of 2,193, stopped 0 of the 1,002,017, by `make x`";
+    let whole = "caught 1193 of 2193, stopped 0 of 1002017".to_owned();
+    assert_eq!(past(Some(long)), Past::Counted(whole));
     let none = "`none on record`: `git log` and docs/process/audits";
     assert_eq!(past(Some(none)), Past::NoneOnRecord);
     let open = "not settled: the logs before 2026-12-20 are gone";
@@ -26,6 +31,14 @@ fn an_answer_gives_counts_or_says_that_none_is_on_record() {
         ),
         (Some("most of them, by `make x`"), "7 gives no counts: "),
         (Some("caught 14 of 20, by `make x`"), "7 gives no counts: "),
+        (
+            Some("caught 1 of 2, stopped 0 of 2,01, by `make x`"),
+            "7 gives no counts: ",
+        ),
+        (
+            Some("caught 1 of 2.5, stopped 0 of 2, by `make x`"),
+            "7 gives no counts: ",
+        ),
         (
             Some("caught 21 of 20, stopped 1 of 30, by `make x`"),
             "7 counts more cases",

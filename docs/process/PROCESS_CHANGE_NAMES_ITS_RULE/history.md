@@ -89,3 +89,11 @@
 - **Taken**: the triggers of the task in every decision are read for the mark. The three figures stay asked of the first rule's alone.
 - **Rejected**: the triggers of the rules the field names: S2312's would be refused still.
 - **Reopens**: a mark in one trigger while the answer names a figure of another.
+
+## A count with a thousands comma is read whole (2026-12-28, S2367, `past_cases_counted`)
+
+- **Weighed**: a further attempt after S2302, not enough because of a plain bug: a count was read as digits alone, so S2353's `stopped 0 of 2,017`
+  was `stopped 0 of 2`, and its trigger was asked for that. **The cause**: the pattern let a number end at a comma that more digits follow.
+- **Taken**: `2,017` is read as 2017, and a number that goes on in another way (`2,01`, `2.5`) is no count, so the answer is refused.
+- **Rejected**: commas refused: S2353's builder wrote what a reader expects.
+- **Reopens**: a share in a trigger that is not what its task's answer says.
