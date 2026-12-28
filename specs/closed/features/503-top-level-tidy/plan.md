@@ -112,6 +112,8 @@ parted from what rewrites code. Each but T72, which compiled, is a documentation
   the GM's to change, so none is invented here. Whenever a real fix is ready, the coordinating session puts it first (`make prioritize`) or
   holds the compiled tasks (`make pool-hold`) until it is handed out.
 - **Not at low priority since 2026-12-25** (FR-001): steps 1 and 2 of the three folders above, and the deletions T103 to T105, which are phase 1.
+- **From 2026-12-25, 9:27 PM Eastern, no phase 2 task is at low priority** (FR-001): from then on the session no longer puts a ready fix ahead
+  of this feature's compiled tasks or holds them for one. What this section says of that is the order before it.
 - **Each documentation task** is likewise without a class, so it too stands behind tagged fixes, though it uses no compiling tree.
 
 ## Waits a line cannot carry
