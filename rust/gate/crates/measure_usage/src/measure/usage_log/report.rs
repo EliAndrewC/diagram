@@ -43,6 +43,7 @@ use crate::Reply;
 mod held;
 mod memory;
 pub mod rate;
+pub mod token_spend;
 
 type Row = Map<String, Value>;
 

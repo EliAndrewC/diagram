@@ -149,3 +149,16 @@
 - **Taken**: `gm_news_kept` as it stands. `make screen-turns` prints a rate for each cause, S2441's looks at this rule end here, and question 4 of
   `docs/process/tooling-checklist.md` asks for a figure the change itself moves. The ends of the session's own commands are S2570's.
 - **Reopens**: news that wakes the session over 0.3 times an hour (a GUESS), or news handed over as another kind of wake.
+
+## The complaint of the week's usage has a second number, the tokens spent whoever pays (2026-12-28, S2733)
+
+- **Weighed**: a further attempt after S2584, not enough because other: `make week-usage` reads the percentage of a login's week, so builders on an API
+  key are in none of it: 0.17 over 2026-12-20T22Z to 12-21T04Z, with 196 builders started on a key.
+- **Taken**: `complaint_proved` served: `make token-spend`, every token of the project's sessions weighted by price, an hour, with the tasks finished beside
+  it. It counts whole finished hours alone, and gives no number where one is not in the log. The hour lines now hold an advisor's call and a trial's
+  session in a scratch directory, which they left out.
+- **Rejected**: a key's tokens told apart from the login's: no hour line says it, so the starts on a key are told. A task's line for a trial's session: its
+  prompt may quote a brief.
+- **Measurements**: measured 2026-12-28 by `make token-spend`: 28.56 million an hour over 12Z to 17Z before the complaint, 10.62 over the six hours on the
+  keys. A point of the week went with 5.3 to 13.1 million over nine days.
+- **Reopens**: a program of ours found to spend more than 5 million a day in no hour line (S2735 has the hooks' reads), or the GM raising it again while it stands within its bar.

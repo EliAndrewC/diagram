@@ -90,6 +90,10 @@
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
+      "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
       "file": "rust/guard/questions/src/guards/escalation_hooks.rs",
       "citation": "// PROCESS: GM_ESCALATIONS_FILTERED.disposed_review_passes"
     },
@@ -392,6 +396,10 @@
     {
       "file": "scripts/make/measure.mk",
       "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "scripts/make/measure.mk",
+      "citation": "# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved"
     }
   ],
   "named_by": [
@@ -479,6 +487,8 @@
     "rust/gate/crates/lane_watch/src/watchdog/kept/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
     "rust/guard/questions/src/guards/escalation_hooks.rs",
     "rust/guard/questions/src/guards/escalation_hooks/complaint.rs",
     "rust/guard/questions/src/guards/escalation_hooks/complaint/heard.rs",
@@ -673,6 +683,14 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
       "name": "S2584"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2733"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
+      "name": "S2735"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/history.md",
@@ -920,6 +938,10 @@
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "rust/guard/questions/src/guards/escalation_hooks.rs"
     },
     {
@@ -1033,6 +1055,10 @@
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
       "name": "S2584"
+    },
+    {
+      "file": "docs/process/GM_ESCALATIONS_FILTERED/ident.json",
+      "name": "S2733"
     },
     {
       "file": "docs/process/GM_ESCALATIONS_FILTERED/measurements.jsonl",
@@ -1482,6 +1508,14 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/rate/tests.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend.rs",
+      "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report/token_spend/tests.rs",
       "rule": "GM_ESCALATIONS_FILTERED.complaint_proved"
     },
     {

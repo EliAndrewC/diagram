@@ -39,7 +39,7 @@ const SHORT_H: f64 = 3.0;
 const WEEK_H: f64 = 168.0;
 
 // One account's week as the stretch left it.
-struct Course<'a> {
+pub(super) struct Course<'a> {
     account: &'a str,
     resets: &'a str,
     // The level at the start of the stretch, and when it was last read; no moment where nothing was read before the stretch.
@@ -49,7 +49,7 @@ struct Course<'a> {
     // The level at the end, and when it was last read.
     to: (f64, f64),
     // Each rise in the stretch, at its moment.
-    rises: Vec<(f64, f64)>,
+    pub(super) rises: Vec<(f64, f64)>,
 }
 
 impl Course<'_> {
@@ -111,7 +111,7 @@ fn course<'a>(
 }
 
 // Every week read in the stretch `lo` to `hi`, the one read last at the end.
-fn courses(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<Course<'_>> {
+pub(super) fn courses(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<Course<'_>> {
     let mut weeks: BTreeMap<(&str, &str), Vec<(f64, f64)>> = BTreeMap::new();
     for (r, at) in read_at(rows).into_iter().filter(|(_, at)| *at <= hi) {
         let week = weeks.entry((r.account, r.resets)).or_default();
@@ -129,7 +129,7 @@ fn courses(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<Course<'_>> {
 
 // When each task of the stretch was finished, by its first line in the whole log: a line is written again as its figures come, and a
 // task counts in one stretch alone.
-fn finished(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<f64> {
+pub(super) fn finished(rows: &[Row], (lo, hi): (f64, f64)) -> Vec<f64> {
     let own = rows.iter().filter(|r| !r.contains_key("after"));
     let lines = own.filter_map(|r| Some((ts(text(r, "utc")).ok()?, key_of(r)?)));
     let mut lines: Vec<_> = lines.collect();
@@ -258,7 +258,16 @@ fn render(rows: &[Row], (lo, hi): (f64, f64)) -> (String, Option<String>) {
     (out, None)
 }
 
-fn run(root: &Path, (since, until): (&str, &str), now: f64) -> Result<Reply, String> {
+// A report's text over the stretch `lo` to `hi`, from the git common directory and the log's rows, and why it gives no number where it
+// gives none.
+pub(super) type Render<'a> = &'a dyn Fn(&Path, &[Row], (f64, f64)) -> (String, Option<String>);
+
+fn run(
+    root: &Path,
+    (since, until): (&str, &str),
+    now: f64,
+    render: Render,
+) -> Result<(String, Option<String>), String> {
     if since.is_empty() {
         return Err("SINCE=<utc> is wanted".to_owned());
     }
@@ -271,26 +280,33 @@ fn run(root: &Path, (since, until): (&str, &str), now: f64) -> Result<Reply, Str
             "SINCE={lo} is not before UNTIL={hi}, or that is still to come"
         ));
     }
-    let (out, why) = render(&log(&common), (lo, hi));
-    let code = i32::from(why.is_some());
-    let why = why.map_or_else(String::new, |w| format!("week-usage: {w}\n"));
-    Ok(reply(out, why, code))
+    Ok(render(&common, &log(&common), (lo, hi)))
+}
+
+// The command `name` over the stretch its `args` name, `--since <utc> [--until <utc>] [--root <tree>]`: exit 1 where `render` gives no
+// number.
+pub(super) fn stretch(name: &str, args: &[String], now: u64, render: Render) -> Reply {
+    let specs = ["--since", "--until", "--root"].map(Spec::value);
+    let failed = |out: String, why: String, code| reply(out, format!("{name}: {why}\n"), code);
+    match parse_with(args, &specs, 0) {
+        Ok(p) => {
+            let ends = (p.text("--since", ""), p.text("--until", ""));
+            let root = Path::new(p.text("--root", "."));
+            match run(root, ends, secs(now), render) {
+                Ok((out, None)) => reply(out, String::new(), 0),
+                Ok((out, Some(why))) => failed(out, why, 1),
+                Err(why) => failed(String::new(), why, 1),
+            }
+        }
+        Err(why) => failed(String::new(), why, 2),
+    }
 }
 
 // `l7r-gate measure week-usage [--root <tree>] --since <utc> [--until <utc>]`.
 // PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
 #[must_use]
 pub fn cli(args: &[String], now: u64) -> Reply {
-    let specs = ["--since", "--until", "--root"].map(Spec::value);
-    let failed = |why: String, code| reply(String::new(), format!("week-usage: {why}\n"), code);
-    match parse_with(args, &specs, 0) {
-        Ok(p) => {
-            let ends = (p.text("--since", ""), p.text("--until", ""));
-            let root = Path::new(p.text("--root", "."));
-            run(root, ends, secs(now)).unwrap_or_else(|why| failed(why, 1))
-        }
-        Err(why) => failed(why, 2),
-    }
+    stretch("week-usage", args, now, &|_, rows, span| render(rows, span))
 }
 
 #[cfg(test)]

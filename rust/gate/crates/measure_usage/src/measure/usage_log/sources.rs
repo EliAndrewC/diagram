@@ -9,7 +9,8 @@
 // THE SOURCES: `builders`, a transcript whose prompt holds a brief; `close-outs`, a close-out's agent, one of its workflow or one
 // started under it; `subagents`, any other agent a session or a builder started (a plan review among them), and a session a program
 // started with no brief (the lane's restart review); `coordinator`, a session at the project's own directory or the coordinator's
-// tree; `other`, what is none of these. One message is counted once, at its first row's hour, whatever transcripts hold it.
+// tree; `other`, what is none of these, a trial's session in a scratch
+// directory among them. One message is counted once, at its first row's hour, whatever transcripts hold it.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::io::{BufRead as _, BufReader};
@@ -88,7 +89,7 @@ pub fn write(
     let Some(first) = owed.first() else {
         return 0;
     };
-    let spent = spent(&Index::new(projects, *first));
+    let spent = spent(&Index::with_scratch(projects, *first));
     if filled {
         let first = spent.iter().map(|m| m.at).fold(f64::INFINITY, f64::min);
         owed.retain(|h| *h >= hour_of(first));
@@ -160,15 +161,27 @@ fn spent(index: &Index) -> Vec<Message> {
                 continue;
             }
             let source = *source.get_or_insert_with(|| of_session(path, &row["entrypoint"]));
-            let one = seen.entry(id.to_owned()).or_insert_with(|| Message {
-                at,
-                source,
-                model: model.to_owned(),
-                counts: Counts::default(),
+            let usage = &message["usage"];
+            // an advisor's call inside the message is of a model of its own, and the message's own figures leave it out
+            let inner = usage["iterations"].as_array().into_iter().flatten();
+            let advisor = inner
+                .enumerate()
+                .filter(|(_, i)| i["type"] == "advisor_message");
+            let advisor = advisor.map(|(n, i)| {
+                let model = i["model"].as_str().unwrap_or("unknown");
+                (format!("{id} advisor {n}"), model, i)
             });
-            one.at = one.at.min(at);
-            for (most, n) in one.counts.iter_mut().zip(counts(&message["usage"])) {
-                *most = n.max(*most);
+            for (id, model, usage) in advisor.chain([(id.to_owned(), model, usage)]) {
+                let one = seen.entry(id).or_insert_with(|| Message {
+                    at,
+                    source,
+                    model: model.to_owned(),
+                    counts: Counts::default(),
+                });
+                one.at = one.at.min(at);
+                for (most, n) in one.counts.iter_mut().zip(counts(usage)) {
+                    *most = n.max(*most);
+                }
             }
         }
     }

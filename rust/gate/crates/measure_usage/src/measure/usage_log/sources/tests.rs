@@ -182,3 +182,43 @@ fn the_hours_before_the_first_sweep_are_filled_in_from_the_oldest_transcript_on(
     wrote("co.jsonl", "", NOW - 9000);
     assert_eq!(afresh(), 0);
 }
+
+// Catches an advisor's call, whose tokens a message's own figures leave out, and a trial's session run in a scratch directory, either of
+// which would take work out of the hour's tokens.
+// Asserts TASK_USAGE_LOGGED.week_and_hours_logged.
+#[test]
+fn an_advisors_call_and_a_scratch_directorys_session_are_in_the_hour() {
+    let dir = TempDir::new("usage-advisor");
+    let common = dir.join("git");
+    let usage = json!({"input_tokens": 4, "output_tokens": 6, "iterations": [
+        {"type": "message", "input_tokens": 4, "output_tokens": 6},
+        {"type": "advisor_message", "model": "claude-fable-5-2", "input_tokens": 100, "output_tokens": 70},
+        {"type": "advisor_message", "input_tokens": 9}]});
+    let said = |id: &str| {
+        let message = json!({"id": id, "model": "claude-opus-5-5", "usage": usage});
+        row(
+            NOW + 60,
+            json!({"type": "assistant", "entrypoint": "cli", "message": message}),
+        )
+    };
+    let at = |p: &str| dir.join("projects").join(p);
+    // streamed as two rows
+    put(&at("-diagram/co.jsonl"), &[said("a"), said("a")].join("\n"));
+    put(
+        &at("-tmp-standalone-trial/t.jsonl"),
+        &message(NOW + 60, "t", 5, "cli"),
+    );
+    put(
+        &at("-julie-medical/m.jsonl"),
+        &message(NOW + 60, "m", 5, "cli"),
+    );
+    after::sweep(&common, &homes(&dir), NOW + 4200);
+    let rows = every(&common);
+    let sources = &rows.last().unwrap()["sources"];
+    let of = |model: &str, key: &str| sources[COORDINATOR][model][key].clone();
+    assert_eq!(of("claude-opus-5-5", "output"), json!(6));
+    assert_eq!(of("claude-fable-5-2", "fresh"), json!(100));
+    assert_eq!(of("claude-fable-5-2", "turns"), json!(1));
+    assert_eq!(of("unknown", "fresh"), json!(9));
+    assert_eq!(sources[OTHER]["claude-opus-5-5"]["turns"], json!(1));
+}
