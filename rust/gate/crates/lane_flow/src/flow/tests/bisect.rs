@@ -111,7 +111,10 @@ pub(super) fn handed(
     files: &[(&str, &str)],
     repair_of: Option<&str>,
 ) -> String {
-    let sha = commit(w, files, None, &format!("{FEATURE} {task}: work"));
+    // the files named, so that two hand-ins of one task made in one second are not read as one (S2443)
+    let named: Vec<&str> = files.iter().map(|(file, _)| *file).collect();
+    let subject = format!("{FEATURE} {task}: work on {}", named.join(" "));
+    let sha = commit(w, files, None, &subject);
     let done = format!("refs/l7r/done/{FEATURE}-{task}");
     git(&w.root, &["update-ref", &done, &sha]);
     let mut line = json!({"utc": "2026-12-20T00:00:01Z", "event": "done", "handed_in": true, "base": "staged",

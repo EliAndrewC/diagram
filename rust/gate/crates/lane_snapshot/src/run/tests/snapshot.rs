@@ -2,6 +2,8 @@
 // and filings on `develop`. What the run decides between its calls is tested on values in
 // `run/snapshot/rounds/tests.rs`; a batch from its freeze to its landing is `e2e/placed.rs`'s.
 
+use std::path::Path;
+
 use super::*;
 
 impl World {
@@ -48,7 +50,8 @@ impl World {
             put(&tree, file, text);
         }
         git(&tree, &["add", "-A"]);
-        git(&tree, &["commit", "-qm", &format!("461 {task}: work")]);
+        let named: Vec<&str> = files.iter().map(|(file, _)| *file).collect();
+        self.commit_new(&tree, &format!("461 {task}: work on {}", named.join(" ")));
         let sha = git(&tree, &["rev-parse", "HEAD"]);
         for b in ["refs/heads/staging", "refs/heads/develop"] {
             git(&self.clone, &["update-ref", b, &sha]);
@@ -67,6 +70,15 @@ impl World {
         let _ = writeln!(text, "{line}");
         std::fs::write(&log, text).unwrap();
         sha
+    }
+
+    // What `tree` has staged committed as `subject`, one that `develop` does not hold yet. The lane knows a change main holds by its
+    // author's second and its subject (`l7r_gate_task_base::held`), and a test makes several commits a second: two of one subject
+    // were read as one whenever no second passed between them, and the later one never landed (S2443).
+    fn commit_new(&self, tree: &Path, subject: &str) {
+        let held = git(&self.clone, &["log", "--format=%s", "refs/heads/develop"]);
+        assert!(!held.lines().any(|s| s == subject), "twice: {subject}");
+        git(tree, &["commit", "-qm", subject]);
     }
 
     pub(in super::super) fn owed(&self) -> Vec<String> {
@@ -104,7 +116,7 @@ impl World {
         );
         put(&tree, file, text);
         git(&tree, &["add", "-A"]);
-        git(&tree, &["commit", "-qm", "file-staged: a filing"]);
+        self.commit_new(&tree, &format!("file-staged: a filing of {file}"));
         let sha = git(&tree, &["rev-parse", "HEAD"]);
         for b in ["refs/heads/staging", "refs/heads/develop"] {
             git(&self.clone, &["update-ref", b, &sha]);
@@ -122,7 +134,7 @@ impl World {
             &["worktree", "add", "-q", "--detach", &at, &tip],
         );
         git(&tree, &["rm", "-q", file]);
-        git(&tree, &["commit", "-qm", "file-staged: the part removed"]);
+        self.commit_new(&tree, &format!("file-staged: {file} removed"));
         let sha = git(&tree, &["rev-parse", "HEAD"]);
         for b in ["refs/heads/staging", "refs/heads/develop"] {
             git(&self.clone, &["update-ref", b, &sha]);

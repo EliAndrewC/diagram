@@ -137,7 +137,10 @@ impl World {
 
     // The hand-in of 461's `task` that writes `files`, on `develop`'s tip and on the pool's log.
     pub fn change(&self, task: &str, files: &[(&str, &str)]) -> HandIn {
-        let sha = self.commit("refs/heads/develop", &format!("461 {task}: work"), files);
+        // the files named, so that two changes of one task made in one second are not read as one (S2443)
+        let named: Vec<&str> = files.iter().map(|(rel, _)| *rel).collect();
+        let subject = format!("461 {task}: work on {}", named.join(" "));
+        let sha = self.commit("refs/heads/develop", &subject, files);
         self.stands_at(&sha);
         let line = json!({"utc": "2026-11-29T00:00:01Z", "event": "done", "handed_in": true, "base": "staged", "detail": format!("461 {task}"), "commit": sha});
         let log = self.common.join(l7r_text::names::POOL_LOG);
@@ -153,7 +156,8 @@ impl World {
     // A filing on `develop`: `rel` written in a commit that is no hand-in.
     pub fn filing(&self, rel: &str, text: &str) -> String {
         let files = [(rel, text)];
-        let sha = self.commit("refs/heads/develop", "file-staged: a filing", &files);
+        let subject = format!("file-staged: a filing of {rel}");
+        let sha = self.commit("refs/heads/develop", &subject, &files);
         self.stands_at(&sha);
         sha
     }

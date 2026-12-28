@@ -55,7 +55,7 @@ impl World {
         );
         put(&tree, file, text);
         git(&tree, &["add", "-A"]);
-        let message = format!("{feature} {task}: work");
+        let message = format!("{feature} {task}: work on {file}");
         git(&tree, &["commit", "-qm", &message]);
         let sha = git(&tree, &["rev-parse", "HEAD"]);
         // a bundle's tasks (`T01,T02`) each kept under a ref, another feature's (`462:T02`) under its own feature's
