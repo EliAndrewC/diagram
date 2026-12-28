@@ -84,7 +84,7 @@ The coordinating session never ends a turn with work owed and nothing set to wak
   pages tree holds work `staging` lacks or an open research task can start. No escape: `make pool-hold` the task, or lower the knob.
 - `filing_wakes_nobody`: a finding of the watchdog whose only answer is a filing, a slow hook or a tool built needlessly, wakes nobody. It is
   left at once for promotion's runner, which beside the next batch's checks notes it in the open task that holds it, or files one, so that no change
-  waits for a filing; one refused is said once a day and tried again an hour on. No escape.
+  waits for a filing; one refused is said once a day and tried again an hour on, unless a task filed for it by hand has since closed. No escape.
 - `desk_answers_first`: what would wake the session, the lane's lines and the watchdog's findings, goes at once to a headless helper
   (`session-desk`) that does it and reports once; but promotion idle only if it still stands 5 minutes
   (GUESS) on, and an owed item only if it is open as the helper starts. A report's `SESSION:` line, or `GM NOW:` for work that stands still, wakes the session; any other wakes nobody. A `GM:`

@@ -391,10 +391,16 @@ pub(super) fn open_with(tree: &Path, header: &str) -> Option<String> {
 
 // The same in the commit or branch `rev`.
 pub(super) fn open_at(tree: &Path, rev: &str, header: &str) -> Option<String> {
-    let dir = home(Kind::Standalone);
-    let found = git(tree, &["grep", "-F", header, rev, "--", &dir])?;
-    let path = whole_header(&found, header).next();
-    path.map(|p| id_of(p).to_owned())
+    with_header(tree, rev, &home(Kind::Standalone), header)
+        .into_iter()
+        .next()
+}
+
+// The tasks under `dir` in `rev` whose header holds the line `header`.
+pub(super) fn with_header(tree: &Path, rev: &str, dir: &str, header: &str) -> Vec<String> {
+    let found = git(tree, &["grep", "-F", header, rev, "--", dir]).unwrap_or_default();
+    let paths = whole_header(&found, header);
+    paths.map(|p| id_of(p).to_owned()).collect()
 }
 
 // The `<branch>:<path>` of each line of `found`, what `git grep` said, that is `header` whole: the name of one test may open another's.

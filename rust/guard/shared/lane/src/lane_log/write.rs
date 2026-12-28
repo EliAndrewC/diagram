@@ -220,6 +220,9 @@ pub const EVENTS: &[&str] = &[
     "check-refused",
     // the units a red snapshot of promotion was red in, and the changes it held (`snapshot/red/shut_in.rs`)
     "red-units",
+    // a finding of the watchdog's that waited to be filed, settled by a closed task filed for it by hand since it was first kept
+    // (`lane_tier/src/snapshot/watched.rs`): `key`, `task`, `at`
+    "watch-settled",
 ];
 
 // The repairs' file, in the lane's directory.

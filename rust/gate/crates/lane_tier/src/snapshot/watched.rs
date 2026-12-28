@@ -2,7 +2,9 @@
 // tool built though its task had not changed it. Each waits in the lane's directory (`l7r_lane_facts::watch_filing`) until the next batch's run,
 // and is then put as a note into the open task that holds it, or filed as a standalone task by the program behind `make task-add`. The open
 // task is the one whose header this wrote, or for a hook an open speed task whose title names its slow step, as one filed by hand does. A
-// filing that fails is said once a day and tried again beside the first batch an hour on; the others go on.
+// filing that fails is said once a day and tried again beside the first batch an hour on; the others go on. One that a task has since been
+// filed for by hand, and closed before that try, is filed no more: a closed task of its header, filed since the finding was first kept,
+// settles it, with a `watch-settled` line in the lane's log. An older closed task settles nothing: the finding is a new one.
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 
 use l7r_gate_land_base::branches::STAGING;
@@ -10,13 +12,17 @@ use l7r_lane_facts::watch_filing::{self, Filing as Found};
 use l7r_records::features::lookup::{home, Kind};
 use l7r_text::layout::Layout;
 
+use serde_json::json;
 use std::path::Path;
 
-use super::again::{id_of, open_with, Filing};
+use super::again::{id_of, open_with, with_header, Filing};
 use super::beside::Files;
 use super::look::{put_off, unfiled};
 use crate::git::git;
-use crate::tier::at;
+use crate::tier::{at, line};
+
+// The lane log's event for a finding that a task filed by hand, and since closed, has settled.
+const SETTLED: &str = "watch-settled";
 
 // Files each that waits.
 //
@@ -31,7 +37,16 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
         let open = open_with(&tree, &found.header()).or_else(|| named(&tree, &found.hook));
         let filing = match open {
             Some(id) => noted(&found, id),
-            None => own(t.common, &found)?,
+            None => {
+                let kept = found.first_kept(t.common);
+                if let Some(id) = kept.and_then(|k| closed_since(&tree, &found.header(), k)) {
+                    let row = json!({"key": found.key, "task": id, "at": t.now});
+                    line(t.common, SETTLED, &row)?;
+                    found.done(t.common);
+                    continue;
+                }
+                own(t.common, &found)?
+            }
         };
         match filing.filed(t.common) {
             Ok(_) => found.done(t.common),
@@ -39,6 +54,28 @@ pub(super) fn filed(t: &Files) -> Result<(), String> {
         }
     }
     Ok(())
+}
+
+// A closed standalone task on `staging` whose header holds the line `header`, filed at `since` or later, in seconds since 1970: by the
+// commit that first added its file among the open ones.
+fn closed_since(tree: &Path, header: &str, since: u64) -> Option<String> {
+    let open = home(Kind::Standalone);
+    let closed = open.replacen("/open/", "/closed/", 1);
+    let filed = |id: &str| {
+        let path = format!("{open}/{id}.md");
+        let log = [
+            "log",
+            "--diff-filter=A",
+            "--format=%ct",
+            STAGING,
+            "--",
+            &path,
+        ];
+        let added = git(tree, &log).unwrap_or_default();
+        added.lines().filter_map(|l| l.parse::<u64>().ok()).min()
+    };
+    let mut all = with_header(tree, STAGING, &closed, header).into_iter();
+    all.find(|id| filed(id).is_some_and(|at| at >= since))
 }
 
 // The filing of `found` as a note in the open task `id`.

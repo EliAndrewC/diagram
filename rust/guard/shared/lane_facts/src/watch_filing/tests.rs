@@ -103,3 +103,25 @@ fn a_filing_may_name_its_rule_and_go_first() {
     assert_eq!(Filing::of(&old), Some(one("k", "n")));
     assert_eq!(one("k", "n").place(), "no");
 }
+
+// Would catch the time a finding was first kept moved on by newer figures, one left behind by a filing for the next finding of its key, and
+// a time made up for one kept before it was written down.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+#[test]
+fn a_finding_holds_the_time_it_was_first_kept() {
+    let d = TempDir::new("watch-filing-kept");
+    let a = one("k", "3 runs");
+    assert_eq!(a.first_kept(&d), None);
+    a.keep(&d).unwrap();
+    assert!(a.first_kept(&d).unwrap() > 1_700_000_000);
+    let file = a.section(&d).with_extension("json");
+    let mut held = a.json();
+    held["kept"] = 5.into();
+    std::fs::write(&file, held.to_string()).unwrap();
+    one("k", "9 runs").keep(&d).unwrap();
+    assert_eq!(a.first_kept(&d), Some(5));
+    std::fs::write(&file, a.json().to_string()).unwrap();
+    assert_eq!(a.first_kept(&d), None);
+    a.done(&d);
+    assert_eq!(a.first_kept(&d), None);
+}

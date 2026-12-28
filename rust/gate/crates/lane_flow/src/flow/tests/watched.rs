@@ -108,4 +108,24 @@ fn a_slow_hook_goes_from_the_watch_to_a_task_on_staging_and_then_a_note_in_it() 
     assert!(task().contains("folded in: 8 of 20"), "{}", task());
     let status = git(&w.coordinator, &["status", "--porcelain", "--", "specs"]);
     assert_eq!((status.as_str(), waiting(&w.common)), ("", Vec::new()));
+    // the task is closed by hand, and a finding that had waited since before it was filed is settled by it, no second task filed
+    // Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+    let lane = w.lane();
+    git(&lane, &["checkout", "-q", "--detach", STAGING]);
+    std::fs::create_dir_all(lane.join("specs/closed/standalone-tasks")).unwrap();
+    git(&lane, &["mv", TASK, "specs/closed/standalone-tasks/S5.md"]);
+    git(&lane, &["commit", "-qm", "900: S5 closed"]);
+    git(&lane, &["update-ref", STAGING, "HEAD"]);
+    left("9 of 30");
+    let kept = w
+        .common
+        .join("l7r-lane/to-file/slow-hook-Stop-a-hooks.json");
+    let mut held: serde_json::Value =
+        serde_json::from_str(&std::fs::read_to_string(&kept).unwrap()).unwrap();
+    held["kept"] = 0.into();
+    std::fs::write(&kept, held.to_string()).unwrap();
+    another(&w, "three");
+    assert!(w.promote_saying(&|_, _| (0, String::new())));
+    let open = git(&w.root, &["ls-tree", "--name-only", STAGING, TASK]);
+    assert_eq!((open.as_str(), waiting(&w.common)), ("", Vec::new()));
 }

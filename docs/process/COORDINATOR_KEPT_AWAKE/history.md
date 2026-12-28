@@ -92,3 +92,14 @@
 - **Weighed**: the 5 s cap raised, since 5 of the 13 were short reads or filings moved at it. **Rejected**: the GM's questions wait behind a call.
 - **Taken**: `quiet_job` without the token for a filing, `make designate` beside one among the makes that leave it a filing.
 - **Reopens**: a filing's result the session needed next and went without, or a number the GM asked for and was not told.
+
+## A finding filed by hand and closed is not filed again (2026-12-28, S2707)
+
+- **Measurements**: look S2211's finding was refused at 16:36Z, filed by hand as S2542 at 16:38Z, closed at 17:26Z and filed again as S2685
+  at 20:58Z, a builder's session for nothing (git log of `specs/`, the task's line).
+- **Weighed**: a further attempt after S1419 and S2049, not enough because too narrow: each settled when a refused filing is tried, and
+  both left "already filed" meaning an open task.
+- **Rejected**: the session taking the file out of `l7r-lane/to-file` by hand: one more step to forget. Any closed task of the header: a
+  look or a step found again would never be filed.
+- **Taken**: the kept file records when its finding was first kept; a closed task of its header, filed since, settles it (`watch-settled`).
+- **Reopens**: a finding filed twice again, or one settled that no task holds.

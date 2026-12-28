@@ -4,6 +4,7 @@
 // PROCESS: COORDINATOR_KEPT_AWAKE.filing_wakes_nobody
 
 use std::path::{Path, PathBuf};
+use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::{json, Value};
 
@@ -153,7 +154,15 @@ impl Filing {
         }
     }
 
-    // Keeps it to be filed.
+    // When the finding that waits under its key was first kept, in seconds since 1970; none where none waits, or one kept before this was
+    // written down.
+    #[must_use]
+    pub fn first_kept(&self, common: &Path) -> Option<u64> {
+        let text = std::fs::read_to_string(self.file(common)).ok()?;
+        serde_json::from_str::<Value>(&text).ok()?["kept"].as_u64()
+    }
+
+    // Keeps it to be filed. One written over an earlier keeps the time that one was first kept.
     //
     // # Errors
     // The file could not be written.
@@ -161,7 +170,12 @@ impl Filing {
         std::fs::create_dir_all(dir(common))?;
         let file = self.file(common);
         let tmp = file.with_extension("tmp");
-        std::fs::write(&tmp, self.json().to_string())?;
+        let now = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap_or_default();
+        let mut kept = self.json();
+        kept["kept"] = self.first_kept(common).unwrap_or(now.as_secs()).into();
+        std::fs::write(&tmp, kept.to_string())?;
         std::fs::rename(&tmp, &file)
     }
 

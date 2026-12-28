@@ -118,3 +118,40 @@ fn a_filing_that_is_refused_is_said_once_and_the_others_are_made() {
     batch(&w, 8000.0, "rust/c/e.rs", "");
     assert_eq!((filer.count(), waiting(&w.common)), (6, Vec::new()));
 }
+
+// The look S2211's finding was refused at 16:36, filed by hand as S2542 and closed with S2538, and filed again as S2685 (2026-12-28). Would
+// catch that second task, and a later finding of the same mark settled by a task closed before it was found.
+// Asserts COORDINATOR_KEPT_AWAKE.filing_wakes_nobody.
+#[test]
+fn a_task_filed_by_hand_and_closed_since_settles_its_finding() {
+    let w = World::new("watched-closed");
+    let filer = filer(&w);
+    *filer.refuses.borrow_mut() = Some(says(2, ""));
+    let one = slow(&w, "a-hooks", "3 of 9");
+    batch(&w, 100.0, "rust/c/a.rs", "");
+    *filer.refuses.borrow_mut() = None;
+    let open = format!("{TASKS}/S31.md");
+    on_staging(&w.root, &open, Some(&one.text()));
+    on_staging(&w.root, &open, None);
+    on_staging(
+        &w.root,
+        "specs/closed/standalone-tasks/S31.md",
+        Some(&one.text()),
+    );
+    batch(&w, 4000.0, "rust/c/b.rs", "");
+    assert_eq!((filer.count(), waiting(&w.common)), (1, Vec::new()));
+    let settled = of(&w, "watch-settled");
+    assert_eq!(
+        (settled.len(), settled[0]["task"].as_str()),
+        (1, Some("S31"))
+    );
+    // kept anew, and first kept after S31 was filed
+    one.keep(&w.common).unwrap();
+    let file = one.section(&w.common).with_extension("json");
+    let mut held = one.json();
+    held["kept"] = u64::MAX.into();
+    std::fs::write(&file, held.to_string()).unwrap();
+    batch(&w, 5000.0, "rust/c/c.rs", "");
+    assert_eq!((filer.count(), waiting(&w.common)), (2, Vec::new()));
+    assert_eq!(filer.told(1, "TASK_FOLD_INTO"), None);
+}
