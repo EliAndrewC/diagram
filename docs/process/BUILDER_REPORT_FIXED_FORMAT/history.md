@@ -73,3 +73,14 @@
   (its transcript, 2026-12-28T02:56Z).
 - **Rejected**: the report written in a call before the hand-in, which is the turn S2220 took out.
 - **Reopens**: a report in place that is another task's, or an older text than the hand-in's.
+
+## A late find left to the session, or filed by its builder (2026-12-28, S2577)
+
+- **Weighed**: 27 of the 154 run-list builder ends that woke the desk or the session in three days asked for a filing. The hand-in had
+  freed the tree, or `ALREADY_BUILT=` wanted it unchanged. The session files them, or the builder does.
+- **Taken**: the builder. `ALREADY_BUILT=` files what the tree holds first, and the hand-in's reply and
+  `docs/instructions/builder-report-format.md` say that a freed tree still files. That was so since 464 T147, and no builder was told.
+  No rule changed.
+- **Rejected**: the hand-in filing what the report lists, since a filing asks for fields that a report does not hold; a scratch tree for the
+  late filing, since no tree is handed out while its launched builder lives.
+- **Reopens**: a late filing found in another builder's work.

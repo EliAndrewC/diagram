@@ -67,7 +67,15 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2577"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "464 T104"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "464 T147"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -108,6 +116,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "S2233"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "S2577"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",

@@ -79,7 +79,9 @@ fn a_found_tree_s_commit_made_elsewhere_is_kept_as_a_hand_in() {
     // the lane's line where the landing's would stand, the refs `staging` lacks after it
     let lane = "handed in to the lane (make lane for its place)\noff staging\n";
     assert!(said.stdout.ends_with(lane), "{}", said.stdout);
-    assert!(said.stdout.contains(FREED), "{}", said.stdout);
+    // a freed tree still files: what its builder finds from here on is its own to file
+    let freed = format!("{FREED}{}", super::super::LATE_FIND);
+    assert!(said.stdout.contains(&freed), "{}", said.stdout);
     assert!(!said.stdout.contains("make land F="), "{}", said.stdout);
     let done = w.last("done");
     assert_eq!(

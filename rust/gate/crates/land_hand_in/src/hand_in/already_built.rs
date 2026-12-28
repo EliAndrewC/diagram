@@ -3,7 +3,8 @@
 // held) and file the withdrawal onto `staging` by hand.
 //
 // 1. Refused, nothing done: no evidence; a tree that carries any change of its own, since that is work to hand in and not a
-//    withdrawal ([`carried`]).
+//    withdrawal ([`carried`]). What `make task-add` filed there is no such change: it is committed and filed onto `staging` first
+//    ([`filing::first`]), so that a builder files its finds itself, and stays filed whatever the withdrawal comes to.
 // 2. The tree is detached at `staging`'s tip, where the task's line is read, and the withdrawal written as `make task-withdraw`
 //    writes it, its reason `already built - <evidence>`. Every refusal of a withdrawal stands but the hold and the start that are
 //    this tree's own, and a commit of the task's own that `staging` holds, which the box names (`task_withdraw::in_own_tree`). A
@@ -34,7 +35,7 @@ use std::cell::RefCell;
 use std::path::Path;
 
 use l7r_gate_core::Reply;
-use l7r_gate_task_add::task_add::lookups;
+use l7r_gate_task_add::task_add::{in_flight, lookups};
 use l7r_gate_task_add::task_withdraw::{self, already_ticked, in_own_tree, last_boxes, Built};
 use l7r_gate_task_brief::builder_done::{self, Found, Words};
 use l7r_gate_task_tick::tick;
@@ -47,6 +48,7 @@ use super::staged::{self, HAND_IN_TRIES};
 use super::unclosed::{self, Unclosed};
 use super::{git, git_dir, must, said, staging};
 
+mod filing;
 mod moot;
 use moot::moot_ticked;
 
@@ -90,17 +92,31 @@ pub fn built(args: &[String], cwd: &Path, (evidence, model): (&str, &str), close
 fn closed(f: &Found, evidence: &str, close: &Close) -> Result<Reply, String> {
     let tree = f.tree();
     let (tasks, feature) = (f.tasks().join(","), f.feature());
-    if let Some((change, filed)) = carried(f, tree)? {
-        // a filing alone (`make task-add`'s spec files) is no work to hand in, so its builder is told to put it back and leave the
-        // filing to the session through its report
+    // a `make task-add` still writing in the tree is waited for, as a hand-in waits
+    let _filings = in_flight::hold(tree)?;
+    let first = match filing::first(f, tree)? {
+        Ok(first) => first,
+        Err(refusal) => return Ok(refusal),
+    };
+    if let Some((change, specs)) = carried(f, tree)? {
+        // the task's own section begun, or another spec file: nothing a built task needs
         let t = tree.display();
-        let route = if filed {
-            format!(" - a filing alone is not handed in here: put it back (`DISCARD_OK=\"a filing put back for the session\" git -C {t} checkout -- specs/ && git -C {t} clean -fdq -- specs/`, the escape the discard guard asks of a checkout over a changed file), list the task in your report's CANDIDATES as NOT filed for the session to file, and run this again; work of your own,")
+        let route = if specs {
+            format!(" - put it back where it is no work of its own (`DISCARD_OK=\"the task is already built\" git -C {t} checkout -- specs/ && git -C {t} clean -fdq -- specs/`, the escape the discard guard asks of a checkout over a changed file) and run this again; else")
         } else {
             String::new()
         };
         return Ok(said(format!("builder-done: refused - nothing done: ALREADY_BUILT closes a task whose tree carries no change, and {t} carries a change: {change}{route} - hand the work in instead: make builder-done T={tasks} F={feature} MSG=\"<subject>\"\n"), 2));
     }
+    let mut done = withdrawn(f, evidence, close)?;
+    done.stdout.insert_str(0, &first);
+    Ok(done)
+}
+
+// Steps 2 to 4, in a tree that carries nothing.
+fn withdrawn(f: &Found, evidence: &str, close: &Close) -> Result<Reply, String> {
+    let tree = f.tree();
+    let feature = f.feature();
     let why = format!("already built - {evidence}");
     // a lane repair is answered moot, which asks no base; its tasks are then ticked
     if let Some(repair) = f.repair() {

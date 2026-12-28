@@ -63,6 +63,7 @@ const CLOSE: Close = Close {
 };
 
 mod e2e;
+mod filing;
 mod kept_report;
 mod lookups;
 
@@ -225,30 +226,6 @@ fn a_tree_that_carries_any_change_is_refused_with_nothing_done() {
     assert_eq!(
         std::fs::read_to_string(tree.join("rust/lib.rs")).unwrap(),
         "fn changed() {}\n"
-    );
-}
-
-#[test]
-fn a_filing_alone_is_refused_with_the_route_for_it_named() {
-    // a builder that found its task already built may have filed another with `make task-add`, which leaves its tree a change, so
-    // the refusal names the way on: the filing put back, the task listed for the session to file
-    let (_dir, root, tree) = world("built-filed");
-    let (was, head) = (tip(&root), git(&tree, &["rev-parse", "HEAD"]));
-    l7r_gate_core::ci::fixtures::tasks(&tree, HOME, &["T03 found"]);
-    let said = ran(&tree, "commit 0123abcd holds it");
-    refused(&root, &tree, &said, "carries a change", (&was, &head));
-    has(&said.stderr, "CANDIDATES as NOT filed");
-    // the discard guard refuses that checkout over the changed tasks.md without its escape, so the command holds it
-    has(
-        &said.stderr,
-        &format!(
-            "`DISCARD_OK=\"a filing put back for the session\" git -C {} checkout -- specs/",
-            tree.display()
-        ),
-    );
-    has(
-        &said.stderr,
-        &format!("git -C {} clean -fdq -- specs/", tree.display()),
     );
 }
 

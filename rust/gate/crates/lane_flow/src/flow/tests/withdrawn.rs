@@ -159,3 +159,24 @@ fn a_task_ticked_under_its_builder_ends_with_its_tree_freed() {
     assert_eq!(git(&w.root, &["rev-parse", STAGING]), at);
     assert_eq!(builder_pool::holding(&w.common, FEATURE, "T01"), None);
 }
+
+// A FIND FILED IN THE TREE OF A TASK FOUND ALREADY BUILT (S2577): the builder's `ALREADY_BUILT=` files it onto `staging`, then withdraws
+// the task, and the next promotion takes both to `develop`. Refused, the find was left for the session to file by hand.
+#[test]
+fn a_find_filed_beside_a_task_already_built_is_filed_and_promoted_with_its_withdrawal() {
+    let w = World::new("flow-built-filed");
+    let find = l7r_gate_core::ci::fixtures::task_file(super::SPEC, "T09");
+    l7r_gate_core::ci::fixtures::tasks(&w.tree, super::SPEC, &["T09 a find"]);
+    let args = ["T01".to_owned(), FEATURE.to_owned()];
+    let var = |name: &str| match name {
+        "ALREADY_BUILT" => "it stands".to_owned(),
+        _ => String::new(),
+    };
+    let said = l7r_gate_land::hand_in_with(&args, &w.tree, &var);
+    assert_eq!(said.code, 0, "{}\n{}", said.stdout, said.stderr);
+    assert_eq!(builder_pool::holding(&w.common, FEATURE, "T01"), None);
+    let holds = |rev: &str| git(&w.root, &["ls-tree", "--name-only", rev, "--", &find]) == find;
+    assert!(holds(STAGING) && w.ticked_at(STAGING, "T01"));
+    assert!(w.promote());
+    assert!(holds(DEVELOP) && w.ticked_at(DEVELOP, "T01"));
+}

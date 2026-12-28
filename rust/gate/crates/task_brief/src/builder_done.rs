@@ -716,7 +716,7 @@ impl Found {
         // a hand-in's commit stands on where work lands, its first pass answered: it is the lane's to land, not `make land`'s
         if handed_in.is_some() {
             format!(
-                "{head}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}{}{}",
+                "{head}{LATE_FIND}builder-done: NEXT - the next dispatch (the tree is free now; these tasks' own next builder, a closing half, too: its handout builds on this commit, 461 T09):\n  1. {next}{}{}",
                 self.lane_line(),
                 (self.doors.off_staging)(&self.p.clone),
             )
@@ -753,6 +753,10 @@ impl Found {
         reply(out, String::new(), 0)
     }
 }
+
+// What a hand-in says of a find made after it. A freed tree still files, and is not handed out while its builder lives
+// (`builder_tree/launched.rs`); untold, builders took it that they could file nothing more and left the find to the session (S2577).
+pub(crate) const LATE_FIND: &str = "builder-done: a find not filed yet: run make task-add here all the same - it goes onto staging by itself\n";
 
 // `l7r-gate builder-done <tasks> <feature>` from `cwd`, `MSG` and `GUARD` read from the environment.
 #[must_use]
