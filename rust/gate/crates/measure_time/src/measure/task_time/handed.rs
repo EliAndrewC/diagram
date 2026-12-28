@@ -7,6 +7,8 @@
 // the same task, feature and session inside that span. A part's line (`pass:<name>` in `first-pass`, any `<step>:<part>` in the
 // step it names) nests in its step's span, so it is left out when the time no step covers is worked out. That row is the
 // hand-in less its top-level steps, so the time of a step that writes no line shows there.
+// A step past the `end` (`usage`, `lane-start`) is the hand-in's by its `run`, the process that wrote both: it has its row, and no part
+// of the hand-in whole.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -31,6 +33,7 @@ const ORDER: &[&str] = &[
     "swap",
     "carry",
     "keep",
+    "usage",
     "lane-start",
     "end",
 ];
@@ -112,6 +115,7 @@ pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<HandIns, Raised> {
         .filter(|e| is(e, "ev", "Phase") && is(e, "src", "hand-in"))
         .collect();
     let who = |e: &Event| (or_s(e, "feature"), or_s(e, "task"), or_s(e, "sid"));
+    let run = |e: &Event| e.get("run").and_then(|r| r.as_i64());
     // the steps' lines by who wrote them, read once: a scan of every line for each hand-in was most of a day's report
     let mut own: HashMap<_, Vec<&Event>> = HashMap::new();
     for e in lines.iter().filter(|e| !is(e, "step", "end")) {
@@ -138,10 +142,13 @@ pub fn of(aside: &[Event], (lo, hi): (f64, f64)) -> Result<HandIns, Raised> {
         let mut covered = 0.0;
         for e in own.get(&who(end)).into_iter().flatten() {
             let (a, b) = span(e)?;
+            let step = or_s(e, "step");
             if a < t0 || b > t1 {
+                if a >= t1 && run(e).is_some() && run(e) == run(end) {
+                    add(&step, b - a);
+                }
                 continue;
             }
-            let step = or_s(e, "step");
             if parent(&step).is_none() {
                 covered += b - a;
             }
@@ -181,7 +188,8 @@ pub fn table(out: &mut String, h: &HandIns) {
     let _ = write!(
         out,
         "{} hand-ins ended in the window, {} of them refused or stopped (a nonzero code). Seconds a line: a part's line nests in its \
-         step (`pass:<name>` in `first-pass`, `apply:<part>` in `apply`, `keep:<part>` in `keep`); `{BETWEEN}` is each hand-in less its top-level steps; `end` is the hand-in whole.\n\n\
+         step (`pass:<name>` in `first-pass`, `apply:<part>` in `apply`, `keep:<part>` in `keep`); `{BETWEEN}` is each hand-in less its top-level steps; `end` is the hand-in whole, \
+         `usage` and `lane-start` after it.\n\n\
          | step | lines | median s | fewest s | most s | sum s |\n|---|---|---|---|---|---|\n",
         h.runs, h.refused
     );

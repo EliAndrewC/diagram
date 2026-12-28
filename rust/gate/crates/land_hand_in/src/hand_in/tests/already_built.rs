@@ -585,7 +585,8 @@ fn the_process_asks_a_repair_s_moot_of_the_lane_s_hold() {
     assert!(held(&root));
 }
 
-// A hand-in that ended 0 writes its tasks' line of the usage log, one found already built too; one refused writes none.
+// A hand-in that ended 0 writes its tasks' line of the usage log, one found already built too, and says that step's time; one refused
+// writes neither. Would catch that time lost again between the hand-in's `end` and its `lane-start`.
 // Asserts TASK_USAGE_LOGGED.logged_as_task_finishes.
 #[test]
 fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
@@ -606,9 +607,12 @@ fn a_hand_in_that_ended_0_writes_its_line_of_the_usage_log() {
     git(&root, &["update-ref", "-d", STAGING]);
     assert_eq!(ran().code, 2);
     assert!(!log.exists());
+    let timed = || super::phases::steps(&root).contains(&("usage".to_owned(), 0));
+    assert!(!timed());
     git(&root, &["update-ref", STAGING, &was]);
     let said = ran();
     assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(timed());
     let text = std::fs::read_to_string(&log).unwrap();
     let line: serde_json::Value = serde_json::from_str(text.trim()).unwrap();
     assert_eq!(line["feature"], "9001");

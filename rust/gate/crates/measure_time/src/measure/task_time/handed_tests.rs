@@ -107,6 +107,29 @@ fn no_hand_in_is_one_line_and_an_unnamed_step_comes_last() {
     assert!(of(&[bad_end], (0.0, f64::MAX)).is_err());
 }
 
+// The steps a hand-in takes past its `end` have their rows and are no part of it, known by their run: another run's is not taken, nor
+// is a line with no run. Would catch the 9 s a hand-in spent there read by nobody (S2403).
+// Asserts GATE_TIME_ATTRIBUTED.parts_with_total.
+#[test]
+fn a_step_past_the_end_is_its_own_run_s_and_outside_the_hand_in() {
+    let of_run = |step: &str, at: (&str, &str), run: i64| {
+        let mut e = line("T1", step, at, 0);
+        e.insert("run", &json!(run));
+        e
+    };
+    let aside = [
+        of_run("keep", ("01:00:00", "01:00:02"), 7),
+        of_run("end", ("01:00:00", "01:00:02"), 7),
+        of_run("usage", ("01:00:02", "01:00:11"), 7),
+        of_run("usage", ("01:00:20", "01:00:50"), 8),
+        line("T1", "lane-start", ("01:00:11", "01:00:12"), 0),
+    ];
+    let h = of(&aside, (0.0, f64::MAX)).unwrap();
+    let rows: Vec<(&str, f64)> = h.rows.iter().map(|r| (r.step.as_str(), r.sum)).collect();
+    let want = [("keep", 2.0), ("usage", 9.0), (BETWEEN, 0.0), ("end", 2.0)];
+    assert_eq!(rows, want);
+}
+
 // Every step the writer names (`phase.rs`'s `HAND_IN` doc) ranks in the writer's order, wherever its line falls in the log,
 // with a `pass:<name>` after `first-pass`. Were a step missing from the order, it would be placed as an unnamed one.
 #[test]
@@ -126,6 +149,7 @@ fn every_step_the_writer_names_is_in_its_order() {
         "swap",
         "carry",
         "keep",
+        "usage",
         "lane-start",
         "later",
     ];

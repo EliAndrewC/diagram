@@ -370,16 +370,17 @@ fn lined<T>(
 pub fn lane_started(args: &[String], cwd: &Path, began: SystemTime, started: bool) {
     if let (true, [flag, tasks, feature, ..]) = (started, args) {
         if flag == "--hand-in" {
-            let tasks: Vec<String> = tasks
-                .split([',', ' '])
-                .filter(|t| !t.is_empty())
-                .map(str::to_owned)
-                .collect();
-            let root = l7r_text::env::Rooted::process(cwd);
-            let feature = log_feature(cwd, feature);
-            super::phase::hand_in_line(&root, (&feature, &tasks), "lane-start", began, 0);
+            after_end((tasks, feature), cwd, "lane-start", began);
         }
     }
+}
+
+// The line of a step past the hand-in's `end`: `step` of the hand-in of `tasks` of `feature`, as its arguments name them, `began` its start.
+fn after_end((tasks, feature): (&str, &str), cwd: &Path, step: &str, began: SystemTime) {
+    let tasks = l7r_gate_task_tree::builder_tree::task_list(tasks);
+    let root = l7r_text::env::Rooted::process(cwd);
+    let feature = log_feature(cwd, feature);
+    super::phase::hand_in_line(&root, (&feature, &tasks), step, began, 0);
 }
 
 // A hand-in under way: the tree found, its scratch commit and its base, and where its files are.
