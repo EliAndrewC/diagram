@@ -135,6 +135,7 @@
     "rust/gate/crates/measure_usage/src/measure/usage_log/handed/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
+    "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/report/tests.rs",
     "rust/gate/crates/measure_usage/src/measure/usage_log/sources.rs",
@@ -175,11 +176,19 @@
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2398"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2536"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2537"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2538"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
@@ -232,6 +241,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
       "name": "S2351"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/ident.json",
+      "name": "S2398"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/measurements/2026-12-28/s2536-tokens/levers.py",
@@ -589,6 +602,10 @@
     },
     {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts/tests.rs",
+      "rule": "TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/read/tests.rs",
       "rule": "TASK_USAGE_LOGGED.spend_by_rule"
     },
     {

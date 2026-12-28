@@ -173,6 +173,40 @@ fn a_transcript_gives_its_turns_and_its_calls_with_their_ends() {
     );
 }
 
+// Catches a wait that the rules ask for counted as a red (S2398: 20 of 162 such turns in nine tasks), and a red let through as a wait:
+// a failure that is told in another way, or that names a stopped call inside a line of its own.
+// Asserts TASK_USAGE_LOGGED.spend_by_rule.
+#[test]
+fn a_call_that_waits_on_is_no_red_and_a_failure_is() {
+    let dir = TempDir::new("usage-waits");
+    let path = dir.join("-diagram/w.jsonl");
+    let told = [
+        ("Exit code 124\nfmt ok\nlast-run: this call was stopped, its check goes on - the same command again follows it", false),
+        ("Exit code 1\nlast-run: this call was stopped, the hand-in goes on - the same command again follows it", false),
+        ("Exit code 2\nwait-reply: no final reply yet in /t/a (x)\nmake: *** Error 3", false),
+        ("Exit code 124", true),
+        ("Exit code 2\nerror: test failed", true),
+        ("BLOCKED: the words last-run: this call was stopped, are quoted", true),
+    ];
+    let mut text = vec![brief_at(NOW, "494", "T1")];
+    for (n, (said, _)) in (1_u64..).zip(told) {
+        let (id, at) = (format!("c{n}"), NOW + n * 10);
+        let ask = json!({"command": "timeout 170 make x"});
+        text.push(turn_at(
+            (at, &format!("m{n}")),
+            (1, 0, 0, 1),
+            &[(&id, "Bash", ask)],
+        ));
+        text.push(result(at + 5, &id, said, true));
+    }
+    text.push(turn_at((NOW + 99, "last"), (1, 0, 0, 1), &[]));
+    put(&path, &text.join("\n"));
+    let index = Index::new(&dir, 0.0);
+    let one = read(index.of("494", &tasks(&["T1"]))[0]);
+    let reds: Vec<bool> = one.turns.iter().skip(1).map(|t| t.after_red).collect();
+    assert_eq!(reds, told.map(|(_, red)| red));
+}
+
 #[test]
 fn a_hand_in_that_finished_is_known_by_its_own_line() {
     for (text, want) in [

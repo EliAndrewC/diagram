@@ -64,7 +64,7 @@ pub struct Turn {
     pub uses: Vec<(String, String)>,
     // How many of its calls were for the six questions on a process change, one that wrote more counted by its part ([`super::rule_block::on_block`]).
     pub block: f64,
-    // Whether a result it answered was a refused or failed call's.
+    // Whether a result it answered was a refused or failed call's, a wait not over ([`still_waited`]) being none.
     pub after_red: bool,
 }
 
@@ -419,6 +419,20 @@ fn headline(text: &str) -> bool {
     lines.any(|l| l.starts_with("STATE: ") && l.contains("; handed in: "))
 }
 
+// What a call says whose wait ended before what it waits on: a check or a hand-in that goes on without it
+// (`rust/guard/builders/src/guards/last_run_hooks`), and a review not answered yet (`rust/gate/crates/wait_reply`).
+const WAITS_ON: [&str; 2] = [
+    "last-run: this call was stopped, ",
+    "wait-reply: no final reply yet",
+];
+
+// Whether a failed call's `text` says that it only waits on. The builders' rules have them ask so, `timeout 170 make ...` again and
+// again, so its exit is no red: a red of the check comes with the call that sees its end (S2398).
+fn still_waited(text: &str) -> bool {
+    let says = |l: &str| WAITS_ON.iter().any(|w| l.starts_with(w));
+    text.lines().any(says)
+}
+
 // A tool result's text.
 fn result_text(block: &Value) -> String {
     match &block["content"] {
@@ -466,7 +480,7 @@ pub fn read((path, head): &(PathBuf, Head)) -> Agent {
         if row["type"] == "user" {
             let mut failed = false;
             for b in blocks().filter(|b| b["type"] == "tool_result") {
-                failed |= b["is_error"] == true;
+                failed |= b["is_error"] == true && !still_waited(&result_text(b));
                 let id = b["tool_use_id"].as_str().unwrap_or_default();
                 if let Some(&i) = of_call.get(id) {
                     let call = &mut agent.calls[i];

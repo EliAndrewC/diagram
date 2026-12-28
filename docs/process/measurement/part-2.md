@@ -103,7 +103,8 @@ minutes for a task differ.
 
 <!-- PROCESS: TASK_USAGE_LOGGED.spend_by_rule -->
 **What a turn was for.** Each model turn is put in one class by its tool calls alone (`usage_log/activity.rs`, changed with this
-table). A turn that answers a refused or failed call is `after a refusal or a red`, whatever it does. Any other is the first class
+table). A turn that answers a refused or failed call is `after a refusal or a red`, whatever it does; a call that only stopped waiting, its
+check, hand-in or review still going, is no failed one. Any other is the first class
 below that one of its calls falls in; a turn of no call is `words alone`.
 
 | class | a tool call that puts a turn in it |

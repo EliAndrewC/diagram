@@ -105,3 +105,11 @@
 - **Taken**: the move of the percentage is logged before the tasks' lines. A hand-in's line that said the new figure first kept that move out of the log.
 - **Rejected**: the event log's `end` line as the source. It names the first task alone, and an already-built task writes none.
 - **Reopens**: the trigger's case, over 1 in 100 hand-ins with no line; or a sampler down so long that its lines say `unknown` more than now and then.
+
+## 2026-12-28: a call that only stopped waiting is no red (S2398)
+
+- **Weighed**: five looks named `turns-after-a-red`. In their nine tasks 51 of 162 such turns followed the read bar's refusal, which S2538 had
+  halved by then, and 20 followed a check or a review still going.
+- **Taken**: `spend_by_rule`, in what counts as a failed call: one that says its check, its hand-in or its review goes on is none.
+- **Rejected**: every exit 124 taken as a wait. A program stopped by its own `timeout` failed, and says nothing that goes on.
+- **Reopens**: a look whose reader finds turns after a wait among those after a red, or a red that the count missed.
