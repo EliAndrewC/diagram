@@ -9,6 +9,10 @@ research tools too.
 - `by-hand.json` - what no pattern should place, rows of `path` (a pattern too), `side` and `reason`. These come before the patterns.
   A row with `"factory": "held"` or `"used"`, beside a `side` or in place of one, marks a file of the map project that names the factory's
   things (`TIES=candidates`): it holds the factory's own rules or code, or it only uses the factory and is no tie.
+  The rows that end in `/` mark whole folders `used`, `specs/` among them, whose tasks and plans hold no rule in force; a file that does hold the
+  factory's rules or code gets a row of its own, `held`, which is longer and so wins. A map feature's folder takes a row here too, and a task or
+  ruling in it that is the factory's one of its own. Judge a file of code by who calls it too: general code that the factory calls is `held`, or
+  placed on the factory's side, though it names nothing of the factory's.
 - `words.json` - the words that mean the map project's own, in small letters, under any heading. A phrase takes in a name in code too: `map data` is
   `map-data` and `MapData`. A word that programs use in their own sense, `map` or `pool`, stands only in phrases that can mean nothing else. Under
   `not` are phrases that hold a listed word in another sense, under `not files` the ends of paths that only look like the map project's.

@@ -152,6 +152,7 @@
     ".claude/agents/glyph-check.md",
     ".claude/agents/settlement-review.md",
     ".claude/agents/size-audit.md",
+    ".settings/split/by-hand.json",
     ".tooling/logs/review-ledger/2026-12-121.md",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/ident.json",
     "docs/process/CHECKS_DECIDE_THEN_FREEZE/refs.json",

@@ -28,20 +28,7 @@ The folder `.settings/split/` holds the path patterns with their side, the hand 
 or word is corrected there, with its reason. All are read when the program runs, never compiled in, so an older build of the tool still
 judges a tree by that tree's own lists. The folder is on the project settings' side, so the map words in it are not ties.
 
-### D3 How a side is found (T01, T02, T04; FR-001 to FR-005)
-
-A hand placing comes first; then:
-
-- a file: the longest path pattern that fits it. The research tools' patterns say map project (FR-003).
-- a process decision: its own mark, `"about": "maps"` in its `ident.json`, which puts it on the map project's side; one without it is the factory's
-  (`MAP_DECISIONS_MARKED_APART`, whose mark was made for this move). The files that cite it, from its `refs.json`, only help to find a wrong mark.
-- an open task: the side of most of the files it names, else its header's `kind`, whose second half says `tooling` or `map`. The files come
-  first because a research tool's task is `tooling` by its kind and the map project's by its files.
-
-An even split, or nothing to go by, is unplaced. Turned down: placing by how many map words a file holds. That measures ties, not use, and
-would put the most entangled factory files on the wrong side. An unplaced item's word count is printed beside it as a help to whoever
-places it.
-
+<!-- plan-archive: T01 to T04 moved to plan-done.md, 2026-12-28 (feature 375 FR-044) -->
 ### D4 What counts as a tie (T03, T06; FR-006, FR-010)
 
 - Built on: a dependency in a `Cargo.toml` across the line, in either direction, one used for tests alone among them. The research tools'
