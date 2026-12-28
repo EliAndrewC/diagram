@@ -86,6 +86,10 @@
       "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
     },
     {
+      "file": "rust/guard/shared/base/src/make/own_recipe.rs",
+      "citation": "// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
+    },
+    {
       "file": "scripts/make/gate.mk",
       "citation": "# PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.prompt_answered"
     }
@@ -147,6 +151,7 @@
     "rust/guard/command_rules/src/guards/make_only_hooks/tests/programs.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/wrapped.rs",
     "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
+    "rust/guard/shared/base/src/make/own_recipe.rs",
     "rust/guard/shared/base/src/make/own_recipe/tests.rs",
     "scripts/make/gate.mk",
     "tests/hooks/test-claims-gate.sh",
@@ -214,6 +219,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
       "name": "S2429"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
+      "name": "S2703"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/history.md",
@@ -394,6 +403,10 @@
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
       "name": "S2429"
+    },
+    {
+      "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/ident.json",
+      "name": "S2703"
     },
     {
       "file": "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/measurements/looks.jsonl",
@@ -656,6 +669,10 @@
     {
       "file": "rust/guard/command_rules/src/guards/make_only_hooks/writes.rs",
       "rule": "EVERYTHING_RUNS_THROUGH_MAKE.variable_once"
+    },
+    {
+      "file": "rust/guard/shared/base/src/make/own_recipe.rs",
+      "rule": "EVERYTHING_RUNS_THROUGH_MAKE.makefile_own"
     },
     {
       "file": "rust/guard/shared/base/src/make/own_recipe/tests.rs",

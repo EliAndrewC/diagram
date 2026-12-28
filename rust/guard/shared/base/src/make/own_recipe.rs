@@ -14,6 +14,7 @@ static QUOTED_OPTION: LazyLock<Regex> = LazyLock::new(|| re(r#"(\s)(["'])(-[A-Za
 // Does a make call of `cmd` name its makefile (`-f`) or carry a recipe (`--eval`), wherever among its words the option stands and
 // however it is spelled? A mention is none, nor is an option of a command whose output the call takes (`FROM=$(readlink -f x)`).
 // `cmd` comes with its heredoc bodies and comments taken out.
+// PROCESS: EVERYTHING_RUNS_THROUGH_MAKE.makefile_own
 #[must_use]
 pub fn gives_own_recipe(cmd: &str) -> bool {
     // the patterns below are compiled only for a command that holds make and such an option somewhere

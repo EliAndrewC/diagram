@@ -31,6 +31,8 @@ fn an_own_makefile_or_recipe_is_seen_in_every_spelling_and_place() {
         "/usr/bin/make -f /tmp/x y",
         "make A=$(ls) -f /tmp/x y",
         "make A=`ls` -f /tmp/x y",
+        "make x T='it'\\''s' -f /tmp/x",
+        "make x T=\\' -f /tmp/x U=\\'",
     ] {
         assert!(gives_own_recipe(cmd), "{cmd}");
     }
@@ -54,6 +56,7 @@ fn another_command_s_option_or_a_mention_is_none() {
         "make x; rm -f a",
         "make x -- -f",
         "make task-add TITLE=\"make --eval='x: ; ls' x passes\"",
+        "make task-add WHY='the guard'\\''s' TITLE='the GM'\\''s words, by git clean -fd: found' 2>&1 | tail -12",
         "grep -rn 'make -f x' docs",
         "echo make --eval=x",
         "scripts/gates/l7r-gate.sh rust test -f; make x",

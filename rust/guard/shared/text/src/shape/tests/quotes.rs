@@ -87,3 +87,26 @@ fn the_shell_scan_finds_the_spans_the_shells_pattern_found() {
         assert_eq!(super::super::shell_quoted_spans(text), found, "{text:?}");
     }
 }
+
+// Catches a quote put into a single-quoted word, `'it'\''s'`, read as the shell does not, which lays the rest of the word bare as code
+// or hides the code after it; and a run string whose own quotes stand escaped no longer blanked.
+#[test]
+fn a_quote_inside_a_quoted_word_leaves_the_rest_of_the_word_quoted() {
+    for (cmd, stripped, blanked) in [
+        (
+            r"make x T='it'\''s -f a'",
+            r"make x T=''\'''",
+            r"make x T='xx'\''xxxxxx'",
+        ),
+        (r"a \' b 'c'", r"a \' b ''", r"a \' b 'x'"),
+        (r"a 'b\' c", r"a '' c", r"a 'xx' c"),
+        (
+            r#"bash -c "a \"b\" c""#,
+            r#"bash -c "a \"" c""#,
+            "bash -c \na \\\"xx\" c\n",
+        ),
+    ] {
+        assert_eq!(strip_quotes(cmd), stripped, "{cmd}");
+        assert_eq!(super::super::blank_quotes(cmd), blanked, "{cmd}");
+    }
+}

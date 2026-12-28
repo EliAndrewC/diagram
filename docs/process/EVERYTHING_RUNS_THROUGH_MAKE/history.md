@@ -98,3 +98,17 @@
   the old patterns and the new
   - 2 change, both from refused to passed, each a path bound to a name; 41 cargo and 3 rustfmt runs are refused by both (method: a
     throwaway test over the calls' text, both changes read).
+
+## A quote inside a quoted title bares none of its words (2026-12-28, S2703)
+
+- **Weighed**: a first attempt at a fault S2161 brought: a `make task-add` was refused for the `-fd` in its own title. `strip_quotes`
+  took the `'\''` that puts a quote into a single-quoted word for the end of one string and the start of the next, and S2161 reads every
+  word after `make`. The reading mended in `makefile_own` alone, against `strip_quotes` for every guard that reads through it.
+- **Taken**: the second, `makefile_own` unchanged: a command's quotes are read as the shell reads them; those inside a string an
+  interpreter runs as before, since that text can be a program's, and its own quotes stand escaped.
+- **Rejected**: the mend in `makefile_own` alone, which leaves the targets a command runs, and each other refusal, reading a title's words.
+- **Reopens**: a call refused for words inside a quoted argument; or a command after a quoted word that a guard no longer sees.
+- **Measurements**: the 278,326 distinct Bash calls in the transcripts changed in the 7 days to 2026-12-28, read by both readings
+  - 143 are stripped otherwise, and 50 of them get another verdict or other targets: 2 refusals of a mention gone (this one, and a
+    bare-binary one), no refusal new, and title words no longer read as targets. 5 real targets the old reading hid are seen (method: a
+    throwaway test over the calls' text, each verdict change and each target gained read).

@@ -132,12 +132,21 @@ pub fn blank_heredocs(cmd: &str) -> String {
 // `cmd` with each quoted string's text blanked in place to `x`, which no word or operator is read from. A string an interpreter's
 // `-c` runs is a command of its own: its text is kept, blanked in turn, and its two quote marks become line ends.
 pub fn blank_quotes(cmd: &str) -> String {
+    blanked(cmd, shell_quoted_spans)
+}
+
+// Finds a text's quoted strings, each its opening and its closing quote's byte.
+type Spans = fn(&str) -> Vec<(usize, usize)>;
+
+// [`blank_quotes`] of `cmd`, its strings those `spans` finds. A command's own are the shell's, `'it'\''s'` one word of two strings; those
+// inside a run string are [`quoted_spans`]', since that text can be a program's and in a `"` string its inner quotes stand escaped.
+fn blanked(cmd: &str, spans: Spans) -> String {
     let (mut out, mut from) = (String::with_capacity(cmd.len()), 0);
-    for (at, end) in quoted_spans(cmd) {
+    for (at, end) in spans(cmd) {
         out.push_str(&cmd[from..at]);
         if run_by_interpreter(&cmd[..at]) {
             out.push('\n');
-            out.push_str(&blank_quotes(&cmd[at + 1..end]));
+            out.push_str(&blanked(&cmd[at + 1..end], quoted_spans));
             out.push('\n');
         } else {
             out.push_str(&blank(&cmd[at..=end], &[(1, end - at)], 'x'));
@@ -151,13 +160,18 @@ pub fn blank_quotes(cmd: &str) -> String {
 // the strings quoted inside it blanked in turn.
 #[must_use]
 pub fn strip_quotes(cmd: &str) -> String {
+    emptied(cmd, shell_quoted_spans)
+}
+
+// [`strip_quotes`] of `cmd`, its strings those `spans` finds, as in [`blanked`].
+fn emptied(cmd: &str, spans: Spans) -> String {
     let (mut out, mut from) = (String::new(), 0);
-    for (at, end) in quoted_spans(cmd) {
+    for (at, end) in spans(cmd) {
         let q = &cmd[at..=at];
         out.push_str(&cmd[from..at]);
         out.push_str(q);
         if run_by_interpreter(&cmd[..at]) {
-            out.push_str(&strip_quotes(&cmd[at + 1..end]));
+            out.push_str(&emptied(&cmd[at + 1..end], quoted_spans));
         }
         out.push_str(q);
         from = end + 1;
