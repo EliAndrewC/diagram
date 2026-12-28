@@ -11,6 +11,7 @@
     }
   ],
   "triggers": [
+    {"kind": "looks", "task": "S1667", "rule": "owner_moved", "figures": {"works": {"by_hand": "the session: steps of reown_at in rust/gate/crates/pages/src/research_claims/moving.rs that can fail after its append returns, and failed REOWN moves in the transcripts since the landing that left claims in the new name with no line saying so; 1 step on 2026-12-28 before the change and 0 after, above 0 of either is a miss"}, "unbroken": {"by_hand": "the session: lines that make research-claim answered 'recorded' in the transcripts since the landing and that make research-claims Q= does not know, no later line having released them; not counted before the change, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: runs of make research-claims-move with REOWN in the transcripts since the landing; not counted on 2026-12-28 (a search of the transcripts was cut at 100 s), no line to miss: the sheet moves only when the trees' layout changes"}}},
     {
       "kind": "event",
       "case": "a hand route to the claims sheet is found to pass, or, once 523 T77 has landed, refused mentions and listings, each taken as a task of its own (a bound), exceed 0.4% of the last 500 landed tasks (a GUESS)"

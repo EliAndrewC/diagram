@@ -63,5 +63,5 @@ If the switch fails, the old sheet stays live and the same command can be run ag
 tree's. It covers the live claims of the one owner named, a release line and a new claim line for each feature and status, written
 before the copy so that both sheets agree, and by the move itself so that no claim slips between the two steps. If a step
 fails from the copy's placement to the switch's start, or the switch itself fails, the claims are given back, because the sheet
-still in use is read by the old name. A sheet that cannot be read straight after the lines are written gives nothing back, nor does
-a failed seal after a good switch; no reason is recorded for either.
+still in use is read by the old name. The lines are written whole or not at all, and the sheet is not read again after them, so no
+failure falls between them and those steps. A failed seal after a good switch gives nothing back; no reason is recorded for it.

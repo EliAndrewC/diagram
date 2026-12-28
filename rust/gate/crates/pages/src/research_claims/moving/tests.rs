@@ -487,3 +487,24 @@ fn a_give_back_that_cannot_place_the_copy_again_says_both() {
     // with nothing to give back, the error stands alone
     assert_eq!(super::given_back("e", &sheet, &dest, &[]), "e");
 }
+
+// The sheet cannot be read again once the reown's lines are on it (here made write-only): the move goes on with the lines it wrote and
+// holds what gives them back. Catches: a step that fails between the reown and its give-back, leaving the claims with the new owner
+// while the old sheet is live.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
+#[test]
+fn a_reown_needs_no_second_read_of_the_sheet() {
+    let (d, env) = world("claims-move-reown-unread", OWNED);
+    std::fs::set_permissions(&env.sheet, std::fs::Permissions::from_mode(0o200)).unwrap();
+    let mut bytes = OWNED.as_bytes().to_vec();
+    let reown = super::Reown {
+        from: "diagram-backlog",
+        to: "coordinator",
+        top: &d,
+        today: "2026-12-02",
+    };
+    let (pairs, undo) = super::reown_at(&env.sheet, &mut bytes, &reown).unwrap();
+    assert_eq!((pairs, undo.len()), (2, 4));
+    std::fs::set_permissions(&env.sheet, std::fs::Permissions::from_mode(0o600)).unwrap();
+    assert_eq!(std::fs::read(&env.sheet).unwrap(), bytes);
+}

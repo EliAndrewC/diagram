@@ -292,16 +292,28 @@ fn locked(sheet: &Path) -> Result<std::fs::File, String> {
         .ok_or(refused)
 }
 
-// `lines` written at the sheet's end, the sheet made where there is none.
+// `lines` written at the sheet's end, all of them or none, the sheet made where there is none. Every caller holds the sheet's lock, so
+// what stands past the old end after a failed write is that write's own.
 fn append(sheet: &Path, lines: &[String]) -> Result<(), String> {
     let fail = |e: std::io::Error| format!("{}: {e}", sheet.display());
     let body: String = lines.iter().flat_map(|l| [l.as_str(), "\n"]).collect();
-    std::fs::OpenOptions::new()
+    let mut fh = std::fs::OpenOptions::new()
         .append(true)
         .create(true)
         .open(sheet)
-        .and_then(|mut fh| fh.write_all(body.as_bytes()))
-        .map_err(fail)
+        .map_err(fail)?;
+    let end = fh.metadata().map_err(fail)?.len();
+    fh.write_all(body.as_bytes())
+        .map_err(|e| cut_back(&fh, end, &fail(e)))
+}
+
+// The failed write `e` with the sheet cut back to `end`, its length before it: a full disk can take some of the lines, and a release line
+// without its reclaim, or half a line, would stand on the live sheet. Said where the cut fails too.
+fn cut_back(fh: &std::fs::File, end: u64, e: &str) -> String {
+    match fh.set_len(end) {
+        Ok(()) => e.to_owned(),
+        Err(also) => format!("{e}; part of the lines may stand on the sheet, not cut back: {also}"),
+    }
 }
 
 // One release line for each owner's live claims of a feature `make open-features` reads as closed, or as done with a review pending,

@@ -308,3 +308,21 @@ fn the_command_answers_as_argparse_and_the_tool_did() {
 fn d_day() -> String {
     "d".to_owned()
 }
+
+// A write that fails part way leaves the sheet as it was. Catches: a full disk leaving a release line with no reclaim, or half a line.
+// Asserts LARGE_FILE_EDITED_BY_TOOL.owner_moved.
+#[test]
+fn a_failed_append_leaves_none_of_its_lines() {
+    let (d, _top) = world("claims-cut-back");
+    put(&d, "s.md", "whole\nhalf a li");
+    let fh = std::fs::OpenOptions::new()
+        .append(true)
+        .open(d.join("s.md"))
+        .unwrap();
+    assert_eq!(super::cut_back(&fh, 6, "disk full"), "disk full");
+    assert_eq!(std::fs::read_to_string(d.join("s.md")).unwrap(), "whole\n");
+    // a write refused by a full device, which cannot be cut either: both are said
+    let said = super::append(Path::new("/dev/full"), &args(&["a line"])).unwrap_err();
+    assert!(said.starts_with("/dev/full: No space left"), "{said}");
+    assert!(said.contains("not cut back"), "{said}");
+}

@@ -138,6 +138,10 @@
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
+      "name": "S1667"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/history.md",
       "name": "451 T306"
     },
     {
@@ -195,6 +199,10 @@
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
       "name": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs"
+    },
+    {
+      "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
+      "name": "S1667"
     },
     {
       "file": "docs/process/LARGE_FILE_EDITED_BY_TOOL/ident.json",
@@ -309,6 +317,10 @@
     {
       "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
       "rule": "LARGE_FILE_EDITED_BY_TOOL.live_claims_printed"
+    },
+    {
+      "file": "rust/gate/crates/pages/src/research_claims/tests.rs",
+      "rule": "LARGE_FILE_EDITED_BY_TOOL.owner_moved"
     },
     {
       "file": "rust/guard/tree_rules/src/guards/claims_file_hooks.rs",

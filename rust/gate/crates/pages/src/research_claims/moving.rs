@@ -21,7 +21,8 @@
 //
 // A switch that fails after a reown gives the claims back under the same hold - the inverse pair, released by TO and reclaimed by FROM,
 // on the sheet and the copy alike - since the sheet left live is still read by the tree named FROM. So does an error of any step from the
-// copy's placement to the switch's start ([`settle`]).
+// copy's placement to the switch's start ([`settle`]). Between the reown's lines and those steps nothing can fail: the lines are written
+// whole or not at all, and the sheet is not read again.
 
 use std::io::Write as _;
 use std::os::unix::fs::PermissionsExt as _;
@@ -133,7 +134,8 @@ fn handed(groups: &Held, from: &str, to: &str, why: &str, today: &str) -> Vec<St
     released.chain(reclaimed).collect()
 }
 
-// The reown's lines written to `sheet` (re-read into `bytes`), and the lines that give them back should the move fail after them: a
+// The reown's lines written to `sheet` and added to `bytes`, its content (not read again: a read that failed there would leave the
+// claims with TO), and the lines that give them back should the move fail after them: a
 // failure leaves the old sheet live, so its claims must stay those of FROM, the tree that still reads it.
 // PROCESS: LARGE_FILE_EDITED_BY_TOOL.owner_moved
 fn reown_at(
@@ -154,7 +156,10 @@ fn reown_at(
         return Ok((0, Vec::new()));
     }
     super::append(sheet, &lines)?;
-    *bytes = std::fs::read(sheet).map_err(io(sheet))?;
+    for line in &lines {
+        bytes.extend_from_slice(line.as_bytes());
+        bytes.push(b'\n');
+    }
     let undo = handed(
         &groups,
         to,

@@ -115,3 +115,12 @@
 - **Rejected**: adding `cut`, `sort`, `tac`, `dd` and `ln` to the list: the next program would pass as they did. Refusing git's
   reading forms, as a plan review asked: the card names a git command among the mentions, and that rule was not in question.
 - **Reopens**: the conditions of the entry "two faults of the guard found at its conversion" hold from this task's landing.
+
+## 2026-12-28: nothing can fail between the owner's change and its give-back (S1667)
+
+- **Weighed**: a further attempt after 463 T141, not enough because a plain bug: the move read the sheet again after writing the new owner's lines, and a failure of that read left the claims in the new
+  name on the live sheet; so could a write cut short, with a release line and no new claim.
+- **Taken**: `owner_moved` holds there too. The move adds the lines it wrote to the content it has and reads nothing again; every
+  append to the sheet is cut back to the old end where the write fails.
+- **Rejected**: giving the claims back when that read fails: it keeps a step that can fail and is not needed, since the lock is held.
+- **Reopens**: a failed move is found to have left claims in the new name with no line of its output saying so.
