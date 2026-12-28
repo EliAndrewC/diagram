@@ -59,6 +59,7 @@ const BUCKET: &[(&str, &str)] = &[
     ("writing the spec", "model"),
     ("waiting: spec-fidelity", "plan review"),
     ("waiting: spec-fidelity-verify", "plan review"),
+    ("waiting: rule-check", "plan review"),
     ("dispatching: spec review", "plan review"),
     ("waiting: impl-drift", "claims check"),
     ("waiting: claims-triage", "claims check"),

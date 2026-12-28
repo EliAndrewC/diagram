@@ -271,7 +271,10 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
                     Ok(None) => {}
                 }
                 let asked = rule_first::alone::prompt(dir, out_root, &lead, &own);
-                return asked.map_or_else(|why| fail(why + "\n", 1), |text| said(text + "\n"));
+                return asked.map_or_else(
+                    |why| fail(why + "\n", 1),
+                    |text| said(format!("{DISPATCHED}\n{text}\n")),
+                );
             }
             return said(format!("decide: {lead} runs procedure {name}, which replaces the plan review - no plan section and no make decide; its close-out is the session's, recorded by make procedure-close F={} T={lead} (docs/process/procedures/{name}.md)\n", words[1]));
         }
@@ -386,22 +389,42 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     let unasked = checklist::said(&section, &shown);
     let changed = checklist::changed(&top);
     let rule_owed = |t: &&String| rule_unjudged(&dir, t, Some(&section), &changed).is_some();
+    // and the rule of each task built inside the section, whose answers stand in it, but not of one closed so already
+    let boxes = once::text(&dir.join("tasks.md"));
+    let closed = |t: &str| {
+        lint::task_line::line_of(&boxes, t).is_some_and(|l| inside::built_inside_box(l).is_some())
+    };
+    let within = inside::named(&section).into_iter().map(|(_, t, _)| t);
+    let within = within.filter(|t| !members.contains(t) && !closed(t));
+    let judged: Vec<String> = members.iter().cloned().chain(within).collect();
     let mut settled = String::new();
-    for task in members.iter().filter(rule_owed) {
+    for task in judged.iter().filter(rule_owed) {
         match rule_first::alone::named::settle(&dir, task, &section) {
             Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
             Ok(done) => settled += &done.unwrap_or_default(),
         }
     }
     let mut stands = false;
-    let prompt = if let Some(task) = members.iter().find(rule_owed) {
-        rule_first::alone::prompt(&dir, out_root, task, &section)
-    } else if let Some(words) = &unasked {
-        Ok(words.clone())
-    } else if let Some(done) =
-        rule_first::alone::named::settle_plan(&dir, &lead, &section).transpose()
-    {
-        return done.map_or_else(|why| fail(format!("decide: refused - {why}\n"), 2), said);
+    // a plan review sent before the rule had an agent of its own may still be settled by its answers
+    if unasked.is_none() {
+        match rule_first::alone::named::settle_plan(&dir, &lead, &section) {
+            Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
+            Ok(Some(done)) => return said(done),
+            Ok(None) => {}
+        }
+    }
+    let rules = judged.iter().filter(rule_owed);
+    let rules = rules.map(|t| rule_first::alone::prompt(&dir, out_root, t, &section));
+    let rules: Vec<String> = match rules.collect() {
+        Err(why) => return fail(why + "\n", 1),
+        Ok(all) => all,
+    };
+    let prompt = if let Some(words) = &unasked {
+        Ok(if rules.is_empty() {
+            words.clone()
+        } else {
+            String::new()
+        })
     } else if status::review_stands(&dir, &members, &section) {
         // PROCESS: `PLAN_REVIEWED_BEFORE_TICK.blocks_judged`
         stands = true;
@@ -411,6 +434,18 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     } else {
         bundle::task_prompt(&dir, out_root, &lead)
     };
+    let prompt = prompt.map(|plan| {
+        if rules.is_empty() {
+            return plan;
+        }
+        let plan = if plan.is_empty() || stands {
+            plan
+        } else {
+            format!("AGENT: {}\n{plan}", record::REVIEWER)
+        };
+        let all = rules.join("\n");
+        format!("{DISPATCHED}\n{all}\n{plan}").trim_end().to_owned()
+    });
     match prompt {
         Ok(text) => {
             let kept = if stands || unasked.is_some() {
@@ -429,6 +464,9 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
         Err(why) => fail(why + "\n", 1),
     }
 }
+
+// What opens the dispatches of `make decide` where one is not the plan's reviewer's.
+const DISPATCHED: &str = "decide: dispatch each prompt below, whole, to the agent its AGENT line names (`subagent_type`; `model` only where the line has MODEL), all in one message, in the background. The hand-in asks for the verdict of each. Edit nothing they judge until all have ended.";
 
 // What `make decide` says of the size of a builder's work, which settles whether it is reviewed; "" elsewhere and where nothing is changed.
 fn size_told(top: &Path, section: &str) -> String {
@@ -557,6 +595,11 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
         .to_string_lossy()
         .into_owned();
     let count = |v: &Value| v["decisions"].as_array().map_or(0, Vec::len);
+    let read = if words[0] == "record-second" {
+        rule_first::alone::Read::Second
+    } else {
+        rule_first::alone::Read::First
+    };
     let done = match words[0].as_str() {
         "record" => parse_file(&words[2])
             .and_then(|r| record::record(&dir, &r, &words[4], None))
@@ -577,8 +620,8 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
                     count(&out)
                 )
             }),
-        "record-rule" => parse_file(&words[3])
-            .and_then(|r| rule_first::alone::record(&dir, &words[2], &r, &words[5]))
+        "record-rule" | "record-second" => parse_file(&words[3])
+            .and_then(|r| rule_first::alone::record(&dir, &words[2], &r, &words[5], read))
             .map(|out| {
                 let verdict = out["verdict"].as_str().unwrap_or("");
                 format!(
@@ -799,7 +842,9 @@ fn answer(
         // the guard log.
         ("decide" | "section-sha", 3) => once::held(|| decide(words, root, out_root, env)),
         ("record" | "record-blocks", 5) if words[3] == "--as" => record_verb(words, root),
-        ("record-task" | "record-rule", 6) if words[4] == "--as" => record_verb(words, root),
+        ("record-task" | "record-rule" | "record-second", 6) if words[4] == "--as" => {
+            record_verb(words, root)
+        }
         ("section", 3..=5) => show::cli(words, root),
         // A request.md past the md-size bar is cut into request/ parts, whole dated sections each.
         ("request-split", 2) => {

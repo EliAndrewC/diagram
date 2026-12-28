@@ -507,8 +507,9 @@ pub(crate) fn review_in_flight(own: &Path) -> Option<InFlight> {
         for b in content.into_iter().flatten() {
             let kind = b.get("type").and_then(Value::as_str);
             if kind == Some("tool_use")
-                && b.pointer("/input/subagent_type").and_then(Value::as_str)
-                    == Some("spec-fidelity")
+                && b.pointer("/input/subagent_type")
+                    .and_then(Value::as_str)
+                    .is_some_and(|t| ["spec-fidelity", "rule-check"].contains(&t))
             {
                 calls.push(b.get("id").and_then(Value::as_str).unwrap_or("").to_owned());
             }

@@ -230,6 +230,16 @@ impl World {
         l7r_lane::tiers::set(&clone, l7r_lane_facts::knobs::REVIEW_TIER, "builder", by).unwrap();
     }
 
+    // The verdict of `rule-check` on `task`, whose section in the feature at `spec` holds no answer and whose file names no rule.
+    pub fn rule_judged(&self, spec: &str, task: &str) {
+        use l7r_records::features::review_record::{store, value, RULES, RULE_CHECK};
+        let dir = self.tree.join(spec);
+        let was = value(&dir).unwrap_or_default();
+        let mut now = was.clone();
+        now[RULES][task] = serde_json::json!({"answers_sha256": l7r_base::sha256::hex(b"\n"), "declared": RULE_CHECK, "verdict": "CLEAR", "reviewed": "2026-12-28"});
+        store(&dir, &was, &now).unwrap();
+    }
+
     // T01's builder writes its work and runs `make builder-done T=T01 F=900 MSG=...`: the real hand-in, its variables its own.
     pub fn hand_in(&self) -> Reply {
         put(&self.tree, WORK, "the flow's work\n");

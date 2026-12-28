@@ -157,6 +157,8 @@ fn gate_passes(tree: &Path, before: &str) {
 fn a_moved_task_named_by_its_old_reference_is_started_handed_in_landed_and_pushed() {
     let w = World::new("flow-moved");
     let (feature, task, before) = moved_box(&w, true);
+    // the verdict on its rule, its digest that of answers under its old id, is asked again after the move
+    w.rule_judged(TO, &task);
     taken(&w, &feature, &task);
     // started by its old reference
     let (f, t) = by_old(&w.tree);
@@ -246,6 +248,8 @@ fn a_task_moved_after_its_code_landed_closes_as_already_built() {
     let code = git(&w.tree, &["rev-parse", "HEAD"]);
     git(&w.root, &["update-ref", STAGING, &code]);
     let (feature, task, _) = moved_box(&w, true);
+    // the verdict on its rule, its digest that of answers under its old id, is asked again after the move
+    w.rule_judged(TO, &task);
     taken(&w, &feature, &task);
     let var = |name: &str| match name {
         "ALREADY_BUILT" => "landed before the move".to_owned(),

@@ -40,7 +40,7 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
     let done = || hand_in_as(&w, "S2: a word mended\n\nCompletes: S2");
     let said = done();
     assert_ne!(said.code, 0, "{}", said.stdout);
-    let why = "S2 changes our process and owes no plan review";
+    let why = "S2 changes our process, so its process rule is judged by `rule-check`";
     assert!(said.stderr.contains(why), "{}", said.stderr);
     assert_eq!(w.tip(STAGING), was);
 
@@ -66,7 +66,7 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
         "S2",
         &file,
         "--as",
-        "spec-fidelity",
+        "rule-check",
     ]);
     assert_eq!(kept.code, 0, "{}", kept.stderr);
     if named_after {

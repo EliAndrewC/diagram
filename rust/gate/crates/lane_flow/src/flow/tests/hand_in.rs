@@ -204,11 +204,24 @@ fn reviewed(plan: &str, verdict: &str) -> serde_json::Value {
     serde_json::json!({"feature": "900-flow", "blocks": blocks, "tasks": {"T01": task}})
 }
 
+// T01's hand-in refused, `staging` still at `was`, until the process rule of `task` is judged, which it then is.
+fn waits_for_rule(w: &World, task: &str, was: &str) {
+    let said = w.hand_in();
+    assert_eq!(said.code, 2, "{}", said.stdout);
+    let why = format!("{task} changes our process, so its process rule is judged by `rule-check`");
+    assert!(said.stderr.contains(&why), "{}", said.stderr);
+    assert!(said.stderr.contains("make decide F=900 T=T01"));
+    assert_eq!(w.tip(STAGING), was);
+    w.rule_judged(SPEC, task);
+}
+
 // A hand-in whose task has no CLEAR plan review is refused by its tick, then answered. Refused, it leaves nothing committed, `staging` where
 // it stood and the work back in the tree uncommitted, a touched ident's `refs.json` regenerated to the base's own text; the resume holds
 // that text and never reads it as the work's change lost. The section, now CLEAR, says another filed task was built inside it (`Built
 // here: T02 - ...`), and MSG says nothing of it: the one commit ticks both, T02's box saying where it was built and its stub gone, else T02
 // would stand open until a session ticked it by hand.
+// Would catch too: a reviewed task, or one built inside it, handed in with its process rule judged by nobody.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
 #[test]
 fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_built() {
     let w = World::new("flow-hand-in-refused");
@@ -255,6 +268,8 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
         &w.tree.join(SPEC),
         reviewed(&whole_plan(&w.tree.join(SPEC)), "CLEAR").to_string(),
     );
+    // its plan CLEAR, it waits for its process rule
+    waits_for_rule(&w, "T01", &was);
     let unnamed = w.hand_in();
     assert_eq!(unnamed.code, 2, "{}\n{}", unnamed.stdout, unnamed.stderr);
     let why = "T02 is built inside T01's section, whose Approach block does not name T02";
@@ -266,6 +281,10 @@ fn a_hand_in_refused_for_its_plan_review_is_answered_and_ticks_what_its_section_
         &w.tree.join(SPEC),
         reviewed(&whole_plan(&w.tree.join(SPEC)), "CLEAR").to_string(),
     );
+    // the record written anew above holds no verdict on a rule
+    w.rule_judged(SPEC, "T01");
+    // T02's process rule is asked for by its host's `make decide`, which prints it
+    waits_for_rule(&w, "T02", &was);
     handed(&w.hand_in());
     // its own line, unknown where no home is set, the hand-in standing all the same
     let line: serde_json::Value = serde_json::from_str(usage().unwrap().trim()).unwrap();
@@ -333,6 +352,7 @@ fn a_hand_in_stopped_in_conflict_goes_on_by_what_its_builder_left_in_the_tree() 
         now
     })
     .unwrap();
+    w.rule_judged(SPEC, "T01");
     put(&w.tree, "a.txt", "theirs\nmine\n");
     git(&w.tree, &["add", "--", "a.txt"]);
     git(&w.tree, &["rm", "-q", "--", new]);

@@ -349,8 +349,8 @@ PLAN REVIEW OWED
 MSG: <your commit's subject, no double quote>
 GUARD: <only where you changed a guard file: the guard-edit reason the hand-in's GUARD= takes, no double quote; else leave the line out>
 DISPATCH:
-<the review dispatch make plan-delta printed, whole>
-Where plan-delta owes no review, hand in yourself as your brief says.`
+<the review dispatches \`make decide\` printed, whole, their AGENT: lines with them, or the one make plan-delta printed>
+Where neither owes a review, hand in yourself as your brief says.`
 // THE HAND-IN CARRIES THE GUARD REASON (490 T77): `make builder-done` refuses a guard file's change with no GUARD=, and 490 T73's reason
 // stood in its report alone, so the round stopped at its hand-in. The builder returns it as its GUARD: line, read before its DISPATCH.
 // Both its lines go into a shell's double quotes, so what would end or run something inside them is cut.
@@ -397,9 +397,17 @@ const builderRound = async (step, verdict, what, title = what) => {
     const guard = lineOf('GUARD').replace(/^none\b.*$/i, '')
     const dispatch = (after || '').trim()
     if (!msg || !dispatch || !tree) return { stop: `${step}'s builder: PLAN REVIEW OWED without its MSG:, DISPATCH: or the brief's TREE=` }
-    const review = await agent(dispatch, { agentType: 'spec-fidelity', label: `plan review ${step}`, phase: 'Format' })
-    const verdictLine = review ? (review.match(/^\W*(CLEAR|BLOCKED)\b.*$/m) || [''])[0] : ''
-    if (!/^\W*CLEAR\b/.test(verdictLine)) return { stop: `${step}'s plan review: ${verdictLine || (review ? review.split('\n')[0] : 'no reply')}` }
+    // \`make decide\` names each dispatch's agent on a line before it; the process rule has its own, on Opus too for one change in five (S2592)
+    const parts = dispatch.split(/^AGENT: /m).slice(1)
+    const reviews = parts.length ? parts.map(p => p.match(/^(\S+)(?: MODEL: (\S+))?\n([^]*)$/) || [p, 'spec-fidelity', undefined, p]) : [[dispatch, 'spec-fidelity', undefined, dispatch]]
+    for (const [, named, model, prompt] of reviews) {
+      const at = { label: `plan review ${step}`, phase: 'Format' }
+      const review = named === 'rule-check'
+        ? await agent(prompt.trim(), { agentType: 'rule-check', ...at, label: `rule check ${step}`, ...(model ? { model } : {}) })
+        : await agent(prompt.trim(), { agentType: 'spec-fidelity', ...at })
+      const verdictLine = review ? (review.match(/^\W*(CLEAR|BLOCKED)\b.*$/m) || [''])[0] : ''
+      if (!/^\W*CLEAR\b/.test(verdictLine)) return { stop: `${step}'s plan review: ${verdictLine || (review ? review.split('\n')[0] : 'no reply')}` }
+    }
     const h = await run(`${step} hand-in`, `Run: cd ${tree} && make builder-done T=${fix} F=${home} MSG="${msg}"${guard ? ` GUARD="${guard}"` : ''}\nReturn its line opening "handed in" in line.`, 'Format')
     if (failed(h)) return { stop: `${step}'s hand-in: ${said(h)}` }
   }

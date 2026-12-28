@@ -27,7 +27,7 @@ use super::super::super::sections::{block_digest, blocks, digest, re, strip_arch
 use super::super::super::status::text_of;
 use super::super::super::{once, today};
 use super::super::{rounds, FOUND};
-use super::{answers_sha, last};
+use super::{answers_sha, standing};
 
 // The criterion's id of a block for an attempt left out.
 const ATTEMPTS: &str = "Attempts";
@@ -323,15 +323,15 @@ pub(in crate::plan) fn settle(
     let line = line_of(&boxes, task).unwrap_or_default();
     let field = rule::of_line(line).unwrap_or_default();
     let record = review_record::value(spec_dir).unwrap_or_default();
-    let judged = last(&record, task).filter(|l| text_of(l, "rule") == Some(field));
+    let judged = standing(&record, task).filter(|l| text_of(l, "rule") == Some(field));
     let Some(judged) = judged else {
         return Ok(None);
     };
     let sha = answers_sha(line, section);
-    let was = text_of(judged, "section").unwrap_or_default();
-    let done_so = mended(task, judged, (was, section), true)?;
+    let was = text_of(&judged, "section").unwrap_or_default();
+    let done_so = mended(task, &judged, (was, section), true)?;
     // the very answers that were judged: naming them is not what that verdict asks
-    let Some(done_so) = done_so.filter(|_| text_of(judged, "answers_sha256") != Some(&sha)) else {
+    let Some(done_so) = done_so.filter(|_| text_of(&judged, "answers_sha256") != Some(&sha)) else {
         return Ok(None);
     };
     let (before, mut out) = starting_record(spec_dir);

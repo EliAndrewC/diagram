@@ -27,7 +27,8 @@ fn a_process_change_no_review_reads_is_held_until_its_rule_is_judged() {
     let handed = |f: &str| hand_in_refusal(&root, &d, "T01", Some(SECTION), &[f.to_owned()]);
     let said = handed("specs/x.md");
     assert!(
-        said.contains("is judged alone") && said.ends_with(", then run make builder-done again"),
+        said.contains("is judged by `rule-check`")
+            && said.ends_with(", then run make builder-done again"),
     );
     assert!(handed("src/a.rs").contains("wording only, but src/a.rs"));
     let ticked = refusal(&root, &d, "T01", Some(SECTION)).unwrap();

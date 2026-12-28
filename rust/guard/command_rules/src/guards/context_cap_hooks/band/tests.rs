@@ -122,8 +122,11 @@ fn each_stop_point_step_is_let_through() {
         assert_eq!(judge(tool, &json!({})), Band::Allowed(tool.to_owned()));
     }
     let review = json!({"subagent_type": "spec-fidelity", "prompt": "  MODE 4: PLAN REVIEW of 3 changed block(s) of feature 451's plan"});
+    let mut rule = review.clone();
+    rule["subagent_type"] = json!("rule-check");
     assert!(allowed(&judge("Agent", &review)));
     assert!(allowed(&judge("Task", &review)));
+    assert!(allowed(&judge("Agent", &rule)));
 }
 
 #[test]

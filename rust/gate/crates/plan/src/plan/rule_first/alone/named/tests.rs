@@ -11,7 +11,7 @@ use super::super::super::super::record::{record_blocks, record_task, Stop};
 use super::super::super::super::sections::{block_digest, blocks, digest, task_sections};
 use super::super::super::super::tests::run;
 use super::super::super::tests::{put, row, world, LINE};
-use super::super::{answers_sha, owed, prompt, record};
+use super::super::{answers_sha, owed, prompt, record, Read};
 use super::{settle, settle_plan};
 
 const WHO: &str = "spec-fidelity";
@@ -41,7 +41,7 @@ fn block(id: &str, left: &Value) -> Value {
 fn judged(dir: &Path, decisions: &[Value]) -> Result<Value, Stop> {
     let sha = answers_sha(LINE.trim_end(), &section(dir));
     let v = json!({"answers_sha256": sha, "process_rule": row(), "decisions": decisions});
-    record(dir, "T01", &v, WHO)
+    record(dir, "T01", &v, WHO, Read::First)
 }
 
 // A world whose answers were judged on `decisions`.

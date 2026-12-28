@@ -5,7 +5,7 @@ subagents**, every one defined in `.claude/agents/`: `building-review`, `claims-
 `escalation-check`, `fix-check`, `glyph-check`, `impl-drift`, `intro-check`,
 `modal-depiction`, `modal-form`, `modal-research`, `modal-triage`, `process-format`, `quote-check`, `record-format`,
 `record-style`, `research-pass`, `round-arbiter`, `settlement-review`, `size-audit`, `size-exception`, `source-applicability`, `source-filter`, `source-reader`,
-`spec-amend`, `spec-cycle`, `spec-fidelity`, `spec-fidelity-verify`, `tier-cycle`, `translation-check` and `work-budget`. When `CLAUDE.md`, a doc it points
+`rule-check`, `spec-amend`, `spec-cycle`, `spec-fidelity`, `spec-fidelity-verify`, `tier-cycle`, `translation-check` and `work-budget`. When `CLAUDE.md`, a doc it points
 to or a `make` target's output calls for one of them, invoke it with the Agent tool without asking first.
 `round-arbiter` (feature 375) is the ONLY agent that may pass `AS=round-arbiter`
 to `make arbiter-ruled`; a guard names it when a check passes its round cap or a tripwire fires. These are mandatory verification steps in `CLAUDE.md` and in

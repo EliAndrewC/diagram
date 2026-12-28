@@ -44,6 +44,8 @@ pub const CHECKS: &[&str] = &[
     "quote-check",
     "record-format",
     "record-style",
+    // a process rule judged apart from the plan's review
+    "rule-check",
     "settlement-review",
     "size-audit",
     "source-applicability",

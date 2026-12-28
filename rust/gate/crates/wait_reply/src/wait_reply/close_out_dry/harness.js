@@ -58,6 +58,7 @@ const dry = async ({ args, failType, scene }) => {
     if (as === 'verdict-apply') return { label: opts.label, verdict: 'v', count: next(scene.apply, 0), text: next(scene.applied, 't') }
     if (as === 'fix-reader') return { label: opts.label, verdict: 'v', count: 0, text: 't', ...next(scene.facts, {}) }
     if (as === 'builder') return next(scene.builder, 'STATE: handed in to the lane')
+    if (as === 'rule-check') return next(scene.rule, 'CLEAR - the rule fits')
     if (as === 'spec-fidelity') return next(scene.review, 'CLEAR - 1 decision')
     return { label: opts.label, verdict: 'v', count: 0, text: 't' }
   }

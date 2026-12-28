@@ -1,3 +1,20 @@
+## The rule is judged by an agent of its own, on Sonnet (2026-12-28, S2592, `rule_judged_apart`, `judged_without_a_plan_review`)
+
+- **Weighed**: a further attempt after S2544, not enough because other: it took the opening of histories away and left the reader on the dearest
+  model; after S2565, not enough because other: it measured, and left judging fewer to the GM; and after S2117, S2095, S2037 and 529 T12, not enough because other: they
+  took rounds or reading off and left the price of one read. **The cause**: the rule was put into the plan's review, so it was read at the price of judging a plan.
+- **Taken**: `rule-check`, pinned to Sonnet, ahead of its trial. The GM: "doing things like cutting over to Sonnet in advance of some of the
+  measurements that we would ordinarily take ... And then we can take the measurements after the fact". As many changes are judged as before.
+- **Taken**: one task in five read by the same agent on Opus, on the same bundle and answers, so that the model alone differs, for 100 tasks.
+  A block by either holds the work, since a fault found would else be built.
+- **Rejected**: `spec-fidelity` as the second reader: two texts would be compared, and its page would keep a procedure it no longer needs.
+- **Rejected**: here, a change judged after it has landed moved too: that run on Opus may judge a speed-up's sum as well (S2601).
+- **Taken**: more than one in ten, the task's line, is what puts this check back on Opus. It stands here in place of `CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial`,
+  which puts a check back at the first fault it let through: with no trial before the move, one miss is a count begun and no verdict.
+- **Taken**: a task built inside another is judged by its host's section, which holds its answers, and `make decide` on the host prints its dispatch.
+- **Reopens**: more than one in ten of the blocks that changed the work let by on Sonnet; a middle run on Sonnet that costs above two thirds of one on
+  Opus (GUESS), as `escalation-check` took 2.7 times the tokens there; or a day of its false alarms that costs more than it saves.
+
 ## A task briefed again is told what is newer than its last confirmation (2026-12-28, S2310, `confirmed_at_the_start`)
 
 - **Weighed**: a further attempt after S2289, not enough because the rule was too loose: it compared every brief with the filing, so a task

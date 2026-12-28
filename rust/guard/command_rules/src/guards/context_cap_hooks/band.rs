@@ -73,7 +73,9 @@ pub(super) fn judge(tool: &str, ti: &Value, at: &At) -> Band {
         "Read" | "Grep" => Band::Allowed(tool.to_owned()),
         "Agent" | "Task" => {
             let kind = field(ti, "subagent_type");
-            if kind == REVIEW.0 && field(ti, "prompt").trim_start().starts_with(REVIEW.1) {
+            if [REVIEW.0, "rule-check"].contains(&kind)
+                && field(ti, "prompt").trim_start().starts_with(REVIEW.1)
+            {
                 Band::Allowed("the plan review's dispatch".to_owned())
             } else {
                 Band::Refused(format!("a dispatch of `{kind}`"))

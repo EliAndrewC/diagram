@@ -488,6 +488,10 @@ fn a_rule_judged_alone_is_held_at_the_cap_by_its_own_rounds() {
     assert_eq!(spec(&whole, &d, &c).rule, "other-mode");
     ruled(&d, &["round:spec-fidelity|plan:301-x#T14@5:continue"]);
     assert_eq!(spec(&alone, &d, &c).rule, "plan-round-cap");
+    // the agent that judges it since S2592 is held by the same count
+    let input = json!({"cwd": d, "tool_input": {"subagent_type": "rule-check", "prompt": alone}});
+    let own = verdict(&input, "Agent", &d.to_string_lossy(), &c).unwrap();
+    assert_eq!(own.rule, "plan-round-cap");
     ruled(&d, &[&format!("{trigger}:continue")]);
     assert_eq!(spec(&alone, &d, &c).rule, "other-mode");
 }

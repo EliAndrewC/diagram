@@ -311,6 +311,11 @@ fn found<'h>(
     review: &Value,
     headings: impl Iterator<Item = &'h str>,
 ) -> Result<Option<Value>, Stop> {
+    // the rule has an agent of its own, so a plan review holds none; one sent before it had holds what it found
+    // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart
+    if review[rule_first::FOUND].is_null() {
+        return Ok(None);
+    }
     let boxes = super::once::text(&spec_dir.join("tasks.md"));
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
     rule_first::findings(&root, "HEAD", review, &rule_first::tasks(&boxes, headings))

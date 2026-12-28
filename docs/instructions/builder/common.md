@@ -90,7 +90,8 @@ kind that changes source stops at the FIRST TIER's checks.
   builder-done ...`, the very same words (an exported `MSG` too) while it prints `the hand-in goes on`; no edit stops it, so make none
   till it ends, and other words are refused while it runs. Any other make stopped so is lost: wait on it with `timeout 170 tail
   --pid=<pid> -f /dev/null`, repeated until it ends (its pid from `fuser <its output file>`). THE PLAN REVIEW is sent with
-  `run_in_background: true` (false holds you) and worked beside. WAIT FOR IT ONCE, only the hand-in left:
+  `run_in_background: true` (false holds you) and worked beside; where `make decide` prints several dispatches, send each to the agent its
+  `AGENT:` line names, all in one message, and wait for each so. WAIT FOR IT ONCE, only the hand-in left:
   `make wait-reply FORM=plan-review OUTPUT=<the launch's output_file> REPLY=<a scratch file>`, again on exit 3, ends as its `CLEAR` or `BLOCKED`
   lands - never a fixed sleep. A look before then is the same command under `timeout 5`.
 <!-- PROCESS: GUARD_MESSAGE_TERSE.review_owed -->

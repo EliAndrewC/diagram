@@ -12,12 +12,12 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
-use l7r_records::features::review_record::ALONE_ASKED;
+use l7r_records::features::review_record::{ALONE_ASKED, RULE_CHECK};
 use serde_json::{json, Map, Value};
 
 use super::history::History;
 use super::questions::should;
-use super::rule_first::{self, alone::Alone};
+use super::rule_first::{self, alone::Alone, LAST};
 use super::sections::{block_digest, blocks, digest, in_lines, re};
 use super::status::{reviewed_blocks, text_of, REMOVED};
 
@@ -613,9 +613,12 @@ fn build_for(
         })
         .unzip();
     write("earlier.md", earlier_md(&before));
-    let but = but_named(&bodies, &judged);
+    let but = but_named(&bodies, rule_alone.is_some());
     let order = if judged.is_empty() {
         String::new()
+    } else if rule_alone.is_none() {
+        let ids: Vec<&str> = judged.iter().map(|(t, _)| t.as_str()).collect();
+        format!("THE PROCESS RULE OF {} AND ITS EARLIER ATTEMPTS ARE NOT YOURS: `{RULE_CHECK}` judges them, and their answers, called `{LAST}`, are in no file here. Rule on neither, and block for neither.\n\n", ids.join(", "))
     } else {
         let said: String = under.iter().map(|(_, b)| first(b).1).collect();
         let marks = rule_first::marked(&bodies.join("\n"));
@@ -663,11 +666,11 @@ fn small_asked(lines: usize) -> String {
     format!("A SMALL CHANGE, {lines} code line(s): `change.diff` is the whole of it, tests and documents with it. Its section owes only what changed and\nwhy: no answers to question lists, no labels on figures, no approach checklist, so block for none of these. Rule on the three aims yourself,\nfrom the task's line, the section and the diff, and on whether the diff does what the line asks and the section says.\n\n")
 }
 
-// What a reviewer may read in the repository beside the bundle of `bodies`: what the answers of a question list name, and, where it finds
-// the process rule of `judged` for itself, the decisions' cards and histories. "" where they hold neither.
-fn but_named(bodies: &[&str], judged: &[(String, String)]) -> &'static str {
+// What a reviewer may read in the repository beside the bundle of `bodies`: what the answers of a question list name, and, where it judges
+// the process `rule`, the decisions' cards and histories. "" where it is neither.
+fn but_named(bodies: &[&str], rule: bool) -> &'static str {
     let answers = bodies.iter().any(|b| super::questions::held(b));
-    match (answers, judged.is_empty()) {
+    match (answers, !rule) {
         (true, true) => " but what an answer names",
         (true, false) => {
             " but what an answer names and the process rules' histories, as its MANIFEST says"
@@ -728,10 +731,12 @@ pub(super) fn prompt_of(
     alone: Option<&Alone>,
 ) -> Result<String, String> {
     let plan = spec_dir.join("plan.md");
-    let section = super::once::sections(spec_dir)
-        .get(task)
-        .cloned()
-        .unwrap_or_default();
+    let own = || super::once::sections(spec_dir).get(task).cloned();
+    let section = if alone.is_some() {
+        rule_first::alone::answered_in(spec_dir, task)
+    } else {
+        own().unwrap_or_default()
+    };
     let review = review_of(spec_dir);
     let entry = review
         .get("tasks")
@@ -756,7 +761,9 @@ pub(super) fn prompt_of(
         .collect();
     // The tree is hashed into the name: a task can be started in a pool tree and the clone both, and a second `make decide` would otherwise
     // rewrite the first's bundle under the first's reviewer. The shape, `plan-<feature>-<task>-<8 hex>`, is the one the plan hold matches.
-    let name = format!("{task}-{}", &digest(tree_of(spec_dir).as_bytes())[..8]);
+    // The rule's bundles are hashed apart from the plan review's, which is built beside them.
+    let keyed = tree_of(spec_dir) + alone.map_or("", |a| a.apart);
+    let name = format!("{task}-{}", &digest(keyed.as_bytes())[..8]);
     let under = [(format!("{SECTION_OF}{task}"), section.clone())];
     let manifest = build_for((spec_dir, out_root), &name, &under, &earlier, (&how, alone))?;
     rounds::name_rounds(&manifest, &review, &[task.to_owned()]);
@@ -766,7 +773,7 @@ pub(super) fn prompt_of(
     } else {
         "(a decision preflight, feature 375 FR-003a".to_owned()
     };
-    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} {what}), on its bundle: read {} and the files beside it, and nothing in the repository{}.", manifest.display(), but_named(&[&section], &judged(spec_dir, &under))))
+    Ok(format!("MODE 4: PLAN REVIEW of one task's section - feature {feature}, task {task} {what}), on its bundle: read {} and the files beside it, and nothing in the repository{}.", manifest.display(), but_named(&[&section], alone.is_some())))
 }
 
 // `make plan-delta`'s dispatch on the bundle of the plan's changed blocks.
@@ -846,7 +853,7 @@ pub(super) fn delta_prompt(
     rounds::name_rounds(&manifest, &review_of(spec_dir), &listed);
     let feature = spec_dir.file_name().unwrap_or_default().to_string_lossy();
     let bodies: Vec<&str> = under.iter().map(|(_, b)| b.as_str()).collect();
-    let but = but_named(&bodies, &judged(spec_dir, &under));
+    let but = but_named(&bodies, false);
     Ok(format!("MODE 4: PLAN REVIEW of {} changed block(s) of feature {feature}'s plan (feature 375 FR-043), on their bundle: read {} and the files beside it, and nothing in the repository{}.", under.len() + removed.len(), manifest.display(), but))
 }
 

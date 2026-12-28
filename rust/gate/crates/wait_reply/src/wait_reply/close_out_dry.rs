@@ -216,6 +216,18 @@ fn a_fix_round_s_plan_review_is_the_workflow_s_own_stage_before_its_hand_in() {
             < at("runner process-format fix round 1 hand-in")
     );
 
+    // the process rule goes to its own agent, on Opus too where its line says so, and the plan's reviewer is sent its own part alone
+    let both = "PLAN REVIEW OWED\nMSG: m\nDISPATCH:\ndecide: dispatch each\nAGENT: rule-check\nthe rule\nAGENT: rule-check MODEL: opus\nthe rule again\nAGENT: spec-fidelity\nthe plan";
+    let (result, calls) = round(both, "CLEAR", &filed);
+    ends(&result, "; fallback none");
+    let sent = |of: &str| -> Vec<String> {
+        let own = calls.iter().filter(|c| c["type"] == of);
+        own.map(|c| c["prompt"].as_str().unwrap().to_owned())
+            .collect()
+    };
+    assert_eq!(sent("rule-check"), ["the rule", "the rule again"]);
+    assert_eq!(sent("spec-fidelity"), ["the plan"]);
+
     // a builder that handed itself in, no review owed, gets no review stage; a BLOCKED review, or a builder's reply in neither form, stops
     let (result, calls) = round("STATE: handed in to the lane", "", &filed);
     ends(&result, "; fallback none");

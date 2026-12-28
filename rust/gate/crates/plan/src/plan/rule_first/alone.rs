@@ -1,3 +1,10 @@
+// THE PROCESS RULE, JUDGED BY AN AGENT OF ITS OWN: `rule-check`, on Sonnet. The plan's reviewer is handed none of it. Every task whose rule is
+// judged owes that verdict before its hand-in ([`owed`]), beside its plan review where it has one.
+//
+// ONE IN FIVE IS READ TWICE, by the task's number, until [`PAIRS`] are kept: the same agent on Opus, on the same answers ([`second_owed`]).
+// Where either blocks, both are what the next round answers ([`standing`]), and that round is the first agent's alone.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart
+//
 // THE PROCESS RULE OF WORK THAT HAS NO PLAN REVIEW. A task whose procedure replaces the review, one whose filing checklist stands in its
 // place, one of wording alone and a small change are read by no reviewer before they land, and each may change how our process behaves. So
 // for the first and the third `make decide` prints a dispatch for the rule alone, the verdict is recorded beside the plan's, under its own map, and the hand-in and the
@@ -18,7 +25,9 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
-use l7r_records::features::review_record::{self, ALONE, ARBITER, RULES};
+use l7r_records::features::review_record::{
+    self, ALONE, ARBITER, RULES, RULE_CHECK, RULE_ROUNDS, SECONDS,
+};
 use serde_json::{json, Value};
 
 use super::super::lint::task_line::line_of;
@@ -29,7 +38,7 @@ use super::super::record::{
 use super::super::rule::{self, Said};
 use super::super::sections::{digest, re, strip_archive};
 use super::super::status::text_of;
-use super::super::{bundle, checklist, procedure, today};
+use super::super::{bundle, checklist, inside, procedure, today};
 use super::{findings, marked, rounds, split, FOUND};
 
 pub(in crate::plan) mod named;
@@ -78,8 +87,22 @@ fn unanswered(task: &str, line: &str, section: &str) -> Option<String> {
     (!whole).then(|| format!("{task} changes our process, and its field `rule` or its questions on a process change are not answered: make decide says which, answer them"))
 }
 
-// Why `task` of `spec_dir`, which owes no plan review, has its process rule still to be judged, by its `section` and the files its work
-// `changed`: None where a plan review reads it, where it changes nothing of our process, and where the verdict stands for these answers.
+// The section of the task that `task` was built inside, by its own line there: its answers stand in it, and its own section is a stub. One handed
+// in with another by `ALSO=` alone has a section of its own, and is judged by that.
+fn host_of(spec_dir: &Path, task: &str) -> Option<inside::Host> {
+    inside::built_inside(spec_dir, task).filter(|h| h.what != inside::ALSO)
+}
+
+// The text that holds the answers of `task` on its process rule: its host's section where it was built inside one, else its own.
+pub(in crate::plan) fn answered_in(spec_dir: &Path, task: &str) -> String {
+    let own = || super::super::once::sections(spec_dir).get(task).cloned();
+    let host = host_of(spec_dir, task).map(|h| h.section);
+    host.or_else(own).unwrap_or_default()
+}
+
+// Why `task` of `spec_dir` has its process rule still to be judged, by its `section` and the files its work `changed`: None where it changes
+// nothing of our process, and where the verdict stands for these answers. A task built inside another is asked by its host's section, whose
+// `make decide` prints its dispatch, and of nothing where that host waits for no verdict itself.
 #[must_use]
 pub fn owed(
     spec_dir: &Path,
@@ -89,11 +112,22 @@ pub fn owed(
 ) -> Option<String> {
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).filter(|l| super::judged(l))?;
-    let section = section.unwrap_or_default();
-    let unread = checklist::unreviewed(section) || procedure::replaces_review(spec_dir, task);
     let root = l7r_records::features::lookup::place_of(spec_dir).0;
-    let tier = l7r_lane_facts::knobs::review_tier_at(&root);
-    if !unread || !tier.at_builder() || !changes_process(line, section, changed) {
+    if !l7r_lane_facts::knobs::review_tier_at(&root).at_builder() {
+        return None;
+    }
+    let host = host_of(spec_dir, task);
+    let unasked = |h: &inside::Host| {
+        checklist::judged_landed(&h.section) || procedure::replaces_review(spec_dir, &h.task)
+    };
+    if host.as_ref().is_some_and(unasked) {
+        return None;
+    }
+    let decided = host.as_ref().map_or(task, |h| h.task.as_str());
+    let own = section.unwrap_or_default();
+    let section = host.as_ref().map_or(own, |h| h.section.as_str());
+    let unread = checklist::unreviewed(section) || procedure::replaces_review(spec_dir, task);
+    if unread && !changes_process(line, section, changed) {
         return None;
     }
     // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look
@@ -101,20 +135,84 @@ pub fn owed(
         return unanswered(task, line, section);
     }
     let record = review_record::value(spec_dir).unwrap_or_default();
-    let row = record.get(RULES).and_then(|r| r.get(task));
-    let row = row.filter(|r| text_of(r, "answers_sha256") == Some(&answers_sha(line, section)));
-    let verdict = row.and_then(|r| text_of(r, "verdict")).unwrap_or_default();
-    if verdict == "CLEAR" {
+    let sha = answers_sha(line, section);
+    let row = standing(&record, task).filter(|r| text_of(r, "answers_sha256") == Some(&sha));
+    let verdict = row
+        .as_ref()
+        .and_then(|r| text_of(r, "verdict"))
+        .unwrap_or_default();
+    let ruled = row.as_ref().is_some_and(|r| r["declared"] == ARBITER);
+    let second = !ruled && second_owed(spec_dir, &record, task);
+    if verdict == "CLEAR" && !second || verdict.is_empty() && cleared_in_plan(&record, task, &sha) {
         return None;
     }
-    let stands = if verdict.is_empty() {
+    let stands = if verdict == "CLEAR" {
+        "is not read by Opus yet, as one change in five is"
+    } else if verdict.is_empty() {
         "is not judged yet"
     } else {
         "was judged BLOCKED"
     };
     let feature = feature_name(spec_dir);
     let number = feature.split('-').next().unwrap_or_default();
-    Some(format!("{task} changes our process and owes no plan review, so its process rule is judged alone, and it {stands}: mend what the verdict names in its answers, if any, then make decide F={number} T={task}, and dispatch what it prints"))
+    Some(format!("{task} changes our process, so its process rule is judged by `{RULE_CHECK}`, apart from any plan review, and it {stands}: mend what the verdict names in its answers, if any, then make decide F={number} T={decided}, and dispatch what it prints"))
+}
+
+// One task in this many has its rule read twice, by its number.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart
+const EVERY: u32 = 5;
+// How many tasks are read twice before it ends: the GM's order, 2026-12-28 (S2592).
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart
+const PAIRS: usize = 100;
+
+// The second verdicts kept in every feature's record beside that of `spec_dir`.
+fn pairs(spec_dir: &Path) -> usize {
+    let here = review_record::path(spec_dir);
+    let all = here.parent().and_then(|d| std::fs::read_dir(d).ok());
+    let texts = all.into_iter().flatten().flatten().filter_map(|f| {
+        let json = f.path().extension().is_some_and(|e| e == "json");
+        // the records are large, and most hold none
+        let text = json.then(|| std::fs::read_to_string(f.path()).ok())??;
+        text.contains(SECONDS).then_some(text)
+    });
+    let kept = |t: String| {
+        serde_json::from_str::<Value>(&t).ok()?[SECONDS]
+            .as_object()
+            .map(|o| o.len())
+    };
+    texts.filter_map(kept).sum()
+}
+
+// Is the rule of `task` still to be read a second time, on Opus? Once a task, whatever its answers become.
+fn second_owed(spec_dir: &Path, record: &Value, task: &str) -> bool {
+    let number: String = task.chars().filter(char::is_ascii_digit).collect();
+    let drawn = number.parse::<u32>().is_ok_and(|n| n % EVERY == 0);
+    drawn && record[SECONDS][task].is_null() && pairs(spec_dir) < PAIRS
+}
+
+// Was the rule of `task` cleared on the answers `sha` by a plan review, as each was before it had an agent of its own?
+fn cleared_in_plan(record: &Value, task: &str, sha: &str) -> bool {
+    let rows = record[RULE_ROUNDS].as_array().into_iter().flatten();
+    let mut own = rows.filter(|r| r["task"] == task && r["answers_sha256"] == sha);
+    let last = own.next_back();
+    last.is_some_and(|r| r[ALONE] != true && r["blocked"].as_array().is_some_and(Vec::is_empty))
+}
+
+// The verdict on the rule of `task` that `record` holds, whatever answers it judged: the first read's, with what the second blocked on the
+// same answers put to it. One that the round arbiter wrote, or that naming an attempt settled, ends both.
+pub(super) fn standing(record: &Value, task: &str) -> Option<Value> {
+    let mut row = record.get(RULES)?.get(task)?.clone();
+    let second = &record[SECONDS][task];
+    let same = second["answers_sha256"] == row["answers_sha256"] && row["declared"] == RULE_CHECK;
+    if same && second["verdict"] == "BLOCKED" {
+        let more = second["decisions"].as_array().into_iter().flatten();
+        let more = more.filter(|d| d["ruling"] == "NOT LEGITIMATE").cloned();
+        if let Some(all) = row["decisions"].as_array_mut() {
+            all.extend(more);
+        }
+        row["verdict"] = json!("BLOCKED");
+    }
+    Some(row)
 }
 
 // What the dispatch on a rule alone says beside a plan review's.
@@ -125,11 +223,8 @@ pub(in crate::plan) struct Alone {
     pub before: String,
     // is this round a look at the answers to that verdict?
     pub later: bool,
-}
-
-// The last verdict on the rule of `task` that `record` holds, whatever answers it judged.
-fn last<'r>(record: &'r Value, task: &str) -> Option<&'r Value> {
-    record.get(RULES)?.get(task)
+    // which read it is, by which its bundle is told from the plan review's and from the other read's
+    pub apart: &'static str,
 }
 
 // Does a verdict on the rule that `line` now names look at the answers to `last` alone? Not where a rule is named that `last` never met: its
@@ -171,7 +266,8 @@ fn told(last: &Value) -> String {
     )
 }
 
-// `make decide`'s dispatch on the process rule of `task` alone.
+// `make decide`'s dispatches on the process rule of `task`, each under a line that names its agent: the first read's where it is owed, and the
+// second's, which is a first round always.
 pub(in crate::plan) fn prompt(
     spec_dir: &Path,
     out_root: &Path,
@@ -180,20 +276,67 @@ pub(in crate::plan) fn prompt(
 ) -> Result<String, String> {
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default();
-    let feature = feature_name(spec_dir);
     let record = review_record::value(spec_dir).unwrap_or_default();
-    let last = last(&record, task);
+    let last = standing(&record, task);
+    let sha = answers_sha(line, section);
+    let read = |l: &Value| text_of(l, "answers_sha256") == Some(&sha) && l["verdict"] == "CLEAR";
+    let mut out = String::new();
+    if !last.as_ref().is_some_and(read) {
+        let asked = dispatch(
+            spec_dir,
+            out_root,
+            (task, line, section),
+            last.as_ref(),
+            Read::First,
+        )?;
+        out += &format!("AGENT: {RULE_CHECK}\n{asked}\n");
+    }
+    if second_owed(spec_dir, &record, task) {
+        let asked = dispatch(
+            spec_dir,
+            out_root,
+            (task, line, section),
+            None,
+            Read::Second,
+        )?;
+        out += &format!("AGENT: {RULE_CHECK} MODEL: opus\n{asked}\n");
+    }
+    Ok(out.trim_end().to_owned())
+}
+
+// Which read of a rule: the agent's own, or the one that a change in five gets on Opus beside it.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(in crate::plan) enum Read {
+    First,
+    Second,
+}
+
+// One dispatch on the process rule of `task`, whose verdict before is `last`.
+fn dispatch(
+    spec_dir: &Path,
+    out_root: &Path,
+    (task, line, section): (&str, &str, &str),
+    last: Option<&Value>,
+    read: Read,
+) -> Result<String, String> {
+    let feature = feature_name(spec_dir);
     let later = last.is_some_and(|l| later(l, line));
+    let (which, apart) = if read == Read::First {
+        (1, "rule")
+    } else {
+        (2, "second")
+    };
     let search = if later {
         String::new()
     } else {
         format!(", \"{FOUND}\": [...]")
     };
-    let how = format!("THIS TASK OWES NO PLAN REVIEW. Of all the above, judge its process rule and nothing else: no aim, no other decision, no question list.\nRecord it: the JSON is `{{\"answers_sha256\": \"{}\", \"decisions\": [...]{search}}}`, written under /tmp, then `make -C {} plan-verdict F={} TASK={task} RULE=1 FILE=<it> AS={REVIEWER}`.", answers_sha(line, section), bundle::tree_of(spec_dir), feature.split('-').next().unwrap_or_default());
+    let how = format!("ITS PROCESS RULE ALONE. Of all the above, judge its process rule and nothing else: no aim, no other decision, no question list.\nRecord it: the JSON is `{{\"answers_sha256\": \"{}\", \"decisions\": [...]{search}}}`, written under /tmp, then `make -C {} plan-verdict F={} TASK={task} RULE={which} FILE=<it> AS={RULE_CHECK}`.", answers_sha(line, section), bundle::tree_of(spec_dir), feature.split('-').next().unwrap_or_default());
     let alone = Alone {
         how,
         before: last.map(told).unwrap_or_default(),
         later,
+        apart,
     };
     bundle::prompt_of(spec_dir, out_root, task, Some(&alone))
 }
@@ -203,8 +346,8 @@ pub(in crate::plan) fn ruled(
     review: &Value,
     declared: &str,
 ) -> Result<(Value, &'static str), Stop> {
-    if declared != REVIEWER {
-        return Err(Stop::Declined(format!("declined: only the `{REVIEWER}` subagent records a verdict on a process rule (AS={REVIEWER})")));
+    if ![RULE_CHECK, REVIEWER].contains(&declared) {
+        return Err(Stop::Declined(format!("declined: only the `{RULE_CHECK}` subagent records a verdict on a process rule (AS={RULE_CHECK})")));
     }
     let decisions = house_style(review.get("decisions")).filter(|d| !d.is_empty());
     let decisions = decisions.ok_or_else(|| {
@@ -222,14 +365,12 @@ pub(in crate::plan) fn record(
     task: &str,
     review: &Value,
     declared: &str,
+    read: Read,
 ) -> Result<Value, Stop> {
     let (decisions, verdict) = ruled(review, declared)?;
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default().to_owned();
-    let plan = super::super::once::text(&spec_dir.join("plan.md"));
-    let section = super::super::sections::task_sections(&plan)
-        .remove(task)
-        .unwrap_or_default();
+    let section = answered_in(spec_dir, task);
     if let Some(why) = named::fault(review, &section) {
         return Err(Stop::Refused(why));
     }
@@ -241,12 +382,18 @@ pub(in crate::plan) fn record(
     let (was, mut out) = starting_record(spec_dir);
     // a later round searches nothing again: the search of the one before stands
     let mut review = review.clone();
-    if let Some(last) = last(&was, task).filter(|l| review[FOUND].is_null() && later(l, &line)) {
+    let last = standing(&was, task).filter(|_| read == Read::First);
+    if let Some(last) = last.filter(|l| review[FOUND].is_null() && later(l, &line)) {
         review[FOUND] = last[FOUND].clone();
     }
     let field = rule::of_line(&line).unwrap_or_default().to_owned();
     let found = findings(&root, "HEAD", &review, &[(task.to_owned(), line)])?;
     let row = json!({"answers_sha256": sha, "reviewed": today(), "declared": declared, FOUND: found, "decisions": decisions, "verdict": verdict, "rule": field, "section": section});
+    if read == Read::Second {
+        out[SECONDS][task] = row.clone();
+        store(spec_dir, &was, &out)?;
+        return Ok(row);
+    }
     out[RULES][task] = row.clone();
     let mut kept = row.clone();
     kept[ALONE] = json!(true);
@@ -267,16 +414,14 @@ pub(in crate::plan) fn accept(
     day: &str,
 ) -> Vec<String> {
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
-    let plan = super::super::once::text(&spec_dir.join("plan.md"));
-    let sections = super::super::sections::task_sections(&plan);
     let mut done = Vec::new();
     for task in tasks {
-        let Some(was) = last(out, task).cloned() else {
+        let Some(was) = standing(out, task) else {
             continue;
         };
         let line = line_of(&boxes, task).unwrap_or_default();
-        let section = sections.get(task).map_or("", String::as_str);
-        let sha = answers_sha(line, section);
+        let section = answered_in(spec_dir, task);
+        let sha = answers_sha(line, &section);
         if text_of(&was, "answers_sha256") == Some(&sha) && was["verdict"] == "CLEAR" {
             continue;
         }

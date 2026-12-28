@@ -9,7 +9,13 @@ use serde_json::{json, Value};
 use super::super::super::record::Stop;
 use super::super::super::tests::{repo_at, run};
 use super::super::tests::{put, row, world, LINE};
-use super::{later, owed, prompt, record, shapes_process};
+use super::{later, owed, prompt, shapes_process, Read};
+use l7r_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};
+
+// The first read's verdict recorded.
+fn record(dir: &Path, task: &str, v: &Value, who: &str) -> Result<Value, Stop> {
+    super::record(dir, task, v, who, Read::First)
+}
 
 // A section of one form that no plan review reads and whose rule is judged before the work goes on.
 const SMALL: &str = "### T01 Quieter\n\n#### T01 Decisions\n\n**Wording only.** the wake goes, since it asks nothing.\n";
@@ -39,7 +45,7 @@ fn is_owed(dir: &Path, section: &str, changed: &[&str]) -> Option<String> {
     owed(dir, "T01", Some(section), &changed)
 }
 
-// Would catch a process change that skips the plan review landing unjudged; a reviewed one asked twice; map work, or work that says it
+// Would catch a process change that skips the plan review landing unjudged, or a reviewed one; map work, or work that says it
 // bears on no rule, asked though nothing it changed can bear on one; and that answer believed of work that lands code, or
 // rewrites a card, a reviewer's criterion or a page somebody is told to follow.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
@@ -48,10 +54,8 @@ fn only_a_process_change_that_no_review_reads_owes_it() {
     let (_root, dir) = small();
     let said = is_owed(&dir, SMALL, &[]).unwrap();
     assert!(said.contains("is not judged yet") && said.contains("make decide F=999 T=T01"),);
-    assert_eq!(
-        is_owed(&dir, "### T01 Quieter\n\n**D1 - x.** y\n", &[]),
-        None
-    );
+    let reviewed = is_owed(&dir, "### T01 Quieter\n\n**D1 - x.** y\n", &[]);
+    assert!(reviewed.unwrap().contains("apart from any plan review"));
     let lines = |line: &str| task_files(&dir, &format!("# Tasks\n\n{line}"));
     lines("- [ ] T01 [kind: local/map] a roof\n");
     assert_eq!(is_owed(&dir, SMALL, &["docs/process/A/CLAUDE.md"]), None);
@@ -392,4 +396,185 @@ fn an_accept_on_the_rule_of_a_task_with_no_section_clears_no_other_block() {
     std::fs::write(dir.join("arbiter.jsonl"), row.to_string()).unwrap();
     let got = super::super::super::record::arbiter_accept(&dir, trigger, None).unwrap();
     assert!(got.rules == ["T01"] && got.blocks.is_empty() && !got.whole);
+}
+
+// A tooling task under `task`, its answers whole and its plan reviewed: no line lets it skip the review.
+fn reviewed(task: &str) -> (TempDir, PathBuf, String) {
+    let plan = format!(
+        "# Plan\n\n### T01 Quieter\n\n#### T01 Decisions\n\nThe wake goes.\n{}",
+        answers()
+    );
+    let (tmp, dir) = world();
+    plan_files(&dir, &plan.replace("T01", task));
+    task_files(&dir, &format!("# Tasks\n\n{}", LINE.replace("T01", task)));
+    let section = super::super::super::sections::task_sections(&whole_plan(&dir))[task].clone();
+    (tmp, dir, section)
+}
+
+// A verdict on `task`'s rule on its answers as they stand, blocking or not.
+fn on(task: &str, section: &str, blocks: bool) -> Value {
+    let line = LINE.replace("T01", task);
+    let mut found = row();
+    found[0]["task"] = json!(task);
+    let ruling = if blocks {
+        "NOT LEGITIMATE"
+    } else {
+        "LEGITIMATE"
+    };
+    json!({"answers_sha256": super::answers_sha(line.trim_end(), section), "process_rule": found, "decisions": [{"id": "Reasons", "summary": "s", "class": "narrowing", "ruling": ruling, "asks_more": true, "why": format!("{ruling} here")}]})
+}
+
+// Would catch a rule left unjudged because the task has a plan review, one asked for again though an older plan review cleared it on these very
+// answers, and a second read asked of a task whose number was not drawn.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn a_task_with_a_plan_review_owes_its_rule_a_verdict_of_its_own() {
+    let (_tmp, dir, section) = reviewed("T01");
+    let owes = || owed(&dir, "T01", Some(&section), &[]);
+    assert!(owes().unwrap().contains("is not judged yet"));
+    let asked = prompt(&dir, &dir, "T01", &section).unwrap();
+    assert!(asked.starts_with("AGENT: rule-check\n") && !asked.contains("MODEL"));
+    record(&dir, "T01", &on("T01", &section, false), RULE_CHECK).unwrap();
+    assert_eq!(owes(), None);
+
+    let (_tmp, dir, section) = reviewed("T01");
+    let sha = on("T01", &section, false)["answers_sha256"].clone();
+    let kept = |blocked: &Value| {
+        let rows = json!([{"task": "T01", "by": "spec-fidelity", "answers_sha256": sha, "blocked": blocked}]);
+        let now = json!({RULE_ROUNDS: rows});
+        let to = review_record::path(&dir);
+        std::fs::create_dir_all(to.parent().unwrap()).unwrap();
+        std::fs::write(to, now.to_string()).unwrap();
+        owed(&dir, "T01", Some(&section), &[])
+    };
+    assert_eq!(kept(&json!([])), None);
+    assert!(kept(&json!(["Reasons"])).is_some());
+}
+
+// Would catch a drawn task let by with one verdict, a second verdict that replaces the first or counts as a round of it, a block by Opus that
+// Sonnet's clear verdict hides, one not told to the next round, a second read asked for twice, and one still asked for past the hundredth.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn one_change_in_five_is_read_twice_and_either_block_holds_it() {
+    let (_tmp, dir, section) = reviewed("T10");
+    let owes = |s: &str| owed(&dir, "T10", Some(s), &[]);
+    let asked = prompt(&dir, &dir, "T10", &section).unwrap();
+    let both =
+        asked.contains("AGENT: rule-check\n") && asked.contains("AGENT: rule-check MODEL: opus\n");
+    assert!(both, "{asked}");
+    let manifests: std::collections::BTreeSet<&str> = asked
+        .split_whitespace()
+        .filter(|w| w.ends_with("MANIFEST.md"))
+        .collect();
+    assert_eq!(manifests.len(), 2, "each read has its own bundle");
+    let told: String = manifests
+        .iter()
+        .map(|m| std::fs::read_to_string(m).unwrap())
+        .collect();
+    assert!(told.contains("RULE=1") && told.contains("RULE=2"));
+
+    record(&dir, "T10", &on("T10", &section, false), RULE_CHECK).unwrap();
+    assert!(owes(&section).unwrap().contains("not read by Opus yet"));
+    let left = prompt(&dir, &dir, "T10", &section).unwrap();
+    assert!(left.starts_with("AGENT: rule-check MODEL: opus\n"));
+    super::record(
+        &dir,
+        "T10",
+        &on("T10", &section, true),
+        RULE_CHECK,
+        Read::Second,
+    )
+    .unwrap();
+    let now = review_record::value(&dir).unwrap();
+    assert_eq!(now["process_rules"]["T10"]["verdict"], "CLEAR");
+    assert_eq!(now[SECONDS]["T10"]["verdict"], "BLOCKED");
+    assert_eq!(now[RULE_ROUNDS].as_array().map(Vec::len), Some(1));
+    assert!(owes(&section).unwrap().contains("was judged BLOCKED"));
+
+    // the next round is the first agent's alone, told of what Opus blocked on
+    let mended = section.replace("400 T10", "400 T20");
+    assert_ne!(mended, section);
+    plan_files(&dir, &format!("# Plan\n\n{mended}"));
+    let next = prompt(&dir, &dir, "T10", &mended).unwrap();
+    assert!(!next.contains("MODEL"), "{next}");
+    let at = next.split_whitespace().find(|w| w.ends_with("MANIFEST.md"));
+    let last = std::fs::read_to_string(Path::new(at.unwrap()).with_file_name("open-last.md"));
+    assert!(last.unwrap().contains("NOT LEGITIMATE here"));
+
+    let hundred: serde_json::Map<String, Value> =
+        (0..100).map(|n| (format!("S{n}"), json!({}))).collect();
+    let past = review_record::path(&dir);
+    std::fs::write(past, json!({SECONDS: hundred}).to_string()).unwrap();
+    assert!(!prompt(&dir, &dir, "T10", &section)
+        .unwrap()
+        .contains("MODEL"));
+}
+
+// Would catch the rule of a task built inside another asked for by its tick and printed by no `make decide`, its verdict looked for in its own
+// stub, and one asked for where its host waits for no verdict, or once it is closed.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn a_task_built_inside_another_is_judged_by_its_host_s_section() {
+    let (_tmp, dir, _) = reviewed("T01");
+    let inner = LINE.replace("T01", "T02");
+    task_files(&dir, &format!("# Tasks\n\n{LINE}{inner}"));
+    let built = "Built here: T02 - the same wake";
+    let plan =
+        whole_plan(&dir).replace("The wake goes.\n", &format!("The wake goes.\n\n{built}\n"));
+    plan_files(&dir, &plan);
+    let owes = || owed(&dir, "T02", None, &[]);
+    let why = owes().unwrap();
+    let named = why.starts_with("T02 ") && why.contains("make decide F=999 T=T01");
+    assert!(named, "{why}");
+    let host = super::answered_in(&dir, "T02");
+    assert!(host.contains(built), "{host}");
+    let asked = prompt(&dir, &dir, "T02", &host).unwrap();
+    let at = asked
+        .split_whitespace()
+        .find(|w| w.ends_with("MANIFEST.md"));
+    let at = Path::new(at.unwrap());
+    let told = std::fs::read_to_string(at).unwrap();
+    let own = told.contains("TASK=T02 RULE=1") && told.contains("\"task\": \"T02\"");
+    assert!(own, "{told}");
+    let last = std::fs::read_to_string(at.with_file_name("open-last.md")).unwrap();
+    assert!(last.contains("400 T01"), "{last}");
+    record(&dir, "T02", &on("T02", &host, false), RULE_CHECK).unwrap();
+    assert_eq!(owes(), None);
+
+    let small = plan.replace("The wake goes.\n", "**Small change.** the wake goes.\n\n");
+    plan_files(&dir, &small.replace("400 T01", "400 T07"));
+    assert_eq!(owes(), None);
+}
+
+// Would catch `make decide` silent on the rule of a task built inside the section it reads, or asking it of one closed there already.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
+#[test]
+fn decide_dispatches_the_rule_of_each_task_built_inside_the_section() {
+    let (root, dir) = small();
+    let page = "(docs/process/tooling-checklist.md)";
+    let inner = answers()
+        .replace(page, &format!("{page}, for T02"))
+        .replace("400 T01", "400 T01 and 999 T01");
+    let built = "Built here: T02 - the same wake";
+    plan_files(
+        &dir,
+        &format!("# Plan\n\n{SMALL}\n{built}\n{}{inner}", answers()),
+    );
+    let asks = |second: &str| {
+        task_files(&dir, &format!("# Tasks\n\n{LINE}{second}"));
+        let said = run(&root, &["decide", "999", "T01"]);
+        assert_eq!(said.code, 0, "{}", said.stderr);
+        let of = |t: &str| {
+            said.stdout
+                .contains(&format!("task {t} (its process rule alone"))
+        };
+        (of("T01"), of("T02"))
+    };
+    let open = LINE.replace("T01", "T02");
+    assert_eq!(asks(&open), (true, true));
+    let closed = format!(
+        "{} built inside T01\n",
+        open.trim_end().replace("[ ]", "[x]")
+    );
+    assert_eq!(asks(&closed), (true, false));
 }

@@ -90,6 +90,8 @@ const CLOSE_OUT_TYPES: &[&str] = &[
     "round-arbiter",
     "builder",
     "spec-fidelity",
+    // The process rule of a fix round, judged beside its plan review.
+    "rule-check",
 ];
 
 fn re(pattern: &str) -> Regex {

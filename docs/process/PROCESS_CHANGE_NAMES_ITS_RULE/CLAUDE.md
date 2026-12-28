@@ -50,8 +50,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   and holds them in `open-last.md`, with the rule's card and its earlier attempts. The reviewer finds the rule that fits, runs its history
   and searches the histories in its own words, by the headings and the lines found, writes that down, and only then opens that file and rules by
   `criteria.md`. After that it opens a history only for an entry it found that the file does not hold.
-- `histories_open_to_the_reviewer`: for that search, and nothing else, the decisions' cards and histories and `make rule-history` are open to a
-  reviewer who otherwise reads the bundle alone. The task's own file and `plan.md` stay closed.
+- `histories_open_to_the_reviewer`: for that search, and nothing else, the decisions' cards and histories and `make rule-history` are open to the
+  rule's reviewer, who otherwise reads the bundle alone. The task's own file and `plan.md` stay closed.
 - `own_entry_left_out`: the cards and histories are searched at the commit the tree stood on when the bundle was built, never as they stand in
   the tree, where a builder may be writing its entry while the review runs. Where that commit itself holds words of the judged change, the
   bundle holds the decisions they stand in, with those left out and nothing else: its own entry, and each card as it stood before the change.
@@ -61,9 +61,14 @@ A process change is any change to how our process behaves or what it asks: a rul
   filing checklist answered, waits for no reviewer. Its hand-in asks that its rule is named and its questions are answered. One that changes or
   adds a process rule, by its field `rule` or by a card its commit touches, is judged with the hand fixes once on `develop` for its first look; one that does neither is judged by nobody.
   Of either, a block for left-out names that ask nothing more of the work files no task; the other blocks of these two share one open task.
-- `judged_without_a_plan_review`: a process change whose procedure or wording-only line lets it skip the
-  plan review has its process rule judged alone: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
-  verdict is CLEAR. It is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a
+- `rule_judged_apart`: before the hand-in, the rule and the earlier attempts are judged by `rule-check`, on Sonnet, and never by the plan's
+  reviewer, whose bundle says so and holds none of it. `make decide` prints each dispatch under a line that names its agent. Of tasks whose number
+  divides by five, `rule-check` reads the rule on Opus too (`model: "opus"`), until 100 tasks are read twice: once a task, on the answers
+  the first read judged. Where either blocks, the next round is Sonnet's and answers both. The second verdicts are kept in `second_reads` of the plan reviews'
+  record. Where Sonnet misses more than one in ten of the blocks that changed the work, the check goes back to Opus.
+- `judged_without_a_plan_review`: a process change has its process rule judged alone, beside its plan review or where its procedure or
+  wording-only line lets it skip one: `make decide` prints the dispatch, and the hand-in and the tick refuse the work until the
+  verdict is CLEAR. Of work that skips the review, it is one that names a rule, or that lands code or changes any page but a record: a card, a reviewer's criterion, a
   checklist, a page of how the work is done. "No rule" said of such work is judged too.
   The first verdict names all that blocks. A later one is given it, with what it judged, and judges the answers to it alone, with no new
   search, unless a rule is named that it never met.

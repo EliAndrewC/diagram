@@ -53,8 +53,9 @@ const TIERS: &[(&str, &str, &str)] = &[
     ("pace-look", "opus", "medium"), // judges what slowed the finished tasks, every four hours; question-miss's tier (a GUESS)
     ("complaint-count", "opus", "medium"), // chooses the number a complaint of the GM's is judged by, and counts its sources (a GUESS)
     ("complaint-read", "opus", "high"), // tries that number and proves a mend wrong, in the GM's place; restart-review's tier (a GUESS)
+    ("rule-check", "sonnet", "high"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2592's looks: one change in five is read on Opus too
     ("spec-fidelity-verify", "opus", "high"), // medium effort missed known findings
-    ("spec-fidelity", "opus", "high"),  // Sonnet missed known findings
+    ("spec-fidelity", "opus", "high"), // Sonnet missed known findings
     ("source-applicability", "opus", "high"),
     ("size-audit", "opus", "high"),
     ("building-review", "opus", "high"), // Sonnet missed known findings

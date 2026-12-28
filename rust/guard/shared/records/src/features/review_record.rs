@@ -26,7 +26,12 @@ pub const KEYED: &[(&str, &str)] = &[
     ("blocks", "sha256"),
     ("tasks", "section_sha256"),
     (RULES, "answers_sha256"),
+    (SECONDS, "answers_sha256"),
 ];
+// The second verdicts on a process rule, by task: one change in five is read by Opus too, on the answers that the first read judged.
+pub const SECONDS: &str = "second_reads";
+// The agent that judges a process rule, apart from the plan's reviewer.
+pub const RULE_CHECK: &str = "rule-check";
 // The log of the verdicts on a process rule, a row a task and verdict: what a later verdict on the same answers would have replaced.
 pub const RULE_ROUNDS: &str = "rule_rounds";
 // Who writes a clear row of its own: the round arbiter, whose accept ends the rounds before it.

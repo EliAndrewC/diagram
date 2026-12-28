@@ -30,6 +30,8 @@
     "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
     "docs/process/CHEAPER_CHECK_PROVED/history.md",
     "docs/process/CHEAPER_CHECK_PROVED/refs.json",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/audits/builder-model.md",
     "docs/process/audits/small-changes-on-sonnet.md",
     "docs/process/audits/sonnet-5-6-agents.md",
@@ -279,6 +281,10 @@
   "rules": [
     {
       "file": "docs/process/CHEAPER_CHECK_PROVED/CLAUDE.md",
+      "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
       "rule": "CHECK_AGENT_PINS_ITS_TIER.downgrade_after_trial"
     },
     {

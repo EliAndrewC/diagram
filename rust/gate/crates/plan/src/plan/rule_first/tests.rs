@@ -150,11 +150,11 @@ fn a_rule_the_change_takes_out_may_be_the_one_found() {
     assert!(matches!(of("HEAD^"), Err(Stop::Refused(w)) if w.contains("A.one")));
 }
 
-// Would catch any of the three ways a verdict is recorded left open to one with no search, a search recorded nowhere, and one asked of the
-// blocks a CLEAR section records after it.
-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.verdict_shows_the_search.
+// Would catch a plan review still asked for the search of a rule that has an agent of its own, on any of the three ways it is recorded; and
+// one sent before that whose search is dropped, or taken with a part missing.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart.
 #[test]
-fn each_way_a_verdict_is_recorded_asks_for_the_search() {
+fn a_plan_review_owes_no_search_and_one_it_holds_is_kept() {
     let (_root, dir) = world();
     let plan = whole_plan(&dir);
     let section = task_sections(&plan)["T01"].clone();
@@ -173,9 +173,33 @@ fn each_way_a_verdict_is_recorded_asks_for_the_search() {
     let of_blocks = json!({"blocks": {key: block_digest(&block)}, "decisions": []});
     let of_task = json!({"section_sha256": digest(section.as_bytes()), "decisions": []});
     let who = "spec-fidelity";
-    assert!(refused(record(&dir, &whole, who, None)));
-    assert!(refused(record_blocks(&dir, &of_blocks, who, None)));
-    assert!(refused(record_task(&dir, "T01", &of_task, who, None)));
+    let cut = |mut v: Value| {
+        v["process_rule"] = json!([{"task": "T01", "rule": "A.one"}]);
+        v
+    };
+    assert!(refused(record(&dir, &cut(whole.clone()), who, None)));
+    assert!(refused(record_blocks(
+        &dir,
+        &cut(of_blocks.clone()),
+        who,
+        None
+    )));
+    assert!(refused(record_task(
+        &dir,
+        "T01",
+        &cut(of_task.clone()),
+        who,
+        None
+    )));
+    let bare = [
+        record(&dir, &whole, who, None),
+        record_task(&dir, "T01", &of_task, who, None),
+    ];
+    assert!(bare
+        .iter()
+        .all(|r| r.as_ref().unwrap()["process_rule"].is_null()));
+    let to = l7r_records::features::review_record::path(&dir);
+    std::fs::remove_file(to).unwrap();
     assert_eq!(
         record(&dir, &with(whole), who, None).unwrap()["process_rule"],
         row()
@@ -194,6 +218,12 @@ fn each_way_a_verdict_is_recorded_asks_for_the_search() {
     ));
 }
 
+// The dispatch on T01's process rule, its bundle built under `out`.
+fn rule_prompt(dir: &Path, out: &Path) -> String {
+    let section = task_sections(&whole_plan(&dir))["T01"].clone();
+    super::alone::prompt(dir, out, "T01", &section).unwrap()
+}
+
 // Would catch the answers, the rule or the work's own history entry shown among the first files; the criterion, the card or the history
 // left out; and the histories not opened to the reviewer in the dispatch or the MANIFEST.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first, PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer.
@@ -201,7 +231,7 @@ fn each_way_a_verdict_is_recorded_asks_for_the_search() {
 fn the_bundle_shows_the_change_first_and_the_answers_last() {
     let (root, dir) = world();
     let out = crate::checks::scratch("rule-first");
-    let prompt = super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
+    let prompt = rule_prompt(&dir, &out);
     assert!(prompt.ends_with(
         "nothing in the repository but the process rules' histories, as its MANIFEST says."
     ),);
@@ -258,7 +288,7 @@ fn a_card_s_new_words_are_met_only_in_the_file_opened_last() {
     let card = "- `one`: a wake asks nothing, by this change.\n- `two`: b.\n";
     put(&root.join("docs/process"), "A/CLAUDE.md", card);
     let out = crate::checks::scratch("rule-first-card");
-    super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
+    rule_prompt(&dir, &out);
     let bundle = std::fs::read_dir(&out)
         .unwrap()
         .next()
@@ -281,7 +311,7 @@ fn what_the_builder_writes_while_the_review_runs_is_not_met() {
     std::fs::remove_file(process.join("A/history/01.md")).unwrap();
     git(&root, &["commit", "-qam", "nothing of its own yet"]);
     let out = crate::checks::scratch("rule-first-meanwhile");
-    super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
+    rule_prompt(&dir, &out);
     let bundle = std::fs::read_dir(&out).unwrap().next().unwrap().unwrap();
     let place = bundle.path().join("histories");
     put(
@@ -307,10 +337,11 @@ fn what_the_builder_writes_while_the_review_runs_is_not_met() {
     assert!(found.contains("a wake asks something") && !found.contains("ine"));
 }
 
-// Would catch the section's earlier answers shown before the search, in a second round.
-// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first.
+// Would catch the plan's reviewer handed the rule, its answers, those of a round before, the histories or the order to search them, and one not
+// told whose they are.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.rule_judged_apart, PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first.
 #[test]
-fn a_later_round_s_earlier_answers_are_opened_last_too() {
+fn the_plan_s_reviewer_is_handed_nothing_of_the_rule() {
     let (_root, dir) = world();
     let out = crate::checks::scratch("rule-first-later");
     let was = [(
@@ -318,19 +349,21 @@ fn a_later_round_s_earlier_answers_are_opened_last_too() {
         ANSWERS.replace("changes A.one", "changes A.two"),
         "BLOCKED".to_owned(),
     )];
-    let under = [(
-        "### T01 Quieter".to_owned(),
-        "### T01 Quieter\n\nx\n".to_owned(),
-    )];
+    let body = task_sections(&whole_plan(&dir))["T01"].clone();
+    let under = [("### T01 Quieter".to_owned(), body)];
     let manifest = super::super::bundle::build(&dir, &out, "n", &under, &was, "h").unwrap();
     let read = |f: &str| std::fs::read_to_string(manifest.with_file_name(f)).unwrap();
-    assert!(!read("earlier.md").contains("A.two") && read("earlier.md").contains("BLOCKED"));
-    let last = read("open-last.md");
-    assert!(
-        last.contains("## What they were when last judged\n\n### T01 Questions")
-            && last.contains("changes A.two")
-    );
-    assert!(last.contains("(none written)"));
+    let earlier = read("earlier.md");
+    assert!(!earlier.contains("A.two") && earlier.contains("BLOCKED"));
+    assert!(!read("blocks.md").contains("A.one"));
+    for left_out in ["open-last.md", "rule-check.md", "histories"] {
+        assert!(!manifest.with_file_name(left_out).exists(), "{left_out}");
+    }
+    let said = read("MANIFEST.md");
+    assert!(said.contains("THE PROCESS RULE OF T01 AND ITS EARLIER ATTEMPTS ARE NOT YOURS"));
+    assert!(!said.contains("rule-history") && !said.contains("histories"));
+    let sent = super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
+    assert!(!sent.contains("histories"), "{sent}");
 }
 
 // Would catch the door itself passing by the search: `make plan-verdict` as the reviewer runs it.
@@ -339,21 +372,22 @@ fn a_later_round_s_earlier_answers_are_opened_last_too() {
 fn the_command_refuses_as_the_record_does() {
     let (root, dir) = world();
     let section = task_sections(&whole_plan(&dir))["T01"].clone();
+    let sha = super::alone::answers_sha(LINE.trim_end(), &section);
     let file = root.join("v.json");
     std::fs::write(
         &file,
-        json!({"section_sha256": digest(section.as_bytes()), "decisions": []}).to_string(),
+        json!({"answers_sha256": sha, "decisions": [{"id": "Reasons", "summary": "s", "class": "within"}]}).to_string(),
     )
     .unwrap();
     let said = run(
         &root,
         &[
-            "record-task",
+            "record-second",
             "999",
             "T01",
             &file.to_string_lossy(),
             "--as",
-            "spec-fidelity",
+            "rule-check",
         ],
     );
     assert_eq!(said.code, 1, "{}", said.stderr);
