@@ -1,6 +1,6 @@
 A builder reports in fixed fields to a file, and its final message is that file's three-line headline
 
-- `fields_fixed`: the report holds the fields of `docs/instructions/builder-report-format.md`, in that order, a field with nothing to
+- `fields_fixed`: the report holds the fields of the form `scripts/gates/builder-green.sh` prints, in that order, a field with nothing to
   say written `none`.
 - `unused_left_out`: what the coordinating session never goes on to use is not in it: the list of changed paths, a check that simply
   passed, how to test, the plan section told again.
@@ -12,5 +12,5 @@ A builder reports in fixed fields to a file, and its final message is that file'
   file's path. The session opens the file only where the headline flags a need.
 - `caps_held`: `BUILT` has at most 8 bullets of 400 characters, and only the first table is given whole. The caps are guesses.
 
-**Held by** the builder reading the format at its stop point; no guard refuses a report, so there is no escape. A builder whose brief
+**Held by** the builder reading the form each kept green of its checks prints (S2531); no guard refuses a report, so there is no escape. A builder whose brief
 needs a second table whole says so in the brief's words.

@@ -73,6 +73,7 @@ fn a_red_the_live_script_kept_is_read_while_nothing_moved() {
 // leave the crates' green standing, and none of the checks that read them. Would catch a green thrown away for a plan section written
 // beside the tests, and one kept over other code or a setting.
 // Asserts CHECK_RUN_AT_LATEST_STAGE.green_confirmed_at_hand_in.
+// Asserts BUILDER_REPORT_FIXED_FORMAT.fields_fixed.
 #[test]
 fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
     on_git();
@@ -82,7 +83,12 @@ fn a_green_over_files_that_moved_while_it_ran_is_not_kept() {
     put(&t01, "note.out", "scratch\n");
     assert_eq!(run(&t01, &["tree"]), (true, held.clone()));
     put(&t01, "rust/Cargo.lock", "# written by the build\n");
-    assert!(run(&t01, &["record", &held, "one"]).0);
+    // a kept green prints the report's form, which no page holds
+    let (ok, said) = run(&t01, &["record", &held, "one"]);
+    assert!(
+        ok && said.contains(" NOT BUILT: ") && said.contains(" FOR THE SESSION: "),
+        "{said}"
+    );
     let greens = || {
         let at = git(&t01, &["rev-parse", "--absolute-git-dir"]);
         std::fs::read_to_string(Path::new(&at).join("builder-green")).unwrap()

@@ -33,6 +33,17 @@
 - **Weighed**: `minutes_day` and `runs_day` are whole calls of 2026-12-26 still. No whole day has the lines yet, and none of these commands is past `PAST` times its row by it. S2509 does it.
 - **Reopens**: a reader of the event logs that gives a call to one command by a way of its own, or a command that `last-run.sh` holds and that writes no lines.
 
+## 2026-12-28: the report's form is printed by a green of the checks, and its page goes (S2531)
+
+- **Weighed**: a further attempt after S2256, S2279 and S2532, not enough because other: the first only judged, the next cut the page and put a small change's three lines first, which its builder
+  still read whole, and the last moved two asks onto it. Its reader refused it (builder-step-check-2026-12-28T162403Z). **The cause**: a form that only the end of
+  a task needs was a page read at its own cost, by every builder, beside a command each runs just before it.
+- **Taken**: by `row_judged`, unchanged: the page is `out`, and `builder-green.sh record` prints the form, the fields kept and their words cut. The brief names the
+  headline, and the three fields of a builder with no green run; `common.md` says what a task that waits writes.
+- **Rejected**: the form printed by `make builder-done`, as the reader named it: the report is written inside that command, so it would come a turn late.
+- **Rejected**: a reader asked again on a reworded row. A builder asks none, and the page's cost stands whatever the words.
+- **Reopens**: the form printed to a builder more often than it saves over one read of the page, or a report that lacked a field.
+
 ## 2026-12-28: three refused steps that no open task acted on (S2507)
 
 - **Weighed**: a further attempt after S2445, not enough because other: its command places only a task the row names, and these rows named a closed one or none.

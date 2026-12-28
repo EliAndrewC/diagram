@@ -3,7 +3,7 @@
 // trees ([`super::stopped`]). A refusal the builder could not answer, such as an owed claims round, is the session's.
 //
 // The report's STATE line says so in the outcome field its format gives (`refused: <reason>`,
-// `docs/instructions/builder-report-format.md`), or in words that name the hand-in as what was refused. Any other `refused` on the line is
+// the report form `builder-green.sh` prints), or in words that name the hand-in as what was refused. Any other `refused` on the line is
 // no hand-in's: an edit refused past the context cap, or a task whose work is itself a refusal.
 //
 // A builder stopped at its context cap is briefed again whatever was refused before, where its report names a handoff written since its

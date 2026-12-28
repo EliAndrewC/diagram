@@ -14,7 +14,7 @@
   "enforcement": [
     {
       "kind": "checklist",
-      "what": "docs/instructions/builder-report-format.md, read by each builder at its stop point"
+      "what": "the report form scripts/gates/builder-green.sh prints to a builder on each kept green"
     }
   ],
   "self_assessment": [
