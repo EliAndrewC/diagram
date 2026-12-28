@@ -28,7 +28,8 @@ The lists stand in `docs/process/question-lists/`. Each question has a `SETTLED 
   builder writes it by `fix.md`.
 - `aims_answered_unreviewed`: a small change whose section says `**Small change.**` has no plan review, so its builder answers the aim's
   three, in one paragraph `**Aims.** (1) ... (2) ... (3) ...` or in the list, asked at `make decide` and at the hand-in; a part left out,
-  or a paragraph that names nothing to look up, is refused;
+  or a paragraph that names nothing to look up, is refused. The paragraph is the host's alone: a task built inside that section answers its
+  three in a list of its own there, and the refusal gives the form;
 - `attached_at_filing`: `make task-add` writes the questions of each of a task's types into its file: the title of each question that the
   list's table and its lighter way ask of the sort of work `SORT=` names, over a place for the answer. `SORT="changed"` serves every list
   that has that sort; `SORT="Hook: new, Rule text: changed"` says whose each is; `SORT="changed: 4 6"` names the questions a change

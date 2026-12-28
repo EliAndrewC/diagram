@@ -178,3 +178,13 @@
 - **Taken**: `small_change_asked_none` lets one line more be asked, of a speed-up alone: 80 of 159 had said nothing of what the work should take.
 - **Rejected**: the whole Speed-up list: nobody would read it (S1912).
 - **Reopens**: the percent of speed-ups refused for the line more than once above 10 (`make speed-aims COUNT=1`).
+
+## A task built inside a small change is told to answer in a list (2026-12-28, S2006)
+
+- **Weighed**: a first attempt; S1912 brought the paragraph and with it one refusal for two readings. The refusal asking for the list where the
+  task is built inside another's section, or a second paragraph taken there for that task.
+- **Taken**: the list asked for, with its form, for `aims_answered_unreviewed`; what is refused is unchanged. Of the four built-in tasks
+  refused for their aims from 2026-12-26 to 12-28, S1829, S1919 and S2026 wrote the paragraph the refusal offered and were refused again,
+  told that `any work` is no sort of work. A list with no question under its heading is now called that.
+- **Rejected**: a second paragraph: a section would hold two of one name, and which task each answers for would have to be read from it.
+- **Reopens**: a built-in task refused again for the form of its aims after it wrote what the refusal gave.

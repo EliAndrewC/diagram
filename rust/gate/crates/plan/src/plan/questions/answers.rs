@@ -226,6 +226,12 @@ fn judged(text: &str, block: &Block, task: &str, done: bool) -> String {
         .iter()
         .filter(|q| is_asked(q, block.sort))
         .collect();
+    if block.asked.is_empty() {
+        return format!(
+            "{of}: no question stands under its heading in the list's form, {}",
+            list_form()
+        );
+    }
     if asked.is_empty() {
         return format!(
             "{of}: `{}` is no sort its questions are asked of",
@@ -344,7 +350,20 @@ pub fn aims_refusal(dir: &Path, task: &str, host: Option<&str>, done: bool) -> O
         return sum;
     }
     let sum = sum.map_or_else(String::new, |s| format!("; {s}"));
-    Some(format!("{task}'s section says small change, so no plan review rules on its three aims and its builder answers them - {}. One paragraph does, `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`, in place of every question list. {}{sum}", whys.join("; "), an_answer()))
+    let lead = host.map_or_else(
+        || format!("{task}'s section says small change"),
+        |h| format!("{task} is built in {h}'s section, which says small change"),
+    );
+    let form = host.map_or_else(
+        || "One paragraph does, `**Aims.** (1) <is the complaint right> (2) <is the thing counted right, and why so much> (3) <what takes the cause away>`, in place of every question list".to_owned(),
+        |h| format!("The `**Aims.**` paragraph there answers for {h} alone: {task}'s three are answered in {task}'s own list, {}", list_form()),
+    );
+    Some(format!("{lead}, so no plan review rules on its three aims and its builder answers them - {}. {form}. {}{sum}", whys.join("; "), an_answer()))
+}
+
+// How a question and its answer are written in a list, as [`titled`] and [`read`] know them.
+fn list_form() -> String {
+    format!("each of its questions a line `<number>. **<the question>**` and under it a line `{ANSWER}<what was seen>`")
 }
 
 // The `**Aims.**` paragraph of `section`, or None.

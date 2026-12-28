@@ -349,3 +349,41 @@ fn a_small_change_with_no_review_still_owes_its_three_aims() {
     let inside = aims_refusal(&home, "S8", Some("S7"), true).unwrap();
     assert!(inside.contains("Aim: not in S7's section"), "{inside}");
 }
+
+// Would catch: a task built inside a small change told that one paragraph answers its aims, which is read for the host alone; and what the
+// refusal asks for, or a list with no question in it, refused again in words that do not say what is wrong.
+#[test]
+fn a_task_built_inside_a_small_change_is_asked_for_its_aims_as_a_list() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed.
+    let (_dir, home) = home("answers-aims-inside");
+    let host =
+        "\n**Small change.** One bound is mended.\n\n**Aims.** (1) No. (2) No. (3) `x.rs`.\n";
+    let head = "\n### S7 Questions: Aim, any work (docs/process/question-lists/aim.md), for S8\n\n";
+    put(&home, "S8", "Aim", "");
+    let ask = |more: &str| {
+        put(&home, "S7", "Aim", &format!("{host}{more}"));
+        assert_eq!(aims_refusal(&home, "S7", None, true), None);
+        aims_refusal(&home, "S8", Some("S7"), true)
+    };
+    let form = "each of its questions a line `<number>. **<the question>**` and under it a line `   - **Answer**: <what was seen>`";
+    let gone = ask("").unwrap();
+    for said in [
+        "S8 is built in S7's section, which says small change, so no plan review rules on its three aims",
+        head.trim(),
+        "The `**Aims.**` paragraph there answers for S7 alone: S8's three are answered in S8's own list, ",
+        form,
+    ] {
+        assert!(gone.contains(said), "{said}: {gone}");
+    }
+    assert!(!gone.contains("One paragraph does"), "{gone}");
+    // the paragraph's form under the heading: it was called no sort of work
+    let bare = ask(&format!("{head}**Aims.** (1) No. (2) No. (3) `x.rs`.\n")).unwrap();
+    let why = format!("Aim: no question stands under its heading in the list's form, {form}");
+    assert!(bare.contains(&why), "{bare}");
+    assert!(!bare.contains("is no sort"), "{bare}");
+    // the form the refusal gives is one it takes
+    let list: String = (1..=3)
+        .map(|n| format!("{n}. **It**\n   - **Answer**: `x.rs`\n"))
+        .collect();
+    assert_eq!(ask(&format!("{head}{list}")), None);
+}
