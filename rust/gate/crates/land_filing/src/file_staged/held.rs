@@ -245,12 +245,12 @@ fn standing(tree: &Path, at: &str, root: &Path, dirs: &[String]) -> Result<Vec<H
         let number = number_of(dir);
         let f = feature(&d, &vocab)?;
         let why = if f.no_spec {
-            Some(format!("no spec.md yet - feature {number}'s spec-cycle owes its first spec and its FAITHFUL verdict"))
+            Some(format!("no spec.md yet - feature {number}'s spec-cycle owes its first spec and its FAITHFUL verdict: dispatch it"))
         } else if spec_owes(&d) {
-            Some(format!("its spec.md's Review history records no FAITHFUL - feature {number}'s spec-cycle owes the spec-fidelity verdict (the review gate refuses it)"))
+            Some(format!("its spec.md's Review history records no FAITHFUL - feature {number}'s spec-cycle owes the spec-fidelity verdict: dispatch it"))
         } else {
             affects_problem(root, &f).map(|p| {
-                format!("the Affects check: {p} - feature {number}'s spec-cycle owes the line")
+                format!("the Affects check: {p} - feature {number}'s spec-cycle owes the line: dispatch it")
             })
         };
         let dir = dir.clone();

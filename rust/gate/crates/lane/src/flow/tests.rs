@@ -111,6 +111,7 @@ mod unnamed_stop;
 mod waits;
 mod watched;
 mod withdrawn;
+mod withdrawn_unbuilt;
 
 const STAGING: &str = "refs/heads/staging";
 const DEVELOP: &str = "refs/heads/develop";

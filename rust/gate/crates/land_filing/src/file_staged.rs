@@ -131,7 +131,7 @@ impl Done {
             return String::new();
         }
         format!(
-            "file-staged: held back, not filed until what each owes is paid - its spec-cycle's FAITHFUL, or what closing owes (the landing's first pass would refuse it on {STAGING}; the clone keeps it at its HEAD, and the next make file-staged files it then): {}\n",
+            "file-staged: held back, not filed: {}. The clone keeps it at its HEAD, and the next make file-staged after that files it\n",
             held::Held::said_all(&self.held)
         )
     }

@@ -149,7 +149,7 @@ fn a_spec_the_review_gate_exempts_is_filed_and_the_affects_check_holds_a_spec_na
     assert!(on_staging(&w, "specs/open/features/470-c/spec.md"));
     assert!(on_staging(&w, "l7r/x.py"));
     assert!(!on_staging(&w, "specs/open/features/471-d/spec.md"));
-    assert!(said.stdout.contains("specs/open/features/471-d (the Affects check: no **Affects** line - feature 471's spec-cycle owes the line)"), "{}", said.stdout);
+    assert!(said.stdout.contains("specs/open/features/471-d (the Affects check: no **Affects** line - feature 471's spec-cycle owes the line: dispatch it)"), "{}", said.stdout);
 }
 
 // The clone's spec-cycle commits filed from a held tree at a handout: the same directories are held back.
@@ -189,7 +189,7 @@ fn a_closing_that_owes_what_closing_owes_is_held_back_with_the_push_s_reasons() 
     assert_eq!(said.code, 0, "{}", said.stderr);
     assert!(holds_task(&w.root, STAGING, "T10"));
     assert!(!on_staging(&w, "specs/closed/features/449-r/spec.md"));
-    assert!(said.stdout.contains("specs/closed/features/449-r (what closing owes (feature 375), as the push would refuse it: 449-r has no report.md - `make feature-report F=449 WRITE=1` writes it (FR-009))"), "{}", said.stdout);
+    assert!(said.stdout.contains("specs/closed/features/449-r (it may not close: 449-r has no report.md - `make feature-report F=449 WRITE=1` writes it (FR-009))"), "{}", said.stdout);
     // the report written: the closing is filed
     put(
         &w.root,

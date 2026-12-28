@@ -129,6 +129,7 @@
     "rust/gate/crates/land_filing/src/file_staged/held/rows/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/held_withdrawn.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole.rs",
     "rust/gate/crates/land_filing/src/file_staged/whole/tests.rs",
     "rust/gate/crates/land_run/src/groups.rs",
@@ -553,6 +554,10 @@
     },
     {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/held.rs",
+      "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
+    },
+    {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/held_withdrawn.rs",
       "rule": "LANDING_TAKES_FINISHED_WORK.filing_holds_back"
     },
     {

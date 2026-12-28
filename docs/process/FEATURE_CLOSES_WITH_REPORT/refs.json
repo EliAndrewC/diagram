@@ -98,6 +98,14 @@
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.report_stands"
     },
     {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
       "citation": "// PROCESS: FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
@@ -194,6 +202,7 @@
     "rust/gate/crates/cohort/src/push/tests.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/closing.rs",
     "rust/gate/crates/land_filing/src/file_staged/held/tests.rs",
+    "rust/gate/crates/land_filing/src/file_staged/tests/held_withdrawn.rs",
     "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick/lookups.rs",
     "rust/gate/crates/land_filing/src/file_staged/tick/report.rs",
@@ -210,6 +219,7 @@
     "rust/gate/crates/lane/src/flow/tests/promotion.rs",
     "rust/gate/crates/lane/src/flow/tests/shelved.rs",
     "rust/gate/crates/lane/src/flow/tests/tick_lookup.rs",
+    "rust/gate/crates/lane/src/flow/tests/withdrawn_unbuilt.rs",
     "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/closes.rs",
     "rust/gate/crates/reviews/src/reviews/closing.rs",
@@ -278,6 +288,10 @@
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
       "name": "S1685"
+    },
+    {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
+      "name": "S1814"
     },
     {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/history.md",
@@ -484,6 +498,10 @@
       "name": "S1685"
     },
     {
+      "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/ident.json",
+      "name": "S1814"
+    },
+    {
       "file": "docs/process/FEATURE_CLOSES_WITH_REPORT/measurements.jsonl",
       "name": "462 T555"
     },
@@ -634,6 +652,10 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
     {
+      "file": "rust/gate/crates/land_filing/src/file_staged/tests/held_withdrawn.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt"
+    },
+    {
       "file": "rust/gate/crates/land_filing/src/file_staged/tests/tick_lookups.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.hand_in_writes_report"
     },
@@ -714,6 +736,10 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.lookup_let_go"
     },
     {
+      "file": "rust/gate/crates/lane/src/flow/tests/withdrawn_unbuilt.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt"
+    },
+    {
       "file": "rust/gate/crates/lane_tier/src/snapshot/closes.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.every_route_asks"
     },
@@ -742,6 +768,10 @@
       "rule": "FEATURE_CLOSES_WITH_REPORT.report_stands"
     },
     {
+      "file": "rust/gate/crates/reviews/src/reviews/closing.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt"
+    },
+    {
       "file": "rust/gate/crates/reviews/src/reviews/closing/follow_ups.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.follow_up_held"
     },
@@ -764,6 +794,10 @@
     {
       "file": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
       "rule": "FEATURE_CLOSES_WITH_REPORT.report_stands"
+    },
+    {
+      "file": "rust/gate/crates/reviews/src/reviews/closing/tests.rs",
+      "rule": "FEATURE_CLOSES_WITH_REPORT.withdrawn_unbuilt"
     },
     {
       "file": "rust/gate/crates/reviews/src/reviews/gm_review.rs",
