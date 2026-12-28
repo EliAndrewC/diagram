@@ -289,10 +289,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "docs/process/placement-checklist.md"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "rust/gate/crates/task_tree/src/builder_tree/large.rs"
     },
     {
@@ -309,39 +305,15 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S1314"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S1433"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S1468"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S1518"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S1523"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S1532"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S1536"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S1548"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S1587"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S1776"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -373,14 +345,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S2100"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "S2106"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "S2210"
     },
     {
@@ -389,19 +353,23 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S2314"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S2415"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "name": "S2674"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "451 T300"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "451 T399"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "461 T73"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "462 T626"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
@@ -421,22 +389,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "477 T220"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "477 T221"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "477 T224"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "477 T233"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "477 T328"
     },
     {
@@ -449,14 +401,6 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "477 T577"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "481 T13"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "493 T24"
     },
     {
@@ -465,27 +409,7 @@
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "494 T83"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "494 T96"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
       "name": "495 T29"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "527 T52"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "527 T57"
-    },
-    {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
-      "name": "528 T60"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/01.md",
@@ -570,6 +494,122 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/01.md",
       "name": "527 T57"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "docs/process/placement-checklist.md"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S124"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1314"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1433"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1468"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1518"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1523"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1532"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1536"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1548"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S1587"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S2100"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "S2106"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "451 T300"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "451 T399"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "462 T626"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "464 T118"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "477 T220"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "477 T221"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "477 T224"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "477 T233"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "477 T577"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "481 T13"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "493 T24"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "494 T83"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "494 T96"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "527 T52"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "527 T57"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
+      "name": "528 T60"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
@@ -686,6 +726,10 @@
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
       "name": "S2210"
+    },
+    {
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/ident.json",
+      "name": "S2674"
     },
     {
       "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/measurements/2026-11-26/carry-replay/t300-before.txt",

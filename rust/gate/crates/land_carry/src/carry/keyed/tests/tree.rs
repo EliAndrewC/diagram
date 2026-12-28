@@ -43,8 +43,12 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
         "a map's own roll: two rolls merge into none, so it is rolled again",
     ),
     (
-        "rust/",
-        "a crate's own table or a test's fixture, written by hand",
+        "rust/phases/known-seeds.txt",
+        "git's union merge has it, by .gitattributes",
+    ),
+    (
+        "rust/guard/questions/src/guards/escalation_hooks/",
+        "a real message a test reads, a file each",
     ),
     ("tests/", "a test's fixture"),
     (
@@ -52,6 +56,11 @@ const NO_RULE_NEEDED: &[(&str, &str)] = &[
         "a hook of git's a person writes, a file each",
     ),
 ];
+
+// The files of `rust/` that no list below or above names one by one: a crate's manifest, a person's, and what a test reads, a file each.
+fn of_a_crate(path: &str) -> bool {
+    path.starts_with("rust/") && (path.ends_with("/Cargo.toml") || path.contains("/fixtures/"))
+}
 
 // The other files a person writes, or a migration wrote once: named one by one.
 const BY_HAND: &[&str] = &[
@@ -95,10 +104,40 @@ const BY_HAND: &[&str] = &[
     "scripts/container/onnxruntime.pin",
     "scripts/container/sccache.pin",
     "scripts/gates/last-run/make",
-    "rust/gate/crates/cohort/room-table.json",
     "scripts/hooks/l7r-hook",
     "scripts/statusline-segment",
+    // lists and tables read by the code beside them
+    "rust/gate/crates/archive/src/mimetypes.tsv",
     "rust/gate/crates/checks/tool-registry.json",
+    "rust/gate/crates/claims/claims-deferred.json",
+    "rust/gate/crates/cohort/room-table.json",
+    "rust/gate/crates/core/make-forms.json",
+    "rust/gate/crates/lane/src/segment/format/built_in.jinja",
+    "rust/gate/crates/measure/src/measure/bug_origins/reader.txt",
+    "rust/gate/crates/measure_session/src/measure/standard_change/task.txt",
+    "rust/gate/crates/record/src/record/html5_entities.tsv",
+    "rust/gate/crates/research/src/pyre/casefold.tsv",
+    "rust/gate/crates/research/src/verbatim/codecs.tsv",
+    "rust/gate/crates/tree/ratchets.json",
+    "rust/gate/crates/trials/work-budget.json",
+    "rust/guard/session/src/guards/agent_model_rule.txt",
+    "rust/guard/shared/hooks/src/guards/house_style_words.tsv",
+    "rust/phases/rust-toolchain.toml",
+    // what a test holds its code to, made once
+    "rust/building_maps/src/diagnostics/image/pil.json",
+    "rust/building_maps/src/page/held/python.json",
+    "rust/gate/crates/plan/src/plan/sections/digests/pinned.txt",
+    "rust/gate/crates/research/src/citations/expected.json",
+    "rust/gate/crates/research/src/glossary/source/expected.json",
+    "rust/gate/crates/research/src/record/money/expected.json",
+    "rust/gate/crates/research/src/record/site/cases.json",
+    "rust/gate/crates/rustc/src/rustc/tests/again_check_4003.txt",
+    "rust/gate/crates/rustc/src/rustc/tests/reach_scope.txt",
+    "rust/gate/crates/semantic/src/npz/sample.npz",
+    "rust/gate/crates/wait_reply/src/wait_reply/close_out_dry/harness.js",
+    "rust/guard/command_rules/src/guards/context_cap_hooks/payloads.json",
+    "rust/guard/shared/base/src/difflib_cases.json",
+    "rust/guard/shared/check_rounds/src/checks/reply_p7_modal_form.txt",
 ];
 
 // Whether a rule of the carry merges `path`, or writes it again: the blocks both sides added to prose or Rust, records by key or by line.
@@ -125,7 +164,7 @@ fn ones_own(path: &str) -> bool {
 fn unruled(paths: &str) -> Vec<&str> {
     paths
         .lines()
-        .filter(|p| !ruled(p) && !ones_own(p) && !BY_HAND.contains(p))
+        .filter(|p| !ruled(p) && !ones_own(p) && !of_a_crate(p) && !BY_HAND.contains(p))
         .filter(|p| !NO_RULE_NEEDED.iter().any(|(place, _)| p.starts_with(place)))
         .collect()
 }
@@ -149,6 +188,9 @@ fn every_file_has_a_rule_or_a_reason() {
         ".tooling/logs/new.tsv",
         "research/new.js",
         "scripts/new.bin",
+        "rust/gate/crates/rustc/src/rustc/new_standing.txt",
+        "rust/gate/crates/checks/new.json",
+        "rust/phases/new.txt",
     ] {
         assert_eq!(unruled(new), [new]);
     }

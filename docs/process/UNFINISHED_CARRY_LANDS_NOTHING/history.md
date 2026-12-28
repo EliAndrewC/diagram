@@ -1,129 +1,3 @@
-## The branches' own merges go by block and by section (2026-12-08, 477 T221, T224, T231, T233, T234 and T235)
-
-- **Weighed**: git's text merge laid 477 T220's task block twice, and `develop` stayed where it was on the doubled id; and a tick that did
-  not merge with `staging` left 7 promoted tasks unticked (check-1933).
-- **Taken**: `branch_merges_ruled_alike`, in the merge under `staging`, a filing's lay and the promotion's merge alike. Tried on six shapes
-  of a block both sides hold, the old merges laid it twice in three, with no conflict reported (477 T233 and T234).
-- **Rejected**: making the tick again on `staging`'s tip: every check of the tick would run twice, on a tip whose own state can refuse
-  it, and a retry would meet the same conflict (477 T224's commit, 0e5101e943; its task line proposed the option).
-- **Reopens**: a task block is laid twice or lost by a merge of the two branches.
-
-## Where these three rules stand (2026-12-25, 528 T60)
-
-- **Weighed**: where the three rules of the entries above, `dropped_change_named`, `archived_section_wins` and `branch_merges_ruled_alike`,
-  belong: this decision, `ROUND_ARBITER_RULES_AT_TRIPWIRE`, `FILING_REPLAYED_NEVER_MERGED` and `TASK_TICK_BRANCH`, by
-  `docs/process/placement-checklist.md`. The hand-in's account of its tasks, surveyed with them, was weighed too.
-- **Taken**: this decision for the three: each says when work brought over is whole and when it stops, so changing one means weighing
-  `carry_verified` or `conflict_ruled_or_stopped` again. The account of the tasks went to `TASK_TICK_BRANCH.hand_in_accounts_for_tasks`.
-- **Rejected**: `ROUND_ARBITER_RULES_AT_TRIPWIRE`, which says what a ruling binds, and only one of the three names rests on a ruling;
-  `FILING_REPLAYED_NEVER_MERGED`, which covers a filing's own commits on `staging` and leaves the promotion's merges out.
-- **Rejected**: `TASK_TICK_BRANCH`, for the three: no reason is recorded.
-- **Reopens**: one of the three is changed for a reason that weighs neither of those two rules.
-
-## Files a tool writes under keys are merged by key (2026-12-25, 493 T24)
-
-- **Weighed**: hand-ins and merges of `staging` stopped on `claims-index.json` and `claims-blocks.json` though no claim was in question
-  (477 T577's measurement of 2026-12-15, episodes B6 and B7; three of five close-outs run at once on 2026-12-22). Regenerating them;
-  a rule for the two; a rule for every such file.
-- **Taken**: `keyed_files_by_key`, for every tracked file that a tool writes under keys and commits rewrite, in the carry and as git's
-  driver, with a test that refuses a new file with neither a rule nor a reason.
-- **Rejected**: regenerating the claims' files, which hold review state no tool can make again. Git's text merge after a rule stops: two
-  sides that disagree on one record can differ in different lines of it, and the text merge joins them into a record neither wrote.
-- **Reopens**: a merge writes a record neither side held, or a claim both sides answered is found to have lost a check.
-
-## `make carry` asks the decided rules alone (2026-12-25, 527 T57)
-
-- **Weighed**: which callers of the carry's rules to hold to `conflict_ruled_or_stopped`: `make carry` alone, or the hand-in, the filing and
-  the taking of main too. The rules added for those (451 T300, 451 T399, 464 T118) had reached `make carry`, which commits the merge itself.
-- **Taken**: `make carry` alone. It stops, with nothing resolved, on every conflict but the task list's added lines, the review record, and what
-  `archived_section_wins`, `keyed_files_by_key` and `LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union` settle.
-- **Rejected**: the other callers in the same change. `FILING_REPLAYED_NEVER_MERGED` and `REPAIR_TREE_AT_ITS_REF.conflict_handed_out` rest on the
-  wider rules, and no ruling narrows them; 527 T52 holds the question. The cost differs too: by the
-  counts under that entry on the one command, 3 of 42 runs of `make carry` had resolved a conflict, and 1,737 of 4,821 hand-in applies.
-- **Reopens**: 527 T52 is ruled, or the trigger of the entry on the carry's one command above.
-
-## The hand-in, the filing and the taking of main keep their wider rules (2026-12-25, S1468)
-
-- **Weighed**: the question 527 T52 held, moved to S1468: a ruling that widens `conflict_ruled_or_stopped` to the kinds of file the code
-  resolves, or code that stops on them.
-- **Taken**: the coordinating session's ruling of 2026-12-25: the three keep their wider rules, the rule names each kind they resolve, and a
-  kind that lost or doubled work in past applies stops instead. Looked at by kind, two did. A task line lost a
-  one-word edit where the other side had rolled its box into a part (494 T83); 494 T96 mended that the next day, so the kind stands. Prose
-  both sides changed, merged by words, lost an edit of 481 T13, and nothing has mended it: it is to stop, filed as S1587; until that lands the code still merges it, and the rule says so.
-- **Rejected**: a stop on every kind the rule had not named: 1,737 of 4,821 hand-in applies had resolved a conflict, and a stop on each would
-  hold the landings.
-- **Reopens**: a merge of one of the named kinds loses or doubles work.
-- **Measurements**:
-  - `measurements/2026-12-25/s1468-past-applies/`: 2,333 applies that resolved a conflict, 2026-12-02 to 2026-12-25; of those compared on their
-    landed commits, 1 of 26 prose merges and 1 of 67 task-line merges lost an edit, and none of any other kind.
-
-## The plan review record is carried no more (2026-12-25, S1518)
-
-- **Weighed**: whether `make carry` still merges a `plan-review.json` both sides added to, once `PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree`
-  put the verdicts outside git and the trees handed out before it had handed in.
-- **Taken**: `conflict_ruled_or_stopped` names the task list alone. No commit carries a verdict, so the record's merge has nothing to merge.
-- **Rejected**: keeping the merge for a late file: none is left to come, and a conflict in one stops the carry, which names it.
-- **Reopens**: a carry stops on a `plan-review.json`.
-
-## The done files are joined by section (2026-12-26, S124)
-
-- **Weighed**: why two hand-ins that each archive a plan section still stopped on `plan-done.md`, though a rule joined them. The rule read
-  only text added at the end, and itself puts the incoming section before the other's, so the hand-in after two others met a file it could not read.
-- **Taken**: `conflict_ruled_or_stopped` finds each side's added sections wherever they stand, in `tasks-done.md` too;
-  `branch_merges_ruled_alike` asks the same rule, where a promotion had stopped on the same file.
-- **Rejected**: git's `union` merge for the two files: it joins lines, and can lay one section's heading among another's lines.
-- **Reopens**: a merge of these files loses a section or keeps one twice.
-
-## The printed command names every path (2026-12-26, S1433)
-
-- **Weighed**: a refusal over more than six paths put its prose's "and 3 more" inside the command, which git refused; a name with a space
-  or a letter git escapes broke the command too.
-- **Taken**: `finishing_command` holds at any number of paths: the prose names six and counts the rest, the command names all, quoted
-  for bash. The no-commit apply's unmerged line quotes its paths the same way.
-- **Rejected**: a command that takes the whole tree (`git add -A`, `restore --staged .`): it would also take paths the refusal does not
-  name, a tick's spared archive files among them.
-- **Reopens**: a printed finishing command fails when run as printed, or is too long for one.
-
-## Prose both sides changed stops (2026-12-26, S1587)
-
-- **Weighed**: a further attempt after 451 T300 and S1468, not enough because a plain bug in the first's merge by words lost an edit, which the
-  second found and left to this task. What S1468's ruling asked, that prose both sides changed stops, against a narrower stop on the one form that lost the edit:
-  a change both sides made alike, beside another they made apart.
-- **Taken**: `conflict_ruled_or_stopped` stops on every passage both sides changed, and names the passage. Lines one side added beside a
-  line the other reworded are one such passage to git, so they stop too.
-- **Rejected**: the narrower stop. The ruling stops the kind, and two edits whose words do not meet can still say two things.
-  Also a stop on an archived plan section the other side edited: `archived_section_wins` says that merge does not stop, and its two copies are still merged by words.
-- **Reopens**: more than 1 in 5 of the hand-ins of a week stop on prose alone (a GUESS).
-- **Measurements**: of the 2,500 applies the event log calls `resolved`, 2026-12-02 to 2026-12-26, 64 (51 tasks) held a `.md` or `.rs` passage that
-  both sides changed, outside `specs/`, the review ledger and the reviewer's notes: each path merged again by `git merge-file --diff3`, a hunk
-  with base lines counted. 20 of them came on 2026-12-25, a day of 167 stops, and 10 on 2026-12-26, a day of 165.
-
-## A task's file is followed by its id (2026-12-26, S1548)
-
-- **Weighed**: a further attempt after S1468, not enough because it stops the merge by words, built the same day as S1587, and does not choose
-  the file. S1523's hand-in of 2026-12-25 wrote 19 lines for S1532 into S1314's file. Both had closed on the new base; S1532's file was
-  rewritten as it closed, so git, which finds a moved file by likeness, took S1314's stub for it. The conflict it met there was settled by the merge
-  by words, which S1587 has stopped since, and nothing was said. The hand-in had also taken in four task files that a script of
-  the coordinating session had written into its tree (S2106), and said nothing; 462 T626 had met other agents' edits swept into a filing.
-- **Taken**: `task_file_by_id`: the commit is written again with each task's file where the base holds that id, before any pick; and
-  `others_files_said`, a notice.
-- **Rejected**: git's rename search switched off: every edit of a task closed meanwhile would stop. A refusal in place of the notice: 34 of
-  the week's 1,890 hand-ins changed another standalone task's file; of the ten closed
-  files among them, nine were meant.
-- **Reopens**: a carry puts a change into another task's file, or a file named by the notice turns out to be no edit of its builder's.
-
-## The merge of staging and develop has no rule for a tasks.md (2026-12-26, S2100)
-
-- **Weighed**: a further attempt after 477 T221 to T235, not enough because the lists their rules merge are gone from open features. Every
-  rule that merges a `tasks.md` taken out, now that no open feature has one (`TASK_IS_ITS_OWN_FILE.no_list_in_open`), or
-  only those that no commit of before S1536 can still reach. That day `origin/main` (9a7fb23c19) lacked 9,618 commits of `develop`,
-  1,710 of `staging`'s commits past it touched a `tasks.md` or `tasks-done.md`, and no unmerged branch or builder's tree did but three old backups.
-- **Taken**: `branch_merges_ruled_alike` says nothing of a task block: both branches of that merge hold S1536. The union, the block laid
-  once and the box left out beside its archive are gone from it.
-- **Rejected**: the carry's own rules, the pick of a commit onto main and the pulls' `tasks` driver taken out too. A batch to main that
-  holds a change out copies each commit singly (74 `held-out` lines, the last on 2026-12-21), and `staging` then takes the copies.
-- **Reopens**: `origin/main` holds S1536 (04d9fc7b1f): the rest goes, but what a closed feature's list needs. Or such a merge stops on a closed feature's `tasks.md`.
-
 ## Two tasks' entries on one decision are both kept (2026-12-27, S2210)
 
 - **Weighed**: a further attempt after 451 T300 and 495 T29, not enough because the first's added blocks open no `## ` section and the second's
@@ -198,3 +72,16 @@
 - **Reopens**: a merged history, audit page or step's row lacks what one side wrote, or holds it twice.
 - **Measurements**: `measurements/2026-12-28/s1280-stopped-carries/`: of 316 carries that stopped from 2026-12-26 to 12-28, 47 pass by the rules as they
   stood and 72 by these; of the 104 of 2026-12-28, 1 and 22. The 13 histories merged lost no entry and doubled none.
+
+## The list of git tests and the settings' names are merged by key (2026-12-28, S2674)
+
+- **Weighed**: a further attempt after 493 T24, S2210 and S1280, not enough because other: S2210 mended the kinds it had met, 493 T24's test of files with no rule passed over all of `rust/` as written
+  by hand, and S1280 saw the list of git tests too late. **The cause**: that one passage, behind which a list that many tasks change is asked for no rule.
+- **Taken**: `keyed_files_by_key` takes in `git_starts_standing.txt`, by crate and module, a comment going with the row below it, and
+  `knobs/built_in.json`, by name. The test now names each file of `rust/` with no rule, manifests and `fixtures/` aside, so a new one is asked for.
+- **Rejected**: the lower of two numbers for one module: a number is a count of tests, and the two sides' tests together may be neither.
+  A rule for `make-forms.json` and `tool-registry.json`: records inside a list or an object, and neither has stopped a carry.
+- **Reopens**: a hand-in stops on one of the two files where each side changed rows of its own, or on a file of `rust/` the test names as by hand
+  whose records stand alone.
+- **Measurements**: the three stops on record, replayed: S1776 (settings' names) and S2314 merge; S2415 stops still, rightly, since one side
+  raised a module's number and the other took its row out.

@@ -43,21 +43,28 @@ enum Kind {
     Packages,
     // The list of the steps builders pay for: one list of JSON objects, a row a step.
     Steps,
+    // The list of the modules whose tests start the real git: a row a module, its key two columns ([`modules`]).
+    Modules,
     // A settings file its command writes, an entry a setting ([`settings`]).
     Settings,
 }
 
 // The steps builders pay for.
 const STEPS: &str = "rust/gate/crates/checks/builder-steps.json";
+// The modules past the cap on tests that start the real git (`rust/gate/crates/rustc/src/rustc/git_starts.rs`).
+const GIT_STARTS: &str = "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt";
+// The names a setting may have, with what each takes and its default: a line a name, which many tasks add to and take from.
+const KNOBS: &str = "rust/guard/shared/lane_facts/src/knobs/built_in.json";
 
 fn kind(path: &str) -> Option<Kind> {
     match path {
         INDEX | RESEARCH => Some(Kind::Claims),
         BLOCKS | STORE => Some(Kind::Store),
-        l7r_text::map_data_path!("interactive/assets/glossary.json") => Some(Kind::Object),
+        l7r_text::map_data_path!("interactive/assets/glossary.json") | KNOBS => Some(Kind::Object),
         l7r_text::logs_dir::GUARD_MESSAGES => Some(Kind::Rows { heading: true }),
         "research/assets/glossary-variants.txt" => Some(Kind::Rows { heading: false }),
         STEPS => Some(Kind::Steps),
+        GIT_STARTS => Some(Kind::Modules),
         "rust/Cargo.lock" => Some(Kind::Packages),
         MAP => Some(Kind::Entries),
         SWITCHES | STEP_BACK => Some(Kind::Settings),
@@ -104,6 +111,7 @@ pub fn merged(path: &str, sides: [&str; 3]) -> Option<Result<String, String>> {
         Kind::Entries => entries(sides),
         Kind::Packages => packages(sides),
         Kind::Steps => steps(sides),
+        Kind::Modules => modules(sides),
         Kind::Settings => settings::merged(path, sides),
     })
 }
@@ -274,6 +282,33 @@ fn rows(sides: [&str; 3], heading: bool) -> Result<String, String> {
     })?;
     let out = by_key(&sides, String::clone)?;
     Ok(head + &out.into_values().collect::<String>())
+}
+
+// The rows by crate and module, a row of a whole crate (`*`) before those of single modules, as the list stands. A comment is about the row
+// below it, so it goes with that row; one with no row below it stops.
+fn modules(sides: [&str; 3]) -> Result<String, String> {
+    let (_, sides) = read(sides, |text| {
+        let (mut rows, mut said) = (BTreeMap::new(), String::new());
+        for line in text.lines() {
+            said += line;
+            said.push('\n');
+            if line.starts_with('#') {
+                continue;
+            }
+            let mut columns = line.split(' ').map(str::to_owned);
+            let [krate, module] = [columns.next(), columns.next()].map(Option::unwrap_or_default);
+            let name = format!("{krate} {module}");
+            let key = (module != "*", krate, module);
+            put(&mut rows, key, std::mem::take(&mut said), &name)?;
+        }
+        if said.is_empty() {
+            Ok((said, rows))
+        } else {
+            Err("a side ends in a comment with no row below it".to_owned())
+        }
+    })?;
+    let out = by_key(&sides, |(_, krate, module)| format!("{krate} {module}"))?;
+    Ok(out.into_values().collect())
 }
 
 // The rows by their step, laid out as the list's own writer does (`written` of the checks crate's `builder_steps/list.rs`).

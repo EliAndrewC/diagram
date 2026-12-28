@@ -39,7 +39,7 @@
     "docs/process/MEASURING_DESCRIBED_ONCE/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/history/01.md",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
-    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/claims-blocks.json",
     "docs/process/measurement/part-2.md",
@@ -104,7 +104,7 @@
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.never_edited"
     },
     {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
       "rule": "LOG_ENTRY_IN_ITS_OWN_FILE.committed_log_merges_by_union"
     },
     {

@@ -286,3 +286,43 @@ fn the_builders_steps_are_merged_by_row_and_by_field() {
     let none = Err("a side holds no list of steps".to_owned());
     assert_eq!(done(STEPS, [&base, &ours, "{}"]), none);
 }
+
+// Catches a hand-in stopped where two tasks took out or changed rows beside each other, as S2314 and S2415 did, a comment parted from its row,
+// and two numbers of one module settled by nobody.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
+#[test]
+fn the_list_of_git_tests_is_merged_by_crate_and_module() {
+    const LIST: &str = "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt";
+    let head = "# what the list is\n* * 5\n# whole batches\nflow * 99\n";
+    let list = |rows: &str| format!("{head}{rows}");
+    let base = list("a x 6\na y 7\nb x 8\n");
+    // ours drops a's x and adds b's w; theirs lowers a's y, drops b's x and rewords the head
+    let ours = list("a y 7\nb w 9\nb x 8\n");
+    let theirs = list("a x 6\na y 6\n").replace("what", "why");
+    let both = list("a y 6\nb w 9\n").replace("what", "why");
+    assert_eq!(done(LIST, [&base, &ours, &theirs]), Ok(both.clone()));
+    assert_eq!(done(LIST, [&base, &theirs, &ours]), Ok(both));
+    let bare = done(LIST, [&base, &base, "* * 5\na x 6\na y 7\nb x 8\n"]);
+    assert_eq!(bare, Ok("* * 5\na x 6\na y 7\nb x 8\n".to_owned()));
+    let other = list("a x 6\na y 5\nb x 8\n");
+    assert_eq!(done(LIST, [&base, &theirs, &other]), differ("a y"));
+    let twice = done(LIST, [&base, &list("a x 6\na x 7\n"), &base]);
+    let said = "a side holds two records of one key: a x";
+    assert_eq!(twice, Err(said.to_owned()));
+    let loose = done(LIST, [&base, &(base.clone() + "# of no row\n"), &base]);
+    let said = "a side ends in a comment with no row below it";
+    assert_eq!(loose, Err(said.to_owned()));
+}
+
+// Catches a hand-in stopped where two tasks each took out a setting's name of their own, one beside the other, as S1776's did.
+// Asserts UNFINISHED_CARRY_LANDS_NOTHING.keyed_files_by_key.
+#[test]
+fn the_settings_names_are_merged_by_name() {
+    const KNOBS: &str = "rust/guard/shared/lane_facts/src/knobs/built_in.json";
+    let names = |rows: &[&str]| format!("{{\n  {}\n}}\n", rows.join(",\n  "));
+    let row = |name: &str| format!("\"{name}\": {{\"takes\": \"count\"}}");
+    let (a, b, c) = (row("a"), row("b"), row("c"));
+    let sides = [names(&[&a, &b, &c]), names(&[&a, &c]), names(&[&b, &c])];
+    let left = done(KNOBS, [&sides[0], &sides[1], &sides[2]]);
+    assert_eq!(left, Ok(names(&[&c])));
+}

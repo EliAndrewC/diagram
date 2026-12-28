@@ -190,7 +190,7 @@
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
     "docs/process/TASK_IS_ITS_OWN_FILE/refs.json",
-    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/citation-trials.md",
     "docs/process/claims-blocks.json",
@@ -1347,7 +1347,7 @@
       "rule": "TASK_TICK_BRANCH.tick_in_hand_in"
     },
     {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
       "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
     },
     {

@@ -508,7 +508,7 @@
     "docs/process/TASK_TICK_BRANCH/refs.json",
     "docs/process/TASK_USAGE_LOGGED/refs.json",
     "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
-    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+    "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
     "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/refs.json",
     "docs/process/audits/build-half-at-hand-in.md",
     "docs/process/audits/building-before-review-clears.md",
@@ -4312,7 +4312,7 @@
       "rule": "PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows"
     },
     {
-      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history.md",
+      "file": "docs/process/UNFINISHED_CARRY_LANDS_NOTHING/history/02.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.one_record_every_tree"
     },
     {
