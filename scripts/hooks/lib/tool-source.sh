@@ -636,6 +636,7 @@ tools_spare_build() { tools_builder_tree "$1" && ! tools_code_edited "$1" "$2"; 
 # (OWN_BUILD_OK). `make tool-builds` counts one with a reason apart, and the coordinator's watchdog says only one with none.
 # PROCESS: TOOL_BUILD_SHARED_BY_CONTENT.unchanged_tool_not_built
 tools_unchanged_why() {
+  # ESCAPE RECORDED ELSEWHERE: OWN_BUILD_OK
   local reason=${OWN_BUILD_OK:-}
   reason=${reason//[[:cntrl:]]/ }
   if [ -n "${reason// /}" ]; then printf '%s (tool unchanged, built for: %s)\n' "$1" "$reason"; else printf '%s (tool unchanged)\n' "$1"; fi

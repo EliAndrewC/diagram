@@ -21,6 +21,7 @@
 // Where a check is a function of another crate, the landing calls it in its own process, through the same function its command
 // runs, so its reply is the command's ([`inproc`]). `make`, `scripts/sync-with-main.sh`, the `*-gate.sh` scripts and the gate's
 // other subcommands run as processes.
+// NAMES MAIN: lands on main
 
 mod carry_done;
 mod carry_filed;
@@ -200,6 +201,7 @@ impl Land {
             meminfo: PathBuf::from("/proc/meminfo"),
             cpus: memory::cpus_online(Path::new("/sys/devices/system/cpu/online")),
             boxes: set(root, "LAND_BOXES"),
+            // ESCAPE RECORDED ELSEWHERE: ARBITER_OK as landing
             arbiter_ok: !root.var("ARBITER_OK").is_empty(),
             first_pass_only: set(root, FIRST_PASS),
             inproc: Box::new(inproc::Real {

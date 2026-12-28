@@ -2,6 +2,7 @@
 // - and the snapshot batch that carries `develop` to main ([`run::snapshot`]). Both work over the run that `l7r_gate_lane_batch`
 // holds. That run's modules are read here by the paths they have there (`crate::run::<module>`), so a module moved between the two
 // crates changes only the crate's name in its paths.
+// NAMES MAIN: the validation tier, which lands develop on main
 
 pub mod run;
 

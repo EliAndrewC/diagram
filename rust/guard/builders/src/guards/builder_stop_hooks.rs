@@ -116,6 +116,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     match said {
         Said::Quiet => Vec::new(),
         Said::Passed(rule, detail) => {
+            // ESCAPE RECORDED HERE: STOP_OK, BACKGROUND_STOP_OK
             log(
                 if rule == "stop-ok" || rule == "background-stop-ok" {
                     "escaped"

@@ -4,6 +4,7 @@
 # work-range.sh - the range a push's gate reads where its caller names none: the branch work is compared with, to HEAD. The shell's own
 # reading of `l7r_gate_core::delta_base::range`: `develop` where it stands, and main for a landing, which hands L7R_DELTA_BASE empty.
 # Run: scripts/gates/work-range.sh   (in the tree; prints the range)
+# NAMES MAIN: the shell's helper
 set -uo pipefail
 if [ -n "${L7R_DELTA_BASE-unset}" ] && git rev-parse -q --verify refs/heads/develop >/dev/null; then
   echo 'refs/heads/develop...HEAD'

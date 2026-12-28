@@ -511,6 +511,7 @@ pub use l7r_queue::handout::idle::stopped::report_name;
 // `l7r-gate builder-brief <task(s)> <feature> <kind> [jobs] [measures] [crates] [blocks] [load]` from `cwd`, `SIZING_OK` its escape.
 #[must_use]
 pub fn cli(args: &[String], cwd: &Path) -> Reply {
+    // ESCAPE RECORDED ELSEWHERE: SIZING_OK
     let ok = std::env::var("SIZING_OK").unwrap_or_default();
     // `SWEEP=1`, the coordinator's hint that the task reads as a sweep, read from the environment as builder-done reads MSG
     let sweep = !std::env::var("SWEEP").unwrap_or_default().trim().is_empty();

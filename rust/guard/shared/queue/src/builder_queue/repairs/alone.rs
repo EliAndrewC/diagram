@@ -23,6 +23,7 @@ use super::Repair;
 pub use l7r_lane::repair_type::ALONE_WHYS as WHYS;
 
 // Where the clone last fetched main: a snapshot on it has landed.
+// NAMES MAIN: whether a validation's snapshot landed
 const ORIGIN_MAIN: &str = "refs/remotes/origin/main";
 
 // The `batch` line of the alone batch `batch` in the lane's log `lane`; none where it formed otherwise.

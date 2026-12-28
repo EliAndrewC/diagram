@@ -25,6 +25,7 @@ use l7r_base::transcript::backward;
 use l7r_hooks::protocol::{Answer, OnPass};
 
 // The escape's token, in the command.
+// ESCAPE RECORDED ELSEWHERE: WAKE_OK
 pub(super) const TOKEN: &str = "WAKE_OK";
 
 // The make targets that wait on a condition.

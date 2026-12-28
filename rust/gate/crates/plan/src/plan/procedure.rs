@@ -125,6 +125,7 @@ pub fn gate_in(spec_dir: &Path, root: &Path, escaped: Option<&str>, task: &str) 
         return (false, "tick: PLAN_REVIEW_OK needs a REASON, not just a value - two words and eight characters.".to_owned());
     }
     let name = spec_dir.file_name().unwrap_or_default().to_string_lossy();
+    // ESCAPE RECORDED HERE: PLAN_REVIEW_OK as procedure
     super::guard_log("escaped", &format!("{name}: {why}"), "plan-review-ok");
     let held = serde_json::json!([super::held_row(
         &l7r_records::features::lookup::place_of(spec_dir).1,

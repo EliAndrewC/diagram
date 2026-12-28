@@ -30,6 +30,7 @@
 #   render-sync     locked, cache-short-circuited regen of main's diagram renders, pool index and record site IN PLACE
 #                   from main's tip (DIAGRAM_ALLOW_MAIN=1 for that one sanctioned regen-in-main)
 #   done            push, then render-sync (the common full stop-work)
+# NAMES MAIN: lands on main
 set -euo pipefail
 
 die() { echo "sync-with-main: $*" >&2; exit 1; }
@@ -557,6 +558,7 @@ push_cmd() {
       guard_log sync-with-main blocked "$LEDGER_ROWS_OK" LEDGER_ROWS_OK-no-reason
       die "LEDGER_ROWS_OK needs a REASON: two words and eight characters, saying why these passes land without their rows"
     fi
+    # ESCAPE RECORDED HERE: LEDGER_ROWS_OK as push
     guard_log sync-with-main escaped "$LEDGER_ROWS_OK" ledger-rows-ok
     echo "sync-with-main: ledger-row guard BYPASSED - $LEDGER_ROWS_OK" >&2
     skip+=(--skip ledger-owed)

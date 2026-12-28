@@ -706,6 +706,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
     // PROCESS: README_WRITTEN_BY_GM.gm_delegated_escape
     match escape_or_refuse(cmd, "README_OK") {
         Escape::Escaped(why) => {
+            // ESCAPE RECORDED HERE: README_OK
             log::fire(
                 "readme",
                 "escaped",

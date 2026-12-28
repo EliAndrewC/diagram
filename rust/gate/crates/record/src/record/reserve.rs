@@ -301,6 +301,7 @@ fn check_key_cap(kind: &str, key: &str, mirror: &Path, ask: &Ask<'_>) -> Result<
         cwd: std::env::current_dir().unwrap_or_default(),
         command: ask.command.clone(),
     };
+    // ESCAPE RECORDED HERE: KEY_CAP_OK
     match escape("KEY_CAP_OK", "reserve", "key-cap", Some(&context), &env) {
         Ok(true) => return Ok(()),
         Ok(false) => {}

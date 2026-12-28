@@ -91,6 +91,7 @@ fn decide(event: &Event, session: &Session) -> Vec<Answer> {
         .map_or("", |t| field(t, "command"));
     match escape_or_refuse(cmd, "DOWNLOAD_COPY_OK") {
         Escape::Escaped(why) => {
+            // ESCAPE RECORDED HERE: DOWNLOAD_COPY_OK
             log::fire(
                 "download-copy",
                 "escaped",

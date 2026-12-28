@@ -40,6 +40,7 @@ pub(crate) const ROLES: &[&str] = &[
     "pages",
 ];
 // Where the trees start and the preconditions are read: the main checkout's remote-tracking `main`.
+// NAMES MAIN: the one-time move to the tiers' layout
 const MAIN: &str = "origin/main";
 // The task whose tick says the cache sweep keeps the trees the checkout's registry names.
 const H3: &str = "T013";

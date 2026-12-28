@@ -45,6 +45,7 @@ pub fn write_refusal(
         return refusal;
     }
     let passed = escape::enough(reason);
+    // ESCAPE RECORDED HERE: FREEZE_OK as write
     let (event, said) = if passed {
         ("escaped", reason)
     } else {

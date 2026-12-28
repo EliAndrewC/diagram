@@ -943,6 +943,7 @@ pub fn cli_in(args: &[String], base: &Rooted) -> Reply {
     };
     let root = base.at(super::resolve(p.text("--root", ".")));
     let mut run = Run::new(&root);
+    // ESCAPE RECORDED ELSEWHERE: CHECK_ORDER_OK
     let order_ok = root.var("CHECK_ORDER_OK");
     let done = main(&mut run, &root, &p, &order_ok);
     run.reply(done)

@@ -153,6 +153,7 @@ pub fn reached(common: &Path, pool: &[(f64, Value)], lo: f64) -> BTreeMap<String
 }
 
 // The ref whose reflog [`reached`] reads.
+// NAMES MAIN: says where main itself stands
 const MAIN: &str = "refs/remotes/origin/main";
 
 // Each JSON line of `text` with its `utc`, in time order.

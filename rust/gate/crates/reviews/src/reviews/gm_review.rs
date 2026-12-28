@@ -181,6 +181,7 @@ fn marks(ctx: &Ctx) -> Vec<(&'static str, Value)> {
 // Records a finding as accepted with a reason: the work goes on, and the GM may overturn it after landing.
 // PROCESS: GM_REVIEW_AFTER_LANDING.rows_by_tool
 fn accept(d: &Path, finding: &str, reason: &str) -> R<Value> {
+    // FLOOR OF NO ESCAPE: an accepted finding's reason, kept in its record
     if split(reason).len() < 2 {
         return Err(Raised::Refused("REASON needs two words or more".to_owned()));
     }
@@ -192,6 +193,7 @@ fn accept(d: &Path, finding: &str, reason: &str) -> R<Value> {
 
 // The words check every review shares: the GM's own, two words or more.
 fn check_words(words: &str) -> R<()> {
+    // FLOOR OF NO ESCAPE: the GM's own words, kept in a record
     if !words.is_empty() && split(words).len() < 2 {
         return Err(Raised::Refused(
             "WORDS are the GM's own, two words or more".to_owned(),

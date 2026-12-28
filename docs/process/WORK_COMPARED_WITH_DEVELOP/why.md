@@ -9,9 +9,9 @@ finished work as unfinished. `develop` holds what promotion's checks ran green, 
 - `landing_from_main`: everything main lacks is what the landing adds to it, so no narrower base will do. The empty value is said on
   purpose, by the landing's own commands, so that a base left exported in a shell never narrows what a landing judges.
 - `main_name_refused`: a check that reads its change from main judges everyone's work, and the scan finds a new one. A file has a reason
-  to read main where it validates, lands, reports where main stands, or reads main beside the other branches; the reason is written in
-  its row, where it can be questioned. A message that says main asks git nothing, and a test builds a repository of its own. Why the
-  three directories and not the Makefile is unexplained, no source giving a reason; so is why a row with no use left is refused.
+  to read main where it validates, lands, reports where main stands, or reads main beside the other branches; the reason stands
+  in a comment at the code, where it can be questioned and goes when the code goes. A message that says main asks git nothing, and a test builds a repository of its own. Why the
+  three directories and not the Makefile is unexplained, no source giving a reason; so is why a mark with no use left is refused.
 - `starts_at_develop`: `develop` holds only what promotion's checks ran green. Nothing is asked of main because all it holds that
   `develop` lacks is a validation's fix-up, which no builder needs: promotion takes it into `staging`, and files the repair of a
   conflict. No hand-in goes

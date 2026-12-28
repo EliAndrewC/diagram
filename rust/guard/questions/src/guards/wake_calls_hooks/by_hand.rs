@@ -31,6 +31,7 @@ pub(super) const KNOB: &str = "coordinator-by-hand";
 const UNREAD: usize = 8;
 
 // The escape, whose reason opens as many commands again.
+// ESCAPE RECORDED ELSEWHERE: BY_HAND_OK
 pub(super) const TOKEN: &str = "BY_HAND_OK";
 
 // The tools beside Bash that look or write by hand.

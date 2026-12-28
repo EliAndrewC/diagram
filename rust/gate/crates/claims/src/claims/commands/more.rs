@@ -1,5 +1,6 @@
 // The commands' other paths: the coverage, the accept, the counter-only clear with no merge base, a bundle's own files missing, a
 // triage every claim of which is owed in full, the helpers with nothing to carry.
+// NAMES MAIN: a test's own repository
 
 use std::collections::HashMap;
 use std::path::Path;

@@ -383,6 +383,7 @@ pub(super) fn carries(subject: &str, number: &str, task: &str) -> bool {
 }
 
 // The branches a task's work leaves from and lands on: a hand-in ref's own commits are those none of them holds.
+// NAMES MAIN: reads main beside staging or develop
 const INTEGRATION: [&str; 3] = [
     "refs/heads/staging",
     "refs/heads/develop",

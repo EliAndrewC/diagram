@@ -16,6 +16,7 @@ use super::{delta_files, Outcome};
 pub(super) const USAGE_LOG_TOOL: &str = "check-file-scale";
 // PROCESS: FILE_LINE_CAP.over_bar_refused
 const MAX_LINES: usize = 1000;
+// ESCAPE OWES NO RECORD: FILE_SIZE_OK - the reason stands in the long file itself, which git keeps
 const MARKER: &str = "FILE_SIZE_OK:";
 // PROCESS: FILE_LINE_CAP.reason_in_file
 const MIN_REASON: usize = 40;

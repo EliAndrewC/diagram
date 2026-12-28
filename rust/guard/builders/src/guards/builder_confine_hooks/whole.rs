@@ -37,6 +37,7 @@ use l7r_text::spelled::{command_at, name_of};
 use l7r_tree_walk::tree::{fed_by, shown};
 
 // The escape's token, in a Bash command or opening a line of the brief.
+// ESCAPE RECORDED ELSEWHERE: WHOLE_READ_OK
 pub(crate) const TOKEN: &str = "WHOLE_READ_OK";
 
 // The file kinds the Read tool shows rather than prints, read whole as their only form.

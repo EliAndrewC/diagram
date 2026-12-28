@@ -406,6 +406,7 @@ fn unless_escaped(
     };
     match escape_or_refuse(cmd, token) {
         Escape::Escaped(why) => {
+            // ESCAPE RECORDED HERE: REVIEW_SLEEP_OK, TRIAL_OK
             record("escaped", &why, passed);
             None
         }

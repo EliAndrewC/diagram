@@ -413,6 +413,7 @@ fn gate(
     };
     match escape(token, field(&event.input, "last_assistant_message")) {
         Some(why) if enough(&why) => {
+            // ESCAPE RECORDED HERE: DEFER_OK, ESTIMATE_OK, LANDING_OK, PROMISE_OK, UNDERWAY_OK
             fire("escaped", &why, token);
             return Gate::Pass;
         }

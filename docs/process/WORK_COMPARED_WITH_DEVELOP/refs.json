@@ -111,6 +111,7 @@
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DECISION_REMEASURED_AT_TRIGGER/why.md",
     "docs/process/FILING_STRAIGHT_TO_DEVELOP/refs.json",
+    "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
     "docs/process/LANDING_TAKES_FINISHED_WORK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
     "docs/process/RECORD_CHECKS_OWED_BY_WORDS/history.md",
@@ -169,6 +170,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/CLAUDE.md",
       "name": "scripts/gates/work-range.sh"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
+      "name": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/history.md",
@@ -412,6 +417,10 @@
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "S162"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S1774"
     },
     {
@@ -457,6 +466,10 @@
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
       "name": "S2658"
+    },
+    {
+      "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/ident.json",
+      "name": "527 T65"
     },
     {
       "file": "docs/process/WORK_COMPARED_WITH_DEVELOP/measurements/2026-12-26/standalone-s2048-prioritized-starts/results.md",

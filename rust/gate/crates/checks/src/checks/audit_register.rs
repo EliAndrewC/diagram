@@ -460,6 +460,7 @@ fn delta(root: &Path, escape: Option<&str>, log: &Path) -> Outcome {
         Ok(n) => Outcome::out(format!("audit-register: {} entries, those the delta changes well formed; the delta's {n} mechanism(s) each named by one, its {saved} measurement(s) each named by an entry\n", entries.len())),
         Err(Refused { text: why, what }) => match escape {
             Some(reason) if l7r_base::escape::enough(reason) => {
+                // ESCAPE RECORDED HERE: AUDIT_ENTRY_OK
                 record(root, log, "escaped", reason, json!({ "refused": what }));
                 Outcome::out(format!("audit-register: ESCAPED ({ESCAPE}: {reason}) - it would have refused:\n{why}"))
             }

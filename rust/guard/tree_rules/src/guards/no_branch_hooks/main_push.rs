@@ -16,6 +16,7 @@ use l7r_text::spelled;
 use l7r_tree_walk::tree;
 
 // The escape.
+// ESCAPE RECORDED ELSEWHERE: MAIN_PUSH_OK
 pub const TOKEN: &str = "MAIN_PUSH_OK";
 
 // A push to main the hook refuses: the command as written and the repository it stands in.
@@ -26,6 +27,7 @@ pub struct Push {
 }
 
 // Whether a refspec word writes main: `main`, `HEAD:main`, `+x:refs/heads/main`.
+// NAMES MAIN: refuses a push to main
 fn to_main(word: &str) -> bool {
     let dest = word
         .rsplit(':')

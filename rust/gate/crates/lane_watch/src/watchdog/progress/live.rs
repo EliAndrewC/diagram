@@ -127,6 +127,7 @@ fn promoted(lines: &[serde_json::Value]) -> Option<f64> {
 
 // The branches under `common`, whose lane's log holds `lines`: `develop`, fed by `staging`, and `origin/main`, fed by `develop`. The
 // second is none while the switch `validation` is off, since main then stands still by design.
+// NAMES MAIN: says where main itself stands
 #[must_use]
 pub fn branches(common: &Path, lines: &[serde_json::Value]) -> (Option<Branch>, Option<Branch>) {
     // a hold that stopped promotion on purpose starts the clock again where it ends

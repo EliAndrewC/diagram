@@ -89,6 +89,7 @@ fn numbered_dirs(specs: &Path) -> Vec<(i128, String)> {
 }
 
 // The numbered features of the mirror's fetched `origin/main`. A mirror without that ref contributes nothing.
+// NAMES MAIN: a feature's number is taken on any branch or tree
 fn origin_main_dirs(mirror: &Path) -> Vec<(i128, String)> {
     let at = lookup::At::Rev(mirror, "origin/main");
     let listed = lookup::features(at, lookup::Which::All).unwrap_or_default();
@@ -180,6 +181,7 @@ fn kind(v: &Value) -> &'static str {
 type Sources = Vec<(&'static str, Vec<(i128, String)>)>;
 
 // Every source by its name, main's first, where [`claim`] looks for a number held twice. Read under the lock.
+// NAMES MAIN: a feature's number is taken on any branch or tree
 fn collect(root: &Path, mirror: &Path) -> Result<Sources, String> {
     let mut trees = Vec::new();
     let mut seen = BTreeSet::new();

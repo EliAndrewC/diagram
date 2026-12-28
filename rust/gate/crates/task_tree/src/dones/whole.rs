@@ -139,6 +139,7 @@ pub fn off_staging(clone: &Path) -> String {
 
 // [`off_staging`] once `staging` is known to exist, from the reading of the done refs. A reading that failed is said, never taken
 // for none.
+// NAMES MAIN: reads main beside staging or develop
 pub fn off_staging_of(clone: &Path, read: Result<Vec<Done>, String>) -> String {
     let all = match read {
         Ok(d) => d,
@@ -263,6 +264,7 @@ fn open_of(clone: &Path, f: &str) -> String {
 pub(super) struct Ahead(Option<BTreeMap<String, Vec<String>>>);
 
 impl Ahead {
+    // NAMES MAIN: reads main beside staging or develop
     pub(super) fn of(clone: &Path, off: &[&Done]) -> Self {
         let mut args = vec!["rev-list", "--parents"];
         args.extend(off.iter().map(|d| d.sha.as_str()));

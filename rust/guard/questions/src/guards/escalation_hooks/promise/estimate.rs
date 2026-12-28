@@ -130,6 +130,7 @@ pub(crate) fn rule(
         })
         .collect();
     let mine: Vec<&Hit> = hits.iter().collect();
+    // ESCAPE RECORDED ELSEWHERE: ESTIMATE_OK
     match gate("estimate", "ESTIMATE_OK", &mine, event, session, clone) {
         Gate::Pass => return None,
         Gate::Refuse(text) => return Some(text),

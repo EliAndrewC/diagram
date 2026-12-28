@@ -2,6 +2,7 @@
 // run ([`left`]); a change of it asked ejected by hand ([`eject_ask`]); its fix-up carried ([`fixup_carry`]); the tool that the
 // lane's tree builds ([`built`]); and a step's wait on a lock, said ([`lock_wait`]). The step that drives the run, and the snapshot
 // batch, are in `rust/gate/crates/lane_snapshot`.
+// NAMES MAIN: the validation tier, which lands develop on main
 
 pub mod batch;
 pub mod built;
