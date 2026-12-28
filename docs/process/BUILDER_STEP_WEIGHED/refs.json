@@ -158,6 +158,10 @@
       "citation": "// PROCESS: BUILDER_STEP_WEIGHED.should_stated"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "citation": "// PROCESS: BUILDER_STEP_WEIGHED.row_judged"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
       "citation": "// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.confirmed_at_the_start, BUILDER_STEP_WEIGHED.row_judged"
     },
@@ -223,6 +227,7 @@
     "rust/gate/crates/lane_runner/src/runner/check.rs",
     "rust/gate/crates/lane_runner/src/runner/check/tests.rs",
     "rust/gate/crates/pace/src/pace/walk.rs",
+    "rust/gate/crates/rustc/src/rustc/phase.rs",
     "rust/gate/crates/task_brief/src/builder_brief/rule.rs",
     "scripts/make/builder-checks.mk",
     "scripts/make/builders.mk",
@@ -316,6 +321,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2354"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2361"
     },
     {
@@ -333,6 +342,22 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2409"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2417"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2422"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2423"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2424"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -521,6 +546,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "S2352"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2417"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
@@ -1095,6 +1124,10 @@
     {
       "file": "rust/gate/crates/pace/src/pace/walk.rs",
       "rule": "BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/phase.rs",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief/rule.rs",

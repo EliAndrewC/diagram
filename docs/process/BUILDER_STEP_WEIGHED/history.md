@@ -120,3 +120,17 @@
 - **Taken**: a part whose line lies inside the step's own is not added to it: `builder-done: tick` had been stated at 166.5 minutes for 94.4, found by the reader of its row.
 - **Taken**: `gb_min_measured`, on refused rows alone: those three stated 0 GB-min, and were told of on a busy day that held no more a run.
 - **Reopens**: a step told of as dearer on three days running (`make builder-steps-cost DAY=told`), or one grown dear that a quiet day's row hid.
+
+## 2026-12-28: the search for unnamed files is logged under the tests, refused a row of its own (S2417)
+
+- **Weighed**: a further attempt after S2366, not enough because nothing enforced the rule: S2354 added `unwired` inside the test run after it, and
+  the check of the rows reads the recipe's steps alone. The four-hourly look found it at its first line in the log. **The cause**: a step
+  added inside a program is seen by nothing until it is slow enough to be logged. S2422 has its builder told.
+- **Taken**: by `row_judged`, unchanged: its log name under the row of the tests, which says that a reader refused it a row (a2ae208ea734f2d25). Promotion asks the
+  same, and it walks crates that did not change. S2423 acts on that.
+- **Taken**: the row of the tests says what `check` takes above the sum: libraries compiled under the crate, and the wait for a build slot.
+  S2084 had put that log name there minutes after this was asked for.
+- **Weighed**: the reader of the tests' row (aa9edf439eb096b01) refused it twice: its sum of 4.5, adopted before, has no size or rate behind it. The step stays, the
+  refusal is recorded, and S2424 measures the sum. The words on `check` and `unwired` it found right, but for a share of that 3.5 given to `check`, since taken out.
+- **Rejected**: a row for `check`. It compiles a crate as the tests' own build does, only where none of its tests is to run.
+- **Reopens**: S2423 withdrawn with the search still in every builder's run, or a step the log names and no row does, once S2422 has landed.

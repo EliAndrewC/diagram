@@ -218,7 +218,9 @@ fn used() -> Option<f64> {
 
 // `go`, a stretch of a run over `manifests` that compiles and tests nothing, as the step `step`: a line only where it took as long as the
 // world says one from ([`UNSAID`]), with the processor seconds it used (`cpu`), since its time by the clock is mostly how busy the
-// machine was.
+// machine was. A new `step` is one more that every builder pays for: its name goes in the `logged` of a row of
+// `rust/gate/crates/checks/builder-steps.json`, judged by its reader (`docs/process/builder-step-checklist.md`).
+// PROCESS: BUILDER_STEP_WEIGHED.row_judged
 pub(super) fn stretch<T>(
     world: &World,
     step: &str,
