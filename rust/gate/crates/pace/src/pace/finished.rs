@@ -40,8 +40,10 @@ pub fn readable(common: &Path) -> bool {
     std::fs::File::open(log(common)).is_ok()
 }
 
+// PROCESS: TARGET_TIME_RATCHETED.finished_tasks_looked_at
 // The tasks finished from `since` to `until` by the log of `common`, only those a builder worked. A task with several rows is one: its last
-// whole one, as a hand-in made again writes the whole again, and the `after` rows since, which hold later work alone.
+// whole one, as a hand-in made again writes the whole again, and the `after` rows since, which hold later work alone. Such rows with no whole
+// one in these hours make no task: an earlier look counted it (S2196).
 #[must_use]
 pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
     // a byte that is no text spoils its own line and no other
@@ -80,7 +82,7 @@ pub fn between(common: &Path, (since, until): (&str, &str)) -> Vec<Done> {
             let both = d.of_builders.zip(row.of_builders);
             d.of_builders = both.map(|((p, r), (paper, red))| (p + paper, r + red));
             d.utc = row.utc;
-        } else {
+        } else if r["after"].is_null() {
             out.push((row, built));
         }
     }

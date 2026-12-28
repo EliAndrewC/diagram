@@ -164,3 +164,17 @@
 - **Rejected**: a limit for `others-new-text-s`. Somebody has to compile a new text once, and a limit would file tasks over nothing again.
 - **Rejected**: a lower crate that a tree made none of that day taken as different: it stood there unchanged, and needless compiling would be missed.
 - **Reopens**: a look whose reader finds a library named there that stood on a new text, or `others-new-text-s` at 120 s a task or more (a GUESS).
+
+## 2026-12-27: closing turns make no second task (S2196)
+
+- **Weighed**: a further attempt after S1992, not enough because of a plain bug: it joined a task's rows within one look, and a builder's closing
+  turns, logged after a look had counted the task, stood in the next look as a task of their own. In eight looks 23 of 418 tasks were such
+  (measured 2026-12-27, `make pace SINCE= UNTIL=`, old build and new). In the look of 22:19Z the 21 tasks become 16, `turns` goes from
+  55.0 to 71.4 and `paper-turns` from 11.1 to 14.5: a recount, and no task grew.
+- **Taken**: `finished_tasks_looked_at` counts a task in the look that holds its whole row, and in no other for its closing turns.
+- **Rejected**: those turns added to the look before. It is written and answered by then, and 21 of the 23 had 2 or 3 turns.
+- **Rejected**: a limit moved for the higher means. A limit is held to each task alone.
+- **Rejected**: the kept looks counted again. The price: they read up to 23% low in `turns`, one of 3 tasks 56%, so a speed-up of `turns` or
+  `paper-turns` judged across this landing (S1939) looks a little worse than it was.
+- **Reopens**: a look whose reader finds a task there that an earlier look counted, or closing turns left out that come to 5% of the turns in
+  a look of ten tasks or more (a GUESS).

@@ -355,6 +355,24 @@ fn a_task_is_given_its_own_commits_and_all_its_rows() {
     assert!(!page_of(&w.place.common, "2026-12-26T12:00:00Z").exists());
 }
 
+// Catches the look of 2026-12-27T22:19Z: a task's closing turns, logged after the look that counted it, taken for a finished task of their own.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn closing_turns_in_the_look_after_make_no_second_task() {
+    let w = World::new("pace-closing");
+    let seen = |utc: &str| {
+        let look = w.look(utc);
+        let tasks = look["tasks"].as_array().unwrap().len();
+        (tasks, figures(&look)[TURNS].clone())
+    };
+    w.finished("standalone", "S1", "2026-12-26T07:50:00Z", 40);
+    assert_eq!(seen(T0), (1, json!(40.0)));
+    let closing = json!({"utc": "2026-12-26T09:00:00Z", "after": "2026-12-26T07:50:00Z", "feature": "standalone", "tasks": ["S1"], "turns": 2, "parts": [{"type": "builder", "activity": {"hand-in": 2}}]});
+    w.add("usage/usage.jsonl", &closing);
+    w.finished("standalone", "S2", "2026-12-26T09:10:00Z", 50);
+    assert_eq!(seen("2026-12-26T12:00:00Z"), (1, json!(50.0)));
+}
+
 // Catches the look of 2026-12-26T16:38Z: a run of many crates counted once a crate, a crate built again over a changed one below it called a repeat,
 // and a tool's call that compiled nothing called a build.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
