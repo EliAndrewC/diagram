@@ -72,3 +72,17 @@ fn a_module_holds_what_it_declares_and_the_items_of_its_own() {
     assert_eq!(modules[2].inside, ["inner", "deep"]);
     assert_eq!(modules[2].items, ["LOW".to_owned()].into());
 }
+
+// Would catch a step limit on the pattern, past which what follows a very long comment is not read.
+#[test]
+fn a_path_after_a_very_long_comment_is_read() {
+    let text = format!("/*{}*/ oven::hot();", "a".repeat(1_100_000));
+    assert_eq!(paths(&read(&text)[0]), ["oven::hot"]);
+}
+
+// Would catch a scan that asks again after an error of the engine, here its stack's limit, and so never ends.
+#[test]
+fn a_reading_ends_at_a_literal_too_long_for_the_engine() {
+    let text = format!("oven::hot(); \"{}\"", "a".repeat(1_100_000));
+    assert_eq!(paths(&read(&text)[0]), ["oven::hot"]);
+}

@@ -10,7 +10,7 @@ use fancy_regex::Regex;
 // A comment, a string or a character is one token, so that nothing is read inside it; then a word, `::`, and
 // the marks that this reading asks for: there are over ten million others.
 static TOKEN: LazyLock<Regex> = LazyLock::new(|| {
-    Regex::new(
+    l7r_text::regex::build(
         r###"(?s)//[^\n]*|/\*.*?\*/|\bb?r"[^"]*"|\bb?r#".*?"#|\bb?r##".*?"##|"(?:\\.|[^"\\])*"|'(?:\\[^\n]+?|[^'\\\n])'|\w+|::|[{}(\[;,*=<>]"###,
     )
     .expect("a fixed pattern")
@@ -78,7 +78,7 @@ pub fn read(text: &str) -> Vec<Module> {
 fn tokens(text: &str) -> Vec<Token<'_>> {
     let (mut line, mut start, mut read) = (1, 0, 0);
     let mut out = Vec::new();
-    for found in TOKEN.find_iter(text).flatten() {
+    for found in TOKEN.find_iter(text).map_while(Result::ok) {
         for (at, _) in text[read..found.start()].match_indices('\n') {
             (line, start) = (line + 1, read + at + 1);
         }

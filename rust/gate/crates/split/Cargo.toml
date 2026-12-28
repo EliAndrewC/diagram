@@ -18,6 +18,7 @@ l7r_gate_core = { path = "../core" }
 l7r_gate_tree = { path = "../tree" }
 l7r_os = { path = "../../../guard/shared/os" }
 l7r_records = { path = "../../../guard/shared/records" }
+l7r_text = { path = "../../../guard/shared/text" }
 serde_json = { workspace = true }
 
 [dev-dependencies]
