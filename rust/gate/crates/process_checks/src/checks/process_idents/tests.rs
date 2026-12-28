@@ -552,6 +552,7 @@ fn a_bad_argument_is_a_usage_error() {
 mod capture;
 mod criteria;
 mod delta;
+mod delta_reads;
 mod e2e;
 mod exits;
 mod expand;

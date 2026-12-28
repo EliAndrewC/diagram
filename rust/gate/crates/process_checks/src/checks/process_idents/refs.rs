@@ -39,7 +39,7 @@ mod kept;
 mod refresh;
 use refresh::listed_in;
 pub(super) use refresh::{
-    moved, placed_named, reached, refresh, regenerate, settle, shared, since, stands,
+    judged, moved, placed_named, reached, refresh, regenerate, settle, shared, since, stands,
 };
 
 // The generated file's name in an ident's directory.

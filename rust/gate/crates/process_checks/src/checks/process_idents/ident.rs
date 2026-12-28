@@ -73,11 +73,13 @@ pub(super) fn read(
     reach: Reach<'_>,
     problems: &mut Vec<String>,
 ) -> BTreeMap<String, Ident> {
-    let (only, change) = match reach {
-        Reach::Tree => (None, None),
-        Reach::One(one) => (Some(one.name), None),
-        Reach::Change(files) => (None, Some(files)),
+    let (only, change, own) = match reach {
+        Reach::Tree => (None, None, None),
+        Reach::One(one) => (Some(one.name), None, None),
+        Reach::Change(files, own) => (None, Some(files), own),
     };
+    // whether an ident is judged, not only read for what the citations of it are held to
+    let asked = |n: &String| only.is_none_or(|o| o == n) && own.is_none_or(|own| own.contains(n));
     let mut names: Vec<String> = std::fs::read_dir(root.join(DIR))
         .into_iter()
         .flatten()
@@ -111,13 +113,13 @@ pub(super) fn read(
     // every new-layout ident's references read in one pass of the tree: a pass for each would grow with the number of idents
     let fresh: Vec<&str> = parsed
         .iter()
-        .filter(|(n, .., new)| *new && only.is_none_or(|o| o == n))
+        .filter(|(n, .., new)| *new && asked(n))
         .map(|(n, ..)| n.as_str())
         .collect();
     let scan = super::refs::Scan::read(root, cited, &fresh, change);
     let judged = each(&parsed, |(name, v, dir, new)| {
         let mut problems = Vec::new();
-        if only.is_some_and(|o| o != name) {
+        if !asked(name) {
             let ident = Ident {
                 triggers: Vec::new(),
                 retired: retired(name, v, &known, &mut problems),

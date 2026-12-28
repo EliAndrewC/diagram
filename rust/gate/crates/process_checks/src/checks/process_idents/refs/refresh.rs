@@ -26,9 +26,10 @@
 use std::collections::BTreeSet;
 use std::path::Path;
 
+use l7r_gate_comments::test_files;
 use serde_json::Value;
 
-use super::super::{cite, place, DIR};
+use super::super::{cite, place, tested, DIR};
 use super::{
     assemble, each, held as words, named_paths, new_layout, paths_of, text, Scan, FILE, SPECS,
 };
@@ -137,7 +138,11 @@ pub(in super::super) fn shared(
 // is what the fourth way reads.
 fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
     // each such path and each directory it stands in, as `names` tells a path
-    let paths = paths_of(placed);
+    touched_by(root, changed, &paths_of(placed))
+}
+
+// [`touched`], the fourth way read of `paths` as they are given.
+fn touched_by(root: &Path, changed: &[String], paths: &BTreeSet<String>) -> Vec<String> {
     // each changed file that stands, read once - none under `SPECS`, whose naming no list holds
     let texts: Vec<Vec<u8>> = changed
         .iter()
@@ -150,21 +155,85 @@ fn touched(root: &Path, changed: &[String], placed: &[String]) -> Vec<String> {
     // side by side: some 2,400 small files, most of the time spent waiting on the disk where they are not in memory
     let reached = each(&all, |name| {
         let own = place(name);
-        let stored = std::fs::read_to_string(root.join(&own).join(FILE))
-            .ok()
-            .and_then(|t| serde_json::from_str::<Value>(&t).ok())
-            .unwrap_or(Value::Null);
-        let listed = listed(&stored);
+        let listed = listed(&stored(root, name));
         changed
             .iter()
             .any(|f| f.starts_with(&own) || listed.contains(f))
             || named.contains(name.as_str())
-            || names_one(root, name, &paths)
+            || names_one(root, name, paths)
     });
     all.iter()
         .zip(reached)
         .filter_map(|(name, hit)| hit.then(|| name.clone()))
         .collect()
+}
+
+// The idents a builder's check judges for `changed`, `placed` those of its paths added or deleted: each it touches, each of the old
+// layout, whose files no list holds, under its own directory, and each whose code a changed test file tests, since a test that states no
+// rule names no ident. None, for every ident, where the tests' baseline itself is changed: its rows may be any ident's.
+pub(in super::super) fn judged(
+    root: &Path,
+    changed: &[String],
+    placed: &[String],
+) -> Option<BTreeSet<String>> {
+    if changed.iter().any(|f| f == tested::BASELINE) {
+        return None;
+    }
+    // a directory that holds other files stood before the change and stands after it: were it read here, one new file under `rust/`
+    // would have nearly every ident judged
+    let mut paths = paths_of(placed);
+    let new: BTreeSet<&String> = placed.iter().collect();
+    let mut all = l7r_base::untracked::with_tracked(root, &[]).unwrap_or_default();
+    all.retain(|f| !new.contains(f));
+    for standing in paths_of(&all) {
+        paths.remove(&standing);
+    }
+    let mut out: BTreeSet<String> = touched_by(root, changed, &paths).into_iter().collect();
+    out.extend(changed.iter().filter_map(|f| {
+        let (name, _) = f.strip_prefix(DIR)?.strip_prefix('/')?.split_once('/')?;
+        Some(name.to_owned())
+    }));
+    let tests: BTreeSet<&String> = changed.iter().filter(|f| test_files::may_be(f)).collect();
+    if tests.is_empty() {
+        return Some(out);
+    }
+    let left: Vec<String> = idents(root)
+        .into_iter()
+        .filter(|n| !out.contains(n))
+        .collect();
+    let tested = each(&left, |name| {
+        let code: Vec<String> = listed(&stored(root, name))
+            .into_iter()
+            .filter(|f| tests.iter().any(|t| near(f, t)))
+            .collect();
+        test_files::of(root, &code)
+            .iter()
+            .any(|t| tests.contains(t))
+    });
+    out.extend(
+        left.into_iter()
+            .zip(tested)
+            .filter_map(|(n, hit)| hit.then_some(n)),
+    );
+    Some(out)
+}
+
+// Whether `test` can be a test file of `code`, told by their paths: both of one crate, or a guard and a suite. It only spares most
+// idents the reading `test_files::of` needs to tell.
+fn near(code: &str, test: &str) -> bool {
+    let krate = |f: &str| f.split_once("/src/").map(|(k, _)| k.to_owned());
+    if test.starts_with("tests/hooks/") {
+        return code.contains("/src/guards/");
+    }
+    krate(code).is_some_and(|k| krate(test) == Some(k))
+}
+
+// `name`'s `refs.json` as it is stored, null where it is missing or does not parse.
+fn stored(root: &Path, name: &str) -> Value {
+    std::fs::read_to_string(root.join(place(name)).join(FILE))
+        .ok()
+        .and_then(|t| serde_json::from_str(&t).ok())
+        .unwrap_or(Value::Null)
 }
 
 // Whether some new-layout ident's own files name one of `placed`, paths added or deleted, or a directory one stands in: the fourth way

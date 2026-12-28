@@ -193,3 +193,13 @@
 - **Rejected**: between two builds: the asks were over half a minute in 1 of the 93, and the first build is the long one.
 - **Rejected**: a listed set: the run asks this of each crate already, and a list wants keeping.
 - **Reopens**: the asks over half a minute in more than one run in ten (GUESS), or a test that fails only beside a build.
+
+## How much a builder's cheap check reads (2026-12-28, S2202)
+
+- **Weighed**: a further attempt after S156 and S2077, not enough because other: each made the reading cheaper and left the judging of every
+  decision and setting. `check process-idents` judging the whole tree at each `make builder-checks`, against only what the change can move,
+  against an answer kept by content.
+- **Taken**: what the change can move, `builder_checks_cheap_first` served and unchanged: the decisions the change reaches, the settings of its files
+  and of the baseline's, its features' task lines. Validation still judges the whole tree.
+- **Rejected**: a kept answer: it would hide the reading that could not matter, and S1111 weighs it for the whole-tree form.
+- **Reopens**: a problem of a builder's own files first named at promotion.

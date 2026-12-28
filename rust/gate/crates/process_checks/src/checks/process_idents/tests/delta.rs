@@ -31,7 +31,7 @@ fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landin
     assert_eq!(l7r_base::untracked::scans(), 1);
     assert_eq!(
         (clean.code, clean.stdout.as_str()),
-        (0, "check-process-idents: no problem in the delta's 0 file(s); 1 elsewhere, the landing's\n"),
+        (0, "check-process-idents: no problem in the delta's 0 file(s); what stands elsewhere is the landing's\n"),
         "{}",
         clean.stderr
     );
@@ -47,7 +47,7 @@ fn the_delta_form_refuses_what_the_delta_names_and_leaves_the_rest_to_the_landin
     );
     assert!(!out.stderr.contains("old.rs"), "{}", out.stderr);
     assert!(
-        out.stderr.ends_with("check-process-idents: 1 problem(s) in the delta's 1 file(s); 1 elsewhere, the landing's\n"),
+        out.stderr.ends_with("check-process-idents: 1 problem(s) in the delta's 1 file(s); what stands elsewhere is the landing's\n"),
         "{}",
         out.stderr
     );
@@ -217,7 +217,7 @@ fn a_regenerated_refs_json_takes_no_red_of_another_task_s() {
     let out = run(&root, &["--delta"]);
     assert_eq!(
         (out.code, out.stdout.as_str()),
-        (0, "check-process-idents: no problem in the delta's 2 file(s); 1 elsewhere, the landing's\n"),
+        (0, "check-process-idents: no problem in the delta's 2 file(s); what stands elsewhere is the landing's\n"),
         "{}",
         out.stderr
     );
@@ -307,7 +307,7 @@ fn a_folder_of_pages_is_no_ident_its_problems_name() {
     let page = run(&root, &["--delta"]);
     assert_eq!(
         (page.code, page.stdout.as_str()),
-        (0, "check-process-idents: no problem in the delta's 1 file(s); 1 elsewhere, the landing's\n"),
+        (0, "check-process-idents: no problem in the delta's 1 file(s); what stands elsewhere is the landing's\n"),
         "{}",
         page.stderr
     );

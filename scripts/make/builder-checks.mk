@@ -26,8 +26,8 @@
 # BUILDER_SPEC_LINT=0 skips it. make builder-done confirms this green and asks none itself (516 T01).
 # PROCESS CITATIONS TOO (477 T292): a new setting with no PROCESS: citation, a citation without its ident's summary or the stale
 # baseline row a removal leaves met only the lane's gate - on 2026-12-09 it ejected 477 T241, T249 and T273 and left T283's for T291.
-# check process-idents --delta judges the whole tree (about 4 s measured, 2026-12-09) and refuses only the problems naming a file of
-# the tree's delta against develop's merge base, or an ident whose directory holds one; the rest are counted, the landing's.
+# check process-idents --delta reads what the change can move and refuses only the problems naming a file of the tree's delta against
+# develop's merge base, or an ident whose directory holds one; what stands elsewhere is the landing's, which judges the whole tree.
 # A build made before the flag answers with a usage exit (2): that is said and skipped, never a builder's red.
 # WHAT COMPILES NOTHING WAITS FOR NO BUILD (516 T21): each of these checks, and the base and the comment test before them, runs a build of
 # l7r-gate or l7r-rust there is (the launcher's L7R_GATE_AS_BUILT: the tree's own where it is current, else the newest kept one its HEAD

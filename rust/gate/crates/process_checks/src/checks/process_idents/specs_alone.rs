@@ -38,7 +38,7 @@ pub(super) fn judged(root: &Path, base: &str) -> Option<Verdict> {
         return None;
     }
     let mut problems = Vec::new();
-    capture::check(root, &mut problems);
+    capture::check(root, None, &mut problems);
     Some(Verdict {
         problems,
         owed: Vec::new(),

@@ -19,7 +19,7 @@ use l7r_gate_plan::plan::rule::{self, Said, Way};
 use l7r_records::features::{rulings, task_view};
 use l7r_text::names::STANDALONE;
 
-use super::{format, review, DIR};
+use super::{format, refs, review, DIR};
 
 // A feature and its task ids, `481 T10, T20` - a bare id after a comma continuing the feature before it - or a standalone task's, `S12`.
 static IDS: LazyLock<Regex> = LazyLock::new(|| {
@@ -180,10 +180,27 @@ pub(super) fn md_files(root: &Path, sub: &str) -> Vec<String> {
     parts
 }
 
-// `history_on_change`: each ticked, marked task line whose task the marked ident's history.md does not name.
-pub(super) fn check(root: &Path, problems: &mut Vec<String>) {
+// Whether a problem of `dir`'s task lines can name one of `delta`'s files: each names its task file and its ident, so it is one of the
+// directory's own files, or any file of an ident. The standalone tasks stand in more than one folder, so any file under `specs/`
+// asks for theirs.
+fn reached(delta: &[String], feature: &str, dir: &str) -> bool {
+    let under = |f: &str, dir: &str| f.strip_prefix(dir).is_some_and(|r| r.starts_with('/'));
+    delta.iter().any(|f| {
+        under(f, DIR) || under(f, dir) || feature == STANDALONE && f.starts_with(refs::SPECS)
+    })
+}
+
+// `history_on_change`: each ticked, marked task line whose task the marked ident's history.md does not name. With `delta`, the files a
+// builder's work changes, only the task lines a problem of theirs could name: every feature's took a third of a builder's check, and
+// each builder waits on it several times a task.
+pub(super) fn check(root: &Path, delta: Option<&[String]>, problems: &mut Vec<String>) {
     let mut histories: BTreeMap<String, Option<Vec<HistoryRow>>> = BTreeMap::new();
     for (feature, dir) in features(root) {
+        if delta.is_some_and(|d| !reached(d, &feature, &dir)) {
+            continue;
+        }
+        #[cfg(test)]
+        super::asked("task lines");
         for (file, text) in task_files(root, &dir) {
             if !text.contains("changes ") && !text.contains("[rule: ") {
                 continue;

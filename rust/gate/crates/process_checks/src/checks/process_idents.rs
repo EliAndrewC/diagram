@@ -34,7 +34,7 @@
 // check refuses one missing or stale for a new-layout ident (`refs.rs`). `--refresh-work BASE` writes those a hand-in's work moves
 // ([`refresh_since`]).
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
@@ -117,8 +117,8 @@ enum Reach<'a> {
     Tree,
     // what one ident's close-out asks between its rounds (`of_ident.rs`)
     One(&'a of_ident::Only<'a>),
-    // what these files' change can move (`refs.rs`'s `Scan::read`)
-    Change(&'a [String]),
+    // what these files' change can move (`refs.rs`'s `Scan::read`), the second the idents it can, none where that may be any of them
+    Change(&'a [String], Option<&'a BTreeSet<String>>),
 }
 
 // A figure trigger's reader: a make target's output, none where it did not run clean.
@@ -250,9 +250,10 @@ pub fn judge(root: &Path, today: &str, figure: Option<Figure<'_>>) -> Verdict {
 
 // [`judge`], reading as much of the tree as `reach` says.
 fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<'_>) -> Verdict {
-    let only = match reach {
-        Reach::One(only) => Some(only),
-        _ => None,
+    let (only, change, own) = match reach {
+        Reach::One(only) => (Some(only), None, None),
+        Reach::Change(files, own) => (None, Some(files), own),
+        Reach::Tree => (None, None, None),
     };
     let mut problems = Vec::new();
     // read once here: the new-layout idents' references read the same citations
@@ -302,27 +303,32 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
         }
     }
     summary::citations(&cited, &idents, &mut problems);
-    capture::check(root, &mut problems);
-    let found = match only.filter(|o| !o.settings) {
-        Some(o) => settings::named_by(root, o.name),
-        None => settings::read(root),
+    capture::check(root, change, &mut problems);
+    // the idents whose stated values are held to the code: a changed file's setting against every ident's, an ident's own where it is asked
+    let stated = |n: &&String| only.is_none_or(|o| o.name == n.as_str());
+    let found = match (only.filter(|o| !o.settings), change) {
+        (Some(o), _) => settings::named_by(root, o.name),
+        (None, Some(files)) => {
+            let asked = |n: &&String| own.is_none_or(|own| own.contains(*n));
+            let reached: Vec<&String> = idents.keys().filter(asked).collect();
+            settings::for_delta(root, files, &reached)
+        }
+        (None, None) => settings::read(root),
     };
     if only.is_none_or(|o| o.settings) {
         settings::judge(root, &found, &mut problems);
     }
     settings::values(
         root,
-        &idents
-            .keys()
-            .filter(|n| only.is_none_or(|o| o.name == n.as_str()))
-            .collect::<Vec<_>>(),
+        &idents.keys().filter(stated).collect::<Vec<_>>(),
         &found,
         &mut problems,
     );
     let mut events = Vec::new();
     let main = owed::Main::new(root);
     for (name, i) in &idents {
-        if i.retired.is_none() && only.is_none() {
+        // a builder's own check prints nothing owed, and to count what has landed git reads weeks of develop's log
+        if i.retired.is_none() && only.is_none() && change.is_none() {
             owed::due(
                 &main,
                 name,
@@ -337,7 +343,7 @@ fn judge_for(root: &Path, today: &str, figure: Option<Figure<'_>>, reach: Reach<
     let files = cited
         .iter()
         .map(|c| c.path.as_str())
-        .collect::<std::collections::BTreeSet<_>>()
+        .collect::<BTreeSet<_>>()
         .len();
     let summary = format!(
         "{} ident(s), {} citation(s) in {files} file(s); {} checklist(s), {} untagged in the baseline; {} setting(s) of which {} cite",
@@ -411,7 +417,7 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // turns a whole batch red.
 //
 // The same judge runs. Only the problems naming a file of the tree's delta (file-scale's: the hand-in's base, else the merge base,
-// and the untracked) or an ident whose directory holds one refuse; the rest are only counted, since they are for the landing to
+// and the untracked) or an ident whose directory holds one refuse; the rest are for the landing to
 // answer, and nothing owed is listed. A `tested_behaviors_stated` problem names the test file, not the code whose citation owes it,
 // so it is read against the test files of the delta's files too: a citation added to a file, or taken out of one, is the delta's
 // whichever test file it leaves unstated or unlisted.
@@ -425,17 +431,20 @@ pub fn named(problem: &str, delta: &[String]) -> bool {
 // reads for it nothing. `make builder-checks` therefore asks no `--refresh-work` before it. An integrate repair's hand-in writes no
 // list, and has its own from this run.
 //
-// The references are judged over the files the change can move and no others (`Scan::read`): a builder waits on this at every check.
+// The references are judged over the files the change can move and no others (`Scan::read`), and an ident's own files, references and
+// tests only where the change reaches that ident (`refs::judged`): a builder waits on this at every check. The settings are
+// read so too (`settings::for_delta`). What stands elsewhere is therefore not counted.
 fn delta(root: &Path) -> Outcome {
     let files = super::delta_files(root);
     let base = super::delta_base(root);
-    let changed = match changed_since(root, &base) {
-        Ok((changed, _)) => changed,
+    let (changed, placed) = match changed_since(root, &base) {
+        Ok(both) => both,
         Err(e) => return Outcome::refuse(format!("check-process-idents: {e}\n")),
     };
     let verdict = specs_alone::judged(root, &base).unwrap_or_else(|| {
         let today = l7r_gate_core::record::bundle::today();
-        judge_for(root, &today, None, Reach::Change(&changed))
+        let own = refs::judged(root, &changed, &placed);
+        judge_for(root, &today, None, Reach::Change(&changed, own.as_ref()))
     });
     let exits = exits::changed(root);
     let bare = exits::bare(root, &exits);
@@ -450,17 +459,17 @@ fn delta(root: &Path) -> Outcome {
         let written = refs::rewritten(p).is_some_and(|n| own.iter().any(|o| o == n));
         !written
     });
-    let (mut mine, rest): (Vec<&String>, Vec<&String>) =
-        left.partition(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)));
+    let mut mine: Vec<&String> = left
+        .filter(|p| named(p, &files) || (p.contains(&stated) && named(p, &tests)))
+        .collect();
     mine.extend(&bare);
     let wrote: String = wrote
         .iter()
         .map(|rel| format!("{WRITTEN}{rel}\n"))
         .collect();
     let counts = format!(
-        "in the delta's {} file(s); {} elsewhere, the landing's",
-        files.len(),
-        rest.len()
+        "in the delta's {} file(s); what stands elsewhere is the landing's",
+        files.len()
     );
     if mine.is_empty() {
         return Outcome::out(format!(

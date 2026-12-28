@@ -459,8 +459,15 @@ fn shell_settings(path: &str, text: &str, out: &mut Vec<Setting>) {
 // Every setting at `root`, in file order: the tooling crates' Rust, the root Makefile and every file under `scripts/`, tracked or
 // untracked and not ignored.
 pub(super) fn read(root: &Path) -> Vec<Setting> {
+    #[cfg(test)]
+    super::asked("settings");
     let specs = [RUST[0], RUST[1], MAKEFILE, SCRIPTS];
     let paths = l7r_base::untracked::with_tracked(root, &specs).unwrap_or_default();
+    in_files(root, &paths)
+}
+
+// The settings of `paths`, a file that cannot be read holding none.
+fn in_files(root: &Path, paths: &[String]) -> Vec<Setting> {
     let read = |path: &String| {
         let mut out = Vec::new();
         if let Ok(text) = std::fs::read_to_string(root.join(path)) {
@@ -468,7 +475,42 @@ pub(super) fn read(root: &Path) -> Vec<Setting> {
         }
         out
     };
-    each(&paths, read).into_iter().flatten().collect()
+    each(paths, read).into_iter().flatten().collect()
+}
+
+// The settings a builder's check judges `delta` by, the files its work changes: theirs, the baseline's and those `idents`, the changed
+// decisions, state a value of. Every file's where these do not settle it: the baseline is changed, a changed file holds an uncited
+// setting the baseline does not list, whose line may be a longer-standing setting's elsewhere (`carried`), or a line of a changed file
+// is used by none of these. Reading every file's took over half of the check's processor time.
+pub(super) fn for_delta(root: &Path, delta: &[String], idents: &[&String]) -> Vec<Setting> {
+    if delta
+        .iter()
+        .any(|f| l7r_text::settings_dir::named(f) == BASELINE)
+    {
+        return read(root);
+    }
+    let text =
+        std::fs::read_to_string(l7r_text::settings_dir::at(root, BASELINE)).unwrap_or_default();
+    let listed: BTreeSet<Key> = rows(&text).into_iter().collect();
+    let mut files: BTreeSet<String> = listed.iter().map(|k| k.0.clone()).collect();
+    files.extend(delta.iter().filter(|f| read_here(f)).cloned());
+    for name in idents {
+        files.extend(valued(root, name));
+    }
+    let files: Vec<String> = files.into_iter().collect();
+    let found = in_files(root, &files);
+    let uncited: BTreeSet<Key> = found
+        .iter()
+        .filter(|s| !s.cited)
+        .map(Setting::key)
+        .collect();
+    let own = |k: &Key| delta.contains(&k.0);
+    let unsettled = uncited.iter().any(|k| own(k) && !listed.contains(k))
+        || listed.iter().any(|k| own(k) && !uncited.contains(k));
+    if unsettled {
+        return read(root);
+    }
+    found
 }
 
 // Whether a change of `path` can move what the baseline is held to: a file whose settings are read, or the baseline itself.
@@ -476,21 +518,22 @@ pub(super) fn judged_from(path: &str) -> bool {
     l7r_text::settings_dir::named(path) == BASELINE || read_here(path)
 }
 
-// The settings of the files that `ident`'s values name, for a run that judges its values and no baseline.
-pub(super) fn named_by(root: &Path, ident: &str) -> Vec<Setting> {
+// The files whose settings `ident`'s values name.
+fn valued(root: &Path, ident: &str) -> BTreeSet<String> {
     let path = root.join(DIR).join(ident).join("ident.json");
     let v: Value = serde_json::from_str(&std::fs::read_to_string(path).unwrap_or_default())
         .unwrap_or_default();
-    let files: BTreeSet<&str> = (v["values"].as_array().into_iter().flatten())
+    (v["values"].as_array().into_iter().flatten())
         .filter_map(|value| Some(value["at"].as_str()?.split_once(':')?.0))
         .filter(|file| settings_file(file))
-        .collect();
-    let mut out = Vec::new();
-    for file in files {
-        let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
-        of_file(file, &text, &mut out);
-    }
-    out
+        .map(str::to_owned)
+        .collect()
+}
+
+// The settings of the files that `ident`'s values name, for a run that judges its values and no baseline.
+pub(super) fn named_by(root: &Path, ident: &str) -> Vec<Setting> {
+    let files: Vec<String> = valued(root, ident).into_iter().collect();
+    in_files(root, &files)
 }
 
 // Whether `path` is a file whose settings and exits are read: no test file.
