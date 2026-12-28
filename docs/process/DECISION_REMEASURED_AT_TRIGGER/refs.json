@@ -134,6 +134,7 @@
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/GATE_TIME_ATTRIBUTED/refs.json",
     "docs/process/GUARD_CRATE_NOT_DEPENDED_ON/refs.json",
+    "docs/process/GUARD_EDIT_STATES_REASON/refs.json",
     "docs/process/LANDING_ONLY_IN_LANE/refs.json",
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
@@ -187,11 +188,19 @@
   "names": [
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "scripts/hooks/lib/build-slot.sh"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "tests/hooks/test-makefile-layout.sh"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S12"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S1330"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -236,6 +245,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2092"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2099"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -292,6 +305,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
       "name": "S2330"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "name": "S2402"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
@@ -408,6 +425,10 @@
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
       "name": "S2306"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",
+      "name": "S2402"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/ident.json",

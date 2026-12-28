@@ -11,6 +11,12 @@ fn blocked() -> Value {
         {"summary": "the rule", "ruling": "NOT LEGITIMATE", "why": "two\nfits"}, {"summary": "fine", "class": "within"}]})
 }
 
+// The verdicts kept in `c` filed, as a pass does it.
+fn file_once(c: &Clone) {
+    c.pass(0.1, &|w| file_blocked(w, &mut read(w.common, HAND)))
+        .unwrap();
+}
+
 // Would catch a fix judged before it has been on develop an hour, a second agent for the same fixes, a verdict asked again, and a blocked fix
 // that no task comes of.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.hand_fix_judged_at_first_look.
@@ -129,7 +135,7 @@ fn a_pass_cut_short_after_filing_a_blocked_fix_files_it_once() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
 #[test]
 fn a_late_block_is_filed_only_where_it_asks_more_of_the_work() {
-    let c = Clone::new("asking-small-blocked");
+    let c = Clone::plain("asking-small-blocked");
     let left = |n: &str, more: bool| {
         let ruled = json!([{"id": "Attempts", "summary": "left out", "ruling": "NOT LEGITIMATE", "why": "it fits",
             "left_out": [{"attempt": "S1", "asks_more": more}]}]);
@@ -144,7 +150,7 @@ fn a_late_block_is_filed_only_where_it_asks_more_of_the_work() {
     left("a", false);
     left("b", true);
     left("c", true);
-    c.step(0.1).unwrap();
+    file_once(&c);
     let marks: Vec<String> = c.filed().into_iter().map(|f| f.mark).collect();
     assert_eq!(marks.len(), 2, "{marks:?}");
     assert!(marks
@@ -156,7 +162,7 @@ fn a_late_block_is_filed_only_where_it_asks_more_of_the_work() {
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
 #[test]
 fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
-    let c = Clone::new("asking-sum");
+    let c = Clone::plain("asking-sum");
     let left = |n: &str, more: Option<bool>| {
         let mut ruled = vec![
             json!({"id": "Should take", "summary": "a bare time", "ruling": "NOT LEGITIMATE", "why": "no size"}),
@@ -173,8 +179,8 @@ fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
     left("a", None);
     left("b", Some(false));
     left("c", Some(true));
-    c.step(0.1).unwrap();
-    c.step(0.2).unwrap();
+    file_once(&c);
+    file_once(&c);
     let filed = c.filed();
     let sums: Vec<_> = (filed.iter())
         .filter(|f| f.title.starts_with("S9's speed-up goes on"))

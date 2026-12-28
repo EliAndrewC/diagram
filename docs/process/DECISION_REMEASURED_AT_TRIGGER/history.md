@@ -172,3 +172,14 @@
   own files. `make process-looks COUNT=1` counts as TWICE the looks on record more than once.
 - **Rejected**: the second record of each of the 17 taken out: each is a true reading at its own time.
 - **Reopens**: `TWICE` above 17.
+
+## A figure's reader is told where its words are defined (2026-12-28, S2402, `process_change_looked_at`)
+
+- **Weighed**: a further attempt after S2042, not enough because the rule was too loose: the page given to the agent held the figure's words
+  and not what they mean. Look 2 at S1330 (`GUARD_EDIT_STATES_REASON.shell_route`) counted a write of `scripts/hooks/lib/build-slot.sh`
+  as one of a guard file, which `files_held` does not list, and the task S2402 was filed on it. The card named on the page, or its text copied in.
+- **Taken**: the card named, for each change, and to be read before counting. S1330's own figure says now which files it means. Four Python
+  programs that did write guard files unasked were found in the transcripts since S1330 landed; each joined its paths from pieces or took
+  them from another file, and each ran before S2099 reached `develop`. None was found after it.
+- **Rejected**: the card's text in the page: eight cards at a time, for figures that mostly need a line of one.
+- **Reopens**: another miss filed on a case that the card of its decision says is none.

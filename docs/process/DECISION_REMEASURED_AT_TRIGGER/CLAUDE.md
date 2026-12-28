@@ -27,7 +27,7 @@ Read by `l7r-gate check process-idents` from the `triggers` of each `ident.json`
   A figure past its line, or whose command gives no number, files a task and undoes nothing. One marked `ongoing` at twice its line is put
   first and wakes the session. After the third look the trigger is taken out.
   - A figure left to a person is read by an agent (`measure-reader`), at the second and the third look, and at the first where one is
-    marked `ongoing`: 8 changes at a time (GUESS), one agent after the other. What it finds is written into the look's record, and a miss is
+    marked `ongoing`: 8 changes at a time (GUESS), one agent after the other. It is told which card says what the figure's words mean. What it finds is written into the look's record, and a miss is
     a miss as above. Those that nobody could read are one task together. The hand-in refuses a new one with no `no_command`, the reason why
     no command could print it: instead, name the command.
 - `time_judged_with_load`: a tool that prints or judges a clock time sets the machine's load beside it, from the sampler's lines: how much

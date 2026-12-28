@@ -154,6 +154,8 @@
     "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/refs.json",
     "docs/process/CODE_COMMENT_SAYS_WHY/history.md",
     "docs/process/CODE_COMMENT_SAYS_WHY/refs.json",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+    "docs/process/DECISION_REMEASURED_AT_TRIGGER/refs.json",
     "docs/process/DISK_SWEPT_BY_AGE/history.md",
     "docs/process/DISK_SWEPT_BY_AGE/refs.json",
     "docs/process/EVERYTHING_RUNS_THROUGH_MAKE/CLAUDE.md",
@@ -783,6 +785,10 @@
     {
       "file": ".claude/agents/verdict-apply.md",
       "rule": "GUARD_EDIT_STATES_REASON.reason_stated"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/history.md",
+      "rule": "GUARD_EDIT_STATES_REASON.shell_route"
     },
     {
       "file": "docs/process/DISK_SWEPT_BY_AGE/history.md",

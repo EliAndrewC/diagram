@@ -258,6 +258,8 @@ and change nothing.
 - The repository is `{}`; its git common directory, `<git common dir>`, is `{}`, with the lane's logs in `l7r-lane/`.
 - Count only what happened after the change reached `develop`, at the time given, unless the figure's words say otherwise.
 - Give no estimate. Look at two or three of the cases a count finds before you call it a miss: a case that the words do not mean is not one.
+- Each change names its decision's card. Read it before you count: it says what the figure's words mean, such as which files are guard files. A
+  commit's subject or a file's name does not say it.
 - You have about 25 minutes for all of them, and what you have not answered by then is lost. Spend no more than 2 or 3 on one figure.
 
 ## Your reply
@@ -279,12 +281,12 @@ Your last message is one line of JSON for each figure and nothing else, `task`, 
 ## The figures
 ", w.tree.display(), w.common.display());
     for r in all {
-        let task = words(r, "task");
+        let (task, rule) = (words(r, "task"), words(r, "rule"));
+        let ident = rule.split('.').next().unwrap_or_default();
         let is = title(w, task).unwrap_or_else(|| "no task's file is of it".to_owned());
         let _ = write!(
             out,
-            "\n### {task}, `{}`, look {}\n\nOn `develop` since {}. The task: {is}\n\n",
-            words(r, "rule"),
+            "\n### {task}, `{rule}`, look {}\n\nOn `develop` since {}. Its card: `{DIR}/{ident}/CLAUDE.md`. The task: {is}\n\n",
             r["look"],
             words(r, "start")
         );

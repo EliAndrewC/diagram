@@ -26,6 +26,16 @@ impl Clone {
         }
     }
 
+    // A plain directory in the clone's place, for what reads and files with no question of git.
+    pub(super) fn plain(tag: &str) -> Self {
+        let dir = TempDir::new(tag);
+        std::fs::create_dir_all(dir.path().join(".git")).unwrap();
+        Self {
+            dir,
+            made: RefCell::default(),
+        }
+    }
+
     pub(super) fn common(&self) -> std::path::PathBuf {
         self.dir.path().join(".git")
     }
