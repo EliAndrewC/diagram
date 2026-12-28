@@ -216,6 +216,7 @@ pub const OPERATIONS: &[(&str, &str)] = &[
     ("plan procedure-sort", "procedure-sort"),
     ("plan procedure-apply", "procedure-apply"),
     ("plan procedure-close", "procedure-close"),
+    ("plan speed-aims keep", "speed-aims"),
     ("lane hold", "lane-hold"),
     ("lane release", "lane-release"),
     ("lane eject", "lane-eject"),

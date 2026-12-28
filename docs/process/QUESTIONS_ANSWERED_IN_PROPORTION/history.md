@@ -173,7 +173,8 @@
 
 ## A small speed-up is asked for its sum (2026-12-28, S2303)
 
-- **Weighed**: a small change asked none but its aims, or a speed-up among them its sum as well.
+- **Weighed**: a further attempt after S1839 and S1912, not enough because the rule was too loose: they let a small speed-up off question 12 with every
+  other question. A small change asked none but its aims, or a speed-up among them its sum as well.
 - **Taken**: `small_change_asked_none` lets one line more be asked, of a speed-up alone: 80 of 159 had said nothing of what the work should take.
 - **Rejected**: the whole Speed-up list: nobody would read it (S1912).
 - **Reopens**: the percent of speed-ups refused for the line more than once above 10 (`make speed-aims COUNT=1`).

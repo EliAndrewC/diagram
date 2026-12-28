@@ -6,7 +6,7 @@ The GM asked for them on 2026-12-25 (S1783), after S1780 was filed to have the w
 session was woken too often. He has not read this page. `make task-add` writes the three into every task it attaches a question list to,
 once, ahead of the lists of its types; `make decide` refuses the task until they are answered, and the plan review rules on each by name. Where
 a section says `**Small change.**`, for a change under 100 code lines, no review runs, and the builder answers the three in one paragraph,
-`**Aims.** (1) ... (2) ... (3) ...`, and no other list (S1836, S1912) but the six questions on a
+`**Aims.** (1) ... (2) ... (3) ...`, and no other list (S1836, S1912) but a speed-up's sum in one line (S2303) and the six questions on a
 process change where its task names a rule (529 T05). A change under ten without that line writes no answers: the review
 rules on the three from its line and its diff (S1839).
 The rules for an answer are in [answering.md](answering.md).

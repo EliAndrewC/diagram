@@ -927,6 +927,10 @@
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/tests/questions.rs",
+      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none"
+    },
+    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/foretold.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked"
     },

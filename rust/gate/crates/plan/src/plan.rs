@@ -333,6 +333,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     };
     let ask = |t: &str, host: Option<&str>| {
         let why = ask(&dir, t, host, false)?;
+        // a refusal over a speed-up's sum is counted, for the figure STOPPED of `make speed-aims`
         speed_aims::note_stop(&top, &dir, t, host, &why);
         Some(why)
     };

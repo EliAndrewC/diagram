@@ -1,7 +1,8 @@
 // WHETHER THE SUMS OF THE SPEED-UPS HOLD, for `make speed-aims`. `COUNT=1` prints four figures of the finished speed-ups filed since the rule
 // ([`SINCE`]): `UNJUDGED`, the percent whose sum nobody but its author judged; `UNSOUND`, how many of the passed ones read again a second
 // reader refused; `STOPPED`, the percent refused for the line more than once; and `JUDGED`, how many were judged. `DO=second` prints what
-// that second reader is asked, over the last ten that passed, and `SOUND=` with `UNSOUND=` keeps the answer.
+// that second reader is asked, over the last ten that passed, and `SOUND=` with `UNSOUND=` keeps the answer. The agent that reads the figures of
+// the second and third look is such a reader, and keeps its count in the look's own record.
 //
 // WHAT IS KEPT of its own is one file of rows in the git common directory ([`KEPT`]): each refusal over the line, with the line as it stood,
 // so that the same command run again is one refusal; and each second reading. A verdict is read where it was recorded: the plan review's

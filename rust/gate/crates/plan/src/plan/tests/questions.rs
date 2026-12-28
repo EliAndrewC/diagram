@@ -36,6 +36,31 @@ fn the_reviewer_of_a_speed_up_is_told_what_refuses_its_sum() {
     }
 }
 
+// Would catch: `make decide` refusing a small speed-up for its sum with the refusal counted nowhere, or a passed one counted.
+// Asserts QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none.
+#[test]
+fn decide_counts_a_refusal_over_a_small_speed_up_s_sum() {
+    let root = repo();
+    let dir = root.join("specs/open/standalone-tasks");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::create_dir_all(root.join("specs/open/features")).unwrap();
+    let decide = |line: &str| {
+        let text = format!("---\nid: S7\ntitle: a start less\ntype: Speed-up\nkind: speed/tooling\nresearch: rendering\n---\n\n### S7 (it)\n\n**Small change.** Fewer starts.\n\n**Aims.** (1) no complaint (2) no amount (3) `a.log` shows the cause gone\n\n{line}\n");
+        std::fs::write(dir.join("S7.md"), text).unwrap();
+        run(&root, &["decide", "standalone", "S7"])
+    };
+    let kept =
+        || std::fs::read_to_string(root.join(".git/l7r-speed-aims.jsonl")).unwrap_or_default();
+    let refused = decide("");
+    let why = "`**Should take.**` is not written";
+    assert!(refused.stderr.contains(why), "{}", refused.stderr);
+    assert_eq!(kept().lines().count(), 1);
+    assert!(kept().contains("\"S7\""));
+    let said = decide("**Should take.** 3 git starts at 15 ms, 0.045 processor seconds");
+    assert!(!said.stderr.contains(why), "{}", said.stderr);
+    assert_eq!(kept().lines().count(), 1);
+}
+
 // Would catch: a section sent to its review with a question open that is due before the work, its own or that of a task built inside it;
 // and a bundle whose reviewer is not told to judge the answers, or not shown what settles them.
 // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked, QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges.

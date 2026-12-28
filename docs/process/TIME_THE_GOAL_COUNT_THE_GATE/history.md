@@ -85,7 +85,10 @@
   12-28 held no answer to question 12, a small change being asked none, and 26 of the other 79 were unsound by one reading.
 - **Taken**: `sum_judged_by_another`, with one line for a change that owes no list, and three reasons its judge may refuse it for.
 - **Taken**: the words "beside each thing". The first words let 7 of 8 guesses pass. One reader, S2303's builder, refused 23 of the 26 with
-  the new ones, 7 of the 8 guesses and S2202 among them, and 5 of the 53 held sound.
+  the new ones, 7 of the 8 guesses and S2202 among them, and 5 of the 53 held sound. It had written them and knew how S2202 was marked, so it was no
+  independent reader.
+- **Taken**: at the second and third look the agent that reads figures is the second reader of the last ten passed sums: as an `event` nobody would have begun it.
+- **Taken**: `fix.md`, `aim.md` and `answering.md` name the line: a small change deletes the list, so its builder would have met the line as a refusal.
 - **Taken**: it is asked at the working and not at the filing, where nothing has been traced yet.
 - **Rejected**: the sum judged by the tool: it counts figures, and cannot tell a size from a copied time.
 - **Rejected**: a review before the hand-in for a small change: its builder would wait on it.

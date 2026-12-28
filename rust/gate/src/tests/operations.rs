@@ -137,7 +137,7 @@ const FORMS: [(&str, &[&str]); 4] = [
     ),
     (
         "the recipe's variable or condition names the third word, and each one that writes is on the list",
-        &["lane review", "record archive", "record uncited"],
+        &["lane review", "plan speed-aims", "record archive", "record uncited"],
     ),
 ];
 

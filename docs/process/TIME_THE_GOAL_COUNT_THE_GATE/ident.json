@@ -2,8 +2,7 @@
   "label": "RULED",
   "summary": "A speed change aims at time, and the count of work is what refuses",
   "triggers": [
-    {"kind": "looks", "task": "S2303", "rule": "sum_judged_by_another", "figures": {"works": {"target": "speed-aims COUNT=1", "figure": "UNJUDGED ([0-9]+)", "above": 10}, "unbroken": {"target": "speed-aims COUNT=1", "figure": "STOPPED ([0-9]+)", "above": 10}, "used": {"target": "speed-aims COUNT=1", "figure": "(?m)^JUDGED ([0-9]+)", "below": 10}}},
-    {"kind": "event", "case": "more than 2 of ten passed sums refused by a second reader, by make speed-aims DO=second and then the UNSOUND line of COUNT=1"},
+    {"kind": "looks", "task": "S2303", "rule": "sum_judged_by_another", "figures": {"works": {"by_hand": "whoever reads it, as a second reader: first `make speed-aims COUNT=1`, its UNJUDGED above 10 is a miss; then `make speed-aims DO=second`, which prints the last ten sums that passed and the three reasons a sum is refused for: rule on each from its words alone, and count those you refuse, above 2 of ten a miss, and good where no sum has passed yet. 0 speed-ups yet on 2026-12-28", "no_command": "whether a sum holds is a judgment, and COUNT=1 prints only who made one"}, "unbroken": {"target": "speed-aims COUNT=1", "figure": "STOPPED ([0-9]+)", "above": 10}, "used": {"target": "speed-aims COUNT=1", "figure": "(?m)^JUDGED ([0-9]+)", "below": 10}}},
     {
       "kind": "date",
       "due": "2027-01-08"

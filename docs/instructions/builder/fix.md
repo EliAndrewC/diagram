@@ -27,6 +27,7 @@ brief's STOP POINT puts the section after the work, this order holds.
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.aims_answered_unreviewed -->
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.block_asked, PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look -->
 <!-- PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.finished_change_recorded -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.sum_judged_by_another -->
 A CHANGE UNDER 100 CODE LINES (the setting `small-change-lines`; tests, comments and blank lines not counted) OWES NO PLAN REVIEW (S1836). Make
 it FIRST, since `make decide` counts the tree's diff, then write its section: two lines of their own, a blank line between, and nothing
 more but what a process rule adds (below).
@@ -37,6 +38,8 @@ stub's Approach block and its question lists, all but `Questions: Process change
 send no plan review. At 100 lines it is refused: trim nothing, take the first line out, answer the rest and send the section. A section once ruled
 BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839).
 A new guard or refusal: `**Guard.** (4) ... (6) ...`, by `question-lists/hooks.md`.
+A speed-up, by its field `type`: `**Should take.** <each thing, with its size or count and its rate, and the sum in processor seconds>; <n> times above`
+(question 12 of `question-lists/speed-ups.md`). A sum somebody else refuses once it has landed is filed as a task.
 
 A SMALL CHANGE TO OUR PROCESS, at any size (529 T05): where the task's field `rule` names a rule, keep `Questions: Process change` and
 answer its six; with `none:` it goes too. Write with the change a `PROCESS: <IDENT>.<rule>` line where it is carried, that decision's
