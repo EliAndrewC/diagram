@@ -93,6 +93,8 @@ goes only when space is short.
   the longest hold measured, 338 s. A start is recorded before the wait, and then the end or why the sweep gave up, so a
   sweep that dies anywhere leaves a trace. With the start goes the most the sweep may take: the wait, its 15 minutes, the sizing and 5 minutes
   more (`SLACK_SECS`, a GUESS) for the removal under way as its time runs out.
+  The build directories come first and may begin in two thirds of the time: they hold the most, and on 2026-12-28 the kept scratch, then read
+  before them, twice left them none. The kept scratch begins nothing in the last sixth, which is `/tmp`'s; both shares are GUESSES.
 - **`busy_incremental`: the shorter age, by the clock.** `incremental_by_age` counts back from the profile's last build and keeps each
   crate's newest, so a tree at rest keeps gigabytes for good. The 6 h (`INCREMENTAL_HOURS`, a GUESS) outlasts a builder's pause; one
   wrongly taken costs one compile of its crate. The code does this with no ruling found: the age recorded before it was `STALE_HOURS`' 48 h

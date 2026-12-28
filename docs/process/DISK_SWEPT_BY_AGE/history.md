@@ -1,18 +1,3 @@
-## 2026-11-28: scratch no name explains, and what a build cannot hold (451 T523, 462 T301, 473 T03)
-
-- **Weighed**: 5.3 GB of scratch over 3 days old, 2.1 GB of it under `/tmp/claude-1000`; stray coverage files at the cache's root; and a cache share that waited for
-  no build to run, where a build nearly always ran. The GM's words in 462 T301 bar taking an idle cache a later run would reuse.
-- **Taken**: `scratch_by_age` covers every other `/tmp` name at 3 days but those a later step reads, and the cache root's loose files;
-  those files and `dead_directory` no longer wait for a build elsewhere.
-- **Rejected**: an idle age for a whole cache at any free space, on those words.
-- **Reopens**: a later step finds a `/tmp` entry it reads gone.
-
-## 2026-11-30: the credential file (464 T60)
-
-- **Weighed**: a tree's GitHub credential file found missing and a sweep suspected, though no rule matched its name.
-- **Taken**: `live_kept` passes over it and a directory holding it, whatever a later rule matches.
-- **Reopens**: the container makes the file again by itself.
-
 ## 2026-12-01: four variants in a coverage directory (473 T04)
 
 - **Weighed**: keeping 16, 8, 4 or 3 units of a crate. At 4 the coverage directories gave back 11.5 GB with the same 27 units compiled
@@ -208,3 +193,15 @@
 - **Rejected**: `gc.auto` at 0, since with the runners down nothing would ever clean; and the hourly sweep itself, whose 15 minutes the
   cleanup would take a third of.
 - **Reopens**: a cleanup by day that no hand started, or a builder's git command that fails while the night's runs.
+
+## The build directories before the kept scratch (2026-12-28, S2305)
+
+- **Weighed**: a further attempt after 523 T49, 516 T34, not enough because of a plain bug: `swept_hourly` read the moved scratch first and
+  through to its last file, and only then came to the build directories, which may begin in two thirds of its time alone. On a busy disk the
+  reading took all of that: the sweeps of 04:29 and 05:30 UTC on 2026-12-28 reached no build directory and freed 0.7 and 0.0 GB
+  (`disk-sweep.jsonl`). Of 7,085 entries, 1 was old enough by its own time (counted that day, `find -ctime +2`).
+- **Taken**: the build directories first; an entry's own time asked before what it holds; and the kept scratch begins nothing in the last
+  sixth, a GUESS, which is left for `/tmp`.
+- **Rejected**: a share of the time for the kept scratch before the build directories, since one entry's reading can outlast any share; and
+  a longer sweep, which hides the reading.
+- **Reopens**: moved scratch that stands a day past its 3 days, or a sweep whose time runs out with no build directory reached.

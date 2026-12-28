@@ -4,22 +4,24 @@
 // and `make disk-sweep` lists what it would take, or takes it with `DRY=0`.
 //
 // What it takes, in this order:
-// - from `<main checkout>/.git/l7r-tmp-kept`, each entry that has stood there `L7R_SWEEP_KEPT_DAYS`, deleted ([`Round::kept`]);
 // - from each build directory ([`Round::tree`]): all of it, where its tree is gone; else the cargo stores of a builder's `tool/`, where no
 //   tool was built in it lately; each incremental directory unwritten for `L7R_SWEEP_INCREMENTAL_HOURS`; and the artifacts older than
 //   `L7R_SWEEP_OLD_HOURS` that a later build has replaced (`old.rs`);
-// - the check bundles' folder and the search passes', whose place in `/tmp` is made a link into that folder (`homed.rs`);
-// - from `/tmp`, our scratch idle for `L7R_SWEEP_SCRATCH_HOURS`, moved to that folder and never deleted where it stands
+// - from `<main checkout>/.git/l7r-tmp-kept`, each entry that has stood there `L7R_SWEEP_KEPT_DAYS`, deleted ([`Round::kept`]);
+// - the check bundles' folder and the search passes', whose place in `/tmp` is made a link into the kept folder (`homed.rs`);
+// - from `/tmp`, our scratch idle for `L7R_SWEEP_SCRATCH_HOURS`, moved to the kept folder and never deleted where it stands
 //   ([`Round::scratch`]).
 //
 // Bounds: it begins nothing more once `L7R_SWEEP_SECS` have passed, two thirds of them at most on the build directories, and the next
-// sweep begins at the tree where this one stopped. It pauses `L7R_SWEEP_PAUSE_MS` between trees; its starters run it at idle priority.
+// sweep begins at the tree where this one stopped. The build directories come first, since they hold the most and one slow walk of the kept
+// scratch could otherwise use up their share; the kept scratch begins nothing in the last sixth, which is left for `/tmp`. The sweep pauses `L7R_SWEEP_PAUSE_MS` between trees; its starters run it at idle priority.
 //
 // Safety: a path is removed only as [`under`] gives it back, which refuses the root itself, a name with an empty part, a step upward and
 // anything reached through a symbolic link. What a live process holds stays, as in every sweep. An artifact goes under its profile's own
 // cargo lock, so no build of that profile runs meanwhile, and its fingerprint goes first, so a sweep cut short leaves a unit that cargo
 // builds again, never one it trusts.
 
+use std::fs::Metadata;
 use std::io::Write as _;
 use std::os::unix::fs::MetadataExt as _;
 use std::path::{Component, Path, PathBuf};
@@ -186,16 +188,17 @@ pub(super) fn size(path: &Path) -> u64 {
     total
 }
 
-// When `path` or anything in it last changed or was put where it is: the newest of the content's time, which a copy keeps, and the
-// inode's, which a copy sets anew, so that moved scratch counts its days from the move. None where a directory in it cannot be read.
-fn stood_since(path: &Path) -> Option<SystemTime> {
-    let mut latest = UNIX_EPOCH;
-    let read = walk(path, |_, m| {
-        let inode = UNIX_EPOCH + Duration::from_secs(u64::try_from(m.ctime()).unwrap_or(0));
-        latest = latest.max(inode).max(m.modified().unwrap_or(UNIX_EPOCH));
-        true
-    });
-    read.then_some(latest)
+// Whether what `m` describes last changed, and was put where it is, before `cutoff`: by the content's time, which a copy keeps, and by the
+// inode's, which a copy or a move sets anew, so that moved scratch counts its days from the move.
+fn aged(m: &Metadata, cutoff: SystemTime) -> bool {
+    let inode = UNIX_EPOCH + Duration::from_secs(u64::try_from(m.ctime()).unwrap_or(0));
+    inode.max(m.modified().unwrap_or(UNIX_EPOCH)) < cutoff
+}
+
+// Whether `path` and all in it is [`aged`]; false where a directory in it cannot be read. The walk begins at `path` itself and ends at the
+// first thing too young, so an entry moved here lately costs one look, whatever it holds.
+fn stood(path: &Path, cutoff: SystemTime) -> bool {
+    walk(path, |_, m| aged(m, cutoff))
 }
 
 // How many entries `path` holds, itself included, and their files' lengths together.
@@ -291,7 +294,17 @@ impl Round<'_> {
         !still() || paths.iter().all(|p| self.remove(part, root, p))
     }
 
-    // The scratch moved here before, each entry gone once it has stood its days.
+    // The parts of a sweep, in their order. The build directories come first, so that nothing else can use up their share of the time.
+    // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
+    fn sweep(&mut self, live: &[PathBuf]) {
+        self.trees();
+        self.kept(live);
+        self.homed();
+        self.scratch(live);
+    }
+
+    // The scratch moved here before, each entry gone once it has stood its days. It begins nothing in the last sixth of the time (GUESS),
+    // which is left for `/tmp`.
     // PROCESS: DISK_SWEPT_BY_AGE.scratch_moved
     fn kept(&mut self, live: &[PathBuf]) {
         let root = kept_root(self.c);
@@ -303,10 +316,10 @@ impl Round<'_> {
                 vec![group]
             };
             for entry in entries {
-                if self.late(1.0) {
+                if self.late(5.0 / 6.0) {
                     return;
                 }
-                if stood_since(&entry).is_some_and(|t| t < cutoff) && !held(live, &entry) {
+                if stood(&entry, cutoff) && !held(live, &entry) {
                     self.remove(Part::Kept, &root, &entry);
                 }
             }
@@ -619,10 +632,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
             cut: false,
         };
         let before = super::super::disk::free(&c.cargo);
-        round.kept(&live);
-        round.trees();
-        round.homed();
-        round.scratch(&live);
+        round.sweep(&live);
         let took = round.began.elapsed();
         let written = if act {
             let freed = round.by_disk();

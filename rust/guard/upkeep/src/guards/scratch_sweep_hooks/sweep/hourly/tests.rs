@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::{Child, Command, Stdio};
 use std::time::{Duration, Instant, SystemTime};
 
-use super::{run, under, Round, PARTS};
+use super::{aged, live_paths, run, under, walk, Round, PARTS};
 use crate::guards::scratch_sweep_hooks::{with, Config};
 use l7r_os::tempdir::TempDir;
 use l7r_os::tool::flock_within;
@@ -438,6 +438,61 @@ fn moved_scratch_is_deleted_once_it_has_stood_its_days_counted_from_the_move() {
     assert!(!kept.join("top/a").exists() && !kept.join("l7r-check/b").exists());
     assert!(!kept.join("loose").exists() && kept.join("top/used/x").exists());
     assert_eq!(entries(&c, "kept"), 3);
+}
+
+// Catches a kept entry read through to its last file though its own time already shows it too young, and one judged by its own time alone.
+// Asserts DISK_SWEPT_BY_AGE.scratch_moved.
+#[test]
+fn an_entry_moved_lately_costs_one_look_and_an_old_one_with_a_fresh_file_stays() {
+    let (_base, c) = world("look");
+    let entry = c.mirror.join(".git/l7r-tmp-kept/top/a");
+    for f in ["x", "b/y", "b/z"] {
+        put(&entry.join(f));
+    }
+    let looks = |cutoff: SystemTime| {
+        let mut seen = 0;
+        let old = walk(&entry, |_, m| {
+            seen += 1;
+            aged(m, cutoff)
+        });
+        (old, seen)
+    };
+    assert_eq!(looks(at(0) - Duration::from_secs(HOUR)), (false, 1));
+    assert_eq!(looks(at(1)), (true, 5));
+    // the sweep's cutoff, 74 h on less its 72, is 2 h from now
+    written(&entry.join("b/z"), at(3));
+    act(&c, at(74));
+    assert!(entry.join("x").exists());
+    written(&entry.join("b/z"), at(1));
+    act(&c, at(74));
+    assert!(!entry.exists());
+}
+
+// Catches the kept scratch put before the build directories, whose share of the time its walks then use up, and the kept scratch taking
+// what is left for `/tmp`.
+// Asserts DISK_SWEPT_BY_AGE.swept_hourly.
+#[test]
+fn the_build_directories_come_before_the_kept_scratch_which_leaves_time_for_tmp() {
+    let (_base, mut c) = world("order");
+    let top = c.mirror.join(".git/l7r-tmp-kept/top");
+    profile(&c.cargo.join("b1/debug"));
+    put(&top.join("a/x"));
+    put(&c.tmp.join("work/x"));
+    // past the kept scratch's share, within `/tmp`'s
+    c.hourly.within = Duration::from_secs(10_000);
+    let mut late = round(&c, at(900));
+    late.began = Instant::now()
+        .checked_sub(Duration::from_secs(8500))
+        .unwrap();
+    late.sweep(&live_paths(&c.proc).unwrap());
+    assert!(late.cut && late.reached.is_empty() && top.join("a/x").exists());
+    assert!(!c.tmp.join("work").exists() && top.join("work/x").exists());
+    // the mark is written as a build directory is done, and the group's folder changes as an entry of it goes
+    c.hourly.pause = Duration::from_millis(50);
+    act(&c, at(900));
+    let changed = |p: &Path| std::fs::metadata(p).unwrap().modified().unwrap();
+    assert!(!top.join("a").exists());
+    assert!(changed(&c.state.join("hourly-at")) < changed(&top));
 }
 
 // The lines of the sweeps' record.
