@@ -144,3 +144,25 @@ fn what_is_made_of_the_task_files_is_made_once_a_call() {
     assert_eq!((files(&home).len(), files(&home).len()), (3, 3));
     assert_eq!(makes()["task files"], 2);
 }
+
+// Would catch an open task's section passed over where its feature has no plan.md (S2094): `make plan-section`, `make decide` and every
+// other reader of the plan's text took the task for having none. The plan stage the feature owes is still said, by `plan_bytes`.
+// Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
+#[test]
+fn a_task_s_section_is_read_from_its_own_file_where_the_feature_has_no_plan() {
+    let root = repo();
+    let dir = root.join("specs/open/features/380-x");
+    let plan = dir.join("plan.md");
+    std::fs::create_dir_all(&dir).unwrap();
+    assert_eq!((read(&plan), super::plan_bytes(&dir)), (None, None));
+    std::fs::create_dir_all(dir.join("tasks")).unwrap();
+    let own = "---\nid: F380.T05\ntitle: the bath\ntype: Lane\n---\n\n### T05 (the bath)\n\n- **Approach**: one tub by the door.\n";
+    std::fs::write(dir.join("tasks/F380.T05.md"), own).unwrap();
+    assert!(super::sections(&dir)["T05"].contains("one tub by the door"));
+    let got = run(&root, &["section", "380", "T05"]);
+    assert!(got.stdout.contains("one tub by the door"), "{}", got.stderr);
+    assert_eq!(super::plan_bytes(&dir), None);
+    std::fs::write(&plan, "# plan\n").unwrap();
+    let whole = String::from_utf8(super::plan_bytes(&dir).unwrap()).unwrap();
+    assert!(whole.starts_with("# plan\n") && whole.contains("one tub by the door"));
+}

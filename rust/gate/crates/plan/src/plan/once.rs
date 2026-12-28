@@ -53,9 +53,10 @@ pub(super) fn read(path: &Path) -> Option<String> {
         (Some(own), Some(dir)) => made(own, dir, || {
             let head = match l7r_base::held::read(path) {
                 Some(head) => head,
-                // the standalone tasks' home has no plan and no list, and an open feature has no list: each of its tasks is a file
-                None if is_home_dir(dir) => String::new(),
-                None if own == tasks::OPEN && !files(dir).is_empty() => String::new(),
+                // the standalone tasks' home has no plan and no list, an open feature has no list and may have no plan: each of its tasks
+                // is a file, its line and its section read there
+                // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
+                None if is_home_dir(dir) || !files(dir).is_empty() => String::new(),
                 None => return None,
             };
             // a task that is a file of its own is read with them: its text with the plan, its line with the tasks
@@ -94,9 +95,14 @@ pub(super) fn tasks(dir: &Path) -> String {
     text(&dir.join(l7r_records::features::tasks::OPEN))
 }
 
-// [`read`]'s bytes of a feature directory's whole plan, or None where it has no plan.md.
+// [`read`]'s bytes of a feature directory's whole plan, or None where it has no plan.md: its judges hold a feature for the plan stage it
+// owes (`status::base`), which its tasks' own sections do not answer. The standalone tasks' home owes none.
 pub(super) fn plan_bytes(dir: &Path) -> Option<Vec<u8>> {
-    read(&dir.join(l7r_records::features::archive::plan_parts::PLAN)).map(String::into_bytes)
+    let path = dir.join(l7r_records::features::archive::plan_parts::PLAN);
+    if !l7r_records::features::lookup::is_home_dir(dir) {
+        l7r_base::held::read(&path)?;
+    }
+    read(&path).map(String::into_bytes)
 }
 
 // The text of `path`, or "".

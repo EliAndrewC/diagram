@@ -111,7 +111,8 @@ fn a_bad_feature_or_word_is_refused_with_the_usage() {
     assert!(err.contains("section <feature> <task[,task]> [--cited]"));
     let root = repo();
     assert_eq!(run(&root, &["section", "999", "T05"]).code, 2);
-    feature_at(&root, None, None, "452-y");
+    // no plan.md and no task's file, so no section can stand anywhere
+    std::fs::create_dir_all(root.join("specs/open/features/452-y")).unwrap();
     let (code, err) = {
         let got = run(&root, &["section", "452", "T05"]);
         (got.code, got.stderr)

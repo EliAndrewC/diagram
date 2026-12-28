@@ -6,7 +6,7 @@
 //   of a closed task already takes, so no reader has a new mark to learn, and the word is a spec's own closing status
 //   (`features::CLOSING`). It gets no `verify: DONE.` line, since nothing was verified.
 // - ITS UNFILLED PLAN STUB REMOVED from plan.md, or from the rolled-over part holding it: the template `make task-add` wrote for
-//   the id, with or without the performance checklist, byte for byte. A section that has been filled in, or one the plan review's record
+//   the id, with or without the performance checklist, byte for byte. A section that has been filled in since the task was filed, or one the plan review's record
 //   holds a verdict for, is refused: that task was worked, and it closes by a landing.
 // - WHO AND WHY, one `TaskWithdrawn` line a task in the feature's event log, through the hooks' writer (the tree, the session).
 //
@@ -178,9 +178,9 @@ fn reviewed(read: &Read, task: &str) -> bool {
     read.review["tasks"].get(task).is_some()
 }
 
-// Whether `task`'s plan section is more than its unfilled stub.
+// Whether `task`'s plan section is more than its unfilled stub and than the text its filing wrote in its own file ([`filed::unchanged`]).
 fn filled(read: &Read, task: &str) -> bool {
-    without_stub(&read.plan, task).is_err()
+    without_stub(&read.plan, task).is_err() && !filed::unchanged(&read.root, &read.dir, task)
 }
 
 fn hit(p: &fancy_regex::Regex, l: &str) -> bool {
@@ -297,13 +297,13 @@ fn read_of(root: &Path, d: &Path, tasks: &[String], own: Option<&Path>) -> Raise
     let number = name.split('-').next().unwrap_or_default().to_owned();
     let plan_path = d.join("plan.md");
     let common = PathBuf::from(common_text(root)?);
-    // the whole plan, its rolled-over parts too, so that a filled section in a part refuses as one in plan.md does
-    let plan = if plan_path.is_file() {
+    // the whole plan, its rolled-over parts and the tasks' own files too, so that a filled section refuses wherever it stands, in a feature
+    // with no plan.md and among the standalone tasks as well
+    // PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
+    if plan_path.is_file() {
         read_strict(&plan_path)?;
-        plan_parts::full(d)
-    } else {
-        String::new()
-    };
+    }
+    let plan = plan_parts::full(d);
     // A withdrawal asks the commits not on `develop` yet (`l7r_os::work_base`). A builder closing its own task asks every one naming
     // it in the history, by each id it has had, since a commit is what the task was built by whether or not `develop` has it already. A
     // map that cannot be read moves nothing, as its every reader takes it.
@@ -559,5 +559,6 @@ pub fn in_own_tree(
         .map_err(|refused| refused.stderr)
 }
 
+mod filed;
 #[cfg(test)]
 mod tests;

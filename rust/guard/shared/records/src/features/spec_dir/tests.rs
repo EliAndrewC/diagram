@@ -247,9 +247,10 @@ fn the_standalone_tasks_home_is_found_as_a_feature_and_listed_as_none() {
     assert!(has_tasks(&home) && has_plan(&home));
     // a feature whose tasks are files alone, with no tasks.md
     let filed = root.join("specs/open/features/452-filed");
-    assert!(!has_tasks(&filed));
+    assert!(!has_tasks(&filed) && !has_plan(&filed));
     l7r_os::testkit::tasks::put(&filed, "- [ ] T1 a\n");
-    assert!(has_tasks(&filed));
+    // and its sections in them, with no plan.md
+    assert!(has_tasks(&filed) && has_plan(&filed));
     let bare = root.join("specs/open/features/451-none");
     assert!(!has_tasks(&bare) && !has_plan(&bare));
     assert_eq!(

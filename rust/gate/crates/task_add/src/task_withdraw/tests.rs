@@ -140,7 +140,10 @@ fn a_task_worked_started_or_carried_is_refused_and_nothing_is_written() {
     assert!(none
         .stderr
         .starts_with("task-withdraw: no single feature 99999 with a task under "));
-    // T01's section is filled in (the fixture's), T03 holds an open research box, T09 is ticked, T77 was never filed
+    // T01's section is filled in since the fixture's commit filed it, T03 holds an open research box, T09 is ticked, T77 was never filed
+    let t01 = root.join("specs/open/features/9001-x/tasks/F9001.T01.md");
+    let filed = std::fs::read_to_string(&t01).unwrap();
+    std::fs::write(&t01, format!("{filed}\nwhat was decided\n")).unwrap();
     let held = || l7r_records::features::tasks::open_text(&root.join("specs/open/features/9001-x"));
     let before = held().unwrap();
     let said = cli_with(&words(&["9001", "T01 T03 T09 T77"]), &root, WHY, &env);
@@ -597,6 +600,7 @@ fn a_task_s_own_file_is_withdrawn_to_closed() {
 
 // Tasks of 476 filed before the documents moved on 2026-12-08 could not be withdrawn, their own files' unfilled stubs taken for written ones
 // (S1517). Would catch that, a filled section in a task's own file passed, or a refusal that does not name that file.
+// Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
 #[test]
 fn a_task_s_own_file_is_withdrawn_with_an_old_stub_and_refused_by_its_path_with_a_filled_one() {
     let dir = repo("withdraw-old-stub");
@@ -617,6 +621,10 @@ fn a_task_s_own_file_is_withdrawn_with_an_old_stub_and_refused_by_its_path_with_
     let worked = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
     let want = format!("T10's plan section has been filled in ({file}): it is no withdrawal");
     assert!(worked.stderr.contains(&want), "{}", worked.stderr);
+    // the same where the feature has no plan.md (S2094)
+    std::fs::remove_file(root.join("specs/open/features/9001-x/plan.md")).unwrap();
+    let worked = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
+    assert!(worked.stderr.contains(&want), "{}", worked.stderr);
     put(&root, file, &text);
     let said = cli_with(&words(&["9001", "T10"]), &root, WHY, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -624,6 +632,7 @@ fn a_task_s_own_file_is_withdrawn_with_an_old_stub_and_refused_by_its_path_with_
 }
 
 // A standalone task is withdrawn by its id to the finished ones' folder, though it is the only one open: its home never closes.
+// Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
 #[test]
 fn a_standalone_task_is_withdrawn_though_the_last_one_open() {
     let dir = repo("withdraw-standalone");
@@ -631,7 +640,14 @@ fn a_standalone_task_is_withdrawn_though_the_last_one_open() {
     let events = dir.join("events");
     let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
     let own = "---\nid: S2\ntitle: a duplicate\ntype: Lane\n---\n";
-    put(&root, "specs/open/standalone-tasks/S2.md", own);
+    // one whose section is filled in is refused as a feature's is (S2094), and one with its stub alone is not
+    let file = "specs/open/standalone-tasks/S2.md";
+    let filled = stub("S2", false).replace("<what changes, where", "<the well moves, where");
+    put(&root, file, &format!("{own}\n{filled}"));
+    let worked = cli_with(&words(&["standalone", "S2"]), &root, WHY, &env);
+    let want = format!("S2's plan section has been filled in ({file})");
+    assert!(worked.stderr.contains(&want), "{}", worked.stderr);
+    put(&root, file, &format!("{own}\n{}", stub("S2", false)));
     assert!(!super::last_boxes(&root, "standalone", &["S2".to_owned()]));
     let said = cli_with(&words(&["standalone", "S2"]), &root, WHY, &env);
     assert_eq!(said.code, 0, "{}", said.stderr);
@@ -640,4 +656,44 @@ fn a_standalone_task_is_withdrawn_though_the_last_one_open() {
     let text = std::fs::read_to_string(closed).unwrap();
     let kept = text.contains("\nwithdrawn: ") && text.contains(WHY);
     assert!(kept, "{text}");
+}
+
+// Promotion's runner files a task with its finding written under the header and no template. Would catch such a task, which nobody has
+// worked, refused as filled in (S2094), its folded note or a changed header taken for work, or the text a builder added passed.
+// Asserts TASK_IS_ITS_OWN_FILE.line_not_read.
+#[test]
+fn a_task_that_says_what_its_filing_wrote_is_withdrawn_and_one_written_in_since_is_refused() {
+    let dir = repo("withdraw-as-filed");
+    let root = root_of(&dir);
+    let events = dir.join("events");
+    let env = env_of(&[("L7R_EVENTS_DIR", &events.to_string_lossy())]);
+    let file = "specs/open/standalone-tasks/S3.md";
+    let head = "---\nid: S3\ntitle: a figure past its limit\ntype: Lane\n---\n";
+    let found = "\n### S3 (found by the watchdog)\n\nRead the page and mend the cause.\n";
+    let withdraw = || cli_with(&words(&["standalone", "S3"]), &root, WHY, &env);
+    let want = "S3's plan section has been filled in";
+    put(&root, file, &format!("{head}{found}"));
+    // no commit holds it yet: nothing says it was filed so
+    assert!(withdraw().stderr.contains(want));
+    git(&root, &["add", "-A"]);
+    git(&root, &["commit", "-qm", "S3 filed"]);
+    put(
+        &root,
+        file,
+        &format!("{head}{found}\n**Small change.** the limit.\n"),
+    );
+    let worked = withdraw();
+    assert!(worked.stderr.contains(want), "{}", worked.stderr);
+    let head = head.replace("Lane\n", "Lane\nresearch: rendering\n");
+    let note = "      folded in: seen again\n";
+    put(&root, file, &format!("{head}\n{note}{found}"));
+    let said = withdraw();
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(!root.join(file).exists());
+    // a task with no file of its own has no filing to be as
+    assert!(!super::filed::unchanged(
+        &root,
+        &root.join("specs/open/standalone-tasks"),
+        "S9"
+    ));
 }

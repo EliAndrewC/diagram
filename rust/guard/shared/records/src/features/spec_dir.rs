@@ -169,11 +169,12 @@ pub fn has_tasks(d: &Path) -> bool {
     lookup::is_home_dir(d) || d.join(tasks::DIR).is_dir() || d.join(tasks::OPEN).is_file()
 }
 
-// Whether the feature directory `d` keeps plan sections: a feature's `plan.md`, or the standalone tasks' home, whose sections stand in
-// its tasks' own files.
+// Whether the feature directory `d` keeps plan sections: in a `plan.md`, or in its tasks' own files, as the standalone tasks' home and a
+// feature with no `plan.md` keep them.
+// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read
 #[must_use]
 pub fn has_plan(d: &Path) -> bool {
-    lookup::is_home_dir(d) || d.join("plan.md").is_file()
+    lookup::is_home_dir(d) || d.join("plan.md").is_file() || d.join(tasks::DIR).is_dir()
 }
 
 // A directory's own name.
