@@ -164,12 +164,8 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     } else {
         ""
     };
-    let (generated, regenerated, rekey) = generated::written(
-        &hand.tree,
-        &hand.base,
-        (&hand.listed, green),
-        hand.cache().as_deref(),
-    )?;
+    let (generated, regenerated, rekey) =
+        generated::written(&hand.tree, &hand.base, (&hand.listed, green))?;
     hand.f.part("lists", lists);
     hand.listed.clone_from(&hand.base);
     if let Some(said) = rekey {

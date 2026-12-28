@@ -116,10 +116,7 @@ handed17() { local p=$1; shift; L7R_GATE_AS_BUILT="$p" L7R_STEP_SPANS="$TMP/span
 is "as built, a build handed on: that one, the program told only that it is as built" "handed x 1 none" "$(handed17 "$TMP/handed/l7r-gate" x)"
 is "...its start logged to the caller's file" 1 "$(grep -cE '^tool-start:[0-9.]+:[0-9.]+:0:l7r-gate$' "$TMP/spans")"
 is "...another program asked for: its own is looked for" "develop v11 l7r-rust y" "$(handed17 "$TMP/handed/l7r-gate" rust y)"
-cp "$TMP/handed/l7r-gate" "$TMP/handed/l7r-gate-checks"
-is "...the program of the verb's own area: that one" "handed check y 1 none" "$(handed17 "$TMP/handed/l7r-gate-checks" check y)"
-is "...of another area's verb: asked for" "develop v11 l7r-gate land" "$(handed17 "$TMP/handed/l7r-gate-checks" land)"
-is "...a path to none: the same, and each start logged" "develop v11 l7r-gate x 5" "$(handed17 "$TMP/gone/l7r-gate" x) $(wc -l < "$TMP/spans")"
+is "...a path to none: the same, and each start logged" "develop v11 l7r-gate x 3" "$(handed17 "$TMP/gone/l7r-gate" x) $(wc -l < "$TMP/spans")"
 mkdir "$TMP/hid"; mv "$TOOLS"/good* "$TMP/hid/"  # beside a kept build no call waits
 at9 "$TMP/b17" L7R_TOOL_PHASE_GATE="$TMP/phase-gate"; said "waiting for the shared build of develop's tools" "$TMP/b17.err" > /dev/null
 : > "$TMP/go.v17"

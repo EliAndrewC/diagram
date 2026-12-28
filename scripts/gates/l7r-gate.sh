@@ -148,13 +148,11 @@ started() {
 }
 # THE BUILD THERE IS, HANDED ON (S2225): `L7R_GATE_AS_BUILT=<path>` names what an earlier print-fresh call answered for this tree, and this
 # call runs it unasked. Which build answers is told by a walk of the tree's sources, most of a start's time, and one make builder-checks
-# asked it nine times for one answer. The program of the verb's area is the verb's too, as a builder's own build is; a hand-in names that
-# one, which it knows by its sources' content (S1852). A path to another program, or to none, asks as a plain 1 does, and so does whatever
-# the program starts, since that may be another tree's launcher.
+# asked it nine times for one answer. A path to another program, or to none, asks as a plain 1 does, and so does whatever the program
+# starts, since that may be another tree's launcher.
 case ${L7R_GATE_AS_BUILT:-} in */*)
-  handed=$L7R_GATE_AS_BUILT; L7R_GATE_AS_BUILT=1 area=
-  [ "$SHARED" != l7r-gate ] || { gate_program "${1:-}"; area=$GATE_AREA GATE_AREA=; }
-  if { [ "${handed##*/}" = "$SHARED" ] || [ "${handed##*/}" = "$SHARED-${area:-none}" ]; } && [ -x "$handed" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ]; then
+  handed=$L7R_GATE_AS_BUILT; L7R_GATE_AS_BUILT=1
+  if [ "${handed##*/}" = "$SHARED" ] && [ -x "$handed" ] && [ -z "${L7R_GATE_PRINT_FRESH:-}" ]; then
     L7R_GATE_BUILD=; [ -r "$handed.build.json" ] && L7R_GATE_BUILD=$(< "$handed.build.json")
     export L7R_GATE_BUILD L7R_GATE_TREE="$TREE" L7R_GATE_STARTED="$handed"
     started; exec "$handed" "$@"

@@ -58,10 +58,6 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
-      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
-    },
-    {
       "file": "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.reviewed_by_another"
     },
@@ -135,7 +131,6 @@
     "rust/gate/crates/land_filing/src/file_staged/tests/refs.rs",
     "rust/gate/crates/land_filing/src/process_refs.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
-    "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/eject_lists.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/hand_in_green.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/format.rs",
@@ -181,10 +176,6 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S1582"
-    },
-    {
-      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
-      "name": "S1852"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -264,10 +255,6 @@
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
-      "name": "503 T110"
-    },
-    {
-      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "528 T13"
     },
     {
@@ -317,10 +304,6 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
       "name": "S1420"
-    },
-    {
-      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
-      "name": "S1852"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
@@ -514,10 +497,6 @@
     },
     {
       "file": "rust/gate/crates/land_hand_in/src/hand_in/generated.rs",
-      "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
-    },
-    {
-      "file": "rust/gate/crates/land_hand_in/src/hand_in/own_check.rs",
       "rule": "DECISION_FILES_HELD_TO_FORMAT.touched_lists_alone"
     },
     {
