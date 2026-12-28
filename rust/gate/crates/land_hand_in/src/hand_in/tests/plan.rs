@@ -2,11 +2,16 @@
 // there since its tree was handed out. The hand-in then rolls the plan over into its `plan/` parts (`plan_parts`) before the first
 // pass, so that the commit holds plan.md within the bar and every section is read back whole. Committed past the bar, it would turn the
 // next lane gate red.
+//
+// Two tests run the whole hand-in, whose commit holds what the roll wrote; each other file's roll is tried on the tree alone ([`rolled`]).
+
+use std::path::Path;
 
 use l7r_gate_core::ci::fixtures::{git, put, task_files, tick};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
-use super::{clear, commit, filed, handed_at_head, handed_out, landed, pool, DONE};
+use super::super::plan;
+use super::{clear, commit, filed, handed_at_head, handed_out, landed, pool, world, DONE};
 
 const PLAN: &str = "specs/open/features/9001-x/plan.md";
 
@@ -16,6 +21,23 @@ fn section(n: usize) -> String {
         "### T{n:02} (an open section)\n\n{}\n",
         "An open section's line, its task not yet built.\n".repeat(54)
     )
+}
+
+// What the hand-in of T01 of 9001 says of its rolls with `files` written in `root` and staged, as the work stands applied before the
+// first pass; all that a roll wrote is staged with them.
+fn rolled(root: &Path, files: &[(&str, &str)]) -> String {
+    for (at, text) in files {
+        put(root, at, text);
+    }
+    git(root, &["add", "-A"]);
+    let said = plan::rolled(root, "9001", &["T01".to_owned()]).unwrap();
+    assert_eq!(git(root, &["diff", "--name-only"]), "");
+    assert_eq!(git(root, &["ls-files", "--others"]), "");
+    said
+}
+
+fn read(root: &Path, at: &str) -> String {
+    std::fs::read_to_string(root.join(at)).unwrap()
 }
 
 // Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
@@ -68,9 +90,8 @@ fn a_hand_in_rolls_a_plan_its_section_carries_past_the_bar_over_into_its_parts()
 #[test]
 fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
     const REQUEST: &str = "specs/open/features/9001-x/request.md";
-    let (_dir, root, tree) = pool("hand-in-request-split");
+    let (_dir, root) = world::repo("hand-in-request-split");
     filed(&root, "the tasks", &["T01 one", "T02 two"], &[]);
-    handed_out(&root, &tree);
     let whole: String = std::iter::once("# Feature 9001 request\n\n".to_owned())
         .chain((1..=3).map(|n| {
             format!(
@@ -80,57 +101,32 @@ fn a_hand_in_splits_a_request_md_past_the_bar_into_its_parts() {
         }))
         .collect();
     assert!(whole.len() > MD_BOUND, "{}", whole.len());
-    put(&tree, REQUEST, &whole);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert!(said.stdout.contains("hand-in: specs/open/features/9001-x/request.md was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into specs/open/features/9001-x/request/01-"), "{}", said.stdout);
-    let size = git(&root, &["cat-file", "-s", &format!("{DONE}:{REQUEST}")]);
-    assert!(size.parse::<usize>().unwrap() <= MD_BOUND, "{size}");
-    // every dated section of the GM's words in the commit, the index or a part
-    let held = git(
-        &root,
-        &[
-            "grep",
-            "-F",
-            "the GM's words",
-            DONE,
-            "--",
-            "specs/open/features/9001-x/",
-        ],
-    );
+    let said = rolled(&root, &[(REQUEST, &whole)]);
+    assert!(said.starts_with("hand-in: specs/open/features/9001-x/request.md was past the 20000-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into specs/open/features/9001-x/request/01-"), "{said}");
+    assert!(read(&root, REQUEST).len() <= MD_BOUND);
+    // every dated section of the GM's words stands, in the index or a part
+    let under = [
+        "grep",
+        "-F",
+        "the GM's words",
+        "--",
+        "specs/open/features/9001-x/",
+    ];
+    let held = git(&root, &under);
     assert!(held.lines().count() >= 3, "{held}");
-    assert!(git(
-        &root,
-        &[
-            "ls-tree",
-            "--name-only",
-            DONE,
-            "specs/open/features/9001-x/request/"
-        ]
-    )
-    .contains("request/01-"));
 }
 
 // A hand-in's request.md within the md-size bar is committed as it stands, no part cut and nothing said of it.
 #[test]
 fn a_hand_in_leaves_a_request_md_within_the_bar_whole() {
     const REQUEST: &str = "specs/open/features/9001-x/request.md";
-    let (_dir, root, tree) = pool("hand-in-request-within");
+    let (_dir, root) = world::repo("hand-in-request-within");
     filed(&root, "the tasks", &["T01 one", "T02 two"], &[]);
-    handed_out(&root, &tree);
     let small =
         "# Feature 9001 request\n\n## 2026-12-01: the GM's words\n\nHe said a short thing.\n";
-    put(&tree, REQUEST, small);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert!(!said.stdout.contains("request-split"), "{}", said.stdout);
-    assert_eq!(
-        git(&root, &["show", &format!("{DONE}:{REQUEST}")]) + "\n",
-        small
-    );
-    assert!(!tree.join("specs/open/features/9001-x/request").exists());
+    assert_eq!(rolled(&root, &[(REQUEST, small)]), "");
+    assert_eq!(read(&root, REQUEST), small);
+    assert!(!root.join("specs/open/features/9001-x/request").exists());
 }
 
 const INDEX: &str = "rust/gate/crates/demo/CLAUDE.md";
@@ -155,7 +151,7 @@ fn index(rows: &str) -> String {
 // Asserts MARKDOWN_SIZE_CAPPED.row_index_rolled_by_topic.
 #[test]
 fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
-    let (_dir, root, tree) = pool("hand-in-guide-roll");
+    let (_dir, root) = world::repo("hand-in-guide-roll");
     let old: String = (1..=4).map(|n| row(&format!("kept_{n}.rs"), n)).collect();
     let carry_part = "Load this file when: the carry.\n\n| crate | look here when | builds on |\n|---|---|---|\n";
     filed(
@@ -167,21 +163,16 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
             (CARRY, &format!("{carry_part}{}", row("carry.rs", 50))),
         ],
     );
-    handed_out(&root, &tree);
     let added: String = (5..=8)
         .map(|n| row(&format!("carry/step_{n}.rs"), n))
         .chain((9..=24).map(|n| row(&format!("widget/part_{n}.rs"), n)))
         .collect();
     let grown = index(&format!("{old}{added}"));
     assert!(grown.len() > MD_BOUND, "{}", grown.len());
-    put(&tree, INDEX, &grown);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert!(said.stdout.contains("hand-in: rust/gate/crates/demo/CLAUDE.md, a crate's row index, rolled over by topic (477 T423): rows moved into rust/gate/crates/demo/guide/01-carry-rows.md, rust/gate/crates/demo/guide/02-widget-rows.md"), "{}", said.stdout);
-    let show = |rel: &str| git(&root, &["show", &format!("{DONE}:{rel}")]);
-    let (at_index, at_carry) = (show(INDEX), show(CARRY));
-    let widget = show("rust/gate/crates/demo/guide/02-widget-rows.md");
+    let said = rolled(&root, &[(INDEX, &grown)]);
+    assert_eq!(said, "hand-in: rust/gate/crates/demo/CLAUDE.md, a crate's row index, rolled over by topic (477 T423): rows moved into rust/gate/crates/demo/guide/01-carry-rows.md, rust/gate/crates/demo/guide/02-widget-rows.md\n");
+    let (at_index, at_carry) = (read(&root, INDEX), read(&root, CARRY));
+    let widget = read(&root, "rust/gate/crates/demo/guide/02-widget-rows.md");
     assert!(at_index.len() <= MD_BOUND, "{}", at_index.len());
     assert!(
         at_index.contains("| [`guide/02-widget-rows.md`](guide/02-widget-rows.md) |"),
@@ -202,28 +193,16 @@ fn a_hand_in_rolls_a_crate_index_past_the_bar_into_its_topics_parts() {
 // A hand-in that changes a crate's row index within the bar rolls nothing over and says nothing of it.
 #[test]
 fn a_hand_in_leaves_a_crate_index_within_the_bar_whole() {
-    let (_dir, root, tree) = pool("hand-in-guide-within");
+    let (_dir, root) = world::repo("hand-in-guide-within");
     filed(
         &root,
         "the crate's index",
         &["T01 one", "T02 two"],
         &[(INDEX, &index(&row("kept_1.rs", 1)))],
     );
-    handed_out(&root, &tree);
     let grown = index(&format!("{}{}", row("kept_1.rs", 1), row("kept_2.rs", 2)));
-    put(&tree, INDEX, &grown);
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert!(
-        !said.stdout.contains("rolled over by topic"),
-        "{}",
-        said.stdout
-    );
-    assert_eq!(
-        git(&root, &["show", &format!("{DONE}:{INDEX}")]),
-        grown.trim_end()
-    );
+    assert_eq!(rolled(&root, &[(INDEX, &grown)]), "");
+    assert_eq!(read(&root, INDEX), grown);
 }
 
 // The coordinator filed T01's box and its plan stub after the tree was handed out, so the builder wrote its own section in a tree that
@@ -269,7 +248,7 @@ fn a_hand_in_s_filled_section_takes_the_place_of_its_task_s_stub_filed_meanwhile
 #[test]
 fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhile() {
     use l7r_records::features::archive::plan_parts::{END, MARK};
-    let (_dir, root, tree) = pool("hand-in-stub-back");
+    let (_dir, root) = world::repo("hand-in-stub-back");
     let stub = |t: &str| l7r_gate_plan::plan::template::stubs(t)[1].clone();
     let head = "# Plan\n\n## Task sections\n\n";
     let dirs = ["specs/open/features/9001-x", "specs/open/features/9002-y"];
@@ -289,7 +268,6 @@ fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhil
         );
     }
     commit_all("the stubs filed", &[("plan.md", &plan)]);
-    handed_out(&root, &tree);
     // the base ticks T02: its built section archived, its stub gone from the plan
     let built = "# Plan, done\n\n### T02 (the fix)\n\nBuilt.\n";
     for d in dirs {
@@ -305,33 +283,28 @@ fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhil
     // the tree's roll-over of the same plan, a part for each stub
     let listed = format!("{head}{MARK}\n- `plan/01-t02.md`\n- `plan/02-t03.md`\n{END}\n");
     for d in dirs {
-        put(&tree, &format!("{d}/plan.md"), &listed);
+        put(&root, &format!("{d}/plan.md"), &listed);
         for (name, t) in [("01-t02", "T02"), ("02-t03", "T03")] {
             let part = format!("<!-- Part of {d}/plan.md -->\n\n{}", stub(t));
-            put(&tree, &format!("{d}/plan/{name}.md"), &part);
+            put(&root, &format!("{d}/plan/{name}.md"), &part);
         }
     }
-    put(&tree, "rust/held.rs", "fn held() {}\n");
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
+    let said = rolled(&root, &[]);
     for d in dirs {
-        let show = |rel: &str| git(&root, &["show", &format!("{DONE}:{d}/{rel}")]) + "\n";
+        let show = |rel: &str| read(&root, &format!("{d}/{rel}"));
         let whole = plan_parts::full_with(&|rel: &str| Some(show(rel)));
         assert!(
             !whole.contains("### T02"),
             "{d}: T02's stub is back: {whole}"
         );
         assert!(whole.contains("### T03 Approach"), "{d}: {whole}");
-        let parts = git(
-            &root,
-            &["ls-tree", "--name-only", DONE, &format!("{d}/plan/")],
-        );
+        let parts = git(&root, &["ls-files", "--", &format!("{d}/plan/")]);
         assert_eq!(parts, format!("{d}/plan/02-t03.md"));
         assert_eq!(plan_parts::listed(&show("plan.md")), ["plan/02-t03.md"]);
         let done = show("plan-done.md");
         assert_eq!(done.matches("### T02").count(), 1, "{done}");
         let told = format!("hand-in: {d}/plan/01-t02.md: the unfilled stub of T02 dropped - the base has closed it and holds no open section of it (494 T68)");
-        assert!(said.stdout.contains(&told), "{}", said.stdout);
+        assert!(said.contains(&told), "{said}");
     }
 }
 
@@ -340,7 +313,7 @@ fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhil
 #[test]
 fn a_hand_in_rolls_a_decision_s_history_past_the_bar_over_into_its_next_part() {
     const HISTORY: &str = "docs/process/A_B/history.md";
-    let (_dir, root, tree) = pool("hand-in-history-roll");
+    let (_dir, root) = world::repo("hand-in-history-roll");
     let entries = |n: usize| -> String {
         let one = |i| format!("## Entry {i}\n\n- **Taken**: {}\n", "x".repeat(3_000));
         (1..=n).map(one).collect::<Vec<_>>().join("\n")
@@ -348,12 +321,9 @@ fn a_hand_in_rolls_a_decision_s_history_past_the_bar_over_into_its_next_part() {
     let part = "docs/process/A_B/history/01.md";
     let before = [(HISTORY, &*entries(6)), (part, "## Entry 0\n")];
     filed(&root, "the history", &["T01 one", "T02 two"], &before);
-    handed_out(&root, &tree);
-    put(&tree, HISTORY, &entries(7));
-    let said = handed_at_head(&tree, &clear);
-    landed(&said);
-    assert!(said.stdout.contains("hand-in: docs/process/A_B/history.md was past the 20000-byte md-size bar, so it rolled over: its oldest entries moved whole into docs/process/A_B/history/02.md\n"), "{}", said.stdout);
-    let show = |p: &str| git(&root, &["show", &format!("{DONE}:{p}")]);
+    let said = rolled(&root, &[(HISTORY, &entries(7))]);
+    assert_eq!(said, "hand-in: docs/process/A_B/history.md was past the 20000-byte md-size bar, so it rolled over: its oldest entries moved whole into docs/process/A_B/history/02.md\n");
+    let show = |p: &str| read(&root, p);
     assert!(show("docs/process/A_B/history/02.md").starts_with("## Entry 1\n"));
     assert!(show(HISTORY).starts_with("## Entry 5\n"));
 }

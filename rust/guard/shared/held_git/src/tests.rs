@@ -626,3 +626,26 @@ fn an_option_it_would_pass_over_stops_the_test() {
     assert!(stops(Path::new(at), &["diff", "--name-only", &a, &b]));
     assert!(!stops(Path::new(at), &["diff", "-U0", &a, &b]));
 }
+
+// An id is worked out once a text, however often a command names it. Would catch one worked out again for each question, or a file of
+// another repository given for its id.
+#[test]
+fn a_text_s_id_is_worked_out_once_and_finds_the_text_in_its_own_repository_alone() {
+    let (one, other) = (top("ids-one"), top("ids-other"));
+    for (at, text) in [(&one, "alike\n"), (&other, "b like\n")] {
+        run(at, &["init", "-q"]);
+        std::fs::write(format!("{}/f.md", at.as_str()), text).unwrap();
+        run(at, &["add", "."]);
+        run(at, &["commit", "-q", "-m", "one"]);
+    }
+    let id = run(&one, &["rev-parse", "HEAD:f.md"]).out;
+    let made = super::ids::made();
+    assert_eq!(run(&one, &["rev-parse", "HEAD:f.md"]).out, id);
+    let shown = |at: &str| {
+        let said = given(Path::new(at), &["cat-file", "blob", &id], "").unwrap();
+        (said.status.success(), said.stdout)
+    };
+    assert_eq!(shown(&one), (true, b"alike\n".to_vec()));
+    assert!(!shown(&other).0);
+    assert_eq!(super::ids::made(), made);
+}

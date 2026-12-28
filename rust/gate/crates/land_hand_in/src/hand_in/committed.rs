@@ -140,7 +140,7 @@ fn written(hand: &mut Hand, staged: &[String]) -> Result<Written, String> {
     let (message, closing) = super::closing::left(hand, hand.f.message())?;
     let message = staged::left_open(hand.f, message);
     // the feature's plan.md past the md-size bar is rolled over into its parts, which go into the commit
-    let rolled = plan::rolled(hand)?;
+    let rolled = plan::rolled(&hand.tree, hand.f.feature(), hand.f.tasks())?;
     // a delta changing the Makefile carries its generated page, written again before the first pass reads it
     let page = page::regenerated(&hand.tree, staged);
     hand.f.part("own", start);

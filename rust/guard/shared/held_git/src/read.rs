@@ -16,7 +16,7 @@ use crate::Said;
 
 // A text's id as git's object store names it.
 pub(super) fn blob_id(text: &str) -> String {
-    bytes_id(text.as_bytes())
+    crate::ids::of(text, || bytes_id(text.as_bytes()))
 }
 
 // [`blob_id`] of a file that need not be text.

@@ -24,6 +24,7 @@ use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 mod dates;
 mod extended;
 mod filing;
+mod ids;
 mod index;
 mod lines;
 mod list;

@@ -176,3 +176,15 @@
 - **Rejected**: our crates optimized: it slows every build, as `rust/Cargo.toml` says (477 T661, S1594).
 - **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its second part - 34.3 to 18.7 billion instructions, 3.64 to 1.81 million system calls, 55.4 to 47.9 processor seconds.
 - **Reopens**: the crate's tests above 25 s in the mean of promotion, or an answer kept that had changed.
+
+## The hand-in's rolls tried on the tree alone (2026-12-28, S2370)
+
+- **Weighed**: a further attempt after S2345, not enough because it mended what lies under the tests and left them running 332 whole hand-ins.
+  The cause: a test of one decision reaches it through the whole hand-in, since the function that decides took the hand-in's own state. All the
+  modules rewritten at once, or the dearest first.
+- **Taken**: `slow_test_rewritten`, unchanged. `plan::rolled` takes a tree, a feature and its tasks, and six of its eight tests call it so; two whole
+  hand-ins still show that its result is committed. The conversion closed out from a successor no longer fills a feature to its cap: the
+  filing there is tried in `task_add/src/task_add/tests/cap.rs`. The git in memory works out a text's id once a thread.
+- **Rejected**: a file on disk read again only where its times moved, in the git in memory: two writes in one tick of the clock look alike.
+- **Measurements**: `measurements/2026-12-28/git-starts/land-hand-in.md`, its third part. S2412 takes the other modules.
+- **Reopens**: a roll that works alone and is lost in a hand-in, or the crate's tests above 25 s in the mean of promotion.

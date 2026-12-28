@@ -16,22 +16,23 @@ const PROCEDURE: &str = "# x\n\n## Opening check\n\nreplaces: plan review\n\n- O
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
 fn a_conversion_s_hand_in_files_its_close_out_whose_own_hand_in_ticks_both() {
-    closes_out("hand-in-closing", &[], "449");
+    closes_out("hand-in-closing", "449");
 }
 
-// A conversion of a feature at its task cap has its close-out filed in the successor, and the one hand-in from there ticks the
-// conversion in its own feature.
+// A conversion whose close-out stands in its feature's successor points there, files no second one, and the one hand-in from there
+// ticks the conversion in its own feature. That a feature at its cap has it filed there is `task_add`'s to try, on the function that
+// files it (`task_add/tests/cap.rs`).
 // Asserts TASK_TICK_BRANCH.tick_in_hand_in.
 // Asserts PLAN_REVIEWED_BEFORE_TICK.tick_held.
 // Asserts CLOSE_OUT_RUN_BY_SCRIPT.own_docs_task.
 #[test]
-fn a_full_feature_s_conversion_is_closed_out_from_its_successor() {
-    let full: Vec<String> = (10..107).map(|n| format!("T{n} done")).collect();
-    closes_out("hand-in-closing-full", &full, "450");
+fn a_conversion_is_closed_out_from_its_feature_s_successor() {
+    closes_out("hand-in-closing-full", "450");
 }
 
-// A conversion of 449, which holds the finished tasks `more` beside it, handed in and then closed out by its close-out task, filed in `home`.
-fn closes_out(tag: &str, more: &[String], home: &str) {
+// A conversion of 449 handed in and then closed out by its close-out task in `home`: filed by the hand-in in 449, standing before it in
+// another feature.
+fn closes_out(tag: &str, home: &str) {
     let (fx, tree) = super::at_hand_in(tag);
     for name in ["process-decision-conversion", "close-out"] {
         put(
@@ -45,11 +46,14 @@ fn closes_out(tag: &str, more: &[String], home: &str) {
     std::fs::remove_dir_all(fx.root.join(own).join("tasks")).unwrap();
     let line = "T1 [procedure: process-decision-conversion] `X_Y` converted";
     l7r_gate_core::ci::fixtures::tasks(&fx.root, own, &[line, "T9 another"]);
-    let more: Vec<&str> = more.iter().map(String::as_str).collect();
-    l7r_gate_core::ci::fixtures::tasks_done(&fx.root, own, &more);
     let spec = "# X\n\n**Status**: Open\n**Successors**: 450\n";
     put(&fx.root, "specs/open/features/449-x/spec.md", spec);
-    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &["T1 its own"]);
+    let mut next = vec!["T1 its own".to_owned()];
+    if home == "450" {
+        next.push(format!("T2 {}", close_out::title("449", "T1", "X_Y")));
+    }
+    let next: Vec<&str> = next.iter().map(String::as_str).collect();
+    l7r_gate_core::ci::fixtures::tasks(&fx.root, "specs/open/features/450-y", &next);
     git(&fx.root, &["add", "-A"]);
     git(&fx.root, &["commit", "-qm", "the conversion filed"]);
     git(&fx.root, &["update-ref", "refs/heads/staging", "HEAD"]);

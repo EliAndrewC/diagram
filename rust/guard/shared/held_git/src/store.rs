@@ -3,6 +3,7 @@
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
+use super::ids;
 use super::read::{below, blob_id, dir_id, id_of, tree_id};
 use super::state::{indexed, Commit, Repo, Tree};
 use super::{fails, refused, said};
@@ -70,9 +71,17 @@ impl Repo {
         if id.contains(':') {
             return self.blob(id);
         }
-        let held = self.files.get(id);
-        held.or_else(|| self.texts().find(|t| blob_id(t) == id))
-            .cloned()
+        if let Some(text) = self.files.get(id) {
+            return Some(text.clone());
+        }
+        // a text this thread has named before is only looked for; the id of each other is worked out until one is it
+        let known = ids::text(id);
+        let is_it = |t: &&String| {
+            known
+                .as_deref()
+                .map_or_else(|| blob_id(t) == id, |k| k == **t)
+        };
+        self.texts().find(is_it).cloned()
     }
 
     // The text of every file of every tree held.

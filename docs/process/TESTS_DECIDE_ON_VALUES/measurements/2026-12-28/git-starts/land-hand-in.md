@@ -58,3 +58,26 @@ later, with S1924 (2026-12-26).
 
 **The counts fell by a half, the seconds by a seventh.** The calls saved were cheap ones. What is left is flat: a sampler on the
 processor's timer (10,475 samples) puts no function of ours above 5.7%, and 71% under the 332 whole hand-ins that these tests run.
+
+## Six rolls tried on the tree, a full feature dropped, an id worked out once (S2370, 2026-12-28)
+
+**Where the processor time goes.** A sampler on the processor's timer, preloaded into the test program, which writes the stack every 5 ms of
+processor time (11,368 samples, the 330 tests outside `e2e` before the change). Under a hand-in 71%, in the git in memory 48%. Of the whole: SHA-1 for
+the ids of texts 8.0%, the work tree's files read again at each question 6.4%, building regexes 1.6%.
+By module: `staged` 5.2 s of 57, `plan` 4.3, `confirmed::tests::whole` 4.2, `closing` 4.0, `foreseen` 3.5, `ticks` 3.4, `direct` 1.7, `spanning` 1.5,
+`since_base` 1.5, `also` 1.5.
+
+**Before and after**, by `valgrind --tool=callgrind --collect-systime=nsec` on the module alone:
+
+| tests | instructions before | after | system calls before | after |
+|---|---|---|---|---|
+| `tests::closing`, two | 1,182 million | 609 million | 56,156 | 50,613 |
+| `tests::plan`, eight | 1,113 million | 884 million | 32,907 | 23,959 |
+| of them a stub brought back, tried on the tree | 426 million | 39 million | 11,381 | not listed |
+| of them a crate's index rolled, tried on the tree | 265 million | 49 million | 5,891 | not listed |
+
+What is left of `plan` is two whole hand-ins and 322 million for regexes, each built once a process.
+
+**The whole run**, processor seconds of the 330 tests one at a time, by turns, load 36 to 55: before 56.2, 52.7, 50.6, 51.7; after 48.8, 51.6, 37.5, 50.1.
+In the middle 52.2 and 49.5; `make how-sure MATTERS=10%` says CANNOT TELL: at this scatter a tenth would take some 28 runs a side. The gain is shown by the
+counts above, not by the seconds.

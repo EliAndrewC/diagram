@@ -6,33 +6,34 @@
 // not ([`guides_rolled`]).
 
 use std::fmt::Write as _;
+use std::path::Path;
 
 use l7r_records::features::archive::{history_parts, plan_parts, request, MD_BOUND};
 
-use super::Hand;
 use crate::guides;
 
-// The stubs dropped and each file rolled over in `hand`'s tree; what the hand-in says of it, "" where nothing changed.
+// The stubs dropped and each file rolled over in `tree`, which holds the work of `tasks` of `feature` staged on its base; what the
+// hand-in says of it, "" where nothing changed.
 // PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
-pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
+pub(super) fn rolled(tree: &Path, feature: &str, tasks: &[String]) -> Result<String, String> {
     // no stub of a task the base closed meanwhile comes back with the work
-    let back = stubs::brought_back(&hand.tree)?;
+    let back = stubs::brought_back(tree)?;
     // a filled section takes the place of its task's stub filed meanwhile, before the plan's size is read
-    let stubs = match l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature()) {
-        Some(dir) => stubs::dropped(&hand.tree, &dir, hand.f.tasks())?,
+    let stubs = match l7r_gate_task_base::place::spec_dir(tree, feature) {
+        Some(dir) => stubs::dropped(tree, &dir, tasks)?,
         None => String::new(),
     };
     Ok(back
         + &stubs
-        + &plan_rolled(hand)?
-        + &request_rolled(hand)?
-        + &histories_rolled(hand)?
-        + &guides_rolled(hand)?)
+        + &plan_rolled(tree, feature)?
+        + &request_rolled(tree, feature)?
+        + &histories_rolled(tree)?
+        + &guides_rolled(tree)?)
 }
 
 // The plan's roll-over; what the hand-in says of it, "" where it stood within the bar or the tree holds no plan of the feature.
-fn plan_rolled(hand: &Hand) -> Result<String, String> {
-    let Some(dir) = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())
+fn plan_rolled(tree: &Path, feature: &str) -> Result<String, String> {
+    let Some(dir) = l7r_gate_task_base::place::spec_dir(tree, feature)
         .filter(|d| d.join(plan_parts::PLAN).is_file())
     else {
         return Ok(String::new());
@@ -55,8 +56,8 @@ fn plan_rolled(hand: &Hand) -> Result<String, String> {
 // The request split, as the plan and the open tasks roll: the feature's request.md past the bar, with the GM's words a builder
 // quoted in or those filed on the base since, cut into its `request/` parts by `make request-split`'s own step
 // (`archive::request::write`, which stages them); what the hand-in says of it, "" where it stood within the bar.
-fn request_rolled(hand: &Hand) -> Result<String, String> {
-    let Some(dir) = l7r_gate_task_base::place::spec_dir(&hand.tree, hand.f.feature())
+fn request_rolled(tree: &Path, feature: &str) -> Result<String, String> {
+    let Some(dir) = l7r_gate_task_base::place::spec_dir(tree, feature)
         .filter(|d| d.join(request::REQUEST).is_file())
     else {
         return Ok(String::new());
@@ -75,11 +76,11 @@ fn request_rolled(hand: &Hand) -> Result<String, String> {
 
 // Each process decision's history the work changed, past the bar, rolled over into its `history/` parts ([`history_parts`]); what the
 // hand-in says of each.
-fn histories_rolled(hand: &Hand) -> Result<String, String> {
+fn histories_rolled(tree: &Path) -> Result<String, String> {
     let under = "docs/process/";
     let args = ["diff", "--cached", "--name-only", "HEAD", "--", under];
-    let changed = super::must(&hand.tree, &args)?;
-    let said = history_parts::rolled(&hand.tree, changed.lines())?;
+    let changed = super::must(tree, &args)?;
+    let said = history_parts::rolled(tree, changed.lines())?;
     Ok(said.iter().map(|l| format!("hand-in: {l}\n")).collect())
 }
 
@@ -87,9 +88,9 @@ fn histories_rolled(hand: &Hand) -> Result<String, String> {
 // against the base, its rows moved by topic into the parts its index lists ([`guides::roll`]) and the files written staged; what
 // the hand-in says of each crate, "" where none moved. It runs on every hand-in touching an index, within the bar or not, so a row
 // written in the index for a topic a part claims goes there.
-fn guides_rolled(hand: &Hand) -> Result<String, String> {
+fn guides_rolled(tree: &Path) -> Result<String, String> {
     let changed = super::must(
-        &hand.tree,
+        tree,
         &[
             "diff",
             "--cached",
@@ -101,14 +102,14 @@ fn guides_rolled(hand: &Hand) -> Result<String, String> {
     )?;
     let mut said = String::new();
     for dir in guides::crates_of(&changed.lines().map(str::to_owned).collect::<Vec<_>>()) {
-        let written = guides::roll(&hand.tree.join(&dir))?;
+        let written = guides::roll(&tree.join(&dir))?;
         if written.is_empty() {
             continue;
         }
         let paths: Vec<String> = written.iter().map(|w| format!("{dir}/{w}")).collect();
         let mut add = vec!["add", "--"];
         add.extend(paths.iter().map(String::as_str));
-        super::must(&hand.tree, &add)?;
+        super::must(tree, &add)?;
         let _ = writeln!(
             said,
             "hand-in: {dir}/CLAUDE.md, a crate's row index, rolled over by topic (477 T423): rows moved into {}",
