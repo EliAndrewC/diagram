@@ -3318,6 +3318,14 @@
     },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
+      "name": "specs/open/features"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
+      "name": "specs/open/standalone-tasks"
+    },
+    {
+      "file": "docs/process/BUILDER_SCHEDULING_POLICY/measurements/looks.jsonl",
       "name": "S943"
     },
     {
