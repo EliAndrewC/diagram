@@ -152,6 +152,7 @@ fn the_runner_s_verbs_are_asked_of_the_clone_s_common_directory() {
     assert!(turns.stdout.contains("tokens read"), "{turns:?}");
     // no SINCE= is given
     assert_eq!(ask(&["watchdog", "screen-turns"], dir.path()).code, 2);
+    assert_eq!(ask(&["watchdog", "screen-drawn"], dir.path()).code, 2);
     // the reads the watchdog asks of a child
     assert_eq!(
         ask(&["watchdog", "ask", "waiting"], dir.path()).stdout,

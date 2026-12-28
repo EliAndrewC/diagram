@@ -85,6 +85,8 @@ pub(super) const NAMED: &[Entry] = &[
     // the session's turns by day and cause, and those that drew a line with no news in it
     Entry::Subcommand("lane watchdog turns"),
     Entry::Subcommand("lane watchdog screen-turns"),
+    // everything drawn on the GM's screen that they did not ask for
+    Entry::Subcommand("lane watchdog screen-drawn"),
     // a slow run's figures, one for each question asked of it
     Entry::Subcommand("lane watchdog slow-run"),
     // the open tasks counted, by category on hold

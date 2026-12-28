@@ -763,5 +763,13 @@ pub fn screen_turns_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now
     turns::screen::cli(common, (&of("SINCE"), &of("UNTIL")), now)
 }
 
+// `l7r-gate lane watchdog screen-drawn` (`make screen-drawn SINCE= [UNTIL=]`): everything drawn that the GM did not ask for
+// ([`turns::drawn`]).
+#[must_use]
+pub fn screen_drawn_cli(common: &Path, env: &dyn Fn(&str) -> Option<String>, now: &str) -> Reply {
+    let of = |k: &str| env(k).unwrap_or_default().trim().to_owned();
+    turns::drawn::cli(common, (&of("SINCE"), &of("UNTIL")), now)
+}
+
 #[cfg(test)]
 mod tests;

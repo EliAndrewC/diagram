@@ -169,6 +169,10 @@ pace-answered: ## [project] {internal} the lane's runner, once a look's reader h
 screen-turns:  ## [project] the coordinating session's turns that the GM did not start and that drew a line on their screen with no news in it, one a line, then `NUMBER <so many an hour> WORK <jobs and agents that ended>`: the number of the complaint that the session is chatty (S1842)   SINCE=<utc> [UNTIL=<utc>, now]
 	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog screen-turns
 
+# PROCESS: GM_ESCALATIONS_FILTERED.complaint_proved
+screen-drawn:  ## [project] everything drawn on the GM's screen that they did not ask for, a line a kind: notices, those that come into a running turn too, Stop hook labels, lines of text, marked ones too, tool calls and a hook's own lines (not Claude Code's own recaps and warnings), then `NUMBER <so many an hour> WORK <jobs and agents that ended>` (S1877)   SINCE=<utc> [UNTIL=<utc>, now]
+	@SINCE="$(SINCE)" UNTIL="$(UNTIL)" "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" lane watchdog screen-drawn
+
 phase-read:     ## [project] let ONE of a started phase task's held old-code files be read for ten minutes (to replace the stage's thin Python function, say), the reason logged - the phase-source guard's escape for the Read tool (feature 444)   FILE=<path> WHY="<reason>"
 	@if [ -z "$(FILE)" ] || [ -z "$$WHY" ]; then printf 'make phase-read: FILE=<path> and WHY="<reason>" are required\n' >&2; exit 2; fi
 	@$(UNBUILT) "$$(git rev-parse --show-toplevel)/scripts/gates/l7r-gate.sh" phase-read allow "$(FILE)" "$$WHY"

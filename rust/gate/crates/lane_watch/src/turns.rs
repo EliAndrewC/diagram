@@ -37,6 +37,7 @@ use serde_json::{json, Value};
 
 use crate::watchdog::reply;
 
+pub mod drawn;
 pub mod screen;
 
 // The counts' file and the lock of its writers, in the lane's directory.
@@ -218,6 +219,15 @@ fn theirs(r: &Value, by: Option<&str>) -> Option<bool> {
     by.filter(|_| !held).map(|c| c == "gm")
 }
 
+// Whether `r` is the prompt's line that says the turn's texts are held back.
+fn holds(r: &Value) -> bool {
+    r["attachment"]["hookEvent"] == "UserPromptSubmit"
+        && ["/content", "/stdout", "/content/0"]
+            .iter()
+            .filter_map(|k| r["attachment"].pointer(k)?.as_str())
+            .any(|said| said.contains(shown::HELD_WORDS))
+}
+
 // `n` added to the count `at`, which is made where it is missing.
 fn add(at: &mut Value, n: u64) {
     *at = json!(at.as_u64().unwrap_or(0) + n);
@@ -354,11 +364,7 @@ impl Place {
             self.gm = gm;
             (self.held, self.spoke) = (false, false);
         }
-        self.held |= r["attachment"]["hookEvent"] == "UserPromptSubmit"
-            && ["/content", "/stdout", "/content/0"]
-                .iter()
-                .filter_map(|k| r["attachment"].pointer(k)?.as_str())
-                .any(|said| said.contains(shown::HELD_WORDS));
+        self.held |= holds(r);
         if r["type"] != "assistant" {
             return by.map(|c| Added {
                 by: Some(c),

@@ -18,7 +18,7 @@ use l7r_gate_core::Reply;
 use l7r_lane_facts::shown;
 use serde_json::Value;
 
-use super::{cause, commands, text, theirs, wrote};
+use super::{cause, commands, holds, text, theirs, wrote};
 use crate::watchdog::reply;
 
 // The causes whose own notice is a line on the screen.
@@ -76,9 +76,7 @@ impl Seen {
         let Some(turn) = self.turns.last_mut().filter(|_| self.open) else {
             return;
         };
-        let said = |k: &str| r["attachment"][k].as_str().unwrap_or_default().to_owned();
-        turn.held |= r["attachment"]["hookEvent"] == "UserPromptSubmit"
-            && (said("content") + &said("stdout")).contains(shown::HELD_WORDS);
+        turn.held |= holds(r);
         if r["type"] == "assistant" {
             turn.texts += wrote(r, turn.held).1;
             turn.calls += commands(r);
@@ -98,46 +96,78 @@ fn moment(line: &str) -> Option<&str> {
     line.get(from..from + 19)
 }
 
-// The turns of `transcript` from `since` to `until`, each a time as the transcript writes it.
-fn window(transcript: &Path, since: &str, until: &str) -> std::io::Result<Vec<Turn>> {
-    let mut seen = Seen::default();
+impl Reads for Seen {
+    // PROCESS: NONE
+    const BACK_S: f64 = 0.0;
+
+    fn line(&mut self, line: &str, _inside: bool) {
+        if let Ok(r) = serde_json::from_str(line) {
+            self.add(&r);
+        }
+    }
+}
+
+// What reads a transcript line by line: each `inside` the window, and each of the [`Reads::BACK_S`] seconds before it.
+pub(super) trait Reads: Default {
+    const BACK_S: f64;
+    fn line(&mut self, line: &str, inside: bool);
+}
+
+// `transcript` read by an `R` from `back` to `until`, the window opening at `since`, each a time as the transcript writes it.
+fn window<R: Reads>(transcript: &Path, [back, since, until]: [&str; 3]) -> std::io::Result<R> {
+    let mut seen = R::default();
     for line in BufReader::new(std::fs::File::open(transcript)?).split(b'\n') {
         let line = line?;
         let line = String::from_utf8_lossy(&line);
-        let inside = moment(&line).is_some_and(|m| since <= m && m < until);
-        if let Some(r) = inside.then(|| serde_json::from_str(&line).ok()).flatten() {
-            seen.add(&r);
+        if let Some(m) = moment(&line).filter(|m| back <= *m && *m < until) {
+            seen.line(&line, since <= m);
         }
     }
-    Ok(seen.turns)
+    Ok(seen)
+}
+
+// The hours from `since` to `until`, `now` where that is empty, and every transcript of the session's read by an `R` of its own; the refusal
+// of the target `name` where they are no stretch of time or a transcript cannot be read.
+pub(super) fn read<R: Reads>(
+    common: &Path,
+    name: &str,
+    (since, until): (&str, &str),
+    now: &str,
+) -> Result<(f64, Vec<R>), Reply> {
+    let until = if until.is_empty() { now } else { until };
+    let refused = |why: String| reply(String::new(), format!("{name}: {why}\n"), 2);
+    let time = l7r_os::iso::parse;
+    let (opens, hours) = match (time(since), time(until)) {
+        (Some(a), Some(b)) if a < b => (a, (b - a) / 3600.0),
+        _ => {
+            return Err(refused(format!(
+                "SINCE=\"{since}\" UNTIL=\"{until}\" is no stretch of time, as 2026-12-25T22:03:00Z"
+            )))
+        }
+    };
+    #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+    let back = l7r_os::iso::utc((opens - R::BACK_S) as u64);
+    let times = [&back, since, until].map(|t| t.trim_end_matches('Z'));
+    // a transcript the harness has deleted holds nothing of the window
+    let read = l7r_lane_facts::turns::transcripts(common)
+        .iter()
+        .filter(|t| t.exists())
+        .map(|at| {
+            window(at, times)
+                .map_err(|e| refused(format!("{} could not be read: {e}", at.display())))
+        })
+        .collect::<Result<_, _>>()?;
+    Ok((hours, read))
 }
 
 // `make screen-turns SINCE=<utc> [UNTIL=<utc>]`, `now` where the second is left out.
 #[must_use]
-pub fn cli(common: &Path, (since, until): (&str, &str), now: &str) -> Reply {
-    let until = if until.is_empty() { now } else { until };
-    let refused = |why: String| reply(String::new(), format!("screen-turns: {why}\n"), 2);
-    let time = l7r_os::iso::parse;
-    let hours = match (time(since), time(until)) {
-        (Some(a), Some(b)) if a < b => (b - a) / 3600.0,
-        _ => {
-            return refused(format!(
-                "SINCE=\"{since}\" UNTIL=\"{until}\" is no stretch of time, as 2026-12-25T22:03:00Z"
-            ))
-        }
+pub fn cli(common: &Path, asked: (&str, &str), now: &str) -> Reply {
+    let (hours, seen) = match read::<Seen>(common, "screen-turns", asked, now) {
+        Ok(read) => read,
+        Err(refused) => return refused,
     };
-    let (from, to) = (since.trim_end_matches('Z'), until.trim_end_matches('Z'));
-    let mut turns = Vec::new();
-    // a transcript the harness has deleted holds no turn of the window
-    for at in l7r_lane_facts::turns::transcripts(common)
-        .iter()
-        .filter(|t| t.exists())
-    {
-        match window(at, from, to) {
-            Ok(more) => turns.extend(more),
-            Err(e) => return refused(format!("{} could not be read: {e}", at.display())),
-        }
-    }
+    let turns: Vec<Turn> = seen.into_iter().flat_map(|s| s.turns).collect();
     let drew: Vec<&Turn> = turns.iter().filter(|t| t.drew()).collect();
     let ended = |t: &&Turn| ["command", "agent"].contains(&t.by);
     let mut said = String::new();
@@ -166,4 +196,4 @@ pub fn cli(common: &Path, (since, until): (&str, &str), now: &str) -> Reply {
 }
 
 #[cfg(test)]
-mod tests;
+pub(super) mod tests;

@@ -7,18 +7,18 @@ use serde_json::{json, Value};
 
 use super::cli;
 
-const JOB: &str = "<task-notification>\n<task-id>bab12</task-id>";
+pub(in crate::turns) const JOB: &str = "<task-notification>\n<task-id>bab12</task-id>";
 
-fn at(minute: u32, mut r: Value) -> Value {
+pub(in crate::turns) fn at(minute: u32, mut r: Value) -> Value {
     r["timestamp"] = json!(format!("2026-12-25T12:{minute:02}:00.000Z"));
     r
 }
 
-fn sent(said: &str) -> Value {
+pub(in crate::turns) fn sent(said: &str) -> Value {
     json!({"type": "user", "promptSource": "system", "message": {"content": said}})
 }
 
-fn from(kind: &str) -> Value {
+pub(in crate::turns) fn from(kind: &str) -> Value {
     json!({"type": "user", "origin": {"kind": kind}, "message": {"content": "hello"}})
 }
 
@@ -26,21 +26,21 @@ fn queued() -> Value {
     json!({"type": "attachment", "attachment": {"type": "queued_command", "origin": {"kind": "human"}, "prompt": "wait"}})
 }
 
-fn quiet() -> Value {
+pub(in crate::turns) fn quiet() -> Value {
     let said = l7r_lane_facts::shown::HELD_WORDS;
     json!({"type": "attachment", "attachment": {"hookEvent": "UserPromptSubmit", "content": said}})
 }
 
-fn wrote(said: &str) -> Value {
+pub(in crate::turns) fn wrote(said: &str) -> Value {
     json!({"type": "assistant", "requestId": "r", "message": {"content": [{"type": "text", "text": said}]}})
 }
 
-fn call() -> Value {
+pub(in crate::turns) fn call() -> Value {
     json!({"type": "assistant", "requestId": "r", "message": {"content": [{"type": "tool_use", "name": "Bash"}]}})
 }
 
 // A clone whose counts name a transcript of `records`, and one the harness has deleted.
-fn world(tag: &str, records: &[Value]) -> TempDir {
+pub(in crate::turns) fn world(tag: &str, records: &[Value]) -> TempDir {
     let d = TempDir::new(tag);
     let lane = l7r_text::names::lane_dir(&d);
     std::fs::create_dir_all(&lane).unwrap();
@@ -63,7 +63,7 @@ fn last(d: &TempDir, since: &str, until: &str) -> String {
     said.stdout.lines().last().unwrap().to_owned()
 }
 
-const NOON: &str = "2026-12-25T12:00:00Z";
+pub(in crate::turns) const NOON: &str = "2026-12-25T12:00:00Z";
 
 // Would catch a held text taken for a quiet screen, news counted against the session, and a turn of the GM's own counted.
 // Asserts GM_ESCALATIONS_FILTERED.complaint_proved.

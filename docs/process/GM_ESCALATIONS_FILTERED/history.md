@@ -1,74 +1,3 @@
-## A lapse admitted with nothing that mends it (2026-12-24, 526 T43)
-
-- **Weighed**: the GM's ruling (RN-262, 526 T43's line) that a problem the session names comes with its fix. A longer list of words,
-  against a small model reading each message to him; a hold at the Stop, against one from the background check; every fault, against
-  the session's own lapses alone; one read, against three that agree.
-- **Taken**: `lapse_mended`. Haiku reads from the background check, three reads agreeing, on the session's own lapses.
-  Answers RN-163 with `lapse_mended`. Answers RN-262 with `lapse_mended`.
-- **Rejected**: words, since an admitted fault has none of its own; the Stop itself, whose guards share one second, while the message is
-  before the GM by then; the faults of tools and processes, all 3 holds on them wrong (filed as 526 T64); the
-  messages of turns the GM did not start, 5 holds in 300 long ones, 2 right at most, and 2 in 300 one-line ones, neither right (filed as 526 T81); one read, which held 30 of
-  244 messages, about a third of them rightly, or passed the message the GM named.
-- **Reopens**: holds found wrong, read beside their messages, in the span of more than 10% of the last 50 landed tasks (a GUESS; a
-  bound, each hold taken as a task of its own); or a lapse the GM meets that it passed.
-- **Measurements**:
-  - `measurements/results/2026-12-24T20-55-00Z/results.md`: 11 holds in the last week's 488 messages, 7 right; 5 in the 255 before, 4 right.
-
-## The turns the GM did not start stay unread (2026-12-25, 526 T81)
-
-- **Weighed**: `lapse_mended` read on those turns too, by a prompt of their own that asks for the session's own lapses alone, or on the
-  messages that admit a fault in set words; against leaving them unread. It was to go live only where most holds were right.
-- **Taken**: unread, as before. There such a message nearly always says what mends the lapse.
-- **Rejected**: both readings: 6 messages held of 755 read, 1 of them rightly.
-- **Reopens**: a lapse the GM meets, with nothing that mends it, in a message of a turn he did not start.
-- **Measurements**:
-  - `measurements/results/2026-12-25T11-10-00Z/results.md`: 3 held of 700 drawn at random, none right; 3 of the 87 that admit a fault, 1 right.
-
-## A tool's fault named with nothing that mends it (2026-12-25, 526 T64)
-
-- **Weighed**: the faults of tools and processes left alone, as 526 T43 left them after 3 wrong holds, against a prompt of their own; Haiku,
-  Sonnet or Opus to read it.
-- **Taken**: `lapse_mended` holds them too. Opus is asked twice of each sentence the first read left unanswered, after the session's own half,
-  which is unchanged; where that read lists three problems, its limit, it is asked again for them all. One hold names every fault held.
-  Its holds are logged as `fault-unmended`, the other half's as `lapse-unmended`.
-- **Rejected**: the first read's three problems alone, which left out 1 fault in 768 messages; Haiku, which held none of the
-  week's twice over; Sonnet, which held 1 of the week's 2; one prompt for both kinds of fault, whose holds on tools were wrong when 526 T43 measured it.
-- **Reopens**: `fault-unmended` holds found wrong, read beside their messages, in the span of more than 10% of the last 50 landed tasks
-  (a GUESS; a bound, each hold taken as a task of its own).
-- **Measurements**:
-  - `measurements/results/2026-12-25T10-30-00Z/results.md`: 7 messages held in five runs over 768, all right, 4 of them blind.
-
-## Every unanswered sentence asked whether it is a lapse (2026-12-25, S107)
-
-- **Weighed**: the session's own lapse asked of the first unanswered sentence alone, as 526 T43 built it, against every sentence the first read
-  left unanswered, and against those only the longer list names too. It was to go live only where most of the holds it adds are right.
-- **Taken**: `lapse_mended` asks it of every sentence the first read left unanswered. 9 of 11 holds were right over seven first reads.
-- **Rejected**: the first alone, which left a second lapse of the same message unnamed; the longer list's own sentences, 4 of 16 holds right.
-- **Reopens**: `lapse-unmended` holds on a sentence after the first found wrong as often as right, read beside their messages, over the first
-  10 of them (a GUESS): so few were measured that 2 of the 5 no other read holds were wrong.
-- **Measurements**:
-  - `measurements/results/2026-12-25T18-00-00Z/results.md`: 768 messages, 7 distinct sentences held, 5 right.
-
-## A question our own documents answer (2026-08-24, 516 T72)
-
-- **Weighed**: a ruling asked for whenever a session is in doubt, against the written answer followed unless there is a specific reason not to.
-- **Taken**: `answered_question_cut`. The GM ruled it: `specs/503-top-level-tidy/rulings-2026-08-24.md`. A session had read what the code's
-  own comments say a paddy's tint means, found it clear, and queued a ruling on it all the same.
-- **Rejected**: the rule left in `docs/guidance/research/research-doctrine/part-1.md` alone, where the filter, which cuts the items, did not read it.
-- **Reopens**: a question cut under this rule whose written answer proves wrong, where the session had a reason to doubt it and it was not told to him.
-
-## The line `OWED_OK`, or what the hook can see (2026-12-24, the GM; in no task, the commits that add this entry)
-
-- **Weighed**: the escape as a line of the final message, against the hook looking for what carries the work, and a command for the
-  rest. The GM asked at 2:35 PM ET whether a line on every message was a fault; his words stand in the message of the commit that adds
-  this entry.
-- **Rejected**: the line. It stood in 0, 188 and 620 of the 265, 420 and 620 final messages of 12-22, 12-23 and 12-24. The rule's
-  replay over each day reads a deferral in 10 of 361, 17 of 574 and 24 of 824. The rule held six Stops from 12-21 to 12-24, each while a
-  job or agent ran, and none found work that was forgotten.
-- **Taken**: `one_off_owed` as the card gives it. A message that still carries `OWED_OK:` or `UNFILED_OK:` is refused once a session.
-- **Reopens**: a one-off lost while a job ran, or `make stop-pass RULE=owed` in the span of more than 10% of the last 50 landed tasks (a
-  GUESS; a bound, each pass taken as a task of its own).
-
 ## The length of a pass's reason (2026-12-25, 524 T13)
 
 - **Weighed**: whether the reason given to `make stop-pass` has a longest length. The GM's words are in
@@ -244,3 +173,15 @@
 - **Reopens**: the GM meeting a figure, a verdict or a state of the work that proves unlooked at; or a builder's wait on a ruling past 20 minutes (a GUESS).
 - **Measurements**:
   - `measurements/results/2026-12-27T23-30-00Z/results.md`: 599 messages, 50 read whole, 35 corrections; four waits on a ruling.
+
+## The complaint of chatter is counted by what is drawn (2026-12-28, S1877)
+
+- **Weighed**: a further attempt after 524 T13, 526 T20, S153, S1509, S1532, S1588, S1780, S1832, S1842, S1844 and S1925, not enough because other: each
+  was judged by a count of what it had changed, words, lines, turns or wakes. `make screen-turns`, S1842's, leaves out a turn with a marked message and a wake into a running turn, though both are drawn. What to count of a turn of the GM's own; and whether news counts.
+- **Taken**: `complaint_proved` served: `make screen-drawn`, each notice, Stop hook label, line of shown text, tool call and hook's own line that they did
+  not ask for. News counts, and the bar allows for it. In a turn of theirs a text or a call counts only once a notice has come into it.
+- **Rejected**: `make screen-turns` changed: the four-hourly look and other looks read it. Claude Code's own recaps counted: nothing the session does draws them.
+- **Measurements**: measured 2026-12-28 by `make screen-drawn`: 98.2 to 411.3 things an hour in the six hours before each of the first 13 times they complained,
+  32.7 and 55.8 in the two quiet stretches of 2026-12-20T18Z to 12-21T06Z. The 14th time, 2026-12-26T13:06Z, 15.5: they had slept, and answered the session's
+  report of the night; 9 jobs ended in it, 75 or more before each other. A second count, written apart, gave the same 16 totals.
+- **Reopens**: a way found to lower the figure with the screen as full, or the GM complaining of chatter while it stands within its bar.
