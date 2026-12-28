@@ -325,6 +325,22 @@
       "name": "499 T38"
     },
     {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": ".tooling/logs"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "tests/hooks/fixtures"
+    },
+    {
+      "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/measurements/looks.jsonl",
+      "name": "S1023"
+    },
+    {
       "file": "docs/process/SPEC_LINTED_BEFORE_REVIEW/why.md",
       "name": ".tooling/logs"
     },

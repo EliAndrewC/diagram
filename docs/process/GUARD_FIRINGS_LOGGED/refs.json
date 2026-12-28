@@ -335,6 +335,10 @@
     },
     {
       "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
+      "name": "S1175"
+    },
+    {
+      "file": "docs/process/GUARD_FIRINGS_LOGGED/measurements/looks.jsonl",
       "name": "S1363"
     },
     {

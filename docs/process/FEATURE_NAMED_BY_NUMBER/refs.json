@@ -253,7 +253,19 @@
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
       "name": "S1183"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
+      "name": "S1935"
+    },
+    {
+      "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/looks.jsonl",
+      "name": "498 T14"
     },
     {
       "file": "docs/process/FEATURE_NAMED_BY_NUMBER/measurements/results/2026-12-25T07-30-00Z/commands.txt",
