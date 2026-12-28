@@ -94,6 +94,10 @@
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
     },
     {
+      "file": "rust/gate/crates/process_checks/src/checks/process_idents/tested.rs",
+      "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/builder_brief/procedure.rs",
       "citation": "// PROCESS: DECISION_FILES_HELD_TO_FORMAT.format_before_citations"
     }
@@ -115,6 +119,9 @@
     "docs/process/LATER_ROUND_READS_DIFF/refs.json",
     "docs/process/MAP_DECISIONS_MARKED_APART/history.md",
     "docs/process/MAP_DECISIONS_MARKED_APART/refs.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+    "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+    "docs/process/MARKDOWN_SIZE_CAPPED/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/history.md",
     "docs/process/PROCEDURE_BY_TASK_KIND/ident.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
@@ -197,6 +204,10 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
       "name": "S2309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
+      "name": "S2312"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/history.md",
@@ -339,6 +350,10 @@
       "name": "S2309"
     },
     {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/ident.json",
+      "name": "S2312"
+    },
+    {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-12/483-t31/findings.tsv",
       "name": "docs/process/audits"
     },
@@ -437,6 +452,26 @@
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2309-test-reds/results.md",
       "name": "S2309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/results.md",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/results.md",
+      "name": "S2309"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/results.md",
+      "name": "S2312"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/siblings.py",
+      "name": "rust/guard"
+    },
+    {
+      "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/sizes.py",
+      "name": "docs/process"
     },
     {
       "file": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/looks.jsonl",

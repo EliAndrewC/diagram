@@ -648,3 +648,31 @@ fn a_measurement_takes_in_another_by_its_section_s_line_or_by_also() {
         }
     }
 }
+
+// Two tasks each add an entry to a decision's full history: the second's tree was handed out before the first's hand-in rolled it over.
+// Would catch an entry lost, one kept twice, or a hand-in stopped in conflict by the other's roll-over.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
+#[test]
+fn a_hand_in_whose_base_rolled_a_decision_s_history_over_keeps_every_entry_once() {
+    const HISTORY: &str = "docs/process/A_B/history.md";
+    const PART: &str = "docs/process/A_B/history/01.md";
+    let w = World::new("flow-hand-in-history");
+    let entry = |n: usize| format!("## Entry {n}\n\n- **Taken**: {}\n", "x".repeat(3_000));
+    let entries = |ns: &[usize]| ns.iter().map(|n| entry(*n)).collect::<Vec<_>>().join("\n");
+    let base = filed(&w, &[(HISTORY, &entries(&[1, 2, 3, 4, 5, 6]))]);
+    git(&w.tree, &["checkout", "-q", "--detach", &base]);
+    // the other task's entry carried the history past the bar, and its writer rolled it over
+    let rolled = [
+        (PART, entries(&[1, 2, 3, 4])),
+        (HISTORY, entries(&[5, 6, 7])),
+    ];
+    filed(&w, &rolled.each_ref().map(|(p, t)| (*p, t.as_str())));
+    put(&w.tree, HISTORY, &entries(&[1, 2, 3, 4, 5, 6, 8]));
+    handed(&w.hand_in());
+    let tip = w.tip(STAGING);
+    let show = |p: &str| git(&w.root, &["show", &format!("{tip}:{p}")]);
+    let whole = format!("{}\n{}", show(PART), show(HISTORY));
+    for n in 1..=8 {
+        assert_eq!(whole.matches(&format!("## Entry {n}\n")).count(), 1, "{n}");
+    }
+}

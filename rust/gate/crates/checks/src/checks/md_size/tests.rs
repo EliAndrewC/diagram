@@ -590,15 +590,23 @@ fn the_trees_rows_declare_a_plans_parts_rolling_naming_their_roll_over() {
     assert_eq!(super::by_hand("docs/plan/a.md"), "");
 }
 
-// A process ident's history.md past the bar is named its roll-over - its oldest entries moved whole into `history/<nn>.md` parts, which
+// The hand-in and the filing roll a process ident's history.md over, so past the bar it passes, up to twice the bar; past that it
+// is named its roll-over - its oldest entries moved whole into `history/<nn>.md` parts, which
 // every reader of the history reads before it - not told to split by topic.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
 // Asserts MARKDOWN_SIZE_CAPPED.bar_refused.
 #[test]
-fn a_process_history_past_the_bar_is_named_its_roll_over_into_parts() {
+fn a_process_history_is_left_to_its_writers_roll_over_until_twice_the_bar() {
     let dir = at_base("history", &[("docs/process/SOME_RULE/history.md", "short")]);
-    put(&dir, "docs/process/SOME_RULE/history.md", &bytes(CAP + 1));
+    put(&dir, "docs/process/SOME_RULE/history.md", &bytes(2 * CAP));
+    assert_eq!(run(&dir).code, 0);
+    put(
+        &dir,
+        "docs/process/SOME_RULE/history.md",
+        &bytes(2 * CAP + 1),
+    );
     let refused = run(&dir).stderr;
-    let said = "docs/process/SOME_RULE/history.md is 20,001 bytes, over the 20,000-byte bar - roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/SOME_RULE/history/<nn>.md, the next number from 01";
+    let said = "docs/process/SOME_RULE/history.md is 40,001 bytes, over the 20,000-byte bar - roll it over: move its oldest entries whole, each `## ` heading with its bullets, into docs/process/SOME_RULE/history/<nn>.md, the next number from 01";
     assert!(refused.contains(said), "{refused}");
 }
 

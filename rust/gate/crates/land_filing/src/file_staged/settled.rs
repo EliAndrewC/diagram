@@ -12,7 +12,7 @@
 use std::collections::HashMap;
 use std::path::Path;
 
-use l7r_records::features::archive::{plan_parts, MD_BOUND, RECORDS};
+use l7r_records::features::archive::{history_parts, plan_parts, MD_BOUND, RECORDS};
 use l7r_records::features::shelf;
 use l7r_records::ledger::folder::is_ledger;
 
@@ -27,11 +27,14 @@ struct Sizes<'a> {
 }
 
 impl<'a> Sizes<'a> {
-    // Of the paths among `changed` that [`owed`] or the ledger's roll-over asks.
+    // Of the paths among `changed` that [`owed`] or a roll-over asks.
     fn read(aside: &Path, tip: &str, to: &str, changed: &'a str) -> Result<Self, String> {
         let asked: Vec<&str> = changed
             .lines()
-            .filter(|p| is_ledger(p) || !features(p).is_empty() || is_record(p))
+            .filter(|p| {
+                let history = history_parts::ident_dir(p).is_some();
+                is_ledger(p) || history || !features(p).is_empty() || is_record(p)
+            })
             .collect();
         let at = |rev: &str| -> Result<HashMap<&'a str, usize>, String> {
             let sizes = objects::sizes(aside, rev, &asked)?;
@@ -127,8 +130,8 @@ fn in_folder(path: &str) -> bool {
 }
 
 // `to`, the commit `staging` would move to from `tip`, with each feature whose open plan or tasks it changes and leaves something to settle
-// in ([`owed`]) archived and rolled over, and each part of the review ledger it brings past the md-size bar rolled over, and each
-// feature it closes or reopens moved to the folder of its state (`features::shelf`, 498 FR-012), in the scratch tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line that says what; `to` itself
+// in ([`owed`]) archived and rolled over, and each part of the review ledger it brings past the md-size bar rolled over, each
+// process decision's history likewise, and each feature it closes or reopens moved to the folder of its state (`features::shelf`, 498 FR-012), in the scratch tree `aside` (checked out at `to` for it): a commit of its own on `to` where anything moved, with the line that says what; `to` itself
 // and "" where nothing did. A roll-over of a plan or of the ledger that fails is the filing's error, `staging` unmoved; an archive move
 // that fails is said in the line, and the filing goes on.
 // PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls
@@ -144,7 +147,16 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
         .collect();
     // the features that have a folder, each of which may have closed or reopened
     let shelved: Vec<&str> = changed.lines().filter(|p| in_folder(p)).collect();
-    if features.is_empty() && ledgers.is_empty() && shelved.is_empty() {
+    // a process decision's history the filing brings past the bar
+    let histories: Vec<&str> = changed
+        .lines()
+        .filter(|p| history_parts::ident_dir(p).is_some() && sizes.now(p) > MD_BOUND)
+        .collect();
+    if [&ledgers, &shelved, &histories]
+        .iter()
+        .all(|l| l.is_empty())
+        && features.is_empty()
+    {
         return Ok((to.to_owned(), String::new()));
     }
     must(aside, &["checkout", "-q", "--detach", to])?;
@@ -177,6 +189,11 @@ pub fn after(aside: &Path, tip: &str, to: &str) -> Result<(String, String), Stri
     let rolled = carry::ledger::rolled(aside, &ledgers, Some(tip))?;
     if !rolled.is_empty() {
         features.push("the review ledger".to_owned());
+        said.extend(rolled);
+    }
+    let rolled = history_parts::rolled(aside, histories.into_iter())?;
+    if !rolled.is_empty() {
+        features.push("a decision's history".to_owned());
         said.extend(rolled);
     }
     let mut did = Vec::new();

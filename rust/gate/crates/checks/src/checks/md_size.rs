@@ -5,7 +5,8 @@
 // holds those that were over the bar when the check began, may not grow past its row's bytes, and may shrink and regrow to them; a file
 // [`ROLLING`] declares whose tool does not roll over yet (`rolls` false) follows those two, its message naming its roll-over `task`; each
 // file of a series whose tool rolls over (`rolls` true) is held within the bar, but for its baseline row and a merge's overflow
-// ([`MERGED`]). A feature's open `plan.md` is not judged ([`open_file`]).
+// ([`MERGED`]). A feature's open `plan.md` is not judged ([`open_file`]), and a process
+// decision's `history.md`, rolled over by the same writers, passes up to a merge's overflow.
 //
 // A file moved by `git mv` keeps its row, the row's path changed in the same change. The baseline only shrinks against the change's base,
 // as `rust/gate/crates/process_checks/process-citation-baseline.jsonl` does. `--report` lists every tracked .md over the bar, judging nothing.
@@ -24,6 +25,7 @@ pub(super) const USAGE_LOG_TOOL: &str = "check-md-size";
 // (`rust/guard/shared/records/src/features/archive.rs`).
 use super::MD_SIZE_CAP as CAP;
 // One row `{"file","bytes"}` per .md that was over the bar when the check began.
+use l7r_records::features::archive::history_parts;
 pub(super) use l7r_records::features::archive::size_row::BASELINE;
 use l7r_records::features::lookup::{features, read, At, Feature, Which};
 use l7r_records::features::spec_dir::placed;
@@ -216,7 +218,7 @@ fn judge(
     from: Option<&str>,
     was: Option<usize>,
 ) -> Option<String> {
-    if open_file(file) {
+    if open_file(file) || (history_parts::ident_dir(file).is_some() && n <= MERGED) {
         return None;
     }
     let bytes = with_commas(n);

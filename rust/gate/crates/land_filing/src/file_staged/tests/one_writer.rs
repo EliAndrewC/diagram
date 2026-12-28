@@ -120,3 +120,28 @@ fn the_filing_rolls_over_and_archives_on_the_merged_commit_and_the_clone_keeps_i
     assert_eq!(below, 0);
     the_draft_stands(&w);
 }
+
+// A decision's history the filing carries past the bar is rolled over on the commit `staging` takes, by the same one writer.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
+#[test]
+fn the_filing_rolls_a_decision_s_history_over_on_the_commit_staging_takes() {
+    const HISTORY: &str = "docs/process/A_B/history.md";
+    let w = with_a_foreign_draft("file-staged-history");
+    let entries = |n: usize| -> String {
+        let one = |i| format!("## Entry {i}\n\n- **Taken**: {}\n", "x".repeat(3_000));
+        (1..=n).map(one).collect::<Vec<_>>().join("\n")
+    };
+    put(&w.root, HISTORY, &entries(1));
+    git(&w.root, &["add", "--", HISTORY]);
+    git(&w.root, &["reset", "-q", "--", SPEC_MD]);
+    git(&w.root, &["commit", "-qm", "the history"]);
+    git(&w.root, &["update-ref", STAGING, "HEAD"]);
+    put(&w.root, HISTORY, &entries(7));
+    let said = file(&w.root, "six entries", &[HISTORY.to_owned()], None);
+    assert_eq!(said.code, 0, "{}{}", said.stdout, said.stderr);
+    let line = "docs/process/A_B/history.md was past the 20000-byte md-size bar, so it rolled over: its oldest entries moved whole into docs/process/A_B/history/01.md";
+    assert!(said.stdout.contains(line), "{}", said.stdout);
+    let part = at(&w, STAGING, "docs/process/A_B/history/01.md");
+    assert!(part.starts_with("## Entry 1\n"), "{part}");
+    assert!(at(&w, STAGING, HISTORY).starts_with("## Entry 5\n"));
+}

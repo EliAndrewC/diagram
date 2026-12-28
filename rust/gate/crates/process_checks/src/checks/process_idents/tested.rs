@@ -17,7 +17,7 @@
 // out of scope. A comment that only mentions a rule and does not test it must name the decision alone, without `.<rule>`.
 //
 // The tests are found from the code files citing the ident as the tree stands (`refs.rs`'s `Scan::code`: its citations and its rules'
-// files), never from the stored `refs.json`. In a builder's tree that file stays as the base had it until the hand-in writes it again,
+// files), never from the stored `refs.json`. A file that names the ident on `Asserts` lines alone is no such code file. In a builder's tree that file stays as the base had it until the hand-in writes it again,
 // so a test the work had just brought in would pass unread. `l7r_gate_comments::test_files` finds them, as it does for a conversion's
 // scope: a `.rs` file's own `#[test]`s, its module's `tests.rs` and `tests/` directory, its parent's `tests/<stem>.rs`, and for a
 // guard's file, one under the `src/guards/` of a crate of `rust/guard/`, its suite `tests/hooks/test-<guard>.sh`.
@@ -98,6 +98,28 @@ fn rust_tests(rel: &str, text: &str, out: &mut Vec<Listed>) {
             text: said.join("\n"),
         });
     }
+}
+
+// Whether `file` names the ident `name`'s rules on `Asserts` lines alone and cites it nowhere: tests of some other code, one of which
+// states a rule of it. Taken for code citing the ident, it would owe a rule from every other test it holds (S2312).
+fn asserts_alone(root: &Path, name: &str, file: &str) -> bool {
+    let text = std::fs::read_to_string(root.join(file)).unwrap_or_default();
+    let mut naming = text
+        .lines()
+        .filter(|l| !super::rules::in_line(name, l).is_empty())
+        .peekable();
+    naming.peek().is_some()
+        && naming.all(|l| ident_scope::asserted(l).is_some())
+        && !ident_scope::cites(&text, name)
+}
+
+// The test files that owe a rule of the ident `name`: those of `code`, less the files there that name its rules in a test's own
+// statement alone ([`asserts_alone`]).
+// PROCESS: DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule
+fn owing(root: &Path, name: &str, code: &[String]) -> Vec<String> {
+    let cites = |f: &&String| !asserts_alone(root, name, f);
+    let citing: Vec<String> = code.iter().filter(cites).cloned().collect();
+    test_files::of(root, &citing)
 }
 
 // The tests of `code`, the files citing an ident, in the order found.
@@ -195,6 +217,7 @@ pub(super) fn check(
     let card = super::rules::card(root, name, &mut scratch);
     let rules: Vec<String> = card.iter().map(|(r, _)| format!("{name}.{r}")).collect();
     let tests = listed(root, code);
+    let owing = owing(root, name, code);
     bare(name, &card, &tests, problems);
     // the entries listed untested by design, each with whether it gives a why and whether it names a test found
     let json = format!("{}ident.json", place(name));
@@ -232,7 +255,8 @@ pub(super) fn check(
                 covered |= *why;
             }
         }
-        if !covered && !states_another(root, t) {
+        // an entry of a file that owes none stands, since a tree handed out before S2312 still writes such entries
+        if !covered && owing.contains(&t.file) && !states_another(root, t) {
             unstated
                 .entry(t.file.clone())
                 .or_default()

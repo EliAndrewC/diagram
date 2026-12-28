@@ -14,8 +14,9 @@ No tracked Markdown file grows past 20,000 bytes, and one that a tool appends to
   `plan/decisions-` part that a session cut by hand and named in the plan's head among them.
 - `row_index_rolled_by_topic`: a gate crate's `CLAUDE.md`, a table of one row a module, and its `guide/` parts roll over by topic and
   not by age, in the hand-in and `make file-staged`. One that no move brings within the bar is left to `bar_refused`.
-- `one_writer_rolls`: a feature's own `plan.md` is not held to the bar. The hand-in and `make file-staged`, which write onto
-  `staging`, roll it over. Its parts are held to it.
+- `one_writer_rolls`: a feature's own `plan.md` is not held to the bar, nor a process decision's `history.md` up to 40,000 bytes. The
+  hand-in and `make file-staged`, which write onto `staging`, roll both over, a history's oldest entries whole into its next
+  `history/<nn>.md` until 10,000 bytes or fewer are left. The parts of both are held to the bar.
 - `ledger_rolled_at_merge`: a carry's merge, or a filing onto `staging`, that leaves a part of the review ledger past the bar moves
   rows into the month's last part or a new one: those `staging` lacks first, then the newest. A pull's merge does not, and the filing's own
   size check leaves the ledger's parts, of any size, to this step.

@@ -2,12 +2,12 @@
 // A builder's plan section is appended by hand, and other sections land on the base while its tree is out, so the plan can pass the
 // bar with nobody having written a file too long; on `staging` it would turn every batch of the lane red. Past the bar, plan.md
 // rolls over into its `plan/` parts (`archive::plan_parts` of `l7r_records`, `make plan-split`'s own step, which stages them); the
-// open tasks and the request likewise, each below. The crates' row indexes are sorted into their parts here too, past the bar or
+// open tasks, the request and the histories of the process decisions it changes likewise, each below. The crates' row indexes are sorted into their parts here too, past the bar or
 // not ([`guides_rolled`]).
 
 use std::fmt::Write as _;
 
-use l7r_records::features::archive::{plan_parts, request, MD_BOUND};
+use l7r_records::features::archive::{history_parts, plan_parts, request, MD_BOUND};
 
 use super::Hand;
 use crate::guides;
@@ -22,7 +22,12 @@ pub(super) fn rolled(hand: &Hand) -> Result<String, String> {
         Some(dir) => stubs::dropped(&hand.tree, &dir, hand.f.tasks())?,
         None => String::new(),
     };
-    Ok(back + &stubs + &plan_rolled(hand)? + &request_rolled(hand)? + &guides_rolled(hand)?)
+    Ok(back
+        + &stubs
+        + &plan_rolled(hand)?
+        + &request_rolled(hand)?
+        + &histories_rolled(hand)?
+        + &guides_rolled(hand)?)
 }
 
 // The plan's roll-over; what the hand-in says of it, "" where it stood within the bar or the tree holds no plan of the feature.
@@ -66,6 +71,16 @@ fn request_rolled(hand: &Hand) -> Result<String, String> {
         "hand-in: {rel}/request.md was past the {MD_BOUND}-byte md-size bar, so it was split (make request-split, 477 T294): its oldest dated sections moved whole into {}\n",
         parts.iter().map(|p| format!("{rel}/{p}")).collect::<Vec<_>>().join(", ")
     ))
+}
+
+// Each process decision's history the work changed, past the bar, rolled over into its `history/` parts ([`history_parts`]); what the
+// hand-in says of each.
+fn histories_rolled(hand: &Hand) -> Result<String, String> {
+    let under = "docs/process/";
+    let args = ["diff", "--cached", "--name-only", "HEAD", "--", under];
+    let changed = super::must(&hand.tree, &args)?;
+    let said = history_parts::rolled(&hand.tree, changed.lines())?;
+    Ok(said.iter().map(|l| format!("hand-in: {l}\n")).collect())
 }
 
 // The crates' row indexes rolled over by topic: for each `rust/gate/crates/<crate>/CLAUDE.md` or `guide/` part the work changed

@@ -136,3 +136,16 @@
 - **Taken**: `units_moved_whole` holds for both. Before it, feature 521's plan review was not shown its decisions (2026-12-23), and a later
   edit of them owed no review.
 - **Reopens**: a decisions part that a plan's head does not name, found left out of a review.
+
+## 2026-12-28: a decision's `history.md` rolled over by its writers (S2312)
+
+- **Weighed**: a further attempt after 477 T238, T294, T328, T330, T521, T588, T423, T463, 487 T08, 500 T97 and S1179, not enough because the
+  rule was too loose: each gave a writer to the file that had just stopped work, and left a history to its refusal. The first five and 487
+  T08 rolled a feature's open files; T588 made their writer one; T423 and T463 rolled a crate's row index; 500 T97 and S1179 the ledger at
+  its merge. A full history stopped at least 17 runs of `make builder-checks` from 2026-12-27T00:00Z to 12-28T06:45Z, each mended by the same
+  edit, and 51 commits added a part in four days.
+- **Taken**: `one_writer_rolls` holds for a history too. It keeps half the bar (a GUESS), so that the next entries do not roll it again. Its
+  new parts are staged before it is cut, as S1237 has it for the others.
+- **Rejected**: `make builder-checks` writing the parts in the builder's tree: two trees would name two parts alike, as the plan's did.
+- **Reopens**: an entry lost or held twice after a roll-over; or two sides' parts of one number met in a merge.
+- **Measurements**: `docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/`.

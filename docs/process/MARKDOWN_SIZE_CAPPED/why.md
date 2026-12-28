@@ -23,6 +23,8 @@ A document that a session or the GM opens whole costs its full length, and nobod
   - A plan can be past the bar by its head alone, so its oldest decisions roll the same way.
 - `one_writer_rolls`: two trees that each rolled the same file would each make a part of the same number, and their merge would
   conflict. If the bar were asked of the plan, a tree could not file a task until someone else had rolled it.
+  - A decision's `history.md` is one that any builder may fill, and the edit that mends it is always the same, so a refusal only cost
+    a run. The 40,000 bytes are the merge's allowance, past which some writer has stopped rolling it over.
   - `request.md` is not exempted because one side alone writes it, so it still rolls in the tree that filed it. Why the
     parts stay held to the bar is unexplained: the source says only that they are.
   - `make plan-split` still rolls in its own tree, so such a conflict is still possible there.

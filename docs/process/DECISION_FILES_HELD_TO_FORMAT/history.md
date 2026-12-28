@@ -210,3 +210,19 @@
   test naming no rule (the bar is a GUESS).
 - **Measurements**: the tests refused, by which decision's rule they name.
   - `measurements/2026-12-28/s2309-test-reds/` - 98 of 141 older tests refused in Rust files named another decision's rule alone.
+
+## Stating a rule in a test makes no citing code of its file (2026-12-28, S2312)
+
+- **Weighed**: a further attempt after S2221 and S2309, not enough because of a plain bug: the check took every file naming a rule for code
+  citing the decision, so one test's `Asserts` line made each test beside it owe a rule. That alone stopped 19 of the 37 runs of `make
+  builder-checks` refused in four hours for a test naming no rule.
+- **Taken**: `tests_name_their_rule` asks the tests of code that cites the decision, or names its rule on any other line.
+- **Rejected**: a guard that says the line as a test with no `Asserts` is written: it reaches 10 of 38 refused runs and spares 7, some 8
+  minutes in four hours of 113 sessions, for one more guard to keep. Two in three writes of a test name a rule unasked.
+- **Rejected**: the some 190 entries of `untested_by_design` that only this bug asked for refused as naming no test: a tree handed out
+  before this still writes such an entry, and would then turn `staging` red.
+- **Reopens**: a rule's behavior found tested and unstated in a file that states another test's rule; or over 10 in 100 builder sessions
+  still refused for a test naming no rule (the bar is a GUESS).
+- **Measurements**: which tests were refused, and what made them owe a rule.
+  - `measurements/2026-12-28/s2312-stops/` - 19 of 37 refused runs asked only tests that no code citing the decision reaches, by the
+    citations of a39e8270fc.

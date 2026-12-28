@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::TempDir;
 
-use super::super::{plan_parts, request, size_row};
+use super::super::{history_parts, plan_parts, request, size_row};
 
 // `git <args>` in `at`, asserted to succeed.
 fn git_in(at: &Path, args: &[&str]) -> String {
@@ -112,6 +112,23 @@ fn a_request_s_split_refused_the_index_leaves_it_whole_and_runs_again() {
     assert_eq!(untracked(&d), "");
     assert!(!request::write(&d).unwrap().is_empty());
     assert_eq!(request::full(&d), text);
+    assert_eq!(untracked(&d), "");
+}
+
+// A decision's history, whose parts are numbered after those on disk too: cut before its parts are staged, it would lose its oldest
+// entries from the commit.
+// Asserts MARKDOWN_SIZE_CAPPED.units_moved_whole.
+#[test]
+fn a_history_s_roll_over_refused_the_index_leaves_it_whole_and_runs_again() {
+    let entry = |n: usize| format!("## Entry {n}\n\n{}end\n", "word ".repeat(480));
+    let text = (1..=10).map(entry).collect::<Vec<_>>().join("\n");
+    let (t, d) = world("history", &[("history.md", &text)]);
+    refused(t.path(), || history_parts::write(&d));
+    assert_eq!(read(&d.join("history.md")), text);
+    assert_eq!(untracked(&d), "");
+    assert_eq!(history_parts::write(&d).unwrap(), ["history/01.md"]);
+    let whole = read(&d.join("history/01.md")) + "\n" + &read(&d.join("history.md"));
+    assert_eq!(whole, text);
     assert_eq!(untracked(&d), "");
 }
 

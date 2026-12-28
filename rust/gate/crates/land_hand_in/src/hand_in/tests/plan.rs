@@ -334,3 +334,26 @@ fn a_hand_in_brings_back_no_stub_of_a_task_the_base_ticked_and_archived_meanwhil
         assert!(said.stdout.contains(&told), "{}", said.stdout);
     }
 }
+
+// A builder's entry may carry a decision's history.md past the bar: the hand-in rolls it over into its next part, in its one commit.
+// Asserts MARKDOWN_SIZE_CAPPED.one_writer_rolls.
+#[test]
+fn a_hand_in_rolls_a_decision_s_history_past_the_bar_over_into_its_next_part() {
+    const HISTORY: &str = "docs/process/A_B/history.md";
+    let (_dir, root, tree) = pool("hand-in-history-roll");
+    let entries = |n: usize| -> String {
+        let one = |i| format!("## Entry {i}\n\n- **Taken**: {}\n", "x".repeat(3_000));
+        (1..=n).map(one).collect::<Vec<_>>().join("\n")
+    };
+    let part = "docs/process/A_B/history/01.md";
+    let before = [(HISTORY, &*entries(6)), (part, "## Entry 0\n")];
+    filed(&root, "the history", &["T01 one", "T02 two"], &before);
+    handed_out(&root, &tree);
+    put(&tree, HISTORY, &entries(7));
+    let said = handed_at_head(&tree, &clear);
+    landed(&said);
+    assert!(said.stdout.contains("hand-in: docs/process/A_B/history.md was past the 20000-byte md-size bar, so it rolled over: its oldest entries moved whole into docs/process/A_B/history/02.md\n"), "{}", said.stdout);
+    let show = |p: &str| git(&root, &["show", &format!("{DONE}:{p}")]);
+    assert!(show("docs/process/A_B/history/02.md").starts_with("## Entry 1\n"));
+    assert!(show(HISTORY).starts_with("## Entry 5\n"));
+}

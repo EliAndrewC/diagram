@@ -121,7 +121,7 @@ const TESTS: &str = "rust/gate/crates/y/src/q/tests.rs";
 const OLDER: &str = "#[test]\nfn older() {}\n";
 const UNSTATED: &str = "1 test of the code citing NEW_RULE names no rule of its card: older";
 
-// The delta's test file is the first of its kind to name the ident, and the stored `refs.json`, which the hand-in alone regenerates,
+// The delta's test file is the first of its kind to cite the ident, and the stored `refs.json`, which the hand-in alone regenerates,
 // does not list it yet: its older tests are refused all the same.
 #[test]
 fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_again() {
@@ -131,7 +131,10 @@ fn a_test_file_that_first_names_an_ident_is_judged_before_its_refs_are_written_a
     put(
         &root,
         TESTS,
-        &format!("{OLDER}\n// Asserts NEW_RULE.bites.\n#[test]\nfn newer() {{}}\n"),
+        &format!(
+            "{OLDER}\n{}// Asserts NEW_RULE.bites.\n#[test]\nfn newer() {{}}\n",
+            cite("//", "NEW_RULE")
+        ),
     );
     let out = run(&root, &["--delta"]);
     assert_eq!(out.code, 1, "{}", out.stdout);

@@ -78,6 +78,10 @@
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {
+      "file": "rust/guard/shared/records/src/features/archive/history_parts.rs",
+      "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
       "file": "rust/guard/shared/records/src/features/archive/plan_parts.rs",
       "citation": "// PROCESS: MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
@@ -118,6 +122,7 @@
     ".tooling/logs/review-ledger/2026-12-147.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/CHECK_PASS_OWES_LEDGER_ROW/refs.json",
+    "docs/process/DECISION_FILES_HELD_TO_FORMAT/refs.json",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/history.md",
     "docs/process/DOCS_IN_ONE_TREE_BY_KIND/refs.json",
     "docs/process/FEATURE_TASK_CAP/history.md",
@@ -151,6 +156,7 @@
     "rust/gate/crates/land_filing/src/guides/tests.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/plan.rs",
     "rust/gate/crates/land_hand_in/src/hand_in/tests/plan.rs",
+    "rust/gate/crates/lane_flow/src/flow/tests/hand_in.rs",
     "rust/gate/crates/lane_flow/src/flow/tests/ledger_rows.rs",
     "rust/gate/crates/lane_tier/src/snapshot/copies.rs",
     "rust/gate/crates/lane_tier/src/snapshot/tests/copies.rs",
@@ -160,6 +166,8 @@
     "rust/guard/shared/records/src/features/archive.rs",
     "rust/guard/shared/records/src/features/archive/backfill_parts.rs",
     "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs",
+    "rust/guard/shared/records/src/features/archive/history_parts.rs",
+    "rust/guard/shared/records/src/features/archive/history_parts/tests.rs",
     "rust/guard/shared/records/src/features/archive/plan_parts.rs",
     "rust/guard/shared/records/src/features/archive/plan_parts/tests.rs",
     "rust/guard/shared/records/src/features/archive/request.rs",
@@ -187,6 +195,10 @@
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
       "name": "S1179"
     },
     {
@@ -200,6 +212,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
       "name": "S1931"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
+      "name": "S2312"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
@@ -268,6 +284,14 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/history.md",
       "name": "528 T63"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "docs/process"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "docs/process/DECISION_FILES_HELD_TO_FORMAT/measurements/2026-12-28/s2312-stops/sizes.py"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
@@ -364,6 +388,10 @@
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
       "name": "S1266"
+    },
+    {
+      "file": "docs/process/MARKDOWN_SIZE_CAPPED/ident.json",
+      "name": "S2312"
     },
     {
       "file": "docs/process/MARKDOWN_SIZE_CAPPED/measurements/looks.jsonl",
@@ -500,6 +528,10 @@
       "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {
+      "file": "rust/gate/crates/lane_flow/src/flow/tests/hand_in.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
       "file": "rust/gate/crates/lane_flow/src/flow/tests/ledger_rows.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.ledger_rolled_at_merge"
     },
@@ -533,6 +565,18 @@
     },
     {
       "file": "rust/guard/shared/records/src/features/archive/backfill_parts/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/history_parts.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/history_parts/tests.rs",
+      "rule": "MARKDOWN_SIZE_CAPPED.one_writer_rolls"
+    },
+    {
+      "file": "rust/guard/shared/records/src/features/archive/history_parts/tests.rs",
       "rule": "MARKDOWN_SIZE_CAPPED.units_moved_whole"
     },
     {

@@ -127,6 +127,37 @@ fn a_suite_case_is_stated_by_its_section_s_comment_and_a_case_of_another_section
     );
 }
 
+// A test beside code that cites no decision may state a decision's rule, and the tests beside it owe none; the same file citing
+// the decision, or naming its rule on any other line, is code citing it, and they do.
+// Would catch one `Asserts` line making every other test of its file owe a rule.
+// Asserts DECISION_FILES_HELD_TO_FORMAT.tests_name_their_rule.
+#[test]
+fn a_file_naming_a_rule_on_asserts_lines_alone_owes_none_from_its_other_tests() {
+    let root = repo("pf-tested-asserts-alone");
+    tested_ident(&root, "");
+    let file = "rust/gate/crates/y/src/other/tests.rs";
+    let own = format!(
+        "// Asserts {ID}.bites.\n#[test]\nfn states() {{}}\n\n#[test]\nfn of_its_own_code() {{}}\n"
+    );
+    put(&root, file, &own);
+    refs(&root);
+    assert_eq!(tested_problems(&root), Vec::<String>::new());
+    // an entry written while the check still asked it stands
+    let entry = format!(r#"[{{"tests": "{file}", "why": "its own code's"}}]"#);
+    json_with(&root, "untested_by_design", &entry);
+    assert_eq!(tested_problems(&root), Vec::<String>::new());
+    json_with(&root, "untested_by_design", "[]");
+    for more in [cite("//", ID), format!("// as {ID}.bites has it\n")] {
+        put(&root, file, &format!("{own}{more}"));
+        refs(&root);
+        let got = tested_problems(&root).join("\n");
+        assert!(
+            got.contains("names no rule of its card: of_its_own_code - "),
+            "{more}: {got}"
+        );
+    }
+}
+
 // A suite case under no heading is stated by the comment run directly above it, and that comment states no other
 // case: a blank line or a case between ends the run. Some suites have no headings, and otherwise none of their cases could state a
 // rule.
