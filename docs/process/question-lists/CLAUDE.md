@@ -34,6 +34,7 @@ question's rows before you reword it.
   Written on 2026-12-25 (S1099), after the sign-off: the GM has not read it. It is not 495's `review.md`, named below.
 - `speed-ups.md` - the ten questions for work that only makes something faster or cheaper, and two more where that work is on the maps;
   they took the place of the performance checklist's seven.
+- `speed-ups-tried.md` - that list tried on paper on five past cases, and what it missed: when you change one of its questions.
 - `token-efficiency.md` - the six questions for work that lets a session or an agent spend fewer tokens: whose they are, whether it need be
   read, the same reads counted before and after, and what is lost. Written on 2026-12-25 (S1816); the GM has not read it yet.
 - `research.md` - the four questions for new research, a search of the internet for new sources (S1578, S1586).

@@ -26,6 +26,10 @@ count (40 households, the old engine and the new by turns, 2026-10-27; `F435/req
   and the new to run them costs more than the change did. It stops at calls inside a program, since those are what fell while the
   time stood, and at work run side by side, where no count falls. The slow step is still taken apart once before the change: that
   look, and not the pair after it, is what finds a larger cause. Ten lines is a GUESS, the size at which small changes were studied.
+- **`trial_not_waited_out`: a full pool is when a trial costs most and shows least.** The builds take turns with everyone's, the times scatter by
+  more than the gain, and the trial slows the other builders. A replay over past changes reads the same on any load. Ten minutes is
+  a GUESS: few trials pass it, and those few held half of all the minutes waited. The figure is put off and not dropped, so a change
+  that made things slower is found by its look, some hours later than a trial would have found it.
 - **`shortfall_told_apart`: a gain that pays can still hide a part never built.** The GM, 2026-12-26: a shortfall is sometimes only a
   wrong estimate, "and that is fine, and we should accept that", and at other times means "that there is a bug or that we, on reflection,
   did not actually do the thing". The estimate comes last because it is the one answer that ends the search. A bar such as a

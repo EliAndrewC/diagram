@@ -8,6 +8,7 @@
       "kind": "date",
       "due": "2027-01-08"
     },
+    {"kind": "looks", "task": "S2307", "rule": "trial_not_waited_out", "figures": {"works": {"by_hand": "the session: builder sessions begun since the landing that waited over 10 minutes on a timed trial, by docs/process/TIME_THE_GOAL_COUNT_THE_GATE/measurements/2026-12-28/s2307-trial-waits/trial-waits.py <from> <to>, each one's waits read; 2 of 222 in the day to 2026-12-28T06:20Z and 7 of 2,555 in the week, above 1 is a miss"}, "unbroken": {"by_hand": "the session: speed-ups handed in since with 'not timed:' in their section or report whose own look then found them slower; 0 on 2026-12-28, above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: task files of specs/closed/standalone-tasks closed since that say 'not timed:', by git grep -l; below 1 at the third look is a miss"}}},
     {
       "kind": "event",
       "case": "a speed-up closed after 2026-12-25 reopened for the same slowness"

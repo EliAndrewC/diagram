@@ -6,6 +6,7 @@ Load this file when: your task's type is Speed-up, or you judge someone's answer
 Written on 2026-12-25 (S1100) from the questions the GM signed off on 2026-12-22, in the form of the Hook list. He has not read this
 page. `make task-add` writes its questions into each new task of the type Speed-up, and into any it is given `PERF=1` for (S1528), read
 from this page, and `make decide` and the hand-in ask for the answers (S1090). The trial of the first lists (S1092) will tune it.
+It was tried on five past cases: [speed-ups-tried.md](speed-ups-tried.md).
 
 A speed-up is work that leaves the outcome as it was and changes only the time or the memory it takes
 ([types.md](types.md)); fewer tokens are [token-efficiency.md](token-efficiency.md)'s. There are ten questions, and two more for map work. The first five, and 12, are asked before the work starts,
@@ -134,7 +135,7 @@ another step, at another time, or under another name.
 - **It would have caught**: the second and the third, which were measured and not taken up.
 - **From**: RN-006, RN-007, RN-082, RN-124; declined: split-reproduction, escalation-sonnet. Answers RN-082. Answers RN-124.
 
-<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart -->
+<!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.small_change_counted, TIME_THE_GOAL_COUNT_THE_GATE.shortfall_told_apart, TIME_THE_GOAL_COUNT_THE_GATE.trial_not_waited_out -->
 
 ## 8. Did the whole get faster?
 
@@ -145,6 +146,9 @@ another step, at another time, or under another name.
   timed**: the whole from question 1, before and after, beside what question 5 expected. For each side: the size of the work and how much
   else was running. Then the word of `make how-sure` on the two lists of times (`LESS=1`); CANNOT TELL is never written as no
   difference. Run old and new by turns where you can, and the old one twice, to see how much it varies by itself.
+  **No trial is waited out**: none is made where a replay or a count has already decided whether the change stays. For any other, run each side
+  once and multiply. Past 10 minutes of waiting (GUESS), or where only clock time would tell and the load (`/proc/loadavg`) is above the
+  cores (`nproc`), leave it: write `not timed: <the load, or the minutes>` and give the figure to the change's `looks` trigger or to a task of its own.
 - **DEEPER WHEN**: the step got faster and the whole did not, the gain is no larger than the old way's own variation, or less came than
   question 5 expected. Then find what the time went to, in this order. First each part of what was asked for, against the words: one never
   built is built, or filed. Then each part's count: one built and not at work is a bug, mended or filed. Only with both whole was the
@@ -158,8 +162,9 @@ another step, at another time, or under another name.
   6. An hour more went to running the whole program old and new, which changed nothing (S1831). And with the shared compile cache (S1527)
   each builder was to recompile only what it changed. It served 1.1%, by a bug, then about a third. It was asked only whether that beat
   the 19% where it pays, never why it was not near all: nothing put the current libraries in, and only a task's first build read it. And a
-  report's "compiles" left out those of the lint (451 T522), so a faster compiler could have shown as faster lint.
-- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; the cache's two missing parts; and that
+  report's "compiles" left out those of the lint (451 T522), so a faster compiler could have shown as faster lint. And two builders waited
+  34 and 37 minutes on their own trials at a load of 45 to 98 on 22 cores (S2237, S2265); a replay had decided the first already.
+- **It would have caught**: the first of those fixes, and so the choice of the next; the hour; the two trials; the cache's two missing parts; and that
   report.
 - **From**: RN-005, RN-009, RN-090, RN-108, RN-147, RN-150, RN-153, RN-165, RN-206; declined: rust-compile-levers, build-levers; the
   performance checklist's fifth question. Answers RN-008. Answers RN-009. Answers RN-206.
@@ -222,23 +227,6 @@ Its question 1 is 1, 2 and 3 here; its 2 is 6; its 3 is 5; its 4 is 10; its 5 is
 The rest of that page is no list of questions, and stayed: how time and counted work are weighed, the shapes of slow code to look for,
 and the commands.
 
-# Tried on five past cases
-
-Done on paper on 2026-12-25, from the records of five speed-ups that went wrong or fell short. Questions 4 and 8 were partly
-written from the first, which proves little. The other four were chosen because no collected question names them.
-
-| Case | What went wrong | Caught by |
-|---|---|---|
-| **The limit on compilers** (477 T628) | Each build was given a fixed share of three compilers. Builds of changed code at promotion then took 3 to 5 times as long. | **4**, then **8** |
-| **The slow stop** (477 T249) | The hook that ran when the session stopped took 10 to 33 seconds, and was to come under 2. After the work it still took 6.4 in the middle case, and a second task was filed the same day. | **8** |
-| **Building ahead** (451 T316) | A builder's tree was to be built before the builder needed it. On a quiet machine that cut a build from 7.7 seconds to 0.1. On 2026-12-23, 155 were started and 14 built anything. | **5**, if a busy day is counted |
-| **Building with less optimizing** (477 T691) | The code built sooner and ran slower. One package's tests took about three times the processor time, and a test with a time limit failed. | **6** |
-| **The seven-hour-old pass** (501 T60) | A test's earlier pass was used again because its files had not changed. The test also read the state of the machine. Run afresh it failed, and the wrong change was blamed. | **7** |
-
-What the trial shows:
-
-- **All five were caught, but that says less than it seems**: the line in question 7 about kept results was written with the last case
-  in mind.
-- **The trial does not show** whether someone in a hurry would answer honestly, or how long nine answers take. That needs real use.
+# Where the questions came from
 
 All 11 questions of the two collections under Speed-up are in the list, joined where two ask nearly the same.

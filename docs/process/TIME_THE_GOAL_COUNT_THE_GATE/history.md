@@ -90,3 +90,18 @@
 - **Rejected**: the sum judged by the tool: it counts figures, and cannot tell a size from a copied time.
 - **Rejected**: a review before the hand-in for a small change: its builder would wait on it.
 - **Reopens**: `make speed-aims COUNT=1` past a line of its `looks`, or a speed-up whose judged sum was later found to be no sum.
+
+## A trial waited out in the task, or left to the look (2026-12-28, S2307)
+
+- **Weighed**: a further attempt after S1837, not enough because the rule was too loose: whether a speed-up of ten code lines or more is always timed before its hand-in, as question 8 of `speed-ups.md` asked, whatever
+  the load. In the week to 2026-12-28T06:20Z 56 of 2,555 builder sessions waited a minute or more on a timed run, 323 minutes in all; in its last day,
+  the pool full from 03:50Z, 7 of 222, 90 minutes. Seven waited over 10 minutes and hold 168 of the 323.
+- **Taken**: `trial_not_waited_out`, in question 8 and on the card. Held to 10 minutes each, those seven would have waited 98 minutes less in the week.
+- **Taken**: the home is this decision, which says when a speed-up is timed (`small_change_counted`, `timing_two_sided`): changing one
+  weighs the other again.
+- **Taken**: the page was full, so its trial on five past cases went to `docs/process/question-lists/speed-ups-tried.md`.
+- **Rejected**: `COMPILER_PLACES_SHARED` as its home: it shares out the places, and says nothing of what a speed-up must show.
+- **Rejected**: no trial by any builder: S2265's showed that its first form, the server left on 4 cores, was slower in 5 of 6 pairs, and the form was changed.
+- **Rejected**: a refusal or a notice by `make`: the trials are the builders' own scripts, which no target sees, and `/proc/loadavg` says the load.
+- **Rejected**: a higher line for the small changes that are only counted: S2237 and S2265 have 142 and 168 lines, far above any such line.
+- **Reopens**: a speed-up handed in `not timed` and found slower by its look; or trials of over 10 minutes in more than 1 of 100 speed tasks (a GUESS).
