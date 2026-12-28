@@ -2549,6 +2549,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "rust/guard/shared/hooks"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "rust/guard/shared/os/src"
     },
     {
@@ -2630,6 +2634,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "S2463"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "S2647"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
