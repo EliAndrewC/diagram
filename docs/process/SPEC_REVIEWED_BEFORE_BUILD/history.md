@@ -116,3 +116,14 @@
   that does so is an item. Unchanged text stays unread, as `LATER_ROUND_READS_DIFF.changes_read_alone` has it. `independent_review` reads as it did.
 - **Rejected**: a pointer: the agent would have to open a second file for one sentence, on every later round.
 - **Reopens**: a later round that rules an item RESOLVED, or a spec FAITHFUL, on a passage the GM finds to be another thing than he asked for.
+
+## Should a spec review's findings be marked by their harm (2026-12-28, S2646)
+
+- **Weighed**: the GM, 2026-12-28 2:05 PM ET: "when we're talking about things that get flagged during review, then I think in general we just
+  need to distinguish between different types of things that get flagged". Plan reviews do since S2633.
+- **Weighed**: the later rounds of spec reviews: 82 of 113 found nothing with a harm, and a mark would have ended 16 of 154 rounds, all 16
+  followed by FAITHFUL (`measurements/2026-12-28/s2646-spec-rounds/results.md`).
+- **Taken**: they should, by the words of the two reviewers' pages: FAITHFUL where no item has a harm, the items listed to mend. Nothing is changed
+  by this entry; the change is a task of its own.
+- **Rejected**: a `harm` field, a refusal until mended and a second look, as for plans: code for 9 minutes of reviewer time in 12 days.
+- **Reopens**: a spec passed with a listed mend that turns out to have mattered.

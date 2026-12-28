@@ -123,6 +123,14 @@
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
+      "name": "S2646"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
       "name": "438 T02"
     },
     {
@@ -180,6 +188,14 @@
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/ident.json",
       "name": "530 T25"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/2026-12-28/s2646-spec-rounds/results.md",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/2026-12-28/s2646-spec-rounds/results.md",
+      "name": "S2646"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/measurements/looks.jsonl",
