@@ -1,11 +1,11 @@
 // A run-list builder that stopped before building leaves its task held off; the task is offered again once the coordinator's filing onto
-// `staging` changes it, or once `make pool-hold CLEAR=1` lifts the hold. Otherwise a task whose kind is mended within minutes waits out its
+// `staging` changes it, once a later builder of it is briefed, or once `make pool-hold CLEAR=1` lifts the hold. Otherwise a task whose kind is mended within minutes waits out its
 // four hours, and nobody can lift them.
 
 use std::path::Path;
 
 use l7r_queue::builder_queue::policy::early::standing;
-use l7r_text::names::LANE_LOG;
+use l7r_text::names::{LANE_LOG, POOL_LOG};
 use serde_json::json;
 
 use super::World;
@@ -41,6 +41,19 @@ fn a_task_held_off_is_offered_again_once_it_is_changed_or_lifted() {
     let said = lift().stdout;
     assert!(said.contains("lifted 900 T02 (held off"), "{said}");
     assert_eq!(held(), 0);
+    // a later builder of it, briefed by hand, ends the hold too, and make prioritize says one that stands
+    stops("three");
+    let first = || {
+        let utc = l7r_gate_core::record::repo::utc_now();
+        l7r_gate_task_brief::pool_hold::run::prioritize::run(&w.root, ("T02", "900", false), &utc)
+    };
+    let said = first().stdout;
+    assert!(said.contains("900 T02 is NOT offered yet"), "{said}");
+    let mut pool = std::fs::read_to_string(w.common.join(POOL_LOG)).unwrap_or_default();
+    pool.push_str("{\"utc\": \"2999-01-01T00:00:00Z\", \"event\": \"brief\", \"tree\": \"/pool/light1\", \"detail\": \"900 T02\", \"kind\": \"fix\", \"hand\": true}\n");
+    std::fs::write(w.common.join(POOL_LOG), pool).unwrap();
+    assert_eq!(held(), 0);
+    assert!(!first().stdout.contains("NOT offered"));
 }
 
 // A runner that a landing moved restarts once its sweeps end. Would catch the ends' sweep going on to its last builder first, promotion standing

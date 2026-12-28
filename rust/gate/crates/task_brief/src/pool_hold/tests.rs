@@ -501,3 +501,28 @@ fn a_hold_until_a_time_is_set_listed_and_refused_where_it_holds_nothing() {
     let undated = pool_hold::holding(&held, "9001 T02").map(|h| h.until);
     assert_eq!((held.len(), undated), (2, Some(None)));
 }
+
+// `make prioritize` says a task it puts first that is held off since its builder stopped before building, with why and what lifts it; one
+// put last too, and one not held off says nothing. Would catch: a task first on the list and passed over with nobody told, as
+// S1572 was on 2026-12-26.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_prioritized_task_held_off_as_too_early_is_said() {
+    let (_dir, root) = layout_world("prioritize-early");
+    let common = common_of(&root);
+    let first = |t: &str| super::run::prioritize::run(&root, (t, "9001", false), "u").stdout;
+    let early = serde_json::json!({"move": l7r_queue::builder_queue::policy::early::EARLY, "task": "9001 T02", "why": "no whole day yet", "until": "2999-01-01T00:00:00Z"});
+    l7r_lane::lane_log::write::append(&common, "2026-12-25T19:45:27Z", "move", &early).unwrap();
+    let said = "prioritize: 9001 T02 is NOT offered yet - its run-list builder stopped before building (no whole day yet): held off not before 2999-01-01T00:00:00Z; if that reason is gone, make pool-hold CLEAR=1 TASKS=\"9001 T02\" lifts it\n";
+    let put = first("T02");
+    assert!(put.ends_with(said), "{put}");
+    let other = first("T01");
+    assert!(!other.contains("NOT offered"), "{other}");
+    let last = super::run::prioritize::filed(&root, ("9001", "T02", ""), true, "u").stdout;
+    assert!(last.ends_with(said), "{last}");
+    // the command it names lifts it
+    let lifted = run(&root, "9001 T02", "", true, "2026-12-26T01:00:00Z").stdout;
+    assert!(lifted.contains("lifted 9001 T02"), "{lifted}");
+    let again = first("T02");
+    assert!(!again.contains("NOT offered"), "{again}");
+}

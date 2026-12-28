@@ -156,3 +156,44 @@ fn a_hold_as_too_early_is_lifted_by_name_or_whole() {
     assert_eq!(lift(&[]).len(), 2);
     assert!(standing(&common, &clone, l7r_os::iso::now()).is_empty());
 }
+
+// A later builder of a held-off task ends the hold, briefed by hand or by the runner. Would catch: S1572, held till 2026-12-27 by its
+// first builder's stop, briefed again on the 26th and given to a Rust builder, and passed over still.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+// Asserts BUILDER_SCHEDULING_POLICY.one_ranking.
+#[test]
+fn a_later_brief_of_a_task_ends_its_hold() {
+    use crate::builder_queue::policy::early::standing;
+    let (_dir, clone) = world("early-briefed", "");
+    answered(&clone);
+    let common = clone.join(".git");
+    let hold = |utc: &str| {
+        let mv = serde_json::json!({"move": crate::builder_queue::policy::early::EARLY, "task": "462 T533", "why": "early", "until": "2999-01-01T00:00:00Z"});
+        l7r_lane::lane_log::write::append(&common, utc, "move", &mv).unwrap();
+    };
+    let pool = common.join(l7r_text::names::POOL_LOG);
+    let before = std::fs::read_to_string(&pool).unwrap_or_default();
+    let brief = |utc: &str, detail: &str, more: &str| {
+        let line = format!("{{\"utc\": \"{utc}\", \"event\": \"brief\", \"tree\": \"/gone\", \"detail\": \"{detail}\", \"kind\": \"fix\"{more}}}\n");
+        std::fs::write(&pool, format!("{before}{line}")).unwrap();
+    };
+    let held = || standing(&common, &clone, l7r_os::iso::now()).len();
+    let offered = || names(&ranked(&clone, "").work).contains(&"462 T533".to_owned());
+    hold("2026-12-25T19:45:27Z");
+    // the brief of the builder that stopped, another task's, and a repair's of this one
+    brief("2026-12-25T19:44:22Z", "462 T533", "");
+    assert_eq!((held(), offered()), (1, false));
+    brief("2026-12-26T01:27:54Z", "462 T5331", "");
+    assert_eq!(held(), 1);
+    brief("2026-12-26T01:27:54Z", "T533", "");
+    assert_eq!(held(), 1);
+    brief("2026-12-26T01:27:54Z", "462 T533", ", \"repair\": \"r1\"");
+    assert_eq!(held(), 1);
+    brief("2026-12-26T01:33:56Z", "462 T533", "");
+    assert_eq!((held(), offered()), (0, true));
+    brief("2026-12-26T01:27:54Z", "462 T301,T533", ", \"hand\": true");
+    assert_eq!(held(), 0);
+    // that builder stopped too early as well: held again by its own move
+    hold("2026-12-26T01:35:08Z");
+    assert_eq!((held(), offered()), (1, false));
+}

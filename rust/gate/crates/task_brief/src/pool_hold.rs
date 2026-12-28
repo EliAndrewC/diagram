@@ -185,6 +185,20 @@ fn lift(p: &Pool, names: &[String], utc: &str) -> Reply {
     reply(said, String::new(), 0)
 }
 
+// Each of `ids` that the ranking of `p`'s clone passes over because its builder stopped before building, said on `out` with why and what
+// lifts it by hand. The priority lifts none: the next builder would stop for the same reason.
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
+pub(crate) fn held_off(p: &Pool, ids: &[String], out: &mut String) {
+    let off = early::standing(&p.common, &p.clone, l7r_os::iso::now());
+    for e in off.iter().filter(|e| ids.contains(&e.name)) {
+        let _ = writeln!(
+            out,
+            "prioritize: {0} is NOT offered yet - {1}; if that reason is gone, make pool-hold CLEAR=1 TASKS=\"{0}\" lifts it",
+            e.name, e.why
+        );
+    }
+}
+
 // The hold under `common` listed, the pause, the hold on filing and the kept passes with it.
 fn list(p: &Pool) -> Reply {
     let common = &p.common;

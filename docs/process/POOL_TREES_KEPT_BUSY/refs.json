@@ -162,6 +162,10 @@
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
     },
     {
+      "file": "rust/gate/crates/task_brief/src/pool_hold.rs",
+      "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`"
+    },
+    {
       "file": "rust/gate/crates/task_brief/src/pool_hold/designate.rs",
       "citation": "// PROCESS: `POOL_TREES_KEPT_BUSY.designated_only`"
     },
@@ -629,10 +633,6 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "docs/process/audits/builder-count-auto/part-2.md"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S16"
     },
     {
@@ -661,15 +661,7 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S864"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "S1188"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S1390"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -689,11 +681,11 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S1610"
+      "name": "S1572"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S1612"
+      "name": "S1610"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -701,11 +693,7 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S1768"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "S1790"
+      "name": "S1805"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -737,10 +725,6 @@
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "468 T140"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "477 T104"
     },
     {
@@ -758,10 +742,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "477 T522"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "477 T631"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -806,26 +786,6 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
       "name": "501 T71"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "511 T23"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "519 T20"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "521 T03"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "527 T17"
-    },
-    {
-      "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
-      "name": "527 T63"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/history.md",
@@ -1468,6 +1428,66 @@
       "name": "528 T51"
     },
     {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "docs/process/audits/builder-count-auto/part-2.md"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S864"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S1390"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S1550"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S1612"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S1768"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "S1790"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "468 T140"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "477 T631"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "511 T23"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "519 T20"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "521 T03"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "527 T17"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/history/06.md",
+      "name": "527 T63"
+    },
+    {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "docs/process/worktrees/part-4.md"
     },
@@ -1662,6 +1682,10 @@
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
       "name": "S1662"
+    },
+    {
+      "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
+      "name": "S1805"
     },
     {
       "file": "docs/process/POOL_TREES_KEPT_BUSY/ident.json",
@@ -2960,6 +2984,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
       "rule": "POOL_TREES_KEPT_BUSY.soft_cap_starts_nothing"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/pool_hold/tests.rs",
+      "rule": "POOL_TREES_KEPT_BUSY.too_early_held_off"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/filing.rs",

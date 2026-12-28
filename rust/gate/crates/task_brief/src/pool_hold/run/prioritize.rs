@@ -27,7 +27,8 @@
 //
 // A task may be put first, or last, as it is filed ([`filed`], `make task-add PRIORITY=`), before any branch read here holds its box.
 //
-// Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said.
+// Either way the priority is the go on its block ([`lift`]): each name `make pool-hold` holds is lifted, said. One held off because its
+// builder stopped before building is passed over still, its reason standing whatever its place, and that is said ([`super::super::held_off`]).
 
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
@@ -174,7 +175,7 @@ pub fn filed(cwd: &Path, (key, task, line): (&str, &str, &str), last: bool, utc:
         Err(no) => return refused(format!("prioritize: {no}\n")),
     };
     if last {
-        return at_end(&p.common, format!("{key} {task}"), utc);
+        return at_end(&p, format!("{key} {task}"), utc);
     }
     let load = |k: &str| {
         let read = feature(&p.clone, k);
@@ -190,13 +191,13 @@ pub fn filed(cwd: &Path, (key, task, line): (&str, &str, &str), last: bool, utc:
     first(&p, key, task, &load, utc)
 }
 
-// `name` put at the end of the list under `common`.
-fn at_end(common: &Path, name: String, utc: &str) -> Reply {
-    match pool_hold::run::last(common, &name, utc) {
+// `name` put at the end of the list of `p`'s clone.
+fn at_end(p: &Pool, name: String, utc: &str) -> Reply {
+    match pool_hold::run::last(&p.common, &name, utc) {
         Ok(at) => {
             let mut out =
                 format!("prioritize: {name} stands at place {at} of the priority's list\n");
-            lift(common, &[name], &mut out);
+            lift(p, &[name], &mut out);
             reply(out, String::new(), 0)
         }
         Err(e) => reply(String::new(), format!("prioritize: not written - {e}\n"), 1),
@@ -242,7 +243,7 @@ fn first(p: &Pool, key: &str, task: &str, load: Load<'_>, utc: &str) -> Reply {
             return reply(String::new(), format!("prioritize: not written - {e}\n"), 1);
         }
         let head = format!("prioritize: {name} put first in the scheduling policy's order, {pulled} pulled with it - {all}; no run list stands, so nothing is passed over: an owed repair first, then the priority ({}), then the policy's order (make builder-next names the pick); make prioritize CLEAR=1 ends it\n", list.join(", "));
-        lift(&p.common, &ids, &mut out);
+        lift(p, &ids, &mut out);
         return reply(format!("{head}{out}"), String::new(), 0);
     }
     let (given, kinds) = super::kinded(&p.clone, &names, (depth, cap));
@@ -256,22 +257,23 @@ fn first(p: &Pool, key: &str, task: &str, load: Load<'_>, utc: &str) -> Reply {
     let head = format!(
         "prioritize: {name} put first on the run list, {pulled} pulled with it - {all}; the rest keep their order, its follow-ups filed under FOLLOW=1 join beside it and make pool-run TASKS= keeps it at the head (make pool-run lists it)\n"
     );
-    lift(&p.common, &ids, &mut out);
+    lift(p, &ids, &mut out);
     reply(format!("{head}{out}"), String::new(), 0)
 }
 
-// The priority is the go: each of `ids` that `make pool-hold`'s hold under `common` holds, whether held as it was filed under a run
+// The priority is the go: each of `ids` that `make pool-hold`'s hold in `p`'s clone holds, whether held as it was filed under a run
 // list or a pause or held by hand, is lifted, and said on `out` with the reason it was held for. A task put first but still held would
 // be passed over as waiting for the GM's go, and sit first and unbuilt.
-fn lift(common: &Path, ids: &[String], out: &mut String) {
-    let held = pool_hold::read(common);
-    for name in pool_hold::clear(common, ids) {
+fn lift(p: &Pool, ids: &[String], out: &mut String) {
+    let held = pool_hold::read(&p.common);
+    for name in pool_hold::clear(&p.common, ids) {
         let why = pool_hold::holding(&held, &name).map_or("", |h| h.reason.as_str());
         let _ = writeln!(
             out,
             "prioritize: {name} lifted from make pool-hold's hold ({why}) - prioritized, its go given"
         );
     }
+    super::super::held_off(p, ids, out);
 }
 
 // The waits and follow-ups of tasks read across features, each feature read once through `load` (its open boxes,

@@ -5,7 +5,8 @@
 // changed: the time its STATE names (`not before <utc>`) has passed, the task it names (`until <feature> T<n> lands`) is ticked,
 // the lane repair it names (`until r<n> lands`) is no longer open, or, where it names none of these, [`EARLY_S`] since the move.
 // The hold ends before that once the task itself reads differently than it did at the move ([`READS`]: its line, and its own file's
-// text), since whoever changed it may have mended the reason, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
+// text), since whoever changed it may have mended the reason, once a later builder of it is briefed, by hand or by the runner
+// ([`briefed_since`]), whose own end says what holds it then, and once `make pool-hold CLEAR=1` lifts it ([`clear`]).
 // So is one whose builder built it and waits on others ([`BUILT`]), whose report names what it waits for; its tree still holds it, so once
 // its hold ends it is a stopped builder's task ([`waited`], `crate::handout::idle::stopped`).
 // The last move of a task stands. A lane repair is never held so. Without this the runner briefs the same task again within
@@ -83,10 +84,36 @@ fn standing_in(lines: &[Value], clone: &Path, now: f64) -> Vec<(Early, Option<f6
         });
         !ids.iter().any(|id| id == t)
     };
+    // the pool's briefs, read once and only where a hold stands
+    let briefs = std::cell::OnceCell::new();
+    let briefed = |m: &Value, name: &str| {
+        let common = super::super::common_of(clone);
+        let read = || l7r_lane::lane_log::kept::pool_lines(&common, &["\"brief\""]);
+        briefed_since(m, briefs.get_or_init(read), name)
+    };
     moves(lines)
         .into_iter()
-        .filter_map(|m| held(m, now, &landed).filter(|(e, _)| !changed(m, clone, &e.name)))
+        .filter_map(|m| {
+            held(m, now, &landed)
+                .filter(|(e, _)| !changed(m, clone, &e.name) && !briefed(m, &e.name))
+        })
         .collect()
+}
+
+// Whether the pool log's lines `briefs` hold a brief of the task `name` made after move `m`: its hold was an earlier builder's. A lane
+// repair's brief names the tasks it repairs, and is none of theirs.
+fn briefed_since(m: &Value, briefs: &[Value], name: &str) -> bool {
+    let at = |l: &Value| l["utc"].as_str().and_then(l7r_os::iso::parse);
+    let of_it = |l: &Value| {
+        let holder = l["detail"].as_str().and_then(|d| d.split_once(' '));
+        let (Some((key, ids)), Some((k, id))) = (holder, name.split_once(' ')) else {
+            return false;
+        };
+        key == k && ids.split(',').any(|i| i == id)
+    };
+    let of_it = |l: &&Value| l["event"] == "brief" && l["repair"].is_null() && of_it(l);
+    let last = briefs.iter().filter(of_it).filter_map(at).last();
+    last.zip(at(m)).is_some_and(|(brief, hold)| brief > hold)
 }
 
 // Whether the task `name` reads differently under `clone` than move `m` kept; not where the move kept nothing or the task cannot be
