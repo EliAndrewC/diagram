@@ -70,6 +70,10 @@
       "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
     },
     {
+      "file": "rust/gate/crates/measure_usage/src/measure/usage_log/parts.rs",
+      "citation": "// PROCESS: TASK_USAGE_LOGGED.spend_by_rule"
+    },
+    {
       "file": "rust/gate/crates/measure_usage/src/measure/usage_log/report.rs",
       "citation": "// PROCESS: TASK_USAGE_LOGGED.reported_from_log_alone"
     },
@@ -128,6 +132,10 @@
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",
       "name": "S2209"
+    },
+    {
+      "file": "docs/process/TASK_USAGE_LOGGED/history.md",
+      "name": "S2326"
     },
     {
       "file": "docs/process/TASK_USAGE_LOGGED/history.md",

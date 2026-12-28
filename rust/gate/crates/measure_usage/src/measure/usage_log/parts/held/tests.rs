@@ -13,6 +13,7 @@ fn step(make: &str, name: &str, cat: Option<&'static str>, span: (f64, f64)) -> 
         cat,
         step: name.into(),
         make: make.into(),
+        run: None,
     }
 }
 

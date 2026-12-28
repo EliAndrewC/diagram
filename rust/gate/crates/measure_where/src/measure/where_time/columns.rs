@@ -423,7 +423,8 @@ pub fn category(p: &Event) -> Option<&'static str> {
     Some(match (src.as_str(), step.as_str()) {
         ("rust", "slot-wait") => SLOT_WAIT,
         // a launcher's `tool-build` (`scripts/hooks/lib/build-slot.sh`): the tool a make runs, built on its path
-        (_, "build" | "cover-build") | ("rust", "tool-build") => "compile",
+        // and `check`, the compile alone of the crates above a change
+        (_, "build" | "cover-build") | ("rust", "tool-build" | "check") => "compile",
         ("rust", "test" | "cover-run")
         | ("quick" | "preflight", _)
         | ("gate", "counters-inert" | "preflight") => "tests",

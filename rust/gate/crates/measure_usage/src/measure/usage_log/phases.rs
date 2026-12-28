@@ -27,6 +27,8 @@ pub struct Phase {
     // Its name and the make target it ran under; no name for a step told by none ([`named`]).
     pub step: Word,
     pub make: Word,
+    // The process that ran it; none where the line does not say.
+    pub run: Option<u64>,
 }
 
 // The span over which the shared cache served a build: it holds the build and the tests after it, and is no work of its own.
@@ -66,6 +68,7 @@ fn time(line: &str) -> Option<f64> {
 // A line's phase, where it is one of a category or a step told by its name.
 fn phase(line: &str) -> Option<Phase> {
     let fields: serde_json::Map<String, serde_json::Value> = serde_json::from_str(line).ok()?;
+    let run = fields.get("run").and_then(Value::as_u64);
     let row = Event::from(fields);
     let at = |k: &str| ts(&or_s(&row, k)).ok();
     if scratch_wait(&row) {
@@ -82,6 +85,7 @@ fn phase(line: &str) -> Option<Phase> {
         cat,
         step: step.as_str().into(),
         make: or_s(&row, "make").as_str().into(),
+        run,
     })
 }
 
@@ -125,7 +129,7 @@ mod tests {
             line(20, "slot-wait", ""),
             line(30, "test", ",\"make\":\"rust-test\""),
             line(31, "shared-build", ""),
-            line(32, "format", ",\"make\":\"builder-checks\""),
+            line(32, "format", ",\"make\":\"builder-checks\",\"run\":7"),
             line(33, "settle", "").replace("\"rust\"", "\"hand-in\""),
             "cut \"Phase\"".to_owned(),
         ];
@@ -148,6 +152,7 @@ mod tests {
             assert_eq!(cats, want, "{first}");
         }
         let one = load(&dir, since).pop().unwrap();
+        assert_eq!(one.run, Some(7));
         assert_eq!((one.sid.as_str(), one.tree), ("s1", "/t/b2".into()));
         assert!((one.span.1 - one.span.0 - 30.0).abs() < f64::EPSILON);
         // a log last written before the time asked is not read, and none at all is none

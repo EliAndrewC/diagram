@@ -33,9 +33,11 @@ const BETWEEN_CAT: &str = "idle: between two builders";
 // WHAT THE MINUTES AT WORK WENT TO, each told in every look and held to no limit, since a change needs some of each: how the categories of
 // the usage log open, and the part they are told under. One that opens like none of them is told as [`UNNAMED`], so that a part that no
 // figure names is seen to grow.
-const PARTS: [(&str, &str); 9] = [
+const PARTS: [(&str, &str); 11] = [
     ("compile", "compile-min"),
     ("tests", "tests-min"),
+    ("checks: no step", NO_STEP),
+    ("checks", "checks-min"),
     ("waiting on a build slot", "slot-min"),
     ("plan review", REVIEW),
     ("builders:", MODEL),
@@ -44,13 +46,17 @@ const PARTS: [(&str, &str); 9] = [
     ("python3", FILES),
     ("Makefile", "make-other-min"),
 ];
+// What of a run of checks no step of it names: `measure_usage`'s `parts.rs` tells it from the run's own lines.
+pub const NO_STEP: &str = "no-step-min";
 const FILES: &str = "files-min";
 pub const MODEL: &str = "model-min";
 pub const UNNAMED: &str = "unnamed-min";
 // The parts told without a limit; that of plan reviews has one.
-pub const TOLD: [&str; 7] = [
+pub const TOLD: [&str; 9] = [
     "compile-min",
     "tests-min",
+    "checks-min",
+    NO_STEP,
     "slot-min",
     MODEL,
     FILES,
@@ -263,7 +269,10 @@ pub fn of_lines(built: &[&Line], rest: &[&Line]) -> BTreeMap<&'static str, f64> 
             let mine = |l: &&&Line| l.in_checks() && l.run == Some(*run);
             let spans = |l: &&Line| (l.from, l.to);
             let busy = held(built.iter().filter(mine).map(spans).collect());
-            held(built.iter().chain(rest).filter(mine).map(spans).collect()) - busy
+            let all = built.iter().chain(rest).filter(mine).map(spans);
+            // the gaps between its steps are its time too
+            let whole = all.reduce(|a, b| (a.0.min(b.0), a.1.max(b.1)));
+            whole.map_or(0.0, |(from, to)| to - from) - busy
         };
         of.insert(CHECK_RUNS, count(runs.len()));
         of.insert(CHECKS_REST, runs.iter().map(spent).sum::<f64>() / 60.0);

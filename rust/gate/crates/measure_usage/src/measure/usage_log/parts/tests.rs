@@ -69,6 +69,7 @@ fn ran(sid: &str, tree: &str, span: (f64, f64), cat: &'static str) -> Phase {
         cat: Some(cat),
         step: "s".into(),
         make: Word::default(),
+        run: None,
     }
 }
 
@@ -117,8 +118,9 @@ fn a_task_s_clock_is_booked_once_and_sums_to_its_wall_time() {
             // its wait on the review, less the review's own time
             "builders: dispatching an agent": 1.17,
             "compile": 1.0,
-            // the test step, and what of the check's run no step held
-            "tests": 2.0,
+            "tests": 1.5,
+            // what of the check's run no step held
+            "checks: no step recorded": 0.5,
             "plan review: agents": 4.33,
             // `make builder-done`, as that report books it
             "Makefile targets the guard's table does not book": 1.0,
@@ -126,6 +128,44 @@ fn a_task_s_clock_is_booked_once_and_sums_to_its_wall_time() {
         }})
     );
     assert_eq!(row["builds"], 1);
+}
+
+// Catches a check's rest told as tests, or by the words of the script that started it, and one that takes another target's time.
+// Asserts TASK_USAGE_LOGGED.spend_by_rule.
+#[test]
+fn a_check_is_told_by_its_steps_and_its_rest_has_its_own_name() {
+    let step = |cat: Option<&'static str>, span, run| Phase {
+        cat,
+        make: "builder-checks".into(),
+        run,
+        ..ran("s", "/t", span, "tests")
+    };
+    let phases = [
+        step(None, (72.0, 84.0), Some(1)),
+        step(Some("tests"), (120.0, 180.0), Some(1)),
+        step(None, (240.0, 252.0), Some(1)),
+        // one that names no run is a step all the same
+        step(None, (276.0, 282.0), None),
+    ];
+    let by = |command: &str| {
+        let agent = builder_of("494-x", "T1", "fix").did((0.0, 60.0), ("Bash", command), 300.0);
+        let row = fields(&[agent], ALL, &phases, false).unwrap();
+        let mut by = row["minutes"]["by"].clone();
+        by.as_object_mut()
+            .unwrap()
+            .remove("builders: running a command (the model's turn)");
+        by
+    };
+    // of 4.0 minutes
+    let own = json!({"tests": 1.0, STEPS: 0.5, NO_STEP: 2.5});
+    assert_eq!(by("timeout 170 make builder-checks CRATE=x"), own);
+    // before its first step and after its last a script's time is its own
+    let script = json!({"tests": 1.0, STEPS: 0.5, NO_STEP: 1.6, "shell reads and file edits": 0.9});
+    assert_eq!(by("bash /tmp/standalone-s1-run.sh"), script);
+    // a plan review beside the check keeps its time, less the tests as before
+    let review = json!({"tests": 1.0, "plan review: commands": 3.0});
+    assert_eq!(by("make decide T=S1"), review);
+    assert_eq!(by("make rust-test CRATE=x")[NO_STEP], 2.5);
 }
 
 // Catches a builder's own sleep, or the wait for its reviewer, told as time between two builders.

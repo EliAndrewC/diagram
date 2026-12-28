@@ -67,3 +67,11 @@
 - **Taken**: `spend_by_rule` books the time after one builder's last work and before the next one's first as `idle: between two builders`.
 - **Rejected**: the older lines written again. None of them says it, so a count over hours before this landing reads 0 there and means nothing.
 - **Reopens**: an hour or more of `unattributed` in one task that proves a wait for a builder (a GUESS).
+
+## 2026-12-28: a check's rest is no longer booked as tests (S2326)
+
+- **Weighed**: a first attempt here. The minutes booked what of a check's run neither compiled, tested nor waited as `tests`, though `held` told it by step.
+- **Taken**: `spend_by_rule` books a check's named steps as `checks: steps` and what no step holds as `checks: no step recorded`, by the run's own lines
+  in the event log. A second in a call of another make target stays that target's.
+- **Rejected**: `make task-time`'s categories changed with it. It still books such a rest to tests, as its own columns say, and no look reads it.
+- **Reopens**: a row whose `tests` and whose `running tests` under `held` differ by over a minute with no background check in it (a GUESS).

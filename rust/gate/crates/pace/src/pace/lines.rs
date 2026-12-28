@@ -218,7 +218,7 @@ pub fn readable(common: &Path) -> bool {
 }
 
 // The steps a figure is read from.
-const STEPS: [&str; 4] = ["build", "test", "slot-wait", "tool-build"];
+const STEPS: [&str; 5] = ["build", "check", "test", "slot-wait", "tool-build"];
 // The target of a builder's checks, and the source that a hand-in's lines name.
 const CHECKS: &str = "builder-checks";
 const HAND_IN: &str = "hand-in";

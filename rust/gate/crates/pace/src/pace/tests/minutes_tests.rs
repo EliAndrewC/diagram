@@ -5,8 +5,8 @@ use std::path::Path;
 use serde_json::json;
 
 use super::super::minutes::{
-    code_lines, sized, Clock, Lines, AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, REFUSED, REVIEW,
-    UNNAMED,
+    code_lines, sized, Clock, Lines, AT_WORK, BETWEEN, CHECKS_REST, CHECK_RUNS, NO_STEP, REFUSED,
+    REVIEW, UNNAMED,
 };
 use super::{figures, line, World, T0};
 
@@ -117,7 +117,7 @@ fn a_task_whose_work_was_in_its_tests_is_sized_by_them_too() {
     assert_eq!((even.size(), Lines::default().in_tests()), (4, false));
 }
 
-// Catches a check beside a build counted as time of its own, another task's runs, and a refused hand-in that nothing counts.
+// Catches a check beside a build counted as time of its own, the gaps between a run's steps left out, another task's runs, and a refused hand-in that nothing counts.
 // Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
 #[test]
 fn a_task_s_checks_and_refused_hand_ins_are_counted() {
@@ -135,6 +135,8 @@ fn a_task_s_checks_and_refused_hand_ins_are_counted() {
     );
     // a check beside the build takes no minute of its own
     w.line(own, "build", 11, &run(1));
+    // the compile alone of the crates above is a build too
+    w.line(own, "check", 12, &run(1));
     w.line(own, "slot-tell", 20, &run(1));
     w.line(
         own,
@@ -142,6 +144,8 @@ fn a_task_s_checks_and_refused_hand_ins_are_counted() {
         30,
         &json!({"src": "check", "make": "builder-checks", "run": 2}),
     );
+    // the two minutes to its next step are the run's as well
+    w.line(own, "green-tree", 33, &run(2));
     w.line(("S9", "b1"), "format", 31, &run(3));
     for (at, code) in [(32, 2), (34, 2), (36, 0)] {
         w.line(
@@ -154,7 +158,7 @@ fn a_task_s_checks_and_refused_hand_ins_are_counted() {
     let look = w.look(T0);
     let f = figures(&look);
     let of = [CHECK_RUNS, CHECKS_REST, REFUSED].map(|n| f[n].clone());
-    assert_eq!(of, [json!(2.0), json!(2.0), json!(2.0)]);
+    assert_eq!(of, [json!(2.0), json!(5.0), json!(2.0)]);
     let none = &look["tasks"][1]["figures"];
     assert!(none[CHECK_RUNS].is_null() && none[REFUSED].is_null() && none[REVIEW].is_null());
     assert_eq!(look["past"], json!({CHECKS_REST: 1, REFUSED: 1}));
@@ -167,10 +171,14 @@ fn minutes_that_no_part_names_are_seen_and_none_is_below_zero() {
     let none = Clock::of(&json!({"minutes": {"wall": 1.0, "by": {}}})).unwrap();
     assert!(none.parts.values().all(|m| m.is_sign_positive()));
     let clock = Clock::of(
-        &json!({"minutes": {"wall": 5.0, "by": {"arbiter: agents": 2.0, "builders: writing code": 3.0}}}),
+        &json!({"minutes": {"wall": 5.0, "by": {"arbiter: agents": 2.0, "builders: writing code": 3.0,
+            "tests": 1.0, "checks: steps": 4.0, "checks: no step recorded": 5.0}}}),
     );
     let parts = clock.unwrap().parts;
     assert_eq!((parts[UNNAMED], parts["model-min"]), (2.0, 3.0));
+    // a check's rest is told apart from its tests
+    let of_checks = ["tests-min", "checks-min", NO_STEP].map(|p| parts[p]);
+    assert_eq!(of_checks, [1.0, 4.0, 5.0]);
     assert_eq!(code_lines(Path::new("/no/such"), &[]).unwrap().len(), 0);
 }
 

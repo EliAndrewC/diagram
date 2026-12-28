@@ -13,15 +13,17 @@
 //
 // THE CLOCK IS BOOKED ONCE, unlike `make task-time`'s minutes, which overlap: each second goes to the first of a builder's own turn, a
 // build step its run held, the run itself, another agent at work, and a builder's wait. So a plan review is the minutes its builder
-// waited on it. No agent at work between the end of one builder and the start of the next is a category of its own ([`BETWEEN`]); any
+// waited on it. A check's own steps are [`STEPS`] and what of its run no step holds is [`NO_STEP`], told by the run's lines in the event
+// log, so that a check started from a script is told as one too. No agent at work between the end of one builder and the start of the next is a category of its own ([`BETWEEN`]); any
 // other such time, as while a builder lies between two wakes, is unattributed.
 
 use std::collections::BTreeMap;
 
+use l7r_event_log::guards::event_log_hooks::bucket_of;
 use serde_json::{json, Map, Value};
 
 use super::super::events::Word;
-use super::super::shared::cats::{is_wait, phase_cat, review_cat, run_cat, tool_cat};
+use super::super::shared::cats::{is_wait, phase_cat, review_cat, run_cat, tool_cat, FIRST_TIER};
 use super::super::shared::program::kept;
 use super::super::where_time::columns::spent::NO_MODEL;
 use super::super::where_time::columns::{minus, overlap, union, Run, Split};
@@ -50,6 +52,12 @@ enum Rank {
     OtherAgent,
     Wait,
 }
+
+// The steps of a check that neither compiled, tested nor waited, and what of its run no step holds: `make pace` reads both by these names.
+pub const STEPS: &str = "checks: steps";
+pub const NO_STEP: &str = "checks: no step recorded";
+// What a command is booked to that runs checks or tests, before its steps are split out.
+const TESTS: &str = "tests";
 
 // The calls that wait for an agent: the time is the agent's while it works.
 const AGENT_TOOLS: [&str; 2] = ["Agent", "Task"];
@@ -226,18 +234,27 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase]) -> (Vec<Laye
         .collect();
     let bash = |c: &&Call| c.tool == "Bash";
     let runs = union(agent.calls.iter().filter(bash).map(span).collect());
-    let split: Vec<(&'static str, Spans)> = phases
+    let of_mine =
+        |p: &&Phase| p.sid == agent.sid && (p.tree == tree || p.tree.as_os_str().is_empty());
+    let mine: Vec<&Phase> = phases.iter().filter(of_mine).collect();
+    let split: Vec<(&'static str, Spans)> = mine
         .iter()
-        .filter(|p| p.sid == agent.sid && (p.tree == tree || p.tree.as_os_str().is_empty()))
         .filter_map(|p| Some((p.cat?, inside(p.span, &runs))))
         .filter(|(_, s)| !s.is_empty())
         .collect();
     for (col, spans) in Split::of(&split).parts {
         out.push(layer(Rank::Step, phase_cat(col).to_owned(), spans));
     }
+    for (cat, spans) in checks(agent, &mine) {
+        out.push(layer(Rank::Step, cat.to_owned(), spans));
+    }
     for call in &agent.calls {
         let (rank, cat) = if call.tool == "Bash" {
-            let cat = command_cat(call);
+            let cat = match command_cat(call) {
+                // its tests are steps of their own
+                cat if cat == TESTS => NO_STEP.to_owned(),
+                cat => cat,
+            };
             let waits = is_wait(&cat)
                 || l7r_base::make::invoked(&call.command).contains(&"wait-reply".to_owned());
             (if waits { Rank::Wait } else { Rank::Run }, cat)
@@ -250,6 +267,37 @@ fn builder(agent: &Agent, tree: &std::path::Path, phases: &[Phase]) -> (Vec<Laye
     }
     let compiles = split.iter().filter(|(cat, _)| *cat == "compile").count();
     (out, compiles)
+}
+
+// Whether `make` runs checks or tests, whose steps are told apart.
+fn is_check(make: &str) -> bool {
+    FIRST_TIER.contains(&make) || bucket_of(make) == TESTS
+}
+
+// What the checks of `agent` spent beside compiling, testing and waiting, by their steps `mine`: the named steps, then each run from its first
+// step to its last. A second in a call of another make target's is that target's.
+// PROCESS: TASK_USAGE_LOGGED.spend_by_rule
+fn checks(agent: &Agent, mine: &[&Phase]) -> [(&'static str, Spans); 2] {
+    let may_run = |c: &&Call| {
+        let makes = l7r_base::make::invoked(&c.command);
+        c.tool == "Bash" && (makes.is_empty() || makes.iter().any(|m| is_check(m)))
+    };
+    let calls = union(agent.calls.iter().filter(may_run).map(span).collect());
+    let of_checks = || mine.iter().filter(|p| is_check(&p.make));
+    let named = of_checks().filter(|p| p.cat.is_none());
+    let mut runs = BTreeMap::<(&str, u64), (f64, f64)>::new();
+    for p in of_checks() {
+        let Some(run) = p.run else { continue };
+        let whole = runs.entry((&p.make, run)).or_insert(p.span);
+        *whole = (whole.0.min(p.span.0), whole.1.max(p.span.1));
+    }
+    [
+        (STEPS, named.flat_map(|p| inside(p.span, &calls)).collect()),
+        (
+            NO_STEP,
+            runs.values().flat_map(|s| inside(*s, &calls)).collect(),
+        ),
+    ]
 }
 
 // The parts of `span` inside `runs`, disjoint and in order.

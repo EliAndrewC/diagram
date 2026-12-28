@@ -413,6 +413,8 @@ fn a_phase_s_category_by_its_tool_and_step() {
     let got: Vec<Option<&str>> = [
         ("rust", "build"),
         ("rust", "cover-build"),
+        // the crates above a change, compiled and not run
+        ("rust", "check"),
         ("rust", "cover-run"),
         ("rust", "lint"),
         ("rust", "slot-wait"),
@@ -434,6 +436,7 @@ fn a_phase_s_category_by_its_tool_and_step() {
     .map(|(a, b)| of(a, b))
     .collect();
     let want = [
+        Some("compile"),
         Some("compile"),
         Some("compile"),
         Some("tests"),

@@ -58,7 +58,7 @@ pub fn kind(p: &Event) -> Option<Kind> {
         return None;
     }
     match or_s(p, "step").as_str() {
-        "build" | "cover-build" | "lint" => Some(Kind::Compile),
+        "build" | "cover-build" | "check" | "lint" => Some(Kind::Compile),
         "test" => Some(Kind::UnitTest),
         "cover-run" => Some(Kind::Coverage),
         LINK_HEAL => Some(Kind::LinkHeal),
