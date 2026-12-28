@@ -108,6 +108,7 @@ fn round(c: &Config, now: SystemTime) -> Round<'_> {
         lines: Vec::new(),
         skipped: Vec::new(),
         reached: Vec::new(),
+        folders: 0,
         cut: false,
     }
 }
@@ -326,6 +327,10 @@ fn a_sweep_out_of_time_stops_and_the_next_begins_after_the_last_tree_done() {
     put(&c.tmp.join("work/x"));
     c.hourly.within = Duration::ZERO;
     assert!(act(&c, at(900)).contains("its time ran out"));
+    assert_eq!(
+        lines(&c)[1]["folders"],
+        serde_json::json!({"reached": 0, "of": 2})
+    );
     assert!(c.cargo.join("b1/debug/incremental/a-1").exists());
     assert!(kept.exists() && c.tmp.join("work").exists());
     c.hourly.within = Duration::from_secs(600);
@@ -333,6 +338,7 @@ fn a_sweep_out_of_time_stops_and_the_next_begins_after_the_last_tree_done() {
     std::fs::write(&mark, "b1").unwrap();
     let said = act(&c, at(30));
     assert!(said.find("  b2\n") < said.find("  b1\n"), "{said}");
+    assert_eq!(lines(&c)[3]["folders"]["reached"], 2);
     assert_eq!(std::fs::read_to_string(&mark).unwrap(), "b1");
 }
 

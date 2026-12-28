@@ -84,9 +84,12 @@ goes only when space is short.
   work. The hour, the 40 GB, the 10 minutes between two starts on a short disk (`AGAIN_S`), the 15 minutes (`SECS`), the pause between
   trees (`PAUSE_MS`, half a second) and the watchdog's 3 hours (`STALE_S`) are GUESSES: the disk was once seen to lose 14 GB in 40
   minutes (2026-12-24, no source recorded beyond this decision and the code's comment), and 40 GB leaves over an hour of that before a gate
-  is refused. A sweep on time can still free nothing, which its absence would never show, so the watchdog judges what the last one freed
-  too: under 1 GB (`SWEEP_LITTLE_GB`) from a disk that is short, the image below its 40 GB or `/tmp` below 20 (`TMP_LOW_GB`), or that has 10
-  GB (`FALL_GB`) less free than 3 sweeps before (`PASSES`). It names the largest folders passed over and why. These thresholds, the 5
+  is refused. A sweep on time can still leave the disk
+  short, which its absence would never show, so the watchdog judges the space left too, by the floor: the image under 30 GB
+  (`IMAGE_FLOOR_GB`), `/tmp` under 20 (`TMP_LOW_GB`), or a disk whose low point of a day fell so far below the day before's that the same
+  fall again reaches the floor within a day, and then it says when. A fall within the day is builds, which give the space back. It
+  names the largest folders passed over and why. A sweep whose time ran out with no build folder reached is said first, whatever is free,
+  since it gives nothing back. The floors, the 1 GB (`SWEEP_LITTLE_GB`) under which a sweep sizes what it passed over, the 5
   folders named (`LISTED`) and the 2 minutes they are sized in (`SIZING_SECS`) are GUESSES. Only such a sweep sizes them, since the sizes
   cost a walk of every folder.
   It waits for the lock the sweeps share, because the sessions' own sweeps often hold it. The 10 minutes (`LOCK_SECS`) are a GUESS past

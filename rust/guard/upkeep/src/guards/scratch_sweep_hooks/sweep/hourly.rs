@@ -226,6 +226,8 @@ struct Round<'a> {
     skipped: Vec<String>,
     // The build directories come to before the time ran out, those passed over among them.
     reached: Vec<String>,
+    // How many build directories there are to come to.
+    folders: usize,
     // Whether the time ran out with something left.
     cut: bool,
 }
@@ -339,6 +341,7 @@ impl Round<'_> {
         all.sort();
         let first = all.partition_point(|(n, _)| *n <= last);
         all.rotate_left(first);
+        self.folders = all.len();
         let builders: Vec<PathBuf> = builder_pool::read_all(&self.c.mirror.join(".git"))
             .into_iter()
             .filter(|t| !t.reserved())
@@ -629,6 +632,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
             lines: Vec::new(),
             skipped: Vec::new(),
             reached: Vec::new(),
+            folders: 0,
             cut: false,
         };
         let before = super::super::disk::free(&c.cargo);
@@ -645,6 +649,7 @@ pub(crate) fn run(c: &Config, now: SystemTime, act: bool) -> Reply {
                 "parts": round.parts(),
                 "skipped": round.skipped,
                 "cut": round.cut,
+                "folders": {"reached": round.reached.len(), "of": round.folders},
                 "free_before": before,
                 "free_after": super::super::disk::free(&c.cargo),
                 "tmp_free_after": super::super::disk::free(&c.tmp),

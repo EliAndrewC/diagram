@@ -79,7 +79,7 @@ pub const STOP_TIMING: &str = "stop-timing.tsv";
 // lane's runners and the coordinator's watchdog read when the last one ended.
 pub const DISK_SWEEP: &str = "disk-sweep.jsonl";
 // GUESS knob: a sweep that freed less than this many gigabytes of a disk freed next to nothing. It then records what it passed over there,
-// and the watchdog says so while the disk goes on filling.
+// and the watchdog names those folders once the disk runs short.
 // PROCESS: DISK_SWEPT_BY_AGE.swept_hourly
 pub const SWEEP_LITTLE_GB: f64 = 1.0;
 pub const SWEEP_LITTLE_KNOB: &str = "L7R_SWEEP_LITTLE_GB";

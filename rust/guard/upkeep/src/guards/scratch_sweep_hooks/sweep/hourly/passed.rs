@@ -1,5 +1,5 @@
 // What a sweep that freed next to nothing passed over: the largest folders on that disk and why each stayed, for its record. The
-// watchdog says them where the disk goes on filling (`rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs`), so that what fills it
+// watchdog says them where the disk runs short (`rust/gate/crates/lane_watch/src/watchdog/disk/filling.rs`), so that what fills it
 // is named and need not be looked for. A sweep that freed something sizes nothing, since the sizes cost a walk of every folder.
 
 use std::os::unix::fs::MetadataExt as _;
