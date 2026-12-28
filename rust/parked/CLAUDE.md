@@ -68,5 +68,8 @@ router pulled taut works, on these terms:
   the search's aim; seats with a straight run to the tree first; the check before settling at the first place alone
   (`F314`).
 
+**Known wrong in this code.** An ordinary house is drawn 46 x 28 ft (`MINKA_FT`), where question 0029 says near 35 x 20. In pinned map
+row 901 the road meets its street at a hairpin, the street's east end standing short.
+
 **A rate is not rolled from a place.** A hash of where a thing stands suits its look, such as a wall's color. Along an even row it repeats:
 one storehouse in twelve households where three in ten were meant. A rate wants a count.
