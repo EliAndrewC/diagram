@@ -1,5 +1,5 @@
 // A PROCESS CHANGE THROUGH THE HAND-IN WITH NO PLAN REVIEW, at review-tier `builder`: a standalone task of wording alone that names a
-// process rule, held for the verdict on it, and a small change, which waits for its answers alone.
+// process rule, held for the verdict on it, and a small change or one of documents alone, which waits for its answers alone.
 
 use l7r_gate_core::ci::fixtures::put;
 
@@ -84,17 +84,25 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
     assert!(w.changed(&w.tip(STAGING)).iter().any(|p| p == CLOSED));
 }
 
-// Would catch: a small change held for a reviewer again, or let through with its six questions unanswered.
+// Would catch: a small change, or one of documents alone with its filing checklist, held for a reviewer again, or let through with its six questions unanswered.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.small_change_judged_at_first_look.
 #[test]
 fn a_small_process_change_is_handed_in_with_its_rule_unjudged() {
-    let w = World::new("flow-standalone-small");
+    let small = format!("### S2 (it)\n\n**Small change.** a word is mended.\n\n{AIMS}\n");
+    handed_in_unjudged("flow-standalone-small", &small, "scripts/x.mk");
+    let list = "### S2 (it)\n\n### S2 Filing checklist (in place of the plan review)\n\n1. **Every figure the line names.** None is named, a word is mended.\n2. **The population and the share sampled.** No figures: the page was read.\n3. **What it must run before.** Nothing waits on it.\n4. **What is left and where filed.** Nothing left.\n";
+    handed_in_unjudged("flow-standalone-list", list, "docs/process/B.md");
+}
+
+// The work `file` through the hand-in, its section `form`: refused until its six are answered, then taken with no verdict.
+fn handed_in_unjudged(world: &str, form: &str, file: &str) {
+    let w = World::new(world);
     let was = filed(&w);
     w.review_by_builder();
     let named = OWN.replace("kind:", "rule: changes A.one\nkind:");
-    let own = format!("{named}\n### S2 (it)\n\n**Small change.** a word is mended.\n\n{AIMS}\n");
+    let own = format!("{named}\n{form}");
     put(&w.tree, OPEN, &own);
-    put(&w.tree, "scripts/x.mk", "# the word\n");
+    put(&w.tree, file, "# the word\n");
     let done = || hand_in_as(&w, "S2: a word mended\n\nCompletes: S2");
     let said = done();
     assert_ne!(said.code, 0, "{}", said.stdout);

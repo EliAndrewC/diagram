@@ -1,3 +1,17 @@
+## The rule of a change of documents alone is judged once it has landed (2026-12-27, S2228)
+
+- **Weighed**: a further attempt after S2212, not enough because the rule was too loose: it took the wait off a small change and left it on
+  the filing checklist, the other form with no plan review that a builder meets often. **The cause**: the review of the rule stood before
+  the hand-in for every form that skips the plan review; it goes for this one too.
+- **Weighed**: 8 tasks with a filing checklist were judged so on 2026-12-26 and 27, in 12 rounds, 4 of the 8 blocked at first, each for an attempt
+  left out and two for "no rule" as well (observed 2026-12-27, method: a script over the `rule_rounds` rows and the task files). S1321 waited 5.8 minutes.
+- **Taken**: `small_change_judged_at_first_look` holds for a change with its checklist answered, in the same run and the same shared task.
+  Given up: a wrong page may be followed until that look, as after a fix made by hand.
+- **Taken**: two faults of S2212's reading, met here since 7 of the 8 were a feature's tasks: a task closed in a feature still open was never kept, and
+  the hand-in that closes a feature kept all its closed tasks anew. A closed task is now known in either place, and kept by the commit that closed it.
+- **Rejected**: the same for wording alone and for a procedure: neither was complained of, and neither was counted.
+- **Reopens**: such a change on `develop` for over a day unjudged, or a page put right after its late look that agents had followed meanwhile.
+
 ## A small change's rule: judged before its hand-in, or once it has landed (2026-12-27, S2212)
 
 - **Weighed**: a further attempt after S1836 and S1972, not enough because 529 T03 gave small changes a review of their rule beside the limit
