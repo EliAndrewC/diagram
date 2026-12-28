@@ -1539,6 +1539,20 @@
       }
     },
     {
+      "step": "read: the plan stub's line on what the work leaves as it is",
+      "does": "one line of the section make task-add writes, answered before the plan review: each case, form or part the work leaves out or exempts, with why it cannot be covered or the open task that holds it",
+      "catches": "a plan sent to its review with a case left out and nothing said of it, which blocks it and costs a second round",
+      "seen": "30 of 40 blocked plan reviews, drawn at random from 212 and read by hand (specs/closed/features/494-lane-builder-followups-5/measurements/2026-12-25/494-t14-review-worth/results.md); 173 of 1,240 first rounds were blocked in 13 days, so at most about 130 for this. How many the line would have saved is not known. On 2026-12-28 most blocks refused written answers alone (PLAN_REVIEWED_BEFORE_TICK, measurements/2026-12-28/s2583-reviews-by-type/results.md)",
+      "minutes_day": 0,
+      "gb_min_day": 0,
+      "waited": "not measured",
+      "measured": "0: taken out before develop held it",
+      "later": "the plan review finds a case left out, before the work lands, and blocks only the plans that have one",
+      "approved": "taken out by S131's repair r758 on the refusal of the reader builder-step-check-2026-12-28T182323Z",
+      "logged": [],
+      "state": "out"
+    },
+    {
       "step": "make decide",
       "does": "bundles a plan section for its review",
       "catches": "a plan section reviewed with parts of its form missing",

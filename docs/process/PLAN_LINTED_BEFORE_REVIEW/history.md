@@ -144,3 +144,15 @@
 - **Reopens**: a `Built here:` line refused for a task nobody has worked on, or a section worked on closed inside a host unread.
 - **Measurements**:
   - `measurements/2026-12-28/s2576-built-here/` - each `Built here:` line refused so, and what the named task's section was
+
+## 2026-12-28: the section is not made to ask what its work leaves as it is (S131)
+
+- **Weighed**: one more line in the section `make task-add` writes, `**Left as it is?**`: each case left out, with why or its open task. 30 of
+  the 40 blocks that 494 T14 read by hand were for a case left out or an exemption too wide. A first attempt at it: 451 T17 gave a form to
+  defects put off, 5 of the 40.
+- **Rejected**: the line, built and refused by its reader before `develop` had it (`BUILDER_STEP_WEIGHED.row_judged`,
+  builder-step-check-2026-12-28T182323Z). Every reviewed section pays for it, and by the reader's GUESS 16 to 48 minutes a day, not the 4 its
+  row said, which left out the thinking. The plan review finds the fault already, before anything lands. What the line would save is not known.
+- **Rejected**: the row worded again for another reader. What was refused is the step, not only its figures.
+- **Rejected**: a refusal by `make decide`: a script sees that a line is filled, not that it is true.
+- **Reopens**: a measurement of how many blocks for a case left out such a line prevents.

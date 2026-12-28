@@ -240,6 +240,7 @@
   ],
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-46.md",
+    "docs/process/BUILDER_STEP_WEIGHED/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/refs.json",
     "docs/process/BUILDER_STOPS_READY_TO_LAND/why.md",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
@@ -309,6 +310,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "S131"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "S151"
     },
     {
@@ -357,6 +362,10 @@
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "451 T17"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "451 T25"
     },
     {
@@ -402,6 +411,10 @@
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
       "name": "494 T13"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "name": "494 T14"
     },
     {
       "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",

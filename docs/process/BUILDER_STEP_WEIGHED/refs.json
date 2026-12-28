@@ -298,6 +298,8 @@
     "docs/process/LANDING_WRITES_NO_TRACKED_FILE/refs.json",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/history.md",
     "docs/process/MECHANISM_ARRIVES_WITH_AUDIT/refs.json",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+    "docs/process/PLAN_LINTED_BEFORE_REVIEW/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/POOL_TREES_KEPT_BUSY/refs.json",
@@ -1618,6 +1620,10 @@
     {
       "file": "docs/process/CHECK_RUN_AT_LATEST_STAGE/measurements/looks.jsonl",
       "rule": "BUILDER_STEP_WEIGHED.should_stated"
+    },
+    {
+      "file": "docs/process/PLAN_LINTED_BEFORE_REVIEW/history.md",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
