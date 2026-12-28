@@ -163,6 +163,7 @@
     "docs/process/FILING_REPLAYED_NEVER_MERGED/refs.json",
     "docs/process/FINISHED_RUN_REPORTED/refs.json",
     "docs/process/GUARD_ESCAPE_STATES_REASON/refs.json",
+    "docs/process/GUARD_FIRINGS_LOGGED/history.md",
     "docs/process/GUARD_FIRINGS_LOGGED/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/refs.json",
     "docs/process/HOOK_SUITES_RUN_BY_CHANGE/why.md",

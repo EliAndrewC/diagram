@@ -136,3 +136,22 @@
 - **Rejected**: the guard changed: it would refuse a scratch repository's own writes again, which S1413 mended.
 - **Taken**: `act_logged`, its wording unchanged: the case is a session with no id, as in the guard's own suite.
 - **Reopens**: a kept failed log of the suite in which `main-tree-hooks` wrote no entry.
+
+## A guard that refuses all day: read when someone asks, or held to a budget (2026-12-28, S2168, S2180)
+
+- **Weighed**: a further attempt after 495 T43, not enough because the rule was too loose: question 5 of `hooks.md` sends only whoever is
+  already looking at a guard to read more of its firings. 162's census showed the counts and set no bound. What happens past the bound: the guard switched off, its author told, or a
+  task. The bound a day, against one a landed task or a share of the calls. For the owner, also `STOP_HOOKS_TIME_BUDGET`,
+  `GUARD_MESSAGE_TERSE` and `QUESTIONS_ANSWERED_IN_PROPORTION`.
+- **Rejected**: switched off by the count: what it protects would be lost with nobody having weighed it. A line in `make audit` alone: the
+  counts stood there while the refusals of whole reads went from 58 on 2026-12-21 to 1,547 on 12-25. A share of the calls: a guard could
+  stop sessions hundreds of times a day and pass. The other owners: the first bounds seconds, the second a message's words, the
+  third how a list is answered; none would be weighed again if this bound moved.
+- **Taken**: `refusals_budgeted`, here because it is read off the same log for the same end, what a guard costs. Question 5 keeps its own
+  10, since it sends a reader further into a guard already being looked at, where this rule says which guard is looked at. The count and
+  the filing by a tool are S2248, the first look is S2246. Answers RN-091 with `refusals_budgeted`.
+- **Reopens**: a guard found over the budget only because more builders were at work; or three standing looks in a row ending in a budget
+  of the guard's own, which would show the 10 too low.
+- **Measurements**:
+  - `measurements/results/2026-12-28T03-52-27Z/` - the refusals and escapes of each guard, 2026-12-20 to 12-26: 19 of 49 guards over 10 a
+    day, `builder-confine` first with 914, 4,867 of its 6,396 for whole reads.

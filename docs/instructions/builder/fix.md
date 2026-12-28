@@ -20,8 +20,8 @@ thought of, an exception with no bound - with its tests. Work is thrown away onl
 the task itself should not be done, stop and report that. The review judges the section alone, never your code: put in it what you decide and why, and what
 you leave; a figure measured later goes in the report, since a decision changed in the section owes its block another review. Where
 the work does change a decision, change the section and have that block reviewed. The hand-in still asks for a CLEAR. Where your
-brief's STOP POINT puts the section after the work, this order holds. WHY: of 67 reviews in 24 h, 61 were sent after the builder's
-checks had run, so a wrong plan was found once it was built, and the builder then sat waiting for the verdict.
+brief's STOP POINT puts the section after the work, this order holds. WHY: 61 of 67 reviews in 24 h came after
+the builder's checks: a wrong plan was built first.
 
 <!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->
 <!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_change_asked_none -->
@@ -37,6 +37,7 @@ more but what a process rule adds (below).
 stub's Approach block and its question lists, all but `Questions: Process change`: neither they nor labels are asked (S1912). Run `make decide`;
 send no plan review. At 100 lines it is refused: trim nothing, take the first line out, answer the rest and send the section. A section once ruled
 BLOCKED still needs its CLEAR. Under ten lines the report is three lines (S1839).
+A new guard or refusal: `**Guard.** (4) ... (6) ...`, by `question-lists/hooks.md`.
 
 A SMALL CHANGE TO OUR PROCESS, at any size (529 T05): where the task's field `rule` names a rule, keep `Questions: Process change` and
 answer its six; with `none:` it goes too. Write with the change a `PROCESS: <IDENT>.<rule>` line where it is carried, that decision's

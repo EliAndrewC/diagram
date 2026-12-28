@@ -13,6 +13,11 @@ item ticked without a thought, which makes the list useless, or one item setting
 - `small_change_asked_none`: a reviewer reads nine lines whole, so most of what the answers would tell stands in the diff, and the
   reviewer rules on the aim itself. What the answers cost a builder was never timed; 5 minutes a change is a GUESS.
   From ten lines on, a change with no review is asked no more, since an answer is written for a reviewer to judge.
+- `new_guard_asked_two`: the GM hoped for "an actual checkbox that had to be checked that always got created anytime we made a hook"
+  (RN-086), and a guard can be made in fewer lines than a small change may hold. The two questions are those of the misses he spoke of: a
+  cost nobody took, and a refusal nobody could act on. A change that adds no refusal is let off because its guard answered them when made
+  and is watched since: its seconds by `STOP_HOOKS_TIME_BUDGET.guard_seconds_kept`, its refusals by
+  `GUARD_FIRINGS_LOGGED.refusals_budgeted`. Its limit: a guard older than the list never answered them.
 - `aims_answered_unreviewed`: the GM asked for the three aims of every task, and with no review nobody else would ask them. Its limit: the
   tool sees that each is answered, and nobody judges whether the answer is right.
 - `small_work_asked_less`: the whole list costs more than a small piece of work is worth. The lighter ways for

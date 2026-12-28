@@ -15,6 +15,11 @@ Every acting branch of a guard records what it did, naming its rule, so what a g
 - `fixtures_left_out`: the census leaves out the rows tests wrote, and says how many.
 - `told_rate`: where some rows cannot be told from a test's, the rate is `unknown`, with a rate over the rows that can be told once
   there are 20 (`TOLD_ENOUGH`, a GUESS).
+- `refusals_budgeted`: a guard is held to 10 refusals a day (a GUESS), the mean over the log's last seven whole days, tests' rows left out.
+  One over it is not switched off for that. It gets a task, one guard at a time and the one with most refusals first, that answers the
+  standing column of `docs/process/question-lists/hooks.md` and ends in one of three: what makes sessions run into it is taken away; the
+  guard, or the rule of it that refuses most, is taken out; or the decision it enforces states a budget of its own for it, with the reason
+  and the figure that day. Until a tool counts and files it, the session does by hand.
 - `suites_log_apart`: a guard's tests write to a log of their own, never the live one.
 - `runner_exempt`: `idle-tests` writes no entry; it keeps its own record.
 - `no_typed_duration`: no guard message, Makefile prompt or message of the project's own tools states how long a command takes from

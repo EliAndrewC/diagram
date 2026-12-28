@@ -48,6 +48,11 @@ escape rate is what the guards are tuned on: a refusal escaped more often than o
   `closing-owes` row from before the event logs' first `Phase` line, 2026-11-20T11:57:18Z: no record of a test run exists to set it
   against. A later row can be told, and the rate is given over those. Below 20 rows one row moves the rate by five points or more, so
   until then the line says how many are missing.
+- `refusals_budgeted`: the GM: "no hook should be erroring this much", and a failed hook "should be the safety net that fires only
+  occasionally", even where it is right to block (RN-091). In the seven days to 2026-12-26, 19 guards of 49 were over the budget, with
+  15,048 of the 15,492 refusals. The 10 is question 5's of `hooks.md`, a GUESS there too. The count alone switches nothing off, since a
+  guard that refuses often may be all that keeps work from being lost; what it shows is that something sends sessions into it. One guard at
+  a time, since 19 tasks at once would crowd out other work. Its limit: the count grows with the number of builders at work.
 - `suites_log_apart`: a census its own tests write to answers nothing, and that had happened. A suite sets `GUARD_LOG_DIR` to a
   directory of its own; a Rust test's process is given one by `l7r_os::log::dir`, whether or not the test asks, and
   wherever its program is run from.

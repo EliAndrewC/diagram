@@ -3,6 +3,7 @@
   "summary": "A question list is answered with as much care as each question asks for, and a feature's own questions once a phase",
   "values": [],
   "triggers": [
+    {"kind": "looks", "task": "S2168", "rule": "new_guard_asked_two", "figures": {"works": {"by_hand": "the session: small changes landed since that made a guard or a new refusal and whose section has no **Guard.** line; not counted before, above 0 is a miss"}, "unbroken": {"by_hand": "the session: small changes that added no refusal and were refused for want of a **Guard.** line; 0 on 2026-12-28, above 0 is a miss"}, "used": {"by_hand": "the session: sections of finished tasks that hold a **Guard.** line; 0 on 2026-12-28, below 1 at the third look is a miss"}}},
     {
       "kind": "looks",
       "task": "S2219",

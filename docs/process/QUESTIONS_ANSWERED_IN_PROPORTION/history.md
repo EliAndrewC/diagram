@@ -210,3 +210,16 @@
   unchanged. S2212 was refused 4 times and ran its checks 4 times over while it trimmed code to a bound nobody had named.
 - **Rejected**: the setting raised: it was set by what the reviews of changes under it had found, and this fault is the silence.
 - **Reopens**: a builder found trimming code to come under the setting though the refusal told it not to.
+
+## A small change that makes a guard is asked two questions (2026-12-28, S2168, S2180)
+
+- **Weighed**: a further attempt after S1089 and S1090, not enough because the rule was too loose: S1839 and S1912 then let every small
+  change off the lists, a new guard among them, and neither weighed the GM's ask that the box be there "anytime we made a hook" (RN-086).
+  Every small change to a guard asked, those that add a refusal alone, or none and the reason recorded.
+- **Taken**: `new_guard_asked_two`, for a new guard or a new refusal. S1966, S2009, S2023 and S2172 set what else counts as small or is
+  asked of it, S1836 the aims: other troubles, and unchanged. `make decide` asking for the line is S2250. Answers RN-086 with
+  `new_guard_asked_two`.
+- **Rejected**: every change to a guard: 54 of the 304 tasks of the type Hook were small changes by their section on 2026-12-28, and those
+  that add no refusal are watched by two logs. None: his words say always.
+- **Rejected**: the whole list for a new guard: with no reviewer to read ten answers, S1912's reason holds for the other eight.
+- **Reopens**: a small change that added no refusal and made its guard slow or impossible to answer.

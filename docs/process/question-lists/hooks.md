@@ -28,6 +28,13 @@ review nobody asked for. The rules are in [answering.md](answering.md). A bar ma
 **A small change to a hook** answers question 1 and the questions the change touches, not the whole column. It names the ones it
 touches: a change to how the hook recognizes a command, for instance, touches 10.
 
+<!-- PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.new_guard_asked_two -->
+A change whose section says `**Small change.**` answers none of this list, with one exception: where it makes a hook, or gives one a
+refusal it did not have, it answers 4 and 6, in a line of its own, `**Guard.** (4) ... (6) ...`.
+
+<!-- PROCESS: GUARD_FIRINGS_LOGGED.refusals_budgeted -->
+**A standing hook is looked at** once it refuses more than 10 times a day over a week (GUESS), the one that refuses most first.
+
 # The questions
 
 ## 1. Is it needed at all?
