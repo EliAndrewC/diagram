@@ -173,3 +173,15 @@
 - **Rejected**: the runner known by its process or by its `pace-looked` line. That line is written after the look has started, and the word is plain to read.
 - **Rejected**: the four rows taken out of the log. Their figures are true of their hours, and the looks after them begin where they end.
 - **Reopens**: a kept look with no `pace-looked` line near it.
+
+## 2026-12-28: a measurement's scripts are no code (S2418)
+
+- **Weighed**: a further attempt after S2209 and S2329, not enough because of a plain bug: S2209 took the list of code kinds from the first scripts, Python
+  in it, against its own words, and looked at no file's place; S2329 mended the size for test lines alone. S2261 measured and changed no code, and was
+  held as 57 lines to 16 minutes, at 24.1.
+- **Taken**: `finished_tasks_looked_at` leaves out of a task's size the files under a `measurements/` directory, by where a moved file stands now, and
+  Python with them, of which none is tracked elsewhere. Over the 612 tasks of the looks so far 69 change size, 39 of them their class, 24 to no size
+  (measured 2026-12-28, `git show --numstat` of each one's newest commit).
+- **Rejected**: Python named in the words instead. No Python is written here but in such scripts.
+- **Rejected**: the kept rows written again. Each says what its look judged by.
+- **Reopens**: a look whose reader finds a task sized by files that are no change of code, saved scripts in a directory of another name among them.

@@ -197,3 +197,24 @@ fn a_moved_file_counts_what_changed_in_it() {
     let of = code_lines(&w.place.common, &[&hash]).unwrap();
     assert_eq!((of[&hash].code, of[&hash].tests()), (1, 0));
 }
+
+// Catches a task that only measured held to a size by its saved scripts, and a script that became a tool left out for where it stood.
+// Asserts TARGET_TIME_RATCHETED.finished_tasks_looked_at.
+#[test]
+fn the_scripts_of_a_measurement_are_no_change_of_code() {
+    let w = World::new("pace-measured");
+    let text = "echo a line of it\n".repeat(30);
+    w.file("docs/measurements/tool.sh", &text);
+    w.file("scripts/old.sh", &text.replace("line", "word"));
+    let measured = w.commit("S1: measured");
+    std::fs::remove_file(w.place.tree.join("docs/measurements/tool.sh")).unwrap();
+    std::fs::remove_file(w.place.tree.join("scripts/old.sh")).unwrap();
+    w.file("scripts/tool.sh", &format!("{text}echo more\n"));
+    let old = text.replace("line", "word");
+    w.file("scripts/measurements/old.sh", &format!("{old}echo more\n"));
+    w.file("scripts/count.py", "print(1)\n");
+    let moved = w.commit("S2: one made a tool, one kept with its figures");
+    let of = code_lines(&w.place.common, &[&measured, &moved]).unwrap();
+    // the old script was code when it was written, and its move to the figures is none
+    assert_eq!((of[&measured].code, of[&moved].code), (30, 1));
+}

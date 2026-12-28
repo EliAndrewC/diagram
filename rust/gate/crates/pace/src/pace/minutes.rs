@@ -64,8 +64,11 @@ pub const TOLD: [&str; 9] = [
     UNNAMED,
 ];
 
-// The files whose lines are code, as the first scripts had them.
-const CODE: [&str; 6] = ["rs", "sh", "mk", "py", "js", "toml"];
+// The files whose lines are code: the kinds that the figures' words in `.settings/pace.json` name. Python is none: what is left of it are
+// saved measurements' scripts.
+const CODE: [&str; 5] = ["rs", "sh", "mk", "js", "toml"];
+// The directory of saved measurements, wherever it stands: a script there took a figure and is no change of code.
+const MEASURED: &str = "measurements";
 
 // A finished task's clock, by its rows of the usage log.
 #[derive(Debug, Clone, PartialEq)]
@@ -231,9 +234,9 @@ pub fn code_lines(common: &Path, hashes: &[&str]) -> Result<BTreeMap<String, Lin
 fn code_row(row: &str) -> Option<Lines> {
     let mut cells = row.splitn(3, '\t');
     let (added, taken, path) = (cells.next()?, cells.next()?, cells.next()?);
-    // a file that moved is told as `src/{a.rs => b.rs}`
-    let kind = path.trim_end_matches('}').rsplit('.').next()?;
-    if !CODE.contains(&kind) {
+    let path = new_place(path);
+    let kind = path.rsplit('.').next()?;
+    if !CODE.contains(&kind) || path.split('/').any(|dir| dir == MEASURED) {
         return None;
     }
     let (added, taken) = (added.parse().ok()?, taken.parse().ok()?);
@@ -249,6 +252,15 @@ fn code_row(row: &str) -> Option<Lines> {
             ..Lines::default()
         }
     })
+}
+
+// Where the file of a `--numstat` row stands now: one that moved is told as `src/{a.rs => b.rs}`, or `a.rs => b.rs` where nothing is shared.
+fn new_place(path: &str) -> String {
+    let Some((old, new)) = path.split_once(" => ") else {
+        return path.to_string();
+    };
+    let shared = old.split_once('{').map_or("", |(shared, _)| shared);
+    format!("{shared}{}", new.replacen('}', "", 1))
 }
 
 // The figures of a task's checks and hand-ins: `built` its lines that compiled, tested or waited, `rest` its others. None where it ran neither.

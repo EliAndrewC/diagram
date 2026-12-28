@@ -116,28 +116,28 @@
   },
   {
     "name": "work-min-to-10",
-    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 1 to 10 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
+    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 1 to 10 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 3",
     "limit": 6,
     "reason": "the coordinator's aim of 2026-12-27 is a 4-line change from start to staging in about 3 minutes; twice that (a GUESS). The median was 14.7 (measured 2026-12-28, 218 tasks with code of 2026-12-26T17:07Z to 12-27T03:00Z)"
   },
   {
     "name": "work-min-to-40",
-    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 11 to 40 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
+    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 11 to 40 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 5",
     "limit": 10,
     "reason": "the 3 of a small change, and two more to read and write the rest; twice that (a GUESS). The median was 19.4 (measured 2026-12-28, 218 tasks with code of 2026-12-26T17:07Z to 12-27T03:00Z)"
   },
   {
     "name": "work-min-to-150",
-    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 41 to 150 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
+    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of 41 to 150 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 8",
     "limit": 16,
     "reason": "the 3 of a small change, more to read and write, and one more round of building and testing; twice that (a GUESS). The median was 24.7 (measured 2026-12-28, 218 tasks with code of 2026-12-26T17:07Z to 12-27T03:00Z)"
   },
   {
     "name": "work-min-over-150",
-    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of more than 150 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
+    "says": "Minutes that the agents of a task were at work, first to last and the idle time between them left out, for a change of more than 150 code lines: lines added and taken out both, in Rust, shell, make, JavaScript and TOML files, those under a measurements/ directory left out, tests apart unless the change took out more test lines than it changed code lines, or changed no code: then its test lines count too",
     "needs": "about 15",
     "limit": 30,
     "reason": "several rounds of writing, building and testing; twice that (a GUESS). The median was 47.6 (measured 2026-12-28, 218 tasks with code of 2026-12-26T17:07Z to 12-27T03:00Z)"
