@@ -10,14 +10,13 @@ use super::{handed, World, STAGING};
 const AIMS: &str = "**Aims.** (1) the word was wrong in docs/process/A/CLAUDE.md (2) one word, counted there (3) mended where it stands";
 
 // Would catch: such work landed with its rule judged by nobody, and held on after a CLEAR verdict stands for it, or after the one attempt
-// it was blocked for, which asks nothing more of the work, is named.
+// it was blocked for, with no harm named, is said to be mended.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review.
 #[test]
 fn a_process_change_of_words_is_handed_in_once_its_rule_is_judged() {
     let fits = serde_json::json!([{"id": "Process rule", "summary": "it fits", "class": "within"}]);
     handed_in_after("flow-standalone-rule", &fits, false);
-    let left = serde_json::json!([{"attempt": "S1", "asks_more": false}]);
-    let left = serde_json::json!([{"id": "Attempts", "summary": "S1 left out", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "the same trouble", "left_out": left}]);
+    let left = serde_json::json!([{"id": "Attempts", "summary": "S1 left out", "class": "narrowing", "ruling": "NOT LEGITIMATE", "why": "the same trouble"}]);
     handed_in_after("flow-standalone-named", &left, true);
 }
 
@@ -72,11 +71,10 @@ fn handed_in_after(world: &str, ruling: &serde_json::Value, named_after: bool) {
     if named_after {
         assert_ne!(done().code, 0);
         assert_eq!(run(&["decide", "standalone", "S2"]).code, 2);
-        let two = "2. **q**\n   - **Answer**: ";
         put(
             &w.tree,
             OPEN,
-            &own.replace(two, &format!("{two}after S1, ")),
+            &format!("{own}\n**Mended.** Attempts: S1 is named\n"),
         );
         let settled = run(&["decide", "standalone", "S2"]);
         assert_eq!(settled.code, 0, "{}", settled.stderr);

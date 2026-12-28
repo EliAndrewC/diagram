@@ -41,6 +41,8 @@ pub const RULE_CHECK: &str = "rule-check";
 pub const RULE_ROUNDS: &str = "rule_rounds";
 // Who writes a clear row of its own: the round arbiter, whose accept ends the rounds before it.
 pub const ARBITER: &str = "round-arbiter";
+// Who clears a block whose findings named no harm, once each is mended: no review, so no round of any count.
+pub const SETTLER: &str = "make decide";
 // What a row of [`RULE_ROUNDS`] holds where the rule was judged alone, with no plan review.
 pub const ALONE: &str = "alone";
 // How the dispatch on a rule alone names itself, after its task: `make decide` writes it, and the review-round guard counts by it.

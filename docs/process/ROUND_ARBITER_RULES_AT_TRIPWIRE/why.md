@@ -7,14 +7,14 @@ rounds of five to seven checks (wave 108) and 0100 about three (wave 106); the t
 on the bath bullet's return (`F375/spec.md`, its table of loops measured and SC-006; the replay,
 `sc006-replay` in that feature's `measurements.json`).
 
-- **`round_capped`: a capped check goes to the arbiter, not on to a third round (a plan review's, a fifth; a spec review's, a sixth).** A record
+- **`round_capped`: a capped check goes to the arbiter, not on to a third round (a spec review's, a sixth).** A record
   check's count follows the unit whatever feature is active, since counted per feature a unit's rounds spread over several would
   never reach the cap; a review check's is kept within the feature and begins again when its tasks land, and no source says why the
   two differ. A later batch (another `origin/main`) restarts the count only where the subject itself moved upstream, since
   with several sessions landing a restart on any move let the cap seldom fire. The record and review checks' two are one check
   and one re-check of its fixes, a count no source measures (a GUESS). The spec review's five rounds are the GM's ruling of
-  2026-09-12; the plan review's four rest on a count: at the third round the arbiter accepted 67 of 68 plans, at twice a review's tokens, while
-  reviews run at that round still blocked 7 of 43, and a section put back to a text already judged is a loop no further round ends; the
+  2026-09-12; the plan review's two that blocked in a row are the GM's of 2026-12-28, now that a finding with no
+  harm costs no round (`PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round`), and its four in all, a CLEAR between them, rest on a count; a section put back to a text already judged is a loop no further round ends; the
   review of a process rule alone keeps two, unmeasured; the work-budget stage's two are
   the arbiter's own tooling fix after a stage's rounds 9 to 14 ran on past a binding accept, 33 minutes of dispatches, so its
   rounds are counted by its recorded verdicts and an accept refuses the next. A spec review's rounds are counted within a pass

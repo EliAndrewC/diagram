@@ -40,8 +40,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   that reads their page or the earlier attempts whole, one that writes by the part of its text that is theirs. A reviewer's are not in it.
 - `rule_verdicts_kept`: each verdict on a task's process rule is a row of its own in the plan review's record, `rule_rounds`: the rule named, a digest
   of the answers judged, and which of the criterion's four it blocked on. A block then cleared on other answers was borne out; one
-  cleared on the same answers was withdrawn, or overruled by the round arbiter. A row blocked for an attempt left out holds, where its verdict
-  says so, whether each asked more of the work; a clear row by `make decide` is a block settled by naming them.
+  cleared on the same answers was withdrawn, or overruled by the round arbiter. A clear row by `make decide` is a block whose findings were
+  mended, none naming a harm.
 - `changes_counted`: `make process-changes` prints, of the finished changes that answered the six, how many were tried again and why, what the
   questions took and which changed the work; then what became of the reviewer's blocks, and their cost. A repeat that its task did not call
   one is counted beside them. Of the rules that Sonnet and Opus read on the same answers it prints the blocks Sonnet let by and its false alarms, with their tasks. It calls no reviewer too harsh or too lenient:
@@ -60,7 +60,7 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `small_change_judged_at_first_look`: a small process change (`PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed`), or one of documents alone with its
   filing checklist answered, waits for no reviewer. Its hand-in asks that its rule is named and its questions are answered. One that changes or
   adds a process rule, by its field `rule` or by a card its commit touches, is judged with the hand fixes once on `develop` for its first look; one that does neither is judged by nobody.
-  Of either, a block for left-out names that ask nothing more of the work files no task; the other blocks of these two share one open task.
+  Of either, a block for left-out names, with no harm named, files no task; the other blocks of these two share one open task.
 - `rule_judged_apart`: before the hand-in, the rule and the earlier attempts are judged by `rule-check`, on Sonnet, and never by the plan's
   reviewer, whose bundle says so and holds none of it. `make decide` prints each dispatch under a line that names its agent. Of tasks whose number
   divides by five, `rule-check` reads the rule on Opus too (`model: "opus"`), until 100 tasks are read twice: once a task, on the answers
@@ -72,11 +72,8 @@ A process change is any change to how our process behaves or what it asks: a rul
   checklist, a page of how the work is done. "No rule" said of such work is judged too.
   The first verdict names all that blocks. A later one is given it, with what it judged, and judges the answers to it alone, with no new
   search, unless a rule is named that it never met.
-  A verdict that blocks, a plan review's too, says of each decision it refuses, and of each earlier attempt left out, whether it asks more of
-  the work, or it is refused; where only the words of an answer to a question list are wrong it names that answer. Where nothing it blocks for
-  asks more, there is no later round: `make decide`, or `make plan-delta` for a plan review, clears it once answer 2 names each such attempt and
-  each answer named has changed by more than a typo, and refuses until then. An answer that says `disputed:`, and any other change to the rule,
-  the answers or the rest of the section, but to answer 3 where an attempt was left out, is judged as before.
+  A finding that names no harm is ended with no later round, as a plan review's is (`PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round`). A rule
+  named anew is judged, unless a finding asked for another.
 - `hand_fix_asked_too`: a fix made by hand answers the same six, as the tenth question of `docs/process/hand-edit-checklist.md`.
 - `hand_fix_answers_kept`: `make hand-fix COMMIT=<commit> ANSWERS=<file>` keeps the answers to that page by the commit, in
   `l7r-hand-fixes/` of the git common directory. `DO=bundle` prints the dispatch that judges the landed fix's rule, `DO=bundle-sum` the one
@@ -84,7 +81,7 @@ A process change is any change to how our process behaves or what it asks: a rul
 - `hand_fix_judged_at_first_look`: once the fix has been on `develop` for its first look, about an hour, the watchdog starts one `rule-check`, on
   Sonnet, on the process rule of every such fix still unjudged, whatever its answers say. The sums of the landed speed-ups among them go to
   one `spec-fidelity`, on Opus, in an asking and a verdict of their own, and neither waits for the other. One ruled BLOCKED stays landed, and what blocked it, but for a name
-  left out that asks nothing more of the work, is filed as a task.
+  left out with no harm named, is filed as a task.
 - `hand_fix_with_no_answers_listed`: once a UTC day the commits new on `develop` that change what `judged_without_a_plan_review`
   judges (code, and any page that is no record), and that no hand-in, tool or kept answers account for, are listed in one open task. So are answers kept
   for a commit that never came to `develop`.

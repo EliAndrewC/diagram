@@ -108,7 +108,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   does not settle. It records a ruling on each, and the tool derives CLEAR or BLOCKED from the rulings. `make plan-verdict` declines
   without `AS=spec-fidelity`, and has no escape: dispatch the `spec-fidelity` review `make decide` or `make plan-delta` names. Its
   limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from another, so
-  the declaration is recorded, not proven. A plan's review goes to the round arbiter past four rounds on one subject,
+  the declaration is recorded, not proven. A plan's review goes to the round arbiter after two rounds that blocked in a row, or past four on one subject,
   `ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`'s cap and its basis; the arbiter's accept is then the verdict, or the tick would wait
   on a CLEAR that no further round may give. A procedure task's row (`"as": "procedure"`) is written by `make procedure-close` alone,
   its close-out task's row with it, once it has checked the close-out's evidence: the process-format reply clear under the stopping
@@ -152,3 +152,8 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   the two kinds that write a plan section and then change source, at review-tier `builder`, the one tier that asks a section.
   `start_not_held` is the same reason for a new feature's first task, whoever builds it. No guard holds it: the brief's STOP POINT
   line, `common.md` and `fix.md` say the same order. The wait comes once, before the hand-in, since only the hand-in needs the verdict.
+- **`harm_earns_a_round`: the harm decides, and the round's number does not.** The GM, 2026-12-28: "fixing and moving on without another
+  round is fine for things that are not showstopper, critical, 'Hey, you got this wrong. This shouldn't ship'". Of 20 third rounds read, 9 were
+  held for findings that would have harmed nobody, and both that then found a serious fault followed a second round that had found one
+  (`measurements/2026-12-28/s2633-third-rounds/results.md`). A finding with no harm named is of the lesser kind by his word, so a verdict is not
+  refused for want of one: its record says which kind each was taken for, and the reviewer reads that. Its limit: nobody judges the mend.

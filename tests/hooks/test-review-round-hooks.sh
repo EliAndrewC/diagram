@@ -287,25 +287,25 @@ out=$(agent spec-fidelity 'MODE 2 of specs/open/features/301-fixture REVIEW_ROUN
 
 
 # GUARD_EDIT_OK: feature 449 T045 - moved from tests/tooling/test_plan_round_cap.py, driving the real hm_arbiter.py and plan_gate.py
-echo "11. a plan review's fifth round on one task waits for the round arbiter"
+echo "11. a plan review's round after two that blocked waits for the round arbiter"
 PC="$T/plan-clone"; mkdir -p "$PC/specs/open/features/385-x" "$PC/.tooling"; git -C "$PC" init -q 2>/dev/null
 printf -- '- [ ] T14 the work\n' > "$PC/specs/open/features/385-x/tasks.md" && task_files "$PC/specs/open/features/385-x"
 printf '{"feature_directory": "specs/open/features/385-x"}' > "$PC/.tooling/feature.json"
 mkdir -p "$PC/.git/l7r-plan-reviews"
 planned() { jq -nc '{"block_reviews": [range($ARGS.positional[0]|tonumber) | {"verdict": "BLOCKED", "blocks": ["### T14 Decisions"]}]}' --args -- "$1" > "$PC/.git/l7r-plan-reviews/385-x.json"; }
 pagent() { jq -nc '{"session_id":"t-rr-plan","cwd":$ARGS.positional[1],"tool_name":"Agent","tool_input":{"subagent_type":"spec-fidelity","prompt":$ARGS.positional[0]}}' --args -- "$1" "$PC" | ( cd "$PC" && "$HOOK" pretool 2>"$T/err" ); echo $? > "$T/rc"; }
-planned 3; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
-[ "$(rc)" -eq 0 ] && ok "round 4 passes" || no "round 4 was held" "(rc=$(rc))"
-planned 4; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
-[ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 5 of T14's plan review" "$T/err" && grep -q 'round:spec-fidelity|plan:385-x#T14@5' "$PC/.git/arbiter-owed.json" && ok "round 5 is refused and its trigger owed" || no "round 5 was not held" "(rc=$(rc)) $(head -2 "$T/err")"
+planned 1; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
+[ "$(rc)" -eq 0 ] && ok "round 2 passes" || no "round 2 was held" "(rc=$(rc))"
+planned 2; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
+[ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 3 of T14's plan review" "$T/err" && grep -q 'round:spec-fidelity|plan:385-x#T14@3' "$PC/.git/arbiter-owed.json" && ok "round 3 is refused and its trigger owed" || no "round 3 was not held" "(rc=$(rc)) $(head -2 "$T/err")"
 out=$(pagent 'MODE 4: PLAN REVIEW ARBITER_OK="the arbiter ruled in the session"')
 [ "$(rc)" -eq 0 ] && ok "ARBITER_OK with a reason passes" || no "the escape was refused" "(rc=$(rc))"
-printf '%s\n' '{"trigger": "round:spec-fidelity|plan:385-x#T14@5", "kind": "round", "ruling": "continue", "why": "converging", "utc": "t"}' > "$PC/specs/open/features/385-x/arbiter.jsonl"
+printf '%s\n' '{"trigger": "round:spec-fidelity|plan:385-x#T14@3", "kind": "round", "ruling": "continue", "why": "converging", "utc": "t"}' > "$PC/specs/open/features/385-x/arbiter.jsonl"
 out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
 [ "$(rc)" -eq 0 ] && ok "a continue lifts the cap by one round" || no "the continue did not lift it" "(rc=$(rc))"
-# a section put back to a text already judged goes to the arbiter before the fifth round (S132)
+# a section put back to a text already judged goes to the arbiter whatever was ruled on it (S132)
 # Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
-jq -nc '{"block_reviews": [("a", "b", "a") | {"verdict": "BLOCKED", "blocks": ["### T14 Decisions"], "text_sha256": .}]}' > "$PC/.git/l7r-plan-reviews/385-x.json"
+jq -nc '{"block_reviews": [("a", "b", "a") | {"verdict": "CLEAR", "blocks": ["### T14 Decisions"], "text_sha256": .}]}' > "$PC/.git/l7r-plan-reviews/385-x.json"
 out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)")
 [ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 4 of T14's plan review, its text back to one an earlier round judged" "$T/err" && ok "round 4 of a section put back to a judged text is refused" || no "round 4 of a section put back was not held" "(rc=$(rc)) $(head -2 "$T/err")"
 planned 4
@@ -314,7 +314,7 @@ rm "$PC/.tooling/feature.json"; out=$(pagent "MODE 4: PLAN REVIEW of 2 block(s)"
 
 # 451 T240: 449 T432's sequence through the REAL recorder - `make decide`'s section review records by TASK=, which wrote no
 # block_reviews row for a BLOCKED verdict, so two BLOCKED rounds counted none and the third dispatch went unheld
-echo "12. a section review's four BLOCKED verdicts, recorded by the plan tool, hold its fifth dispatch"
+echo "12. a section review's two BLOCKED verdicts, recorded by the plan tool, hold its third dispatch"
 GATE="$HERE/../../scripts/gates/l7r-gate.sh"
 SC="$T/section-clone"; mkdir -p "$SC/specs/open/features/386-y" "$SC/specs/open/features/387-z" "$SC/.tooling"; git -C "$SC" init -q 2>/dev/null
 printf '# plan\n\n## T14 the toe\n\n- the wet toe on the fan (GUESS)\n\n## T15 the wells\n\n- a well\n' > "$SC/specs/open/features/386-y/plan.md"
@@ -335,20 +335,18 @@ blocked_verdict D1
 sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "round 2 is dispatched (round 1 BLOCKED)" || no "round 2 was held" "(rc=$(rc))"
 # ...a NOT-REVIEWABLE return records nothing, and is no round (ask:449-T432-plan-round3)
 sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "a dispatch after a return that recorded nothing is still round 2" || no "an unrecorded return was counted" "(rc=$(rc))"
-blocked_verdict D2; blocked_verdict D3
-sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "round 4 is the plan reviewer's too" || no "round 4 was held" "(rc=$(rc)) $(head -2 "$T/err")"
-blocked_verdict D4
+blocked_verdict D2
 sagent "$SECTION"
-[ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 5 of T14's plan review" "$T/err" && grep -q 'make arbiter-bundle TRIGGER="round:spec-fidelity|plan:386-y#T14@5' "$T/err" && grep -q 'round:spec-fidelity|plan:386-y#T14@5' "$SC/.git/arbiter-owed.json" && ok "the fifth dispatch is refused, naming make arbiter-bundle and its trigger" || no "the fifth section round was not held" "(rc=$(rc)) $(head -3 "$T/err")"
+[ "$(rc)" -eq 2 ] && grep -q "BLOCKED: round 3 of T14's plan review" "$T/err" && grep -q 'make arbiter-bundle TRIGGER="round:spec-fidelity|plan:386-y#T14@3' "$T/err" && grep -q 'round:spec-fidelity|plan:386-y#T14@3' "$SC/.git/arbiter-owed.json" && ok "the third dispatch is refused, naming make arbiter-bundle and its trigger" || no "the third section round was not held" "(rc=$(rc)) $(head -3 "$T/err")"
 # the subject is the task the dispatch reviews, whatever the active task names (a coordinating session's dispatch, 451 T227's kind)
 printf '{"feature_directory": "specs/open/features/387-z"}' > "$SC/.tooling/feature.json"; printf '{"feature": "387-z", "task": "T01"}' > "$SC/.git/active-task"
 sagent "$SECTION"
-[ "$(rc)" -eq 2 ] && grep -q 'plan:386-y#T14@5' "$T/err" && ok "...held under another active feature, keyed by the section it names" || no "the held round followed the active task" "(rc=$(rc)) $(head -2 "$T/err")"
+[ "$(rc)" -eq 2 ] && grep -q 'plan:386-y#T14@3' "$T/err" && ok "...held under another active feature, keyed by the section it names" || no "the held round followed the active task" "(rc=$(rc)) $(head -2 "$T/err")"
 DELTA="MODE 4: PLAN REVIEW of 1 changed block(s) of feature 386-y's plan (feature 375 FR-043), on their bundle: read $T/plan-386-y-blocks-T14-0123abcd/MANIFEST.md and the files beside it, and nothing in the repository."
 sagent "$DELTA"
-[ "$(rc)" -eq 2 ] && grep -q 'plan:386-y#T14@5' "$T/err" && ok "...and a block review of its blocks, keyed by the feature and tasks its bundle names" || no "the block review's round followed the active task" "(rc=$(rc)) $(head -2 "$T/err")"
-printf '%s\n' '{"trigger": "round:spec-fidelity|plan:386-y#T14@5", "kind": "round", "ruling": "continue", "why": "converging", "utc": "t"}' > "$SC/specs/open/features/386-y/arbiter.jsonl"
-sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "the arbiter's continue releases round 5" || no "the ruling did not release it" "(rc=$(rc)) $(head -2 "$T/err")"
+[ "$(rc)" -eq 2 ] && grep -q 'plan:386-y#T14@3' "$T/err" && ok "...and a block review of its blocks, keyed by the feature and tasks its bundle names" || no "the block review's round followed the active task" "(rc=$(rc)) $(head -2 "$T/err")"
+printf '%s\n' '{"trigger": "round:spec-fidelity|plan:386-y#T14@3", "kind": "round", "ruling": "continue", "why": "converging", "utc": "t"}' > "$SC/specs/open/features/386-y/arbiter.jsonl"
+sagent "$SECTION"; [ "$(rc)" -eq 0 ] && ok "the arbiter's continue releases round 3" || no "the ruling did not release it" "(rc=$(rc)) $(head -2 "$T/err")"
 # the review of a process rule alone is held by its own rounds, under a trigger that the ruling above does not lift (S2017)
 # Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
 RREC="$SC/.git/l7r-plan-reviews/386-y.json"

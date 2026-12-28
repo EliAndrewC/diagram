@@ -166,7 +166,7 @@ fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
 }
 
 #[test]
-fn the_fifth_plan_round_goes_to_the_arbiter() {
+fn a_plan_blocked_twice_goes_to_the_arbiter_and_one_cleared_between_at_its_fifth_round() {
     // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
     let d = world("plancap");
     let dir = d.join("specs/open/features/301-x");
@@ -176,9 +176,22 @@ fn the_fifth_plan_round_goes_to_the_arbiter() {
     l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r]}).to_string());
     let plan = "MODE 4: PLAN REVIEW of 2 block(s)";
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
-    // the third and the fourth are the plan reviewer's (S132)
-    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r, r]}).to_string());
-    assert_eq!(spec(plan, &d, &c).rule, "other-mode");
+    // a second block in a row is the last (S2633), while a round that was CLEAR ends the run, whoever gave it
+    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r]}).to_string());
+    assert!(refused(
+        &spec(plan, &d, &c),
+        "BLOCKED: round 3 of T14's plan review. Nothing"
+    ));
+    let clear = json!({"verdict": "CLEAR", "blocks": ["### T14 D"]});
+    let settled = json!({"verdict": "CLEAR", "blocks": ["### T14 D"], "declared": "make decide"});
+    for rows in [
+        json!([r, clear, r]),
+        json!([r, settled, clear, settled, r, settled]),
+    ] {
+        let doc = json!({ "block_reviews": rows });
+        l7r_records::features::testkit::review(&dir, doc.to_string());
+        assert_eq!(spec(plan, &d, &c).rule, "other-mode", "{rows}");
+    }
     let four = json!({"block_reviews": [r, r, r, r]});
     l7r_records::features::testkit::review(&dir, four.to_string());
     let o = spec(plan, &d, &c);
@@ -206,7 +219,7 @@ fn the_fifth_plan_round_goes_to_the_arbiter() {
         ("escaped", "plan-round-cap")
     );
     assert_eq!(rewritten(&sent)["subagent_type"], "spec-fidelity");
-    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@6:continue"]);
+    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@5:continue"]);
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
     // A gate that fails, a null directory, an empty task or output that is not JSON holds nothing.
     let dir_s = dir.display().to_string();
@@ -509,8 +522,7 @@ fn a_section_put_back_to_a_judged_text_goes_to_the_arbiter_before_the_cap() {
     let dir = d.join("specs/open/features/301-x");
     let named = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T14 (a decision preflight), on its bundle";
     let after = |texts: &[&str]| {
-        let row =
-            |t: &&str| json!({"verdict": "BLOCKED", "blocks": ["### T14 D"], "text_sha256": t});
+        let row = |t: &&str| json!({"verdict": "CLEAR", "blocks": ["### T14 D"], "text_sha256": t});
         let rows: Vec<Value> = texts.iter().map(row).collect();
         let doc = json!({ "block_reviews": rows });
         l7r_records::features::testkit::review(&dir, doc.to_string());

@@ -54,6 +54,11 @@ What is not yours:
 - What is only different from what was expected. A defect is a WRONG OUTCOME: a map that reads wrong, a research finding contradicted, a check
   that passes bad work or refuses good, a tool that crashes or answers wrongly. Of what a plan leaves unfixed, only a defect is NOT LEGITIMATE.
 
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round -->
+**Say which of two kinds each refusal is.** One that should not ship names its `harm`: a wrong outcome that somebody would meet, and who. All else,
+wording, an answer put wrong that changes nothing built, an edge case, names none: the builder mends it and goes on, and no round follows. A
+second look, which its MANIFEST calls itself, is at the harms of the round before alone.
+
 <!-- PROCESS: TOOL_CALLS_BATCHED.lookups_together -->
 Send the reads and searches you already know you need in one message.
 

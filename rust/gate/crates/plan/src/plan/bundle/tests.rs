@@ -617,7 +617,7 @@ fn the_bundle_is_lean_and_each_block_set_has_its_own_directory() {
         .display()
         .to_string()
         .len();
-    let told = AIMED.len() + super::super::rule_first::alone::named::asked().len();
+    let told = AIMED.len() + super::super::rule_first::alone::mended::ASKED.len();
     assert!(size < (SPEC2.len() + PLAN.len() + told + 2000 + 2 * tree) as u64);
     std::fs::write(
         dir.join("plan.md"),

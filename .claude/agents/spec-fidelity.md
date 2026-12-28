@@ -155,14 +155,18 @@ You are given: the GM's `request.md` VERBATIM, the accepted `spec.md`, and `plan
 5. **Write the JSON and record it yourself**:
 
        {"plan_sha256": "<step 1>", "decisions": [{"id": "<the plan's label or yours>", "summary": "...",
-        "class": "within|narrowing", "ruling": "LEGITIMATE|NOT LEGITIMATE" (narrowing only), "why": "..."}],
+        "class": "within|narrowing", "ruling": "LEGITIMATE|NOT LEGITIMATE" (narrowing only), "why": "...",
+        "harm": "<NOT LEGITIMATE that should not ship: what goes wrong, for whom>"}],
         "verdict": "CLEAR|BLOCKED"}
 
    then `make plan-verdict F=NNN FILE=<that file> AS=spec-fidelity`, run from the tree the plan is in (a bundle's MANIFEST names it
    and gives the exact `make -C <tree>` command, 451 T257). The verdict is DERIVED by the
    target (BLOCKED when any narrowing decision is NOT LEGITIMATE) and an input that disagrees with its
-   own rulings is refused. Only this agent passes `AS=spec-fidelity`: no shell tells it apart, so the
-   declaration is recorded, not proven.
+   own rulings is refused. Only this agent passes `AS=spec-fidelity`: recorded, not proven.
+
+<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round -->
+**Name the `harm` of a refusal that should not ship.** Wording, an edge case, an answer that changes nothing built name none:
+the builder mends it, no round follows. A second look judges harms alone.
 
 You do not judge whether the plan is GOOD - design, cost and style are not fidelity findings. An empty
 decisions list with `CLEAR` is right for a plan that decides nothing the spec left open.

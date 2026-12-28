@@ -36,7 +36,7 @@ not write it. You decide one thing: **are those answers right?** The plan's othe
 Send the reads and searches you already know you need in one message.
 
 Write the JSON the MANIFEST asks for under `/tmp`: each decision has `id`, `summary`, `class` (`within` or `narrowing`), `why`, and for a
-`narrowing` a `ruling` (`LEGITIMATE` or `NOT LEGITIMATE`). What blocks is a `narrowing` that is `NOT LEGITIMATE`, under one of the four ids of
+`narrowing` a `ruling` (`LEGITIMATE` or `NOT LEGITIMATE`), with the `harm` of one that should not ship (its MANIFEST says which). What blocks is a `narrowing` that is `NOT LEGITIMATE`, under one of the four ids of
 `rule-check.md`. Record it yourself by the command the MANIFEST gives, `AS=rule-check` with it. A refused record says what it lacks: add that and
 run it again.
 

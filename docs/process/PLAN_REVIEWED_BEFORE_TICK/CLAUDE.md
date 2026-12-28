@@ -9,6 +9,10 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
 - `review_kept_by_its_finds`: any review or check agent, of a plan or of anything else, stays for a sort of work while a serious fault is found in
   5% or more of its runs there, or an edge case in 20% or more. Under both it ends for that sort, or is narrowed to where it finds them. Whoever has
   counted it does as the bars say and tells the GM, and does not ask. Where he asked for that check in his own words, he is told with them beside it.
+- `harm_earns_a_round`: a reviewer of a plan or of a process rule says of each decision it refuses what would go wrong if the work shipped as
+  it is, and for whom, in the field `harm`. One with no harm named is fixed and gone on from: `make decide` and `make plan-delta` refuse until
+  the section says how on a line `**Mended.** <its name>: <how, or why it stands>`, then clear the block, the first round's too, and nobody judges the
+  mend, nor another decision changed with it, which that line names. One with a harm gets one more look, at that finding alone, and past it the round arbiter (`ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`).
 
 **Refused:**
 
@@ -37,8 +41,8 @@ A task is ticked, and its tick pushed, only on a current CLEAR review of the pla
   `staging` at that hand-in, its message leaving the task open;
 - `reviewer_records`: a verdict is written by `make plan-verdict ... AS=spec-fidelity` alone (a task's section: `TASK=`, `AS=plan-review`), with no escape, or, past the
   round cap, by the round arbiter's accept (`ARBITER=<trigger>`); a procedure task's row by `make procedure-close` alone
-  (`RULED=<trigger>` waives scope); or by `make decide` and `make plan-delta`, once the answers are mended whose words were all the
-  reviewer blocked for (`PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review`);
+  (`RULED=<trigger>` waives scope); or by `make decide` and `make plan-delta`, once every finding it blocked for is mended and none
+  named a harm (`harm_earns_a_round`);
 - `letter_alone_narrows`: a decision that can be read as the GM's words, and does another thing than they asked for, is ruled on as a
   narrowing, never passed as `within`; no escape;
 - `recorded_again_one_round`: a verdict its running review records again on the same text takes the place of the one before, one round

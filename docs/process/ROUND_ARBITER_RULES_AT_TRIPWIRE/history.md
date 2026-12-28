@@ -138,3 +138,13 @@
 - **Taken**: the agent stays; no rule changes.
 - **Reopens**: more than 10 runs in a week on a plan cap of 4 whose last round was CLEAR, or marks that say whether a finding is material.
 - **Measurements**: `measurements/2026-12-28/s2613-marks/results.md`, with `marks.py`, `tally.py` and `rows.jsonl`.
+
+## A plan blocked twice in a row: the reviewer's third round, or the arbiter (2026-12-28, S2633, `round_capped`)
+
+- **Weighed**: a further attempt after S132, not enough because other: it moved the arbiter from the third round to the fifth, as the arbiter had
+  accepted nearly every plan at the third, and so a review was paid for where most had passed with none. **The cause**: both let findings that
+  harm nobody reach a third round.
+- **Taken**: `round_capped` at two rounds that blocked in a row: those findings now end without a round, so what is left there is a harm still open.
+- **Taken**: S132's four stays for rounds with a CLEAR between them, each of which is a first look at a section changed since, and its look at a text
+  put back. A CLEAR that `make decide` wrote is no round.
+- **Reopens**: the arbiter accepting more than half of the plans that reach it so.

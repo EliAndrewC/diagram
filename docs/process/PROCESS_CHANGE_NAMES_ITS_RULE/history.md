@@ -20,6 +20,16 @@
 - **Rejected**: "changed the work" read by the program: it stands in the builder's edits, and the agent at the looks reads those of the tasks listed.
 - **Reopens**: a task told as missed, or as a false alarm, that its two verdicts do not show so.
 
+## A finding that names no harm ends the rule's review too (2026-12-28, S2633, `judged_without_a_plan_review`)
+
+- **Weighed**: a further attempt after S2586 and S2117, not enough because the rule was too loose: a refused rule and a reason still went to a second
+  round, whatever they would have done.
+- **Taken**: the one rule for both reviews, in `PLAN_REVIEWED_BEFORE_TICK`, whose entry of the same task says why; `asks_more` and `left_out` go.
+- **Taken**: a rule that a finding asked for is settled so. The hand-in asks its citation, its entry and its trigger, and `make decide` its answers,
+  which S2586 had left to a reviewer.
+- **Taken**: the looks of S2117 and S2586 go with the fields they counted; S2633's take their place.
+- **Reopens**: a rule named anew on such a line that a later look finds wrong.
+
 ## A landed change's rule goes to the rule's judge, its sum to the plan's (2026-12-28, S2601, `hand_fix_judged_at_first_look`)
 
 - **Weighed**: a further attempt after S2592, not enough because other: it moved the rule's check before the hand-in to Sonnet and left the look

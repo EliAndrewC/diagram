@@ -34,7 +34,7 @@ fn verdict(root: &Path, blocks: bool) -> Value {
     } else {
         "LEGITIMATE"
     };
-    json!({"section_sha256": sha.trim(), "decisions": [{"id": "D7", "summary": "the well is left dry", "class": "narrowing", "ruling": ruling, "asks_more": true, "why": "w"}]})
+    json!({"section_sha256": sha.trim(), "decisions": [{"id": "D7", "summary": "the well is left dry", "class": "narrowing", "ruling": ruling, "harm": "a village with no water", "why": "w"}]})
 }
 
 // `v` recorded by `verb` as `who`: the exit code and what was said.
@@ -108,6 +108,38 @@ fn a_drawn_section_is_read_twice_and_either_block_holds_it() {
     assert!(!next.contains("MODEL: opus"), "{next}");
     let earlier = Path::new(manifests(&next)[0]).with_file_name("earlier.md");
     assert!(told(&earlier.to_string_lossy()).contains("the well is left dry"));
+}
+
+// Would catch a finding of Opus's that names no harm sent to another round, passed with no word of its mend, or lost from the second look's
+// harms where it names one.
+// Asserts PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round.
+#[test]
+fn what_opus_found_is_mended_or_looked_at_again_by_its_harm() {
+    let (root, dir) = feature();
+    let clear = record(&root, "record-task", &verdict(&root, false), "plan-review");
+    assert_eq!(clear.0, 0, "{}", clear.1);
+    let mut found = verdict(&root, true);
+    let block = record(&root, "record-task-second", &found, "plan-review");
+    assert!(block.1.contains("should not ship: D7"), "{}", block.1);
+    let changed = PLAN.replace("one pass", "the well filled from the river");
+    plan_files(&dir, &changed);
+    let manifest = std::fs::read_to_string(manifests(&decide(&root))[0]).unwrap();
+    assert!(
+        manifest.contains("A SECOND LOOK") && manifest.contains("- D7: a village with no water")
+    );
+
+    plan_files(&dir, PLAN);
+    found["decisions"][0]["harm"] = json!("");
+    assert_eq!(
+        record(&root, "record-task-second", &found, "plan-review").0,
+        0
+    );
+    let asked = run(&root, &["decide", "375", "T10,T11"]);
+    assert!(asked.stderr.contains("- D7: the well is left dry"));
+    let mended = "**Mended.** D7: it is filled from the river";
+    plan_files(&dir, &format!("{changed}\n{mended}\n"));
+    assert!(decide(&root).contains("T10 is CLEAR"));
+    assert_eq!(hold(&dir), None);
 }
 
 // Would catch a second read recorded by another agent, on a text changed meanwhile, or with no decisions, and one asked past the tenth or of

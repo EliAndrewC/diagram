@@ -7,6 +7,10 @@
     },
     {
       "file": ".claude/agents/plan-review.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round -->"
+    },
+    {
+      "file": ".claude/agents/plan-review.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows -->"
     },
     {
@@ -20,6 +24,10 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round -->"
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
@@ -180,6 +188,18 @@
     {
       "file": "rust/gate/crates/plan/src/plan/record.rs",
       "citation": "// PROCESS: `PLAN_REVIEWED_BEFORE_TICK.reviewer_records`"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/second.rs",
+      "citation": "// PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",
@@ -464,6 +484,7 @@
     "docs/process/PROCEDURE_BY_TASK_KIND/refs.json",
     "docs/process/PROCEDURE_BY_TASK_KIND/why.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+    "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/history.md",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/refs.json",
     "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/why.md",
     "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/CLAUDE.md",
@@ -476,6 +497,7 @@
     "docs/process/REVIEW_OWED_ON_OCCASION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/history.md",
     "docs/process/SETTING_CHANGED_WITHOUT_TASK/refs.json",
     "docs/process/SPEC_AMENDMENT_ONE_CYCLE/CLAUDE.md",
@@ -530,6 +552,10 @@
     "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/record/tests.rs",
     "rust/gate/crates/plan/src/plan/record/tests/accept.rs",
+    "rust/gate/crates/plan/src/plan/rule_first/alone/mended.rs",
+    "rust/gate/crates/plan/src/plan/rule_first/alone/mended/tests.rs",
+    "rust/gate/crates/plan/src/plan/second.rs",
+    "rust/gate/crates/plan/src/plan/second/tests.rs",
     "rust/gate/crates/plan/src/plan/sections.rs",
     "rust/gate/crates/plan/src/plan/sections/tests.rs",
     "rust/gate/crates/plan/src/plan/status.rs",
@@ -682,6 +708,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2037"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2094"
     },
     {
@@ -743,6 +773,14 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
       "name": "S2589"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2609"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
+      "name": "S2633"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/history.md",
@@ -1218,6 +1256,10 @@
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/rule_first/alone/mended.rs"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "rust/gate/crates/plan/src/plan/task/tests.rs"
     },
     {
@@ -1331,6 +1373,10 @@
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
       "name": "S2513"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/ident.json",
+      "name": "S2633"
     },
     {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements.jsonl",
@@ -3669,6 +3715,86 @@
       "name": "S2583"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S90"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S122"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1539"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1549"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1711"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1720"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1751"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1819"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1839"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S1927"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S2586"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S2625"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "S2633"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "477 T151"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "477 T356"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "485 T03"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "486 T09"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "500 T06"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/results.md",
+      "name": "529 T14"
+    },
+    {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/2026-12-28/s2633-third-rounds/rounds.py",
+      "name": "S2633"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/measurements/looks.jsonl",
       "name": "specs/closed"
     },
@@ -4044,6 +4170,10 @@
     },
     {
       "file": ".claude/agents/plan-review.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": ".claude/agents/plan-review.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.letter_alone_narrows"
     },
     {
@@ -4057,6 +4187,10 @@
     {
       "file": ".claude/agents/spec-fidelity.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
+    },
+    {
+      "file": ".claude/agents/spec-fidelity.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
     },
     {
       "file": ".claude/agents/spec-fidelity.md",
@@ -4140,6 +4274,10 @@
     },
     {
       "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": "docs/process/PROCESS_CHANGE_NAMES_ITS_RULE/CLAUDE.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
     },
     {
@@ -4153,6 +4291,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/looks.jsonl",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/why.md",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
     },
     {
       "file": "docs/process/SPEC_REVIEWED_BEFORE_BUILD/history.md",
@@ -4381,6 +4523,26 @@
     {
       "file": "rust/gate/crates/plan/src/plan/record/tests/accept.rs",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/rule_first/alone/mended/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.reviewer_records"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/second.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/second/tests.rs",
+      "rule": "PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/sections.rs",

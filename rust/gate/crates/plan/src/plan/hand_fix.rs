@@ -22,7 +22,8 @@ pub use super::checklist::lands_code;
 use super::questions::should;
 use super::record::{Stop, REVIEWER};
 use super::rule::{self, Said, Way};
-pub use super::rule_first::alone::named::names_alone;
+pub use super::rule_first::alone::mended::names_alone;
+use super::rule_first::alone::mended::ASKED;
 use super::rule_first::alone::ruled;
 pub use super::rule_first::alone::shapes_process;
 use super::rule_first::bundle::{write, Subject};
@@ -277,7 +278,7 @@ fn bundle(root: &Path, out_root: &Path, commit: &str, on_sum: bool) -> Result<St
     };
     let manifest = out.join("MANIFEST.md");
     let but = if on_sum { "" } else { " but what step 2 opens" };
-    let _ = std::fs::write(&manifest, format!("# What is judged of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge {what} and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository{but}.\n\n{order}Record it: the JSON is `{form}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={who}`.\n", tree.display()));
+    let _ = std::fs::write(&manifest, format!("# What is judged of a landed change - {id}\n\nA fix made by hand, or a small change, has landed with no plan review. Judge {what} and nothing else. `change.md` is its message and the files it\nchanged, `change.diff` the change itself. Read these and nothing in the repository{but}.\n\n{order}{ASKED}\n\nRecord it: the JSON is `{form}`, written under /tmp, then `make -C {} plan-verdict HANDFIX={id} FILE=<it> AS={who}`.\n", tree.display()));
     Ok(format!("MODE 4: PLAN REVIEW of a fix made by hand or a small change, commit {id} ({what} alone, 529 FR-010), on its bundle: read {} and the files beside it, and nothing in the repository{open}.\n", manifest.display()))
 }
 

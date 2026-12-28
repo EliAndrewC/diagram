@@ -138,7 +138,7 @@ fn a_late_block_is_filed_only_where_it_asks_more_of_the_work() {
     let c = Clone::plain("asking-small-blocked");
     let left = |n: &str, more: bool| {
         let ruled = json!([{"id": "Attempts", "summary": "left out", "ruling": "NOT LEGITIMATE", "why": "it fits",
-            "left_out": [{"attempt": "S1", "asks_more": more}]}]);
+            "harm": if more { "the fault goes on" } else { "" }}]);
         let verdict = json!({"verdict": "BLOCKED", "process_rule": [{"rule": "SOME_RULE.two"}], "decisions": ruled});
         c.fix(&n.repeat(40), &verdict);
         let at = c
@@ -168,7 +168,7 @@ fn a_refused_sum_is_filed_as_the_task_that_goes_on() {
             json!({"id": "Should take", "summary": "a bare time", "ruling": "NOT LEGITIMATE", "why": "no size"}),
         ];
         ruled.extend(more.map(|m| json!({"id": "Attempts", "summary": "left out", "ruling": "NOT LEGITIMATE", "why": "it fits",
-            "left_out": [{"attempt": "S1", "asks_more": m}]})));
+            "harm": if m { "the fault goes on" } else { "" }})));
         let verdict = json!({"verdict": "BLOCKED", "process_rule": [{"rule": "SOME_RULE.two"}], "decisions": ruled});
         c.fix(&n.repeat(40), &verdict);
         let at = (c.common()).join(format!("l7r-hand-fixes/{}.json", n.repeat(40)));

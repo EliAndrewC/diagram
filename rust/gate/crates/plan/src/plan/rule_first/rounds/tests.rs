@@ -13,7 +13,7 @@ const WHO: &str = "spec-fidelity";
 
 // The decisions of a verdict that rules `ruling` on the attempts, and against a decision that is no matter of the rule.
 fn ruled(ruling: &str) -> Value {
-    let one = |id: &str, ruling: &str| json!({"id": id, "summary": "s", "class": "narrowing", "ruling": ruling, "why": "w", "asks_more": true, "left_out": [{"attempt": "S1", "asks_more": true}]});
+    let one = |id: &str, ruling: &str| json!({"id": id, "summary": "s", "class": "narrowing", "ruling": ruling, "why": "w"});
     json!([one("Attempts", ruling), one("D1", "NOT LEGITIMATE")])
 }
 

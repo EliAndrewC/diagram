@@ -45,6 +45,10 @@ const SPEC_ROUND_CAP: u64 = 5;
 // third (S132). `count::rounds_in` counts them, a task section's own rounds through a CLEAR.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const PLAN_ROUND_CAP: u64 = 4;
+// How many of them may block in a row: a finding with a harm gets one second look, and one still open after it is the arbiter's. A round
+// whose findings named no harm is ended by `make decide`, no round after it (`plan/rule_first/alone/mended.rs`).
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+const OPEN_ROUND_CAP: u64 = 2;
 // The same for the review of a process rule judged alone, whose rounds S132 did not measure.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const RULE_ROUND_CAP: u64 = 2;
@@ -590,13 +594,14 @@ fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
     (PathBuf::from(dir), task.to_owned())
 }
 
-// The next round of a task's review: its subject as the round's trigger names it, which review it is of, its number, how many rounds that
-// review may take, and whether its last round judged a text that an earlier one had judged before the text changed.
+// The next round of a task's review: its subject as the round's trigger names it, which review it is of, its number, how far past
+// its cap that is, and whether its last round judged a text that an earlier one had judged before the text changed.
 struct Round {
     subject: String,
     of: String,
     number: u64,
-    cap: u64,
+    // how many rounds past what is allowed it is: 0 where it is within
+    over: u64,
     back: bool,
 }
 
@@ -605,20 +610,25 @@ struct Round {
 fn rounds_of(d: &Path, task: &str, doc: Option<&Value>, alone: bool) -> Round {
     if alone {
         let had = doc.map_or(0, |doc| review_record::alone_rounds(doc, task).len());
+        let number = u64::try_from(had).unwrap_or(0) + 1;
         return Round {
             subject: format!("{task}{}", review_record::RULE_SUBJECT),
             of: format!("the review of {task}'s process rule"),
-            number: u64::try_from(had).unwrap_or(0) + 1,
-            cap: RULE_ROUND_CAP,
+            number,
+            over: number.saturating_sub(RULE_ROUND_CAP),
             back: false,
         };
     }
     let repair = count::repair_of(d, task);
+    let number = rounds_in(doc, task, repair.as_deref()) + 1;
+    let open = count::open_rounds(doc, task, repair.as_deref()) + 1;
     Round {
         subject: checks::arbiter::plan_subject(task, repair.as_deref()),
         of: format!("{task}'s plan review"),
-        number: rounds_in(doc, task, repair.as_deref()) + 1,
-        cap: PLAN_ROUND_CAP,
+        number,
+        over: number
+            .saturating_sub(PLAN_ROUND_CAP)
+            .max(open.saturating_sub(OPEN_ROUND_CAP)),
         back: text_back(doc, task, repair.as_deref()),
     }
 }
@@ -627,7 +637,7 @@ fn rounds_of(d: &Path, task: &str, doc: Option<&Value>, alone: bool) -> Round {
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 fn plan_cap_held(root: &Path, d: &Path, round: &Round) -> String {
     let (round_no, of) = (round.number, &round.of);
-    if round_no <= round.cap && !round.back {
+    if round.over == 0 && !round.back {
         return String::new();
     }
     let name = d
@@ -638,7 +648,7 @@ fn plan_cap_held(root: &Path, d: &Path, round: &Round) -> String {
     let unit = format!("spec-fidelity|plan:{name}#{}", round.subject);
     let prefix = format!("round:{unit}@");
     let lifted: u64 = checks::arbiter::continues(root, &prefix, 0);
-    if !round.back && round_no - round.cap <= lifted {
+    if !round.back && round.over <= lifted {
         return String::new();
     }
     let trigger = format!("{prefix}{round_no}");

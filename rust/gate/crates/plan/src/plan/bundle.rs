@@ -17,7 +17,11 @@ use serde_json::{json, Map, Value};
 
 use super::history::History;
 use super::questions::should;
-use super::rule_first::{self, alone::Alone, LAST};
+use super::rule_first::{
+    self,
+    alone::{mended, Alone},
+    LAST,
+};
 use super::sections::{block_digest, blocks, digest, in_lines, re};
 use super::status::{reviewed_blocks, text_of, REMOVED};
 
@@ -614,6 +618,11 @@ fn build_for(
         .unzip();
     write("earlier.md", earlier_md(&before));
     let but = but_named(&bodies, rule_alone.is_some());
+    let look = if rule_alone.is_some() {
+        String::new()
+    } else {
+        mended::second_look(spec_dir, &keys_in(under))
+    };
     let order = if judged.is_empty() {
         String::new()
     } else if rule_alone.is_none() {
@@ -647,7 +656,7 @@ fn build_for(
     let figures =
         super::lint::lines_elsewhere(&super::once::read(spec_dir).unwrap_or_default(), &bodies);
     let manifest = out.join("MANIFEST.md");
-    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{order}{answers}{figures}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n{refused}\n\n{how}\n", tree = tree_of(spec_dir), refused = rule_first::alone::named::asked()));
+    let _ = std::fs::write(&manifest, format!("# Plan review bundle - {feature}, {name}\n\nA MODE 4 plan review of the blocks in `blocks.md` and nothing else of the plan (feature 375 amendment 11). Read the files beside\nthis MANIFEST and nothing in the repository{but}: `request.md` is the GM's words verbatim - the original request and every amendment\nfrom the one these blocks answer on, the earlier ones indexed in `request-index.md`; `spec-cited.md` holds every requirement,\ndecision and `m:` measurement the blocks name, in full; `rulings.md` the round arbiter's ruling, why, what and tooling fix, verbatim, for every `ask:`\nruling the blocks cite; {lines_named}{others_named}`spec-index.md` every other requirement's first sentence on one line, a long one cut and marked `[...]` - grep it for one the blocks\nshould have named; `earlier.md` what a changed block said when last judged, and the verdict it got.\n\n{look}{order}{answers}{figures}Built from the tree `{tree}`: record the verdict there, by the command below (451 T257).\n\nFind each decision in the blocks, class it `within` or `narrowing`, and rule on each narrowing (LEGITIMATE / NOT LEGITIMATE).\n{refused}\n\n{how}\n", tree = tree_of(spec_dir), refused = mended::ASKED));
     Ok(manifest)
 }
 
@@ -682,6 +691,20 @@ fn but_named(bodies: &[&str], rule: bool) -> &'static str {
 
 // How the block of `make decide`'s bundle is named, its task after it.
 const SECTION_OF: &str = "the section of ";
+
+// The keys of the blocks `under` holds, those of a whole section each by its own.
+fn keys_in(under: &[(String, String)]) -> Vec<(String, Option<String>)> {
+    let of = |(key, body): &(String, String)| match key.strip_prefix(SECTION_OF) {
+        None => vec![(key.clone(), None)],
+        Some(task) => {
+            let own = blocks(body)
+                .into_iter()
+                .filter(|(_, b, _)| !b.trim().is_empty());
+            own.map(|(k, ..)| (k, Some(task.to_owned()))).collect()
+        }
+    };
+    under.iter().flat_map(of).collect()
+}
 
 // The tasks of the blocks `under` whose process rule is judged, each with its line.
 fn judged(spec_dir: &Path, under: &[(String, String)]) -> Vec<(String, String)> {

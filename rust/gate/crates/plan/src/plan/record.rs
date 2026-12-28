@@ -180,20 +180,10 @@ pub(super) fn record_task(
     if ![PLAN_REVIEW, REVIEWER].contains(&declared) {
         return Err(Stop::Declined(format!("declined: only the `{PLAN_REVIEW}` subagent records a decision preflight (AS={PLAN_REVIEW})")));
     }
-    let plan = super::once::text(&spec_dir.join("plan.md"));
-    if let Some(section) = task_sections(&plan).get(task) {
-        more_said(review, section)?;
-    }
     task_judged(spec_dir, task, review, declared, when)
 }
 
-// A verdict on `text` that blocks says of each decision it refuses whether that asks more of the work.
-// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.judged_without_a_plan_review
-pub(super) fn more_said(review: &Value, text: &str) -> Result<(), Stop> {
-    rule_first::alone::named::fault(review, text).map_or(Ok(()), refused)
-}
-
-// `review`, a BLOCKED plan review of `task` that its answers settled, recorded CLEAR by `by`, no reviewer: a section's, or its blocks'.
+// `review`, a BLOCKED plan review of `task` whose findings are mended, recorded CLEAR by `by`, no reviewer: a section's, or its blocks'.
 // PROCESS: PLAN_REVIEWED_BEFORE_TICK.reviewer_records
 pub(super) fn settled(spec_dir: &Path, task: &str, review: &Value, by: &str) -> Result<(), Stop> {
     if review["blocks"].is_object() {
@@ -517,10 +507,6 @@ pub(super) fn record_blocks(
         )));
     }
     let named = review.get("blocks").and_then(Value::as_object);
-    let own = |k: &str| named.is_some_and(|n| n.contains_key(k));
-    let all = blocks(&super::once::text(&spec_dir.join("plan.md"))).into_iter();
-    let judged: String = all.filter(|(k, ..)| own(k)).map(|(_, b, _)| b).collect();
-    more_said(review, &judged)?;
     let keys = named.into_iter().flatten();
     let found = found(spec_dir, review, keys.map(|(k, _)| k.as_str()))?;
     let mut review = review.clone();
@@ -582,6 +568,11 @@ fn judged_blocks(
         json!({"reviewed": day, "blocks": sorted, "verdict": verdict, "decisions": decisions});
     if let Some(found) = review.get(rule_first::FOUND).filter(|f| !f.is_null()) {
         row[rule_first::FOUND] = found.clone();
+    }
+    // a row no reviewer wrote says so: it is no round of the cap
+    // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+    if declared != REVIEWER {
+        row["declared"] = json!(declared);
     }
     let row = signed(spec_dir, row, named);
     map.entry("block_reviews")

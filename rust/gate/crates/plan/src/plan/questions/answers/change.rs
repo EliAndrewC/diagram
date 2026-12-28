@@ -45,9 +45,11 @@ fn wrong(section: &str, asked: &[Asked], n: usize) -> Option<String> {
     fault(said).map(|why| format!("{n} {why}"))
 }
 
-// Which of the six altered the work, as `said` under them: numbers parted by commas, or `none`; nothing where it is neither.
+// Which of the six altered the work, as `said` under them: numbers parted by commas, or `none`; nothing where it is neither. What stands
+// below a blank line, as a line that says how a finding was mended, is no part of it.
 fn altered(said: &str) -> Option<Vec<usize>> {
-    let said = said.trim().trim_end_matches('.');
+    let said = said.trim().split("\n\n").next().unwrap_or_default();
+    let said = said.trim_end_matches('.');
     if said.eq_ignore_ascii_case("none") {
         return Some(Vec::new());
     }

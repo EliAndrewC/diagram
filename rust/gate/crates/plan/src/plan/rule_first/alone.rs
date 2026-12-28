@@ -41,7 +41,7 @@ use super::super::status::text_of;
 use super::super::{bundle, checklist, inside, procedure, today};
 use super::{findings, marked, rounds, split, FOUND};
 
-pub(in crate::plan) mod named;
+pub(in crate::plan) mod mended;
 
 // What is judged of a task, by its `line` and its `section`: the rule it names and its answers, in one digest. What another task's work leaves
 // behind the answers is none of them: the blank line a newer task's section brings, and the line of an archived one (`strip_archive`). They end
@@ -215,7 +215,7 @@ pub(super) fn standing(record: &Value, task: &str) -> Option<Value> {
     let mut row = record.get(RULES)?.get(task)?.clone();
     let second = &record[SECONDS][task];
     let same = second["answers_sha256"] == row["answers_sha256"];
-    let settled = row["declared"] == named::SETTLER;
+    let settled = row["declared"] == review_record::SETTLER;
     if same && (settled || row["declared"] == RULE_CHECK) && second["verdict"] == "BLOCKED" {
         if settled {
             if let Some(all) = row["decisions"].as_array_mut() {
@@ -265,12 +265,13 @@ fn told(last: &Value) -> String {
         .map(|d| {
             let of = |key: &str| text_of(d, key).unwrap_or("-");
             format!(
-                "- {} ({}, {}): {} {}\n",
+                "- {} ({}, {}): {} {}{}\n",
                 of("id"),
                 of("class"),
                 of("ruling"),
                 of("summary"),
-                of("why")
+                of("why"),
+                mended::harm(d).map_or_else(String::new, |h| format!(" HARM: {h}"))
             )
         })
         .collect();
@@ -278,7 +279,7 @@ fn told(last: &Value) -> String {
     format!(
         "The verdict: {}.\n\n{}{decisions}\nThe `rule` field it judged: {}\n\nThe section it judged:\n\n{}\n",
         of("verdict"),
-        named::told(last),
+        mended::told(last),
         of("rule"),
         of("section")
     )
@@ -398,9 +399,6 @@ pub(in crate::plan) fn record(
     let boxes = super::super::once::text(&spec_dir.join("tasks.md"));
     let line = line_of(&boxes, task).unwrap_or_default().to_owned();
     let section = answered_in(spec_dir, task);
-    if let Some(why) = named::fault(review, &section) {
-        return Err(Stop::Refused(why));
-    }
     let sha = answers_sha(&line, &section);
     if text_of(review, "answers_sha256") != Some(&sha) {
         return Err(Stop::Refused(format!("answers_sha256 does not match {task}'s rule and answers - they changed while they were judged, or this is not the tree they were judged in")));

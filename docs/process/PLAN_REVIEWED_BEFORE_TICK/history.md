@@ -1,3 +1,23 @@
+## Whether a finding earns another round: by its harm, or by the round's number (2026-12-28, S2633, `harm_earns_a_round`)
+
+- **Weighed**: a further attempt after S2586 and S2117, not enough because the rule was too loose: they let go a block for answers alone, and any
+  other finding, however small, still cost a round. **The cause**: a review said that a decision was wrong and not what the wrong would do.
+- **Weighed**: a further attempt after S2037, not enough because other: it narrowed what a later round reads, and every finding still bought one.
+- **Weighed**: the GM, 2026-12-28 2:05 PM ET: "stopping after two rounds, if all that we have are the low severity kind, fixing them and moving on
+  seems fine".
+- **Weighed**: 20 third rounds drawn evenly from the 40 since 2026-12-10: 2 found a serious fault and 2 an edge case, 10% of each, over his 5% and
+  under his 20%; both serious ones followed a second round that had itself named a harm, and 9 followed one that had not. A
+  harm still open after two rounds now goes to the arbiter, so a reviewer's third look at it rests on his `continue`.
+- **Taken**: the field `harm`; S2586's `asks_more`, `answers` and `left_out` go, with what compared a section answer by answer.
+- **Taken**: a second look is told the harms and nothing else to judge, but for a block that no round had judged.
+- **Taken**: what the second read of a section (S2609) blocks on is held to the same two kinds, beside the first read's of that text.
+- **Rejected**: a verdict refused where a finding names no harm: the GM's default is the lesser kind.
+- **Rejected**: the rest of the section held as it was judged: a mend may stand in any of its decisions, and the findings name no block. Given up: a
+  decision changed beside a mend goes unread, unless its block was not among those judged; the line that says how names it, and the `unbroken` look reads for one it does not name.
+- **Measurements**:
+  - `2026-12-28/s2633-third-rounds/results.md`: the 20 read, the 11 the arbiter let go on, and the other checks that go in rounds.
+- **Reopens**: more than 1 in 20 of the findings with no harm named that was not mended or that mattered.
+
 ## The GM's bars for a review: of plan reviews by size, or of every reviewer (2026-12-28, S2587, `review_kept_by_its_finds`)
 
 - **Weighed**: a further attempt after S1836 and S1972, not enough because the rule was too loose: they wrote the bars in this history, of one

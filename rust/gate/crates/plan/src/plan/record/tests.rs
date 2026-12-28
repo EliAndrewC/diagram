@@ -206,7 +206,7 @@ fn a_clear_task_section_records_its_blocks_reviewed() {
     );
     std::fs::write(dir.join("plan.md"), &grown).unwrap();
     let sha = digest(task_sections(&grown)["T05"].as_bytes());
-    let narrowing = json!({"id": "P2", "summary": "a module", "class": "narrowing", "ruling": "NOT LEGITIMATE", "asks_more": true});
+    let narrowing = json!({"id": "P2", "summary": "a module", "class": "narrowing", "ruling": "NOT LEGITIMATE"});
     record_task(
         &dir,
         "T05",
@@ -242,7 +242,7 @@ fn a_clear_task_section_records_its_blocks_reviewed() {
 fn a_blocked_task_section_is_a_round_of_its_blocks() {
     let dir = feature(Some(PLAN_TASKS), None);
     let sha = digest(task_sections(PLAN_TASKS)["T05"].as_bytes());
-    let narrowing = json!({"id": "P2", "summary": "a module", "class": "narrowing", "ruling": "NOT LEGITIMATE", "asks_more": true});
+    let narrowing = json!({"id": "P2", "summary": "a module", "class": "narrowing", "ruling": "NOT LEGITIMATE"});
     let blocked = json!({"section_sha256": sha, "decisions": [narrowing]});
     let sf = "spec-fidelity";
     record_task(&dir, "T05", &blocked, sf, Some("2026-11-25")).unwrap();

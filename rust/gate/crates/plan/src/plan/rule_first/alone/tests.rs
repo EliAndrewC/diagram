@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 use super::super::super::record::Stop;
 use super::super::super::tests::{repo_at, run};
 use super::super::tests::{put, row, world, LINE};
-use super::{later, named, owed, prompt, shapes_process, standing, Read};
+use super::{later, mended, owed, prompt, shapes_process, standing, Read};
 use l7r_records::features::review_record::{self, RULE_CHECK, RULE_ROUNDS, SECONDS};
 
 // The first read's verdict recorded.
@@ -123,7 +123,7 @@ fn verdict(dir: &Path, ruling: &str) -> Value {
         LINE.trim_end(),
         section.get("T01").map_or("", String::as_str),
     );
-    json!({"answers_sha256": sha, "process_rule": row(), "decisions": [{"id": "Process rule", "summary": "s", "class": "narrowing", "ruling": ruling, "why": "w", "asks_more": true}]})
+    json!({"answers_sha256": sha, "process_rule": row(), "decisions": [{"id": "Process rule", "summary": "s", "class": "narrowing", "ruling": ruling, "why": "w"}]})
 }
 
 // Would catch a verdict that settles nothing, a BLOCKED one that lets the work by, one that stands for answers changed since, one with no
@@ -421,7 +421,7 @@ fn on(task: &str, section: &str, blocks: bool) -> Value {
     } else {
         "LEGITIMATE"
     };
-    json!({"answers_sha256": super::answers_sha(line.trim_end(), section), "process_rule": found, "decisions": [{"id": "Reasons", "summary": "s", "class": "narrowing", "ruling": ruling, "asks_more": true, "why": format!("{ruling} here")}]})
+    json!({"answers_sha256": super::answers_sha(line.trim_end(), section), "process_rule": found, "decisions": [{"id": "Reasons", "summary": "s", "class": "narrowing", "ruling": ruling, "why": format!("{ruling} here")}]})
 }
 
 // Would catch a rule left unjudged because the task has a plan review, one asked for again though an older plan review cleared it on these very
@@ -517,21 +517,15 @@ fn one_change_in_five_is_read_twice_and_either_block_holds_it() {
 fn a_second_read_holds_answers_that_make_decide_cleared() {
     let (_tmp, dir, section) = reviewed("T10");
     let mut worded = on("T10", &section, true);
-    worded["decisions"][0]["asks_more"] = json!(false);
-    worded["decisions"][0]["answers"] = json!(["Process change 4"]);
+    worded["decisions"][0]["harm"] = json!("");
     record(&dir, "T10", &worded, RULE_CHECK).unwrap();
-    let mended = section.replacen(
-        "4. **q**\n   - **Answer**: ",
-        "4. **q**\n   - **Answer**: now ",
-        1,
-    );
-    let mended = mended.replacen(
-        "now `make rule-history` shows 400 T01",
-        "`make other`: 7",
-        1,
+    let mended = format!(
+        "{}\n\n**Mended.** Reasons: it is right now\n",
+        section.trim_end()
     );
     plan_files(&dir, &format!("# Plan\n\n{mended}"));
-    assert!(named::settle(&dir, "T10", &mended).unwrap().is_some());
+    let mended = super::super::super::sections::task_sections(&whole_plan(&dir))["T10"].clone();
+    assert!(mended::settle(&dir, "T10", &mended).unwrap().is_some());
     let asked = prompt(&dir, &dir, "T10", &mended).unwrap();
     let only = asked.starts_with("AGENT: rule-check MODEL: opus\n");
     assert!(only, "{asked}");
@@ -543,13 +537,14 @@ fn a_second_read_holds_answers_that_make_decide_cleared() {
 
     let mut second = on("T10", &mended, true);
     second["read"] = json!(2);
+    second["decisions"][0]["harm"] = json!("the gate lets it by");
     let dropped = record(&dir, "T10", &second, RULE_CHECK);
     assert!(matches!(dropped, Err(Stop::Refused(w)) if w.contains("RULE=2")));
     super::record(&dir, "T10", &second, RULE_CHECK, Read::Second).unwrap();
     let owes = owed(&dir, "T10", Some(&mended), &[]).unwrap();
     assert!(owes.contains("was judged BLOCKED"), "{owes}");
-    // what the second asks is more work, and nothing of the mended block is asked beside it
-    assert_eq!(named::settle(&dir, "T10", &mended), Ok(None));
+    // what the second names is a harm, and nothing of the mended block is asked beside it
+    assert_eq!(mended::settle(&dir, "T10", &mended), Ok(None));
     let row = standing(&review_record::value(&dir).unwrap(), "T10").unwrap();
     assert_eq!(row["decisions"].as_array().map(Vec::len), Some(1));
 }

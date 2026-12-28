@@ -102,6 +102,10 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_binds"
     },
@@ -163,6 +167,14 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/count.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
@@ -389,6 +401,7 @@
     "docs/process/LATER_ROUND_READS_DIFF/why.md",
     "docs/process/LIVE_RUN_NOT_ABANDONED/refs.json",
     "docs/process/MEASURED_MAX_BUILDERS/refs.json",
+    "docs/process/PLAN_REVIEWED_BEFORE_TICK/CLAUDE.md",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/refs.json",
     "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
     "docs/process/PORT_DEFERRED_REVIEWS_RECORDED/history.md",
@@ -469,6 +482,7 @@
     "rust/gate/crates/lane_batch/src/run/repeat/tests.rs",
     "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
     "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs",
+    "rust/gate/crates/plan/src/plan/record.rs",
     "rust/gate/crates/plan/src/plan/rule_first/alone.rs",
     "rust/gate/crates/plan/src/plan/rule_first/alone/tests.rs",
     "rust/gate/crates/process_checks/src/checks/process_self_assessment/run/dispute.rs",
@@ -579,6 +593,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S2623"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S2633"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -1143,10 +1161,6 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
-      "name": "S132"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1763,6 +1777,10 @@
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.ruling_beside_its_task"
     },
     {
+      "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/CLAUDE.md",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "docs/process/PLAN_REVIEWED_BEFORE_TICK/why.md",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
@@ -1917,6 +1935,10 @@
     {
       "file": "rust/gate/crates/lane_snapshot/src/run/snapshot/pending/tests.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.fix_held"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/record.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/rule_first/alone.rs",

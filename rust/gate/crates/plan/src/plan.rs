@@ -267,7 +267,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
                 if let Some(why) = questions::change_refusal(&top, dir, &lead, None) {
                     return fail(format!("decide: refused - {why}\n"), 2);
                 }
-                match rule_first::alone::named::settle(dir, &lead, &own) {
+                match rule_first::alone::mended::settle(dir, &lead, &own) {
                     Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
                     Ok(Some(done)) => return said(done),
                     Ok(None) => {}
@@ -401,7 +401,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     let judged: Vec<String> = members.iter().cloned().chain(within).collect();
     let mut settled = String::new();
     for task in judged.iter().filter(rule_owed) {
-        match rule_first::alone::named::settle(&dir, task, &section) {
+        match rule_first::alone::mended::settle(&dir, task, &section) {
             Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
             Ok(done) => settled += &done.unwrap_or_default(),
         }
@@ -410,7 +410,7 @@ fn decide(words: &[String], root: &Path, out_root: &Path, env: defer::Env<'_>) -
     let mut dispatched = false;
     // a plan review sent before the rule had an agent of its own may still be settled by its answers
     if unasked.is_none() {
-        match rule_first::alone::named::settle_plan(&dir, &lead, &section) {
+        match rule_first::alone::mended::settle_plan(&dir, &lead, &section) {
             Err(why) => return fail(format!("decide: refused - {why}\n"), 2),
             Ok(Some(done)) => return said(done),
             Ok(None) => {}
@@ -507,12 +507,14 @@ fn delta_told(dir: &Path, section: &str) -> String {
 // this edits the section after its CLEAR, or while its review runs, and owes another round or has its record refused.
 const KEPT: &str = "decide: the verdict will stand for THIS text of the section. It is kept across whitespace, re-wrapping, case, punctuation and up to 3 words respelled, none holding a digit, and across a leftover unfilled `make task-add` stub, or an unfilled line of one, removed; any other edit of the section VOIDS it and owes another round. An edit while the review runs gets its record refused. So write it all first - each figure and its label, item 9's result, each `Filed as T<n>` - dispatch once, and leave the section alone.\n";
 
-// What is said of the tasks of the plan `text` whose blocks among the owed `keys` their answers have settled, "" for none.
+// What is said of the tasks of the plan `text` whose blocks among the owed `keys` their answers have settled, "" for none. A section nobody
+// has written is asked for no mend.
 fn settled_in(dir: &Path, text: &str, keys: &[String]) -> Result<String, String> {
     let mut out = String::new();
+    let blank = status::unwritten(text);
     for (task, section) in task_sections(text) {
-        if blocks(&section).iter().any(|(k, ..)| keys.contains(k)) {
-            let done = rule_first::alone::named::settle_plan(dir, &task, &section)?;
+        if !blank.contains(&task) && blocks(&section).iter().any(|(k, ..)| keys.contains(k)) {
+            let done = rule_first::alone::mended::settle_plan(dir, &task, &section)?;
             out += &done.unwrap_or_default();
         }
     }
@@ -614,14 +616,16 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
     } else {
         rule_first::alone::Read::First
     };
+    let kinds = rule_first::alone::mended::kinds;
     let done = match words[0].as_str() {
         "record" => parse_file(&words[2])
             .and_then(|r| record::record(&dir, &r, &words[4], None))
             .map(|out| {
                 format!(
-                    "plan-verdict: {} recorded for {name}, outside git ({} decision(s))\n",
+                    "plan-verdict: {} recorded for {name}, outside git ({} decision(s))\n{}",
                     out["verdict"].as_str().unwrap_or(""),
-                    count(&out)
+                    count(&out),
+                    kinds(&out)
                 )
             }),
         "record-task" | "record-task-second" => parse_file(&words[3])
@@ -634,10 +638,11 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
             })
             .map(|out| {
                 format!(
-                    "plan-verdict: {} recorded for {name} {} ({} decision(s))\n",
+                    "plan-verdict: {} recorded for {name} {} ({} decision(s))\n{}",
                     out["verdict"].as_str().unwrap_or(""),
                     words[2],
-                    count(&out)
+                    count(&out),
+                    kinds(&out)
                 )
             }),
         "record-rule" | "record-second" => parse_file(&words[3])
@@ -645,18 +650,20 @@ fn record_verb(words: &[String], root: &Path) -> crate::Reply {
             .map(|out| {
                 let verdict = out["verdict"].as_str().unwrap_or("");
                 format!(
-                    "plan-verdict: {verdict} recorded for the process rule of {name} {}\n",
-                    words[2]
+                    "plan-verdict: {verdict} recorded for the process rule of {name} {}\n{}",
+                    words[2],
+                    kinds(&out)
                 )
             }),
         _ => parse_file(&words[2])
             .and_then(|r| record::record_blocks(&dir, &r, &words[4], None))
             .map(|got| {
                 let mut text = format!(
-                    "plan-verdict: {} recorded for {} block(s) of {name}'s plan ({} decision(s))\n",
+                    "plan-verdict: {} recorded for {} block(s) of {name}'s plan ({} decision(s))\n{}",
                     got["verdict"].as_str().unwrap_or(""),
                     got["blocks"].as_array().map_or(0, Vec::len),
-                    count(&got)
+                    count(&got),
+                    kinds(&got)
                 );
                 for line in got["approach_owed"]
                     .as_array()

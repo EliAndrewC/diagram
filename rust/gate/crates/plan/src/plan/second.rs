@@ -12,7 +12,7 @@ use l7r_records::features::review_record::{self, PLAN_REVIEW, PLAN_SECONDS};
 use serde_json::{json, Value};
 
 use super::history::History;
-use super::record::{derive_verdict, house_style, more_said, starting_record, store, Stop};
+use super::record::{derive_verdict, house_style, starting_record, store, Stop};
 use super::rule_first::alone::drawn;
 use super::sections::digest;
 use super::status::{task_current, text_of};
@@ -97,6 +97,20 @@ pub(super) fn prompts(
     Ok(out.join("\n"))
 }
 
+// What Opus blocked on in `task`'s section, where it read the very text that the first read judged last: findings that no round has answered.
+// PROCESS: PLAN_REVIEWED_BEFORE_TICK.harm_earns_a_round
+pub(super) fn beside(record: &Value, task: &str) -> Vec<Value> {
+    let second = &record[PLAN_SECONDS][task];
+    let same = second["section_sha256"] == record["tasks"][task]["section_sha256"];
+    if !same || second["verdict"] != "BLOCKED" {
+        return Vec::new();
+    }
+    let all = second["decisions"].as_array().into_iter().flatten();
+    all.filter(|d| d["ruling"] == "NOT LEGITIMATE")
+        .cloned()
+        .collect()
+}
+
 // `review`, the record, with Opus's block of `task`'s section among the rounds before.
 pub(super) fn told<'r>(review: &'r Value, task: &str) -> Cow<'r, Value> {
     let second = &review[PLAN_SECONDS][task];
@@ -129,7 +143,6 @@ pub(super) fn record(
         .get(task)
         .cloned()
         .unwrap_or_default();
-    more_said(review, &section)?;
     let sha = digest(section.as_bytes());
     if text_of(review, "section_sha256") != Some(&sha) {
         return Err(Stop::Refused(format!("section_sha256 does not match {task}'s section - it changed while it was being reviewed, or this is not the tree it was reviewed in")));

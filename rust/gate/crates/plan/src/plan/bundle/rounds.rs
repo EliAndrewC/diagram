@@ -9,6 +9,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use serde_json::Value;
 
+use super::super::rule_first::alone::mended::harm;
 use super::super::sections::re;
 use super::super::status::text_of;
 
@@ -68,10 +69,11 @@ fn line(n: usize, r: &Value) -> String {
         .filter(|d| text_of(d, "class") == Some("narrowing"))
         .map(|d| {
             format!(
-                "\n  - {} ({}): {}",
+                "\n  - {} ({}): {}{}",
                 text_of(d, "id").unwrap_or("?"),
                 text_of(d, "ruling").unwrap_or("no ruling"),
-                text_of(d, "summary").unwrap_or("")
+                text_of(d, "summary").unwrap_or(""),
+                harm(d).map_or_else(String::new, |h| format!(" HARM: {h}"))
             )
         })
         .collect();

@@ -9,7 +9,7 @@ use serde_json::{json, Value};
 
 use super::{hit, re};
 use l7r_base::state::field;
-use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS, TEXT};
+use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS, SETTLER, TEXT};
 
 // A block key's task list: that of a heading (`### T05, T06 Approach`), or of a removed block's heading behind its marker
 // (`(removed) ### T24 (...)`).
@@ -154,19 +154,28 @@ fn keys(r: &Value) -> Vec<&str> {
 // - Every review that names one of its blocks, back to their last CLEAR. A block review that names several tasks' sections (a
 //   `make plan-delta` round, a plan-wide review) is a round of each, and its CLEAR ends the count of each.
 // - The reviews of its own section - those whose every task-named block is the task's or its bundle's - back to the round
-//   arbiter's accept, THROUGH a CLEAR. The cap is on the rounds of one subject, and a CLEAR is a round like any other: were it to
+//   arbiter's accept, THROUGH a CLEAR, but for a CLEAR that no review gave ([`SETTLER`]). The cap is on the rounds of one subject, and a CLEAR is a round like any other: were it to
 //   restart the count, a section rewritten after each CLEAR could be reviewed without end.
 //
 // A REPAIR (`repair` is its heading, [`repair_of`]) counts from its own start, the first review that names its heading. Counted
 // with the settled rounds of its task's archived section, its first review would be held as past the cap.
 pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -> u64 {
     let rows = rows_of(doc, task, repair);
-    let since_clear = rows
-        .named
-        .iter()
-        .take_while(|r| field(r, "verdict") != "CLEAR")
-        .count();
-    u64::try_from(since_clear.max(rows.own.len())).unwrap_or(0)
+    u64::try_from(rows.own.len())
+        .unwrap_or(0)
+        .max(since_clear(&rows))
+}
+
+// The rounds of [`rounds_in`] since a CLEAR of the task's blocks: those that blocked in a row.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+pub(super) fn open_rounds(doc: Option<&Value>, task: &str, repair: Option<&str>) -> u64 {
+    since_clear(&rows_of(doc, task, repair))
+}
+
+fn since_clear(rows: &Rows<'_>) -> u64 {
+    let blocked = rows.named.iter();
+    let blocked = blocked.take_while(|r| field(r, "verdict") != "CLEAR");
+    u64::try_from(blocked.count()).unwrap_or(0)
 }
 
 // Whether the last of `task`'s own rounds judged a text that an earlier one had judged, another text between them: the section was
@@ -234,7 +243,7 @@ fn rows_of<'v>(doc: Option<&'v Value>, task: &str, repair: Option<&str>) -> Rows
     let own = named
         .iter()
         .take_while(|r| field(r, "declared") != ARBITER)
-        .filter(|r| own(r))
+        .filter(|r| own(r) && field(r, "declared") != SETTLER)
         .copied()
         .collect();
     Rows { named, own }
