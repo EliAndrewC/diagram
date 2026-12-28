@@ -25,7 +25,8 @@
 //   found wrong anywhere, so its crate's `test` unit would name whoever changed that crate and not whoever broke the file. It
 //   stands in for the crate's unit, or is dropped, as a failing test's file is. A path is a word of path characters holding a `/`
 //   and a dotted last part, its `:<line>` cut off, an absolute one read from the tree's root. It is matched by file and not by
-//   line, the easier route, since a change is known by its paths ([`Change::files`]).
+//   line, the easier route, since a change is known by its paths ([`Change::files`]). One that is no file of the tree, such as a test's
+//   made-up value, is no unit (`named.rs`).
 // - A file found wrong by a check of `make hooks-test` that is no guard's suite (`findings.rs`), one unit a file,
 //   `<file> named by <check>`, read as a failing test's message is.
 // - A red hook suite, from `make hooks-test`'s `HOOK TESTS FAILED: <job>` line, one unit `hooks <guard file>`. The job is its
@@ -464,11 +465,12 @@ pub fn reds(events: &[Value], span: (&str, &str), place: &Place, output: &str) -
         ),
         kind: Kind::Row(text),
     };
+    let known = named::Paths::of(&place.tree);
     // the file of the failing test whose message is being read
     let mut panic: Option<String> = None;
     for line in text.lines() {
         line_units(line, &roots, &mut add);
-        panic = named_units(line, panic, &roots, &mut add);
+        panic = named::units(line, panic, (&roots, &known), &mut add);
         if line.contains(ROWS) {
             in_rows = true;
             continue;
@@ -583,34 +585,6 @@ fn line_units(line: &str, roots: &[std::path::PathBuf], add: &mut impl FnMut(Red
             kind: Kind::Suite(guard),
         });
     }
-}
-
-// The paths a failing test's message names, read on the lines after its `panicked at` line. `panic` is the test's file while its
-// message is being read; returned is the same for the next line, none once the message ends.
-fn named_units(
-    line: &str,
-    panic: Option<String>,
-    roots: &[std::path::PathBuf],
-    add: &mut impl FnMut(Red),
-) -> Option<String> {
-    if let Some((_, at)) = line.split_once(PANICKED) {
-        let path = at.split(':').next().unwrap_or_default().trim();
-        return Some(format!("{WORKSPACE}{path}"));
-    }
-    let test = panic?;
-    if line.trim().is_empty() || line.starts_with("note:") {
-        return None;
-    }
-    for file in findings::paths(line, roots) {
-        add(Red {
-            unit: format!("{file} named by {test} test"),
-            kind: Kind::Named {
-                file,
-                test: test.clone(),
-            },
-        });
-    }
-    Some(test)
 }
 
 // A guard message's unit from its `GUARD MESSAGE <why>: <guard> <kind>, key <key>, ...` line; none for any other line.
@@ -992,6 +966,7 @@ mod cases;
 mod contested;
 pub mod failed;
 mod findings;
+mod named;
 pub mod phases;
 pub mod preflight;
 mod words;

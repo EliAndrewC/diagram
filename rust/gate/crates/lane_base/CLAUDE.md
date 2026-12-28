@@ -9,7 +9,7 @@ It names no other lane crate.
 |  | `lines.rs`, `tier.rs`: the names and counts on a batch's lines, and on the correctness tier's |  |
 |  | `repairs.rs`: an entry of `l7r-lane/repairs.jsonl`, field by field |  |
 |  | `attribute.rs`: a red charged to the wrong change, or to none - every kind of red unit and which change it names |  |
-|  | `attribute/words.rs`: a first-pass row's own words; `preflight.rs` a red of `make quick`; `phases.rs` a phase no unit names; `findings.rs` a shell check's finding |  |
+|  | `attribute/words.rs`: a first-pass row's own words; `preflight.rs` a red of `make quick`; `phases.rs` a phase no unit names; `findings.rs` a shell check's finding; `named.rs` a path a failing test names |  |
 |  | `attribute/cases.rs`: the failing cases of a red; `another.rs` whether a bisection's part is red in a test the whole passes; `alike.rs` whether a check failed for the same in two trees |  |
 |  | `bisect.rs`: the search by prefix both tiers use; `place.rs` the trees an attempt's events name |  |
 |  | `tripwire.rs`: one task red a second time, held for the round arbiter; `ruling.rs` its ruling read; `ask.rs` the ask, and a `make` run for the lane |  |
