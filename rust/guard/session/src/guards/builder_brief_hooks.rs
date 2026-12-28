@@ -57,7 +57,7 @@ use std::sync::LazyLock;
 use fancy_regex::{Captures, Regex};
 use serde_json::Value;
 
-use l7r_base::escape::enough;
+use l7r_base::escape::{enough, given};
 use l7r_base::state::field;
 use l7r_hooks::protocol::{Answer, Event, Guard};
 use l7r_lane_facts::knobs;
@@ -227,9 +227,7 @@ fn names(prompt: &str, tree: &Path) -> bool {
 
 // The reason on the prompt's escape line, quotes dropped; none where no line of its own holds the token.
 pub(crate) fn escape(prompt: &str) -> Option<String> {
-    let found = ESCAPE.captures(prompt).ok().flatten()?;
-    let why = found.get(1).map_or("", |g| g.as_str());
-    Some(why.trim().trim_matches(['"', '\'']).trim().to_owned())
+    given(&ESCAPE, prompt)
 }
 
 // Who holds the marker's tree, where the pool does not hold it for the marker's task; none where it does.
@@ -260,8 +258,7 @@ pub(crate) fn verdict(input: &Value, pool: &[Tree]) -> Said {
         return Said::Pass;
     }
     match escape(prompt) {
-        // the refusal's own `<reason ...>` pasted back decides nothing
-        Some(why) if enough(&why) && !why.starts_with('<') => return Said::Escaped(why),
+        Some(why) if enough(&why) => return Said::Escaped(why),
         Some(_) => return Said::NoReason,
         None => {}
     }
@@ -311,7 +308,7 @@ pub(crate) fn resumed(input: &Value, pool: &[Tree], reuse: Reuse) -> Said {
         return Said::Pass;
     };
     match escape(message) {
-        Some(why) if enough(&why) && !why.starts_with('<') => return Said::Escaped(why),
+        Some(why) if enough(&why) => return Said::Escaped(why),
         Some(_) => return Said::NoReason,
         None => {}
     }

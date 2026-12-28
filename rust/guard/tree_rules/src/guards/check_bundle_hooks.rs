@@ -117,7 +117,7 @@ fn decide_first(
     here: &Path,
     tree: &Path,
 ) -> Option<Answer> {
-    if let Some(why) = capture(&DECIDE_OK, prompt).filter(|w| escape::enough(w)) {
+    if let Some(why) = escape::given(&DECIDE_OK, prompt).filter(|w| escape::enough(w)) {
         fire(event, "escaped", &why, "decide-ok", None, session);
         return None;
     }
@@ -264,7 +264,7 @@ fn repository_refusal(
 }
 
 fn bundle_verdict(event: &Event, session: &Session, atype: &str, prompt: &str) -> Vec<Answer> {
-    if let Some(reason) = capture(&CHECK_BUNDLE_OK, prompt) {
+    if let Some(reason) = escape::given(&CHECK_BUNDLE_OK, prompt) {
         if escape::enough(&reason) {
             fire(event, "escaped", &reason, "check-bundle-ok", None, session);
             return Vec::new();
@@ -280,7 +280,7 @@ fn bundle_verdict(event: &Event, session: &Session, atype: &str, prompt: &str) -
         return vec![Answer::Refuse("BLOCKED: CHECK_BUNDLE_OK needs a REASON - two words and eight characters - so the audit says why.\n".to_owned())];
     }
     if prompt.contains("MANIFEST.md") {
-        if let Some(reason) = capture(&CHECK_NOT_OWED_OK, prompt) {
+        if let Some(reason) = escape::given(&CHECK_NOT_OWED_OK, prompt) {
             if escape::enough(&reason) {
                 fire(
                     event,

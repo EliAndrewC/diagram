@@ -110,6 +110,10 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
+    },
+    {
       "file": "rust/guard/shared/records/src/records.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -330,6 +334,10 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S2072"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "169 T02"
     },
     {
@@ -459,6 +467,10 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "S2025"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "S2072"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
@@ -789,6 +801,10 @@
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/guard/shared/check_rounds/src/checks/handle.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.used_not_mentioned"
     },
     {
       "file": "rust/guard/shared/check_rounds/src/checks/handle/tests.rs",

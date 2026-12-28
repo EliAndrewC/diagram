@@ -384,9 +384,7 @@ fn escape(token: &str, message: &str) -> Option<String> {
         return None;
     }
     let pattern = re(&format!(r"(?m)^[ \t]*{token}[ \t]*[=:][ \t]*(.*)$"));
-    let m = pattern.captures(message).ok().flatten()?;
-    let why = m.get(1).map_or("", |g| g.as_str()).trim();
-    Some(why.trim_matches(['"', '\'']).to_owned())
+    l7r_base::escape::given(&pattern, message)
 }
 
 fn listed(hits: &[&Hit]) -> String {

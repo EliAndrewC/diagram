@@ -160,3 +160,16 @@
 - **Rejected**: the shared list in the readers that let a command pass only where they know each option (the context cap's band, the
   gate-write guard's heredoc reader, the Python argument reader): there an unknown option is refused, which is safe.
 - **Reopens**: a guard found with a list of git's options of its own that let a mention or a write through, once.
+
+## A refusal's own form is no reason (2026-12-28, S2072)
+
+- **Weighed**: a further attempt after S1353, not enough because the rule was too loose: it counts words and characters, and
+  `<reason: 2+ words, 8+ characters>` has both. Six guard readers refused a reason that opens with `<`, each by a test of its own; the
+  rest took it. The log held two such escapes, `FREEZE_OK` of 2026-12-26.
+- **Taken**: `reason_floor` refuses it in the one shared floor, and the six tests are gone. The readers of a prompt, a message or an
+  edit pass over a form quoted before the true reason, since one refused for the quotation would be refused wrongly.
+- **Taken**: `FREEZE_OK` and `ARBITER_OK` in a command are read by `used_not_mentioned`, as every other token is. Their reader matched
+  the bare text, and on 2026-12-27 a search for `FREEZE_OK="` was logged as an escape. A further attempt after 169 T02 to T05, 522 T58,
+  523 T54 and S2025, not enough because a plain bug: they mended the shared reader, and this one was a copy.
+- **Rejected**: only a reason that both opens with `<` and closes with `>`: an unquoted one is read to its first blank, and has lost its `>`.
+- **Reopens**: a true reason that opens with `<` refused, once.

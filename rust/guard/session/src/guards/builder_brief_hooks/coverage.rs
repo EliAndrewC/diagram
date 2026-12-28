@@ -28,7 +28,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 
 use super::{made, re};
-use l7r_base::escape::enough;
+use l7r_base::escape::{enough, given};
 use l7r_lane_facts::{builder_brief::Marker, builder_brief::MARKER};
 
 mod negation;
@@ -167,20 +167,8 @@ pub(super) fn asked(text: &str) -> Asked {
         return Asked::No;
     };
     let joined = notes.join("\n");
-    let why = ESCAPE
-        .captures(&joined)
-        .ok()
-        .flatten()
-        .and_then(|c| c.get(1))
-        .map(|g| {
-            g.as_str()
-                .trim()
-                .trim_matches(['"', '\''])
-                .trim()
-                .to_owned()
-        });
-    match why {
-        Some(why) if enough(&why) && !why.starts_with('<') => Asked::Escaped(why),
+    match given(&ESCAPE, &joined) {
+        Some(why) if enough(&why) => Asked::Escaped(why),
         _ => Asked::Line(line.trim().chars().take(120).collect()),
     }
 }

@@ -99,9 +99,7 @@ fn stale_s() -> f64 {
 
 // The reason after an escape token that starts a line of `message`, quotes trimmed; none where no line starts with it.
 fn reason(escape: &Regex, message: &str) -> Option<String> {
-    let m = escape.captures(message).ok().flatten()?;
-    let why = m.get(1).map_or("", |g| g.as_str()).trim();
-    Some(why.trim_matches(['"', '\'']).to_owned())
+    l7r_base::escape::given(escape, message)
 }
 
 // PROCESS: `COORDINATOR_HANDOVER_NOTE.stop_noted`

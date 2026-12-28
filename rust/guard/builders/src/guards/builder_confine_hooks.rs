@@ -130,9 +130,9 @@ fn builder(input: &Value) -> Option<Builder> {
         .map(|t| realpath(&t.tree));
     let grant = |token: &str| {
         text.lines()
-            .find_map(|l| l.trim_start().strip_prefix(token)?.strip_prefix(':'))
+            .filter_map(|l| l.trim_start().strip_prefix(token)?.strip_prefix(':'))
             .map(|r| r.trim().to_owned())
-            .filter(|r| enough(r))
+            .find(|r| enough(r))
     };
     Some(Builder {
         feature: marker.feature,

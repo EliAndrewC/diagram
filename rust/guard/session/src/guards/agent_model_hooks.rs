@@ -99,7 +99,7 @@ static MARKED: LazyLock<Regex> = LazyLock::new(|| {
 // Whether `why` is a reason: it is as long as every escape's reason must be, and it is not the refusal's own placeholder
 // (`<what it judges or builds ...>`) pasted back, which decides nothing and would fill the guard log with the template.
 pub(crate) fn decided(why: &str) -> bool {
-    enough(why) && !why.starts_with('<')
+    enough(why)
 }
 
 // The reason on the prompt's `SESSION_MODEL:` line where it is one ([`decided`]: two words and eight characters at least), else none.

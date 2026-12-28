@@ -45,11 +45,13 @@ fn named<'t>(text: &'t str, token: &'t str) -> impl Iterator<Item = usize> + 't 
 }
 
 // The reason given for `token`'s escape in `text`, an edit's or a prompt's, or "": `TOKEN: why` to the end of its line,
-// `TOKEN="why"`, `TOKEN='why'` or `TOKEN=why`. A command's is read by `escape_or_refuse`, which knows a use from a mention.
+// `TOKEN="why"`, `TOKEN='why'` or `TOKEN=why`. A placeholder is passed over, so a refusal's form quoted before the use hides no
+// reason after it. A command's is read by `escape_or_refuse`, which knows a use from a mention.
 #[must_use]
 pub fn reason(text: &str, token: &str) -> String {
     named(text, token)
-        .find_map(|at| stated(&text[at + token.len()..]))
+        .filter_map(|at| stated(&text[at + token.len()..]))
+        .find(|why| !placeholder(why))
         .unwrap_or_default()
 }
 
@@ -70,8 +72,29 @@ fn stated(after: &str) -> Option<String> {
     Some(said.trim_matches(['"', '\'']).to_owned())
 }
 
+// The reason `pattern`'s first group reads in `text`, a prompt's or a message's: the first that clears the floor, so a mention before the use
+// hides no reason after it, else the first given; None where the pattern stands nowhere.
+#[must_use]
+pub fn given(pattern: &Regex, text: &str) -> Option<String> {
+    let bare = |why: &str| why.trim().trim_matches(['"', '\'']).trim().to_owned();
+    let mut whys: Vec<String> = pattern
+        .captures_iter(text)
+        .map_while(Result::ok)
+        .map(|c| bare(c.get(1).map_or("", |g| g.as_str())))
+        .collect();
+    let at = whys.iter().position(|why| enough(why)).unwrap_or(0);
+    (!whys.is_empty()).then(|| whys.swap_remove(at))
+}
+
+// Whether `why` is a form nobody filled in, `<reason: 2+ words, 8+ characters>` as the refusals print it. Its opening `<` tells it: an
+// unquoted one is read to its first blank, so its `>` may be gone.
+fn placeholder(why: &str) -> bool {
+    let quotes = |c: char| is_space(c) || matches!(c, '"' | '\'' | '`' | '\\');
+    why.trim_start_matches(quotes).starts_with('<')
+}
+
 // PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor
-// Whether `why` clears the floor: eight characters and two words, a hyphen or a slash splitting words.
+// Whether `why` clears the floor: eight characters and two words, a hyphen or a slash splitting words, and no placeholder.
 //
 // An empty piece at either end counts as a word, as Python's `re.split(r"[\s\-/]+", why.strip())` counts it, and whitespace is
 // Python's, which holds `\x1c`-`\x1f` where the regex crate's `\s` does not.
@@ -86,7 +109,7 @@ pub fn enough(why: &str) -> bool {
         }
         in_run = separates(c);
     }
-    why.chars().count() >= REASON_CHARS && words >= REASON_WORDS
+    why.chars().count() >= REASON_CHARS && words >= REASON_WORDS && !placeholder(why)
 }
 
 // PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned
@@ -229,6 +252,36 @@ mod tests {
         // Python's whitespace splits words, and a separator at either end makes an empty word, as `re.split` does
         assert!(enough("abcd\x1cefgh") && enough("-abcdefgh") && enough(" abcdefgh-"));
         assert!(!enough(" abcdefgh "));
+    }
+
+    // Catches a refusal's printed form, pasted or quoted, opening the escape it asks a reason for (S2072), and one quoted before a use
+    // hiding the reason given there.
+    // Asserts GUARD_ESCAPE_STATES_REASON.reason_floor.
+    #[test]
+    fn a_placeholder_is_no_reason_and_hides_none_after_it() {
+        use super::{escape_or_refuse, given, Escape};
+        for form in [
+            "<reason: 2+ words, 8+ characters>",
+            " <why this case is legitimate>",
+            "\\\"<why-not:",
+            "`<why it is so>`",
+        ] {
+            assert!(!enough(form), "{form}");
+        }
+        assert!(enough("fewer than <n> rows") && enough("a -> b is so"));
+        let form = "A_OK=\"<reason: 2+ words, 8+ characters>\"";
+        assert_eq!(reason(form, "A_OK"), "");
+        assert!(matches!(
+            escape_or_refuse(&format!("{form} make x"), "A_OK"),
+            Escape::Refused(_)
+        ));
+        let both = format!("say {form}, so A_OK=\"the files all ran\"");
+        assert_eq!(reason(&both, "A_OK"), "the files all ran");
+        let pattern = l7r_text::regex::build(r#"A_OK="([^"]*)""#).unwrap();
+        let read = |text: &str| given(&pattern, text);
+        assert_eq!(read(&both).as_deref(), Some("the files all ran"));
+        assert_eq!(read("A_OK=\"ok\" A_OK=\"no\"").as_deref(), Some("ok"));
+        assert_eq!(read("A_OK"), None);
     }
 
     // Catches a two-word reason under eight characters taken, and prose or the next line read as the reason.

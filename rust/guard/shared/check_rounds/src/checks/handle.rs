@@ -16,6 +16,7 @@ use super::rounds::{self, Dispatch, PAGE_CHECKS};
 use super::store::page_lists::{take_lists, taken};
 use super::store::{self, holds_path, readings::take_readings, save_state};
 use super::{clone_root, common_dir, load, locked, map_mut, name_of, save, state_path, text};
+use l7r_base::escape;
 use l7r_os::iso::now;
 use l7r_text::pyjson::falsy;
 
@@ -67,15 +68,19 @@ fn manifest_of(prompt: &str) -> (String, String) {
 #[must_use]
 pub fn escaped(token: &str, body: &str) -> bool {
     let pattern = re(&format!(r#"\b{token}="([^"]*)""#));
-    let Some(reason) = pattern
-        .captures(body)
-        .ok()
-        .flatten()
-        .and_then(|c| c.get(1).map(|g| g.as_str().to_owned()))
-    else {
-        return false;
-    };
-    if !l7r_base::escape::enough(&reason) {
+    escape::given(&pattern, body).is_some_and(|why| cleared(token, &why))
+}
+
+// PROCESS: GUARD_ESCAPE_STATES_REASON.used_not_mentioned
+// `escaped` of a Bash command, where a token searched for, quoted or written in a heredoc is a mention and passes nothing.
+fn escaped_by(token: &str, command: &str) -> bool {
+    let whys = escape::reasons_used(command, token);
+    whys.iter().any(|why| cleared(token, why))
+}
+
+// Whether `reason` clears the floor; one that does is recorded.
+fn cleared(token: &str, reason: &str) -> bool {
+    if !escape::enough(reason) {
         return false;
     }
     let shown: String = reason.chars().take(200).collect();
@@ -724,11 +729,11 @@ fn edit_call(payload: &Value, tool: &str, path: &Path, t: f64) -> String {
         {
             // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.red_gate_held
             let blocking = arbiter::blocking(r, "", true);
-            if !blocking.is_empty() && !escaped("ARBITER_OK", command) {
+            if !blocking.is_empty() && !escaped_by("ARBITER_OK", command) {
                 return arbiter::refusal_unbatched(&blocking, r);
             }
         }
-        return if escaped("FREEZE_OK", command) {
+        return if escaped_by("FREEZE_OK", command) {
             String::new()
         } else {
             rounds::apply_refusal(state, command, t)

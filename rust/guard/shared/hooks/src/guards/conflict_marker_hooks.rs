@@ -68,7 +68,7 @@ pub fn exemption_reason(line: &str) -> Option<String> {
     let said = start.strip_prefix(EXEMPT)?;
     // a comment's closer is no word of the reason
     let reason = said.trim_end_matches("-->").trim_end_matches("*/").trim();
-    (!reason.starts_with('<') && enough(reason)).then(|| reason.to_owned())
+    enough(reason).then(|| reason.to_owned())
 }
 
 // Whether two of a conflict's three markers stand in their order, at column 0, in a file that claims no exemption. Two are enough

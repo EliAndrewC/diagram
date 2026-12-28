@@ -89,7 +89,7 @@ pub(super) fn judge(
         let detail: String = detail.chars().take(400).collect();
         log::fire("coordinator", what, &detail, rule, &event.input, session);
     };
-    if let Some(why) = escape(&text).filter(|w| enough(w) && !w.starts_with('<')) {
+    if let Some(why) = escape(&text).filter(|w| enough(w)) {
         record("escaped", &format!("{rel}: {why}"), "builder-brief-ok");
         return Vec::new();
     }

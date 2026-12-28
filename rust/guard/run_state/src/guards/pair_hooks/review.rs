@@ -9,7 +9,7 @@ use std::time::SystemTime;
 use fancy_regex::Regex;
 
 use super::{gate, reviews, state, Ctx};
-use l7r_base::escape::enough;
+use l7r_base::escape::{enough, given};
 use l7r_check_rounds::checks;
 use l7r_event_log::own;
 use l7r_hooks::protocol::Answer;
@@ -30,12 +30,7 @@ static BUNDLE: LazyLock<Regex> = LazyLock::new(|| {
 
 // The first capture of `re` in `text`, or "".
 fn quoted(re: &Regex, text: &str) -> String {
-    re.captures(text)
-        .ok()
-        .flatten()
-        .and_then(|c| c.get(1))
-        .map(|m| m.as_str().to_owned())
-        .unwrap_or_default()
+    given(re, text).unwrap_or_default()
 }
 
 // A prompt written to a temporary file, for the tools that read one (`--prompt-file`); removed when dropped.
@@ -179,16 +174,7 @@ pub(super) fn dispatch(cx: &Ctx, atype: &str) -> Vec<Answer> {
 // Whether the prompt names `PAIR_OK`, and the first reason given with it that clears the floor: a mention before the use, such as this
 // guard's own form quoted, hides no reason after it.
 fn one_sided(ptext: &str) -> Option<Option<String>> {
-    let mut named = PAIR_OK
-        .captures_iter(ptext)
-        .map_while(Result::ok)
-        .peekable();
-    named.peek()?;
-    Some(
-        named
-            .filter_map(|c| c.get(1).map(|why| why.as_str().trim().to_owned()))
-            .find(|why| enough(why)),
-    )
+    given(&PAIR_OK, ptext).map(|why| Some(why).filter(|why| enough(why)))
 }
 
 // The refusal of a review whose content no green gate has seen.

@@ -2,7 +2,7 @@ use std::path::Path;
 
 use serde_json::{json, Value};
 
-use super::{batch_refusal, blocked_text, close, escape_for, escaped, handle};
+use super::{batch_refusal, blocked_text, close, escape_for, escaped, escaped_by, handle};
 use crate::checks::{load, save};
 use l7r_os::testkit::memory_clone_at as clone_at;
 
@@ -190,6 +190,18 @@ fn escapes_and_their_rules() {
     assert!(!escaped("X_OK", "X_OK=\"onewordlongenough\""));
     assert!(escaped("X_OK", "X_OK=\"read-only\""));
     assert!(escaped("X_OK", "X_OK=\"two words enough\""));
+    // a refusal's own form passes nothing, and hides no reason given after it (S2072)
+    let form = "X_OK=\"<reason: 2+ words, 8+ characters>\"";
+    assert!(!escaped("X_OK", form));
+    assert!(escaped(
+        "X_OK",
+        &format!("{form} X_OK=\"two words enough\"")
+    ));
+    // in a command, a token searched for is a mention: this one was logged as an escape on 2026-12-27
+    let search = "grep -rn 'X_OK=\"' -- rust/guard | grep -i \"x\"";
+    assert!(!escaped_by("X_OK", search));
+    assert!(escaped_by("X_OK", "X_OK=\"two words enough\" make x"));
+    assert!(!escaped_by("X_OK", &format!("{form} make x")));
     assert_eq!(escape_for("a, batched"), "BATCH_OK");
     assert_eq!(escape_for("the arbiter said"), "ARBITER_OK");
     assert_eq!(escape_for("a freeze"), "FREEZE_OK");

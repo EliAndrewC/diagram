@@ -11,6 +11,8 @@ that reading.
     as parting a word, so `required-` passes.
   - Every reader asks the one shared floor. Eight files kept a copy that split on whitespace alone, so one reason passed one guard
     and was refused by the next. The scan `escape-records` now names a file that counts words or characters for itself.
+  - A form such as `<reason: 2+ words, 8+ characters>` has the words and the length, and says nothing. A page edit that quoted one was let past the
+    freeze twice on 2026-12-26. Of the 35,538 escapes logged from 2026-12-01 to 12-28, no true reason opened with `<`.
   - A decision may ask more of its own token, as `docs/process/FILE_LINE_CAP/` does, and never less. What each token opens, and for
     which cases, is the decision's whose guard reads it.
   - The code falls short of the rule. `ESCALATION_OK` in an agent's prompt passes with no reason. `CHECK_ORDER_OK`, `AGENT_PREFIX_OK`, `WAVE_OK`, `GP_OK` and a file's own
