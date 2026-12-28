@@ -604,3 +604,20 @@ fn a_link_heal_is_counted_by_task_with_its_seconds() {
         assert!(out.contains(want), "{want}\n---\n{out}");
     }
 }
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root answered as a window in which no task ran, by each of the three reports.
+#[test]
+fn a_root_that_is_not_there_is_refused() {
+    let none = Path::new("/nonexistent");
+    let gone = ["--root", "/nonexistent/at/all"];
+    let two = [&gone[..], &["--a", "2h..1h", "--b", "1h"]].concat();
+    for said in [
+        cli(&args(&gone), none, 0.0),
+        compare::cli(&args(&two), none, 0.0),
+        progress::cli(&args(&gone), none, 0.0),
+    ] {
+        assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+        assert!(said.stderr.starts_with("FileNotFoundError"));
+    }
+}

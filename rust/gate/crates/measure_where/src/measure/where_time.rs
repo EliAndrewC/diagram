@@ -18,7 +18,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
 use fancy_regex::Regex;
-use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_gate_core::record::args::{given_root, parse_with, Spec};
 use l7r_gate_core::record::py_lines;
 use l7r_text::py_text::strip;
 use l7r_text::pyjson::dumps;
@@ -642,6 +642,9 @@ pub fn cli(args: &[String], projects: &Path) -> Reply {
         Ok(_) => return usage("the following arguments are required: feature"),
         Err(why) => return usage(&why),
     };
+    if let Err(said) = given_root(p.text("--root", ".")) {
+        return said;
+    }
     match run(
         &p.positional[0],
         p.text("--since", ""),

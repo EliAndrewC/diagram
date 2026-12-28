@@ -1,3 +1,14 @@
+## Thirteen more commands that read a missing root as clean (2026-12-28, S2035)
+
+- **Weighed**: a further attempt after S1260, not enough because nothing enforced the rule outside the commands it mended. Its `Reopens`
+  came true: `reviews checkpoint` and `measure task-time`, which it named, and eleven more found by running the commands that take a
+  `--root` on one that is not there, or by reading them. A refusal in the two alone, or in each one found.
+- **Taken**: `subjects_counted`, its words unchanged: each asks `given_root` before it reads, the checks of
+  `rust/gate/crates/checks/src/checks/` through one `named_root`. `pair-hooks` refuses on what `checkpoint due` prints on stdout, and
+  the refusal is on stderr, so it holds no dispatch.
+- **Rejected**: the refusal in the shared argument parser, in this task: S2369 holds it, and until then a new command must remember to ask.
+- **Reopens**: another command found to answer a missing root as clean.
+
 ## A check that passed over the files it was meant to read (2026-12-27, S2186)
 
 - **Weighed**: a further attempt after 162, 491 T30, 503 T66 and S1260, not enough because a plain bug: `check tool-signals` read a file

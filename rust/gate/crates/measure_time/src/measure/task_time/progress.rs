@@ -36,7 +36,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 
 use l7r_gate_core::plan::git_line;
-use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_gate_core::record::args::{given_root, parse_with, Spec};
 use l7r_lane_facts::context::context;
 use l7r_text::builder_pool::{self, Tree};
 use l7r_text::layout::common_git_dir;
@@ -674,12 +674,16 @@ pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
             2,
         );
     }
+    let root = match given_root(p.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     // `--at <ISO>`: the view as of a past moment, from the lines up to it (a replay: a transcript read today can name a later end)
     let now = match p.text("--at", "") {
         "" => Ok(now),
         at => ts(at),
     };
-    let seen = now.and_then(|now| view(Path::new(p.text("--root", ".")), projects, now, back_h));
+    let seen = now.and_then(|now| view(&root, projects, now, back_h));
     match seen {
         Ok(v) => reply(render::render(&v), String::new(), 0),
         Err(why) => reply(String::new(), format!("{why}\n"), 1),

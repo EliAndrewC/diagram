@@ -20,7 +20,7 @@ use std::collections::{BTreeMap, HashMap};
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_gate_core::record::args::{given_root, parse_with, Spec};
 use l7r_lane_facts::machine_load;
 use l7r_text::layout::common_git_dir;
 use serde_json::Value;
@@ -876,7 +876,11 @@ pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
     let Some(back_h) = back_h else {
         return reply(String::new(), format!("task-time: BACK={back}: <N>h\n"), 1);
     };
-    let root = Path::new(p.text("--root", "."));
+    let root = match given_root(p.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
+    let root = root.as_path();
     let marker = asked::marker(root);
     let asked_last = p.text("--since", "24h") == "last";
     let (since, from) = match (asked_last, asked::last(&marker)) {

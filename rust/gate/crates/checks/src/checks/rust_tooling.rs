@@ -8,7 +8,7 @@ use std::path::Path;
 
 use fancy_regex::Regex;
 
-use super::{git_text, Outcome};
+use super::{git_text, named_root, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-rust-tooling";
 const INVENTORY: &str = "rust/gate/crates/checks/rust-tooling.md";
@@ -185,11 +185,10 @@ fn problems(root: &Path) -> Vec<String> {
 
 // `l7r-gate check rust-tooling [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
-    let root = args
-        .iter()
-        .position(|a| a == "--root")
-        .and_then(|at| args.get(at + 1))
-        .map_or(root, |r| Path::new(r));
+    let root = match named_root(args, root) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let bad = problems(root);
     if bad.is_empty() {
         return Outcome::out(format!(

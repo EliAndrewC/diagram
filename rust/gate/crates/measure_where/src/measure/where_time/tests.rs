@@ -853,3 +853,15 @@ fn a_dead_background_run_ends_at_the_first_stop_that_leaves_it_out() {
         ]
     );
 }
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root answered as a feature that took no time.
+#[test]
+fn a_root_that_is_not_there_is_refused() {
+    let said = cli(
+        &args(&["standalone", "--root", "/nonexistent/at/all"]),
+        Path::new("/nonexistent"),
+    );
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    assert!(said.stderr.starts_with("FileNotFoundError"));
+}

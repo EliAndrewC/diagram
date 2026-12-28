@@ -26,6 +26,7 @@ mod main_refs;
 mod make_lists;
 mod md_size;
 mod measurement_doc;
+mod named_root;
 mod partial_citations;
 mod pipe_race;
 mod procedures;
@@ -41,6 +42,7 @@ mod stale_dirs;
 mod tool_signals;
 mod tree_scans;
 
+use named_root::named_root;
 pub use spec_lint::introduced;
 pub use spec_rows::{brought as spec_rows_brought, RECORD_READ as SPEC_ROWS_RECORD};
 

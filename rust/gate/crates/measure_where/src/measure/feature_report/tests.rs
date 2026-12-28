@@ -446,3 +446,14 @@ fn a_new_layout_tree_reports_from_the_checkout_s_log() {
     assert_eq!(dir, wt.join("specs/open/features/901-s"));
     assert!(text.contains("from 16 events"), "{text}");
 }
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root answered as a feature that took no time.
+#[test]
+fn a_root_that_is_not_there_is_refused() {
+    let d = tree("measure-report-no-root");
+    let e = env(&d);
+    let said = cli(&args(&["standalone", "--root", "/nonexistent/at/all"]), &e);
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    assert!(said.stderr.starts_with("FileNotFoundError"));
+}

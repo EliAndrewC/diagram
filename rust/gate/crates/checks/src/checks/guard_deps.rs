@@ -16,7 +16,7 @@
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 
-use super::Outcome;
+use super::{named_root, Outcome};
 
 // The name its runs are recorded under in the `usage_log`.
 pub(super) const USAGE_LOG_TOOL: &str = "check-guard-deps";
@@ -140,11 +140,10 @@ fn problems(root: &Path) -> (usize, Vec<(String, usize, String)>) {
 // PROCESS: GUARD_CRATE_NOT_DEPENDED_ON.shared_crate_instead
 // `l7r-gate check guard-deps [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
-    let root = args
-        .iter()
-        .position(|a| a == "--root")
-        .and_then(|at| args.get(at + 1))
-        .map_or(root, |r| Path::new(r));
+    let root = match named_root(args, root) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let (read, bad) = problems(root);
     if bad.is_empty() {
         return Outcome::out(format!(

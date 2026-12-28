@@ -605,3 +605,15 @@ fn this_build_is_not_asked_as_the_trees_own() {
     let me = Rooted::with(&*r, &[("L7R_GATE_TARGET", &target.to_string_lossy())]);
     assert!(!own_build_suspends(&me));
 }
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root answered as a feature with nothing due; and a refusal on stdout, which `pair-hooks` would read as a
+// step-back that is due.
+#[test]
+fn a_root_that_is_not_there_is_refused_on_stderr_alone() {
+    for verb in ["status", "due", "hold", "open"] {
+        let said = cp(Path::new("/nonexistent/at/all"), &[verb]);
+        assert_eq!((said.code, said.stdout.as_str()), (1, ""), "{verb}");
+        assert!(said.stderr.starts_with("FileNotFoundError"), "{verb}");
+    }
+}

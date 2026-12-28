@@ -775,3 +775,13 @@ fn the_landing_engine_is_the_old_codeid_list() {
         assert!(!is_landing_engine(no), "{no}");
     }
 }
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root answered as a tree with no seed known to fail.
+#[test]
+fn known_asked_of_a_root_that_is_not_there_is_refused() {
+    let words = ["known", "--root", "/nonexistent/at/all"].map(str::to_owned);
+    let said = super::cli(&words, Path::new("/nonexistent"));
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    assert!(said.stderr.starts_with("FileNotFoundError"));
+}

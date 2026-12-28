@@ -406,3 +406,15 @@ fn every_live_map_and_a_summary() {
     assert_eq!(got.code, 2);
     holds(&got.stderr, "no pool map is named nosuch");
 }
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root answered as a tree in which no map moved.
+#[test]
+fn a_root_that_is_not_there_is_refused() {
+    let said = cli(
+        &words(&["--root", "/nonexistent/at/all"]),
+        Path::new("/nonexistent"),
+    );
+    assert_eq!((said.code, said.stdout.as_str()), (1, ""));
+    assert!(said.stderr.starts_with("FileNotFoundError"));
+}

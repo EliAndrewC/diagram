@@ -34,6 +34,10 @@
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/named_root.rs",
+      "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/question_size.rs",
       "citation": "// PROCESS: CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
@@ -70,14 +74,22 @@
     "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+    "rust/gate/crates/checks/src/checks/named_root.rs",
     "rust/gate/crates/checks/src/checks/question_size.rs",
     "rust/gate/crates/checks/src/checks/question_size/tests.rs",
     "rust/gate/crates/checks/src/checks/run_plausible/history.rs",
     "rust/gate/crates/checks/src/checks/tool_signals.rs",
     "rust/gate/crates/checks/src/checks/tool_signals/tests.rs",
     "rust/gate/crates/checks/src/checks/tree_scans/tests.rs",
+    "rust/gate/crates/cohort/src/cohort/tests.rs",
     "rust/gate/crates/core/src/record/args.rs",
     "rust/gate/crates/core/src/record/args/tests.rs",
+    "rust/gate/crates/measure/src/measure/maps_moved/tests.rs",
+    "rust/gate/crates/measure_session/src/measure/reads/tests.rs",
+    "rust/gate/crates/measure_time/src/measure/task_time/tests.rs",
+    "rust/gate/crates/measure_where/src/measure/feature_report/tests.rs",
+    "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+    "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
     "tests/hooks/hookrun.sh",
     "tests/hooks/test-parts.2.sh"
   ],
@@ -97,6 +109,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/CLAUDE.md",
       "name": "tests/hooks/hookrun.sh"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "rust/gate/crates/checks/src/checks"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -125,6 +141,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
       "name": "S2186"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
+      "name": "S2369"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/history.md",
@@ -201,6 +221,10 @@
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
       "name": "S1260"
+    },
+    {
+      "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
+      "name": "S2035"
     },
     {
       "file": "docs/process/CHECK_PROVEN_TO_FIRE/ident.json",
@@ -281,6 +305,10 @@
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/named_root.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/question_size.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
@@ -309,11 +337,39 @@
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {
+      "file": "rust/gate/crates/cohort/src/cohort/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
       "file": "rust/gate/crates/core/src/record/args.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {
       "file": "rust/gate/crates/core/src/record/args/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure/src/measure/maps_moved/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure_session/src/measure/reads/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/feature_report/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/measure_where/src/measure/where_time/tests.rs",
+      "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
+    },
+    {
+      "file": "rust/gate/crates/review_owed/src/reviews/checkpoint/tests.rs",
       "rule": "CHECK_PROVEN_TO_FIRE.subjects_counted"
     },
     {

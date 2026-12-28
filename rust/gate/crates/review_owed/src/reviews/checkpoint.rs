@@ -18,7 +18,7 @@ use super::readings::Readings;
 use super::{
     as_float, gitdir, int_of, iso_seconds, local_time, now, py_path, read_object, reply, write_json,
 };
-use crate::record::args::{parse_with, Spec};
+use crate::record::args::{given_root, parse_with, Spec};
 use crate::record::bundle::py_repr;
 use crate::Reply;
 
@@ -604,6 +604,10 @@ fn cli_by(args: &[String], base: &Rooted, by: &dyn for<'a> Fn(&'a Path) -> Readi
         ));
     }
     let asked = p.text("--root", ".");
+    // said on stderr alone: `pair-hooks` refuses on what `due` prints, so a root refused here holds no dispatch
+    if let Err(said) = given_root(asked) {
+        return said;
+    }
     let root = base.at(super::top_of(&py_path(asked)).unwrap_or_else(|| py_path(asked)));
     let by = by(&root);
     let lines = |s: String, code: i32| {

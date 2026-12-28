@@ -20,7 +20,7 @@ use std::sync::LazyLock;
 use fancy_regex::Regex;
 use l7r_gate_rustc_base::blanked;
 
-use super::{git_text, Outcome};
+use super::{git_text, named_root, Outcome};
 
 pub(super) const USAGE_LOG_TOOL: &str = "check-coverage-marks";
 
@@ -140,11 +140,10 @@ pub(super) fn scan(text: &str) -> Vec<(usize, String)> {
 
 // `l7r-gate check coverage-marks [--root ROOT]`.
 pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
-    let root = args
-        .iter()
-        .position(|a| a == "--root")
-        .and_then(|at| args.get(at + 1))
-        .map_or(root, |r| Path::new(r));
+    let root = match named_root(args, root) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let listed = git_text(root, &["ls-files", "--", "*.rs"]);
     let mut err = String::new();
     for file in listed.lines() {

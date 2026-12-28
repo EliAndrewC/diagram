@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
 use std::path::Path;
 
-use l7r_gate_core::record::args::{parse_with, Spec};
+use l7r_gate_core::record::args::{given_root, parse_with, Spec};
 use l7r_lane_facts::machine_load::{self, Load};
 use serde_json::Value;
 
@@ -380,11 +380,14 @@ pub fn cli(args: &[String], projects: &Path, now: f64) -> Reply {
             1,
         );
     };
-    let root = Path::new(p.text("--root", "."));
+    let root = match given_root(p.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let read = |w: &str| {
         let (since, until) = window_of(w, now)?;
         super::figures(
-            root,
+            &root,
             (&since, &until, back_h),
             p.text("--feature", ""),
             projects,

@@ -26,7 +26,7 @@ use std::sync::LazyLock;
 
 use fancy_regex::Regex;
 use l7r_base::diff::{rows, Row};
-use l7r_gate_core::record::args::{parse, Spec};
+use l7r_gate_core::record::args::{given_root, parse, Spec};
 use l7r_gate_core::record::bundle::thousands;
 use serde_json::Value;
 
@@ -502,6 +502,9 @@ pub fn cli(args: &[String], home: &Path) -> Reply {
         Ok(p) => p,
         Err(why) => return usage(&why),
     };
+    if let Err(said) = given_root(p.text("--root", ".")) {
+        return said;
+    }
     let projects = p
         .has("--projects")
         .then(|| PathBuf::from(p.text("--projects", "")));

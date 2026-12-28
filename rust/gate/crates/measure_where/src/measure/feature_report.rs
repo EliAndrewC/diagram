@@ -29,8 +29,7 @@ use std::time::Instant;
 
 use l7r_event_log::guards::event_log_hooks::agent_category;
 use l7r_event_log::guards::event_log_hooks::read::reversals;
-use l7r_gate_core::record::args::{parse_with, Spec};
-use l7r_gate_core::record::bundle::resolve;
+use l7r_gate_core::record::args::{given_root, parse_with, Spec};
 use l7r_gate_review_ledger::reviews::ledger_passes::{passes, Env};
 
 use super::events::{
@@ -474,7 +473,10 @@ pub fn cli(args: &[String], env: &Env) -> Reply {
         Ok(_) => return usage("the following arguments are required: feature"),
         Err(why) => return usage(&why),
     };
-    let root = resolve(p.text("--root", "."));
+    let root = match given_root(p.text("--root", ".")) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     let transcripts: Vec<PathBuf> = p
         .all("--transcript")
         .into_iter()

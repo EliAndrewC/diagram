@@ -27,6 +27,7 @@ use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use l7r_gate_core::record::args::given_root;
 use l7r_gate_pool::cache::engine::{Binaries, Engine, Launcher};
 use l7r_gate_pool::cache::{self, entry, table::Table};
 use l7r_gate_pool::{Map, Walk, LIVE};
@@ -310,7 +311,11 @@ fn flag<'a>(args: &'a [String], name: &str) -> Option<&'a str> {
 // `l7r-gate measure maps-moved [--root DIR] [--only <map: its folder, a file in it, or its name>]`.
 pub fn cli(args: &[String], root: &Path) -> crate::Reply {
     let only = flag(args, "--only");
-    let root = flag(args, "--root").map_or(root, Path::new);
+    let given = flag(args, "--root");
+    if let Some(Err(said)) = given.map(given_root) {
+        return said;
+    }
+    let root = given.map_or(root, Path::new);
     let main = l7r_gate_core::record::repo::mirror_of(root);
     let answers = match moved(root, &main, only) {
         Ok(a) => a,

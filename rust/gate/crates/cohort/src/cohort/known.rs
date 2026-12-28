@@ -10,6 +10,7 @@ use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::record::args::given_root;
 use serde_json::Value;
 
 use super::room;
@@ -306,10 +307,11 @@ fn say(stdout: String) -> crate::Reply {
 
 // `l7r-gate cohort known [--root R] [--stamp]`.
 pub fn cli(words: &[&str], repo: &Repo<'_>) -> crate::Reply {
-    let root = words
-        .windows(2)
-        .find(|w| w[0] == "--root")
-        .map(|w| Path::new(w[1]));
+    let given = words.windows(2).find(|w| w[0] == "--root").map(|w| w[1]);
+    if let Some(Err(said)) = given.map(given_root) {
+        return said;
+    }
+    let root = given.map(Path::new);
     let here = root.map(Repo::new);
     let repo = here.as_ref().unwrap_or(repo);
     if words.contains(&"--stamp") {

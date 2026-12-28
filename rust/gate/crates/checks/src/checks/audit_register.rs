@@ -23,10 +23,9 @@ use std::fmt::Write as _;
 use std::path::Path;
 use std::process::Command;
 
-use l7r_gate_core::record::args::given_root;
 use serde_json::{json, Value};
 
-use super::Outcome;
+use super::{named_root, Outcome};
 
 mod detect;
 mod measured;
@@ -569,15 +568,10 @@ pub(super) fn cli(args: &[String], root: &Path) -> Outcome {
             .and_then(|at| args.get(at + n))
             .map(String::as_str)
     };
-    let given = after("--root", 1);
-    if let Some(Err(said)) = given.map(given_root) {
-        return Outcome {
-            stdout: said.stdout,
-            stderr: said.stderr,
-            code: said.code,
-        };
-    }
-    let root = given.map_or(root, Path::new);
+    let root = match named_root(args, root) {
+        Ok(root) => root,
+        Err(said) => return said,
+    };
     match args.first().map(String::as_str) {
         Some("--selftest") => selftest(),
         Some("--delta") => match args.get(1) {

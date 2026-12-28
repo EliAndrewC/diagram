@@ -387,7 +387,7 @@ fn the_report_and_the_command_line() {
     );
     assert_eq!(r.stdout.matches("| 1 T").count(), 1, "{}", r.stdout);
     // with no projects of its own, the home's: nothing found, every figure 0
-    let words = ["--name", "x", "--day", "2026-12-01", "--root", "/nowhere"].map(str::to_owned);
+    let words = ["--name", "x", "--day", "2026-12-01", "--root", "/"].map(str::to_owned);
     let empty = cli(&words, Path::new("/nowhere"));
     assert!(
         empty
@@ -674,4 +674,16 @@ fn a_line_that_opens_as_a_header_is_of_the_history() {
     commit_at(&root, "2000-01-01T00:30:00+0000", "drop");
     let known = known_lines(&root, &ask(false), "2000-01-01");
     assert!(known.contains("-- a line opening with minus signs"));
+}
+
+// Asserts CHECK_PROVEN_TO_FIRE.subjects_counted.
+// Catches a mistyped root answered as a file with no lines of its own, in the count and in the rank.
+#[test]
+fn a_root_that_is_not_there_is_refused() {
+    for more in ["--rank", "--name=x"] {
+        let words = [more, "--root", "/nonexistent/at/all"].map(str::to_owned);
+        let said = cli(&words, Path::new("/nowhere"));
+        assert_eq!((said.code, said.stdout.as_str()), (1, ""), "{more}");
+        assert!(said.stderr.starts_with("FileNotFoundError"), "{more}");
+    }
 }
