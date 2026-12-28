@@ -105,7 +105,7 @@ asks that an independent reviewer has ruled on the plan blocks the task answers 
   does not settle. It records a ruling on each, and the tool derives CLEAR or BLOCKED from the rulings. `make plan-verdict` declines
   without `AS=spec-fidelity`, and has no escape: dispatch the `spec-fidelity` review `make decide` or `make plan-delta` names. Its
   limit: the gate checks that a review is RECORDED and CURRENT, never that it was good, and nothing tells one shell from another, so
-  the declaration is recorded, not proven. A plan's review goes to the round arbiter past two rounds on one subject,
+  the declaration is recorded, not proven. A plan's review goes to the round arbiter past four rounds on one subject,
   `ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`'s cap and its basis; the arbiter's accept is then the verdict, or the tick would wait
   on a CLEAR that no further round may give. A procedure task's row (`"as": "procedure"`) is written by `make procedure-close` alone,
   its close-out task's row with it, once it has checked the close-out's evidence: the process-format reply clear under the stopping

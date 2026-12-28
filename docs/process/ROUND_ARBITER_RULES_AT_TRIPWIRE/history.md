@@ -42,13 +42,6 @@
 - **Taken**: `quote_fix_held`, one trigger for every footnote of the page flagged `HOLD_AT` rounds running.
 - **Reopens**: a page ruled twice in one round.
 
-## An ended builder's put-backs (2026-12-09, 477 T278, T312)
-
-- **Weighed**: a builder's reversal rows left for a ruling no one asks, against swept at its own hand-in and, for one that ended
-  without one, after `ENDED_S` with no sign of life, after 43 such rows from trees long gone (477 T278's line).
-- **Taken**: both sweeps (`reversal_tripped`), `ENDED_S` 6 hours a GUESS, for the reasons why.md gives; commit 5f7409f548.
-- **Reopens**: a live builder's row swept.
-
 ## A put-back on a file no check has read (2026-12-17, 477 T726, ask:b4-facts-reversal)
 
 - **Weighed**: a put-back tripping on every file, against only where the arbiter's bundle could be built (check rounds on the
@@ -242,3 +235,14 @@
 - **Taken**: `round_capped` counts its rounds since the last accept, under `#<task>-rule@<n>`; `ruling_binds` for it is a CLEAR verdict where the
   hand-in reads one, for the answers as they stand.
 - **Reopens**: an accept that some hand-in does not read, or a third round of such a review with no ruling.
+
+## A plan review's third round: the arbiter, or the reviewer again (2026-12-28, S132)
+
+- **Weighed**: a further attempt after 385 T16, not enough because it set the plan cap at the other checks' two and measured nothing. Since
+  2026-12-01 the arbiter accepted 67 of 68 plans at the cap, while reviews run at round 3 or later still blocked 7 of 43; a ruling costs
+  0.22 M tokens, a review 0.11 M (`F494/measurements/2026-12-25/494-t14-review-worth/results.md`).
+- **Rejected**: no cap: a section that never settles would be reviewed without end. The review of a process rule alone raised with it: its
+  rounds were not measured.
+- **Taken**: `round_capped` with `PLAN_ROUND_CAP` 4, so the arbiter rules at the fifth round, or sooner where a section's text comes back to
+  one already judged after another between them, by the digest S1854 keeps with each round.
+- **Reopens**: more than half of the plans that reach a third round reaching a fifth.

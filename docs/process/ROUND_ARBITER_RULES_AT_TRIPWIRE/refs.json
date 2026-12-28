@@ -154,6 +154,14 @@
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {
+      "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/count.rs",
+      "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
       "file": "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
       "citation": "// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.cascade_tripped"
     },
@@ -439,6 +447,7 @@
     "rust/guard/questions/src/guards/escalation_hooks/owed/tests.rs",
     "rust/guard/run_state/src/guards/pair_hooks/review.rs",
     "rust/guard/session/src/guards/review_round_hooks.rs",
+    "rust/guard/session/src/guards/review_round_hooks/count.rs",
     "rust/guard/session/src/guards/review_round_hooks/tests/rounds.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter.rs",
     "rust/guard/shared/check_rounds/src/checks/arbiter/batch.rs",
@@ -482,6 +491,10 @@
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S132"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S1029"
     },
     {
@@ -511,6 +524,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "S1677"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
+      "name": "S1854"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -555,10 +572,6 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
       "name": "477 T276"
-    },
-    {
-      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
-      "name": "477 T278"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history.md",
@@ -723,6 +736,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
       "name": "461 T17"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/history/02.md",
+      "name": "477 T278"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1051,6 +1068,10 @@
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
       "name": "tests/hooks/test-review-round-hooks.sh"
+    },
+    {
+      "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
+      "name": "S132"
     },
     {
       "file": "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/ident.json",
@@ -1488,6 +1509,10 @@
     },
     {
       "file": "rust/guard/session/src/guards/review_round_hooks.rs",
+      "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
+    },
+    {
+      "file": "rust/guard/session/src/guards/review_round_hooks/count.rs",
       "rule": "ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped"
     },
     {

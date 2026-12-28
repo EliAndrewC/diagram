@@ -15,7 +15,7 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     let pool = world("treepool");
     let r = |v: &str, b: &[&str]| json!({"verdict": v, "blocks": b});
     let own = ["### T76 (the task)", "### T76 Approach (checklist part A)"];
-    let settled: Vec<Value> = vec![r("CLEAR", &own), r("CLEAR", &own)];
+    let settled: Vec<Value> = vec![r("CLEAR", &own); 4];
     let doc = json!({ "block_reviews": settled }).to_string();
     for d in [&*clone, &*pool] {
         l7r_records::features::testkit::review(&d.join("specs/open/features/301-x"), &doc);
@@ -36,7 +36,7 @@ fn a_builder_s_repair_section_is_read_from_its_own_tree() {
     };
     // from the builder's tree: its repair's first round, nothing held
     assert_eq!(at(&pool), "other-mode");
-    // From the coordinator's own tree, which holds no repair: T76's two rounds hold the third.
+    // From the coordinator's own tree, which holds no repair: T76's four rounds hold the fifth.
     assert_eq!(at(&clone), "plan-round-cap");
     // a tree without the feature's directory: the clone's is counted
     std::fs::remove_dir_all(pool.join("specs/open/features/301-x")).unwrap();
@@ -60,7 +60,7 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
         l7r_records::features::testkit::review(&dir, doc);
         std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{plan}")).unwrap();
     };
-    let settled = [r(task), r(first)];
+    let settled = [r(task), r(task), r(task), r(first)];
     let repaired = format!("{first}\n\nx\n\n{second}\n\ny\n");
     write(&coordinator, &settled, &format!("{task}\n\nx\n"));
     write(&pool, &settled, &repaired);
@@ -81,8 +81,15 @@ fn a_repair_section_is_read_from_the_tree_its_bundle_was_built_from() {
     };
     // the repair's first round: T40's and r635's are none of its
     assert_eq!(ruled(), "other-mode");
-    // its own two rounds, recorded in that tree alone, hold its third
-    let rows = [r(task), r(first), r(second), r(second)];
+    // its own four rounds, recorded in that tree alone, hold its fifth
+    let rows = [
+        r(task),
+        r(first),
+        r(second),
+        r(second),
+        r(second),
+        r(second),
+    ];
     write(&pool, &rows, &repaired);
     assert_eq!(ruled(), "plan-round-cap");
     // A bundle whose tree is gone: the dispatching tree's plan is counted.
@@ -126,6 +133,8 @@ fn the_rounds_are_counted_from_the_record_outside_git() {
     let input = json!({"session_id": "t", "cwd": d.to_string_lossy(), "transcript_path": "", "tool_input": {"subagent_type": "spec-fidelity", "prompt": prompt, "description": "x"}});
     let active = format!("[\"{}\", \"T14\"]", dir.display());
     let c = super::tests::ctx(&d, super::tests::NO_STALE, &active);
+    let four = json!({ "block_reviews": [r, r, r, r] }).to_string();
+    std::fs::write(&own, four).unwrap();
     let held = verdict(&input, "Agent", &d.to_string_lossy(), &c).unwrap();
     assert_eq!(held.rule, "plan-round-cap");
 }

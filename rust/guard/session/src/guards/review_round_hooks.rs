@@ -39,10 +39,14 @@ pub const GUARD: Guard = Guard {
 // How many rounds one pass of a spec review may take before the round arbiter rules.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 const SPEC_ROUND_CAP: u64 = 5;
-// How many rounds a plan review may take on one task before the round arbiter rules: a third round on one subject trips it.
-// `count::rounds_in` counts them, a task section's own rounds through a CLEAR.
+// How many rounds a plan review may take on one task before the round arbiter rules, unless its text comes back first
+// ([`count::text_back`]). A round of the arbiter costs two of the reviewer's, and it accepted nearly every plan it was asked about at the
+// third (S132). `count::rounds_in` counts them, a task section's own rounds through a CLEAR.
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
-const PLAN_ROUND_CAP: u64 = 2;
+const PLAN_ROUND_CAP: u64 = 4;
+// The same for the review of a process rule judged alone, whose rounds S132 did not measure.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+const RULE_ROUND_CAP: u64 = 2;
 const ARBITER_TOKEN: &str = "ARBITER_OK";
 const STALE_TOKEN: &str = "STALE_TERMS_OK";
 const TOKEN: &str = "REVIEW_ROUND_OK";
@@ -581,11 +585,14 @@ fn active_task(root: &Path, ctx: &Ctx) -> (PathBuf, String) {
     (PathBuf::from(dir), task.to_owned())
 }
 
-// The next round of a task's review: its subject as the round's trigger names it, which review it is of, and its number.
+// The next round of a task's review: its subject as the round's trigger names it, which review it is of, its number, how many rounds that
+// review may take, and whether its last round judged a text that an earlier one had judged before the text changed.
 struct Round {
     subject: String,
     of: String,
     number: u64,
+    cap: u64,
+    back: bool,
 }
 
 // The next round of `task` in the feature directory `d`, its review file read as `doc`: that of its plan review, or, with `alone`, of the
@@ -597,6 +604,8 @@ fn rounds_of(d: &Path, task: &str, doc: Option<&Value>, alone: bool) -> Round {
             subject: format!("{task}{}", review_record::RULE_SUBJECT),
             of: format!("the review of {task}'s process rule"),
             number: u64::try_from(had).unwrap_or(0) + 1,
+            cap: RULE_ROUND_CAP,
+            back: false,
         };
     }
     let repair = count::repair_of(d, task);
@@ -604,6 +613,8 @@ fn rounds_of(d: &Path, task: &str, doc: Option<&Value>, alone: bool) -> Round {
         subject: checks::arbiter::plan_subject(task, repair.as_deref()),
         of: format!("{task}'s plan review"),
         number: rounds_in(doc, task, repair.as_deref()) + 1,
+        cap: PLAN_ROUND_CAP,
+        back: text_back(doc, task, repair.as_deref()),
     }
 }
 
@@ -611,7 +622,7 @@ fn rounds_of(d: &Path, task: &str, doc: Option<&Value>, alone: bool) -> Round {
 // PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
 fn plan_cap_held(root: &Path, d: &Path, round: &Round) -> String {
     let (round_no, of) = (round.number, &round.of);
-    if round_no <= PLAN_ROUND_CAP {
+    if round_no <= round.cap && !round.back {
         return String::new();
     }
     let name = d
@@ -622,7 +633,7 @@ fn plan_cap_held(root: &Path, d: &Path, round: &Round) -> String {
     let unit = format!("spec-fidelity|plan:{name}#{}", round.subject);
     let prefix = format!("round:{unit}@");
     let lifted: u64 = checks::arbiter::continues(root, &prefix, 0);
-    if round_no - PLAN_ROUND_CAP <= lifted {
+    if !round.back && round_no - round.cap <= lifted {
         return String::new();
     }
     let trigger = format!("{prefix}{round_no}");
@@ -631,9 +642,15 @@ fn plan_cap_held(root: &Path, d: &Path, round: &Round) -> String {
     if checks::arbiter::ruled(root, &trigger) {
         return String::new();
     }
-    let refusal = arbiter_trip(root, &trigger, &unit, &format!("round {round_no} of {of}"));
+    let back = if round.back {
+        ", its text back to one an earlier round judged"
+    } else {
+        ""
+    };
+    let what = format!("round {round_no} of {of}{back}");
+    let refusal = arbiter_trip(root, &trigger, &unit, &what);
     // The rule itself is the refusal's next line, so this one names the round alone.
-    format!("BLOCKED: round {round_no} of {of}. Nothing was dispatched.\n{refusal}")
+    format!("BLOCKED: {what}. Nothing was dispatched.\n{refusal}")
 }
 
 // One branch's record and answer.
@@ -1046,7 +1063,7 @@ mod count;
 mod stale;
 mod unheld;
 
-use count::{block_reviews, rounds_in};
+use count::{block_reviews, rounds_in, text_back};
 #[cfg(test)]
 use count::{plan_rounds, READS};
 

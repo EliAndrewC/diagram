@@ -166,7 +166,7 @@ fn a_bundle_s_plan_rounds_are_counted_once_under_any_member() {
 }
 
 #[test]
-fn the_third_plan_round_goes_to_the_arbiter() {
+fn the_fifth_plan_round_goes_to_the_arbiter() {
     // Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
     let d = world("plancap");
     let dir = d.join("specs/open/features/301-x");
@@ -176,12 +176,16 @@ fn the_third_plan_round_goes_to_the_arbiter() {
     l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r]}).to_string());
     let plan = "MODE 4: PLAN REVIEW of 2 block(s)";
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
-    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r]}).to_string());
+    // the third and the fourth are the plan reviewer's (S132)
+    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r, r]}).to_string());
+    assert_eq!(spec(plan, &d, &c).rule, "other-mode");
+    let four = json!({"block_reviews": [r, r, r, r]});
+    l7r_records::features::testkit::review(&dir, four.to_string());
     let o = spec(plan, &d, &c);
     assert_eq!(o.rule, "plan-round-cap");
     assert!(
-        refused(&o, "BLOCKED: round 3 of T14's plan review")
-            && refused(&o, "round:spec-fidelity|plan:301-x#T14@3")
+        refused(&o, "BLOCKED: round 5 of T14's plan review. Nothing")
+            && refused(&o, "round:spec-fidelity|plan:301-x#T14@5")
     );
     let esc = spec(
         "MODE 4: PLAN REVIEW ARBITER_OK=\"the arbiter ruled it\"",
@@ -195,14 +199,14 @@ fn the_third_plan_round_goes_to_the_arbiter() {
     // sent to the twin, a held round is refused all the same and a ruled one goes to the reader, logged as the escape it is
     let twin = |prompt: &str| dispatch("spec-fidelity-verify", prompt, "", &d, &c).unwrap();
     let held = twin(plan);
-    assert!(refused(&held, "BLOCKED: round 3 of T14's plan review"));
+    assert!(refused(&held, "BLOCKED: round 5 of T14's plan review"));
     let sent = twin("MODE 4: PLAN REVIEW ARBITER_OK=\"the arbiter ruled it\"");
     assert_eq!(
         (sent.event, sent.rule.as_str()),
         ("escaped", "plan-round-cap")
     );
     assert_eq!(rewritten(&sent)["subagent_type"], "spec-fidelity");
-    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@4:continue"]);
+    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@6:continue"]);
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
     // A gate that fails, a null directory, an empty task or output that is not JSON holds nothing.
     let dir_s = dir.display().to_string();
@@ -229,13 +233,16 @@ fn a_section_dispatch_counts_the_section_it_names() {
     let other = format!("[\"{}\", \"T01\"]", dir.display());
     let c = ctx(&d, NO_STALE, &other);
     let r = json!({"verdict": "BLOCKED", "blocks": ["## T14 the toe"], "tasks": ["T14"]});
-    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r]}).to_string());
+    l7r_records::features::testkit::review(
+        &dir,
+        json!({"block_reviews": [r, r, r, r]}).to_string(),
+    );
     let named = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T14 (a decision preflight), on its bundle";
     let o = spec(named, &d, &c);
     assert_eq!(o.rule, "plan-round-cap");
     assert!(refused(
         &o,
-        "make arbiter-bundle TRIGGER=\"round:spec-fidelity|plan:301-x#T14@3"
+        "make arbiter-bundle TRIGGER=\"round:spec-fidelity|plan:301-x#T14@5"
     ));
     let elsewhere = named.replace("301-x", "999-gone");
     assert_eq!(spec(&elsewhere, &d, &c).rule, "other-mode");
@@ -244,12 +251,12 @@ fn a_section_dispatch_counts_the_section_it_names() {
         format!("MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan (feature 375 FR-043), on their bundle: read /tmp/l7r-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md and the files beside it")
     };
     let o = spec(&delta("T03-T14"), &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@3"));
+    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@5"));
     assert_eq!(spec(&delta("T03"), &d, &c).rule, "other-mode");
 }
 
 // A repair of a ticked task, its section `### T295 repair r437` in the open plan, counts its rounds from its own start. Counted
-// with T295's two settled rounds, its first would be held as the third.
+// with T295's four settled rounds, its first would be held as the fifth.
 #[test]
 fn a_repair_section_counts_its_rounds_from_its_own_start() {
     let d = world("planrepair");
@@ -264,13 +271,18 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
         let doc = json!({ "block_reviews": rows });
         l7r_records::features::testkit::review(&dir, doc.to_string());
     };
-    let settled = [r("BLOCKED", &own), r("CLEAR", &own)];
+    let settled = [
+        r("BLOCKED", &own),
+        r("BLOCKED", &own),
+        r("BLOCKED", &own),
+        r("CLEAR", &own),
+    ];
     write(&settled);
     let delta = "MODE 4: PLAN REVIEW of 2 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
     let c = plain(&d);
-    // The task's own section, no repair open: its two rounds hold the third.
+    // The task's own section, no repair open: its four rounds hold the fifth.
     let o = spec(delta, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@3"));
+    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295@5"));
     std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{rep}\n\nWhat the repair did.\n\n### T295 Approach (checklist part A)\n\n- a\n")).unwrap();
     assert_eq!(spec(delta, &d, &c).rule, "other-mode");
     assert_eq!(plan_rounds(&dir, "T295"), 0);
@@ -279,8 +291,10 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     rows.extend([r("BLOCKED", &[rep, own[1]]), r("BLOCKED", &[own[1]])]);
     write(&rows);
     assert_eq!(plan_rounds(&dir, "T295"), 2);
+    rows.extend([r("BLOCKED", &[own[1]]), r("BLOCKED", &[own[1]])]);
+    write(&rows);
     let o = spec(delta, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295-r437@3"));
+    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T295-r437@5"));
     // a later repair of the same task, its section after r437's: r450's own start, r437's rounds behind it
     let later = "### T295 repair r450 (batch lane-380)";
     std::fs::write(
@@ -298,8 +312,8 @@ fn a_repair_section_counts_its_rounds_from_its_own_start() {
     assert_eq!(plan_rounds(&dir, "T295"), 0);
 }
 
-// Catches a ruling on a task's plan round, or on an earlier repair's, lifting the cap of a later repair of that task: a third round
-// of any 497 T40 repair went unheld after r637's `continue` on `T40@3` (S1029). A repair's own `continue` still lifts its own.
+// Catches a ruling on a task's plan round, or on an earlier repair's, lifting the cap of a later repair of that task: a round
+// of any 497 T40 repair past the cap went unheld after r637's `continue` on `T40@3` (S1029). A repair's own `continue` still lifts its own.
 #[test]
 fn a_repair_s_cap_is_lifted_by_its_own_ruling_alone() {
     let d = world("planrepairtrigger");
@@ -308,14 +322,14 @@ fn a_repair_s_cap_is_lifted_by_its_own_ruling_alone() {
     let rep = "### T295 repair r450 (batch lane-380)";
     std::fs::write(dir.join("plan.md"), format!("# Plan\n\n{rep}\n\nx\n")).unwrap();
     let r = json!({"verdict": "BLOCKED", "blocks": [rep]});
-    let doc = json!({ "block_reviews": [r, r] }).to_string();
+    let doc = json!({ "block_reviews": [r, r, r, r] }).to_string();
     l7r_records::features::testkit::review(&dir, doc);
     let delta = "MODE 4: PLAN REVIEW of 1 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-T295-0123abcd/MANIFEST.md";
-    let on = |unit: &str| format!("round:spec-fidelity|plan:301-x#{unit}@3:continue");
+    let on = |unit: &str| format!("round:spec-fidelity|plan:301-x#{unit}@5:continue");
     ruled(&d, &[&on("T295"), &on("T295-r437")]);
     let o = spec(delta, &d, &c);
     assert!(
-        o.rule == "plan-round-cap" && refused(&o, "round:spec-fidelity|plan:301-x#T295-r450@3")
+        o.rule == "plan-round-cap" && refused(&o, "round:spec-fidelity|plan:301-x#T295-r450@5")
     );
     ruled(&d, &[&on("T295-r450")]);
     assert_eq!(spec(delta, &d, &c).rule, "other-mode");
@@ -329,7 +343,7 @@ fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     let dir = d.join("specs/open/features/301-x");
     let reads = || super::super::READS.with(std::cell::Cell::get);
     let r = |b: &str| json!({"verdict": "BLOCKED", "blocks": [b]});
-    let reviews = json!({"block_reviews": [r("### T03 D"), r("### T14 D"), r("### T14 A")]});
+    let reviews = json!({"block_reviews": [r("### T03 D"), r("### T14 D"), r("### T14 A"), r("### T14 D"), r("### T14 A")]});
     l7r_records::features::testkit::review(&dir, reviews.to_string());
     let delta = |tasks: &str| {
         format!("MODE 4: PLAN REVIEW of 4 changed block(s) of feature 301-x's plan, on their bundle: read /tmp/l7r-check/plan-301-x-blocks-{tasks}-0123abcd/MANIFEST.md")
@@ -337,7 +351,7 @@ fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     let c = plain(&d);
     let before = reads();
     let o = spec(&delta("T01-T02-T03-T14"), &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@3"));
+    assert!(o.rule == "plan-round-cap" && refused(&o, "plan:301-x#T14@5"));
     assert_eq!(reads() - before, 1);
     std::fs::remove_file(l7r_records::features::review_record::path(&dir)).unwrap();
     let before = reads();
@@ -352,8 +366,8 @@ fn a_block_review_reads_the_review_file_once_for_all_its_tasks() {
     assert_eq!(reads(), before);
 }
 
-// A section reviewed CLEAR, BLOCKED, CLEAR, CLEAR after the arbiter's accept of its stub has its third round held, and its fifth;
-// were each CLEAR to restart the count, neither would be. A task section's own rounds count through a CLEAR, back to its stub or
+// A section reviewed CLEAR, BLOCKED, CLEAR, CLEAR after the arbiter's accept of its stub has its fifth round held; were
+// each CLEAR to restart the count, it would not be. A task section's own rounds count through a CLEAR, back to its stub or
 // the arbiter's accept; a block review that names other tasks' sections still counts back to the CLEAR alone.
 #[test]
 fn t87_s_five_rounds_count_through_their_clears() {
@@ -366,17 +380,13 @@ fn t87_s_five_rounds_count_through_their_clears() {
     let own = |v: &str| json!({"verdict": v, "blocks": ["## Decisions", "### T87 (make-only refused a guard file's name)", "### T87 Approach (checklist part A)"]});
     let rounds = [own("CLEAR"), own("BLOCKED"), own("CLEAR"), own("CLEAR")];
     let named = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T87 (a decision preflight), on its bundle";
-    for (n, want) in [
-        (1, "other-mode"),
-        (2, "plan-round-cap"),
-        (4, "plan-round-cap"),
-    ] {
+    for (n, want) in [(1, "other-mode"), (3, "other-mode"), (4, "plan-round-cap")] {
         let mut rows = vec![accept.clone()];
         rows.extend(rounds[..n].iter().cloned());
         l7r_records::features::testkit::review(&dir, json!({"block_reviews": rows}).to_string());
         let o = spec(named, &d, &c);
         assert_eq!(o.rule, want, "round {}", n + 1);
-        assert!(n < 2 || refused(&o, &format!("round:spec-fidelity|plan:301-x#T87@{}", n + 1)));
+        assert!(n < 4 || refused(&o, &format!("round:spec-fidelity|plan:301-x#T87@{}", n + 1)));
     }
     assert_eq!(plan_rounds(&dir, "T87"), 4);
     // the arbiter's accept ends the count as the stub does; a plan-wide review's CLEAR still ends it for the tasks it names together
@@ -463,7 +473,7 @@ fn a_rule_judged_alone_is_held_at_the_cap_by_its_own_rounds() {
     let asked = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T14";
     let alone = format!("{asked} (its process rule alone, 529 FR-010), on its bundle");
     let whole = format!("{asked} (a decision preflight, feature 375 FR-003a), on its bundle");
-    keep(&[&plan, &plan], &[rule("a")]);
+    keep(&[&plan, &plan, &plan, &plan], &[rule("a")]);
     assert_eq!(spec(&alone, &d, &c).rule, "other-mode");
     assert_eq!(spec(&whole, &d, &c).rule, "plan-round-cap");
     keep(&[&plan], &[rule("a"), rule("b")]);
@@ -476,8 +486,46 @@ fn a_rule_judged_alone_is_held_at_the_cap_by_its_own_rounds() {
     let trigger = "round:spec-fidelity|plan:301-x#T14-rule@3";
     assert!(refused(&held, trigger));
     assert_eq!(spec(&whole, &d, &c).rule, "other-mode");
-    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@3:continue"]);
+    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@5:continue"]);
     assert_eq!(spec(&alone, &d, &c).rule, "plan-round-cap");
     ruled(&d, &[&format!("{trigger}:continue")]);
     assert_eq!(spec(&alone, &d, &c).rule, "other-mode");
+}
+
+// Would catch a section put back to a text already judged sent on to the plan reviewer until the fifth round, or a section whose texts only
+// move on, or one judged twice on the same text, held before it.
+// Asserts ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped.
+#[test]
+fn a_section_put_back_to_a_judged_text_goes_to_the_arbiter_before_the_cap() {
+    let d = world("textback");
+    let c = plain(&d);
+    let dir = d.join("specs/open/features/301-x");
+    let named = "MODE 4: PLAN REVIEW of one task's section - feature 301-x, task T14 (a decision preflight), on its bundle";
+    let after = |texts: &[&str]| {
+        let row =
+            |t: &&str| json!({"verdict": "BLOCKED", "blocks": ["### T14 D"], "text_sha256": t});
+        let rows: Vec<Value> = texts.iter().map(row).collect();
+        let doc = json!({ "block_reviews": rows });
+        l7r_records::features::testkit::review(&dir, doc.to_string());
+        spec(named, &d, &c)
+    };
+    for on in [
+        &["a", "b", "c"][..],
+        &["a", "b", "b"],
+        &["", "b", ""],
+        &["a", "a"],
+    ] {
+        assert_eq!(after(on).rule, "other-mode", "{on:?}");
+    }
+    let held = after(&["a", "b", "a"]);
+    assert_eq!(held.rule, "plan-round-cap");
+    assert!(refused(
+        &held,
+        "BLOCKED: round 4 of T14's plan review, its text back to one an earlier round judged. Nothing was dispatched."
+    ));
+    // a ruling on another round leaves it held, its own lets it go
+    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@3:continue"]);
+    assert_eq!(after(&["a", "b", "a"]).rule, "plan-round-cap");
+    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@4:continue"]);
+    assert_eq!(after(&["a", "b", "a"]).rule, "other-mode");
 }

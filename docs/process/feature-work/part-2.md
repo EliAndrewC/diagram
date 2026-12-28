@@ -41,7 +41,7 @@ tooling. **Measured**: a hook writes every tool call to the feature's event log,
 it into where the time went - every feature closes with one. **Decide, then check**: a task's decisions carry a verdict before
 its checks run (`make decide`); a page is frozen while its checks run; a round's own edits go in once. **Owed by what changed**:
 a pop-up's checks are triaged against the blocks that moved; a procedure claim is owed by its own line. **Escalated without
-stopping**: a tripwire (a third round, a block that comes back, two red gates, checks out of proportion to the change) owes the
+stopping**: a tripwire (a third round, a plan review's fifth, a block that comes back, two red gates, checks out of proportion to the change) owes the
 `round-arbiter` one binding ruling - continue, accept or process fault - in place of the GM's waiver. A ruling stays in the
 arbiter's log; it reaches the GM only as a `for_gm` question that escalation-check keeps, the one door to him (feature 432,
 the GM 2026-10-26) - `make gm-review` lists his kept questions, `make gm-answered` closes one he answered. The full record: `F375`.

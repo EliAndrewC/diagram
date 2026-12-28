@@ -14,15 +14,21 @@ fn a_capped_round_the_arbiter_ruled_is_not_held_as_owed() {
     let c = ctx(&d, NO_STALE, &format!("[\"{}\", \"T14\"]", dir.display()));
     let r = json!({"verdict": "BLOCKED", "blocks": ["### T14 D"]});
     let plan = "MODE 4: PLAN REVIEW of 2 block(s)";
-    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r]}).to_string());
-    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@3:accept"]);
+    l7r_records::features::testkit::review(
+        &dir,
+        json!({"block_reviews": [r, r, r, r]}).to_string(),
+    );
+    ruled(&d, &["round:spec-fidelity|plan:301-x#T14@5:accept"]);
     assert_eq!(spec(plan, &d, &c).rule, "other-mode");
-    l7r_records::features::testkit::review(&dir, json!({"block_reviews": [r, r, r]}).to_string());
+    l7r_records::features::testkit::review(
+        &dir,
+        json!({"block_reviews": [r, r, r, r, r]}).to_string(),
+    );
     let o = spec(plan, &d, &c);
-    assert!(o.rule == "plan-round-cap" && refused(&o, "round:spec-fidelity|plan:301-x#T14@4"));
+    assert!(o.rule == "plan-round-cap" && refused(&o, "round:spec-fidelity|plan:301-x#T14@6"));
 }
 
-// Catches a standalone task's third round refused with its `continue` recorded, while a feature is active: S1539's was, on 2026-12-25.
+// Catches a standalone task's capped round refused with its `continue` recorded, while a feature is active: S1539's was, on 2026-12-25.
 // The ruling is seen in the home's own file, and in the common directory's record where another tree holds that file.
 #[test]
 fn a_standalone_task_s_ruled_round_is_let_through() {
@@ -32,10 +38,10 @@ fn a_standalone_task_s_ruled_round_is_let_through() {
     let home = d.join("specs/open/standalone-tasks");
     std::fs::create_dir_all(&home).unwrap();
     let r = json!({"verdict": "BLOCKED", "blocks": ["### S1539 D"]});
-    let two = json!({"block_reviews": [r, r]}).to_string();
-    l7r_records::features::testkit::review(&home, two);
+    let four = json!({"block_reviews": [r, r, r, r]}).to_string();
+    l7r_records::features::testkit::review(&home, four);
     let plan = "MODE 4: PLAN REVIEW of feature standalone-tasks, task S1539";
-    let trigger = "round:spec-fidelity|plan:standalone-tasks#S1539@3";
+    let trigger = "round:spec-fidelity|plan:standalone-tasks#S1539@5";
     let o = spec(plan, &d, &c);
     assert!(o.rule == "plan-round-cap" && refused(&o, trigger));
     let row = json!({"trigger": trigger, "ruling": "continue"}).to_string();

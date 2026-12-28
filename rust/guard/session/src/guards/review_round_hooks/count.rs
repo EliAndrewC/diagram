@@ -9,14 +9,14 @@ use serde_json::{json, Value};
 
 use super::{hit, re};
 use l7r_base::state::field;
-use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS};
+use l7r_records::features::review_record::{ALONE, ARBITER, RULE_ROUNDS, TEXT};
 
 // A block key's task list: that of a heading (`### T05, T06 Approach`), or of a removed block's heading behind its marker
 // (`(removed) ### T24 (...)`).
 static LISTED: LazyLock<Regex> =
     LazyLock::new(|| re(r"^(?:\(removed\) )?#{2,4}\s+((?:[ST]\d+[a-z]?,\s*)*[ST]\d+[a-z]?)\b"));
 // The fields of a row that a count reads: of a block review, then of a verdict on a process rule.
-const READ: [&str; 8] = [
+const READ: [&str; 9] = [
     "blocks",
     "verdict",
     "declared",
@@ -25,6 +25,7 @@ const READ: [&str; 8] = [
     "answers_sha256",
     "blocked",
     ALONE,
+    TEXT,
 ];
 
 // A plan review's record as the round count reads it: the rows of `block_reviews` and of [`RULE_ROUNDS`], each with its fields of [`READ`]
@@ -159,8 +160,36 @@ fn keys(r: &Value) -> Vec<&str> {
 // A REPAIR (`repair` is its heading, [`repair_of`]) counts from its own start, the first review that names its heading. Counted
 // with the settled rounds of its task's archived section, its first review would be held as past the cap.
 pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -> u64 {
+    let rows = rows_of(doc, task, repair);
+    let since_clear = rows
+        .named
+        .iter()
+        .take_while(|r| field(r, "verdict") != "CLEAR")
+        .count();
+    u64::try_from(since_clear.max(rows.own.len())).unwrap_or(0)
+}
+
+// Whether the last of `task`'s own rounds judged a text that an earlier one had judged, another text between them: the section was
+// changed and put back, a loop no further round ends. The digest is the row's [`TEXT`]; a row without one matches nothing.
+// PROCESS: ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped
+pub(super) fn text_back(doc: Option<&Value>, task: &str, repair: Option<&str>) -> bool {
+    let own = rows_of(doc, task, repair).own;
+    let mut texts = own.iter().map(|r| field(r, TEXT));
+    let last = texts.next().unwrap_or_default();
+    !last.is_empty() && texts.skip_while(|t| *t == last).any(|t| t == last)
+}
+
+// A task's rounds, newest first, back to one of its unfilled stub: every review that names one of its blocks, and those of its own
+// section since the arbiter's accept.
+#[derive(Default)]
+struct Rows<'v> {
+    named: Vec<&'v Value>,
+    own: Vec<&'v Value>,
+}
+
+fn rows_of<'v>(doc: Option<&'v Value>, task: &str, repair: Option<&str>) -> Rows<'v> {
     let Some(doc) = doc else {
-        return 0;
+        return Rows::default();
     };
     // The task's own heading, or a bundle's heading that lists it: one review of the bundle is one round of each of its tasks.
     let head = re(&format!(
@@ -196,15 +225,17 @@ pub(super) fn rounds_in(doc: Option<&Value>, task: &str, repair: Option<&str>) -
                 .is_none_or(|c| c[1].split(',').any(|t| t.trim() == task))
         })
     };
-    let named: Vec<&Value> = reviews.iter().rev().filter(of_task).collect();
-    let since_clear = named
+    let named: Vec<&Value> = reviews
         .iter()
-        .take_while(|r| field(r, "verdict") != "CLEAR" && !unwritten(r))
-        .count();
-    let own_rounds = named
+        .rev()
+        .filter(of_task)
+        .take_while(|r| !unwritten(r))
+        .collect();
+    let own = named
         .iter()
-        .take_while(|r| field(r, "declared") != ARBITER && !unwritten(r))
+        .take_while(|r| field(r, "declared") != ARBITER)
         .filter(|r| own(r))
-        .count();
-    u64::try_from(since_clear.max(own_rounds)).unwrap_or(0)
+        .copied()
+        .collect();
+    Rows { named, own }
 }

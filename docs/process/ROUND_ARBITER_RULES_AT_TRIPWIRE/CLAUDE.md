@@ -6,8 +6,9 @@ self-assessment-dispute` and `l7r-gate arbiter`.
 **Tripwires**: each writes a trigger and refuses what it holds, naming `make arbiter-bundle`, until its ruling is recorded by `make
 arbiter-ruled`.
 
-- `round_capped`: a check's round on one unit past its kind's cap (2 a unit; a spec review's 5) holds that unit's dispatch. A review
-  check's rounds are counted within a feature, a record check's across features.
+- `round_capped`: a check's round on one unit past its kind's cap (2 a unit; a plan review's 4; a spec review's 5) holds that unit's dispatch,
+  and so does a plan section put back to a text already judged, at any round. A review check's rounds are counted within a feature, a
+  record check's across features.
 - `quote_fix_held`: a quote-check footnote flagged in `HOLD_AT` (2) rounds, changed between them, holds its page's next quote-check
   dispatch.
 - `reversal_tripped`: an Edit putting back text an earlier Edit replaced, on a page or pop-up under check, or a block one dropped
