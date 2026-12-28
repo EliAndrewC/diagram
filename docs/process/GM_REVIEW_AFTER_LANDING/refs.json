@@ -305,6 +305,10 @@
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
+      "name": "S1682"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/history.md",
       "name": "375 T22"
     },
     {
@@ -453,7 +457,15 @@
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
       "name": "tests/hooks/test-escalation-hooks.sh"
+    },
+    {
+      "file": "docs/process/GM_REVIEW_AFTER_LANDING/ident.json",
+      "name": "S1682"
     },
     {
       "file": "docs/process/GM_REVIEW_AFTER_LANDING/measurements/CLAUDE.md",

@@ -1,7 +1,7 @@
 // A TASK HELD FOR THE GM WHOSE WAITS HAVE LANDED IS READY FOR HIM: an open box of an open feature that an open GM question names
-// (`asks_the_gm`) and whose own `(waits: ...)` clause names tasks that have all landed, so that question is the one thing left
-// holding it ([`super::waits`] says so and nothing else). The session's Stop names each one to the GM (`l7r_guard_questions`'
-// `escalation_hooks::gm_ready`), since nothing else would tell him that his part has come; `make gm-answered` or the question's
+// (`asks_the_gm`) and whose own `(waits: ...)` clause names tasks that have all landed, any day it gives after them
+// over, so that question is the one thing left holding it ([`super::waits`] says so and nothing else). The session's Stop names
+// each one to the GM (`l7r_guard_questions`' `escalation_hooks::gm_ready`), since nothing else would tell him that his part has come; `make gm-answered` or the question's
 // hold cleared takes it off this list. A box with no wait clause is not listed: it was the GM's from the turn its question was
 // kept, and the kept-question rule names it that turn.
 

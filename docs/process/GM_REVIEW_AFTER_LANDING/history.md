@@ -192,3 +192,12 @@
   had a box (`make gm-review`).
 - **Taken**: `box_follows_rows`, `pending_state` and `review_recorded` changed: the state is read from the rows, and nothing writes a box.
 - **Reopens**: a feature with an unreviewed row that reads closed.
+
+## A held task told before its day was over (2026-12-28, S1682)
+
+- **Weighed**: a further attempt after 501 T17, not enough because of a plain bug: the reading it asks gave his answer as the one thing
+  left before it asked whether the day after a landing, which the task's line waits for, was over. The question asked last in that
+  reading, against the day asked again by the list alone.
+- **Rejected**: the list alone: the reading would still say that nothing but his answer holds a task which the day holds too.
+- **Taken**: the question asked last, `ready_task_named`, its words unchanged. Found by reading; no such task was open that day.
+- **Reopens**: a task told to him while something else its line names still holds it.

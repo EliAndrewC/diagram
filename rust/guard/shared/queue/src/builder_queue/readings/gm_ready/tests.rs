@@ -43,3 +43,38 @@ fn a_gm_held_task_whose_waits_landed_is_ready_for_him() {
     l7r_records::gm_questions::close(&common, "385#1", "answered", &[], "t").unwrap();
     assert_eq!(ready_for_gm(&d).unwrap(), Vec::new());
 }
+
+// A HELD TASK WHOSE WAIT IS A FULL DAY AFTER A LANDING IS HIS WHEN THAT DAY IS OVER, not at the landing: while the day runs, his
+// question is not the one thing left holding it. Catches the question answering before the day is asked.
+// Asserts GM_REVIEW_AFTER_LANDING.ready_task_named.
+#[test]
+fn a_gm_held_task_waiting_a_day_after_a_landing_is_his_when_the_day_ends() {
+    l7r_os::log::quiet();
+    let d = l7r_os::tempdir::TempDir::new("queue-gm-ready-day");
+    let f = d.join("specs/open/features/385-x");
+    std::fs::create_dir_all(&f).unwrap();
+    std::fs::create_dir_all(d.join(".git")).unwrap();
+    let question =
+        json!({"kind": "question", "status": "kept", "question": "385 T43 is his", "source": "x"});
+    std::fs::write(f.join("gm-review.jsonl"), format!("{question}\n")).unwrap();
+    l7r_os::testkit::tasks::put(
+        &f,
+        "- [x] T42 lists\n- [ ] T43 (waits: a full day after T42 lands) his review\n",
+    );
+    l7r_text::env::set("L7R_EVENTS_DIR", d.join("events"));
+    let log = l7r_text::layout::log_path(&d, "385-x");
+    std::fs::create_dir_all(log.parent().unwrap()).unwrap();
+    let land = json!({"src": "land", "step": "end", "landed": true, "tasks": ["T42"], "t1": "2026-11-21T10:00:00Z"});
+    std::fs::write(&log, format!("{land}\n")).unwrap();
+    let ready_at = |now: &str| {
+        l7r_text::env::set("L7R_WAITS_NOW", now);
+        let ready = ready_for_gm(&d).unwrap();
+        ready.into_iter().map(|r| r.id).collect::<Vec<_>>()
+    };
+    let within = ready_at("2026-11-22T09:59:00Z");
+    let over = ready_at("2026-11-22T10:01:00Z");
+    l7r_text::env::unset("L7R_WAITS_NOW");
+    l7r_text::env::unset("L7R_EVENTS_DIR");
+    assert_eq!(within, Vec::<String>::new());
+    assert_eq!(over, ["T43"]);
+}

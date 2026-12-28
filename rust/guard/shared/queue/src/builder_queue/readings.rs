@@ -142,15 +142,13 @@ pub(super) fn waits(
     if let Some(at) = until_waits(title) {
         return Ok(Some(format!("the time its line gives, {at}")));
     }
-    if asks_the_gm(root, feature, id) {
-        return Ok(Some(GM_ANSWER.to_owned()));
-    }
-    match clause {
-        Some((true, named)) if within_day(root, feature, &named, lands)? => {
-            Ok(Some("the day its line gives after a landing".to_owned()))
+    if let Some((true, named)) = clause {
+        if within_day(root, feature, &named, lands)? {
+            return Ok(Some("the day its line gives after a landing".to_owned()));
         }
-        _ => Ok(None),
     }
+    // asked last, so that it is said only where nothing else holds the task: the ready-for-the-GM list reads it so
+    Ok(asks_the_gm(root, feature, id).then(|| GM_ANSWER.to_owned()))
 }
 
 // The tasks and features outside its own that a task's line, `title`, waits on and that are open yet, as the line names them.
