@@ -3,7 +3,8 @@ Each check agent runs on the model and effort pinned in its own file, whatever t
 - `judgment_on_opus`: a check that judges runs on Opus. An agent that only reads, counts or runs given commands may run on Sonnet, and
   what is mechanical is a script on no model.
 - `downgrade_after_trial`: a check moves to a cheaper model or effort only after that tier finds the known faults of recorded cases, in
-  three runs with each model (`l7r-gate measure model-trial`).
+  three runs with each model (`l7r-gate measure model-trial`). The GM may move one ahead of its trial: its row says so and names the task
+  that reads it, and a fault it let through that a later reader finds puts it back.
 
 **Refused** by the Rust tests of `agent_models.rs`, with no escape:
 

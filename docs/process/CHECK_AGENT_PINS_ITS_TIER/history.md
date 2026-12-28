@@ -24,3 +24,13 @@
 - **Reopens**: a way to choose a tier that needs no table.
 - **Measurements**: how many tiers rest on a trial
   - `2026-12-23T17-31-51Z`: of the table's 43 rows, 12 are marked a guess
+
+## Agents that follow a procedure, on Sonnet ahead of their trial (2026-12-28, the GM)
+
+- **Weighed**: the trial first, as before, against the move first and the trial after.
+- **Taken**: the move first, for six agents that follow a procedure or a checklist (`downgrade_after_trial`). The GM: "doing things like
+  cutting over to Sonnet in advance of some of the measurements that we would ordinarily take ... seems like it is probably worth doing".
+  The week's usage ran at some 2.3% an hour, against 1% wanted.
+- **Kept on Opus**: what judges (`round-arbiter`, `pace-look`, `spec-fidelity` on a spec or a plan's decisions), and `escalation-check`,
+  which failed on Sonnet on 2026-11-26.
+- **Reopens**: S2582's figures: a fault let through that Opus found, or a run that costs no less.

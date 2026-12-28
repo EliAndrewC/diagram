@@ -1,7 +1,7 @@
 ---
 name: session-desk
 description: Answers what would have woken the coordinating session - the watchdog's findings, a builder's word to the session, the half-hourly check - by doing it, and reports once - started by the coordinator's watchdog, never dispatched by hand.
-model: opus
+model: sonnet
 effort: medium
 tools: Read, Grep, Glob, Bash, Edit, Write, Agent, SendMessage
 omitClaudeMd: true

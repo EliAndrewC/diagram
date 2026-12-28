@@ -14,6 +14,8 @@
 // A defined agent is not handed the CLAUDE.md files: what a subagent should know belongs in its own specification, and the files cost tens
 // of thousands of tokens at every launch. Every file carries `omitClaudeMd: true` but the ones `KEEPS_CLAUDE_MD` names.
 //
+// The GM may move a check ahead of its trial; its row says MOVED AHEAD OF ITS TRIAL and names the task that reads it.
+//
 // To change a tier, change the row here and the frontmatter together, and record why. For a downgrade that is the runs on known faults that
 // justify it, three with each model, since one run of a check says little (the method, and every model tried so far:
 // `docs/process/feature-work/part-2.md`, "Models tried").
@@ -43,9 +45,9 @@ const TIERS: &[(&str, &str, &str)] = &[
     ("modal-depiction", "opus", "medium"),   // Sonnet missed known findings
     ("escalation-check", "opus", "medium"),
     ("round-arbiter", "opus", "high"), // judges a process in the GM's place at a round cap, and its ruling binds
-    ("builder-step-check", "opus", "medium"), // doubts an author's figures for a step every builder would pay for (a GUESS)
+    ("builder-step-check", "sonnet", "medium"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; doubts an author's figures for a step every builder would pay for
     ("restart-review", "opus", "high"), // judges in the session's place whether a stopped task's builders make progress; round-arbiter's tier (a GUESS)
-    ("session-desk", "opus", "medium"), // does what a wake asked of the coordinating session, and says what is news (a GUESS)
+    ("session-desk", "sonnet", "medium"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; does what a wake asked of the coordinating session, and says what is news
     ("desk-read", "opus", "medium"), // judges whether the desk's helpers did what they reported, their tier (a GUESS)
     ("question-miss", "opus", "medium"), // names the question that should have caught each of the GM's corrections, once a day (a GUESS)
     ("pace-look", "opus", "medium"), // judges what slowed the finished tasks, every four hours; question-miss's tier (a GUESS)
@@ -67,13 +69,13 @@ const TIERS: &[(&str, &str, &str)] = &[
     ("message-check", "sonnet", "medium"), // one short guard message against a fixed rubric
     ("size-exception", "opus", "high"), // an adversarial judgment that no split keeps a page's content
     ("spec-amend", "opus", "high"), // drafts the amendment spec-fidelity judges, on its tier; no lower tier tried (a GUESS)
-    ("spec-cycle", "opus", "medium"), // runs the amend-and-judge loop, judging nothing itself (a GUESS)
-    ("tier-cycle", "opus", "medium"), // runs one tier review to its recorded reply, judging nothing itself (a GUESS)
+    ("spec-cycle", "sonnet", "medium"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; runs the amend-and-judge loop, judging nothing itself
+    ("tier-cycle", "sonnet", "medium"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; runs one tier review to its recorded reply, judging nothing itself
     ("close-out-runner", "sonnet", "medium"), // one mechanical step of the saved close-out workflow, judging nothing; process-measurer's tier (a GUESS)
-    ("verdict-apply", "opus", "medium"), // applies a process-format verdict's quoted fixes to one ident's text; process-format's tier (a GUESS)
+    ("verdict-apply", "sonnet", "medium"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; applies a process-format verdict's quoted fixes to one ident's text; process-format's tier
     ("fix-reader", "opus", "medium"), // completes a set-aside finding's FIX from the code; verdict-apply's tier (a GUESS)
     ("measure-reader", "sonnet", "medium"), // a read-only measurement: it reads and counts
-    ("coverage-check", "opus", "high"), // judges whether a decision speaks to a note's words; no lower tier tried (a GUESS)
+    ("coverage-check", "sonnet", "high"), // MOVED AHEAD OF ITS TRIAL by the GM, 2026-12-28, read by S2582; judges whether a decision speaks to a note's words
     ("process-drift", "opus", "medium"), // impl-drift's shape and tier, a process claim against its decision
     ("process-measurer", "sonnet", "medium"), // runs a run's recorded commands and reports each figure, judging nothing (a GUESS)
     ("process-format", "opus", "medium"), // an ident's format against the format's rules; record-format's shape and tier (a GUESS)

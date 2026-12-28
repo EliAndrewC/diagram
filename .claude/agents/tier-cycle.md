@@ -1,7 +1,7 @@
 ---
 name: tier-cycle
 description: Runs one batch's owed tier review or fix-up check from its bundle to its recorded reply - dispatches spec-fidelity MODE 4, saves the reply, runs make tier-review DO=record or DO=fixed, writes the ledger row - and returns one line; the lane's owed line names it.
-model: opus
+model: sonnet
 effort: medium
 tools: Agent, Read, Bash, Write
 omitClaudeMd: true

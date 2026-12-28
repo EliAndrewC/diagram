@@ -2,7 +2,7 @@
 name: coverage-check
 description: Judges, note by note, whether what a process reviewer's note is marked as addressed by - a decision, a question list, a tool's file or a commit - speaks to the note's original words - CAPTURED, PARTIAL with what is left, or MISSED - run on the bundles `make coverage-bundle` writes, as a wave.
 tools: Read
-model: opus
+model: sonnet
 effort: high
 omitClaudeMd: true
 ---

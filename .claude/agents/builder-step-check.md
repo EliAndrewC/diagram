@@ -2,7 +2,7 @@
 name: builder-step-check
 description: Judges one step proposed for every builder - ADOPT or REFUSE, starting from no - on its row's answers to the builder-step checklist, never as its author - started by the lane's runner as a row lands on staging, or on a row `make builder-steps` names unjudged.
 tools: Read, Grep, Bash
-model: opus
+model: sonnet
 effort: medium
 omitClaudeMd: true
 ---
