@@ -21,6 +21,32 @@ const POLL: std::time::Duration = std::time::Duration::from_secs(5);
 #[cfg(test)]
 const POLL: std::time::Duration = std::time::Duration::from_millis(5);
 
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
+// How often a held start looks for the first reply before it.
+#[cfg(not(test))]
+const LOOK: std::time::Duration = std::time::Duration::from_millis(250);
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
+#[cfg(test)]
+const LOOK: std::time::Duration = std::time::Duration::from_millis(2);
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
+// How long it looks at most, a GUESS: the first replies of 2026-12-28 came in 1 to 21 s, and a start that never sees one goes on, at the
+// price of one opening.
+#[cfg(not(test))]
+const HELD: std::time::Duration = std::time::Duration::from_secs(60);
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
+#[cfg(test)]
+const HELD: std::time::Duration = std::time::Duration::from_secs(2);
+// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
+// The shorter of the prompt cache's two lives; an opening kept an hour is at worst waited for once more.
+const LIFE: std::time::Duration = std::time::Duration::from_secs(300);
+
+// Has the transcript at `path` a reply, and been written to in the cache's life?
+fn answered(path: &Path) -> bool {
+    let age = std::fs::metadata(path).and_then(|m| m.modified());
+    age.is_ok_and(|at| at.elapsed().unwrap_or_default() < LIFE)
+        && read(path).records.iter().any(|r| r["type"] == "assistant")
+}
+
 fn parsed(path: &Path) -> Option<Value> {
     serde_json::from_str(&std::fs::read_to_string(path).ok()?).ok()
 }
@@ -96,7 +122,36 @@ impl Trial {
         command.spawn().map_err(|e| format!("{}: {e}", cmd[0]))
     }
 
-    // Start each run in the background; each writes `run-<i>.json`.
+    // Is the opening of the case at `out` in the prompt cache: has a run of it, or the check an `as_subagent` run dispatched, been
+    // answered in the cache's life? Claude Code keeps a tree's transcripts under its path, all but letters and digits a `-`.
+    pub(super) fn warm(&self, out: &Path, meta: &Value) -> bool {
+        let tree = super::case::arm_checkout(out, "");
+        let tree = std::fs::canonicalize(&tree).unwrap_or(tree);
+        let name = tree.display().to_string();
+        let name = name.replace(|c: char| !c.is_ascii_alphanumeric(), "-");
+        let runs = children(&self.projects.join(name));
+        if meta["as_subagent"].as_bool().unwrap_or(false) {
+            runs.iter()
+                .flat_map(|run| children(&run.join("subagents")))
+                .any(|p| named(&p, "agent-", ".jsonl") && answered(&p))
+        } else {
+            runs.iter().any(|p| named(p, "", ".jsonl") && answered(p))
+        }
+    }
+
+    // PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone
+    // Holds the next start until `child`'s opening is in the cache: at once where it is there already, and no longer than the run or `HELD`.
+    pub(super) fn hold(&self, out: &Path, meta: &Value, child: &mut Child) {
+        let since = std::time::Instant::now();
+        while !self.warm(out, meta)
+            && matches!(child.try_wait(), Ok(None))
+            && since.elapsed() < HELD
+        {
+            std::thread::sleep(LOOK);
+        }
+    }
+
+    // Start each run in the background, the first alone until it is answered; each writes `run-<i>.json`.
     //
     // # Errors
     //
@@ -106,7 +161,7 @@ impl Trial {
         let mut shown = String::new();
         for i in 1..=runs {
             let log = out.join(format!("run-{i}.json"));
-            let child = self.start(out, &meta, &log, true)?;
+            let mut child = self.start(out, &meta, &log, true)?;
             let now = std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
                 .map_or(0, |d| d.as_secs());
@@ -121,6 +176,9 @@ impl Trial {
                 child.id(),
                 log.display()
             );
+            if i < runs {
+                self.hold(out, &meta, &mut child);
+            }
         }
         Ok(shown)
     }
@@ -145,22 +203,23 @@ impl Trial {
         }
         let mut live: Vec<Child> = Vec::new();
         let total = queue.len();
-        for (out, i) in queue {
+        for (n, (out, i)) in queue.into_iter().enumerate() {
             while live.len() >= parallel.max(1) {
                 live.retain_mut(|c| matches!(c.try_wait(), Ok(None)));
                 std::thread::sleep(POLL);
             }
-            live.push(self.start(
-                &out,
-                &meta_of(&out)?,
-                &out.join(format!("run-{i}.json")),
-                false,
-            )?);
+            let meta = meta_of(&out)?;
+            let log = out.join(format!("run-{i}.json"));
+            let mut child = self.start(&out, &meta, &log, false)?;
             println!(
                 "{} started {} run {i}",
                 clock(),
                 out.file_name().unwrap_or_default().to_string_lossy()
             );
+            if n + 1 < total {
+                self.hold(&out, &meta, &mut child);
+            }
+            live.push(child);
         }
         for child in &mut live {
             let _ = child.wait();

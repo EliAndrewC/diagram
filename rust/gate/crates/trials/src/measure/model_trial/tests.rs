@@ -658,6 +658,82 @@ fn run_all_starts_what_is_unfinished_and_holds_its_limit() {
         .contains("the reply"));
 }
 
+// A stand-in for Claude Code that logs `start`, answers into the transcript its own shell names, logs `reply`, and works on a little.
+fn answering(top: &Path, t: &Trial) -> PathBuf {
+    let log = top.join("order");
+    let script = format!(
+        "#!/bin/sh\necho start >> {log}\nd={projects}/$(pwd -P | tr -c 'a-zA-Z0-9\\n' -)\nmkdir -p $d\nsleep 0.1\necho reply >> {log}\necho '{{\"type\": \"assistant\"}}' > $d/$$.jsonl\nsleep 0.1\nprintf '{{}}'\n",
+        log = log.display(),
+        projects = t.projects.display()
+    );
+    crate::write_executable(Path::new(&t.claude), &script);
+    log
+}
+
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone. It would catch several runs of a case started at once, each writing the
+// same opening to the cache.
+#[test]
+fn the_first_run_of_a_wave_is_answered_before_the_next_starts() {
+    for verb in ["run", "run-all"] {
+        let (top, t, out, _) = case(&format!("mt-wave-{verb}"), "p", &["--head"]);
+        let log = answering(&top, &t);
+        let on = if verb == "run" { &out } else { top.path() };
+        let got = cli(
+            &words(&[verb, &on.display().to_string(), "--runs", "3"]),
+            &t,
+        );
+        assert_eq!(got.code, 0, "{}", got.stderr);
+        // `run` leaves its runs going, and they write into the scratch directory
+        let ended = |i: usize| {
+            std::fs::read_to_string(out.join(format!("run-{i}.json"))).is_ok_and(|t| t == "{}")
+        };
+        let _ = (0..2000).find(|_| {
+            std::thread::sleep(std::time::Duration::from_millis(2));
+            (1..=3).all(ended)
+        });
+        let order = std::fs::read_to_string(log).unwrap();
+        assert!(order.starts_with("start\nreply\nstart\n"), "{order}");
+    }
+}
+
+// Asserts AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone. It would catch a wait where the opening is warm, and none where it has
+// lapsed, was never answered, or is the dispatching session's and not the check's.
+#[test]
+fn an_opening_is_warm_once_answered_and_for_the_caches_life() {
+    let (_dir, t, out, _) = case("mt-warm", "p", &["--head"]);
+    let tree = std::fs::canonicalize(super::case::arm_checkout(&out, "")).unwrap();
+    let name = tree.display().to_string();
+    let home = t.projects.join(name.replace(['/', '.', '_'], "-"));
+    let sub = home.join("s/subagents");
+    std::fs::create_dir_all(&sub).unwrap();
+    let (plain, nested) = (json!({}), json!({"as_subagent": true}));
+    let own = home.join("s.jsonl");
+    std::fs::write(&own, "{\"type\": \"user\"}\n").unwrap();
+    assert!(!t.warm(&out, &plain));
+    std::fs::write(&own, "{\"type\": \"assistant\"}\n").unwrap();
+    assert!(t.warm(&out, &plain) && !t.warm(&out, &nested));
+    std::fs::copy(&own, sub.join("agent-a.jsonl")).unwrap();
+    assert!(t.warm(&out, &nested));
+    let old = std::time::SystemTime::now() - std::time::Duration::from_secs(301);
+    let file = std::fs::File::options().append(true).open(&own).unwrap();
+    file.set_modified(old).unwrap();
+    assert!(!t.warm(&out, &plain));
+}
+
+// It would catch a wave held for ever by a first run that never answers.
+#[test]
+fn a_first_run_never_answered_holds_the_next_for_a_while_only() {
+    let (_dir, t, out, _) = case("mt-held", "p", &["--head"]);
+    let mut child = std::process::Command::new("sleep")
+        .arg("60")
+        .spawn()
+        .unwrap();
+    t.hold(&out, &json!({}), &mut child);
+    assert!(matches!(child.try_wait(), Ok(None)));
+    child.kill().unwrap();
+    child.wait().unwrap();
+}
+
 #[test]
 fn a_run_that_cannot_start_says_so() {
     let (_dir, mut t, out, _) = case("mt-nostart", "p", &["--head"]);

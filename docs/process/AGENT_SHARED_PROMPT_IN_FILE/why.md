@@ -17,6 +17,11 @@ measured then was of the 5-minute kind, and a proxy capture of the requests show
   longer life pays only where an agent waits. Of 253 past runs of the other agents 226 would have cost less at 5 minutes; builders would have
   lost a third of their price from 12-04 to 12-26, when they waited long on checks and reviews; since 12-28 they save by it. A tier-cycle waits on its reviewer, and none ran to be
   counted, so it is left as it was. A shell hands the variable on to what it starts, so each launch that keeps an hour takes it off.
+- **`first_of_a_wave_alone`: an opening can be read back only once the first request that wrote it has begun to answer.** Launches made before
+  that each write it whole. In the day to 2026-12-28 21:00Z 48 of 221 cold first calls were such, 398,000 tokens written again, 46 of
+  the 48 trials: 13 by `model-trial`, 33 by one builder's own script. The GM named five seconds; the first answers took 1 to 21, so the answer is looked for.
+  The lane's runner is not made to wait: none of its builders was cold for this. Nothing refuses a script that starts several at once;
+  question 7 of the token list asks, and question 5 of the review list and the trial sheet say it to whoever writes a trial. Figures: `measurements/2026-12-28/s2676-cold-starts/results.md`.
 - **`builder_listed_its_agents`: Claude Code writes every agent's description into each opening**, 20,563 characters, and a builder started
   nine kinds in 876 starts. Denying the rest takes them off the list. It names what is let through, so that a new agent is left out until a builder
   needs it; `general-purpose` is let through for a plan that names it, as one did. Figures: `measurements/2026-12-28/s2556-headless-launch/results.md`.

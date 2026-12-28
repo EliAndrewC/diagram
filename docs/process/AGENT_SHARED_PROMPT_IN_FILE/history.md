@@ -155,3 +155,18 @@
 - **Rejected**: an hour for its safety: it paid from 12-04 to 12-26 and in the slow hours of 12-28, when compiles took long, and not since.
 - **Reopens**: builders with a gap over 4.5 minutes past one in four (it was one in three in the slow hours), as after a rise in their count.
 - **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/builders-cache-life/results.md`.
+
+## The first of several launches goes alone (2026-12-28, S2676)
+
+- **Weighed**: a first attempt at launches made at once, on the GM's word of 2026-12-28 ("you start one and then wait five seconds and then start
+  the others so that the cache will be populated"): built only if such launches are ever cold. They are: 46 of the 48 seen were trials.
+- **Taken**: `first_of_a_wave_alone`, held by `model-trial`, and question 7 of `docs/process/question-lists/token-efficiency.md` for every other launch.
+  A trial by a script of its own, 33 of the 48, is no Token-efficiency task, so question 5 of `reviews.md` there and `.settings/sheets/model-and-effort.md` say it too.
+- **Rejected**: a fixed five seconds: first answers took 1 to 21 seconds, and the first one shows in its transcript.
+- **Rejected**: a wait in the lane's runner: of 95 builders in the window the task names none was cold.
+- **Rejected**: a guard that refuses such a script: one script in one day is all that was seen.
+- **Rejected**: a longer cache for spec-fidelity, rule-check and escalation-check, whose cold starts are a life run out or a changed agent file
+  and never a wave: `cache_kept_as_needed` priced that life, and this work measured nothing against it.
+- **Rejected**: the cold starts as a page of `make`: it reads whole transcripts, so it stays a script run at the looks.
+- **Reopens**: a cold wave of a kind the lane's runner starts, or a workflow whose units each write their opening.
+- **Measurements**: `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2676-cold-starts/results.md`.

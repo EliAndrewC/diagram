@@ -55,7 +55,7 @@ beside it, `results.md`, is this sheet filled in twice.
 Look after: 24 hours (GUESS), taken by itself for the two builders' settings; it is a first word and rarely sure.
 
 What settles a builder's move is two arms side by side: 15% of price takes some 234 to 342 finished tasks an arm, 30% some 42 (S2548, S2596).
-For a check, three runs a case on each tier, or the live runs its row's task names.
+For a check, three runs a case on each tier (`model-trial` starts the first alone, and so does a script of your own), or the live runs its row's task names.
 
 ## Other settings that do affect a trial of it
 

@@ -50,6 +50,30 @@
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
     },
     {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",
       "citation": "// PROCESS: AGENT_SHARED_PROMPT_IN_FILE.escape_with_reason"
     },
@@ -122,6 +146,7 @@
     "docs/process/feature-work/part-2.md",
     "docs/process/feature-work/part-4.md",
     "docs/process/process-decisions/part-8.md",
+    "docs/process/question-lists/token-efficiency.md",
     "rust/gate/crates/lane_dispatch/src/dispatch.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder.rs",
     "rust/gate/crates/lane_dispatch/src/dispatch/builder/tests.rs",
@@ -134,6 +159,8 @@
     "rust/gate/crates/pages/src/runner/tests.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync.rs",
     "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+    "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks.rs",
     "rust/guard/session/src/guards/agent_prefix_hooks/tests.rs",
     "tests/hooks/test-agent-prefix-hooks.sh"
@@ -149,6 +176,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": ".settings/sheets/model-and-effort.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "docs/process/AGENT_WAVE_THROUGH_WORKFLOW"
     },
     {
@@ -158,6 +189,10 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "docs/process/process-decisions/part-8.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "docs/process/question-lists/token-efficiency.md"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
@@ -186,6 +221,10 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
       "name": "S2556"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
+      "name": "S2676"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/history.md",
@@ -233,6 +272,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "docs/process/question-lists/token-efficiency.md"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/gate/crates/lane_dispatch/src/dispatch.rs"
     },
     {
@@ -269,6 +312,10 @@
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "rust/gate/crates/trials/src/measure/model_trial/runs.rs"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "rust/guard/session/src/guards/agent_prefix_hooks.rs"
     },
     {
@@ -290,6 +337,10 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
       "name": "S2556"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/ident.json",
+      "name": "S2676"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-04/470-t105-prompt-cache-order/results.md",
@@ -322,6 +373,18 @@
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2556-headless-launch/results.md",
       "name": "S2556"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2676-cold-starts/results.md",
+      "name": "S2582"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2676-cold-starts/results.md",
+      "name": "S2625"
+    },
+    {
+      "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2676-cold-starts/results.md",
+      "name": "S2676"
     },
     {
       "file": "docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/looks.jsonl",
@@ -398,6 +461,10 @@
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.unchanging_first"
     },
     {
+      "file": "docs/process/question-lists/token-efficiency.md",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/dispatch.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.cache_kept_as_needed"
     },
@@ -452,6 +519,14 @@
     {
       "file": "rust/gate/crates/review_ledger/src/reviews/agent_sync/tests.rs",
       "rule": "AGENT_SHARED_PROMPT_IN_FILE.shared_text_in_agent_file"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/runs.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
+    },
+    {
+      "file": "rust/gate/crates/trials/src/measure/model_trial/tests.rs",
+      "rule": "AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone"
     },
     {
       "file": "rust/guard/session/src/guards/agent_prefix_hooks.rs",

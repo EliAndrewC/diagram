@@ -93,8 +93,8 @@ and what became of it, and `make reviewer-calibration`, how often each passes wo
   in its instructions that asks for it. This is done on paper.
 - **DEEPER WHEN**: one of the three has no such sentence, or the reviewer moves to a cheaper model or is given less to read. A missing
   sentence is written for the whole kind of mistake, not for the one case. A cheaper model or a shorter reading waits for a trial on
-  recorded cases, three runs each way (`scripts/gates/l7r-gate.sh measure model-trial`, as `docs/process/feature-work/part-2.md` asks):
-  that is a measurement of its own, and is filed as one. So is a third: a review built or changed because a mistake got past the reviews
+  recorded cases, three runs each way (`scripts/gates/l7r-gate.sh measure model-trial`, as `docs/process/feature-work/part-2.md` asks;
+  a script of your own starts one run of a case, and the others once it has begun to answer): that is a measurement of its own, and is filed as one. So is a third: a review built or changed because a mistake got past the reviews
   is shown that mistake as it stood, in a clone at the commit before it, and must find it. Where that kind of mistake has come back after
   an earlier change, it is shown one more that nobody wrote the change from, since a review can be fitted to the cases it was made for.
 - **What happened**: the check on what reaches the GM, run again on the same drafts, agreed with its own earlier rulings 53% of the time.

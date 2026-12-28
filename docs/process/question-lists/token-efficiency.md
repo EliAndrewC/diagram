@@ -8,7 +8,8 @@ and/or feature label? It should be, because it is the main motivation for splitt
 
 Token efficiency is work that leaves the outcome as it was and lets a session or an agent spend fewer tokens on it
 ([types.md](types.md)): a file split so that one part is read, a message made shorter, a turn or an agent that is no longer needed. Work
-that makes something faster is a Speed-up, and work that does both has both types. There are six questions.
+that makes something faster is a Speed-up, and work that does both has both types. There are seven questions.
+Question 7 came on 2026-12-28 (S2676), at the GM's word.
 
 Each has two lines. **SETTLED BY** is the cheap look that answers it in the common case: do that, write one or two sentences naming what
 you saw, and go on. **DEEPER WHEN** says what sends you further, and how far. The rules are in [answering.md](answering.md). A bar
@@ -22,6 +23,7 @@ marked GUESS has not been measured.
 | 4 | What did the same reads cost before, and what do they cost after? | both | yes |
 | 5 | What is lost where less is read? | both | yes |
 | 6 | Are the tokens gone, or spent somewhere else? | after | yes |
+| 7 | Does what the launches share stand first, and is it in the cache when they start? | both | yes |
 
 **Work of two types is not asked the same thing twice.** For a task that is a Speed-up too, question 3 here is question 4 of
 [speed-ups.md](speed-ups.md): one answer serves both, and the second place names the first.
@@ -81,3 +83,15 @@ marked GUESS has not been measured.
   like work. Then where the figures and the decision are written, and the date someone looks again.
 - **DEEPER WHEN**: the part shrank and the whole did not, or there is a turn, a read or an agent more. Then count that too, and take it off
   the saving. If nothing is left, take the change back.
+
+## 7. Does what the launches share stand first, and is it in the cache when they start?
+
+- **SETTLED BY**: where the work changes neither what an agent or a session opens with nor how it is started, that, in one sentence. Else: what
+  its launches share; whether anything that changes (a date, a path, a count, a tree) stands before it; whether several start at once, and if
+  so what holds the rest for the first (`AGENT_SHARED_PROMPT_IN_FILE.first_of_a_wave_alone`); and the tokens the first call read from the cache
+  and wrote to it, before the work and after.
+- **DEEPER WHEN**: the first call reads less than the launches share, or writes again what an earlier one wrote. Then find which it is, a cache
+  that ran out, a text that differs or launches at one time, with `firstcalls.py` in
+  `docs/process/AGENT_SHARED_PROMPT_IN_FILE/measurements/2026-12-28/s2676-cold-starts/`, and mend that one.
+- **What happened**: trials of the check agents were started several in one second, and each wrote the same opening of up to 12,600 tokens (S2676).
+- **It would have caught**: those trials, when their scripts were written.
