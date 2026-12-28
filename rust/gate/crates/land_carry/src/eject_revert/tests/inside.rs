@@ -1,20 +1,23 @@
-// The tick inside the ejected commit. A hand-in carries its task's tick, so the change that an eject reverts holds the tick itself: its
-// box, the moves of the box and the plan section to the archive, and the fix's `done` row. The revert keeps the record as the tip has
-// it ([`super::super::kept`]), which by itself would leave the box ticked over reverted work. The tick inside the change is taken back
+// The tick inside the ejected commit. A hand-in carries its task's tick, so the change that an eject reverts holds the tick itself: the
+// task's file moved among the finished ones, its plan section moved to the archive, and the fix's `done` row. The revert keeps the record as the tip has
+// it ([`super::super::kept`]), which by itself would leave the task ticked over reverted work. The tick inside the change is taken back
 // in the one revert commit, as a later tick is, and the rest of the record, here a later filing, is kept. This holds on `staging`
 // before the change is promoted and on `develop` after it.
 
 use super::super::super::branches::{DEVELOP, STAGING};
 use super::super::eject;
-use super::{World, NOW, TASKS_MD};
+use super::{World, NOW};
 use l7r_gate_core::ci::fixtures::git;
 
 const PLAN: &str = "specs/open/features/451-x/plan.md";
 const PLAN_DONE: &str = "specs/open/features/451-x/plan-done.md";
-const DONE: &str = "specs/open/features/451-x/tasks-done.md";
+const TASK: &str = "specs/open/features/451-x/tasks/F451.T2.md";
+const DONE: &str = "specs/open/features/451-x/tasks/closed/F451.T2.md";
+const FILED: &str = "specs/open/features/451-x/tasks/F451.T4.md";
 const ARBITER: &str = "specs/open/features/451-x/arbiter.jsonl";
 
-const OPEN: &str = "- [ ] T1 a\n- [ ] T2 c\n- [ ] T3 d\n";
+const OPEN: &str = "---\nid: F451.T2\ntitle: c\ntype: Lane\n---\n\nWhy.\n";
+const OTHER: &str = "---\nid: F451.T4\ntitle: e\ntype: Lane\n---\n\nWhy.\n";
 const RULING: &str = "{\"trigger\": \"ask:t2-fix\", \"ruling\": \"continue\", \"fix\": \"open\"}\n";
 const DONE_ROW: &str =
     "{\"fix_of\":\"ask:t2-fix\",\"status\":\"done\",\"note\":\"built (landed with 451-x T2)\"}\n";
@@ -26,7 +29,7 @@ fn handed(tag: &str) -> (World, String) {
     let w = World::new(
         tag,
         &[
-            (TASKS_MD, OPEN),
+            (TASK, OPEN),
             (PLAN, &format!("{HEAD}{T2}")),
             (ARBITER, RULING),
         ],
@@ -35,17 +38,14 @@ fn handed(tag: &str) -> (World, String) {
         "451 T2: c",
         &[
             ("rust/c.rs", "fn c() {}\n"),
-            (TASKS_MD, "- [ ] T1 a\n- [ ] T3 d\n"),
-            (DONE, "- [x] T2 c\n"),
+            (TASK, ""),
+            (DONE, OPEN),
             (PLAN, HEAD),
             (PLAN_DONE, T2),
             (ARBITER, &format!("{RULING}{DONE_ROW}")),
         ],
     );
-    w.on_staging(
-        "451: T4 filed",
-        &[(TASKS_MD, "- [ ] T1 a\n- [ ] T3 d\n- [ ] T4 e\n")],
-    );
+    w.on_staging("451: T4 filed", &[(FILED, OTHER)]);
     (w, change)
 }
 
@@ -76,11 +76,12 @@ fn an_eject_of_a_hand_in_carrying_its_own_tick_unticks_it_in_the_revert() {
             "{branch}: the work reverted"
         );
         assert_eq!(
-            w.at(&revert, TASKS_MD).as_deref(),
-            Some("- [ ] T1 a\n- [ ] T2 c\n- [ ] T3 d\n- [ ] T4 e\n"),
-            "{branch}: the box open again, the later filing kept"
+            w.at(&revert, TASK).as_deref(),
+            Some(OPEN),
+            "{branch}: open again"
         );
-        assert_eq!(w.at(&revert, DONE).as_deref(), Some(""), "{branch}");
+        assert_eq!(w.at(&revert, FILED).as_deref(), Some(OTHER), "{branch}");
+        assert_eq!(w.at(&revert, DONE), None, "{branch}");
         let plan = w.at(&revert, PLAN).unwrap();
         assert!(plan.contains(T2), "{branch}: the plan section back: {plan}");
         assert_eq!(

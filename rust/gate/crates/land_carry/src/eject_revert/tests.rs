@@ -703,6 +703,7 @@ mod put_back;
 mod settled;
 mod task_branch;
 mod untick;
+mod untick_line;
 mod untick_plan;
 
 // Asserts RED_CHANGE_TAKEN_OFF_STAGING.fixed_on_top_instead.

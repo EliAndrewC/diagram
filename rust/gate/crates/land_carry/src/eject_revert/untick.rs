@@ -3,10 +3,10 @@
 // holds ticked, where the tick is in the change itself (a hand-in carries its own) or in a later commit, is unticked in the same
 // revert commit. The task may be of the ejection's own feature, or of another that the change names as `<key>:<id>`.
 //
-// - Its block goes back as the tick's parent held it, open, to the file the tick took it from, tasks.md or a part of it, in task order
-//   among the boxes the tip holds there. An edit made since in the archive is lost. It is taken out of the file that holds it ticked,
-//   among those the tick changed. An archive part left with no box is removed, and the archive's index and note are written again
-//   (`archive::take_out`).
+// - Its own file goes back among the open tasks as the tick's parent held it, with the rulings recorded in it since ([`file_reopened`]).
+//   A task that was ticked as a line of a list stays ticked, and no list is written: every tick has moved a task's own file since
+//   2026-12-25, and an eject reverts only what `develop` lacks, so none is met but in a closed feature
+//   (`tests/untick_line.rs`).
 // - The rows that the tick added to a file of rulings for that task are taken out, so the fix reads as open until the repair's own
 //   hand-in carries it ([`settled_for`]). A tick of several tasks keeps the rows of the tasks that stay ticked.
 // - The plan section that the tick archived goes back to the open plan ([`plan`]), where the repair's own tick will look for its
@@ -15,8 +15,9 @@
 // A feature that the tick closed is found in `specs/closed/features/`, its files at the tick's parent in the open folder; with its task open
 // again it moves back there in the same commit (`features::shelf`, 498 FR-012).
 //
-// None of this is a text revert of the tick, because tasks.md moves on between the tick and the eject and the reverse of the tick's
-// diff may no longer apply. A task whose tick or blocks cannot be found is left ticked, and the eject still names it as `ticked`.
+// None of this is a text revert of the tick, because the files it changed move on between the tick and the eject and the reverse of the
+// tick's diff may no longer apply. A task whose tick or open file cannot be found is left ticked, and the eject still names it as
+// `ticked`.
 // PROCESS: TASK_TICK_BRANCH.eject_unticks
 
 mod plan;
@@ -24,7 +25,7 @@ mod plan;
 use std::path::Path;
 
 use l7r_gate_core::spec_dir;
-use l7r_records::features::{archive, lookup, rulings, shelf, tasks};
+use l7r_records::features::{lookup, rulings, shelf, tasks};
 
 use super::super::branches::short;
 use super::super::unfinished::{git, lines};
@@ -76,59 +77,6 @@ pub fn put(tree: &Path, path: &str, text: &str) -> Result<(), String> {
 
 // A tick commit, the paths it changed, and the change's tasks that it had ticked, each as spec directory and id.
 type Tick = (String, Vec<String>, Vec<(String, String)>);
-
-// A task's place in task order: its number, then the letter after it.
-fn order(id: &str) -> (u64, &str) {
-    let end = id[1..]
-        .find(|c: char| !c.is_ascii_digit())
-        .map_or(id.len(), |i| i + 1);
-    (id[1..end].parse().unwrap_or(u64::MAX), &id[end..])
-}
-
-// The byte span of `id`'s block in `text`: its box, open or ticked as `open` says, with the lines under it up to the next box or
-// heading at the line's start or the next blank line.
-fn block(text: &str, id: &str, open: bool) -> Option<(usize, usize)> {
-    let (mut at, mut start) = (0, None);
-    for line in text.split_inclusive('\n') {
-        match start {
-            Some(s)
-                if line.starts_with("- [") || line.starts_with('#') || line.trim().is_empty() =>
-            {
-                return Some((s, at))
-            }
-            Some(_) => {}
-            None => {
-                let ticked = line.starts_with("- [x]") || line.starts_with("- [X]");
-                if tasks::line_id(line) == Some(id)
-                    && (if open {
-                        line.starts_with("- [ ]")
-                    } else {
-                        ticked
-                    })
-                {
-                    start = Some(at);
-                }
-            }
-        }
-        at += line.len();
-    }
-    start.map(|s| (s, at))
-}
-
-// Where `id`'s block goes in `text`: before the first box whose id orders after it or that has no id (the GM review box), else at the
-// end.
-fn place(text: &str, id: &str) -> usize {
-    let mut at = 0;
-    for line in text.split_inclusive('\n') {
-        if line.starts_with("- [")
-            && tasks::line_id(line).is_none_or(|other| order(other) > order(id))
-        {
-            return at;
-        }
-        at += line.len();
-    }
-    text.len()
-}
 
 // The spec directory that `key` names at `tip`: the one `specs/open/features/<key>-*` where there is no `specs/open/features/<key>`, else `key` itself.
 fn spec_dir(tree: &Path, tip: &str, key: &str) -> Result<String, String> {
@@ -188,53 +136,11 @@ fn tick_of(
     Ok(None)
 }
 
-// Unticks `id` of the spec directory `dir` in the tree, finding its blocks in the `paths` that its tick `k` changed. False, with
-// nothing written, where a block is not found.
+// Unticks `id` of the spec directory `dir` in the tree, its own file found in the `paths` that its tick `k` changed. False, with
+// nothing written, where they hold none.
 fn one(tree: &Path, dir: &str, k: &str, paths: &[String], id: &str) -> Result<bool, String> {
     let dir = format!("{}/", spec_dir::rel(tree, dir));
-    let open_file = |p: &str| {
-        p == format!("{dir}tasks.md")
-            || (p.starts_with(&format!("{dir}tasks/"))
-                && Path::new(p).extension().is_some_and(|x| x == "md"))
-    };
-    let done_file = |p: &str| {
-        p == format!("{dir}tasks-done.md") || p.starts_with(&format!("{dir}archive/tasks-done/"))
-    };
-    let read = |p: &str| std::fs::read_to_string(tree.join(p)).ok();
-    if let Some(file) = own_file(paths, &dir, id) {
-        return file_reopened(tree, k, &dir, file);
-    }
-    let opened = paths.iter().filter(|p| open_file(p)).find_map(|p| {
-        let text = show(tree, &format!("{k}^1"), p)?;
-        let (s, end) = block(&text, id, true)?;
-        Some((p.clone(), text[s..end].to_owned()))
-    });
-    let held = paths
-        .iter()
-        .filter(|p| open_file(p) || done_file(p))
-        .find_map(|p| {
-            let text = read(p)?;
-            block(&text, id, false).map(|span| (p.clone(), text, span))
-        });
-    let (Some((to, open)), Some((from, text, (s, end)))) = (opened, held) else {
-        return Ok(false);
-    };
-    if read(&to).is_none() {
-        return Ok(false);
-    }
-    let rest = format!("{}{}", &text[..s], &text[end..]);
-    let write = |p: &str, t: &str| put(tree, p, t);
-    write(&from, &rest)?;
-    if let Some(name) = from.strip_prefix(&format!("{dir}{}/", archive::DIR)) {
-        archive::take_out(&tree.join(&dir), archive::TASKS_DONE, name, id)?;
-    }
-    let mut text = read(&to).unwrap_or_default();
-    if !text.is_empty() && !text.ends_with('\n') {
-        text.push('\n');
-    }
-    text.insert_str(place(&text, id), &open);
-    write(&to, &text)?;
-    Ok(true)
+    own_file(paths, &dir, id).map_or(Ok(false), |file| file_reopened(tree, k, &dir, file))
 }
 
 // The folders of the open and the finished files of the feature directory `dir`'s tasks: its `tasks/` and `tasks/closed/`, or the two

@@ -2,32 +2,28 @@
 // open plan. Left in the archive, it would have the repair's own tick refused for want of a `### T<n> Approach` block in plan.md.
 
 use super::super::eject;
-use super::{World, NOW, TASKS_MD};
+use super::{World, NOW};
 
 const PLAN: &str = "specs/open/features/451-x/plan.md";
 const PART: &str = "specs/open/features/451-x/archive/plan-done/001-T2-T2.md";
 const INDEX: &str = "specs/open/features/451-x/archive/index.json";
 const FLAT: &str = "specs/open/features/451-x/plan-done.md";
 
+// T2 as a file of its own, which its tick moves among the finished ones.
+const TASK: &str = "specs/open/features/451-x/tasks/F451.T2.md";
+const TICKED: &str = "specs/open/features/451-x/tasks/closed/F451.T2.md";
+const TEXT: &str = "---\nid: F451.T2\ntitle: c\ntype: Lane\n---\n\nWhy.\n";
+
 const T1: &str = "### T1 a\n\nT1's plan.\n\n";
 const T2: &str = "### T2 c\n\nT2's plan.\n\n#### its detail\n\nmore.\n\n### T2 Approach (checklist part A)\n\n1. **x** y\n\n";
 const HEAD: &str = "# Plan\n\n## Decisions\n\nD1 a decision.\n\n";
 
-// The world after a change of T2 and its tick, which took its box to tasks-done.md and its plan section to the archive. `files` are the
+// The world after a change of T2 and its tick, which took its file among the finished ones and its plan section to the archive. `files` are the
 // archive's files after the tick, in which the section may have been edited since. Returns the change's sha too.
 fn ticked(tag: &str, files: &[(&str, &str)]) -> (World, String) {
-    let w = World::new(
-        tag,
-        &[
-            (TASKS_MD, "- [ ] T1 a\n- [ ] T2 c\n"),
-            (PLAN, &format!("{HEAD}{T1}{T2}")),
-        ],
-    );
+    let w = World::new(tag, &[(TASK, TEXT), (PLAN, &format!("{HEAD}{T1}{T2}"))]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    let mut all = vec![
-        (TASKS_MD, "- [ ] T1 a\n"),
-        ("specs/open/features/451-x/tasks-done.md", "- [x] T2 c\n"),
-    ];
+    let mut all = vec![(TASK, ""), (TICKED, TEXT)];
     let plan =
         format!("{HEAD}{T1}<!-- plan-archive: T2 to T2 moved to plan-done.md, 2026-12-10 -->\n");
     all.push((PLAN, &plan));
@@ -73,27 +69,17 @@ fn a_flat_plan_done_keeps_its_other_sections_and_markers() {
 }
 
 // A tick that archived no plan section of its task moves none back. Here the task was ticked and its section archived, then came the
-// change, then a tick of the box alone.
+// change, then a tick that moved its file alone.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_section_the_tick_did_not_archive_stays_archived() {
     let flat = format!("<!-- plan-archive: archived 2026-12-09 -->\n{T2}");
     let w = World::new(
         "eject-untick-plan-earlier",
-        &[
-            (TASKS_MD, "- [ ] T1 a\n- [ ] T2 c\n"),
-            (PLAN, &format!("{HEAD}{T1}")),
-            (FLAT, &flat),
-        ],
+        &[(TASK, TEXT), (PLAN, &format!("{HEAD}{T1}")), (FLAT, &flat)],
     );
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    w.on_staging(
-        "451 T2 ticked",
-        &[
-            (TASKS_MD, "- [ ] T1 a\n"),
-            ("specs/open/features/451-x/tasks-done.md", "- [x] T2 c\n"),
-        ],
-    );
+    w.on_staging("451 T2 ticked", &[(TASK, ""), (TICKED, TEXT)]);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
     let revert = w.staging();
     assert_eq!(w.log()[1]["unticked"], "T2");
@@ -102,7 +88,7 @@ fn a_section_the_tick_did_not_archive_stays_archived() {
 }
 
 // The tick archived the section, but the archive no longer holds it: its index names a part that is gone from disk, and the flat
-// record lacks it. Nothing is moved, and the box is still unticked.
+// record lacks it. Nothing is moved, and the task is still unticked.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_section_the_archive_no_longer_holds_moves_nothing() {

@@ -68,15 +68,15 @@ archived tick. So the box ticks inside the hand-in that carries the work, and go
   promotion meets it. A wait is also met by the waited-on task's done commit in the tree the entry's handout starts from:
   `develop` or `origin/main`, or `staging`'s tip for an entry whose line names or waits on the task,
   which `make builder-brief` starts there; the builder works on that tree, so the work it waits for is already under it.
-- **`eject_unticks`: an ejected task is open again.** The revert keeps the record as the tip has it but for this: the box goes
-  back where the tick took it, in task order, its archive part taken out (a part left empty removed), and its plan section
-  back in the open plan, so the repair's re-tick finds its Approach there. The tick
+- **`eject_unticks`: an ejected task is open again.** The revert keeps the record as the tip has it but for this: the task's own
+  file goes back among the open ones, and a plan section that the tick archived back in the open plan, so the repair's re-tick
+  finds its Approach there. A task ticked as a line of a list stays ticked: no list is written into an open feature. The tick
   sought is the ejected commit itself, since a hand-in carries its tick and an untick of later ticks alone would leave the box
   ticked over reverted work, or one after it, since a tick that came after its work was the mechanism before the hand-in
-  carried it. A task whose tick or block is not found is left ticked and named `ticked` on the `eject` line and the repair's
+  carried it. A task whose tick or open file is not found is left ticked and named `ticked` on the `eject` line and the repair's
   entry, which keeps the repair open in the queue until its own hand-in: the session does nothing by hand. An untick that
   cannot write stops the whole eject, the revert included, nothing moved and the tree back at the tip, so no revert lands
-  with its task's box half written. The change stays on `staging` and the correctness tier's runner stops on the
+  with its task half moved. The change stays on `staging` and the correctness tier's runner stops on the
   write's error, said with its path; it restarts itself 120 s on (`lane_runner/src/runner/check/revive.rs`'s `ERROR_WAIT_S`, a GUESS
   knob), runs that red
   snapshot no more, and waits for `staging` to move, the next snapshot's red ejecting the change then. Answer the write's

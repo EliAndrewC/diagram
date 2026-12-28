@@ -1,114 +1,107 @@
-// The tick taken back with its work. An eject of a change whose task was ticked since unticks the box: its block is back in tasks.md as
-// it stood open and gone from the archive, where a part that held nothing else is removed and the index and note are written again.
-// The round arbiter's fix that the tick settled is reopened, its `done` row taken out.
-
-use std::fmt::Write as _;
+// The tick taken back with its work. An eject of a change whose task was ticked since puts the task's own file back among the open ones as
+// it stood. The round arbiter's fix that the tick settled is reopened, its `done` row taken out. No list of tasks is written.
 
 use super::super::eject;
 use super::super::untick::put;
 use super::{World, NOW, TASKS_MD};
 
-const PART: &str = "specs/open/features/451-x/archive/tasks-done/001-T2-T2.md";
-const INDEX: &str = "specs/open/features/451-x/archive/index.json";
-const NOTE: &str = "specs/open/features/451-x/archive/INDEX.md";
 const ARBITER: &str = "specs/open/features/451-x/arbiter.jsonl";
-
-const OPEN: &str = "# Tasks\n\n## Tasks\n\n- [ ] T1 a\n      research: rendering\n- [ ] T2 c\n      research: rendering\n- [ ] T3 d\n      research: rendering\n- [ ] GM review (make gm-reviewed F=451) [lands-open]\n";
-// A task open beside them, a file of its own, by which the feature is still an open one.
-const BESIDE: (&str, &str) = (
-    "specs/open/features/451-x/tasks/F451.T5.md",
-    "---\nid: F451.T5\ntitle: f\ntype: Lane\n---\n\nWhy.\n",
-);
 const RULING: &str = "{\"trigger\": \"ask:t2-fix\", \"ruling\": \"continue\", \"tooling_fix\": \"build T2\", \"fix\": \"open\"}\n";
+
+// Where the file of `id`, a task of the feature `dir`, stands open, and where finished.
+fn open_at(dir: &str, id: &str) -> String {
+    format!("specs/open/features/{dir}/tasks/F{}.{id}.md", &dir[..3])
+}
+fn closed_at(dir: &str, id: &str) -> String {
+    format!(
+        "specs/open/features/{dir}/tasks/closed/F{}.{id}.md",
+        &dir[..3]
+    )
+}
+
+// The file of `id` as it stands open, and as its tick leaves it.
+fn open(dir: &str, id: &str) -> String {
+    format!(
+        "---\nid: F{}.{id}\ntitle: a task\ntype: Lane\n---\n\nWhy.\n",
+        &dir[..3]
+    )
+}
+fn finished(dir: &str, id: &str) -> String {
+    open(dir, id).replace("type: Lane\n", "type: Lane\nverify: DONE. seen\n")
+}
+
 // A `done` row in the older form, as a landing's tick once wrote it for the fix `ask:<t>-fix` of `t`, a task of the spec directory
 // `dir`: its note ends `(landed with <dir> <t>)`. Rows of this form still stand in the records.
 fn done(dir: &str, t: &str) -> String {
     format!("{{\"fix_of\":\"ask:{}-fix\",\"status\":\"done\",\"note\":\"built (landed with {dir} {t})\"}}\n", t.to_lowercase())
 }
-const HEAD: &str = "# 451-x - tasks-done.md, part 1 (T2 to T2), cut by `make archive-split` (451 T537); what is where: archive/INDEX.md\n\n";
 
-// The world after a change of T2 (and of T3 where `ticked` names both), the tick of `ticked`, and then a filing that rewrites T3's line
-// and adds T4, so that the reverse of the tick's diff would no longer apply. Returns the change's sha.
-fn ticked_world(tag: &str, ticked: &[&str]) -> (World, String) {
-    let w = World::new(tag, &[(TASKS_MD, OPEN), (ARBITER, RULING), BESIDE]);
-    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    let mut open = OPEN.to_owned();
-    let mut part = HEAD.to_owned();
-    let mut rows = RULING.to_owned();
-    for t in ticked {
-        rows += &done("451-x", t);
-        let words = if *t == "T2" { "c" } else { "d" };
-        open = open.replace(
-            &format!("- [ ] {t} {words}\n      research: rendering\n"),
-            "",
-        );
-        let _ = write!(part, "- [x] {t} {words}\n      research: rendering\n      verify: DONE. reached develop by check-1\n");
-    }
-    let tasks: Vec<String> = ticked
+// A world of the tasks `ids`, each `<feature> <id>`, open, with the feature 451's ruling.
+fn world(tag: &str, ids: &[(&str, &str)]) -> World {
+    let mut files = vec![(ARBITER.to_owned(), RULING.to_owned())];
+    files.extend(ids.iter().map(|(d, t)| (open_at(d, t), open(d, t))));
+    let files: Vec<(&str, &str)> = files
         .iter()
-        .map(|t| format!("\"{t}\": [\"tasks-done/001-T2-T2.md\"]"))
+        .map(|(p, t)| (p.as_str(), t.as_str()))
         .collect();
-    let index = format!(
-        "{{\n  \"bound\": 20000,\n  \"parts\": {{\n    \"tasks-done.md\": [\n      \"tasks-done/001-T2-T2.md\"\n    ]\n  }},\n  \"tasks\": {{\n    \"tasks-done.md\": {{{}}}\n  }}\n}}\n",
-        tasks.join(", ")
-    );
+    World::new(tag, &files)
+}
+
+// A tick on `staging` of `ids`, tasks of the feature `dir`, whose file of rulings reads `rows` after it.
+fn tick(w: &World, dir: &str, ids: &[&str], rows: &str) -> String {
+    let mut files = vec![(
+        format!("specs/open/features/{dir}/arbiter.jsonl"),
+        rows.to_owned(),
+    )];
+    for t in ids {
+        files.push((open_at(dir, t), String::new()));
+        files.push((closed_at(dir, t), finished(dir, t)));
+    }
+    let files: Vec<(&str, &str)> = files
+        .iter()
+        .map(|(p, t)| (p.as_str(), t.as_str()))
+        .collect();
+    w.on_staging(&format!("{} {} ticked", &dir[..3], ids.join(" ")), &files)
+}
+
+// The world after a change of T2, the tick of `ticked`, and then an edit of T1 and a filing of T4. Returns the change's sha.
+fn ticked_world(tag: &str, ticked: &[&str]) -> (World, String) {
+    let w = world(tag, &[("451-x", "T1"), ("451-x", "T2"), ("451-x", "T3")]);
+    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
+    let rows: String = ticked.iter().map(|t| done("451-x", t)).collect();
+    tick(&w, "451-x", ticked, &format!("{RULING}{rows}"));
     w.on_staging(
-        &format!("451 {} ticked (promoted onto develop, check-1)", ticked.join(", 451 ")),
-        &[
-            (TASKS_MD, &open),
-            (PART, &part),
-            (INDEX, &index),
-            (NOTE, "| tasks-done.md | 1 | 99 | `tasks-done/001-T2-T2.md` | `tasks-done/001-T2-T2.md` |\n"),
-            (ARBITER, &rows),
-        ],
+        "451: T4 filed",
+        &[(&open_at("451-x", "T4"), &open("451-x", "T4"))],
     );
-    let filed = open
-        .replace("- [ ] T3 d", "- [ ] T3 [kind: local/tooling] d")
-        .replace(
-            "- [ ] GM review",
-            "- [ ] T4 e\n      research: rendering\n- [ ] GM review",
-        );
-    w.on_staging("451: T4 filed", &[(TASKS_MD, &filed)]);
     (w, change)
 }
 
+// Whether `id` of `dir` stands open at `rev`, its file as it was before its tick, and not among the finished ones.
+fn is_open(w: &World, rev: &str, dir: &str, id: &str) -> bool {
+    w.at(rev, &open_at(dir, id)) == Some(open(dir, id)) && w.at(rev, &closed_at(dir, id)).is_none()
+}
+
+// Would catch: a task left finished over work that was taken out, or a list of tasks written into an open feature.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
-fn an_eject_of_a_ticked_task_unticks_its_box_and_reopens_the_fix_its_tick_settled() {
+fn an_eject_of_a_ticked_task_puts_its_file_back_and_reopens_the_fix_its_tick_settled() {
     let (w, change) = ticked_world("eject-untick", &["T2"]);
+    let list = w.at(&w.staging(), TASKS_MD);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
     let revert = w.staging();
     assert_eq!(w.at(&revert, "rust/c.rs"), None, "the code reverted");
-    assert_eq!(
-        w.at(&revert, TASKS_MD).as_deref(),
-        Some("# Tasks\n\n## Tasks\n\n- [ ] T1 a\n      research: rendering\n- [ ] T2 c\n      research: rendering\n- [ ] T3 [kind: local/tooling] d\n      research: rendering\n- [ ] T4 e\n      research: rendering\n- [ ] GM review (make gm-reviewed F=451) [lands-open]\n"),
-        "the box open again where it stood, the later filing kept"
-    );
-    assert_eq!(w.at(&revert, PART), None, "the part it alone held removed");
-    let index: serde_json::Value = serde_json::from_str(&w.at(&revert, INDEX).unwrap()).unwrap();
-    assert_eq!(index["parts"]["tasks-done.md"], serde_json::json!([]));
-    assert!(index["tasks"]["tasks-done.md"].get("T2").is_none());
-    assert!(
-        !w.at(&revert, NOTE).unwrap().contains("001-T2-T2"),
-        "the note written again"
-    );
-    assert_eq!(
-        w.at(&revert, ARBITER).as_deref(),
-        Some(RULING),
-        "the fix open again"
-    );
+    for t in ["T1", "T2", "T3", "T4"] {
+        assert!(is_open(&w, &revert, "451-x", t), "{t}");
+    }
+    assert_eq!(w.at(&revert, TASKS_MD), list, "no list is written");
+    assert_eq!(w.at(&revert, ARBITER).as_deref(), Some(RULING));
     let line = &w.log()[1];
     assert_eq!(line["unticked"], "T2");
     assert_eq!(line["reopened"], serde_json::json!(["ask:t2-fix"]));
-    assert_eq!(
-        line["ticked"], "T2",
-        "the tick the eject found, so the repair stays open (477 T264)"
-    );
-    let message =
-        super::super::super::unfinished::git(&w.tree, &["log", "-1", "--format=%B", &revert])
-            .unwrap()
-            .1;
-    assert!(message.contains("T2 unticked"), "{message}");
+    // the tick the eject found, so the repair stays open (477 T264)
+    assert_eq!(line["ticked"], "T2");
+    assert!(git_message(&w, &revert).contains("T2 unticked"));
 }
 
 // Asserts TASK_TICK_BRANCH.eject_unticks.
@@ -117,24 +110,16 @@ fn a_tick_of_another_task_beside_it_stays_and_only_the_ejected_task_s_fix_reopen
     let (w, change) = ticked_world("eject-untick-two", &["T2", "T3"]);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
     let revert = w.staging();
-    let tasks = w.at(&revert, TASKS_MD).unwrap();
-    assert!(
-        tasks.contains("- [ ] T1 a\n      research: rendering\n- [ ] T2 c\n"),
-        "{tasks}"
+    assert!(is_open(&w, &revert, "451-x", "T2"));
+    assert_eq!(w.at(&revert, &open_at("451-x", "T3")), None);
+    assert_eq!(
+        w.at(&revert, &closed_at("451-x", "T3")),
+        Some(finished("451-x", "T3"))
     );
-    assert!(!tasks.contains("T3"), "{tasks}");
-    let part = w.at(&revert, PART).unwrap();
-    assert!(
-        part.contains("- [x] T3 d") && !part.contains("- [x] T2"),
-        "{part}"
-    );
-    let index: serde_json::Value = serde_json::from_str(&w.at(&revert, INDEX).unwrap()).unwrap();
-    assert!(index["tasks"]["tasks-done.md"].get("T2").is_none());
-    assert!(index["tasks"]["tasks-done.md"].get("T3").is_some());
+    // T2's row taken out, T3's kept
     assert_eq!(
         w.at(&revert, ARBITER),
-        Some(format!("{RULING}{}", done("451-x", "T3"))),
-        "T2's row taken out, T3's kept"
+        Some(format!("{RULING}{}", done("451-x", "T3")))
     );
     assert_eq!(w.log()[1]["unticked"], "T2");
     assert_eq!(w.log()[1]["reopened"], serde_json::json!(["ask:t2-fix"]));
@@ -145,32 +130,19 @@ fn a_tick_of_another_task_beside_it_stays_and_only_the_ejected_task_s_fix_reopen
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_task_of_another_feature_is_unticked_in_its_own_spec_directory() {
-    let (tasks, arbiter) = (
-        "specs/open/features/452-y/tasks.md",
-        "specs/open/features/452-y/arbiter.jsonl",
-    );
-    let w = World::new(
-        "eject-untick-other",
-        &[(TASKS_MD, OPEN), (tasks, "- [ ] T5 e\n"), (arbiter, RULING)],
-    );
+    let w = world("eject-untick-other", &[("451-x", "T2"), ("452-y", "T5")]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    w.on_staging(
-        "452 T5 ticked (promoted onto develop, check-1)",
-        &[
-            (tasks, "# Tasks\n"),
-            ("specs/open/features/452-y/tasks-done.md", "- [x] T5 e\n"),
-            (arbiter, &format!("{RULING}{}", done("452-y", "T5"))),
-        ],
-    );
+    tick(&w, "452-y", &["T5"], &done("452-y", "T5"));
     let mut ejection = w.ejection(&change);
     ejection.tasks = vec!["T2".to_owned(), "452:T5".to_owned()];
     assert!(eject(&w.tree, NOW, &ejection).is_ok());
     let revert = w.staging();
+    assert!(is_open(&w, &revert, "452-y", "T5"));
     assert_eq!(
-        w.at(&revert, tasks).as_deref(),
-        Some("# Tasks\n- [ ] T5 e\n")
+        w.at(&revert, "specs/open/features/452-y/arbiter.jsonl")
+            .as_deref(),
+        Some("")
     );
-    assert_eq!(w.at(&revert, arbiter).as_deref(), Some(RULING));
     assert_eq!(w.log()[1]["unticked"], "452:T5");
     assert_eq!(w.log()[1]["reopened"], serde_json::json!(["ask:t5-fix"]));
 }
@@ -178,39 +150,16 @@ fn a_task_of_another_feature_is_unticked_in_its_own_spec_directory() {
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn a_task_ticked_before_the_change_stays_ticked() {
-    let w = World::new("eject-untick-before", &[(TASKS_MD, "- [ ] T2 c\n")]);
-    w.on_staging("451 T2 ticked", &[(TASKS_MD, "- [x] T2 c\n")]);
+    let w = world("eject-untick-before", &[("451-x", "T2")]);
+    tick(&w, "451-x", &["T2"], RULING);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
     assert_eq!(
-        w.at(&w.staging(), TASKS_MD).as_deref(),
-        Some("- [x] T2 c\n")
+        w.at(&w.staging(), &closed_at("451-x", "T2")),
+        Some(finished("451-x", "T2"))
     );
     assert_eq!(w.log()[1]["unticked"], "");
     assert_eq!(w.log()[1]["ticked"], "T2");
-}
-
-// Asserts TASK_TICK_BRANCH.eject_unticks.
-#[test]
-fn a_flat_tasks_done_gives_its_block_back_to_the_end_of_a_tasks_md_with_no_last_line_break() {
-    let done = "specs/open/features/451-x/tasks-done.md";
-    let w = World::new(
-        "eject-untick-flat",
-        &[(TASKS_MD, "- [ ] T1 a\n- [ ] T2 c\n")],
-    );
-    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    w.on_staging(
-        "451 T2 ticked",
-        &[(TASKS_MD, "- [ ] T1 a"), (done, "- [x] T2 c\n")],
-    );
-    assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
-    let revert = w.staging();
-    assert_eq!(
-        w.at(&revert, TASKS_MD).as_deref(),
-        Some("- [ ] T1 a\n- [ ] T2 c\n")
-    );
-    assert_eq!(w.at(&revert, done).as_deref(), Some(""));
-    assert_eq!(w.log()[1]["unticked"], "T2");
 }
 
 // Two tasks of the change ticked by one commit are both unticked: that tick is taken back once, and both their fixes are reopened.
@@ -222,11 +171,7 @@ fn two_tasks_of_the_change_ticked_by_one_commit_are_both_unticked() {
     ejection.tasks = vec!["T2".to_owned(), "T3".to_owned()];
     assert!(eject(&w.tree, NOW, &ejection).is_ok());
     let revert = w.staging();
-    let tasks = w.at(&revert, TASKS_MD).unwrap();
-    assert!(
-        tasks.contains("- [ ] T2 c\n      research: rendering\n- [ ] T3 d\n"),
-        "{tasks}"
-    );
+    assert!(is_open(&w, &revert, "451-x", "T2") && is_open(&w, &revert, "451-x", "T3"));
     assert_eq!(w.at(&revert, ARBITER).as_deref(), Some(RULING));
     assert_eq!(w.log()[1]["unticked"], "T2 T3");
     assert_eq!(
@@ -243,98 +188,45 @@ fn git_message(w: &World, rev: &str) -> String {
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
-// A block that is put back takes its order among lettered ids (`T1a`) too. A torn line that a tick wrote to `arbiter.jsonl` is no row of
-// its task and is kept, so nothing is reopened.
+// A torn line that a tick wrote to `arbiter.jsonl` is no row of its task and is kept, so nothing is reopened.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
-fn a_lettered_id_orders_the_block_and_a_torn_arbiter_line_reopens_nothing() {
-    let done = "specs/open/features/451-x/tasks-done.md";
-    let w = World::new(
-        "eject-untick-lettered",
-        &[
-            (TASKS_MD, "- [ ] T1a a\n- [ ] T2 c\n- [ ] T3b d\n"),
-            (ARBITER, RULING),
-        ],
-    );
+fn a_torn_arbiter_line_reopens_nothing() {
+    let w = world("eject-untick-torn", &[("451-x", "T2")]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
     let torn = format!("{RULING}{{\"fix_of\": torn\n");
-    w.on_staging(
-        "451 T2 ticked",
-        &[
-            (TASKS_MD, "- [ ] T1a a\n- [ ] T3b d\n"),
-            (done, "- [x] T2 c\n"),
-            (ARBITER, &torn),
-        ],
-    );
+    tick(&w, "451-x", &["T2"], &torn);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
-    let revert = w.staging();
-    assert_eq!(
-        w.at(&revert, TASKS_MD).as_deref(),
-        Some("- [ ] T1a a\n- [ ] T2 c\n- [ ] T3b d\n")
-    );
-    assert_eq!(w.at(&revert, ARBITER), Some(torn));
+    assert_eq!(w.at(&w.staging(), ARBITER), Some(torn));
     assert_eq!(w.log()[1]["unticked"], "T2");
     assert_eq!(w.log()[1]["reopened"], serde_json::json!([]));
 }
 
-// A tick whose open block cannot be found stays, and the task is named as `ticked`: the tick changed no tasks.md, or the tasks.md that
-// it took the block from is gone at the tip.
+// A task whose finished file its tick's parent held nowhere open, as one filed finished, has nothing to go back to and stays ticked.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
-fn a_tick_whose_open_block_or_its_file_is_gone_stays_ticked() {
-    let done = "specs/open/features/451-x/tasks-done.md";
-    // the tick changed tasks-done.md and a new part of the tasks alone, neither of which held T2 open: there is no block to put back
-    let w = World::new("eject-untick-no-block", &[(TASKS_MD, "- [ ] T2 c\n")]);
+fn a_tick_whose_open_file_is_not_found_stays_ticked() {
+    let w = world("eject-untick-no-file", &[("451-x", "T1")]);
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    let part = "specs/open/features/451-x/tasks/002.md";
-    w.on_staging(
-        "451 T2 ticked",
-        &[(done, "- [x] T2 c\n"), (part, "- [ ] T9 z\n")],
-    );
+    let (closed, text) = (closed_at("451-x", "T2"), finished("451-x", "T2"));
+    w.on_staging("451 T2 ticked", &[(&closed, &text)]);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
-    assert_eq!(w.at(&w.staging(), done).as_deref(), Some("- [x] T2 c\n"));
+    assert_eq!(w.at(&w.staging(), &closed), Some(text));
     assert_eq!(w.log()[1]["unticked"], "");
     assert_eq!(w.log()[1]["ticked"], "T2");
-    // the tasks.md that the tick took the block from was removed since
-    let w = World::new("eject-untick-no-file", &[(TASKS_MD, "- [ ] T2 c\n")]);
-    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    w.on_staging(
-        "451 T2 ticked",
-        &[(TASKS_MD, "# Tasks\n"), (done, "- [x] T2 c\n")],
-    );
-    w.on_staging("451: tasks.md gone", &[(TASKS_MD, "")]);
-    assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
-    assert_eq!(w.at(&w.staging(), done).as_deref(), Some("- [x] T2 c\n"));
-    assert_eq!(w.log()[1]["unticked"], "");
 }
 
-// An untick that cannot write, the archive's note being a directory, stops the eject: nothing has moved, and the tree is back at the
-// tip.
+// An untick that cannot write, a directory standing where the open file goes, stops the eject: nothing has moved, and the tree is back
+// at the tip.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
 fn an_untick_that_cannot_write_stops_the_eject_and_moves_nothing() {
-    let w = World::new("eject-untick-unwritable", &[(TASKS_MD, OPEN)]);
-    let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    let open = OPEN.replace("- [ ] T2 c\n      research: rendering\n", "");
-    let index = "{\n  \"parts\": {\"tasks-done.md\": [\"tasks-done/001-T2-T2.md\"]},\n  \"tasks\": {\"tasks-done.md\": {\"T2\": [\"tasks-done/001-T2-T2.md\"]}}\n}\n";
-    w.on_staging(
-        "451 T2 ticked",
-        &[
-            (TASKS_MD, &open),
-            (
-                PART,
-                &format!("{HEAD}- [x] T2 c\n      research: rendering\n"),
-            ),
-            (INDEX, index),
-            (
-                "specs/open/features/451-x/archive/INDEX.md/held",
-                "a directory where the note goes\n",
-            ),
-        ],
-    );
+    let (w, change) = ticked_world("eject-untick-unwritable", &["T2"]);
+    let held = format!("{}/held", open_at("451-x", "T2"));
+    w.on_staging("a directory where the file goes", &[(&held, "x\n")]);
     let tip = w.staging();
     let why = eject(&w.tree, NOW, &w.ejection(&change)).unwrap_err();
-    assert!(why.contains("INDEX.md"), "{why}");
+    assert!(why.contains("F451.T2.md: "), "{why}");
     assert_eq!(w.staging(), tip);
     let status = git_status(&w);
     assert!(status.is_empty(), "{status}");
@@ -354,59 +246,21 @@ fn a_write_that_fails_is_named_with_its_path() {
     assert!(why.starts_with("no/such/dir/tasks.md: "), "{why}");
 }
 
-// An ejection that names its task by its old reference, `451 T2`, which the task map moved to `452 T7`, unticks the box where the task
-// stands now. Its old feature's directory is gone at the tip.
+// An ejection that names its task by its old reference, `451 T2`, which the task map moved to `452 T7`, unticks it where it stands
+// now. Its old feature's directory is gone at the tip.
 // Asserts TASK_TICK_BRANCH.eject_unticks.
 #[test]
-fn an_eject_naming_a_moved_task_unticks_its_box_where_it_stands_now() {
-    const MOVED: &str = "specs/open/features/452-y/tasks.md";
-    const DONE: &str = "specs/open/features/452-y/tasks-done.md";
-    let open = "# Tasks\n\n## Tasks\n\n- [ ] T6 a\n      research: rendering\n- [ ] T7 c\n      research: rendering\n";
+fn an_eject_naming_a_moved_task_unticks_it_where_it_stands_now() {
+    let (file, text) = (open_at("452-y", "T7"), open("452-y", "T7"));
+    let map = "451 T2\t452 T7\t2026-12-17\n";
     let w = World::new(
         "eject-untick-moved",
-        &[
-            (MOVED, open),
-            (
-                l7r_records::features::moved::MAP,
-                "451 T2\t452 T7\t2026-12-17\n",
-            ),
-        ],
+        &[(&file, &text), (l7r_records::features::moved::MAP, map)],
     );
     let change = w.on_staging("451 T2: c", &[("rust/c.rs", "fn c() {}\n")]);
-    w.on_staging(
-        "452 T7 ticked (promoted onto develop, check-1)",
-        &[
-            (
-                MOVED,
-                "# Tasks\n\n## Tasks\n\n- [ ] T6 a\n      research: rendering\n",
-            ),
-            (DONE, "- [x] T7 c\n      research: rendering\n"),
-        ],
-    );
+    tick(&w, "452-y", &["T7"], RULING);
     assert!(eject(&w.tree, NOW, &w.ejection(&change)).is_ok());
-    let revert = w.staging();
-    assert_eq!(w.at(&revert, MOVED).as_deref(), Some(open));
-}
-
-// A task that is a file of its own stands among the open ones again as it was before its tick, and no list is touched.
-// Asserts TASK_TICK_BRANCH.eject_unticks.
-#[test]
-fn an_eject_of_a_ticked_task_s_own_file_puts_it_back_among_the_open() {
-    const FILE: &str = "specs/open/features/451-x/tasks/F451.T7.md";
-    const CLOSED: &str = "specs/open/features/451-x/tasks/closed/F451.T7.md";
-    let text = "---\nid: F451.T7\ntitle: g\ntype: Lane\n---\n\nWhy.\n";
-    let done = "---\nid: F451.T7\ntitle: g\ntype: Lane\nverify: DONE. seen\n---\n\nWhy.\n";
-    let w = World::new("eject-untick-file", &[(TASKS_MD, OPEN), (FILE, text)]);
-    let change = w.on_staging("451 T7: g", &[("rust/g.rs", "fn g() {}\n")]);
-    w.on_staging("451 T7 ticked", &[(FILE, ""), (CLOSED, done)]);
-    let mut e = w.ejection(&change);
-    e.tasks = vec!["T7".to_owned()];
-    assert!(eject(&w.tree, NOW, &e).is_ok());
-    let revert = w.staging();
-    assert_eq!(w.at(&revert, "rust/g.rs"), None);
-    assert_eq!(w.at(&revert, FILE).as_deref(), Some(text));
-    assert_eq!(w.at(&revert, CLOSED), None);
-    assert_eq!(w.at(&revert, TASKS_MD).as_deref(), Some(OPEN));
+    assert!(is_open(&w, &w.staging(), "452-y", "T7"));
 }
 
 // Would catch: a fix read as settled after its task's work was ejected, its done row standing in the task's own file, which the tick moved.
@@ -421,10 +275,7 @@ fn an_eject_reopens_the_fix_whose_done_row_stands_in_the_task_s_own_file() {
         format!("---\nid: F451.T7\ntitle: g\n{verify}---\n\nWhy.\n\n## Rulings\n\n```jsonl\n{rows}```\n")
     };
     let open = file("", &ruling);
-    let w = World::new(
-        "eject-untick-ruled",
-        &[(TASKS_MD, OPEN), (FILE, open.as_str())],
-    );
+    let w = World::new("eject-untick-ruled", &[(FILE, open.as_str())]);
     let change = w.on_staging("451 T7: g", &[("rust/g.rs", "fn g() {}\n")]);
     let done = |more: &str| file("verify: DONE. seen\n", &format!("{ruling}{settled}{more}"));
     w.on_staging("451 T7 ticked", &[(FILE, ""), (CLOSED, &done(""))]);

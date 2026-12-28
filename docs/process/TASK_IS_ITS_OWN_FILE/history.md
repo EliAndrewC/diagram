@@ -220,3 +220,17 @@
 - **Rejected**: the carry's rules out now: main still lacks S1536, and a taking of main stopped on a `tasks.md` as late as 2026-12-18
   (figures: `UNFINISHED_CARRY_LANDS_NOTHING`'s entry of this task). S2110 holds them, S2111 the eject's untick of a line.
 - **Reopens**: `origin/main` holds S1536.
+
+## An eject puts no line back (2026-12-27, S2111)
+
+- **Weighed**: a further attempt after S1536 and S2100, not enough because the first took out the lists and not what writes them, and
+  the second left the eject's untick of a line (477 T354) to a task of its own. Out now, or
+  once `origin/main` holds S1536, as the carry's rules wait.
+- **Taken**: `no_list_in_open` as it stands, out now. Every eject acts on `staging` and reverts only what `develop` lacks
+  (`eject_revert/develop.rs`), and no commit of `staging` that `develop` lacks touched a list on 2026-12-27
+  (`git log develop..staging -- 'specs/**/tasks.md' 'specs/**/tasks-done.md'` printed nothing). How far `main` is behind has no part in it.
+  A task ticked as a line stays ticked and is named `ticked`.
+- **Taken**: an untick reads `plan.md` and its parts alone for a section its tick archived. It had read the task's own file as one, so an
+  older archived section of that task was moved into the open plan.
+- **Rejected**: the line put back where the feature is closed: the untick opens that feature again, and its list with it.
+- **Reopens**: an `eject` line of the lane's log that names a task as `ticked` and not as `unticked`, its tick in the change or after it.

@@ -14,6 +14,10 @@
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.line_not_read"
     },
     {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
+      "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
       "file": "rust/gate/crates/lane_dispatch/src/review/carry.rs",
       "citation": "// PROCESS: TASK_IS_ITS_OWN_FILE.compiler_asked"
     },
@@ -179,6 +183,7 @@
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/open_lines/tests.rs",
     "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
+    "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
     "rust/gate/crates/lane/src/flow/tests/look.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry.rs",
     "rust/gate/crates/lane_dispatch/src/review/carry/tests.rs",
@@ -349,6 +354,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
+      "name": "477 T354"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/history.md",
       "name": "497 T07"
     },
     {
@@ -465,6 +474,10 @@
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "specs/open"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "specs/open/features"
     },
     {
@@ -494,6 +507,10 @@
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
       "name": "S2100"
+    },
+    {
+      "file": "docs/process/TASK_IS_ITS_OWN_FILE/ident.json",
+      "name": "S2111"
     },
     {
       "file": "docs/process/TASK_IS_ITS_OWN_FILE/measurements/looks.jsonl",
@@ -1923,6 +1940,10 @@
     },
     {
       "file": "rust/gate/crates/checks/src/checks/spec_lint/tests/task_lists.rs",
+      "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
+    },
+    {
+      "file": "rust/gate/crates/land_carry/src/eject_revert/tests/untick_line.rs",
       "rule": "TASK_IS_ITS_OWN_FILE.no_list_in_open"
     },
     {
