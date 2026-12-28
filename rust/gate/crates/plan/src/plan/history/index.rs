@@ -11,7 +11,7 @@
 // - A version that could not be read (a failed or truncated `cat-file`, a commit where the path is gone) is never written, so a
 //   passing failure is not kept.
 // - A parser that digests differently is caught by the file's header, which carries the stamp of the code that computes a digest
-//   (`sections/digests.rs`: the hash of that file and of the files it compiles in, with the packages of `Cargo.lock` it uses; its
+//   (`sections/digests.rs`: the hash of that file and of the files it compiles in, the entries of `Cargo.lock` it uses among them; its
 //   test holds it to reaching nothing else). A file another digest code wrote is read as nothing, never merged: pool trees share the git directory.
 //   Each load also re-parses one commit the file covers (the canary) and drops the file on any difference, which samples what the
 //   stamp does not name: the toolchain, a dependency's features.

@@ -5,11 +5,14 @@
 // hash of the code that computes a digest ([`stamp`]): this file and the files [`SOURCES`] names, compiled in, and the version of
 // the Unicode tables std's `char` methods read. `sections.rs` could not be hashed so, since its other functions reach the plan
 // template. The test `the_digests_reach_nothing_outside_their_hashed_sources` keeps the set closed: it holds every file `SOURCES`
-// names to reaching only std, `fancy_regex` (its version and its dependencies' pinned by `Cargo.lock`, hashed) and the other files
+// names to reaching only std, `fancy_regex` (its version and its dependencies' pinned by `Cargo.lock`, their entries hashed) and the other files
 // it names.
 //
-// OF `Cargo.lock` ONLY `fancy_regex`'S PACKAGES ARE HASHED ([`pinned`]): the lock is the whole workspace's and some seven commits a day
-// change it, for crates no digest reaches. Hashed whole, each such commit made every index on disk unreadable to the builds after it.
+// THE LOCK ITSELF IS NOT COMPILED IN: `digests/pinned.txt` holds the entries of `fancy_regex` and of what it is built of, and the test
+// `the_pinned_packages_are_the_lock_s` holds that file to the lock. The lock is the whole workspace's and commits change it all day, for
+// crates no digest reaches: compiled in, each such change built this crate and all that stands on it again, past the shared compiler
+// cache; hashed whole, it made every index on disk unreadable to the builds after it.
+// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache
 //
 // The stamp is not the binary's build id, because the index lives in the common git directory, which the clone and every pool tree
 // share, and each tree's `l7r-gate` binary differs from the next: every rebuild and every switch between trees would drop the
@@ -40,12 +43,12 @@ pub(crate) const SOURCES: [(&str, &str); 5] = [
         include_str!("../../../../../../guard/shared/base/src/sha256.rs"),
     ),
     (
-        "rust/Cargo.lock",
-        include_str!("../../../../../../Cargo.lock"),
+        "rust/gate/crates/plan/src/plan/sections/digests/pinned.txt",
+        include_str!("digests/pinned.txt"),
     ),
 ];
 
-// The hash of the code that computes a digest ([`SOURCES`], the lock by its [`pinned`] packages) and of the Unicode version its `char` methods read: an index stamped
+// The hash of the code that computes a digest ([`SOURCES`]) and of the Unicode version its `char` methods read: an index stamped
 // with another was written by another parser.
 pub(crate) fn stamp() -> String {
     static STAMP: LazyLock<String> = LazyLock::new(|| stamp_of(&SOURCES, char::UNICODE_VERSION));
@@ -55,34 +58,10 @@ pub(crate) fn stamp() -> String {
 pub(crate) fn stamp_of(sources: &[(&str, &str)], unicode: (u8, u8, u8)) -> String {
     let mut all = format!("unicode {unicode:?}\n").into_bytes();
     for (path, text) in sources {
-        let used = path.ends_with("Cargo.lock").then(|| pinned(text));
-        let text = used.as_deref().unwrap_or(text);
         all.extend(format!("{path} {}\n", text.len()).into_bytes());
         all.extend(text.as_bytes());
     }
     sha256::hex(&all)
-}
-
-// The packages of `lock` that `fancy_regex` is built of: its own entry and that of each package it depends on, however far down.
-fn pinned(lock: &str) -> String {
-    let mut names = vec!["fancy-regex"];
-    let mut out = String::new();
-    let mut next = 0;
-    while let Some(name) = names.get(next) {
-        let own = format!("\nname = \"{name}\"\n");
-        for package in lock.split("[[package]]").filter(|p| p.contains(&own)) {
-            out.push_str(package);
-            // a dependency's line is ` "<name>",`, or ` "<name> <version>",` where the lock holds two versions of it
-            for dependency in package.lines().filter_map(|l| l.strip_prefix(" \"")) {
-                let name = dependency.split(['"', ' ']).next().unwrap_or_default();
-                if !names.contains(&name) {
-                    names.push(name);
-                }
-            }
-        }
-        next += 1;
-    }
-    out
 }
 
 // The line `make plan-archive` leaves where finished sections were: left out of every block's digest, so that archiving a section

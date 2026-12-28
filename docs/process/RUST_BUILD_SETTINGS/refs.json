@@ -18,6 +18,10 @@
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.one_feature_set"
     },
     {
+      "file": "rust/gate/crates/plan/src/plan/sections/digests.rs",
+      "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/fill.rs",
       "citation": "// PROCESS: RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
@@ -103,6 +107,8 @@
     "rust/gate/crates/checks/src/checks/guard_deps/feature_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets.rs",
     "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
+    "rust/gate/crates/plan/src/plan/sections/digests.rs",
+    "rust/gate/crates/plan/src/plan/sections/digests/tests.rs",
     "rust/gate/crates/review_worlds/Cargo.toml",
     "rust/gate/crates/rustc/src/rustc/fill.rs",
     "rust/gate/crates/rustc/src/rustc/given_back.rs",
@@ -138,10 +144,6 @@
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "rust/guard/command_rules"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S164"
     },
     {
@@ -171,10 +173,6 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S1628"
-    },
-    {
-      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
-      "name": "S1648"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -231,6 +229,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
       "name": "S2215"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
+      "name": "S2217"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/history.md",
@@ -345,8 +347,40 @@
       "name": "528 T09"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
+      "name": "rust/guard/command_rules"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
+      "name": "S1527"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
+      "name": "S1572"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
+      "name": "S1628"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
+      "name": "S1648"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/history/03.md",
+      "name": "S1652"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": ".cargo/config.toml"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "docs/process/audits/plan-index-stamp.md"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/Cargo.lock"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -359,6 +393,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "rust/gate/crates/plan/src/plan/sections/digests/tests.rs"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
@@ -391,6 +429,10 @@
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
       "name": "S2215"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/ident.json",
+      "name": "S2217"
     },
     {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements.jsonl",
@@ -1633,6 +1675,18 @@
       "name": "S2215"
     },
     {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2217-lock/lock.js",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2217-lock/results.md",
+      "name": "rust/Cargo.lock"
+    },
+    {
+      "file": "docs/process/RUST_BUILD_SETTINGS/measurements/2026-12-27/standalone-s2217-lock/results.md",
+      "name": "S2217"
+    },
+    {
       "file": "docs/process/RUST_BUILD_SETTINGS/measurements/CLAUDE.md",
       "name": "477 T680"
     },
@@ -1721,6 +1775,14 @@
     {
       "file": "rust/gate/crates/checks/src/checks/guard_deps/outside_sets/tests.rs",
       "rule": "RUST_BUILD_SETTINGS.one_feature_set"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections/digests.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
+    },
+    {
+      "file": "rust/gate/crates/plan/src/plan/sections/digests/tests.rs",
+      "rule": "RUST_BUILD_SETTINGS.unchanged_from_cache"
     },
     {
       "file": "rust/gate/crates/review_worlds/Cargo.toml",

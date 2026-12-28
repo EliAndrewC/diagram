@@ -1,12 +1,12 @@
 // The digests' stamp holds every file they call. The digest index on disk is stamped by the hash of the files `SOURCES` names, so a
 // digest computed by code outside them could stand stale after that code moved. Each hashed file is read here for what could reach
 // outside the set, and each such reach is a finding: a `use` or a path through `super`, `crate`, a shared crate or another crate but
-// std and `fancy_regex` (pinned by `Cargo.lock`, hashed), a path from the crate root, a module file, a cfg but the test module's, a
+// std and `fancy_regex` (its entries of `Cargo.lock` hashed), a path from the crate root, a module file, a cfg but the test module's, a
 // macro neither std's nor the file's, a compiled-in file outside the set. So a function in another file that the digests come to
 // call fails `the_digests_reach_nothing_outside_their_hashed_sources` until its file is named in `SOURCES`. No rule asks about code
 // handed in, as the views cache's test does (`rustc/kept/code/tests/reach.rs`), since the one way in, `of`, takes a text alone.
 
-use super::{block_digest, digest, of, pinned, stamp, stamp_of, strip_archive, SOURCES};
+use super::{block_digest, digest, of, stamp, stamp_of, strip_archive, SOURCES};
 use l7r_text::regex::build;
 
 const STD_MACROS: [&str; 12] = [
@@ -288,7 +288,7 @@ fn the_digests_reach_nothing_outside_their_hashed_sources() {
     );
     assert!(SOURCES
         .iter()
-        .any(|(p, t)| *p == "rust/Cargo.lock" && t.contains("name = \"fancy-regex\"")));
+        .any(|(p, t)| p.ends_with("/pinned.txt") && t.contains("name = \"fancy-regex\"")));
 }
 
 // Each rule fires on a file that breaks it, and on nothing in one that keeps it.
@@ -386,10 +386,32 @@ fn the_stamp_moves_with_every_hashed_source_and_the_unicode_version() {
     assert_eq!(stamp(), stamp_of(&SOURCES, char::UNICODE_VERSION));
 }
 
-// A lock's change to a package the digests do not use leaves the stamp, so the index on disk outlives it; one to `fancy_regex` or to
-// anything under it moves it.
+// The packages of `lock` that `fancy_regex` is built of: its own entry and that of each package it depends on, however far down.
+fn pinned(lock: &str) -> String {
+    let mut names = vec!["fancy-regex"];
+    let mut out = Vec::new();
+    let mut next = 0;
+    while let Some(name) = names.get(next) {
+        let own = format!("\nname = \"{name}\"\n");
+        for package in lock.split("[[package]]").filter(|p| p.contains(&own)) {
+            out.push(format!("[[package]]\n{}\n", package.trim()));
+            // a dependency's line is ` "<name>",`, or ` "<name> <version>",` where the lock holds two versions of it
+            for dependency in package.lines().filter_map(|l| l.strip_prefix(" \"")) {
+                let name = dependency.split(['"', ' ']).next().unwrap_or_default();
+                if !names.contains(&name) {
+                    names.push(name);
+                }
+            }
+        }
+        next += 1;
+    }
+    out.join("\n")
+}
+
+// A lock's change to a package the digests do not use leaves the pinned entries; one to `fancy_regex` or to anything under it moves them.
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
 #[test]
-fn the_stamp_moves_with_the_lock_s_packages_the_digests_use_alone() {
+fn the_pinned_entries_move_with_the_packages_the_digests_use_alone() {
     let package = |name: &str, version: &str, deps: &str| {
         format!("[[package]]\nname = \"{name}\"\nversion = \"{version}\"\ndependencies = [\n{deps}]\n\n")
     };
@@ -403,22 +425,25 @@ fn the_stamp_moves_with_the_lock_s_packages_the_digests_use_alone() {
             + &package("bit-set", "0.8.0", " \"memchr\",\n")
             + &package("memchr", deep, "")
     };
-    let stamped = |lock: &str| stamp_of(&[("rust/Cargo.lock", lock)], (16, 0, 0));
-    let base = stamped(&lock("1", "1"));
-    assert_eq!(base, stamped(&(lock("2", "1") + &package("new", "1", ""))));
-    assert_ne!(base, stamped(&lock("1", "2")));
-    // the real lock's: every package of the regex engine, none of the workspace's own
-    let real = pinned(SOURCES[4].1);
-    for name in [
-        "fancy-regex",
-        "bit-set",
-        "regex-automata",
-        "regex-syntax",
-        "memchr",
-    ] {
-        assert!(real.contains(&format!("\nname = \"{name}\"\n")), "{name}");
-    }
-    assert!(!real.contains("name = \"l7r"));
+    let base = pinned(&lock("1", "1"));
+    assert_eq!(base.matches("[[package]]").count(), 3);
+    assert_eq!(base, pinned(&(lock("2", "1") + &package("new", "1", ""))));
+    assert_ne!(base, pinned(&lock("1", "2")));
+}
+
+// A regex engine moved in the lock and not in `pinned.txt` would leave the stamp, and an index another engine digested would be read.
+// The lock is read as the test runs, never compiled in (a change of it would compile this crate's tests again), and is not among the
+// manifest's `reads` (each change would run them all): a change to an outside package of the lock runs them as it is
+// (`rustc/changed/shift.rs`, `rustc/kept/outside.rs`).
+// Asserts RUST_BUILD_SETTINGS.unchanged_from_cache.
+#[test]
+fn the_pinned_packages_are_the_lock_s() {
+    let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    let lock = std::fs::read_to_string(tree.join("rust/Cargo.lock")).unwrap();
+    let (held, now) = (SOURCES[4].1, pinned(&lock));
+    let path = SOURCES[4].0;
+    assert!(held == now, "make {path} what the lock says:\n{now}");
+    assert!(SOURCES.iter().all(|(p, _)| *p != "rust/Cargo.lock"));
 }
 
 // A plan's digests: each block's with its archive lines out, each task section's whole.

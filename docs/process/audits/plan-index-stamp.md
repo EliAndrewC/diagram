@@ -16,7 +16,7 @@ covers: UNUSED
 
 The index of a plan's versions names the digest code that wrote it by a stamp, and a file with another stamp is read as nothing. The stamp
 hashed the whole of `rust/Cargo.lock`, which 73 commits changed from 2026-12-16 to 26, against 4 for the other files it hashes. Now only the
-lock's entries for `fancy_regex` and what it is built of are hashed (`pinned`), and each stamp has a file of its own (`own`), so that builds
+lock's entries for `fancy_regex` and what it is built of are hashed (since S2217 from a file of their own, `digests/pinned.txt`, which a test holds to the lock), and each stamp has a file of its own (`own`), so that builds
 which do digest differently no longer write over each other's.
 
 Not known: how many calls paid for it. No log names the build a call ran. A count by the commit each builder's tree stood at was made and
