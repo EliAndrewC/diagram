@@ -135,10 +135,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
-      "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "citation": "// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
     },
     {
@@ -339,10 +335,6 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
-      "name": "S1528"
-    },
-    {
-      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history.md",
       "name": "S1546"
     },
     {
@@ -507,6 +499,14 @@
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
+      "name": "S1089"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
+      "name": "S1090"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
       "name": "S1092"
     },
     {
@@ -524,6 +524,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
       "name": "S1525"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
+      "name": "S1528"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/history/01.md",
@@ -704,6 +708,10 @@
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
       "name": "S2554"
+    },
+    {
+      "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/ident.json",
+      "name": "S2681"
     },
     {
       "file": "docs/process/QUESTIONS_ANSWERED_IN_PROPORTION/measurements/2026-12-28/s1092-list-trial/cost.tsv",
@@ -1229,10 +1237,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions.rs",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/questions.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.small_work_asked_less"
     },
     {
@@ -1273,10 +1277,6 @@
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/questions/answers/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing"
     },
     {
@@ -1286,10 +1286,6 @@
     {
       "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
       "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing"
-    },
-    {
-      "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",
-      "rule": "QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted"
     },
     {
       "file": "rust/gate/crates/plan/src/plan/questions/tests.rs",

@@ -6,8 +6,8 @@ use std::path::{Path, PathBuf};
 use super::super::lint::decide_findings;
 use super::super::template::{stub_block, without_stub, TEMPLATE};
 use super::{
-    every, held, lists, shown, trial_wanted, List, AFTER, AFTER_PROMPT, ANSWER, CHANGE, COST,
-    COST_PROMPT, LISTS, PROMPT, TRIAL, TRIAL_PROMPT, TRIAL_TASKS,
+    every, held, lists, shown, List, AFTER, AFTER_PROMPT, ANSWER, CHANGE, COST, COST_PROMPT, LISTS,
+    PROMPT, TRIAL, TRIAL_PROMPT,
 };
 
 pub(in crate::plan) fn root() -> PathBuf {
@@ -22,10 +22,24 @@ pub(in crate::plan) fn of(name: &str) -> &'static List {
     every().find(|l| l.of == name).unwrap()
 }
 
-// The block of the list of type `name` for `sorts`, for task T07, with the trial's places.
+// The block of the list of type `name` for `sorts`, for task T07.
 pub(in crate::plan) fn block(name: &str, sorts: &[&str]) -> String {
     let out = of(name).attached(&root(), ("", sorts), true).unwrap();
     out.replace("{T}", "T07")
+}
+
+// `block` as a task filed before S2681 holds it, with the places of the lists' trial, unfilled.
+pub(super) fn with_trial(block: &str) -> String {
+    let mut out = String::new();
+    let mut lines = block.split_inclusive('\n').peekable();
+    while let Some(line) = lines.next() {
+        out += line;
+        let more = lines.peek().is_some_and(|l| l.starts_with(AFTER));
+        if (line.starts_with(ANSWER) && !more) || line.starts_with(AFTER) {
+            out += &format!("{TRIAL}{TRIAL_PROMPT}\n");
+        }
+    }
+    out + &format!("\n{COST}{COST_PROMPT}\n")
 }
 
 // The numbers of the questions a block holds.
@@ -83,11 +97,7 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
             block.matches(&format!("{ANSWER}{PROMPT}\n")).count(),
             asked.len()
         );
-        assert_eq!(
-            block.matches(&format!("{TRIAL}{TRIAL_PROMPT}\n")).count(),
-            asked.len()
-        );
-        assert_eq!(block.matches(&format!("{COST}{COST_PROMPT}\n")).count(), 1);
+        assert!(!block.contains(TRIAL) && !block.contains(COST), "{name}");
         let after = block.matches(&format!("{AFTER}{AFTER_PROMPT}\n")).count();
         assert_eq!(after, block.matches("(when: both)\n").count(), "{name}");
     }
@@ -119,8 +129,6 @@ fn each_sort_of_work_gets_the_questions_its_page_asks_of_it() {
         of("Research").sorts(&root()).unwrap().unwrap(),
         "Research: a finding (docs/process/question-lists/research.md)"
     );
-    let bare = of("Hook").attached(&root(), ("", &["new"]), false).unwrap();
-    assert!(!bare.contains(TRIAL) && !bare.contains(COST));
 }
 
 // Would catch: a word that is no sort taken for one, a quick count that names a question there is not, a small change that names none there is, and
@@ -297,10 +305,11 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
     let written = format!(
         "{}{}",
         block("Hook", &["changed"]),
-        block("Measurement", &["a tool"])
+        with_trial(&block("Measurement", &["a tool"]))
     );
     let blocks = l7r_os::plan_text::blocks(&written);
     assert_eq!(blocks.len(), 3);
+    // the second as a task filed before S2681 holds it
     for (_, text, _) in &blocks[1..] {
         assert!(stub_block("T07", text) && !stub_block("T08", text));
         assert!(stub_block(
@@ -309,7 +318,7 @@ fn a_list_is_part_of_the_stub_until_a_place_is_filled() {
         ));
         for prompt in [PROMPT, TRIAL_PROMPT, COST_PROMPT] {
             let filled = text.replacen(prompt, "the test `x`", 1);
-            assert!(!stub_block("T07", &filled), "{prompt}");
+            assert_eq!(stub_block("T07", &filled), !text.contains(prompt));
         }
         assert!(!stub_block("T07", &format!("{text}A note.\n")));
     }
@@ -332,7 +341,7 @@ fn the_words_of_the_lists_pass_the_plan_lint() {
     let dir = l7r_os::tempdir::TempDir::new("questions-lint");
     for list in every().chain([&CHANGE]) {
         let filed = list.attached(&root(), ("", &[]), true).unwrap();
-        let section = filed
+        let section = with_trial(&filed)
             .replace("{T}", "T07")
             .replacen(PROMPT, "the test `x` says it", 1)
             .replace(COST_PROMPT, "12 minutes and 3,000 tokens");
@@ -378,45 +387,19 @@ fn a_shown_list_has_what_settles_each_question_under_it() {
     assert_eq!(shown(nowhere.path(), &text), text);
 }
 
-// Would catch: the trial's notes asked for ever, or stopped by tasks of the other lists, which it does not count.
+// Would catch: a builder shown the empty places of the lists' trial, which nothing asks for since it was read, or a filled one hidden.
 #[test]
-fn the_trial_is_noted_until_twenty_tasks_of_its_two_lists_have_been_filed() {
-    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted.
-    let dir = l7r_os::tempdir::TempDir::new("questions-trial");
-    let home = |folder: &str| dir.path().join(format!("specs/{folder}/standalone-tasks"));
-    for folder in ["open", "closed"] {
-        std::fs::create_dir_all(home(folder)).unwrap();
-        std::fs::create_dir_all(dir.path().join(format!("specs/{folder}/features"))).unwrap();
-    }
-    let put = |n: usize, text: &str| {
-        let folder = if n.is_multiple_of(2) {
-            "open"
-        } else {
-            "closed"
-        };
-        let file = format!("---\nid: S{n}\ntitle: a task\ntype: Hook\n---\n\n{text}");
-        std::fs::write(home(folder).join(format!("S{n}.md")), file).unwrap();
-    };
-    assert!(trial_wanted(dir.path()));
-    let bare = of("Hook").attached(&root(), ("", &["new"]), false).unwrap();
-    for n in 1..=30 {
-        put(n, if n < 15 { &bare } else { "" });
-    }
-    for n in 31..60 {
-        put(n, &block("Lane", &["new"]));
-    }
-    // a feature's own tasks are counted with the standalone ones
-    let feature = dir.path().join("specs/open/features/375-x/tasks");
-    std::fs::create_dir_all(&feature).unwrap();
-    let text = block("Hook", &["new"]);
-    for n in [1, 2] {
-        let file = format!("---\nid: F375.T0{n}\ntitle: a task\ntype: Hook\n---\n\n{text}");
-        std::fs::write(feature.join(format!("F375.T0{n}.md")), file).unwrap();
-    }
-    for n in 60..57 + TRIAL_TASKS {
-        put(n, &text);
-    }
-    assert!(trial_wanted(dir.path()));
-    put(99, &block("Measurement", &["a tool"]));
-    assert!(!trial_wanted(dir.path()));
+fn a_place_of_the_trial_is_shown_only_where_it_is_filled() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+    let bare = block("Hook", &["new"]);
+    let old = with_trial(&bare);
+    assert_eq!(old.matches(TRIAL).count(), 9);
+    let seen = shown(&root(), &old);
+    assert_eq!(seen.trim_end(), shown(&root(), &bare).trim_end());
+    let filled = old
+        .replacen(TRIAL_PROMPT, "yes; no", 1)
+        .replace(COST_PROMPT, "6 minutes");
+    let seen = shown(&root(), &filled);
+    assert_eq!(seen.matches(TRIAL).count(), 1);
+    assert!(seen.contains(&format!("{COST}6 minutes")));
 }

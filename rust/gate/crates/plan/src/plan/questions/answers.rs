@@ -1,5 +1,5 @@
 // What is refused of a task's question lists: a question due and not answered, an answer that names nothing to look up, a question or a
-// whole list taken out in silence, and the trial's notes left empty. `make decide` asks for what is due before the work, and the tick, the
+// whole list taken out in silence. `make decide` asks for what is due before the work, and the tick, the
 // hand-in's own among them, for all of it, at every review tier.
 //
 // WHAT CANNOT BE TOLD HERE is whether the thing an answer names bears it out: the plan's reviewer opens one or two (`bundle.rs`).
@@ -38,7 +38,6 @@ static NAMES: LazyLock<Regex> = LazyLock::new(|| {
         r#"`[^`]{2,}`|https?://|[\w.-]+/[\w./-]*\.\w+|(?:[\w.-]+/){2,}|\b[\w-]+\.(?:rs|md|jsonl?|sh|toml|html|tsv|txt|log)\b|\b[STD]\d+[a-z]?\b|\b(?:RN|FR|SC)-\d+|\b[A-Z]+(?:_[A-Z]+)+\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{8,40}\b|\b\d{4}-\d\d-\d\d\b|\bmake [a-z]+-[a-z-]+|"[^"]{8,}"|(?i:\bquestion \d+)"#,
     )
 });
-static WORD: LazyLock<Regex> = LazyLock::new(|| re(r"(?i)\b(?:yes|no)\b"));
 // The same in a builder's words, each kind one that [`NAMES`] knows.
 const NAMED_AS: &str = "code or a test's name in backquotes, a path, a file's name, a task or decision by its id, a date, or `question <n>` of the list";
 const UNSETTLED: &str = "not settled";
@@ -188,20 +187,14 @@ fn fault(said: &str) -> Option<&'static str> {
     }
 }
 
-// Whether a trial's note says both of what it is asked.
-fn noted(said: &str) -> bool {
-    let says = |part: &str| WORD.is_match(part).unwrap_or(false);
-    !said.trim().starts_with('<') && said.split(';').filter(|p| says(p)).count() >= 2
-}
-
 // What stands in the place `place` of a question, "" where it has none.
 fn said_in<'t>(text: &'t str, q: &Asked, place: &str) -> &'t str {
     let found = q.places.iter().find(|(p, _)| *p == place);
     found.map_or("", |(_, at)| &text[at.clone()])
 }
 
-// The faults of a question's places in `text`: those due now, or with `done` all of them; `trial` where its list has the trial's notes.
-fn faults(text: &str, q: &Asked, done: bool, trial: bool) -> Vec<&'static str> {
+// The faults of a question's places in `text`: those due now, or with `done` all of them.
+fn faults(text: &str, q: &Asked, done: bool) -> Vec<&'static str> {
     let of = |place: &str| said_in(text, q, place);
     let mut out = Vec::new();
     if done || !q.title.contains(LATER) {
@@ -212,9 +205,6 @@ fn faults(text: &str, q: &Asked, done: bool, trial: bool) -> Vec<&'static str> {
             "not answered" => "not answered for after the work",
             other => other,
         }));
-    }
-    if done && trial && !noted(of(TRIAL)) {
-        out.push("its trial note not filled in (yes or no, twice)");
     }
     out
 }
@@ -243,8 +233,6 @@ fn judged(text: &str, block: &Block, task: &str, done: bool) -> String {
         );
     }
     let there: BTreeSet<usize> = block.asked.iter().map(|q| q.n).collect();
-    let trial = block.cost.is_some()
-        || (block.asked.iter()).any(|q| q.places.iter().any(|(p, _)| *p == TRIAL));
     let mut found: Vec<(&str, Vec<String>)> = Vec::new();
     let mut add = |why: &'static str, n: usize| match found.iter_mut().find(|(w, _)| *w == why) {
         Some((_, all)) => all.push(n.to_string()),
@@ -254,7 +242,7 @@ fn judged(text: &str, block: &Block, task: &str, done: bool) -> String {
         add("taken out of the list", *n);
     }
     for q in asked {
-        for why in faults(text, q, done, trial) {
+        for why in faults(text, q, done) {
             add(why, q.n);
         }
         let after = said_in(text, q, AFTER);
@@ -264,17 +252,10 @@ fn judged(text: &str, block: &Block, task: &str, done: bool) -> String {
                 .for_each(|why| add(why, q.n));
         }
     }
-    let mut said: Vec<String> = found
+    let said: Vec<String> = found
         .into_iter()
         .map(|(why, all)| format!("{} {why}", all.join(", ")))
         .collect();
-    let cost = block.cost.clone().map_or("", |at| &text[at]);
-    if done
-        && trial
-        && (cost.trim().starts_with('<') || !cost.contains(|c: char| c.is_ascii_digit()))
-    {
-        said.push("what the list cost not said, in minutes and tokens".to_owned());
-    }
     if said.is_empty() {
         return String::new();
     }

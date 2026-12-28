@@ -59,12 +59,12 @@ fn a_filing_writes_the_questions_its_sort_of_work_is_asked() {
     let at = |words: &str| filed.find(words).unwrap();
     assert_eq!(filed.matches("Questions: Aim").count(), 1, "{filed}");
     assert!(at(aim) < at("### S1 Questions: Hook"), "{filed}");
-    // the header names the lists, so that one taken out is missed; and the first tasks have the trial's places
+    // the header names the lists, so that one taken out is missed; and no place asks for the trial's notes
     assert!(
         filed.contains("\nquestions: Aim, Hook, Measurement\n"),
         "{filed}"
     );
-    assert_eq!(filed.matches("**Trial**: <").count(), 2 + 4, "{filed}");
+    assert!(!filed.contains("**Trial**") && !filed.contains("**What this list cost**"));
     // its section is the stub alone, so it owes no plan review yet
     let section = filed.split_once("\n---\n").unwrap().1;
     let left = l7r_gate_plan::plan::template::without_stub(section, "S1").unwrap();

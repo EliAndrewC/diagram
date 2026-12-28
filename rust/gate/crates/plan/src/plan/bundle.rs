@@ -666,7 +666,7 @@ const AIMED: &str = "Before its decisions, rule on each task's aim, by these thr
 
 // What a bundle's MANIFEST asks of the reviewer where a block holds a question list.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.reviewer_judges
-const ANSWERS: &str = "The blocks answer question lists: judge each answer as a decision, against what its question asks and says it is settled by. Open, in the\ntree below and nowhere else, what ONE OR TWO of the answers name - those that matter most - and check that it says what the answer\nclaims. An answer that does not answer, or that what it names does not bear out, is `narrowing` and NOT LEGITIMATE, its id the list and the number\n(`Hook 3`). `not settled` with what is missing is an answer: rule whether the work can go on without it. A place marked for after the\nwork, a trial note and a list's cost are not yet due. Start no agent for an answer.\n\n";
+const ANSWERS: &str = "The blocks answer question lists: judge each answer as a decision, against what its question asks and says it is settled by. Open, in the\ntree below and nowhere else, what ONE OR TWO of the answers name - those that matter most - and check that it says what the answer\nclaims. An answer that does not answer, or that what it names does not bear out, is `narrowing` and NOT LEGITIMATE, its id the list and the number\n(`Hook 3`). `not settled` with what is missing is an answer: rule whether the work can go on without it. A place marked for after the\nwork is not yet due; a trial note or a list's cost, in a task filed before 2026-12-29, is asked no more. Start no agent for an answer.\n\n";
 
 // What a bundle's MANIFEST asks of the reviewer in place of [`ANSWERS`], after [`AIMED`], where the tree's work is a small change of `lines`
 // code lines.

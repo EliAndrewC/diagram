@@ -43,7 +43,7 @@ pub fn change_block(root: &Path, given: &str) -> Result<String, String> {
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed
 const NOTED_TASKS: usize = 20;
 
-// Is a process change still to say which of its six questions altered the work? Counted over the task files as [`trial_wanted`] counts.
+// Is a process change still to say which of its six questions altered the work? Counted over the task files of the tree at `root`, open and closed.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.first_tasks_say_what_changed
 #[must_use]
 pub fn noted_wanted(root: &Path) -> bool {

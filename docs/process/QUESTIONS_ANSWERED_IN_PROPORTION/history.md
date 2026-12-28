@@ -1,20 +1,3 @@
-## The questions go into the task as it is filed (2026-12-25, S1089)
-
-- **Weighed**: how a tool learns which column of a list's table a task falls under, and where the questions stand.
-- **Rejected**: the sort guessed from the line's words: nothing measured says which words show it, and a wrong guess drops questions unseen.
-- **Rejected**: every question attached to every task, for its builder to choose from: the table and the lighter ways exist to ask less.
-- **Rejected**: a link to the list alone: S1090's check needs a place for each answer, and the table would be left to whoever answers.
-- **Taken**: `attached_at_filing`, for the Hook and Measurement lists; S1090 attaches the others. Answers RN-086 with `attached_at_filing`.
-- **Taken**: a list nobody has answered is part of the task's unfilled stub, so attaching one makes no plan review owed by itself.
-- **Reopens**: the trial (S1092) reporting; or a list whose lighter way fits neither of the two forms the tool knows.
-
-## The Speed-up list attached, its sort read from the types (2026-12-25, S1528)
-
-- **Weighed**: how a filing says whether a speed-up is map work, on which two of the list's questions turn.
-- **Taken**: `attached_at_filing` reads it from the types already given: Map beside Speed-up. No `SORT=` is asked for this list.
-- **Rejected**: `SORT="map work"`: the filer would say one thing twice, and the two answers could disagree.
-- **Reopens**: a speed-up of the maps found filed without the type Map, and so without its two questions.
-
 ## The answers are checked, and every list is attached (2026-12-25, S1090)
 
 - **Weighed**: what a task's file holds of each question, when an answer is due, what stops an empty one, and what a tool can tell of a
@@ -224,3 +207,12 @@
 - **Rejected**: the pages changed in the measurement's own task: each question is weighed by whoever takes it out.
 - **Measurements**: `measurements/2026-12-28/s1092-list-trial/results.md`.
 - **Reopens**: a small change to a hook found wrong in a question it was not asked; none noted that way.
+
+## The notes of the trial are asked no more (2026-12-28, S2681)
+
+- **Weighed**: what becomes of `first_tasks_noted` and its places once the trial is read: 395 stood empty in 76 open tasks, by a count of the
+  task files on 2026-12-28.
+- **Taken**: the rule goes. No filing writes the places, `answers_checked` refuses none left empty, and `make plan-section` leaves an empty one out.
+- **Rejected**: the empty places cut from the open tasks' files: builders at work hold those files, and each cut would meet their edits.
+- **Rejected**: the places forgotten by the code: a note already written would be read as part of the answer above it, and pass for one.
+- **Reopens**: a second trial of the lists, which would need notes of its own.

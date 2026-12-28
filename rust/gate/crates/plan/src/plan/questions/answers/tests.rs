@@ -4,7 +4,7 @@ use std::path::{Path, PathBuf};
 
 use l7r_os::tempdir::TempDir;
 
-use super::super::tests::block;
+use super::super::tests::{block, with_trial};
 use super::super::{AFTER, AFTER_PROMPT, ANSWER, COST_PROMPT, PROMPT, TRIAL_PROMPT};
 use super::{aims_refusal, fault, form_told, refusal, with_later};
 
@@ -102,10 +102,10 @@ fn an_answer_names_something_or_says_what_is_missing() {
     }
 }
 
-// Would catch: a question asked before its list asks it, or one never asked; and the trial's notes left empty.
+// Would catch: a question asked before its list asks it, or one never asked.
 #[test]
 fn each_question_is_due_when_its_list_asks_it() {
-    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked, QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted.
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
     let filed = block("Measurement", &["two compared"]);
     let before = why(&filed, false);
     // its page marks 1 and 2 `before`, 4, 6 and 11 `both`, the rest `after`
@@ -138,33 +138,42 @@ fn each_question_is_due_when_its_list_asks_it() {
         marked("both").join(", ")
     );
     assert!(all.contains(&both), "{all}");
-    assert!(all.contains("1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 its trial note not filled in"));
-    assert!(all.contains("; what the list cost not said, in minutes and tokens. An answer names"));
 
     let whole = answered(&filed);
     assert_eq!(why(&whole, true), "");
     // before the work the later places may stand empty
     let early: String = whole
         .split_inclusive('\n')
-        .map(
-            |l| match l.starts_with(AFTER) || l.starts_with("   - **Trial**") {
-                true => format!("{}<empty>\n", l.split_inclusive("**: ").next().unwrap()),
-                false => l.to_owned(),
-            },
-        )
+        .map(|l| match l.starts_with(AFTER) {
+            true => format!("{}<empty>\n", l.split_inclusive("**: ").next().unwrap()),
+            false => l.to_owned(),
+        })
         .collect();
     assert_eq!(why(&early, false), "");
     assert!(why(&early, true).contains("not answered for after the work"));
-    let once = whole.replacen(NOTE, "yes", 1);
-    assert!(why(&once, true).contains("Measurement: 1 its trial note not filled in"));
     let bare = whole.replacen(SAW, "Yes.", 1);
     assert!(why(&bare, false).contains("Measurement: 1 names nothing that can be looked up. An"));
+}
+
+// Would catch: a task filed before the trial was read held at its tick for a note nobody reads, or such a note taken for the answer above it.
+#[test]
+fn the_empty_places_of_the_trial_hold_no_task() {
+    // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.answers_checked.
+    let old = with_trial(&block("Measurement", &["two compared"]));
+    let said = old
+        .replace(PROMPT, SAW)
+        .replace(AFTER_PROMPT, "unchanged, `x.log`");
+    assert!(said.contains(TRIAL_PROMPT) && said.contains(COST_PROMPT));
+    assert_eq!(why(&said, true), "");
+    let noted = old.replace(TRIAL_PROMPT, "`x.log`; yes; no");
+    let all = why(&noted, true);
+    assert!(all.contains("Measurement: 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 not answered; "));
 }
 
 // Would catch: an answer on the lines under its place read as none, or a comment read as one.
 #[test]
 fn an_answer_may_run_over_lines_and_a_comment_is_none() {
-    let filed = block("Measurement", &["quick count"]);
+    let filed = with_trial(&block("Measurement", &["quick count"]));
     let long = answered(&filed.replacen(PROMPT, "The log\n     has it:\n     `x.log`", 1));
     assert_eq!(why(&long, true), "");
     let cost = long.replace("6 minutes,", "Little:\n6 minutes,");
@@ -242,7 +251,7 @@ fn a_list_filed_with_no_sort_says_it_and_answers_that_sort_s_questions() {
     put(&home, "S1", "Hook", &hook);
     assert!(refusal(&home, "S1", None, true)
         .unwrap()
-        .contains("Hook: 1, 5 not answered;"));
+        .contains("Hook: 1, 5 not answered. "));
 }
 
 // Would catch: a task built inside another's section done with its own questions unanswered.
@@ -283,7 +292,7 @@ fn a_task_built_inside_another_is_answered_in_that_section() {
 #[test]
 fn the_later_places_are_put_back_and_no_other() {
     // Asserts QUESTIONS_ANSWERED_IN_PROPORTION.later_answers_void_nothing.
-    let filed = block("Measurement", &["two compared"]);
+    let filed = with_trial(&block("Measurement", &["two compared"]));
     let mut was = String::new();
     let mut later = false;
     for line in filed.split_inclusive('\n') {

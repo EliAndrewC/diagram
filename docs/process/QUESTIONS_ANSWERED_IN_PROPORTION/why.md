@@ -34,7 +34,6 @@ item ticked without a thought, which makes the list useless, or one item setting
 - `reviewer_judges`: only a reader can tell whether what an answer names says so. One or two are opened, not all, to keep the review short.
 - `later_answers_void_nothing`: they are written once the work is done, so each would otherwise cost a second review. Its limit: the tool
   alone judges them.
-- `first_tasks_noted`: the trial has nothing else to judge a question by. The count is of the two lists the trial was planned on.
 - `shape_asked_once_a_phase`: these questions are about the whole piece of work, so asking them of each task would give one answer
   many times. Only these two of the four shapes have questions: a target is a label alone, and a research request has its steps in
   its guides. Its limit: the tooling does not know a feature's shape, so whoever runs the feature has to name it.

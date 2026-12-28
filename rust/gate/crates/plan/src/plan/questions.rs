@@ -6,7 +6,7 @@
 // task's types show it ([`Shown`]). A page may name one lighter way in its prose, which [`LISTS`] holds, its test pinning it to the page. A column of other words (`When`) is no sort: it says when the
 // question is due and is printed with it. The words are read from the page as the task is filed.
 //
-// WHAT THE TASK HOLDS is each question's title and the places for its answers ([`ANSWER`], [`AFTER`], [`TRIAL`], [`COST`]), so that the
+// WHAT THE TASK HOLDS is each question's title and the places for its answers ([`ANSWER`], [`AFTER`]), so that the
 // lists of three types fit under the size bar on a .md file with room for what is answered. What settles a question is read from the page
 // wherever its list is shown ([`shown`]).
 //
@@ -164,11 +164,12 @@ pub fn every() -> impl Iterator<Item = &'static List> {
 pub const FIELD: &str = "questions";
 
 const RULES: &str = "docs/process/question-lists/answering.md";
-// The places under a question: its answer; for one due before the work and after it, what the work showed; and the trial's note.
+// The places under a question: its answer; for one due before the work and after it, what the work showed.
 const ANSWER: &str = "   - **Answer**: ";
 const AFTER: &str = "   - **After the work**: ";
+// The places of the lists' trial, read on 2026-12-28 (S1092): under a question and under a list. No filing writes them and nothing asks for
+// them, but the tasks filed before S2681 hold them, so they are still known for what they are, and shown only where filled.
 const TRIAL: &str = "   - **Trial**: ";
-// The place under a list, the trial's too.
 const COST: &str = "**What this list cost**: ";
 // The place under the process change's six, for the first tasks that answer them.
 const CHANGED: &str = "**Changed what was done**: ";
@@ -182,24 +183,6 @@ const CHANGED_PROMPT: &str =
 const NOT_BEGUN: &str = "question lists not begun: ";
 // How a list of a filing that named no sort is headed.
 const NOT_SAID: &str = "sort not said";
-
-// PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.first_tasks_noted
-// How many tasks that carry the Hook or the Measurement list are filed with a place for the trial's note at each answer, which the trial
-// (S1092) counts: 20, a GUESS. Until then every list filed has them.
-const TRIAL_TASKS: usize = 20;
-
-// Is a list filed now to have the trial's places? Counted over the task files of the tree at `root`, open and closed. Two filings in trees
-// apart may each be the last, which harms nothing.
-#[must_use]
-pub fn trial_wanted(root: &Path) -> bool {
-    let counted = |text: &str| {
-        text.contains(TRIAL.trim_end())
-            && ["Hook", "Measurement"]
-                .iter()
-                .any(|of| text.contains(&format!(" Questions: {of},")))
-    };
-    fewer(root, TRIAL_TASKS, &counted)
-}
 
 // Do fewer than `most` task files of the tree at `root`, open and closed, hold what `counted` asks of a text?
 fn fewer(root: &Path, most: usize, counted: &dyn Fn(&str) -> bool) -> bool {
@@ -446,8 +429,8 @@ impl List {
     }
 
     // The block of this list's questions that a task of the types `types` is asked as work of `sorts`, or of the sort those types show, `{T}`
-    // for its id; with no sort, every question, each with the sorts that are asked it. `trial`: each answer has a place for the trial's note,
-    // but for the aim's, which the trial does not count; the process change's block has one place under it, for all six.
+    // for its id; with no sort, every question, each with the sorts that are asked it. `noted`: the process change's block has a
+    // place under it for which of the six altered the work.
     //
     // # Errors
     // The page that cannot be read, or whose table lacks the column the types show.
@@ -455,10 +438,8 @@ impl List {
         &self,
         root: &Path,
         (types, sorts): (&str, &[&str]),
-        trial: bool,
+        noted: bool,
     ) -> Result<String, String> {
-        let changed = trial && self.of == CHANGE.of;
-        let trial = trial && ![AIM.of, CHANGE.of].contains(&self.of);
         let page = self.read(root)?;
         let shown = self.shown.as_ref();
         let shown = shown.map(|s| if has(types, s.by) { s.with } else { s.without });
@@ -501,14 +482,8 @@ impl List {
             if q.note.contains(BOTH) {
                 let _ = writeln!(out, "{AFTER}{AFTER_PROMPT}");
             }
-            if trial {
-                let _ = writeln!(out, "{TRIAL}{TRIAL_PROMPT}");
-            }
         }
-        if trial {
-            let _ = writeln!(out, "\n{COST}{COST_PROMPT}");
-        }
-        if changed {
+        if noted && self.of == CHANGE.of {
             let _ = writeln!(out, "\n{CHANGED}{CHANGED_PROMPT}");
         }
         Ok(out)
@@ -599,12 +574,17 @@ pub(super) fn set_aside(text: &str, task: &str, all: bool) -> (String, String) {
 }
 
 // `text`, a plan's section or a block of it, with what settles each question of its lists printed under the question, as its page has it now.
-// A list whose page cannot be read is left as it stands.
+// A list whose page cannot be read is left as it stands. A place of the lists' trial nobody filled is left out: it is asked no more.
 // PROCESS: QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing
 pub(super) fn shown(root: &Path, text: &str) -> String {
     let mut page: Option<Page> = None;
     let mut out = String::with_capacity(text.len());
+    let unfilled = [(TRIAL, TRIAL_PROMPT), (COST, COST_PROMPT)];
+    let unfilled = |line: &str| (unfilled.iter()).any(|(p, ask)| line.strip_prefix(p) == Some(ask));
     for line in text.split_inclusive('\n') {
+        if unfilled(line.trim_end()) {
+            continue;
+        }
         out += line;
         if line.starts_with('#') {
             let of = |l: &&List| headed(line) && line.contains(&format!("({})", l.page));

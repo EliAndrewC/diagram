@@ -13,7 +13,7 @@
 
 use std::path::Path;
 
-use l7r_gate_plan::plan::questions::{every, lists, trial_wanted, List, SPEED};
+use l7r_gate_plan::plan::questions::{every, lists, List, SPEED};
 use l7r_records::features::work_type;
 
 use super::one_line;
@@ -120,13 +120,12 @@ pub(super) fn asked(
     let ours: Vec<&List> = all.iter().copied().filter(|l| !l.carried(text)).collect();
     let taken = taken(root, &ours, &given)?;
     let (mut blocks, mut unsaid) = (String::new(), Vec::new());
-    let trial = !ours.is_empty() && trial_wanted(root);
     for (list, sorts) in ours.iter().zip(&taken) {
         let ask = list.sorts(root)?.filter(|_| sorts.is_empty() && need);
         if let Some(ask) = ask {
             unsaid.push((list.of, ask));
         } else {
-            blocks += &list.attached(root, (types, sorts), trial)?;
+            blocks += &list.attached(root, (types, sorts), false)?;
         }
     }
     if !unsaid.is_empty() {
