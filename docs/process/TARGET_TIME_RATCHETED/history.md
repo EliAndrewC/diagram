@@ -178,3 +178,11 @@
 - **Rejected**: that look counted among those after. S2220 would pass, at 44.3 over seven looks, by tasks partly worked before it landed.
 - **Reopens**: a speed-up whose reader finds the figure held against hours in which the change stood.
 - **Measurements**: `docs/process/TARGET_TIME_RATCHETED/measurements/2026-12-28/s2475-turns/results.md`.
+
+## 2026-12-28: a task for S2120's miss at look 2, withdrawn unbuilt (standalone S2666)
+
+- **Weighed**: a further attempt at `finished_tasks_looked_at`: S2120's figure was read past its line, for libraries named under `moved-s` that
+  stood on a new text below them. S2448 (c3017e0fc8), landed after that page, had mended the cause.
+- **Taken**: nothing built. The task is withdrawn, and the rule stands as S2448 left it.
+- **Rejected**: a second mend of the same cause. The pages of 15:01Z and 18:23Z show no such case under `moved-s`, as far as their lists tell.
+- **Reopens**: a look whose reader finds a library under `moved-s` though a text below it was new to every tree.
