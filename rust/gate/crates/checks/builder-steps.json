@@ -1313,7 +1313,13 @@
         "task-add",
         "wait-reply"
       ],
-      "bytes": 4512
+      "bytes": 4512,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-28T162403Z",
+        "on": "2026-12-28",
+        "key": "b49061eac9f2edd6"
+      }
     },
     {
       "step": "read: docs/instructions/builder/measurement.md",
