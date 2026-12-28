@@ -24,6 +24,7 @@ use serde_json::{json, Map, Value};
 use super::commands::{default_out, path_text, Out};
 use super::index::{field, load_map, save_index, save_store, Index};
 use super::reply::{bare, parse_reply, VERDICT};
+use super::saved::keep_unread;
 use super::triage::{read_reply, record_triage, refused, FIX_FORM};
 use crate::record::args::Parsed;
 use crate::record::repo::Fail;
@@ -41,6 +42,8 @@ pub const DIR: &str = "docs/process";
 pub const INDEX: &str = "docs/process/claims-index.json";
 // The decision blocks the index's rows were judged at, by digest: what a triage shows as removed.
 pub const BLOCKS: &str = "docs/process/claims-blocks.json";
+// What every citation opens with.
+const MARK: &str = "PROCESS:";
 // An ident's decision files in the old layout: what it decided and why, in one file.
 pub const OLD_LAYOUT: [&str; 1] = ["decision.md"];
 // An ident's decision files in the new layout, in the order they are read: the rule card, then its why.
@@ -99,10 +102,14 @@ impl World {
         self.claims.iter().find(|c| c.key == key)
     }
 
-    // The index and the store saved: only the rows of claims that stand, and only the blocks a row names.
-    fn save(&mut self, root: &Path, blocks: Option<&Value>) -> Result<(), Fail> {
+    // The index and the store saved: only the rows of claims that stand, with those of a file this tool could not read
+    // ([`keep_unread`]), and only the blocks a row names.
+    fn save(&mut self, root: &Path, blocks: Option<&Value>, o: &mut Out) -> Result<(), Fail> {
+        let was = self.index.clone();
         self.index
             .retain(|k, _| self.claims.iter().any(|c| &c.key == k));
+        let found = self.claims.iter().map(|c| c.path.as_str()).collect();
+        keep_unread(root, &found, &was, &mut self.index, MARK, o)?;
         if let Some(b) = blocks.and_then(Value::as_object) {
             self.store.extend(b.clone());
         }
@@ -213,7 +220,7 @@ pub fn run(cmd: &str, p: &Parsed, root: &Path, o: &mut Out) -> Result<i32, Fail>
                 &[],
             );
             w.index = index;
-            w.save(root, data.get("blocks"))?;
+            w.save(root, data.get("blocks"), o)?;
             for m in &msgs {
                 o.say(&format!("claims-triaged KIND=process: {m}"));
             }
@@ -434,7 +441,7 @@ fn record(root: &Path, w: &mut World, p: &Parsed, o: &mut Out) -> Result<i32, Fa
             json!({"claim": fp["claim"], "code": fp["code"], "research": fp["research"], "pages": fp["pages"], "verdict": verdict, "note": note, "checked": today}),
         );
     }
-    w.save(root, data.get("blocks"))?;
+    w.save(root, data.get("blocks"), o)?;
     o.say(&format!(
         "claims-checked KIND=process: {} verdict(s) recorded in {INDEX}",
         recorded.len()

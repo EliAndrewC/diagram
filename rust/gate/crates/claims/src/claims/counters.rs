@@ -30,9 +30,7 @@ use serde_json::{json, Value};
 
 use super::commands::Out;
 use super::grammar::Claim;
-use super::index::{
-    body_of, live_rows, owed, save_index, Cur, Index, Store, CODE_TRIAGE, INDEX, QUESTIONS,
-};
+use super::index::{body_of, owed, Cur, Index, Store, CODE_TRIAGE, QUESTIONS};
 use super::units::{items, Unit};
 use crate::record::repo::{git_show, read_text, Fail};
 use crate::record::units::re;
@@ -131,7 +129,7 @@ pub fn counters_clear(
         out.insert(k.clone(), Value::Object(r));
     }
     if !done.is_empty() {
-        save_index(&root.join(INDEX), &live_rows(cur, &out))?;
+        super::saved::save_live(root, cur, &out, o)?;
         o.say(&format!("claims-{cmd}: {} claim(s) cleared without a triage - their units only gained counter blocks (feature 446, FR-003)", done.len()));
     }
     Ok(out)

@@ -37,6 +37,7 @@ pub mod process;
 mod reads;
 mod reply;
 mod report;
+mod saved;
 pub mod scope;
 mod seam;
 mod silent;

@@ -11,6 +11,7 @@ reply: `make claims-*`, `make impl-check`, `make research-backlog`, `make tunabl
 | `grammar.rs`, `labels.rs`, `item_labels.rs` | how a claim is written; a label at odds with its own words, or with the page's tag |
 | `units.rs`, `scope.rs` | which files and items are read for claims |
 | `index.rs` | why a claim is owed a check, or is not: the rows and their fingerprints |
+| `saved.rs` | the index written: which rows a write drops, and which it keeps because this tool could not read their file |
 | `reads.rs`, `drawn.rs`, `counters.rs` | a claim owed because a constant it reads moved, or the code that draws a section; one cleared because only work counters were added |
 | `triage.rs`, `triage/kept.rs` | the cheap first look at what a page's edit touches |
 | `bundle.rs`, `context.rs` | what the checking agent is given |

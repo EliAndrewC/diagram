@@ -1,84 +1,3 @@
-## 2026-10-02: each decision of the code claimed, and the claims held at the push (feature 316)
-
-- **Weighed**: whether the code says which finding each decision rests on; what a check remembers; what the push refuses.
-- **Taken**: a claim a decision, own or its module's (`every_decision_claimed`), an index of verdicts at fingerprints of both
-  sides (`verdict_fingerprinted`), and a push that refuses what is owed (`owed_refused`) and what the change introduced
-  (`introduced_refused`), one stated reason discharging it (`push_escape`). The GM asked for it in 316's request.
-- **Rejected**: a report alone, since what is not enforced is no doctrine here; refusing a pre-existing finding, as feature
-  296's drift warned and did not block; following calls into the fingerprint, which would owe nearly every claim on any edit
-  (`callees_not_followed`); fingerprinting a page whole, which a maintenance sweep of its intros would re-owe.
-- **Reopens**: a wrong map traced to a changed function whose callers' claims owed nothing.
-
-## 2026-10-04: a page edit owes only what rests on it (318 amendment 4)
-
-- **Weighed**: every edit of one page re-owing all its citing claims, against the blocks each verdict rests on.
-- **Taken**: `recheck_scoped`, the blocks kept with each verdict and one triage for the rest. About 12 of about 370 claims bore
-  on the edits measured.
-- **Rejected**: the full round as it stood: 49 of 363 verdicts changed between two of them, 25 to 29 with nothing relevant
-  changed.
-- **Reopens**: a claim cleared by triage that a later full check finds drifted by the same page edit.
-
-## 2026-10-07: the legacy settlements' findings deferred (328 amendment 8)
-
-- **Weighed**: mending every finding in the code, or only those in code that the scripted hamlets, the magistracies and the
-  country shrines run.
-- **Taken**: the second, the GM's ruling in 328's request: a finding on code only the legacy hand-drawn settlements run is
-  marked `DEFERRED`, and the push does not count it. The claims switch of 2026-10-28 kept the exemption at `clean`
-  (`switch_decides`).
-- **Rejected**: mending those too: the GM judged the legacy settlements probably not worth the effort to edit, and their
-  automated checks will go away in time.
-- **Reopens**: the legacy settlements converted to scripted generation.
-
-## 2026-10-10: a research feature's findings held against the code (feature 378)
-
-- **Weighed**: closing a research feature when its pages are written, or when the code has been compared with them.
-- **Taken**: `closes_checked`, asked at every close. The GM asked for the comparison and the link, not for the code to be
-  mended.
-- **Rejected**: requiring the claim to be in step, which would make research work mend the engine; that stays with a feature
-  whose spec asks it.
-- **Reopens**: a drifted claim a closed research feature left in the claims report, found later as a wrong map.
-
-## 2026-10-17: a finding on unchanged code is carried (385 FR-013)
-
-- **Weighed**: what the push does with a finding a page edit or a second judgment surfaced on code the change left alone.
-- **Taken**: `carried_filed`, the third option put to the GM and ruled by him (385's request).
-- **Rejected**: refusing it as introduced, since the change did not cause it; only warning, which leaves nothing holding it
-  open.
-- **Reopens**: a carried finding whose task was closed with the finding still standing.
-
-## 2026-10-26: where a carry goes, and what else the change did not make (385 FR-013 amended; 405 T36; 430 T04, T06)
-
-- **Weighed**: research and tooling features held open by engine findings they cannot fix; findings resting on none of the lines
-  a change made; drifts whose claims already name the task that fixes them.
-- **Taken**: the GM's rule that a landing with no engine code files its carries with the claims feature, 405 (the amended
-  FR-013 adds that once 405 has no open task they go to the feature being landed again, until another claims feature is
-  named; it gives no reason for that condition); a finding outside the changed lines carried, and filed by `make land` itself
-  (`carried_filed`); a known drift admitted once recorded for the GM (`known_drift_recorded`;
-  `specs/430-faster-landings/request.md`, item 6); a triage of `TRIAGE_SKIP_MAX` claims or fewer sent straight to the full
-  check (`recheck_scoped`); a pass kept for its exact content (`owed_refused`).
-- **Rejected**: filing every carry in the feature being landed: feature 422 stood open on five such findings.
-- **Reopens**: a finding filed with the claims feature that the landing's own change is found to have caused.
-
-## 2026-10-28: the claims switch (feature 445)
-
-- **Weighed**: a claims finding fixed in the task that notices it, or left to the report until the open ones are closed out.
-- **Taken**: `switch_decides`: both states built, `report` shipped, as the GM ruled in 445's request. At `clean`
-  every open finding refuses the push, a pre-existing one included (`introduced_refused`): the GM ruled in 445's request that
-  in the long run claims issues are fixed in the task that notices them and a landing leaves no claim open. At `clean` that
-  ruling replaces three earlier rules: the 2026-10-02 rejection of refusing a pre-existing finding; the 2026-10-17 rule that
-  a filed carry lets the push go (`carried_filed`); and the 2026-10-26 admission of a recorded known drift, for a drift
-  already at the base (`known_drift_recorded`). The rest of the 2026-10-17 and 2026-10-26 rulings holds again at `clean`.
-- **Rejected**: a task for each finding meanwhile, and keeping 405 open for them: it closed, its claims work left to a feature
-  after the rewrite.
-- **Reopens**: the open findings closed out, when the GM means `clean` to be thrown.
-
-## 2026-10-28: counters owe nothing (446 T02)
-
-- **Weighed**: an agent's check for a unit that only gained work counters.
-- **Taken**: `counter_only_cleared`, against the merge base's version alone.
-- **Rejected**: clearing any edit to a counter: one removed, moved or rewritten is owed as before.
-- **Reopens**: a unit cleared as counters only whose map is found to have changed with that edit.
-
 ## 2026-10-31: a rewritten stage lands clean (444 FR-021)
 
 - **Weighed**: a stage landing with its findings listed at `report`, or closed first.
@@ -238,3 +157,13 @@
 - **Weighed**: an entry kept there that says what the code does without it, or its reason kept in a record.
 - **Taken**: the record: who set `report`, when and why are in `F503/rulings-2026-12-27.md`. No rule's behavior changed.
 - **Reopens**: the setting moved off its default, which puts an entry with its own reason in the file.
+
+## 2026-12-27: a verdict is not dropped because the tool could not read its file (S1910)
+
+- **Weighed**: a first attempt at this trouble under `verdict_fingerprinted`. On 2026-12-26 a tool older than 503 T65's move of the building
+  procedures found no claim in them, took their 346 judged rows for claims that were gone, and saved the index without them at exit 0. The
+  save refused, against the rows kept and named.
+- **Taken**: kept and named (`saved.rs`), in the process index too: a file that still holds a claim's mark, or a procedure document gone from
+  the place the tool names, keeps its rows; a moved claim's row waits for the rekey. The rule's words stand.
+- **Rejected**: the save refused: the reply being recorded would be lost to its session until another tool was built.
+- **Reopens**: rows lost for some of a document's sections while others of it were read, which the look at a whole file does not see.

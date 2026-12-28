@@ -4,10 +4,8 @@ use std::path::Path;
 
 use serde_json::{json, Map, Value};
 
-use super::super::index::{
-    live_rows, page_blocks, save_index, save_store, Cur, Index, PageMemo, Store, INDEX, QUESTIONS,
-    STORE,
-};
+use super::super::index::{page_blocks, save_store, Cur, Index, PageMemo, Store, QUESTIONS, STORE};
+use super::super::saved::save_live;
 use super::super::triage::{keep_sections, section_texts, SECTION_TEXTS};
 use super::super::units::sha;
 use super::Out;
@@ -93,8 +91,7 @@ pub(super) fn backfill_cmd(
     } else {
         backfill_sections(cur, &mut index, &mut store)
     };
-    let rows = live_rows(cur, &index);
-    save_index(&root.join(INDEX), &rows)?;
+    let rows = save_live(root, cur, &index, o)?;
     save_store(&root.join(STORE), &store)?;
     if cmd != "backfill" {
         // the snapshots it took kept with their words, as a bundle's are, in the repository

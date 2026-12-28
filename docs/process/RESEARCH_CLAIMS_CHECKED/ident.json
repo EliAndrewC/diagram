@@ -34,6 +34,23 @@
           "by_hand": "the session: commits on develop since the last look that change map-data/buildings/drawing.md, its parts or map-data/buildings/programs; 4 from 2026-12-19 to 12-26; at 0 the other two say nothing"
         }
       }
+    },
+    {
+      "kind": "looks",
+      "task": "S1910",
+      "rule": "verdict_fingerprinted",
+      "figures": {
+        "works": {
+          "by_hand": "the session: rows of docs/generated/claims-index.json that a commit on develop since the last look drops whole for a file that stands there and still holds 'Research:', by git show of the index before and after each; 0 from 2026-12-13 to 12-27, above 0 is a miss; beside it the count of its rows, 3706 on 2026-12-27, a fall of 50 or more in one commit looked into (a GUESS)",
+          "ongoing": true
+        },
+        "unbroken": {
+          "by_hand": "the session: rows of docs/generated/claims-index.json whose file is not in the tree; 0 of 3706 on 2026-12-27; above 0 after a claims round is a miss"
+        },
+        "used": {
+          "by_hand": "the session: commits on develop since the last look that change docs/generated/claims-index.json or docs/process/claims-index.json; 124 from 2026-12-20 to 12-27; at 0 the other two say nothing"
+        }
+      }
     }
   ],
   "enforcement": [

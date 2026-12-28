@@ -117,7 +117,7 @@ pub(super) fn record_cmd(
         &crate::record::bundle::today(),
         &numbered,
     );
-    save_recorded(root, cur, &new, store, &blocks)?;
+    save_recorded(root, cur, &new, store, &blocks, o)?;
     keep_texts(&root.join(QUESTIONS), &units)?;
     for m in &msgs {
         o.say(&format!("claims-checked: {m}"));

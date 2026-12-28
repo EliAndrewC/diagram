@@ -15,13 +15,14 @@ use serde_json::{json, Map, Value};
 use super::bundle::bundle;
 use super::carry::{carry, classified, gate as carry_gate, record_known, Reading};
 use super::index::{
-    judged, live_rows, load_map, owed, rekey, rows_of, save_index, save_store, truthy, Cur, Index,
-    Store, DEFERRED, INDEX, QUESTIONS, STORE, TRIAGED,
+    judged, load_map, owed, rekey, rows_of, save_index, save_store, truthy, Cur, Index, Store,
+    DEFERRED, INDEX, QUESTIONS, STORE, TRIAGED,
 };
 use super::report::{
     coverage, delta_form_problems, inherited_none, load_deferred, question_names, report,
     split_keys,
 };
+use super::saved::save_live;
 use super::scope::all_units;
 use super::triage::{
     clear_page_moves, keep_sections, keep_texts, read_reply, record_cleared, record_triage,
@@ -362,9 +363,9 @@ fn save_recorded(
     index: &Index,
     store: &Store,
     data: &Value,
+    o: &mut Out,
 ) -> Result<(), Fail> {
-    let rows = live_rows(cur, index);
-    save_index(&root.join(INDEX), &rows)?;
+    let rows = save_live(root, cur, index, o)?;
     let mut merged = store.clone();
     merged.extend(data["snapshots"].as_object().cloned().unwrap_or_default());
     save_store(&root.join(STORE), &merged)?;
@@ -427,7 +428,7 @@ fn triage_cmd(
     let today = crate::record::bundle::today();
     if !mixed.is_empty() {
         // the withdrawal is written before anything is cleared or bundled, so the reply is recorded onto the rows it was asked of
-        save_index(&root.join(INDEX), &live_rows(cur, &index))?;
+        save_live(root, cur, &index, o)?;
         save_store(&root.join(STORE), store)?;
         o.say(&format!("claims-triage: {} claim(s) were last answered by an l7r-gate built with other builders' uncommitted code: each is read at its answer before that one and triaged again by this build (451 T223)", mixed.len()));
     }
@@ -441,7 +442,7 @@ fn triage_cmd(
     if !pages.is_empty() {
         let (cleared, snaps) = clear_page_moves(cur, &index, &pages, &qdir, &today)?;
         index = cleared;
-        save_index(&root.join(INDEX), &live_rows(cur, &index))?;
+        save_live(root, cur, &index, o)?;
         let mut merged = store.clone();
         merged.extend(snaps);
         save_store(&root.join(STORE), &merged)?;
@@ -469,7 +470,7 @@ fn triage_cmd(
     let tool = data["cleared"].as_object().cloned().unwrap_or_default();
     if !tool.is_empty() {
         index = record_cleared(&index, &tool, &today);
-        save_recorded(root, cur, &index, store, &data)?;
+        save_recorded(root, cur, &index, store, &data, o)?;
         keep_texts(&qdir, &tool)?;
         o.say(&format!("claims-triage: {} claim(s) cleared by the tool - no edit of the text each rests on is claim-bearing (feature 451 T191: comments, markup, links, marks and moves; a rewritten or removed sentence only where the claim repeats its changed words)", tool.len()));
     }
@@ -489,7 +490,7 @@ fn triage_cmd(
     let units = data["units"].as_object().cloned().unwrap_or_default();
     if keys.iter().all(|k| forced.contains(k)) {
         let (new, _msgs) = record_triage(&index, &units, "", &today, &forced);
-        save_recorded(root, cur, &new, store, &data)?;
+        save_recorded(root, cur, &new, store, &data, o)?;
         keep_texts(&qdir, &units)?;
         o.say(&format!("claims-triage: all {} claim(s) are cx.owed in full (no diff or removed block to show) - no triage to dispatch; they go straight to impl-drift: `make claims-bundle OWED=1`, then `make claims-checked BUNDLE=<dir> REPLY=<file>`", keys.len()));
         return Ok(0);
@@ -595,7 +596,7 @@ fn triaged_cmd(
         &crate::record::bundle::today(),
         &forced,
     );
-    save_recorded(root, cur, &new, store, &data)?;
+    save_recorded(root, cur, &new, store, &data, o)?;
     keep_texts(&root.join(QUESTIONS), &units)?;
     for m in &msgs {
         o.say(&format!("claims-triaged: {m}"));
@@ -668,7 +669,7 @@ fn accept_cmd(root: &Path, cur: &Cur, index: &Index, p: &Parsed, o: &mut Out) ->
         &crate::record::bundle::today(),
         &Map::new(),
     );
-    save_index(&root.join(INDEX), &live_rows(cur, &new))?;
+    save_live(root, cur, &new, o)?;
     for m in &msgs {
         o.say(&format!("claims-accept: {m}"));
     }
