@@ -129,8 +129,25 @@ fn said(l: &Ledger) -> Said {
     out
 }
 
+// The seconds the day is cut at: each that a line, a phase of a run or the window's start falls on, and one between each two. A gap between
+// two neighbors is one stretch to the booking, so a cut anywhere in it is the cut in its middle (S2308: all 479 seconds took 9 s).
+fn cuts_of(w: &World) -> Vec<f64> {
+    let (lo, hi) = w.window;
+    let mut on = vec![lo, lo + 40.0, hi];
+    on.extend(w.stream.each().map(|e| t_of(&e).unwrap()));
+    on.sort_by(f64::total_cmp);
+    on.dedup();
+    let between = on
+        .windows(2)
+        .map(|p| p[0].midpoint(p[1]))
+        .collect::<Vec<f64>>();
+    on.extend(between);
+    on.retain(|t| lo < *t && *t < hi);
+    on
+}
+
 // Red if a second were lost, booked twice or booked elsewhere at a cut, or a run or a builder counted once a day: the day booked in one
-// piece is the day booked with a cut at any of its seconds, and at every seventh.
+// piece is the day booked with a cut at any of [`cuts_of`], and at every seventh second.
 #[test]
 fn a_window_cut_anywhere_adds_up_to_the_window_booked_whole() {
     with(&|w| {
@@ -143,13 +160,12 @@ fn a_window_cut_anywhere_adds_up_to_the_window_booked_whole() {
         }
         assert!(whole.keys().any(|k| k.contains("the soft cap")));
         assert!(whole.keys().any(|k| k.contains("T9")));
-        let secs: Vec<f64> = (1..480).map(|s| lo + f64::from(s)).collect();
-        for at in &secs {
-            let cut = booked(w, lo, &[(lo, *at), (*at, hi)]).unwrap().1;
+        for at in cuts_of(w) {
+            let cut = booked(w, lo, &[(lo, at), (at, hi)]).unwrap().1;
             assert_eq!(said(&cut), whole, "cut at {}", at - lo);
         }
         let mut ends = vec![lo];
-        ends.extend(secs.iter().step_by(7));
+        ends.extend((1..480).step_by(7).map(|s| lo + f64::from(s)));
         ends.push(hi);
         let pieces: Vec<(f64, f64)> = ends.windows(2).map(|w| (w[0], w[1])).collect();
         assert_eq!(said(&booked(w, lo, &pieces).unwrap().1), whole);

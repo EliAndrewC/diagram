@@ -69,3 +69,12 @@
 - **Rejected**: the setting given to every program started, make among them: the test runs would carry it, and hide a reader that
   starts git another way. Also `-c` before the caller's words, which tests and stand-ins match.
 - **Reopens**: a tool that takes a quoted name as a path again.
+
+## A test of a program's memory leaves the program's own out (2026-12-28, S2308)
+
+- **Weighed**: the test asked at validation alone, or a smaller world. It held the rule's one start of a real git and of itself, outside an
+  `e2e` module, and took 80 of its crate's 81 s, all but a tenth of it reading back 200 MB to pass a bar that counted the program too.
+- **Taken**: `real_git_tests_kept_few`, unchanged: the test stands in an `e2e` module and says why nothing stands in. Its bar is on the rise
+  over a small world read first, so its files are a third as long, and every fault it is for still turns it red.
+- **Rejected**: validation alone: a slow test is not moved to a later stage (`slow_test_rewritten`).
+- **Reopens**: the test red where no report holds more, or its crate slow again by it.

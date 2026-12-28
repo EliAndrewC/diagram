@@ -919,9 +919,10 @@ mod compare_tests;
 #[cfg(test)]
 mod cross_tests;
 #[cfg(test)]
-mod headless_tests;
+#[path = "task_time/memory_tests.rs"]
+mod e2e;
 #[cfg(test)]
-mod memory_tests;
+mod headless_tests;
 #[cfg(test)]
 mod models_tests;
 #[cfg(test)]

@@ -22,6 +22,10 @@
       "citation": "checks. <!-- PROCESS: TESTS_DECIDE_ON_VALUES.heavy_test_one_off -->"
     },
     {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
+      "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
+    },
+    {
       "file": "rust/guard/guide/04-writing-a-guard.md",
       "citation": "<!-- PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started -->"
     },
@@ -71,6 +75,7 @@
     "docs/process/process-decisions/part-10.md",
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
+    "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
     "rust/guard/guide/04-writing-a-guard.md",
     "rust/guard/shared/held_git/src/lib.rs",
     "rust/guard/shared/held_git/src/state.rs",
@@ -112,6 +117,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2283"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2308"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
@@ -163,6 +172,14 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/measure_time"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/guard/guide/04-writing-a-guard.md"
     },
     {
@@ -184,6 +201,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2283"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2308"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/assign.rules",
@@ -1702,6 +1723,10 @@
     {
       "file": "docs/process/rust-code.md",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
+      "file": "rust/gate/crates/measure_time/src/measure/task_time/memory_tests.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.real_git_tests_kept_few"
     },
     {
       "file": "rust/guard/guide/04-writing-a-guard.md",
