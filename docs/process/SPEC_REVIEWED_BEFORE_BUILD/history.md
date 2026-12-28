@@ -127,3 +127,14 @@
   by this entry; the change is a task of its own.
 - **Rejected**: a `harm` field, a refusal until mended and a second look, as for plans: code for 9 minutes of reviewer time in 12 days.
 - **Reopens**: a spec passed with a listed mend that turns out to have mattered.
+
+## The verdict goes by harm (2026-12-28, S2668)
+
+- **Weighed**: a first attempt at this trouble, built as the entry above decided: a round paid for items that would harm nobody.
+- **Weighed**: the reviewers' two pages alone, or the drafter's page with them. The program `make spec-cycle` tells the drafter that a verdict
+  is FAITHFUL and does not hand it the reply, so items listed there would have been lost.
+- **Taken**: `independent_review` says that the verdict goes by harm, and both reviewers' pages say how. `.claude/agents/spec-amend.md` has the
+  drafter read the saved reply and apply what stands under `TO MEND:`. Nobody judges
+  the mends; an item whose harm the reviewer cannot tell counts as one with a harm.
+- **Rejected**: the reply sent on by the program: code, where the reply is already kept in a file the drafter can open.
+- **Reopens**: a listed item left unapplied with no word why, or one that turned out to have mattered.

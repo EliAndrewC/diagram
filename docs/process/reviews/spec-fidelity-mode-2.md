@@ -64,13 +64,21 @@ has nothing left to check, it is enforcement of the request.
 
 ### Verdict
 
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
+**The verdict goes by harm** (the GM, 2026-12-28; S2668). Say of each item what would go wrong if the spec were built as it is written, and for
+whom: a thing he asked for dropped, or another built in its place; work he did not ask for built; work lost or held; a wrong fact
+recorded. An item with no such harm (wording, a count, an id, a passage that says twice what is built once) is one to mend: it is applied
+and no round follows. Where you cannot tell, it is a harm.
+
 End with exactly one of:
 
-- **`FAITHFUL`** - implement it.
-- **`CHANGES REQUIRED`** - followed by a numbered list. Be specific: name the requirement by its
-  `FR-` id, say what is wrong, and say what it should say instead.
+- **`FAITHFUL`** - implement it: no item has a harm. Items to mend stand ABOVE the verdict, under a line `TO MEND:`, numbered and
+  worded as the text should read, since nobody judges them again. `FAITHFUL` is the last line and the other verdict's name is nowhere in
+  the reply: the tools take the last one named.
+- **`CHANGES REQUIRED`** - at least one item has a harm; followed by a numbered list of every item. Be specific: name the requirement by
+  its `FR-` id, say what is wrong and its harm, or `to mend`, and say what it should say instead.
 
-Do not soften a `CHANGES REQUIRED` into a suggestion. The caller is instructed to act on your
+Do not soften a `CHANGES REQUIRED` into a suggestion, nor list an item with a harm as one to mend. The caller is instructed to act on your
 verdict, and an equivocal one gets read as approval.
 
 ### The round limit is not yours to manage

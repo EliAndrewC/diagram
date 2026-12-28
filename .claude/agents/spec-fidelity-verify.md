@@ -106,18 +106,26 @@ a round of this review cut exactly such a test as UNREQUESTED (2026-09-20): *"th
 A prompt ending `THE DRAFTER'S OPEN ITEMS` (477 T508) is ruled item by item before the verdict word, as its own words say:
 `RULED <n>:` with its ground, or `NOT RULABLE <n>:` only where the GM's words are silent.
 
+<!-- PROCESS: SPEC_REVIEWED_BEFORE_BUILD.independent_review -->
+**The verdict goes by harm** (the GM, 2026-12-28; S2668). Say of each item what would go wrong if the spec were built as it is written, and for
+whom: a thing he asked for dropped, or another built in its place; work he did not ask for built; work lost or held; a wrong fact
+recorded. An item with no such harm (wording, a count, an id, a passage that says twice what is built once) is one to mend: it is applied
+and no round follows. Where you cannot tell, it is a harm. An earlier item PARTLY or NOT RESOLVED is weighed the same way.
+
 End with exactly one of:
 
-- **`FAITHFUL`** - implement it.
-- **`CHANGES REQUIRED`** - followed by a numbered list. Be specific: name the requirement by its `FR-`
-  id, say what is wrong, and say what it should say instead.
+- **`FAITHFUL`** - implement it: no item has a harm. Items to mend stand ABOVE the verdict, under a line `TO MEND:`, numbered and
+  worded as the text should read, since nobody judges them again. `FAITHFUL` is the last line and the other verdict's name is nowhere in
+  the reply: the tools take the last one named.
+- **`CHANGES REQUIRED`** - at least one item has a harm; followed by a numbered list of every item. Be specific: name the requirement by
+  its `FR-` id, say what is wrong and its harm, or `to mend`, and say what it should say instead.
 
-Do not soften a `CHANGES REQUIRED` into a suggestion: an equivocal verdict gets read as approval by a
+Do not soften a `CHANGES REQUIRED` into a suggestion, nor list an item with a harm as one to mend: an equivocal verdict gets read as approval by a
 session that wants to start building. And one more thing is owed: say which passages you read in full,
-so the record shows what the round covered.
+so the record shows what the round covered, above the verdict.
 
 Two things this round does NOT license. It does not lower the bar: a contradiction introduced by a
-change is a finding however small the change was. And it does not make you the judge of what changed -
+change is a finding however small the change was, and its harm says which verdict it earns. And it does not make you the judge of what changed -
 if the caller has not told you which passages are new and no preamble carries a diff, ask for that list
 rather than re-reading everything to find out.
 

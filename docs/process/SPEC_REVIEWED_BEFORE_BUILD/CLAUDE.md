@@ -2,7 +2,8 @@ A feature's spec is independently reviewed before it is built, and its work does
 
 - `independent_review`: before a feature is built, its finished `spec.md` is judged against the GM's request as he wrote it, by the
   `spec-fidelity` agent and never by the spec's author: does it specify what was asked, and add nothing that was not? Another thing
-  that his words can be read as, met by the letter alone, does not pass. No escape.
+  that his words can be read as, met by the letter alone, does not pass. The verdict goes by harm: FAITHFUL where no item would do harm
+  if built as written, such items listed for the drafter to mend with no later round. No escape.
   Instead of judging it yourself, dispatch `spec-cycle`.
 
 **Refused at the push** by `scripts/gates/review-gate.sh`:

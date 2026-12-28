@@ -142,7 +142,7 @@ drafter and judge read one text (`docs/process/SPEC_AMENDMENT_ONE_CYCLE/history.
      the reply, waited on without `PRIOR=`. Back to step 2 on its new commit, round n+1.
    - Any verdict with a `NOT RULABLE <n>:` line: the cycle ends (step 7) with that line, the drafter not sent the verdict.
    - `FAITHFUL` with a `RULED <n>:` line that asks a change: treat it as `CHANGES REQUIRED` (the bullet above).
-   - `FAITHFUL`: `SendMessage` the same `spec-amend`: `spec-fidelity returned FAITHFUL at round <n> on commit <sha>; record it
+   - `FAITHFUL`: `SendMessage` the same `spec-amend`: `spec-fidelity returned FAITHFUL at round <n> on commit <sha>; apply its TO MEND items, record it
      (your Review history line) and commit. REQUEST_AT=<START>.`, waited on with `PRIOR=` as above (the FALLBACK's fresh dispatch prefixed `Feature
      <FEATURE> in <TREE>: `). Wait for its report, then step 5 (the plan review).
    - `NOT-REVIEWABLE`, or no verdict word: the cycle ends (step 7).

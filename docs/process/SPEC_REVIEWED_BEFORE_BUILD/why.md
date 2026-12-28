@@ -6,6 +6,8 @@ the work fell short with no instruction disobeyed. So the spec is judged before 
   that it is wanted.
   - The reviewer reads the GM's words, since the failure is a departure from what he asked.
   - The letter alone does not pass, since a review for conflict with his words finds none in another thing that technically fits them.
+  - The verdict goes by harm because a later round for an item that would harm nobody found nothing more, each time it was run. The
+    listed mends are judged by nobody, which is the price.
   - It covers a feature's spec. A plan's decisions are `PLAN_REVIEWED_BEFORE_TICK`'s, and how many rounds a review may take is
     `ROUND_ARBITER_RULES_AT_TRIPWIRE.round_capped`'s.
   - No tool sees who wrote a verdict, or stops code written before it: the refusal comes at the push. No source says why nothing
