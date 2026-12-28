@@ -2533,6 +2533,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "rust/gate/crates/rustc/src/rustc/git_starts_standing.txt"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "rust/guard/shared/held_git"
     },
     {
@@ -2618,6 +2622,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
       "name": "S2428"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
+      "name": "S2463"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/results/2026-12-25T06-50-00Z/modules.tsv",
