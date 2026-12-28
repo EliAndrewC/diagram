@@ -89,7 +89,8 @@ fn past_generics(text: &str) -> &str {
 pub(super) fn blocks(source: &Source) -> Vec<Block> {
     let code = &source.code;
     let mut found = Vec::new();
-    for (i, line) in code.iter().enumerate() {
+    let block = |l: &&String| super::opens(l, &["impl", "trait", "unsafe"]);
+    for (i, line) in code.iter().enumerate().filter(|(_, l)| block(l)) {
         let names = if let Ok(Some(caps)) = IMPL.captures(line) {
             // the header to its `{`, over the lines it takes
             let header: String = code[i..]

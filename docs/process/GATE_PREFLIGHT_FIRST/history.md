@@ -94,3 +94,16 @@
 - **Rejected**: nothing asked: the search must know whether the snapshot's red is there, or it charges the wrong change.
 - **Rejected**: the same for a prefix that a repair laid on it keeps from `develop`: whether it should reach `develop` is open (S2414).
 - **Reopens**: a change put out by such a search that did not bring the red, or a red crates' run at half the whole check's minutes or above.
+
+## The pick asks its patterns only of lines that can hold them (2026-12-28, S2374)
+
+- **Weighed**: a further attempt after S2366, not enough because other: S2366 profiled a tree where many files had moved, so the lists hid what an ordinary
+  edit pays, the reading of the changed crates.
+- **Taken**: `builder_checks_cheap_first` served and unchanged. Six patterns were run over every line of the changed crates; a line's first word is now looked
+  at first (`opens`, `rustc/kept/readers.rs`), and the same tests are picked.
+- **Measurements**: 2026-12-28, callgrind on the build of develop's 1362c98ede, a change of the crates `checks`, `pace` and `rustc`: 2.02 of 3.69 G instructions
+  in the patterns, 1.83 G of them in finding the `impl` and `trait` blocks. Of 73,362 lines that question is now asked of 107. From 12:34Z, when
+  the build with S2366 stood, 35 picks took 2.6 processor seconds and 4.7 s of clock at the median,
+  some of them by an older kept build. A filtered run of a crate takes 2.1 to 2.8 s less than a whole one (the event log, 5,392 runs).
+- **Rejected**: no pick at all, for now: what it spares is near what it cost before this, and in `lane` it is 11 s or more. S2413 weighs it by crate.
+- **Reopens**: the pick at 1.5 processor seconds or above at the median of a day's lines (a GUESS).

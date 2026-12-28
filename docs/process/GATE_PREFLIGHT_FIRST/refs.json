@@ -90,6 +90,10 @@
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
+      "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
       "citation": "// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -202,12 +206,14 @@
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/delta_reads.rs",
     "rust/gate/crates/process_checks/src/checks/process_idents/tests/refresh.rs",
     "rust/gate/crates/rustc/src/rustc/given_back.rs",
+    "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
     "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
     "rust/gate/crates/rustc/src/rustc/kept/sources.rs",
     "rust/gate/crates/rustc/src/rustc/kept/views.rs",
     "rust/gate/crates/rustc/src/rustc/side.rs",
     "rust/gate/crates/rustc/src/rustc/tests/built_first.rs",
     "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
+    "rust/gate/crates/rustc/src/rustc/tests/readers.rs",
     "rust/gate/crates/rustc/src/rustc/tests/same_code.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks.rs",
     "rust/guard/command_rules/src/guards/gate_write_hooks/tests.rs",
@@ -276,6 +282,10 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
+      "name": "S2413"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history.md",
       "name": "S2414"
     },
     {
@@ -316,7 +326,15 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
+      "name": "405 T47"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
       "name": "405 T48"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
+      "name": "449 T070"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
@@ -364,7 +382,15 @@
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
+      "name": "481 T10"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
       "name": "483 T33"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
+      "name": "483 T59"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history/02.md",
@@ -409,22 +435,6 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
       "name": "405 T41"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
-      "name": "405 T47"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
-      "name": "449 T070"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
-      "name": "481 T10"
-    },
-    {
-      "file": "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
-      "name": "483 T59"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/history/03.md",
@@ -525,6 +535,10 @@
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
       "name": "S2373"
+    },
+    {
+      "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
+      "name": "S2374"
     },
     {
       "file": "docs/process/GATE_PREFLIGHT_FIRST/ident.json",
@@ -833,6 +847,10 @@
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {
+      "file": "rust/gate/crates/rustc/src/rustc/kept/readers.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
       "file": "rust/gate/crates/rustc/src/rustc/kept/same_code.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
@@ -854,6 +872,10 @@
     },
     {
       "file": "rust/gate/crates/rustc/src/rustc/tests/given_back.rs",
+      "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
+    },
+    {
+      "file": "rust/gate/crates/rustc/src/rustc/tests/readers.rs",
       "rule": "GATE_PREFLIGHT_FIRST.builder_checks_cheap_first"
     },
     {

@@ -35,6 +35,30 @@ static PATH_MOD: LazyLock<Regex> = LazyLock::new(|| {
     re(r#"(?m)^\s*#\[path\s*=\s*"([^"]+)"\]\s*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;"#)
 });
 
+// The words a line that [`FN_LINE`] or [`MOD_LINE`] meets opens with.
+const FN_WORDS: [&str; 4] = ["fn", "const", "async", "unsafe"];
+const MOD_WORDS: [&str; 1] = ["mod"];
+
+// Does `line` open with one of `words`, its visibility stepped over? Asked before a pattern that meets only such a line: the patterns run
+// over every line of the changed crates were half of what a builder's pick of its tests computed (S2374).
+// PROCESS: GATE_PREFLIGHT_FIRST.builder_checks_cheap_first
+pub(in super::super) fn opens(line: &str, words: &[&str]) -> bool {
+    let line = line.trim_start();
+    let past = line
+        .strip_prefix("pub")
+        .map(|rest| match rest.strip_prefix('(') {
+            Some(rest) => rest.split_once(')').map_or("", |(_, rest)| rest),
+            None => rest,
+        });
+    let line = past
+        .filter(|rest| rest.starts_with(char::is_whitespace))
+        .map_or(line, str::trim_start);
+    let end = line
+        .find(|c: char| !c.is_alphanumeric() && c != '_')
+        .unwrap_or(line.len());
+    words.contains(&&line[..end])
+}
+
 // The tests a crate names as its readers of the tree (`[package.metadata.l7r] readers`), each a libtest name filter: a test's path
 // from its crate's root (`checks::spec_lint::tests::this_feature_s_own_spec_passes_checks_1_and_3`), or a module's ending in `::`.
 pub(in super::super) fn declared_readers(manifest: &Path) -> Vec<String> {
@@ -154,6 +178,7 @@ impl Source {
         let mods: Vec<(String, usize, usize)> = code
             .iter()
             .enumerate()
+            .filter(|(_, l)| opens(l, &MOD_WORDS))
             .filter_map(|(i, l)| {
                 let caps = MOD_LINE.captures(l).ok()??;
                 let name = caps.get(1)?;
@@ -170,6 +195,7 @@ impl Source {
         let fns = code
             .iter()
             .enumerate()
+            .filter(|(_, l)| opens(l, &FN_WORDS))
             .filter_map(|(i, l)| {
                 let caps = FN_LINE.captures(l).ok()??;
                 Some(Func {

@@ -37,7 +37,7 @@ use fancy_regex::Regex;
 use l7r_base::diff::{rows, Row};
 
 use super::re;
-use super::readers::{fn_end, joined, modules_in, Func, Source};
+use super::readers::{fn_end, joined, modules_in, opens, Func, Source};
 
 mod scope;
 
@@ -87,6 +87,17 @@ static NAMED: LazyLock<Regex> = LazyLock::new(|| {
         r"^\s*(?:pub(?:\([^)]*\))?\s+)?(?:(?:const|static|type|struct|enum|union)\s+|macro_rules!\s*)(\w+)",
     )
 });
+
+// The words a line that [`NAMED`] meets opens with.
+const NAMED_WORDS: [&str; 7] = [
+    "const",
+    "static",
+    "type",
+    "struct",
+    "enum",
+    "union",
+    "macro_rules",
+];
 
 // The source files of a crate's `src/`, each read with its module path.
 fn sources(manifest: &Path) -> Vec<Source> {
@@ -507,7 +518,9 @@ impl Fn {
 // own name says; never one named `_`, which nothing names.
 fn items_in(source: &Source) -> Vec<(Id, bool, Said)> {
     let mut items = Vec::new();
-    for (i, line) in source.code.iter().enumerate() {
+    let named = |l: &&String| opens(l, &NAMED_WORDS);
+    let lines = source.code.iter().enumerate();
+    for (i, line) in lines.filter(|(_, l)| named(l)) {
         let Some(caps) = NAMED.captures(line).ok().flatten() else {
             continue;
         };
@@ -581,7 +594,8 @@ impl Unit {
             scope.module(&s.module);
             let mut within: Option<(BTreeSet<String>, String, usize)> = None;
             for (i, line) in s.code.iter().enumerate() {
-                if within.is_none() && USE.is_match(line).unwrap_or(false) {
+                if within.is_none() && opens(line, &["use"]) && USE.is_match(line).unwrap_or(false)
+                {
                     within = Some((BTreeSet::new(), String::new(), i));
                 }
                 if let Some((words, text, _)) = within.as_mut() {

@@ -16,15 +16,7 @@ const MAKEFILE: &str = "builder-checks:\n\t@g=scripts/gates/l7r-gate.sh; \"$$g\"
 
 fn git(root: &Path, args: &[&str]) {
     let set = ["-c", "user.name=t", "-c", "user.email=t@t"];
-    let done = std::process::Command::new("git")
-        .arg("-C")
-        .arg(root)
-        .args(set)
-        .args(args)
-        .output()
-        .unwrap();
-    let said = String::from_utf8_lossy(&done.stderr);
-    assert!(done.status.success(), "{args:?}: {said}");
+    l7r_gate_core::ci::fixtures::git(root, &[&set, args].concat());
 }
 
 fn answered(step: &str, minutes: f64) -> Value {
@@ -90,7 +82,7 @@ impl World {
         lint["state"] = json!("out");
         rows.push(lint);
         w.list(&rows);
-        git(w.root(), &["init", "-q", "-b", "develop"]);
+        l7r_gate_core::ci::fixtures::held(w.root(), &["-b", "develop"]);
         git(w.root(), &["add", "-A"]);
         git(w.root(), &["commit", "-qm", "base"]);
         w

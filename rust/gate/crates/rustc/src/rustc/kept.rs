@@ -39,11 +39,11 @@ use crate::Reply;
 pub(super) use alone::Told;
 pub(super) use forget::after_red;
 pub(super) use reach::{changed_lines, own as own_reached};
-#[cfg(test)]
-pub(super) use readers::unnamed_readers;
 pub(super) use readers::{
     declared_readers, fn_end, named as reads_the_tree, readers_refused, readers_said,
 };
+#[cfg(test)]
+pub(super) use readers::{opens, unnamed_readers};
 pub(super) use run_key::Covered;
 use run_key::{keyed, run_key};
 pub(super) use said::bare;

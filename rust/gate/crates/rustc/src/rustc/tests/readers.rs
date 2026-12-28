@@ -349,3 +349,33 @@ fn a_method_called_top_names_no_tree() {
         ["rust/a/src/tree.rs:2 tree::real".to_owned()]
     );
 }
+
+// The word test asked before a pattern steps over a line's visibility and passes each form the patterns meet: a function, an item or an
+// `impl` it wrongly turned away would be missing from the pick, and its tests with it.
+// Asserts GATE_PREFLIGHT_FIRST.builder_checks_cheap_first.
+#[test]
+fn a_line_s_opening_word_is_read_past_its_visibility() {
+    let words = ["fn", "const", "unsafe", "macro_rules"];
+    for line in [
+        "fn a() {",
+        "    pub fn a() {",
+        "\tpub(crate) const fn a() {",
+        "pub(in crate::x)  unsafe fn a() {",
+        "macro_rules! m {",
+        "pub\tfn a()",
+        "fn",
+    ] {
+        assert!(super::super::kept::opens(line, &words), "{line}");
+    }
+    for line in [
+        "",
+        "    let a = fn_of();",
+        "fn_of(a);",
+        "pub(crate struct",
+        "publish fn a()",
+        "pub struct S;",
+        "} fn a()",
+    ] {
+        assert!(!super::super::kept::opens(line, &words), "{line}");
+    }
+}

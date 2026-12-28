@@ -384,7 +384,7 @@
       "should": 0.36,
       "should_sum": "three starts of git at 0.007 0.02, the ids of the index's 44,700 files 0.06, one look at the change (their times against the index) 0.04, the tree's list of views, 1.75 MB, read 0.03 and written again after an edit 0.01, the changed crates' sources, 0.2 to 1.8 MB, read and followed at some 20 MB a second 0.09, one start of cargo for its version 0.03, 15 patterns compiled at 0.005 0.08 (GUESS, S2366, 2026-12-28: git's parts timed, the others judged from callgrind's instruction counts). Where a new commit moved 20 files or more, the list of all trees too, up to 7 MB read and written: 0.2, once a commit; takes: the median of 152 lines of the event log on 2026-12-28, 07:51Z to 10:30Z, before S2366",
       "takes": 3.1,
-      "task": "S2374",
+      "task": "S2413",
       "judged": {
         "verdict": "adopt",
         "by": "aa4eff7b62364b290",
