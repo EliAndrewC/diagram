@@ -330,6 +330,14 @@
       "name": "S1679"
     },
     {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/looks.jsonl",
+      "name": "S2692"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/looks.jsonl",
+      "name": "S2699"
+    },
+    {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",
       "name": "scripts/gates/l7r-gate.sh"
     }

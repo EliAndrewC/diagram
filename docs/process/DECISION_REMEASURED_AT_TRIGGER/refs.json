@@ -821,6 +821,10 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S1916"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2019"
     },
     {
@@ -853,7 +857,23 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2202"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2203"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2210"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2215"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2222"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
@@ -905,7 +925,15 @@
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2452"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
       "name": "S2531"
+    },
+    {
+      "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",
+      "name": "S2559"
     },
     {
       "file": "docs/process/DECISION_REMEASURED_AT_TRIGGER/measurements/looks.jsonl",

@@ -271,6 +271,10 @@
       "name": "S2300"
     },
     {
+      "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/looks.jsonl",
+      "name": "S2706"
+    },
+    {
       "file": "docs/process/MEASURING_DESCRIBED_ONCE/measurements/results/2026-12-25T07-48-43Z/commands.txt",
       "name": "docs/process/measurement"
     },
