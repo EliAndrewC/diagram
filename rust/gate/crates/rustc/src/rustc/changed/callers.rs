@@ -142,7 +142,7 @@ fn says(text: &str, names: &Names) -> bool {
     let code = blanked(text);
     let tokens: Vec<&str> = TOKEN
         .find_iter(&code)
-        .filter_map(Result::ok)
+        .map_while(Result::ok)
         .map(|m| m.as_str())
         .collect();
     let mut used: Option<BTreeSet<&str>> = None;

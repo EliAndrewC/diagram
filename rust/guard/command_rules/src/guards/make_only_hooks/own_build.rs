@@ -34,7 +34,7 @@ pub fn typed(cmd: &str, here: &str) -> Option<(String, String)> {
     let (at, which) = (found.get(0)?.start(), found.get(1)?.as_str().to_owned());
     let to = MOVED
         .captures_iter(&clean[..at])
-        .filter_map(Result::ok)
+        .map_while(Result::ok)
         .last()
         .and_then(|c| c.get(1).map(|d| d.as_str().to_owned()));
     let dir = to.map_or_else(

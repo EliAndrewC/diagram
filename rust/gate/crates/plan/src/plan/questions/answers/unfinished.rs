@@ -28,7 +28,7 @@ pub(super) fn missing(said: &str, task: &str) -> Option<&'static str> {
     let said = said.split_whitespace().collect::<Vec<_>>().join(" ");
     let times: Vec<f64> = ABOVE
         .captures_iter(&said)
-        .flatten()
+        .map_while(Result::ok)
         .filter_map(|c| c[1].replace(',', "").parse().ok())
         .collect();
     let lower = said.to_lowercase();
@@ -38,7 +38,7 @@ pub(super) fn missing(said: &str, task: &str) -> Option<&'static str> {
     }
     let goes_on = GOES_ON
         .captures_iter(&said)
-        .flatten()
+        .map_while(Result::ok)
         .any(|c| &c[1] != task);
     let far = open || times.iter().any(|n| *n >= FAR);
     (far && !goes_on).then_some("stands ten times or more above what it should take, or has a rest nobody accounts for: go on, or file the task that does and write `goes on in <its id>`")

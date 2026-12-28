@@ -43,7 +43,7 @@ static FIGURE: LazyLock<Regex> =
 
 // What the line of `section` says, the one of the task `whose` built inside it, or the section's own.
 fn line<'t>(section: &'t str, whose: Option<&str>) -> Option<&'t str> {
-    let mut all = LINE.captures_iter(section).flatten();
+    let mut all = LINE.captures_iter(section).map_while(Result::ok);
     let own = all.find(|c| c.get(1).map(|m| m.as_str()) == whose)?;
     own.get(2).map(|m| m.as_str().trim())
 }
@@ -92,7 +92,7 @@ fn line_fault(said: &str, task: &str, done: bool) -> Option<&'static str> {
             said
         }
     });
-    if FIGURE.find_iter(sum).flatten().count() < FIGURES {
+    if FIGURE.find_iter(sum).map_while(Result::ok).count() < FIGURES {
         return Some("holds no sum: a size or a count, a rate and what they come to are three figures at the least");
     }
     missing(said, task).filter(|_| done)

@@ -349,8 +349,11 @@ fn names(text: &str, paths: &BTreeSet<String>, own: &str) -> BTreeSet<Named> {
         let pairs = &mut line.as_bytes().windows(2);
         pairs.any(|w| matches!(w[0], b'S' | b'T') && w[1].is_ascii_digit())
     };
-    let ids = text.lines().filter(may).flat_map(|l| ID.captures_iter(l));
-    for caps in ids.map_while(Result::ok) {
+    let ids = text
+        .lines()
+        .filter(may)
+        .flat_map(|l| ID.captures_iter(l).map_while(Result::ok));
+    for caps in ids {
         let num = |i: usize| caps.get(i).and_then(|m| m.as_str().parse().ok());
         // a standalone task is of no feature, and stands before them all
         if let (Some(task), Some(all)) = (num(2), caps.get(0)) {

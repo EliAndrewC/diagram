@@ -16,10 +16,8 @@
 
 use std::collections::BTreeSet;
 use std::path::{Path, PathBuf};
-use std::sync::LazyLock;
 
 use l7r_text::py_text::is_feature_task;
-use memchr::memmem::Finder;
 use serde_json::Value;
 
 use super::archive::MD_BOUND;
@@ -38,9 +36,6 @@ const NAMED: usize = 100;
 // PROCESS: GUESS
 const WAIT: f64 = 30.0;
 
-// [`HEADING`]'s search, made once.
-static FIND: LazyLock<Finder<'static>> = LazyLock::new(|| Finder::new(HEADING));
-
 // Where [`HEADING`]'s line opens in `text`, the last where there are several.
 fn opens(text: &str) -> Option<usize> {
     let is_line = |at: &usize| {
@@ -49,7 +44,8 @@ fn opens(text: &str) -> Option<usize> {
             && line.is_some_and(|rest| rest.trim_end().is_empty())
     };
     // forward, as `memmem` searches back a byte at a time; a ranking asks it of some 21,000 texts (S1790)
-    let found = FIND.find_iter(text.as_bytes()).filter(is_line);
+    // the free function, as a method's `find_iter` is read by the check `regex-scans` as a regex's, which can fail
+    let found = memchr::memmem::find_iter(text.as_bytes(), HEADING).filter(is_line);
     found.last()
 }
 

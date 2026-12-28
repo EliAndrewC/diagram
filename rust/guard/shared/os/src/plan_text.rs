@@ -337,7 +337,7 @@ mod tests {
             "TT5 S5S6",
             "",
         ] {
-            let found = TASK_ID.find_iter(title).map(|m| m.unwrap());
+            let found = TASK_ID.find_iter(title).map_while(Result::ok);
             let found: Vec<(usize, &str)> = found.map(|m| (m.start(), m.as_str())).collect();
             let ids: Vec<&str> = found.iter().map(|(_, id)| *id).collect();
             assert_eq!(tasks_in(title).collect::<Vec<_>>(), ids, "{title}");

@@ -159,7 +159,7 @@ pub fn rests_on(root: &Path, dir: &str, files: &[&str]) -> bool {
     let names: Vec<String> = files.iter().map(|p| name(p)).collect();
     mine.iter().any(|m| {
         let text = rust_text(&m.parent().unwrap_or(root).join("src"));
-        let mut found = INCLUDED.captures_iter(&text).flatten();
+        let mut found = INCLUDED.captures_iter(&text).map_while(Result::ok);
         found.any(|c| c.get(1).is_some_and(|f| names.contains(&name(f.as_str()))))
     })
 }

@@ -244,8 +244,7 @@ static JOINED: LazyLock<Regex> = LazyLock::new(|| re(r#"\b(\w+)\s*\+\s*[rf]?(['"
 // PROCESS: HOUSE_STYLE_CORRECTED.rule_files_exempt
 fn paths_whole(cmd: &str) -> String {
     let mut given: BTreeMap<&str, Option<&str>> = BTreeMap::new();
-    for m in GIVEN.on(cmd).into_iter().flat_map(|p| p.captures_iter(cmd)) {
-        let Ok(m) = m else { break };
+    for m in GIVEN.captures_iter(cmd).map_while(Result::ok) {
         let (name, value) = (m.get(1), m.get(3).map(|v| v.as_str()));
         given
             .entry(name.map_or("", |n| n.as_str()))

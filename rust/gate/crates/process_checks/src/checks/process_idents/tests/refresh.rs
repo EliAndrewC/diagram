@@ -392,7 +392,7 @@ fn the_writer_s_sources_are_each_listed() {
         let path = format!("rust/gate/crates/process_checks/{rel}");
         super::super::WRITER.contains(&path.as_str())
     };
-    let used = fancy_regex::Regex::new(
+    let used = l7r_text::regex::build(
         r"(?:super|crate::checks)::(?:\{([a-z_, ]+)|([a-z_]+(?:::[a-z_]+)?))",
     )
     .unwrap();
@@ -405,7 +405,7 @@ fn the_writer_s_sources_are_each_listed() {
         "rules.rs",
     ] {
         let text = std::fs::read_to_string(top.join(here).join(file)).unwrap();
-        for found in used.captures_iter(&text).flatten() {
+        for found in used.captures_iter(&text).map_while(Result::ok) {
             let names = found.get(1).or_else(|| found.get(2)).unwrap().as_str();
             for name in names
                 .split([',', ' '])

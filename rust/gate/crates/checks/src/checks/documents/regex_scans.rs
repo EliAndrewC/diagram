@@ -70,6 +70,17 @@ fn closing(src: &[u8], open: usize) -> Option<usize> {
     None
 }
 
+// Whether `next`, what follows a scan, is a loop's body that first hands its item's error on, `let m = m.map_err(..)?;`: that ends the
+// scan, and says why.
+fn handed_on(next: &str) -> bool {
+    let first = next.strip_prefix('{').and_then(|b| b.split_once(';'));
+    let set = first.and_then(|(said, _)| said.trim_start().strip_prefix("let ")?.split_once(" = "));
+    set.is_some_and(|(name, of)| {
+        let rest = of.strip_prefix(name);
+        of.ends_with('?') && rest.is_some_and(|r| r.starts_with(['.', '?']))
+    })
+}
+
 fn line_of(src: &str, at: usize) -> usize {
     src[..at].matches('\n').count() + 1
 }
@@ -98,7 +109,7 @@ fn of_source(name: &str, src: &str) -> Vec<String> {
             let next = src[end + 1..].trim_start();
             let scan = call.ends_with("iter(");
             let refused = if scan {
-                !SCAN_ENDS.iter().any(|ok| next.starts_with(ok))
+                !SCAN_ENDS.iter().any(|ok| next.starts_with(ok)) && !handed_on(next)
             } else {
                 SKIPS.iter().any(|skip| next.starts_with(skip))
             };
@@ -144,10 +155,12 @@ mod tests {
         "let fine = A.find_iter(t).map_while(Result::ok).count() + A.captures_iter(t).next().is_some() as usize;\n",
         "let full = A.find_iter(t).map_while(std::result::Result::ok);\n",
         "let words = text.split(' ').filter(|w| !w.is_empty()); let q = A.split(t).map_while(Result::ok);\n",
+        "for m in A.find_iter(t) {\n    let m = m.map_err(|e| e.to_string())?;\n}\n",
+        "for m in A.find_iter(t) {\n    let n = go()?;\n    let Ok(m) = m else { continue };\n}\n",
         "let c = ')'; let open = A.find_iter(t",
     );
         let got = of_source("x.rs", seeded);
-        assert_eq!(got.len(), 6, "{got:#?}");
+        assert_eq!(got.len(), 7, "{got:#?}");
         assert!(got[0].starts_with("x.rs:1: `Regex::new` keeps fancy_regex's 1,000,000-step limit"));
         assert!(got[0].ends_with("or `regex::builder(pattern)` to set another option first"));
         assert!(got[1].starts_with("x.rs:2: `RegexBuilder::new` keeps"));
@@ -158,6 +171,8 @@ mod tests {
         ));
         assert!(got[4].starts_with("x.rs:7: `find_iter(..)` followed by `.count();`"));
         assert!(got[5].starts_with("x.rs:8: `split(..)` followed by `.flatten() {}`"));
+        // a loop that hands its error on ends there; one that goes on past it does not
+        assert!(got[6].starts_with("x.rs:15: `find_iter(..)` followed by `{`"));
         assert_eq!(closing(b"(\"a\\\"b\"", 0), None);
     }
 }
