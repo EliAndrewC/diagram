@@ -134,3 +134,14 @@
 - **Taken**: the second, `builder_runs_reached_tests` served and unchanged. A test calling the earlier crate's method was not picked, seen red
   in `rust/gate/crates/rustc/src/rustc/tests/reach.rs` on the old code.
 - **Reopens**: a promotion red on a test that reaches a builder's change and was not picked for it.
+
+## Whether a filtered run counts as green for a builder (2026-12-28, S2165)
+
+- **Weighed**: the GM's question of 2026-12-18 (RN-210), why a filtered run would not count as green in a builder when the later tiers run
+  the rest: any filtered run counted, one the tool chose, or none.
+- **Taken**: one the tool chose, as it has stood since 489 T80. `make builder-checks` is itself a filtered run, of the tests that reach the
+  change, and its green is all a hand-in asks (`builder_runs_reached_tests`); the crate's other tests are promotion's. Answers RN-210.
+- **Rejected**: a run the builder filtered by hand, `make rust-test ONLY=`. Its words are the builder's guess at what the change can break,
+  and nothing compares them with the change. Its green is kept for the same words again (`filtered_green_kept`).
+- **Reopens**: `make builder-checks` after a green `ONLY=` run is measured to hold builders for tests that run had already passed, past 5% of
+  their checking minutes (a GUESS; not measured).

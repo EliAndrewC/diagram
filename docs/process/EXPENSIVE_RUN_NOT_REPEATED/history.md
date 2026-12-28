@@ -189,3 +189,17 @@
   - `2026-12-25T07-32-43Z`: 2,052 calls answered from a kept output and 103 escaped since 2026-12-19, 4.8%; 6 batches stopped before a repeat
     since 2026-12-20, of 29 formed.
 - **Reopens**: a rule of either that changes for a reason the other does not share.
+
+## A coverage run is not refused for lines left uncovered (2026-12-28, S2165)
+
+- **Weighed**: the GM's proposal of 2026-12-05 (RN-087): a coverage run refused at once, before any build, while a file the last run named
+  uncovered has not changed, the message naming those files; against the fix-up brief alone, which has said since that day to write every
+  test first. He left it to the count: "if we found that this was enough of a problem to be worth it".
+- **Taken**: the brief alone, no refusal. Of 135 coverage runs in builders' and sessions' trees since 2026-12-18, 39 followed one that named
+  lines; 1 began with nothing changed and 1 with nothing changed that bore on them, 1.4 minutes together and neither in a pool builder.
+- **Rejected**: the refusal, in both its forms. Asked of any file left, it would have met at most 13 runs, 22.4 minutes in ten days. Asked
+  of the named file itself, it refuses right work: in 12 of the 39 every gap had its tests written, in test files of their own.
+- **Reopens**: runs begun with a named file and its tests both unchanged pass 10% of the coverage minutes over 50 runs that follow one naming
+  lines (a GUESS; at most 5.4% of all coverage minutes over 39 such runs here).
+- **Measurements**: `docs/process/EXPENSIVE_RUN_NOT_REPEATED/measurements/2026-12-28/s2165-coverage-reruns/results.md`, with `pairs.tsv`
+  beside it, a line a pair.
