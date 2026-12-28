@@ -455,6 +455,97 @@ fn a_look_cut_short_is_taken_again_and_none_is_taken_twice() {
     assert_eq!((w.kept().len(), looks), (1, 1));
 }
 
+// The clone that the memory test's own process looks at.
+const LOOKED_AT: &str = "L7R_TRIALS_LOOKED_AT";
+// The bytes each log and the transcript are filled past, over the 25 MB of the pool log's largest day (2026-12-24), and the most memory a
+// look may hold: under each of them, so that none can be held whole, and far under the 500 MB asked for.
+const DAY: usize = 26 << 20;
+const MOST_MB: usize = 25;
+
+// `lines`, then the line `row` again and again until the file is past [`DAY`].
+fn filled(file: &std::path::Path, lines: &str, row: &str) {
+    std::fs::create_dir_all(file.parent().unwrap()).unwrap();
+    let rows = format!("{row}\n").repeat(DAY / row.len() + 1);
+    std::fs::write(file, format!("{lines}{rows}")).unwrap();
+}
+
+// Catches a look that never ends, its memory growing, at a trial whose setting was set minutes before (S2673: 4.2 GB in 20 minutes), such
+// a trial judged on no hours, and a log or a transcript of a day held whole.
+// Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
+#[test]
+fn a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory() {
+    if let Some(tree) = std::env::var_os(LOOKED_AT) {
+        let tree = PathBuf::from(tree);
+        let (common, shell) = (tree.join(".git"), "true".into());
+        let place = Place {
+            tree,
+            common,
+            shell,
+        };
+        let said = cli(&["look".to_owned()], &place, epoch(DUE));
+        assert_eq!((said.code, said.stderr.as_str()), (0, ""));
+        println!("{}", std::fs::read_to_string("/proc/self/status").unwrap());
+        return;
+    }
+    let mut w = settled::still("trial-no-hours");
+    w.place.common = w.place.tree.join(".git");
+    w.put(".settings/sheets/places.md", &sheet("None.\n"));
+    let common = &w.place.common;
+    let set = |to: &str, utc: &str| json!({"event": "set", "trial": format!("places@{utc}"), "setting": "places", "utc": utc, "to": to, "look_at": DUE});
+    let first = json!({"event": "look", "trial": "places@2026-12-20T11:52:00Z"});
+    let rows = format!(
+        "{}\n{first}\n{}\n",
+        set("8", "2026-12-20T11:52:00Z"),
+        set("12", SET)
+    );
+    put(common, "l7r-lane/trials.jsonl", &rows);
+    let pool: String = (0..8 * 24)
+        .map(|h| crate::measure::how_sure::stamp(epoch(SET) - 3600.0 * f64::from(h)))
+        .map(|utc| format!("{}\n", json!({"utc": utc, "event": "done", "tree": "b1"})))
+        .collect();
+    let words = "w".repeat(4000);
+    let other = json!({"utc": SET, "event": "beat", "detail": words}).to_string();
+    filled(&common.join("builder-pool.log"), &pool, &other);
+    let (from, to) = ("2026-12-20T10:00:00Z", "2026-12-20T11:00:00Z");
+    let session = format!(
+        "{}\n{}\n",
+        json!({"utc": from, "event": "move", "move": "research-started", "work": "S1", "tree": "/t/pages"}),
+        json!({"utc": to, "event": "move", "move": "research-ended", "work": "S1", "started": from}),
+    );
+    filled(&common.join("l7r-lane/lane.jsonl"), &session, &other);
+    let call = json!({"type": "assistant", "timestamp": from, "message": {"id": "m1", "model": "claude-opus-5-5", "usage": {"input_tokens": 100}, "content": words}});
+    let home = common.join("home");
+    let transcript = home.join(".claude/projects/-t-pages/a.jsonl");
+    filled(&transcript, "", &call.to_string());
+
+    let name = "measure::setting_trials::tests::a_trial_with_no_hours_before_it_is_closed_unjudged_in_little_memory";
+    let ran = std::process::Command::new(std::env::current_exe().unwrap())
+        .args(["--exact", name, "--nocapture", "--test-threads=1"])
+        .env(LOOKED_AT, &w.place.tree)
+        .env("HOME", &home)
+        .output()
+        .unwrap();
+    let said = String::from_utf8_lossy(&ran.stdout) + String::from_utf8_lossy(&ran.stderr);
+    let peak = said
+        .lines()
+        .filter_map(|l| l.strip_prefix("VmHWM:")?.trim().strip_suffix(" kB"))
+        .find_map(|kb| Some(kb.trim().parse::<usize>().ok()? / 1024));
+    let little = peak.is_some_and(|mb| mb <= MOST_MB);
+    assert!(little, "{peak:?} MB: {said}");
+    let kept = w.kept();
+    let line = &kept[0];
+    assert_eq!(line["before"], format!("{SET}..{SET}"));
+    assert_eq!(
+        (&line["word"], &line["tell"], &line["why"]),
+        (
+            &json!("NOT JUDGED"),
+            &Value::Null,
+            &json!("one side is 0 minutes long, under the 30 of a block")
+        )
+    );
+    assert_eq!(line["figures"]["all"]["none"], line["why"]);
+}
+
 // Catches one bad sheet that stops every look, and a trial asked for ever.
 // Asserts SETTING_CHANGED_WITHOUT_TASK.trial_looked_at.
 #[test]

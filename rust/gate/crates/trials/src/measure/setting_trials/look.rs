@@ -14,7 +14,7 @@ use super::sheet::Sheet;
 use super::Place;
 use crate::measure::how_sure::known::{Figure, Period};
 use crate::measure::how_sure::sums::Word;
-use crate::measure::how_sure::{compared, held, stamp, week_before, Compared, Loss};
+use crate::measure::how_sure::{compared, held, stamp, too_short, week_before, Compared, Loss};
 
 // The seconds past its look after which a trial that still cannot be read is closed, not judged. GUESS.
 // PROCESS: GUESS
@@ -260,14 +260,16 @@ fn judged(place: &Place, rows: &[Value], set: &Value, now: f64) -> Result<Value,
         .collect();
     let (changes, spoiled) = changes(rows, set, &sheet);
     let verdict = verdict(&figures, &first);
-    let (word, why, tell) = if spoiled.is_empty() {
+    let unread = (!spoiled.is_empty())
+        .then(|| format!("spoiled by {}", spoiled.join("; ")))
+        .or_else(|| too_short(before, after));
+    let (word, why, tell) = if let Some(why) = unread {
+        ("NOT JUDGED".to_owned(), why, None)
+    } else {
         let tell = verdict
             .tell
             .then(|| told(set, &first, &verdict.word, &figures));
         (verdict.word, String::new(), tell)
-    } else {
-        let why = format!("spoiled by {}", spoiled.join("; "));
-        ("NOT JUDGED".to_owned(), why, None)
     };
     let mut lacks = Vec::new();
     if !page(&place.common, set, "before").is_file() {

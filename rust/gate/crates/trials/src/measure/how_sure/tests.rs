@@ -9,7 +9,7 @@ use l7r_os::iso::epoch;
 use super::known::{cut, Figure, Known};
 use super::pool::{hand_ins, read, researched, researched_for, weighed, HandIn, Kind};
 use super::sums::{median, middle, range, spread, word, Block, Middle, Range, Word};
-use super::{cli, stamp};
+use super::{cli, compared, stamp};
 use crate::checks::scratch;
 use crate::Reply;
 
@@ -313,6 +313,24 @@ fn what_a_run_can_show_follows_the_known_scatter() {
     let apart = known(48.0).half(&one, &later).unwrap();
     assert!(apart < single.unwrap() && apart > 0.0);
     assert!(known(3.0).half(&one, &later).is_none());
+}
+
+// Catches a trial with no hours on one side stepping through the known hours by nothing, for ever, a figure held at each step.
+#[test]
+fn a_side_of_no_hours_has_no_scatter_and_one_under_a_block_is_not_compared() {
+    let all: Vec<HandIn> = (0..48)
+        .map(|h| hand_in(f64::from(h) * 3600.0, true))
+        .collect();
+    let known = Known {
+        over: (0.0, 48.0 * 3600.0),
+        figure: Figure::All,
+        all: &all,
+    };
+    let at = 48.0 * 3600.0;
+    assert_eq!(known.half(&[(at, at)], &[(at, at + 3600.0)]), None);
+    let short = compared(&all, Figure::All, "2", ((at - 60.0, at), (at, at + 3600.0)));
+    let why = "one side is 1 minutes long, under the 30 of a block";
+    assert_eq!(short.unwrap_err(), why);
 }
 
 // Would catch the middle of one task held for hours being read as what a whole stretch does.

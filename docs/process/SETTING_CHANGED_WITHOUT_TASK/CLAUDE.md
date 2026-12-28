@@ -32,7 +32,7 @@ A count or toggle of how the process runs is a recorded setting, changed by one 
   spoils it (`make trials SET= CHANGE= IS=<spoils|goes-on> WHY=`); unanswered, the sheet's own answer stands. `FIRST="<kinds>"` on the
   set says which kinds of task are put first. The lane's runner takes the look once the sheet's hours have passed; its line, with every
   other change of those hours, goes to `.tooling/logs/setting-trials.jsonl`. The session is told once, and only of a figure that judges
-  called WORSE, of a squeeze nobody asked for, or of a higher price or more reds. A spoiled trial is not judged. A set of a `never moved` setting makes its place
+  called WORSE, of a squeeze nobody asked for, or of a higher price or more reds. A spoiled trial is not judged, nor one with under half an hour on a side, as after a second set within minutes. A set of a `never moved` setting makes its place
   `general`; a second set through the general sheet files the task for a sheet of its own. `make trials` lists them.
 - `result_stands_while_near`: a trial's answer, or a measurement's that something rests on, is kept with the figures it held under: the settings
   beside it, the waits for processor, disk and memory, the memory in use, the processors' speed, the minutes of compiling a task. The look keeps them for a

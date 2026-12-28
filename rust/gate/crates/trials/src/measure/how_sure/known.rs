@@ -163,6 +163,10 @@ impl Known<'_> {
     }
 
     fn apart(&self, long: f64, near: bool, tasks: usize) -> Option<f64> {
+        // steps of no length would never reach the end (S2673)
+        if long <= 0.0 {
+            return None;
+        }
         let mut middles = Vec::new();
         let mut from = self.over.0;
         while from + long * 3600.0 <= self.over.1 {

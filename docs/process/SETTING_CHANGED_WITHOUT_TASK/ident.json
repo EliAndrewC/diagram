@@ -23,7 +23,8 @@
     {
       "kind": "event",
       "case": "a task filed only to change a number that already has its row, or a reader found taking a setting from anywhere but the record"
-    }
+    },
+    {"kind": "looks", "task": "S2673", "rule": "trial_looked_at", "figures": {"works": {"by_hand": "the session: the largest top_rss of a line of l7r-events/samples/mem-samples.jsonl whose top_args hold 'measure trials look', since the landing; 4,211 MB on 2026-12-28 before the change, above 500 MB is a miss", "ongoing": true, "no_command": "the sampler's report names the largest holder and not this one"}, "unbroken": {"target": "trials", "figure": "NO FIGURES ([0-9]+)", "above": 0, "before": 0}, "used": {"by_hand": "the session: lines of .tooling/logs/setting-trials.jsonl whose why says a side is under a block; 0 on 2026-12-28, below 1 at the third look is a miss", "no_command": "make trials shows each such line and counts none"}}}
   ],
   "enforcement": [
     {"kind": "tool", "what": "the scan in rust/gate/crates/checks/src/checks/documents/constant_tiers.rs, run by `l7r-gate check tree-scans`, a step of make static, refuses a model or an effort written as a constant"},

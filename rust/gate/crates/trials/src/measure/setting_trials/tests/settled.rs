@@ -13,7 +13,7 @@ use crate::checks::scratch;
 use crate::measure::how_sure::stamp;
 
 // A tree of one setting, `places` at 4, that is no repository: nothing is set in it.
-fn still(tag: &str) -> World {
+pub(super) fn still(tag: &str) -> World {
     let dir = scratch(tag);
     let tree = dir.canonicalize().unwrap();
     let place = Place {

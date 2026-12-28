@@ -198,3 +198,12 @@
   `--model`, `--effort` or `--fallback-model`, with `// no setting: <why>` to let one stand.
 - **Rejected**: every such literal in any position: a setting's own values and fallbacks are written so, and each would owe a comment.
 - **Reopens**: a choice found written in another form, or by 2027-02-28 no red of it but on lines that name no choice.
+
+## A trial with no hours before it is closed unjudged (2026-12-28, S2673)
+
+- **Weighed**: a first attempt at a look that never ended: a setting set twice in 8 minutes left its second trial 0 hours to compare with, and the known
+  scatter was stepped through by 0, until the memory guard killed the look at 4.2 GB.
+- **Taken**: a trial with a side under a block of half an hour is closed NOT JUDGED, saying so. Under three blocks a side no word but CANNOT TELL is given.
+- **Rejected**: the hours before the earlier set in its place: they ran at another value than the one the trial moves from.
+- **Rejected**: CANNOT TELL as its word: `make settled` would keep it as an answer, and nothing was compared.
+- **Reopens**: a look over 500 MB, or one still running after an hour.

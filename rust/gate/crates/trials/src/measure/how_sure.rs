@@ -342,6 +342,15 @@ pub(super) fn week_before(first: f64) -> Period {
     (first - KNOWN_DAYS * 86_400.0, first)
 }
 
+// Why two sides cannot be compared: one of them is shorter than a block. A setting set again within its warm-up has no hours before it.
+pub(super) fn too_short(before: Period, after: Period) -> Option<String> {
+    let least = hours(before).min(hours(after));
+    (least < BLOCK_H).then(|| {
+        let (long, block) = (least * 60.0, BLOCK_H * 60.0);
+        format!("one side is {long:.0} minutes long, under the {block:.0} of a block")
+    })
+}
+
 // `figure` of the two periods among the hand-ins `all`, which hold the week before the first too; `matters` as `MATTERS=` takes it.
 pub(super) fn compared(
     all: &[HandIn],
@@ -349,6 +358,9 @@ pub(super) fn compared(
     matters: &str,
     (before, after): (Period, Period),
 ) -> Result<Compared, String> {
+    if let Some(why) = too_short(before, after) {
+        return Err(why);
+    }
     let known = Known {
         over: week_before(before.0),
         figure,
