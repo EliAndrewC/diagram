@@ -11,7 +11,7 @@
     },
     {
       "file": "docs/instructions/builder-report-format.md",
-      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only -->"
+      "citation": "<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only, BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in -->"
     },
     {
       "file": "docs/instructions/builder-report-format.md",
@@ -47,6 +47,10 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "docs/instructions/builder-report-format.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "docs/instructions/builder/common-end.md"
     },
     {
@@ -60,6 +64,10 @@
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
       "name": "S2220"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
+      "name": "S2232"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -83,11 +91,23 @@
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": ".claude/agents/builder.md"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "docs/instructions"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "docs/instructions/builder-report-format.md"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
       "name": "S2220"
+    },
+    {
+      "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/ident.json",
+      "name": "S2232"
     },
     {
       "file": "docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-check.py",
@@ -246,6 +266,10 @@
     {
       "file": "docs/instructions/builder-report-format.md",
       "rule": "BUILDER_REPORT_FIXED_FORMAT.unused_left_out"
+    },
+    {
+      "file": "docs/instructions/builder-report-format.md",
+      "rule": "BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in"
     },
     {
       "file": "docs/instructions/builder/common-end.md",

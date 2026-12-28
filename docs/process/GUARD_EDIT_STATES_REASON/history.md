@@ -159,8 +159,9 @@
 
 ## 2026-12-27: a guard's source in a builder's tree is asked its reason once (S2220)
 
-- **Weighed**: a further attempt after 449 T227, T229, S1399, S2099 and S2173, not enough because each asks the reason at the write, where the
-  hand-in asks it again of the same file: 0.38 calls a builder were refused over 355 builders, 0.45 over 29 small tasks. Telling builders of the comment beforehand; or leaving the reason to the hand-in, which asks it anyway (519 T64).
+- **Weighed**: a further attempt after 164 FR-005, 449 T227, T229, 467 T23, 494 T41, S1399, S2099 and S2173, not enough because each asks the reason
+  at the write, where the hand-in asks it again of the same file; but 164 FR-005's notice comes at the Read tool, and builders read by the
+  shell, and 467 T23 made the two readings alike and left both asking. 0.38 calls a builder were refused over 355 builders, 0.45 over 29 small tasks. Telling builders of the comment beforehand; or leaving the reason to the hand-in, which asks it anyway (519 T64).
 - **Taken**: the second, `builders_source_at_hand_in`, for the sources under `rust/guard/` alone. Of the 144 refused commands kept in the
   transcripts, asked again of the changed guard on 2026-12-27, 97 pass and 47 are still refused, most for the Makefile and its pieces.
   It narrows the round arbiter's ruling `ask:449-guard-sources-held` (449 T229) for a builder's trees: that ruling held the sources so that

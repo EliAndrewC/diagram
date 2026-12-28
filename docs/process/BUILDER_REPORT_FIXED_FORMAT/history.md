@@ -55,3 +55,11 @@
 - **Rejected**: the hand-in writing the report itself: it would need every field as an argument, for the same turn saved.
 - **Reopens**: a report that says handed in where nothing was.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md`.
+
+## The Write tool still named beside the hand-in's command (2026-12-27, S2232)
+
+- **Weighed**: a further attempt after S2220, not enough because of a plain bug: it added the new words to
+  `docs/instructions/builder-report-format.md` and left "WRITTEN, with the Write tool" three lines above them.
+- **Taken**: the old words out, so that the page says `written_with_hand_in` alone. No rule changed. The Write tool is named there now only as
+  what the context cap lets through.
+- **Reopens**: a page a builder reads that gives the report a call of its own after a hand-in.

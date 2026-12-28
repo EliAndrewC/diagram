@@ -8,14 +8,14 @@ re-expressed in it came out at 55% to 98% of their length with no item the coord
 (`docs/process/BUILDER_REPORT_FIXED_FORMAT/measurements/2026-11-26/report-format/m14r-results.md`). It lives in its own file, read once at
 the stop point: pasted into every brief it would cost about half of what it saves.
 
-<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only -->
+<!-- PROCESS: BUILDER_REPORT_FIXED_FORMAT.headline_only, BUILDER_REPORT_FIXED_FORMAT.written_with_hand_in -->
 THE REPORT IS A FILE, THE FINAL MESSAGE ITS HEADLINE (464 T104; the GM 2026-11-30: "I still see a ton of chatter in this main
 session, even though it's supposed to be for orchestration, with most of the stuff I'm seeing happening in subagents. Why is
 that?"). On 2026-11-30 each of 30+ builder reports was 40-80 lines, read and relayed in the coordinating session and re-read on its
-every later turn - its largest share of tokens. So the full report below is WRITTEN, with the Write tool, to the file your block's
+every later turn - its largest share of tokens. So the full report below is WRITTEN to the file your block's
 REPORT line names: `<git common dir>/l7r-reports/<feature>-<task>.md` (a bundle's first task, a lane repair's id after it, `486-T12-r526.md`, 477 T543; the common dir is
 `git -C <tree> rev-parse --path-format=absolute --git-common-dir`, `/diagram`'s `.git` that every worktree shares, beside
-`l7r-handoffs/`; the context cap's exit and its wrap-up band let that Write through as they do the handoff's). Write it in the hand-in's command after `&&`; STATE says `handed in: task/<feature>-<task>`, the last message the commit.
+`l7r-handoffs/`; the context cap's exit and its wrap-up band let a Write of it through as they do the handoff's). Write it in the hand-in's command after `&&`; STATE says `handed in: task/<feature>-<task>`, the last message the commit.
 Your FINAL MESSAGE is then these three lines and nothing else:
 
     STATE: <the task>; STOP POINT met | NOT met: <what is open> | stopped before building: <why>; handed in: <the done ref> <its commit> | refused: <first reason> | conflict: <paths> | nothing staged or committed

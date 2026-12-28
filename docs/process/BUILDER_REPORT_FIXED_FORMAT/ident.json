@@ -2,6 +2,7 @@
   "label": "RULED",
   "summary": "A builder reports in fixed fields to a file, and its final message is that file's three-line headline",
   "triggers": [
+    {"kind": "looks", "task": "S2232", "rule": "written_with_hand_in", "figures": {"works": {"by_hand": "the session: lines under docs/instructions/ and .claude/agents/builder.md that tell a builder to write its report with the Write tool, by git grep -n 'Write tool'; 1 on 2026-12-27 before the change, above 0 is a miss"}, "unbroken": {"by_hand": "the session: builders since the landing that handed in and left no report file in l7r-reports/; above 0 is a miss"}, "used": {"by_hand": "the session: builders since the landing whose hand-in's command also writes the report, in the pool trees' transcripts, as S2220's look counts them; below half of them is a miss"}}},
     {"kind": "looks", "task": "S2220", "rule": "written_with_hand_in", "figures": {"works": {"by_hand": "the session: `make builder-turns SINCE=<the landing>`, the last hand-in and after it, a builder; 3.2 over all on 2026-12-27, above 2.6 is a miss"}, "unbroken": {"by_hand": "the session: reports in l7r-reports/ since the landing whose STATE says handed in for a task the lane never took; above 0 is a miss", "ongoing": true}, "used": {"by_hand": "the session: builders since the landing whose hand-in's command also writes the report, in the pool trees' transcripts; below half of them is a miss"}}},
     {
       "kind": "event",
