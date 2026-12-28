@@ -173,3 +173,12 @@
   523 T54 and S2025, not enough because a plain bug: they mended the shared reader, and this one was a copy.
 - **Rejected**: only a reason that both opens with `<` and closes with `>`: an unquoted one is read to its first blank, and has lost its `>`.
 - **Reopens**: a true reason that opens with `<` refused, once.
+
+## The table of records follows the code again (2026-12-28, S2642)
+
+- **Weighed**: the table's rows mended by hand, or each reason standing as a mark at the line that records the escape. A first attempt:
+  no entry above speaks of a row gone stale. The scan `escape-records` named 8 lines, 2 of rows whose words had moved and 6 of
+  places with none. Each place did record its reason, so no escape was silent.
+- **Taken**: `escape_recorded` as it stands, its rows mended. The marks are S2658's.
+- **Rejected**: the scan asked of each builder: a stale row stops no other work, and validation asks it once for all.
+- **Reopens**: a row that names a line recording no reason, found while the scan is clean, once.

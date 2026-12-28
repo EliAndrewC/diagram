@@ -18,6 +18,10 @@
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.reason_floor"
     },
     {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs",
+      "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
+    },
+    {
       "file": "rust/gate/crates/checks/src/checks/question_size.rs",
       "citation": "// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
@@ -281,6 +285,7 @@
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
+    "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs",
     "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",
     "rust/gate/crates/checks/src/checks/question_size.rs",
     "rust/gate/crates/checks/src/checks/question_size/tests.rs",
@@ -347,6 +352,14 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
       "name": "S2072"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S2642"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
+      "name": "S2658"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/history.md",
@@ -418,6 +431,10 @@
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "rust/gate/crates/checks/src/checks/question_size/tests.rs"
     },
     {
@@ -483,6 +500,14 @@
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
       "name": "S2072"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "S2642"
+    },
+    {
+      "file": "docs/process/GUARD_ESCAPE_STATES_REASON/ident.json",
+      "name": "S2658"
     },
     {
       "file": "docs/process/GUARD_ESCAPE_STATES_REASON/measurements/looks.jsonl",
@@ -697,6 +722,10 @@
     {
       "file": "rust/gate/crates/checks/src/checks/documents/escape_records.rs",
       "rule": "GUARD_ESCAPE_STATES_REASON.reason_floor"
+    },
+    {
+      "file": "rust/gate/crates/checks/src/checks/documents/escape_records/places.rs",
+      "rule": "GUARD_ESCAPE_STATES_REASON.escape_recorded"
     },
     {
       "file": "rust/gate/crates/checks/src/checks/documents/escape_records/tests.rs",

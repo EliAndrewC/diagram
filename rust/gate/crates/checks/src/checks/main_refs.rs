@@ -59,8 +59,8 @@ const LISTED: &[(&str, &str)] = &[
         BESIDE,
     ),
     (
-        "rust/gate/crates/land_hand_in/src/hand_in/based.rs",
-        TIERS_OFF,
+        "rust/gate/crates/land_hand_in/src/hand_in/already_built/moot.rs",
+        BESIDE,
     ),
     ("rust/gate/crates/land_run/", LANDS),
     ("rust/gate/crates/lane/src/asks.rs", REPORTS),
@@ -151,6 +151,10 @@ const LISTED: &[(&str, &str)] = &[
     (
         "rust/guard/shared/queue/src/builder_queue/repairs/staged.rs",
         "whether a change a validation held landed",
+    ),
+    (
+        "rust/guard/command_rules/src/guards/readme_hooks/by_merge.rs",
+        BESIDE,
     ),
     (
         "rust/guard/tree_rules/src/guards/no_branch_hooks/main_push.rs",

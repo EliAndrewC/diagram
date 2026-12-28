@@ -199,3 +199,13 @@
 - **Rejected**: the wait on the tools' build (`light_waits_for_build`) passed too: a light tree runs the shared build wherever it started.
 - **Taken**: `staging_start`, with the held tree said. The refusal for a make target that `staging` alone holds is passed by the same tree.
 - **Reopens**: a stopped builder's task refused in its own tree for where a new tree would start.
+
+## The list of files that read main put right a third time (2026-12-28, S2642)
+
+- **Weighed**: a further attempt after 527 T65 and S162, not enough because each mended the rows of its day: a row stands apart from the
+  file it speaks of, and only `make static` says it is stale.
+- **Taken**: `main_name_refused` as it stands: two files that read main beside `staging` and `develop` take a row, and the row of
+  `based.rs` goes, which S1776 left reading `staging` alone. The reason as a mark in the file itself, which takes the cause away, is
+  S2658's.
+- **Rejected**: the scan asked of each builder: S162's task ruled it out, and a stale row stops no other work.
+- **Reopens**: a row found stale after S2658 has landed.

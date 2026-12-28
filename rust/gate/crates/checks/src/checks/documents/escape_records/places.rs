@@ -58,6 +58,8 @@ pub(super) const NOT_ESCAPES: &[(&str, &str)] = &[
 const ASKS: &str = "rust/gate/crates/task_add/src/task_add/asks.rs";
 const BUILDERS_MK: &str = "scripts/make/builders.mk";
 const CONFINE: &str = "rust/guard/builders/src/guards/builder_confine_hooks.rs";
+// The words on the line where the builders' confinement records any of its escapes, its rule handed in.
+const CONFINE_RECORD: &str = "why, passed";
 const HANDLE: &str = "rust/guard/shared/check_rounds/src/checks/handle.rs";
 const MAKE_ONLY: &str = "rust/guard/command_rules/src/guards/make_only_hooks.rs";
 const PROMISE: &str = "rust/guard/questions/src/guards/escalation_hooks/promise.rs";
@@ -69,6 +71,7 @@ const TREE_ENV: &str = "rust/gate/crates/task_tree/src/builder_tree/env.rs";
 // The words on the line where the promise rules, one function of them all, record an escape under the token's own name.
 const BY_TOKEN: &str = "why, token";
 
+// PROCESS: GUARD_ESCAPE_STATES_REASON.escape_recorded
 // Each place that does not record its token under the token's own rule: the token, the file that reads it, and where the record is.
 pub(super) const PLACES: &[super::Row] = &[
     // a guard that records under a rule of another name
@@ -150,7 +153,7 @@ pub(super) const PLACES: &[super::Row] = &[
     ("BATCH_OK", HANDLE, Here("&token.to_lowercase()")),
     ("FREEZE_OK", HANDLE, Here("&token.to_lowercase()")),
     ("ARBITER_OK", ROUNDS, Here("\"plan-round-cap\"")),
-    ("STALE_TERMS_OK", ROUNDS, Here("rule, format!")),
+    ("STALE_TERMS_OK", ROUNDS, Here("unheld named{note}")),
     (
         "BACKGROUND_STOP_OK",
         "rust/guard/builders/src/guards/builder_stop_hooks/background.rs",
@@ -226,7 +229,28 @@ pub(super) const PLACES: &[super::Row] = &[
     (
         "REVIEW_SLEEP_OK",
         "rust/guard/builders/src/guards/builder_confine_hooks/sleep.rs",
-        At(CONFINE, "\"review-sleep-ok\""),
+        At(CONFINE, CONFINE_RECORD),
+    ),
+    (
+        "TRIAL_OK",
+        "rust/guard/builders/src/guards/builder_confine_hooks/trial.rs",
+        At(CONFINE, CONFINE_RECORD),
+    ),
+    (
+        "WAKE_OK",
+        "rust/guard/session/src/guards/foreground_hooks/kept.rs",
+        At(
+            "rust/guard/session/src/guards/foreground_hooks.rs",
+            "\"wake-ok\"",
+        ),
+    ),
+    (
+        "README_OK",
+        "rust/guard/command_rules/src/guards/readme_hooks/after.rs",
+        At(
+            "rust/guard/command_rules/src/guards/readme_hooks.rs",
+            "\"gm-authorized\"",
+        ),
     ),
     (
         "WHOLE_READ_OK",
@@ -263,6 +287,19 @@ pub(super) const PLACES: &[super::Row] = &[
         NoneOwed("reads whether the start's reason names what it passes; the start records it"),
     ),
     // the gate's tools
+    (
+        "FREEZE_OK",
+        "rust/gate/crates/record/src/record/apply_edits/frozen.rs",
+        At(
+            "rust/guard/shared/check_rounds/src/checks/handle/verb.rs",
+            "\"escaped\", reason",
+        ),
+    ),
+    (
+        "STALE_TERMS_OK",
+        "rust/gate/crates/lane_dispatch/src/spec_cycle.rs",
+        At(ROUNDS, "unheld named{note}"),
+    ),
     (
         "AUDIT_ENTRY_OK",
         "rust/gate/crates/checks/src/checks/audit_register.rs",
@@ -423,6 +460,14 @@ pub(super) const PLACES: &[super::Row] = &[
         At(
             "rust/guard/questions/src/guards/escalation_hooks/owed/filing.rs",
             "why, TOKEN",
+        ),
+    ),
+    (
+        "LAST_RUN_OK",
+        "scripts/make/builder-checks.mk",
+        At(
+            "rust/guard/builders/src/guards/last_run_hooks.rs",
+            "\"last-run-ok\"",
         ),
     ),
     (
