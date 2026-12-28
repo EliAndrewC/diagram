@@ -175,3 +175,13 @@
 - **Taken**: one reading for both, `idle::turned_back`. A builder stopped at its cap that names a handoff written since its dispatch is
   briefed again whatever was refused: 503 T80's next builder answered the refusal itself. The restart limit bounds it.
 - **Reopens**: a stopped task left to the session with no hand-in refused, or a refused hand-in briefed again with no cap reached; either once (a GUESS).
+
+## A hold written while a sweep was filling its trees (2026-12-28, S1955, `too_early_held_off`)
+
+- **Weighed**: a further attempt after 499 T73, not enough because of a plain bug: S1751's one ranking for a sweep did not watch the lane's log,
+  where the hold is written. On 2026-12-26 S1929's hold was written between two picks of a sweep, and the second gave it a builder, who
+  stopped for the same reason. The hold written before the report's steps are taken, the whole log watched, or the tasks held off compared.
+- **Rejected**: the hold written sooner: it was in the log before the pick that ignored it, and a task whose end is unread is held back anyway.
+  The whole log watched: each start writes there, so each pick would rank afresh, as before S1751.
+- **Taken**: the tasks held off compared at each pick (`policy/sweep.rs`), so a hold lifted or lapsed counts at the next pick too.
+- **Reopens**: a task started again within 10 minutes (a GUESS) of its hold, the hold not lifted and the task unchanged.

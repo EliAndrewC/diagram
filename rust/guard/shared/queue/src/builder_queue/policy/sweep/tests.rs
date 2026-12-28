@@ -90,3 +90,27 @@ fn work_filed_held_put_first_or_owed_during_a_sweep_is_ranked_at_the_next_pick()
     l7r_text::builder_pool::write(&common, &[tree(&at, "462", &["T5"])]).unwrap();
     assert_eq!(rankings(), 6, "the repair taken");
 }
+
+// Would catch: a task whose builder ended too early while a sweep filled its trees, given to the next tree by the ranking made before its
+// hold (S1929, 2026-12-26), or a hold lifted meanwhile that keeps its task from the picks.
+// Asserts POOL_TREES_KEPT_BUSY.too_early_held_off.
+#[test]
+fn a_task_held_off_during_a_sweep_is_no_later_pick_of_it() {
+    let (_dir, clone) = sweep_world();
+    let common = clone.join(".git");
+    let picks = || {
+        let logs = Reading::new(common.clone());
+        let r = ranked(&clone, &logs, || super::super::ranked_in(&clone, "", &logs));
+        names(&r.work)
+    };
+    let has = || picks().contains(&"462 T3".to_owned());
+    let _sweep = Sweep::begin();
+    assert!(has());
+    let now = "2026-12-26T14:11:51Z";
+    let mv = serde_json::json!({"move": super::super::early::EARLY, "task": "462 T3", "why": "too early", "until": "2999-01-01T00:00:00Z"});
+    l7r_lane::lane_log::write::append(&common, now, "move", &mv).unwrap();
+    assert!(!has(), "held off");
+    let lifted = super::super::early::clear(&common, &clone, &["462 T3".to_owned()], now);
+    assert_eq!(lifted, ["462 T3"]);
+    assert!(has(), "lifted");
+}

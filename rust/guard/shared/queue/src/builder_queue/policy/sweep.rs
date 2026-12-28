@@ -4,7 +4,8 @@
 // the trees taken since rule out ([`less`]). The walk still asks the handout of each pick as it is made (the count, the memory line).
 //
 // The runner's own brief ranks nothing (`builder_brief/departure.rs`), so a stale pick is bounded here alone: the ranking
-// is made again where work was filed, landed, held, freed or put first, or a repair of the lane came to be owed, since it ([`Asked`]), and past [`super::kept::HELD_SECS`] whatever moved, since
+// is made again where work was filed, landed, held, freed or put first, a repair of the lane came to be owed, or a task came to be held
+// off as too early or is so no longer ([`super::early`]), since it ([`Asked`]), and past [`super::kept::HELD_SECS`] whatever moved, since
 // a sweep waits on its briefs. What neither shows (a settings file edited, a place the lane's log frees) waits out that time.
 // PROCESS: `POOL_TREES_KEPT_BUSY.runner_dispatches`
 
@@ -44,13 +45,17 @@ const STARTS_MOVE: [&str; 6] = [
 ];
 
 // What makes other work the first: the commits the tasks are read at, the files of the holds, the passes and the priorities, and the
-// repairs of the lane a builder may take, which rank before all else and move no commit.
+// repairs of the lane a builder may take, which rank before all else and move no commit. And the tasks held off as too early: a builder's
+// end, read beside the sweep, writes its hold in the lane's log, which is not watched ([`STARTS_MOVE`]), and a ranking made before it
+// gave the task to the next tree (S1955).
+// PROCESS: `POOL_TREES_KEPT_BUSY.too_early_held_off`
 #[derive(Clone)]
 struct Asked {
     head: Option<String>,
     lines: Option<String>,
     files: Vec<Option<super::kept::Stat>>,
     repairs: Vec<String>,
+    early: Vec<String>,
 }
 
 impl Asked {
@@ -75,6 +80,10 @@ impl Asked {
                 .map(|f| super::kept::stat(&common.join(f)))
                 .collect(),
             repairs: ready.into_iter().map(|r| r.id).collect(),
+            early: super::early::standing(common, clone, l7r_os::iso::now())
+                .into_iter()
+                .map(|e| e.name)
+                .collect(),
         }
     }
 
@@ -83,6 +92,7 @@ impl Asked {
         self.head == now.head
             && self.lines == now.lines
             && self.files == now.files
+            && self.early == now.early
             && now.repairs.iter().all(|r| self.repairs.contains(r))
     }
 }
