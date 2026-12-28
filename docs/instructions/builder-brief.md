@@ -4,12 +4,14 @@ Load this file when: you, the coordinating session, are about to dispatch a buil
 instead, as its brief's `Read` line names it (472 T22: on 2026-12-01 247 of 249 builders read this whole file, then 29,736 bytes,
 2.6 MB of builder context in a day; `F472/measurements/2026-12-01/472-t05-plan-reads/results.md`):
 
+<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->
+A `measurement` brief names no page of its kind: its lines and its question list say what it needs (S2667).
+
 | file | holds |
 |---|---|
 | `builder/common.md` | what every builder holds to: the stop point, the two tiers of checks, foreground waits, the plan read |
 | `builder/fix.md` | the `fix` kind |
 | `builder/light.md` | beside the kind's file, for a brief that says `LIGHT TREE`: what may change there, and where the task goes when it needs code |
-| `builder/measurement.md` | the `measurement` kind: no source, the record, its hand-in's account and when it hands in |
 | `builder/build-half.md` | the `build-half` kind: the handoff and when it hands in |
 | `builder/closing-half.md` | the `closing-half` kind: the handoff read first, no carry first |
 | `builder/fixup.md` | the `fixup` kind, a red batch's one fix-up |
@@ -42,9 +44,9 @@ refusing (T285, T298, T316, T308, each at the 300k cap; T315 at 308k), and its b
 <!-- PROCESS: AGENT_SHARED_PROMPT_IN_FILE.repeated_block_refused -->
 What stays here is what a prompt cannot show: why each rule exists, with its incident. The block is under 2,000 characters on
 purpose (`agent-prefix-hooks` refuses a prompt repeating that much of an earlier one), so it points to this file's parts
-(`builder/common.md` and the kind's file) instead of quoting.
+(`builder/common.md` and, for a kind with one, its file) instead of quoting.
 
-THE KINDS (`builder/<kind>.md`, each with its why): `fix`, `measurement`, `build-half`, `closing-half`, and a fifth never
+THE KINDS (`builder/<kind>.md` but for `measurement`, each with its why): `fix`, `measurement`, `build-half`, `closing-half`, and a fifth never
 chosen by hand, `fixup` (461 T155), briefed only by the command the lane's `owed` line and `make builder-next` print
 (`KIND=fixup REPAIR=r<n>`, `T=` every task of the batch). Why builders stop where they do, the claims-round split and its guard
 (451 T237) and the review tier (461 T171) are `builder/common.md`'s; past the 300k cap a builder's wrap-up band lets it write

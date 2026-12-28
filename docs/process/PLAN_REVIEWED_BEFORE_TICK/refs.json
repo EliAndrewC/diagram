@@ -62,10 +62,6 @@
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed -->"
     },
     {
-      "file": "docs/instructions/builder/measurement.md",
-      "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.blocks_judged -->"
-    },
-    {
       "file": "docs/process/feature-work/part-4.md",
       "citation": "<!-- PROCESS: PLAN_REVIEWED_BEFORE_TICK.start_not_held -->"
     },
@@ -438,7 +434,6 @@
     "docs/instructions/builder/closing-half.md",
     "docs/instructions/builder/common.md",
     "docs/instructions/builder/fix.md",
-    "docs/instructions/builder/measurement.md",
     "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",
     "docs/process/BUILDER_PRE_REVIEW/ident.json",
     "docs/process/BUILDER_PRE_REVIEW/refs.json",
@@ -4223,10 +4218,6 @@
     {
       "file": "docs/instructions/builder/fix.md",
       "rule": "PLAN_REVIEWED_BEFORE_TICK.small_change_unreviewed"
-    },
-    {
-      "file": "docs/instructions/builder/measurement.md",
-      "rule": "PLAN_REVIEWED_BEFORE_TICK.blocks_judged"
     },
     {
       "file": "docs/process/BUILDER_PRE_REVIEW/CLAUDE.md",

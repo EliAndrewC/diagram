@@ -82,7 +82,8 @@ counted, and is the number measured or a guess?
 - **SETTLED BY**: one sentence saying what is counted and what is not, and three of the things counted, read by hand. That sentence is
   laid beside the name the figure has wherever it is told to anyone. The name must not say more, or less. A message to the GM is one such
   place: whoever writes it lays the name used there beside what was counted, and says of the number where it was read, or that it is a
-  guess.
+  guess. Each figure of time also says whether the work waits on it, it runs beside the work, or that was not measured; rows go by what
+  the work waits on, and the kinds are never added ([part 1](../measurement/part-1.md), section 3; the GM, 2026-12-23, RN-243).
 - **DEEPER WHEN**: the result is a surprise, it makes someone or something look bad, or one of the three does not fit the
   sentence. Then read about ten.
 - **What happened**: a report's "compiles" left out the code checker's runs and the builds made in advance. The GM noticed, because it
@@ -179,7 +180,7 @@ counted, and is the number measured or a guess?
 - **What happened**: two tasks were marked done by measurements that had finished neither. Three ideas were measured and
   dropped, with no record until the GM asked.
 - **It would have caught**: all five.
-- **From**: 461 T83 and T148 (`docs/instructions/builder/measurement.md`); RN-136; the filing checklist's first and fourth items.
+- **From**: 461 T83 and T148 (the measurement builder's page, since taken out); RN-136; the filing checklist's first and fourth items.
   Answers RN-072.
 
 <!-- PROCESS: TIME_THE_GOAL_COUNT_THE_GATE.should_take_worked_out -->

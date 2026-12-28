@@ -142,3 +142,16 @@
 - **Rejected**: the labels in the brief of a task that draws, as the reader named it. Seven tests of the briefs went red with them, blocks past 2,000 characters.
 - **Rejected**: the page taken out whole. Nothing refuses a wait asked in another way before it is cut.
 - **Reopens**: a rule moved off the page and broken twice in a week, or a reader's refusal of the row as it stands now.
+
+## 2026-12-28: the measurement builder's page is taken out (S2667)
+
+- **Weighed**: a further attempt after S2279, not enough because other: it cut the page to 2,603 bytes, and the row still counted no fault, which
+  `worth_weighed` asks. **The cause**: a rule was written into the page of a builder's kind, whether or not a line of the brief, a command or the
+  question list could say it.
+- **Weighed**: a count of faults given to the row. The faults it named are told now by the brief's `HAND IN` line and by the push.
+- **Taken**: no page, by `row_judged`, unchanged. The rule on figures of time goes to question 3 of the measurement list, which its builder answers,
+  and the place for large scratch to the brief's `Scratch` line.
+- **Rejected**: in that line, git only in a `git clone --shared` and each copy deleted once read. The block passed 2,000 characters; the sweep takes
+  what is left after 3 days.
+- **Reopens**: a replay that fills `/tmp`, a git command of a builder that acts on `/diagram`'s own repository from the kept folder, or two
+  measurement hand-ins in a week refused or repaired for what the page said.

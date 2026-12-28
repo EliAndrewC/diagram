@@ -10,6 +10,10 @@
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.refused_taken_out_next -->"
     },
     {
+      "file": "docs/instructions/builder-brief.md",
+      "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
+    },
+    {
       "file": "docs/instructions/builder/common.md",
       "citation": "<!-- PROCESS: BUILDER_STEP_WEIGHED.row_judged -->"
     },
@@ -307,6 +311,7 @@
     ".claude/agents/pace-look.md",
     ".settings/agent-models.json",
     ".tooling/logs/review-ledger/2026-12-148.md",
+    "docs/instructions/builder-brief.md",
     "docs/instructions/builder/common.md",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_REPORT_FIXED_FORMAT/history.md",
@@ -541,6 +546,10 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
       "name": "S2625"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
+      "name": "S2667"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/history.md",
@@ -1052,6 +1061,10 @@
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
+      "name": "S2667"
+    },
+    {
+      "file": "docs/process/BUILDER_STEP_WEIGHED/ident.json",
       "name": "529 T01"
     },
     {
@@ -1277,10 +1290,6 @@
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
       "name": "docs/instructions/builder/fixup.md"
-    },
-    {
-      "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
-      "name": "docs/instructions/builder/measurement.md"
     },
     {
       "file": "docs/process/BUILDER_STEP_WEIGHED/measurements/2026-12-28/s2256-standing-steps/verdicts-pages-and-commands.md",
@@ -1795,6 +1804,10 @@
     {
       "file": ".claude/agents/pace-look.md",
       "rule": "BUILDER_STEP_WEIGHED.refused_taken_out_next"
+    },
+    {
+      "file": "docs/instructions/builder-brief.md",
+      "rule": "BUILDER_STEP_WEIGHED.row_judged"
     },
     {
       "file": "docs/instructions/builder/common.md",

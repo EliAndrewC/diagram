@@ -30,10 +30,6 @@
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
     {
-      "file": "docs/instructions/builder/measurement.md",
-      "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.builder_confined -->"
-    },
-    {
       "file": "docs/process/worktrees/part-3.md",
       "citation": "<!-- PROCESS: WHO_MAY_WRITE_WHERE.pool_trees -->"
     },
@@ -52,6 +48,10 @@
     {
       "file": "rust/gate/crates/task_base/src/paperwork_tree.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.paperwork_own_tree"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
@@ -139,7 +139,6 @@
     ".tooling/logs/review-ledger/2026-12-149.md",
     ".tooling/logs/review-ledger/2026-12-45.md",
     "docs/instructions/builder-brief.md",
-    "docs/instructions/builder/measurement.md",
     "docs/process/BUILDER_CONTEXT_CAP/history/02.md",
     "docs/process/BUILDER_CONTEXT_CAP/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/refs.json",
@@ -205,6 +204,7 @@
     "rust/gate/crates/task_base/src/paperwork_tree.rs",
     "rust/gate/crates/task_base/src/paperwork_tree/tests.rs",
     "rust/gate/crates/task_brief/src/builder_brief.rs",
+    "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
     "rust/gate/crates/task_tree/src/builder_tree/standing.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks.rs",
     "rust/guard/builders/src/guards/builder_confine_hooks/stray.rs",
@@ -608,10 +608,6 @@
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
     },
     {
-      "file": "docs/instructions/builder/measurement.md",
-      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
-    },
-    {
       "file": "docs/process/BUILDER_SCRATCH_NOT_COMMITTED/CLAUDE.md",
       "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
@@ -690,6 +686,10 @@
     {
       "file": "rust/gate/crates/task_brief/src/builder_brief.rs",
       "rule": "WHO_MAY_WRITE_WHERE.pool_trees"
+    },
+    {
+      "file": "rust/gate/crates/task_brief/src/builder_brief/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "rust/gate/crates/task_tree/src/builder_tree/standing.rs",

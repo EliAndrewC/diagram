@@ -43,7 +43,7 @@ fn blocked(r: &Repair, line: &str) -> String {
         &a,
         ("462", "462-efficiency-backlog"),
         dir.path(),
-        (Path::new("/h.md"), None),
+        (Path::new("/c"), Path::new("/h.md"), None),
         (Some(&plain), "", false, &[]),
     );
     assert!(out.contains(&own), "{out}");
@@ -155,7 +155,7 @@ fn block_of(r: &Repair, task: &str) -> String {
         &a,
         ("462", "462-efficiency-backlog"),
         Path::new(NO_TREE),
-        (Path::new("/h.md"), None),
+        (Path::new("/c"), Path::new("/h.md"), None),
         (Some(r), "", false, &[]),
     )
 }

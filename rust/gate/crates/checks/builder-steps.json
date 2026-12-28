@@ -1348,18 +1348,14 @@
       "does": "read by each builder it is for, with the commands it names",
       "catches": "a measurement that ticks a task it did not finish, or saves its record where the push refuses it, or a replay's trees that fill /tmp",
       "seen": "2 tasks ticked so on 2026-11-29 (464 T69); 95 of 143 landings that saved a record named it nowhere (474 T31); the trees of one replay left /tmp's disk at 18 GB free on 2026-12-26 (S1827)",
-      "minutes_day": 0.2,
+      "minutes_day": 0,
       "gb_min_day": 0,
-      "waited": "blocking",
-      "measured": "reading 30,786 characters of rule files took 9 s at the median (specs/open/standalone-tasks/measurements/2026-12-25/s1840-builder-rules-reading/results.md), so by its bytes 0.8 s, times 16 briefs of 2026-12-25, the most of a day since then (builder-pool.log); no wait in it",
-      "later": "Read by the few builders that measure. S2279 took out the filing checklist, which make decide prints, and the history; 4,333 bytes before. S2533 brought the rule on large scratch here from common.md, since replays are measurements.",
-      "approved": "it stood before this list; its first verdict was a refusal (S2256), which S2279 acted on",
+      "waited": "not measured",
+      "measured": "0: taken out",
+      "later": "The brief's STOP POINT and HAND IN lines say what a measurement writes and how its MSG accounts for its tasks, the push refuses a record that is misplaced or unnamed, make decide asks its question list, which now holds the rule on figures of time, and the brief's Scratch line names the place for large scratch.",
+      "approved": "taken out by S2667: a row that counted no fault, of a page read by few builders whose rules the brief, the push and the question list say",
       "logged": [],
-      "commands": [
-        "decide",
-        "task-add"
-      ],
-      "bytes": 2603
+      "state": "out"
     },
     {
       "step": "read: docs/instructions/builder/build-half.md",

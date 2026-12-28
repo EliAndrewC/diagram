@@ -2,10 +2,6 @@
   "derived_unchecked": "citations, named_by and rules are derived from files outside this directory and never compared by check process-idents (a missing one is refused); names is compared - make process-refs writes them all",
   "citations": [
     {
-      "file": "docs/instructions/builder/measurement.md",
-      "citation": "<!-- PROCESS: TASK_TICK_BRANCH.hand_in_accounts_for_tasks -->"
-    },
-    {
       "file": "docs/process/worktrees/part-5.md",
       "citation": "<!-- PROCESS: TASK_TICK_BRANCH.landing_ticks_nothing -->"
     },
@@ -137,7 +133,6 @@
   "named_by": [
     ".tooling/logs/review-ledger/2026-12-146.md",
     ".tooling/logs/review-ledger/2026-12-30.md",
-    "docs/instructions/builder/measurement.md",
     "docs/process/AGENT_SHARED_PROMPT_IN_FILE/refs.json",
     "docs/process/BUILDER_BRIEF_FROM_TOOLING/refs.json",
     "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
@@ -1275,10 +1270,6 @@
     }
   ],
   "rules": [
-    {
-      "file": "docs/instructions/builder/measurement.md",
-      "rule": "TASK_TICK_BRANCH.hand_in_accounts_for_tasks"
-    },
     {
       "file": "docs/process/BUILDER_SCHEDULING_POLICY/ident.json",
       "rule": "TASK_TICK_BRANCH.done_on_develop"

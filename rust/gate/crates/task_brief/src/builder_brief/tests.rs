@@ -202,10 +202,13 @@ fn checked(dir: &Path, root: &Path, e: &Env, a: &[&str]) -> l7r_gate_core::Reply
     let n = real_length(&r.stdout, dir);
     assert!(n < 2000, "{n}");
     // a builder reads the rules every builder holds and its own kind's part, not the session's whole rules file
-    let read = format!(
-        "\nRead first: docs/instructions/builder/common.md, {}.md",
-        a[2]
-    );
+    // a measurement has none of its own
+    let own = if a[2] == "measurement" {
+        ". Scratch".to_owned()
+    } else {
+        format!(", {}.md", a[2])
+    };
+    let read = format!("\nRead first: docs/instructions/builder/common.md{own}");
     assert!(r.stdout.contains(&read), "{}", r.stdout);
     // `context_cap_hooks/split.rs` knows a code builder by this line
     assert!(r.stdout.lines().any(|l| l.starts_with("STOP POINT (")),);
@@ -396,7 +399,23 @@ fn a_measurement_s_block_changes_no_source_and_names_earlier_scripts() {
     // a measurement changes no source and is told of no test; its section reviewed before it hands in, as the tick asks
     let measured = checked(&dir, &root, &e, &["T01", "9001", "measurement", "2", "6"]);
     assert_eq!(parse(&measured.stdout), Some(marker));
-    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in its <IDENT>'s/feature's measurements/, named in its history.md or docs/process/audits/ (push-checked), and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's questions its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
+    // Catches a measurement sent to a page of its own that is gone, or told no place for scratch too large for `/tmp`.
+    // Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+    assert!(
+        measured.stdout.contains(
+            "Read first: docs/instructions/builder/common.md. Scratch: `/tmp/9001-t01-*`; 1 GB+: `"
+        ),
+        "{}",
+        measured.stdout
+    );
+    assert!(
+        measured
+            .stdout
+            .contains("l7r-tmp-kept/builders/9001-t01-*`."),
+        "{}",
+        measured.stdout
+    );
+    assert!(measured.stdout.contains("STOP POINT (measurement, 6 things): change NO source. Write the record (commands, figures, units) in its <IDENT>'s/feature's measurements/, named in its history.md or docs/process/audits/ (push-checked), and file each priced lever; then the plan section (the record's figures its Approach; its Measurement questions its review) and `make decide`.\nCHECKS: none.\nTOOLS first: `make task-time`, "), "{}", measured.stdout);
     assert!(measured.stdout.contains("earlier scripts for its question: none matched its line. A repeat analysis becomes a `measure` subcommand (rust/gate/crates/measure/), never a copied script.\nMake no advisor call.\nHAND IN last, the record and checklist written, your one commit: `make builder-done T=T01 F=9001 MSG="), "{}", measured.stdout);
     // the earlier records' scripts for its question, named by the words they share with its line, the block under its cap
     for rel in [
@@ -752,7 +771,7 @@ fn the_checks_line_names_the_170_s_wait_and_a_repair_s_coverage_note_only_on_a_c
             &ask_of("T01"),
             ("9001", "9001-x"),
             &root.with_file_name("b1"),
-            (&dir.join("h.md"), None),
+            (&dir, &dir.join("h.md"), None),
             (Some(&r), "", false, &[]),
         )
     };
@@ -868,7 +887,7 @@ fn only_a_lint_repair_s_checks_line_turns_lint_on() {
             &ask_of("T01"),
             ("9001", "9001-x"),
             &root.with_file_name("b1"),
-            (&dir.join("h.md"), None),
+            (&dir, &dir.join("h.md"), None),
             (r.as_ref(), "", false, &[]),
         )
     };

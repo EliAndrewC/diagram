@@ -49,9 +49,10 @@ use std::path::{Path, PathBuf};
 use l7r_gate_core::Reply;
 use l7r_lane_facts::knobs::Reuse;
 use l7r_lane_facts::{
-    builder_brief::measurement, builder_brief::mechanism, builder_brief::oversize,
-    builder_brief::scratch, builder_brief::Marker, builder_brief::Oversize, builder_brief::AGENT,
-    builder_brief::KINDS, builder_brief::MEASURES_MAX,
+    builder_brief::large_scratch, builder_brief::measurement, builder_brief::mechanism,
+    builder_brief::oversize, builder_brief::scratch, builder_brief::Marker,
+    builder_brief::Oversize, builder_brief::AGENT, builder_brief::KINDS,
+    builder_brief::MEASURES_MAX,
 };
 use l7r_queue::builder_queue::policy::{designated, unpromoted};
 use l7r_queue::builder_queue::repairs::{self, staged::MAIN_KEY, Repair};
@@ -292,7 +293,7 @@ fn block(
     a: &Ask,
     (key, name): (&str, &str),
     tree: &Path,
-    (handoff, sources): (&Path, Option<&Path>),
+    (common, handoff, sources): (&Path, &Path, Option<&Path>),
     (fixing, tools, measures, asks): (Option<&Repair>, &str, bool, &[String]),
 ) -> String {
     // a bundle's scratch files carry its first task's prefix and the feature's, in `/tmp`, where builder-confine opens them.
@@ -337,7 +338,7 @@ fn block(
         // one rule for every kind's landing
         "measurement" => (
             if tier.at_builder() {
-                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; measurement.md's questions its review) and `make decide`.", a.measures)
+                format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then the plan section (the record's figures its Approach; its Measurement questions its review) and `make decide`.", a.measures)
             } else {
                 format!("STOP POINT (measurement, {} things): change NO source. Write the record (commands, figures, units) {SAVED}, {NAMED}, and file each priced lever; then {listed}", a.measures)
             },
@@ -379,7 +380,7 @@ fn block(
     // PROCESS: BUILDER_TREES_FROM_POOL.removed_by_pool
     // PROCESS: WHO_MAY_WRITE_WHERE.pool_trees
     let mut out = format!(
-        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md, {}.md{}. Scratch: `{}*`.\n{}",
+        "{}\nBlocks: {}\nTree (held for {}): {} - `cd` there each command, work ONLY there, make/remove no worktree.{}\nRead first: docs/instructions/builder/common.md{}{}. Scratch: `{}*`{}.\n{}",
         marker.line(),
         if a.blocks.is_empty() { "none" } else { a.blocks },
         named.held,
@@ -392,10 +393,14 @@ fn block(
         },
         // the rules every builder holds and its own kind's part, never the session's whole rules file, which nearly every builder
         // would then read. Its words are kept few: the closing half's block is near its 2,000 characters.
-        a.kind,
+        // a measurement has no page of its own: its lines here and its question list say what it needs
+        if a.kind == "measurement" { String::new() } else { format!(", {}.md", a.kind) },
         // what only some builders need stands in a page only their brief names
         if builder_pool::is_light(tree) { ", light.md" } else { "" },
         scratch,
+        // a replay's trees are a measurement's: `/tmp` is on the smaller disk
+        // PROCESS: WHO_MAY_WRITE_WHERE.builder_confined
+        if a.kind == "measurement" { format!("; 1 GB+: `{}*`", large_scratch(common, key, first)) } else { String::new() },
         // a fix-up writes no plan section, nor does a `why` `main` repair: none to read; a procedure task's is its procedure;
         // and `common.md` tells a repair's builder how a section is read
         match a.procedure {
@@ -879,7 +884,7 @@ pub fn hinted(args: &[String], cwd: &Path, env: &Env, sizing_ok: &str, sweep: bo
             &a,
             (&key, &name),
             &tree,
-            (&handoff, sources.as_deref()),
+            (&common, &handoff, sources.as_deref()),
             (
                 repair.as_ref(),
                 &tools,
