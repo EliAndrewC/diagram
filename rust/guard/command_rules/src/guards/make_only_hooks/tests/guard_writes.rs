@@ -577,3 +577,87 @@ fn a_guard_file_named_in_the_data_a_program_writes_elsewhere_is_no_guard_write()
         assert_eq!(run(write), "guard-write", "{write}");
     }
 }
+
+// Would catch: a guard's source written with no reason by a command that names only the rest of its path, the shell standing in
+// `rust/guard` or going there from beside it. The program and the second `sed` are shapes the week's transcripts held on 2026-12-27.
+#[test]
+fn a_guards_source_named_from_where_the_shell_stands_is_a_guard_write() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let py = |body: &str| format!("python3 - <<'E'\n{body}\nE");
+    let edit = |path: &str| {
+        py(&format!(
+            "p='{path}'\ns=open(p).read()\nopen(p,'w').write(s)"
+        ))
+    };
+    let sed = |path: &str| format!("sed -i s/a/b/ {path}");
+    for (at, cmd, want) in [
+        ("rust/guard", sed("command_rules/src/lib.rs"), "guard-write"),
+        (
+            "rust/guard/shared/hooks/src",
+            sed("timing.rs"),
+            "guard-write",
+        ),
+        ("rust/guard/shared", edit("lane/src/a.rs"), "guard-write"),
+        ("rust/guard/shared/os/src", edit("log.rs"), "guard-write"),
+        (
+            "rust",
+            format!("cd guard && {}", sed("session/src/lib.rs")),
+            "guard-write",
+        ),
+        (
+            "rust/gate",
+            format!("cd ../guard && {}", sed("session/src/lib.rs")),
+            "guard-write",
+        ),
+        (
+            "",
+            format!("cd rust && cd guard && {}", sed("session/src/lib.rs")),
+            "guard-write",
+        ),
+        ("rust/guard", sed("command_rules/src/a/tests.rs"), "ok"),
+        ("rust/guard", sed("command_rules/README.md"), "ok"),
+        (
+            "rust/guard/shared/os/src",
+            "cat log.rs > /tmp/a".to_owned(),
+            "ok",
+        ),
+        ("rust/guard/shared/os/src", edit("log/tests.rs"), "ok"),
+        ("rust/gate", sed("src/lib.rs"), "ok"),
+        ("rust/guards", sed("src/lib.rs"), "ok"),
+    ] {
+        assert_eq!(classify_at(&cmd, &format!("/x/{at}")), want, "{at}: {cmd}");
+    }
+}
+
+// Would catch: a program that stands among a guard's sources and writes none of them refused for a word in it, read as a file of that
+// directory; or a file it does write there no longer counted, its name made of a placeholder, a glob or a directory.
+#[test]
+fn a_word_of_a_program_is_no_file_of_the_directory_it_stands_in() {
+    // Asserts GUARD_EDIT_STATES_REASON.shell_route.
+    let own = "def put(p,t): open(p,'w').write(t)\n";
+    for (body, want) in [
+        ("put('a/tests.rs', ','.join(x))", "ok"),
+        ("put('a/tests.rs', x.rstrip('\\n').split('\\n')[0])", "ok"),
+        ("put('a/tests.rs', x.encode('utf-8'))", "ok"),
+        ("put('log.rs', ','.join(x))", "guard-write"),
+        ("for n in x: put(f'{n}', '')", "guard-write"),
+        ("for n in glob('*'): put(n, '')", "guard-write"),
+        ("for n in x: put('log/'+n, '')", "guard-write"),
+    ] {
+        let cmd = format!("python3 - <<'E'\n{own}{body}\nE");
+        for at in ["src", "src/log"] {
+            let at = format!("/x/rust/guard/shared/os/{at}");
+            assert_eq!(classify_at(&cmd, &at), want, "{at}: {body}");
+        }
+    }
+    // a directory on disk holds the files a program lists there, though the word alone is spelled like any other
+    let d = world("words");
+    let src = d.join("rust/guard/shared/os/src");
+    std::fs::create_dir_all(src.join("inner")).unwrap();
+    let asks = |word: &str| {
+        let body = format!("for p in pathlib.Path('{word}').iterdir(): p.write_text('')");
+        super::super::interp::program_names_guard(&body, src.to_str(), true)
+    };
+    let kept = super::super::interp::program_names_named("open(p,'w')", src.to_str());
+    assert_eq!((asks("inner"), asks("outer"), kept), (true, false, false));
+}

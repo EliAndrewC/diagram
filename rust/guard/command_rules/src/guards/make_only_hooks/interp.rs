@@ -11,6 +11,7 @@
 //
 // A `for` loop's variable is read once for each of its first 20 words, so `for f in Makefile; do tee $f` writes the Makefile.
 
+use std::path::Path;
 use std::sync::LazyLock;
 
 use fancy_regex::{Captures, Regex};
@@ -58,16 +59,49 @@ fn guard_path(p: &str) -> bool {
     held(p) || (dir && held(&format!("{p}/_")))
 }
 
+// `path`, asked of what a program run in `dir` names, but for a word that is no path. Every file under a crate's `src/` is a guard
+// file, so in a program that stands there a lone `','` or an `open`'s `'w'` would be read as the file `src/w`. Below such a directory
+// a name counts where it has an extension, holds a placeholder or a glob, or is a directory on disk (`Path('guards') / name`).
+fn but_words(dir: Option<&str>, path: impl Fn(&str) -> bool) -> impl Fn(&str) -> bool {
+    let within = dir
+        .filter(|d| path(&format!("{d}/_")))
+        .map(|d| format!("{d}/"));
+    move |p| {
+        path(p)
+            && within
+                .as_ref()
+                .is_none_or(|d| !p.starts_with(d.as_str()) || spells_a_file(p))
+    }
+}
+
+// Whether a path's last part is spelled as a file's, or is a directory that stands on disk. `_` is the name `joins` puts where a program
+// computes one. The text between two strings (`'..').split('..')`) is read as a literal too, so a part holding what no file's name
+// here holds, a parenthesis or a comma, is none.
+fn spells_a_file(p: &str) -> bool {
+    let last = p.rsplit('/').next().unwrap_or(p);
+    let name = |c: char| c.is_alphanumeric() || "_.-+@~{}*".contains(c);
+    let extension = last
+        .rsplit_once('.')
+        .is_some_and(|(stem, ext)| !stem.is_empty() && ext.starts_with(char::is_alphabetic));
+    let placeholder = last
+        .split('{')
+        .skip(1)
+        .any(|after| after.starts_with(|c: char| c == '_' || c.is_alphabetic()));
+    let file = last == "_" || extension || placeholder || last.contains('*');
+    (file && last.chars().all(name)) || Path::new(p).is_dir()
+}
+
 // Whether a program's string literals name a guard file it could write, run in `dir` (`/` when unknown); `reads` exempts the
 // literals a Python program only reads.
 pub(super) fn program_names_guard(body: &str, dir: Option<&str>, reads: bool) -> bool {
     let dir = dir.filter(|_| !moves(body));
-    program_names(body, dir, reads, false, &guard_path).is_some()
+    program_names(body, dir, reads, false, &but_words(dir, guard_path)).is_some()
 }
 
 // A program with the paths it joins from pieces written whole, a guard file's among them; None where it joins none.
 pub(super) fn joined_guard(body: &str, dir: Option<&str>) -> Option<String> {
-    joined(body, dir.filter(|_| !moves(body)), &guard_path)
+    let dir = dir.filter(|_| !moves(body));
+    joined(body, dir, &but_words(dir, guard_path))
 }
 
 // Whether a program changes its own directory (`os.chdir`, `os.fchdir`, `contextlib.chdir`). Where it stands then says nothing of
@@ -91,7 +125,7 @@ pub(super) fn program_names_named(body: &str, dir: Option<&str>) -> bool {
         named(p) || (dir && named(&format!("{p}/_")))
     };
     let dir = dir.filter(|_| !moves(body));
-    program_names(body, dir, true, false, &by_name).is_some()
+    program_names(body, dir, true, false, &but_words(dir, by_name)).is_some()
 }
 
 // The interpreter a heredoc feeds: the command before its `<<` on the opener's line, else one the opener pipes it to.

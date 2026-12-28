@@ -179,8 +179,11 @@ pub(super) fn walked_write(
     };
     let on_guard = targets.iter().filter(|t| t.how != "read").any(|t| {
         (kept && unplaced(t) && text_tool(&t.whole))
+            // a program's path is the directory it stands in, which below a guard crate's `src/` reads as a guard file: it is judged by the
+            // files it names
             || t.path
                 .as_deref()
+                .filter(|_| t.program.is_none())
                 .is_some_and(|p| (held(p) || (kept && named(p))) && text_tool(&t.whole))
             || t.program.as_deref().is_some_and(|b| {
                 // its literals are read where the program itself spells them, not inside another string

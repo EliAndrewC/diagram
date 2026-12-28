@@ -171,3 +171,16 @@
   looked for at the edit.
 - **Reopens**: a guard's source found changed on `develop` by a commit with no reason; or hooks that run a builder's own guards.
 - **Measurements**: `docs/process/BUILDER_CONTEXT_CAP/measurements/2026-12-27/s2220-builder-turns/results.md`.
+
+## 2026-12-27: a guard file named from where the shell stands (S2109)
+
+- **Weighed**: a further attempt after 449 T227 and S2099, not enough because of a plain bug: a command's writes are looked into only where its
+  text holds part of a guard file's path, and `sed -i .. command_rules/src/lib.rs` run from `rust/guard` holds none. S2099 left it, since
+  a Python program that stands among the sources was refused for a word such as `','`, read as a file there. The directory read alone,
+  or the misreading mended with it.
+- **Taken**: the second, `shell_route`: a command that starts in `rust/guard`, or goes to it, is looked into; a program there is judged by the
+  files it names, a word with no extension being none, and no longer by the directory it stands in. Of 5,637 commands of a week that
+  start there, go there or run a program after a `cd`, 8 are newly refused, each a guard file's write, and 6 are freed, none of them one.
+- **Rejected**: the directory alone: it also refused programs that only move a test, or list files.
+- **Reopens**: a guard file written from inside `rust/guard` that this reading let through, a path the program takes from its arguments
+  apart; or, of its refusals there, more than 1 in 10 of commands that write no guard file.

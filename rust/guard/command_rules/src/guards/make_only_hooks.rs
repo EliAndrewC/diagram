@@ -255,6 +255,21 @@ fn broken_run(cmd: &str, bare: &str, whys: &[String]) -> Option<String> {
     None
 }
 
+// Whether a command started in `here` can name a guard's source by the rest of its path alone, which holds none of the names: the shell
+// stands in `rust/guard` already, or goes to a `guard` from beside or above it (`cd ../guard`, `cd rust && cd guard`). It is a screen
+// only, and what is written is the walk's to say.
+fn beside_guards(cmd: &str, here: &str) -> bool {
+    let words: Vec<&str> = cmd
+        .split(|c: char| c.is_whitespace() || ";&|()\"'".contains(c))
+        .filter(|w| !w.is_empty())
+        .collect();
+    let to_guard = |to: &str| to.trim_end_matches('/').rsplit('/').next() == Some("guard");
+    format!("{here}/").contains("/rust/guard/")
+        || words
+            .windows(2)
+            .any(|w| matches!(w[0], "cd" | "pushd") && to_guard(w[1]))
+}
+
 // Whether the command writes a guard file from the shell: by the walk's writes, by the patterns over the text, or through an
 // interpreter - a shell's body judged as a command of its own, another's by the files it names - with a `for` loop's variable read once
 // for each word. `depth` counts the bodies and loops already entered.
@@ -271,7 +286,7 @@ fn guard_write(cmd: &str, clean: &str, here: &str, depth: usize) -> bool {
     // a script file's guard files are named in its text, not in the command, so a Python command that names none is walked for them; the
     // one walk is read for both questions, since it is the dearest reading of the command. A program that writes can join a guard file's
     // path from pieces that hold none of the names, so its joins are read as the paths they make
-    let named_here = names(cmd);
+    let named_here = names(cmd) || beside_guards(cmd, here);
     if !named_here && !cmd.contains("python") {
         return false;
     }
