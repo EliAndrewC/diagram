@@ -443,6 +443,7 @@ fn a_filing_gives_its_type() {
     landed(&root);
     let before = changed(&root);
     let all = l7r_records::features::work_type::all();
+    use super::super::subject::BESIDE;
     let ask = format!("a task's file says what its work is on (498 FR-002): give TYPE=, {all}");
     for args in [&[][..], &["9002"]] {
         refused(
@@ -450,10 +451,11 @@ fn a_filing_gives_its_type() {
             args,
             "t",
             &[KIND, UNTYPED],
-            &format!("{ask}, and SORT=, of the sorts its types' pages in "),
+            &format!("{ask}{BESIDE}, and SORT=, one for each type given that is listed here, as "),
         );
-        let shown =
-            format!("{ask}; its line shows TYPE=\"Hook\", and SORT=, one of {HOOK_SORTS}\n");
+        let shown = format!(
+            "{ask}; its line shows TYPE=\"Hook\"{BESIDE}, and SORT=, one for each type given that is listed here, as "
+        );
         refused(&root, args, "mend a hook", &[KIND, UNTYPED], &shown);
         let other = [KIND, ("TASK_TYPE", "Hook, Other")];
         refused(

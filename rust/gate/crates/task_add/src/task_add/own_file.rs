@@ -256,6 +256,12 @@ fn composed(said: &Said, (own, id): (&str, &str), env: Env) -> Result<(String, S
     }
 }
 
+// `types` as a filing may give them: with a place for what the work is on where they do not say it.
+fn with_subject(types: &str, need: bool) -> String {
+    let place = super::subject::asked(types, need).map_or(", <what the work is on>", |()| "");
+    format!("{types}{place}")
+}
+
 // PROCESS: TASK_IS_ITS_OWN_FILE.type_owed
 // The `type` that the filing in `home` writes, and the task's types: `line` is the task's as a line with its FILES=, `text` what goes under
 // its header. It writes `TYPE=` as it is given where the layout owes none; else the types as the list has them, "" where `text`'s own header
@@ -280,14 +286,10 @@ fn typed(
         .iter()
         .find(|(k, v)| *k == task_file::TYPE && !v.is_empty());
     let signs = work_type::of(line);
-    // the sorts are owed too, so that they are told with the type; a page that does not read is refused once the type is given
-    let sorts = if need && env("TASK_SORT").is_none_or(|w| strip(&w).is_empty()) {
-        let known = super::questions::sorts(&root, &signs).ok().flatten();
-        known.map_or(
-            ", and SORT=, of the sorts its types' pages in docs/process/question-lists/ list"
-                .to_owned(),
-            |s| format!(", and SORT=, one of {s}"),
-        )
+    // the sorts are told with the type, and which types do not stand alone
+    let sorts = if need {
+        let table = super::questions::table(&root, None);
+        format!("{}{table}", super::subject::BESIDE)
     } else {
         String::new()
     };
@@ -306,7 +308,7 @@ fn typed(
     let like = if signs.is_empty() {
         String::new()
     } else {
-        format!("; its line shows TYPE=\"{signs}\"")
+        format!("; its line shows TYPE=\"{}\"", with_subject(&signs, need))
     };
     Err(refusal(&format!(
         "a task's file says what its work is on (498 FR-002): give TYPE=, {}{like}{sorts}",
@@ -369,6 +371,9 @@ fn types_of(
         let types = if none { "<type>".to_owned() } else { signs };
         (String::new(), types)
     });
+    if !known && asks.lacks("TYPE") && super::subject::asked(&types, need).is_err() {
+        asks.part("TYPE", format!("<what the work is on, and {types}>"));
+    }
     let said = [&speed_up::SPEED_UP, &speed_up::TOKENS].map(|ask| {
         let said = speed_up::asked(ask, (line, title), &types, env, need);
         let said = said.map_err(|why| refusal(&why));
@@ -377,11 +382,7 @@ fn types_of(
     let mut asked = super::questions::Asked::default();
     // a refused type has told of its sorts, and of no subject
     if known {
-        let subject = super::subject::asked(&types, need).map_err(|why| refusal(&why));
-        asks.or(subject, &[], || ());
-        let sorts = super::questions::asked(root, (&types, text), (env, performance), need);
-        let sorts = sorts.map_err(|why| refusal(&why));
-        asked = asks.or(sorts, &["SORT"], super::questions::Asked::default);
+        asked = sorted(asks, root, (&types, text), performance);
     }
     Types {
         work,
@@ -389,6 +390,38 @@ fn types_of(
         said,
         asked,
     }
+}
+
+// The questions of the task's `types`, given, `text` what goes under its header. Refused where they do not say what the work is on, or a sort
+// is wanting: the line then keeps what was given of the two and has a place for each part that was not.
+fn sorted(
+    asks: &mut Asks,
+    root: &Path,
+    (types, text): (&str, &str),
+    performance: bool,
+) -> super::questions::Asked {
+    use super::{questions, subject};
+    let (env, need) = asks.who();
+    let sorts = questions::asked(root, (types, text), (env, performance), need);
+    let mut place = sorts.as_ref().err().and_then(|r| r.sorts.clone());
+    if let Err(why) = subject::asked(types, need) {
+        let table = questions::table(root, Some(&subject::SUBJECTS));
+        asks.or(Err(refusal(&format!("{why}{table}"))), &[], || ());
+        asks.part("TYPE", with_subject(types, need));
+        let own = place.or_else(|| env("TASK_SORT"));
+        let own = own.filter(|own| !strip(own).is_empty()).into_iter();
+        let next = format!("<its type>: {}", questions::PLACE);
+        let sorts: Vec<String> = own.chain([next]).collect();
+        place = Some(sorts.join(", "));
+    }
+    if let Some(place) = place {
+        asks.part("SORT", place);
+    }
+    asks.or(
+        sorts.map_err(|r| refusal(&r.why)),
+        &[],
+        questions::Asked::default,
+    )
 }
 
 // Where the filing goes, and whether that is where it asked to: a home not given or not there is refused, and the standalone tasks'

@@ -105,9 +105,19 @@ fn unfilled(value: &str) -> bool {
     value.starts_with('<') && value.ends_with('>')
 }
 
-// The environment's `name`, none where its place was left unfilled.
+// The environment's `name`, none where its place was left unfilled. Of the types and the sorts, which are lists, each one left unfilled is out
+// (`Move, <what the work is on>`, `Lane: <the sort of work>`).
 pub(super) fn given(env: Env, name: &str) -> Option<String> {
-    env(name).filter(|value| !unfilled(value))
+    let value = env(name).filter(|value| !unfilled(value))?;
+    if !["TASK_TYPE", "TASK_SORT"].contains(&name) {
+        return Some(value);
+    }
+    let open = |part: &str| unfilled(part.split_once(':').map_or(part, |(_, sort)| sort));
+    if !value.split(',').any(open) {
+        return Some(value);
+    }
+    let left: Vec<&str> = value.split(',').filter(|part| !open(part)).collect();
+    Some(left.join(",")).filter(|left| !left.is_empty())
 }
 
 // `words` less what the Makefile made of a place left unfilled, a feature, a class mark's flag and `--physical`, and of a mark given as 0.
@@ -139,6 +149,8 @@ pub(super) struct Asks<'a> {
     refused: Vec<Reply>,
     // the names of the fields that are owed and not given
     owed: Vec<&'static str>,
+    // what the line gives for a field in place of its own value: the part of it that was given, and a place for each part that was not
+    parts: Vec<(&'static str, String)>,
 }
 
 impl<'a> Asks<'a> {
@@ -151,6 +163,7 @@ impl<'a> Asks<'a> {
             words,
             refused: Vec::new(),
             owed: Vec::new(),
+            parts: Vec::new(),
         }
     }
 
@@ -188,6 +201,12 @@ impl<'a> Asks<'a> {
             self.refused.push(refused);
             stand_in()
         })
+    }
+
+    // Has the line give `value`, which holds a place, for the field `name`.
+    pub(super) fn part(&mut self, name: &'static str, value: String) {
+        self.owed.push(name);
+        self.parts.push((name, value));
     }
 
     // Is the field `name` not given?
@@ -243,7 +262,11 @@ impl<'a> Asks<'a> {
             put("SECTION", &section);
         }
         for &(name, var, place) in FIELDS {
-            let mut value = (self.env)(var).filter(|v| !strip(v).is_empty());
+            let part = self.parts.iter().find(|(own, _)| *own == name);
+            let mut value = part
+                .map(|(_, value)| value.clone())
+                .or_else(|| (self.env)(var))
+                .filter(|v| !strip(v).is_empty());
             if name == "WAITS" && !waits_on.is_empty() {
                 value = Some(format!("{waits_on} {}", value.unwrap_or_default()));
             }

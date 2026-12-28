@@ -6,6 +6,22 @@
 
 use l7r_records::features::work_type::PAGE;
 
+// The types that say what the work is on.
+pub(super) const SUBJECTS: [&str; 8] = [
+    "Hook",
+    "Lane",
+    "Task handling",
+    "Check",
+    "Review",
+    "Rule text",
+    "Research",
+    "Map",
+];
+
+// What a refusal of a type says beforehand, so that one of them taken alone is not refused in its turn.
+pub(super) const BESIDE: &str =
+    "; Speed-up, Token-efficiency and Move say what is done, so give what the work is on beside them";
+
 // Whether `types` may be filed.
 //
 // # Errors
@@ -22,7 +38,8 @@ pub(super) fn asked(types: &str, need: bool) -> Result<(), String> {
         return Ok(());
     }
     Err(format!(
-        "TYPE=\"{types}\" says what is done and not on what: add what the work is on, one or more of Hook, Lane, Task handling, Check, Review, Rule text, Research, Map ({PAGE})"
+        "TYPE=\"{types}\" says what is done and not on what: add what the work is on, one or more of {} ({PAGE})",
+        SUBJECTS.join(", ")
     ))
 }
 

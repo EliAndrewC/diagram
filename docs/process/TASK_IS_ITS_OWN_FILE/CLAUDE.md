@@ -31,7 +31,9 @@ A new task is a file of its own, named by its id alone, with a header that tools
   minutes or more (10, a GUESS), given by `DOCS_MINUTES=`: then the filing is refused. Instead: file that part first, as a `docs` task.
 - `refused_in_one`: a filing by hand is told everything it lacks or has wrong in one refusal, the whole `make task-add` line under it with
   `NAME='<...>'` for each field not given: fill those in and run it. One left unfilled is no answer. With no `KIND=` it is asked as a `local`
-  task is. Told apart: a fault of the tree, a full feature, a malformed file and a red `make quick`.
+  task is. A type refused lists the sorts of each type it may be and
+  says which types do not stand alone, and a sort is asked for by its type, what was given kept:
+  `TYPE='Move, <...>' SORT='split, <its type>: <...>'`. Told apart: a fault of the tree, a full feature, a malformed file and a red `make quick`.
 - `mark_yes_or_no`: `PERF=`, `BUGFIX=`, `BLOCKING=` and `DETECTION=` take 1 for yes, and 0 or nothing for no. Any other value is
   refused: give 1 or 0.
 - `malformed_reported`: a file that breaks the header's form stays in every list, tagged malformed with each fault. Mend the file. The

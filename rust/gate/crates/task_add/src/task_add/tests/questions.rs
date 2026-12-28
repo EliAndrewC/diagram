@@ -141,6 +141,14 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         &odd,
         &format!("SORT=: `odd` {no_sort}: {HOOK_SORTS}\n"),
     );
+    // of two lists, how each one's sort is given
+    let odd = [
+        KIND,
+        ("TASK_TYPE", "Hook, Move"),
+        ("TASK_SORT", "deleted; new"),
+    ];
+    let form = "(docs/process/question-lists/moves.md); one for each, as SORT=\"Lane: changed, Move: split\"\n";
+    refused(&root, &[], "t", &odd, form);
     // two sorts that two lists both have: which is whose is not said
     let two = [
         KIND,
@@ -154,13 +162,26 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         &two,
         "SORT=: `new, changed` can be read two ways",
     );
+    // and beside it a sort that is none, and the list that has none yet
+    let all = [
+        KIND,
+        ("TASK_TYPE", "Hook, Lane, Move"),
+        ("TASK_SORT", "changed, new, odd"),
+    ];
+    for told in [
+        "SORT=: `changed, new, odd` can be read two ways",
+        ": say whose each is, and `odd` is no sort of work of a question list its type attaches: Hook: ",
+        "; and one of Move: moved or renamed | split | deleted (docs/process/question-lists/moves.md); one for each, as ",
+    ] {
+        refused(&root, &[], "t", &all, told);
+    }
     std::fs::remove_file(root.join("docs/process/question-lists/hooks.md")).unwrap();
     refused(
         &root,
         &[],
         "a hook",
         &[KIND, UNTYPED],
-        "its line shows TYPE=\"Hook\", and SORT=, of the sorts its types' pages in ",
+        "what the work is on beside them, and SORT=, one for each type given that is listed here, as SORT=\"Lane: changed, Move: split\":\n    Lane: ",
     );
     refused(
         &root,
@@ -170,6 +191,18 @@ fn a_sort_not_said_or_not_known_is_refused_with_the_sorts() {
         "docs/process/question-lists/hooks.md: ",
     );
     assert_eq!(changed(&root), before);
+}
+
+// Would catch a refusal that breaks off, or lists nothing, where no list's page reads.
+// Asserts TASK_IS_ITS_OWN_FILE.refused_in_one, QUESTIONS_ANSWERED_IN_PROPORTION.attached_at_filing.
+#[test]
+fn with_no_page_to_read_the_sorts_are_told_by_their_folder() {
+    let (_dir, root) = world("questions-pageless");
+    let said = super::super::questions::table(&root.join("none"), None);
+    assert_eq!(
+        said,
+        ", and SORT=, of the sorts its types' pages in docs/process/question-lists/ list"
+    );
 }
 
 // How many questions a list's text holds: counted, so that one added to a page turns no test here red.

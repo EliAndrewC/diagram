@@ -234,3 +234,15 @@
   older archived section of that task was moved into the open plan.
 - **Rejected**: the line put back where the feature is closed: the untick opens that feature again, and its list with it.
 - **Reopens**: an `eject` line of the lane's log that names a task as `ticked` and not as `unticked`, its tick in the change or after it.
+
+## A filing refused for its type is told the sorts of any it may take (2026-12-27, S1850)
+
+- **Weighed**: a further attempt after S1562, not enough because of a plain bug: it told the sorts of the types a line shows and not of the
+  type its filer then took, did not say that
+  a Move or a Speed-up cannot stand alone, and printed no line where a sort was given for one type of two. On 2026-12-26 at 04:37Z a filing of `Move` was
+  refused for a second type, for the sort of Move, then for the sort of Lane, and seven more filings that day were refused for a sort
+  after a refusal for their type (the sessions' transcripts).
+- **Taken**: `refused_in_one`, as it stands now.
+- **Rejected**: the sorts of the types the line shows alone: four filings of 2026-12-26 refused for a type then took one the
+  line did not show, three of them Check, and were refused for its sort.
+- **Reopens**: a filing by hand refused for a sort after it was refused for its type.
