@@ -626,7 +626,7 @@ fn build_for(
             marks,
             earlier: rule_alone.map_or_else(|| was.concat(), |a| a.before.clone()),
             later: rule_alone.is_some_and(|a| a.later),
-            own: rule_first::cut::Own::of_tasks(Path::new(&tree), &number_of(spec_dir), &judged),
+            own: rule_first::cut::Own::of_tasks(&number_of(spec_dir), &judged),
         };
         rule_first::bundle::write(&out, &subject)
     };

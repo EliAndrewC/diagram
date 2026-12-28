@@ -6,7 +6,7 @@ use super::super::cut::Own;
 use super::{write, Subject};
 
 // Would catch a criterion that is not there passed over in silence, a new rule said to be on its card, a rule named twice printed twice, a
-// copy named where the tree itself is searched, and the word for no known file given to the command as a file.
+// second search given where the change wrote in no decision, and the word for no known file given to the command as a file.
 // Asserts PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first.
 #[test]
 fn a_missing_criterion_or_card_is_said() {
@@ -25,7 +25,9 @@ fn a_missing_criterion_or_card_is_said() {
     };
     let said = write(&out, &subject);
     assert!(
-        said.contains("for T01, T02.") && !said.contains("HISTORIES=") && !said.contains("FILES="),
+        said.contains("for T01, T02.")
+            && !said.contains("two searches")
+            && !said.contains("FILES="),
     );
     let read = |f: &str| std::fs::read_to_string(out.join(f)).unwrap();
     assert!(read("rule-check.md").starts_with("NOT READ: "));

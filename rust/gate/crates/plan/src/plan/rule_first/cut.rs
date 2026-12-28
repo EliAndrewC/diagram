@@ -1,7 +1,8 @@
 // The cards and histories as they stand less what a change wrote there itself: its entry, and its words on a card. A change may be judged
 // when both are written already: a fix made by hand has landed, and a builder writes them with the code. They say which rule and which
 // attempts, so the reviewer who met them in a search would be told what it is asked to find. Nothing else is left out: an attempt that
-// landed meanwhile is found. The bundle holds the decisions it wrote in alone, and the rest are searched in the tree.
+// landed meanwhile is found. The bundle holds the decisions it wrote in alone, and the rest are searched at the commit the tree stood on:
+// a builder goes on writing while the review runs, and what it writes in the tree then is the answer too (S2027).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -25,10 +26,9 @@ pub(in crate::plan) struct Own {
 }
 
 impl Own {
-    // What `tasks` of the feature `number` wrote: all that their `tree` holds uncommitted, and any entry that names one of them.
-    pub(in crate::plan) fn of_tasks(tree: &Path, number: &str, tasks: &[(String, String)]) -> Self {
-        let mut paths = super::super::checklist::changed(tree);
-        paths.retain(|p| p.starts_with(HOME) && (is_history(p) || is_card(p)));
+    // What `tasks` of the feature `number` wrote: any entry that names one of them. What their tree holds uncommitted is on no commit, so no
+    // search meets it.
+    pub(in crate::plan) fn of_tasks(number: &str, tasks: &[(String, String)]) -> Self {
         let of = |(task, _): &(String, String)| {
             // a standalone task's id stands alone
             if number.bytes().all(|b| b.is_ascii_digit()) {
@@ -39,9 +39,8 @@ impl Own {
         };
         let ids = tasks.iter().flat_map(of).collect();
         Self {
-            before: as_before(tree, "HEAD", paths),
-            headings: BTreeSet::new(),
             ids,
+            ..Self::default()
         }
     }
 
@@ -145,21 +144,21 @@ fn less(text: &str, own: &Own) -> String {
     out
 }
 
-// The decisions that `own` wrote in, their cards and histories less what it wrote, under the bundle `out`: that folder; none where it wrote
-// nothing there. A decision new with the change is an empty directory, which takes it out of a reading (`histories::laid_over`). Only
-// these are written: a copy of every decision was 299 files and 5.7 MB a run (S2304).
-pub(in crate::plan) fn copy(tree: &Path, out: &Path, own: &Own) -> Option<PathBuf> {
-    let texts = histories::of(tree);
+// The decisions that `own` wrote in, their cards and histories less what it wrote, in a folder of the bundle `out`, which it returns, with the
+// commit that the others are read at. A decision new with the change is an empty directory, which takes it out of a reading
+// (`histories::laid_over`). Only these are written: a copy of every decision was 299 files and 5.7 MB a run (S2304).
+pub(in crate::plan) fn copy(tree: &Path, out: &Path, own: &Own) -> PathBuf {
+    let root = out.join(COPY);
+    let commit = git_line(tree, &["rev-parse", "--short=12", "HEAD"]);
+    let _ = std::fs::create_dir_all(&root);
+    let _ = std::fs::write(root.join(histories::COMMIT), &commit);
+    let texts = histories::at(tree, &commit);
     let mut wrote: BTreeSet<&str> = own.before.keys().map(|p| ident_of(p)).collect();
     let all = texts.iter().filter(|(p, _)| is_history(p));
     wrote.extend(
         all.filter(|(_, t)| less(t, own) != **t)
             .map(|(p, _)| ident_of(p)),
     );
-    if wrote.is_empty() {
-        return None;
-    }
-    let root = out.join(COPY);
     for ident in &wrote {
         let _ = std::fs::create_dir_all(root.join(HOME).join(ident));
     }
@@ -179,7 +178,7 @@ pub(in crate::plan) fn copy(tree: &Path, out: &Path, own: &Own) -> Option<PathBu
         let _ = std::fs::create_dir_all(to.parent().unwrap_or(&root));
         let _ = std::fs::write(to, text);
     }
-    Some(root)
+    root
 }
 
 #[cfg(test)]

@@ -191,7 +191,7 @@ fn printed(e: &Entry, why: &str) -> String {
 }
 
 // `--rule-history [--histories DIR] <IDENT>.<rule> ROOT [FILE ...]`: what it prints, None where the words are of no such form. The decisions
-// that stand under DIR, a review bundle's folder, are read there in place of the root's; all else is the root's.
+// that stand under DIR, a review bundle's folder, are read there in place of the root's, the others at the commit it names; all else is the root's.
 #[must_use]
 pub fn cli(args: &[String]) -> Option<String> {
     let (from, args) = match args {

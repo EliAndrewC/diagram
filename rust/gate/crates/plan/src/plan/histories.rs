@@ -8,6 +8,7 @@ use std::rc::Rc;
 use std::sync::LazyLock;
 
 use fancy_regex::Regex;
+use l7r_gate_core::plan::git_line;
 use l7r_text::names::STANDALONE;
 
 use super::rule::HOME;
@@ -161,11 +162,53 @@ pub(super) fn idents(place: &Path) -> Vec<String> {
     all
 }
 
-// The tree's, those of each decision that stands under `place` taken from there; an empty directory there takes a decision out.
+// Is `path` a card, or a file of a history, as `read` takes them?
+fn is_one(path: &str) -> bool {
+    let ident = ident_of(path);
+    let own = path.strip_prefix(&format!("{HOME}/{ident}/"));
+    own.is_some_and(|own| match own.split_once('/') {
+        None => own == "CLAUDE.md" || own == "history.md",
+        Some((dir, part)) => dir == PARTS && !part.contains('/') && part.ends_with(".md"),
+    })
+}
+
+// The cards and histories of `tree` as its commit `rev` has them: what stands in the tree, and from git only the files that differ, since
+// git took 0.9 s to give them all (2026-12-28). With no such commit, the tree's as they stand.
+pub(super) fn at(tree: &Path, rev: &str) -> Texts {
+    let mut out = of(tree).as_ref().clone();
+    let moved = git_line(
+        tree,
+        &["diff", "--name-only", "--no-renames", rev, "--", HOME],
+    );
+    let new = git_line(
+        tree,
+        &["ls-files", "--others", "--exclude-standard", "--", HOME],
+    );
+    let moved: Vec<&str> = moved.lines().chain(new.lines()).collect();
+    let moved: Vec<&str> = moved.into_iter().filter(|p| is_one(p)).collect();
+    let names: Vec<String> = moved.iter().map(|p| format!("{rev}:{p}")).collect();
+    for (path, was) in moved.iter().zip(super::blobs(tree, &names)) {
+        out.remove(*path);
+        out.extend(was.map(|text| ((*path).to_owned(), text)));
+    }
+    out
+}
+
+// The file of a review bundle's folder that names the commit its other decisions are read at.
+pub(super) const COMMIT: &str = "commit.md";
+
+// The commit that the bundle's folder `place` names, "" where it names none.
+pub(super) fn commit_of(place: &Path) -> String {
+    let named = std::fs::read_to_string(place.join(COMMIT)).unwrap_or_default();
+    named.trim().to_owned()
+}
+
+// The tree's, those of each decision that stands under `place` taken from there; an empty directory there takes a decision out. The
+// tree's are those of the commit `place` names: what its builder writes while the review runs is the answer to what is searched for (S2027).
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out
 pub(super) fn laid_over(tree: &Path, place: &Path) -> Texts {
     let there = idents(place);
-    let mut out = of(tree).as_ref().clone();
+    let mut out = at(tree, &commit_of(place));
     out.retain(|path, _| !there.iter().any(|i| i == ident_of(path)));
     out.extend(read(place));
     out

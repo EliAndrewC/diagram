@@ -3,7 +3,7 @@
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.reviewer_finds_the_rule_first
 
 use std::collections::BTreeSet;
-use std::path::{Path, PathBuf};
+use std::path::Path;
 
 use l7r_records::features::task_view::touches_of;
 
@@ -116,6 +116,20 @@ fn again(ids: &str) -> String {
     format!("THE PROCESS RULE OF {ids} WAS JUDGED BEFORE, whatever `earlier.md` says: this round judges what was done about that verdict, and nothing else.\n1. Read `{CRITERION}`, its part on a later round above all, then `{LAST}`: it holds the answers as they stand, the verdict before and the section that verdict judged.\n2. For each point that verdict blocked on: is it answered? The history entry a point or a new answer names is open to you, in the tree's `{HOME}/`. Search for nothing more.\n3. For each answer changed since: is it wrong by the criterion?\nThe search of the round before stands, so the verdict's JSON holds none.\n{}\n\n", left_out())
 }
 
+// How the cards and histories are searched: those of `tree` at the commit the folder `place` names, never as they stand, since the builder may
+// be writing the answer there; and in `place` the decisions the change wrote in, which the first search passes over.
+// PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out
+fn searches(tree: &str, place: &Path) -> String {
+    let commit = histories::commit_of(place);
+    let held = histories::idents(place);
+    let without: String = held.iter().map(|i| format!(" ':!{HOME}/{i}'")).collect();
+    let mut md = format!("by `git -C {tree} grep -n -e <words> {commit} -- {HOME}{without}`");
+    if !held.is_empty() {
+        md += &format!(" and, for the decisions it passes over, in which this same change wrote, by `grep -rn <words> {}`: two searches, never one", place.join(HOME).display());
+    }
+    md + &format!(". Read a file it finds by `git -C {tree} show {commit}:<path>`, never in the tree itself, where the change's own words may be written while you read.")
+}
+
 // The words of the MANIFEST: the order of work, the one place outside the bundle that is open, and what the verdict must hold.
 // PROCESS: PROCESS_CHANGE_NAMES_ITS_RULE.histories_open_to_the_reviewer
 fn order(s: &Subject<'_>, place: &Path) -> String {
@@ -124,35 +138,21 @@ fn order(s: &Subject<'_>, place: &Path) -> String {
         return again(&ids.join(", "));
     }
     let tree = s.tree.display();
-    let from = if place == s.tree {
-        String::new()
-    } else {
-        format!(" HISTORIES={}", place.display())
-    };
     let files = files(s.tasks);
     let beside = if files.is_empty() {
         String::new()
     } else {
         format!(" FILES=\"{}\"", files.join(" "))
     };
-    // the decisions the change wrote in are searched in the bundle and passed over in the tree, where its own words stand
-    let search = if place == s.tree {
-        format!("under `{}`", s.tree.join(HOME).display())
-    } else {
-        let without: Vec<String> = histories::idents(place)
-            .iter()
-            .map(|i| format!("--exclude-dir={i}"))
-            .collect();
-        format!("by two searches, never one (this same change wrote in the decisions named, and the bundle holds each as it was without it): `grep -rn {} <words> {}` and `grep -rn <words> {}`,", without.join(" "), s.tree.join(HOME).display(), place.join(HOME).display())
-    };
-    format!("THE PROCESS RULE COMES FIRST, for {}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside}{from}` on it, and on each further rule you will ask the task to name, and search the cards and histories {search} in your own words. This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says, on every entry it prints under TO READ FIRST. Name all that blocks in this one verdict: the next round judges the answers to it alone.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {}\n{}\n\n", ids.join(", "), form(s.tasks), left_out())
+    let search = searches(&tree.to_string(), place);
+    format!("THE PROCESS RULE COMES FIRST, for {}. Keep to this order:\n1. Read `{CRITERION}`, the criterion, and what this bundle says the work changes. Leave `{LAST}` closed, and `change.diff` where there is one: they hold the answers.\n2. Find the rule the work serves, changes or adds to, or that none does. Run `make -C {tree} rule-history RULE=<IDENT>.<rule>{beside} HISTORIES={}` on it, and on each further rule you will ask the task to name, and search the cards and histories in your own words {search} This is the one thing outside the bundle that is open to you: the task's own file and `plan.md` stay closed, for they hold the answers.\n3. Write down the rule, the words you searched for and the earlier attempts you found.\n4. Only then open `{LAST}`, compare, and rule as the criterion says, on every entry it prints under TO READ FIRST. Name all that blocks in this one verdict: the next round judges the answers to it alone.\nThe verdict's JSON holds step 3 as it stood before step 4, or it is refused: {}\n{}\n\n", ids.join(", "), place.display(), form(s.tasks), left_out())
 }
 
 // Write the criterion and the file opened last into the bundle `out`, and return the MANIFEST's words on them.
 pub(in crate::plan) fn write(out: &Path, s: &Subject<'_>) -> String {
     let criterion = std::fs::read_to_string(s.tree.join(KEPT))
         .unwrap_or_else(|_| format!("NOT READ: {KEPT} is not in the tree this was built from.\n"));
-    let place: PathBuf = copy(s.tree, out, &s.own).unwrap_or_else(|| s.tree.to_path_buf());
+    let place = copy(s.tree, out, &s.own);
     let _ = std::fs::write(out.join(CRITERION), criterion);
     let _ = std::fs::write(out.join(LAST), last(s, &place));
     order(s, &place)

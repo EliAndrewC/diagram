@@ -4,8 +4,8 @@ use super::super::super::tests::git;
 use super::super::tests::{put, world};
 use super::{copy, less, names, written, Own};
 
-fn of(number: &str, task: &str, tree: &std::path::Path) -> Own {
-    Own::of_tasks(tree, number, &[(task.to_owned(), String::new())])
+fn of(number: &str, task: &str) -> Own {
+    Own::of_tasks(number, &[(task.to_owned(), String::new())])
 }
 
 // Would catch the work's own entry left where a search meets it, by the task it names, uncommitted, or in a file not yet tracked; its words
@@ -16,8 +16,10 @@ fn of(number: &str, task: &str, tree: &std::path::Path) -> Own {
 fn the_copy_leaves_out_the_change_s_own_entry_and_nothing_else() {
     let (root, _dir) = world();
     let out = crate::checks::scratch("cut");
-    assert_eq!(copy(&root, &out, &Own::default()), None);
-    assert_eq!(copy(&root, &out, &of("999", "T0", &root)), None);
+    for own in [Own::default(), of("999", "T0")] {
+        let at = copy(&root, &out, &own);
+        assert!(at.join("commit.md").is_file() && !at.join("docs").exists());
+    }
     let process = root.join("docs/process");
     put(&process, "GONE/CLAUDE.md", "- `old`: taken out.\n");
     git(&root, &["add", "-A"]);
@@ -38,19 +40,17 @@ fn the_copy_leaves_out_the_change_s_own_entry_and_nothing_else() {
     );
     put(&process, "NEW/notes.md", "## No entry\n");
     std::fs::remove_file(process.join("GONE/CLAUDE.md")).unwrap();
-    let at = copy(&root, &out, &of("999", "T01", &root)).unwrap();
+    let at = copy(&root, &out, &of("999", "T01"));
     let read = |f: &str| std::fs::read_to_string(at.join("docs/process").join(f)).unwrap();
     assert_eq!(read("A/history.md"), was);
     assert_eq!(read("A/history/01.md"), "");
     assert!(read("A/CLAUDE.md").contains("`two`") && !read("A/CLAUDE.md").contains("mine"));
-    assert_eq!(read("GONE/CLAUDE.md"), "- `old`: taken out.\n");
-    let new = std::fs::read_dir(at.join("docs/process/NEW")).unwrap();
-    assert_eq!(new.count(), 0);
-    // no other decision is copied
-    assert_eq!(
-        std::fs::read_dir(at.join("docs/process")).unwrap().count(),
-        3
-    );
+    // no other decision is copied: at the commit the one it takes out stands, and the one it adds does not
+    let held = std::fs::read_dir(at.join("docs/process")).unwrap();
+    assert_eq!(held.count(), 1);
+    let over = super::histories::laid_over(&root, &at);
+    assert_eq!(over["docs/process/GONE/CLAUDE.md"], "- `old`: taken out.\n");
+    assert!(!over.keys().any(|p| p.contains("/NEW/")));
 }
 
 // Would catch a landed fix's entry read as an earlier attempt at itself, and its words on a card shown to the search.
@@ -92,7 +92,6 @@ fn a_moved_entry_or_another_page_s_heading_is_not_its_own() {
             && !names("999 T011", "999 T01")
             && !names("1999 T01", "999 T01")
     );
-    let (root, _dir) = world();
-    assert_eq!(of("standalone", "S12", &root).ids, ["S12"]);
-    assert_eq!(of("999", "T01", &root).ids, ["999 T01", "F999.T01"]);
+    assert_eq!(of("standalone", "S12").ids, ["S12"]);
+    assert_eq!(of("999", "T01").ids, ["999 T01", "F999.T01"]);
 }

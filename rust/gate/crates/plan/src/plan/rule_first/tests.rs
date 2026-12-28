@@ -228,17 +228,18 @@ fn the_bundle_shows_the_change_first_and_the_answers_last() {
     assert!(!last.contains("when last judged") && !last.contains("The wake goes"));
     let manifest = read("MANIFEST.md");
     let copy = bundle.join("histories");
+    let commit = l7r_gate_core::plan::git_line(&root, &["rev-parse", "--short=12", "HEAD"]);
     for held in [
         "THE PROCESS RULE COMES FIRST, for T01.",
         "FILES=\"src/a.rs src/b\"",
         &format!("HISTORIES={}", copy.display()),
-        // the decision it wrote in is passed over in the tree, and read in the bundle
-        "by two searches, never one",
+        // the decision it wrote in is passed over at the commit, and read in the bundle
+        &format!("grep -n -e <words> {commit} -- docs/process ':!docs/process/A'`"),
         &format!(
-            "grep -rn --exclude-dir=A <words> {}`",
-            root.join("docs/process").display()
+            "grep -rn <words> {}`: two searches",
+            copy.join("docs/process").display()
         ),
-        &format!("grep -rn <words> {}`,", copy.join("docs/process").display()),
+        &format!("show {commit}:<path>`, never in the tree itself"),
         "\"process_rule\": [{\"task\": \"T01\"",
     ] {
         assert!(manifest.contains(held), "{held}: {manifest}");
@@ -268,6 +269,42 @@ fn a_card_s_new_words_are_met_only_in_the_file_opened_last() {
     let searched = read("histories/docs/process/A/CLAUDE.md");
     assert_eq!(searched, "- `one`: a wake asks something.\n- `two`: b.\n");
     assert!(read("open-last.md").contains("On its card: a wake asks nothing, by this change."));
+}
+
+// Would catch an entry or a card's words that the builder writes after the bundle is built, while the review runs, met by the reviewer's
+// `make rule-history` or by the search its MANIFEST gives (S1203's review, 2026-12-26), in a decision it had not written in till then.
+// Asserts PROCESS_CHANGE_NAMES_ITS_RULE.own_entry_left_out.
+#[test]
+fn what_the_builder_writes_while_the_review_runs_is_not_met() {
+    let (root, dir) = world();
+    let process = root.join("docs/process");
+    std::fs::remove_file(process.join("A/history/01.md")).unwrap();
+    git(&root, &["commit", "-qam", "nothing of its own yet"]);
+    let out = crate::checks::scratch("rule-first-meanwhile");
+    super::super::bundle::task_prompt(&dir, &out, "T01").unwrap();
+    let bundle = std::fs::read_dir(&out).unwrap().next().unwrap().unwrap();
+    let place = bundle.path().join("histories");
+    put(
+        &process,
+        "A/history/02.md",
+        "## Mine (2026-12-27, 999 T01)\n\n- **Taken**: `one`.\n",
+    );
+    put(&process, "A/CLAUDE.md", "- `one`: mine.\n- `two`: b.\n");
+    let said = super::super::rule_history::cli(&[
+        "--histories".to_owned(),
+        place.display().to_string(),
+        "A.one".to_owned(),
+        root.display().to_string(),
+    ])
+    .unwrap();
+    assert!(said.contains("First try") && !said.contains("Mine"));
+    let manifest = std::fs::read_to_string(bundle.path().join("MANIFEST.md")).unwrap();
+    assert!(manifest.contains(&format!("HISTORIES={}`", place.display())));
+    let from = &manifest[manifest.find("by `git -C ").unwrap() + 8..];
+    let search = from[..from.find('`').unwrap()].replace("<words>", "one");
+    let words: Vec<&str> = search.split(' ').collect();
+    let found = l7r_gate_core::plan::git_line(&root, &words);
+    assert!(found.contains("a wake asks something") && !found.contains("ine"));
 }
 
 // Would catch the section's earlier answers shown before the search, in a second round.
