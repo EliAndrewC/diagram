@@ -1411,7 +1411,13 @@
         "plan-delta",
         "task-add"
       ],
-      "bytes": 1369
+      "bytes": 1369,
+      "judged": {
+        "verdict": "refuse",
+        "by": "builder-step-check-2026-12-28T162403Z",
+        "on": "2026-12-28",
+        "key": "9ea0f1d0d0f66779"
+      }
     },
     {
       "step": "read: docs/instructions/builder/light.md",
