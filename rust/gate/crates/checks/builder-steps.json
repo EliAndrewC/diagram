@@ -1430,7 +1430,13 @@
         "builder-done",
         "task-add"
       ],
-      "bytes": 1325
+      "bytes": 1325,
+      "judged": {
+        "verdict": "adopt",
+        "by": "builder-step-check-2026-12-28T162403Z",
+        "on": "2026-12-28",
+        "key": "1f99fde0013f5f32"
+      }
     },
     {
       "step": "read: docs/instructions/builder-report-format.md",
