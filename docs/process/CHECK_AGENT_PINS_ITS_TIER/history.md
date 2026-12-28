@@ -43,3 +43,13 @@
   `builder-model`, ends it. Why these tasks and no others: `docs/process/audits/builder-model.md`.
 - **Reopens**: S2582's figures: a plain figure made on Sonnet that a later reader corrects, or a finished task that costs no less.
 - **Measurements**: `measurements/2026-12-28/s2591-plain-measurements/results.md`, the 24 plain measurements before it.
+
+## A builder's effort, low against medium (2026-12-28, S2548)
+
+- **Weighed**: low effort, never tried below medium, against medium. Higher ones had been: feature 293 kept medium, and the GM puts `xhigh` at
+  three times the time and tokens for no better outcome.
+- **Taken**: a trial by turns, by the task's id (`builder-effort`); the comparison before it favors neither half. The GM, 2026-12-28: "maybe low
+  will turn out to take more tokens because we end up having more turns and iterations and bugs ... But we won't know unless we measure".
+  It is judged on the price of a finished task with all its builders and reviews, second builders, and reds in promotion
+  (`docs/process/audits/builder-effort.md`). S2560 reads it, sets the value that stands and writes the outcome here.
+- **Reopens**: a new model, or a builder's price a task that moves by half.
