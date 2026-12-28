@@ -92,7 +92,7 @@ pub fn asked(
 // commits, its builder would redo the findings, and its hand-in would conflict when the close-out took it in. So such a
 // tree's HEAD, where `staging` lacks it, is filed onto `staging` by the held tree's door (`land --file-onto-staging HEAD`) before
 // the tree is taken, and the round's tree starts at `staging`'s tip (`builder_tree/start.rs`'s `CLOSE_OUT_START`). Returned: what
-// the door said, or the refusal where it could not file, no tree being taken then.
+// the door said, or the refusal where it could not file or held some of it back (exit 1, S2585), no tree being taken then.
 pub fn filed(cwd: &Path, clone: &Path, env: &Env) -> Result<String, String> {
     let git = |args: &[&str]| {
         output(Command::new("git").args(args).current_dir(cwd))

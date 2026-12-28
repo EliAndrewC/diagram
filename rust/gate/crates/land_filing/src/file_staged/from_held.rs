@@ -7,7 +7,7 @@ use l7r_gate_core::Reply;
 use super::super::branches::{self, short, STAGING};
 use super::super::common_dir;
 use super::super::unfinished::{git, lines, refusals_sparing};
-use super::{filed, kept_ref, must, refused, said};
+use super::{filed, kept_ref, must, refused, said, Done};
 
 // The commit `sha` filed from the tree `tree`, which must be clean. Its callers: the filing beside a `develop` handout ([`file_beside`]),
 // for the clone's HEAD where the clone's own commits change only spec and coordinator files (`settled.rs`'s `filing`);
@@ -18,6 +18,10 @@ use super::{filed, kept_ref, must, refused, said};
 // [`filed`] in `tree` and not in the clone, since a filing checks out commits and resets on a stop. Where a directory was held back, the
 // clone's place beside the new tip is kept by ref, and a tree that filed its own HEAD is moved there by a plain checkout
 // ([`kept_ref::beside`]).
+//
+// What was held back of a commit that the clone does not have is on no tree a later filing files from, and a pool tree's next handout
+// drops it: such a filing ends at 1, naming what was held, though the rest of it stands on `staging` (S2585). Of a commit the clone
+// has, the clone keeps it, and the filing is good.
 //
 // Refused (2), nothing done: in a tree not clean, with no `staging`, or with `sha` naming no commit. A replay the rules
 // cannot finish stops (1), `staging` unmoved, naming `make file-staged`. A clone whose own commits `staging` already holds files
@@ -83,6 +87,13 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
     let (to_file, refs) = super::super::process_refs::handed(tree, &filing)?;
     Ok(match filed(tree, &to_file, None)? {
         Ok(d) => {
+            let lost = !d.held.is_empty()
+                && git(&clone, &["merge-base", "--is-ancestor", &head, "HEAD"])?.0 != 0;
+            let (held, unkept) = if lost {
+                (String::new(), unkept(&d, tree))
+            } else {
+                (d.held_said(), String::new())
+            };
             let clone = kept_ref::beside(tree, &clone, &head, &before, &d)?;
             said(
                 format!(
@@ -94,11 +105,11 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
                     short(&d.from),
                     short(&d.to),
                     d.how,
-                    d.held_said(),
+                    held,
                     d.track.said()
                 ),
-                String::new(),
-                0,
+                unkept,
+                i32::from(lost),
             )
         }
         Err(stop) => said(
@@ -111,4 +122,13 @@ fn from(tree: &Path, sha: &str) -> Result<Reply, String> {
             1,
         ),
     })
+}
+
+// What `d` held back of a commit of `tree` that the clone does not have, and what files it.
+fn unkept(d: &Done, tree: &Path) -> String {
+    format!(
+        "file-staged: held back, NOT filed: {}. The clone does not have it, and the next handout of {} drops it: file it from the coordinator's tree, whose next make file-staged after that takes it\n",
+        super::held::Held::said_all(&d.held),
+        tree.display()
+    )
 }

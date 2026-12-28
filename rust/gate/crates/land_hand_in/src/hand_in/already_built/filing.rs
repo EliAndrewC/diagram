@@ -11,7 +11,7 @@ use l7r_gate_land_filing::file_staged;
 use l7r_gate_task_brief::builder_done::Found;
 use l7r_gate_task_tree::builder_tree::every_path;
 
-use super::{git, must, said, STAGING};
+use super::{git, must, said};
 
 // The filings of `tree` on `staging`, said ("" where it carries none, or anything else), or the refusal, the tree as it was.
 pub(super) fn first(f: &Found, tree: &Path) -> Result<Result<String, Reply>, String> {
@@ -37,10 +37,7 @@ pub(super) fn first(f: &Found, tree: &Path) -> Result<Result<String, Reply>, Str
     must(tree, &["commit", "-q", "-m", &message])?;
     let own = must(tree, &["rev-parse", "HEAD"])?;
     let door = file_staged::file_from(tree, "HEAD");
-    // the door holds back what stands under an unreviewed spec, says so and exits 0
-    let on_staging = |p: &&str| git(tree, &["cat-file", "-e", &format!("{STAGING}:{p}")]);
-    let lacks = |p: &&str| !matches!(on_staging(p), Ok((0, _)));
-    if door.code != 0 || paths.iter().any(lacks) {
+    if door.code != 0 {
         // the filing as it was, uncommitted, for the next run
         must(tree, &["checkout", "-q", "--detach", &own])?;
         must(tree, &["reset", "-q", "HEAD^"])?;
@@ -51,7 +48,7 @@ pub(super) fn first(f: &Found, tree: &Path) -> Result<Result<String, Reply>, Str
                 door.stdout,
                 door.stderr
             ),
-            door.code.max(1),
+            door.code,
         )));
     }
     Ok(Ok(format!("builder-done: {ids} filed onto staging\n")))

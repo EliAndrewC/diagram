@@ -455,7 +455,8 @@ fn a_held_tree_s_filing_of_the_clone_s_next_round_takes_its_kept_ref_and_drops_i
 }
 
 // A held filing from a held tree beside the clone's other states: with another agent's draft in the clone, the clone is untouched all the
-// same, its merge kept as its ref; a released pool tree filing its own HEAD (`make task-add`'s) moves itself, the clone untouched.
+// same, its merge kept as its ref; a released pool tree filing its own HEAD (`make task-add`'s) moves itself, the clone untouched, and ends red,
+// since no later filing files from that tree (S2585).
 // Asserts FILING_REPLAYED_NEVER_MERGED.held_place_by_ref.
 #[test]
 fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that_filed_its_own_head(
@@ -511,12 +512,12 @@ fn a_held_filing_from_a_held_tree_keeps_the_clone_s_merge_or_moves_the_tree_that
     );
     let mine = git(&w.tool, &["rev-parse", "HEAD"]);
     let said = file_from(&w.tool, "HEAD");
-    assert_eq!(said.code, 0, "{}", said.stderr);
-    assert!(
-        said.stdout.contains("specs/open/features/468-b"),
-        "{}",
-        said.stdout
-    );
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    let held = "file-staged: held back, NOT filed: specs/open/features/468-b (";
+    assert!(said.stderr.starts_with(held), "{}", said.stderr);
+    let dropped = format!("the next handout of {} drops it", w.tool.display());
+    assert!(said.stderr.contains(&dropped), "{}", said.stderr);
+    assert!(!said.stdout.contains("clone keeps it"), "{}", said.stdout);
     assert!(said.stdout.contains("the clone, not at"), "{}", said.stdout);
     assert!(on_staging(&w, "rust/released.rs"));
     assert!(!on_staging(&w, "specs/open/features/468-b/request.md"));

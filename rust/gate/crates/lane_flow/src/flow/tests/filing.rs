@@ -7,6 +7,7 @@ use std::fmt::Write as _;
 
 use l7r_gate_core::ci::fixtures::{git, put};
 use l7r_gate_core::Reply;
+use l7r_gate_land_filing::file_staged::{file_beside, file_from};
 use l7r_gate_task_add::task_add::wrote::{Moved, Wrote};
 use l7r_records::features::archive::{plan_parts, MD_BOUND};
 
@@ -432,4 +433,35 @@ fn a_faulty_audit_entry_a_hand_in_left_stops_no_other_trees_filing_and_is_told()
     assert_eq!(said.code, 1, "{}", said.stdout);
     assert!(said.stderr.contains("`threshold:` is missing"));
     assert_eq!(w.tip(STAGING), tip);
+}
+
+// A FIND FILED FROM A RELEASED POOL TREE UNDER A FEATURE WHOSE SPEC NO ONE HAS REVIEWED (S2585): the door holds it back, and the tree's
+// next handout drops the commit, so the door ends red. It said the clone kept it and ended green, and `make task-add` said it was filed.
+// The same commit in the coordinator's tree is kept there, and its filing is good.
+#[test]
+fn a_find_held_back_from_a_pool_tree_ends_red_and_from_the_coordinator_s_is_kept() {
+    let w = World::new("flow-filing-held");
+    let draft = "specs/open/features/901-next";
+    let spec = "# Feature 901\n\n**Status**: Draft\n**Affects**: tooling\n";
+    let find = format!("{draft}/tasks/F901.T01.md");
+    git(&w.tree, &["checkout", "-q", "--detach", STAGING]);
+    put(&w.tree, &format!("{draft}/spec.md"), spec);
+    put(&w.tree, &find, &task("F901.T01", "a find"));
+    git(&w.tree, &["add", "-A"]);
+    git(&w.tree, &["commit", "-qm", "F901.T01 filed"]);
+    let mine = git(&w.tree, &["rev-parse", "HEAD"]);
+    let said = file_from(&w.tree, "HEAD");
+    assert_eq!(said.code, 1, "{}", said.stdout);
+    assert!(said.stderr.contains(draft), "{}", said.stderr);
+    let on = git(&w.root, &["ls-tree", "--name-only", STAGING, "--", &find]);
+    assert_eq!(on, "");
+    git(&w.coordinator, &["merge", "-q", &mine]);
+    let head = git(&w.coordinator, &["rev-parse", "HEAD"]);
+    let said = file_beside(&w.coordinator, &head);
+    assert_eq!(said.code, 0, "{}", said.stderr);
+    assert!(
+        said.stdout.contains("The clone keeps it"),
+        "{}",
+        said.stdout
+    );
 }

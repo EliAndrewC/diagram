@@ -104,7 +104,7 @@ pub(super) fn commit(
     if code == 0 {
         said.stdout.push_str(&out);
     } else {
-        let _ = writeln!(said.stderr, "{out}task-add: {tid} is committed in {} but NOT filed onto staging - run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147)", root.display());
+        let _ = writeln!(said.stderr, "{out}task-add: {tid} is committed in {} but NOT filed onto staging - run there: scripts/gates/l7r-gate.sh land --file-onto-staging HEAD (464 T147); what it held back, file by make task-add in the coordinator's tree", root.display());
         said.code = 1;
     }
     said

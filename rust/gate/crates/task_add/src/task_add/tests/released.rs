@@ -181,7 +181,7 @@ fn a_released_tree_s_folded_note_is_committed_and_filed() {
 }
 
 #[test]
-fn a_filing_the_door_cannot_file_says_the_command_that_does() {
+fn a_filing_the_door_cannot_file_or_holds_back_says_the_command_that_does() {
     let (dir, root) = pool("released-door-red", &[], 1);
     let said = filed(&dir, &root);
     assert_eq!(said.code, 1);
@@ -191,6 +191,8 @@ fn a_filing_the_door_cannot_file_says_the_command_that_does() {
         "{}",
         said.stderr
     );
+    let held = "what it held back, file by make task-add in the coordinator's tree\n";
+    assert!(said.stderr.ends_with(held), "{}", said.stderr);
     // a binary that cannot start is said too
     let gate = dir.join("no-such-gate").to_string_lossy().into_owned();
     let said = super::super::cli_with(

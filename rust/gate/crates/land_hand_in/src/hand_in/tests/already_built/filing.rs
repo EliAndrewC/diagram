@@ -55,7 +55,7 @@ fn a_filing_beside_other_work_is_left_and_refused_with_it() {
     }
 }
 
-// A filing the door holds back, its feature's spec never reviewed, is not said to be filed: the door exits 0 all the same.
+// A filing the door holds back, its feature's spec never reviewed, is not said to be filed.
 #[test]
 fn a_filing_the_door_holds_back_stays_in_the_tree() {
     let (_dir, root, tree) = world("built-filed-held-back");
