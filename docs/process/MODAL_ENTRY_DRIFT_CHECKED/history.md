@@ -149,3 +149,14 @@
 - **Rejected**: `modal-form` told to judge the item: the Depiction tab is `modal-depiction`'s, which the page's move owes already.
 - **Taken**: `new_label_owes_form` covers GUESS, UNRESEARCHED and DEVIATION alone.
 - **Reopens**: a CONVENTION item whose gap only `modal-form` would have found.
+
+## The triage's two figures, first audit (2026-12-28, S2692)
+
+- **Weighed**: whether `tool_clears_first` and the agent after it still pass their audit entry's threshold: one miss in thirty days, or
+  more than half the pairs sent on.
+- **Rejected**: moving a constant on these figures: neither threshold was passed, and no constant was measured again.
+- **Taken**: the triage as it stands. No miss found (a floor); of the agent's pairs 17% of process claims and 39% of research claims
+  were sent on, over ten days of transcripts. `docs/process/audits/triage-text-rules.md`.
+- **Measurements**:
+  - `measurements/2026-12-28/s2692-triage-figures` - the shares, the tool's own clears, the misses looked for, and what cannot be seen.
+- **Reopens**: a cleared pair found drifted on the same change, or a triage that sends most pairs on.

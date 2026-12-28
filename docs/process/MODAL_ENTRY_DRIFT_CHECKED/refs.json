@@ -107,6 +107,7 @@
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/refs.json",
     "docs/process/RESEARCH_POINTER_NAMES_FRAGMENT/why.md",
     "docs/process/audits/citation-trials/523-T10.md",
+    "docs/process/audits/triage-text-rules.md",
     "docs/process/claims-blocks.json",
     "docs/process/claims-index.json",
     "map-data/interactive/modals/page-moved.md",
@@ -159,6 +160,10 @@
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
       "name": "S1679"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
+      "name": "S2692"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/history.md",
@@ -281,8 +286,28 @@
       "name": "S1679"
     },
     {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/ident.json",
+      "name": "S2692"
+    },
+    {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-11-23/triage-echo-rule/reclassify.md",
       "name": "research/questions"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-12-28/s2692-triage-figures/results.md",
+      "name": "docs/generated/claims-index.json"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-12-28/s2692-triage-figures/results.md",
+      "name": "docs/process/audits/triage-text-rules.md"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-12-28/s2692-triage-figures/results.md",
+      "name": "docs/process/claims-index.json"
+    },
+    {
+      "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/2026-12-28/s2692-triage-figures/results.md",
+      "name": "S2692"
     },
     {
       "file": "docs/process/MODAL_ENTRY_DRIFT_CHECKED/measurements/results/2026-12-24T12-52-25Z/commands.txt",
@@ -309,6 +334,10 @@
     {
       "file": "docs/process/CLOSE_OUT_RUN_BY_SCRIPT/measurements/2026-12-24/citation-trials/RECORD_CHECKS_OWED_BY_WORDS.md",
       "rule": "MODAL_ENTRY_DRIFT_CHECKED.push_refuses"
+    },
+    {
+      "file": "docs/process/audits/triage-text-rules.md",
+      "rule": "MODAL_ENTRY_DRIFT_CHECKED.tool_clears_first"
     },
     {
       "file": "docs/process/claims-index.json",
