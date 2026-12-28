@@ -102,6 +102,10 @@
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
     {
+      "file": "rust/guard/shared/tree_walk/src/tree/last_word.rs",
+      "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
       "file": "rust/guard/shared/tree_walk/src/tree/unsure.rs",
       "citation": "// PROCESS: WHO_MAY_WRITE_WHERE.git_writes_placed"
     },
@@ -188,6 +192,7 @@
     "docs/process/REVIEWER_CALIBRATION/refs.json",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/measurements/2026-12-28/s2613-marks/rows.jsonl",
     "docs/process/ROUND_ARBITER_RULES_AT_TRIPWIRE/refs.json",
+    "docs/process/SESSION_WRITES_IN_OWN_TREE/history.md",
     "docs/process/SESSION_WRITES_IN_OWN_TREE/refs.json",
     "docs/process/TIME_THE_GOAL_COUNT_THE_GATE/refs.json",
     "docs/process/claims-blocks.json",
@@ -210,6 +215,8 @@
     "rust/guard/session/src/guards/coordinator_hooks.rs",
     "rust/guard/shared/lane_facts/src/builder_brief/scratch.rs",
     "rust/guard/shared/tree_walk/src/tree/git.rs",
+    "rust/guard/shared/tree_walk/src/tree/last_word.rs",
+    "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
     "rust/guard/shared/tree_walk/src/tree/unsure.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks.rs",
     "rust/guard/tree_rules/src/guards/spec_commit_hooks/swept.rs",
@@ -249,6 +256,10 @@
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
       "name": "S1208"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
+      "name": "S1330"
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/history.md",
@@ -476,6 +487,10 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
+      "name": "S2632"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/ident.json",
       "name": "497 T07"
     },
     {
@@ -548,6 +563,14 @@
     },
     {
       "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2621-outside-tree-refusals/results.md",
+      "name": "S2632"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2632-misread-commands/results.md",
+      "name": "S2621"
+    },
+    {
+      "file": "docs/process/WHO_MAY_WRITE_WHERE/measurements/2026-12-28/s2632-misread-commands/results.md",
       "name": "S2632"
     },
     {
@@ -711,6 +734,14 @@
     {
       "file": "rust/guard/shared/tree_walk/src/tree/git.rs",
       "rule": "WHO_MAY_WRITE_WHERE.git_writes_placed"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/last_word.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
+    },
+    {
+      "file": "rust/guard/shared/tree_walk/src/tree/program/lands/tests.rs",
+      "rule": "WHO_MAY_WRITE_WHERE.builder_confined"
     },
     {
       "file": "rust/guard/shared/tree_walk/src/tree/unsure.rs",

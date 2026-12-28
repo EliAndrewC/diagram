@@ -6,14 +6,16 @@ use std::path::Path;
 use fancy_regex::Captures;
 use serde_json::{json, Value};
 
-use super::{join, re, relpath, walk_judged, Target, Walk, FUNCTION_DEF, TREE_DIRS};
+use super::{
+    classify, join, program, re, relpath, walk_judged, Target, Walk, FUNCTION_DEF, TREE_DIRS,
+};
 
 // Every command-position `cd <main>[/sub]` of the original text made `cd <clone>[/sub]`; a `cd` into a directory of trees under the
-// mirror (`TREE_DIRS`) is left as written.
+// mirror (`TREE_DIRS`), or into its `.git`, is left as written: a tree's own `.git` is a file, so a `cd` moved there would fail (S2632).
 fn rewrite_cds(cmd: &str, main: &str, clone: &str) -> String {
     let trees = TREE_DIRS.map(fancy_regex::escape).join("|");
     let pat = re(&format!(
-        r#"(?m)((?:^|[;&|(\n]|&&|\|\|)\s*(?:\(\s*)?(?:cd|pushd)\s+)(["']?){}(?=/(?!(?:{trees})(?:/|$))|["'\s;&|)]|$)"#,
+        r#"(?m)((?:^|[;&|(\n]|&&|\|\|)\s*(?:\(\s*)?(?:cd|pushd)\s+)(["']?){}(?=/(?!(?:{trees}|\.git)(?:["'\s;&|)/]|$))|["'\s;&|)]|$)"#,
         fancy_regex::escape(main)
     ));
     pat.replace_all(cmd, |c: &Captures| {
@@ -64,9 +66,22 @@ impl Verdict {
     }
 }
 
-// Whether a target of the rewritten command still writes in main: a `python3 -c` program that only reads (how "read") is no write.
-fn lands_in_main(t: &Target) -> bool {
-    t.class == "main" && t.how != "read"
+// Whether a target writes in main: a `python3 -c` program that only reads (how "read") is no write, nor is one that stands in the mirror's
+// git directory and writes only the project's records there (`cd /diagram/.git && python3 ..` on its own report).
+// PROCESS: SESSION_WRITES_IN_OWN_TREE.records_outside
+fn lands_in_main(t: &Target, main: &str) -> bool {
+    let records = || {
+        let at = t.path.as_deref().filter(|p| in_git_dir(p, main));
+        t.program.as_deref().zip(at).is_some_and(|(body, dir)| {
+            program::lands_elsewhere(body, dir, &|p| classify(Some(p), main) == "main")
+        })
+    };
+    t.class == "main" && t.how != "read" && !records()
+}
+
+// Whether a place is the mirror's git directory or lies in it: no tree has the same place.
+fn in_git_dir(path: &str, main: &str) -> bool {
+    Path::new(path).starts_with(Path::new(main).join(".git"))
 }
 
 // The verdict for one hook input. `clone` finds the session's clone and is asked only of a write that lands in main by where the shell
@@ -93,7 +108,7 @@ pub fn judge(
     let shell = w
         .targets
         .iter()
-        .any(|t| t.class == "main" && t.how == "shell");
+        .any(|t| t.how == "shell" && lands_in_main(t, main));
     let mut v = Verdict {
         verdict: "allow",
         reason: "no-write-in-main",
@@ -135,7 +150,8 @@ pub fn judge(
     let mut new = rewrite_cds(cmd, main, clone);
     let mut prepended = false;
     let mut w2 = walk_judged(&new, start, main, home);
-    if w2.targets.iter().any(lands_in_main) && w.standing == "main" {
+    let lands = |w: &Walk| w.targets.iter().any(|t| lands_in_main(t, main));
+    if lands(&w2) && w.standing == "main" && !start.is_some_and(|c| in_git_dir(c, main)) {
         let sub = start
             .filter(|c| *c != main)
             .map(|c| relpath(c, main))
@@ -149,7 +165,7 @@ pub fn judge(
         prepended = true;
         w2 = walk_judged(&new, start, main, home);
     }
-    if w2.targets.iter().any(lands_in_main) {
+    if lands(&w2) {
         return out(v, "refuse", "shape", cause); // the rewrite still lands in main: never return it
     }
     v.prepended = Some(prepended);

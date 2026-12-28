@@ -382,7 +382,7 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
             .map(|(k, _)| *k)
             .filter(|k| !reads_itself(text, *k, n))
             .collect();
-        let bound = if n.starts_with("__") || matches!(n, "HOME" | "PWD" | "OLDPWD") {
+        let bound = if n.starts_with("__") || matches!(n, "HOME" | "PWD" | "OLDPWD" | "_") {
             Bound::Kept
         } else if unknown.contains(n) || BASH_SETS.contains(&n) {
             Bound::Unknown
@@ -422,13 +422,15 @@ fn bindings(text: &str, read: &[Read]) -> HashMap<String, Bound> {
     out
 }
 
-// Each assignment in a segment whose value reads `$PWD` or `$OLDPWD`, read where the walk stands at it, not at the command's start:
-// `cd <clone> && WT=$PWD; touch $WT/f` standing in the mirror writes the clone.
+// Each assignment in a segment whose value reads `$PWD`, `$OLDPWD` or `$_`, read where the walk stands at it, not at the command's start:
+// `cd <clone> && WT=$PWD; touch $WT/f` standing in the mirror writes the clone. One that reads a `$_` the walk does not know is unknown.
 pub(super) fn read_where_it_stands(seg: &str, env: &mut Env, home: &str) {
     for c in assignments(seg) {
         let value = (2..=4).find_map(|i| c.get(i)).map_or("", |v| v.as_str());
-        if let (Some(name), true) = (c.get(1), value.contains("PWD")) {
-            if let Some(v) = expand(value, env, home) {
+        let last = reads(value).iter().any(|r| r.name == "_");
+        if let (Some(name), true) = (c.get(1), last || value.contains("PWD")) {
+            let read = expand(value, env, home);
+            if let Some(v) = read.or_else(|| last.then(|| UNREAD.to_owned())) {
                 env.insert(name.as_str().to_owned(), v);
             }
         }

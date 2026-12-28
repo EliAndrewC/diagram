@@ -282,7 +282,7 @@ fn a_directory_a_file_tool_names_is_a_write_and_the_place_a_make_runs_in_is_not(
     for cmd in [
         "rm -r rust".to_owned(),
         format!("cp {tree}/x.rs {}", named.display()),
-        format!("true; cd {tree}; rm -r rust"),
+        format!("tool; cd {tree}; rm -r rust"),
     ] {
         let said = w.bash(&cmd);
         let names = refusal(&said).is_some_and(|t| t.contains(&named.display().to_string()));
@@ -775,6 +775,44 @@ fn a_cd_that_may_fail_where_no_tree_stands_is_doubted_for_a_removal_alone() {
     assert_eq!(from(&none, "echo a > a; git add a"), None);
     assert!(from(&none, "rm -rf out").is_some_and(|t| t.contains("/s/out")));
     assert!(from(&w.clone, "echo a > a").is_some());
+}
+
+// Catches the misread commands of 2026-12-22 to 12-28 (S2632) refused again, each by its form, and a write outside the tree in the same
+// form let through.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn a_command_misread_as_a_write_outside_passes() {
+    let w = world("misread", &["T06"], "");
+    let (tree, clone) = (w.tree.display(), w.clone.display());
+    std::fs::create_dir_all(w.tree.join("d")).unwrap();
+    let out = w.base.join("out");
+    std::fs::create_dir_all(&out).unwrap();
+    std::fs::write(out.join("a.log"), "x").unwrap();
+    let out = out.display();
+    let py =
+        |body: &str| format!("cd {tree}; python3 - <<'E'\n{body}\nopen('k.txt','w').write(x)\nE");
+    for cmd in [
+        format!("cd {tree}/d; cd {out}; a=$(grep -l x a.log | wc -l); cd - >/dev/null; echo $a | tee n.tsv"),
+        format!("cd {out}; for f in a.log; do [ \"$(date -r $f +%F)\" \\> 2026-12-23 ] && cat $f; done"),
+        format!("cat > {tree}/t.py <<'E'\nrun \"bash -s <<'E'\necho x\nE\"\necho x >{out}/new\nE"),
+        py(&format!("import subprocess\nf='{out}/a.log'\nx=subprocess.run(['tail','-c','9',f],capture_output=True)")),
+        py(&format!("x=open('{out}/a.log' if n else '{out}/b.log').read()")),
+        py(&format!("R='{out}/a.log'\nx=\"\"\"see %s\"\"\" % R")),
+        format!("cd {tree}; mkdir -p {tree}/m/n; cd $_; cat > compare.py <<'E'\nE"),
+    ] {
+        assert_eq!(refusal(&w.bash(&cmd)), None, "{cmd}");
+    }
+    for cmd in [
+        format!("cd {out}; cd {tree}/d; cd -; touch n.tsv"),
+        format!("cd {out}; [ a \\> b ] && echo x > n"),
+        format!("cat > {tree}/t.py <<'E'\nE\necho x >{out}/new"),
+        py(&format!(
+            "x=1\nopen('{out}/a.log' if n else '{out}/b.log','a').write('x')"
+        )),
+        format!("ls {clone}; cd $_; touch compare.py"),
+    ] {
+        assert!(refusal(&w.bash(&cmd)).is_some(), "{cmd}");
+    }
 }
 
 mod light;

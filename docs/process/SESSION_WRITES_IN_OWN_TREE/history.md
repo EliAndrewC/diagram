@@ -163,3 +163,14 @@
 - **Rejected**: the served project first, before the shell's place: every suite's world would be judged against the real checkout. No
   mirror where no project is found: an unreadable registry would leave the main checkout unheld.
 - **Reopens**: a scratch repository's own write refused or moved.
+
+## 2026-12-28: a program run in the common git directory is judged by what it writes (S2632)
+
+- **Weighed**: a further attempt after 485 T157, 526 T04 and S1412, not enough because of a plain bug: they knew a record by the path a
+  command names, and not one a program names from where it stands. On 2026-12-23 a builder's `cd /diagram/.git && python3 ...` on its own
+  report was twice taken for a write of the mirror, and its `cd` moved to a tree's `.git`, which is a file, so it could not have run.
+- **Taken**: under `records_outside`, a program standing in the mirror's git directory passes where every write it spells lands in a record;
+  a `cd` into that directory is never moved, so what else lands there is refused.
+  The shell forms mended with it, read otherwise than bash as 451 T295's entry of 2026-12-01 foresaw, are in `WHO_MAY_WRITE_WHERE`'s entry of S2632.
+- **Rejected**: the move kept for other writes there: no tree has the same place.
+- **Reopens**: one of git's own files written by a program that passed so; or a command there refused that writes records alone.

@@ -392,9 +392,7 @@ fn in_order(command: &str, cwd: &str, home: &str) -> Vec<(super::Target, Vec<(St
             .as_deref()
             .zip(t.path.as_deref().filter(|d| d.starts_with('/')))
             .map(|(body, dir)| {
-                super::program::all_program_names(body, Some(dir), true, true, &|p| {
-                    Path::new(p).is_file()
-                })
+                super::program::written_names(body, dir, &|p| Path::new(p).is_file())
             })
             .unwrap_or_default();
         let own = t.path.clone().into_iter().map(|p| (p, way));

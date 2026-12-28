@@ -657,6 +657,26 @@ fn the_binding_reads_argv_as_python_and_bash_make_it() {
     }
 }
 
+// Catches the event log read through `tail` on 2026-12-26 taken for a write, and a writing or unread command let through beside it.
+#[test]
+fn a_tool_that_cannot_write_may_be_given_any_file() {
+    let run =
+        |argv: &str| format!("import subprocess\nsubprocess.run([{argv}],capture_output=True)");
+    for argv in ["'tail','-c','400',f", "'cat',*files", "'wc','-l',str(p)"] {
+        assert!(reads(&run(argv), '\'', Some(M)), "{argv}");
+    }
+    for argv in [
+        "'grep','x',f",
+        "'git','log',f",
+        "'rm',f",
+        "tool,f",
+        "'cat',os.remove(f)",
+    ] {
+        assert!(!reads(&run(argv), '\'', Some(M)), "{argv}");
+    }
+    assert!(!reads(&run("'cat','$F'+x"), 'h', Some(M)));
+}
+
 // A program run from stdin writes through `sys.argv[N]` as a `-c` program does: its words past the `-` are bound by `argv_word`,
 // and a name bound once to `sys.argv[N]` is read through `argv_inlined`.
 #[test]

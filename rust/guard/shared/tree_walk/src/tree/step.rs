@@ -5,11 +5,12 @@ use super::python::{heredoc_written, script_program, stdin_program, Judge, Progr
 use super::{cd_to, moved, path_write, place, redirects, Env, Target};
 
 // A `cd`, `pushd` or `popd` segment's step of the walk, true where `seg` is one: its redirects placed where the shell stood, then
-// the shell moved - `eff`, the `hint` it was last known at and whether it went into main (`at`) - and `$PWD` and `$OLDPWD` with it.
+// the shell moved - `eff`, the `hint` it was last known at and whether it went into main (`at`) - and `$PWD` and `$OLDPWD` with it. `back`
+// is where a `cd -` goes, where known.
 pub(super) fn cd_step(
     (seg, toks): (&str, &[&str]),
     env: &mut Env,
-    (home, main): (&str, &str),
+    (home, main, back): (&str, &str, Option<String>),
     (eff, hint, cd_into_main): (&mut Option<String>, &mut &'static str, &mut bool),
     targets: &mut Vec<Target>,
     showing: &str,
@@ -29,7 +30,7 @@ pub(super) fn cd_step(
         return true;
     }
     let class;
-    (*eff, class) = cd_to(toks, env, home, eff.take(), main);
+    (*eff, class) = cd_to(toks, env, (home, main), eff.take(), back);
     if let Some(class) = class {
         *hint = class;
         *cd_into_main |= class == "main";

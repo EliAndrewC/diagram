@@ -26,8 +26,9 @@ fn could_end_at_dash_c(text: &str) -> bool {
 // A heredoc's delimiter, as every guard's pattern of one reads it: any word (`END-MSG`, `EOF.1`), or whatever its quotes hold, taken
 // whole, so that a body's line `END` does not end `END-MSG`. It stands in a pattern between `['"\\]?` and `['"]?`.
 pub const DELIMITER: &str = r#"(?>(?<=')[^'\n]+|(?<=")[^"\n]+|[^\s'"\\;&|<>()`]+)"#;
-// What stands after the delimiter on the line that ends a body: nothing that would make it a longer word.
-pub const DELIMITER_END: &str = r#"(?![^\s'"\\;&|<>()`])"#;
+// What stands after the delimiter on the line that ends a body: the line's end, or the `)` or backquote of the substitution the heredoc
+// stands in. Bash 5.3 ends no body at `E"`, `E;` or `E `, so a script a body holds, with a heredoc of its own, does not end it (S2632).
+pub const DELIMITER_END: &str = r"(?=[)`]|$)";
 
 // A heredoc: its opener's words after the delimiter (`cat <<'EOF' > f`, `python3 - <<'PY' | tee o`) kept as group 2, since they are
 // the command's own; a newline a backslash continues is among them, the body beginning at the line's own end.

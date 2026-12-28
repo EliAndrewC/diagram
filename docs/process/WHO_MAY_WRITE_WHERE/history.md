@@ -195,3 +195,19 @@
   lane's state or a shared `/tmp/x` harms another's work; a directory the same command makes read as standing, since that `mkdir` can fail.
 - **Reopens**: over 0.1 a builder; or a write outside the tree that one of these readings let through.
 - **Measurements**: `measurements/2026-12-28/s2621-outside-tree-refusals/results.md`.
+
+## 2026-12-28: nine correct commands read as writes outside the tree, each form mended in its reader (S2632)
+
+- **Weighed**: a first attempt at the nine that S2621 left aside: the readers followed neither `cd -` nor `$_`, took an escaped `>` for a
+  redirect, ended a heredoc's body at `E"`, and took a Python program that only reads or names a log for its writer. Mending each where it
+  is read, or a wider escape.
+- **Taken**: each form read as bash or Python reads it (`unsure.rs`, `last_word.rs`, `split.rs`, `shape.rs`, `py_c.rs`).
+  A log a Python program only reads or names is settled by where the program's writes land (`written_names`, by S1330's reader `lands.rs`).
+  The two of 12-23 were no fault of this guard: main-tree's rewrite had changed them (`SESSION_WRITES_IN_OWN_TREE`, S2632). Of the 73
+  refusals of 12-22 to 12-28 that S2621 left, 66 stand as logged, two of them that pair, which passes as typed. Of 9,900 builder commands
+  that passed that week none is newly refused.
+- **Rejected**: three more uses of a literal counted as reads, built and taken out at the plan review: S1330 had rejected one more use,
+  and one of them let a write through (`p = """%s""" % R`, then `open(p, 'w')`). A `cd -` followed after a `cd` that may have failed, since it may go elsewhere; the place a program stands in left out where
+  it is a file, built and taken out, since it hid main-tree's wrong rewrite.
+- **Reopens**: a correct command refused in one of these forms; or a write outside the tree that one of these readings let through.
+- **Measurements**: `measurements/2026-12-28/s2632-misread-commands/results.md`.

@@ -123,3 +123,42 @@ fn a_literal_counts_where_a_write_could_land_on_it() {
         assert!(named(&body).is_some(), "{body}");
     }
 }
+
+// Catches a log that a program chooses between two of (2026-12-26), or puts into a text it writes elsewhere (2026-12-27), taken for a file
+// it writes; and a file written through the same shapes missed.
+// Asserts WHO_MAY_WRITE_WHERE.builder_confined.
+#[test]
+fn a_file_no_write_lands_at_is_not_written() {
+    let named = |body: &str| {
+        let all = crate::tree::program::written_names(body, "/w", &|p| p.ends_with(".log"));
+        all.join(" ")
+    };
+    for body in [
+        "x = open('a.log' if os.path.exists('a.log') else 'b.log').read()\nopen('k','w').write(x)",
+        "R='a.log'\nx = \"\"\"see %s\nthere\"\"\" % R\nopen('k','w').write(x)",
+        "def ed(p, t):\n    open(p, 'w').write(t)\nR='a.log'\ned('k', \"\"\"%s\"\"\" % R)",
+    ] {
+        assert_eq!(named(body), "", "{body}");
+    }
+    for (body, want) in [
+        (
+            "open('a.log' if new else 'b.log', 'w').write(x)",
+            "/w/a.log /w/b.log",
+        ),
+        (
+            "R='a.log'\np = \"\"\"%s\"\"\" % R\nopen(p, 'w').write(x)",
+            "/w/a.log",
+        ),
+        (
+            "p = 'a.log' if new else 'b.log'\nopen(p, 'w').write(x)",
+            "/w/a.log /w/b.log",
+        ),
+        ("x = 'b.log'\nopen('a.log', 'w').write(x)", "/w/a.log"),
+        (
+            "x = 'a.log'\nopen('k', 'w').write(x)\nshutil.copy('k', x)",
+            "/w/a.log",
+        ),
+    ] {
+        assert_eq!(named(body), want, "{body}");
+    }
+}

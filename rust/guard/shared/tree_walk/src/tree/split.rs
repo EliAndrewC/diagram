@@ -179,6 +179,13 @@ pub(super) fn segments(text: &str, subs: &mut Vec<String>) -> Vec<Piece> {
             buf.extend([stand_in('('), stand_in('(')]);
             arith = 2;
             i = open + 2;
+        } else if let Some(c) =
+            next.filter(|c| ch == '\\' && *c != '\n' && (hides(*c) || *c == '\\'))
+        {
+            // an escaped character is its word's: `[ a \> b ]` writes no `b`, and a `find`'s `\;` ends no command
+            buf.push(ch);
+            buf.push(if hides(c) { stand_in(c) } else { c });
+            i += 2;
         } else if (ch == '&' && next == Some('&')) || (ch == '|' && next == Some('|')) {
             flush(&mut buf, &mut out, &mut pending, piped);
             out.push(Piece::Sep(if ch == '&' { Sep::And } else { Sep::Or }));

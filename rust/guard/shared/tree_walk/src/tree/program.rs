@@ -596,6 +596,11 @@ pub fn program_names(
     find(body).or_else(|| (!placed).then(joined).flatten())
 }
 
+// Whether every write of the program, run in `dir`, lands at a path it spells that `wanted` does not take; no where one cannot be told.
+pub(super) fn lands_elsewhere(body: &str, dir: &str, wanted: &dyn Fn(&str) -> bool) -> bool {
+    lands::elsewhere(&without_text(&code(body)), Some(dir), wanted)
+}
+
 // The program with each path it joins from pieces written as the path they make (`joins`); None where it joins none.
 #[must_use]
 pub fn joined(body: &str, dir: Option<&str>, wanted: &dyn Fn(&str) -> bool) -> Option<String> {
@@ -721,6 +726,14 @@ pub fn all_program_names(
         }
         true
     });
+    all
+}
+
+// Each path [`all_program_names`] names that a write of the program, run in `dir`, may land at: where every write lands at a path the
+// program spells, a file it only reads, tests or puts into a text is none (S2632).
+pub(super) fn written_names(body: &str, dir: &str, wanted: &dyn Fn(&str) -> bool) -> Vec<String> {
+    let mut all = all_program_names(body, Some(dir), true, true, wanted);
+    all.retain(|name| !lands_elsewhere(body, dir, &|p| p == name));
     all
 }
 

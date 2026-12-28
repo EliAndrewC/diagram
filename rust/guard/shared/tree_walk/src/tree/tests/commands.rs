@@ -316,3 +316,40 @@ fn a_picked_word_is_settled_by_the_commands_own_text() {
         );
     }
 }
+
+// Catches the `[ a \> 2026-12-23 ]` of 2026-12-25 read as a write of that name, a `find`'s `\;` or `\(` as the end of its command, and a
+// real redirect after an escaped backslash missed.
+#[test]
+fn an_escaped_character_is_its_word_s() {
+    let paths = |cmd: &str| -> Vec<String> {
+        let found = super::super::walk(cmd, Some("/s"), "", "/h").targets;
+        found.into_iter().filter_map(|t| t.path).collect()
+    };
+    for cmd in [
+        "[ \"$(date +%F)\" \\> 2026-12-23 ] && grep x f",
+        "[ a \\< b ]",
+        "echo a \\; touch b",
+        "echo \\& touch b \\| tee c",
+    ] {
+        assert_eq!(paths(cmd), Vec::<String>::new(), "{cmd}");
+    }
+    assert_eq!(paths("echo \\\\> f"), ["/s/f"]);
+    assert_eq!(paths("touch a \\\n b; touch c"), ["/s/a", "/s/b", "/s/c"]);
+    let found = super::super::commands("find . \\( -name a -o -name b \\) -exec cat {} \\; ; ls");
+    assert_eq!(found.len(), 2, "{found:?}");
+}
+
+// Catches the script of 2026-12-28 whose own heredoc, closed inside a quote (`E"`), ended the outer one, the rest of it read as commands.
+#[test]
+fn a_heredoc_ends_at_its_word_alone() {
+    let paths = |cmd: &str| -> Vec<String> {
+        let found = super::super::walk(cmd, Some("/s"), "", "/h").targets;
+        found.into_iter().filter_map(|t| t.path).collect()
+    };
+    for line in ["E\"", "E;", "E x", "E>"] {
+        let cmd = format!("cat > /s/a.py <<'E'\nrun \"bash -s <<'E'\necho x\n{line}\necho x >/build.sh\nE\ntouch b");
+        assert_eq!(paths(&cmd), ["/s/a.py", "/s/b"], "{line}");
+    }
+    // the substitution's own close ends it too, as in bash 5.3
+    assert_eq!(paths("x=$(cat <<E\necho > c\nE)\ntouch b"), ["/s/b"]);
+}

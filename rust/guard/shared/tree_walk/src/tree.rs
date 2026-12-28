@@ -16,6 +16,7 @@ mod cdpath;
 mod class;
 mod git;
 mod git_run;
+mod last_word;
 mod make_dir;
 mod marks;
 mod moves;
@@ -750,16 +751,18 @@ fn seg_texts(pieces: &[Piece]) -> Vec<String> {
 fn cd_to(
     toks: &[&str],
     env: &mut Env,
-    home: &str,
+    (home, main): (&str, &str),
     eff: Option<String>,
-    main: &str,
+    back: Option<String>,
 ) -> (Option<String>, Option<&'static str>) {
-    let arg = match cdpath::word(toks) {
+    let word = cdpath::word(toks);
+    let back = back.filter(|_| word == cdpath::Arg::Word("-"));
+    let arg = match word {
         // a `pushd -n`, or one bash refuses, leaves the shell, `$PWD` and `$OLDPWD` where they were
         cdpath::Arg::Stays => return (eff, None),
         cdpath::Arg::Word(t) => Some(t),
         cdpath::Arg::Home => None,
-        // a place of the directory stack, which the walk does not keep: unplaced, read as a `cd -` is
+        // a place of the directory stack, which the walk does not keep: unplaced, read as a `cd -` to nowhere known is
         cdpath::Arg::Stack => Some("-"),
     };
     // a `CDPATH` the command sets or exports, else the environment's (`env_from`), takes the word as bash takes it
@@ -775,7 +778,7 @@ fn cd_to(
         (_, None) => Some(home.to_owned()),
         (Some(cdpath::Via::To(to)), _) => Some(to),
         (Some(cdpath::Via::Unread), Some(t)) => resolve(t, env, home, eff.as_deref()),
-        _ => None,
+        _ => back,
     };
     moved(env, to.clone(), eff);
     let class = cd_class(to.as_deref(), known, main);
@@ -807,6 +810,7 @@ fn walk_text(
     let (mut prev, mut unread, mut gits) = (None::<String>, false, Runs::of(carried, &programs));
     let mut written: Vec<(String, Program)> = Vec::new(); // the scripts the command's own heredocs write
     let mut unsure = unsure::Unsure::at(start); // where else the shell may stand, a `cd` failed
+    let mut last = last_word::Last::default(); // the last command's last word, `$_`
     for piece in pieces {
         let (seg, piped) = match piece {
             // a substitution's segments are no upstream of its word's command: the segment before it is
@@ -814,11 +818,14 @@ fn walk_text(
                 let feeds = matches!(piece, Piece::SubPush).then(|| prev.clone());
                 let dirs = (env.get("PWD").cloned(), env.get("OLDPWD").cloned());
                 stack.push((eff.clone(), hint, feeds, dirs, unsure.enter()));
+                last = last_word::Last::default();
                 continue;
             }
             Piece::Pop | Piece::SubPop => {
                 if let Some((e, h, feeds, (pwd, oldpwd), u)) = stack.pop() {
-                    (eff, hint, unsure) = (e, h, u);
+                    (eff, hint) = (e, h);
+                    unsure.leave(u);
+                    last = last_word::Last::default();
                     moved(&mut env, pwd, oldpwd);
                     match feeds {
                         Some(p) => prev = p,
@@ -838,12 +845,16 @@ fn walk_text(
         let showing = shown.next().unwrap_or(&seg).clone();
         let toks = words(&seg);
         let elsewhere = unsure.places(eff.as_deref());
+        last.read(&mut env, unsure.sep_before());
         bind::read_where_it_stands(&seg, &mut env, home);
+        last.ran(&toks, &env, home, (unsure.sep_before(), piped));
+        let back = unsure.back(eff.as_deref());
+        unsure.leaving(&toks, eff.as_deref());
         let at = (&mut eff, &mut hint, &mut cd_into_main);
         let moves = cd_step(
             (&seg, &toks),
             &mut env,
-            (home, main),
+            (home, main, back),
             at,
             &mut targets,
             &showing,

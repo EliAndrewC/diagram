@@ -73,7 +73,7 @@ const GIT_READS: [&str; 6] = [
     "ls-tree",
 ];
 // The other commands an argv may name: none writes a file. `rg` is left out: its `--pre` and `--hostname-bin` run a program.
-const TOOLS: [&str; 5] = ["grep", "ls", "cat", "head", "wc"];
+const TOOLS: [&str; 6] = ["grep", "ls", "cat", "head", "tail", "wc"];
 // The keywords that change no command or environment; `shell`, `executable`, `env`, `preexec_fn` and any other are a write.
 const SUBPROCESS_KWARGS: [&str; 12] = [
     "capture_output",
@@ -272,7 +272,7 @@ fn argv_literal(arg: &str) -> Option<String> {
 // this container's `grep` (ugrep) `--filter`, `--pager`, `--view`, `--save-config`, `--query` and `-Q` in any short cluster, and
 // `--config`/`---FILE`, which load options from a file. They are the options, in each git subcommand's full list
 // (`--git-completion-helper`; `log` and `show` take `diff`'s) and each tool's `--help`, that name an output file, a command, a program,
-// a pager, a filter or a config; `ls`, `cat`, `head` and `wc` have none.
+// a pager, a filter or a config; `ls`, `cat`, `head`, `tail` and `wc` have none.
 fn writes_flag(cmd: &str, arg: &str) -> bool {
     let deny: &[&str] = match cmd {
         "git" => &["--output", "--ext-diff", "--textconv", "--filters"],
@@ -295,7 +295,8 @@ fn writes_flag(cmd: &str, arg: &str) -> bool {
 }
 
 // Whether an argv's elements name a read-only command: git's `-C <any expression>` pairs and a `GIT_READS` subcommand, or a
-// `TOOLS` command; every other element a literal no `writes_flag` names.
+// `TOOLS` command; every other element a literal no `writes_flag` names. Of a tool that has no writing option an element may be any
+// expression (`['tail', '-c', n, f]`), but for one the shell puts text into.
 fn argv_reads(items: &[String]) -> bool {
     let lit: Vec<Option<String>> = items.iter().map(|a| argv_literal(a)).collect();
     let Some(Some(cmd)) = lit.first() else {
@@ -316,9 +317,11 @@ fn argv_reads(items: &[String]) -> bool {
     } else if !TOOLS.contains(&cmd.as_str()) {
         return false;
     }
-    lit[i..]
-        .iter()
-        .all(|a| a.as_deref().is_some_and(|a| !writes_flag(cmd, a)))
+    let harmless = !matches!(cmd.as_str(), "git" | "grep");
+    lit.iter().zip(items).skip(i).all(|(a, item)| {
+        a.as_deref()
+            .map_or(harmless && !item.contains('$'), |a| !writes_flag(cmd, a))
+    })
 }
 
 // Whether the subprocess call whose `(` ends at `from` runs a read-only argv with only `SUBPROCESS_KWARGS` beside it.

@@ -246,6 +246,32 @@ fn the_records_in_the_common_directory_are_no_part_of_the_mirror() {
     ));
 }
 
+// Catches the two builders' commands of 2026-12-23 that went into the common directory for their own report and were moved to `<tree>/.git`,
+// a file, where the `cd` fails; and a write of git's own files there let pass, or moved to where it cannot run.
+// Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.
+// Asserts SESSION_WRITES_IN_OWN_TREE.unmovable_refused.
+#[test]
+fn a_program_in_the_common_directory_is_judged_by_what_it_writes() {
+    let (m, _c) = tree("records-by-program");
+    let (git, d) = (m.join(".git"), m.display());
+    let on = |body: &str| format!("python3 -I - <<'E'\n{body}\nE");
+    let report = on("p='l7r-reports/5-T56.md'; s=open(p).read()\nassert 'a b' in s\nopen(p,'w').write(s.replace('a b','c'))\np='l7r-handoffs/5-T56.md'\nopen(p,'a').write(\"- `git x`\\n\")");
+    assert!(run(&format!("cd {d}/.git && {report}"), &m, &m, "sid").is_empty());
+    assert!(run(&report, &git, &m, "sid").is_empty());
+    let refused = |cmd: &str, at: &Path| {
+        let got = run(cmd, at, &m, "sid");
+        assert!(matches!(&got[..], [Answer::Refuse(_)]), "{cmd}: {got:?}");
+    };
+    for body in [
+        "open('HEAD','w').write('x')",
+        "open('l7r-a/b','w'); open(q,'w')",
+        "import os; os.remove('l7r-a/b')",
+    ] {
+        refused(&format!("cd {d}/.git; {}", on(body)), &m);
+        refused(&on(body), &git);
+    }
+}
+
 // Catches a session stopped as it writes or clears its own tree's log in that tree's git directory, as `make guard-log
 // GUARD=main-tree` shows from 2026-12-17 to 2026-12-26, and git's own files there let go with them.
 // Asserts SESSION_WRITES_IN_OWN_TREE.records_outside.

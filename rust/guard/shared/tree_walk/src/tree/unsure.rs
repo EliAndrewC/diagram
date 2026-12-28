@@ -19,10 +19,26 @@
 use std::path::Path;
 
 use super::split::{Piece, Sep};
+use super::written::unredirected;
 use super::Target;
 
-// The commands that take no directory away: after any other, a directory that stands now may be gone when the `cd` runs.
-const KEEPS: [&str; 7] = ["cd", "pushd", "popd", "mkdir", "export", "echo", "ls"];
+// The commands, and the words of a loop or a branch, that take no directory away: after any other, a directory that stands now may be
+// gone when the `cd` runs. A `find` is one of them where it runs and deletes nothing (`keeps`).
+const KEEPS: [&str; 26] = [
+    "cd", "pushd", "popd", "mkdir", "export", "echo", "ls", "cat", "printf", "grep", "wc", "head",
+    "tail", "sort", "uniq", "cut", "tr", "date", "test", "[", "true", "for", "done", "fi", "exit",
+    "return",
+];
+
+// Whether the command of words `toks` takes no directory away; a group's own redirect (`(...) > f`) is a segment of no command.
+fn keeps(toks: &[&str]) -> bool {
+    let words = unredirected(toks.iter().copied());
+    let mut words = words.iter().skip_while(|t| t.contains('='));
+    words.next().is_none_or(|t| {
+        let acts = ["-delete", "-exec", "-ok"];
+        KEEPS.contains(t) || (*t == "find" && !words.any(|w| acts.iter().any(|a| w.starts_with(a))))
+    })
+}
 
 // Where the shell may stand once a command ended: in success, and in failure.
 #[derive(Debug, Clone, Default)]
@@ -60,6 +76,8 @@ pub(super) struct Unsure {
     groups: Vec<Open>,
     // whether a command so far may have taken a directory away
     taken: bool,
+    // where the last `cd` left from, `cd -`'s place, where it ran in one known place alone
+    back: Option<String>,
 }
 
 // `places` with each of `more` it lacks.
@@ -85,6 +103,7 @@ impl Unsure {
             next: None,
             groups: Vec::new(),
             taken: false,
+            back: None,
         }
     }
 
@@ -112,12 +131,40 @@ impl Unsure {
     pub(super) fn enter(&mut self) -> Self {
         let inside = Self {
             taken: self.taken,
+            back: self.back.clone(),
             ..Self::standing(self.here())
         };
-        let mut outside = std::mem::replace(self, inside);
-        // what ran inside is not known out there
-        outside.taken = true;
-        outside
+        std::mem::replace(self, inside)
+    }
+
+    // The subshell ended: the doubt `outside` it again, a directory taken away in it gone out there too.
+    pub(super) fn leave(&mut self, outside: Self) {
+        let taken = self.taken;
+        *self = outside;
+        self.taken |= taken;
+    }
+
+    // The separator the command now running stands after.
+    pub(super) fn sep_before(&self) -> Sep {
+        self.sep
+    }
+
+    // Where a `cd -` run now goes, the shell standing in `eff`: None where a `cd` before it may have failed.
+    pub(super) fn back(&self, eff: Option<&str>) -> Option<String> {
+        self.back.clone().filter(|_| self.places(eff).is_empty())
+    }
+
+    // The command of words `toks` is about to run, the shell standing in `eff`: a `cd` makes that the place a `cd -` goes back to, and a
+    // `pushd` or `popd`, which may move the shell nowhere, leaves it unknown.
+    pub(super) fn leaving(&mut self, toks: &[&str], eff: Option<&str>) {
+        match toks.first() {
+            Some(&"cd") => {
+                let sure = self.places(eff).is_empty();
+                self.back = eff.filter(|_| sure).map(str::to_owned);
+            }
+            Some(&("pushd" | "popd")) => self.back = None,
+            _ => {}
+        }
     }
 
     // The command now running ended, or was skipped by the `&&` or `||` it stands after.
@@ -181,10 +228,7 @@ impl Unsure {
                 .last()
                 .is_some_and(|g| g.sep != Sep::List && !g.branches);
         let sure = self.sure(toks, eff);
-        self.taken |= toks
-            .iter()
-            .find(|t| !t.contains('='))
-            .is_some_and(|t| !KEEPS.contains(t));
+        self.taken |= !keeps(toks);
         let step = match toks.first() {
             // a pipe runs each of its commands in a subshell
             _ if piped => Step::Other,
@@ -327,6 +371,7 @@ mod tests {
             format!("cd {d}; cd a; touch g"),
             format!("X=1; mkdir -p {d}/a/c; cd {d}/a\ntouch g"),
             format!("(cd {d}/a; touch g)"),
+            format!("(cat {d}/x) > /l/log; F=$(find {d} -name x | wc -l); for i in a; do echo $i; done; cd {d}/a; touch g"),
         ] {
             assert_eq!(last(&sure), at(&format!("{d}/a/g"), &[]), "{sure}");
         }
@@ -336,6 +381,8 @@ mod tests {
             format!("(rm -r {d}/a); cd {d}/a; touch g"),
             format!("X=1 mv {d}/a {d}/z; cd {d}/a; touch g"),
             format!("cd {d}/a x; touch g"),
+            format!("find {d}/a -delete; cd {d}/a; touch g"),
+            format!("find {d} -name a -exec rm -r {{}} +; cd {d}/a; touch g"),
         ] {
             assert!(last(&unsure).1.contains(&"/s/g".to_owned()), "{unsure}");
         }
@@ -343,6 +390,39 @@ mod tests {
         assert!(!last(&format!("cd /none; cd {d}/a/b; cd ..; touch g"))
             .1
             .is_empty());
+    }
+
+    // Catches a `cd -` whose next write was placed where the shell had just left, and one followed to a place a failed `cd` makes wrong.
+    // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
+    #[test]
+    fn a_cd_back_goes_where_the_last_cd_left_from() {
+        let dir = l7r_os::tempdir::TempDir::new("guard-cd-back");
+        let d = dir.path().canonicalize().unwrap();
+        std::fs::create_dir_all(d.join("a")).unwrap();
+        std::fs::create_dir_all(d.join("b")).unwrap();
+        let d = d.display();
+        let last = |cmd: &str| lands(cmd).pop().unwrap();
+        let back = at(&format!("{d}/a/g"), &[]);
+        for cmd in [
+            format!("cd {d}/a; cd {d}/b; x=$(grep -l y z | wc -l); cd - >/dev/null; touch g"),
+            format!("cd {d}/a; cd {d}/b; cd -; cd -; cd -; touch g"),
+            format!("cd {d}/a; cd {d}/b; (cd -; touch g)"),
+            format!("cd {d}/a && (cd {d}/b); cd {d}/b || exit 1; cd -; touch g"),
+        ] {
+            assert_eq!(last(&cmd), back, "{cmd}");
+        }
+        // the place it goes back to may be gone
+        let gone = last(&format!("cd {d}/a; cd {d}/b; rm -r {d}/a; cd -; touch g"));
+        assert_eq!(gone, at(&back.0, &[&format!("{d}/b/g")]));
+        for cmd in [
+            "cd -; touch g".to_owned(),
+            // the `cd` before it may have failed, now or before a sure one
+            format!("cd {d}/none; cd -; touch g"),
+            format!("cd {d}/none; cd {d}/b || exit 1; cd -; touch g"),
+            format!("cd {d}/a; pushd -n {d}/b; cd -; touch g"),
+        ] {
+            assert_eq!(last(&cmd).0, "", "{cmd}");
+        }
     }
 
     // Asserts WHO_MAY_WRITE_WHERE.git_writes_placed.
