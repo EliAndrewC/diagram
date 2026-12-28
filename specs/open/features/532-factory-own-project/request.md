@@ -40,3 +40,7 @@ written alike in plain letters.
 > True, we should add this subtlety and the third meaning to our notes and whatnot which explain the project name.
 
 So the project's own page on its name holds all three with their kanji, and says which vowel is long.
+
+## 2026-12-28, about 10:25 AM ET: its repository
+
+> https://github.com/EliAndrewC/karo/ now exists as the eventual destination of the karo software factory and your PAT has access to push to it..
