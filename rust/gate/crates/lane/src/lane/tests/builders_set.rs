@@ -5,7 +5,7 @@ use crate::asks::tests::{openable, repo};
 use crate::log;
 
 // Neither the coordinator's tree nor the main checkout holds a record, and the lane's log has no line.
-pub(super) fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
+fn unwritten(checkout: &std::path::Path, coordinator: &std::path::Path) -> bool {
     let record = ".settings/switches.toml";
     let none = !coordinator.join(record).exists() && !checkout.join(record).exists();
     none && log::read(&checkout.join(".git")).to_vec().is_empty()

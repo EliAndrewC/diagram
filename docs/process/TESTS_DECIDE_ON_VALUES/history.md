@@ -140,3 +140,13 @@
 - **Measurements**: `measurements/2026-12-28/git-starts/lane-tests.md` - each step's share, and the 1.5 s of the crate's other tests: programs
   they start.
 - **Reopens**: `segment`'s tests again the larger part of `lane`'s time, with one step of a line's drawing over a fifth of it.
+
+## Two tests of `lane` start fewer programs (2026-12-28, S2347)
+
+- **Weighed**: a first attempt at these two, which S2333 measured and left. Their time is the programs they start: a script and `make`s for
+  each case of `quiet_job`'s, and the lane's own command and a real `git`, as programs, in that of `make builders-set`.
+- **Taken**: `slow_test_rewritten`, unchanged: three scripts for seven, the same cases in them; and the recipe run over a gate that notes its
+  calls, whose words the test then runs by a call on the git in memory. The quiet job's stand-in `make` starts fewer programs too.
+- **Rejected**: a stand-in for `make` itself: what the first test asks is whether the real one is reached and the stand-in left behind.
+- **Measurements**: `measurements/2026-12-28/lane-child-programs/` - 231 programs and forks before, 105 after; 1.40 processor seconds, 0.57 after.
+- **Reopens**: a fault in the recipe of `make builders-set`, or in the stand-in, that these tests let through.

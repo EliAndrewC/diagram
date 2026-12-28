@@ -7,3 +7,5 @@
   tests goes, step by step, is its `lane-tests.md`.
 - The real `git` that `lane_batch`'s tests start, by group, before and after S2314:
   `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-batch-starts/`.
+- The programs that two tests of `lane` start, before and after S2347:
+  `docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-child-programs/`.

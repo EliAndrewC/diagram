@@ -23,7 +23,7 @@
     },
     {
       "file": "rust/gate/crates/lane/src/quiet_job.rs",
-      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`"
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`, `TESTS_DECIDE_ON_VALUES.slow_test_rewritten`"
     },
     {
       "file": "rust/gate/crates/lane_batch/src/run/declines.rs",
@@ -873,6 +873,7 @@
     "docs/process/TARGET_TIME_RATCHETED/refs.json",
     "docs/process/TASK_TICK_BRANCH/ident.json",
     "docs/process/TASK_TICK_BRANCH/refs.json",
+    "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",
     "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/refs.json",
     "docs/process/UNCOMMITTED_WORK_NOT_DISCARDED/ident.json",
@@ -2305,6 +2306,10 @@
     {
       "file": "docs/process/TASK_TICK_BRANCH/ident.json",
       "rule": "COORDINATOR_KEPT_AWAKE.filing_wakes_nobody"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/refs.json",
+      "rule": "COORDINATOR_KEPT_AWAKE.quiet_job"
     },
     {
       "file": "docs/process/TOOL_BUILD_SHARED_BY_CONTENT/CLAUDE.md",

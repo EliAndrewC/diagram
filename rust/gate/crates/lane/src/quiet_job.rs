@@ -92,23 +92,25 @@ fn recorded(common: &Path, (id, what): (&str, &str), mut child: Child) -> Result
 const NOTES: &str = "L7R_QUIET_NOTES";
 
 // The stand-in `make`, written into `bin`: the make itself, itself and the notes gone from what that make runs, and then the note. A
-// `file-staged` is noted by its name alone, since any later one files all that waits.
-// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`
+// `file-staged` is noted by its name alone, since any later one files all that waits. It starts a program beside that make only where a note
+// is written or struck: its test runs it seven times.
+// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`, `TESTS_DECIDE_ON_VALUES.slow_test_rewritten`
 fn stand_in(bin: &Path) -> std::io::Result<()> {
     use std::os::unix::fs::PermissionsExt as _;
     let noted: Vec<&str> = FILINGS.into_iter().chain(RECORDS).collect();
     let text = format!(
         r#"#!/usr/bin/env bash
 # make, for the script of a quiet job (l7r-gate's quiet_job.rs): it notes a filing that failed
-here=$(cd "$(dirname "$0")" && pwd); path=":$PATH:"; path=${{path//":$here:"/:}}; path=${{path#:}}; export PATH=${{path%:}}
+here=${{0%/*}}; path=":$PATH:"; path=${{path//":$here:"/:}}; path=${{path#:}}; export PATH=${{path%:}}
 notes=${{{NOTES}:-}}; unset {NOTES}
 make "$@"; code=$?
 [ -f "$notes" ] || exit "$code"
 for word in "$@"; do
   case $word in {}) ;; *) continue ;; esac
   key=${{*//$'\n'/ }}; [ "$word" != file-staged ] || key=$word
-  {{ grep -vxF -e "$key" "$notes"; [ "$code" = 0 ] || printf '%s\n' "$key"; }} > "$notes.$$"; mv "$notes.$$" "$notes"
   [ "$code" != 0 ] || : > "$notes.made"
+  [ "$code" != 0 ] || [ -s "$notes" ] || break
+  {{ grep -vxF -e "$key" "$notes"; [ "$code" = 0 ] || printf '%s\n' "$key"; }} > "$notes.$$"; mv "$notes.$$" "$notes"
   break
 done
 exit "$code"

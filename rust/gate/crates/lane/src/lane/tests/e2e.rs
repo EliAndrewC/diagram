@@ -1,125 +1,94 @@
-// `make builders-set` over a real repository: what stands in no value here is said at the test.
+// `make builders-set` by the Makefile's own recipe: what stands in no value here is said at the test.
 
-use l7r_gate_core::ci::fixtures::{git, put, repo};
+use std::path::Path;
+
+use l7r_gate_core::ci::fixtures::{git, held_repo};
 use serde_json::json;
 
 use crate::lane::cli;
 use crate::log;
 
-// The env var that makes [`the_lane_s_command_line_as_the_make_recipe_runs_it`] the gate binary: the lane's command line, its
-// words one a line, after `lane`.
-const SHIM: &str = "L7R_LANE_TEST_SHIM_ARGS";
-
-// The gate binary as a test's stub `scripts/gates/l7r-gate.sh` runs it: this test binary, asked for this test alone with [`SHIM`]
-// set, runs the lane's command line from its working directory and exits with its code. Run as a test of the suite, with no
-// [`SHIM`], it does nothing.
-#[test]
-fn the_lane_s_command_line_as_the_make_recipe_runs_it() {
-    let Ok(words) = std::env::var(SHIM) else {
-        return;
+// What the recipe asked of the gate binary, call by call: `MSG` as it was handed over, then the words. A line each in the note.
+fn calls(note: &Path) -> Vec<(String, Vec<String>)> {
+    let text = std::fs::read_to_string(note).unwrap_or_default();
+    let of = |call: &str| {
+        let mut lines = call.lines().map(str::to_owned);
+        (lines.next().unwrap(), lines.collect::<Vec<_>>())
     };
-    // the child stands in for the program, so it reads the environment it was given
-    l7r_text::env::started();
-    let args: Vec<String> = words.lines().skip(1).map(str::to_owned).collect();
-    let cwd = std::env::current_dir().unwrap();
-    let said = cli(
-        &args,
-        &cwd,
-        std::path::Path::new("/no/such/l7r-gate"),
-        // the commit's subject, which the recipe hands over
-        &|name| std::env::var(name).ok().filter(|_| name == "MSG"),
-    );
-    print!("{}", said.stdout);
-    eprint!("{}", said.stderr);
-    std::process::exit(said.code);
+    let all = text.split_terminator("\0\n").map(of);
+    // the Makefile's own log of its goals aside
+    all.filter(|(_, words)| words[0] != "log").collect()
 }
 
-// `make builders-set N= REASON=` end to end in a scratch repository. The Makefile's own recipe runs in the coordinator's tree,
-// with this test binary in the gate binary's place ([`the_lane_s_command_line_as_the_make_recipe_runs_it`]). It sets the knob
-// `builders`, commits that tree's `.settings/switches.toml` and writes the lane's `knob` line, and every tree of the
-// repository reads the count. Real, since the recipe is `make`'s own and what it leaves is a commit. With N missing it is refused naming the command, and nothing is written.
+// `make builders-set N= REASON=` to its end. The Makefile's own recipe runs over a gate that notes its calls: real, since the recipe is
+// `make`'s and the shell's, and it asks `git` its top. Then the lane's command line runs those very words in the coordinator's tree of a
+// repository held in memory: they set the knob `builders`, commit that tree's `.settings/switches.toml` alone and write the lane's `knob`
+// line, and every tree of the repository reads the count. With N missing the recipe is refused naming the command, and asks for nothing.
 #[test]
-fn make_builders_set_commits_the_count_in_the_coordinator_s_tree_and_writes_the_lane_s_knob_line() {
-    let dir = repo("lane-builders-set");
-    let root = dir.path();
-    let common = root.join(".git");
-    git(root, &["config", "user.name", "Tester"]);
-    let tree = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
-    l7r_text::makefile::copy(&tree, root);
-    let stub = root.join("scripts/gates/l7r-gate.sh");
-    std::fs::create_dir_all(stub.parent().unwrap()).unwrap();
-    let exe = std::env::current_exe().unwrap();
-    std::fs::write(
-        &stub,
-        format!(
-            "#!/bin/sh\n{SHIM}=\"$(printf '%s\\n' \"$@\")\" exec '{}' --exact lane::tests::e2e::the_lane_s_command_line_as_the_make_recipe_runs_it --nocapture --test-threads=1 >&2\n",
-            exe.display()
-        ),
-    )
-    .unwrap();
-    std::fs::set_permissions(&stub, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    git(root, &["add", "-A"]);
-    git(root, &["commit", "-q", "-m", "the recipe and its stub"]);
-    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(root);
+fn make_builders_set_s_recipe_hands_the_words_that_commit_the_count_and_write_the_lane_s_knob_line()
+{
+    let scratch = l7r_os::tempdir::TempDir::new("lane-builders-set-make");
+    let top = scratch.path();
+    git(top, &["init", "-q"]);
+    let tree = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../..");
+    l7r_text::makefile::copy(&tree, top);
+    let (gate, note) = (top.join("scripts/gates/l7r-gate.sh"), top.join("asked"));
+    std::fs::create_dir_all(gate.parent().unwrap()).unwrap();
+    let noting = format!(
+        "#!/bin/sh\nprintf '%s\\n' \"$MSG\" \"$@\" >> '{0}'; printf '\\0\\n' >> '{0}'\n",
+        note.display()
+    );
+    l7r_gate_core::write_executable(&gate, &noting);
     let make = |args: &[&str]| {
-        std::process::Command::new("make")
-            .args(args)
-            .current_dir(&coordinator)
-            .env_remove("MAKEFLAGS")
-            .env_remove("MFLAGS")
-            .env_remove("MAKELEVEL")
-            .output()
-            .unwrap()
+        let mut make = std::process::Command::new("make");
+        make.arg("builders-set").args(args).current_dir(top);
+        for name in ["MAKEFLAGS", "MFLAGS", "MAKELEVEL", "MSG", "FIRST"] {
+            make.env_remove(name);
+        }
+        make.output().unwrap()
     };
-    let head = || git(&coordinator, &["rev-parse", "HEAD"]);
-    let before = head();
-    // N missing: refused naming the command, nothing set or committed
-    let bare = make(&["builders-set", "REASON=five"]);
+    // N missing: refused naming the command, nothing asked of the gate
+    let bare = make(&["REASON=five"]);
     assert_eq!(bare.status.code(), Some(2));
     assert!(String::from_utf8_lossy(&bare.stderr).starts_with(
         "make builders-set: N=<count> is required - make builders-set N=<count> REASON=\"<why>\""
     ));
-    assert_eq!(head(), before);
-    assert!(super::builders_set::unwritten(root, &coordinator));
-    // N=5: the record written and committed, the knob line on the lane's log
-    let set = make(&["builders-set", "N=5", "REASON=five at once"]);
-    let said = format!(
-        "{}{}",
-        String::from_utf8_lossy(&set.stdout),
-        String::from_utf8_lossy(&set.stderr)
-    );
-    let (code, want) = (
-        set.status.code(),
-        "committed: tiers builders=5 - five at once\n",
-    );
-    assert_eq!(code, Some(0), "{said}");
-    assert!(said.contains(want), "{said}");
+    assert_eq!(calls(&note), []);
+    // N=5: the knob set, the trial of it opened, the record committed
+    let set = make(&["N=5", "REASON=five at once"]);
+    let err = String::from_utf8_lossy(&set.stderr);
+    assert_eq!(set.status.code(), Some(0), "{err}");
+    let asked = calls(&note);
+    let first: Vec<&str> = asked.iter().map(|(_, words)| words[1].as_str()).collect();
+    assert_eq!(first, ["tiers", "trials", "setting-filed"]);
+
+    let dir = held_repo("lane-builders-set");
+    let root = dir.path();
+    git(root, &["config", "user.name", "Tester"]);
+    let coordinator = l7r_gate_core::ci::layout_world::coordinator_tree(root);
+    let run = |(msg, words): &(String, Vec<String>)| {
+        let env = |name: &str| (name == "MSG").then(|| msg.clone());
+        let said = cli(&words[1..], &coordinator, Path::new("/no/such"), &env);
+        assert_eq!(said.code, 0, "{words:?}: {}", said.stderr);
+        said.stdout
+    };
+    run(&asked[0]);
+    let said = run(&asked[2]);
+    assert_eq!(said, "\ncommitted: tiers builders=5 - five at once\n");
     assert_eq!(
         git(&coordinator, &["log", "-1", "--format=%s", "--name-only"]),
         "chore: tiers builders=5 - five at once\n\n.settings/switches.toml"
     );
     assert_eq!(git(&coordinator, &["status", "--porcelain"]), "");
     assert!(!root.join(".settings/switches.toml").exists());
-    let line = log::read(&common).to_vec().pop().unwrap();
-    assert_eq!(
-        (
-            line["event"].clone(),
-            line["knob"].clone(),
-            line["from"].clone(),
-            line["to"].clone()
-        ),
-        (json!("knob"), json!("builders"), json!("4"), json!("5"))
-    );
-    assert_eq!(
-        (line["why"].clone(), line["who"].clone()),
-        (json!("five at once"), json!("Tester"))
-    );
+    let line = log::read(&root.join(".git")).to_vec().pop().unwrap();
+    let told = ["event", "knob", "from", "to", "why", "who"].map(|k| line[k].clone());
+    let want = ["knob", "builders", "4", "5", "five at once", "Tester"].map(|v| json!(v));
+    assert_eq!(told, want);
     // every tree of the repository reads it
     let tree = root.join(".worktrees/tree");
-    git(
-        root,
-        &["worktree", "add", "-q", "--detach", &tree.to_string_lossy()],
-    );
+    let at = tree.to_string_lossy();
+    git(root, &["worktree", "add", "-q", "--detach", &at]);
     for at in [tree.as_path(), root, coordinator.as_path()] {
         let (got, at) = (l7r_lane::tiers::builders_at(at), at.display());
         assert_eq!(got, Some(5), "{at}");

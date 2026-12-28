@@ -26,6 +26,10 @@
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.no_process_started"
     },
     {
+      "file": "rust/gate/crates/lane/src/quiet_job.rs",
+      "citation": "// PROCESS: `COORDINATOR_KEPT_AWAKE.quiet_job`, `TESTS_DECIDE_ON_VALUES.slow_test_rewritten`"
+    },
+    {
       "file": "rust/gate/crates/lane/src/segment/format.rs",
       "citation": "// PROCESS: TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
@@ -94,6 +98,7 @@
     "docs/process/BUILDER_MEMORY_WARNED/refs.json",
     "docs/process/CHECK_RUN_AT_LATEST_STAGE/refs.json",
     "docs/process/COMPILER_RUNS_SUPERVISED/refs.json",
+    "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
     "docs/process/COVERAGE_FLOOR_FULL/refs.json",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/history.md",
     "docs/process/FLOW_TEST_EXTENDED_WITH_LANE/refs.json",
@@ -108,6 +113,7 @@
     "docs/process/question-lists/checks.md",
     "docs/process/rust-code.md",
     "rust/gate/crates/lane/src/asks/tests.rs",
+    "rust/gate/crates/lane/src/quiet_job.rs",
     "rust/gate/crates/lane/src/segment/format.rs",
     "rust/gate/crates/lane_batch/src/run/bare.rs",
     "rust/gate/crates/lane_batch/src/tests/held.rs",
@@ -194,6 +200,10 @@
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
+      "name": "S2347"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/history.md",
       "name": "S2348"
     },
     {
@@ -259,6 +269,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "rust/gate/crates/lane/src/quiet_job/tests.rs"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
@@ -355,6 +369,10 @@
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
       "name": "S2333"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/ident.json",
+      "name": "S2347"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-21/test-census/assign.rules",
@@ -2153,8 +2171,20 @@
       "name": "S2346"
     },
     {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-child-programs/count.sh",
+      "name": "rust/gate/crates/lane"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/2026-12-28/lane-child-programs/results.md",
+      "name": "S2347"
+    },
+    {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
       "name": "S2314"
+    },
+    {
+      "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/CLAUDE.md",
+      "name": "S2347"
     },
     {
       "file": "docs/process/TESTS_DECIDE_ON_VALUES/measurements/looks.jsonl",
@@ -2575,6 +2605,10 @@
   ],
   "rules": [
     {
+      "file": "docs/process/COORDINATOR_KEPT_AWAKE/refs.json",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
+    },
+    {
       "file": "docs/process/process-decisions/part-10.md",
       "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
@@ -2597,6 +2631,10 @@
     {
       "file": "rust/gate/crates/lane/src/asks/tests.rs",
       "rule": "TESTS_DECIDE_ON_VALUES.no_process_started"
+    },
+    {
+      "file": "rust/gate/crates/lane/src/quiet_job.rs",
+      "rule": "TESTS_DECIDE_ON_VALUES.slow_test_rewritten"
     },
     {
       "file": "rust/gate/crates/lane/src/segment/format.rs",
